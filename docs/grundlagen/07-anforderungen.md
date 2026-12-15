@@ -74,7 +74,14 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-77 | Timer pausieren und fortsetzen; jederzeit Übersicht über alle Übungen und die Reihenfolge; Workout regulär oder vorzeitig beenden (Finish) | M [E-043] |
 | FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043] |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
-| FA-45 | Sprachansagen | K |
+| FA-45 | Sprachansagen (siehe FA-82) | S [E-044] |
+| FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, Annahme] |
+| FA-80 | Pacer: Soll-Rundenzeit aus dem Generator, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, Annahme] |
+| FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, Annahme] |
+| FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, Annahme] |
+| FA-83 | Übergänge: Tabata-Pause nach letzter Runde wahlweise streichen; Übergangs-Countdown zwischen Teilen einstellbar | S [E-044, Annahme] |
+| FA-84 | Automatisch speichern, auch Zwischenstände während des Workouts; nichts geht durch Zurück oder App-Wechsel verloren | M [E-044, Annahme] |
+| FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, Annahme] |
 | FA-46 | Manuell eingegebene WODs abspielen (unabhängig vom Generator) | M |
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
 | FA-48 | ~~Pulsgurt per Bluetooth~~ – entfällt (E-026) | – |

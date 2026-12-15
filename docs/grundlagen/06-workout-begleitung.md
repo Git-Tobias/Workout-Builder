@@ -101,7 +101,7 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 
 | Aktion | Handy | PC | Hinweis |
 |---|---|---|---|
-| **Pause / Fortsetzen** | Pause-Taste (gegen Versehen: halten) | Leertaste oder Klick | Uhr steht; die Pausenzeit wird vermerkt und nicht als Arbeitszeit gezählt [Annahme] |
+| **Pause / Fortsetzen** | Pause-Taste (gegen Versehen: halten) | Leertaste oder Klick | Uhr steht; die Pausenzeit wird vermerkt und nicht als Arbeitszeit gezählt [E-043, bestätigt] |
 | **Übersicht ansehen** | Wischen oder Taste „Übersicht“ | Taste oder Seitenleiste (am großen Bildschirm dauerhaft sichtbar) | ganzes Workout mit allen Teilen, Übungen, Wdh, Lasten und Reihenfolge; aktuelle Stelle markiert; Uhr läuft weiter |
 | **Runde zählen** | großer Tipp-Bereich | Klick oder Taste (z. B. „R“ oder Eingabe) | **freiwillig**; zählt bei AMRAP die Runden hoch und liefert Splits; Rückgängig möglich |
 | **Finish** | Taste „Finish“ (mit kurzer Bestätigung) | Taste oder Klick | beendet regulär oder **vorzeitig**; bei vorzeitigem Ende wird das vermerkt |
@@ -111,6 +111,18 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
+
+## Erweiterungen aus der Timer-Recherche [E-044, Annahme]
+
+Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md).
+
+- **Briefing vor dem Start:** ganzes Workout wie am Whiteboard, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment zum Bereitlegen (FA-79).
+- **Pacer:** Soll-Rundenzeit aus dem Generator, Anzeige „vor/hinter Plan“, bei AMRAP hochgerechnete Runden (FA-80).
+- **Splits-Auswertung** nach dem Workout: Zeit je Runde, schnellste/langsamste Runde, Abfall, Vergleich mit Soll (FA-81).
+- **Ansagen:** nächste Übung mit Wdh und Last; „Halbzeit“, „noch 5 min“, „letzte Minute“, „letzte Runde“ (FA-82).
+- **Übergänge:** Tabata-Pause nach der letzten Runde wahlweise streichen; kurzer Übergangs-Countdown zwischen Teilen, einstellbar (FA-83).
+- **Automatisch speichern**, auch Zwischenstände während des Workouts (FA-84).
+- Später: Takt-Signal alle X s, Handy als Fernbedienung für den PC, Notiz mitten im Workout (FA-85).
 
 ## Audio und Haptik [F-18]
 
