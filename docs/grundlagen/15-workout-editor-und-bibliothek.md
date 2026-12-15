@@ -13,6 +13,8 @@ Meine Übungen ──► Workout-Editor ──► Workout-Bibliothek ──► P
                                        Bewertung, Verlauf) ◄────────────────────────────────────────────────────┘
 ```
 
+**Leitbild [E-065]:** Ein intuitiver, benutzerfreundlicher, übersichtlicher und klarer Editor, in dem man alle Trainingsvariablen sieht und anpasst und die Gesamtbilanz sieht; dann starten und schnell und gut durchs Workout geführt werden; vorher oder nachher speichern, bewerten, anpassen und kopieren, um ähnliche Workouts zu entwerfen. Vergleich mit anderen Apps: [Referenz](../referenzen/vergleich-workout-editoren.md).
+
 ## Was „klug“ jetzt heißt
 
 Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im Würfeln. Tobi entscheidet, die App rechnet, prüft und erinnert [Annahme]:
@@ -32,6 +34,7 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 | Name | frei, z. B. „Buy-in“, „Teil A“, „KB-Zirkel“ |
 | Rolle | Warm-up · Buy-in · Hauptteil · Buy-out · Cool-down · Pause (bestimmt Anzeige und Zählung; Warm-up/Cool-down zählen nur zur Brutto-Zeit) |
 | Timer | For Time, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause … mit allen Einstellungen, Time Cap und Presets (E-012, E-045) |
+| Wertung | was als Ergebnis zählt, mit Standard nach Timer: AMRAP → Runden + Wdh · For Time → Zeit (beim Cap: geschaffte Wdh) · EMOM/EXMOM → geschafft je Runde · Tabata/Intervalle → Wdh je Intervall (Summe, niedrigster Wert) · Last → schwerste Last · Warm-up/Buy-in → keine Wertung; änderbar (etabliert z. B. bei Wodify) [Annahme] |
 | Übungen | aus „Meine Übungen“, je Übung Dosierung (Wdh, Sekunden, Cal/m, Max Reps), Last, Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
 | Einschub | optional „alle X min Übung mit festen Wdh“ (E-042) |
 | Beschreibung | optional, z. B. Pacing-Tipp für dieses Modul |

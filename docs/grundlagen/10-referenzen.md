@@ -39,7 +39,7 @@ _Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, P
 
 ## Vergleichbare Apps (Marktüberblick, Stand Dezember 2026)
 
-Zur Abgrenzung, nicht zum Nachbauen. Ein genauerer Vergleich ist als nächster Schritt geplant.
+Zur Abgrenzung, nicht zum Nachbauen. Wie andere Apps Workouts aufbauen (Wodify, TrainHeroic, Hevy, Liftosaur): [Vergleich Workout-Editoren](../referenzen/vergleich-workout-editoren.md).
 
 | App | Schwerpunkt (laut Store-Beschreibung) |
 |---|---|
