@@ -20,7 +20,7 @@ Dieser Text entspricht den Projektanweisungen des Claude-Projekts „Workout Bui
 - Timer zählen nach Konvention (For Time hoch, AMRAP runter), umschaltbar; Satz im MetCon = Übungsblock je Runde (E-014). Pulsgurt per Bluetooth, HF anzeigen/speichern/hochladen; Upload per Einstellung und je Workout wählbar (E-015). Geräte: Smartphone oder PC/Laptop mit großem Bildschirm (E-016).
 - Je Übung Ziel-RPE (Abstand zum Versagen) aus Referenzwert, Last und Wdh; Ist-RPE je Übung nach dem Workout (E-017). Umfassende Bewegungsbibliothek mit 1RM oder vergleichbarem Referenzwert je Übung (E-018); Konzept `docs/grundlagen/12-bewegungsbibliothek.md`.
 - Plattform: zuerst Android als native App, dazu großer Bildschirm am PC/Laptop; Framework in Phase 2 (E-019). Pulsgurte Garmin HRM-Pro Plus (Haupt) und Polar H10; bei Uhr-Aufzeichnung App-Daten an die Uhr-Aktivität anhängen (E-020).
-- MC-Muster (E-021): Carry, Core (inkl. Rotation), Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump; Regler vereinheitlicht/individuell für Push/Pull. Ersetzt für MC die ATP-Gruppen; Konzept `docs/grundlagen/13-bewegungsmuster.md`.
+- MC-Muster (E-021): Carry, Core (inkl. Rotation), Gait, Hinge, Pull (H/V), Push (H/V), Lunge (Single Leg), Squat, Jump; Regler vereinheitlicht/individuell für Push/Pull. Ersetzt für MC die ATP-Gruppen; Konzept `docs/grundlagen/13-bewegungsmuster.md`.
 - Trainingsregeln tragen Evidenzstufe und Quelle (E-006). Keine persönlichen Körper-/Leistungsdaten ins öffentliche Repo (E-007).
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert (Spiegel: `docs/projektanweisungen.md`).
 
