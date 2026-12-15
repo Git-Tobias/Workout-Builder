@@ -23,7 +23,7 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 
 ## Design-Leitlinien [Annahme]
 
-Das ATP-Projekt hat bereits ein Design-System (Schrift **Inter**, Farb-Tokens je Bereich: Planung, Z1+2, Z3+4, Z5+, Kraft; „Zustände sind Daten, nicht Farben“; Tokens in `design/atp_tokens.json` im Projekt „ATP Excel“). **Vorschlag:** Für den Planungsmodus übernehmen, für den Trainingsmodus eine dunkle Variante mit denselben Token-Namen ableiten [F-32].
+**Entschieden [E-046]:** Die App bekommt ein **eigenes, individuelles und in sich schlüssiges Design**. Das Design-System des ATP-Projekts wird nicht übernommen (früherer Vorschlag verworfen). Grundlagen und Referenzen dafür folgen in einem eigenen Schritt [F-69]. Die folgenden Punkte sind erste Annahmen, die dort überprüft werden.
 
 - **Zwei Modi:** Planen (ruhig, informationsreich) und Trainieren (reduziert, riesig, kontrastreich).
 - Dunkles Design als Standard im Trainingsmodus.
