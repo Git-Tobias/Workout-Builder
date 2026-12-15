@@ -59,7 +59,9 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |
 | FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen) | M [E-022, E-023] |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests | S [F-14] |
-| FA-35 | Kurze Bewegungsbeschreibung/Standard; Videos/Bilder | S / K |
+| FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] |
+| FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041] |
+| FA-75 | Timer-Einstellungen als Vorlage speichern und als Link teilen | K [E-041] |
 
 ### Begleitung
 | ID | Anforderung | Prio |

@@ -19,7 +19,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | v0.1 |
 | [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 teils beantwortet, Runde 2 neu |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 40 Einträge |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 41 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |
@@ -36,6 +36,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
 | [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
 | [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für den Generator: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
+| [The WOD Generator](referenzen/thewodgenerator.md) | Auswertung der App als Referenz: Funktionen, Vergleich, Übernahmen (E-041) | v0.1 |
 
 ## Kennzeichnung in den Entwürfen
 
