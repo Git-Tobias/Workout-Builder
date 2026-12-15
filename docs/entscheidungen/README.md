@@ -11,6 +11,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-005 | 15.12.2026 | **App als „Programmierer“:** Der ATP liefert Wochenziele, keine Einheiten. Der Workout Builder macht daraus konkrete Einheiten. Er funktioniert auch ohne ATP (nur Präferenzen). | ATP-Kontext von Tobi; beantwortet F-07 | gültig |
 | E-006 | 15.12.2026 | **Evidenzstufen:** Trainingsregeln in Doku und App tragen eine Evidenzstufe (Stark / Moderat / Schwach / Praxis-Evidenz / Expertenmeinung) und, wo vorhanden, eine Quelle. | Übernahme der Arbeitsweise aus dem ATP-Konzept (Vorschlag Claude, gemäß E-003 direkt umgesetzt; Widerspruch jederzeit möglich) | gültig |
 | E-007 | 15.12.2026 | **Keine persönlichen Daten im öffentlichen Repo:** Körper- und Leistungswerte bleiben in den Projektdateien, solange das Repo öffentlich ist. | Datenschutz (Vorschlag Claude, gemäß E-003 direkt umgesetzt) | gültig |
+| E-008 | 15.12.2026 | **Claude merged selbst:** Claude öffnet Pull Requests in Git-Tobias/Workout-Builder und merged sie selbst, sobald sie fertig sind. Tobi bekommt zu jedem PR den Link und kann jederzeit nachträglich prüfen oder zurückdrehen lassen. Gilt bis auf Widerruf. | Tobis Wahl auf der Entscheidungskarte im Projekt-Thread | gültig |
 
 ## Vorlage für neue Einträge
 
