@@ -29,8 +29,8 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 |---|---|---|---|
 | **F-09** | **Was soll generiert werden: nur der Metcon oder die ganze Einheit (Warm-up, Skill, Kraft, Metcon, Cool-down)?** | Umfang des Generators | offen |
 | F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | offen |
-| F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | offen |
-| **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | teilweise: 1RM-Schätzwerte vorhanden, Rechenregeln im ATP; offen, ob die App Lasten vorschlagen soll |
+| F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | teilweise: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
+| **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | beantwortet: ja, über Referenzwerte je Übung und Ziel-RPE (E-017, E-018) |
 | F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | teilweise: Fitnessstudio (Langhantel, KB, Rudergerät), Schwimmbad, Smarttrainer; genaue MetCon-Ausstattung offen |
 | F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | offen |
 | F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | offen |
@@ -80,3 +80,6 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-45** | **Ist dein Smartphone ein iPhone oder Android? Und welches Betriebssystem/welchen Browser nutzt du am PC/Laptop?** | Entscheidet, ob eine Web-App reicht oder für den Pulsgurt eine native App nötig ist (siehe [09](grundlagen/09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016)) | offen |
 | F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | offen |
 | F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | offen |
+| F-48 | Ist-RPE nach dem Workout: reicht ein Wert je Übung, oder willst du (optional) je Runde/Satz erfassen? | Aufwand vs. Genauigkeit | offen |
+| F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | offen |
+| F-50 | Ab wann gilt ein Referenzwert als veraltet (Vorschlag 12 Wochen), und soll die App dann einen Test vorschlagen? | Aktuelle Dosierung | offen |

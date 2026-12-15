@@ -13,6 +13,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 | **Sportartübergreifende Belastung** | Laufumfang, R-Kontakte, Ruck, harte Ausdauer-Einheiten der Woche (für Achillessehne, Hinge-Ermüdung usw.) |
 | **Athletenprofil** | Körpergewicht, 1RMs, Benchmark-Ergebnisse, Skill-Level je Übung (kann ich / mit Hilfe / noch nicht) |
 | **Historie / Belastungsprotokoll** | Belastung der letzten Tage und Wochen je MC-Gruppe, Muster, Muskelgruppe, CT-Region; Ergebnisse, RPE, Session-Load (siehe [11](11-belastung-und-kalender.md), E-010) |
+| **Referenzwerte je Übung** | 1RM/xRM, Max-Wdh unbroken, Max-Haltezeit, Pace – mit Datum und Quelle (siehe [12](12-bewegungsbibliothek.md), E-018) |
 | **Bewegungsbibliothek** | Übungen mit Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling-Varianten, Zeit pro Wiederholung |
 
 ## Ablauf (Vorschlag)
@@ -25,7 +26,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
    - Ausgewogenheit zur Historie (nicht zum dritten Mal in Folge Thruster).
    - Keine ungewollte Doppelbelastung auf einer Ermüdungsachse (Griff, Overhead, unterer Rücken, Impact).
    - Praktikable Übergänge (keine 3 Stationen quer durch die Box bei einem 4-Minuten-Sprint).
-5. **Dosieren:** Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
+5. **Dosieren:** Je Übung eine **Ziel-RPE** festlegen bzw. aus Referenzwert, Last und Wdh berechnen (siehe [12](12-bewegungsbibliothek.md), E-017). Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
 6. **Scaling erzeugen:** Für jede Übung Rx/Scaled/Foundations bzw. persönliche Variante.
 7. **Prüfen:** Plausibilität (Volumen nicht absurd, Last im sinnvollen Bereich), Sicherheitsregeln, Planvorgaben erfüllt.
 8. **Ausgeben:** (a) vollständiges Workout für die App (Timer-Ablauf, Übungen, Variablen), (b) Kurzfassung für den Intervals.icu-Kalender (siehe [06](06-workout-begleitung.md#übersicht-im-intervalsicu-kalender)).
