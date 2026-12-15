@@ -141,6 +141,7 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 ## Audio und Haptik [F-18]
 
 - Signaltöne: Start, letzte 3 Sekunden, Intervallwechsel, Halbzeit, letzte Minute, Ende.
+- **Vorwarnung vor jeder Runde [E-050]:** In den letzten 3 Sekunden vor **jedem zeitgesteuerten Runden- oder Intervallstart** ein kurzer, leiser Piep je Sekunde (3-2-1), dann ein deutlicherer Startton. Gilt für den Vorlauf, jedes EMOM-/EXMOM-Fenster, Tabata- und Intervall-Runden, das Ende jeder Pause, Übergänge zwischen Teilen (E-040) und Einschübe (E-042). Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es keine Rundenvorwarnung, aber dieselbe 3-2-1-Vorwarnung vor Start und Ende der Uhr [Annahme]. Dauer (Standard 3 s), Lautstärke und Ton sind einstellbar (FA-86).
 - Optional Sprachansagen („Noch 10 Sekunden“, „Runde 4“, „Nächste Übung: Burpees“) – Sprache Deutsch/Englisch.
 - Musik anderer Apps leiser stellen statt stoppen.
 - Vibration als Zusatzsignal.
