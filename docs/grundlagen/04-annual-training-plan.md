@@ -33,9 +33,9 @@ Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus,
 | MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Zeitdomäne und Intensität der MetCons; Formatzeit inkl. Pausen |
 | MetCon-Format | AMRAP, EMOM, „AMRAP 12 + Tabata“ | Format vorgegeben oder frei |
 | MC-Belastungsgruppen | Knee 1 · Hinge 1 · Push 2 · Pull 1 · Core 0 · Jump 1 | Welche Gruppen als Hauptübung vorkommen sollen (je Einheit zählt eine Gruppe einmal) |
-| Kraft S/H | SQ 4 Sätze @ 80 % @8 → 5–6 Wdh | Kraftteil einer Einheit (falls die App Kraft mit generiert [F-29]) |
-| P, R, CT | PH 6 Sätze; R 100 Kontakte (Stufe mittel); ACH 4 Sätze | Ergänzungsteile, Warm-up/Aktivierung |
-| Ausdauer je Sportart × Zone | Run Z6: 2 E · je 4x90 s · 3:20 /km | Intervall-Einheiten (falls die App Ausdauer generiert [F-29]) |
+| Kraft S/H | SQ 4 Sätze @ 80 % @8 → 5–6 Wdh | Nicht generiert (Liftosaur, E-009); nur als Kontext für Ermüdung (z. B. schweres DL am Folgetag) |
+| P, R, CT | PH 6 Sätze; R 100 Kontakte (Stufe mittel); ACH 4 Sätze | Nicht generiert; Kontext für Belastung (R-Kontakte + MC-Jump → Achillessehne) |
+| Ausdauer je Sportart × Zone | Run Z6: 2 E · je 4x90 s · 3:20 /km | Nicht generiert (Intervals.icu); Kontext für Belastung (Laufumfang, harte Tage) |
 | Progression | Push, Hold, Extend, Reset, Gefühl | Lastwahl gegenüber Vorwoche |
 | Events | A-Wettkampf in KW 20 | Taper, Wettkampfnähe |
 
@@ -69,7 +69,7 @@ Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus,
 
 ## Kritik und offene Punkte
 
-- **Der ATP ist weit mehr als CrossFit.** MetCon ist eine von acht Sportarten. Die ursprüngliche Projektbeschreibung („CrossFit-WODs“) trifft Tobis Training nur teilweise → Umfangsfrage [F-29].
+- **Der ATP ist weit mehr als CrossFit.** MetCon ist eine von acht Sportarten. Entschieden: Die App konzentriert sich auf MC und nutzt den Rest nur als Kontext [E-009].
 - **Überschneidung mit Intervals.icu und Liftosaur:** Beide können Teile dessen, was ein Generator liefern würde (strukturierte Ausdauer-Workouts mit Uhr-Sync bzw. Kraftprogramme mit Liftoscript). Wir sollten sie nicht nachbauen, sondern gezielt ergänzen [F-31].
 - **1RM-Werte sind per Epley aus 6 Wdh geschätzt.** Für MetCon-Lasten reicht das; für S-Arbeit mit ≥ 85 % ist die Schätzung unsicher. Die App sollte Lasten aus Ergebnissen nachschärfen.
 - **Zwei Quellen der Wahrheit:** Die ATP-Kontextdatei ist ein Snapshot. Ohne feste Schnittstelle laufen ATP und App auseinander.

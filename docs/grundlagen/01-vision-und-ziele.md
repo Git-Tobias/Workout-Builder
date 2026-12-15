@@ -1,8 +1,8 @@
 # 01 – Vision und Ziele
 
-_Status: Entwurf v0.2 – alles mit [Annahme] ist noch nicht bestätigt._
+_Status: Entwurf v0.3 – alles mit [Annahme] ist noch nicht bestätigt._
 
-> **Neu durch den ATP-Kontext:** Tobi trainiert **hybrid** (Ausdauer in sechs Sportarten plus Kraft und MetCon, 10–14 h/Woche). Der ATP liefert Wochenziele; der Workout Builder soll daraus konkrete Einheiten machen. Ob nur MetCon oder auch Kraft- und Ausdauer-Einheiten, ist die wichtigste offene Umfangsfrage [F-29].
+> **Neu durch den ATP-Kontext:** Tobi trainiert **hybrid** (Ausdauer in sechs Sportarten plus Kraft und MetCon, 10–14 h/Woche). Der ATP liefert Wochenziele; der Workout Builder soll daraus konkrete Einheiten machen. **Entschieden [E-009]:** Der Workout Builder ist ein **MetCon-Builder**. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
 
 ## Vision (Arbeitsfassung)
 
@@ -10,8 +10,22 @@ _Status: Entwurf v0.2 – alles mit [Annahme] ist noch nicht bestätigt._
 
 Zwei Kernversprechen:
 
-1. **Planen:** Ein WOD, das fachlich sinnvoll ist (Stimulus, Zeitdomäne, Modalitäten, Belastung) und zum übergeordneten Plan passt, statt zufällig zusammengewürfelt zu sein.
+1. **Planen:** Ein MetCon (MC), das fachlich sinnvoll ist (Stimulus, Zeitdomäne, Modalitäten, Belastung) und zum übergeordneten Plan passt, statt zufällig zusammengewürfelt zu sein.
 2. **Durchführen:** Ein Begleiter auf dem Boden der Box, der Zeit, Runden, aktuelle Übung, Gewicht und Standards groß und eindeutig zeigt.
+
+## Umfang und Datenfluss [E-009]
+
+```
+ATP (Excel)                     Workout Builder                     Intervals.icu              Training
+Wochenvariablen MC     ──►      MC-Workouts erzeugen      ──►       Kalender-Übersicht   
+(Minuten je Zone,               (Format, Übungen, Reps,             „MC · E2MOM · 10 Runden
+ Format, MC-Gruppen,             Lasten, Timer-Ablauf)               · 10 Push-ups …“)
+ Mikrozyklus-Typ)                       │
+                                        └──────────────────────────────────────────────►  App: Timer + Übungsanzeige
+```
+
+- **Quelle der Wahrheit für das Workout ist der Builder.** Der Eintrag in Intervals.icu ist eine abgeleitete, lesbare Übersicht.
+- Die Uhr zeichnet die Einheit wie gewohnt auf und landet in Intervals.icu (HF, Dauer).
 
 ## Problem, das wir lösen [Annahme]
 

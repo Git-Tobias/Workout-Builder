@@ -1,6 +1,6 @@
 # 05 – WOD-Generierung
 
-_Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er implementiert wird. Angepasst an den echten ATP ([04](04-annual-training-plan.md))._
+_Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er implementiert wird. Angepasst an den echten ATP ([04](04-annual-training-plan.md)). **Umfang: nur MetCon-Workouts (MC)** [E-009]._
 
 ## Eingaben
 
@@ -28,7 +28,8 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 5. **Dosieren:** Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
 6. **Scaling erzeugen:** Für jede Übung Rx/Scaled/Foundations bzw. persönliche Variante.
 7. **Prüfen:** Plausibilität (Volumen nicht absurd, Last im sinnvollen Bereich), Sicherheitsregeln, Planvorgaben erfüllt.
-8. **Erklären:** Kurzer Text „Warum dieses WOD“ plus Stimulus-Beschreibung und Pacing-Tipp.
+8. **Ausgeben:** (a) vollständiges Workout für die App (Timer-Ablauf, Übungen, Variablen), (b) Kurzfassung für den Intervals.icu-Kalender (siehe [06](06-workout-begleitung.md#übersicht-im-intervalsicu-kalender)).
+9. **Erklären:** Kurzer Text „Warum dieses WOD“ plus Stimulus-Beschreibung und Pacing-Tipp.
 
 ## Beispiel-Regeln (zur Diskussion) [Annahme]
 

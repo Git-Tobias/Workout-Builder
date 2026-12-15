@@ -61,10 +61,13 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-29** | **Umfang: Soll der Workout Builder nur MetCons erzeugen, oder auch Kraft- (S/H/P/R/CT) und Ausdauer-Einheiten bzw. kombinierte Einheiten aus den Wochenzielen?** | Bestimmt Charakter und Größe der App; Überschneidung mit Intervals.icu/Liftosaur | offen (Entscheidungskarte) |
+| **F-29** | **Umfang: Soll der Workout Builder nur MetCons erzeugen, oder auch Kraft- (S/H/P/R/CT) und Ausdauer-Einheiten bzw. kombinierte Einheiten aus den Wochenzielen?** | Bestimmt Charakter und Größe der App; Überschneidung mit Intervals.icu/Liftosaur | beantwortet: nur MetCon, Übersicht im Intervals.icu-Kalender (E-009) |
 | **F-30** | **Wie kommen die Wochenziele in die App?** Excel direkt, eine definierte JSON-Austauschdatei aus dem ATP-Projekt, über Intervals.icu oder manuell? | Schnittstelle, Entkopplung | offen |
-| F-31 | Rolle von Intervals.icu und Liftosaur: ersetzen, beliefern (Export) oder nur als Datenquelle (Ist-Werte, Lasten)? | Doppelarbeit vermeiden | offen |
+| F-31 | Rolle von Intervals.icu und Liftosaur: ersetzen, beliefern (Export) oder nur als Datenquelle (Ist-Werte, Lasten)? | Doppelarbeit vermeiden | teilweise: Intervals.icu = Kalender-Übersicht (E-009); Liftosaur nur ggf. als Datenquelle offen |
 | F-32 | Design-Tokens aus dem ATP-Projekt (Inter, Zonenfarben) übernehmen? Dunkle Variante für den Trainingsmodus? | Einheitlicher Look | offen |
 | F-33 | Welche Sportuhr nutzt du? Soll die App Workouts auf die Uhr bringen (z. B. über Intervals.icu) oder läuft der Timer nur auf Handy/Tablet? | Begleitung im Training, Plattformwahl | offen |
 | F-34 | Soll die App die ganze Woche verteilen (welche Einheit an welchem Tag, Doppeleinheiten) oder nur „die nächste Einheit“ auf Abruf erzeugen? | Wochenplaner vs. Tagesgenerator | offen |
 | F-35 | Soll der Workout Builder die offenen Punkte aus ATP-Abschnitt 10 übernehmen (Kombi-Einheiten als Baustein, Wochenzeit inkl. Kraft, Soll-Ist-Vergleich, Monitoring)? | Möglicher Mehrwert über das Excel hinaus | offen |
+| F-36 | Passt das vorgeschlagene Schema für den Intervals-Kalendereintrag (Titel „MC · E2MOM 20 · Z3+4“, Übungsliste mit Lasten, Gruppen, Stimulus, Brutto-Dauer)? Was soll unbedingt drinstehen, was nicht? | Einheitliche, lesbare Übersicht | offen |
+| F-37 | Soll eine Änderung, die du direkt in Intervals.icu machst (z. B. Workout auf anderen Tag schieben), in die App zurückfließen? | Synchronisationsrichtung | offen |
+| F-38 | Soll das Ergebnis (Zeit/Runden, RPE, Notiz) nach dem Workout an die aufgezeichnete Aktivität in Intervals.icu angehängt werden? | Vollständiger Trainingsverlauf an einem Ort | offen |

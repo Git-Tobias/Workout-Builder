@@ -1,6 +1,6 @@
 # 07 – Anforderungen
 
-_Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, **N**icht jetzt). Alle Prioritäten sind [Annahme], bis Tobi sie bestätigt._
+_Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, **N**icht jetzt). Alle Prioritäten sind [Annahme], bis Tobi sie bestätigt._
 
 ## Funktionale Anforderungen
 
@@ -15,7 +15,7 @@ _Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, 
 | FA-06 | Scaling-Varianten pro Übung (Rx / Scaled / Foundations / persönlich) | M |
 | FA-07 | Lasten aus persönlichen 1RMs berechnen (% 1RM) | S |
 | FA-08 | Ausgewogenheit über Woche/Block berücksichtigen (Historie) | S |
-| FA-09 | Komplette Einheit generieren (Warm-up, Skill, Kraft, Metcon, Cool-down) | S [F-09] |
+| FA-09 | Warm-up und Cool-down zum MC vorschlagen (Kraft wird nicht generiert, E-009) | K [F-09] |
 | FA-10 | Lernen aus Ergebnissen/RPE (Dauer- und Lastschätzung anpassen) | K |
 | FA-11 | Freitext-Eingabe von Wünschen (KI) | K |
 | FA-12 | Partner-/Team-WODs | K |
@@ -31,7 +31,10 @@ _Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, 
 | FA-25 | „Verplant \| offen“ je Wochenziel anzeigen (wie im ATP) und die nächste Einheit gezielt auf offene Ziele ausrichten | M |
 | FA-26 | Sportartübergreifende Belastung berücksichtigen (Laufumfang, R-Kontakte, Ruck → Achillessehne; Hinge vor Kreuzheben/Ruck) | S |
 | FA-27 | Lasten aus %1RM und RPE nach den ATP-Rechenregeln (Nuzzo-Tabelle, RIR = 10 − RPE) | S |
-| FA-28 | Export generierter Einheiten nach Intervals.icu und/oder Liftosaur | S [F-31] |
+| FA-28 | MC-Workout als geplanten Eintrag im Intervals.icu-Kalender anlegen und aktualisieren (Titel, Kurzbeschreibung, Dauer, Zone) | M [E-009] |
+| FA-29 | Wochenplanung der MC-Workouts: alle MC-Einheiten einer Woche aus den ATP-Wochenvariablen erzeugen und Tagen zuordnen | S [F-34] |
+| FA-30 | Ergebnis an die aufgezeichnete Intervals.icu-Aktivität anhängen | K [F-38] |
+| FA-31 | Export nach Liftosaur | N (E-009) |
 
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |

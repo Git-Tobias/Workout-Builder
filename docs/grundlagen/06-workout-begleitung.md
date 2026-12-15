@@ -58,8 +58,37 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 
 Wie im ATP: geplant wird die **Formatzeit (netto inkl. Format-Pausen)**, die Einheit dauert **brutto** länger (Ein-/Auslaufen, Standard 15 min). Der Begleiter sollte daher die ganze Einheit abbilden: Warm-up → (Kraft/Ergänzung) → MetCon → Cool-down, mit Gesamtzeit-Anzeige.
 
+## Übersicht im Intervals.icu-Kalender [E-009]
+
+Jedes MC-Workout erscheint als geplanter Eintrag im Intervals.icu-Kalender. Beispiel von Tobi:
+
+```
+MC - E2MOM - 10 Runden
+* 10 Push Ups
+* 10 KB Swing
+* 10 KB Snatch
+```
+
+Vorschlag für ein festes Schema [Annahme, F-36] – angelehnt an den ATP-Planname:
+
+```
+Titel:        MC · E2MOM 20 · Z3+4
+Beschreibung: 10 Runden, alle 2 min:
+              • 10 Push-ups
+              • 10 KB Swings (24 kg)
+              • 10 KB Snatches (16 kg, 5/5)
+              Gruppen: Push · Hinge
+              Stimulus: gleichmäßig, ca. 60–75 s Arbeit je Runde
+Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
+```
+
+- Mit **Dauer** und Zone zählt der Eintrag in Intervals.icu in die Wochenplanung, passend zu den ATP-Wochenzielen (MetCon dort nur einmal anlegen, siehe ATP 3.6).
+- Technisch können geplante Workouts über die Intervals.icu-API (Events) angelegt werden; Details klären wir in Phase 2 [Annahme].
+- Der Builder bleibt die Quelle: Änderungen am Workout macht man in der App, der Kalendereintrag wird aktualisiert. Änderungen direkt in Intervals.icu fließen **nicht** zurück [Annahme, F-37].
+
 ## Nach dem Workout
 
+- Optional Ergebnis (Zeit/Runden, RPE, Notiz) an die von der Uhr aufgezeichnete Aktivität in Intervals.icu anhängen [F-38].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
 - RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
