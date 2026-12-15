@@ -141,6 +141,6 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-90** | **Oberfläche: Svelte 5 (Empfehlung: weniger Code, feine Reaktivität für Timer und Live-Bilanz) oder React 19 (größtes Ökosystem, leichter weiterzugeben)?** | Prägt den ganzen Code | offen |
-| F-91 | Bezeichner im Code englisch (`Exercise`, `Module`, `WorkingWeight`) mit Begriffstabelle zur Doku, Kommentare und PRs deutsch, ATP-Kürzel wörtlich – einverstanden? | Lesbarkeit, Konsistenz | offen |
-| F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | offen |
+| **F-90** | **Oberfläche: Svelte 5 (Empfehlung: weniger Code, feine Reaktivität für Timer und Live-Bilanz) oder React 19 (größtes Ökosystem, leichter weiterzugeben)?** | Prägt den ganzen Code | beantwortet: Svelte (E-079) |
+| F-91 | Bezeichner im Code englisch (`Exercise`, `Module`, `WorkingWeight`) mit Begriffstabelle zur Doku, Kommentare und PRs deutsch, ATP-Kürzel wörtlich – einverstanden? | Lesbarkeit, Konsistenz | beantwortet: ja (E-080) |
+| F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | offen; Repo bleibt öffentlich wegen Pages (Tobi 15.12.2026), Lizenz per Entscheidungskarte |

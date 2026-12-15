@@ -90,7 +90,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Bereich | Vorschlag | Version (Dez. 2026) | Warum | Alternative |
 |---|---|---|---|---|
 | Sprache | **TypeScript**, `strict` | 7.0 | Typen fangen Fehler im Fachkern früh; TS 7 ist der neue, deutlich schnellere Compiler | – |
-| Oberfläche | **Svelte 5** [F-90] | 5.61 | Wenig Code je Ansicht, sehr feine Reaktivität (gut für Timer und Live-Bilanz), kleine Bundles | **React 19** (19.3): größtes Ökosystem, mehr Beispiele |
+| Oberfläche | **Svelte 5** [E-079] | 5.61 | Wenig Code je Ansicht, sehr feine Reaktivität (gut für Timer und Live-Bilanz), kleine Bundles | **React 19** (19.3): größtes Ökosystem, mehr Beispiele |
 | Build | **Vite** | 8.4 | Standard für beide Frameworks, schnell | – |
 | PWA | **vite-plugin-pwa** | 2.0 | Manifest, Service Worker, Offline, Update-Hinweis | eigener Service Worker |
 | Lokale Daten | **IndexedDB über Dexie** | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
@@ -103,7 +103,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | CI | **GitHub Actions** | – | Prüft jeden PR, baut und veröffentlicht auf GitHub Pages | – |
 | Sync | **GitHub REST API** (Contents) | – | Privates Daten-Repo, eine Datei je Objekt (E-029) | – |
 
-**Empfehlung Svelte statt React [F-90]:** Die App besteht aus wenigen, aber sehr interaktiven Ansichten (Editor-Baum, Timer, Live-Bilanz). Svelte braucht dafür spürbar weniger Code und rendert nur, was sich ändert. Drag & Drop gibt es für beide (Svelte: `svelte-dnd-action`, React: `dnd-kit`). React wäre die sicherere Wahl, wenn später andere Menschen mitentwickeln. Für ein Projekt, das Claude schreibt und Tobi nutzt, überwiegt die Einfachheit.
+**Entschieden: Svelte statt React [E-079]:** Die App besteht aus wenigen, aber sehr interaktiven Ansichten (Editor-Baum, Timer, Live-Bilanz). Svelte braucht dafür spürbar weniger Code und rendert nur, was sich ändert. Drag & Drop gibt es für beide (Svelte: `svelte-dnd-action`, React: `dnd-kit`). React wäre die sicherere Wahl, wenn später andere Menschen mitentwickeln. Für ein Projekt, das Claude schreibt und Tobi nutzt, überwiegt die Einfachheit.
 
 ## Architektur
 
@@ -175,11 +175,29 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 
 ## Regeln für den Code
 
-**Sprache [F-91]:**
+**Sprache [E-080]:**
 - Bezeichner im Code **englisch** (`Exercise`, `Module`, `WorkingWeight`), weil Bibliotheken und Beispiele englisch sind. Eine **Begriffstabelle** in der Doku ordnet jeden Fachbegriff genau einem Code-Namen zu (Modul → `Module`, Durchführung → `Session`, Arbeitsgewicht → `WorkingWeight`, Heavy/Moderate/Light/Volume bleiben wörtlich).
 - **ATP-Kürzel bleiben wörtlich** (E-004): `MC`, `S`, `H`, `P`, `R`, `CT`, Zonen `Z3+4`.
 - **Kommentare, Commit-Nachrichten und PR-Beschreibungen auf Deutsch** (CLAUDE.md).
 - **Oberflächentexte** nur in `i18n/de.ts`, nie fest in Komponenten (NFA-08).
+
+**Begriffstabelle Doku ↔ Code [E-080]** (wird beim ersten Code vervollständigt):
+
+| Doku | Code |
+|---|---|
+| Übung | `Exercise` |
+| Meine Übungen | `myExercise` (Markierung) |
+| Workout (gespeichert) | `Workout` |
+| Modul | `Module` |
+| Übungseintrag im Modul | `ExerciseEntry` |
+| Durchführung | `Session` |
+| Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
+| Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
+| Muster (Haupt/Neben) | `Pattern` (`primary`/`secondary`) |
+| Ort · Gerät | `Location` · `Equipment` |
+| Filterprofil | `FilterProfile` |
+| Wertung | `Scoring` |
+| Bewertung | `Rating` |
 
 **TypeScript:**
 - `strict` an, kein `any`; unklare Daten sind `unknown` und werden geprüft.
@@ -223,7 +241,7 @@ Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunde
 - **Keine Tracker, keine Analyse-Dienste, keine Werbung.**
 - **Content Security Policy:** Die App lädt nur eigenen Code und spricht nur mit GitHub, Intervals.icu und (einmalig) Liftosaur.
 - **Abhängigkeiten:** wenige, mit verträglicher Lizenz (MIT, Apache, BSD). **Kein Code aus Liftosaur** (AGPL, E-035), nur das Modell als Vorbild. Automatische Update-Hinweise über Dependabot.
-- **Lizenz des Repos [F-92]:** Vor dem ersten Code muss feststehen, unter welcher Lizenz der öffentliche Code steht (hängt an F-04 und F-27).
+- **Lizenz des Repos [F-92]:** Vor dem ersten Code muss feststehen, unter welcher Lizenz der öffentliche Code steht. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert (Tobi, 15.12.2026); die Trainingsdaten liegen ohnehin im privaten Daten-Repo (E-029).
 
 ## Phase 2: erst prüfen, dann bauen
 
@@ -234,7 +252,7 @@ Bevor die App entsteht, klären drei kleine Wegwerf-Versuche die größten Risik
 
 ## Kritik (ehrlich)
 
-- **Der Stack ist modern und schlank, aber Svelte ist die weniger verbreitete Wahl.** Für ein Ein-Personen-Projekt ist das in Ordnung; sollte die App später ein Produkt werden (F-04), ist React leichter weiterzugeben.
+- **Svelte ist die weniger verbreitete Wahl** (E-079). Für ein Ein-Personen-Projekt ist das in Ordnung; sollte die App später ein Produkt mit mehreren Entwicklern werden (F-04), ist ein Wechsel aufwendig. Der Kern bleibt deshalb strikt framework-frei.
 - **GitHub als Datenbank** ist ungewöhnlich. Für einen Nutzer mit zwei Geräten reicht es und kostet nichts; bei vielen kleinen Änderungen (Ereignisprotokoll) sollte nur das Endergebnis synchronisiert werden, nicht jedes Ereignis.
 - **Wer pflegt den Code (F-24)?** Wenn Tobi den Code nicht selbst lesen will, müssen Tests und Doku umso besser sein, denn sie sind dann die einzige Kontrolle.
 - **TypeScript 7** ist sehr neu. Falls Werkzeuge noch hinterherhinken, ist TS 5.9 der sichere Rückweg ohne Codeänderung.
