@@ -10,9 +10,9 @@ _Status: Entwurf v0.3 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023, E-047
 
 ## Übungs-Steckbrief [E-047]
 
-**Festgelegt [E-047]:** Jede Übung hat einen vollständigen **Steckbrief** mit allen Standards, damit die App sie perfekt einplanen und die Belastungsvariablen erfüllen kann. In der Bibliothek wird je Übung angezeigt, **welches Muster sie bedient**, dazu **Zielmuskeln und Synergisten**, die **Standard-Rundung** (wie in Liftosaur), das **wählbare Equipment** und alle **Referenzwerte**. **Alle Werte sind anpassbar.**
+**Festgelegt [E-047]:** Jede Übung hat einen vollständigen **Steckbrief** mit allen Standards, damit die App sie perfekt einplanen und die Belastungsvariablen erfüllen kann. In der Bibliothek wird je Übung angezeigt, **welches Muster sie bedient** (Haupt- und Nebenmuster), die **Standard-Rundung** (wie in Liftosaur), das **wählbare Equipment** und alle **Referenzwerte**. **Alle Werte sind anpassbar.**
 
-Benennung [Annahme]: **Hauptmuster / Nebenmuster** für die MC-Muster (E-021), **Zielmuskeln / Synergisten** für die Muskeln (wie „Target“ und „Synergist“ in Liftosaur).
+**Nur Musterkategorien [E-048]:** Die Übung wird nur über **Hauptmuster / Nebenmuster** (E-021) beschrieben. Zielmuskeln, Synergisten und Muskelgruppen gibt es nicht. **Claude befüllt alle Steckbriefe, Tobi prüft** [E-048].
 
 Beispiel durchgehend: **KB Swing**.
 
@@ -28,19 +28,15 @@ Beispiel durchgehend: **KB Swing**.
 | Leichter / schwerer (verknüpfte Übungen) | leichter: KB Deadlift · schwerer: American KB Swing | Scaling und Ersetzen | – |
 | Beschreibung, Videolink | kurzer Text, Link | Bibliothek, Briefing (FA-35) | – |
 
-### B. Muster und Muskeln
+### B. Muster
 
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
 | **Hauptmuster** (genau eins, bei Push/Pull mit H/V) | Hinge | Wdh/Sätze je Muster (E-013, E-021) | ja (außer Ergometer, E-027) |
 | **Nebenmuster** mit Faktor (Standard 0,5) | Core 0,5 | Muster-Zahlen (E-025) | – |
-| **Zielmuskeln** | GL, HS | Muskel-Belastung im Protokoll | – |
-| **Synergisten** mit Faktor (Standard 0,5, wie in Liftosaur) | CORE 0,5 · UBK 0,5 | Muskel-Belastung | – |
 | CT-Regionen | LBK, ELB (Griff) | Gewebebelastung | – |
 | Ermüdungsachsen | Griff, unterer Rücken | keine Doppelbelastung im Generator (05) | – |
 | Bodenkontakte je Wdh | 0 | Jump/Gait-Kennzahl (13) | – |
-
-Muskel-Ebene: ATP-H-Muskelgruppen (CH, LAT, UBK, DEL, TRI, BI, QD, HS, GL, CAL, CORE, HIP) oder Liftosaur-Muskeln? [F-70]
 
 ### C. Equipment und Last
 
@@ -75,14 +71,14 @@ Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere j
 | Feld | Beispiel | Wofür |
 |---|---|---|
 | Quelle | Liftosaur-Import (mit Liftosaur-ID) / Standardbibliothek / eigene | Abgleich, Import (E-023) |
-| Geändert-Markierung je Feld | „Synergisten angepasst“ | Zurück auf Standard möglich |
+| Geändert-Markierung je Feld | „Nebenmuster-Faktor angepasst“ | Zurück auf Standard möglich |
 | Evidenz der Zuordnung | Praxis-Evidenz | E-006 |
 | Vollständigkeit | 85 % | zeigt, wie gut der Generator mit der Übung rechnen kann |
 
 ### Anpassen
 
 - **Jedes Feld ist anpassbar.** Geänderte Felder sind markiert und lassen sich auf den Standard zurücksetzen [Annahme].
-- **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster, Faktoren, Muskeln). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
+- **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster, Faktoren). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
 
 ## Referenzwerte („1RM oder vergleichbare Werte“)
 
@@ -136,8 +132,7 @@ Zwei Richtungen, wie im ATP:
 
 - **Varianten sauber trennen [E-028]:** Festgelegt – jede Variante ist eine eigene Übung (z. B. „Single Arm KB Swing“ und „KB Swing“).
 - _Ursprünglicher Hinweis:_ Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
-- **Steckbrief-Aufwand (ehrlich):** 80–120 Übungen mit über 25 Feldern sind viel Pflege. Gegenmittel [Annahme]: (1) wenige Pflichtfelder (Name, Modalität, Hauptmuster, Messart, Equipment, Zeit je Wdh), alles andere mit Standardwerten; (2) **Vererbung**: Varianten erben von der Basisübung und überschreiben nur, was abweicht (Single Arm KB Swing erbt von KB Swing, ändert unilateral und Referenzwerte); (3) Startbibliothek wird von Claude vorbefüllt, Tobi prüft nur.
-- **Zwei Muskel-Welten:** Der ATP plant H-Muskelgruppen je Muster (12 Gruppen), Liftosaur Zielmuskeln/Synergisten je Übung (feiner). Beides parallel zu pflegen wäre doppelt. Empfehlung: im Steckbrief die **ATP-Gruppen** (E-004, passt zum Protokoll), Liftosaur-Muskeln beim Import über eine einmalige Zuordnungstabelle umrechnen [F-70].
-- **Muster und Muskeln widersprechen sich nicht:** Das Hauptmuster schlägt Zielmuskeln vor (ATP-Tabelle Muster → Muskelgruppen); man passt nur Abweichungen an.
+- **Steckbrief-Aufwand (ehrlich):** 80–120 Übungen mit über 25 Feldern sind viel Pflege. Gegenmittel [Annahme]: (1) wenige Pflichtfelder (Name, Modalität, Hauptmuster, Messart, Equipment, Zeit je Wdh), alles andere mit Standardwerten; (2) **Vererbung**: Varianten erben von der Basisübung und überschreiben nur, was abweicht (Single Arm KB Swing erbt von KB Swing, ändert unilateral und Referenzwerte); (3) Claude befüllt alle Steckbriefe, Tobi prüft nur [E-048].
+- **Nur Muster, keine Muskeln [E-048]:** Das hält Steckbrief und Protokoll schlank. Preis: Eine Aussage wie „Schultern diese Woche stark belastet“ gibt es nur indirekt über Push-V-Wdh und die CT-Region SHO.
 - **Referenzwerte sind der Engpass.** Ohne gepflegte Werte rechnet die Ziel-RPE ins Leere. Deshalb: Tests als eigene Einheiten planbar machen (ATP-Mikrozyklus „Test“) und Werte aus Workouts ableiten.
 - **Personenbezogen:** Referenzwerte sind persönliche Leistungsdaten → nur lokal/in der App, nicht ins öffentliche Repo (E-007).

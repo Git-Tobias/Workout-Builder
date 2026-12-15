@@ -39,8 +39,8 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |
 |---|---|---|
-| FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (MC-Muster nach [13](13-bewegungsmuster.md), Muskelgruppen, CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
-| FA-87 | Übungs-Steckbrief nach [12](12-bewegungsbibliothek.md#übungs-steckbrief-e-047): Haupt-/Nebenmuster, Zielmuskeln/Synergisten mit Faktor, Standard-Rundung, wählbares Equipment je Ort, Referenzwerte, Dosierungs-Standards; jedes Feld anpassbar, zurücksetzbar, Varianten erben von der Basisübung | M [E-047] |
+| FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (MC-Muster nach [13](13-bewegungsmuster.md), CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
+| FA-87 | Übungs-Steckbrief nach [12](12-bewegungsbibliothek.md#übungs-steckbrief-e-047): Haupt-/Nebenmuster mit Faktor (keine Muskeln, E-048), Standard-Rundung, wählbares Equipment je Ort, Referenzwerte, Dosierungs-Standards; jedes Feld anpassbar, zurücksetzbar, Varianten erben von der Basisübung; Claude befüllt, Tobi prüft | M [E-047, E-048] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Trainingsorte mit eigener Ausstattung (z. B. Studio, zu Hause, Reise); Geräte mit Last-Setup (Scheiben, feste Gewichte mit Anzahl, Block, Bänder) und MetCon-Geräte (Ergometer, Box, Rig …) nach [14](14-ausstattung.md) | M [E-035] |
 | FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Generator filtert nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
@@ -50,7 +50,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-76 | Einschub „alle X Minuten“ (X einstellbar): feste Übung mit festen Wdh, Hauptuhr läuft weiter, Vorwarnung, Rückkehr an die unterbrochene Stelle, Wdh zählen ins Protokoll | M [E-042] |
 | FA-73 | Gesamte Workout-Dauer und Formatzeit (z. B. AMRAP-Zeit) im App-Kalender anzeigen und an Intervals.icu schreiben; nach dem Workout Runden + Wdh bzw. Zeit und Notizen eintragen | M [E-040] |
 | FA-66 | Unilateral/bilateral-Regler je Übung; Seitenlogik im Timer (nacheinander, abwechselnd, eine Seite, Wechsel je Runde; Wdh oder Zeit je Seite; Seitenansage) | M [E-028] |
-| FA-64 | Nebenmuster-/Synergisten-Faktor je Übung einstellbar, Standardwert 0,5 in den Einstellungen | M [E-025] |
+| FA-64 | Nebenmuster-Faktor je Übung einstellbar, Standardwert 0,5 in den Einstellungen | M [E-025] |
 | FA-65 | Synchronisation zwischen den Geräten über ein privates GitHub-Daten-Repo (Kalender, Bibliothek, Referenzwerte, Protokoll), offline zuerst | M [E-029] |
 | FA-67 | Web-App über GitHub Pages bereitstellen | M [E-029] |
 | FA-68 | Eine Web-App für Handy und PC: am Android-Handy installierbar (PWA, Startbildschirm, Vollbild), am PC im Browser; Layout passt sich dem Gerät an | M [E-030] |
@@ -95,8 +95,8 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 |---|---|---|
 | FA-50 | Ergebnis speichern (Zeit, Runden+Reps, Last, Rx/Scaled, RPE, Notiz) | M |
 | FA-54 | Eigener MC-Kalender (Tag/Woche/Monat) mit Status geplant/durchgeführt/ausgelassen/verschoben und ATP-Wochenkopf | M [E-010] |
-| FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist; Kernkennzahlen Wdh und Sätze je Muster, Session-Load (RPE × min), Brutto-Zeit (E-013); zusätzlich je Muskelgruppe (direkt/indirekt 0,5), CT-Region inkl. Sprungkontakten; Tonnage nur Anzeige | M [E-010, E-013] |
-| FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muskelgruppen/CT-Regionen | M [E-010] |
+| FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist; Kernkennzahlen Wdh und Sätze je Muster, Session-Load (RPE × min), Brutto-Zeit (E-013); zusätzlich je CT-Region inkl. Sprungkontakten (keine Muskelgruppen, E-048); Tonnage nur Anzeige | M [E-010, E-013] |
+| FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muster/CT-Regionen | M [E-010, E-048] |
 | FA-57 | Generator nutzt das Belastungsprotokoll zur Steuerung der nächsten MC-Workouts (siehe [11](11-belastung-und-kalender.md)) | M [E-010] |
 | FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] |
 | FA-51 | Verlauf und Statistik (Zonen, Formate, Volumen) – siehe FA-56 | S |

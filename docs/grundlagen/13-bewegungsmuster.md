@@ -32,7 +32,7 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
 
 ## Zählregeln [E-025]
 
-- Eine Übung kann **mehrere Muster** treffen. **Hauptmuster = 1, Nebenmuster mit Faktor.** Der Faktor ist **je Übung einstellbar**; ist keiner gesetzt, gilt der **Standardwert aus den Einstellungen: 0,5** (wie im ATP). Dasselbe gilt für Synergisten (indirekte Muskelgruppen). Beispiele (Vorschläge, je Übung änderbar):
+- Eine Übung kann **mehrere Muster** treffen. **Hauptmuster = 1, Nebenmuster mit Faktor.** Der Faktor ist **je Übung einstellbar**; ist keiner gesetzt, gilt der **Standardwert aus den Einstellungen: 0,5** (wie im ATP). (Muskelgruppen und Synergisten gibt es nicht, E-048.) Beispiele (Vorschläge, je Übung änderbar):
   - Thruster: Squat 1 · Push V 1 (beide Phasen gleichwertig)
   - Wall Ball: Squat 1 · Push V 0,5
   - Burpee: Push H 1 · Jump 1 · (Squat 0,5?)
@@ -51,7 +51,7 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
 Ein Bewegungsmuster passt für Ergometer nicht gut: Es gibt keine sinnvollen „Wdh je Muster“ (Ruderschläge sind keine Sätze), und die Belastung ist vor allem metabolisch. Trotzdem belasten sie lokal Strukturen, die für die Steuerung zählen. **Empfehlung:**
 
 1. **Eigene Kategorie „Mono“** (monostrukturell, zyklisch) neben den neun Mustern – mit den Untertypen **Row, Bike (AirBike, BikeErg), Ski**. Gezählt in **Minuten, Kalorien, Metern** und in die Session-Load einbezogen. Passt zum ATP, wo Row/AirBike eigene Sportarten ohne MC-Gruppe sind.
-2. **Lokale Belastung über Muskelgruppen und CT-Regionen**, nicht über Muster:
+2. **Lokale Belastung über CT-Regionen** (Muskelgruppen entfallen, E-048); die Spalte „Hauptsächlich belastet“ dient nur der Erklärung:
 
 | Gerät | Hauptsächlich belastet | CT-Regionen | Hinweis für die Steuerung |
 |---|---|---|---|
@@ -77,9 +77,9 @@ Beide belasten aber **Achillessehne, Wade, Schienbein** (CT-Regionen ACH, TIB) �
 - **Muster getrennt**, damit ein WOD mit 400 m Laufen nicht wie 100 Box Jumps zählt.
 - **Gemeinsame Kennzahl „Bodenkontakte“** je Woche (Jump-Kontakte + geschätzte Laufschritte, ggf. gewichtet) für Achillessehne/Wade – zusammen mit Run/Ruck aus Intervals.icu.
 
-## Muster → Muskelgruppen
+## Muster → Muskelgruppen – entfällt [E-048]
 
-Die ATP-Matrix (`tbl_MusterMuskel`) ist auf die S/H-Muster (SQ, DL, …) ausgelegt. Für die neun MC-Muster brauchen wir eine eigene Matrix (direkt 1 / indirekt 0,5), z. B. Squat → QD, GL, HIP direkt; CORE indirekt. Entwurf folgt mit der Bibliothek [Annahme].
+Die App arbeitet nur mit Musterkategorien. Eine Matrix Muster → Muskelgruppen wird nicht gebraucht (früherer Entwurf verworfen).
 
 ## Kritik und offene Punkte
 

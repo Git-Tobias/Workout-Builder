@@ -12,7 +12,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 | **Tageskontext** | Verfügbare Zeit, Ort/Equipment-Profil, Tagesform (Monitoring aus dem ATP: Schlaf 1–5, Stress 1–3, Energiebilanz −2…+2), Beschwerden, allein/Partner, Morgen- oder Abendeinheit |
 | **Sportartübergreifende Belastung** | Laufumfang, R-Kontakte, Ruck, harte Ausdauer-Einheiten der Woche (für Achillessehne, Hinge-Ermüdung usw.) |
 | **Athletenprofil** | Körpergewicht, 1RMs, Benchmark-Ergebnisse, Skill-Level je Übung (kann ich / mit Hilfe / noch nicht) |
-| **Historie / Belastungsprotokoll** | Belastung der letzten Tage und Wochen je MC-Gruppe, Muster, Muskelgruppe, CT-Region; Ergebnisse, RPE, Session-Load (siehe [11](11-belastung-und-kalender.md), E-010) |
+| **Historie / Belastungsprotokoll** | Belastung der letzten Tage und Wochen je Muster und CT-Region (keine Muskelgruppen, E-048); Ergebnisse, RPE, Session-Load (siehe [11](11-belastung-und-kalender.md), E-010) |
 | **Referenzwerte je Übung** | 1RM/xRM, Max-Wdh unbroken, Max-Haltezeit, Pace – mit Datum und Quelle (siehe [12](12-bewegungsbibliothek.md), E-018) |
 | **Beispiel-Workouts** | Goldstandard und Testfälle: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes [E-036, [Beispiele](../referenzen/beispiel-workouts.md)] |
 | **Bewegungsbibliothek** | Übungen mit Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling-Varianten, Zeit pro Wiederholung |
