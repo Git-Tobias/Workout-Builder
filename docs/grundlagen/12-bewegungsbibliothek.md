@@ -65,7 +65,7 @@ Beispiel durchgehend: **KB Swing**.
 
 ### E. Referenzwerte und Arbeitsgewichte
 
-- **Drei Arbeitsgewichte** (Schwer 3–6, Mittel 6–10, Leicht 10+) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070) [E-070].
+- **Vier Arbeitsgewichte** (3–6, 7–12, 13–19, 20+ Wdh) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070-e-071) [E-070, E-071].
 - **Varianten Scaled / Rx / Rx+** je Übung, siehe [15](15-workout-editor-und-bibliothek.md#varianten-scaled--rx--rx-e-066) [E-066].
 
 Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere je Übung. Beispiel: Max-Wdh unbroken @ 24 kg, 32 kg.
@@ -102,29 +102,29 @@ Typische Referenzwerte je Messart:
 
 Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …), Wert, Datum, Quelle** (getestet / aus xRM geschätzt / aus Workout gelernt / aus Liftosaur importiert) und optional Notiz. Ältere Werte werden als „veraltet“ markiert (z. B. > 12 Wochen) [Annahme, F-50].
 
-## Arbeitsgewichte je Übung [E-070]
+## Arbeitsgewichte je Übung [E-070, E-071]
 
-**Festgelegt:** Jede Übung mit Gewicht hat **drei Arbeitsgewichte**, eines je Wiederholungsbereich. Sie werden mit dem Fortschritt hochgesetzt. So lässt sich jede Übung je nach Plan in jedem Bereich trainieren, und nach dem Workout bietet die App je nach Bewertung der Übung eine Steigerung an.
+**Festgelegt:** Jede Übung mit Gewicht hat **vier Arbeitsgewichte**, eines je Wiederholungsbereich (E-071 ersetzt die drei Bereiche aus E-070). Sie werden mit dem Fortschritt hochgesetzt. So lässt sich jede Übung je nach Plan in jedem Bereich trainieren und das passende Gewicht auswählen; nach dem Workout bietet die App je nach Bewertung der Übung eine Steigerung an.
 
-| Bereich | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Beispiel Front Squat (Langhantel) |
+| Bereich (Name vorläufig, F-87) | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Startwert aus 1RM [Annahme] |
 |---|---|---|---|
-| **Schwer** | 3–6 | Laststufe hoch | 1RM-nah, Rundung 2,5 kg |
-| **Mittel** | 6–10 | Laststufe mittel | … |
-| **Leicht** | 10+ | Laststufe leicht | … |
+| **Schwer** | 3–6 | Laststufe hoch | ≈ 5RM mit etwas Reserve |
+| **Mittel** | 7–12 | Laststufe mittel | ≈ 10RM mit Reserve |
+| **Leicht** | 13–19 | Laststufe leicht | ≈ 15RM mit Reserve |
+| **Sehr leicht** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
 
 _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
-**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Mittel). Man kann es je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt.
-
-**Grenzen [F-84]:** 6 und 10 liegen in zwei Bereichen. Vorschlag: 3–5 = Schwer, 6–9 = Mittel, 10+ = Leicht (6 und 10 gehören jeweils zum leichteren Bereich).
+**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Mittel, 15 Wdh → Leicht). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
 
 **Steigern nach dem Workout:**
-- Für jede Übung mit Gewicht fragt die App nach dem Workout, ob das Arbeitsgewicht dieses Bereichs steigen soll. Grundlage ist die **Bewertung der Übung** [F-85]. Vorschlag: Ist-RPE je Übung (E-022) **mindestens 2 unter der Ziel-RPE**, oder „zu leicht“ getippt → Steigerung anbieten. Liegt sie **2 oder mehr darüber**, Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch.
+- Nach dem Workout gibt Tobi **je Übung per Regler oder Auswahl** an, ob sie **zu leicht, passend oder zu schwer** war [E-072]. „Zu leicht“ → die App bietet an, das Arbeitsgewicht dieses Bereichs zu steigern; „zu schwer“ → Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch. Die genaue Skala (z. B. fünf Stufen von „viel zu leicht“ bis „viel zu schwer“) und das Zusammenspiel mit der Ist-RPE (E-022) werden später genauer ausgearbeitet [Annahme: ein Regler für beides].
 - **Schrittweite:** Bei frei ladbaren Geräten (Langhantel mit Scheiben) **+2,5 kg** bzw. die Standard-Rundung der Übung. Bei festen Gewichten (KB, DB, Wall Ball) das **nächsthöhere vorhandene Gewicht** laut Ausstattung (z. B. KB 24 → 28 → 32 kg, E-035).
 - **Doppelprogression als Alternative [Annahme]:** Wie in Liftosaur (`dp`) kann man erst die Wdh im Bereich steigern (z. B. 6 → 9) und erst am oberen Ende das Gewicht. Wahl je Übung.
 - Verlauf: Jede Änderung eines Arbeitsgewichts wird mit Datum gespeichert, alte Durchführungen behalten ihre damaligen Lasten.
 
-**Startwerte [F-86]:** Vorschlag: Die App schlägt die drei Arbeitsgewichte aus vorhandenen Referenzwerten vor (1RM aus Liftosaur über die Nuzzo-Tabelle, z. B. Schwer ≈ 5RM, Mittel ≈ 8RM, Leicht ≈ 12RM, jeweils mit etwas Reserve) und rundet auf die Ausstattung. Tobi bestätigt oder ändert. Ohne Referenzwert trägt er sie selbst ein.
+**Startwerte [E-073]:** Die App schlägt die vier Arbeitsgewichte aus dem **1RM** der Übung vor (über die Nuzzo-Tabelle, siehe Tabelle oben) und rundet auf die Ausstattung. Tobi bestätigt oder ändert. Das 1RM aus Liftosaur wird **höchstens einmal** zum Start übernommen; danach pflegt die App ihre Werte selbst, denn die **eigene Bibliothek ist ein Herzstück der App**. Ohne 1RM trägt Tobi die Gewichte selbst ein.
+- **Ehrlich:** Für hohe Wdh-Zahlen ist die Umrechnung aus dem 1RM unsicher (Nuzzo-Daten werden über ca. 15 Wdh dünn). Die Startwerte für „Leicht“ und vor allem „Sehr leicht“ sind deshalb nur grobe Schätzungen, die nach den ersten Workouts über die Bewertung angepasst werden.
 
 **Kritik und Grenzen (ehrlich):**
 - **Ort mit anderen Gewichten:** Ist das Arbeitsgewicht am gewählten Ort nicht vorhanden (zu Hause nur 16, 24, 32 kg), rundet die App auf das nächste vorhandene Gewicht und zeigt die Abweichung. Arbeitsgewichte gelten je Übung, nicht je Ort.
