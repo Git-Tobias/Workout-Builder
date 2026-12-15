@@ -77,6 +77,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-071 | 15.12.2026 | **Vier Arbeitsgewicht-Bereiche:** Jede Übung mit Gewicht bekommt vier Arbeitsgewichte für 3–6, 7–12, 13–19 und 20+ Wdh, aus denen man das jeweilige auswählen kann. **Ersetzt** die drei Bereiche aus E-070. Beantwortet F-84; Namen offen in F-87. | Tobi im Projekt-Chat | gültig |
 | E-072 | 15.12.2026 | **Bewertung je Übung nach dem Workout:** Je Übung gibt Tobi per Regler oder Auswahlmenü an, ob sie zu leicht war, passte oder zu schwer war; daraus bietet die App Steigern oder Senken an. Details werden später genauer ausgearbeitet. Beantwortet F-85. | Tobi im Projekt-Chat | gültig |
 | E-073 | 15.12.2026 | **Startwerte aus dem 1RM, Bibliothek als Herzstück:** Die Startwerte der Arbeitsgewichte werden aus dem 1RM vorgeschlagen. Das 1RM aus Liftosaur wird höchstens einmal übernommen, denn die App arbeitet individuell mit ihrer eigenen großen, effizienten und durchdachten Bibliothek zur Kategorisierung und Auswahl der Übungen; die Bibliothek ist eines der Herzstücke der App. Schränkt den 1RM-Import aus E-023 auf einmalig ein. Beantwortet F-86. | Tobi im Projekt-Chat | gültig |
+| E-074 | 15.12.2026 | **Namen der Arbeitsgewicht-Bereiche:** Heavy (3–6 Wdh) · Moderate (7–12) · Light (13–19) · Volume (20+), CrossFit-übliche Lastbegriffe, englisch wie die Übungsnamen. Beantwortet F-87. | Tobi per Entscheidungskarte | gültig |
 
 ## Vorlage für neue Einträge
 
