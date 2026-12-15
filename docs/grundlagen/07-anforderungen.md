@@ -42,7 +42,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
 | FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S |
 | FA-105 | „Was passt heute?“: gespeicherte Workouts nach Ort, Zeit, offenen Mustern und Bewertung sortieren, nicht machbare ausgrauen (kein Zufall, nichts Neues) | S [E-063] |
-| FA-106 | **Schnelleingabe als Text** in Tobis Schreibweise („AMRAP 20: 15x KB Swing w/ 32kg …“) einfügen oder tippen, App baut Module und Übungen; Export als Text | K → S vorgeschlagen [F-80] |
+| FA-106 | **Schnelleingabe als Text** in Tobis Schreibweise („AMRAP 20: 15x KB Swing w/ 32kg …“) einfügen oder tippen, App baut Module und Übungen mit Vorschau zur Korrektur; Export als Text | S [E-067] |
 | FA-107 | **Übung im Fokus** bei zeitgesteuerten Modulen: aktuelle Übung wechselt automatisch mit dem Intervall, Fokus-Karte mit allen vorhandenen Variablen (Dosierung/Ziel, Last und Gerät, Ziel-RPE, Seite, Hinweise, Stand); in der Pause Vorschau der nächsten Übung; Zuordnung Intervall → Übung reihum/blockweise/eigene Reihenfolge | M [E-054] |
 | FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] |
 | FA-109 | In selbstgesteuerten Modulen (AMRAP, For Time, EXMOM-Runde) Fokus per Tippen/Taste freiwillig zur nächsten Übung weiterschalten; ganze Runde bleibt sichtbar | M [E-055] |
@@ -57,9 +57,11 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-118 | **Filter frei kombinieren und als Filterprofile speichern** (Name; Muster, Ort/Equipment, Dauer/Zeitfenster, Timer-Art, Bewertung, Tags …); wirken auf Übungen und gespeicherte Workouts, jedes Feld dort, wo es Sinn ergibt; verwalten (umbenennen, duplizieren, löschen, Standard wählen) | M [E-064] |
 | FA-119 | Neues Workout aus einem Filterprofil starten: Bibliothek vorgefiltert, Profilwerte als Zielwerte in der Live-Bilanz | S [E-064] |
 | FA-120 | **Wertungsart je Modul** mit Standard nach Timer (AMRAP Runden+Wdh, For Time Zeit/Wdh beim Cap, EMOM geschafft je Runde, Intervalle Wdh je Intervall, Last, keine Wertung); Ergebnis, Bestergebnis und Verlauf je Modul | M [Annahme, Vergleich] |
-| FA-121 | **Rx / Scaled je Übung** im Editor: optionale leichtere Variante (Last, Wdh oder Ersatzübung), im Timer umschaltbar, Ergebnis merkt Rx/Scaled | S [F-79] |
-| FA-122 | **„Nächstes Mal“-Vorschlag** nach Bewertung „zu leicht/zu hart“ oder Bestergebnis (z. B. +4 kg, +1 Runde); nur Vorschlag, Tobi entscheidet | S [F-81] |
+| FA-121 | **Varianten Scaled / Rx / Rx+ je Übung** (leichter und schwerer): Last, Wdh/Zeit, Höhe/Distanz, Ersatzübung, Hinweis – alles individuell einstellbar; Standards im Steckbrief, je Workout änderbar, im Timer umschaltbar; Stufe je Übung im Ergebnis, Bestergebnisse je Stufe | M [E-066] |
+| FA-122 | **„Nächstes Mal“-Vorschlag** nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde); nur Vorschlag, Tobi entscheidet; Details folgen | S [E-068] |
 | FA-123 | **Programme/Wochenvorlagen:** mehrere gespeicherte Workouts als Woche zusammenfassen und gemeinsam einplanen | K [F-82] |
+| FA-124 | **Drei Arbeitsgewichte je Übung mit Gewicht** (Schwer 3–6, Mittel 6–10, Leicht 10+ Wdh), mit Verlauf; im Editor automatisch passend zur Wdh-Zahl gewählt, je Workout überschreibbar; Startwerte aus Referenzwerten vorschlagen | M [E-070, F-84, F-86] |
+| FA-125 | **Steigern nach dem Workout:** je Übung je nach Bewertung (Vorschlag Ist-RPE vs. Ziel-RPE) Steigerung oder Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression | M [E-070, F-85] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |
