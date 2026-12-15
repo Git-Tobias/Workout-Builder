@@ -89,7 +89,7 @@ Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3
 2. **Aktuelle Übung** mit Wiederholungen, Last und **Ziel-RPE**, z. B. „15 Wall Balls · 9 kg · 3 m · @7“ [E-017].
 3. **Runde x / y** bzw. Intervall x / y.
 4. **Nächste Übung** (kleiner).
-5. Standard/Scaling-Hinweis auf Wunsch einblendbar.
+5. **Hinweise klein unter der Übung [E-049]:** der dauerhafte Hinweis aus dem Steckbrief und die **Notiz nur für dieses Workout** (z. B. „heute Fokus auf Lockout“), deutlich unterscheidbar; Standard/Scaling-Hinweis auf Wunsch einblendbar.
 6. Fortschrittsbalken für Segment und gesamtes Workout.
 7. Bei einseitigen Übungen: **Seite** („LINKS“ / „RECHTS“) [E-028].
 
@@ -111,6 +111,18 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
+
+## Dosierung je Übung im Workout [E-049]
+
+| Dosierungsart | Anzeige im Timer | Ergebnis |
+|---|---|---|
+| **Wdh** (fester Wert) | „15 KB Swing“ | Soll = Ist, außer man trägt Abweichung ein |
+| **Sekunden** (Zeit je Übung, auch je Seite, E-028) | „40 s Plank“ mit eigenem Countdown | Zeit |
+| Kalorien / Meter (Ergometer, Gait) | „20 cal Airbike“ | Wert |
+| **Max Reps** (je Übung, z. B. im AMRAP oder in Intervallen wie „Max Burpees in 40 s“) | „MAX Burpees“ | Wdh werden **eingetragen** (Tippen/Zählen oder nach dem Workout) |
+
+- **Max Reps und Planung [Annahme]:** Für Soll-Muster-Zahlen, Dauer-Schätzung und Session-Load schätzt die App die Wdh aus Referenzwert und Verlauf (z. B. „ca. 18“). Die Ziel-RPE ist bei Max Reps per Definition @10; die App zeigt das an, damit Max-Übungen bewusst eingesetzt werden.
+- **Eingabe der Ist-Wdh:** Nach dem Workout fragt die App bei jeder Max-Übung nach den geschafften Wdh (je Runde oder gesamt), vorausgefüllt mit der Schätzung.
 
 ## Erweiterungen aus der Timer-Recherche [E-044, E-045]
 
