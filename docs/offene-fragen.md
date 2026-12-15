@@ -32,9 +32,9 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | teilweise: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
 | **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | beantwortet: ja, über Referenzwerte je Übung und Ziel-RPE (E-017, E-018) |
 | F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | beantwortet: Ausstattung wie in Liftosaur, Tobi trägt sie in der App ein (E-035, [14](grundlagen/14-ausstattung.md)) |
-| F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | offen |
+| F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | teilweise: Benchmarks und Heroes sind Maßstab für den Generator (E-036); als wählbare Vorlagen in der App [Annahme: ja] |
 | F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | offen |
-| F-28 | Kannst du 10–20 WODs nennen, die du richtig gut findest – und ein paar, die du schlecht findest, mit Begründung? | Goldstandard zum Testen des Generators | offen |
+| F-28 | Kannst du 10–20 WODs nennen, die du richtig gut findest – und ein paar, die du schlecht findest, mit Begründung? | Goldstandard zum Testen des Generators | beantwortet: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036); schlechte Beispiele noch offen |
 
 ## D – Begleitung im Training
 
@@ -97,3 +97,6 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-62 | (Für Phase 2, technisch) Erlauben Intervals.icu und Liftosaur API-Zugriffe direkt aus dem Browser (CORS)? Falls nein: kleiner Vermittler (Serverless); eine native App ist seit E-030 nur noch letzter Ausweg. | Machbarkeit der reinen Pages-App | offen |
 | F-63 | Wenn nach dem Anlegen einer eigenen Aktivität (E-032) doch noch eine Uhr-Aktivität in Intervals.icu auftaucht: Soll die App die Infos dorthin verschieben und ihre eigene Aktivität löschen (nach Rückfrage)? | Keine Doppel-Aktivitäten, saubere Belastung in Intervals | beantwortet: ja, nach Rückfrage (E-034) |
 | F-64 | (Für Phase 2, technisch) Liefert die Liftosaur-Schnittstelle auch Gyms und Equipment-Setups, damit die Ausstattung nur einmal gepflegt wird? | Doppelte Pflege vermeiden | offen |
+| F-65 | „7x KB Snatch (Single Arm) alternating“: 7 Wdh gesamt (abwechselnd) oder 7 je Seite? | Dosierung und Zählung (E-031) | offen |
+| F-66 | AMRAP mit Buy-in/Buy-out: Laufen Buy-in (Tabata) und Buy-out außerhalb der AMRAP-Zeit, als eigene Segmente davor und danach? | Timer-Ablauf, Brutto-Zeit | offen [Empfehlung: ja, drei Segmente] |
+| F-67 | E3MOM mit 6 Übungen: Alle Übungen als eine Runde in jedem 3-min-Fenster, Rest ist Pause? Wie viele Runden bzw. welche Gesamtzeit? | Timer, Dosierung | offen [Empfehlung: ja, Runden aus Formatzeit] |

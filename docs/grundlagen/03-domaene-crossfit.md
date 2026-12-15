@@ -105,7 +105,7 @@ Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon
 - **Benchmark-WODs** („The Girls“, „Hero WODs“, Open-Workouts) dienen als Leistungstests. Sie sind öffentlich bekannt und eignen sich als Vorlagen und Referenz für die Dosierung.
 - **Kraftwerte:** 1RM/3RM/5RM der Grundübungen.
 - **Gymnastik-Maxima:** z. B. max. Pull-ups unbroken.
-- [F-14] Ob und wie Benchmarks eingebunden werden, ist offen.
+- Benchmarks und Hero-WODs sind Maßstab für den Generator [E-036, [Beispiel-Workouts](../referenzen/beispiel-workouts.md)]. Ob sie auch als wählbare Vorlagen in die App kommen, ist noch offen [F-14].
 
 ## Glossar (Auszug, wird erweitert)
 
