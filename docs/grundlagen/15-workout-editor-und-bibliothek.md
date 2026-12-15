@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.1 – auf Wunsch von Tobi [E-053]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.2 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -58,6 +58,57 @@ Zirkel × 3, 1:00 Pause zwischen den Stationen
 ### Modul-Bibliothek [Annahme]
 
 Einzelne Module lassen sich speichern und in andere Workouts einfügen, z. B. „Tabata Airbike“ als Buy-in oder „20 cal Airbike“ als Buy-out. Beim Einfügen wird das Modul kopiert; spätere Änderungen an der gespeicherten Fassung ändern bestehende Workouts nicht.
+
+## Aufbau des Editors [E-056]
+
+Tobi will den Editor **so übersichtlich und benutzerorientiert wie möglich**: Man baut das Workout **von oben nach unten**, öffnet daneben die Bibliothek, filtert und **zieht Übungen per Drag & Drop** (oder per Auswahl) in das passende Modul. Module werden mit ihrer Logik (Timer, Runden) angelegt und die Übungen **darunter verschachtelt**. Am Ende speichert man, ruft das Workout bei Bedarf ab und führt es aus.
+
+### Grundform: ein Baum von oben nach unten
+
+```
+Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brutto 49)
+├─ ▾ BUY-IN · Tabata 20/10 × 8 · 1×                                 4:00
+│     └─ ⠿ Airbike · Max cal · @8
+├─ ▾ HAUPTTEIL · AMRAP 20:00                                       20:00
+│     ├─ ⠿ KB Swing (Russian) · 15 Wdh · 32 kg · @7
+│     ├─ ⠿ Push-up · 10 Wdh
+│     ├─ ⠿ KB Goblet Squat · 12 Wdh · 20 kg
+│     └─ ＋ Übung hinzufügen  (oder hierher ziehen)
+├─ ▸ BUY-OUT · For Time · 20 cal Airbike                            ~1:30
+└─ ＋ Modul hinzufügen  (Buy-in, Hauptteil, Zirkel, Pause, Warm-up …)
+```
+
+- **Ebene 1 = Module** (bzw. ein Zirkel, der Module umschließt, F-72). Der **Modulkopf** zeigt Rolle, Timer-Art und die Logik in einer Zeile: Runden, Zeit, Time Cap, Arbeit/Pause. Antippen öffnet die Einstellungen des Moduls.
+- **Ebene 2 = Übungen** im Modul, mit Dosierung, Last und Ziel-RPE in einer Zeile. Antippen öffnet Notiz, Seite, Fokus-Reihenfolge (E-054) und alle weiteren Felder.
+- **Zusammenklappen:** Jedes Modul lässt sich auf eine Zeile einklappen (▸/▾). So bleibt auch ein langes Workout am Handy überschaubar.
+- **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
+- **Gesamtdauer und Live-Bilanz** stehen oben bzw. daneben und aktualisieren sich bei jeder Änderung (FA-96).
+
+### Bibliothek daneben, Übungen hineinziehen
+
+| | PC / großer Bildschirm | Handy |
+|---|---|---|
+| Anordnung | links Bibliothek, Mitte Workout-Baum, rechts Live-Bilanz | Workout-Baum bildschirmfüllend; Bibliothek als Blatt von unten |
+| Hinzufügen | Übung per **Drag & Drop** an die gewünschte Stelle; Doppelklick fügt ins aktive Modul ein | **Antippen** fügt ins aktive Modul ein; „＋ Übung“ im Modul öffnet die Bibliothek gleich für dieses Modul; Ziehen am Griff ⠿ nach langem Drücken |
+| Umsortieren | Übungen und Module am Griff ⠿ ziehen, auch zwischen Modulen | dasselbe am Griff, plus „Verschieben nach …“ im Menü |
+| Filter | Muster, Meine Übungen/alle, Favoriten, Equipment am Ort, Unilateral, Suche (fehlertolerant) | dieselben Filter als Chips über der Liste |
+
+- **Klare Drop-Ziele:** Beim Ziehen leuchtet die Stelle auf, an der die Übung landet. Unpassende Ziele (z. B. Übung in ein Pause-Modul) nehmen nichts an.
+- **Auch ganze Module** lassen sich aus der Modul-Bibliothek (z. B. „Tabata Airbike“) hineinziehen, und eine Vorlage aus der Workout-Bibliothek kann der Startpunkt sein.
+
+### Damit es schnell geht [Annahme]
+
+- **Vorbelegung:** Eine neu eingefügte Übung bekommt die Standard-Dosierung aus ihrem Steckbrief (E-047) bzw. die Werte vom letzten Mal; die Last wird auf die Ausstattung am Ort gerundet.
+- **Rückgängig/Wiederholen** für jeden Schritt, auch für versehentliches Ziehen.
+- **Automatisch speichern als Entwurf**, damit nichts verloren geht. „Speichern“ macht daraus eine Vorlage in der Workout-Bibliothek.
+- **Vollständigkeits-Check:** Speichern geht immer, auch mit Lücken (Status „Entwurf“). Zum **Starten** markiert die App fehlende Werte (z. B. AMRAP ohne Zeit) und springt dorthin.
+- **Tastatur am PC:** z. B. Suche mit „/“, Einfügen mit Enter, Verschieben mit Alt+↑/↓.
+
+### Kritik
+
+- **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg.
+- **Verschachtelung begrenzen:** Modul → Übungen (plus optional Zirkel um Module) reicht für alle Beispiel-Workouts. Jede weitere Ebene macht Baum, Timer und Auswertung schwerer lesbar (F-72).
+- **Das Design kommt später (F-69).** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
 
 ## Meine Übungen [F-73]
 
