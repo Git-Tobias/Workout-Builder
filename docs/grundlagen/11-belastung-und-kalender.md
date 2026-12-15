@@ -8,6 +8,8 @@ Jedes MC-Workout wird in der App in einem **eigenen Kalender** festgehalten. Zu 
 1. die Belastung jederzeit im Überblick sichtbar ist (Woche, Mesozyklus, frei wählbarer Zeitraum) und
 2. der Generator die **nächsten MC-Workouts gezielt steuern** kann (Lücken füllen, Überlastung vermeiden, progressiv steigern).
 
+> **Seit E-053:** Der Generator ist zurückgestellt. Das Protokoll steuert nicht automatisch, sondern zeigt Tobi beim Bauen und Auswählen, was diese Woche schon gemacht und was noch offen ist ([15](15-workout-editor-und-bibliothek.md#was-klug-jetzt-heißt)). Geplante Workouts kommen als Kopie einer Vorlage aus der Workout-Bibliothek in den Kalender.
+
 ## Der Regelkreis
 
 ```

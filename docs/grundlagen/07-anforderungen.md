@@ -5,6 +5,9 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 ## Funktionale Anforderungen
 
 ### Generator
+
+_Zurückgestellt (E-053), spätere Erweiterung. FA-05 (Dauer-Schätzung) und das Ersetzen aus FA-04 gehen im Editor auf (FA-95, FA-96)._
+
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-01 | WOD aus Präferenzen erzeugen (Dauer, Format/Stimulus, Equipment, Ausschlüsse) | M |
@@ -19,6 +22,27 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-10 | Lernen aus Ergebnissen/RPE (Dauer- und Lastschätzung anpassen) | K |
 | FA-11 | Freitext-Eingabe von Wünschen (KI) | K |
 | FA-12 | Partner-/Team-WODs | K |
+
+### Workout-Editor und Workout-Bibliothek [E-053]
+
+Konzept: [15](15-workout-editor-und-bibliothek.md).
+
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-93 | Workout aus **Modulen** bauen: Modul = Rolle (Warm-up, Buy-in, Hauptteil, Buy-out, Cool-down, Pause) + eigener Timer aus dem Katalog + Übungen mit Dosierung; Module verschieben, duplizieren, löschen | M |
+| FA-94 | Module zu einem **Zirkel** gruppieren und X-mal wiederholen, Pause zwischen Stationen und Durchgängen; Ergebnis je Station und Durchgang | M [F-72] |
+| FA-95 | Übungen nach Muster aus **Meine Übungen** wählen (ganze Bibliothek per Umschalter); Ersetzen nach gleichem Muster, am Ort machbar | M [F-73] |
+| FA-96 | **Live-Bilanz** im Editor: Wdh/Sätze je Muster, Dauer und Brutto-Zeit, geschätzter Session-Load, Ausstattungs-Check je Ort, Lastrundung, Hinweise aus Trainingsregeln (nie blockierend), Abgleich mit der Woche | M [F-75] |
+| FA-97 | **Workout-Bibliothek:** Vorlagen mit Name, Beschreibung, Tags, Status (Entwurf/bereit/Archiv), Favorit; berechnetes Profil (Dauer, Muster, Equipment, machbare Orte); Suche, Filter, Sortierung | M |
+| FA-98 | Verlauf je Vorlage: Durchführungen, Ergebnisse, Bestergebnis, Bewertungen, Notizen | M |
+| FA-99 | Vorlage an einem Tag **planen** (App-Kalender + Intervals.icu) oder **sofort starten**; geplantes Workout ist eine Kopie, Änderungen nur auf Wunsch zurück in die Vorlage | M [F-76] |
+| FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout) und Zusammenfassung an der Vorlage | M [F-74] |
+| FA-101 | Beschreibungen auf drei Ebenen: Vorlage (Ziel, Pacing, Scaling), Modul, Durchführung (Notiz); dazu Hinweise je Übung (E-049) | M |
+| FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S |
+| FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
+| FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S |
+| FA-105 | „Was passt heute?“: eigene Vorlagen nach Ort, Zeit und offenen Mustern sortieren (kein Zufall, nichts Neues) | K [F-77] |
+| FA-106 | Workout als Text in Tobis Schreibweise exportieren und einfügen („15x KB Swing w/ 32kg“) | K |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |
@@ -89,7 +113,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-83 | Übergänge: Tabata-Pause nach letzter Runde wahlweise streichen; Übergangs-Countdown zwischen Teilen einstellbar | S [E-044, E-045] |
 | FA-84 | Automatisch speichern, auch Zwischenstände während des Workouts; nichts geht durch Zurück oder App-Wechsel verloren | M [E-044, E-045] |
 | FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, E-045] |
-| FA-46 | Manuell eingegebene WODs abspielen (unabhängig vom Generator) | M |
+| FA-46 | Selbst gebaute Workouts abspielen (seit E-053 der Normalfall, siehe FA-93 ff.) | M |
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
 | FA-48 | ~~Pulsgurt per Bluetooth~~ – entfällt (E-026) | – |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] |
@@ -102,7 +126,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-54 | Eigener MC-Kalender (Tag/Woche/Monat) mit Status geplant/durchgeführt/ausgelassen/verschoben und ATP-Wochenkopf | M [E-010] |
 | FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist; Kernkennzahlen Wdh und Sätze je Muster, Session-Load (RPE × min), Brutto-Zeit (E-013); zusätzlich je CT-Region inkl. Sprungkontakten (keine Muskelgruppen, E-048); Tonnage nur Anzeige | M [E-010, E-013] |
 | FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muster/CT-Regionen | M [E-010, E-048] |
-| FA-57 | Generator nutzt das Belastungsprotokoll zur Steuerung der nächsten MC-Workouts (siehe [11](11-belastung-und-kalender.md)) | M [E-010] |
+| FA-57 | Belastungsprotokoll beim Bauen und Auswählen anzeigen (gemacht/offen je Muster); automatische Steuerung durch den Generator zurückgestellt (siehe [11](11-belastung-und-kalender.md)) | M [E-010, E-053] |
 | FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] |
 | FA-51 | Verlauf und Statistik (Zonen, Formate, Volumen) – siehe FA-56 | S |
 | FA-52 | Fortschritt bei Benchmarks und 1RMs | S |
@@ -112,13 +136,13 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 
 | ID | Anforderung | Prio |
 |---|---|---|
-| NFA-01 | **Offline:** Generator und Timer funktionieren ohne Internet | M [F-21] |
+| NFA-01 | **Offline:** Editor, Bibliothek und Timer funktionieren ohne Internet | M [F-21] |
 | NFA-02 | **Timer-Genauigkeit:** Abweichung < 0,1 s über 60 min; läuft bei Bildschirmsperre/Hintergrund korrekt weiter (im Browser: Zeit aus Zeitstempeln berechnen, nicht aus gezählten Ticks; Bildschirm per Wake Lock anlassen) | M [E-030] |
 | NFA-03 | **Lesbarkeit:** Kernwerte aus 3 m lesbar; hoher Kontrast; dunkles Design | M |
 | NFA-04 | **Bedienbarkeit im Training:** Tipp-Ziele ≥ 1/4 Bildschirm für Hauptaktionen | M |
-| NFA-05 | **Geschwindigkeit:** WOD-Vorschlag in < 2 s | M |
+| NFA-05 | **Geschwindigkeit:** Live-Bilanz im Editor aktualisiert sich ohne spürbare Verzögerung; Bibliothek filtert sofort | M [E-053] |
 | NFA-06 | **Datenschutz:** Daten primär lokal; Gesundheitsdaten (Beschwerden, Gewicht) nur mit Zustimmung und DSGVO-konform, falls Cloud | M |
-| NFA-07 | **Nachvollziehbarkeit:** Generator-Ergebnis reproduzierbar (gleiche Eingabe + Seed → gleiches WOD) und testbar | M |
+| NFA-07 | **Nachvollziehbarkeit:** Berechnungen (Muster-Zahlen, Dauer, Lasten, Session-Load) reproduzierbar und testbar; für einen späteren Generator zusätzlich gleiche Eingabe + Seed → gleiches WOD | M |
 | NFA-08 | **Sprache:** Deutsche Oberfläche, Übungsnamen englisch (CrossFit-üblich); vorbereitet für weitere Sprachen | S [F-25] |
 | NFA-09 | **Einheiten:** kg/lb, m/ft umschaltbar | S |
 | NFA-10 | **Barrierefreiheit:** Farbe nie einziges Signal; Screenreader-Grundunterstützung | S |

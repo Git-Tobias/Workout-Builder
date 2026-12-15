@@ -4,6 +4,8 @@ _Status: Entwurf v0.3 – alles mit [Annahme] ist noch nicht bestätigt._
 
 > **Neu durch den ATP-Kontext:** Tobi trainiert **hybrid** (Ausdauer in sechs Sportarten plus Kraft und MetCon, 10–14 h/Woche). Der ATP liefert Wochenziele; der Workout Builder soll daraus konkrete Einheiten machen. **Entschieden [E-009]:** Der Workout Builder ist ein **MetCon-Builder**. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
 
+> **Änderung [E-053]:** Vorerst baut Tobi seine Workouts **selbst** aus Modulen mit eigenen Timern und legt sie in einer Workout-Bibliothek ab; die App rechnet, prüft und begleitet ([15](15-workout-editor-und-bibliothek.md)). Automatisch erzeugte Workouts sind zurückgestellt. Vision, Stufenleiter und Ziele unten beziehen sich zum Teil noch auf den Generator.
+
 ## Vision (Arbeitsfassung)
 
 > Der Workout Builder plant mit dir das richtige Workout für **heute** – passend zu deinem Trainingsplan, deinen Zielen, deiner Ausrüstung und deiner Tagesform – und führt dich dann so durch das Training, dass du nur noch trainieren musst.

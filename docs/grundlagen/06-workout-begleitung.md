@@ -11,6 +11,8 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 - einen **Inhalt** (Übung(en) mit Variablen, Anzeige-Text),
 - optional **Wiederholung** (Runden, steigende Reps wie bei Death By/Ladder).
 
+**Module [E-053]:** In Editor und Oberfläche heißen diese Bausteine **Module**; jedes Modul hat einen eigenen Timer aus dem Katalog unten, Module lassen sich zu Zirkeln gruppieren und wiederholen. Konzept: [15](15-workout-editor-und-bibliothek.md#module).
+
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
 **Buy-in und Buy-out [E-040]:** Buy-in und Buy-out sind **eigene Segmente vor und nach** dem Hauptteil und werden vollständig durchlaufen. Beispiel aus Tobis Workouts: Buy-in (Tabata Airbike, eigener 20/10-Timer) → AMRAP 20 min (nur die Runden) → Buy-out (20 cal Airbike, For Time). Die AMRAP-Uhr startet erst nach dem Buy-in und gilt nur für die Runden.
