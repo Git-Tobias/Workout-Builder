@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.3 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -40,20 +40,20 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 
 **Tobis Beispiel als Module:** Buy-in (Tabata, Airbike) → Hauptteil (AMRAP 20, fünf KB- und Gymnastics-Übungen) → Buy-out (For Time, 20 cal Airbike). Genau das ist heute schon die „eigene Sequenz“ aus 06; die Module machen sie zum Normalfall.
 
-### Zirkel: Module gruppieren und wiederholen [F-72]
+### Eine Ebene: Module mit Runden untereinander [E-062]
 
-„AMRAPs in einem Zirkel“ verstehe ich so [Annahme]: Mehrere Module bilden eine **Gruppe**, die X-mal durchlaufen wird, mit Pause dazwischen.
+**Eine Verschachtelungsebene reicht:** Modul → Übungen. Wiederholt wird über die **Rundenzahl im Modul** (Tobi sagt dazu auch „Block“). Wer zwei unterschiedliche Teile will, legt zwei sich wiederholende Module untereinander, jedes mit eigenem Titel, eigener Rundenzahl und eigenen Übungen. Abgespielt wird alles **von oben nach unten**.
 
 ```
-Zirkel × 3, 1:00 Pause zwischen den Stationen
- ├─ Station A: AMRAP 4 (KB Swing, Push-up, Air Squat)
- ├─ Pause 1:00
- ├─ Station B: AMRAP 4 (Row, Sit-up)
- └─ Pause 1:00
+Workout
+├─ Teil A · 3 Runden · For Time   (KB Swing, Push-up, Air Squat)
+├─ Teil B · 4 Runden · E2MOM      (KB Clean, Lunge)
+└─ Buy-out · 1× · For Time        (20 cal Airbike)
 ```
 
-- Ergebnis je Station und Durchgang (z. B. Runden + Wdh je AMRAP) sowie Summe.
-- Vorschlag: **nur eine Ebene** (Gruppe aus Modulen, keine Gruppe in der Gruppe). Das deckt Zirkel, „3 × (AMRAP 5 + 2 min Pause)“ und Stationen-Intervalle ab und bleibt am Handy bedienbar. Tiefere Verschachtelung macht Editor, Timer-Anzeige und Auswertung deutlich schwerer.
+- Im Modulkopf: Titel, Timer, **Runden** und optional eine **Pause zwischen den Runden**. So ist z. B. „3 × (AMRAP 5 + 2:00 Pause)“ ein einziges Modul.
+- Ergebnis je Modul und je Runde (z. B. Runden + Wdh je AMRAP-Durchgang) sowie die Gesamtdauer.
+- **Keine Gruppe um mehrere Module** (kein Zirkel als eigene Ebene). Einzige Lücke: abwechselnd wiederholte Module (A, B, A, B, A, B). Das geht über Duplizieren, oder als ein Intervall-Modul mit Stationen. Fällt das im Alltag auf, kann die Gruppe später dazukommen [Annahme].
 
 ### Modul-Bibliothek [Annahme]
 
@@ -75,10 +75,10 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 │     ├─ ⠿ KB Goblet Squat · 12 Wdh · 20 kg
 │     └─ ＋ Übung hinzufügen  (oder hierher ziehen)
 ├─ ▸ BUY-OUT · For Time · 20 cal Airbike                            ~1:30
-└─ ＋ Modul hinzufügen  (Buy-in, Hauptteil, Zirkel, Pause, Warm-up …)
+└─ ＋ Modul hinzufügen  (Buy-in, Hauptteil, Pause, Warm-up …)
 ```
 
-- **Ebene 1 = Module** (bzw. ein Zirkel, der Module umschließt, F-72). Der **Modulkopf** zeigt Rolle, Timer-Art und die Logik in einer Zeile: Runden, Zeit, Time Cap, Arbeit/Pause. Antippen öffnet die Einstellungen des Moduls.
+- **Ebene 1 = Module** (E-062: keine weitere Ebene darüber). Der **Modulkopf** zeigt Rolle, Timer-Art und die Logik in einer Zeile: Runden, Zeit, Time Cap, Arbeit/Pause. Antippen öffnet die Einstellungen des Moduls.
 - **Ebene 2 = Übungen** im Modul, mit Dosierung, Last und Ziel-RPE in einer Zeile. Antippen öffnet Notiz, Seite, Fokus-Reihenfolge (E-054) und alle weiteren Felder.
 - **Zusammenklappen:** Jedes Modul lässt sich auf eine Zeile einklappen (▸/▾). So bleibt auch ein langes Workout am Handy überschaubar.
 - **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
@@ -110,7 +110,7 @@ Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich
 ### Kritik
 
 - **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg. Beide Geräte können alles, nur die Bedienung passt sich an [E-057].
-- **Verschachtelung begrenzen:** Modul → Übungen (plus optional Zirkel um Module) reicht für alle Beispiel-Workouts. Jede weitere Ebene macht Baum, Timer und Auswertung schwerer lesbar (F-72).
+- **Verschachtelung begrenzt:** Modul → Übungen reicht für alle Beispiel-Workouts (E-062). Jede weitere Ebene machte Baum, Timer und Auswertung schwerer lesbar.
 - **Das Design kommt später (F-69).** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
 
 ## Meine Übungen [E-058]
@@ -178,4 +178,4 @@ Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. De
 
 ## Offene Fragen
 
-F-72 bis F-77 in [offene-fragen.md](../offene-fragen.md#g--eigene-workouts-module-und-bibliothek-e-053).
+F-72 bis F-77 (offen nur noch F-77) in [offene-fragen.md](../offene-fragen.md#g--eigene-workouts-module-und-bibliothek-e-053).

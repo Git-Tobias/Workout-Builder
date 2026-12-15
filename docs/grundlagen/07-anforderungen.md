@@ -30,7 +30,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-93 | Workout aus **Modulen** bauen: Modul = Rolle (Warm-up, Buy-in, Hauptteil, Buy-out, Cool-down, Pause) + eigener Timer aus dem Katalog + Übungen mit Dosierung; Module verschieben, duplizieren, löschen | M |
-| FA-94 | Module zu einem **Zirkel** gruppieren und X-mal wiederholen, Pause zwischen Stationen und Durchgängen; Ergebnis je Station und Durchgang | M [F-72] |
+| FA-94 | **Runden je Modul** mit optionaler Pause zwischen den Runden; mehrere Module mit eigenem Titel untereinander, von oben nach unten abgespielt; Ergebnis je Modul und Runde; nur eine Verschachtelungsebene (keine Gruppe um Module) | M [E-062] |
 | FA-95 | Übungen nach Muster aus **Meine Übungen** wählen (ganze Bibliothek per Umschalter); Ersetzen nach gleichem Muster, am Ort machbar; Mehrfachfilter nach Mustern (z. B. Hinge + Push), Filter bleibt stehen | M [E-058] |
 | FA-96 | **Live-Bilanz** im Editor: Wdh/Sätze je Muster, Dauer und Brutto-Zeit, geschätzter Session-Load, Ausstattungs-Check je Ort, Lastrundung, Hinweise aus Trainingsregeln (nie blockierend), Abgleich mit dem Belastungsprotokoll der Woche (ATP-Wochenziele vorerst nicht) | M [E-060] |
 | FA-97 | **Workout-Bibliothek:** Vorlagen mit Name, Beschreibung, Tags, Status (Entwurf/bereit/Archiv), Favorit; berechnetes Profil (Dauer, Muster, Equipment, machbare Orte); Suche, Filter, Sortierung | M |
