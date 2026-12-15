@@ -1,5 +1,7 @@
 # 05 – WOD-Generierung
 
+> **Zurückgestellt [E-053]:** Tobi baut seine Workouts vorerst selbst; es gibt keine Zufalls- oder automatisch erzeugten Workouts. Dieses Dokument bleibt als Grundlage für eine spätere Erweiterung. Was der Editor davon schon nutzt (Ersetzen nach Muster, Dauer-Schätzung, Lastrundung, Regeln als Hinweise, Dosierung je Übung), steht in [15](15-workout-editor-und-bibliothek.md).
+
 _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er implementiert wird. Angepasst an den echten ATP ([04](04-annual-training-plan.md)). **Umfang: nur MetCon-Workouts (MC)** [E-009]._
 
 ## Eingaben

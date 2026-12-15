@@ -104,3 +104,14 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-69** | **Design-Grundlagen:** Welche Referenzen (Apps, Stile), Leitlinien und Fragen gelten für das Design (Trainingsansicht Handy/PC, Einstellungen, Kalender)? Von Tobi für später angekündigt. | Gestaltung aller Oberflächen, Integration der Timer-Einstellungen (E-045) | offen (später) |
 | F-70 | Muskel-Ebene im Übungs-Steckbrief: ATP-H-Muskelgruppen (12 Gruppen, wie im ATP) oder die feineren Liftosaur-Muskeln? | Protokoll, Import, Pflegeaufwand | beantwortet: weder noch, nur Musterkategorien (E-048) |
 | F-71 | Welche App genau ist „Tabata Timer“ (Annahme: „Tabata Timer: Interval Timer“ von Eugene Sharafan, Android)? Was gefällt dir dort besonders, was fehlt dir? Sollen deine dort gespeicherten Timer importiert werden? | Vorlage für Timer und Klänge | beantwortet: ja, genau diese App; es fehlt nichts → Mindeststandard (E-052); Import der gespeicherten Timer optional, Phase 2 prüfen |
+
+## G – Eigene Workouts, Module und Bibliothek [E-053]
+
+| Nr. | Frage | Warum wichtig | Status |
+|---|---|---|---|
+| **F-72** | **Zirkel:** Was meinst du genau mit „AMRAPs in einem Zirkel“? Passt mein Verständnis (mehrere Module als Gruppe, X-mal wiederholt, Pause dazwischen) und reicht **eine Ebene** (keine Gruppe in der Gruppe)? Ein echtes Beispiel wäre ideal. | Aufbau von Editor, Timer und Auswertung | offen |
+| F-73 | „Meine ausgewählten Übungen“: eine eigene Auswahl aus der großen Bibliothek (Meine Übungen), aus der der Editor zuerst anbietet? | Übungsauswahl im Editor | offen |
+| **F-74** | **Bewertungssystem:** Passt der Vorschlag (je Durchführung: Sterne gesamt, Spaß, Stimulus getroffen, Ablauf, wieder machen?) oder hast du ein eigenes System im Kopf? | Bibliothek sortieren, Workouts verbessern | offen |
+| F-75 | Rolle des ATP jetzt: Sollen die ATP-Wochenziele beim Bauen nur als Vergleich neben der Live-Bilanz stehen (Empfehlung), oder gar nicht? | Bezug zum ATP ohne Generator | offen |
+| F-76 | Geplantes Workout als Kopie der Vorlage; Änderungen für den Tag gehen nur auf Rückfrage in die Vorlage. Einverstanden? | Vergleichbarer Verlauf und Bewertungen | offen |
+| F-77 | „Was passt heute?“: Soll die App deine eigenen Vorlagen nach Ort, Zeit und offenen Mustern sortieren, oder auch das erstmal nicht? | Hilfe beim Auswählen ohne Zufall | offen |
