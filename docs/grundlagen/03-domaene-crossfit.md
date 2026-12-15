@@ -1,6 +1,6 @@
 # 03 – Domäne CrossFit
 
-_Status: Entwurf v0.1 – fachliche Grundlage für Generator und Begleitung. Bitte auf Vollständigkeit und eigene Sichtweise prüfen._
+_Status: Entwurf v0.2 – fachliche Grundlage für Generator und Begleitung. **Wo der ATP eigene Begriffe festlegt, gelten diese** [E-004]; siehe [ATP-Kontext](../referenzen/atp-kontext.md) Abschnitte 4.8 und 9._
 
 ## Methodischer Kern
 
@@ -22,6 +22,8 @@ CrossFit wird in den offiziellen Lehrmaterialien beschrieben als **„ständig v
 Klassische Strukturen: **Single** (eine Modalität), **Couplet** (2 Übungen), **Triplet** (3), **Chipper** (viele Übungen, meist einmal durch).
 
 ## Zeitdomänen und Energiesysteme
+
+Im ATP wird MetCon in **Zonen** geplant (Z3+4 oder Z5, Minuten inkl. Pausen), nicht in Zeitdomänen. Die Tabelle dient als Brücke zwischen CrossFit-Sprache und ATP-Zonen:
 
 | Zeitdomäne [Annahme zur Abgrenzung] | Typisch | Dominantes Energiesystem | Typische Lasten/Reps |
 |---|---|---|---|
@@ -47,9 +49,21 @@ Die App soll die Verteilung der Zeitdomänen über die Woche/den Block steuern b
 - Zyklisch: Laufen, Rudern, Bike, Ski, Seilspringen
 - Olympisch/komplex: Clean, Snatch, Jerk und Varianten
 
-Zusätzliche „Ermüdungsachsen“, die der Generator beachten sollte [Annahme]: **Griff**, **Schulter-Overhead**, **unterer Rücken**, **Wadenbelastung/Impact** (Springen, Laufen, Double Unders).
+### Verbindliche Begriffe aus dem ATP [E-004]
+
+Für die Planung gelten die Kürzel des ATP:
+
+- **MetCon-Belastungsgruppen:** Knee, Hinge, Push, Pull, Core, Jump (Zählung: Anzahl MetCon-Einheiten der Woche, in denen die Gruppe eine Hauptübung ist; eine Übung kann zwei Gruppen treffen, z. B. Thruster = Knee + Push, Burpee = Push + Jump). Airbike, Rudern, Laufen haben keine Gruppe.
+- **Kraftmuster S/H:** SQ, DL, BP, OHP, UBP, VPU, HPU, SL, CAR · **P-Muster:** PH, PP, PJ, ROT, WL.
+- **CT-Regionen** (Sehnen/Bänder) als Ermüdungs- und Schutzachsen: ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB.
+
+Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die ATP-Kürzel (MC-Gruppen, Muster, betroffene CT-Regionen).
+
+Zusätzliche Ermüdungsachsen für den Generator, abgebildet über CT-Regionen [Annahme]: **Griff** (ELB), **Schulter/Overhead** (SHO), **unterer Rücken** (LBK), **Impact/Achillessehne** (ACH, TIB, PAT – Springen, Laufen, Double Unders).
 
 ## Workout-Formate
+
+Die Formate entsprechen `tbl_MCFormat` im ATP (dort mit typischer Dauer und Zonen-Richtwert: z. B. AMRAP 5–20 min, kurz hart Z5, lang Z3+4; EMOM 10–30 min, meist Z3+4; Chipper 15–40 min, meist Z3+4; Tabata 4 min/Block, Z5). **Die Zone hängt von Tempo und Pausen ab, nicht vom Format allein.** „RFT 20 min“ mit fester Zeit ist eigentlich ein AMRAP.
 
 | Format | Beschreibung | Ergebnis | Timer-Typ |
 |---|---|---|---|
@@ -63,6 +77,7 @@ Zusätzliche „Ermüdungsachsen“, die der Generator beachten sollte [Annahme]
 | **Ladder** | Steigende oder fallende Reps/Lasten (z. B. 21-15-9, 1-2-3-…) | Zeit oder erreichte Stufe | Hochzählend/AMRAP |
 | **Chipper** | Viele Übungen, meist einmal von oben nach unten | Zeit | Hochzählend + Cap |
 | **Every X for Y (EXOY)** | Alle X Minuten eine Runde, Y Durchgänge | Zeiten je Runde | Intervall |
+| **Intervall (Stationen)** | Feste Arbeits-/Pausenzeit an Stationen, z. B. 3 Runden × 5 Stationen, 40/20 s | Wdh je Station | Intervall-Sequenz |
 | **Max Effort / Kraft** | z. B. 5×5 Back Squat, 1RM finden | Last | Pausen-Timer zwischen Sätzen |
 | **Partner/Team** | „You go, I go“, geteilte Reps, Synchron | Zeit/Runden | wie oben |
 | **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil | – | Abschnitt in der Sequenz |

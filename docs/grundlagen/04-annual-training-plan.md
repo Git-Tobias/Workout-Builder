@@ -1,64 +1,75 @@
 # 04 – Annual Training Plan (ATP)
 
-_Status: Entwurf v0.1 – hängt stark davon ab, wie Tobis ATP aussieht [F-05, F-06]._
+_Status: Entwurf v0.2 – jetzt auf Basis von Tobis echtem ATP. Vollständige Referenz: [ATP-Kontext](../referenzen/atp-kontext.md) (Snapshot ohne persönliche Daten)._
 
-## Grundbegriffe der Periodisierung
+## Was der ATP ist [beantwortet F-05, F-06, F-07]
 
-| Ebene | Dauer | Inhalt |
-|---|---|---|
-| **Makrozyklus** | Jahr / Saison | Übergeordnete Ziele, Wettkämpfe, Phasen |
-| **Phase** | Mehrere Wochen bis Monate | z. B. Allgemeine Vorbereitung, Spezifische Vorbereitung, Wettkampf, Übergang |
-| **Mesozyklus / Block** | ca. 3–6 Wochen | Ein Schwerpunkt (z. B. Kraft, Kapazität, Skill), oft mit Deload am Ende |
-| **Mikrozyklus** | Woche | Verteilung von Einheiten, Belastung und Erholung |
-| **Einheit** | Ein Training | Konkrete Inhalte: Warm-up, Skill, Kraft, Metcon … |
+- Eine Excel-Datei (`ATP_2027.xlsx`) für **Hybridtraining**: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike), MetCon und Krafttraining.
+- **Spalten = ISO-Kalenderwochen, Zeilen = Planungsgrößen**, vom Groben (Gesamtumfang) zum Feinen (Sportart, Zone, Kraftmuster).
+- Der ATP liefert **Wochenziele**, keine konkreten Einheiten. Übungen, Gewichte, Satzschemata und Intervallstrukturen entstehen heute in **Intervals.icu** (Ausdauer) und **Liftosaur** (Kraft).
+- **Konsequenz für die App:** Der Workout Builder ist der **„Programmierer“**, der aus Wochenzielen konkrete Einheiten macht – nicht nur ein Ausführer [E-005].
 
-Gängige Modelle (Auswahl):
-- **Lineare Periodisierung:** Volumen sinkt, Intensität steigt über den Zyklus.
-- **Blockperiodisierung:** Konzentrierte Blöcke mit wenigen Schwerpunkten nacheinander (Akkumulation → Transmutation → Realisation).
-- **Wellenförmige/undulierende Periodisierung (DUP):** Variation von Volumen und Intensität innerhalb der Woche.
-- **Konjugierte Methode:** Mehrere Qualitäten parallel mit rotierenden Schwerpunkten.
-
-Für CrossFit typisch: Mischform, z. B. Kraftteil blockperiodisiert, Metcons variiert innerhalb vorgegebener Verteilungen. [Annahme]
-
-## Welche Variablen kann ein ATP liefern? (Vorschlag)
-
-| Variable | Beispielwerte | Wirkung auf den Generator |
-|---|---|---|
-| Phase/Blockziel | „Kraftaufbau“, „Kapazität“, „Wettkampfnähe“ | Gewichtung von Kraft- vs. Metcon-Anteil |
-| Schwerpunkt-Qualitäten | Kraft, Ausdauer, Gymnastik-Skill, Oly-Technik | Auswahl von Skill-/Kraftteil und Übungen |
-| Volumen | niedrig / mittel / hoch oder Zahlenwert (z. B. Wochen-Tonnage, Gesamtminuten) | Dauer, Reps, Anzahl Runden |
-| Intensität | % 1RM-Bereich, RPE-Ziel | Lasten, Pace-Vorgaben |
-| Frequenz | Einheiten pro Woche, Ruhetage | Verteilung im Wochenplan |
-| Zeitdomänen-Verteilung | z. B. 40 % kurz, 40 % mittel, 20 % lang | Wahl der Zeitdomäne pro Tag |
-| Modalitäten-Verteilung | z. B. M/G/W-Anteil | Auswahl der Übungen |
-| Deload/Entlastung | ja/nein, Faktor | Reduktion von Volumen/Intensität |
-| Tests/Benchmarks | Testwoche, Benchmark-WOD | Feste Einheiten im Plan |
-| Wettkämpfe | Datum, Art | Taper, spezifische Vorbereitung |
-| Schwächen-Fokus | z. B. „Handstand Push-ups“, „Laufen“ | Häufigere Einbindung |
-
-## Konzeptionelles Modell (kein Code, nur zur Verständigung)
+## Planungshierarchie
 
 ```
-Trainingsplan (Jahr)
- └─ Phase (Name, Zeitraum, Ziel)
-     └─ Block (Zeitraum, Schwerpunkte, Volumen-/Intensitätsvorgaben, Verteilungen)
-         └─ Woche (Typ: Aufbau / Deload / Test / Wettkampf, Anzahl Einheiten)
-             └─ Einheit (Datum, Vorgaben des Tages, optional fest vorgegebene Teile)
-                 └─ Teil (Warm-up, Skill, Kraft, Metcon, Cool-down)
-                     └─ Element (Übung + Variablen)
+Makrozyklus (Saison/Jahr)
+ └─ Mesozyklus (z. B. „Base 2“, mehrere Wochen, Hauptfokus, Erfolgskriterium)
+     └─ Mikrozyklus = Woche (Typ: Intro, Base, Build, Overload, Peak, Race, Taper, Deload, Recovery, Test, Transition)
+         ├─ Ausdauer: Umfang je Sportart × Zone, Anzahl Einheiten, Pace-Vorgaben
+         ├─ Kraft: Einheiten und Sätze je Kategorie (S, H, P, R, CT, MC) und Muster/Muskelgruppe/Region,
+         │         Intensität (%1RM), Ziel-RPE, Wdh-Bereiche, Progressionshinweis (Push/Hold/Extend/Reset/Gefühl)
+         ├─ MetCon: Minuten in Z3+4/Z5, Format, Belastungsgruppen (Knee, Hinge, Push, Pull, Core, Jump)
+         └─ Events (Priorität A/B/C), Notizen
+              └─ Einheit (← das erzeugt der Workout Builder)
 ```
 
-Wichtig: **Jede Ebene darf leer sein.** Fehlt eine Vorgabe, greifen Präferenzen bzw. sinnvolle Standardwerte. So funktioniert die App auch ganz ohne ATP.
+Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus, Woche im Meso, Mikrozyklus-Typ).
 
-## Vorrangregeln (Vorschlag) [Annahme]
+## Welche ATP-Größen der Generator nutzt
 
-1. Fest vorgegebene Inhalte im Plan (z. B. „Back Squat 5×5 @ 80 %“) werden 1:1 übernommen.
-2. Tagesvorgaben (Ziel, Zeitdomäne) haben Vorrang vor Präferenzen.
-3. Präferenzen gelten, solange sie dem Plan nicht widersprechen; bei Konflikt zeigt die App den Konflikt an und lässt die Person entscheiden.
-4. Tageskontext (verfügbare Zeit, Equipment, Tagesform, Beschwerden) schlägt alles – Sicherheit geht vor.
+| ATP-Größe | Beispiel | Nutzung im Workout Builder |
+|---|---|---|
+| Mikrozyklus-Typ | Build, Deload | Grundcharakter der Woche (z. B. Deload: Volumen −30–50 %, Intensität halten) |
+| MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Zeitdomäne und Intensität der MetCons; Formatzeit inkl. Pausen |
+| MetCon-Format | AMRAP, EMOM, „AMRAP 12 + Tabata“ | Format vorgegeben oder frei |
+| MC-Belastungsgruppen | Knee 1 · Hinge 1 · Push 2 · Pull 1 · Core 0 · Jump 1 | Welche Gruppen als Hauptübung vorkommen sollen (je Einheit zählt eine Gruppe einmal) |
+| Kraft S/H | SQ 4 Sätze @ 80 % @8 → 5–6 Wdh | Kraftteil einer Einheit (falls die App Kraft mit generiert [F-29]) |
+| P, R, CT | PH 6 Sätze; R 100 Kontakte (Stufe mittel); ACH 4 Sätze | Ergänzungsteile, Warm-up/Aktivierung |
+| Ausdauer je Sportart × Zone | Run Z6: 2 E · je 4x90 s · 3:20 /km | Intervall-Einheiten (falls die App Ausdauer generiert [F-29]) |
+| Progression | Push, Hold, Extend, Reset, Gefühl | Lastwahl gegenüber Vorwoche |
+| Events | A-Wettkampf in KW 20 | Taper, Wettkampfnähe |
+
+## Rechenregeln, die die App vom ATP übernimmt
+
+- **Ziel-Wdh aus %1RM und RPE** (S): konservative Max-Wdh aus `tbl_Intensitaet` (Nuzzo et al. 2024) − RIR, abgerundet, mindestens 1.
+- **Intensität aus Wdh und RPE** (H): höchste %1RM-Stufe, deren Mittelwert ≥ Wdh + RIR.
+- **RIR = 10 − RPE** (Zourdos et al. 2016).
+- **Klimmzug/Dip-1RM** = Körpergewicht + Zusatzlast.
+- **Netto vs. Brutto:** geplant wird netto; MetCon zählt die ganze Formatzeit inkl. Pausen, plus statische Zeit (Ein-/Auslaufen, Standard 15 min).
+- **Kombinierte Einheiten** (mehrere Zonen in einer Einheit) zählen nur in einer Zone, der Umfang aber in jeder → in der App ist das der Normalfall: eine Einheit = mehrere Segmente.
+- **Eingabeformate** `h:mm`, `m:ss`, `n x s`, km mit Komma, Wdh-Bereich „8-10“, „90/80/70“ – Pace und Dauer immer als eigene Typen.
+
+## Sportartübergreifende Regeln (aus ATP Abschnitt 5)
+
+- **Achillessehne:** Run, Ruck, Reactives, CT und MetCon-Jump belasten sie gleichzeitig → Jump-lastige MetCons zählen in die Wochenbelastung mit.
+- Hinge-lastige MetCons (viele Swings) nicht direkt vor schwerem Kreuzheben oder einem langen Ruck.
+- Schweres Waden-HSR nicht am Tag vor einem harten Lauf.
+- Row belastet LBK, SHO, ELB (Griff).
+
+## Wie die ATP-Daten in die App kommen [F-30]
+
+| Weg | Vorteile | Nachteile |
+|---|---|---|
+| Excel-Import (Blatt „Vier Wochen“ bzw. Tabellen `tbl_*`) | Direkt aus der Quelle | Abhängig vom Excel-Layout; jede Layoutänderung bricht den Import |
+| **Definierte Austauschdatei (JSON) aus dem ATP-Projekt** | Stabile Schnittstelle, versionierbar, testbar | Zusätzlicher Export-Schritt im ATP-Projekt |
+| Über Intervals.icu (Wochenziele, Phasen) | Bereits geplant im ATP-Projekt | Kraft und MetCon-Gruppen fehlen dort |
+| Manuelle Eingabe der Wochenziele in der App | Unabhängig | Doppelte Pflege |
+
+**Vorschlag:** Eine kleine, versionierte **ATP-Wochen-Schnittstelle (JSON)** definieren, die das ATP-Projekt exportiert und der Workout Builder liest. Das entkoppelt beide Projekte. [Annahme]
 
 ## Kritik und offene Punkte
 
-- Ohne Tobis echten ATP ist dieses Modell eine Vermutung. **Wichtigster nächster Schritt:** ein Beispiel (Datei, Foto, Tabelle) [F-05].
-- Wenn der ATP heute in Excel lebt, ist ein **Import** wahrscheinlich wertvoller als ein eigener Plan-Editor – zumindest für die erste Version [F-08].
-- Wir sollten klären, ob der ATP **Einheiten im Detail** vorgibt (dann ist die App eher „Ausführer“) oder nur **Rahmenvorgaben** (dann ist die App „Programmierer“). Das ändert den Charakter des Generators grundlegend [F-07].
+- **Der ATP ist weit mehr als CrossFit.** MetCon ist eine von acht Sportarten. Die ursprüngliche Projektbeschreibung („CrossFit-WODs“) trifft Tobis Training nur teilweise → Umfangsfrage [F-29].
+- **Überschneidung mit Intervals.icu und Liftosaur:** Beide können Teile dessen, was ein Generator liefern würde (strukturierte Ausdauer-Workouts mit Uhr-Sync bzw. Kraftprogramme mit Liftoscript). Wir sollten sie nicht nachbauen, sondern gezielt ergänzen [F-31].
+- **1RM-Werte sind per Epley aus 6 Wdh geschätzt.** Für MetCon-Lasten reicht das; für S-Arbeit mit ≥ 85 % ist die Schätzung unsicher. Die App sollte Lasten aus Ergebnissen nachschärfen.
+- **Zwei Quellen der Wahrheit:** Die ATP-Kontextdatei ist ein Snapshot. Ohne feste Schnittstelle laufen ATP und App auseinander.

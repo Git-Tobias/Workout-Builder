@@ -1,6 +1,6 @@
 # 02 – Nutzer und Nutzungsszenarien
 
-_Status: Entwurf v0.1 – Zielgruppe noch offen [F-01]._
+_Status: Entwurf v0.2 – Persona jetzt auf Basis des ATP-Kontexts; Zielgruppe über Tobi hinaus noch offen [F-01]._
 
 ## Mögliche Nutzergruppen
 
@@ -15,11 +15,13 @@ _Status: Entwurf v0.1 – Zielgruppe noch offen [F-01]._
 
 ## Persona (Entwurf, bitte korrigieren)
 
-**Tobi, ambitionierte:r CrossFit-Athlet:in**
-- Trainiert ca. [?] Einheiten pro Woche, in der Box und/oder im Home Gym [F-13].
-- Arbeitet mit einem Annual Training Plan [F-05].
-- Möchte strukturiert auf Ziele hinarbeiten (z. B. Open, Wettkampf, Leistungstests).
-- Nutzt im Training ein Smartphone/Tablet [F-17].
+**Tobi, fortgeschrittener Hybridathlet** (Details nur in den Projektdateien, nicht im öffentlichen Repo)
+- Ziel „maximale Fitness“: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike) und Kraft/Muskelaufbau gleichzeitig, mit Blick auf Gesundheit und Langlebigkeit; Wettkämpfe noch offen.
+- 10–14 h pro Woche, Doppeleinheiten morgens/abends möglich; aktuell ca. 60–70 % Ausdauer, 30–40 % Kraft.
+- Plant mit eigenem ATP in Excel; setzt Ausdauer in Intervals.icu und Kraft in Liftosaur um.
+- Trainiert im Fitnessstudio (Langhantel, Kettlebells, Rudergerät), Schwimmbad, zu Hause auf dem Smarttrainer; Sportuhr und Brustgurt. Genaue MetCon-Ausstattung offen [F-13].
+- Arbeitet evidenzbasiert (Evidenzstufen, Quellen) und legt Wert auf saubere Begriffe.
+- Gerät im Training noch offen [F-17].
 
 ## Kernszenarien
 

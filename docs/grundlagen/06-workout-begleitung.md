@@ -54,11 +54,15 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 - Musik anderer Apps leiser stellen statt stoppen.
 - Vibration als Zusatzsignal.
 
+## Brutto-Zeit und Ablauf der Einheit
+
+Wie im ATP: geplant wird die **Formatzeit (netto inkl. Format-Pausen)**, die Einheit dauert **brutto** länger (Ein-/Auslaufen, Standard 15 min). Der Begleiter sollte daher die ganze Einheit abbilden: Warm-up → (Kraft/Ergänzung) → MetCon → Cool-down, mit Gesamtzeit-Anzeige.
+
 ## Nach dem Workout
 
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
-- RPE (1–10), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
+- RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
 
 ## Kritik und offene Punkte
 

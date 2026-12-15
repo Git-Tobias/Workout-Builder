@@ -18,18 +18,19 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | Dokument | Worum es geht | Stand |
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | v0.1 |
-| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 offen |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 3 Einträge |
+| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 teils beantwortet, Runde 2 neu |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 7 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |
-| [04 Annual Training Plan](grundlagen/04-annual-training-plan.md) | Periodisierung und welche ATP-Variablen die App nutzt | Entwurf |
+| [04 Annual Training Plan](grundlagen/04-annual-training-plan.md) | Tobis ATP: Struktur, Größen, Rechenregeln, Schnittstelle | Entwurf v0.2 |
 | [05 WOD-Generierung](grundlagen/05-wod-generierung.md) | Eingaben, Ablauf, Regeln, „Intelligenz“ | Entwurf |
 | [06 Workout-Begleitung](grundlagen/06-workout-begleitung.md) | Timer, Anzeige, Interaktion im Training | Entwurf |
 | [07 Anforderungen](grundlagen/07-anforderungen.md) | Funktionale und nicht-funktionale Anforderungen mit Priorität | Entwurf |
 | [08 Leitlinien](grundlagen/08-leitlinien.md) | Produkt-, Trainings-, Design- und Entwicklungsprinzipien | Entwurf |
 | [09 Technik-Optionen](grundlagen/09-technik-optionen.md) | Plattform- und Architekturoptionen (noch keine Entscheidung) | Entwurf |
 | [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
+| [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
 
 ## Kennzeichnung in den Entwürfen
 

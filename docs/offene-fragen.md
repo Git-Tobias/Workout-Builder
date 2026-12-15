@@ -8,7 +8,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-01** | **Für wen ist die App? Nur für dich, für dich als Coach mit Athleten, für eine Box/Gruppe oder später öffentlich (App Store)?** | Bestimmt Konten, Datenhaltung, Scaling, Rechtliches, Aufwand | offen |
+| **F-01** | **Für wen ist die App? Nur für dich, für dich als Coach mit Athleten, für eine Box/Gruppe oder später öffentlich (App Store)?** | Bestimmt Konten, Datenhaltung, Scaling, Rechtliches, Aufwand | teilweise: Ausgangspunkt ist Tobi selbst; Erweiterung offen |
 | **F-02** | **Was heißt „klug“ für dich?** Welche Stufen aus [01](grundlagen/01-vision-und-ziele.md#was-klug-bedeuten-kann-f-02) sind Pflicht? Soll KI (Sprachmodell) eingesetzt werden? | Kern des Generators, Kosten, Offline | offen |
 | F-03 | Woran merkst du in 6 Monaten, dass die App ein Erfolg ist? | Erfolgskriterien, Priorisierung | offen |
 | F-04 | Privates Projekt, Lernprojekt, Open Source oder späteres Produkt? | Lizenz, Repo-Sichtbarkeit, Qualitätsanspruch | offen |
@@ -18,10 +18,10 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-05** | **Hast du bereits einen ATP? In welcher Form (Excel/Google Sheets, PDF, Papier, App)? Kannst du ein Beispiel hochladen?** | Ohne echtes Beispiel ist das ATP-Modell geraten | offen |
-| F-06 | Welche Variablen stehen darin (Phase, Ziel, Volumen, Intensität, Schwerpunkte, Tests, Wettkämpfe …)? | Mapping ATP → Generator | offen |
-| **F-07** | **Wie detailliert ist der Plan: gibt er konkrete Einheiten vor (z. B. „Back Squat 5×5 @ 80 %“) oder nur Rahmen (z. B. „Kraftfokus, Metcon kurz“)? Wie viele Einheiten/Woche, wie ist eine Einheit aufgebaut?** | Entscheidet, ob die App eher „Ausführer“ oder „Programmierer“ ist | offen |
-| F-08 | Soll die App den ATP nur importieren/lesen oder auch erstellen und bearbeiten? Soll sie dir beim Erstellen eines ATP helfen? | Umfang Plan-Editor | offen |
+| **F-05** | **Hast du bereits einen ATP? In welcher Form (Excel/Google Sheets, PDF, Papier, App)? Kannst du ein Beispiel hochladen?** | Ohne echtes Beispiel ist das ATP-Modell geraten | beantwortet: Excel `ATP_2027.xlsx`, Kontext hochgeladen → [04](grundlagen/04-annual-training-plan.md) |
+| F-06 | Welche Variablen stehen darin (Phase, Ziel, Volumen, Intensität, Schwerpunkte, Tests, Wettkämpfe …)? | Mapping ATP → Generator | beantwortet: siehe [ATP-Kontext](referenzen/atp-kontext.md) |
+| **F-07** | **Wie detailliert ist der Plan: gibt er konkrete Einheiten vor (z. B. „Back Squat 5×5 @ 80 %“) oder nur Rahmen (z. B. „Kraftfokus, Metcon kurz“)? Wie viele Einheiten/Woche, wie ist eine Einheit aufgebaut?** | Entscheidet, ob die App eher „Ausführer“ oder „Programmierer“ ist | beantwortet: nur Wochenziele, keine Einheiten → App ist „Programmierer“ (E-005) |
+| F-08 | Soll die App den ATP nur importieren/lesen oder auch erstellen und bearbeiten? Soll sie dir beim Erstellen eines ATP helfen? | Umfang Plan-Editor | teilweise: ATP bleibt vorerst in Excel; eigenes Programm langfristig im ATP-Konzept als Option notiert |
 
 ## C – WOD-Generierung
 
@@ -30,8 +30,8 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-09** | **Was soll generiert werden: nur der Metcon oder die ganze Einheit (Warm-up, Skill, Kraft, Metcon, Cool-down)?** | Umfang des Generators | offen |
 | F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | offen |
 | F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | offen |
-| **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | offen |
-| F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | offen |
+| **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | teilweise: 1RM-Schätzwerte vorhanden, Rechenregeln im ATP; offen, ob die App Lasten vorschlagen soll |
+| F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | teilweise: Fitnessstudio (Langhantel, KB, Rudergerät), Schwimmbad, Smarttrainer; genaue MetCon-Ausstattung offen |
 | F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | offen |
 | F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | offen |
 | F-28 | Kannst du 10–20 WODs nennen, die du richtig gut findest – und ein paar, die du schlecht findest, mit Begründung? | Goldstandard zum Testen des Generators | offen |
@@ -52,7 +52,19 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | offen |
 | F-21 | Ist Offline-Nutzung in der Box Pflicht? | Architektur | offen |
 | F-22 | Daten nur lokal oder Sync zwischen Geräten (Konto/Cloud)? | Architektur, Datenschutz | offen |
-| F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | offen |
+| F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu, Liftosaur, Sportuhr + Brustgurt; Rolle offen (F-31) |
 | F-24 | Hast du Programmiererfahrung bzw. willst du den Code selbst verstehen/pflegen? Technische Vorlieben? | Technikwahl, Doku-Tiefe | offen |
-| F-25 | Sprache der App: Deutsch, Englisch oder beides? Übungsnamen englisch lassen? | Oberfläche | offen |
+| F-25 | Sprache der App: Deutsch, Englisch oder beides? Übungsnamen englisch lassen? | Oberfläche | teilweise: Begriffe/Kürzel wie im ATP (E-004); Oberflächensprache offen |
 | F-27 | Das Repo ist derzeit **öffentlich**. Soll es privat werden (z. B. bevor dein echter ATP hineinkommt)? | Datenschutz | offen |
+
+## F – Neu aus dem ATP-Kontext (Runde 2)
+
+| Nr. | Frage | Warum wichtig | Status |
+|---|---|---|---|
+| **F-29** | **Umfang: Soll der Workout Builder nur MetCons erzeugen, oder auch Kraft- (S/H/P/R/CT) und Ausdauer-Einheiten bzw. kombinierte Einheiten aus den Wochenzielen?** | Bestimmt Charakter und Größe der App; Überschneidung mit Intervals.icu/Liftosaur | offen (Entscheidungskarte) |
+| **F-30** | **Wie kommen die Wochenziele in die App?** Excel direkt, eine definierte JSON-Austauschdatei aus dem ATP-Projekt, über Intervals.icu oder manuell? | Schnittstelle, Entkopplung | offen |
+| F-31 | Rolle von Intervals.icu und Liftosaur: ersetzen, beliefern (Export) oder nur als Datenquelle (Ist-Werte, Lasten)? | Doppelarbeit vermeiden | offen |
+| F-32 | Design-Tokens aus dem ATP-Projekt (Inter, Zonenfarben) übernehmen? Dunkle Variante für den Trainingsmodus? | Einheitlicher Look | offen |
+| F-33 | Welche Sportuhr nutzt du? Soll die App Workouts auf die Uhr bringen (z. B. über Intervals.icu) oder läuft der Timer nur auf Handy/Tablet? | Begleitung im Training, Plattformwahl | offen |
+| F-34 | Soll die App die ganze Woche verteilen (welche Einheit an welchem Tag, Doppeleinheiten) oder nur „die nächste Einheit“ auf Abruf erzeugen? | Wochenplaner vs. Tagesgenerator | offen |
+| F-35 | Soll der Workout Builder die offenen Punkte aus ATP-Abschnitt 10 übernehmen (Kombi-Einheiten als Baustein, Wochenzeit inkl. Kraft, Soll-Ist-Vergleich, Monitoring)? | Möglicher Mehrwert über das Excel hinaus | offen |
