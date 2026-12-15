@@ -7,7 +7,7 @@ _Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewuss
 | Muster | Bedeutung | Untertypen (umschaltbar) | Beispiele | Altes ATP-MC-Muster |
 |---|---|---|---|---|
 | **Squat** | Kniedominant, beidbeinig (= „Knee“ im ATP) | – | Air Squat, Front/Back/Overhead Squat, Thruster, Wall Ball, Squat Clean (Aufstehen) | Knee |
-| **Lunge** | Kniedominant, einbeinig/versetzt | – | Lunges (alle Varianten), Step-ups, Pistols, Bulgarian Split Squat | Knee |
+| **Lunge** (Single Leg) | Kniedominant, **einbeinig** oder in Schrittstellung – also auch einbeinige Squats | – | Lunges (alle Varianten), Split Squat, Bulgarian Split Squat, Step-ups, Pistols, Skater Squat | Knee |
 | **Hinge** | Hüftdominant | – | Deadlift, KB Swing, Clean/Snatch-Zug, Good Morning, GHD Hip Extension | Hinge |
 | **Push** | Drücken | **horizontal / vertikal** | H: Push-up, Bench, Burpee-Liegestütz · V: Press, Push Press, Jerk, HSPU, Thruster-Druckphase, Wall Ball-Wurf | Push |
 | **Pull** | Ziehen | **horizontal / vertikal** | H: Ring Row, Bent-over Row, Renegade Row · V: Pull-up, C2B, Muscle-up (Zugphase), Rope Climb, High Pull | Pull |
@@ -15,6 +15,8 @@ _Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewuss
 | **Carry** | Tragen/Halten unter Last in Bewegung | – | Farmer, Suitcase, Front Rack, Overhead, Sandbag Bear Hug | (neu) |
 | **Gait** | Fortbewegung über den Boden, zyklisch | – | Run, Shuttle Run, Walk/Ruck, Bear Crawl, Handstand Walk [F-54] | (neu) |
 | **Jump** | Sprünge, Absprung + Landung | (optional: beidbeinig / einbeinig) | Box Jump, Broad Jump, Burpee-Sprung, Double/Single Unders, Tuck Jump, Bounds | Jump |
+
+**Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge – entscheidend ist, ob Knie oder Hüfte dominiert [Annahme]. Im ATP lag das einbeinige RDL noch unter SL.
 
 **Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben wie im ATP **kein Muster**; sie zählen über Minuten/Kalorien/Distanz [Annahme, F-54].
 
