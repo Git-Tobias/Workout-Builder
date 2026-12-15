@@ -26,11 +26,11 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 | Werkzeug | Rolle heute | Schnittstelle | Mögliche Rolle für den Workout Builder |
 |---|---|---|---|
 | **ATP (Excel)** | Jahres-/Wochenziele | Datei; Tokens als JSON | Quelle der Wochenziele (über Austauschformat, siehe [04](04-annual-training-plan.md)) |
-| **Intervals.icu** | Ausdauer-Planung, Workouts, Analyse | MCP-Connector (Beta), REST-API | Ziel für generierte Ausdauer-/Kombi-Einheiten; Quelle für Ist-Daten (Aktivitäten, CTL/ATL/TSB, Wellness) |
-| **Liftosaur** | Kraftprogramme, Gewichte, Tracking | REST-API mit Liftoscript (Premium vorhanden) | Ziel für generierte Kraftteile oder Quelle für aktuelle Lasten/1RMs |
+| **Intervals.icu** | Ausdauer-Planung, Workouts, Analyse | MCP-Connector (Beta), REST-API | **Kalender-Übersicht der MC-Workouts (E-009)**; Quelle für Kontext (geplante/absolvierte Ausdauer, Wellness) |
+| **Liftosaur** | Kraftprogramme, Gewichte, Tracking | REST-API mit Liftoscript (Premium vorhanden) | Kein Ziel (E-009); evtl. Quelle für aktuelle Lasten/1RMs und geplante schwere Tage [F-31] |
 | Sportuhr + Brustgurt | Aufzeichnung, HF, HRV | über Intervals.icu | Herzfrequenz im MetCon, Tagesform (HRV) |
 
-**Leitfrage:** Was macht der Workout Builder selbst, was überlässt er diesen Werkzeugen? Naheliegend: MetCon (Generator + Timer) und kombinierte Einheiten selbst, Ausdauer- und Kraftdetails als Export.
+**Entschieden [E-009]:** Der Builder macht MetCon (Generator + Timer) selbst und schreibt eine Übersicht in den Intervals.icu-Kalender. Kraft und Ausdauer bleiben in ihren Werkzeugen.
 
 ## Daten
 
