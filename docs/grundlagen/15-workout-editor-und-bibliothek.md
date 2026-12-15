@@ -35,7 +35,7 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 | Rolle | Warm-up · Buy-in · Hauptteil · Buy-out · Cool-down · Pause (bestimmt Anzeige und Zählung; Warm-up/Cool-down zählen nur zur Brutto-Zeit) |
 | Timer | For Time, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause … mit allen Einstellungen, Time Cap und Presets (E-012, E-045) |
 | Wertung | was als Ergebnis zählt, mit Standard nach Timer: AMRAP → Runden + Wdh · For Time → Zeit (beim Cap: geschaffte Wdh) · EMOM/EXMOM → geschafft je Runde · Tabata/Intervalle → Wdh je Intervall (Summe, niedrigster Wert) · Last → schwerste Last · Warm-up/Buy-in → keine Wertung; änderbar (etabliert z. B. bei Wodify) [Annahme] |
-| Übungen | aus „Meine Übungen“, je Übung Dosierung (Wdh, Sekunden, Cal/m, Max Reps), Last, Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
+| Übungen | aus „Meine Übungen“, je Übung Dosierung (Wdh, Sekunden, Cal/m, Max Reps), Last (Arbeitsgewicht passend zur Wdh, E-070), Stufe Scaled/Rx/Rx+ (E-066), Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
 | Einschub | optional „alle X min Übung mit festen Wdh“ (E-042) |
 | Beschreibung | optional, z. B. Pacing-Tipp für dieses Modul |
 | Übergang | direkt weiter oder Übergangs-Countdown, Pause davor/danach (FA-83) |
@@ -115,6 +115,33 @@ Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich
 - **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg. Beide Geräte können alles, nur die Bedienung passt sich an [E-057].
 - **Verschachtelung begrenzt:** Modul → Übungen reicht für alle Beispiel-Workouts (E-062). Jede weitere Ebene machte Baum, Timer und Auswertung schwerer lesbar.
 - **Das Design kommt später (F-69).** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
+
+### Varianten Scaled / Rx / Rx+ [E-066]
+
+Jede Übung kann neben der normalen Fassung (**Rx**) eine **leichtere** (**Scaled**) und eine **schwerere** Variante (**Rx+**) haben. **Alles ist individuell einstellbar.**
+
+- **Was sich ändern kann:** Last (z. B. anderes Arbeitsgewicht, E-070), Wdh oder Zeit, Höhe/Distanz (Box 50/60/75 cm), Ersatzübung (Ring Row statt Pull-up, Strict statt Kipping) oder ein freier Hinweis.
+- **Wo:** Standards je Übung im Steckbrief ([12](12-bewegungsbibliothek.md)); im Workout je Übung übernehmen oder für dieses Workout ändern.
+- **Im Timer:** Stufe vor dem Start fürs ganze Workout oder je Übung wählbar, im Training mit einem Tipp umschaltbar; die Fokus-Karte zeigt die gewählte Stufe (E-054).
+- **Ergebnis:** Für jede Übung wird gespeichert, in welcher Stufe sie gemacht wurde. Bestergebnisse werden je Stufe getrennt geführt, damit Scaled und Rx nicht vermischt werden [Annahme].
+
+### Schnelleingabe als Text [E-067]
+
+Ein Workout lässt sich auch **als Text eintippen oder einfügen**, in Tobis Schreibweise. Die App baut daraus Module und Übungen und zeigt das Ergebnis im Editor zur Kontrolle.
+
+```
+Buy-in: Tabata Airbike
+AMRAP 20:
+15x KB Swing w/ 32kg
+10x Push-up
+7x KB Snatch (Single Arm) alternating w/ 24kg
+Buy-out: 20 cal Airbike
+```
+
+- Unbekannte Übungen markiert die App und schlägt ähnliche aus „Meine Übungen“ vor (fehlertolerante Suche).
+- Fehlt die Last, nimmt sie das passende Arbeitsgewicht (E-070).
+- Umgekehrt lässt sich jedes Workout als Text kopieren, z. B. für Notizen oder Nachrichten.
+- Kritik: Freitext ist mehrdeutig („3 Runden“ vor oder nach der Übungsliste). Deshalb immer mit Vorschau und Korrektur im Editor, nie direkt starten.
 
 ## Meine Übungen [E-058]
 

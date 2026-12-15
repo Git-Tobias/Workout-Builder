@@ -63,7 +63,10 @@ Beispiel durchgehend: **KB Swing**.
 | Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
 | Standard-Ziel-RPE | @7 | Dosierung ohne Vorgabe | – |
 
-### E. Referenzwerte
+### E. Referenzwerte und Arbeitsgewichte
+
+- **Drei Arbeitsgewichte** (Schwer 3–6, Mittel 6–10, Leicht 10+) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070) [E-070].
+- **Varianten Scaled / Rx / Rx+** je Übung, siehe [15](15-workout-editor-und-bibliothek.md#varianten-scaled--rx--rx-e-066) [E-066].
 
 Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere je Übung. Beispiel: Max-Wdh unbroken @ 24 kg, 32 kg.
 
@@ -98,6 +101,36 @@ Typische Referenzwerte je Messart:
 | Skill/Technik | **Skill-Stufe** (kann ich / mit Hilfe / noch nicht) | Muscle-up, Double Unders | – (bestimmt nur, ob/welche Variante) |
 
 Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …), Wert, Datum, Quelle** (getestet / aus xRM geschätzt / aus Workout gelernt / aus Liftosaur importiert) und optional Notiz. Ältere Werte werden als „veraltet“ markiert (z. B. > 12 Wochen) [Annahme, F-50].
+
+## Arbeitsgewichte je Übung [E-070]
+
+**Festgelegt:** Jede Übung mit Gewicht hat **drei Arbeitsgewichte**, eines je Wiederholungsbereich. Sie werden mit dem Fortschritt hochgesetzt. So lässt sich jede Übung je nach Plan in jedem Bereich trainieren, und nach dem Workout bietet die App je nach Bewertung der Übung eine Steigerung an.
+
+| Bereich | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Beispiel Front Squat (Langhantel) |
+|---|---|---|---|
+| **Schwer** | 3–6 | Laststufe hoch | 1RM-nah, Rundung 2,5 kg |
+| **Mittel** | 6–10 | Laststufe mittel | … |
+| **Leicht** | 10+ | Laststufe leicht | … |
+
+_Echte Lasten stehen nur in den Projektdateien (E-007)._
+
+**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Mittel). Man kann es je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt.
+
+**Grenzen [F-84]:** 6 und 10 liegen in zwei Bereichen. Vorschlag: 3–5 = Schwer, 6–9 = Mittel, 10+ = Leicht (6 und 10 gehören jeweils zum leichteren Bereich).
+
+**Steigern nach dem Workout:**
+- Für jede Übung mit Gewicht fragt die App nach dem Workout, ob das Arbeitsgewicht dieses Bereichs steigen soll. Grundlage ist die **Bewertung der Übung** [F-85]. Vorschlag: Ist-RPE je Übung (E-022) **mindestens 2 unter der Ziel-RPE**, oder „zu leicht“ getippt → Steigerung anbieten. Liegt sie **2 oder mehr darüber**, Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch.
+- **Schrittweite:** Bei frei ladbaren Geräten (Langhantel mit Scheiben) **+2,5 kg** bzw. die Standard-Rundung der Übung. Bei festen Gewichten (KB, DB, Wall Ball) das **nächsthöhere vorhandene Gewicht** laut Ausstattung (z. B. KB 24 → 28 → 32 kg, E-035).
+- **Doppelprogression als Alternative [Annahme]:** Wie in Liftosaur (`dp`) kann man erst die Wdh im Bereich steigern (z. B. 6 → 9) und erst am oberen Ende das Gewicht. Wahl je Übung.
+- Verlauf: Jede Änderung eines Arbeitsgewichts wird mit Datum gespeichert, alte Durchführungen behalten ihre damaligen Lasten.
+
+**Startwerte [F-86]:** Vorschlag: Die App schlägt die drei Arbeitsgewichte aus vorhandenen Referenzwerten vor (1RM aus Liftosaur über die Nuzzo-Tabelle, z. B. Schwer ≈ 5RM, Mittel ≈ 8RM, Leicht ≈ 12RM, jeweils mit etwas Reserve) und rundet auf die Ausstattung. Tobi bestätigt oder ändert. Ohne Referenzwert trägt er sie selbst ein.
+
+**Kritik und Grenzen (ehrlich):**
+- **Ort mit anderen Gewichten:** Ist das Arbeitsgewicht am gewählten Ort nicht vorhanden (zu Hause nur 16, 24, 32 kg), rundet die App auf das nächste vorhandene Gewicht und zeigt die Abweichung. Arbeitsgewichte gelten je Übung, nicht je Ort.
+- **Unilaterale und doppelte Geräte:** Das Arbeitsgewicht gilt je Gerät bzw. Hand (Double KB Front Squat 2 × 24 kg), wie bei der Dosierung (E-028).
+- **Übungen ohne Gewicht** (Push-up, Pull-up, Burpee) haben keine Arbeitsgewichte. Ihr Fortschritt läuft über Wdh, Varianten (Scaled/Rx/Rx+, E-066) oder Zusatzlast.
+- **MetCon ist nicht Krafttraining:** Im Workout ist man vorermüdet. Das Arbeitsgewicht „Mittel“ für 8 Wdh ist im MetCon in späten Runden härter als im frischen Satz. Deshalb steigern wir nur auf Bestätigung und nicht automatisch.
 
 ## Ziel-RPE je Übung [E-017]
 

@@ -123,8 +123,11 @@ Grundlage: [Vergleich und Review](referenzen/vergleich-workout-editoren.md).
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| F-79 | Rx / Scaled je Übung im Editor: optionale leichtere Variante hinterlegen und im Timer umschalten? | Etabliert in CrossFit-Apps; bisher nur beim Generator | offen |
-| F-80 | Schnelleingabe als Text („AMRAP 20: 15x KB Swing w/ 32kg …“) von Kann auf Soll heben? | Am Handy oft schneller als Drag & Drop | offen |
-| F-81 | „Nächstes Mal“-Vorschlag nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde), nur als Vorschlag? | Workouts gezielt weiterentwickeln, ohne Generator | offen |
+| F-79 | Rx / Scaled je Übung im Editor: optionale leichtere Variante hinterlegen und im Timer umschalten? | Etabliert in CrossFit-Apps; bisher nur beim Generator | beantwortet: ja, leichtere und schwerere Variante, alles individuell einstellbar (E-066) |
+| F-80 | Schnelleingabe als Text („AMRAP 20: 15x KB Swing w/ 32kg …“) von Kann auf Soll heben? | Am Handy oft schneller als Drag & Drop | beantwortet: ja (E-067) |
+| F-81 | „Nächstes Mal“-Vorschlag nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde), nur als Vorschlag? | Workouts gezielt weiterentwickeln, ohne Generator | beantwortet: ja, Details später (E-068) |
 | F-82 | Programme/Wochenvorlagen (mehrere Workouts als Woche einplanen) – später oder gar nicht? | Planung über einzelne Tage hinaus | offen |
 | **F-83** | **MVP-Schnitt:** Erste Version = Kernkreislauf aus deinem Leitbild (Editor mit Variablen und Gesamtbilanz, Timer mit Fokus, Speichern, Bewerten, Kopieren), alles andere in Ausbaustufen? Soll ich dazu ein eigenes Dokument entwerfen? | Ohne Schnitt wird die erste Version zu groß | offen |
+| F-84 | Grenzen der Arbeitsgewicht-Bereiche: 6 und 10 liegen in zwei Bereichen. Vorschlag 3–5 Schwer, 6–9 Mittel, 10+ Leicht. Passt das? | Eindeutige Zuordnung im Editor (E-070) | offen |
+| F-85 | Woran misst die App die „Bewertung einer Übung“ für die Steigerung: Ist-RPE je Übung gegen Ziel-RPE (Vorschlag: 2 darunter → steigern, 2 darüber → senken), ein eigenes „zu leicht / passt / zu schwer“ je Übung, oder beides? | Steigerungsangebot nach dem Workout (E-070) | offen |
+| F-86 | Startwerte der drei Arbeitsgewichte: aus Referenzwerten (1RM aus Liftosaur, Nuzzo-Tabelle) vorschlagen lassen oder selbst eintragen? | Aufwand beim Einrichten der Bibliothek | offen |
