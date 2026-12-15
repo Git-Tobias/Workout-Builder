@@ -1,6 +1,6 @@
 # 11 – MC-Kalender, Belastungsprotokoll und Belastungssteuerung
 
-_Status: Entwurf v0.1 – auf Wunsch von Tobi [E-010]._
+_Status: Entwurf v0.2 – auf Wunsch von Tobi [E-010], Kernkennzahlen festgelegt [E-013]._
 
 ## Ziel
 
@@ -23,6 +23,19 @@ ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► 
 - Je Eintrag: Status (geplant / durchgeführt / ausgelassen / verschoben), Format, Formatzeit, Zone, MC-Gruppen, Ergebnis.
 - Geplante Einträge werden mit dem Intervals.icu-Kalender abgeglichen (E-009); der App-Kalender ist die vollständige Quelle.
 - Neben den MC-Einträgen optional **Kontext-Einträge** aus Intervals.icu/Liftosaur (z. B. „Run Z6“, „Kraft: schwerer DL“) nur zur Anzeige, damit Belastungen anderer Sportarten sichtbar sind [F-40].
+
+## Kernkennzahlen für die Belastungssteuerung [E-013]
+
+Von Tobi festgelegt:
+
+1. **Wiederholungen je Muster** (MC-Gruppen und Bewegungsmuster)
+2. **Sätze je Muster** – Definition siehe unten [F-44]
+3. **Session-Load = Session-RPE × Minuten**
+4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (Netto- und Bruttozeiten werden im Workout festgelegt) und wird an Intervals.icu geschrieben (E-011)
+
+**Tonnage** wird berechnet und angezeigt („interessant zum Sehen“), aber **nicht zur Steuerung** genutzt.
+
+**Was ist ein „Satz“ im MetCon?** [Annahme, F-44] Vorschlag: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
 
 ## Was je Workout protokolliert wird
 
@@ -68,4 +81,4 @@ Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Rat
 
 - **„Ausführlich“ geht nur automatisch.** Wenn Tobi Belastung selbst eintragen muss, wird das Protokoll lückenhaft. Deshalb muss jede Übung in der Bibliothek sauber attribuiert sein (Gruppen, Muster, Muskeln, CT-Regionen, Kontakte je Rep). Die Bibliothek wird damit noch wichtiger.
 - **Soll ≠ Ist.** Bei AMRAP, Death By und Ladders steht die tatsächliche Arbeit erst nach dem Workout fest. Ohne erfasstes Ergebnis ist das Protokoll nur eine Schätzung – das muss sichtbar sein.
-- **Tonnage ist bei MetCon nur begrenzt aussagekräftig** (100 × 24 kg Swings ≠ 10 × 240 kg Deadlift). Reps je Muster, Kontakte, Session-Load und Zonenminuten sind oft aussagekräftiger. Vorschlag: alle Größen erfassen, im Überblick aber wenige Kernkennzahlen zeigen [F-41].
+- **Tonnage ist bei MetCon nur begrenzt aussagekräftig** (100 × 24 kg Swings ≠ 10 × 240 kg Deadlift). Entschieden: Tonnage nur zur Anzeige, gesteuert wird über Wdh/Sätze je Muster und Session-Load [E-013].
