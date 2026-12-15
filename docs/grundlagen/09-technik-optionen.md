@@ -110,6 +110,32 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 - **Konflikte:** GitHub prüft beim Schreiben die Dateiversion. Vorschlag: **eine Datei je Workout/Protokolleintrag** statt einer großen Datei – dann gibt es kaum Konflikte, und jede Änderung ist im Verlauf nachvollziehbar.
 - **Bonus:** Die Git-Historie ist automatisch ein Backup mit Versionsverlauf.
 
+**Was alles im Daten-Repo liegt (Tobi, 15.12.2026: „alles“, damit jedes Gerät den aktuellen Stand hat):**
+
+| Bereich | Inhalt | Ablage [Annahme] |
+|---|---|---|
+| Übungsbibliothek | Steckbriefe, eigene Übungen, Hinweise, 1RM, Arbeitsgewichte Heavy/Moderate/Light/Volume | eine Datei je Übung |
+| Meine Übungen, Filterprofile | eigene Auswahl, gespeicherte Filter | je eine Datei |
+| Ausstattung | Orte, Equipment-Setups, Gewichte und Anzahl | eine Datei je Ort |
+| Workouts | Workout-Bibliothek mit Modulen, Beschreibungen | eine Datei je Workout |
+| Kalender und Durchführungen | geplante Workouts (Kopien), Ergebnisse, Bewertungen, Belastungsprotokoll | eine Datei je Durchführung |
+| Einstellungen | Timer-Presets, Klänge, Anzeige | eine Datei; gerätespezifisches (z. B. Lautstärke) bleibt lokal |
+
+Nicht ins Daten-Repo: der Token selbst und reine Gerätezustände.
+
+**So läuft es im Alltag:**
+1. Einmalig: privates Repo anlegen und einen fein granulierten Token erstellen, der nur auf dieses Repo lesen und schreiben darf. Die App führt mit einer Schritt-für-Schritt-Anleitung durch.
+2. Je Gerät einmal: Seite öffnen, Token einfügen. Die App lädt alles herunter und speichert es lokal.
+3. Danach: Jede Änderung wird sofort lokal gespeichert und nach wenigen Sekunden gebündelt in einem Commit hochgeladen. Beim Öffnen der App und beim Zurückwechseln in den Tab holt sie neue Stände vom anderen Gerät. Eine Anzeige zeigt „synchron“, „ausstehend“ oder „Fehler“.
+4. Ohne Netz geht alles weiter; hochgeladen wird später.
+5. Wurde dasselbe Objekt auf beiden Geräten geändert, bevor synchronisiert wurde, fragt die App, welche Fassung gilt (oder behält beide als Kopie). Nichts wird stillschweigend überschrieben.
+
+**Ergänzungen [Annahme]:**
+- **Dauerhafter Speicher:** Browser dürfen lokale Daten bei Speichermangel löschen. Die App fordert deshalb dauerhaften Speicher an (`navigator.storage.persist()`); das Daten-Repo bleibt trotzdem die eigentliche Sicherung.
+- **Token-Ablauf:** Fein granulierte Token haben in der Regel ein Ablaufdatum. Die App zeigt rechtzeitig vorher einen Hinweis und erklärt, wie man den Token erneuert.
+- **Zweite Sicherung:** Export aller Daten als eine Datei (und Import) in den Einstellungen, unabhängig von GitHub.
+- **Sichtbarkeit:** Die öffentliche Seite zeigt ohne Token nur eine leere App. Die Daten sind privat, aber nicht Ende-zu-Ende-verschlüsselt: GitHub (Microsoft) speichert sie wie jedes andere private Repo.
+
 **Grenzen und Risiken:**
 - Keine Echtzeit-Synchronisation (für einen Nutzer mit zwei Geräten unkritisch).
 - Der Token liegt im Browser bzw. in der App. Wer das Gerät hat, hat Zugriff auf das Daten-Repo – deshalb Token nur für dieses eine Repo.
