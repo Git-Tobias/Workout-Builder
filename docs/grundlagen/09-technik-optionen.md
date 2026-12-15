@@ -19,7 +19,29 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 | **Cross-Platform nativ (React Native/Expo, Flutter)** | Echte App, gute Hintergrund-/Audio-Kontrolle, Health-Integrationen möglich, eine Codebasis | Store-Prozesse, mehr Setup, Builds |
 | **Nativ (Swift/Kotlin)** | Beste Integration (Apple Watch, Live Activities, Health) | Zwei Codebasen bzw. Festlegung auf eine Plattform |
 
-**[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt aber stark von den Antworten auf F-17/F-20 ab.
+**[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt jetzt vor allem an F-45 (siehe unten).
+
+## Pulsgurt und Plattform [E-015, E-016]
+
+Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpunkt ist Bluetooth:
+
+| Umgebung | Bluetooth-Pulsgurt im Browser (Web Bluetooth) | Stand Dezember 2026 |
+|---|---|---|
+| Chrome / Edge auf Windows, macOS, Linux | ja | unterstützt |
+| Chrome auf Android | ja | unterstützt |
+| Safari (macOS, iPhone, iPad) | **nein** | nicht unterstützt (nur über Dritt-Apps als Umweg) |
+| Firefox | **nein** | nicht unterstützt |
+
+Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementierungsstatus der Spezifikation](https://raw.githubusercontent.com/whatwg/bluetooth/main/implementation-status.md).
+
+**Folgerung:**
+- **Android-Smartphone + PC/Laptop mit Chrome/Edge:** Eine **Web-App (PWA)** reicht für alles, eine Codebasis.
+- **iPhone:** Für den Pulsgurt am Handy braucht es eine **native App** (z. B. React Native/Expo, Flutter oder Swift). Der PC-Teil könnte trotzdem Web bleiben, oder man nimmt ein Framework, das Mobil und Desktop abdeckt.
+- Deshalb ist die wichtigste Technikfrage jetzt: **iPhone oder Android?** [F-45]
+
+Weitere Punkte:
+- Viele Brustgurte erlauben mehrere Bluetooth-Verbindungen gleichzeitig (z. B. Uhr + App) – modellabhängig [F-46].
+- Timer im Hintergrund und Bildschirm-an (Wake Lock) sind am PC unkritisch, am Smartphone im Browser eingeschränkter als nativ.
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]
 

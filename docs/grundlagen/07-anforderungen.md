@@ -56,7 +56,9 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
 | FA-45 | Sprachansagen | K |
 | FA-46 | Manuell eingegebene WODs abspielen (unabhängig vom Generator) | M |
-| FA-47 | TV-/Großbildschirm-Modus | N [F-01] |
+| FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
+| FA-48 | Pulsgurt per Bluetooth verbinden; HF live anzeigen und als Verlauf speichern | M [E-015] |
+| FA-49 | Aktivität (inkl. HF-Verlauf, Segmente als Abschnitte) zu Intervals.icu hochladen; Standard in den Einstellungen, je Workout änderbar; Doppelungen mit Uhr-Aktivität vermeiden | M [E-015] |
 
 ### Ergebnisse und Auswertung
 | ID | Anforderung | Prio |

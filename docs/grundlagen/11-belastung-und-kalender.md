@@ -35,7 +35,7 @@ Von Tobi festgelegt:
 
 **Tonnage** wird berechnet und angezeigt („interessant zum Sehen“), aber **nicht zur Steuerung** genutzt.
 
-**Was ist ein „Satz“ im MetCon?** [Annahme, F-44] Vorschlag: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
+**Was ist ein „Satz“ im MetCon?** [E-014] Festgelegt: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
 
 ## Was je Workout protokolliert wird
 
@@ -45,7 +45,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 |---|---|---|
 | Einheit | Formatzeit (netto), Brutto-Dauer, Zone (Z3+4/Z5), Format | Workout-Definition |
 | Einheit | Session-RPE und **Session-Load = RPE × Minuten** (sRPE nach Foster et al. 2001) | Ergebnis |
-| Einheit | Ø/Max-HF, Zeit in Zonen (falls über Intervals.icu verfügbar) | Aktivität der Uhr [F-38] |
+| Einheit | HF-Verlauf, Ø/Max-HF, Zeit in HF-Zonen (je Segment/Runde) | Pulsgurt in der App (E-015) oder Uhr-Aktivität aus Intervals.icu |
 | Übung | Wiederholungen, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps) | Definition + Ergebnis |
 | Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage), relative Last in % 1RM, falls 1RM bekannt | Definition + Profil |
 | Muster | **MC-Belastungsgruppen** Knee, Hinge, Push, Pull, Core, Jump: Anzahl Einheiten (wie im ATP) **und zusätzlich** Reps und Tonnage je Gruppe | Bewegungsbibliothek |
