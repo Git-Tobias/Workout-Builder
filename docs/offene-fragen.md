@@ -41,7 +41,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
 | **F-16** | **Welche Timer-Formate brauchst du sicher, welche selten?** (For Time, AMRAP, EMOM/E2MOM, Tabata, freie Intervalle, Death By, Pausen-Timer für Kraft …) | Timer-Umfang | beantwortet: alle CrossFit-Formate mit Time Cap und Presets (E-012) |
-| **F-17** | **Welches Gerät nutzt du im Training und wo liegt/steht es?** (Handy am Boden, Tablet, TV in der Box, Smartwatch) | Layout, Plattformwahl | offen |
+| **F-17** | **Welches Gerät nutzt du im Training und wo liegt/steht es?** (Handy am Boden, Tablet, TV in der Box, Smartwatch) | Layout, Plattformwahl | beantwortet: Smartphone oder Desktop/Laptop mit großem Bildschirm (E-016) |
 | F-18 | Audio: Signaltöne, Sprachansagen (Deutsch/Englisch), Musik parallel? Vibration? | Audio-Konzept | offen |
 | F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | teilweise: Ergebnis, RPE, Notiz; Rückschreiben an Intervals (E-011) |
 
@@ -49,7 +49,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | offen |
+| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | teilweise: Smartphone + Desktop/Laptop; Betriebssysteme offen (F-45) |
 | F-21 | Ist Offline-Nutzung in der Box Pflicht? | Architektur | offen |
 | F-22 | Daten nur lokal oder Sync zwischen Geräten (Konto/Cloud)? | Architektur, Datenschutz | offen |
 | F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu, Liftosaur, Sportuhr + Brustgurt; Rolle offen (F-31) |
@@ -74,6 +74,9 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-39 | Soll die MC-Belastung nach Mustern/Muskelgruppen zusammen mit den S/H-Sätzen aus Liftosaur angezeigt werden (getrennt markiert), oder strikt getrennt bleiben, wie im ATP? | Gesamtbild vs. Doppelzählung | offen |
 | F-40 | Sollen Einheiten anderer Sportarten (aus Intervals.icu/Liftosaur) im App-Kalender als Kontext erscheinen? | Belastungssteuerung über Sportarten hinweg | offen |
 | F-41 | Welche 3–5 Kennzahlen willst du im Belastungsüberblick auf einen Blick sehen (z. B. Session-Load, Reps je MC-Gruppe, Sprungkontakte, Zonenminuten, Tonnage)? | Übersicht statt Zahlenfriedhof | beantwortet: Wdh und Sätze je Muster, Session-Load, Brutto-Zeit; Tonnage nur Anzeige (E-013) |
-| F-42 | Zählrichtung: Du hast „hochzählen für AMRAP, runterzählen für For Time“ geschrieben. Üblich ist es umgekehrt (For Time zählt hoch bis zum Cap, AMRAP zählt runter). Vorschlag: Standard nach Konvention, in jedem Timer umschaltbar. Passt das? | Standardverhalten der Timer | offen |
-| F-43 | Wenn die Uhr ein MC nicht aufgezeichnet hat: Soll die App dann selbst eine (manuelle) Aktivität in Intervals.icu anlegen? | Vollständiger Verlauf in Intervals | offen |
-| F-44 | Passt die vorgeschlagene Definition „Satz im MetCon = zusammenhängender Arbeitsblock einer Übung je Runde/Intervall“ (siehe [11](grundlagen/11-belastung-und-kalender.md))? | Vergleichbare Satzzählung | offen |
+| F-42 | Zählrichtung: Du hast „hochzählen für AMRAP, runterzählen für For Time“ geschrieben. Üblich ist es umgekehrt (For Time zählt hoch bis zum Cap, AMRAP zählt runter). Vorschlag: Standard nach Konvention, in jedem Timer umschaltbar. Passt das? | Standardverhalten der Timer | beantwortet: Konvention, umschaltbar (E-014) |
+| F-43 | Wenn die Uhr ein MC nicht aufgezeichnet hat: Soll die App dann selbst eine (manuelle) Aktivität in Intervals.icu anlegen? | Vollständiger Verlauf in Intervals | beantwortet: Upload per Einstellung und je Workout wählbar; Pulsgurt-HF wird mit hochgeladen (E-015) |
+| F-44 | Passt die vorgeschlagene Definition „Satz im MetCon = zusammenhängender Arbeitsblock einer Übung je Runde/Intervall“ (siehe [11](grundlagen/11-belastung-und-kalender.md))? | Vergleichbare Satzzählung | beantwortet: ja (E-014) |
+| **F-45** | **Ist dein Smartphone ein iPhone oder Android? Und welches Betriebssystem/welchen Browser nutzt du am PC/Laptop?** | Entscheidet, ob eine Web-App reicht oder für den Pulsgurt eine native App nötig ist (siehe [09](grundlagen/09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016)) | offen |
+| F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | offen |
+| F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | offen |

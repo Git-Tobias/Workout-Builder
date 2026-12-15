@@ -1,6 +1,6 @@
 # 06 – Workout-Begleitung (Timer und Anzeige)
 
-_Status: Entwurf v0.2 – Timer-Katalog nach Tobis Antworten (E-012)._
+_Status: Entwurf v0.3 – Timer-Katalog (E-012), Timer-Standard (E-014), Pulsgurt und Upload (E-015), Geräte (E-016)._
 
 ## Grundidee: Ein Workout ist eine Abfolge von Abschnitten
 
@@ -17,7 +17,7 @@ Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch K
 
 Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap** und **gebräuchlichen Vorschlägen** (Presets). Tabata und Intervalle sind in den Einstellungen fast gleich, haben aber unterschiedliche Vorschläge (Tabata = kurze Intervalle).
 
-**Zählrichtung:** In jedem Timer frei umschaltbar (hochzählen ab 0 oder runterzählen von der festgelegten Zeit). Der Standard folgt der CrossFit-Konvention [Annahme, F-42]:
+**Zählrichtung:** In jedem Timer frei umschaltbar (hochzählen ab 0 oder runterzählen von der festgelegten Zeit). Der Standard folgt der CrossFit-Konvention [E-014]:
 - **For Time / RFT / Chipper:** zählt **hoch** ab 0:00, endet bei Fertig oder beim Time Cap. (Runterzählen vom Cap optional.)
 - **AMRAP:** zählt **runter** von der AMRAP-Zeit (sie ist zugleich das Cap). (Hochzählen optional.)
 
@@ -40,9 +40,23 @@ Für alle Timer:
 - Pausieren/Fortsetzen, Zeitkorrektur, Runden-/Splits per Tippen.
 - Kombinierte Abschnitte und Partner-Modus bleiben „Soll“ bzw. „Kann“.
 
+## Geräte im Training [E-016]
+
+Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-PC/Laptop mit großem Bildschirm**. Daraus folgen zwei Layouts:
+
+- **Smartphone:** Hochformat, ein Blick = eine Information; Bedienung per großem Tipp-Bereich.
+- **Großer Bildschirm:** Querformat, aus 3–5 m lesbar; Zeit, aktuelle Übung, nächste Übung, Runde und Herzfrequenz gleichzeitig sichtbar. Bedienung per Leertaste/Tastatur oder Maus (Hände voller Magnesia: eine große Taste reicht für „Runde fertig“).
+
+## Herzfrequenz per Pulsgurt [E-015]
+
+- Die App verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil, wie es gängige Brustgurte anbieten).
+- Live-Anzeige der Herzfrequenz (Zahl + Zone), Speicherung als Verlauf über das ganze Workout, mit Zuordnung zu Segmenten/Runden.
+- Die HF ist Teil der hochgeladenen Aktivität (siehe „Nach dem Workout“).
+- Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015).
+
 ## Anzeige während des Workouts
 
-Priorität von oben nach unten (Lesbarkeit aus 2–3 m):
+Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3–5 m):
 
 1. **Zeit** (verbleibend oder gelaufen) – sehr groß.
 2. **Aktuelle Übung** mit Wiederholungen und Last, z. B. „15 Wall Balls · 9 kg · 3 m“.
@@ -50,6 +64,7 @@ Priorität von oben nach unten (Lesbarkeit aus 2–3 m):
 4. **Nächste Übung** (kleiner).
 5. Standard/Scaling-Hinweis auf Wunsch einblendbar.
 6. Fortschrittsbalken für Segment und gesamtes Workout.
+7. **Herzfrequenz** (falls Pulsgurt verbunden) mit Zonenfarbe.
 
 Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Farben, auch für Farbsehschwäche geeignet (zusätzlich Text/Form, nicht nur Farbe).
 
@@ -102,7 +117,9 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 ## Nach dem Workout
 
-- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Ziel ist die von der Uhr aufgezeichnete Aktivität; gibt es keine, legt die App eine manuelle Aktivität an [Annahme, F-43]. Welche Intervals-Felder genau genutzt werden (z. B. eigenes RPE-Feld), klären wir in Phase 2.
+- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
+- **Upload der Aktivität [E-015]:** Ob die App eine eigene Aktivität (mit HF-Verlauf vom Pulsgurt und Runden/Segmenten als Abschnitte) hochlädt, legt man **in den Einstellungen** (Standard) fest und kann es **nach jedem Workout** noch ändern. Technisch naheliegend ist eine FIT-Datei mit Laps je Segment [Annahme].
+- **Doppelte Aktivitäten vermeiden:** Hat zusätzlich die Uhr aufgezeichnet, entstünden zwei Aktivitäten. Vorschlag: Die App erkennt das und hängt ihre Daten dann an die Uhr-Aktivität an, statt eine zweite hochzuladen [Annahme, F-47].
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
@@ -112,4 +129,4 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 - **Zeitgenauigkeit:** Timer dürfen nicht driften und müssen weiterlaufen, wenn das Gerät kurz gesperrt wird oder die App in den Hintergrund geht. Das ist je nach Plattform unterschiedlich schwer (besonders im Web auf iOS) – relevant für die Technikwahl [09].
 - **Tippen pro Runde** liefert wertvolle Daten, ist aber eine Zusatzaufgabe mitten im Workout. Muss optional bleiben.
-- **TV/Box-Modus** (großer Bildschirm, Steuerung vom Handy) wäre für Gruppen stark – erst klären, ob Gruppe C überhaupt relevant ist [F-01].
+- **Großer Bildschirm** ist jetzt Pflicht (E-016). Steuerung des PC-Timers vom Handy aus wäre eine spätere Erweiterung.
