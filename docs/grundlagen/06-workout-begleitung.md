@@ -13,6 +13,10 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
+**Verschachtelte Segmente [E-038]:** Ein Segment kann Teil-Segmente enthalten, die **innerhalb seiner Uhr** laufen. Beispiel aus Tobis Workouts: AMRAP 20 min = Buy-in (Tabata Airbike, eigener 20/10-Timer) → Runden → Buy-out (20 cal Airbike). Die AMRAP-Uhr läuft durchgehend; am Ende steht **eine** vergleichbare Workout-Zeit. Die Anzeige zeigt beide Uhren: groß die AMRAP-Restzeit, klein den Tabata-Takt bzw. „Buy-out“.
+- **Buy-out im AMRAP** [Annahme, F-68]: Die App schätzt die Buy-out-Dauer (aus Zeit je Wdh/cal) und blendet rechtzeitig „Buy-out starten“ ein. Wertung: Runden + Wdh, die Buy-out-Wdh zählen mit; ob das Buy-out fertig wurde, wird vermerkt.
+- **EXMOM mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde aller Übungen, der Rest ist Pause. Wird die Runde nicht im Fenster fertig, zeigt die App das an (zählt als „nicht geschafft“) [Annahme]. Die Anzahl der Runden ergibt sich aus der Formatzeit (z. B. 24 min E3MOM = 8 Runden).
+
 ## Timer-Katalog [E-012]
 
 Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap** und **gebräuchlichen Vorschlägen** (Presets). Tabata und Intervalle sind in den Einstellungen fast gleich, haben aber unterschiedliche Vorschläge (Tabata = kurze Intervalle).
@@ -25,14 +29,14 @@ Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap**
 |---|---|---|---|
 | **For Time** (inkl. RFT, Chipper) | Runden (optional), Cap | ja, Pflichtfeld mit Vorschlag | Cap 5 · 8 · 10 · 12 · 15 · 20 · 25 · 30 min |
 | **AMRAP** | Dauer | = Dauer | 5 · 7 · 10 · 12 · 15 · 20 min |
-| **EMOM / E2MOM / E3MOM / EXMOM** | Intervall (1/2/3/x min), Runden, optional A/B-Wechsel oder mehrere Stationen | = Intervall × Runden | EMOM 10 · 12 · 16 · 20 · 30 · E2MOM 10 Runden (20 min) · E3MOM 5–8 Runden · EMOM A/B 16 |
+| **EMOM / E2MOM / E3MOM / EXMOM** | Intervall (1/2/3/x min), Runden, optional A/B-Wechsel oder mehrere Übungen als ganze Runde je Fenster [E-039] | = Intervall × Runden | EMOM 10 · 12 · 16 · 20 · 30 · E2MOM 10 Runden (20 min) · E3MOM 5–8 Runden · EMOM A/B 16 |
 | **Every X for Y** (EXOY) | Intervall, Runden, Cap je Runde | ja, je Runde | alle 3:00 × 5 · alle 4:00 × 5 · alle 5:00 × 4 |
 | **Tabata** | Arbeit, Pause, Runden, Blöcke, Pause zwischen Blöcken | = Summe | 20/10 × 8 (klassisch, 4 min) · 2–4 Blöcke mit 1:00 Pause · 20/10 × 10 · 15/15 × 8 |
 | **Intervalle** | wie Tabata, plus Stationen | = Summe | 30/30 · 40/20 · 45/15 · 60/60 · 2:00/1:00 · 3:00/1:00 × 5 · 5 Stationen × 3 Runden 40/20 |
 | **Death By** | Startwiederholungen, Steigerung je Minute, Intervall | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
 | **Ladder** | Wiederholungsfolge (auf-/absteigend), Wertung For Time oder AMRAP | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
 | **Pause / Rest** | Dauer | – | 1:00 · 1:30 · 2:00 · 3:00 · 5:00 |
-| **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“, Buy-in/Cash-out) | je Segment | gespeicherte eigene Vorlagen |
+| **Eigene Sequenz** | beliebige Segmente aneinanderreihen oder verschachteln (z. B. „AMRAP 12 + Tabata“; Buy-in/Buy-out innerhalb der AMRAP-Zeit [E-038]) | je Segment | gespeicherte eigene Vorlagen |
 
 Für alle Timer:
 - **Vorlauf-Countdown** (Standard 10 s, einstellbar), Signale in den letzten 3 s.
@@ -49,13 +53,13 @@ Beim Erstellen des Workouts gibt es dafür Vorschläge und Einstellungen für al
 | Einstellung | Möglichkeiten | Beispiel |
 |---|---|---|
 | **Seitenablauf** | nacheinander (erst eine Seite komplett, dann die andere) · abwechselnd (L/R im Wechsel je Wdh) · nur eine Seite · Seitenwechsel je Runde | 10/10 DB Snatch nacheinander; Alternating DB Snatch; Runde 1 links, Runde 2 rechts |
-| **Dosierung** | Wdh je Seite · Zeit je Seite · Wdh/Zeit gesamt | „10/10“ · „30 s je Seite“ · „20 gesamt, abwechselnd“ |
+| **Dosierung** | Wdh je Seite · Zeit je Seite · Wdh/Zeit gesamt | „10/10“ · „30 s je Seite“ · „7x alternating“ = 7 je Seite, abwechselnd [E-037] |
 | **Startseite** | links (Standard) · rechts · je Runde wechselnd [Annahme] | – |
 | **Seitenwechsel** | bei Zeit: automatisch mit Signal; bei Wdh: per Tippen oder automatisch nach geschätzter Zeit [Annahme] | „Wechsel – rechts“ |
 
 - **Zeitbasierte Workouts:** z. B. Intervall 40/20 mit „30 s je Seite“ → die App plant zwei Arbeitssegmente (links, rechts) und kündigt den Wechsel an. Die Gesamtdauer passt sich an.
 - **Anzeige:** große Seitenangabe „LINKS“ / „RECHTS“ neben der Übung, plus „Seite 1/2“.
-- **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Für „Wdh je Muster“ zählt **10/10 als 10 Wdh** (je Seite) [E-031]. Abgeleitet [Annahme]: „20 gesamt, abwechselnd“ zählt als 10; „nur eine Seite“ bzw. „Seitenwechsel je Runde“ zählt die Wdh der jeweiligen Runde (Runde 1 links 10 = 10). Die doppelte Arbeitszeit einseitiger Übungen steckt in Netto-/Brutto-Zeit und Session-Load.
+- **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Für „Wdh je Muster“ zählt **10/10 als 10 Wdh** (je Seite) [E-031]. „7x alternating“ bedeutet 7 je Seite und zählt als 7 [E-037]. Abgeleitet [Annahme]: „nur eine Seite“ bzw. „Seitenwechsel je Runde“ zählt die Wdh der jeweiligen Runde (Runde 1 links 10 = 10). Die doppelte Arbeitszeit einseitiger Übungen steckt in Netto-/Brutto-Zeit und Session-Load.
 
 
 ## Geräte im Training [E-016]

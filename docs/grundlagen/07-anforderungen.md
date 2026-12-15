@@ -45,6 +45,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Generator filtert nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
 | FA-71 | Ausstattung (Gyms, Equipment) aus Liftosaur übernehmen, falls die Schnittstelle das hergibt | K [F-64] |
 | FA-33 | Athletenprofil: Körpergewicht, Skill-Level, Beschwerden/Ausschlüsse | M |
+| FA-72 | Verschachtelte Segmente: Teil-Timer (z. B. Tabata-Buy-in, Buy-out) innerhalb einer AMRAP-Uhr, eine Gesamtzeit; Hinweis „Buy-out starten“ | M [E-038] |
 | FA-66 | Unilateral/bilateral-Regler je Übung; Seitenlogik im Timer (nacheinander, abwechselnd, eine Seite, Wechsel je Runde; Wdh oder Zeit je Seite; Seitenansage) | M [E-028] |
 | FA-64 | Nebenmuster-/Synergisten-Faktor je Übung einstellbar, Standardwert 0,5 in den Einstellungen | M [E-025] |
 | FA-65 | Synchronisation zwischen den Geräten über ein privates GitHub-Daten-Repo (Kalender, Bibliothek, Referenzwerte, Protokoll), offline zuerst | M [E-029] |
