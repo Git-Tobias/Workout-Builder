@@ -49,7 +49,7 @@ Wie T2, aber **10 Burpees** statt KB Swing (Burpee: Hauptmuster Push H, Nebenmus
 | Ergometer nur als Buy-in (Tabata) und Buy-out (20 cal) | Ergometer bevorzugt als Rahmen um die Runden, nicht in der Runde |
 | Double-KB-Übungen mit derselben Last hintereinander (Snatch → Thruster) | Wenig Umbau: gleiche Geräte bündeln ([14](../grundlagen/14-ausstattung.md)) |
 | Swing deutlich schwerer als Snatch/Thruster | Last je Übung aus Referenzwert, nicht eine Last fürs ganze Workout |
-| Tabata als Buy-in in einem AMRAP | Buy-in und Buy-out laufen **innerhalb** der AMRAP-Zeit, Tabata als Teil-Timer [E-038] |
+| Tabata als Buy-in vor einem AMRAP | Buy-in und Buy-out sind eigene Teile **vor und nach** der AMRAP-Zeit; Gesamtdauer wird mit erfasst [E-040] |
 | Tobis Schreibweise „15x KB Swing w/ 32kg“ | Als Schreibweise im Intervals-Kalender und in der App übernehmen |
 
 ## 2. Kettlebell-Komplexe
@@ -96,5 +96,5 @@ Quelle für Benchmarks und Heroes: [CrossFit.com](https://www.crossfit.com) (Wor
 
 - Die Benchmarks enthalten viele **Langhantel- und Lauf-Übungen**, die Tobi in MetCons kaum nutzt. Sie taugen als Maßstab für **Struktur und Zeitdomäne**, weniger für die Übungsauswahl. Tobis eigene Workouts wiegen beim Generator deshalb schwerer [Annahme].
 - **Schlechte Beispiele** fehlen noch (Teil von F-28). Ein oder zwei Workouts, die Tobi nicht mag, mit Grund, würden dem Generator Grenzen zeigen.
-- Geklärt: alternating = je Seite (E-037), Buy-in/Buy-out innerhalb der AMRAP-Zeit (E-038), E3MOM = ganze Runde je Fenster (E-039). Offen: Wertung, wenn das Buy-out nicht fertig wird [F-68].
+- Geklärt: alternating = je Seite (E-037), Buy-in/Buy-out außerhalb der AMRAP-Zeit (E-040, ersetzt E-038), E3MOM = ganze Runde je Fenster (E-039).
 - **Hinweis zu T1:** Eine Runde hat 15 + 15 + 6 + 10 + 14 + 7 = 67 Wdh. Das ist im 3-min-Fenster sportlich; der Generator sollte die geschätzte Rundendauer gegen das Fenster prüfen (Ziel: etwa 30–60 s Pause) [Annahme].

@@ -13,8 +13,9 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
-**Verschachtelte Segmente [E-038]:** Ein Segment kann Teil-Segmente enthalten, die **innerhalb seiner Uhr** laufen. Beispiel aus Tobis Workouts: AMRAP 20 min = Buy-in (Tabata Airbike, eigener 20/10-Timer) → Runden → Buy-out (20 cal Airbike). Die AMRAP-Uhr läuft durchgehend; am Ende steht **eine** vergleichbare Workout-Zeit. Die Anzeige zeigt beide Uhren: groß die AMRAP-Restzeit, klein den Tabata-Takt bzw. „Buy-out“.
-- **Buy-out im AMRAP** [Annahme, F-68]: Die App schätzt die Buy-out-Dauer (aus Zeit je Wdh/cal) und blendet rechtzeitig „Buy-out starten“ ein. Wertung: Runden + Wdh, die Buy-out-Wdh zählen mit; ob das Buy-out fertig wurde, wird vermerkt.
+**Buy-in und Buy-out [E-040]:** Buy-in und Buy-out sind **eigene Segmente vor und nach** dem Hauptteil und werden vollständig durchlaufen. Beispiel aus Tobis Workouts: Buy-in (Tabata Airbike, eigener 20/10-Timer) → AMRAP 20 min (nur die Runden) → Buy-out (20 cal Airbike, For Time). Die AMRAP-Uhr startet erst nach dem Buy-in und gilt nur für die Runden.
+- **Anzeige:** groß die Uhr des laufenden Segments (Tabata-Takt, AMRAP-Restzeit, Buy-out-Zeit), klein die **Gesamtzeit** des Workouts, die durchläuft [Annahme].
+- **Übergänge:** Zwischen Buy-in und AMRAP sowie zwischen AMRAP und Buy-out geht es direkt weiter; optional ein kurzer Übergangs-Countdown (z. B. 10 s) [Annahme].
 - **EXMOM mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde aller Übungen, der Rest ist Pause. Wird die Runde nicht im Fenster fertig, zeigt die App das an (zählt als „nicht geschafft“) [Annahme]. Die Anzahl der Runden ergibt sich aus der Formatzeit (z. B. 24 min E3MOM = 8 Runden).
 
 ## Timer-Katalog [E-012]
@@ -36,7 +37,7 @@ Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap**
 | **Death By** | Startwiederholungen, Steigerung je Minute, Intervall | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
 | **Ladder** | Wiederholungsfolge (auf-/absteigend), Wertung For Time oder AMRAP | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
 | **Pause / Rest** | Dauer | – | 1:00 · 1:30 · 2:00 · 3:00 · 5:00 |
-| **Eigene Sequenz** | beliebige Segmente aneinanderreihen oder verschachteln (z. B. „AMRAP 12 + Tabata“; Buy-in/Buy-out innerhalb der AMRAP-Zeit [E-038]) | je Segment | gespeicherte eigene Vorlagen |
+| **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“; Buy-in → AMRAP → Buy-out [E-040]) | je Segment | gespeicherte eigene Vorlagen |
 
 Für alle Timer:
 - **Vorlauf-Countdown** (Standard 10 s, einstellbar), Signale in den letzten 3 s.
@@ -136,7 +137,8 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 ## Nach dem Workout
 
-- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
+- **Ergebnis eintragen [E-040]:** Nach dem Workout trägt man das Ergebnis ein: bei AMRAP die **geschafften Runden + Wdh**, bei For Time die Zeit, dazu **Notizen**. Die App belegt die Werte aus den Tipps vor.
+- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: die **gesamte Workout-Dauer** inkl. Buy-in und Buy-out [E-040], Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
 - **Anhängen statt eigener Aktivität [E-026]:** Im Normalfall lädt die App keine eigene Aktivität hoch. Sie **hängt ihre Infos an die Aktivität an**, die Uhr oder andere App aufgezeichnet und mit Intervals.icu synchronisiert haben: Übungen, Wdh, Lasten, Ergebnis, Session-RPE, Session-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz. Ob das automatisch oder erst auf Knopfdruck passiert, legt man in den Einstellungen fest und kann es nach jedem Workout ändern [Annahme].
 - **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. 
 - **Keine Aufzeichnung vorhanden [E-032]:** Findet die App keine passende Aktivität, legt sie das Workout in Intervals.icu als **eigene Aktivität** an: Typ und Name wie im Kalendereintrag, Start und Brutto-Dauer aus dem Workout, ohne Puls, mit allen Infos wie beim Anhängen. Laut [Intervals-Forum](https://forum.intervals.icu/t/manual-entry-via-api/24003) sind manuelle Einträge per API möglich; Details klären wir in Phase 2 [Annahme].
