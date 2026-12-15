@@ -45,3 +45,18 @@ Sortiert nach Nutzen für Tobi. Die ersten drei kann nur unser Timer, weil er da
 - **Daten gehen verloren:** Bei SmartWOD verschwand ein manuell eingetragenes Ergebnis, wenn man vor dem Speichern zurückging. → Bei uns **automatisch speichern**, auch Zwischenstände während des Workouts [Annahme].
 - **Funktionen verschwinden nach Updates** (Splits bei SmartWOD). → Splits sind bei uns Kern der Auswertung, nicht Beiwerk.
 - **Fortschritt geht beim App-Wechsel verloren** (Wunsch bei Seconds Pro). → Bei uns gelöst über Zeitstempel und Wake Lock (E-030, E-033).
+
+## Sounds in anderen Timer-Apps
+
+Auf Tobis Wunsch ergänzt (E-051). Quellen: Store-Seiten, Stand Dezember 2026.
+
+| App | Was beim Klang auffällt | Quelle |
+|---|---|---|
+| **Boxing Timer Pro** | eigene Klänge für **Vorbereitung, Runde, Warnung und Pause**; eigener **Startklang für die letzte Runde**; 9 echte Glocken/Klänge; 3-2-1-Pieps in der Pause und „Klopfen“ 10 s vor dem Gong (laut Bewertung); Vibration; Musik läuft weiter | [App Store](https://apps.apple.com/us/app/boxing-timer-pro-round-timer/id423335220) |
+| **RoundCue** | Glocken, Pieps, Hupen, Countdown-Klänge; **eigene Klänge je Runde**; eigene Klänge aufnehmen/importieren; Klang an beliebiger Stelle einer Runde | [App Store](https://apps.apple.com/app/id1478137874) |
+| **Sports Timer** (Android) | Klang am Ende jedes Arbeits- und Pausenblocks; 12 Klänge oder eigene MP3; **Wecker-Lautstärke**, damit der Ton auch im Lautlos-Modus hörbar ist; Musik pausiert kurz für den Piep | [Google Play](https://play.google.com/store/apps/details?id=com.timer.tmr) |
+| **SmartWOD** | motivierende Ton- und Sprachsignale; Musik wird leiser; Ton wahlweise über Fernseher oder Handy | [App Store](https://apps.apple.com/us/app/smartwod-timer-wod-clock/id1248966041) |
+| **Seconds Pro** | Sprachansage des Intervall-Namens und Vorwarnung; Pieps und Glocken optional; Musik je Intervall | [App Store](https://apps.apple.com/us/app/seconds-pro-interval-timer-for-hiit-tabata/id363978811) |
+| **GymNext Flex Timer** | lauter Buzzer (85–95 dB), Runden-Vorwarnung, Musik wird am Rundenende leiser | [Test](https://www.garagegymreviews.com/gymnext-flex-timer-review) |
+
+**Lehren:** Die guten Timer trennen klar zwischen Vorbereitung, Start, Warnung, Ende und letzter Runde; Kampfsport-Timer haben das am weitesten entwickelt. Schwächen anderer Apps: nur ein Klang für alles (Sports Timer), Klänge im Lautlos-Modus nicht hörbar. Unser Klangschema steht in [06](../grundlagen/06-workout-begleitung.md#klangschema-jedes-ereignis-klingt-anders-e-051).

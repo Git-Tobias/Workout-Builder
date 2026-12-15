@@ -42,7 +42,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 |---|---|---|---|
 | **F-16** | **Welche Timer-Formate brauchst du sicher, welche selten?** (For Time, AMRAP, EMOM/E2MOM, Tabata, freie Intervalle, Death By, Pausen-Timer für Kraft …) | Timer-Umfang | beantwortet: alle CrossFit-Formate mit Time Cap und Presets (E-012) |
 | **F-17** | **Welches Gerät nutzt du im Training und wo liegt/steht es?** (Handy am Boden, Tablet, TV in der Box, Smartwatch) | Layout, Plattformwahl | beantwortet: Smartphone oder Desktop/Laptop mit großem Bildschirm (E-016) |
-| F-18 | Audio: Signaltöne, Sprachansagen (Deutsch/Englisch), Musik parallel? Vibration? | Audio-Konzept | offen |
+| F-18 | Audio: Signaltöne, Sprachansagen (Deutsch/Englisch), Musik parallel? Vibration? | Audio-Konzept | teilweise: Klangschema mit eigenem Klang je Ereignis (E-050, E-051), Sprachansagen geplant (FA-82); Sprache der Ansagen offen |
 | F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | teilweise: Ergebnis, RPE, Notiz; Rückschreiben an Intervals (E-011) |
 
 ## E – Technik und Daten

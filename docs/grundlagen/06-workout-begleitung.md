@@ -138,13 +138,43 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 - **Automatisch speichern**, auch Zwischenstände während des Workouts (FA-84).
 - Später: Takt-Signal alle X s, Handy als Fernbedienung für den PC, Notiz mitten im Workout (FA-85).
 
-## Audio und Haptik [F-18]
+## Audio und Haptik [F-18, E-050, E-051]
 
 - Signaltöne: Start, letzte 3 Sekunden, Intervallwechsel, Halbzeit, letzte Minute, Ende.
 - **Vorwarnung vor jeder Runde [E-050]:** In den letzten 3 Sekunden vor **jedem zeitgesteuerten Runden- oder Intervallstart** ein kurzer, leiser Piep je Sekunde (3-2-1), dann ein deutlicherer Startton. Gilt für den Vorlauf, jedes EMOM-/EXMOM-Fenster, Tabata- und Intervall-Runden, das Ende jeder Pause, Übergänge zwischen Teilen (E-040) und Einschübe (E-042). Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es keine Rundenvorwarnung, aber dieselbe 3-2-1-Vorwarnung vor Start und Ende der Uhr [Annahme]. Dauer (Standard 3 s), Lautstärke und Ton sind einstellbar (FA-86).
 - Optional Sprachansagen („Noch 10 Sekunden“, „Runde 4“, „Nächste Übung: Burpees“) – Sprache Deutsch/Englisch.
 - Musik anderer Apps leiser stellen statt stoppen.
 - Vibration als Zusatzsignal.
+
+### Klangschema: jedes Ereignis klingt anders [E-051]
+
+**Festgelegt [E-051]:** Jedes Timer-Ereignis hat einen **eigenen, unterscheidbaren Klang** (Workout-Start, Workout-Ende, Runden-Start, Runden-Ende usw.). Am **Anfang jeder Runde** ertönt **einmal** ein Startsignal. Vorbilder: Boxing-Timer (eigene Klänge für Vorbereitung, Runde, Warnung, Pause; eigener Klang für die letzte Runde; „Klopfen“ 10 s vor dem Gong), SmartWOD (Ton- und Sprachsignale, Musik wird leiser), Seconds Pro (Glocken, Pieptöne, Ansage des Intervall-Namens), RoundCue (eigene Klänge je Runde) – Details: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md#sounds-in-anderen-timer-apps).
+
+**Vorschlag Klangschema [Annahme]:**
+
+| Ereignis | Klang (Vorschlag) | Idee dahinter |
+|---|---|---|
+| Vorwarnung 3-2-1 (vor jedem zeitgesteuerten Start, E-050) | 3 kurze, leise, hohe Pieps | „gleich geht's los“ |
+| **Workout-Start** | langer, hoher Ton (wie Gym-Buzzer) | wichtigstes Startsignal, am längsten |
+| **Runden- / Intervall-Start** (Arbeit beginnt) | **ein** klarer, mittelhoher Ton | einmal je Runde (Tobis Wunsch) |
+| **Letzte Runde beginnt** | Startton doppelt bzw. Glocke | Unterschied hören, ohne hinzusehen |
+| Warnung vor Ende einer Arbeitsphase (z. B. 10 s vor Ende des Intervalls oder der AMRAP-Zeit) | zweimal „Klopfen“ (Holz) | aus Boxing-Timern bekannt |
+| **Runden- / Arbeitsende** (Pause beginnt) | zwei fallende Töne (hoch → tief) | fallend = Ende |
+| Halbzeit, letzte Minute | sanfter Glockenton (+ optional Ansage) | Orientierung, nicht alarmierend |
+| Seitenwechsel (E-028) | kurzes Doppel-Klicken | klein, häufig |
+| Einschub „alle X min“ (E-042) | Pfiff, 5 s vorher | fällt aus dem Muster, soll auffallen |
+| Übergang zwischen Teilen (Buy-in → AMRAP → Buy-out, E-040) | Akkord aus drei steigenden Tönen | „neuer Abschnitt“ |
+| Time Cap erreicht | tiefer Buzzer | Abbruch, klar anders als „fertig“ |
+| **Workout-Ende** (fertig) | langer Buzzer + kurze Fanfare | Abschluss |
+| Tippen (Runde gezählt), Pause/Fortsetzen | leiser Klick + Vibration | Rückmeldung, stört nicht |
+
+**Gestaltungsregeln [Annahme]:**
+- **Unterscheidbar über Tonhöhe und Muster**, nicht nur über Klangfarbe – Handy-Lautsprecher geben Klangfarbe schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig.
+- **Nie zwei Klänge gleichzeitig:** Fallen Ereignisse zusammen, spielt nur der wichtigere (Reihenfolge: Ende > Start > Warnung > Hinweis).
+- **Sprachansagen als zweite Schicht** über den Tönen (FA-82), einzeln abschaltbar; Ton kommt zuerst, Ansage danach.
+- **Klangpakete** zur Auswahl (z. B. „Gym-Buzzer“, „Boxglocke“, „Dezent“), dazu **je Ereignis** Klang, Lautstärke und an/aus einstellbar, mit Vorhören-Taste (FA-86).
+- Musik anderer Apps wird für den Klang kurz leiser (nicht gestoppt); Vibration am Handy als Zusatzkanal.
+- **Technik [Annahme, Phase 2]:** Im Browser dürfen Klänge erst nach einem Tippen abgespielt werden – die Start-Taste schaltet den Ton frei; die App macht vorher einen kurzen Tontest. Klänge werden über die Web-Audio-Uhr **im Voraus eingeplant**, damit sie auf die Zehntelsekunde pünktlich kommen. Klänge selbst erzeugen (Synthese) oder freie Klänge (CC0) nutzen, damit es keine Lizenzfragen gibt.
 
 ## Brutto-Zeit und Ablauf der Einheit
 
