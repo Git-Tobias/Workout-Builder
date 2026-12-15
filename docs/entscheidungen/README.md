@@ -65,6 +65,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-059 | 15.12.2026 | **Bewertung:** Der Vorschlag gilt vorerst (je Durchführung Sterne gesamt, Spaß, Stimulus getroffen, Ablauf, wieder machen?; an der Vorlage Schnitt und Verlauf). Er kann später angepasst werden. Beantwortet F-74. | Tobi im Projekt-Chat | gültig |
 | E-060 | 15.12.2026 | **ATP-Wochenziele nicht im Editor:** Beim Bauen werden die ATP-Wochenziele vorerst nicht angezeigt; die Live-Bilanz nutzt nur das Belastungsprotokoll. Beantwortet F-75. | Tobi im Projekt-Chat | gültig |
 | E-061 | 15.12.2026 | **Geplantes Workout ist eine Kopie:** Beim Planen entsteht eine Kopie der Vorlage. Änderungen für den Tag gehen nur auf Rückfrage zurück in die Vorlage. Gilt vorerst. Beantwortet F-76. | Tobi im Projekt-Chat | gültig |
+| E-062 | 15.12.2026 | **Eine Verschachtelungsebene:** Ein Workout besteht aus Modulen (Blöcken) mit darin verschachtelten Übungen, mehr Ebenen gibt es vorerst nicht. Jedes Modul hat Titel, Rundenzahl und Übungen. Für zwei verschiedene Teile legt man zwei sich wiederholende Module untereinander, danach z. B. ein Buy-out-Modul; abgespielt wird von oben nach unten. Eine Gruppe um mehrere Module (Zirkel als eigene Ebene) entfällt vorerst. Beantwortet F-72. | Tobi im Projekt-Chat | gültig |
 
 ## Vorlage für neue Einträge
 

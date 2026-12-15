@@ -11,7 +11,7 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 - einen **Inhalt** (Übung(en) mit Variablen, Anzeige-Text),
 - optional **Wiederholung** (Runden, steigende Reps wie bei Death By/Ladder).
 
-**Module [E-053]:** In Editor und Oberfläche heißen diese Bausteine **Module**; jedes Modul hat einen eigenen Timer aus dem Katalog unten, Module lassen sich zu Zirkeln gruppieren und wiederholen. Konzept: [15](15-workout-editor-und-bibliothek.md#module).
+**Module [E-053]:** In Editor und Oberfläche heißen diese Bausteine **Module**; jedes Modul hat einen eigenen Timer aus dem Katalog unten, jedes Modul hat eine Rundenzahl, mehrere Module laufen von oben nach unten (eine Ebene, E-062). Konzept: [15](15-workout-editor-und-bibliothek.md#module).
 
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
@@ -101,7 +101,7 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 
 Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dran ist. Dann rückt sie die Übungen **nacheinander automatisch in den Vordergrund**, damit Tobi auf einen Blick sieht, was zu tun ist. Beispiel: Buy-in Tabata (Airbike) → Intervall-Block mit vier Übungen; mit jedem Intervall wechselt die große Übungskarte.
 
-**Gilt für:** Tabata, Intervalle (auch Stationen im Zirkel), EMOM mit einer Übung je Fenster oder A/B-Wechsel, Death By, Pausen (als Vorschau). Buy-in und Buy-out mit Zeit-Timer genauso.
+**Gilt für:** Tabata, Intervalle (auch mit Stationen), EMOM mit einer Übung je Fenster oder A/B-Wechsel, Death By, Pausen (als Vorschau). Buy-in und Buy-out mit Zeit-Timer genauso.
 
 **Die Fokus-Karte zeigt alles, was zur Übung vorhanden ist** (leere Felder entfallen):
 
