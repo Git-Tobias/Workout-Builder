@@ -47,7 +47,8 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 | Einheit | Session-RPE und **Session-Load = RPE × Minuten** (sRPE nach Foster et al. 2001) | Ergebnis |
 | Einheit | HF-Verlauf, Ø/Max-HF, Zeit in HF-Zonen (je Segment/Runde) | Pulsgurt in der App (E-015) oder Uhr-Aktivität aus Intervals.icu |
 | Übung | Wiederholungen, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps) | Definition + Ergebnis |
-| Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage), relative Last in % 1RM, falls 1RM bekannt | Definition + Profil |
+| Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage, nur Anzeige), relative Last in % 1RM bzw. % des Referenzwerts | Definition + Referenzwerte ([12](12-bewegungsbibliothek.md)) |
+| Übung | **Ziel-RPE (Soll) und Ist-RPE** je Übung, ggf. je Runde; unbroken ja/nein | Workout-Definition + Erfassung nach dem Workout (E-017) |
 | Muster | **MC-Belastungsgruppen** Knee, Hinge, Push, Pull, Core, Jump: Anzahl Einheiten (wie im ATP) **und zusätzlich** Reps und Tonnage je Gruppe | Bewegungsbibliothek |
 | Muster | Bewegungsmuster nach ATP-Kürzeln (SQ, DL, OHP, UBP, VPU, HPU, SL, CAR; PH, PP, PJ, ROT, WL) – Reps und Tonnage | Bewegungsbibliothek |
 | Muskelgruppen | CH, LAT, UBK, DEL, TRI, BI, QD, HS, GL, CAL, CORE, HIP – direkt = 1, indirekt = 0,5 (Faktor wie im ATP) | Muster → Muskel-Matrix |

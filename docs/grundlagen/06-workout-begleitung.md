@@ -59,7 +59,7 @@ Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-P
 Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3–5 m):
 
 1. **Zeit** (verbleibend oder gelaufen) – sehr groß.
-2. **Aktuelle Übung** mit Wiederholungen und Last, z. B. „15 Wall Balls · 9 kg · 3 m“.
+2. **Aktuelle Übung** mit Wiederholungen, Last und **Ziel-RPE**, z. B. „15 Wall Balls · 9 kg · 3 m · @7“ [E-017].
 3. **Runde x / y** bzw. Intervall x / y.
 4. **Nächste Übung** (kleiner).
 5. Standard/Scaling-Hinweis auf Wunsch einblendbar.
@@ -123,7 +123,7 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
-- RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
+- **Ist-RPE je Übung** (ein Wert je Übung, optional je Runde [F-48]) und Session-RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE) [E-017], optional „unbroken / mit Pausen“, Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
 
 ## Kritik und offene Punkte
 

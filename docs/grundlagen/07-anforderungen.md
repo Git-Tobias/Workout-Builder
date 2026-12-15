@@ -33,16 +33,20 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-27 | Lasten aus %1RM und RPE nach den ATP-Rechenregeln (Nuzzo-Tabelle, RIR = 10 − RPE) | S |
 | FA-28 | MC-Workout als geplanten Eintrag im Intervals.icu-Kalender anlegen und aktualisieren (Titel, Kurzbeschreibung, Dauer, Zone) | M [E-009] |
 | FA-29 | Wochenplanung der MC-Workouts: alle MC-Einheiten einer Woche aus den ATP-Wochenvariablen erzeugen und Tagen zuordnen | S [F-34] |
-| FA-30 | Nach dem Workout notwendige Variablen an Intervals.icu zurückschreiben (Brutto-Dauer, Session-RPE, Session-Load, Ergebnis, Rx/Scaled, Notiz) | M [E-011] |
-| FA-31 | Export nach Liftosaur | N (E-009) |
+| FA-60 | Nach dem Workout notwendige Variablen an Intervals.icu zurückschreiben (Brutto-Dauer, Session-RPE, Session-Load, Ergebnis, Rx/Scaled, Notiz) | M [E-011] |
+| FA-61 | Export nach Liftosaur | N (E-009) |
 
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |
 |---|---|---|
-| FA-30 | Bewegungsbibliothek mit Attributen (Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling) | M |
+| FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (ATP-Muster, MC-Gruppen, Muskelgruppen, CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Equipment-Profile (Box, Home Gym, Reise) | M |
-| FA-33 | Athletenprofil: Körpergewicht, 1RMs, Skill-Level, Beschwerden/Ausschlüsse | M |
+| FA-33 | Athletenprofil: Körpergewicht, Skill-Level, Beschwerden/Ausschlüsse | M |
+| FA-36 | Referenzwert je Übung eintragen (1RM/xRM, Max-Wdh unbroken, Max-Haltezeit, Pace) mit Datum und Quelle; Schätzung 1RM aus xRM | M [E-018] |
+| FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
+| FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |
+| FA-39 | Referenzwerte aus Workouts nachschärfen (Vorschlag) und aus Liftosaur importieren | S [F-49] |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests | S [F-14] |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videos/Bilder | S / K |
 
