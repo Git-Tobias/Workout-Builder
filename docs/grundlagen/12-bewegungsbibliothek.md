@@ -111,10 +111,10 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 **Ausgestaltung [Annahme]:**
 - **Welcher Satz zählt:** je Übung der Satz mit dem höchsten e1RM, nur aus Heavy und Moderate (darüber werden alle Formeln ungenau), nur wenn die Wdh geschafft wurden (Ergebnis bzw. „unbroken“ nicht verneint).
-- **Rechner [F-88]:** Empfehlung: dieselbe Rechenregel wie im ATP, also die **Nuzzo-Tabelle** mit **Wdh + RIR** (RIR = 10 − RPE). Wer im MetCon 8 Wdh mit noch 3 in Reserve macht, hätte etwa 11 geschafft. Ohne RPE zur Übung gilt RIR 0, also konservativ. Alternativ die bekannten Formeln Epley oder Brzycki, die für 3–10 Wdh ähnlich liegen.
+- **Rechner [E-076]:** dieselbe Rechenregel wie im ATP, die **Nuzzo-Tabelle** mit **Wdh + RIR** (RIR = 10 − RPE). Wer im MetCon 8 Wdh mit noch 3 in Reserve macht, hätte etwa 11 geschafft. Ohne RPE zur Übung gilt RIR 0, also konservativ.
 - **Nur nach oben:** Die Prüfung schlägt nur **höhere** Werte vor. Ein niedrigeres e1RM nach einem schlechten Tag ändert nichts; senken kann man jederzeit von Hand.
 - **Herkunft:** Ein angenommener Wert wird als Referenzwert „aus Workout gelernt“ mit Datum gespeichert (E-022), getrennt von einem getesteten 1RM.
-- **Danach [F-89]:** Nach dem Annehmen kann die App anbieten, die vier Arbeitsgewichte aus dem neuen e1RM neu vorzuschlagen. Das bleibt ein eigener Schritt, damit Arbeitsgewichte nicht ungewollt springen.
+- **Arbeitsgewichte bleiben unberührt [E-077]:** Ein neues (e)1RM ändert die Arbeitsgewichte nicht und schlägt auch keine neuen vor. Arbeitsgewichte ändern sich nur direkt in der Bibliothek oder über das Steigerungsangebot nach dem Workout (E-072). Einzige Ausnahme sind die einmaligen Startwerte beim Anlegen (E-073).
 - **Einseitig und doppelt:** Das e1RM gilt je Hand bzw. Gerät, wie die Arbeitsgewichte.
 
 **Kritik (ehrlich):**
