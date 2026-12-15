@@ -60,8 +60,8 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-121 | **Varianten Scaled / Rx / Rx+ je Übung** (leichter und schwerer): Last, Wdh/Zeit, Höhe/Distanz, Ersatzübung, Hinweis – alles individuell einstellbar; Standards im Steckbrief, je Workout änderbar, im Timer umschaltbar; Stufe je Übung im Ergebnis, Bestergebnisse je Stufe | M [E-066] |
 | FA-122 | **„Nächstes Mal“-Vorschlag** nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde); nur Vorschlag, Tobi entscheidet; Details folgen | S [E-068] |
 | FA-123 | **Programme/Wochenvorlagen:** mehrere gespeicherte Workouts als Woche zusammenfassen und gemeinsam einplanen | K [F-82] |
-| FA-124 | **Drei Arbeitsgewichte je Übung mit Gewicht** (Schwer 3–6, Mittel 6–10, Leicht 10+ Wdh), mit Verlauf; im Editor automatisch passend zur Wdh-Zahl gewählt, je Workout überschreibbar; Startwerte aus Referenzwerten vorschlagen | M [E-070, F-84, F-86] |
-| FA-125 | **Steigern nach dem Workout:** je Übung je nach Bewertung (Vorschlag Ist-RPE vs. Ziel-RPE) Steigerung oder Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression | M [E-070, F-85] |
+| FA-124 | **Vier Arbeitsgewichte je Übung mit Gewicht** (3–6, 7–12, 13–19, 20+ Wdh; Namen F-87), mit Verlauf; im Editor automatisch passend zur Wdh-Zahl gewählt, direkt auswählbar, je Workout überschreibbar; Startwerte aus dem 1RM vorschlagen | M [E-070, E-071, E-073] |
+| FA-125 | **Steigern nach dem Workout:** je Übung per Regler/Auswahl „zu leicht / passt / zu schwer“; bei „zu leicht“ Steigerung, bei „zu schwer“ Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression; Details später | M [E-070, E-072] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |
@@ -107,7 +107,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-36 | Mehrere Referenzwerte je Übung eintragen (1RM, Rep-Maxes, Max-Wdh, Haltezeiten, Pace …) mit Typ, Datum, Quelle; bei der Ziel-RPE alle vorhandenen Werte als Richtwerte anzeigen | M [E-018, E-022] |
 | FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
 | FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |
-| FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen) | M [E-022, E-023] |
+| FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur **höchstens einmal** zum Start importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen); danach pflegt die App ihre Bibliothek selbst | M [E-022, E-023, E-073] |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests | S [F-14] |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] |
 | FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041] |
