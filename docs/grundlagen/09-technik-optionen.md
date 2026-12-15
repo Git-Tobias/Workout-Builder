@@ -36,7 +36,16 @@ Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementi
 
 **Entschieden [E-019]:** Zuerst **Android**, und zwar als **native App** (nicht nur Web-App) – für Effizienz und Leistungsfähigkeit. Dazu der große Bildschirm am PC/Laptop (E-016).
 
+**Festgelegt [E-024]:**
+- **Android-Smartphone:** native App; verbindet den **Pulsgurt per Bluetooth**, zeichnet HF auf.
+- **Windows-PC/Laptop (großer Bildschirm):** **Web-App**, **ohne Pulsgurt**. HF kommt dann von der Uhr; die App-Daten werden an die Uhr-Aktivität in Intervals.icu angehängt (E-020), die HF ist so mit dabei.
+- Damit entfällt Bluetooth am PC – die schwierigste Stelle ist weg.
+
+**Neue Folge: Daten müssen zwischen Handy und PC synchron sein** (Kalender, Bibliothek, Referenzwerte, Protokoll). Das braucht eine Synchronisation bzw. einen kleinen Server/Cloud-Speicher [F-58].
+
 ### Kandidaten für Phase 2 (noch keine Entscheidung) [Annahme]
+
+Nach E-024 bleiben vor allem Ansätze, die **Android nativ + Web** aus einer gemeinsamen Fachlogik bedienen:
 
 | Ansatz | Android nativ | Desktop / großer Bildschirm | Pulsgurt (BLE) | Bemerkung |
 |---|---|---|---|---|
@@ -45,7 +54,7 @@ Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementi
 | **Android nativ (Kotlin) + Web-App für den PC** | ja | Browser (Chrome/Edge mit Web Bluetooth) | Android sehr gut; PC über Web Bluetooth | Zwei Oberflächen, Fachlogik teilen ist aufwendiger |
 | React Native | ja | Desktop eingeschränkt | Android gut | Für Desktop weniger passend |
 
-Entscheidend für die Wahl in Phase 2: Betriebssystem des PCs/Laptops [F-51], ob der PC selbst den Gurt verbinden muss oder die HF vom Handy bekommen kann [F-52], und wer den Code langfristig pflegt [F-24].
+Entscheidend für die Wahl in Phase 2: gemeinsame Fachlogik für Android und Web, Synchronisation [F-58] und wer den Code langfristig pflegt [F-24]. Favoriten nach heutigem Stand: **Kotlin Multiplatform** (Android nativ in Kotlin, Web über Compose/Wasm oder Kotlin/JS) oder **Flutter** (Android nativ kompiliert, Web aus derselben Codebasis) [Annahme].
 
 Weitere Punkte:
 - **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
