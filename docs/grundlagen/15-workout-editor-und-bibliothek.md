@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -122,6 +122,26 @@ Tobi stellt sich aus der großen Bibliothek ([12](12-bewegungsbibliothek.md)) ei
 - **Auswahl zusammenstellen [Annahme]:** Beim Zusammenstellen schlägt die App vor, welche Übungen der großen Bibliothek mit der eingetragenen Ausstattung (E-035, [14](14-ausstattung.md)) machbar sind; Tobi hakt an, was in seine Auswahl soll. Kommt neues Equipment dazu, zeigt die App, welche Übungen dadurch möglich werden.
 - Die ganze Bibliothek bleibt per Umschalter erreichbar, z. B. für eine Übung, die noch nicht in der Auswahl ist (mit „zu Meine Übungen hinzufügen“).
 
+## Filter und Filterprofile [E-064]
+
+Tobi will Filter **frei kombinieren** und sich daraus **eigene Profile** speichern, die er sich zurechtpickt, wie er möchte. Beispiel: „30 Minuten, Hinge + Push, zu Hause, KB“.
+
+**Ein Filterprofil** ist eine gespeicherte Kombination aus Filtern mit eigenem Namen. Es wirkt überall, wo gefiltert wird, und jedes Feld greift dort, wo es Sinn ergibt:
+
+| Variable | Wirkt auf Übungen (Editor, Meine Übungen) | Wirkt auf gespeicherte Workouts (Bibliothek, „Was passt heute?“) |
+|---|---|---|
+| Muster (mehrere, Haupt-/Nebenmuster) | ja | ja (Muster-Profil des Workouts) |
+| Ort / Equipment | ja (am Ort machbar) | ja (machbar, sonst ausgegraut) |
+| unilateral / bilateral, Favoriten, Suche | ja | – |
+| Dauer bzw. Zeitfenster (z. B. 30 min, 20–35 min) | – | ja |
+| Timer-Art (AMRAP, EMOM …), Rolle (Buy-in …) | – | ja |
+| Bewertung, zuletzt gemacht, Tags, Status | – | ja |
+
+- **Kombinieren:** Filter lassen sich frei zusammenstellen und jederzeit ändern; ein Profil ist nur der Startpunkt.
+- **Profile verwalten [Annahme]:** speichern, umbenennen, duplizieren, löschen; eines als Standard für den Editor und eines für „Was passt heute?“ wählbar.
+- **Neues Workout aus einem Profil [Annahme]:** Startet man ein neues Workout aus einem Profil, öffnet der Editor die Bibliothek schon gefiltert, und die Profilwerte erscheinen als **Zielwerte** in der Live-Bilanz (z. B. Ziel 30 min, Hinge + Push), damit man sieht, wie nah das Workout dran ist.
+- **Begriffe [Annahme]:** „Vorlage“ war missverständlich. In der Oberfläche heißen gespeicherte Workouts einfach **Workouts** (in der Workout-Bibliothek), gespeicherte Filter **Filterprofile**. „Vorlage“ bleibt nur ein interner Begriff in dieser Doku.
+
 ## Workout-Bibliothek
 
 Jedes gespeicherte Workout ist eine **Vorlage**.
@@ -143,7 +163,7 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 
 - **Planen:** Vorlage auf einen Tag legen. Dann erscheint sie im App-Kalender und als Übersicht in Intervals.icu (E-009, E-011).
 - **Sofort starten:** ohne Kalender direkt aus der Bibliothek.
-- **„Was passt heute?“ [F-77]:** Auf Wunsch sortiert die App **deine eigenen Vorlagen** nach Ort, verfügbarer Zeit und den Mustern, die diese Woche noch offen sind. Das ist kein Zufall und erzeugt nichts Neues, es hilft nur beim Auswählen [Annahme].
+- **„Was passt heute?“ [E-063]:** Auf Wunsch sortiert die App **deine eigenen Vorlagen** nach Ort, verfügbarer Zeit und den Mustern, die diese Woche noch offen sind. Das ist kein Zufall und erzeugt nichts Neues, es hilft nur beim Auswählen. Beispiel: Donnerstag, zu Hause, 30 min, viel Hinge in der Woche → oben Workouts mit Push und Squat, die zu Hause machbar und gut bewertet sind; Workouts mit viel Hinge rutschen nach unten, solche mit fehlendem Equipment sind ausgegraut. Grundlage kann ein Filterprofil sein (E-064).
 - **Vorlage und Durchführung trennen [E-061]:** Beim Planen entsteht eine **Kopie**. Anpassungen für den Tag (anderer Ort, andere Last, eine Runde weniger) ändern nur diese Kopie. Die App fragt, ob die Änderung auch in die Vorlage soll. So bleiben Verlauf, Ergebnisse und Bewertungen einer Vorlage vergleichbar, und alte Durchführungen ändern sich nicht nachträglich (wie in [12](12-bewegungsbibliothek.md) für Steckbriefe).
 
 ## Bewertung und Beschreibungen [E-059]
@@ -178,4 +198,4 @@ Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. De
 
 ## Offene Fragen
 
-F-72 bis F-77 (offen nur noch F-77) in [offene-fragen.md](../offene-fragen.md#g--eigene-workouts-module-und-bibliothek-e-053).
+F-72 bis F-77 (alle beantwortet) in [offene-fragen.md](../offene-fragen.md#g--eigene-workouts-module-und-bibliothek-e-053).
