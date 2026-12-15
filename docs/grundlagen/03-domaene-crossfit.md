@@ -57,7 +57,7 @@ Für die Planung gelten die Kürzel des ATP:
 - **Kraftmuster S/H:** SQ, DL, BP, OHP, UBP, VPU, HPU, SL, CAR · **P-Muster:** PH, PP, PJ, ROT, WL.
 - **CT-Regionen** (Sehnen/Bänder) als Ermüdungs- und Schutzachsen: ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB.
 
-Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die MC-Muster (E-021), Muskelgruppen und CT-Regionen.
+Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die MC-Muster (E-021) und CT-Regionen; Muskelgruppen gibt es nicht (E-048).
 
 Zusätzliche Ermüdungsachsen für den Generator, abgebildet über CT-Regionen [Annahme]: **Griff** (ELB), **Schulter/Overhead** (SHO), **unterer Rücken** (LBK), **Impact/Achillessehne** (ACH, TIB, PAT – Springen, Laufen, Double Unders).
 
