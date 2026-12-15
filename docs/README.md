@@ -19,7 +19,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | v0.1 |
 | [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 teils beantwortet, Runde 2 neu |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 55 Einträge |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 56 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |
@@ -33,7 +33,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | [12 Bewegungsbibliothek](grundlagen/12-bewegungsbibliothek.md) | Übungsattribute, Referenzwerte (1RM u. a.), Ziel-RPE je Übung | Entwurf |
 | [13 Bewegungsmuster](grundlagen/13-bewegungsmuster.md) | Neun MC-Muster, Push/Pull-Regler, Zählregeln, Gait vs. Jump | Entwurf |
 | [14 Ausstattung](grundlagen/14-ausstattung.md) | Trainingsorte, Geräte, Gewichte und Übung-Gerät-Zuordnung nach Liftosaur | Entwurf |
-| [15 Workout-Editor und Bibliothek](grundlagen/15-workout-editor-und-bibliothek.md) | Eigene Workouts aus Modulen bauen, Workout-Bibliothek, Planen, Bewerten (E-053) | Entwurf |
+| [15 Workout-Editor und Bibliothek](grundlagen/15-workout-editor-und-bibliothek.md) | Eigene Workouts aus Modulen bauen (Editor von oben nach unten, Drag & Drop), Workout-Bibliothek, Planen, Bewerten (E-053, E-056) | Entwurf |
 | [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
 | [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
 | [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für den Generator: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
