@@ -49,7 +49,7 @@ Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap**
 Für alle Timer:
 - **Vorlauf-Countdown** (Standard 10 s, einstellbar), Signale in den letzten 3 s.
 - **Warm-up und Cool-down als eigene Segmente**, damit die **Brutto-Zeit** direkt aus dem Workout entsteht (Netto- und Bruttozeiten legt man im Workout fest) [E-011].
-- Pausieren/Fortsetzen, Zeitkorrektur, Runden-/Splits per Tippen.
+- Pausieren/Fortsetzen, Übersicht, Finish (auch vorzeitig), Runden per Tippen/Klick, Zeitkorrektur [E-043].
 - Kombinierte Abschnitte und Partner-Modus bleiben „Soll“ bzw. „Kann“.
 
 ## Einseitige Übungen: Seitenlogik im Timer [E-028]
@@ -97,6 +97,16 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 
 ## Interaktion
 
+**Bedienung im Timer [E-043]:**
+
+| Aktion | Handy | PC | Hinweis |
+|---|---|---|---|
+| **Pause / Fortsetzen** | Pause-Taste (gegen Versehen: halten) | Leertaste oder Klick | Uhr steht; die Pausenzeit wird vermerkt und nicht als Arbeitszeit gezählt [Annahme] |
+| **Übersicht ansehen** | Wischen oder Taste „Übersicht“ | Taste oder Seitenleiste (am großen Bildschirm dauerhaft sichtbar) | ganzes Workout mit allen Teilen, Übungen, Wdh, Lasten und Reihenfolge; aktuelle Stelle markiert; Uhr läuft weiter |
+| **Runde zählen** | großer Tipp-Bereich | Klick oder Taste (z. B. „R“ oder Eingabe) | **freiwillig**; zählt bei AMRAP die Runden hoch und liefert Splits; Rückgängig möglich |
+| **Finish** | Taste „Finish“ (mit kurzer Bestätigung) | Taste oder Klick | beendet regulär oder **vorzeitig**; bei vorzeitigem Ende wird das vermerkt |
+
+- **Nach dem Finish:** Runden + Wdh (bzw. Zeit) sind aus den Tipps vorausgefüllt und lassen sich **immer nachtragen oder korrigieren**, auch wenn im Workout gar nicht gezählt wurde [E-043, E-040].
 - **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.

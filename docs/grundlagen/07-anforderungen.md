@@ -70,7 +70,9 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] |
 | FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M |
 | FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock (Bildschirm bleibt im Training an, Handy und PC) | M [E-033] |
-| FA-43 | Rundenerfassung per Tippen inkl. Splits | S |
+| FA-43 | Runden freiwillig per Tippen (Handy) bzw. Klick/Taste (PC) hochzählen, inkl. Splits und Rückgängig | M [E-043] |
+| FA-77 | Timer pausieren und fortsetzen; jederzeit Übersicht über alle Übungen und die Reihenfolge; Workout regulär oder vorzeitig beenden (Finish) | M [E-043] |
+| FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043] |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
 | FA-45 | Sprachansagen | K |
 | FA-46 | Manuell eingegebene WODs abspielen (unabhängig vom Generator) | M |
