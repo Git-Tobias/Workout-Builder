@@ -62,7 +62,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 |---|---|---|
 | FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] |
 | FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M |
-| FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock | M |
+| FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock (Bildschirm bleibt im Training an, Handy und PC) | M [E-033] |
 | FA-43 | Rundenerfassung per Tippen inkl. Splits | S |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
 | FA-45 | Sprachansagen | K |
@@ -70,6 +70,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
 | FA-48 | ~~Pulsgurt per Bluetooth~~ – entfällt (E-026) | – |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] |
+| FA-69 | Gibt es keine Aufzeichnung, das Workout als eigene Intervals.icu-Aktivität anlegen (ohne Puls, mit allen Infos); Doppel-Aktivitäten vermeiden [F-63] | M [E-032] |
 
 ### Ergebnisse und Auswertung
 | ID | Anforderung | Prio |
