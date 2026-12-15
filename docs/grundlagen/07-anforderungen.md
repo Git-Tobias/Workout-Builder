@@ -46,6 +46,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-71 | Ausstattung (Gyms, Equipment) aus Liftosaur übernehmen, falls die Schnittstelle das hergibt | K [F-64] |
 | FA-33 | Athletenprofil: Körpergewicht, Skill-Level, Beschwerden/Ausschlüsse | M |
 | FA-72 | Buy-in und Buy-out als eigene Segmente vor und nach dem Hauptteil (z. B. Tabata-Buy-in → AMRAP → Buy-out For Time); AMRAP-Zeit nur für die Runden; Gesamtzeit läuft mit | M [E-040] |
+| FA-76 | Einschub „alle X Minuten“ (X einstellbar): feste Übung mit festen Wdh, Hauptuhr läuft weiter, Vorwarnung, Rückkehr an die unterbrochene Stelle, Wdh zählen ins Protokoll | M [E-042] |
 | FA-73 | Gesamte Workout-Dauer und Formatzeit (z. B. AMRAP-Zeit) im App-Kalender anzeigen und an Intervals.icu schreiben; nach dem Workout Runden + Wdh bzw. Zeit und Notizen eintragen | M [E-040] |
 | FA-66 | Unilateral/bilateral-Regler je Übung; Seitenlogik im Timer (nacheinander, abwechselnd, eine Seite, Wechsel je Runde; Wdh oder Zeit je Seite; Seitenansage) | M [E-028] |
 | FA-64 | Nebenmuster-/Synergisten-Faktor je Übung einstellbar, Standardwert 0,5 in den Einstellungen | M [E-025] |

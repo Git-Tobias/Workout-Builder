@@ -16,6 +16,13 @@ Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch K
 **Buy-in und Buy-out [E-040]:** Buy-in und Buy-out sind **eigene Segmente vor und nach** dem Hauptteil und werden vollständig durchlaufen. Beispiel aus Tobis Workouts: Buy-in (Tabata Airbike, eigener 20/10-Timer) → AMRAP 20 min (nur die Runden) → Buy-out (20 cal Airbike, For Time). Die AMRAP-Uhr startet erst nach dem Buy-in und gilt nur für die Runden.
 - **Anzeige:** groß die Uhr des laufenden Segments (Tabata-Takt, AMRAP-Restzeit, Buy-out-Zeit), klein die **Gesamtzeit** des Workouts, die durchläuft [Annahme].
 - **Übergänge:** Zwischen Buy-in und AMRAP sowie zwischen AMRAP und Buy-out geht es direkt weiter; optional ein kurzer Übergangs-Countdown (z. B. 10 s) [Annahme].
+- **Einschub „alle X Minuten“ [E-042]:** Zusätzlich zum Hauptteil kann ein Einschub laufen: alle X Minuten (einstellbar, Vorschläge 2 · 3 · 4 · 5 min) eine feste Übung mit festen Wdh, z. B. „AMRAP 20, alle 4 min 10 Burpees“. Einstellungen und Standards [Annahme]:
+  - **Start:** bei 0:00 oder erst nach dem ersten Intervall (Standard: nach dem ersten Intervall, also bei 4:00).
+  - **Uhr:** Die Uhr des Hauptteils läuft weiter. Der Einschub unterbricht die laufende Übung; danach geht es dort weiter, wo man aufgehört hat.
+  - **Anzeige:** Signal und Ansage 5 s vorher, dann groß die Einschub-Übung mit Wdh; „Fertig“ per Tippen, danach wieder der Hauptteil mit der Stelle, an der man war.
+  - **Passt zu:** AMRAP, For Time/Chipper (mit Cap), Intervallen; nicht sinnvoll bei EMOM/EXMOM (dort ist die Zeit schon getaktet).
+  - **Zählung:** Die Wdh aller Einschübe gehen in Muster-Zahlen, Sätze (ein Einschub = ein Satz) und Protokoll ein. Die AMRAP-Wertung (Runden + Wdh) zählt nur den Hauptteil; die Zahl der Einschübe wird mit vermerkt.
+  - **Generator:** kann einen Einschub vorschlagen, z. B. um ein Muster der Woche aufzufüllen (Pull-ups alle 3 min) [Annahme].
 - **EXMOM mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde aller Übungen, der Rest ist Pause. Wird die Runde nicht im Fenster fertig, zeigt die App das an (zählt als „nicht geschafft“) [Annahme]. Die Anzahl der Runden ergibt sich aus der Formatzeit (z. B. 24 min E3MOM = 8 Runden).
 
 ## Timer-Katalog [E-012]
@@ -37,7 +44,7 @@ Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap**
 | **Death By** | Startwiederholungen, Steigerung je Minute, Intervall | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
 | **Ladder** | Wiederholungsfolge (auf-/absteigend), Wertung For Time oder AMRAP | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
 | **Pause / Rest** | Dauer | – | 1:00 · 1:30 · 2:00 · 3:00 · 5:00 |
-| **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“; Buy-in → AMRAP → Buy-out [E-040]) | je Segment | gespeicherte eigene Vorlagen |
+| **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“; Buy-in → AMRAP → Buy-out [E-040]); optional Einschub „alle X min“ über einen Teil [E-042] | je Segment | gespeicherte eigene Vorlagen |
 
 Für alle Timer:
 - **Vorlauf-Countdown** (Standard 10 s, einstellbar), Signale in den letzten 3 s.
