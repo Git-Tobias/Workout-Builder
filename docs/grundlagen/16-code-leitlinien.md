@@ -241,7 +241,7 @@ Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunde
 - **Keine Tracker, keine Analyse-Dienste, keine Werbung.**
 - **Content Security Policy:** Die App lädt nur eigenen Code und spricht nur mit GitHub, Intervals.icu und (einmalig) Liftosaur.
 - **Abhängigkeiten:** wenige, mit verträglicher Lizenz (MIT, Apache, BSD). **Kein Code aus Liftosaur** (AGPL, E-035), nur das Modell als Vorbild. Automatische Update-Hinweise über Dependabot.
-- **Lizenz des Repos [F-92]:** Vor dem ersten Code muss feststehen, unter welcher Lizenz der öffentliche Code steht. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert (Tobi, 15.12.2026); die Trainingsdaten liegen ohnehin im privaten Daten-Repo (E-029).
+- **Lizenz des Repos [Entschieden E-081]:** Keine Lizenzdatei, alle Rechte bleiben bei Tobi. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert; die Trainingsdaten liegen im privaten Daten-Repo (E-029). Folge für den Code: Fremdcode nur aus Abhängigkeiten mit verträglicher Lizenz (MIT, Apache, BSD) und mit deren Lizenzhinweis im Build; keine kopierten Code-Schnipsel unklarer Herkunft. Im README steht ein Satz „Alle Rechte vorbehalten“, damit die Lage klar ist.
 
 ## Phase 2: erst prüfen, dann bauen
 
