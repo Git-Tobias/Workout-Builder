@@ -20,7 +20,7 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
 
 **Gait** = Fortbewegung über den Boden (Laufen, Gehen/Ruck, Crawls, Handstand Walk) [E-025].
 
-**Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben **kein Bewegungsmuster** [E-025]. Empfehlung dazu siehe unten [F-57].
+**Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben **kein Bewegungsmuster und keine eigene Kategorie** [E-025, E-027]. Ihre Belastung steckt in der Netto- bzw. Brutto-Zeit des Workouts und in der Session-Load.
 
 ## Regler „vereinheitlicht / individuell“ für Push und Pull
 
@@ -44,7 +44,9 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
 - Wdh und Sätze je Muster (E-013, E-014) werden mit diesen Faktoren gezählt.
 - Unilateral (z. B. Lunges, Single-Arm DB Snatch): beide Seiten = 1 Satz, wie im ATP.
 
-## Empfehlung für Row, Bike, Ski [F-57]
+## Empfehlung für Row, Bike, Ski [F-57] – verworfen (E-027)
+
+> Tobi hat entschieden: keine eigene Kategorie und kein Muster für Ergometer, weil das Workout schon über Netto-/Brutto-Zeit gerechnet wird; alles andere wäre zu verwirrend. Der Vorschlag bleibt nur zur Nachvollziehbarkeit stehen.
 
 Ein Bewegungsmuster passt für Ergometer nicht gut: Es gibt keine sinnvollen „Wdh je Muster“ (Ruderschläge sind keine Sätze), und die Belastung ist vor allem metabolisch. Trotzdem belasten sie lokal Strukturen, die für die Steuerung zählen. **Empfehlung:**
 

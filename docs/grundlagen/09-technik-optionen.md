@@ -21,7 +21,9 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 
 **[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt jetzt vor allem an F-45 (siehe unten).
 
-## Pulsgurt und Plattform [E-015, E-016]
+## Pulsgurt und Plattform [E-015, E-016] – überholt durch E-026
+
+> **Stand nach E-026:** Die App verbindet **keinen Pulsgurt** mehr. Damit entfällt Bluetooth komplett – und mit ihm der Hauptgrund für eine native Android-App. Ob es bei „Android nativ“ (E-019) bleibt oder eine Web-App für Handy und PC reicht, ist neu zu entscheiden [F-61]. Der folgende Abschnitt bleibt zur Nachvollziehbarkeit stehen.
 
 Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpunkt ist Bluetooth:
 
@@ -62,6 +64,33 @@ Weitere Punkte:
   - Polar H10: standardmäßig eine Bluetooth-Verbindung; mit der Einstellung „2 Bluetooth-Geräte“ (Polar Flow/Beat) zwei gleichzeitig ([Polar Support](https://support.polar.com/en/support/can_i_pair_h10_with_several_devices)).
   - Beide nutzen das Standard-Herzfrequenzprofil (BLE Heart Rate Service) – die App braucht keine herstellerspezifische Anbindung.
 - Timer im Hintergrund und Bildschirm-an (Wake Lock) sind am PC unkritisch, am Smartphone im Browser eingeschränkter als nativ.
+
+## Hosting und Synchronisation über GitHub [E-029]
+
+Tobis Vorgabe: Die Web-App läuft über **GitHub Pages**, und die Synchronisation zwischen Geräten läuft ebenfalls **über GitHub**.
+
+**So kann es funktionieren [Annahme, in Phase 2 mit einem Prototyp prüfen]:**
+
+```
+Handy / PC (Browser oder App)
+   │  lädt die App von
+   ▼
+GitHub Pages (öffentlich: nur Code, keine Daten)
+   │  liest/schreibt Daten per GitHub-REST-API (persönlicher Token, nur für das Daten-Repo)
+   ▼
+Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Bibliothek, Referenzwerte, Workouts, Protokoll
+```
+
+- **Pages ist öffentlich:** Auf dem kostenlosen Plan muss das Pages-Repo öffentlich sein (private Repos mit Pages brauchen GitHub Pro), und die Seite selbst ist immer öffentlich erreichbar – außer mit GitHub Enterprise Cloud ([GitHub Docs](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites)). Das ist okay, weil dort **nur Code** liegt (E-007).
+- **Daten im privaten Repo:** Zugriff mit einem **fein granulierten Token**, der nur Lese-/Schreibrechte auf dieses eine Repo hat. Der Token wird auf jedem Gerät einmal eingegeben und lokal gespeichert.
+- **Offline zuerst:** Die App arbeitet mit einer lokalen Kopie und synchronisiert, sobald Netz da ist.
+- **Konflikte:** GitHub prüft beim Schreiben die Dateiversion. Vorschlag: **eine Datei je Workout/Protokolleintrag** statt einer großen Datei – dann gibt es kaum Konflikte, und jede Änderung ist im Verlauf nachvollziehbar.
+- **Bonus:** Die Git-Historie ist automatisch ein Backup mit Versionsverlauf.
+
+**Grenzen und Risiken:**
+- Keine Echtzeit-Synchronisation (für einen Nutzer mit zwei Geräten unkritisch).
+- Der Token liegt im Browser bzw. in der App. Wer das Gerät hat, hat Zugriff auf das Daten-Repo – deshalb Token nur für dieses eine Repo.
+- **Intervals.icu und Liftosaur direkt aus dem Browser:** Eine reine Pages-App ruft deren APIs direkt aus dem Browser auf. Das klappt nur, wenn diese APIs das erlauben (CORS). Ist das nicht der Fall, braucht es einen kleinen Vermittler (z. B. eine Serverless-Funktion) oder die native App. **Das ist das größte technische Risiko dieses Ansatzes und muss in Phase 2 als Erstes geprüft werden** [F-62].
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]
 

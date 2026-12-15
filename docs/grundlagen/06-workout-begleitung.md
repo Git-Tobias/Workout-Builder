@@ -1,6 +1,6 @@
 # 06 – Workout-Begleitung (Timer und Anzeige)
 
-_Status: Entwurf v0.3 – Timer-Katalog (E-012), Timer-Standard (E-014), Pulsgurt und Upload (E-015), Geräte (E-016)._
+_Status: Entwurf v0.4 – Timer-Katalog (E-012), Timer-Standard (E-014), Geräte (E-016), keine HF-Aufzeichnung (E-026), Seitenlogik (E-028)._
 
 ## Grundidee: Ein Workout ist eine Abfolge von Abschnitten
 
@@ -40,19 +40,34 @@ Für alle Timer:
 - Pausieren/Fortsetzen, Zeitkorrektur, Runden-/Splits per Tippen.
 - Kombinierte Abschnitte und Partner-Modus bleiben „Soll“ bzw. „Kann“.
 
+## Einseitige Übungen: Seitenlogik im Timer [E-028]
+
+Ob eine Übung **unilateral** (einarmig/einbeinig) oder **bilateral** (beidarmig/beidbeinig) ist, steht als Regler in der Bibliothek ([12](12-bewegungsbibliothek.md)). Für unilaterale Übungen berücksichtigt der Timer die Seiten.
+
+Beim Erstellen des Workouts gibt es dafür Vorschläge und Einstellungen für alle Varianten:
+
+| Einstellung | Möglichkeiten | Beispiel |
+|---|---|---|
+| **Seitenablauf** | nacheinander (erst eine Seite komplett, dann die andere) · abwechselnd (L/R im Wechsel je Wdh) · nur eine Seite · Seitenwechsel je Runde | 10/10 DB Snatch nacheinander; Alternating DB Snatch; Runde 1 links, Runde 2 rechts |
+| **Dosierung** | Wdh je Seite · Zeit je Seite · Wdh/Zeit gesamt | „10/10“ · „30 s je Seite“ · „20 gesamt, abwechselnd“ |
+| **Startseite** | links (Standard) · rechts · je Runde wechselnd [Annahme] | – |
+| **Seitenwechsel** | bei Zeit: automatisch mit Signal; bei Wdh: per Tippen oder automatisch nach geschätzter Zeit [Annahme] | „Wechsel – rechts“ |
+
+- **Zeitbasierte Workouts:** z. B. Intervall 40/20 mit „30 s je Seite“ → die App plant zwei Arbeitssegmente (links, rechts) und kündigt den Wechsel an. Die Gesamtdauer passt sich an.
+- **Anzeige:** große Seitenangabe „LINKS“ / „RECHTS“ neben der Übung, plus „Seite 1/2“.
+- **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Wie die Wdh gezählt werden (je Seite oder Summe), ist offen [F-60].
+
+
 ## Geräte im Training [E-016]
 
 Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-PC/Laptop mit großem Bildschirm**. Daraus folgen zwei Layouts:
 
 - **Smartphone:** Hochformat, ein Blick = eine Information; Bedienung per großem Tipp-Bereich.
-- **Großer Bildschirm:** Querformat, aus 3–5 m lesbar; Zeit, aktuelle Übung, nächste Übung, Runde und Herzfrequenz gleichzeitig sichtbar. Bedienung per Leertaste/Tastatur oder Maus (Hände voller Magnesia: eine große Taste reicht für „Runde fertig“).
+- **Großer Bildschirm:** Querformat, aus 3–5 m lesbar; Zeit, aktuelle Übung, nächste Übung und Runde gleichzeitig sichtbar. Bedienung per Leertaste/Tastatur oder Maus (Hände voller Magnesia: eine große Taste reicht für „Runde fertig“).
 
-## Herzfrequenz per Pulsgurt [E-015]
+## Herzfrequenz [E-026]
 
-- **Nur die Android-App** verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil); die Web-App am PC hat keinen Gurt – dort liefert die Uhr die HF (E-024). Tobis Gurte: Garmin HRM-Pro Plus (hauptsächlich; Uhr per ANT+, App per Bluetooth) und Polar H10 [E-020].
-- Live-Anzeige der Herzfrequenz (Zahl + Zone), Speicherung als Verlauf über das ganze Workout, mit Zuordnung zu Segmenten/Runden.
-- Die HF ist Teil der hochgeladenen Aktivität (siehe „Nach dem Workout“).
-- Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016).
+Die App zeichnet **keine Herzfrequenz** auf und verbindet **keinen Pulsgurt**. Tobi zeichnet die Aktivität mit Pulsgurt über die Uhr oder eine andere App auf; sie wird mit Intervals.icu synchronisiert. Die App hängt danach ihre Infos an diese Aktivität an (siehe „Nach dem Workout“).
 
 ## Anzeige während des Workouts
 
@@ -64,7 +79,7 @@ Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3
 4. **Nächste Übung** (kleiner).
 5. Standard/Scaling-Hinweis auf Wunsch einblendbar.
 6. Fortschrittsbalken für Segment und gesamtes Workout.
-7. **Herzfrequenz** (falls Pulsgurt verbunden) mit Zonenfarbe.
+7. Bei einseitigen Übungen: **Seite** („LINKS“ / „RECHTS“) [E-028].
 
 Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Farben, auch für Farbsehschwäche geeignet (zusätzlich Text/Form, nicht nur Farbe).
 
@@ -118,8 +133,8 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 ## Nach dem Workout
 
 - **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
-- **Upload der Aktivität [E-015]:** Ob die App eine eigene Aktivität (mit HF-Verlauf vom Pulsgurt und Runden/Segmenten als Abschnitte) hochlädt, legt man **in den Einstellungen** (Standard) fest und kann es **nach jedem Workout** noch ändern. Technisch naheliegend ist eine FIT-Datei mit Laps je Segment [Annahme].
-- **Doppelte Aktivitäten vermeiden [E-020]:** Hat zusätzlich die Uhr aufgezeichnet, hängt die App ihre Daten (Ergebnis, Runden/Segmente, RPE, ggf. HF) an die Uhr-Aktivität in Intervals.icu an, statt eine zweite hochzuladen.
+- **Keine eigene Aktivität [E-026]:** Die App lädt keine eigene Aktivität hoch. Sie **hängt ihre Infos an die Aktivität an**, die Uhr oder andere App aufgezeichnet und mit Intervals.icu synchronisiert haben: Übungen, Wdh, Lasten, Ergebnis, Session-RPE, Session-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz. Ob das automatisch oder erst auf Knopfdruck passiert, legt man in den Einstellungen fest und kann es nach jedem Workout ändern [Annahme].
+- **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. Was passiert, wenn es keine Aufzeichnung gibt, ist offen [F-59].
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
