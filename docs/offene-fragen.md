@@ -134,3 +134,13 @@ Grundlage: [Vergleich und Review](referenzen/vergleich-workout-editoren.md).
 | F-87 | Namen der vier Arbeitsgewicht-Bereiche (Vorschlag: Schwer · Mittel · Leicht · Sehr leicht; Alternativen Heavy/Moderate/Light/Volume, nur Wdh-Bereich, Stufe 1–4) | Anzeige in Editor, Auswahl und Timer | beantwortet: Heavy · Moderate · Light · Volume (E-074) |
 | F-88 | Rechner für das Estimated 1RM: Nuzzo-Tabelle mit Wdh + RIR wie im ATP (Empfehlung) oder Epley/Brzycki? | Einheitliche Rechenregeln (E-075) | beantwortet: Nuzzo-Tabelle (E-076) |
 | F-89 | Nach dem Annehmen eines höheren e1RM: Soll die App die vier Arbeitsgewichte daraus neu vorschlagen (als eigener Schritt), oder bleiben sie unberührt? | Arbeitsgewichte nicht ungewollt ändern | beantwortet: nein, Arbeitsgewichte werden nicht aus dem 1RM berechnet (E-077) |
+
+## I – Code-Leitlinien [E-069, E-078]
+
+Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
+
+| Nr. | Frage | Warum wichtig | Status |
+|---|---|---|---|
+| **F-90** | **Oberfläche: Svelte 5 (Empfehlung: weniger Code, feine Reaktivität für Timer und Live-Bilanz) oder React 19 (größtes Ökosystem, leichter weiterzugeben)?** | Prägt den ganzen Code | offen |
+| F-91 | Bezeichner im Code englisch (`Exercise`, `Module`, `WorkingWeight`) mit Begriffstabelle zur Doku, Kommentare und PRs deutsch, ATP-Kürzel wörtlich – einverstanden? | Lesbarkeit, Konsistenz | offen |
+| F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | offen |
