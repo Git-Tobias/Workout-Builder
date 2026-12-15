@@ -41,7 +41,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S |
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
 | FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S |
-| FA-105 | „Was passt heute?“: eigene Vorlagen nach Ort, Zeit und offenen Mustern sortieren (kein Zufall, nichts Neues) | K [F-77] |
+| FA-105 | „Was passt heute?“: gespeicherte Workouts nach Ort, Zeit, offenen Mustern und Bewertung sortieren, nicht machbare ausgrauen (kein Zufall, nichts Neues) | S [E-063] |
 | FA-106 | Workout als Text in Tobis Schreibweise exportieren und einfügen („15x KB Swing w/ 32kg“) | K |
 | FA-107 | **Übung im Fokus** bei zeitgesteuerten Modulen: aktuelle Übung wechselt automatisch mit dem Intervall, Fokus-Karte mit allen vorhandenen Variablen (Dosierung/Ziel, Last und Gerät, Ziel-RPE, Seite, Hinweise, Stand); in der Pause Vorschau der nächsten Übung; Zuordnung Intervall → Übung reihum/blockweise/eigene Reihenfolge | M [E-054] |
 | FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] |
@@ -54,6 +54,8 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-115 | Speichern auch unvollständig (Entwurf); vor dem Start Vollständigkeits-Check mit Sprung zu fehlenden Werten | M [E-056] |
 | FA-116 | Editor auf **Handy und PC gleichwertig**: alle Funktionen auf beiden Geräten, Anordnung und Bedienung passen sich an | M [E-057] |
 | FA-117 | **Meine Übungen zusammenstellen:** Vorschläge aus der großen Bibliothek, die mit der eingetragenen Ausstattung machbar sind; bei neuem Equipment neu mögliche Übungen zeigen | S [E-058] |
+| FA-118 | **Filter frei kombinieren und als Filterprofile speichern** (Name; Muster, Ort/Equipment, Dauer/Zeitfenster, Timer-Art, Bewertung, Tags …); wirken auf Übungen und gespeicherte Workouts, jedes Feld dort, wo es Sinn ergibt; verwalten (umbenennen, duplizieren, löschen, Standard wählen) | M [E-064] |
+| FA-119 | Neues Workout aus einem Filterprofil starten: Bibliothek vorgefiltert, Profilwerte als Zielwerte in der Live-Bilanz | S [E-064] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |

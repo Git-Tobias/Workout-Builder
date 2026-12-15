@@ -66,6 +66,8 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-060 | 15.12.2026 | **ATP-Wochenziele nicht im Editor:** Beim Bauen werden die ATP-Wochenziele vorerst nicht angezeigt; die Live-Bilanz nutzt nur das Belastungsprotokoll. Beantwortet F-75. | Tobi im Projekt-Chat | gültig |
 | E-061 | 15.12.2026 | **Geplantes Workout ist eine Kopie:** Beim Planen entsteht eine Kopie der Vorlage. Änderungen für den Tag gehen nur auf Rückfrage zurück in die Vorlage. Gilt vorerst. Beantwortet F-76. | Tobi im Projekt-Chat | gültig |
 | E-062 | 15.12.2026 | **Eine Verschachtelungsebene:** Ein Workout besteht aus Modulen (Blöcken) mit darin verschachtelten Übungen, mehr Ebenen gibt es vorerst nicht. Jedes Modul hat Titel, Rundenzahl und Übungen. Für zwei verschiedene Teile legt man zwei sich wiederholende Module untereinander, danach z. B. ein Buy-out-Modul; abgespielt wird von oben nach unten. Eine Gruppe um mehrere Module (Zirkel als eigene Ebene) entfällt vorerst. Beantwortet F-72. | Tobi im Projekt-Chat | gültig |
+| E-063 | 15.12.2026 | **„Was passt heute?“:** Die App sortiert Tobis gespeicherte Workouts nach Ort, verfügbarer Zeit, in der Woche noch offenen Mustern und Bewertung; Workouts mit fehlendem Equipment werden ausgegraut. Sie erzeugt dabei nichts Neues. Beantwortet F-77. | Tobi im Projekt-Chat (nach Beispiel) | gültig |
+| E-064 | 15.12.2026 | **Filterprofile:** Filter lassen sich frei kombinieren und als eigene Profile speichern, z. B. „30 Minuten, bestimmte Muster und weitere passende Variablen“. Profile gelten für die Übungsauswahl und für gespeicherte Workouts, jeweils mit den Feldern, die dort Sinn ergeben. | Tobi im Projekt-Chat | gültig |
 
 ## Vorlage für neue Einträge
 
