@@ -32,6 +32,9 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 
 ## Entwicklungsleitlinien (gelten ab Phase 3)
 
+> Ausführlich in **[16 Code-Leitlinien](16-code-leitlinien.md)**, inklusive Tobis Code-Leitlinien (KISS, DRY, YAGNI, SRP, Boy-Scout, Tests, Linter, Principal-Engineer-Regeln) und wie sie für die Web-App gelten [E-078].
+
+
 - Dokumentation zuerst: Fachliche Änderung → erst Doku/Entscheidung, dann Code.
 - Generator-Regeln sind automatisiert getestet, inklusive „Goldstandard-WODs“ als Referenzfälle.
 - Kleine, nachvollziehbare Pull Requests mit deutscher Beschreibung.

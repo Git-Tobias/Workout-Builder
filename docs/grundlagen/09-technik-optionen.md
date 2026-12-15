@@ -79,7 +79,7 @@ Wahl in Phase 2. Rahmen: statische Seite für GitHub Pages (kein eigener Server)
 | **Vue (mit Vite)** | einsteigerfreundlich, gute Doku | – |
 | Flutter Web | eine Sprache, falls später doch nativ | schwere Seiten, schwächer im Browser |
 
-Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Generator und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme].
+Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Generator und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme]. Ausführlicher Stack-Vorschlag mit Versionen: [16 Code-Leitlinien](16-code-leitlinien.md#technik-stack-vorschlag) (Empfehlung Svelte 5, F-90).
 
 Weitere Punkte:
 - **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
