@@ -1,6 +1,6 @@
 # 12 – Bewegungsbibliothek, Referenzwerte und Ziel-RPE
 
-_Status: Entwurf v0.2 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023]._
+_Status: Entwurf v0.3 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023, E-047]._
 
 ## Ziel
 
@@ -8,22 +8,81 @@ _Status: Entwurf v0.2 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023]._
 2. Zu jeder Übung **persönliche Referenzwerte** (1RM oder vergleichbare Werte), damit Lasten und Wiederholungen individuell dosiert werden.
 3. Je Übung im Workout eine **Ziel-RPE** (Abstand zum Muskelversagen), die aus 1RM, Last und Wiederholungen abgeleitet oder vorgegeben wird – und nach dem Workout mit der tatsächlichen RPE verglichen wird.
 
-## Attribute je Übung
+## Übungs-Steckbrief [E-047]
 
-| Attribut | Beispiel (KB Swing) | Wofür |
+**Festgelegt [E-047]:** Jede Übung hat einen vollständigen **Steckbrief** mit allen Standards, damit die App sie perfekt einplanen und die Belastungsvariablen erfüllen kann. In der Bibliothek wird je Übung angezeigt, **welches Muster sie bedient**, dazu **Zielmuskeln und Synergisten**, die **Standard-Rundung** (wie in Liftosaur), das **wählbare Equipment** und alle **Referenzwerte**. **Alle Werte sind anpassbar.**
+
+Benennung [Annahme]: **Hauptmuster / Nebenmuster** für die MC-Muster (E-021), **Zielmuskeln / Synergisten** für die Muskeln (wie „Target“ und „Synergist“ in Liftosaur).
+
+Beispiel durchgehend: **KB Swing**.
+
+### A. Identität
+
+| Feld | Beispiel | Wofür | Pflicht |
+|---|---|---|---|
+| Name (wie in Liftosaur, E-023) und Aliase | KB Swing · „Kettlebell Swing“, „Russian KB Swing“ | Anzeige, Suche, Import | ja |
+| Modalität | W (Gewicht) | Mix M/G/W im Generator | ja |
+| Abgeleitet von (Basisübung) | – (bei „Single Arm KB Swing“: KB Swing) | Vererbung der Felder, siehe Kritik | – |
+| Unilateral / bilateral, Standard-Seitenablauf | bilateral | Seitenlogik, Zählung (E-028, E-031, E-037) | ja |
+| Bewegungsstandard (Rx) | Hüfte und Knie voll gestreckt, KB auf Augenhöhe | Anzeige im Timer, Briefing | – |
+| Leichter / schwerer (verknüpfte Übungen) | leichter: KB Deadlift · schwerer: American KB Swing | Scaling und Ersetzen | – |
+| Beschreibung, Videolink | kurzer Text, Link | Bibliothek, Briefing (FA-35) | – |
+
+### B. Muster und Muskeln
+
+| Feld | Beispiel | Wofür | Pflicht |
+|---|---|---|---|
+| **Hauptmuster** (genau eins, bei Push/Pull mit H/V) | Hinge | Wdh/Sätze je Muster (E-013, E-021) | ja (außer Ergometer, E-027) |
+| **Nebenmuster** mit Faktor (Standard 0,5) | Core 0,5 | Muster-Zahlen (E-025) | – |
+| **Zielmuskeln** | GL, HS | Muskel-Belastung im Protokoll | – |
+| **Synergisten** mit Faktor (Standard 0,5, wie in Liftosaur) | CORE 0,5 · UBK 0,5 | Muskel-Belastung | – |
+| CT-Regionen | LBK, ELB (Griff) | Gewebebelastung | – |
+| Ermüdungsachsen | Griff, unterer Rücken | keine Doppelbelastung im Generator (05) | – |
+| Bodenkontakte je Wdh | 0 | Jump/Gait-Kennzahl (13) | – |
+
+Muskel-Ebene: ATP-H-Muskelgruppen (CH, LAT, UBK, DEL, TRI, BI, QD, HS, GL, CAL, CORE, HIP) oder Liftosaur-Muskeln? [F-70]
+
+### C. Equipment und Last
+
+| Feld | Beispiel | Wofür | Pflicht |
+|---|---|---|---|
+| **Standard-Equipment** und **wählbares Equipment je Ort** | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
+| Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC | ja |
+| Lastart | externe Last (sonst: Körpergewicht · KG + Zusatz · unterstützt) | Ziel-RPE, Tonnage | ja |
+| Anteil Körpergewicht | – (Push-up ca. 0,64 [Annahme, Quelle prüfen]) | Tonnage bei Körpergewicht-Übungen | – |
+| **Standard-Rundung** (wie Liftosaur: Standard 2,5 kg bzw. 5 lb, je Übung änderbar) und Richtung (abrunden / nächstes) | bei KB unwichtig, da feste Gewichte | Last runden | – |
+| Rx-Last (Männer/Frauen) | 24 / 16 kg | Vorschlag ohne Referenzwert, Benchmarks | – |
+
+**Reihenfolge beim Runden [Annahme]:** Hat das gewählte Gerät feste Gewichte (KB, DB, Wall Ball), gewinnt das Geräte-Setup (nächstes vorhandenes Gewicht). Nur bei frei ladbaren Geräten (Langhantel mit Scheiben) gilt die Standard-Rundung der Übung, begrenzt durch die vorhandenen Scheiben.
+
+### D. Messart und Dosierung
+
+| Feld | Beispiel | Wofür | Pflicht |
+|---|---|---|---|
+| Messart | Wdh (sonst: Zeit · Distanz · Kalorien) | Dosierung, Ergebnis | ja |
+| Zeit je Wdh (Standard, dann persönlich gelernt) | ca. 2 s | Dauer-Schätzung, Pacer (FA-80) | ja |
+| Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
+| Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |
+| Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
+| Standard-Ziel-RPE | @7 | Dosierung ohne Vorgabe | – |
+
+### E. Referenzwerte
+
+Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere je Übung. Beispiel: Max-Wdh unbroken @ 24 kg, 32 kg.
+
+### F. Herkunft und Pflege
+
+| Feld | Beispiel | Wofür |
 |---|---|---|
-| Name (englisch, CrossFit-üblich), Varianten | KB Swing (Russian / American) | Anzeige, Suche |
-| MC-Muster mit Gewicht (Haupt 1 / Neben 0,5), bei Push/Pull mit H/V | Hinge 1 · Core 0,5 | Protokoll, Steuerung ([13](13-bewegungsmuster.md), E-021) |
-| Muskelgruppen direkt / indirekt | GL, HS / CORE, UBK | Protokoll (indirekt × 0,5) |
-| CT-Regionen | LBK, ELB (Griff) | Gewebebelastung |
-| Sprungkontakte je Wdh | 0 | Achillessehne (Box Jump = 1, DU = 1, Burpee mit Sprung = 1) |
-| Messart | Wdh mit Last | Dosierung, Ergebnis |
-| Referenzwert-Typ | xRM bzw. Max-Wdh bei Last | Ziel-RPE-Berechnung |
-| Equipment | Kettlebell (1) | Gerät je Trainingsort, Lasten aus dessen Setup [E-035, [14](14-ausstattung.md)] |
-| Standard (Rx), Scaling-Varianten | Hüftstreckung vollständig, KB über Augenhöhe / Russian Swing, leichtere KB | Anzeige, Scaling |
-| Zeit je Wdh (Start: Standardwert, später persönlich) | ca. 2 s | Dauer-Schätzung |
-| **Unilateral / bilateral** (Regler; einarmig/einbeinig vs. beidarmig/beidbeinig) | bilateral | Seitenlogik im Timer, Satz-/Wdh-Zählung (beide Seiten = 1 Satz, wie im ATP) [E-028] |
-| Evidenz/Quelle der Zuordnung | Praxis-Evidenz | E-006 |
+| Quelle | Liftosaur-Import (mit Liftosaur-ID) / Standardbibliothek / eigene | Abgleich, Import (E-023) |
+| Geändert-Markierung je Feld | „Synergisten angepasst“ | Zurück auf Standard möglich |
+| Evidenz der Zuordnung | Praxis-Evidenz | E-006 |
+| Vollständigkeit | 85 % | zeigt, wie gut der Generator mit der Übung rechnen kann |
+
+### Anpassen
+
+- **Jedes Feld ist anpassbar.** Geänderte Felder sind markiert und lassen sich auf den Standard zurücksetzen [Annahme].
+- **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster, Faktoren, Muskeln). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
 
 ## Referenzwerte („1RM oder vergleichbare Werte“)
 
@@ -77,5 +136,8 @@ Zwei Richtungen, wie im ATP:
 
 - **Varianten sauber trennen [E-028]:** Festgelegt – jede Variante ist eine eigene Übung (z. B. „Single Arm KB Swing“ und „KB Swing“).
 - _Ursprünglicher Hinweis:_ Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
+- **Steckbrief-Aufwand (ehrlich):** 80–120 Übungen mit über 25 Feldern sind viel Pflege. Gegenmittel [Annahme]: (1) wenige Pflichtfelder (Name, Modalität, Hauptmuster, Messart, Equipment, Zeit je Wdh), alles andere mit Standardwerten; (2) **Vererbung**: Varianten erben von der Basisübung und überschreiben nur, was abweicht (Single Arm KB Swing erbt von KB Swing, ändert unilateral und Referenzwerte); (3) Startbibliothek wird von Claude vorbefüllt, Tobi prüft nur.
+- **Zwei Muskel-Welten:** Der ATP plant H-Muskelgruppen je Muster (12 Gruppen), Liftosaur Zielmuskeln/Synergisten je Übung (feiner). Beides parallel zu pflegen wäre doppelt. Empfehlung: im Steckbrief die **ATP-Gruppen** (E-004, passt zum Protokoll), Liftosaur-Muskeln beim Import über eine einmalige Zuordnungstabelle umrechnen [F-70].
+- **Muster und Muskeln widersprechen sich nicht:** Das Hauptmuster schlägt Zielmuskeln vor (ATP-Tabelle Muster → Muskelgruppen); man passt nur Abweichungen an.
 - **Referenzwerte sind der Engpass.** Ohne gepflegte Werte rechnet die Ziel-RPE ins Leere. Deshalb: Tests als eigene Einheiten planbar machen (ATP-Mikrozyklus „Test“) und Werte aus Workouts ableiten.
 - **Personenbezogen:** Referenzwerte sind persönliche Leistungsdaten → nur lokal/in der App, nicht ins öffentliche Repo (E-007).
