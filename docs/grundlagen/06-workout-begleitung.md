@@ -49,7 +49,7 @@ Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-P
 
 ## Herzfrequenz per Pulsgurt [E-015]
 
-- Die App verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil, wie es gängige Brustgurte anbieten).
+- Die App verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil). Tobis Gurte: Garmin HRM-Pro Plus (hauptsächlich; Uhr per ANT+, App per Bluetooth) und Polar H10 [E-020].
 - Live-Anzeige der Herzfrequenz (Zahl + Zone), Speicherung als Verlauf über das ganze Workout, mit Zuordnung zu Segmenten/Runden.
 - Die HF ist Teil der hochgeladenen Aktivität (siehe „Nach dem Workout“).
 - Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016).
@@ -119,7 +119,7 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 - **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
 - **Upload der Aktivität [E-015]:** Ob die App eine eigene Aktivität (mit HF-Verlauf vom Pulsgurt und Runden/Segmenten als Abschnitte) hochlädt, legt man **in den Einstellungen** (Standard) fest und kann es **nach jedem Workout** noch ändern. Technisch naheliegend ist eine FIT-Datei mit Laps je Segment [Annahme].
-- **Doppelte Aktivitäten vermeiden:** Hat zusätzlich die Uhr aufgezeichnet, entstünden zwei Aktivitäten. Vorschlag: Die App erkennt das und hängt ihre Daten dann an die Uhr-Aktivität an, statt eine zweite hochzuladen [Annahme, F-47].
+- **Doppelte Aktivitäten vermeiden [E-020]:** Hat zusätzlich die Uhr aufgezeichnet, hängt die App ihre Daten (Ergebnis, Runden/Segmente, RPE, ggf. HF) an die Uhr-Aktivität in Intervals.icu an, statt eine zweite hochzuladen.
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
