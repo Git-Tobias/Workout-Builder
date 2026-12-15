@@ -1,6 +1,6 @@
 # 06 – Workout-Begleitung (Timer und Anzeige)
 
-_Status: Entwurf v0.1._
+_Status: Entwurf v0.2 – Timer-Katalog nach Tobis Antworten (E-012)._
 
 ## Grundidee: Ein Workout ist eine Abfolge von Abschnitten
 
@@ -13,19 +13,32 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
-## Timer-Funktionen
+## Timer-Katalog [E-012]
 
-| Funktion | Muss/Soll/Kann [Annahme] |
-|---|---|
-| Hochzählen mit Time Cap (For Time, RFT, Chipper) | Muss |
-| Countdown (AMRAP) | Muss |
-| Intervalle: EMOM, E2MOM, EXOY, Tabata, frei definierbar | Muss |
-| Vorlauf-Countdown (z. B. 10 s, letzte 3 s mit Signal) | Muss |
-| Pausen-Timer für Kraftteile (zwischen Sätzen) | Muss |
-| Kombinierte Abschnitte in einer Einheit | Soll |
-| Death By / steigende Reps automatisch | Soll |
-| Partner-Modus (wer ist dran) | Kann |
-| Pausieren/Fortsetzen, Zeitkorrektur | Muss |
+Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap** und **gebräuchlichen Vorschlägen** (Presets). Tabata und Intervalle sind in den Einstellungen fast gleich, haben aber unterschiedliche Vorschläge (Tabata = kurze Intervalle).
+
+**Zählrichtung:** In jedem Timer frei umschaltbar (hochzählen ab 0 oder runterzählen von der festgelegten Zeit). Der Standard folgt der CrossFit-Konvention [Annahme, F-42]:
+- **For Time / RFT / Chipper:** zählt **hoch** ab 0:00, endet bei Fertig oder beim Time Cap. (Runterzählen vom Cap optional.)
+- **AMRAP:** zählt **runter** von der AMRAP-Zeit (sie ist zugleich das Cap). (Hochzählen optional.)
+
+| Timer | Einstellungen | Time Cap | Vorschläge (Presets) [Annahme] |
+|---|---|---|---|
+| **For Time** (inkl. RFT, Chipper) | Runden (optional), Cap | ja, Pflichtfeld mit Vorschlag | Cap 5 · 8 · 10 · 12 · 15 · 20 · 25 · 30 min |
+| **AMRAP** | Dauer | = Dauer | 5 · 7 · 10 · 12 · 15 · 20 min |
+| **EMOM / E2MOM / E3MOM / EXMOM** | Intervall (1/2/3/x min), Runden, optional A/B-Wechsel oder mehrere Stationen | = Intervall × Runden | EMOM 10 · 12 · 16 · 20 · 30 · E2MOM 10 Runden (20 min) · E3MOM 5–8 Runden · EMOM A/B 16 |
+| **Every X for Y** (EXOY) | Intervall, Runden, Cap je Runde | ja, je Runde | alle 3:00 × 5 · alle 4:00 × 5 · alle 5:00 × 4 |
+| **Tabata** | Arbeit, Pause, Runden, Blöcke, Pause zwischen Blöcken | = Summe | 20/10 × 8 (klassisch, 4 min) · 2–4 Blöcke mit 1:00 Pause · 20/10 × 10 · 15/15 × 8 |
+| **Intervalle** | wie Tabata, plus Stationen | = Summe | 30/30 · 40/20 · 45/15 · 60/60 · 2:00/1:00 · 3:00/1:00 × 5 · 5 Stationen × 3 Runden 40/20 |
+| **Death By** | Startwiederholungen, Steigerung je Minute, Intervall | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
+| **Ladder** | Wiederholungsfolge (auf-/absteigend), Wertung For Time oder AMRAP | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
+| **Pause / Rest** | Dauer | – | 1:00 · 1:30 · 2:00 · 3:00 · 5:00 |
+| **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“, Buy-in/Cash-out) | je Segment | gespeicherte eigene Vorlagen |
+
+Für alle Timer:
+- **Vorlauf-Countdown** (Standard 10 s, einstellbar), Signale in den letzten 3 s.
+- **Warm-up und Cool-down als eigene Segmente**, damit die **Brutto-Zeit** direkt aus dem Workout entsteht (Netto- und Bruttozeiten legt man im Workout fest) [E-011].
+- Pausieren/Fortsetzen, Zeitkorrektur, Runden-/Splits per Tippen.
+- Kombinierte Abschnitte und Partner-Modus bleiben „Soll“ bzw. „Kann“.
 
 ## Anzeige während des Workouts
 
@@ -69,7 +82,7 @@ MC - E2MOM - 10 Runden
 * 10 KB Snatch
 ```
 
-Vorschlag für ein festes Schema [Annahme, F-36] – angelehnt an den ATP-Planname:
+Schema – von Tobi für die Anzeige bestätigt, Zone wird mit aufgeführt [E-011]:
 
 ```
 Titel:        MC · E2MOM 20 · Z3+4
@@ -82,13 +95,14 @@ Beschreibung: 10 Runden, alle 2 min:
 Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 ```
 
+- Die Zone ist im Eintrag **nur Anzeige**. Eine zonenbasierte Planung der MCs in der App ist schwieriger und hat vorerst **keinen Vorrang** [E-011].
 - Mit **Dauer** und Zone zählt der Eintrag in Intervals.icu in die Wochenplanung, passend zu den ATP-Wochenzielen (MetCon dort nur einmal anlegen, siehe ATP 3.6).
 - Technisch können geplante Workouts über die Intervals.icu-API (Events) angelegt werden; Details klären wir in Phase 2 [Annahme].
 - Der Builder bleibt die Quelle: Änderungen am Workout macht man in der App, der Kalendereintrag wird aktualisiert. Änderungen direkt in Intervals.icu fließen **nicht** zurück [Annahme, F-37].
 
 ## Nach dem Workout
 
-- Optional Ergebnis (Zeit/Runden, RPE, Notiz) an die von der Uhr aufgezeichnete Aktivität in Intervals.icu anhängen [F-38].
+- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Ziel ist die von der Uhr aufgezeichnete Aktivität; gibt es keine, legt die App eine manuelle Aktivität an [Annahme, F-43]. Welche Intervals-Felder genau genutzt werden (z. B. eigenes RPE-Feld), klären wir in Phase 2.
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.

@@ -17,7 +17,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 
 ## Ablauf (Vorschlag)
 
-1. **Ziel bestimmen:** Was soll das WOD bewirken? Aus dem ATP: Zone (Z3+4 oder Z5), Formatzeit, offene MC-Belastungsgruppen der Woche. Ohne ATP: aus Präferenz (Stimulus, Zeitdomäne, Intensität).
+1. **Ziel bestimmen:** Was soll das WOD bewirken? Aus dem ATP: Formatzeit, Format, offene MC-Belastungsgruppen der Woche, Mikrozyklus-Typ; dazu die Kernkennzahlen aus dem Belastungsprotokoll (Wdh/Sätze je Muster, Session-Load, E-013). Die Zone (Z3+4/Z5) wird angezeigt, ist aber vorerst **keine vorrangige Planungsgröße** [E-011]. Ohne ATP: aus Präferenz (Stimulus, Zeitdomäne, Intensität).
 2. **Format wählen:** passend zum Ziel (z. B. kurz + intensiv → For Time Couplet; lang + gleichmäßig → AMRAP 20 oder Chipper).
 3. **Struktur festlegen:** Anzahl Übungen, Modalitäten-Mix (M/G/W), Bewegungsmuster.
 4. **Übungen auswählen** unter Bedingungen (Constraints):
