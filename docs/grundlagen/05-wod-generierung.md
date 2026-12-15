@@ -56,6 +56,7 @@ Allgemein:
 - **Sperren & neu würfeln:** einzelne Übungen oder das Format sperren, Rest neu generieren.
 - **Ersetzen:** passende Alternativen für eine Übung anbieten, **sortiert nach gleichem Muster** (z. B. alle Push-V-Übungen, die am Ort vorhanden sind) und gleicher Wirkung; Last und Ziel-RPE werden neu berechnet. Genau das wünschen sich Nutzer von The WOD Generator [E-041].
 - **Feinjustieren:** Reps/Last/Dauer per Schieberegler; die geschätzte Dauer aktualisiert sich live.
+- **Je Übung [E-049]:** Dosierungsart wählen (Wdh, Sekunden, Kalorien/Meter oder **Max Reps**) und eine **Notiz nur für dieses Workout** eintragen.
 - **Eigene Vorlagen:** Lieblings-WODs speichern und als Basis verwenden.
 
 ## Wo kann KI (Sprachmodell) helfen? [F-02]

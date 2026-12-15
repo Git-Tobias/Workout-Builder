@@ -41,6 +41,8 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 |---|---|---|
 | FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (MC-Muster nach [13](13-bewegungsmuster.md), CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
 | FA-87 | Übungs-Steckbrief nach [12](12-bewegungsbibliothek.md#übungs-steckbrief-e-047): Haupt-/Nebenmuster mit Faktor (keine Muskeln, E-048), Standard-Rundung, wählbares Equipment je Ort, Referenzwerte, Dosierungs-Standards; jedes Feld anpassbar, zurücksetzbar, Varianten erben von der Basisübung; Claude befüllt, Tobi prüft | M [E-047, E-048] |
+| FA-88 | Dauerhafter Hinweis je Übung (Steckbrief), im Workout klein angezeigt; zusätzlich Notiz je Übung nur für ein Workout | M [E-049] |
+| FA-89 | Dosierung je Übung im Workout wählbar: Wdh, Sekunden (auch je Seite), Kalorien/Meter oder Max Reps; bei Max Reps Soll schätzen, Ist nach dem Workout eintragen | M [E-049] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Trainingsorte mit eigener Ausstattung (z. B. Studio, zu Hause, Reise); Geräte mit Last-Setup (Scheiben, feste Gewichte mit Anzahl, Block, Bänder) und MetCon-Geräte (Ergometer, Box, Rig …) nach [14](14-ausstattung.md) | M [E-035] |
 | FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Generator filtert nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
