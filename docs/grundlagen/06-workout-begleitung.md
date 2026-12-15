@@ -97,6 +97,32 @@ Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3
 
 Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Farben, auch für Farbsehschwäche geeignet (zusätzlich Text/Form, nicht nur Farbe).
 
+### Übung im Fokus bei zeitgesteuerten Modulen [E-054]
+
+Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dran ist. Dann rückt sie die Übungen **nacheinander automatisch in den Vordergrund**, damit Tobi auf einen Blick sieht, was zu tun ist. Beispiel: Buy-in Tabata (Airbike) → Intervall-Block mit vier Übungen; mit jedem Intervall wechselt die große Übungskarte.
+
+**Gilt für:** Tabata, Intervalle (auch Stationen im Zirkel), EMOM mit einer Übung je Fenster oder A/B-Wechsel, Death By, Pausen (als Vorschau). Buy-in und Buy-out mit Zeit-Timer genauso.
+
+**Die Fokus-Karte zeigt alles, was zur Übung vorhanden ist** (leere Felder entfallen):
+
+| Feld | Beispiel |
+|---|---|
+| Übung | KB Swing (Russian) |
+| Dosierung und Ziel | 15 Wdh · 8–12 Wdh (Bereich) · 40 s · 15 cal · Max Reps mit Soll-Schätzung „Ziel ≥ 14“ |
+| Last und Gerät | 32 kg · 2× 16 kg · Box 60 cm (aus der Ausstattung des Ortes, E-035) |
+| Ziel-RPE | @7 (E-017) |
+| Seite | LINKS / RECHTS bzw. „je Seite“ (E-028, E-037) |
+| Hinweise | dauerhafter Hinweis aus dem Steckbrief und Notiz nur für dieses Workout (E-049) |
+| Stand | Intervall 3/8 · Station 2/4 · Durchgang 1/3 |
+
+**Ablauf [Annahme]:**
+- **In der Pause** steht schon die **nächste** Übung im Fokus („Gleich: …“, mit Last), damit man Gerät und Gewicht greifen kann. Mit der 3-2-1-Vorwarnung (E-050) schaltet die Karte in den Arbeitsmodus.
+- Die **übrigen Übungen** des Moduls bleiben klein als Liste sichtbar: erledigt abgeblendet, aktuell markiert, nächste angedeutet. Am großen Bildschirm steht die Liste dauerhaft daneben.
+- **Zuordnung Intervall → Übung** legt man beim Bauen fest: *reihum* (Intervall 1 = Übung A, 2 = B, …; Standard), *blockweise* (alle Runden A, dann alle Runden B) oder *eigene Reihenfolge*. Bei unilateralen Übungen wechselt die Seite nach der Seitenlogik (E-028).
+- Der Wechsel bekommt den Klang „neue Übung/Runde“ aus dem Klangschema (E-051) und optional eine Ansage des Übungsnamens (FA-82).
+
+**Selbstgesteuerte Module (AMRAP, For Time, Chipper, Runde im EXMOM-Fenster) [F-78]:** Hier weiß die App nicht, wann eine Übung fertig ist. Vorschlag: Die ganze Runde bleibt sichtbar, die erste Übung ist markiert; per Tippen bzw. Taste springt der Fokus **freiwillig** zur nächsten Übung (wie das Rundenzählen, E-043). Ein automatischer Wechsel nach geschätzter Zeit je Übung wäre ungenau und würde eher stören [Annahme].
+
 ## Interaktion
 
 **Bedienung im Timer [E-043]:**

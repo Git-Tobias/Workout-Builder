@@ -43,6 +43,9 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S |
 | FA-105 | „Was passt heute?“: eigene Vorlagen nach Ort, Zeit und offenen Mustern sortieren (kein Zufall, nichts Neues) | K [F-77] |
 | FA-106 | Workout als Text in Tobis Schreibweise exportieren und einfügen („15x KB Swing w/ 32kg“) | K |
+| FA-107 | **Übung im Fokus** bei zeitgesteuerten Modulen: aktuelle Übung wechselt automatisch mit dem Intervall, Fokus-Karte mit allen vorhandenen Variablen (Dosierung/Ziel, Last und Gerät, Ziel-RPE, Seite, Hinweise, Stand); in der Pause Vorschau der nächsten Übung; Zuordnung Intervall → Übung reihum/blockweise/eigene Reihenfolge | M [E-054] |
+| FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] |
+| FA-109 | In selbstgesteuerten Modulen (AMRAP, For Time, EXMOM-Runde) Fokus per Tippen/Taste freiwillig zur nächsten Übung weiterschalten | S [F-78] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |
