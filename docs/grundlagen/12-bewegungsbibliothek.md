@@ -1,6 +1,6 @@
 # 12 – Bewegungsbibliothek, Referenzwerte und Ziel-RPE
 
-_Status: Entwurf v0.1 – auf Wunsch von Tobi [E-017, E-018]._
+_Status: Entwurf v0.2 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023]._
 
 ## Ziel
 
@@ -27,7 +27,9 @@ _Status: Entwurf v0.1 – auf Wunsch von Tobi [E-017, E-018]._
 
 ## Referenzwerte („1RM oder vergleichbare Werte“)
 
-Nicht jede Übung hat ein sinnvolles 1RM. Vorschlag je Messart [Annahme]:
+**Festgelegt [E-022]:** Je Übung können **alle passenden Referenzwerte** eingetragen werden – 1RM, Rep-Maxes (3RM, 5RM, …), Max-Wdh, Haltezeiten und weitere. Beim Einstellen der Ziel-RPE zeigt die App **alle vorhandenen Werte** dieser Übung als Orientierung an; hat eine Übung nur einen Maximalwert, wird nur dieser als Beispielwert angezeigt. **Alle Werte sind Richtwerte** für einen groben Überblick – im Workout muss man sie nicht exakt treffen. Die App **lernt** aus den Ergebnissen und Ist-RPEs.
+
+Typische Referenzwerte je Messart:
 
 | Messart | Referenzwert | Beispiele | Abstand zum Versagen (RIR) berechnet aus |
 |---|---|---|---|
@@ -39,7 +41,7 @@ Nicht jede Übung hat ein sinnvolles 1RM. Vorschlag je Messart [Annahme]:
 | Monostrukturell | **Pace/Leistung** für Referenzstrecke (z. B. Row 500 m, Bike Cal/min, Run 400 m) | Row, AirBike, SkiErg, Run | Ziel-Pace in % der Referenz |
 | Skill/Technik | **Skill-Stufe** (kann ich / mit Hilfe / noch nicht) | Muscle-up, Double Unders | – (bestimmt nur, ob/welche Variante) |
 
-Für jeden Referenzwert speichern: **Wert, Datum, Quelle** (getestet / aus xRM geschätzt / aus Workout abgeleitet / importiert) und optional Notiz. Ältere Werte werden als „veraltet“ markiert (z. B. > 12 Wochen) [Annahme, F-50].
+Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …), Wert, Datum, Quelle** (getestet / aus xRM geschätzt / aus Workout gelernt / aus Liftosaur importiert) und optional Notiz. Ältere Werte werden als „veraltet“ markiert (z. B. > 12 Wochen) [Annahme, F-50].
 
 ## Ziel-RPE je Übung [E-017]
 
@@ -55,7 +57,7 @@ Zwei Richtungen, wie im ATP:
 
 **Durchführung:** Während des Workouts wird die Ziel-RPE neben Wdh und Last angezeigt („10 Thruster · 43 kg · @7“).
 
-**Nach dem Workout – Ist-RPE:** Damit sichtbar wird, „wie die Sätze ausgeführt wurden“, erfasst Tobi die **tatsächliche RPE je Übung** (ein Wert je Übung, z. B. per Schieberegler) zusätzlich zur Session-RPE. Optional je Satz/Runde [F-48]. Dazu optional: „unbroken / mit Pausen“ je Übung.
+**Nach dem Workout – Ist-RPE:** Damit sichtbar wird, „wie die Sätze ausgeführt wurden“, erfasst Tobi die **tatsächliche RPE je Übung** (ein Wert je Übung, z. B. per Schieberegler) zusätzlich zur Session-RPE. **Ein Wert je Übung reicht** (E-022, beantwortet F-48). Dazu optional: „unbroken / mit Pausen“ je Übung.
 
 ## Nutzung in der Belastungssteuerung
 
@@ -67,10 +69,12 @@ Zwei Richtungen, wie im ATP:
 
 - **Vorschlag:** Start mit ca. 80–120 Übungen, die in MetCons wirklich vorkommen (Langhantel, KB, DB, Medizinball/Wall Ball, Körpergewicht, Gymnastik, Monostrukturell, Sandbag/Carry), vollständig attribuiert. Danach eigene Übungen ergänzbar.
 - Bibliothek als **versionierte Daten** (nicht im Code), damit sie ohne Programmierung erweitert werden kann.
-- **Import von Referenzwerten aus Liftosaur:** Dort pflegt Tobi bereits Kraftwerte (REST-API vorhanden). Statt doppelt zu pflegen, könnte die App 1RM/xRM für Grundübungen übernehmen [Annahme, F-49].
+- **Import aus Liftosaur [E-023]:** Die App übernimmt die 1RM-Werte der Übungen aus Liftosaur (REST-API).
+- **Namen wie in Liftosaur [E-023]:** Die Bibliothek orientiert sich an den Übungsnamen in Liftosaur – etablierte englische Bezeichnungen, einschließlich Tobis eigener Liftosaur-Übungen (vor allem die vielen Kettlebell-Varianten). So lassen sich Werte eindeutig zuordnen.
+- Vorschlag: je Übung zusätzlich **Aliase** (z. B. „KB Swing“ = „Kettlebell Swing“ = „Russian KB Swing“?), damit Import und Suche robust sind [Annahme].
 
 ## Kritik und offene Punkte
 
-- **Ist-RPE je Satz mitten im MetCon zu erfassen ist unrealistisch.** Ein Wert je Übung nach dem Workout ist machbar und reicht für die Steuerung meistens aus.
+- **Varianten sauber trennen:** Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
 - **Referenzwerte sind der Engpass.** Ohne gepflegte Werte rechnet die Ziel-RPE ins Leere. Deshalb: Tests als eigene Einheiten planbar machen (ATP-Mikrozyklus „Test“) und Werte aus Workouts ableiten.
 - **Personenbezogen:** Referenzwerte sind persönliche Leistungsdaten → nur lokal/in der App, nicht ins öffentliche Repo (E-007).
