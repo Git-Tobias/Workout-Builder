@@ -65,7 +65,7 @@ Beispiel durchgehend: **KB Swing**.
 
 ### E. Referenzwerte und Arbeitsgewichte
 
-- **Vier Arbeitsgewichte** (3–6, 7–12, 13–19, 20+ Wdh) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070-e-071) [E-070, E-071].
+- **Vier Arbeitsgewichte** Heavy 3–6, Moderate 7–12, Light 13–19, Volume 20+ Wdh (E-074) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070-e-071) [E-070, E-071].
 - **Varianten Scaled / Rx / Rx+** je Übung, siehe [15](15-workout-editor-und-bibliothek.md#varianten-scaled--rx--rx-e-066) [E-066].
 
 Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere je Übung. Beispiel: Max-Wdh unbroken @ 24 kg, 32 kg.
@@ -106,16 +106,16 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 **Festgelegt:** Jede Übung mit Gewicht hat **vier Arbeitsgewichte**, eines je Wiederholungsbereich (E-071 ersetzt die drei Bereiche aus E-070). Sie werden mit dem Fortschritt hochgesetzt. So lässt sich jede Übung je nach Plan in jedem Bereich trainieren und das passende Gewicht auswählen; nach dem Workout bietet die App je nach Bewertung der Übung eine Steigerung an.
 
-| Bereich (Name vorläufig, F-87) | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Startwert aus 1RM [Annahme] |
+| Bereich [E-074] | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Startwert aus 1RM [Annahme] |
 |---|---|---|---|
-| **Schwer** | 3–6 | Laststufe hoch | ≈ 5RM mit etwas Reserve |
-| **Mittel** | 7–12 | Laststufe mittel | ≈ 10RM mit Reserve |
-| **Leicht** | 13–19 | Laststufe leicht | ≈ 15RM mit Reserve |
-| **Sehr leicht** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
+| **Heavy** | 3–6 | Laststufe hoch | ≈ 5RM mit etwas Reserve |
+| **Moderate** | 7–12 | Laststufe mittel | ≈ 10RM mit Reserve |
+| **Light** | 13–19 | Laststufe leicht | ≈ 15RM mit Reserve |
+| **Volume** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
 
 _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
-**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Mittel, 15 Wdh → Leicht). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
+**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
 
 **Steigern nach dem Workout:**
 - Nach dem Workout gibt Tobi **je Übung per Regler oder Auswahl** an, ob sie **zu leicht, passend oder zu schwer** war [E-072]. „Zu leicht“ → die App bietet an, das Arbeitsgewicht dieses Bereichs zu steigern; „zu schwer“ → Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch. Die genaue Skala (z. B. fünf Stufen von „viel zu leicht“ bis „viel zu schwer“) und das Zusammenspiel mit der Ist-RPE (E-022) werden später genauer ausgearbeitet [Annahme: ein Regler für beides].
@@ -124,13 +124,13 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 - Verlauf: Jede Änderung eines Arbeitsgewichts wird mit Datum gespeichert, alte Durchführungen behalten ihre damaligen Lasten.
 
 **Startwerte [E-073]:** Die App schlägt die vier Arbeitsgewichte aus dem **1RM** der Übung vor (über die Nuzzo-Tabelle, siehe Tabelle oben) und rundet auf die Ausstattung. Tobi bestätigt oder ändert. Das 1RM aus Liftosaur wird **höchstens einmal** zum Start übernommen; danach pflegt die App ihre Werte selbst, denn die **eigene Bibliothek ist ein Herzstück der App**. Ohne 1RM trägt Tobi die Gewichte selbst ein.
-- **Ehrlich:** Für hohe Wdh-Zahlen ist die Umrechnung aus dem 1RM unsicher (Nuzzo-Daten werden über ca. 15 Wdh dünn). Die Startwerte für „Leicht“ und vor allem „Sehr leicht“ sind deshalb nur grobe Schätzungen, die nach den ersten Workouts über die Bewertung angepasst werden.
+- **Ehrlich:** Für hohe Wdh-Zahlen ist die Umrechnung aus dem 1RM unsicher (Nuzzo-Daten werden über ca. 15 Wdh dünn). Die Startwerte für „Light“ und vor allem „Volume“ sind deshalb nur grobe Schätzungen, die nach den ersten Workouts über die Bewertung angepasst werden.
 
 **Kritik und Grenzen (ehrlich):**
 - **Ort mit anderen Gewichten:** Ist das Arbeitsgewicht am gewählten Ort nicht vorhanden (zu Hause nur 16, 24, 32 kg), rundet die App auf das nächste vorhandene Gewicht und zeigt die Abweichung. Arbeitsgewichte gelten je Übung, nicht je Ort.
 - **Unilaterale und doppelte Geräte:** Das Arbeitsgewicht gilt je Gerät bzw. Hand (Double KB Front Squat 2 × 24 kg), wie bei der Dosierung (E-028).
 - **Übungen ohne Gewicht** (Push-up, Pull-up, Burpee) haben keine Arbeitsgewichte. Ihr Fortschritt läuft über Wdh, Varianten (Scaled/Rx/Rx+, E-066) oder Zusatzlast.
-- **MetCon ist nicht Krafttraining:** Im Workout ist man vorermüdet. Das Arbeitsgewicht „Mittel“ für 8 Wdh ist im MetCon in späten Runden härter als im frischen Satz. Deshalb steigern wir nur auf Bestätigung und nicht automatisch.
+- **MetCon ist nicht Krafttraining:** Im Workout ist man vorermüdet. Das Arbeitsgewicht „Moderate“ für 8 Wdh ist im MetCon in späten Runden härter als im frischen Satz. Deshalb steigern wir nur auf Bestätigung und nicht automatisch.
 
 ## Ziel-RPE je Übung [E-017]
 
