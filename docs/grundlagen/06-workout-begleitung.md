@@ -1,0 +1,67 @@
+# 06 – Workout-Begleitung (Timer und Anzeige)
+
+_Status: Entwurf v0.1._
+
+## Grundidee: Ein Workout ist eine Abfolge von Abschnitten
+
+Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Workout als **Sequenz von Segmenten**. Jedes Segment hat:
+
+- eine **Art** (Arbeit, Pause, Vorbereitung/Countdown, Übergang),
+- eine **Endbedingung** (feste Dauer, „bis erledigt“ mit optionalem Cap, „bis Tippen“),
+- einen **Inhalt** (Übung(en) mit Variablen, Anzeige-Text),
+- optional **Wiederholung** (Runden, steigende Reps wie bei Death By/Ladder).
+
+Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
+
+## Timer-Funktionen
+
+| Funktion | Muss/Soll/Kann [Annahme] |
+|---|---|
+| Hochzählen mit Time Cap (For Time, RFT, Chipper) | Muss |
+| Countdown (AMRAP) | Muss |
+| Intervalle: EMOM, E2MOM, EXOY, Tabata, frei definierbar | Muss |
+| Vorlauf-Countdown (z. B. 10 s, letzte 3 s mit Signal) | Muss |
+| Pausen-Timer für Kraftteile (zwischen Sätzen) | Muss |
+| Kombinierte Abschnitte in einer Einheit | Soll |
+| Death By / steigende Reps automatisch | Soll |
+| Partner-Modus (wer ist dran) | Kann |
+| Pausieren/Fortsetzen, Zeitkorrektur | Muss |
+
+## Anzeige während des Workouts
+
+Priorität von oben nach unten (Lesbarkeit aus 2–3 m):
+
+1. **Zeit** (verbleibend oder gelaufen) – sehr groß.
+2. **Aktuelle Übung** mit Wiederholungen und Last, z. B. „15 Wall Balls · 9 kg · 3 m“.
+3. **Runde x / y** bzw. Intervall x / y.
+4. **Nächste Übung** (kleiner).
+5. Standard/Scaling-Hinweis auf Wunsch einblendbar.
+6. Fortschrittsbalken für Segment und gesamtes Workout.
+
+Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Farben, auch für Farbsehschwäche geeignet (zusätzlich Text/Form, nicht nur Farbe).
+
+## Interaktion
+
+- **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.
+- Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
+- Bildschirm bleibt an (Wake Lock).
+- Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
+
+## Audio und Haptik [F-18]
+
+- Signaltöne: Start, letzte 3 Sekunden, Intervallwechsel, Halbzeit, letzte Minute, Ende.
+- Optional Sprachansagen („Noch 10 Sekunden“, „Runde 4“, „Nächste Übung: Burpees“) – Sprache Deutsch/Englisch.
+- Musik anderer Apps leiser stellen statt stoppen.
+- Vibration als Zusatzsignal.
+
+## Nach dem Workout
+
+- Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
+- Rx / Scaled / eigene Anpassung festhalten.
+- RPE (1–10), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
+
+## Kritik und offene Punkte
+
+- **Zeitgenauigkeit:** Timer dürfen nicht driften und müssen weiterlaufen, wenn das Gerät kurz gesperrt wird oder die App in den Hintergrund geht. Das ist je nach Plattform unterschiedlich schwer (besonders im Web auf iOS) – relevant für die Technikwahl [09].
+- **Tippen pro Runde** liefert wertvolle Daten, ist aber eine Zusatzaufgabe mitten im Workout. Muss optional bleiben.
+- **TV/Box-Modus** (großer Bildschirm, Steuerung vom Handy) wäre für Gruppen stark – erst klären, ob Gruppe C überhaupt relevant ist [F-01].

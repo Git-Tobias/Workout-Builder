@@ -1,0 +1,76 @@
+# 07 – Anforderungen
+
+_Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, **N**icht jetzt). Alle Prioritäten sind [Annahme], bis Tobi sie bestätigt._
+
+## Funktionale Anforderungen
+
+### Generator
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-01 | WOD aus Präferenzen erzeugen (Dauer, Format/Stimulus, Equipment, Ausschlüsse) | M |
+| FA-02 | WOD aus ATP-Tagesvorgabe erzeugen | M |
+| FA-03 | Begründung „Warum dieses WOD“ inkl. Stimulus und Pacing-Hinweis | M |
+| FA-04 | Einzelne Elemente sperren, ersetzen, neu würfeln | M |
+| FA-05 | Geschätzte Dauer anzeigen und beim Anpassen aktualisieren | M |
+| FA-06 | Scaling-Varianten pro Übung (Rx / Scaled / Foundations / persönlich) | M |
+| FA-07 | Lasten aus persönlichen 1RMs berechnen (% 1RM) | S |
+| FA-08 | Ausgewogenheit über Woche/Block berücksichtigen (Historie) | S |
+| FA-09 | Komplette Einheit generieren (Warm-up, Skill, Kraft, Metcon, Cool-down) | S [F-09] |
+| FA-10 | Lernen aus Ergebnissen/RPE (Dauer- und Lastschätzung anpassen) | K |
+| FA-11 | Freitext-Eingabe von Wünschen (KI) | K |
+| FA-12 | Partner-/Team-WODs | K |
+
+### Plan (ATP)
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-20 | ATP importieren (Format abhängig von F-05) | M |
+| FA-21 | Heutige Planvorgabe anzeigen | M |
+| FA-22 | ATP in der App anlegen/bearbeiten | S [F-08] |
+| FA-23 | Wochenübersicht mit geplanten und absolvierten Einheiten | S |
+
+### Bibliothek und Profil
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-30 | Bewegungsbibliothek mit Attributen (Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling) | M |
+| FA-31 | Eigene Übungen ergänzen | S |
+| FA-32 | Equipment-Profile (Box, Home Gym, Reise) | M |
+| FA-33 | Athletenprofil: Körpergewicht, 1RMs, Skill-Level, Beschwerden/Ausschlüsse | M |
+| FA-34 | Benchmark-WODs als Vorlagen und Tests | S [F-14] |
+| FA-35 | Kurze Bewegungsbeschreibung/Standard; Videos/Bilder | S / K |
+
+### Begleitung
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-40 | Timer für For Time (+Cap), AMRAP, EMOM/EXMOM, Tabata, freie Intervalle | M |
+| FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M |
+| FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock | M |
+| FA-43 | Rundenerfassung per Tippen inkl. Splits | S |
+| FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
+| FA-45 | Sprachansagen | K |
+| FA-46 | Manuell eingegebene WODs abspielen (unabhängig vom Generator) | M |
+| FA-47 | TV-/Großbildschirm-Modus | N [F-01] |
+
+### Ergebnisse und Auswertung
+| ID | Anforderung | Prio |
+|---|---|---|
+| FA-50 | Ergebnis speichern (Zeit, Runden+Reps, Last, Rx/Scaled, RPE, Notiz) | M |
+| FA-51 | Verlauf und Statistik (Modalitäten, Zeitdomänen, Volumen) | S |
+| FA-52 | Fortschritt bei Benchmarks und 1RMs | S |
+| FA-53 | Export (z. B. CSV/JSON) | S |
+
+## Nicht-funktionale Anforderungen
+
+| ID | Anforderung | Prio |
+|---|---|---|
+| NFA-01 | **Offline:** Generator und Timer funktionieren ohne Internet | M [F-21] |
+| NFA-02 | **Timer-Genauigkeit:** Abweichung < 0,1 s über 60 min; läuft bei Bildschirmsperre/Hintergrund korrekt weiter | M |
+| NFA-03 | **Lesbarkeit:** Kernwerte aus 3 m lesbar; hoher Kontrast; dunkles Design | M |
+| NFA-04 | **Bedienbarkeit im Training:** Tipp-Ziele ≥ 1/4 Bildschirm für Hauptaktionen | M |
+| NFA-05 | **Geschwindigkeit:** WOD-Vorschlag in < 2 s | M |
+| NFA-06 | **Datenschutz:** Daten primär lokal; Gesundheitsdaten (Beschwerden, Gewicht) nur mit Zustimmung und DSGVO-konform, falls Cloud | M |
+| NFA-07 | **Nachvollziehbarkeit:** Generator-Ergebnis reproduzierbar (gleiche Eingabe + Seed → gleiches WOD) und testbar | M |
+| NFA-08 | **Sprache:** Deutsche Oberfläche, Übungsnamen englisch (CrossFit-üblich); vorbereitet für weitere Sprachen | S [F-25] |
+| NFA-09 | **Einheiten:** kg/lb, m/ft umschaltbar | S |
+| NFA-10 | **Barrierefreiheit:** Farbe nie einziges Signal; Screenreader-Grundunterstützung | S |
+| NFA-11 | **Akku:** 60 min Timer ohne übermäßigen Verbrauch | S |
+| NFA-12 | **Erweiterbarkeit:** Neue Formate und Übungen ohne Umbau der Kernlogik | M |

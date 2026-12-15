@@ -1,0 +1,9 @@
+# Hinweise für Claude-Sessions in diesem Repo
+
+- **Sprache:** Kommunikation und Dokumentation auf Deutsch. Fachbegriffe aus dem CrossFit (AMRAP, EMOM, Thruster …) bleiben englisch.
+- **Phase 1 (aktuell): Grundlagen.** Kein App-Code, keine Projekt-Scaffolds, keine Abhängigkeiten anlegen, bis Tobi die Grundlagen ausdrücklich freigibt (siehe `docs/entscheidungen/`).
+- **Quelle der Wahrheit:** `docs/`. Startpunkt ist `docs/README.md`.
+- **Entscheidungen:** Jede getroffene Entscheidung kommt als Eintrag in `docs/entscheidungen/README.md` (Log) und wird in den betroffenen Grundlagen-Dokumenten nachgezogen. Danach `docs/projektanweisungen.md` aktualisieren.
+- **Kennzeichnung in Entwürfen:** `[Annahme]` = Vorschlag von Claude, noch nicht bestätigt. `[F-xx]` = verweist auf eine offene Frage in `docs/offene-fragen.md`. `[Entschieden E-xxx]` = verweist auf den Entscheidungslog.
+- Beantwortete Fragen in `docs/offene-fragen.md` nicht löschen, sondern mit Antwort und Verweis auf die Entscheidung markieren.
+- **Proaktiv sein (E-003):** In jeder Runde Erweiterungen/Verbesserungen vorschlagen, klare Verbesserungen direkt umsetzen, ehrliche Kritik geben – auch an eigenen früheren Entwürfen.

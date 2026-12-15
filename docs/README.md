@@ -1,0 +1,45 @@
+# Dokumentation – Workout Builder
+
+Hier liegt alles, was wir in der Grundlagenphase festlegen. Die Dokumente sind **lebende Entwürfe**: Sie werden mit jeder Antwort und jeder Entscheidung aktualisiert.
+
+## Phasen und Freigaben
+
+| Phase | Inhalt | Ergebnis | Freigabe durch |
+|---|---|---|---|
+| **1 – Grundlagen** (aktuell) | Vision, Ziele, Zielgruppe, Domänenwissen, ATP-Modell, Generator-Logik, Begleitung/Timer, Anforderungen, Leitlinien, Referenzen | Freigegebene Dokumente in `docs/grundlagen/` | Tobi (ausdrücklich) |
+| 2 – Konzept | Informationsarchitektur, Wireframes/Klick-Prototyp, Datenmodell, Architektur- und Technikentscheidung | Konzept-Dokumente, ggf. Mockups | Tobi |
+| 3 – MVP | Erste nutzbare Version (Umfang laut Anforderungen „Muss“) | Lauffähige App | Tobi |
+| 4 – Ausbau | „Soll“/„Kann“-Anforderungen, Feinschliff, ggf. KI-Funktionen | Releases | Tobi |
+
+Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich frei; das wird im Entscheidungslog festgehalten.
+
+## Inhalt
+
+| Dokument | Worum es geht | Stand |
+|---|---|---|
+| [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | v0.1 |
+| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 offen |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 3 Einträge |
+| [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
+| [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
+| [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |
+| [04 Annual Training Plan](grundlagen/04-annual-training-plan.md) | Periodisierung und welche ATP-Variablen die App nutzt | Entwurf |
+| [05 WOD-Generierung](grundlagen/05-wod-generierung.md) | Eingaben, Ablauf, Regeln, „Intelligenz“ | Entwurf |
+| [06 Workout-Begleitung](grundlagen/06-workout-begleitung.md) | Timer, Anzeige, Interaktion im Training | Entwurf |
+| [07 Anforderungen](grundlagen/07-anforderungen.md) | Funktionale und nicht-funktionale Anforderungen mit Priorität | Entwurf |
+| [08 Leitlinien](grundlagen/08-leitlinien.md) | Produkt-, Trainings-, Design- und Entwicklungsprinzipien | Entwurf |
+| [09 Technik-Optionen](grundlagen/09-technik-optionen.md) | Plattform- und Architekturoptionen (noch keine Entscheidung) | Entwurf |
+| [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
+
+## Kennzeichnung in den Entwürfen
+
+- **[Annahme]** – Vorschlag von Claude, noch nicht von Tobi bestätigt.
+- **[F-xx]** – hängt an einer offenen Frage aus [offene-fragen.md](offene-fragen.md).
+- **[E-xxx]** – festgelegt, siehe [Entscheidungslog](entscheidungen/README.md).
+
+## So arbeiten wir
+
+1. Claude stellt Fragen (gesammelt in `offene-fragen.md`) und schreibt Entwürfe mit klar markierten Annahmen.
+2. Tobi beantwortet Fragen, korrigiert Annahmen, ergänzt eigenes Wissen und Referenzen (z. B. den eigenen ATP).
+3. Jede Festlegung wird als Entscheidung geloggt, in die betroffenen Dokumente übernommen und in den Projektanweisungen nachgezogen.
+4. Änderungen laufen über Pull Requests, damit Tobi jeden Stand prüfen kann.

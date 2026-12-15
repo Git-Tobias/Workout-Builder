@@ -1,0 +1,109 @@
+# 03 – Domäne CrossFit
+
+_Status: Entwurf v0.1 – fachliche Grundlage für Generator und Begleitung. Bitte auf Vollständigkeit und eigene Sichtweise prüfen._
+
+## Methodischer Kern
+
+CrossFit wird in den offiziellen Lehrmaterialien beschrieben als **„ständig variierte, funktionelle Bewegungen, ausgeführt mit hoher Intensität“**. Für die App heißt das:
+
+- **Variation** ist ein Ziel, aber keine Zufälligkeit: Variiert werden Modalitäten, Zeitdomänen, Lasten, Bewegungsmuster und Formate.
+- **Funktionelle Bewegungen**: mehrgelenkig, von der Körpermitte nach außen, natürliche Bewegungsmuster.
+- **Intensität** ist relativ zur Person (Leistung = Arbeit / Zeit), daher Scaling.
+- Reihenfolge der Prioritäten beim Coaching: **Mechanik → Konsistenz → Intensität**. Die App darf Intensität nie über saubere Technik stellen.
+
+## Die drei Modalitäten
+
+| Kürzel | Modalität | Beispiele |
+|---|---|---|
+| **M** | Monostructural (Ausdauer, zyklisch) | Run, Row, Bike (Assault/Echo/BikeErg), SkiErg, Double/Single Unders, Schwimmen |
+| **G** | Gymnastics (Körpergewicht) | Air Squat, Push-up, Pull-up, Toes-to-Bar, Handstand Push-up, Muscle-up, Rope Climb, Pistol, Box Jump, Burpee, Sit-up, Handstand Walk |
+| **W** | Weightlifting (externe Last) | Deadlift, Back/Front/Overhead Squat, Press/Push Press/Jerk, Clean, Snatch, Thruster, Kettlebell Swing, Wall Ball, Dumbbell-Übungen, Sandbag, Farmers Carry |
+
+Klassische Strukturen: **Single** (eine Modalität), **Couplet** (2 Übungen), **Triplet** (3), **Chipper** (viele Übungen, meist einmal durch).
+
+## Zeitdomänen und Energiesysteme
+
+| Zeitdomäne [Annahme zur Abgrenzung] | Typisch | Dominantes Energiesystem | Typische Lasten/Reps |
+|---|---|---|---|
+| Sehr kurz (< 2 min) | Sprints, Max-Effort, „Fran“-ähnlich bei Spitzenleuten | Phosphagen / glykolytisch | Hohe Intensität, wenige Reps |
+| Kurz (2–7 min) | Couplets, schnelle Triplets | Glykolytisch | Moderat-schwer |
+| Mittel (8–15 min) | AMRAPs, RFT | Gemischt glykolytisch/oxidativ | Moderat |
+| Lang (16–30 min) | Chipper, lange AMRAPs | Oxidativ | Leicht-moderat |
+| Sehr lang (> 30 min) | Hero-WODs, Ausdauer | Oxidativ | Leicht, hohes Volumen |
+
+Die App soll die Verteilung der Zeitdomänen über die Woche/den Block steuern bzw. nach ATP-Vorgabe ausrichten.
+
+## Bewegungsmuster (für Balance und Verletzungsschutz)
+
+- Kniedominant: Squat-Varianten, Lunges, Wall Balls, Thruster (teilweise)
+- Hüftdominant: Deadlift, Kettlebell Swing, Clean/Snatch-Zug, Good Morning
+- Drücken vertikal: Press, Push Press, Jerk, HSPU
+- Drücken horizontal: Push-up, Bench Press, Dips (Mischform)
+- Ziehen vertikal: Pull-up, Chest-to-Bar, Rope Climb, Muscle-up
+- Ziehen horizontal: Ring Row, Bent-over Row
+- Rumpf/Midline: Toes-to-Bar, Sit-up, GHD, L-Sit, Plank, Hollow
+- Einbeinig/unilateral: Pistols, Lunges, Step-ups, Single-Arm-DB
+- Tragen/Halten: Farmers Carry, Sandbag Carry, Overhead Walk
+- Zyklisch: Laufen, Rudern, Bike, Ski, Seilspringen
+- Olympisch/komplex: Clean, Snatch, Jerk und Varianten
+
+Zusätzliche „Ermüdungsachsen“, die der Generator beachten sollte [Annahme]: **Griff**, **Schulter-Overhead**, **unterer Rücken**, **Wadenbelastung/Impact** (Springen, Laufen, Double Unders).
+
+## Workout-Formate
+
+| Format | Beschreibung | Ergebnis | Timer-Typ |
+|---|---|---|---|
+| **For Time** | Festgelegte Arbeit so schnell wie möglich, meist mit Time Cap | Zeit (oder Reps beim Cap) | Hochzählend + Cap |
+| **RFT** (Rounds for Time) | x Runden einer Sequenz auf Zeit | Zeit | Hochzählend + Rundenzähler |
+| **AMRAP** | So viele Runden/Reps wie möglich in fester Zeit | Runden + Reps | Countdown + Rundenzähler |
+| **EMOM / E2MOM / EXMOM** | Jede (x.) Minute eine Aufgabe, Rest der Minute Pause | Erfüllt ja/nein, ggf. Last | Intervall je Minute |
+| **Tabata** | 8 × (20 s Arbeit / 10 s Pause) | Niedrigste Rundenzahl oder Summe | Intervall |
+| **Intervalle** | Arbeit/Pause frei definiert, z. B. 5 × (3 min Arbeit / 1 min Pause) | Je Intervall | Intervall-Sequenz |
+| **Death By** | Minute 1: 1 Rep, Minute 2: 2 Reps … bis man es nicht mehr schafft | Letzte vollständige Minute | Minuten-Intervall, steigend |
+| **Ladder** | Steigende oder fallende Reps/Lasten (z. B. 21-15-9, 1-2-3-…) | Zeit oder erreichte Stufe | Hochzählend/AMRAP |
+| **Chipper** | Viele Übungen, meist einmal von oben nach unten | Zeit | Hochzählend + Cap |
+| **Every X for Y (EXOY)** | Alle X Minuten eine Runde, Y Durchgänge | Zeiten je Runde | Intervall |
+| **Max Effort / Kraft** | z. B. 5×5 Back Squat, 1RM finden | Last | Pausen-Timer zwischen Sätzen |
+| **Partner/Team** | „You go, I go“, geteilte Reps, Synchron | Zeit/Runden | wie oben |
+| **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil | – | Abschnitt in der Sequenz |
+
+Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon → Cool-down/Mobility**. [F-09: Welche Teile soll die App generieren?]
+
+## Variablen einer Übung im WOD
+
+- **Menge:** Wiederholungen, Distanz (m), Kalorien, Zeit (s), Höhe (z. B. Box 24″/20″, Wall-Ball-Ziel 10′/9′).
+- **Last:** absolut (kg), relativ (% 1RM, % Körpergewicht), RPE/RIR-gesteuert, geschlechts-/stufenspezifische Standards (z. B. 43/30 kg).
+- **Standard:** Bewegungsstandard (z. B. „Brust zur Stange“, „Hüfte unter Kniefalte“).
+- **Tempo** (z. B. 30X1) bei Kraftteilen.
+- **Scaling-Stufen:** Rx, Scaled, Foundations (Einsteiger) – Scaling über Last, Wiederholungen, Bewegungsvariante (Ring Row statt Pull-up) oder Zeit.
+- **Equipment:** benötigte Geräte inkl. Anzahl (z. B. 2 Dumbbells).
+
+## Intensität messen und steuern
+
+- **% 1RM** für Kraftteile.
+- **RPE** (Rate of Perceived Exertion, 1–10) und **RIR** (Reps in Reserve) für Selbststeuerung.
+- **Pace** (z. B. Rudern 2:00/500 m) und **Herzfrequenzzonen** für Ausdauer.
+- **Stimulus-Beschreibung** („schnell und ohne Pausen“, „gleichmäßig, Unterhaltung möglich“) – in CrossFit-Programmierung gängig und für die App ein wichtiges Ausgabefeld.
+
+## Benchmarks
+
+- **Benchmark-WODs** („The Girls“, „Hero WODs“, Open-Workouts) dienen als Leistungstests. Sie sind öffentlich bekannt und eignen sich als Vorlagen und Referenz für die Dosierung.
+- **Kraftwerte:** 1RM/3RM/5RM der Grundübungen.
+- **Gymnastik-Maxima:** z. B. max. Pull-ups unbroken.
+- [F-14] Ob und wie Benchmarks eingebunden werden, ist offen.
+
+## Glossar (Auszug, wird erweitert)
+
+| Begriff | Bedeutung |
+|---|---|
+| WOD | Workout of the Day |
+| Metcon | Metabolic Conditioning – der intensive Konditionsteil |
+| Rx | „As prescribed“ – wie vorgeschrieben ausgeführt |
+| Scaled | Angepasste Version (Last, Reps, Bewegung) |
+| Time Cap | Zeitlimit eines For-Time-Workouts |
+| Unbroken | Ohne Absetzen/Pause |
+| 1RM | Maximallast für eine Wiederholung |
+| RPE / RIR | Belastungsempfinden / Wiederholungen in Reserve |
+| GPP | General Physical Preparedness – allgemeine Fitness |
+| Stimulus | Beabsichtigte Wirkung/Gefühl eines Workouts |
+| Deload | Entlastungswoche mit reduziertem Volumen/Intensität |
