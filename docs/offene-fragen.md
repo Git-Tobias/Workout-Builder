@@ -40,10 +40,10 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-16** | **Welche Timer-Formate brauchst du sicher, welche selten?** (For Time, AMRAP, EMOM/E2MOM, Tabata, freie Intervalle, Death By, Pausen-Timer für Kraft …) | Timer-Umfang | offen |
+| **F-16** | **Welche Timer-Formate brauchst du sicher, welche selten?** (For Time, AMRAP, EMOM/E2MOM, Tabata, freie Intervalle, Death By, Pausen-Timer für Kraft …) | Timer-Umfang | beantwortet: alle CrossFit-Formate mit Time Cap und Presets (E-012) |
 | **F-17** | **Welches Gerät nutzt du im Training und wo liegt/steht es?** (Handy am Boden, Tablet, TV in der Box, Smartwatch) | Layout, Plattformwahl | offen |
 | F-18 | Audio: Signaltöne, Sprachansagen (Deutsch/Englisch), Musik parallel? Vibration? | Audio-Konzept | offen |
-| F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | offen |
+| F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | teilweise: Ergebnis, RPE, Notiz; Rückschreiben an Intervals (E-011) |
 
 ## E – Technik und Daten
 
@@ -68,9 +68,12 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-33 | Welche Sportuhr nutzt du? Soll die App Workouts auf die Uhr bringen (z. B. über Intervals.icu) oder läuft der Timer nur auf Handy/Tablet? | Begleitung im Training, Plattformwahl | offen |
 | F-34 | Soll die App die ganze Woche verteilen (welche Einheit an welchem Tag, Doppeleinheiten) oder nur „die nächste Einheit“ auf Abruf erzeugen? | Wochenplaner vs. Tagesgenerator | offen |
 | F-35 | Soll der Workout Builder die offenen Punkte aus ATP-Abschnitt 10 übernehmen (Kombi-Einheiten als Baustein, Wochenzeit inkl. Kraft, Soll-Ist-Vergleich, Monitoring)? | Möglicher Mehrwert über das Excel hinaus | offen |
-| F-36 | Passt das vorgeschlagene Schema für den Intervals-Kalendereintrag (Titel „MC · E2MOM 20 · Z3+4“, Übungsliste mit Lasten, Gruppen, Stimulus, Brutto-Dauer)? Was soll unbedingt drinstehen, was nicht? | Einheitliche, lesbare Übersicht | offen |
+| F-36 | Passt das vorgeschlagene Schema für den Intervals-Kalendereintrag (Titel „MC · E2MOM 20 · Z3+4“, Übungsliste mit Lasten, Gruppen, Stimulus, Brutto-Dauer)? Was soll unbedingt drinstehen, was nicht? | Einheitliche, lesbare Übersicht | beantwortet: Schema für Anzeige ok, Zone mit aufführen, zonenbasierte Planung nicht vorrangig (E-011) |
 | F-37 | Soll eine Änderung, die du direkt in Intervals.icu machst (z. B. Workout auf anderen Tag schieben), in die App zurückfließen? | Synchronisationsrichtung | offen |
-| F-38 | Soll das Ergebnis (Zeit/Runden, RPE, Notiz) nach dem Workout an die aufgezeichnete Aktivität in Intervals.icu angehängt werden? | Vollständiger Trainingsverlauf an einem Ort | offen |
+| F-38 | Soll das Ergebnis (Zeit/Runden, RPE, Notiz) nach dem Workout an die aufgezeichnete Aktivität in Intervals.icu angehängt werden? | Vollständiger Trainingsverlauf an einem Ort | beantwortet: ja, notwendige Variablen zurückschreiben (E-011) |
 | F-39 | Soll die MC-Belastung nach Mustern/Muskelgruppen zusammen mit den S/H-Sätzen aus Liftosaur angezeigt werden (getrennt markiert), oder strikt getrennt bleiben, wie im ATP? | Gesamtbild vs. Doppelzählung | offen |
 | F-40 | Sollen Einheiten anderer Sportarten (aus Intervals.icu/Liftosaur) im App-Kalender als Kontext erscheinen? | Belastungssteuerung über Sportarten hinweg | offen |
-| F-41 | Welche 3–5 Kennzahlen willst du im Belastungsüberblick auf einen Blick sehen (z. B. Session-Load, Reps je MC-Gruppe, Sprungkontakte, Zonenminuten, Tonnage)? | Übersicht statt Zahlenfriedhof | offen |
+| F-41 | Welche 3–5 Kennzahlen willst du im Belastungsüberblick auf einen Blick sehen (z. B. Session-Load, Reps je MC-Gruppe, Sprungkontakte, Zonenminuten, Tonnage)? | Übersicht statt Zahlenfriedhof | beantwortet: Wdh und Sätze je Muster, Session-Load, Brutto-Zeit; Tonnage nur Anzeige (E-013) |
+| F-42 | Zählrichtung: Du hast „hochzählen für AMRAP, runterzählen für For Time“ geschrieben. Üblich ist es umgekehrt (For Time zählt hoch bis zum Cap, AMRAP zählt runter). Vorschlag: Standard nach Konvention, in jedem Timer umschaltbar. Passt das? | Standardverhalten der Timer | offen |
+| F-43 | Wenn die Uhr ein MC nicht aufgezeichnet hat: Soll die App dann selbst eine (manuelle) Aktivität in Intervals.icu anlegen? | Vollständiger Verlauf in Intervals | offen |
+| F-44 | Passt die vorgeschlagene Definition „Satz im MetCon = zusammenhängender Arbeitsblock einer Übung je Runde/Intervall“ (siehe [11](grundlagen/11-belastung-und-kalender.md))? | Vergleichbare Satzzählung | offen |

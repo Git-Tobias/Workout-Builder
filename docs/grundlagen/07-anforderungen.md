@@ -33,7 +33,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-27 | Lasten aus %1RM und RPE nach den ATP-Rechenregeln (Nuzzo-Tabelle, RIR = 10 − RPE) | S |
 | FA-28 | MC-Workout als geplanten Eintrag im Intervals.icu-Kalender anlegen und aktualisieren (Titel, Kurzbeschreibung, Dauer, Zone) | M [E-009] |
 | FA-29 | Wochenplanung der MC-Workouts: alle MC-Einheiten einer Woche aus den ATP-Wochenvariablen erzeugen und Tagen zuordnen | S [F-34] |
-| FA-30 | Ergebnis an die aufgezeichnete Intervals.icu-Aktivität anhängen | K [F-38] |
+| FA-30 | Nach dem Workout notwendige Variablen an Intervals.icu zurückschreiben (Brutto-Dauer, Session-RPE, Session-Load, Ergebnis, Rx/Scaled, Notiz) | M [E-011] |
 | FA-31 | Export nach Liftosaur | N (E-009) |
 
 ### Bibliothek und Profil
@@ -49,7 +49,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 ### Begleitung
 | ID | Anforderung | Prio |
 |---|---|---|
-| FA-40 | Timer für For Time (+Cap), AMRAP, EMOM/EXMOM, Tabata, freie Intervalle | M |
+| FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] |
 | FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M |
 | FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock | M |
 | FA-43 | Rundenerfassung per Tippen inkl. Splits | S |
@@ -63,7 +63,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 |---|---|---|
 | FA-50 | Ergebnis speichern (Zeit, Runden+Reps, Last, Rx/Scaled, RPE, Notiz) | M |
 | FA-54 | Eigener MC-Kalender (Tag/Woche/Monat) mit Status geplant/durchgeführt/ausgelassen/verschoben und ATP-Wochenkopf | M [E-010] |
-| FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist: Reps, Last, Tonnage, Session-Load (RPE × min), je MC-Gruppe, Muster, Muskelgruppe (direkt/indirekt 0,5) und CT-Region inkl. Sprungkontakten | M [E-010] |
+| FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist; Kernkennzahlen Wdh und Sätze je Muster, Session-Load (RPE × min), Brutto-Zeit (E-013); zusätzlich je Muskelgruppe (direkt/indirekt 0,5), CT-Region inkl. Sprungkontakten; Tonnage nur Anzeige | M [E-010, E-013] |
 | FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muskelgruppen/CT-Regionen | M [E-010] |
 | FA-57 | Generator nutzt das Belastungsprotokoll zur Steuerung der nächsten MC-Workouts (siehe [11](11-belastung-und-kalender.md)) | M [E-010] |
 | FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] |
