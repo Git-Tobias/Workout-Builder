@@ -70,7 +70,7 @@ Die Formate entsprechen `tbl_MCFormat` im ATP (dort mit typischer Dauer und Zone
 | **For Time** | Festgelegte Arbeit so schnell wie möglich, meist mit Time Cap | Zeit (oder Reps beim Cap) | Hochzählend + Cap |
 | **RFT** (Rounds for Time) | x Runden einer Sequenz auf Zeit | Zeit | Hochzählend + Rundenzähler |
 | **AMRAP** | So viele Runden/Reps wie möglich in fester Zeit | Runden + Reps | Countdown + Rundenzähler |
-| **EMOM / E2MOM / EXMOM** | Jede (x.) Minute eine Aufgabe, Rest der Minute Pause | Erfüllt ja/nein, ggf. Last | Intervall je Minute |
+| **EMOM / E2MOM / EXMOM** | Jede (x.) Minute eine Aufgabe bzw. eine ganze Runde mehrerer Übungen [E-039], Rest des Fensters Pause | Erfüllt ja/nein, ggf. Last | Intervall je Minute |
 | **Tabata** | 8 × (20 s Arbeit / 10 s Pause) | Niedrigste Rundenzahl oder Summe | Intervall |
 | **Intervalle** | Arbeit/Pause frei definiert, z. B. 5 × (3 min Arbeit / 1 min Pause) | Je Intervall | Intervall-Sequenz |
 | **Death By** | Minute 1: 1 Rep, Minute 2: 2 Reps … bis man es nicht mehr schafft | Letzte vollständige Minute | Minuten-Intervall, steigend |
@@ -80,7 +80,7 @@ Die Formate entsprechen `tbl_MCFormat` im ATP (dort mit typischer Dauer und Zone
 | **Intervall (Stationen)** | Feste Arbeits-/Pausenzeit an Stationen, z. B. 3 Runden × 5 Stationen, 40/20 s | Wdh je Station | Intervall-Sequenz |
 | **Max Effort / Kraft** | z. B. 5×5 Back Squat, 1RM finden | Last | Pausen-Timer zwischen Sätzen |
 | **Partner/Team** | „You go, I go“, geteilte Reps, Synchron | Zeit/Runden | wie oben |
-| **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil | – | Abschnitt in der Sequenz |
+| **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil; bei AMRAP innerhalb der AMRAP-Zeit [E-038] | – | Teil-Segment innerhalb der Uhr |
 
 Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon → Cool-down/Mobility**. [F-09: Welche Teile soll die App generieren?]
 

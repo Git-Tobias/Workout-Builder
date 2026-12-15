@@ -10,13 +10,15 @@ _Status: v0.1, 15.12.2026. Grundlage: E-036 (Tobi). Diese Workouts sind der **Ma
 
 ### T1 – E3MOM
 
+In jedem 3-min-Fenster eine ganze Runde aller sechs Übungen, Rest Pause [E-039]. Rundenzahl aus der Formatzeit.
+
 | Übung | Dosis | Last | Hauptmuster [E-021] | Nebenmuster (Faktor 0,5) [Annahme] |
 |---|---|---|---|---|
 | KB Swing | 15 | S | Hinge | – |
 | Push Up | 15 | BW | Push H | Core |
 | Pull Up | 6 | BW | Pull V | – |
 | Goblet Squat | 10 | M | Squat | Core |
-| KB Snatch (Single Arm), alternating | 7 [F-65] | L | Hinge | Push V |
+| KB Snatch (Single Arm), alternating | 7 je Seite [E-037] | L | Hinge | Push V |
 | KB Side-Swing Halo | 7 | L | Core (Rotation) | – |
 
 ### T2 – AMRAP mit Buy-in/Buy-out
@@ -47,7 +49,7 @@ Wie T2, aber **10 Burpees** statt KB Swing (Burpee: Hauptmuster Push H, Nebenmus
 | Ergometer nur als Buy-in (Tabata) und Buy-out (20 cal) | Ergometer bevorzugt als Rahmen um die Runden, nicht in der Runde |
 | Double-KB-Übungen mit derselben Last hintereinander (Snatch → Thruster) | Wenig Umbau: gleiche Geräte bündeln ([14](../grundlagen/14-ausstattung.md)) |
 | Swing deutlich schwerer als Snatch/Thruster | Last je Übung aus Referenzwert, nicht eine Last fürs ganze Workout |
-| Tabata als Buy-in in einem AMRAP | Workout = Folge von Segmenten mit eigenem Timer (E-012); Buy-in/Buy-out-Zeit klären [F-66] |
+| Tabata als Buy-in in einem AMRAP | Buy-in und Buy-out laufen **innerhalb** der AMRAP-Zeit, Tabata als Teil-Timer [E-038] |
 | Tobis Schreibweise „15x KB Swing w/ 32kg“ | Als Schreibweise im Intervals-Kalender und in der App übernehmen |
 
 ## 2. Kettlebell-Komplexe
@@ -94,4 +96,5 @@ Quelle für Benchmarks und Heroes: [CrossFit.com](https://www.crossfit.com) (Wor
 
 - Die Benchmarks enthalten viele **Langhantel- und Lauf-Übungen**, die Tobi in MetCons kaum nutzt. Sie taugen als Maßstab für **Struktur und Zeitdomäne**, weniger für die Übungsauswahl. Tobis eigene Workouts wiegen beim Generator deshalb schwerer [Annahme].
 - **Schlechte Beispiele** fehlen noch (Teil von F-28). Ein oder zwei Workouts, die Tobi nicht mag, mit Grund, würden dem Generator Grenzen zeigen.
-- Klärungsbedarf aus Tobis Workouts: [F-65] (alternating 7 = gesamt oder je Seite), [F-66] (zählen Buy-in/Buy-out zur AMRAP-Zeit?), [F-67] (E3MOM = ganze Runde je 3 min?).
+- Geklärt: alternating = je Seite (E-037), Buy-in/Buy-out innerhalb der AMRAP-Zeit (E-038), E3MOM = ganze Runde je Fenster (E-039). Offen: Wertung, wenn das Buy-out nicht fertig wird [F-68].
+- **Hinweis zu T1:** Eine Runde hat 15 + 15 + 6 + 10 + 14 + 7 = 67 Wdh. Das ist im 3-min-Fenster sportlich; der Generator sollte die geschätzte Rundendauer gegen das Fenster prüfen (Ziel: etwa 30–60 s Pause) [Annahme].
