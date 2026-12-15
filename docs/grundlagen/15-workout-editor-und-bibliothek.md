@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.2 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.3 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -18,7 +18,7 @@ Meine Übungen ──► Workout-Editor ──► Workout-Bibliothek ──► P
 Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im Würfeln. Tobi entscheidet, die App rechnet, prüft und erinnert [Annahme]:
 
 - **Live-Bilanz** während des Bauens: Wdh und Sätze je Muster (Haupt- und Nebenmuster mit Faktor, E-025), geschätzte Dauer und Brutto-Zeit, geschätzter Session-Load aus Ziel-RPE, Gesamtdauer mit Buy-in/Buy-out (E-040).
-- **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Optional die ATP-Wochenziele daneben [F-75].
+- **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Die ATP-Wochenziele stehen vorerst **nicht** im Editor [E-060].
 - **Ausstattungs-Check** für den gewählten Ort: Gibt es die nötigen Geräte in der nötigen Anzahl (E-035)? Lasten auf vorhandene Gewichte runden, Ziel-RPE neu anzeigen (E-017).
 - **Hinweise statt Verbote:** Trainingsregeln aus [05](05-wod-generierung.md#beispiel-regeln-zur-diskussion-annahme) erscheinen als Hinweis („viel Hinge vor dem Ruck morgen“), blockieren aber nie.
 - **Ersetzen nach Muster:** Eine Übung tauschen und nur Übungen mit gleichem Hauptmuster angeboten bekommen, die am Ort möglich sind (E-041).
@@ -86,6 +86,9 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 
 ### Bibliothek daneben, Übungen hineinziehen
 
+Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich Workouts vollständig erstellen. Nur die Anordnung und die Bedienung passen sich der Bildschirmgröße an.
+
+
 | | PC / großer Bildschirm | Handy |
 |---|---|---|
 | Anordnung | links Bibliothek, Mitte Workout-Baum, rechts Live-Bilanz | Workout-Baum bildschirmfüllend; Bibliothek als Blatt von unten |
@@ -106,13 +109,18 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 
 ### Kritik
 
-- **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg.
+- **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg. Beide Geräte können alles, nur die Bedienung passt sich an [E-057].
 - **Verschachtelung begrenzen:** Modul → Übungen (plus optional Zirkel um Module) reicht für alle Beispiel-Workouts. Jede weitere Ebene macht Baum, Timer und Auswertung schwerer lesbar (F-72).
 - **Das Design kommt später (F-69).** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
 
-## Meine Übungen [F-73]
+## Meine Übungen [E-058]
 
-„Aus meinen ausgewählten Übungen“ heißt [Annahme]: Aus der großen Bibliothek ([12](12-bewegungsbibliothek.md)) markiert Tobi die Übungen, die er wirklich macht (**Meine Übungen**). Der Editor zeigt zuerst diese, sortiert nach Muster: erst das Muster wählen (z. B. Hinge), dann die Übung (KB Swing, Single Arm KB Swing …). Die ganze Bibliothek bleibt per Umschalter erreichbar.
+Tobi stellt sich aus der großen Bibliothek ([12](12-bewegungsbibliothek.md)) eine **eigene Auswahl** zusammen: die Übungen, die zu seinem Equipment passen (**Meine Übungen**). Aus dieser Auswahl baut er seine Workouts über **Filter**. Beispiel: Diese Woche sollen Hinge und Push dran sein, also filtert er nach diesen Mustern und befüllt die Module mit den passenden Übungen.
+
+- **Mehrfachfilter:** Muster lassen sich kombinieren (Hinge **und** Push zeigt beide Gruppen, nach Muster gegliedert). Dazu Equipment am Ort, Favoriten, unilateral, Suche.
+- **Filter merken [Annahme]:** Der zuletzt genutzte Filter bleibt stehen, bis man ihn ändert, damit man für eine ganze Woche „Hinge + Push“ nicht jedes Mal neu wählen muss.
+- **Auswahl zusammenstellen [Annahme]:** Beim Zusammenstellen schlägt die App vor, welche Übungen der großen Bibliothek mit der eingetragenen Ausstattung (E-035, [14](14-ausstattung.md)) machbar sind; Tobi hakt an, was in seine Auswahl soll. Kommt neues Equipment dazu, zeigt die App, welche Übungen dadurch möglich werden.
+- Die ganze Bibliothek bleibt per Umschalter erreichbar, z. B. für eine Übung, die noch nicht in der Auswahl ist (mit „zu Meine Übungen hinzufügen“).
 
 ## Workout-Bibliothek
 
@@ -136,11 +144,11 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 - **Planen:** Vorlage auf einen Tag legen. Dann erscheint sie im App-Kalender und als Übersicht in Intervals.icu (E-009, E-011).
 - **Sofort starten:** ohne Kalender direkt aus der Bibliothek.
 - **„Was passt heute?“ [F-77]:** Auf Wunsch sortiert die App **deine eigenen Vorlagen** nach Ort, verfügbarer Zeit und den Mustern, die diese Woche noch offen sind. Das ist kein Zufall und erzeugt nichts Neues, es hilft nur beim Auswählen [Annahme].
-- **Vorlage und Durchführung trennen [F-76]:** Beim Planen entsteht eine **Kopie**. Anpassungen für den Tag (anderer Ort, andere Last, eine Runde weniger) ändern nur diese Kopie. Die App fragt, ob die Änderung auch in die Vorlage soll. So bleiben Verlauf, Ergebnisse und Bewertungen einer Vorlage vergleichbar, und alte Durchführungen ändern sich nicht nachträglich (wie in [12](12-bewegungsbibliothek.md) für Steckbriefe).
+- **Vorlage und Durchführung trennen [E-061]:** Beim Planen entsteht eine **Kopie**. Anpassungen für den Tag (anderer Ort, andere Last, eine Runde weniger) ändern nur diese Kopie. Die App fragt, ob die Änderung auch in die Vorlage soll. So bleiben Verlauf, Ergebnisse und Bewertungen einer Vorlage vergleichbar, und alte Durchführungen ändern sich nicht nachträglich (wie in [12](12-bewegungsbibliothek.md) für Steckbriefe).
 
-## Bewertung und Beschreibungen [F-74]
+## Bewertung und Beschreibungen [E-059]
 
-Vorschlag: bewerten **je Durchführung**, an der Vorlage die Zusammenfassung zeigen [Annahme].
+Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. Der Vorschlag gilt vorerst so und kann später angepasst werden; die Kriterien sollen deshalb in den Einstellungen änderbar sein [Annahme].
 
 **Nach dem Workout** (auf demselben Bildschirm wie Ergebnis, sRPE und Notizen, E-040), alles optional und in unter 30 Sekunden:
 
@@ -162,7 +170,7 @@ Vorschlag: bewerten **je Durchführung**, an der Vorlage die Zusammenfassung zei
 ## Kritik und Risiken (ehrlich)
 
 - **Richtige Entscheidung für den Start.** Der Generator war das größte Risiko des Projekts ([01](01-vision-und-ziele.md#kritik-und-risiken-ehrlich)). Selbst bauen plus guter Timer ist sofort nützlich, und die Bibliothek sammelt nebenbei genau die Goldstandard-Workouts, die ein späterer Generator bräuchte.
-- **Neues Hauptrisiko ist der Editor.** Ein Workout mit drei Modulen und zwölf Übungen am Handy zu bauen, darf nicht mühsam sein. Vorschlag: am PC bequem bauen, am Handy vor allem anpassen und starten; Module, Duplikate und „Meine Übungen“ sparen Tipparbeit.
+- **Neues Hauptrisiko ist der Editor.** Ein Workout mit drei Modulen und zwölf Übungen am Handy zu bauen, darf nicht mühsam sein. Tobi will **am Handy und am PC vollwertig bauen** [E-057]; das Design muss beides gleich gut können. Module, Duplikate, Vorbelegung und „Meine Übungen“ sparen Tipparbeit.
 - **Bewertungen sind tagesformabhängig.** Ein gutes Workout an einem schlechten Tag bekommt schlechte Noten. Deshalb je Durchführung bewerten und Schnitt plus Verlauf zeigen, nicht eine einzige Note.
 - **Bibliothek kann verwildern.** Ohne Tags, Status und Archiv wird sie nach 100 Workouts unübersichtlich. Archiv statt Löschen hält den Verlauf.
 - **Begriffe vereinheitlichen.** Bisher stehen „Segment“, „Teil“ und „Abschnitt“ nebeneinander. Vorschlag: **Modul** in Oberfläche und Doku, „Segment“ nur noch intern für einzelne Timer-Schritte.
