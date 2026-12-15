@@ -44,7 +44,7 @@ Zur Abgrenzung, nicht zum Nachbauen. Ein genauerer Vergleich ist als nächster S
 | App | Schwerpunkt (laut Store-Beschreibung) |
 |---|---|
 | [SmartWOD Workout Generator](https://apps.apple.com/us/app/-/id1317933303) | WOD-Generator + Timer |
-| [The WOD Generator](https://apps.apple.com/us/app/-/id964854703) | Zufalls-WODs nach Vorgaben |
+| [The WOD Generator](https://www.thewodgenerator.com/) | Zufalls-WODs aus kuratierter Bibliothek (15.000+), Equipment-Filter, Smart WODs nach Mustern, Timer; ausführlich ausgewertet: [Referenz](../referenzen/thewodgenerator.md) [E-041] |
 | [MetconRX: WOD Generator](https://apps.apple.com/app/id6798086606) | WOD-Generator |
 | [Muscle WOD: Workout Generator](https://apps.apple.com/app/id6753089071) | WOD-Generator |
 | [WOD App: Timer & AI Workout](https://apps.apple.com/app/id6449405897) | Timer + KI-Workouts |

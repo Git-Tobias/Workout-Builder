@@ -21,7 +21,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 
 1. **Ziel bestimmen:** Was soll das WOD bewirken? Aus dem ATP: Formatzeit, Format, offene MC-Muster der Woche ([13](13-bewegungsmuster.md); ATP-Gruppen über Zuordnungstabelle), Mikrozyklus-Typ; dazu die Kernkennzahlen aus dem Belastungsprotokoll (Wdh/Sätze je Muster, Session-Load, E-013). Die Zone (Z3+4/Z5) wird angezeigt, ist aber vorerst **keine vorrangige Planungsgröße** [E-011]. Ohne ATP: aus Präferenz (Stimulus, Zeitdomäne, Intensität).
 2. **Format wählen:** passend zum Ziel (z. B. kurz + intensiv → For Time Couplet; lang + gleichmäßig → AMRAP 20 oder Chipper).
-3. **Struktur festlegen:** Anzahl Übungen, Modalitäten-Mix (M/G/W), Bewegungsmuster.
+3. **Struktur festlegen:** Anzahl Übungen, Modalitäten-Mix (M/G/W), Bewegungsmuster. Ausgangspunkt sind **Strukturvorlagen** aus guten Workouts ([Beispiel-Workouts](../referenzen/beispiel-workouts.md)); der Generator füllt Übungen und Dosis. Lehre aus [The WOD Generator](../referenzen/thewodgenerator.md): Qualität kommt dort aus Kuratierung, nicht aus Zufall [Annahme, E-041].
 4. **Übungen auswählen** unter Bedingungen (Constraints):
    - Equipment am gewählten Trainingsort verfügbar, auch in der nötigen Anzahl (z. B. 2 KBs für Double KB) [E-035, [14](14-ausstattung.md)]; Skill-Level ausreichend, keine Ausschlüsse/Beschwerden.
    - Ausgewogenheit zur Historie (nicht zum dritten Mal in Folge Thruster).
@@ -54,7 +54,7 @@ Allgemein:
 ## Bearbeiten statt nur Akzeptieren
 
 - **Sperren & neu würfeln:** einzelne Übungen oder das Format sperren, Rest neu generieren.
-- **Ersetzen:** passende Alternativen für eine Übung (gleiches Muster, gleiche Wirkung) anbieten.
+- **Ersetzen:** passende Alternativen für eine Übung anbieten, **sortiert nach gleichem Muster** (z. B. alle Push-V-Übungen, die am Ort vorhanden sind) und gleicher Wirkung; Last und Ziel-RPE werden neu berechnet. Genau das wünschen sich Nutzer von The WOD Generator [E-041].
 - **Feinjustieren:** Reps/Last/Dauer per Schieberegler; die geschätzte Dauer aktualisiert sich live.
 - **Eigene Vorlagen:** Lieblings-WODs speichern und als Basis verwenden.
 
