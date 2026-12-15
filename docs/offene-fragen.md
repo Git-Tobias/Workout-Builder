@@ -11,7 +11,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-01** | **Für wen ist die App? Nur für dich, für dich als Coach mit Athleten, für eine Box/Gruppe oder später öffentlich (App Store)?** | Bestimmt Konten, Datenhaltung, Scaling, Rechtliches, Aufwand | teilweise: Ausgangspunkt ist Tobi selbst; Erweiterung offen |
 | **F-02** | **Was heißt „klug“ für dich?** Welche Stufen aus [01](grundlagen/01-vision-und-ziele.md#was-klug-bedeuten-kann-f-02) sind Pflicht? Soll KI (Sprachmodell) eingesetzt werden? | Kern des Generators, Kosten, Offline | offen |
 | F-03 | Woran merkst du in 6 Monaten, dass die App ein Erfolg ist? | Erfolgskriterien, Priorisierung | offen |
-| F-04 | Privates Projekt, Lernprojekt, Open Source oder späteres Produkt? | Lizenz, Repo-Sichtbarkeit, Qualitätsanspruch | offen |
+| F-04 | Privates Projekt, Lernprojekt, Open Source oder späteres Produkt? | Lizenz, Repo-Sichtbarkeit, Qualitätsanspruch | teilweise beantwortet: privates Projekt, vorerst kein Open Source, Repo öffentlich ohne Lizenz [E-081] |
 | F-26 | Was soll zuerst nutzbar sein: der Timer/Begleiter oder der Generator? Gibt es einen Wunschtermin (z. B. Start eines neuen Blocks, Open)? | Reihenfolge, MVP-Umfang | offen |
 
 ## B – Annual Training Plan
@@ -55,7 +55,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu, Liftosaur, Sportuhr + Brustgurt; Rolle offen (F-31) |
 | F-24 | Hast du Programmiererfahrung bzw. willst du den Code selbst verstehen/pflegen? Technische Vorlieben? | Technikwahl, Doku-Tiefe | offen |
 | F-25 | Sprache der App: Deutsch, Englisch oder beides? Übungsnamen englisch lassen? | Oberfläche | teilweise: Begriffe/Kürzel wie im ATP (E-004); Oberflächensprache offen |
-| F-27 | Das Repo ist derzeit **öffentlich**. Soll es privat werden (z. B. bevor dein echter ATP hineinkommt)? | Datenschutz | offen |
+| F-27 | Das Repo ist derzeit **öffentlich**. Soll es privat werden (z. B. bevor dein echter ATP hineinkommt)? | Datenschutz | beantwortet: bleibt öffentlich wegen GitHub Pages; persönliche Daten nur im privaten Daten-Repo bzw. in den Projektdateien [E-007, E-029, E-081] |
 
 ## F – Neu aus dem ATP-Kontext (Runde 2)
 
@@ -143,4 +143,4 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 |---|---|---|---|
 | **F-90** | **Oberfläche: Svelte 5 (Empfehlung: weniger Code, feine Reaktivität für Timer und Live-Bilanz) oder React 19 (größtes Ökosystem, leichter weiterzugeben)?** | Prägt den ganzen Code | beantwortet: Svelte (E-079) |
 | F-91 | Bezeichner im Code englisch (`Exercise`, `Module`, `WorkingWeight`) mit Begriffstabelle zur Doku, Kommentare und PRs deutsch, ATP-Kürzel wörtlich – einverstanden? | Lesbarkeit, Konsistenz | beantwortet: ja (E-080) |
-| F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | offen; Repo bleibt öffentlich wegen Pages (Tobi 15.12.2026), Lizenz per Entscheidungskarte |
+| F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | beantwortet: keine Lizenz, alle Rechte vorbehalten, Repo bleibt öffentlich [E-081] |

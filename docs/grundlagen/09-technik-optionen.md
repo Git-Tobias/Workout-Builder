@@ -140,4 +140,4 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 ## Kritik
 
 - „Web vs. nativ“ ist zugunsten der Web-App entschieden (E-030). Audio bei gesperrtem Handy-Bildschirm ist seit E-033 kein Ziel mehr (App bleibt sichtbar). Ein kurzer Timer-Test am Handy (20 min AMRAP mit Wake Lock, Tonsignalen, einmal App-Wechsel) bleibt trotzdem ein sinnvoller erster Schritt in Phase 2; das größere Risiko ist jetzt CORS [F-62].
-- Das Repo ist derzeit **öffentlich**. Für Code ist das unkritisch, für persönliche Trainingsdaten oder einen echten ATP nicht [F-27].
+- Das Repo ist derzeit **öffentlich**. Das bleibt so (GitHub Pages), ohne Lizenz [E-081]. Für Code ist das unkritisch; persönliche Trainingsdaten und der echte ATP kommen nie hinein (E-007), sondern ins private Daten-Repo (E-029).

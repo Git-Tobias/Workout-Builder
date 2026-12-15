@@ -61,5 +61,5 @@ E-023 übernimmt schon 1RM und Übungsnamen aus Liftosaur. Naheliegend ist, auch
 ## Kritik und offene Punkte
 
 - **Anzahl fehlt bei festen Gewichten:** Liftosaur speichert bei `fixed` nur, *welche* Gewichte es gibt, nicht *wie viele*. Für Krafttraining reicht das, für MetCons nicht (Double KB, mehrere Stationen). Deshalb das eigene Feld „Anzahl“.
-- **Lizenz:** Liftosaur steht unter der **AGPL-3.0**. Wir übernehmen das **Datenmodell als Vorbild**, keinen Code. Würde Code kopiert, müsste die App ebenfalls unter AGPL stehen. Das ist bei der Lizenzwahl für dieses Repo zu beachten [F-27].
+- **Lizenz:** Liftosaur steht unter der **AGPL-3.0**. Wir übernehmen das **Datenmodell als Vorbild**, keinen Code. Würde Code kopiert, müsste die App ebenfalls unter AGPL stehen. Das Repo hat keine offene Lizenz [E-081], deshalb bleibt es beim Modell als Vorbild.
 - **Eigene KB-Übungen:** Tobis eigene Liftosaur-Übungen (E-023) haben dort ein Standard-Gerät; beim Import sollte diese Zuordnung mitkommen.
