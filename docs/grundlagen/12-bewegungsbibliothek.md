@@ -22,7 +22,7 @@ _Status: Entwurf v0.2 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023]._
 | Equipment | Kettlebell (1) | Equipment-Profile |
 | Standard (Rx), Scaling-Varianten | Hüftstreckung vollständig, KB über Augenhöhe / Russian Swing, leichtere KB | Anzeige, Scaling |
 | Zeit je Wdh (Start: Standardwert, später persönlich) | ca. 2 s | Dauer-Schätzung |
-| Unilateral? | nein | Satz-/Wdh-Zählung (beide Seiten = 1 Satz, wie im ATP) |
+| **Unilateral / bilateral** (Regler; einarmig/einbeinig vs. beidarmig/beidbeinig) | bilateral | Seitenlogik im Timer, Satz-/Wdh-Zählung (beide Seiten = 1 Satz, wie im ATP) [E-028] |
 | Evidenz/Quelle der Zuordnung | Praxis-Evidenz | E-006 |
 
 ## Referenzwerte („1RM oder vergleichbare Werte“)
@@ -75,6 +75,7 @@ Zwei Richtungen, wie im ATP:
 
 ## Kritik und offene Punkte
 
-- **Varianten sauber trennen:** Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
+- **Varianten sauber trennen [E-028]:** Festgelegt – jede Variante ist eine eigene Übung (z. B. „Single Arm KB Swing“ und „KB Swing“).
+- _Ursprünglicher Hinweis:_ Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
 - **Referenzwerte sind der Engpass.** Ohne gepflegte Werte rechnet die Ziel-RPE ins Leere. Deshalb: Tests als eigene Einheiten planbar machen (ATP-Mikrozyklus „Test“) und Werte aus Workouts ableiten.
 - **Personenbezogen:** Referenzwerte sind persönliche Leistungsdaten → nur lokal/in der App, nicht ins öffentliche Repo (E-007).

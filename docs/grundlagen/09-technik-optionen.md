@@ -21,7 +21,9 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 
 **[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt jetzt vor allem an F-45 (siehe unten).
 
-## Pulsgurt und Plattform [E-015, E-016]
+## Pulsgurt und Plattform [E-015, E-016] – überholt durch E-026
+
+> **Stand nach E-026:** Die App verbindet **keinen Pulsgurt** mehr. Damit entfällt Bluetooth komplett – und mit ihm der Hauptgrund für eine native Android-App. Ob es bei „Android nativ“ (E-019) bleibt oder eine Web-App für Handy und PC reicht, ist neu zu entscheiden [F-61]. Der folgende Abschnitt bleibt zur Nachvollziehbarkeit stehen.
 
 Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpunkt ist Bluetooth:
 

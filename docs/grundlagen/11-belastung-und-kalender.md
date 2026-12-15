@@ -45,7 +45,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 |---|---|---|
 | Einheit | Formatzeit (netto), Brutto-Dauer, Zone (Z3+4/Z5), Format | Workout-Definition |
 | Einheit | Session-RPE und **Session-Load = RPE × Minuten** (sRPE nach Foster et al. 2001) | Ergebnis |
-| Einheit | HF-Verlauf, Ø/Max-HF, Zeit in HF-Zonen (je Segment/Runde) | Pulsgurt in der App (E-015) oder Uhr-Aktivität aus Intervals.icu |
+| Einheit | HF-Verlauf, Ø/Max-HF, Zeit in HF-Zonen (je Segment/Runde) | Aus der Intervals.icu-Aktivität (Uhr/andere App), nicht aus der App (E-026) |
 | Übung | Wiederholungen, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps) | Definition + Ergebnis |
 | Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage, nur Anzeige), relative Last in % 1RM bzw. % des Referenzwerts | Definition + Referenzwerte ([12](12-bewegungsbibliothek.md)) |
 | Übung | **Ziel-RPE (Soll) und Ist-RPE** je Übung, ggf. je Runde; unbroken ja/nein | Workout-Definition + Erfassung nach dem Workout (E-017) |
