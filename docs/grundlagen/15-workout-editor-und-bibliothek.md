@@ -36,6 +36,7 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 | Einschub | optional „alle X min Übung mit festen Wdh“ (E-042) |
 | Beschreibung | optional, z. B. Pacing-Tipp für dieses Modul |
 | Übergang | direkt weiter oder Übergangs-Countdown, Pause davor/danach (FA-83) |
+| Fokus-Reihenfolge | bei zeitgesteuerten Modulen: welche Übung in welchem Intervall im Fokus steht (reihum, blockweise, eigene Reihenfolge), siehe [06](06-workout-begleitung.md#übung-im-fokus-bei-zeitgesteuerten-modulen-e-054) [E-054] |
 
 **Tobis Beispiel als Module:** Buy-in (Tabata, Airbike) → Hauptteil (AMRAP 20, fünf KB- und Gymnastics-Übungen) → Buy-out (For Time, 20 cal Airbike). Genau das ist heute schon die „eigene Sequenz“ aus 06; die Module machen sie zum Normalfall.
 
