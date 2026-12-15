@@ -16,10 +16,11 @@ Dieser Text entspricht den Projektanweisungen des Claude-Projekts „Workout Bui
 - Kontext: Tobi trainiert hybrid nach einem eigenen ATP (Excel, Projekt „ATP Excel“). Begriffe und Kürzel des ATP gelten 1:1 (E-004). Referenz: `docs/referenzen/atp-kontext.md`. Der ATP liefert Wochenziele, die App macht daraus Einheiten (E-005).
 - Umfang (E-009): Die App erstellt MetCon-Workouts (MC) aus den ATP-Wochenvariablen, legt sie als Übersicht in den Intervals.icu-Kalender und begleitet die Durchführung mit Timern und Übungsanzeige. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
 - Die App führt einen eigenen MC-Kalender und protokolliert die Belastung je Workout ausführlich nach Mustern; daraus steuert sie die nächsten MC-Workouts (E-010).
+- Intervals.icu: Kalender-Übersicht je MC (Zone nur Anzeige) und Rückschreiben der Ergebnis-Variablen nach dem Workout (E-011). Timer: alle CrossFit-Formate mit Time Cap und Presets (E-012). Belastungssteuerung über Wdh/Sätze je Muster, Session-Load und Brutto-Zeit; Tonnage nur Anzeige (E-013).
 - Trainingsregeln tragen Evidenzstufe und Quelle (E-006). Keine persönlichen Körper-/Leistungsdaten ins öffentliche Repo (E-007).
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert (Spiegel: `docs/projektanweisungen.md`).
 
-**Festgelegte Entscheidungen:** E-001 (Arbeitsweise Phase 1), E-002 (Dokumentationsstruktur), E-003 (proaktive Vorschläge und Kritik), E-004 (ATP-Begriffe 1:1), E-005 (App als Programmierer), E-006 (Evidenzstufen), E-007 (keine persönlichen Daten im Repo), E-008 (Claude merged PRs selbst), E-009 (Umfang MetCon-Builder mit Intervals-Kalender), E-010 (MC-Kalender und Belastungsprotokoll).
+**Festgelegte Entscheidungen:** E-001 (Arbeitsweise Phase 1), E-002 (Dokumentationsstruktur), E-003 (proaktive Vorschläge und Kritik), E-004 (ATP-Begriffe 1:1), E-005 (App als Programmierer), E-006 (Evidenzstufen), E-007 (keine persönlichen Daten im Repo), E-008 (Claude merged PRs selbst), E-009 (Umfang MetCon-Builder mit Intervals-Kalender), E-010 (MC-Kalender und Belastungsprotokoll), E-011 (Intervals-Kalender und Rückschreiben), E-012 (Timer-Katalog), E-013 (Kernkennzahlen).
 
 ---
 

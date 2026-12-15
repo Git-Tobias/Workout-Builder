@@ -30,7 +30,7 @@ Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus,
 | ATP-Größe | Beispiel | Nutzung im Workout Builder |
 |---|---|---|
 | Mikrozyklus-Typ | Build, Deload | Grundcharakter der Woche (z. B. Deload: Volumen −30–50 %, Intensität halten) |
-| MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Zeitdomäne und Intensität der MetCons; Formatzeit inkl. Pausen |
+| MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Formatzeit inkl. Pausen; Zone vorerst nur Anzeige, keine vorrangige Planungsgröße (E-011) |
 | MetCon-Format | AMRAP, EMOM, „AMRAP 12 + Tabata“ | Format vorgegeben oder frei |
 | MC-Belastungsgruppen | Knee 1 · Hinge 1 · Push 2 · Pull 1 · Core 0 · Jump 1 | Welche Gruppen als Hauptübung vorkommen sollen (je Einheit zählt eine Gruppe einmal) |
 | Kraft S/H | SQ 4 Sätze @ 80 % @8 → 5–6 Wdh | Nicht generiert (Liftosaur, E-009); nur als Kontext für Ermüdung (z. B. schweres DL am Folgetag) |
