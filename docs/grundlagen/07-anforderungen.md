@@ -62,6 +62,8 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-123 | **Programme/Wochenvorlagen:** mehrere gespeicherte Workouts als Woche zusammenfassen und gemeinsam einplanen | K [F-82] |
 | FA-124 | **Vier Arbeitsgewichte je Übung mit Gewicht** (Heavy 3–6, Moderate 7–12, Light 13–19, Volume 20+ Wdh), mit Verlauf; im Editor automatisch passend zur Wdh-Zahl gewählt, direkt auswählbar, je Workout überschreibbar; Startwerte aus dem 1RM vorschlagen | M [E-070, E-071, E-073, E-074] |
 | FA-125 | **Steigern nach dem Workout:** je Übung per Regler/Auswahl „zu leicht / passt / zu schwer“; bei „zu leicht“ Steigerung, bei „zu schwer“ Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression; Details später | M [E-070, E-072] |
+| FA-126 | Jedes Arbeitsgewicht je Bereich und Übung in der Bibliothek **direkt einstellbar**; **1RM je Übung selbst eingeben** | M [E-075] |
+| FA-127 | **e1RM-Prüfung nach jedem Workout:** je benutzter Übung einmal aus Sätzen in Heavy/Moderate (3–12 Wdh) das Estimated 1RM berechnen; ist es höher, Hinweis mit „annehmen / ablehnen“; nur nach oben; Herkunft „aus Workout gelernt“; optional danach Arbeitsgewichte neu vorschlagen; Übungen mit „1RM nicht sinnvoll“ ausgenommen | M [E-075, F-88, F-89] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |

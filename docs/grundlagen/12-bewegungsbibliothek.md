@@ -102,6 +102,25 @@ Typische Referenzwerte je Messart:
 
 Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …), Wert, Datum, Quelle** (getestet / aus xRM geschätzt / aus Workout gelernt / aus Liftosaur importiert) und optional Notiz. Ältere Werte werden als „veraltet“ markiert (z. B. > 12 Wochen) [Annahme, F-50].
 
+### 1RM eingeben und Estimated 1RM nach jedem Workout prüfen [E-075]
+
+**Festgelegt:**
+- Das **1RM** lässt sich für jede Übung **selbst eingeben**, wann immer man möchte.
+- Nach **jedem Workout**, in dem eine Übung mit Gewicht vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (3–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage sind 1RM-Rechner.
+- Ist das e1RM höher als der gespeicherte Wert, erscheint ein **Hinweis**, über den man den neuen Wert **annehmen** kann (oder ablehnen). Nichts ändert sich automatisch.
+
+**Ausgestaltung [Annahme]:**
+- **Welcher Satz zählt:** je Übung der Satz mit dem höchsten e1RM, nur aus Heavy und Moderate (darüber werden alle Formeln ungenau), nur wenn die Wdh geschafft wurden (Ergebnis bzw. „unbroken“ nicht verneint).
+- **Rechner [F-88]:** Empfehlung: dieselbe Rechenregel wie im ATP, also die **Nuzzo-Tabelle** mit **Wdh + RIR** (RIR = 10 − RPE). Wer im MetCon 8 Wdh mit noch 3 in Reserve macht, hätte etwa 11 geschafft. Ohne RPE zur Übung gilt RIR 0, also konservativ. Alternativ die bekannten Formeln Epley oder Brzycki, die für 3–10 Wdh ähnlich liegen.
+- **Nur nach oben:** Die Prüfung schlägt nur **höhere** Werte vor. Ein niedrigeres e1RM nach einem schlechten Tag ändert nichts; senken kann man jederzeit von Hand.
+- **Herkunft:** Ein angenommener Wert wird als Referenzwert „aus Workout gelernt“ mit Datum gespeichert (E-022), getrennt von einem getesteten 1RM.
+- **Danach [F-89]:** Nach dem Annehmen kann die App anbieten, die vier Arbeitsgewichte aus dem neuen e1RM neu vorzuschlagen. Das bleibt ein eigener Schritt, damit Arbeitsgewichte nicht ungewollt springen.
+- **Einseitig und doppelt:** Das e1RM gilt je Hand bzw. Gerät, wie die Arbeitsgewichte.
+
+**Kritik (ehrlich):**
+- **MetCon unterschätzt die Kraft.** Unter Vorermüdung sind Sätze schwerer als frisch; das e1RM aus einem MetCon fällt eher zu niedrig aus. Deshalb kommt der Hinweis selten, und wenn, ist er recht sicher.
+- **Nicht jede Übung hat ein sinnvolles 1RM.** Bei Ballistik mit fester Last (KB Swing, KB Snatch, Wall Ball) ist ein 1RM kaum aussagekräftig. Vorschlag: im Steckbrief je Übung „1RM sinnvoll ja/nein“; bei „nein“ keine e1RM-Prüfung, Fortschritt nur über Arbeitsgewichte und Max-Wdh.
+
 ## Arbeitsgewichte je Übung [E-070, E-071]
 
 **Festgelegt:** Jede Übung mit Gewicht hat **vier Arbeitsgewichte**, eines je Wiederholungsbereich (E-071 ersetzt die drei Bereiche aus E-070). Sie werden mit dem Fortschritt hochgesetzt. So lässt sich jede Übung je nach Plan in jedem Bereich trainieren und das passende Gewicht auswählen; nach dem Workout bietet die App je nach Bewertung der Übung eine Steigerung an.
@@ -114,6 +133,8 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 | **Volume** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
 
 _Echte Lasten stehen nur in den Projektdateien (E-007)._
+
+**In der Bibliothek [E-075]:** Jedes der vier Arbeitsgewichte lässt sich je Übung **direkt einstellen**, unabhängig von Startwerten und Steigerungsangeboten.
 
 **Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
 
