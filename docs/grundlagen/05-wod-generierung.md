@@ -12,7 +12,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 | **Tageskontext** | Verfügbare Zeit, Ort/Equipment-Profil, Tagesform (Monitoring aus dem ATP: Schlaf 1–5, Stress 1–3, Energiebilanz −2…+2), Beschwerden, allein/Partner, Morgen- oder Abendeinheit |
 | **Sportartübergreifende Belastung** | Laufumfang, R-Kontakte, Ruck, harte Ausdauer-Einheiten der Woche (für Achillessehne, Hinge-Ermüdung usw.) |
 | **Athletenprofil** | Körpergewicht, 1RMs, Benchmark-Ergebnisse, Skill-Level je Übung (kann ich / mit Hilfe / noch nicht) |
-| **Historie** | Was wurde in den letzten Tagen trainiert, Ergebnisse, RPE |
+| **Historie / Belastungsprotokoll** | Belastung der letzten Tage und Wochen je MC-Gruppe, Muster, Muskelgruppe, CT-Region; Ergebnisse, RPE, Session-Load (siehe [11](11-belastung-und-kalender.md), E-010) |
 | **Bewegungsbibliothek** | Übungen mit Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling-Varianten, Zeit pro Wiederholung |
 
 ## Ablauf (Vorschlag)

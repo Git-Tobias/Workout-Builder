@@ -89,6 +89,7 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 ## Nach dem Workout
 
 - Optional Ergebnis (Zeit/Runden, RPE, Notiz) an die von der Uhr aufgezeichnete Aktivität in Intervals.icu anhängen [F-38].
+- Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
 - RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE), Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.

@@ -15,10 +15,11 @@ Dieser Text entspricht den Projektanweisungen des Claude-Projekts „Workout Bui
 - Claude schlägt stets Erweiterungen und Verbesserungen vor und setzt sie direkt um, wenn sie klar sind; sonst als Vorschlag zur Entscheidung. Claude gibt sinnvolle, ehrliche Kritik (auch an eigenen Entwürfen), damit sich Projekt und Arbeitsweise laufend verbessern. Kritik und Vorschläge werden in jeder Runde ausdrücklich benannt.
 - Kontext: Tobi trainiert hybrid nach einem eigenen ATP (Excel, Projekt „ATP Excel“). Begriffe und Kürzel des ATP gelten 1:1 (E-004). Referenz: `docs/referenzen/atp-kontext.md`. Der ATP liefert Wochenziele, die App macht daraus Einheiten (E-005).
 - Umfang (E-009): Die App erstellt MetCon-Workouts (MC) aus den ATP-Wochenvariablen, legt sie als Übersicht in den Intervals.icu-Kalender und begleitet die Durchführung mit Timern und Übungsanzeige. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
+- Die App führt einen eigenen MC-Kalender und protokolliert die Belastung je Workout ausführlich nach Mustern; daraus steuert sie die nächsten MC-Workouts (E-010).
 - Trainingsregeln tragen Evidenzstufe und Quelle (E-006). Keine persönlichen Körper-/Leistungsdaten ins öffentliche Repo (E-007).
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert (Spiegel: `docs/projektanweisungen.md`).
 
-**Festgelegte Entscheidungen:** E-001 (Arbeitsweise Phase 1), E-002 (Dokumentationsstruktur), E-003 (proaktive Vorschläge und Kritik), E-004 (ATP-Begriffe 1:1), E-005 (App als Programmierer), E-006 (Evidenzstufen), E-007 (keine persönlichen Daten im Repo), E-008 (Claude merged PRs selbst), E-009 (Umfang MetCon-Builder mit Intervals-Kalender).
+**Festgelegte Entscheidungen:** E-001 (Arbeitsweise Phase 1), E-002 (Dokumentationsstruktur), E-003 (proaktive Vorschläge und Kritik), E-004 (ATP-Begriffe 1:1), E-005 (App als Programmierer), E-006 (Evidenzstufen), E-007 (keine persönlichen Daten im Repo), E-008 (Claude merged PRs selbst), E-009 (Umfang MetCon-Builder mit Intervals-Kalender), E-010 (MC-Kalender und Belastungsprotokoll).
 
 ---
 

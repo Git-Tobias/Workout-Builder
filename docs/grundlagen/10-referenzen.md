@@ -27,6 +27,11 @@ _Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, P
 - Arampatzis et al. (2007), Bohm et al. (2014/2015), Kongsgaard et al. (2009), Rio et al. (2015), Clifford et al. (2020) – Sehnen, Isometrie, HSR.
 - Allen & Coggan – 7-Zonen-Modell.
 
+## Belastungssteuerung
+
+- Foster et al. (2001): „A new approach to monitoring exercise training“, _Journal of Strength and Conditioning Research_ 15(1) – Session-RPE.
+- Impellizzeri et al. (2020): Kritik an der Acute:Chronic Workload Ratio, _International Journal of Sports Physiology and Performance_ [Annahme: genaue Quelle in Phase 2 prüfen].
+
 ## Software in Tobis Umfeld
 
 - [Intervals.icu](https://intervals.icu) – Ausdauer-Planung und -Analyse; MCP-Connector (Beta).

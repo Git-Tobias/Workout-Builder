@@ -71,3 +71,6 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-36 | Passt das vorgeschlagene Schema für den Intervals-Kalendereintrag (Titel „MC · E2MOM 20 · Z3+4“, Übungsliste mit Lasten, Gruppen, Stimulus, Brutto-Dauer)? Was soll unbedingt drinstehen, was nicht? | Einheitliche, lesbare Übersicht | offen |
 | F-37 | Soll eine Änderung, die du direkt in Intervals.icu machst (z. B. Workout auf anderen Tag schieben), in die App zurückfließen? | Synchronisationsrichtung | offen |
 | F-38 | Soll das Ergebnis (Zeit/Runden, RPE, Notiz) nach dem Workout an die aufgezeichnete Aktivität in Intervals.icu angehängt werden? | Vollständiger Trainingsverlauf an einem Ort | offen |
+| F-39 | Soll die MC-Belastung nach Mustern/Muskelgruppen zusammen mit den S/H-Sätzen aus Liftosaur angezeigt werden (getrennt markiert), oder strikt getrennt bleiben, wie im ATP? | Gesamtbild vs. Doppelzählung | offen |
+| F-40 | Sollen Einheiten anderer Sportarten (aus Intervals.icu/Liftosaur) im App-Kalender als Kontext erscheinen? | Belastungssteuerung über Sportarten hinweg | offen |
+| F-41 | Welche 3–5 Kennzahlen willst du im Belastungsüberblick auf einen Blick sehen (z. B. Session-Load, Reps je MC-Gruppe, Sprungkontakte, Zonenminuten, Tonnage)? | Übersicht statt Zahlenfriedhof | offen |
