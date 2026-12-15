@@ -13,8 +13,7 @@ _Status: Entwurf v0.1 – auf Wunsch von Tobi [E-017, E-018]._
 | Attribut | Beispiel (KB Swing) | Wofür |
 |---|---|---|
 | Name (englisch, CrossFit-üblich), Varianten | KB Swing (Russian / American) | Anzeige, Suche |
-| Kategorie/Muster nach ATP | P-Muster **PH** | Belastungsprotokoll (E-004) |
-| MC-Belastungsgruppe(n) | Hinge | Wochenziele, Steuerung |
+| MC-Muster mit Gewicht (Haupt 1 / Neben 0,5), bei Push/Pull mit H/V | Hinge 1 · Core 0,5 | Protokoll, Steuerung ([13](13-bewegungsmuster.md), E-021) |
 | Muskelgruppen direkt / indirekt | GL, HS / CORE, UBK | Protokoll (indirekt × 0,5) |
 | CT-Regionen | LBK, ELB (Griff) | Gewebebelastung |
 | Sprungkontakte je Wdh | 0 | Achillessehne (Box Jump = 1, DU = 1, Burpee mit Sprung = 1) |

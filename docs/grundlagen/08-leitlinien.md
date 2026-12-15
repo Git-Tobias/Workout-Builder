@@ -19,7 +19,7 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 - Keine medizinischen Aussagen. Hinweise bei Beschwerden: Übung ersetzen, im Zweifel Fachperson fragen.
 - Fachliche Regeln werden dokumentiert (in [05](05-wod-generierung.md)) und sind damit überprüfbar und änderbar.
 - **Evidenz offenlegen** [E-006]: Jede Trainingsregel trägt eine Evidenzstufe (Stark / Moderat / Schwach / Praxis-Evidenz / Expertenmeinung) und, wo vorhanden, eine Quelle – wie im ATP-Konzept.
-- **Eine Sprache mit dem ATP** [E-004]: Kürzel und Begriffe (Zonen, S/H/P/R/CT/MC, Muster, MC-Gruppen, Mikrozyklus-Typen) werden 1:1 übernommen, nie umbenannt, nur ergänzt.
+- **Eine Sprache mit dem ATP** [E-004]: Kürzel und Begriffe (Zonen, S/H/P/R/CT/MC, Muster, MC-Gruppen, Mikrozyklus-Typen) werden 1:1 übernommen, nie umbenannt, nur ergänzt. **Ausnahme:** Die MC-Muster legt die App neu fest (E-021); der ATP wird später angeglichen.
 
 ## Design-Leitlinien [Annahme]
 

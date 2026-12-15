@@ -28,7 +28,7 @@ ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► 
 
 Von Tobi festgelegt:
 
-1. **Wiederholungen je Muster** (MC-Gruppen und Bewegungsmuster)
+1. **Wiederholungen je Muster** (die neun MC-Muster aus [13](13-bewegungsmuster.md), Push/Pull wahlweise vereinheitlicht oder H/V getrennt)
 2. **Sätze je Muster** – Definition siehe unten [F-44]
 3. **Session-Load = Session-RPE × Minuten**
 4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (Netto- und Bruttozeiten werden im Workout festgelegt) und wird an Intervals.icu geschrieben (E-011)
@@ -49,8 +49,8 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 | Übung | Wiederholungen, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps) | Definition + Ergebnis |
 | Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage, nur Anzeige), relative Last in % 1RM bzw. % des Referenzwerts | Definition + Referenzwerte ([12](12-bewegungsbibliothek.md)) |
 | Übung | **Ziel-RPE (Soll) und Ist-RPE** je Übung, ggf. je Runde; unbroken ja/nein | Workout-Definition + Erfassung nach dem Workout (E-017) |
-| Muster | **MC-Belastungsgruppen** Knee, Hinge, Push, Pull, Core, Jump: Anzahl Einheiten (wie im ATP) **und zusätzlich** Reps und Tonnage je Gruppe | Bewegungsbibliothek |
-| Muster | Bewegungsmuster nach ATP-Kürzeln (SQ, DL, OHP, UBP, VPU, HPU, SL, CAR; PH, PP, PJ, ROT, WL) – Reps und Tonnage | Bewegungsbibliothek |
+| Muster | **MC-Muster** Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump: Wdh, Sätze, Einheiten (Haupt 1 / Neben 0,5), Tonnage nur Anzeige | Bewegungsbibliothek, [13](13-bewegungsmuster.md) (E-021) |
+| Gewebe | **Bodenkontakte** (Jump + Gait) als gemeinsame Kennzahl für ACH/TIB | Bewegungsbibliothek (E-021) |
 | Muskelgruppen | CH, LAT, UBK, DEL, TRI, BI, QD, HS, GL, CAL, CORE, HIP – direkt = 1, indirekt = 0,5 (Faktor wie im ATP) | Muster → Muskel-Matrix |
 | Gewebe / CT-Regionen | ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB – z. B. **Sprung-/Bodenkontakte** (Box Jumps, DU, Burpees), Griffzeit (ELB), Overhead-Reps (SHO), Hinge-Reps (LBK) | Bewegungsbibliothek |
 
@@ -58,7 +58,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 
 ## Überblick (Auswertungen)
 
-- **Wochenbilanz** je MC-Gruppe und Muster: Soll aus dem ATP | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
+- **Wochenbilanz** je MC-Muster: Soll aus dem ATP | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
 - **Verläufe** über Wochen/Mesozyklen: Session-Load, Tonnage je Muster, Kontakte (Jump), Minuten je Zone.
 - **Heatmap** Muskelgruppen/CT-Regionen der letzten 7/14/28 Tage.
 - **Leistung:** Ergebnisse wiederholter oder ähnlicher Workouts, geschätzte Pace je Übung (Grundlage für die Dauer-Schätzung).

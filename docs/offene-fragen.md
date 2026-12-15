@@ -85,3 +85,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-50 | Ab wann gilt ein Referenzwert als veraltet (Vorschlag 12 Wochen), und soll die App dann einen Test vorschlagen? | Aktuelle Dosierung | offen |
 | F-51 | Welches Betriebssystem hat dein PC/Laptop für den großen Bildschirm (Windows, macOS, Linux)? | Wahl des Frameworks für die Desktop-Ansicht | offen |
 | F-52 | Muss der PC/Laptop selbst den Pulsgurt verbinden, oder reicht es, wenn das Handy den Gurt verbindet und die HF (und den Timer) an den großen Bildschirm spiegelt? | Vereinfacht die Desktop-Technik deutlich | offen |
+| F-53 | Zählung bei mehreren Mustern: Hauptmuster 1, Nebenmuster 0,5 (wie ATP-Faktor)? Passen die Beispielzuordnungen in [13](grundlagen/13-bewegungsmuster.md) (z. B. Wall Ball = Squat 1 · Push V 0,5)? | Grundlage aller Muster-Zahlen | offen |
+| F-54 | Was gehört zu Gait: nur Fortbewegung über den Boden (Laufen, Gehen, Crawls, Handstand Walk)? Und bleiben Row/AirBike/Ski/Bike ohne Muster (wie im ATP)? | Abgrenzung Gait | offen |
+| F-55 | Soll Core intern noch unterteilt werden (Flexion / Rotation / Stabilität), wie Push/Pull mit Regler? | Feinheit der Core-Steuerung | offen |
+| F-56 | Soll der Push/Pull-Regler nur die Anzeige ändern oder auch die Steuerung des Generators (z. B. „Push V und Push H je mindestens 1× pro Woche“)? | Generator-Logik | offen |
