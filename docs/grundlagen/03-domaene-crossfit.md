@@ -80,6 +80,7 @@ Die Formate entsprechen `tbl_MCFormat` im ATP (dort mit typischer Dauer und Zone
 | **Intervall (Stationen)** | Feste Arbeits-/Pausenzeit an Stationen, z. B. 3 Runden × 5 Stationen, 40/20 s | Wdh je Station | Intervall-Sequenz |
 | **Max Effort / Kraft** | z. B. 5×5 Back Squat, 1RM finden | Last | Pausen-Timer zwischen Sätzen |
 | **Partner/Team** | „You go, I go“, geteilte Reps, Synchron | Zeit/Runden | wie oben |
+| **Einschub („alle X min“)** | Feste Übung mit festen Wdh alle X Minuten, während der Hauptteil weiterläuft (z. B. AMRAP 20, alle 4 min 10 Burpees) [E-042] | Hauptteil wie gewohnt; Zahl der Einschübe | Zusatz-Takt über einem Segment |
 | **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil; bei AMRAP außerhalb der AMRAP-Zeit, wird vollständig durchlaufen [E-040] | – | eigenes Segment davor/danach |
 
 Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon → Cool-down/Mobility**. [F-09: Welche Teile soll die App generieren?]

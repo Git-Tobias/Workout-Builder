@@ -45,6 +45,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-039 | 15.12.2026 | **EXMOM mit mehreren Übungen:** In jedem Fenster (z. B. 3 min beim E3MOM) wird eine ganze Runde aller Übungen absolviert, der Rest des Fensters ist Pause. Beantwortet F-67. | Tobi im Projekt-Chat | gültig |
 | E-040 | 15.12.2026 | **Buy-in und Buy-out außerhalb der AMRAP-Zeit:** Buy-in und Buy-out sind eigene Teile davor und danach und müssen vollständig durchlaufen werden. Die AMRAP-Zeit gilt nur für die Runden. Die **gesamte Workout-Dauer** (Buy-in + AMRAP + Buy-out) wird an Intervals.icu geschrieben und im App-Kalender angezeigt, zusammen mit der AMRAP-Zeit. Nach dem Workout trägt man die geschafften Runden (+ Wdh) und Notizen ein. **Ersetzt E-038**; damit entfällt F-68. | Tobi im Projekt-Chat | gültig |
 | E-041 | 15.12.2026 | **The WOD Generator als Referenz:** Die App [thewodgenerator.com](https://www.thewodgenerator.com/) wird als weitere Referenz ausgewertet. Auswertung und Folgen: [Referenz The WOD Generator](../referenzen/thewodgenerator.md). | Tobi im Projekt-Chat | gültig |
+| E-042 | 15.12.2026 | **Einschub „alle X Minuten“:** Beim Erstellen kann man einen Einschub hinzufügen: alle X Minuten (einstellbar, z. B. 3 oder 4) wird eine bestimmte Übung mit festen Wiederholungen ausgeführt, während das eigentliche Workout weiterläuft. | Tobi im Projekt-Chat | gültig |
 
 ## Vorlage für neue Einträge
 
