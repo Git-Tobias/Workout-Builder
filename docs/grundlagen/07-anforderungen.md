@@ -39,10 +39,12 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |
 |---|---|---|
-| FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (ATP-Muster, MC-Gruppen, Muskelgruppen, CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
+| FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (MC-Muster nach [13](13-bewegungsmuster.md), Muskelgruppen, CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Equipment-Profile (Box, Home Gym, Reise) | M |
 | FA-33 | Athletenprofil: Körpergewicht, Skill-Level, Beschwerden/Ausschlüsse | M |
+| FA-62 | MC-Muster Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump; Regler „vereinheitlicht / individuell“ für Push und Pull in Auswertung und Steuerung; Zuordnung ATP-Gruppen → MC-Muster | M [E-021] |
+| FA-63 | Gemeinsame Kennzahl „Bodenkontakte“ (Jump + Gait) für Achillessehne/Wade | S [E-021] |
 | FA-36 | Referenzwert je Übung eintragen (1RM/xRM, Max-Wdh unbroken, Max-Haltezeit, Pace) mit Datum und Quelle; Schätzung 1RM aus xRM | M [E-018] |
 | FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
 | FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |

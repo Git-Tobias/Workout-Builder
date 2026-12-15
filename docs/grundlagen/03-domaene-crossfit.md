@@ -53,11 +53,11 @@ Die App soll die Verteilung der Zeitdomänen über die Woche/den Block steuern b
 
 Für die Planung gelten die Kürzel des ATP:
 
-- **MetCon-Belastungsgruppen:** Knee, Hinge, Push, Pull, Core, Jump (Zählung: Anzahl MetCon-Einheiten der Woche, in denen die Gruppe eine Hauptübung ist; eine Übung kann zwei Gruppen treffen, z. B. Thruster = Knee + Push, Burpee = Push + Jump). Airbike, Rudern, Laufen haben keine Gruppe.
+- **MetCon-Bewegungsmuster (App, E-021 – ersetzt die ATP-MC-Gruppen):** Carry, Core (inkl. Rotation), Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump. Details: [13 Bewegungsmuster](13-bewegungsmuster.md). Die ATP-Gruppen (Knee, Hinge, Push, Pull, Core, Jump) werden über eine Zuordnungstabelle weiter gelesen, bis der ATP angepasst ist.
 - **Kraftmuster S/H:** SQ, DL, BP, OHP, UBP, VPU, HPU, SL, CAR · **P-Muster:** PH, PP, PJ, ROT, WL.
 - **CT-Regionen** (Sehnen/Bänder) als Ermüdungs- und Schutzachsen: ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB.
 
-Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die ATP-Kürzel (MC-Gruppen, Muster, betroffene CT-Regionen).
+Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die MC-Muster (E-021), Muskelgruppen und CT-Regionen.
 
 Zusätzliche Ermüdungsachsen für den Generator, abgebildet über CT-Regionen [Annahme]: **Griff** (ELB), **Schulter/Overhead** (SHO), **unterer Rücken** (LBK), **Impact/Achillessehne** (ACH, TIB, PAT – Springen, Laufen, Double Unders).
 
