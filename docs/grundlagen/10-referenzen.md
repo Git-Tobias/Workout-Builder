@@ -15,6 +15,23 @@ _Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, P
 - Zourdos et al. (2016): „Novel Resistance Training–Specific Rating of Perceived Exertion Scale Measuring Repetitions in Reserve“, _Journal of Strength and Conditioning Research_ 30(1).
 - Tabata et al. (1996): „Effects of moderate-intensity endurance and high-intensity intermittent training on anaerobic capacity and VO2max“, _Medicine & Science in Sports & Exercise_ 28(10).
 
+## Aus Tobis ATP-Konzept (Auswahl, vollständig in [ATP-Kontext](../referenzen/atp-kontext.md))
+
+- Nuzzo et al. (2024), _Sports Medicine_ 54:303–321 – Max-Wdh je %1RM (Grundlage `tbl_Intensitaet`).
+- Steele et al. (2017), _PeerJ_ 5:e4105 – Genauigkeit der RIR-Schätzung.
+- Bosquet et al. (2007), _MSSE_ – Taper.
+- Bell et al. (2023) – Delphi-Konsens zu Deload.
+- Schoenfeld et al. (2017), _JSCR_ – Last und Kraft-/Hypertrophiezuwachs.
+- Pelland et al. (2026), _Sports Medicine_ 56(2):481–505 – Zählung indirekter Sätze (Faktor 0,5).
+- Pareja-Blanco et al. (2017), _Scand J Med Sci Sports_ 27:724–735 – Geschwindigkeitsverlust und Power.
+- Arampatzis et al. (2007), Bohm et al. (2014/2015), Kongsgaard et al. (2009), Rio et al. (2015), Clifford et al. (2020) – Sehnen, Isometrie, HSR.
+- Allen & Coggan – 7-Zonen-Modell.
+
+## Software in Tobis Umfeld
+
+- [Intervals.icu](https://intervals.icu) – Ausdauer-Planung und -Analyse; MCP-Connector (Beta).
+- [Liftosaur](https://www.liftosaur.com) – Krafttraining mit Liftoscript; REST-API.
+
 ## Vergleichbare Apps (Marktüberblick, Stand Dezember 2026)
 
 Zur Abgrenzung, nicht zum Nachbauen. Ein genauerer Vergleich ist als nächster Schritt geplant.

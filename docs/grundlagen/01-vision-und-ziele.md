@@ -1,6 +1,8 @@
 # 01 – Vision und Ziele
 
-_Status: Entwurf v0.1 – alles mit [Annahme] ist noch nicht bestätigt._
+_Status: Entwurf v0.2 – alles mit [Annahme] ist noch nicht bestätigt._
+
+> **Neu durch den ATP-Kontext:** Tobi trainiert **hybrid** (Ausdauer in sechs Sportarten plus Kraft und MetCon, 10–14 h/Woche). Der ATP liefert Wochenziele; der Workout Builder soll daraus konkrete Einheiten machen. Ob nur MetCon oder auch Kraft- und Ausdauer-Einheiten, ist die wichtigste offene Umfangsfrage [F-29].
 
 ## Vision (Arbeitsfassung)
 
@@ -13,7 +15,7 @@ Zwei Kernversprechen:
 
 ## Problem, das wir lösen [Annahme]
 
-- Gute Programmierung ist aufwendig: Wer nach einem ATP trainiert, muss die Planvorgaben (Phase, Schwerpunkt, Volumen, Intensität) jeden Tag manuell in ein konkretes Workout übersetzen.
+- Gute Programmierung ist aufwendig: Tobis ATP gibt je Woche Ziele vor (Minuten je Zone, MC-Belastungsgruppen, Sätze je Muster), aber keine Einheiten. Diese Übersetzung passiert heute von Hand, verteilt auf Intervals.icu und Liftosaur – für MetCon gibt es gar kein Werkzeug.
 - Bestehende WOD-Generatoren würfeln Übungen meist nach Equipment und Dauer zusammen, ohne Periodisierung, ohne Balance über die Woche und ohne Bezug auf persönliche Leistungsdaten.
 - Timer-Apps kennen das Workout nicht: Man stellt Intervalle von Hand ein und muss sich die Übungen und Gewichte selbst merken (oder auf ein Whiteboard schauen).
 

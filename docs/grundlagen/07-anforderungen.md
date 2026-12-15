@@ -27,6 +27,11 @@ _Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, 
 | FA-21 | Heutige Planvorgabe anzeigen | M |
 | FA-22 | ATP in der App anlegen/bearbeiten | S [F-08] |
 | FA-23 | Wochenübersicht mit geplanten und absolvierten Einheiten | S |
+| FA-24 | Wochenziele aus dem ATP lesen (Format siehe F-30): Mikrozyklus-Typ, MetCon-Minuten je Zone, Format, MC-Gruppen, Kraftvorgaben | M |
+| FA-25 | „Verplant \| offen“ je Wochenziel anzeigen (wie im ATP) und die nächste Einheit gezielt auf offene Ziele ausrichten | M |
+| FA-26 | Sportartübergreifende Belastung berücksichtigen (Laufumfang, R-Kontakte, Ruck → Achillessehne; Hinge vor Kreuzheben/Ruck) | S |
+| FA-27 | Lasten aus %1RM und RPE nach den ATP-Rechenregeln (Nuzzo-Tabelle, RIR = 10 − RPE) | S |
+| FA-28 | Export generierter Einheiten nach Intervals.icu und/oder Liftosaur | S [F-31] |
 
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |
@@ -74,3 +79,5 @@ _Status: Entwurf v0.1. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, 
 | NFA-10 | **Barrierefreiheit:** Farbe nie einziges Signal; Screenreader-Grundunterstützung | S |
 | NFA-11 | **Akku:** 60 min Timer ohne übermäßigen Verbrauch | S |
 | NFA-12 | **Erweiterbarkeit:** Neue Formate und Übungen ohne Umbau der Kernlogik | M |
+| NFA-13 | **Begriffstreue:** Kürzel und Begriffe des ATP 1:1 (E-004); Pace und Dauer als getrennte Typen | M |
+| NFA-14 | **Evidenz:** Trainingsregeln tragen Evidenzstufe und Quelle (E-006) | M |

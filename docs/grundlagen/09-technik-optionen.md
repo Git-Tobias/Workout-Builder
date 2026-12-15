@@ -9,7 +9,7 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 3. Offline-Fähigkeit [F-21].
 4. Aufwand für Entwicklung und Wartung (wer pflegt den Code langfristig?) [F-24].
 5. Verteilung: nur für Tobi, für Athleten, im App Store? [F-01]
-6. Integrationen (Apple Health/Google Fit, Pulsgurt, Smartwatch) [F-23].
+6. Integrationen: Intervals.icu, Liftosaur, Sportuhr/Brustgurt [F-23, F-31].
 
 ## Plattform-Optionen
 
@@ -20,6 +20,17 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 | **Nativ (Swift/Kotlin)** | Beste Integration (Apple Watch, Live Activities, Health) | Zwei Codebasen bzw. Festlegung auf eine Plattform |
 
 **[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt aber stark von den Antworten auf F-17/F-20 ab.
+
+## Bestehende Werkzeuge in Tobis Umfeld [F-31]
+
+| Werkzeug | Rolle heute | Schnittstelle | Mögliche Rolle für den Workout Builder |
+|---|---|---|---|
+| **ATP (Excel)** | Jahres-/Wochenziele | Datei; Tokens als JSON | Quelle der Wochenziele (über Austauschformat, siehe [04](04-annual-training-plan.md)) |
+| **Intervals.icu** | Ausdauer-Planung, Workouts, Analyse | MCP-Connector (Beta), REST-API | Ziel für generierte Ausdauer-/Kombi-Einheiten; Quelle für Ist-Daten (Aktivitäten, CTL/ATL/TSB, Wellness) |
+| **Liftosaur** | Kraftprogramme, Gewichte, Tracking | REST-API mit Liftoscript (Premium vorhanden) | Ziel für generierte Kraftteile oder Quelle für aktuelle Lasten/1RMs |
+| Sportuhr + Brustgurt | Aufzeichnung, HF, HRV | über Intervals.icu | Herzfrequenz im MetCon, Tagesform (HRV) |
+
+**Leitfrage:** Was macht der Workout Builder selbst, was überlässt er diesen Werkzeugen? Naheliegend: MetCon (Generator + Timer) und kombinierte Einheiten selbst, Ausdauer- und Kraftdetails als Export.
 
 ## Daten
 

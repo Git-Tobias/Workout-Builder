@@ -1,21 +1,23 @@
 # 05 – WOD-Generierung
 
-_Status: Entwurf v0.1 – beschreibt WAS der Generator tun soll, nicht WIE er implementiert wird._
+_Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er implementiert wird. Angepasst an den echten ATP ([04](04-annual-training-plan.md))._
 
 ## Eingaben
 
 | Quelle | Beispiele |
 |---|---|
-| **ATP / Plan** | Phase, Blockziel, Volumen, Intensität, Zeitdomäne, feste Inhalte (siehe [04](04-annual-training-plan.md)) |
+| **ATP / Wochenziele** | Mikrozyklus-Typ, MetCon-Minuten je Zone (Z3+4/Z5), Format, MC-Belastungsgruppen, Kraftvorgaben (S/H/P/R/CT), Ausdauer je Sportart × Zone, Progression, Events (siehe [04](04-annual-training-plan.md)) |
+| **Restbudget der Woche** | Was von den Wochenzielen schon erledigt/verplant ist („verplant \| offen“ wie im ATP) – die nächste Einheit füllt Lücken |
 | **Präferenzen (dauerhaft)** | Lieblings- und ungeliebte Übungen, bevorzugte Formate, Standard-Dauer, Scaling-Stufe |
-| **Tageskontext** | Verfügbare Zeit, Ort/Equipment-Profil, Tagesform (z. B. 1–5), Beschwerden, allein/Partner |
+| **Tageskontext** | Verfügbare Zeit, Ort/Equipment-Profil, Tagesform (Monitoring aus dem ATP: Schlaf 1–5, Stress 1–3, Energiebilanz −2…+2), Beschwerden, allein/Partner, Morgen- oder Abendeinheit |
+| **Sportartübergreifende Belastung** | Laufumfang, R-Kontakte, Ruck, harte Ausdauer-Einheiten der Woche (für Achillessehne, Hinge-Ermüdung usw.) |
 | **Athletenprofil** | Körpergewicht, 1RMs, Benchmark-Ergebnisse, Skill-Level je Übung (kann ich / mit Hilfe / noch nicht) |
 | **Historie** | Was wurde in den letzten Tagen trainiert, Ergebnisse, RPE |
 | **Bewegungsbibliothek** | Übungen mit Modalität, Muster, Ermüdungsachsen, Equipment, Standards, Scaling-Varianten, Zeit pro Wiederholung |
 
 ## Ablauf (Vorschlag)
 
-1. **Ziel bestimmen:** Was soll das WOD bewirken? (Stimulus, Zeitdomäne, Energiesystem, Intensität) – aus Plan oder Präferenz.
+1. **Ziel bestimmen:** Was soll das WOD bewirken? Aus dem ATP: Zone (Z3+4 oder Z5), Formatzeit, offene MC-Belastungsgruppen der Woche. Ohne ATP: aus Präferenz (Stimulus, Zeitdomäne, Intensität).
 2. **Format wählen:** passend zum Ziel (z. B. kurz + intensiv → For Time Couplet; lang + gleichmäßig → AMRAP 20 oder Chipper).
 3. **Struktur festlegen:** Anzahl Übungen, Modalitäten-Mix (M/G/W), Bewegungsmuster.
 4. **Übungen auswählen** unter Bedingungen (Constraints):
@@ -30,6 +32,15 @@ _Status: Entwurf v0.1 – beschreibt WAS der Generator tun soll, nicht WIE er im
 
 ## Beispiel-Regeln (zur Diskussion) [Annahme]
 
+Jede Regel bekommt künftig eine **Evidenzstufe** wie im ATP (Stark / Moderat / Schwach / Praxis-Evidenz / Expertenmeinung) und eine Quelle, damit sie überprüfbar bleibt [E-006].
+
+Aus dem ATP übernommen:
+- Jump-lastige MetCons zählen zur Wochenbelastung der Achillessehne (mit Run, Ruck, R, CT) – nicht zusätzlich steigern, wenn der Laufumfang deutlich steigt. _(Praxis-Evidenz)_
+- Hinge-lastige MetCons (viele Swings) nicht direkt vor schwerem Kreuzheben oder einem langen Ruck. _(Praxis-Evidenz)_
+- „Tabata“ im MetCon ist nur das Zeitschema 20/10; die Original-Intensität wird mit Körpergewichtsübungen meist nicht erreicht – entsprechend ehrlich beschreiben. _(Tabata et al. 1996)_
+- Deload-Woche: MetCon-Volumen −30–50 %, Intensität weitgehend halten. _(Expertenmeinung, Bell et al. 2023)_
+
+Allgemein:
 - Hohe Volumen an olympischen Lifts nur bei ausreichendem Skill-Level und nicht in stark ermüdetem Zustand.
 - Max. eine griffintensive Hängeübung (Pull-up, T2B, Rope Climb) neben schwerem Hinge-Volumen – außer der Plan will genau das.
 - Nach einem Tag mit viel Laufen/Springen am Folgetag Impact begrenzen.
