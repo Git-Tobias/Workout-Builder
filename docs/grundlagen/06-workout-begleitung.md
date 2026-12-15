@@ -112,7 +112,9 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
 
-## Erweiterungen aus der Timer-Recherche [E-044, Annahme]
+## Erweiterungen aus der Timer-Recherche [E-044, E-045]
+
+**Alle eingeplant [E-045].** Alle Timer-Variablen sind einstellbar: Standards in den Einstellungen, Anpassung je Workout beim Erstellen. Die Trainingsansicht bleibt dabei schlicht; wie sich das ins Design einfügt, klären wir mit den Design-Grundlagen [F-69].
 
 Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md).
 
