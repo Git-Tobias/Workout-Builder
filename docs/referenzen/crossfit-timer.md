@@ -60,3 +60,22 @@ Auf Tobis Wunsch ergänzt (E-051). Quellen: Store-Seiten, Stand Dezember 2026.
 | **GymNext Flex Timer** | lauter Buzzer (85–95 dB), Runden-Vorwarnung, Musik wird am Rundenende leiser | [Test](https://www.garagegymreviews.com/gymnext-flex-timer-review) |
 
 **Lehren:** Die guten Timer trennen klar zwischen Vorbereitung, Start, Warnung, Ende und letzter Runde; Kampfsport-Timer haben das am weitesten entwickelt. Schwächen anderer Apps: nur ein Klang für alles (Sports Timer), Klänge im Lautlos-Modus nicht hörbar. Unser Klangschema steht in [06](../grundlagen/06-workout-begleitung.md#klangschema-jedes-ereignis-klingt-anders-e-051).
+
+## Tobis Timer: Tabata Timer
+
+Tobi nutzt die App **„Tabata Timer“** (E-052). Annahme: gemeint ist **„Tabata Timer: Interval Timer“** von Eugene Sharafan für Android (über 5 Mio. Installationen, 4,9 Sterne bei rund 225.000 Bewertungen, seit 2016). Quellen: [AppBrain](https://www.appbrain.com/app/tabata-timer-interval-timer/com.evgeniysharafan.tabatatimer), [App Store (iOS-Version)](https://apps.apple.com/us/app/id1255964203).
+
+| Funktion im Tabata Timer | Bei uns | Vorschlag |
+|---|---|---|
+| Jedes Intervall einzeln einstellbar, beliebige Folgen; Workouts nacheinander als Sequenz | Segmente, Buy-in/Buy-out, Einschübe (06) | abgedeckt |
+| Start mit einem Tipp (klassisches Tabata) | Presets (E-012) | abgedeckt |
+| **Über 50 Klänge, eigene Klänge**; Klang je Intervallart, für Halbzeit, letzte Sekunden, Restzeit und **alle N Sekunden** | Klangschema (E-051), Takt-Signal (FA-85) | **übernehmen:** eigene Klänge importieren (FA-91) |
+| **Sprachassistent liest Intervall- und Satzbeschreibungen vor** | Ansagen (FA-82), Hinweise je Übung (E-049) | **übernehmen:** Hinweis und Workout-Notiz optional vorlesen (FA-91) |
+| **Wiederholungs-Modus mit Tempo, Metronom 1–300 BPM** | – | **neu:** optionaler **Takt je Wdh** (z. B. Swings im Rhythmus), Tempo aus „Zeit je Wdh“ im Steckbrief (FA-92) |
+| Bilder und animierte GIFs je Intervall | Videolink im Steckbrief (FA-35) | optional Bild/GIF der Übung in der Trainingsansicht (FA-92) |
+| **Bis zu 25 Tasten, frei wählbar, welche auf dem Timer-Bildschirm erscheinen** | Bedienung E-043, Einstellbarkeit E-045 | **übernehmen:** sichtbare Tasten im Timer wählbar (FA-91) |
+| Große Ziffern, eigene Farben, zwei Zeitformate (nur Sekunden oder h:m:s) | Anzeige (06), Design später (F-69) | Zeitformat als Einstellung (FA-91) |
+| Verknüpfungen auf dem Startbildschirm | PWA (E-030) | **übernehmen:** App-Verknüpfungen, z. B. „Heutiges MC starten“ (FA-92) |
+| Teilen und Sichern (eigenes Dateiformat .tabata) | Teilen als Link (FA-75), Sync über GitHub (E-029) | prüfen, ob Tobis gespeicherte Tabata-Timer importiert werden können [F-71] |
+| Läuft im Hintergrund, Fortschritt in der Benachrichtigung, Wear OS | Bildschirm bleibt an (E-033) | nicht übernehmen (Web-App, E-030) |
+| 3-s-Countdown vor Pause und Satzende (laut Bewertungen beliebt) | 3-2-1-Piep (E-050) | abgedeckt |

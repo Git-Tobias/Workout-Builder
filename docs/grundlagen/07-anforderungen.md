@@ -44,6 +44,8 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-88 | Dauerhafter Hinweis je Übung (Steckbrief), im Workout klein angezeigt; zusätzlich Notiz je Übung nur für ein Workout | M [E-049] |
 | FA-89 | Dosierung je Übung im Workout wählbar: Wdh, Sekunden (auch je Seite), Kalorien/Meter oder Max Reps; bei Max Reps Soll schätzen, Ist nach dem Workout eintragen | M [E-049] |
 | FA-90 | Klangschema: eigener, unterscheidbarer Klang je Ereignis (Start/Ende Workout, Start/Ende Runde, letzte Runde, Warnung, Seitenwechsel, Einschub, Übergang, Time Cap); Klangpakete; je Ereignis Klang, Lautstärke, an/aus, Vorhören; nie zwei Klänge gleichzeitig | M [E-051] |
+| FA-91 | Aus Tobis Tabata Timer: eigene Klänge importieren; Hinweis und Workout-Notiz optional vorlesen; sichtbare Tasten im Timer wählbar; Zeitformat (nur Sekunden oder h:m:s) | S [E-052, Annahme] |
+| FA-92 | Optional: Takt je Wdh (Metronom aus „Zeit je Wdh“); Bild/GIF der Übung in der Trainingsansicht; App-Verknüpfungen auf dem Startbildschirm (z. B. „Heutiges MC starten“) | K [E-052, Annahme] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Trainingsorte mit eigener Ausstattung (z. B. Studio, zu Hause, Reise); Geräte mit Last-Setup (Scheiben, feste Gewichte mit Anzahl, Block, Bänder) und MetCon-Geräte (Ergometer, Box, Rig …) nach [14](14-ausstattung.md) | M [E-035] |
 | FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Generator filtert nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
