@@ -63,7 +63,7 @@ Auf Tobis Wunsch ergänzt (E-051). Quellen: Store-Seiten, Stand Dezember 2026.
 
 ## Tobis Timer: Tabata Timer
 
-Tobi nutzt die App **„Tabata Timer“** (E-052). Annahme: gemeint ist **„Tabata Timer: Interval Timer“** von Eugene Sharafan für Android (über 5 Mio. Installationen, 4,9 Sterne bei rund 225.000 Bewertungen, seit 2016). Quellen: [AppBrain](https://www.appbrain.com/app/tabata-timer-interval-timer/com.evgeniysharafan.tabatatimer), [App Store (iOS-Version)](https://apps.apple.com/us/app/id1255964203).
+Tobi nutzt die App **„Tabata Timer: Interval Timer“** von Eugene Sharafan für Android (E-052, von Tobi bestätigt; ihm fehlt dort bisher nichts → **Mindeststandard** für unseren Timer) (über 5 Mio. Installationen, 4,9 Sterne bei rund 225.000 Bewertungen, seit 2016). Quellen: [AppBrain](https://www.appbrain.com/app/tabata-timer-interval-timer/com.evgeniysharafan.tabatatimer), [App Store (iOS-Version)](https://apps.apple.com/us/app/id1255964203).
 
 | Funktion im Tabata Timer | Bei uns | Vorschlag |
 |---|---|---|
