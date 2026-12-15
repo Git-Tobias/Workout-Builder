@@ -37,6 +37,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-031 | 15.12.2026 | **Wdh bei einseitigen Übungen:** Für „Wdh je Muster“ zählt 10/10 als **10 Wdh** (je Seite, nicht die Summe). Ein Satz umfasst beide Seiten (E-014, wie im ATP). Beantwortet F-60. | Tobi im Projekt-Chat | gültig |
 | E-032 | 15.12.2026 | **Keine Uhr-Aufzeichnung → eigene Aktivität:** Gibt es zu einem Workout keine Aufzeichnung von Uhr oder anderer App, legt die App das Workout in Intervals.icu als **eigene Aktivität** an (ohne Puls, mit allen Infos), statt nichts zu tun. **Ergänzt E-026** (dort: nur anhängen). Beantwortet F-59. | Tobi im Projekt-Chat | gültig |
 | E-033 | 15.12.2026 | **Bildschirm bleibt im Training an:** Am Handy und am PC bleibt die Web-App während des Workouts offen und sichtbar, weil sie Übung und Timer anzeigt. Die App hält den Bildschirm aktiv (Wake Lock). Ein Betrieb mit gesperrtem Bildschirm ist kein Ziel; der Timer muss danach nur korrekt weiterzeigen. | Tobi im Projekt-Chat | gültig |
+| E-034 | 15.12.2026 | **Keine Doppel-Aktivitäten:** Taucht nach einer eigenen Aktivität (E-032) doch noch eine Uhr-Aktivität in Intervals.icu auf, hängt die App ihre Infos an die Uhr-Aktivität an und löscht nach Rückfrage ihre eigene. Beantwortet F-63. | Tobi im Projekt-Chat | gültig |
 
 ## Vorlage für neue Einträge
 
