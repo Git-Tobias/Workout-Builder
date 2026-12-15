@@ -62,7 +62,12 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-50 | Ergebnis speichern (Zeit, Runden+Reps, Last, Rx/Scaled, RPE, Notiz) | M |
-| FA-51 | Verlauf und Statistik (Modalitäten, Zeitdomänen, Volumen) | S |
+| FA-54 | Eigener MC-Kalender (Tag/Woche/Monat) mit Status geplant/durchgeführt/ausgelassen/verschoben und ATP-Wochenkopf | M [E-010] |
+| FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist: Reps, Last, Tonnage, Session-Load (RPE × min), je MC-Gruppe, Muster, Muskelgruppe (direkt/indirekt 0,5) und CT-Region inkl. Sprungkontakten | M [E-010] |
+| FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muskelgruppen/CT-Regionen | M [E-010] |
+| FA-57 | Generator nutzt das Belastungsprotokoll zur Steuerung der nächsten MC-Workouts (siehe [11](11-belastung-und-kalender.md)) | M [E-010] |
+| FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] |
+| FA-51 | Verlauf und Statistik (Zonen, Formate, Volumen) – siehe FA-56 | S |
 | FA-52 | Fortschritt bei Benchmarks und 1RMs | S |
 | FA-53 | Export (z. B. CSV/JSON) | S |
 

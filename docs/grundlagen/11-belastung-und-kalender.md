@@ -1,0 +1,71 @@
+# 11 – MC-Kalender, Belastungsprotokoll und Belastungssteuerung
+
+_Status: Entwurf v0.1 – auf Wunsch von Tobi [E-010]._
+
+## Ziel
+
+Jedes MC-Workout wird in der App in einem **eigenen Kalender** festgehalten. Zu jedem Workout wird die **Belastung ausführlich nach Mustern protokolliert**, damit
+1. die Belastung jederzeit im Überblick sichtbar ist (Woche, Mesozyklus, frei wählbarer Zeitraum) und
+2. der Generator die **nächsten MC-Workouts gezielt steuern** kann (Lücken füllen, Überlastung vermeiden, progressiv steigern).
+
+## Der Regelkreis
+
+```
+ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► Durchführung mit Timer ──► Ergebnis (Ist)
+        ▲                   ▲                                                               │
+        │                   └──────────── Belastungsprotokoll (Soll/Ist je Muster) ◄─────────┘
+        └── Abgleich „verplant | offen“ wie im ATP
+```
+
+## MC-Kalender
+
+- Tages-, Wochen- und Monatsansicht; Wochen mit ATP-Planname (z. B. `2026-KW50 · Base 2 · W3 · Build`) und Mikrozyklus-Farbe.
+- Je Eintrag: Status (geplant / durchgeführt / ausgelassen / verschoben), Format, Formatzeit, Zone, MC-Gruppen, Ergebnis.
+- Geplante Einträge werden mit dem Intervals.icu-Kalender abgeglichen (E-009); der App-Kalender ist die vollständige Quelle.
+- Neben den MC-Einträgen optional **Kontext-Einträge** aus Intervals.icu/Liftosaur (z. B. „Run Z6“, „Kraft: schwerer DL“) nur zur Anzeige, damit Belastungen anderer Sportarten sichtbar sind [F-40].
+
+## Was je Workout protokolliert wird
+
+Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (Ist) berechnet. Manuell erfasst werden nur Ergebnis, RPE und Notiz. [Annahme]
+
+| Ebene | Größe | Quelle / Berechnung |
+|---|---|---|
+| Einheit | Formatzeit (netto), Brutto-Dauer, Zone (Z3+4/Z5), Format | Workout-Definition |
+| Einheit | Session-RPE und **Session-Load = RPE × Minuten** (sRPE nach Foster et al. 2001) | Ergebnis |
+| Einheit | Ø/Max-HF, Zeit in Zonen (falls über Intervals.icu verfügbar) | Aktivität der Uhr [F-38] |
+| Übung | Wiederholungen, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps) | Definition + Ergebnis |
+| Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage), relative Last in % 1RM, falls 1RM bekannt | Definition + Profil |
+| Muster | **MC-Belastungsgruppen** Knee, Hinge, Push, Pull, Core, Jump: Anzahl Einheiten (wie im ATP) **und zusätzlich** Reps und Tonnage je Gruppe | Bewegungsbibliothek |
+| Muster | Bewegungsmuster nach ATP-Kürzeln (SQ, DL, OHP, UBP, VPU, HPU, SL, CAR; PH, PP, PJ, ROT, WL) – Reps und Tonnage | Bewegungsbibliothek |
+| Muskelgruppen | CH, LAT, UBK, DEL, TRI, BI, QD, HS, GL, CAL, CORE, HIP – direkt = 1, indirekt = 0,5 (Faktor wie im ATP) | Muster → Muskel-Matrix |
+| Gewebe / CT-Regionen | ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB – z. B. **Sprung-/Bodenkontakte** (Box Jumps, DU, Burpees), Griffzeit (ELB), Overhead-Reps (SHO), Hinge-Reps (LBK) | Bewegungsbibliothek |
+
+**Wichtig – keine Doppelzählung mit dem ATP:** Im ATP zählen MC-Workouts weder zu S noch zu H (ATP 4.2). Das MC-Protokoll nach Mustern ist deshalb eine **eigene, zusätzliche Sicht** auf die MC-Belastung. Es darf die S/H-Sätze aus Liftosaur nicht verfälschen. Ob und wie man beide Sichten gemeinsam anzeigt, ist offen [F-39].
+
+## Überblick (Auswertungen)
+
+- **Wochenbilanz** je MC-Gruppe und Muster: Soll aus dem ATP | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
+- **Verläufe** über Wochen/Mesozyklen: Session-Load, Tonnage je Muster, Kontakte (Jump), Minuten je Zone.
+- **Heatmap** Muskelgruppen/CT-Regionen der letzten 7/14/28 Tage.
+- **Leistung:** Ergebnisse wiederholter oder ähnlicher Workouts, geschätzte Pace je Übung (Grundlage für die Dauer-Schätzung).
+
+## Belastungssteuerung für die nächsten MC-Workouts
+
+Der Generator nutzt das Protokoll für Regeln wie [Annahme, Evidenz jeweils anzugeben (E-006)]:
+
+| Regel | Beispiel | Evidenz (vorläufig) |
+|---|---|---|
+| Offene ATP-Gruppen zuerst | Woche verlangt Pull 2, bisher 0 → nächstes MC mit Pull-Hauptübung | Planlogik (ATP) |
+| Gleiche Muster nicht an aufeinanderfolgenden Tagen hoch belasten | 150 Hinge-Reps gestern → heute Hinge nur gering | Praxis-Evidenz |
+| Gewebebelastung über Sportarten hinweg | Viele Sprungkontakte + hoher Laufumfang → Jump begrenzen | Praxis-Evidenz (ATP 5) |
+| Progression in kleinen Schritten | Session-Load oder Tonnage je Muster wöchentlich moderat steigern; Warnschwelle wie im ATP (> +15 %) | Praxis-Evidenz / Expertenmeinung |
+| Deload/Recovery erkennen | Mikrozyklus Deload → Load −30–50 % gegenüber Basiswoche | Expertenmeinung (Bell et al. 2023) |
+| Ist weicht stark vom Soll ab | AMRAP deutlich mehr Runden als geschätzt → Dosierung/Pace-Schätzung anpassen | Praxis |
+
+Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Sie sollten höchstens als Hinweis dienen, nicht als harte Regel [Annahme, Quelle in Phase 2 ergänzen].
+
+## Kritik und offene Punkte
+
+- **„Ausführlich“ geht nur automatisch.** Wenn Tobi Belastung selbst eintragen muss, wird das Protokoll lückenhaft. Deshalb muss jede Übung in der Bibliothek sauber attribuiert sein (Gruppen, Muster, Muskeln, CT-Regionen, Kontakte je Rep). Die Bibliothek wird damit noch wichtiger.
+- **Soll ≠ Ist.** Bei AMRAP, Death By und Ladders steht die tatsächliche Arbeit erst nach dem Workout fest. Ohne erfasstes Ergebnis ist das Protokoll nur eine Schätzung – das muss sichtbar sein.
+- **Tonnage ist bei MetCon nur begrenzt aussagekräftig** (100 × 24 kg Swings ≠ 10 × 240 kg Deadlift). Reps je Muster, Kontakte, Session-Load und Zonenminuten sind oft aussagekräftiger. Vorschlag: alle Größen erfassen, im Überblick aber wenige Kernkennzahlen zeigen [F-41].
