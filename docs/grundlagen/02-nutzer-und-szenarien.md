@@ -19,7 +19,7 @@ _Status: Entwurf v0.2 – Persona jetzt auf Basis des ATP-Kontexts; Zielgruppe �
 - Ziel „maximale Fitness“: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike) und Kraft/Muskelaufbau gleichzeitig, mit Blick auf Gesundheit und Langlebigkeit; Wettkämpfe noch offen.
 - 10–14 h pro Woche, Doppeleinheiten morgens/abends möglich; aktuell ca. 60–70 % Ausdauer, 30–40 % Kraft.
 - Plant mit eigenem ATP in Excel; setzt Ausdauer in Intervals.icu und Kraft in Liftosaur um.
-- Trainiert im Fitnessstudio (Langhantel, Kettlebells, Rudergerät), Schwimmbad, zu Hause auf dem Smarttrainer; Sportuhr und Brustgurt. Genaue MetCon-Ausstattung offen [F-13].
+- Trainiert im Fitnessstudio (Langhantel, Kettlebells, Rudergerät), Schwimmbad, zu Hause auf dem Smarttrainer; Sportuhr und Brustgurt. Die genaue Ausstattung trägt Tobi in der App ein, modelliert wie in Liftosaur [E-035].
 - Arbeitet evidenzbasiert (Evidenzstufen, Quellen) und legt Wert auf saubere Begriffe.
 - Gerät im Training noch offen [F-17].
 

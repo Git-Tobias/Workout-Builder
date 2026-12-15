@@ -31,7 +31,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | offen |
 | F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | teilweise: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
 | **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | beantwortet: ja, über Referenzwerte je Übung und Ziel-RPE (E-017, E-018) |
-| F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | teilweise: Fitnessstudio (Langhantel, KB, Rudergerät), Schwimmbad, Smarttrainer; genaue MetCon-Ausstattung offen |
+| F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | beantwortet: Ausstattung wie in Liftosaur, Tobi trägt sie in der App ein (E-035, [14](grundlagen/14-ausstattung.md)) |
 | F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | offen |
 | F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | offen |
 | F-28 | Kannst du 10–20 WODs nennen, die du richtig gut findest – und ein paar, die du schlecht findest, mit Begründung? | Goldstandard zum Testen des Generators | offen |
@@ -96,3 +96,4 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-61** | **Plattform neu bewerten:** Ohne Pulsgurt entfällt der Hauptgrund für eine native Android-App. Bleibt es bei nativ (E-019) oder reicht eine Web-App für Handy und PC? | Aufwand, eine oder zwei Codebasen | beantwortet: eine Web-App für beides (E-030) |
 | F-62 | (Für Phase 2, technisch) Erlauben Intervals.icu und Liftosaur API-Zugriffe direkt aus dem Browser (CORS)? Falls nein: kleiner Vermittler (Serverless); eine native App ist seit E-030 nur noch letzter Ausweg. | Machbarkeit der reinen Pages-App | offen |
 | F-63 | Wenn nach dem Anlegen einer eigenen Aktivität (E-032) doch noch eine Uhr-Aktivität in Intervals.icu auftaucht: Soll die App die Infos dorthin verschieben und ihre eigene Aktivität löschen (nach Rückfrage)? | Keine Doppel-Aktivitäten, saubere Belastung in Intervals | beantwortet: ja, nach Rückfrage (E-034) |
+| F-64 | (Für Phase 2, technisch) Liefert die Liftosaur-Schnittstelle auch Gyms und Equipment-Setups, damit die Ausstattung nur einmal gepflegt wird? | Doppelte Pflege vermeiden | offen |
