@@ -110,9 +110,9 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
 | **F-72** | **Zirkel:** Was meinst du genau mit „AMRAPs in einem Zirkel“? Passt mein Verständnis (mehrere Module als Gruppe, X-mal wiederholt, Pause dazwischen) und reicht **eine Ebene** (keine Gruppe in der Gruppe)? Ein echtes Beispiel wäre ideal. | Aufbau von Editor, Timer und Auswertung | offen |
-| F-73 | „Meine ausgewählten Übungen“: eine eigene Auswahl aus der großen Bibliothek (Meine Übungen), aus der der Editor zuerst anbietet? | Übungsauswahl im Editor | offen |
-| **F-74** | **Bewertungssystem:** Passt der Vorschlag (je Durchführung: Sterne gesamt, Spaß, Stimulus getroffen, Ablauf, wieder machen?) oder hast du ein eigenes System im Kopf? | Bibliothek sortieren, Workouts verbessern | offen |
-| F-75 | Rolle des ATP jetzt: Sollen die ATP-Wochenziele beim Bauen nur als Vergleich neben der Live-Bilanz stehen (Empfehlung), oder gar nicht? | Bezug zum ATP ohne Generator | offen |
-| F-76 | Geplantes Workout als Kopie der Vorlage; Änderungen für den Tag gehen nur auf Rückfrage in die Vorlage. Einverstanden? | Vergleichbarer Verlauf und Bewertungen | offen |
+| F-73 | „Meine ausgewählten Übungen“: eine eigene Auswahl aus der großen Bibliothek (Meine Übungen), aus der der Editor zuerst anbietet? | Übungsauswahl im Editor | beantwortet: ja, eigene Auswahl passend zum Equipment, Workouts über Filter (z. B. Hinge + Push) (E-058) |
+| **F-74** | **Bewertungssystem:** Passt der Vorschlag (je Durchführung: Sterne gesamt, Spaß, Stimulus getroffen, Ablauf, wieder machen?) oder hast du ein eigenes System im Kopf? | Bibliothek sortieren, Workouts verbessern | beantwortet: Vorschlag passt erstmal, später anpassbar (E-059) |
+| F-75 | Rolle des ATP jetzt: Sollen die ATP-Wochenziele beim Bauen nur als Vergleich neben der Live-Bilanz stehen (Empfehlung), oder gar nicht? | Bezug zum ATP ohne Generator | beantwortet: erstmal nicht (E-060) |
+| F-76 | Geplantes Workout als Kopie der Vorlage; Änderungen für den Tag gehen nur auf Rückfrage in die Vorlage. Einverstanden? | Vergleichbarer Verlauf und Bewertungen | beantwortet: erstmal ja (E-061) |
 | F-77 | „Was passt heute?“: Soll die App deine eigenen Vorlagen nach Ort, Zeit und offenen Mustern sortieren, oder auch das erstmal nicht? | Hilfe beim Auswählen ohne Zufall | offen |
 | F-78 | Übung im Fokus bei **selbstgesteuerten** Modulen (AMRAP, For Time, Runde im EXMOM-Fenster): Fokus freiwillig per Tippen weiterschalten (Vorschlag), ganze Runde ohne Fokus zeigen, oder automatisch nach geschätzter Zeit? | Anzeige im Timer (E-054) | beantwortet: ganze Runde sichtbar, Fokus freiwillig per Tippen (E-055) |

@@ -31,12 +31,12 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 |---|---|---|
 | FA-93 | Workout aus **Modulen** bauen: Modul = Rolle (Warm-up, Buy-in, Hauptteil, Buy-out, Cool-down, Pause) + eigener Timer aus dem Katalog + Übungen mit Dosierung; Module verschieben, duplizieren, löschen | M |
 | FA-94 | Module zu einem **Zirkel** gruppieren und X-mal wiederholen, Pause zwischen Stationen und Durchgängen; Ergebnis je Station und Durchgang | M [F-72] |
-| FA-95 | Übungen nach Muster aus **Meine Übungen** wählen (ganze Bibliothek per Umschalter); Ersetzen nach gleichem Muster, am Ort machbar | M [F-73] |
-| FA-96 | **Live-Bilanz** im Editor: Wdh/Sätze je Muster, Dauer und Brutto-Zeit, geschätzter Session-Load, Ausstattungs-Check je Ort, Lastrundung, Hinweise aus Trainingsregeln (nie blockierend), Abgleich mit der Woche | M [F-75] |
+| FA-95 | Übungen nach Muster aus **Meine Übungen** wählen (ganze Bibliothek per Umschalter); Ersetzen nach gleichem Muster, am Ort machbar; Mehrfachfilter nach Mustern (z. B. Hinge + Push), Filter bleibt stehen | M [E-058] |
+| FA-96 | **Live-Bilanz** im Editor: Wdh/Sätze je Muster, Dauer und Brutto-Zeit, geschätzter Session-Load, Ausstattungs-Check je Ort, Lastrundung, Hinweise aus Trainingsregeln (nie blockierend), Abgleich mit dem Belastungsprotokoll der Woche (ATP-Wochenziele vorerst nicht) | M [E-060] |
 | FA-97 | **Workout-Bibliothek:** Vorlagen mit Name, Beschreibung, Tags, Status (Entwurf/bereit/Archiv), Favorit; berechnetes Profil (Dauer, Muster, Equipment, machbare Orte); Suche, Filter, Sortierung | M |
 | FA-98 | Verlauf je Vorlage: Durchführungen, Ergebnisse, Bestergebnis, Bewertungen, Notizen | M |
-| FA-99 | Vorlage an einem Tag **planen** (App-Kalender + Intervals.icu) oder **sofort starten**; geplantes Workout ist eine Kopie, Änderungen nur auf Wunsch zurück in die Vorlage | M [F-76] |
-| FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout) und Zusammenfassung an der Vorlage | M [F-74] |
+| FA-99 | Vorlage an einem Tag **planen** (App-Kalender + Intervals.icu) oder **sofort starten**; geplantes Workout ist eine Kopie, Änderungen nur auf Wunsch zurück in die Vorlage | M [E-061] |
+| FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout) und Zusammenfassung an der Vorlage ; Kriterien später anpassbar | M [E-059] |
 | FA-101 | Beschreibungen auf drei Ebenen: Vorlage (Ziel, Pacing, Scaling), Modul, Durchführung (Notiz); dazu Hinweise je Übung (E-049) | M |
 | FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S |
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
@@ -52,6 +52,8 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-113 | Vorbelegung neu eingefügter Übungen (Standard-Dosierung aus dem Steckbrief oder letzte Werte; Last auf Ausstattung gerundet) | S [E-056] |
 | FA-114 | Rückgängig/Wiederholen; automatisches Speichern als Entwurf; Speichern als Vorlage | M [E-056] |
 | FA-115 | Speichern auch unvollständig (Entwurf); vor dem Start Vollständigkeits-Check mit Sprung zu fehlenden Werten | M [E-056] |
+| FA-116 | Editor auf **Handy und PC gleichwertig**: alle Funktionen auf beiden Geräten, Anordnung und Bedienung passen sich an | M [E-057] |
+| FA-117 | **Meine Übungen zusammenstellen:** Vorschläge aus der großen Bibliothek, die mit der eingetragenen Ausstattung machbar sind; bei neuem Equipment neu mögliche Übungen zeigen | S [E-058] |
 
 ### Plan (ATP)
 | ID | Anforderung | Prio |
