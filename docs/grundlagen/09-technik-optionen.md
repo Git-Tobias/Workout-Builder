@@ -27,11 +27,11 @@ _Status: Entwurf v0.2 – Plattform entschieden (**eine Web-App für Handy und P
 |---|---|---|
 | Bildschirm bleibt an | Screen Wake Lock API (Chrome auf Android unterstützt sie) | gering |
 | Timer-Genauigkeit | Laufzeit aus Zeitstempeln berechnen statt Ticks zu zählen; nach Rückkehr in den Vordergrund sofort korrekt | gering |
-| Audio-Signale | Web Audio, im Vordergrund zuverlässig | **mittel:** bei gesperrtem Bildschirm drosselt der Browser; Ziel ist Training mit Bildschirm an (Wake Lock) |
+| Audio-Signale | Web Audio, im Vordergrund zuverlässig | **gering** seit E-033: Die App bleibt im Training offen und sichtbar; bei gesperrtem Bildschirm drosselt der Browser zwar, das ist aber kein Ziel |
 | Installierbar, Vollbild, offline | PWA mit Manifest und Service Worker | gering |
 | Intervals.icu/Liftosaur aus dem Browser | direkte API-Aufrufe | **hoch:** CORS ungeklärt [F-62]; Ausweg kleiner Vermittler |
 
-Fällt einer der beiden Risikopunkte in Phase 2 durch, wird E-030 neu bewertet (z. B. native Hülle um dieselbe Web-App).
+Fällt der CORS-Punkt in Phase 2 durch, wird E-030 neu bewertet (z. B. native Hülle um dieselbe Web-App).
 
 ## Pulsgurt und Plattform [E-015, E-016] – überholt durch E-026
 
@@ -139,5 +139,5 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 
 ## Kritik
 
-- „Web vs. nativ“ ist zugunsten der Web-App entschieden (E-030). Die ehrliche Schwachstelle bleibt Audio bei gesperrtem Handy-Bildschirm. Deshalb in Phase 2 zuerst einen Mini-Prototyp des Timers am Handy testen (20 min AMRAP, Bildschirm an und aus), bevor Oberflächen gebaut werden.
+- „Web vs. nativ“ ist zugunsten der Web-App entschieden (E-030). Audio bei gesperrtem Handy-Bildschirm ist seit E-033 kein Ziel mehr (App bleibt sichtbar). Ein kurzer Timer-Test am Handy (20 min AMRAP mit Wake Lock, Tonsignalen, einmal App-Wechsel) bleibt trotzdem ein sinnvoller erster Schritt in Phase 2; das größere Risiko ist jetzt CORS [F-62].
 - Das Repo ist derzeit **öffentlich**. Für Code ist das unkritisch, für persönliche Trainingsdaten oder einen echten ATP nicht [F-27].

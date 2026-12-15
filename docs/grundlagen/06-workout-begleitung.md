@@ -55,7 +55,7 @@ Beim Erstellen des Workouts gibt es dafür Vorschläge und Einstellungen für al
 
 - **Zeitbasierte Workouts:** z. B. Intervall 40/20 mit „30 s je Seite“ → die App plant zwei Arbeitssegmente (links, rechts) und kündigt den Wechsel an. Die Gesamtdauer passt sich an.
 - **Anzeige:** große Seitenangabe „LINKS“ / „RECHTS“ neben der Übung, plus „Seite 1/2“.
-- **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Wie die Wdh gezählt werden (je Seite oder Summe), ist offen [F-60].
+- **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Für „Wdh je Muster“ zählt **10/10 als 10 Wdh** (je Seite) [E-031]. Abgeleitet [Annahme]: „20 gesamt, abwechselnd“ zählt als 10; „nur eine Seite“ bzw. „Seitenwechsel je Runde“ zählt die Wdh der jeweiligen Runde (Runde 1 links 10 = 10). Die doppelte Arbeitszeit einseitiger Übungen steckt in Netto-/Brutto-Zeit und Session-Load.
 
 
 ## Geräte im Training [E-016]
@@ -87,7 +87,7 @@ Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Far
 
 - **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
-- Bildschirm bleibt an (Wake Lock).
+- Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
 
 ## Audio und Haptik [F-18]
@@ -133,8 +133,11 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 ## Nach dem Workout
 
 - **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
-- **Keine eigene Aktivität [E-026]:** Die App lädt keine eigene Aktivität hoch. Sie **hängt ihre Infos an die Aktivität an**, die Uhr oder andere App aufgezeichnet und mit Intervals.icu synchronisiert haben: Übungen, Wdh, Lasten, Ergebnis, Session-RPE, Session-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz. Ob das automatisch oder erst auf Knopfdruck passiert, legt man in den Einstellungen fest und kann es nach jedem Workout ändern [Annahme].
-- **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. Was passiert, wenn es keine Aufzeichnung gibt, ist offen [F-59].
+- **Anhängen statt eigener Aktivität [E-026]:** Im Normalfall lädt die App keine eigene Aktivität hoch. Sie **hängt ihre Infos an die Aktivität an**, die Uhr oder andere App aufgezeichnet und mit Intervals.icu synchronisiert haben: Übungen, Wdh, Lasten, Ergebnis, Session-RPE, Session-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz. Ob das automatisch oder erst auf Knopfdruck passiert, legt man in den Einstellungen fest und kann es nach jedem Workout ändern [Annahme].
+- **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. 
+- **Keine Aufzeichnung vorhanden [E-032]:** Findet die App keine passende Aktivität, legt sie das Workout in Intervals.icu als **eigene Aktivität** an: Typ und Name wie im Kalendereintrag, Start und Brutto-Dauer aus dem Workout, ohne Puls, mit allen Infos wie beim Anhängen. Laut [Intervals-Forum](https://forum.intervals.icu/t/manual-entry-via-api/24003) sind manuelle Einträge per API möglich; Details klären wir in Phase 2 [Annahme].
+  - Ablauf [Annahme]: Die App fragt nach dem Workout „Keine Uhr-Aktivität gefunden – eigene Aktivität anlegen?“. Da die Uhr oft erst Minuten später synchronisiert, wartet sie vorher kurz oder bietet „später erneut suchen“ an.
+  - Taucht danach doch eine Uhr-Aktivität auf, droht eine Doppel-Aktivität (doppelte Belastung in Intervals). Vorschlag: Infos verschieben und eigene Aktivität nach Rückfrage löschen [F-63].
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
@@ -142,6 +145,6 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 ## Kritik und offene Punkte
 
-- **Zeitgenauigkeit:** Timer dürfen nicht driften und müssen weiterlaufen, wenn das Gerät kurz gesperrt wird oder die App in den Hintergrund geht. Das ist je nach Plattform unterschiedlich schwer (besonders im Web auf iOS) – relevant für die Technikwahl [09].
+- **Zeitgenauigkeit:** Timer dürfen nicht driften. Weil die App im Training immer sichtbar bleibt [E-033], muss sie bei kurzem Sperren oder App-Wechsel nur korrekt weiterzeigen (Zeit aus Zeitstempeln). Tonsignale bei gesperrtem Bildschirm sind kein Ziel mehr [09].
 - **Tippen pro Runde** liefert wertvolle Daten, ist aber eine Zusatzaufgabe mitten im Workout. Muss optional bleiben.
 - **Großer Bildschirm** ist jetzt Pflicht (E-016). Steuerung des PC-Timers vom Handy aus wäre eine spätere Erweiterung.
