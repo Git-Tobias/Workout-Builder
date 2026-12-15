@@ -121,7 +121,7 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 - **Zuordnung Intervall → Übung** legt man beim Bauen fest: *reihum* (Intervall 1 = Übung A, 2 = B, …; Standard), *blockweise* (alle Runden A, dann alle Runden B) oder *eigene Reihenfolge*. Bei unilateralen Übungen wechselt die Seite nach der Seitenlogik (E-028).
 - Der Wechsel bekommt den Klang „neue Übung/Runde“ aus dem Klangschema (E-051) und optional eine Ansage des Übungsnamens (FA-82).
 
-**Selbstgesteuerte Module (AMRAP, For Time, Chipper, Runde im EXMOM-Fenster) [F-78]:** Hier weiß die App nicht, wann eine Übung fertig ist. Vorschlag: Die ganze Runde bleibt sichtbar, die erste Übung ist markiert; per Tippen bzw. Taste springt der Fokus **freiwillig** zur nächsten Übung (wie das Rundenzählen, E-043). Ein automatischer Wechsel nach geschätzter Zeit je Übung wäre ungenau und würde eher stören [Annahme].
+**Selbstgesteuerte Module (AMRAP, For Time, Chipper, Runde im EXMOM-Fenster) [E-055]:** Hier weiß die App nicht, wann eine Übung fertig ist. Deshalb: Die ganze Runde bleibt sichtbar, die erste Übung ist markiert; per Tippen bzw. Taste springt der Fokus **freiwillig** zur nächsten Übung (wie das Rundenzählen, E-043). Ein automatischer Wechsel nach geschätzter Zeit je Übung wäre ungenau und würde eher stören; er ist deshalb nicht vorgesehen.
 
 ## Interaktion
 
