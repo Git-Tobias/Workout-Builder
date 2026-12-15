@@ -25,23 +25,25 @@ _Status: Entwurf v0.2 – Persona jetzt auf Basis des ATP-Kontexts; Zielgruppe �
 
 ## Kernszenarien
 
-### S1 – „Was trainiere ich heute?“ (mit ATP)
-1. App öffnen → sieht heutige Planvorgabe (z. B. „Block 2, Woche 3: Kraftfokus Unterkörper, Metcon kurz/intensiv“).
-2. Kontext bestätigen/anpassen: verfügbare Zeit, Ort/Equipment, Tagesform.
-3. App schlägt Einheit/WOD vor, mit Begründung.
-4. Einzelne Elemente sperren oder neu würfeln, Gewichte anpassen.
-5. Übernehmen → Start.
+### S1 – Workout bauen [E-053, E-056]
+1. Neues Workout (leer, aus einem Filterprofil oder als Kopie eines gespeicherten Workouts).
+2. Module von oben nach unten anlegen (z. B. Buy-in, AMRAP, Buy-out), je Modul Timer und Runden.
+3. Übungen aus „Meine Übungen“ nach Filtern hineinziehen oder antippen; Dosierung, Last, Ziel-RPE anpassen.
+4. Gesamtbilanz prüfen (Dauer, Muster, Session-Load, Ausstattung) → speichern.
 
-### S2 – „Gib mir ein WOD“ (ohne ATP, nur Präferenzen)
-1. Dauer, Format oder Stimulus wählen (oder „überrasch mich“).
-2. Equipment-Profil wählen.
-3. WOD erhalten, ggf. anpassen, starten.
+### S2 – „Was passt heute?“ [E-063]
+1. Ort und verfügbare Zeit wählen oder ein Filterprofil.
+2. Die App sortiert die gespeicherten Workouts (offene Muster, Bewertung, zuletzt gemacht).
+3. Workout wählen, für heute anpassen (Kopie, E-061), starten oder einplanen.
+
+_Frühere Szenarien „Vorschlag aus dem ATP“ und „Gib mir ein WOD“ ruhen mit dem Generator (E-053)._
 
 ### S3 – Workout durchführen
 1. Vorschau: Ablauf, Übungen, Gewichte, Standards, Scaling.
 2. Countdown 10 s → Start.
 3. Während des Workouts: große Anzeige von Zeit, Runde, aktueller und nächster Übung; Tippen für „Runde fertig“; Audio-Signale.
-4. Ende: Ergebnis (Zeit, Runden+Reps, Last), Rx/Scaled, RPE, Notiz.
+4. Ende: Ergebnis je Modul (Zeit, Runden+Reps, Last), Rx/Scaled, RPE, Notiz, Bewertung (E-059).
+5. Optional: Änderungen in das gespeicherte Workout übernehmen oder eine Kopie als neue Variante speichern.
 
 ### S4 – Eigenes/fremdes WOD abspielen
 WOD vom Whiteboard oder aus einer anderen Quelle eingeben (oder Vorlage wählen, z. B. Benchmark) → mit dem gleichen Begleiter durchführen.

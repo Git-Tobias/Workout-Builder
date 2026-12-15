@@ -116,3 +116,15 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-76 | Geplantes Workout als Kopie der Vorlage; Änderungen für den Tag gehen nur auf Rückfrage in die Vorlage. Einverstanden? | Vergleichbarer Verlauf und Bewertungen | beantwortet: erstmal ja (E-061) |
 | F-77 | „Was passt heute?“: Soll die App deine eigenen Vorlagen nach Ort, Zeit und offenen Mustern sortieren, oder auch das erstmal nicht? | Hilfe beim Auswählen ohne Zufall | beantwortet: ja (E-063); dazu frei kombinierbare, speicherbare Filterprofile (E-064) |
 | F-78 | Übung im Fokus bei **selbstgesteuerten** Modulen (AMRAP, For Time, Runde im EXMOM-Fenster): Fokus freiwillig per Tippen weiterschalten (Vorschlag), ganze Runde ohne Fokus zeigen, oder automatisch nach geschätzter Zeit? | Anzeige im Timer (E-054) | beantwortet: ganze Runde sichtbar, Fokus freiwillig per Tippen (E-055) |
+
+## H – Review und Vergleich mit anderen Apps [E-065]
+
+Grundlage: [Vergleich und Review](referenzen/vergleich-workout-editoren.md).
+
+| Nr. | Frage | Warum wichtig | Status |
+|---|---|---|---|
+| F-79 | Rx / Scaled je Übung im Editor: optionale leichtere Variante hinterlegen und im Timer umschalten? | Etabliert in CrossFit-Apps; bisher nur beim Generator | offen |
+| F-80 | Schnelleingabe als Text („AMRAP 20: 15x KB Swing w/ 32kg …“) von Kann auf Soll heben? | Am Handy oft schneller als Drag & Drop | offen |
+| F-81 | „Nächstes Mal“-Vorschlag nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde), nur als Vorschlag? | Workouts gezielt weiterentwickeln, ohne Generator | offen |
+| F-82 | Programme/Wochenvorlagen (mehrere Workouts als Woche einplanen) – später oder gar nicht? | Planung über einzelne Tage hinaus | offen |
+| **F-83** | **MVP-Schnitt:** Erste Version = Kernkreislauf aus deinem Leitbild (Editor mit Variablen und Gesamtbilanz, Timer mit Fokus, Speichern, Bewerten, Kopieren), alles andere in Ausbaustufen? Soll ich dazu ein eigenes Dokument entwerfen? | Ohne Schnitt wird die erste Version zu groß | offen |

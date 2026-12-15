@@ -8,24 +8,28 @@ _Status: Entwurf v0.3 – alles mit [Annahme] ist noch nicht bestätigt._
 
 ## Vision (Arbeitsfassung)
 
-> Der Workout Builder plant mit dir das richtige Workout für **heute** – passend zu deinem Trainingsplan, deinen Zielen, deiner Ausrüstung und deiner Tagesform – und führt dich dann so durch das Training, dass du nur noch trainieren musst.
+> Mit dem Workout Builder baust du deine MetCons **selbst** – schnell, übersichtlich und mit allen Trainingsvariablen und der Gesamtbilanz im Blick – und wirst dann so durch das Training geführt, dass du nur noch trainieren musst. Deine Workouts sammelst du, bewertest sie und entwickelst sie weiter. [E-053, E-065]
 
-Zwei Kernversprechen:
+Drei Kernversprechen:
 
-1. **Planen:** Ein MetCon (MC), das fachlich sinnvoll ist (Stimulus, Zeitdomäne, Modalitäten, Belastung) und zum übergeordneten Plan passt, statt zufällig zusammengewürfelt zu sein.
-2. **Durchführen:** Ein Begleiter auf dem Boden der Box, der Zeit, Runden, aktuelle Übung, Gewicht und Standards groß und eindeutig zeigt.
+1. **Bauen:** Ein intuitiver, klarer Editor aus Modulen mit eigenem Timer; Übungen aus deiner Auswahl nach Mustern; die App rechnet Muster-Bilanz, Dauer, Lasten und Ausstattung mit, du entscheidest.
+2. **Durchführen:** Ein Begleiter, der Zeit, Runde, die Übung im Fokus mit Gewicht, Dosierung und Hinweisen groß und eindeutig zeigt.
+3. **Sammeln und verbessern:** Workouts speichern, bewerten, anpassen und kopieren, um ähnliche zu entwerfen.
+
+_Frühere Fassung (Generator, zurückgestellt durch E-053): „Der Workout Builder plant mit dir das richtige Workout für heute …“._
 
 ## Umfang und Datenfluss [E-009]
 
 ```
 ATP (Excel)                     Workout Builder                     Intervals.icu              Training
-Wochenvariablen MC     ──►      MC-Workouts erzeugen      ──►       Kalender-Übersicht   
+Wochenvariablen MC     ┄┄►      MC-Workouts selbst bauen  ──►       Kalender-Übersicht   
 (Minuten je Zone,               (Format, Übungen, Reps,             „MC · E2MOM · 10 Runden
  Format, MC-Gruppen,             Lasten, Timer-Ablauf)               · 10 Push-ups …“)
  Mikrozyklus-Typ)                       │
                                         └──────────────────────────────────────────────►  App: Timer + Übungsanzeige
 ```
 
+- Seit E-053 erzeugt die App nicht aus den ATP-Variablen; der gestrichelte Pfeil steht für „ruht vorerst“ (E-060: ATP-Ziele vorerst nicht im Editor).
 - **Quelle der Wahrheit für das Workout ist der Builder.** Der Eintrag in Intervals.icu ist eine abgeleitete, lesbare Übersicht.
 - Die Uhr zeichnet die Einheit wie gewohnt auf und landet in Intervals.icu (HF, Dauer).
 
