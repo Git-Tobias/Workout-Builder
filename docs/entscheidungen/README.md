@@ -82,6 +82,8 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-076 | 15.12.2026 | **e1RM mit der Nuzzo-Tabelle:** Das Estimated 1RM wird wie im ATP mit der Nuzzo-Tabelle berechnet (Wdh + RIR). Beantwortet F-88. | Tobi im Projekt-Chat | gültig |
 | E-077 | 15.12.2026 | **Arbeitsgewichte nicht aus dem 1RM berechnen:** Ein neues (e)1RM ändert die Arbeitsgewichte nicht und löst keinen Neuvorschlag aus. Sie ändern sich nur direkt oder über das Steigerungsangebot nach dem Workout; die einmaligen Startwerte beim Anlegen (E-073) bleiben. Beantwortet F-89. | Tobi im Projekt-Chat | gültig |
 | E-078 | 15.12.2026 | **Code-Leitlinien:** Tobis Code-Leitlinien gelten vollständig: KISS, DRY, YAGNI, Single Responsibility, Boy-Scout-Regel, automatisierte Tests, Linter und Formatter, passende Sprache je Ziel und die Rolle eines Principal Software Engineers (nur produktionsreifer, effizienter, sicherer, fehlertoleranter Code ohne Platzhalter; Effizienz, Security by Design, Robustheit, Architektur, Analyse vor der Code-Ausgabe). Originaltext: [Referenz](../referenzen/code-leitlinien-tobi.md); Übertragung auf die Web-App und Ergänzungen: [16](../grundlagen/16-code-leitlinien.md). | Tobi im Projekt-Chat | gültig |
+| E-079 | 15.12.2026 | **Oberfläche mit Svelte:** Die Web-App wird mit Svelte 5 gebaut (mit Vite und TypeScript). Beantwortet F-90. | Tobi im Projekt-Chat | gültig |
+| E-080 | 15.12.2026 | **Sprache im Code:** Bezeichner englisch mit Begriffstabelle zur Doku, Kommentare, Commits und PRs deutsch, ATP-Kürzel wörtlich. Beantwortet F-91. | Tobi im Projekt-Chat | gültig |
 
 ## Vorlage für neue Einträge
 
