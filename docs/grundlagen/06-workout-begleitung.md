@@ -52,7 +52,7 @@ Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-P
 - Die App verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil, wie es gängige Brustgurte anbieten).
 - Live-Anzeige der Herzfrequenz (Zahl + Zone), Speicherung als Verlauf über das ganze Workout, mit Zuordnung zu Segmenten/Runden.
 - Die HF ist Teil der hochgeladenen Aktivität (siehe „Nach dem Workout“).
-- Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015).
+- Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016).
 
 ## Anzeige während des Workouts
 
