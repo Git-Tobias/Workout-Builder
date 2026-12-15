@@ -34,13 +34,24 @@ Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpun
 
 Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementierungsstatus der Spezifikation](https://raw.githubusercontent.com/whatwg/bluetooth/main/implementation-status.md).
 
-**Folgerung:**
-- **Android-Smartphone + PC/Laptop mit Chrome/Edge:** Eine **Web-App (PWA)** reicht für alles, eine Codebasis.
-- **iPhone:** Für den Pulsgurt am Handy braucht es eine **native App** (z. B. React Native/Expo, Flutter oder Swift). Der PC-Teil könnte trotzdem Web bleiben, oder man nimmt ein Framework, das Mobil und Desktop abdeckt.
-- Deshalb ist die wichtigste Technikfrage jetzt: **iPhone oder Android?** [F-45]
+**Entschieden [E-019]:** Zuerst **Android**, und zwar als **native App** (nicht nur Web-App) – für Effizienz und Leistungsfähigkeit. Dazu der große Bildschirm am PC/Laptop (E-016).
+
+### Kandidaten für Phase 2 (noch keine Entscheidung) [Annahme]
+
+| Ansatz | Android nativ | Desktop / großer Bildschirm | Pulsgurt (BLE) | Bemerkung |
+|---|---|---|---|---|
+| **Kotlin Multiplatform + Compose Multiplatform** | ja (Kotlin, offizieller Android-Weg) | Desktop-App (JVM) oder Web | Android sehr gut; Desktop-BLE schwächer | Gemeinsame Fachlogik in Kotlin |
+| **Flutter** | ja (kompiliert nativ) | Windows/macOS/Linux und Web | Android gut; Desktop je nach Plugin | Eine Codebasis für alle Oberflächen |
+| **Android nativ (Kotlin) + Web-App für den PC** | ja | Browser (Chrome/Edge mit Web Bluetooth) | Android sehr gut; PC über Web Bluetooth | Zwei Oberflächen, Fachlogik teilen ist aufwendiger |
+| React Native | ja | Desktop eingeschränkt | Android gut | Für Desktop weniger passend |
+
+Entscheidend für die Wahl in Phase 2: Betriebssystem des PCs/Laptops [F-51], ob der PC selbst den Gurt verbinden muss oder die HF vom Handy bekommen kann [F-52], und wer den Code langfristig pflegt [F-24].
 
 Weitere Punkte:
-- Viele Brustgurte erlauben mehrere Bluetooth-Verbindungen gleichzeitig (z. B. Uhr + App) – modellabhängig [F-46].
+- **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
+  - HRM-Pro Plus: sendet über ANT+ und Bluetooth gleichzeitig. Typischer Aufbau: **Uhr per ANT+, App per Bluetooth**. Nutzer berichten vereinzelt von Aussetzern bei Parallelbetrieb ([Garmin-Forum](https://forums.garmin.com/sports-fitness/running-multisport/f/accessories-sensors/421443/issue-with-hrm-pro-plus-connected-simultaneously-to-garmin-edge-530-ant-and-garmin-connect-app-bluetooth)) – im Test prüfen.
+  - Polar H10: standardmäßig eine Bluetooth-Verbindung; mit der Einstellung „2 Bluetooth-Geräte“ (Polar Flow/Beat) zwei gleichzeitig ([Polar Support](https://support.polar.com/en/support/can_i_pair_h10_with_several_devices)).
+  - Beide nutzen das Standard-Herzfrequenzprofil (BLE Heart Rate Service) – die App braucht keine herstellerspezifische Anbindung.
 - Timer im Hintergrund und Bildschirm-an (Wake Lock) sind am PC unkritisch, am Smartphone im Browser eingeschränkter als nativ.
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]

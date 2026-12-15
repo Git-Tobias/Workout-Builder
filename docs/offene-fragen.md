@@ -49,7 +49,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | teilweise: Smartphone + Desktop/Laptop; Betriebssysteme offen (F-45) |
+| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | beantwortet: Android-Smartphone + Desktop/Laptop (E-016, E-019); PC-Betriebssystem siehe F-51 |
 | F-21 | Ist Offline-Nutzung in der Box Pflicht? | Architektur | offen |
 | F-22 | Daten nur lokal oder Sync zwischen Geräten (Konto/Cloud)? | Architektur, Datenschutz | offen |
 | F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu, Liftosaur, Sportuhr + Brustgurt; Rolle offen (F-31) |
@@ -77,9 +77,11 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-42 | Zählrichtung: Du hast „hochzählen für AMRAP, runterzählen für For Time“ geschrieben. Üblich ist es umgekehrt (For Time zählt hoch bis zum Cap, AMRAP zählt runter). Vorschlag: Standard nach Konvention, in jedem Timer umschaltbar. Passt das? | Standardverhalten der Timer | beantwortet: Konvention, umschaltbar (E-014) |
 | F-43 | Wenn die Uhr ein MC nicht aufgezeichnet hat: Soll die App dann selbst eine (manuelle) Aktivität in Intervals.icu anlegen? | Vollständiger Verlauf in Intervals | beantwortet: Upload per Einstellung und je Workout wählbar; Pulsgurt-HF wird mit hochgeladen (E-015) |
 | F-44 | Passt die vorgeschlagene Definition „Satz im MetCon = zusammenhängender Arbeitsblock einer Übung je Runde/Intervall“ (siehe [11](grundlagen/11-belastung-und-kalender.md))? | Vergleichbare Satzzählung | beantwortet: ja (E-014) |
-| **F-45** | **Ist dein Smartphone ein iPhone oder Android? Und welches Betriebssystem/welchen Browser nutzt du am PC/Laptop?** | Entscheidet, ob eine Web-App reicht oder für den Pulsgurt eine native App nötig ist (siehe [09](grundlagen/09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016)) | offen |
-| F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | offen |
-| F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | offen |
+| **F-45** | **Ist dein Smartphone ein iPhone oder Android? Und welches Betriebssystem/welchen Browser nutzt du am PC/Laptop?** | Entscheidet, ob eine Web-App reicht oder für den Pulsgurt eine native App nötig ist (siehe [09](grundlagen/09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016)) | beantwortet: Android zuerst, native App (E-019) |
+| F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | beantwortet: Garmin HRM-Pro Plus (Haupt), Polar H10 (E-020) |
+| F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | beantwortet: ja (E-020) |
 | F-48 | Ist-RPE nach dem Workout: reicht ein Wert je Übung, oder willst du (optional) je Runde/Satz erfassen? | Aufwand vs. Genauigkeit | offen |
 | F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | offen |
 | F-50 | Ab wann gilt ein Referenzwert als veraltet (Vorschlag 12 Wochen), und soll die App dann einen Test vorschlagen? | Aktuelle Dosierung | offen |
+| F-51 | Welches Betriebssystem hat dein PC/Laptop für den großen Bildschirm (Windows, macOS, Linux)? | Wahl des Frameworks für die Desktop-Ansicht | offen |
+| F-52 | Muss der PC/Laptop selbst den Pulsgurt verbinden, oder reicht es, wenn das Handy den Gurt verbindet und die HF (und den Timer) an den großen Bildschirm spiegelt? | Vereinfacht die Desktop-Technik deutlich | offen |
