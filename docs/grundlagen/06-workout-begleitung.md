@@ -49,7 +49,7 @@ Die App läuft beim Training auf **einem Smartphone** oder auf **einem Desktop-P
 
 ## Herzfrequenz per Pulsgurt [E-015]
 
-- Die App verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil). Tobis Gurte: Garmin HRM-Pro Plus (hauptsächlich; Uhr per ANT+, App per Bluetooth) und Polar H10 [E-020].
+- **Nur die Android-App** verbindet sich per **Bluetooth** mit einem Pulsgurt (Standard-Herzfrequenzprofil); die Web-App am PC hat keinen Gurt – dort liefert die Uhr die HF (E-024). Tobis Gurte: Garmin HRM-Pro Plus (hauptsächlich; Uhr per ANT+, App per Bluetooth) und Polar H10 [E-020].
 - Live-Anzeige der Herzfrequenz (Zahl + Zone), Speicherung als Verlauf über das ganze Workout, mit Zuordnung zu Segmenten/Runden.
 - Die HF ist Teil der hochgeladenen Aktivität (siehe „Nach dem Workout“).
 - Technische Hürde: Bluetooth im Browser funktioniert nicht überall, siehe [09](09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016).

@@ -1,6 +1,6 @@
 # 13 – MC-Bewegungsmuster
 
-_Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewusst vom aktuellen ATP ab; Tobi will den ATP später angleichen._
+_Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen bewusst vom aktuellen ATP ab; Tobi will den ATP später angleichen._
 
 ## Die neun Muster
 
@@ -18,7 +18,9 @@ _Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewuss
 
 **Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge – entscheidend ist, ob Knie oder Hüfte dominiert [Annahme]. Im ATP lag das einbeinige RDL noch unter SL.
 
-**Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben wie im ATP **kein Muster**; sie zählen über Minuten/Kalorien/Distanz [Annahme, F-54].
+**Gait** = Fortbewegung über den Boden (Laufen, Gehen/Ruck, Crawls, Handstand Walk) [E-025].
+
+**Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben **kein Bewegungsmuster** [E-025]. Empfehlung dazu siehe unten [F-57].
 
 ## Regler „vereinheitlicht / individuell“ für Push und Pull
 
@@ -28,9 +30,9 @@ _Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewuss
   - **individuell:** Push H und Push V getrennt
 - Der Regler wirkt auf **Auswertung und Belastungssteuerung** (Wochenziele, offene Muster) [Annahme, F-56].
 
-## Zählregeln [Annahme, F-53]
+## Zählregeln [E-025]
 
-- Eine Übung kann **mehrere Muster** treffen. Vorschlag: **Hauptmuster = 1, Nebenmuster = 0,5** – derselbe Faktor wie im ATP für indirekte Sätze.
+- Eine Übung kann **mehrere Muster** treffen. **Hauptmuster = 1, Nebenmuster mit Faktor.** Der Faktor ist **je Übung einstellbar**; ist keiner gesetzt, gilt der **Standardwert aus den Einstellungen: 0,5** (wie im ATP). Dasselbe gilt für Synergisten (indirekte Muskelgruppen). Beispiele (Vorschläge, je Übung änderbar):
   - Thruster: Squat 1 · Push V 1 (beide Phasen gleichwertig)
   - Wall Ball: Squat 1 · Push V 0,5
   - Burpee: Push H 1 · Jump 1 · (Squat 0,5?)
@@ -41,6 +43,22 @@ _Status: Entwurf v0.1 – von Tobi festgelegt [E-021]. Die Muster weichen bewuss
   - Sandbag Over Shoulder: Hinge 1 · Squat 0,5
 - Wdh und Sätze je Muster (E-013, E-014) werden mit diesen Faktoren gezählt.
 - Unilateral (z. B. Lunges, Single-Arm DB Snatch): beide Seiten = 1 Satz, wie im ATP.
+
+## Empfehlung für Row, Bike, Ski [F-57]
+
+Ein Bewegungsmuster passt für Ergometer nicht gut: Es gibt keine sinnvollen „Wdh je Muster“ (Ruderschläge sind keine Sätze), und die Belastung ist vor allem metabolisch. Trotzdem belasten sie lokal Strukturen, die für die Steuerung zählen. **Empfehlung:**
+
+1. **Eigene Kategorie „Mono“** (monostrukturell, zyklisch) neben den neun Mustern – mit den Untertypen **Row, Bike (AirBike, BikeErg), Ski**. Gezählt in **Minuten, Kalorien, Metern** und in die Session-Load einbezogen. Passt zum ATP, wo Row/AirBike eigene Sportarten ohne MC-Gruppe sind.
+2. **Lokale Belastung über Muskelgruppen und CT-Regionen**, nicht über Muster:
+
+| Gerät | Hauptsächlich belastet | CT-Regionen | Hinweis für die Steuerung |
+|---|---|---|---|
+| Row | QD, GL, HS, UBK, LAT | **LBK**, **ELB** (Griff) | Nicht direkt mit viel Hinge/Pull-Griff stapeln (ATP 5) |
+| SkiErg | LAT, TRI, CORE, GL | **SHO**, LBK | Nicht direkt mit viel Pull V/Overhead stapeln |
+| AirBike | QD, GL, DEL, CH/UBK (Arme) | – | Gut als Ergänzung zu griff- oder rückenlastigen Übungen |
+| BikeErg | QD, GL | – | Entlastet Oberkörper und Rücken |
+
+3. Optional, falls doch gewünscht: kleine **Nebenmuster-Faktoren nur für die Auswertung** (z. B. Row: Pull H 0,25, Hinge 0,25) – würde ich aber nicht empfehlen, weil es die Wdh-Zahlen der echten Muster verfälscht.
 
 ## Gait und Jump zusammenfassen?
 
