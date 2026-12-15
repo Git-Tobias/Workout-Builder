@@ -22,11 +22,11 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 2. **Format wählen:** passend zum Ziel (z. B. kurz + intensiv → For Time Couplet; lang + gleichmäßig → AMRAP 20 oder Chipper).
 3. **Struktur festlegen:** Anzahl Übungen, Modalitäten-Mix (M/G/W), Bewegungsmuster.
 4. **Übungen auswählen** unter Bedingungen (Constraints):
-   - Equipment verfügbar, Skill-Level ausreichend, keine Ausschlüsse/Beschwerden.
+   - Equipment am gewählten Trainingsort verfügbar, auch in der nötigen Anzahl (z. B. 2 KBs für Double KB) [E-035, [14](14-ausstattung.md)]; Skill-Level ausreichend, keine Ausschlüsse/Beschwerden.
    - Ausgewogenheit zur Historie (nicht zum dritten Mal in Folge Thruster).
    - Keine ungewollte Doppelbelastung auf einer Ermüdungsachse (Griff, Overhead, unterer Rücken, Impact).
    - Praktikable Übergänge (keine 3 Stationen quer durch die Box bei einem 4-Minuten-Sprint).
-5. **Dosieren:** Je Übung eine **Ziel-RPE** festlegen bzw. aus Referenzwert, Last und Wdh berechnen (siehe [12](12-bewegungsbibliothek.md), E-017). Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
+5. **Dosieren:** Je Übung eine **Ziel-RPE** festlegen bzw. aus Referenzwert, Last und Wdh berechnen (siehe [12](12-bewegungsbibliothek.md), E-017). Lasten auf vorhandene Gewichte runden und die Ziel-RPE danach neu anzeigen [E-035]. Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
 6. **Scaling erzeugen:** Für jede Übung Rx/Scaled/Foundations bzw. persönliche Variante.
 7. **Prüfen:** Plausibilität (Volumen nicht absurd, Last im sinnvollen Bereich), Sicherheitsregeln, Planvorgaben erfüllt.
 8. **Ausgeben:** (a) vollständiges Workout für die App (Timer-Ablauf, Übungen, Variablen), (b) Kurzfassung für den Intervals.icu-Kalender (siehe [06](06-workout-begleitung.md#übersicht-im-intervalsicu-kalender)).

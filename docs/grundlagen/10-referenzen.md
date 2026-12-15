@@ -35,7 +35,7 @@ _Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, P
 ## Software in Tobis Umfeld
 
 - [Intervals.icu](https://intervals.icu) – Ausdauer-Planung und -Analyse; MCP-Connector (Beta).
-- [Liftosaur](https://www.liftosaur.com) – Krafttraining mit Liftoscript; REST-API.
+- [Liftosaur](https://www.liftosaur.com) – Krafttraining mit Liftoscript; REST-API. Open Source unter AGPL-3.0 ([Code](https://github.com/astashov/liftosaur)); Vorbild für das Ausstattungs-Modell [E-035, [14](14-ausstattung.md)].
 
 ## Vergleichbare Apps (Marktüberblick, Stand Dezember 2026)
 

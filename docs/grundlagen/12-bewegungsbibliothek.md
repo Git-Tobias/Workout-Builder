@@ -19,7 +19,7 @@ _Status: Entwurf v0.2 – auf Wunsch von Tobi [E-017, E-018, E-022, E-023]._
 | Sprungkontakte je Wdh | 0 | Achillessehne (Box Jump = 1, DU = 1, Burpee mit Sprung = 1) |
 | Messart | Wdh mit Last | Dosierung, Ergebnis |
 | Referenzwert-Typ | xRM bzw. Max-Wdh bei Last | Ziel-RPE-Berechnung |
-| Equipment | Kettlebell (1) | Equipment-Profile |
+| Equipment | Kettlebell (1) | Gerät je Trainingsort, Lasten aus dessen Setup [E-035, [14](14-ausstattung.md)] |
 | Standard (Rx), Scaling-Varianten | Hüftstreckung vollständig, KB über Augenhöhe / Russian Swing, leichtere KB | Anzeige, Scaling |
 | Zeit je Wdh (Start: Standardwert, später persönlich) | ca. 2 s | Dauer-Schätzung |
 | **Unilateral / bilateral** (Regler; einarmig/einbeinig vs. beidarmig/beidbeinig) | bilateral | Seitenlogik im Timer, Satz-/Wdh-Zählung (beide Seiten = 1 Satz, wie im ATP) [E-028] |

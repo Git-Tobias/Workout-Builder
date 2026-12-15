@@ -1,0 +1,65 @@
+# 14 – Ausstattung (Equipment) nach dem Vorbild von Liftosaur
+
+_Status: Entwurf v0.1. Grundlage: Entscheidung E-035 (Tobi, 15.12.2026). Quelle: Open-Source-Code von Liftosaur ([github.com/astashov/liftosaur](https://github.com/astashov/liftosaur), Stand 13.12.2026, v. a. `src/types.ts` und `src/models/equipment*.ts`)._
+
+## Ziel
+
+Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden sind, und jede Übung ist mit dem Gerät verbunden, das sie nutzt. Damit kann der Generator
+
+1. nur Übungen vorschlagen, deren Gerät am gewählten Ort vorhanden ist, und
+2. eine berechnete Last (aus Referenzwert und Ziel-RPE, siehe [12](12-bewegungsbibliothek.md)) auf ein **tatsächlich vorhandenes Gewicht** runden (z. B. 22 kg → KB 20 oder 24 kg).
+
+**Entschieden [E-035]:** Die Ausstattung wird wie in Liftosaur modelliert. Tobi trägt seine reale Ausstattung später in der App ein; eine feste Liste in diesen Dokumenten braucht es nicht (beantwortet F-13).
+
+## So macht es Liftosaur (gelesen im Code)
+
+| Baustein | In Liftosaur | Bedeutung |
+|---|---|---|
+| **Gym** | `IGym { id, name, equipment }`; mehrere Gyms, eins ist das aktuelle (`currentGymId`) | Trainingsort mit eigener Ausstattung |
+| **Equipment** | Eingebaut: barbell, cable, dumbbell, smith, band, kettlebell, bodyweight, leverageMachine, medicineball, ezbar, trapbar; dazu eigene Geräte mit Namen | Geräteart |
+| **Equipment-Setup** (je Gym) | Fünf Typen: `plates` (Stange + Scheiben mit Anzahl, Seiten), `fixed` (feste Gewichte als Liste oder Bereich von–bis–Schritt), `stack` (Kabelturm/Gewichtsblock), `electric` (min/max/Schritt), `bands` (Bänder mit Gewichtswert und Anzahl, kombinierbar) | Welche Lasten am Gerät möglich sind |
+| **Gemeinsame Optionen** | Einheit kg/lb; Rundung „abrunden“ oder „nächstes“; Richtung „Last addiert“ oder „unterstützt“ (z. B. Assisted Pull-up); Anteil Körpergewicht | Wie gerundet und gerechnet wird |
+| **Übung ↔ Gerät** | Übung = ID + Standard-Gerät; je Übung und **je Gym** ein gewähltes Gerät (`exerciseData[übung].equipment[gymId]`) | Dieselbe Übung kann je Ort ein anderes Gerät nutzen |
+| Weitere Übungsdaten | 1RM, Rundung, `isUnilateral`, Volumen- und Muskel-Faktoren | Passt zu E-022, E-025, E-028 |
+
+## Übernahme für den Workout Builder
+
+| Baustein | Übernahme | Anpassung für MetCon |
+|---|---|---|
+| **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise), einer ist aktiv | Ort wird beim Erstellen gewählt (Tageskontext, [05](05-wod-generierung.md)) |
+| **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
+| **Setup-Typen** | `plates`, `fixed`, `stack`, `bands` übernehmen; `electric` nur bei Bedarf | **`fixed` mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik) |
+| **Rundung** | ja: „abrunden“ (Standard für MC, lieber leichter) oder „nächstes“ [Annahme] | – |
+| **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt der Generator eine Alternative mit gleichem Muster vor |
+| **Unterstützung / Körpergewicht** | ja (Assisted, Anteil Körpergewicht) | wichtig für Gymnastics-Übungen |
+
+### MetCon-Geräte ohne Last-Setup [Annahme]
+
+Liftosaur ist auf Krafttraining ausgelegt. Für MetCons kommen Geräte dazu, die nur **vorhanden ja/nein** oder eine einfache Eigenschaft brauchen:
+
+| Gerät | Eigenschaft |
+|---|---|
+| Rower, AirBike, SkiErg (Ergometer, E-027) | vorhanden, Anzahl |
+| Klimmzugstange, Ringe, Rig | vorhanden |
+| Box | Höhen (z. B. 50/60/75 cm) |
+| Springseil | vorhanden (Single/Double Unders) |
+| Wall Ball, Medizinball, Slam Ball, Sandbag | Gewichte mit Anzahl (Typ `fixed`) |
+| GHD, Hantelbank, Wand für HSPU | vorhanden |
+| Laufstrecke | vorhanden, Rundenlänge (für Gait, E-025) |
+
+## Wie der Generator die Ausstattung nutzt
+
+1. **Filter:** Nur Übungen, deren Gerät am aktiven Ort vorhanden ist (Schritt 4 in [05](05-wod-generierung.md)).
+2. **Last runden:** Berechnete Last → vorhandenes Gewicht nach Rundungsregel. Die Ziel-RPE wird danach **neu berechnet und angezeigt**, damit sichtbar ist, was die Rundung bewirkt (z. B. „24 kg · @8 statt @7“) [Annahme].
+3. **Gleichzeitiger Bedarf:** In einem MC liegen mehrere Geräte zugleich bereit. Der Generator prüft, ob die **Anzahl** reicht (z. B. Double KB braucht 2 × 24 kg; KB Swing 24 kg und Goblet Squat 16 kg brauchen zwei verschiedene KBs) [Annahme].
+4. **Wenig Umbau:** Bevorzugt Kombinationen, die mit demselben Gerät oder Gewicht auskommen (keine Scheibenwechsel mitten im Sprint) [Annahme, passt zu „praktikable Übergänge“ in 05].
+
+## Import aus Liftosaur
+
+E-023 übernimmt schon 1RM und Übungsnamen aus Liftosaur. Naheliegend ist, auch **Gyms und Equipment-Setups** zu übernehmen, damit Tobi seine Ausstattung nur einmal pflegt. Ob Liftosaurs Schnittstelle diese Daten liefert, wird in Phase 2 geprüft [F-64].
+
+## Kritik und offene Punkte
+
+- **Anzahl fehlt bei festen Gewichten:** Liftosaur speichert bei `fixed` nur, *welche* Gewichte es gibt, nicht *wie viele*. Für Krafttraining reicht das, für MetCons nicht (Double KB, mehrere Stationen). Deshalb das eigene Feld „Anzahl“.
+- **Lizenz:** Liftosaur steht unter der **AGPL-3.0**. Wir übernehmen das **Datenmodell als Vorbild**, keinen Code. Würde Code kopiert, müsste die App ebenfalls unter AGPL stehen. Das ist bei der Lizenzwahl für dieses Repo zu beachten [F-27].
+- **Eigene KB-Übungen:** Tobis eigene Liftosaur-Übungen (E-023) haben dort ein Standard-Gerät; beim Import sollte diese Zuordnung mitkommen.
