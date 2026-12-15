@@ -1,6 +1,6 @@
 # 09 – Technik-Optionen
 
-_Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen Fragen zu stellen. Die Entscheidung fällt in Phase 2._
+_Status: Entwurf v0.2 – Plattform entschieden (**eine Web-App für Handy und PC [E-030]**, Hosting über GitHub Pages [E-029]). Framework und Bibliotheken werden in Phase 2 gewählt._
 
 ## Entscheidungskriterien
 
@@ -19,11 +19,23 @@ _Status: Entwurf v0.1 – **keine Entscheidung**. Dient nur dazu, die richtigen 
 | **Cross-Platform nativ (React Native/Expo, Flutter)** | Echte App, gute Hintergrund-/Audio-Kontrolle, Health-Integrationen möglich, eine Codebasis | Store-Prozesse, mehr Setup, Builds |
 | **Nativ (Swift/Kotlin)** | Beste Integration (Apple Watch, Live Activities, Health) | Zwei Codebasen bzw. Festlegung auf eine Plattform |
 
-**[Annahme]** Sinnvoller Weg könnte sein: Fachlogik (Generator, Timer-Modell, Datenmodell) als plattformunabhängiger Kern, zuerst eine PWA für schnelles Ausprobieren, später ggf. native Hülle. Das hängt jetzt vor allem an F-45 (siehe unten).
+**Entschieden [E-030]:** **Progressive Web App** – eine Codebasis für Android-Handy und Windows-PC. Fachlogik (Generator, Timer-Modell, Datenmodell) bleibt trotzdem ein eigener, oberflächenunabhängiger Kern, damit eine native Hülle später möglich bleibt, falls Phase 2 das erzwingt.
+
+### Was die Web-App am Handy leisten muss [E-030]
+
+| Punkt | Lösung im Browser | Risiko / in Phase 2 prüfen |
+|---|---|---|
+| Bildschirm bleibt an | Screen Wake Lock API (Chrome auf Android unterstützt sie) | gering |
+| Timer-Genauigkeit | Laufzeit aus Zeitstempeln berechnen statt Ticks zu zählen; nach Rückkehr in den Vordergrund sofort korrekt | gering |
+| Audio-Signale | Web Audio, im Vordergrund zuverlässig | **mittel:** bei gesperrtem Bildschirm drosselt der Browser; Ziel ist Training mit Bildschirm an (Wake Lock) |
+| Installierbar, Vollbild, offline | PWA mit Manifest und Service Worker | gering |
+| Intervals.icu/Liftosaur aus dem Browser | direkte API-Aufrufe | **hoch:** CORS ungeklärt [F-62]; Ausweg kleiner Vermittler |
+
+Fällt einer der beiden Risikopunkte in Phase 2 durch, wird E-030 neu bewertet (z. B. native Hülle um dieselbe Web-App).
 
 ## Pulsgurt und Plattform [E-015, E-016] – überholt durch E-026
 
-> **Stand nach E-026:** Die App verbindet **keinen Pulsgurt** mehr. Damit entfällt Bluetooth komplett – und mit ihm der Hauptgrund für eine native Android-App. Ob es bei „Android nativ“ (E-019) bleibt oder eine Web-App für Handy und PC reicht, ist neu zu entscheiden [F-61]. Der folgende Abschnitt bleibt zur Nachvollziehbarkeit stehen.
+> **Stand nach E-026:** Die App verbindet **keinen Pulsgurt** mehr. Damit entfällt Bluetooth komplett – und mit ihm der Hauptgrund für eine native Android-App. Daraufhin hat Tobi entschieden: **eine Web-App für Handy und PC [E-030]**, ersetzt E-019. Der folgende Abschnitt bleibt zur Nachvollziehbarkeit stehen.
 
 Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpunkt ist Bluetooth:
 
@@ -36,7 +48,7 @@ Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpun
 
 Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementierungsstatus der Spezifikation](https://raw.githubusercontent.com/whatwg/bluetooth/main/implementation-status.md).
 
-**Entschieden [E-019]:** Zuerst **Android**, und zwar als **native App** (nicht nur Web-App) – für Effizienz und Leistungsfähigkeit. Dazu der große Bildschirm am PC/Laptop (E-016).
+~~**Entschieden [E-019]:** Zuerst **Android**, und zwar als **native App** (nicht nur Web-App) – für Effizienz und Leistungsfähigkeit.~~ Ersetzt durch E-030 (eine Web-App). Großer Bildschirm am PC/Laptop bleibt Pflicht (E-016).
 
 **Festgelegt [E-024]:**
 - **Android-Smartphone:** native App; verbindet den **Pulsgurt per Bluetooth**, zeichnet HF auf.
@@ -45,9 +57,9 @@ Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementi
 
 **Neue Folge: Daten müssen zwischen Handy und PC synchron sein** (Kalender, Bibliothek, Referenzwerte, Protokoll). Das braucht eine Synchronisation bzw. einen kleinen Server/Cloud-Speicher [F-58].
 
-### Kandidaten für Phase 2 (noch keine Entscheidung) [Annahme]
+### Kandidaten (Stand E-024) – überholt durch E-030
 
-Nach E-024 bleiben vor allem Ansätze, die **Android nativ + Web** aus einer gemeinsamen Fachlogik bedienen:
+Diese Liste galt für „Android nativ + Web“. Seit E-030 zählen nur noch Web-Ansätze (siehe [Framework-Kandidaten für die Web-App](#framework-kandidaten-für-die-web-app-e-030)).
 
 | Ansatz | Android nativ | Desktop / großer Bildschirm | Pulsgurt (BLE) | Bemerkung |
 |---|---|---|---|---|
@@ -56,7 +68,18 @@ Nach E-024 bleiben vor allem Ansätze, die **Android nativ + Web** aus einer gem
 | **Android nativ (Kotlin) + Web-App für den PC** | ja | Browser (Chrome/Edge mit Web Bluetooth) | Android sehr gut; PC über Web Bluetooth | Zwei Oberflächen, Fachlogik teilen ist aufwendiger |
 | React Native | ja | Desktop eingeschränkt | Android gut | Für Desktop weniger passend |
 
-Entscheidend für die Wahl in Phase 2: gemeinsame Fachlogik für Android und Web, Synchronisation [F-58] und wer den Code langfristig pflegt [F-24]. Favoriten nach heutigem Stand: **Kotlin Multiplatform** (Android nativ in Kotlin, Web über Compose/Wasm oder Kotlin/JS) oder **Flutter** (Android nativ kompiliert, Web aus derselben Codebasis) [Annahme].
+### Framework-Kandidaten für die Web-App [E-030]
+
+Wahl in Phase 2. Rahmen: statische Seite für GitHub Pages (kein eigener Server), TypeScript für die Fachlogik, PWA-fähig, Tests für Generator und Timer [Annahme].
+
+| Ansatz | Stärken | Schwächen |
+|---|---|---|
+| **Svelte/SvelteKit (statischer Export)** | wenig Code, schnell, gut für Timer-Oberflächen | kleineres Ökosystem |
+| **React (z. B. mit Vite)** | größtes Ökosystem, viele Beispiele | mehr Code für dieselbe Oberfläche |
+| **Vue (mit Vite)** | einsteigerfreundlich, gute Doku | – |
+| Flutter Web | eine Sprache, falls später doch nativ | schwere Seiten, schwächer im Browser |
+
+Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Generator und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme].
 
 Weitere Punkte:
 - **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
@@ -90,7 +113,7 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 **Grenzen und Risiken:**
 - Keine Echtzeit-Synchronisation (für einen Nutzer mit zwei Geräten unkritisch).
 - Der Token liegt im Browser bzw. in der App. Wer das Gerät hat, hat Zugriff auf das Daten-Repo – deshalb Token nur für dieses eine Repo.
-- **Intervals.icu und Liftosaur direkt aus dem Browser:** Eine reine Pages-App ruft deren APIs direkt aus dem Browser auf. Das klappt nur, wenn diese APIs das erlauben (CORS). Ist das nicht der Fall, braucht es einen kleinen Vermittler (z. B. eine Serverless-Funktion) oder die native App. **Das ist das größte technische Risiko dieses Ansatzes und muss in Phase 2 als Erstes geprüft werden** [F-62].
+- **Intervals.icu und Liftosaur direkt aus dem Browser:** Eine reine Pages-App ruft deren APIs direkt aus dem Browser auf. Das klappt nur, wenn diese APIs das erlauben (CORS). Ist das nicht der Fall, braucht es einen kleinen Vermittler (z. B. eine Serverless-Funktion); eine native App ist seit E-030 nur noch der letzte Ausweg. **Das ist das größte technische Risiko dieses Ansatzes und muss in Phase 2 als Erstes geprüft werden** [F-62].
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]
 
@@ -116,5 +139,5 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 
 ## Kritik
 
-- Die Wahl „Web vs. nativ“ entscheidet sich am Timer im Hintergrund und am Display-Setup im Training. Diese Fragen zuerst beantworten, nicht die Lieblings-Technologie.
+- „Web vs. nativ“ ist zugunsten der Web-App entschieden (E-030). Die ehrliche Schwachstelle bleibt Audio bei gesperrtem Handy-Bildschirm. Deshalb in Phase 2 zuerst einen Mini-Prototyp des Timers am Handy testen (20 min AMRAP, Bildschirm an und aus), bevor Oberflächen gebaut werden.
 - Das Repo ist derzeit **öffentlich**. Für Code ist das unkritisch, für persönliche Trainingsdaten oder einen echten ATP nicht [F-27].
