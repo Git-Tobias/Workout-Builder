@@ -137,7 +137,7 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 - **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. 
 - **Keine Aufzeichnung vorhanden [E-032]:** Findet die App keine passende Aktivität, legt sie das Workout in Intervals.icu als **eigene Aktivität** an: Typ und Name wie im Kalendereintrag, Start und Brutto-Dauer aus dem Workout, ohne Puls, mit allen Infos wie beim Anhängen. Laut [Intervals-Forum](https://forum.intervals.icu/t/manual-entry-via-api/24003) sind manuelle Einträge per API möglich; Details klären wir in Phase 2 [Annahme].
   - Ablauf [Annahme]: Die App fragt nach dem Workout „Keine Uhr-Aktivität gefunden – eigene Aktivität anlegen?“. Da die Uhr oft erst Minuten später synchronisiert, wartet sie vorher kurz oder bietet „später erneut suchen“ an.
-  - Taucht danach doch eine Uhr-Aktivität auf, droht eine Doppel-Aktivität (doppelte Belastung in Intervals). Vorschlag: Infos verschieben und eigene Aktivität nach Rückfrage löschen [F-63].
+  - Taucht danach doch eine Uhr-Aktivität auf, droht eine Doppel-Aktivität (doppelte Belastung in Intervals). Dann hängt die App ihre Infos an die Uhr-Aktivität an und löscht nach Rückfrage ihre eigene [E-034].
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.

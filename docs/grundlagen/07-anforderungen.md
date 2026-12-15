@@ -70,7 +70,7 @@ _Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach Mo
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
 | FA-48 | ~~Pulsgurt per Bluetooth~~ – entfällt (E-026) | – |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] |
-| FA-69 | Gibt es keine Aufzeichnung, das Workout als eigene Intervals.icu-Aktivität anlegen (ohne Puls, mit allen Infos); Doppel-Aktivitäten vermeiden [F-63] | M [E-032] |
+| FA-69 | Gibt es keine Aufzeichnung, das Workout als eigene Intervals.icu-Aktivität anlegen (ohne Puls, mit allen Infos); taucht später eine Uhr-Aktivität auf, Infos dorthin verschieben und eigene nach Rückfrage löschen | M [E-032, E-034] |
 
 ### Ergebnisse und Auswertung
 | ID | Anforderung | Prio |
