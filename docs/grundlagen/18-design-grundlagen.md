@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098, E-099]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
+_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098, E-099, E-100]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -76,6 +76,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Briefing | vorbereiten | ganzes Workout, Gewichte zum Bereitlegen, Start |
 | **Timer** | geführt werden | Zeit, Fokus-Karte, Runde, nächste Übung (06) |
 | **Danach** | in unter 1 min fertig | Ergebnis je Modul, ein Regler je Übung, Sterne, Notiz (E-085) |
+| Tempo-Test | Tempo messen | Vollbild im Timer-Design: Vorbereitung, 10 s, dann Wdh eingeben (Schritt 0,5), bisher/neu, Nochmal/Übernehmen [E-100] |
 | Orte und Ausstattung | Ausstattung pflegen | Orte (aktiv markiert, eigene anlegen, kopieren), Geräte je Ort mit und ohne Gewicht, Gerät: Art, Gewichte mit Anzahl, Rundung, Körpergewicht einrechnen mit Anteil und Richtung, Vorschau der Gesamtlast [E-099] |
 | Profil | einrichten | Wochenziele, Körpergewicht, Darstellung (hell/dunkel/System), Kalender-Startansicht, Übungsbilder an/aus, Orte, Timer, Klänge, Bildschirm an, Sync, Export |
 
@@ -125,6 +126,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 ## Bedienmuster
 
+- **Auswählen, wo es wirkt [E-100]:** Alles lässt sich dort wählen und ändern, wo es angezeigt wird, nicht nur im Profil: Ort im Editor, beim Start und in der Bibliothek; Gerät je Ort, Rundung, Arbeitsgewicht und Tempo im Steckbrief; Last und Gerät einer Übung im Editor; Körpergewicht in der Vorschau am Gerät. Gewählt wird im Blatt von unten, angezeigt mit Pfeil nach unten. Das Profil sammelt dieselben Einstellungen nur an einem Ort.
 - **Keine versteckten Gesten.** Alles Wichtige ist eine sichtbare Taste; Wischen ist höchstens eine Abkürzung.
 - **Rückgängig statt Nachfrage.** Löschen eines Moduls oder einer Übung geht sofort und lässt sich rückgängig machen. Nachgefragt wird nur, wenn Verlauf verloren ginge.
 - **Zahlen schnell eingeben:** Plus/Minus mit sinnvollen Schritten (Wdh ±1, Last eine Stufe der Ausstattung höher/tiefer) und Antippen für die Zahlentastatur. Lasten kommen vorbelegt (Arbeitsgewicht, E-084).
