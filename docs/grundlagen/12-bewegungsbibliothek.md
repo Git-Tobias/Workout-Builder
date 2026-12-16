@@ -49,7 +49,7 @@ Beispiel durchgehend: **KB Swing**.
 | **Standard-Equipment** und **wählbares Equipment je Ort** | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
 | Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC | ja |
 | Lastart | externe Last (sonst: Körpergewicht · KG + Zusatz · unterstützt) | Ziel-RPE, Tonnage | ja |
-| Anteil Körpergewicht | – (Push-up ca. 0,64 [Annahme, Quelle prüfen]) | Tonnage bei Körpergewicht-Übungen | – |
+| Anteil Körpergewicht [E-099] | kommt vom Gerät (z. B. Körpergewicht 100 %), je Übung überschreibbar (Push-up ca. 64 % [Quelle prüfen]) | Gesamtlast, e1RM und Ziel-RPE bei Übungen mit Körpergewicht, Tonnage | – |
 | **Standard-Rundung** (wie Liftosaur: Standard 2,5 kg bzw. 5 lb, je Übung änderbar) und Richtung (abrunden / nächstes) | bei KB unwichtig, da feste Gewichte | Last runden | – |
 | Rx-Last (Männer/Frauen) | 24 / 16 kg | Vorschlag ohne Referenzwert, Benchmarks | – |
 
@@ -60,7 +60,7 @@ Beispiel durchgehend: **KB Swing**.
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
 | Messart | Wdh (sonst: Zeit · Distanz · Kalorien) | Dosierung, Ergebnis | ja |
-| Zeit je Wdh (Standard, dann persönlich gelernt) | ca. 2 s | Dauer-Schätzung, Pacer (FA-80) | ja |
+| **Tempo** in Wdh/min (bzw. Cal/min, m/min), **je Arbeitsgewicht-Bereich**; bei Übungen ohne Gewicht ein Wert [E-099] | KB Swing Heavy ≈ 19/min, Light ≈ 24/min | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
 | Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |
 | Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
@@ -155,6 +155,23 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 - **Unilaterale und doppelte Geräte:** Das Arbeitsgewicht gilt je Gerät bzw. Hand (Double KB Front Squat 2 × 24 kg), wie bei der Dosierung (E-028).
 - **Übungen ohne Gewicht** (Push-up, Pull-up, Burpee) haben keine Arbeitsgewichte. Ihr Fortschritt läuft über Wdh, Varianten (Scaled/Rx/Rx+, E-066) oder Zusatzlast.
 - **MetCon ist nicht Krafttraining:** Im Workout ist man vorermüdet. Das Arbeitsgewicht „Moderate“ für 8 Wdh ist im MetCon in späten Runden härter als im frischen Satz. Deshalb steigern wir nur auf Bestätigung und nicht automatisch.
+
+## Tempo je Übung und Arbeitsgewicht [E-099]
+
+**Festgelegt:** Jede Übung hat ein **Tempo**: wie viele Wdh man im Workout ungefähr in einer Minute schafft. Übungen mit Gewicht haben es **je Arbeitsgewicht-Bereich** (Heavy ist langsamer als Light), Übungen ohne Gewicht einen Wert. Bei Ergometern gilt Cal/min bzw. m/min. Gemeint ist **zügiges Arbeiten ohne Pause**, wie in einem kurzen Intervall von 20 bis 40 Sekunden. Pausen in längeren Modulen rechnet die App getrennt dazu (siehe Pausenanteil).
+
+| Wofür | Beispiel |
+|---|---|
+| Wdh in zeitgesteuerten Modulen schätzen | Tabata 8 × 20 s KB Swing Light ≈ 8 Wdh je Intervall |
+| Dauer und Runden schätzen (Gesamtbilanz, For Time, AMRAP) | AMRAP 20 mit 15/10/10: Arbeit ≈ 107 s je Runde, mit Pausenanteil ≈ 6 bis 7 Runden |
+| EMOM/EXMOM prüfen | Arbeit dauert ≈ 45 s, bleiben ≈ 15 s Pause im Fenster |
+| Max Reps vorbelegen (E-049) und Pacer (Stufe 2) | Soll „ca. 18“ |
+
+- **Eingabe:** als Zahl „Wdh/min“ im Steckbrief bei jedem Arbeitsgewicht; die App zeigt dazu, was das für 20, 30 und 40 Sekunden heißt. Alles ist anpassbar.
+- **Startwerte:** Claude füllt je Übung einen Standardwert für „Light“; Heavy ≈ 80 %, Moderate ≈ 90 %, Volume ≈ 105 % davon [Annahme, grob].
+- **Lernen:** Wo Zeit und Wdh einer Übung eindeutig sind (Tabata, Intervalle, Max Reps in fester Zeit, Einzelübung im EMOM), rechnet die App das tatsächliche Tempo aus. Weicht es um mehr als 15 % ab, bietet sie nach dem Workout an, es zu übernehmen (wie beim e1RM, nichts ändert sich still).
+- **Pausenanteil:** In Modulen über etwa 2 Minuten (AMRAP, For Time, lange EMOMs) braucht man Atempausen und wird müde. Die App rechnet dort mit einem **persönlichen Pausenanteil**, anfangs 40 % der Zeit [Annahme]. Ihn lernt sie aus jedem AMRAP- und For-Time-Ergebnis, denn dafür reicht die Gesamtzeit.
+- **Ehrlich:** Ein Tempo-Wert für alle Lagen ist eine Vereinfachung. Aus AMRAP und For Time lernt die App deshalb nur den Pausenanteil, nicht das Tempo je Übung; das ginge erst mit Splits (Stufe 2).
 
 ## Ziel-RPE je Übung [E-017]
 
