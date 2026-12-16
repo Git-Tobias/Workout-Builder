@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098, E-099, E-100]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
+_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098, E-099, E-100, E-101]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -77,7 +77,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Timer** | geführt werden | Zeit, Fokus-Karte, Runde, nächste Übung (06) |
 | **Danach** | in unter 1 min fertig | Ergebnis je Modul, ein Regler je Übung, Sterne, Notiz (E-085) |
 | Tempo-Test | Tempo messen | Vollbild im Timer-Design: Vorbereitung, 10 s, dann Wdh eingeben (Schritt 0,5), bisher/neu, Nochmal/Übernehmen [E-100] |
-| Orte und Ausstattung | Ausstattung pflegen | Orte (aktiv markiert, eigene anlegen, kopieren), Geräte je Ort mit und ohne Gewicht, Gerät: Art, Gewichte mit Anzahl, Rundung, Körpergewicht einrechnen mit Anteil und Richtung, Vorschau der Gesamtlast [E-099] |
+| Orte und Ausstattung | Ausstattung pflegen | Orte (aktiv markiert, eigene anlegen, kopieren), Geräte je Ort mit und ohne Gewicht, Gerät: Gewichtsart (Fest, Scheiben, Stapel, Bänder), Gewichte mit Anzahl, Scheiben aus dem Ort, „tragbar“, Rundung, Körpergewicht einrechnen mit Anteil und Richtung, Vorschau der Gesamtlast [E-099] |
 | Profil | einrichten | Wochenziele, Körpergewicht, Darstellung (hell/dunkel/System), Kalender-Startansicht, Übungsbilder an/aus, Orte, Timer, Klänge, Bildschirm an, Sync, Export |
 
 **Entworfen** (16.12.2026, Design-Canvas): Heute, Bibliothek mit Workouts und Übungen (Suche, Filterprofil, Sortierung „Passt heute“ bzw. „Zuletzt“, fehlende Ausstattung ausgegraut mit Grund in voller Stärke), Workout-Detail, Übungs-Steckbrief, Editor, Kalender (drei Ansichten), Wochenziele (schneller Weg „Wie Woche 50 übernehmen?“ oben, dann ATP-Woche, MC-Einheiten und -Minuten, Einheiten und optional Wdh-Ziel je Muster), Timer hell und dunkel, Danach, Profil, Orte und Ausstattung (Orte, Ort mit Geräten, Gerät mit Gewichten und Anzahl, Gerät mit Körpergewicht), Körpergewicht als Blatt im Profil [E-099]. **Noch offen:** Briefing, PC-Ansichten.
