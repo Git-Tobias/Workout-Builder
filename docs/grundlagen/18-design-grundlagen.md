@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Offen: Stimmung [F-98], Figur-Details [F-105 bis F-107]._
+_Status: Entwurf v0.4 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -32,7 +32,7 @@ Es legt fest, **wonach** wir gestalten, bevor wir gestalten: Ziele, Nutzungssitu
 |---|---|---|
 | Ziel | Überblick, Details, Ändern | Nur das Jetzt |
 | Dichte | informationsreich, aber gegliedert | sehr reduziert |
-| Farben | helles und dunkles Design, wählbar oder nach Systemeinstellung [E-089] | Standard dunkel, starke Signalfarben; hell wählbar [Annahme] |
+| Farben | helles und dunkles Design, wählbar oder nach Systemeinstellung [E-089] | folgt dem gewählten Design [E-093]: **hell** = volle Blau-Violett-Fläche mit weißer Zeit und weißer Fokus-Karte, **dunkel** = Fast-Schwarz mit schmaler riesiger Zeit und dunkler Fokus-Karte |
 | Schrift | normale Größen | Zeit riesig, Übung groß |
 | Bedienung | alles erreichbar | nur Pause, Runde, nächste Übung, Finish |
 
@@ -162,7 +162,8 @@ Handy: Leiste unten                         PC: Leiste links
    - **A Kraftvoll:** breite, schwere Titel; geplantes Workout als volle Akzent-Fläche; Zeit schmal und riesig auf Fast-Schwarz; Karten Radius 24.
    - **B Ruhig:** normale Breite, Titel halbfett; Karten mit feiner Linie, Akzent nur für Hauptaktion und Fortschritt; Radius 14.
    - **C Farbflächen:** Lavendel-Grund, Module farbig getönt (Buy-in Mint, Buy-out Gelb), Timer auf voller Blau-Violett-Fläche mit weißer Fokus-Karte; Radius 28.
-3. **Wireframes** der Kernbildschirme (Editor, Timer, Danach, Heute) in der gewählten Richtung.
+   - **Gewählt [E-093]:** A als Grundlage (breite, schwere Titel auf Heute, Übungen, Kalender; geplantes Workout als Akzent-Fläche; Karten Radius 24). **Editor wie B:** normale Schriftbreite, halbfette Titel (Radius 20), damit der Inhalt im Vordergrund steht. **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz).
+3. **Kernbildschirme in der gewählten Richtung** (16.12.2026, Design-Canvas oberste Reihe): Heute hell und dunkel, Editor hell und dunkel, Timer hell und dunkel, Danach, Übungen, Kalender. Danach-Bildschirm nach E-085 (Ergebnis, Sterne Pflicht, ein Regler je Übung, Steigern-Angebot).
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
 5. **Design-Tokens und Komponentenliste** festschreiben (dieses Dokument wird v1.0).
 
