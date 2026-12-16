@@ -58,7 +58,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Heute** | Heute geplantes Workout, Wochenstand je Muster (Soll/Ist, zuletzt vor X Tagen, E-083), zuletzt gemachte Workouts | **Starten** |
 | **Workouts** | Workout-Bibliothek mit Suche und Muster-Filter; Detail mit Verlauf und Bestergebnis | **Neues Workout** / Bearbeiten / Kopieren / Planen |
 | **Übungen** | Bibliothek und Meine Übungen; Steckbrief mit 1RM und vier Arbeitsgewichten | Gewicht anpassen |
-| **Kalender** | Woche mit geplanten und gemachten Workouts, Wochenziele eingeben (Vorwoche kopieren) | Wochenziele eintragen |
+| **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen-Modus [E-095]; Wochenziele eingeben (Vorwoche kopieren) | Planen / Wochenziele eintragen |
 | Einstellungen | Orte und Ausstattung, Timer-Standards, Klänge, Sync, Export | – |
 
 **Editor und Timer sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
@@ -136,6 +136,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Thema | Regel |
 |---|---|
 | Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Signalfarben im Timer klar davon getrennt (Vorschlag: Arbeit = Grün, Pause = Blau-Violett-hell oder Grau, Vorwarnung = Orange), immer mit Text |
+| Status-Farben | **Gemacht = Akzent gefüllt**, geplant = Akzent-Rand gestrichelt bzw. Ring, heute = Akzent-Rand; **Grün nur für „Ziel erreicht“** (z. B. Pull 1/1, KW 3/3) [Annahme] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
 | Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
@@ -166,7 +167,10 @@ Handy: Leiste unten                         PC: Leiste links
    - **C Farbflächen:** Lavendel-Grund, Module farbig getönt (Buy-in Mint, Buy-out Gelb), Timer auf voller Blau-Violett-Fläche mit weißer Fokus-Karte; Radius 28.
    - **Gewählt [E-093]:** A als Grundlage (breite, schwere Titel auf Heute, Übungen, Kalender; geplantes Workout als Akzent-Fläche; Karten Radius 24). **Editor wie B:** normale Schriftbreite, halbfette Titel (Radius 20), damit der Inhalt im Vordergrund steht. **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz).
 3. **Kernbildschirme in der gewählten Richtung** (16.12.2026, Design-Canvas oberste Reihe): Heute hell und dunkel, Editor hell und dunkel, Timer hell und dunkel, Danach, Übungen, Kalender. Danach-Bildschirm nach E-085 (Ergebnis, Sterne Pflicht, ein Regler je Übung, Steigern-Angebot).
-   - **Kalender-Entwürfe** (16.12.2026) [F-108]: 1 Wochenliste (Tage untereinander, Wochenziele als Chips), 2 Muster-Raster (Tage-Leiste plus Raster Muster × Tage mit Ist/Soll und „zuletzt“), 3 Monat (Monatsraster mit Markierungen, darunter Wochen-Balken), 4 Planen (Workouts per Ziehen auf Tage legen, unten Vorschläge „Passt in die Woche“ nach offenen Mustern, E-063).
+   - **Kalender [E-095]:** drei Ansichten, jede in den Einstellungen als Startansicht wählbar, Standard ist die Woche.
+     - **Woche (Standard):** Umschalter Woche/Monat und Taste „Planen“; Tage-Leiste (gemacht = gefüllt, heute = Rand, geplant = gestrichelt), darunter der gewählte Tag mit Start-Taste, dann das Muster-Raster (Muster × Tage, Ist/Soll, zuletzt vor X Tagen). Muster ohne Wochenziel und ohne Einheit sind eingeklappt.
+     - **Monat:** Monatsraster mit Kalenderwoche und Ist/Soll links; eine Woche antippen öffnet sie in der Wochenansicht. Darunter die Muster-Verteilung des Monats. Taste „Heute“ springt zurück.
+     - **Planen:** Vollbild-Modus aus der Woche (wie der Editor ohne Leiste unten), mit „Fertig“ zurück. Workouts per Ziehen oder Antippen auf Tage legen; unten „Passt in die Woche“ mit Vorschlägen nach offenen Mustern (E-063) oder allen Workouts.
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
 5. **Design-Tokens und Komponentenliste** festschreiben (dieses Dokument wird v1.0).
 
