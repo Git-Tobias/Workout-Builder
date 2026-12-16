@@ -138,8 +138,10 @@ Handy: Leiste unten                         PC: Leiste links
 | Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Signalfarben im Timer klar davon getrennt (Vorschlag: Arbeit = Grün, Pause = Blau-Violett-hell oder Grau, Vorwarnung = Orange), immer mit Text |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
-| Schrift | **Archivo** [E-090], eine Schriftfamilie; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
+| Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
+| Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis (Mittelknopf, Pause, Weiter, Zähler +/−); Eingabe- und Suchfelder ebenfalls als Pille |
+| Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite, gleiche Abstände und Positionen; nur die Farben wechseln |
 | Größen | Tipp-Ziele ≥ 48 × 48 px; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Raster | 4-px-Raster für Abstände; wenige feste Stufen |
 | Symbole | Eine Symbol-Familie, immer mit Beschriftung bei Hauptaktionen |
@@ -164,6 +166,7 @@ Handy: Leiste unten                         PC: Leiste links
    - **C Farbflächen:** Lavendel-Grund, Module farbig getönt (Buy-in Mint, Buy-out Gelb), Timer auf voller Blau-Violett-Fläche mit weißer Fokus-Karte; Radius 28.
    - **Gewählt [E-093]:** A als Grundlage (breite, schwere Titel auf Heute, Übungen, Kalender; geplantes Workout als Akzent-Fläche; Karten Radius 24). **Editor wie B:** normale Schriftbreite, halbfette Titel (Radius 20), damit der Inhalt im Vordergrund steht. **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz).
 3. **Kernbildschirme in der gewählten Richtung** (16.12.2026, Design-Canvas oberste Reihe): Heute hell und dunkel, Editor hell und dunkel, Timer hell und dunkel, Danach, Übungen, Kalender. Danach-Bildschirm nach E-085 (Ergebnis, Sterne Pflicht, ein Regler je Übung, Steigern-Angebot).
+   - **Kalender-Entwürfe** (16.12.2026) [F-108]: 1 Wochenliste (Tage untereinander, Wochenziele als Chips), 2 Muster-Raster (Tage-Leiste plus Raster Muster × Tage mit Ist/Soll und „zuletzt“), 3 Monat (Monatsraster mit Markierungen, darunter Wochen-Balken), 4 Planen (Workouts per Ziehen auf Tage legen, unten Vorschläge „Passt in die Woche“ nach offenen Mustern, E-063).
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
 5. **Design-Tokens und Komponentenliste** festschreiben (dieses Dokument wird v1.0).
 
