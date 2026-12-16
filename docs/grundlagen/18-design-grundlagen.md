@@ -77,6 +77,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Timer** | geführt werden | Zeit, Fokus-Karte, Runde, nächste Übung (06) |
 | **Danach** | in unter 1 min fertig | Ergebnis je Modul, ein Regler je Übung, Sterne, Notiz (E-085) |
 | Tempo-Test | Tempo messen | Vollbild im Timer-Design: Vorbereitung, 10 s, dann Wdh eingeben (Schritt 0,5), bisher/neu, Nochmal/Übernehmen [E-100] |
+| Schema im Modul | Workout mit Wiederholungsschema bauen und laufen | Editor: Auswahl „Schema für alle Übungen 21-15-9 ▾“ oben im Modul, je Übung echte Dosis als Chip, Übergang als Auswahl zwischen Modulen, Akzent-Chips nur zur Unterscheidung gleicher Übungen; Blatt „Schema wählen“ (Eingabe + Vorlagen nach Gruppen, nur passende zum Format); Blatt je Eintrag (Schema · × Faktor · Eigene, Vorschau der Folge); Timer: Stufen-Leiste statt Fortschrittsbalken, ganze Runde mit Zahlen, Taste „Runde fertig → 9“ [E-102] |
 | Orte und Ausstattung | Ausstattung pflegen | Orte (aktiv markiert, eigene anlegen, kopieren), Geräte je Ort mit und ohne Gewicht, Gerät: Gewichtsart (Fest, Scheiben, Stapel, Bänder), Gewichte mit Anzahl, Scheiben aus dem Ort, „tragbar“, Rundung, Körpergewicht einrechnen mit Anteil und Richtung, Vorschau der Gesamtlast [E-099] |
 | Profil | einrichten | Wochenziele, Körpergewicht, Darstellung (hell/dunkel/System), Kalender-Startansicht, Übungsbilder an/aus, Orte, Timer, Klänge, Bildschirm an, Sync, Export |
 
