@@ -101,7 +101,7 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | F-66 | AMRAP mit Buy-in/Buy-out: Laufen Buy-in (Tabata) und Buy-out außerhalb der AMRAP-Zeit, als eigene Segmente davor und danach? | Timer-Ablauf, Brutto-Zeit | beantwortet: zunächst innerhalb (E-038), dann revidiert: außerhalb, eigene Teile davor und danach (E-040) |
 | F-67 | E3MOM mit 6 Übungen: Alle Übungen als eine Runde in jedem 3-min-Fenster, Rest ist Pause? Wie viele Runden bzw. welche Gesamtzeit? | Timer, Dosierung | beantwortet: ja, ganze Runde je Fenster, Rest Pause (E-039) |
 | F-68 | AMRAP mit Buy-out innerhalb der Zeit (E-038): Wie wird gewertet, wenn das Buy-out bis zum Ende nicht fertig wird, und wann startet man es? | Vergleichbare Ergebnisse | entfällt: Buy-out liegt außerhalb der AMRAP-Zeit und wird immer fertig gemacht (E-040) |
-| **F-69** | **Design-Grundlagen:** Welche Referenzen (Apps, Stile), Leitlinien und Fragen gelten für das Design (Trainingsansicht Handy/PC, Einstellungen, Kalender)? Von Tobi für später angekündigt. | Gestaltung aller Oberflächen, Integration der Timer-Einstellungen (E-045) | in Arbeit: Entwurf [18](grundlagen/18-design-grundlagen.md), Fragen F-97 bis F-102 |
+| **F-69** | **Design-Grundlagen:** Welche Referenzen (Apps, Stile), Leitlinien und Fragen gelten für das Design (Trainingsansicht Handy/PC, Einstellungen, Kalender)? Von Tobi für später angekündigt. | Gestaltung aller Oberflächen, Integration der Timer-Einstellungen (E-045) | in Arbeit: Entwurf [18](grundlagen/18-design-grundlagen.md), offen F-98, F-100, F-101, F-103 |
 | F-70 | Muskel-Ebene im Übungs-Steckbrief: ATP-H-Muskelgruppen (12 Gruppen, wie im ATP) oder die feineren Liftosaur-Muskeln? | Protokoll, Import, Pflegeaufwand | beantwortet: weder noch, nur Musterkategorien (E-048) |
 | F-71 | Welche App genau ist „Tabata Timer“ (Annahme: „Tabata Timer: Interval Timer“ von Eugene Sharafan, Android)? Was gefällt dir dort besonders, was fehlt dir? Sollen deine dort gespeicherten Timer importiert werden? | Vorlage für Timer und Klänge | beantwortet: ja, genau diese App; es fehlt nichts → Mindeststandard (E-052); Import der gespeicherten Timer optional, Phase 2 prüfen |
 
@@ -158,10 +158,11 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-97** | **Referenzen:** Welche Apps oder Webseiten gefallen dir optisch (Namen oder Screenshots), und welche gar nicht? Gern auch außerhalb von Sport. | Ausgangspunkt für die Stilrichtungen | offen |
-| **F-98** | **Stimmung:** Eher sachlich-ruhig (Werkzeug), sportlich-kräftig (Box, Kontraste) oder etwas anderes? | Prägt Farben, Schrift, Formen | offen |
-| **F-99** | **Hell/Dunkel:** Beim Planen hell oder dunkel nach Systemeinstellung, im Training immer dunkel (Vorschlag)? | Themes, Kontraste | offen |
-| **F-100** | **Farben:** Lieblings- oder Akzentfarbe? Farben, die gar nicht gehen? | Akzent und Signalfarben | offen |
-| **F-101** | **Navigation:** Passen die vier Bereiche Heute · Workouts · Übungen · Kalender (plus Einstellungen)? | Aufbau der App | offen |
-| **F-102** | **Schrift:** Systemschrift (schnell, unauffällig) oder eine eigene Schrift mit Charakter? | Eigenständigkeit vs. Ladezeit | offen |
+| **F-97** | **Referenzen:** Welche Apps oder Webseiten gefallen dir optisch (Namen oder Screenshots), und welche gar nicht? Gern auch außerhalb von Sport. | Ausgangspunkt für die Stilrichtungen | beantwortet: Liftosaur als Hauptreferenz plus vier Behance-Projekte und ein Dribbble-Shot, ausgewertet in 18 (E-089) |
+| **F-98** | **Stimmung:** Eher sachlich-ruhig (Werkzeug), sportlich-kräftig (Box, Kontraste) oder etwas anderes? | Prägt Farben, Schrift, Formen | offen; Vorschlag aus den Referenzen: sportlich-kräftig mit großen Zahlen und einem starken Akzent, im Planen-Modus ruhig |
+| **F-99** | **Hell/Dunkel:** Beim Planen hell oder dunkel nach Systemeinstellung, im Training immer dunkel (Vorschlag)? | Themes, Kontraste | beantwortet: helles und dunkles Design (E-089); Training standardmäßig dunkel [Annahme] |
+| **F-100** | **Farben:** Lieblings- oder Akzentfarbe? Farben, die gar nicht gehen? | Akzent und Signalfarben | offen; Kandidaten aus den Referenzen: Neon-Lime (FitLoop), Violett (Liftosaur), Blau-Violett (Luna). Genau einen wählen |
+| **F-101** | **Navigation:** Passen die vier Bereiche Heute · Workouts · Übungen · Kalender (plus Einstellungen)? | Aufbau der App | offen; Vorschlag: untere Leiste mit erhöhtem Mittelknopf für Workout starten/bauen wie bei Liftosaur |
+| **F-102** | **Schrift:** Systemschrift (schnell, unauffällig) oder eine eigene Schrift mit Charakter? | Eigenständigkeit vs. Ladezeit | beantwortet: eigene Schrift mit Charakter, selbst ausgeliefert (E-089); Wahl in F-103 |
+| **F-103** | **Schriftwahl:** Archivo (Empfehlung: Breiten-Achse für breite Titel und schmale hohe Timer-Ziffern), Sora oder Space Grotesk? Vergleich in [18](grundlagen/18-design-grundlagen.md#schrift-vorschlag-f-103) und im Design-Canvas. | Schrift aller Bildschirme | offen |
 
