@@ -162,7 +162,7 @@ Hat ein Modul ein Schema ([15](15-workout-editor-und-bibliothek.md#wiederholungs
 
 Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md).
 
-- **Briefing vor dem Start:** ganzes Workout wie am Whiteboard, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment zum Bereitlegen (FA-79).
+- **Briefing vor dem Start:** ganzes Workout wie am Whiteboard, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment zum Bereitlegen (FA-79). Entwurf [E-103]: Ablauf mit Zahl vor der Übung, „So läuft es gut“ mit geschätzten Zeiten je Teil aus dem Tempo, „Bereitlegen“ als Liste zum Abhaken mit „erst im Finisher“; am PC Start per „Briefing und Start“ aus dem Editor.
 - **Pacer:** Soll-Rundenzeit aus dem Generator, Anzeige „vor/hinter Plan“, bei AMRAP hochgerechnete Runden (FA-80).
 - **Splits-Auswertung** nach dem Workout: Zeit je Runde, schnellste/langsamste Runde, Abfall, Vergleich mit Soll (FA-81).
 - **Ansagen:** nächste Übung mit Wdh und Last; „Halbzeit“, „noch 5 min“, „letzte Minute“, „letzte Runde“ (FA-82).
