@@ -27,6 +27,7 @@ Beispiel durchgehend: **KB Swing**.
 | Bewegungsstandard (Rx) | Hüfte und Knie voll gestreckt, KB auf Augenhöhe | Anzeige im Timer, Briefing | – |
 | Leichter / schwerer (verknüpfte Übungen) | leichter: KB Deadlift · schwerer: American KB Swing | Scaling und Ersetzen | – |
 | Beschreibung, Videolink | kurzer Text, Link | Bibliothek, Briefing (FA-35) | – |
+| Bild (Posen der Figur) | Start- und Endpose als Gelenkwinkel, bei komplexen Übungen 3–5 Posen | Standbild und Bewegung in Bibliothek, Editor und Fokus-Karte ([18](18-design-grundlagen.md#übungsbilder-f-104)) [F-104] | – |
 | **Dauerhafter Hinweis** (kurz, optional) | „Hüfte explosiv strecken, Rücken neutral“ | wird im Workout immer klein bei der Übung angezeigt [E-049] | – |
 
 ### B. Muster
