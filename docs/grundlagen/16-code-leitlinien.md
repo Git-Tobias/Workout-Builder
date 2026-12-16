@@ -50,6 +50,19 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Asynchron, nicht blockierend | Gilt; alle Netz- und Speicherzugriffe asynchron. |
 | Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, `crypto.randomUUID`, Web Crypto, `structuredClone`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), **Zod** (strikte Schemas), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
 
+**Leistungsziele [E-105]** (in der CI gemessen, ein Verstoß ist ein Fehler):
+
+| Ziel | Grenze |
+|---|---|
+| Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar |
+| Timer-Abweichung über 60 min | unter 0,1 s (Zeit aus `performance.now()`, nie aus gezählten Ticks) |
+| Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
+| Bundle | so klein wie möglich, Bibliothek und Editor erst bei Bedarf laden |
+
+**Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Messarten, Gewichtsarten und Schemas sind je ein Eintrag in einer Tabelle mit festem Typ, ein neuer kommt ohne Umbau dazu. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
+
+**Zusammenarbeit [E-105]:** Claude baut und pflegt den Code, Tobi testet die App. Bei größeren Änderungen erklärt der PR in wenigen deutschen Sätzen, was sich ändert und warum.
+
 ### Sicherheit (Security by Design)
 
 | Leitlinie | Übertragung |

@@ -21,13 +21,15 @@ Ein MVP ist **kein Prototyp**: Was drin ist, ist fertig, getestet und zuverläss
 
 Alles, was diesen Kreis schließt, gehört ins MVP. Was ihn nur bequemer oder reicher macht, kommt in Stufe 2.
 
-## Erfolgskriterien für das MVP [Annahme, F-03]
+## Erfolgskriterien [E-104]
 
-1. Tobi macht **vier Wochen lang alle MetCons** mit der App, ohne einen anderen Timer.
-2. Ein Workout wie seine Beispiel-Workouts (E3MOM, AMRAP mit Buy-in/Buy-out) ist **am Handy in unter 5 Minuten** gebaut.
-3. Die Erfassung nach dem Workout dauert **unter einer Minute** (E-085).
-4. **Kein Datenverlust**: kein Absturz, Neuladen oder Gerätewechsel verliert ein Workout, einen Zwischenstand oder ein Ergebnis.
-5. Handy und PC zeigen denselben Stand (Sync, E-029).
+Tobis Maßstab für die App nach 6 Monaten:
+
+1. **Alle MetCons laufen über die App**; die Tabata-App und Zettel sind ersetzt.
+2. **Die Wochen werden nach Muster-Zielen gesteuert** und die Ziele erreicht.
+3. **Ein neues Workout ist am Handy in unter 5 Minuten gebaut**, z. B. E3MOM oder AMRAP mit Buy-in/Buy-out.
+
+Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minute** (E-085), **kein Datenverlust** (kein Absturz, Neuladen oder Gerätewechsel verliert etwas), Handy und PC zeigen denselben Stand (E-029).
 
 ## Umfang
 
@@ -41,7 +43,7 @@ Alles, was diesen Kreis schließt, gehört ins MVP. Was ihn nur bequemer oder re
 | **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: MC-Einheiten und -Minuten, Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
 | **Editor** | Module untereinander (Rolle, Timer, Runden, Rundenpause, Titel, **Wiederholungsschema** wie 21-15-9 mit Faktor je Übung, Übergang inkl. Restzeit-AMRAP [E-102]), Übungen darin (auch dieselbe mehrfach) mit Dosierung (Wdh, Sekunden, Cal/m, Max Reps, Bereich), **Last aus Arbeitsgewicht oder Ziel-RPE** (E-084), Seite, Notiz; Bibliothek daneben mit Muster-Filter und Suche; Drag & Drop (PC) und Antippen (Handy); Rückgängig, Autosave, Vollständigkeits-Check | FA-93, FA-94, FA-95, FA-108, FA-110, FA-111, FA-114, FA-115, FA-116, FA-89, FA-130 |
 | **Gesamtbilanz** | Wdh und Sätze je Muster gegen das Wochen-Soll, Dauer und Brutto-Zeit, geschätzter Session-Load, Lastrundung | FA-96 (ohne Regel-Hinweise) |
-| **Workout-Bibliothek** | speichern, kopieren, Name, Beschreibung, Tags; Liste mit Suche und Muster-Filter; Verlauf je Workout mit Ergebnissen und Bestergebnis | FA-97, FA-98, FA-101, FA-103 |
+| **Workout-Bibliothek** | Startbestand: Tobis Workouts, KB-Komplexe, Girls und Heroes [E-118]; speichern, kopieren, Name, Beschreibung, Tags; Liste mit Suche und Muster-Filter; Verlauf je Workout mit Ergebnissen und Bestergebnis | FA-97, FA-98, FA-101, FA-103 |
 | **Planen** | Workout auf einen Tag legen (Kopie, E-061), einfacher Kalender (Woche/Liste), sofort starten | FA-99 (ohne Intervals), FA-54 (einfach) |
 | **Timer** | For Time, AMRAP, EMOM/EXMOM, Tabata/Intervalle, Pause; Buy-in/Buy-out als eigene Module; Time Cap; Zählrichtung; Vorlauf, 3-2-1-Piep, eigener Klang je Ereignis (festes Klangschema), Wake Lock; Pause/Fortsetzen, Übersicht, Finish; Runden tippen; **Fokus-Karte**; Seitenlogik; Briefing; Autosave mit Fortsetzen nach Absturz | FA-40 (Teil), FA-41, FA-42, FA-43, FA-72, FA-77, FA-78, FA-79, FA-84, FA-107, FA-109, FA-120 |
 | **Danach** | Ergebnis je Modul (vorausgefüllt), Session-RPE, **ein Regler je Übung**, Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; Steigern/Senken anbieten; e1RM-Hinweis | FA-50, FA-100, FA-125, FA-127, FA-38 [E-085] |
@@ -54,17 +56,21 @@ Alles, was diesen Kreis schließt, gehört ins MVP. Was ihn nur bequemer oder re
 
 | Bereich | Was | Anforderungen |
 |---|---|---|
-| Intervals.icu | Kalendereintrag, Rückschreiben, eigene Aktivität ohne Uhr | FA-28, FA-49, FA-60, FA-69, FA-73 |
+| Intervals.icu | Kalendereintrag, Rückschreiben, eigene Aktivität ohne Uhr; Verschieben und Löschen aus Intervals übernehmen [E-106]; andere Einheiten als graue Zeile im Kalender [E-108] | FA-28, FA-49, FA-60, FA-69, FA-73 |
 | Schneller bauen | Text-Schnelleingabe, Modul-Bibliothek, Varianten Scaled/Rx/Rx+, Einschub „alle X min“ | FA-102, FA-106, FA-112, FA-121, FA-76 |
 | Finden | „Was passt heute?“, Filterprofile, Ausstattungs-Check mit Anzahl | FA-105, FA-118, FA-119 |
-| Timer | Death By, Ladder, Chipper-Details, eigene Sequenz; Klänge anpassen und importieren; Ansagen, Pacer, Splits, Übergänge | FA-40 (Rest), FA-45, FA-80 bis FA-83, FA-90, FA-91 |
+| Timer | Death By, Ladder, Chipper-Details, eigene Sequenz; Klänge anpassen und importieren; Ansagen (deutsch mit Fachbegriffen, abschaltbar [E-113]), Pacer, Splits, Übergänge | FA-40 (Rest), FA-45, FA-80 bis FA-83, FA-90, FA-91 |
 | Auswertung | Belastungsüberblick mit Verläufen und Heatmap, CT-Regionen, Bodenkontakte | FA-55, FA-56, FA-63 |
-| Lernen | „Nächstes Mal“-Vorschlag, Referenzwerte aus Workouts | FA-122, FA-39 (Teil) |
-| Import | Liftosaur-1RM einmalig | FA-39 (Teil) |
+| Lernen | „Nächstes Mal“-Vorschlag, Referenzwerte aus Workouts, Hinweis „1RM älter als 12 Wochen“ [E-109] | FA-122, FA-39 (Teil) |
+| Import | Liftosaur-1RM einmalig, Orte und Geräte aus Liftosaur übernehmen (Schnittstelle liefert sie, F-64) | FA-39 (Teil) |
+| Planen | Wochenvorlagen: Woche speichern und wieder einplanen [E-111] | F-82 |
+| Übungsbilder | eigene Figur und eigenes Bild je Übung [E-112]; Aussehen der Figur dann entscheiden (F-105, F-106) | 19 |
 
 ### Später oder nie
 
-Generator (E-053), Wochenvorlagen (F-82), ATP-Import aus Datei, Kontext anderer Sportarten im Kalender (F-40), Benchmarks als Startbestand (FA-104), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Takt und Fernbedienung (FA-85, FA-92).
+Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem Schlüssel [E-115]), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Takt und Fernbedienung (FA-85, FA-92).
+
+**Bewusst nicht:** ATP-Import oder ATP-Editor (Wochenziele immer von Hand, E-119), Kraft-Verlauf aus Liftosaur (E-107), Workouts auf die Uhr (E-114), Strava oder Health (E-117), Konten und Server (E-116).
 
 ## Reihenfolge beim Bauen [E-088]
 
@@ -81,9 +87,8 @@ Danach ist der Kreislauf geschlossen, und das MVP ist fertig.
 - **Auch dieses MVP ist groß.** Es hat rund 50 Anforderungen. Kleiner geht es kaum, ohne den Kreislauf zu brechen. Darum die drei Meilensteine: Schon nach dem ersten bringt die App Tobi im Training etwas.
 - **Die Startbibliothek ist Arbeit.** Die Steckbriefe befüllt Claude (E-048), Tobi muss sie prüfen. Vorschlag: im MVP nur Pflichtfelder, rund 60 Übungen, der Rest wächst mit.
 - **Ohne Intervals im MVP** pflegt Tobi den Intervals-Kalender eine Zeit lang weiter von Hand. Das ist bewusst so: Die Intervals-Anbindung hängt am CORS-Test (F-62) und soll das MVP nicht aufhalten.
-- **Wochenziele von Hand** sind doppelte Pflege zum ATP. Die Funktion „Vorwoche kopieren“ hält den Aufwand klein; eine Austauschdatei aus dem ATP bleibt eine spätere Möglichkeit.
+- **Wochenziele von Hand** sind doppelte Pflege zum ATP. Tobi will das so (E-119); „Vorwoche kopieren“ hält den Aufwand klein.
 
 ## Offene Punkte
 
 - Soll je Muster: MC-Einheiten wie im ATP, optional Wdh-Ziel [E-088].
-- Erfolgskriterien bestätigen [F-03].
