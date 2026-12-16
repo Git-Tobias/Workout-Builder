@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Offen: Stimmung [F-98], Übungsbilder [F-104]._
+_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: eigene Figur plus wahlweise eigenes Bild (E-091, Regeln in [19](19-uebungsbilder.md)). Offen: Stimmung [F-98], Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -200,7 +200,7 @@ Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr brei
 
 Vergleich mit gleichem Inhalt (Timer, Fokus-Karte, Editor): Design-Canvas „Workout Builder – Schriftvergleich“ (nur für Tobi sichtbar, außerhalb des Repos).
 
-## Übungsbilder [F-104]
+## Übungsbilder [E-091]
 
 Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Zwei Wege standen zur Wahl:
 
@@ -216,7 +216,7 @@ Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Z
 
 **Versuch (16.12.2026):** KB Swing, Push-up und Goblet Squat als animierte SVG mit einer gemeinsamen Figur, Start- und Endpose als Gelenkwinkel, im Design-Canvas neben dem Schriftvergleich. Ergebnis: Bewegung ist klar erkennbar, Dateien sind winzig, hell und dunkel funktionieren mit derselben Figur; Feinschliff fehlt noch.
 
-**Vorschlag [Annahme]:** Eigene Figur. Gespeichert werden je Übung nur die **Posen als Daten** im Steckbrief ([12](12-bewegungsbibliothek.md)); eine Svelte-Komponente zeichnet daraus Standbild und Bewegung (eine Figur, ein Stil, Theme automatisch). Ohne Posen zeigt die Übung ihre Muster-Plakette. Andere Formate sind schlechter geeignet: Lottie braucht eine zusätzliche Bibliothek und ein Animationsprogramm, Videos sind groß und passen sich nicht an Farben an. Später kann man je Übung zusätzlich ein eigenes Foto oder Video-Link hinterlegen.
+**Entschieden [E-091]:** eigene Figur als Standard, je Übung wahlweise ein eigenes Bild mit transparentem Hintergrund. Regeln für die Figur und Vorgaben für eigene Bilder: [19](19-uebungsbilder.md).
 
 ## Kritik (ehrlich)
 
@@ -227,4 +227,4 @@ Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Z
 
 ## Fragen an Tobi
 
-Siehe [offene Fragen](../offene-fragen.md#k--design-f-69): offen F-98, F-104.
+Siehe [offene Fragen](../offene-fragen.md#k--design-f-69): offen F-98; zu den Übungsbildern F-105 bis F-107 ([19](19-uebungsbilder.md)).

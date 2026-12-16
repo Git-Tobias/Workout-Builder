@@ -18,8 +18,8 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | Dokument | Worum es geht | Stand |
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | laufend |
-| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | F-01 bis F-104, Status je Frage |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 90 Einträge |
+| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | F-01 bis F-107, Status je Frage |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 91 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |
@@ -38,6 +38,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md) | Grundsätze, Tobis Leitlinien übertragen, Stack, Architektur, Datenmodell-Skizze, Tests, Qualität, Sicherheit (E-069, E-078) | Entwurf |
 | [17 MVP](grundlagen/17-mvp.md) | Erste nutzbare Version: Kernkreislauf, Umfang Stufe 1/2/später, Meilensteine, Erfolgskriterien (E-086) | bestätigt (E-088) |
 | [18 Design-Grundlagen](grundlagen/18-design-grundlagen.md) | Design-Ziele, Nutzungssituationen, Aufbau der App, Bildschirme des MVP, Bedienmuster, Gestaltungsregeln, Referenz-Auswertung, Schrift, Akzent, Übungsbilder, Weg zum Design (F-69, E-089, E-090) | Entwurf v0.3 |
+| [19 Übungsbilder](grundlagen/19-uebungsbilder.md) | Eigene Figur (Regeln für Fläche, Proportionen, Farben, Geräte, Bewegung) und Vorgaben für eigene Bilder (E-091) | Entwurf v0.1 |
 | [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
 | [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für Tests, Text-Parser und Startbestand: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
 | [The WOD Generator](referenzen/thewodgenerator.md) | Auswertung der App als Referenz: Funktionen, Vergleich, Übernahmen (E-041) | v0.1 |
