@@ -114,7 +114,7 @@ Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich
 
 - **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg. Beide Geräte können alles, nur die Bedienung passt sich an [E-057].
 - **Verschachtelung begrenzt:** Modul → Übungen reicht für alle Beispiel-Workouts (E-062). Jede weitere Ebene machte Baum, Timer und Auswertung schwerer lesbar.
-- **Das Design kommt später (F-69).** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
+- **Das Design folgt in [18](18-design-grundlagen.md) [F-69].** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
 
 ### Varianten Scaled / Rx / Rx+ [E-066]
 

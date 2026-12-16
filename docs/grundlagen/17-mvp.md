@@ -1,6 +1,6 @@
 # 17 – MVP: die erste nutzbare Version
 
-_Status: Entwurf v0.1 – auf Wunsch von Tobi [E-086]. Was nicht mit einer Entscheidung belegt ist, ist [Annahme] und wartet auf Tobis Bestätigung._
+_Status: v0.2 – von Tobi bestätigt [E-086, E-088]: Umfang und Meilensteine gelten. Die Erfolgskriterien sind noch Vorschlag [F-03]._
 
 ## Was „MVP“ heißt
 
@@ -38,7 +38,7 @@ Alles, was diesen Kreis schließt, gehört ins MVP. Was ihn nur bequemer oder re
 | **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, Hauptmuster, Nebenmuster mit Faktor, Messart, Gerät, uni-/bilateral), dauerhafter Hinweis; eigene Übungen anlegen; **Meine Übungen** | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88, FA-117 (ohne Vorschläge) |
 | **Gewichte** | 1RM je Übung eingeben; **vier Arbeitsgewichte** Heavy/Moderate/Light/Volume direkt einstellbar; einmalige Startwerte aus dem 1RM | FA-124, FA-126 |
 | **Ausstattung** | Orte mit vorhandenen Gewichten (KB, DB, Scheiben, feste Gewichte), Übung ↔ Gerät; Lasten auf Vorhandenes runden | FA-32, FA-70 (ohne Anzahl-Prüfung) |
-| **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben (Vorwoche kopieren); je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
+| **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: MC-Einheiten und -Minuten, Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
 | **Editor** | Module untereinander (Rolle, Timer, Runden, Rundenpause, Titel), Übungen darin mit Dosierung (Wdh, Sekunden, Cal/m, Max Reps, Bereich), **Last aus Arbeitsgewicht oder Ziel-RPE** (E-084), Seite, Notiz; Bibliothek daneben mit Muster-Filter und Suche; Drag & Drop (PC) und Antippen (Handy); Rückgängig, Autosave, Vollständigkeits-Check | FA-93, FA-94, FA-95, FA-108, FA-110, FA-111, FA-114, FA-115, FA-116, FA-89, FA-130 |
 | **Gesamtbilanz** | Wdh und Sätze je Muster gegen das Wochen-Soll, Dauer und Brutto-Zeit, geschätzter Session-Load, Lastrundung | FA-96 (ohne Regel-Hinweise) |
 | **Workout-Bibliothek** | speichern, kopieren, Name, Beschreibung, Tags; Liste mit Suche und Muster-Filter; Verlauf je Workout mit Ergebnissen und Bestergebnis | FA-97, FA-98, FA-101, FA-103 |
@@ -66,7 +66,7 @@ Alles, was diesen Kreis schließt, gehört ins MVP. Was ihn nur bequemer oder re
 
 Generator (E-053), Wochenvorlagen (F-82), ATP-Import aus Datei, Kontext anderer Sportarten im Kalender (F-40), Benchmarks als Startbestand (FA-104), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Takt und Fernbedienung (FA-85, FA-92).
 
-## Reihenfolge beim Bauen [Annahme]
+## Reihenfolge beim Bauen [E-088]
 
 Drei Meilensteine, jeder für sich nutzbar:
 
@@ -85,5 +85,5 @@ Danach ist der Kreislauf geschlossen, und das MVP ist fertig.
 
 ## Offene Punkte
 
-- **[F-96]** In welcher Einheit gibt Tobi das Soll je Muster ein?
+- Soll je Muster: MC-Einheiten wie im ATP, optional Wdh-Ziel [E-088].
 - Erfolgskriterien bestätigen [F-03].

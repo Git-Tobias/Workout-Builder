@@ -61,7 +61,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 
 ## Überblick (Auswertungen)
 
-- **Wochenbilanz** je MC-Muster: Soll (ATP-Wochenziele, von Hand eingegeben, E-083; Einheit [F-96]) | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
+- **Wochenbilanz** je MC-Muster: Soll (ATP-Wochenziele, von Hand eingegeben, E-083: Einheiten je Muster, optional Wdh, E-088) | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
 - **Verläufe** über Wochen/Mesozyklen: Session-Load, Tonnage je Muster, Kontakte (Jump), Minuten je Zone.
 - **Heatmap** Muster/CT-Regionen der letzten 7/14/28 Tage (keine Muskelgruppen, E-048).
 - **Leistung:** Ergebnisse wiederholter oder ähnlicher Workouts, geschätzte Pace je Übung (Grundlage für die Dauer-Schätzung).
