@@ -85,6 +85,7 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-079 | 15.12.2026 | **Oberfläche mit Svelte:** Die Web-App wird mit Svelte 5 gebaut (mit Vite und TypeScript). Beantwortet F-90. | Tobi im Projekt-Chat | gültig |
 | E-080 | 15.12.2026 | **Sprache im Code:** Bezeichner englisch mit Begriffstabelle zur Doku, Kommentare, Commits und PRs deutsch, ATP-Kürzel wörtlich. Beantwortet F-91. | Tobi im Projekt-Chat | gültig |
 | E-081 | 15.12.2026 | **Repo öffentlich, keine Lizenz:** Das Repo bleibt öffentlich (GitHub Pages ohne Bezahlplan) und bekommt keine Lizenzdatei. Der Code ist sichtbar, alle Rechte bleiben bei Tobi; niemand darf ihn ohne Erlaubnis kopieren oder weiterverwenden. Eine spätere Öffnung (z. B. MIT) bleibt möglich. Kein Code aus Liftosaur (AGPL, E-035). Beantwortet F-92 und F-27, F-04 teilweise. | Tobi per Entscheidungskarte; schützt die Arbeit, kostet nichts, hält alle Wege offen | gültig |
+| E-082 | 16.12.2026 | **Drei Prüfstufen vor jedem Merge:** (1) automatische Prüfungen in GitHub Actions (Typen, Lint/Format, Tests, Build) als Pflicht, (2) KI-Review vor jedem Merge (Fehler und Leitlinien, danach Vereinfachung/Effizienz), (3) fachliche Prüfung gegen die Entscheidungen mit Prüfliste und Tests mit festen Beispielwerten. KI-Befunde werden erst geprüft, dann behoben; Tests bleiben das Fundament. Gilt ab dem ersten Code. Details in 16. | Tobi im Projekt-Chat (Vorschlag übernommen) | gültig |
 
 ## Vorlage für neue Einträge
 
