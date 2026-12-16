@@ -29,7 +29,7 @@ Wochenvariablen MC     ┄┄►      MC-Workouts selbst bauen  ──►       
                                         └──────────────────────────────────────────────►  App: Timer + Übungsanzeige
 ```
 
-- Seit E-053 erzeugt die App nicht aus den ATP-Variablen; der gestrichelte Pfeil steht für „ruht vorerst“ (E-060: ATP-Ziele vorerst nicht im Editor).
+- Seit E-053 erzeugt die App nicht aus den ATP-Variablen; der gestrichelte Pfeil steht für „ruht vorerst“ (Wochenziele gibt Tobi von Hand ein und sieht sie als Soll, E-083).
 - **Quelle der Wahrheit für das Workout ist der Builder.** Der Eintrag in Intervals.icu ist eine abgeleitete, lesbare Übersicht.
 - Die Uhr zeichnet die Einheit wie gewohnt auf und landet in Intervals.icu (HF, Dauer).
 
