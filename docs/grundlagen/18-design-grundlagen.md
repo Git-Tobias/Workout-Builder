@@ -158,7 +158,10 @@ Handy: Leiste unten                         PC: Leiste links
 ## Wie wir zum Design kommen
 
 1. **Tobi antwortet** auf F-97 bis F-102 (Referenzen, Stil, Farben, Navigation, Schrift). Erledigt bis auf F-98, F-100, F-101; Schriftwahl F-103.
-2. **Zwei bis drei Stilrichtungen** als klickbare Seite zum Ansehen am Handy (Farben, Schrift, Timer- und Editor-Ausschnitt). Das ist ein Entwurf zum Anschauen, kein App-Code im Repo.
+2. **Drei Stilrichtungen** (16.12.2026, Design-Canvas, nur für Tobi sichtbar): je Richtung Heute hell, Editor hell, Timer und Heute dunkel, alle mit Archivo, Blau-Violett, Mittelknopf und ohne Übungsbilder (E-092) [F-98]:
+   - **A Kraftvoll:** breite, schwere Titel; geplantes Workout als volle Akzent-Fläche; Zeit schmal und riesig auf Fast-Schwarz; Karten Radius 24.
+   - **B Ruhig:** normale Breite, Titel halbfett; Karten mit feiner Linie, Akzent nur für Hauptaktion und Fortschritt; Radius 14.
+   - **C Farbflächen:** Lavendel-Grund, Module farbig getönt (Buy-in Mint, Buy-out Gelb), Timer auf voller Blau-Violett-Fläche mit weißer Fokus-Karte; Radius 28.
 3. **Wireframes** der Kernbildschirme (Editor, Timer, Danach, Heute) in der gewählten Richtung.
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
 5. **Design-Tokens und Komponentenliste** festschreiben (dieses Dokument wird v1.0).
