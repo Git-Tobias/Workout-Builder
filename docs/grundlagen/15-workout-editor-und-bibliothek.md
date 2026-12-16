@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]; Wiederholungsschema, Übungen mehrfach, Restzeit-AMRAP [E-102]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -35,7 +35,8 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 | Rolle | Warm-up · Buy-in · Hauptteil · Buy-out · Cool-down · Pause (bestimmt Anzeige und Zählung; Warm-up/Cool-down zählen nur zur Brutto-Zeit) |
 | Timer | For Time, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause … mit allen Einstellungen, Time Cap und Presets (E-012, E-045) |
 | Wertung | was als Ergebnis zählt, mit Standard nach Timer: AMRAP → Runden + Wdh · For Time → Zeit (beim Cap: geschaffte Wdh) · EMOM/EXMOM → geschafft je Runde · Tabata/Intervalle → Wdh je Intervall (Summe, niedrigster Wert) · Last → schwerste Last · Warm-up/Buy-in → keine Wertung; änderbar (etabliert z. B. bei Wodify) [Annahme] |
-| Übungen | aus „Meine Übungen“, je Übung Dosierung (Wdh, Sekunden, Cal/m, Max Reps), Last (Arbeitsgewicht passend zur Wdh, E-070), Stufe Scaled/Rx/Rx+ (E-066), Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
+| **Schema** | optional eine Zahlenfolge für alle Übungen, z. B. 21-15-9; Runden folgen daraus, siehe [Wiederholungsschema](#wiederholungsschema-je-modul-e-102) [E-102] |
+| Übungen | aus „Meine Übungen“, **dieselbe Übung auch mehrfach** [E-102], je Eintrag Dosierung (Schema, Schema × Faktor oder eigene) (Wdh, Sekunden, Cal/m, Max Reps), Last (Arbeitsgewicht passend zur Wdh, E-070), Stufe Scaled/Rx/Rx+ (E-066), Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
 | Einschub | optional „alle X min Übung mit festen Wdh“ (E-042) |
 | Beschreibung | optional, z. B. Pacing-Tipp für dieses Modul |
 | Übergang | direkt weiter oder Übergangs-Countdown, Pause davor/danach (FA-83) |
@@ -57,6 +58,58 @@ Workout
 - Im Modulkopf: Titel, Timer, **Runden** und optional eine **Pause zwischen den Runden**. So ist z. B. „3 × (AMRAP 5 + 2:00 Pause)“ ein einziges Modul.
 - Ergebnis je Modul und je Runde (z. B. Runden + Wdh je AMRAP-Durchgang) sowie die Gesamtdauer.
 - **Keine Gruppe um mehrere Module** (kein Zirkel als eigene Ebene). Einzige Lücke: abwechselnd wiederholte Module (A, B, A, B, A, B). Das geht über Duplizieren, oder als ein Intervall-Modul mit Stationen. Fällt das im Alltag auf, kann die Gruppe später dazukommen [Annahme].
+
+### Wiederholungsschema je Modul [E-102]
+
+Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für Runde durchlaufen. Beispiel: „For Time 21-15-9“ heißt Runde 1 je Übung 21, Runde 2 je 15, Runde 3 je 9. **Die Rundenzahl ergibt sich aus dem Schema.** Ohne Schema gilt wie bisher die Dosierung je Übung und die Rundenzahl im Modulkopf.
+
+**Einheit:** Das Schema ist eine Zahlenfolge. Jede Übung liest sie in **ihrer Messart**: Wdh, Sekunden (eigener Countdown je Übung), Cal oder m. So geht „21-15-9 Cal Row und Burpees“ ebenso wie „60-45-30 s Plank“.
+
+**Je Übung im Modul (Eintrag):**
+
+| Einstellung | Bedeutung | Beispiel bei 21-15-9 |
+|---|---|---|
+| **Schema** (Standard) | folgt der Zahlenfolge | Goblet Squat 21-15-9 |
+| **Schema × Faktor** | Zahlenfolge mal Faktor (0,5 bis 10, Schritt 0,5; gerundet auf ganze Wdh bzw. 5 s) | Double Under × 2 → 42-30-18 |
+| **Eigene Dosis** | fester Wert in jeder Runde, folgt dem Schema nicht | Run 200 m je Runde |
+
+**Etablierte Schemas zur Auswahl** (alle anpassbar, eigene Folgen per Eingabe „21-15-9“):
+
+| Gruppe | Vorlagen | Typisch für |
+|---|---|---|
+| Absteigend | 21-15-9 · 15-12-9 · 12-9-6 · 9-6-3 · 27-21-15-9 · 30-20-10 · 50-40-30-20-10 · 10-9-8-…-1 · 5-4-3-2-1 | For Time (z. B. Fran, Diane) |
+| Aufsteigend | 1-2-3-…-10 · 2-4-6-… · 3-6-9-… (offen bis Zeitende) | For Time, AMRAP-Leiter |
+| Pyramide | 1-2-3-4-5-4-3-2-1 · 10-20-30-20-10 | For Time |
+| Je Fenster steigend/fallend | Start 1, +1 je Minute (Death By) · Start 2, +2 · 10-9-8-… je Minute | EMOM, EXMOM |
+| Sekunden | 60-45-30 · 40-30-20 · 20-30-40-50-60 · 45-30-15 | Intervalle (Arbeitszeit je Runde), For Time mit Halten |
+
+**Welches Schema zu welchem Format passt** (die Auswahl zeigt nur passende):
+
+| Format | Schema möglich | Wirkung |
+|---|---|---|
+| For Time / RFT | alle außer „je Fenster“ | Runden = Länge des Schemas; Wertung Zeit |
+| AMRAP | aufsteigend offen, oder eine feste Folge, die sich wiederholt | Wertung: erreichte Stufe + Wdh |
+| EMOM / EXMOM / EXOY | je Fenster steigend/fallend, feste Folge | je Fenster die nächste Zahl; Death By endet, wenn ein Fenster nicht geschafft wird |
+| Intervalle / Tabata | Sekunden-Schema als **Arbeitszeit je Runde** | Wdh bleiben Max Reps je Intervall |
+| Chipper | kein Schema | jede Übung hat ihre eigene große Zahl |
+
+**Damit entfallen zwei Timer-Arten:** „Ladder“ ist For Time oder AMRAP mit Schema, „Death By“ ist EMOM mit Schema „+1 je Minute“. Beide bleiben als **Vorlagen** mit ihrem Namen erhalten, sind aber keine eigenen Timer mehr (eine Sache, ein Weg).
+
+**Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh je Runde** (21-15-9 → Ø 15 → Light); man kann jeden Bereich direkt wählen. Eine eigene Last je Runde (schwerer werdend) folgt in Stufe 2.
+
+### Dieselbe Übung mehrfach [E-102]
+
+Eine Übung darf **mehrfach im selben Modul und im selben Workout** stehen, jeder **Eintrag** mit eigener Dosis, eigenem Arbeitsgewicht, eigenem Gerät, eigener Variante und eigenem tragbarem Zusatz (z. B. KB Swing 24 kg Heavy und KB Swing 16 kg Light; Push-up mit und ohne Weste, [14](14-ausstattung.md#gewichtsarten-e-101)).
+
+- **Unterscheidbar:** Im Editor und auf der Fokus-Karte steht das, worin sich die Einträge unterscheiden, als Chip direkt am Namen (Gewicht, „+ Weste 10 kg“, Gerät).
+- **Zählung:** Gesamtbilanz und Muster-Zahlen zählen alle Einträge einer Übung zusammen; Tempo, Ziel-RPE und Lastrundung rechnen je Eintrag.
+- **Danach:** Der Regler „zu leicht / passt / zu schwer“ gilt **je Eintrag**, damit das Steigerungsangebot das richtige Arbeitsgewicht trifft.
+
+### Module nacheinander [E-102]
+
+Module laufen von oben nach unten (E-062). Zwischen zwei Modulen wählt man den **Übergang**: direkt weiter, Pause (Dauer) oder Übergangs-Countdown. Neu: **„AMRAP in der Restzeit“**, ein etabliertes Format („21-15-9, dann AMRAP bis Minute 15“). Dafür bekommen zwei Module eine **gemeinsame Uhr** mit Cap; das AMRAP läuft dann so lange, wie vom Cap übrig ist, und wertet Runden + Wdh. Ist der erste Teil beim Cap noch nicht fertig, endet das Workout dort; gewertet wird „Cap + fehlende Wdh“, das AMRAP entfällt [Annahme, von Claude im Auftrag festgelegt].
+
+**Im Editor** steht das Schema als eigene Auswahl oben im Modul („Schema für alle Übungen 21-15-9 ▾“), jede Übung zeigt ihre echte Dosis („21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“), der Übergang steht als Auswahl zwischen den Modulen. Hervorgehobene Chips (Akzent hell) gibt es nur für das, was zwei Einträge derselben Übung unterscheidet. Entwürfe: Canvas-Reihe S-* [E-102].
 
 ### Modul-Bibliothek [Annahme]
 

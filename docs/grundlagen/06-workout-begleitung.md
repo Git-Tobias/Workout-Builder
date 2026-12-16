@@ -43,8 +43,8 @@ Tobi braucht **alle gängigen CrossFit-Timer-Formate**, jeweils mit **Time Cap**
 | **Every X for Y** (EXOY) | Intervall, Runden, Cap je Runde | ja, je Runde | alle 3:00 × 5 · alle 4:00 × 5 · alle 5:00 × 4 |
 | **Tabata** | Arbeit, Pause, Runden, Blöcke, Pause zwischen Blöcken | = Summe | 20/10 × 8 (klassisch, 4 min) · 2–4 Blöcke mit 1:00 Pause · 20/10 × 10 · 15/15 × 8 |
 | **Intervalle** | wie Tabata, plus Stationen | = Summe | 30/30 · 40/20 · 45/15 · 60/60 · 2:00/1:00 · 3:00/1:00 × 5 · 5 Stationen × 3 Runden 40/20 |
-| **Death By** | Startwiederholungen, Steigerung je Minute, Intervall | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
-| **Ladder** | Wiederholungsfolge (auf-/absteigend), Wertung For Time oder AMRAP | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
+| **Death By** (Vorlage) | EMOM mit Schema „Start 1, +1 je Minute“ [E-102] | bis nicht mehr geschafft oder Cap | Start 1, +1 je Minute · Start 2, +2 · Cap 15/20 min |
+| **Ladder** (Vorlage) | For Time oder AMRAP mit Schema [E-102] | ja | 21-15-9 · 10-9-…-1 · 1-2-3-… (AMRAP) · 50-40-30-20-10 |
 | **Pause / Rest** | Dauer | – | 1:00 · 1:30 · 2:00 · 3:00 · 5:00 |
 | **Eigene Sequenz** | beliebige Segmente aneinanderreihen (z. B. „AMRAP 12 + Tabata“; Buy-in → AMRAP → Buy-out [E-040]); optional Einschub „alle X min“ über einen Teil [E-042] | je Segment | gespeicherte eigene Vorlagen |
 
@@ -139,6 +139,10 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
+
+## Schema im Timer [E-102]
+
+Hat ein Modul ein Schema ([15](15-workout-editor-und-bibliothek.md#wiederholungsschema-je-modul-e-102)), zeigt der Timer oben die **ganze Folge mit der aktuellen Stufe hervorgehoben** (21 · **15** · 9) und auf der Fokus-Karte die Zahl dieser Runde vor dem Übungsnamen, bei Faktor schon umgerechnet („30 Double Under“). Bei selbstgesteuerten Formaten geht es per „Runde +1“ zur nächsten Stufe, bei EMOM und Intervallen automatisch. Die nächste Stufe steht in der Vorschau („Gleich: 15“).
 
 ## Dosierung je Übung im Workout [E-049]
 
