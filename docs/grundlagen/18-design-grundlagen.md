@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
+_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -56,9 +56,9 @@ Handy: Leiste unten                         PC: Leiste links
 | Bereich | Inhalt | Wichtigste Aktion |
 |---|---|---|
 | **Heute** | Heute geplantes Workout, Wochenstand je Muster (Soll/Ist, zuletzt vor X Tagen, E-083) mit ATP-Wochenname; ein Tipp auf den Wochenblock öffnet die Woche im Kalender [E-096], zuletzt gemachte Workouts | **Starten** |
-| **Bibliothek** [Annahme, F-109] | Ein Ort mit Umschalter **Workouts \| Übungen** (merkt sich die letzte Wahl), gleiche Suche, Filter-Chips und Sortierung in beiden. Workouts: Detail mit Verlauf und Bestergebnis. Übungen: Meine Übungen als Standard-Filter, „Alle“ für die große Bibliothek; Steckbrief mit „Zuletzt in Workout am Datum“, Verlauf, 1RM und vier Arbeitsgewichten | **Neu** (Workout bzw. Übung) / Bearbeiten / Kopieren / Planen |
+| **Bibliothek** [E-098] | Ein Ort mit Umschalter **Workouts \| Übungen** (merkt sich die letzte Wahl), gleiche Suche, Filter-Chips und Sortierung in beiden. Workouts: Detail mit Verlauf und Bestergebnis. Übungen: Meine Übungen als Standard-Filter, „Alle“ für die große Bibliothek; Steckbrief mit „Zuletzt in Workout am Datum“, Verlauf, 1RM und vier Arbeitsgewichten | **Neu** (Workout bzw. Übung) / Bearbeiten / Kopieren / Planen |
 | **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen-Modus [E-095]; Wochenziele eingeben (Vorwoche kopieren) | Planen / Wochenziele eintragen |
-| **Profil** [Annahme, F-109] | Einrichtung und Einstellungen an einem Ort: Wochenziele, Orte und Ausstattung, Timer-Standards, Klänge, Bildschirm an, Darstellung, Kalender-Startansicht, Übungsbilder, Sync, Export. Ersetzt das Zahnrad auf Heute | – |
+| **Profil** [E-098] | Einrichtung und Einstellungen an einem Ort: Wochenziele, Orte und Ausstattung, Timer-Standards, Klänge, Bildschirm an, Darstellung, Kalender-Startansicht, Übungsbilder, Sync, Export. Ersetzt das Zahnrad auf Heute | – |
 
 **Editor und Timer sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
