@@ -1,5 +1,5 @@
 <script lang="ts">
-import { resolveDose } from '../core/timer/dose';
+import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { formatClock } from '../core/timer/format';
 import { doseLabel, formatLabel, moduleHeading, T } from '../i18n/de';
 import Results from './Results.svelte';
@@ -23,7 +23,13 @@ const isWork = $derived(seg?.kind === 'work');
 const focusIndex = $derived(v.focusIndex);
 const totalRounds = $derived(v.totalRounds);
 const amrapRounds = $derived(v.amrapRounds);
-const canFocus = $derived(isWork && kind !== 'intervals' && (module?.entries.length ?? 0) >= 2);
+const phase = $derived(v.phase);
+// Nur über Zeit: der Timer wählt die Übungen selbst (Tobis Test 16.12.).
+const timeDriven = $derived(module ? isTimeDriven(module) : false);
+const canFocus = $derived(isWork && phase === 'work' && !timeDriven && (module?.entries.length ?? 0) >= 2);
+// Haltezeit der Übung im Fokus: Ladebalken und Restsekunden.
+const holdProgress = $derived(v.hold ? Math.min(1, v.hold.elapsedMs / v.hold.durationMs) : undefined);
+const holdLeft = $derived(v.hold ? `${Math.max(0, Math.ceil((v.hold.durationMs - v.hold.elapsedMs) / 1000))} s` : undefined);
 // Nach der letzten Intervall-Pause folgt keine Runde mehr.
 const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
@@ -47,12 +53,12 @@ const rows = $derived.by(() => {
   if (kind === 'intervals') {
     const n = module.entries.length;
     const e = module.entries[(showRound - 1) % n];
-    return e ? [{ entry: e, dose: doseLabel(resolveDose(e, module, showRound)), focus: true }] : [];
+    return e ? [{ entry: e, dose: doseLabel(resolveDose(e, module, showRound)), focus: isWork }] : [];
   }
   return module.entries.map((entry, i) => ({
     entry,
     dose: doseLabel(resolveDose(entry, module, showRound)),
-    focus: isWork && i === focusIndex,
+    focus: isWork && phase === 'work' && i === focusIndex,
   }));
 });
 
@@ -69,6 +75,8 @@ const statusLine = $derived.by(() => {
   if (seg.kind === 'between') return `${T.next}: ${moduleHeading(module)}`;
   if (seg.kind === 'rest')
     return totalRounds && !lastRest ? `${T.rest} · ${T.next}: ${T.round} ${showRound} ${T.of} ${totalRounds}` : T.rest;
+  if (phase === 'rest')
+    return totalRounds && seg.round < totalRounds ? `${T.rest} · ${T.next}: ${T.round} ${seg.round + 1} ${T.of} ${totalRounds}` : T.rest;
   if (kind === 'amrap' || kind === 'amrapUntilCap') return `${T.round} ${amrapRounds + 1}`;
   const parts = totalRounds ? [`${T.round} ${seg.round} ${T.of} ${totalRounds}`] : [];
   if (capLeft) parts.push(`${T.capLeft} ${capLeft}`);
@@ -78,12 +86,14 @@ const statusLine = $derived.by(() => {
 const main = $derived.by((): { label: string; run: () => void; disabled?: boolean } => {
   if (paused) return { label: T.continue, run: () => ctl.act('resume') };
   if (seg?.kind !== 'work') return { label: T.continue, run: () => ctl.act('skip') };
+  if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };
   if (kind === 'forTime') {
     const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
     return { label: nextVal ? `${T.roundDone} → ${nextVal}` : T.roundDone, run: () => ctl.act('round') };
   }
   if (kind === 'amrap' || kind === 'amrapUntilCap') return { label: T.roundPlus, run: () => ctl.act('round') };
-  return { label: T.focusNext, run: () => ctl.act('focus'), disabled: !canFocus };
+  // EMOM/EXMOM: Runde fertig → der Rest des Fensters ist Pause (E-039).
+  return { label: T.roundDone, run: () => ctl.act('round'), disabled: phase === 'rest' };
 });
 
 function togglePause() {
@@ -112,7 +122,7 @@ function onkey(e: KeyboardEvent) {
 {#if v.status === 'done'}
   <Results workout={ctl.workout} view={v} {onexit} />
 {:else}
-  <main class="timer" class:paused>
+  <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">
       <span class="heading">{module ? moduleHeading(module) : ''}</span>
       <span class="meta">{meta}</span>
@@ -137,18 +147,25 @@ function onkey(e: KeyboardEvent) {
     {/if}
 
     <section class="clock" aria-label="Uhr">
-      <div class="big" class:small={!isWork}>{clock}</div>
+      <div class="big">{clock}</div>
       <div class="status" aria-live="polite">{paused ? T.paused : statusLine}</div>
     </section>
 
     {#if rows.length}
       <ol class="round" aria-label="Übungen dieser Runde">
         {#each rows as r (r.entry.id)}
+          {@const timed = r.focus && holdProgress !== undefined}
           <li class:focus={r.focus}>
+            {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
             <button class="rowbtn" onclick={() => ctl.act('focus')} disabled={!canFocus}>
-              <span class="dose">{r.dose}</span>
+              <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name">{r.entry.name}</span>
-              {#if r.entry.load}<span class="load">{r.entry.load}</span>{/if}
+              {#if r.entry.load}
+                <span class="load">
+                  {#if r.entry.load.kg !== undefined}<b>{r.entry.load.kg} kg</b>{/if}
+                  {#if r.entry.load.note}<span>{r.entry.load.note}</span>{/if}
+                </span>
+              {/if}
             </button>
             {#if r.focus && r.entry.cue}<p class="cue">{r.entry.cue}</p>{/if}
           </li>
@@ -166,7 +183,11 @@ function onkey(e: KeyboardEvent) {
           >
         {/if}
       </button>
-      <button class="main" onclick={main.run} disabled={main.disabled}>{main.label}</button>
+      {#if timeDriven && isWork && !paused}
+        <p class="main auto">{T.auto}</p>
+      {:else}
+        <button class="main" onclick={main.run} disabled={main.disabled}>{main.label}</button>
+      {/if}
     </footer>
 
     {#if menuOpen}
@@ -184,6 +205,10 @@ function onkey(e: KeyboardEvent) {
   .timer {
     min-height: 100dvh;
     background: var(--t-bg);
+    /* Arbeit und Pause sanft überblenden, von Weitem gut zu unterscheiden. */
+    transition:
+      background-color 0.5s ease,
+      color 0.5s ease;
     color: var(--t-fg);
     padding: 12px 20px calc(110px + env(safe-area-inset-bottom));
     display: flex;
@@ -254,9 +279,6 @@ function onkey(e: KeyboardEvent) {
     font-stretch: 75%;
     letter-spacing: -2px;
   }
-  .big.small {
-    font-size: 120px;
-  }
   .status {
     margin-top: 10px;
     font-size: 16px;
@@ -264,25 +286,65 @@ function onkey(e: KeyboardEvent) {
     color: var(--t-fg2);
     min-height: 1.3em;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .timer,
+    .bar {
+      transition: none;
+    }
+  }
+  .timer.rest {
+    --t-bg: var(--t-rest-bg);
+    --t-fg: #ffffff;
+    --t-fg2: var(--t-rest-fg2);
+    --t-b2: rgba(255, 255, 255, 0.14);
+    --t-main: var(--t-rest-main);
+    --t-main-fg: var(--t-rest-main-fg);
+  }
   .paused .big {
     opacity: 0.55;
   }
   .round {
     list-style: none;
     margin: 0;
-    padding: 8px 16px;
+    /* Gleicher Abstand rundum, damit der Fokus-Rahmen konzentrisch zur Karte sitzt (Radius 24 − 6). */
+    padding: 6px;
     background: var(--t-card);
     color: var(--t-card-fg);
     border-radius: 24px;
   }
-  .round li + li {
-    border-top: 1px solid var(--line);
+  .round li {
+    position: relative;
+    padding: 0 10px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  /* Trennlinie eingerückt statt als Rahmen, damit sie an den runden Ecken nicht abknickt. */
+  .round li + li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 1px;
+    background: var(--line);
+  }
+  .round li.focus::before,
+  .round li.focus + li::before {
+    display: none;
   }
   .round li.focus {
     background: var(--t-hl);
-    margin: 0 -12px;
-    padding: 0 12px;
-    border-radius: 14px;
+  }
+  .bar {
+    position: absolute;
+    inset: 0;
+    background: var(--t-bar);
+    transform-origin: left;
+    transition: transform 0.1s linear;
+  }
+  .rowbtn,
+  .cue {
+    position: relative;
   }
   .rowbtn {
     width: 100%;
@@ -310,8 +372,18 @@ function onkey(e: KeyboardEvent) {
     font-weight: 800;
   }
   .load {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 13px;
+    line-height: 1.2;
     color: var(--t-card-fg2);
+  }
+  .load b {
+    font-size: 18px;
+    font-weight: 900;
+    font-stretch: 75%;
+    color: var(--t-card-fg);
   }
   .cue {
     margin: 0 0 10px 76px;
@@ -345,6 +417,16 @@ function onkey(e: KeyboardEvent) {
     color: var(--t-main-fg);
     font-size: 18px;
     font-weight: 900;
+  }
+  .main.auto {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 2px solid var(--t-b2);
+    color: var(--t-fg2);
+    font-size: 16px;
+    font-weight: 800;
   }
   .main:disabled {
     opacity: 0.4;

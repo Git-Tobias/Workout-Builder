@@ -95,7 +95,7 @@ Priorität von oben nach unten (Lesbarkeit aus 2–3 m, auf großem Bildschirm 3
 6. Fortschrittsbalken für Segment und gesamtes Workout.
 7. Bei einseitigen Übungen: **Seite** („LINKS“ / „RECHTS“) [E-028].
 
-Farbcodierung [Annahme]: Arbeit / Pause / Countdown in klar unterscheidbaren Farben, auch für Farbsehschwäche geeignet (zusätzlich Text/Form, nicht nur Farbe).
+**Arbeit und Pause von Weitem erkennbar [E-122]:** Die ganze Timer-Fläche wechselt die Farbe. Arbeit = Akzent-Fläche, Pause, Vorlauf und Übergang = dunkle Fläche; der Wechsel blendet weich über (0,5 s). Die Statuszeile sagt es zusätzlich in Worten („Pause · Gleich: Runde 2 von 4“), Farbe ist nie allein. Die Zeit bleibt dabei immer gleich groß. Im EMOM/EXMOM macht „Runde fertig“ den Rest des Fensters zur Pause (E-039).
 
 ### Übung im Fokus bei zeitgesteuerten Modulen [E-054]
 
@@ -122,6 +122,15 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 - Der Wechsel bekommt den Klang „neue Übung/Runde“ aus dem Klangschema (E-051) und optional eine Ansage des Übungsnamens (FA-82).
 
 **Selbstgesteuerte Module (AMRAP, For Time, Chipper, Runde im EXMOM-Fenster) [E-055]:** Hier weiß die App nicht, wann eine Übung fertig ist. Deshalb: Die ganze Runde bleibt sichtbar, die erste Übung ist markiert; per Tippen bzw. Taste springt der Fokus **freiwillig** zur nächsten Übung (wie das Rundenzählen, E-043). Ein automatischer Wechsel nach geschätzter Zeit je Übung wäre ungenau und würde eher stören; er ist deshalb nicht vorgesehen.
+
+### Haltezeiten und Zeit-Übungen [E-122]
+
+Übungen mit einer festen Zeit (Plank 30 s, Wall Sit, Stationen in Intervallen) zeigen im Fokus einen **Ladebalken**, der sich von links nach rechts füllt; statt der Dosis stehen die **Restsekunden**. Ein **Signalton** markiert Beginn und Ende der Haltezeit.
+
+- **Modul mit Wdh-Übungen:** Man wählt die Zeit-Übung selbst aus (Tippen bzw. Pfeil runter); mit dem Auswählen startet ihre Zeit.
+- **Modul nur mit Zeit-Übungen oder Intervalle:** Der Timer wählt die Übungen selbst nacheinander aus. For Time schließt die Runde ab, wenn die letzte Übung durch ist; im EMOM ist der Rest des Fensters Pause; ein AMRAP beginnt von vorn und zählt die Runden selbst.
+
+Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist hier genau, weil die Zeiten feststehen.
 
 ## Interaktion
 
@@ -198,6 +207,7 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 | Übergang zwischen Teilen (Buy-in → AMRAP → Buy-out, E-040) | Akkord aus drei steigenden Tönen | „neuer Abschnitt“ |
 | Time Cap erreicht | tiefer Buzzer | Abbruch, klar anders als „fertig“ |
 | **Workout-Ende** (fertig) | langer Buzzer + kurze Fanfare | Abschluss |
+| Haltezeit beginnt / ist um [E-122] | ein heller Ton / zwei fallende kurze Töne | gleiche Logik wie Runde, aber kürzer |
 | Tippen (Runde gezählt), Pause/Fortsetzen | leiser Klick + Vibration | Rückmeldung, stört nicht |
 
 **Gestaltungsregeln [Annahme]:**

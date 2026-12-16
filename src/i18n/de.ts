@@ -47,7 +47,7 @@ export const T = {
   continue: 'Weiter',
   roundDone: 'Runde fertig',
   roundPlus: 'Runde +1',
-  focusNext: 'Nächste Übung',
+  auto: 'Läuft automatisch',
   endModule: 'Modul beenden',
   finish: 'Workout beenden',
   done: 'Geschafft',

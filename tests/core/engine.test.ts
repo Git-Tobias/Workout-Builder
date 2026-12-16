@@ -17,7 +17,13 @@ function sample(id: string): Workout {
 }
 
 function run(workout: Workout, events: TimerEvent[], now: number, prepMs = 0) {
-  return replay(workout, buildPlan(workout, prepMs), events, now);
+  // Wie im echten Ablauf: nur Ereignisse, die bis `now` passiert sind.
+  return replay(
+    workout,
+    buildPlan(workout, prepMs),
+    events.filter((e) => e.at <= now),
+    now,
+  );
 }
 
 const at = (ms: number) => T0 + ms;
@@ -158,16 +164,16 @@ describe('EMOM/EXMOM und Steuerung', () => {
     expect(v.segment?.round).toBe(2);
     expect(v.focusIndex).toBe(0);
   });
-  it('ignoriert „Runde“ bei zeitgesteuerten Fenstern', () => {
-    const v = run(
-      w,
-      [
-        { type: 'start', at: at(0) },
-        { type: 'round', at: at(10 * S) },
-      ],
-      at(20 * S),
-    );
+  it('macht den Rest des Fensters nach „Runde fertig“ zur Pause (E-039)', () => {
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'round', at: at(100 * S) },
+    ];
+    expect(run(w, events, at(90 * S)).phase).toBe('work');
+    const v = run(w, events, at(120 * S));
     expect(v.segment?.round).toBe(1);
+    expect(v.phase).toBe('rest');
+    expect(run(w, events, at(3 * MIN + 1)).phase).toBe('work');
   });
   it('beendet vorzeitig mit Finish (E-043)', () => {
     const v = run(
@@ -263,5 +269,53 @@ describe('Fehlkonfigurationen', () => {
   it('lehnt AMRAP in der Restzeit ohne For Time mit Cap davor ab', () => {
     const w: Workout = { id: 'w', name: 'W', modules: [mod('ft', { kind: 'forTime', rounds: 1 }), mod('rest', { kind: 'amrapUntilCap' })] };
     expect(() => buildPlan(w, 0)).toThrow(/Cap/);
+  });
+});
+
+describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
+  it('startet die Haltezeit beim Auswählen, wenn Wdh-Übungen im Modul sind', () => {
+    const w = sample('sample-e3mom-pull-core');
+    const events: TimerEvent[] = [{ type: 'start', at: at(0) }, ...[10, 20, 30].map((s) => ({ type: 'focus', at: at(s * S) }) as const)];
+    expect(run(w, events, at(25 * S)).hold).toBeUndefined();
+    const v = run(w, events, at(45 * S));
+    expect(v.focusIndex).toBe(3);
+    expect(v.hold).toMatchObject({ durationMs: 30 * S, elapsedMs: 15 * S, source: 'entry' });
+  });
+
+  it('wählt bei reinen Zeit-Übungen selbst weiter und macht danach Pause', () => {
+    const w = sample('sample-e2mom-core-hold');
+    const v = (s: number) => run(w, [{ type: 'start', at: at(0) }], at(s * S));
+    expect(v(10)).toMatchObject({ focusIndex: 0, phase: 'work', hold: { elapsedMs: 10 * S, durationMs: 40 * S } });
+    expect(v(50)).toMatchObject({ focusIndex: 1, hold: { elapsedMs: 10 * S } });
+    expect(v(75)).toMatchObject({ focusIndex: 2, phase: 'work' });
+    expect(v(105)).toMatchObject({ focusIndex: 2, phase: 'rest' });
+    expect(v(125)).toMatchObject({ focusIndex: 0, phase: 'work', segment: { round: 2 } });
+  });
+
+  it('piept zu Beginn und Ende jeder Haltezeit, ohne doppelt zum Rundenstart', () => {
+    const w = sample('sample-e2mom-core-hold');
+    const plan = buildPlan(w, 0);
+    const v = (ms: number) => replay(w, plan, [{ type: 'start', at: at(0) }], at(ms));
+    expect(cuesBetween(v(39_950), v(40_000))).toEqual(['holdStart']);
+    expect(cuesBetween(v(99_950), v(100_000))).toEqual(['holdEnd']);
+    expect(cuesBetween(v(119_950), v(120_000))).toEqual(['go']);
+  });
+
+  it('schließt For Time nur mit Zeit-Übungen selbst ab und zählt AMRAP-Runden', () => {
+    const hold = (id: string, sec: number) => ({ id, name: id, measure: 'seconds', dose: { mode: 'fixed', value: sec } }) as const;
+    const base = { role: 'main', title: 'x', transition: { kind: 'direct' }, entries: [hold('a', 20), hold('b', 10)] } as const;
+    const ft: Workout = { id: 'f', name: 'F', modules: [{ ...base, id: 'm', format: { kind: 'forTime', rounds: 2 } }] };
+    const done = run(ft, [{ type: 'start', at: at(0) }], at(61 * S));
+    expect(done.status).toBe('done');
+    expect(done.results[0]?.splitsMs).toEqual([30 * S, 60 * S]);
+    const am: Workout = { id: 'a', name: 'A', modules: [{ ...base, id: 'm', format: { kind: 'amrap', durationSec: 100 } }] };
+    expect(run(am, [{ type: 'start', at: at(0) }], at(70 * S))).toMatchObject({ amrapRounds: 2, focusIndex: 0 });
+    expect(run(am, [{ type: 'start', at: at(0) }], at(101 * S)).results[0]?.rounds).toBe(3);
+  });
+
+  it('zeigt bei Intervallen den Arbeitsabschnitt als Haltezeit', () => {
+    const v = run(sample('sample-kb-hinge-push'), [{ type: 'start', at: at(0) }], at(5 * S));
+    expect(v.hold).toMatchObject({ durationMs: 20 * S, elapsedMs: 5 * S, source: 'segment' });
+    expect(run(sample('sample-kb-hinge-push'), [{ type: 'start', at: at(0) }], at(25 * S)).phase).toBe('rest');
   });
 });

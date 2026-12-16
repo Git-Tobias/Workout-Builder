@@ -9,6 +9,11 @@ const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
     { f: 660, at: 0, dur: 0.15 },
     { f: 660, at: 0.22, dur: 0.15 },
   ],
+  holdStart: [{ f: 1100, at: 0, dur: 0.25 }],
+  holdEnd: [
+    { f: 1100, at: 0, dur: 0.12 },
+    { f: 880, at: 0.16, dur: 0.3 },
+  ],
   done: [
     { f: 880, at: 0, dur: 0.18 },
     { f: 1100, at: 0.22, dur: 0.18 },
