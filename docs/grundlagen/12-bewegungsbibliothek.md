@@ -27,7 +27,7 @@ Beispiel durchgehend: **KB Swing**.
 | Bewegungsstandard (Rx) | Hüfte und Knie voll gestreckt, KB auf Augenhöhe | Anzeige im Timer, Briefing | – |
 | Leichter / schwerer (verknüpfte Übungen) | leichter: KB Deadlift · schwerer: American KB Swing | Scaling und Ersetzen | – |
 | Beschreibung, Videolink | kurzer Text, Link | Bibliothek, Briefing (FA-35) | – |
-| Bild: Quelle | Figur (Standard) oder eigenes Bild | welches Bild die App zeigt [E-091] | – |
+| Bild: Quelle | keins (Standard), Figur oder eigenes Bild | ob und welches Bild die App zeigt [E-091, E-092] | – |
 | Bild: Posen der Figur | Start- und Endpose als Gelenkwinkel, bei komplexen Übungen 3–5 Posen, eine Schlüsselpose fürs Standbild | Standbild und Bewegung in Bibliothek, Editor und Fokus-Karte ([19](19-uebungsbilder.md)) | – |
 | Bild: eigenes Bild | PNG/WebP, transparent, 1 : 1, im privaten Daten-Repo | ersetzt die Figur, wenn gewählt ([19](19-uebungsbilder.md#vorgaben-für-eigene-bilder)) | – |
 | **Dauerhafter Hinweis** (kurz, optional) | „Hüfte explosiv strecken, Rücken neutral“ | wird im Workout immer klein bei der Übung angezeigt [E-049] | – |

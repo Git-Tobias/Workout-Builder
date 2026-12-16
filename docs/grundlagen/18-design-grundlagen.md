@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: eigene Figur plus wahlweise eigenes Bild (E-091, Regeln in [19](19-uebungsbilder.md)). Offen: Stimmung [F-98], Figur-Details [F-105 bis F-107]._
+_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Offen: Stimmung [F-98], Figur-Details [F-105 bis F-107]._
 
 ## Wozu dieses Dokument
 
@@ -143,6 +143,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Größen | Tipp-Ziele ≥ 48 × 48 px; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Raster | 4-px-Raster für Abstände; wenige feste Stufen |
 | Symbole | Eine Symbol-Familie, immer mit Beschriftung bei Hauptaktionen |
+| Bilder | **Zusatz, nie Voraussetzung** [E-092]: jeder Bildschirm ist ohne Übungsbild vollständig und ausgewogen; Entwürfe werden zuerst ohne Bild gebaut |
 | Bewegung | sparsam und kurz; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
 
@@ -216,7 +217,7 @@ Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Z
 
 **Versuch (16.12.2026):** KB Swing, Push-up und Goblet Squat als animierte SVG mit einer gemeinsamen Figur, Start- und Endpose als Gelenkwinkel, im Design-Canvas neben dem Schriftvergleich. Ergebnis: Bewegung ist klar erkennbar, Dateien sind winzig, hell und dunkel funktionieren mit derselben Figur; Feinschliff fehlt noch.
 
-**Entschieden [E-091]:** eigene Figur als Standard, je Übung wahlweise ein eigenes Bild mit transparentem Hintergrund. Regeln für die Figur und Vorgaben für eigene Bilder: [19](19-uebungsbilder.md).
+**Entschieden [E-091, E-092]:** **Standard ist die Übung ohne Bild**, darauf liegt der Hauptfokus. Optional je Übung eine eigene Figur (mit Claude erstellt) oder ein eigenes Bild mit transparentem Hintergrund. Regeln für die Figur und Vorgaben für eigene Bilder: [19](19-uebungsbilder.md).
 
 ## Kritik (ehrlich)
 
