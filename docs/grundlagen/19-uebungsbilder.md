@@ -1,20 +1,27 @@
 # 19 – Übungsbilder: Figur und eigene Bilder
 
-_Status: Entwurf v0.1 [E-091]. Entschieden ist der Weg: eine eigene Figur für alle Übungen, je Übung wahlweise ein eigenes Bild. Die Regeln unten sind [Annahme], bis Tobi F-105 bis F-107 beantwortet hat. Danach gelten sie fest, und jede neue Figur-Pose und jedes eigene Bild wird daran gemessen._
+_Status: Entwurf v0.2 [E-091, E-092]. Entschieden: **Standard ist die Übung ohne Bild**, darauf liegt der Hauptfokus des Designs. Optional gibt es je Übung eine eigene Figur oder ein eigenes Bild. Die Regeln unten sind [Annahme], bis Tobi F-105 bis F-107 beantwortet hat. Danach gelten sie fest, und jede neue Figur-Pose und jedes eigene Bild wird daran gemessen._
 
 ## Wozu Übungsbilder
 
-Ein Blick aufs Bild zeigt, **was zu tun ist**: in der Bibliothek beim Auswählen, im Editor beim Bauen und auf der Fokus-Karte im Timer. Das Bild ersetzt keine Beschreibung und ist nie die einzige Information (Name steht immer dabei).
+Ein Bild ist eine **optionale Hilfe**: Ein Blick zeigt, was zu tun ist, in der Bibliothek, im Editor und auf der Fokus-Karte im Timer. Es ersetzt keine Beschreibung und ist nie die einzige Information (Name steht immer dabei).
 
-## Zwei Bildquellen je Übung [E-091]
+## Standard: ohne Bild [E-092]
+
+- Jede Übung ist **ohne Bild vollständig** nutzbar, und jeder Bildschirm ist ohne Bild fertig gestaltet und ausgewogen. Das ist der Hauptfokus des Designs.
+- Ohne Bild gibt es **keinen Platzhalter**, keine leere Fläche und kein Ersatzbild. Name, Dosierung, Last, Muster-Plakette und Hinweis tragen die Gestaltung allein (Typografie, Abstände, Chips).
+- Hat eine Übung ein Bild und ist es eingeschaltet, kommt es **dazu**: als kleines Vorschaubild in Listen, größer im Steckbrief und auf der Fokus-Karte. Die übrige Anordnung bleibt gleich, nichts springt.
+- In den Einstellungen lassen sich Bilder zusätzlich **ganz ausblenden** (z. B. im Timer) [Annahme].
+
+## Bildquellen je Übung [E-091, E-092]
 
 | Quelle | Was | Standard |
 |---|---|---|
-| **Figur** | Die app-eigene Figur, gezeichnet aus den Posen der Übung (Daten im Steckbrief, [12](12-bewegungsbibliothek.md)). Standbild und Bewegung, Farben folgen dem Theme | ja |
+| **Kein Bild** | Übung nur mit Text, Chips und Muster-Plakette | **ja** |
+| **Figur** | Die app-eigene Figur, gezeichnet aus den Posen der Übung (Daten im Steckbrief, [12](12-bewegungsbibliothek.md)), mit Claude erstellt. Standbild und Bewegung, Farben folgen dem Theme | nein |
 | **Eigenes Bild** | Ein Bild, das Tobi selbst hinzufügt (eigenes Foto, gekauftes Bild, Zeichnung), mit transparentem Hintergrund | nein |
 
-- **Einstellung je Übung:** „Bild: Figur / eigenes Bild“. Lädt man ein eigenes Bild hoch, fragt die App einmal, ob es ab jetzt verwendet werden soll.
-- Gibt es weder Posen noch eigenes Bild, zeigt die Übung ihre **Muster-Plakette** (z. B. „Hinge“).
+- **Einstellung je Übung:** „Bild: keins / Figur / eigenes Bild“, Standard „keins“. Wählbar ist nur, was vorhanden ist. Lädt man ein eigenes Bild hoch oder legt eine Figur an, fragt die App einmal, ob es ab jetzt gezeigt werden soll.
 - **Varianten erben** das Bild der Basisübung (E-047), bis sie ein eigenes haben.
 
 ## Feste Regeln für die Figur
@@ -84,7 +91,8 @@ Alle Farben der Figur sind **Design-Tokens** (18): Haut, Shirt, Shirt-fern, Hose
 
 ## Kritik (ehrlich)
 
-- **Eine Figur für sehr viele Übungen ist Fleißarbeit.** Zwei Posen je Übung sind schnell, aber Hände, Griffe und Geräte sauber hinzubekommen kostet Zeit. Vorschlag: zuerst nur „Meine Übungen“ bebildern, nicht die ganze Bibliothek.
+- **Ohne Bild ist die strengere Prüfung fürs Design.** Ein Bild überdeckt schwache Typografie leicht. Deshalb werden alle Entwürfe zuerst ohne Bild gebaut und geprüft, Bilder erst danach eingesetzt.
+- **Eine Figur für sehr viele Übungen ist Fleißarbeit.** Zwei Posen je Übung sind schnell, aber Hände, Griffe und Geräte sauber hinzubekommen kostet Zeit. Weil Bilder optional sind, entstehen Figuren nur dort, wo Tobi eine haben will.
 - **Die Seitenansicht zeigt nicht alles.** Breite des Stands, Griffweite oder Rotationen sind von der Seite kaum zu sehen. Dafür sind Hinweis und Bewegungsstandard da.
 - **Eigene Bilder brechen leicht den Stil.** Darum die Vorgaben zu Blickrichtung, Boden und Rand; ganz einheitlich wird es trotzdem nicht.
 
@@ -92,6 +100,6 @@ Alle Farben der Figur sind **Design-Tokens** (18): Haut, Shirt, Shirt-fern, Hose
 
 - **F-105** Hintergrund der Figur: A bunt (Mint + Gelb), B Ton in Ton Blau-Violett (Empfehlung) oder C ruhig?
 - **F-106** Aussehen der Figur: 1 neutral ohne Haare und Gesicht (Empfehlung), 2 mit Haaren, 3 mit Haaren und einstellbarem Hautton?
-- **F-107** Wann: Figur im MVP (Meilenstein 2, Posen für Meine Übungen), eigenes Bild in Stufe 2 (Empfehlung)?
+- **F-107** Wann: Da Bilder optional sind, kommen **Figur und eigenes Bild in Stufe 2** und das MVP bleibt ohne Bilder (Empfehlung)?
 
 Varianten zum Ansehen: Design-Canvas „Workout Builder – Design-Entwürfe“, Tafel „Figur: Varianten“ (nur für Tobi sichtbar, außerhalb des Repos).
