@@ -1,0 +1,115 @@
+<script lang="ts">
+import type { TimerView } from '../core/timer/engine';
+import { formatClock } from '../core/timer/format';
+import type { Workout } from '../core/timer/model';
+import { moduleHeading, T } from '../i18n/de';
+
+interface Props {
+  workout: Workout;
+  view: TimerView;
+  onexit: () => void;
+}
+let { workout, view, onexit }: Props = $props();
+
+const time = (ms: number) => formatClock(ms, false);
+</script>
+
+<main class="results">
+  <h1>{T.done}</h1>
+  <p class="sub">{workout.name} · Brutto {time(view.activeMs)}</p>
+  <ul>
+    {#each view.results as r (r.moduleIndex)}
+      {@const m = workout.modules[r.moduleIndex]}
+      {#if m}
+        <li class="card">
+          <h2>{moduleHeading(m)}</h2>
+          {#if m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap'}
+            <p class="value">{r.rounds} {T.rounds}</p>
+          {:else}
+            <p class="value">{time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{/if}</p>
+          {/if}
+          {#if r.splitsMs.length > 1}
+            <p class="splits">
+              {#each r.splitsMs as s, i (i)}<span>{time(s - (r.splitsMs[i - 1] ?? 0))}</span>{/each}
+            </p>
+          {/if}
+        </li>
+      {/if}
+    {/each}
+  </ul>
+  <p class="hint">Ergebnis eintragen und bewerten kommt mit Meilenstein 3.</p>
+  <button class="pill" onclick={onexit}>{T.back}</button>
+</main>
+
+<style>
+  .results {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+  }
+  .sub,
+  .hint {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--surf);
+    border-radius: 24px;
+    padding: 16px;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .value {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 800;
+    font-stretch: 75%;
+  }
+  .note {
+    font-size: 16px;
+    color: var(--ink2);
+  }
+  .splits {
+    margin: 8px 0 0;
+    display: flex;
+    gap: 8px;
+  }
+  .splits span {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    border-radius: 14px;
+    background: var(--chip);
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .pill {
+    min-height: 56px;
+    border-radius: 999px;
+    background: var(--acc);
+    color: var(--on-acc);
+    font-size: 16px;
+    font-weight: 800;
+  }
+</style>

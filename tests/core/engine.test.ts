@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest';
+import { cuesBetween } from '../../src/core/timer/cues';
+import { resolveDose } from '../../src/core/timer/dose';
+import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
+import { formatClock } from '../../src/core/timer/format';
+import type { Module, Workout } from '../../src/core/timer/model';
+import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+
+const S = 1000;
+const MIN = 60 * S;
+const T0 = 1_700_000_000_000; // beliebiger Epoch-Bezug
+
+function sample(id: string): Workout {
+  const w = SAMPLE_WORKOUTS.find((x) => x.id === id);
+  if (!w) throw new Error(`Beispiel fehlt: ${id}`);
+  return w;
+}
+
+function run(workout: Workout, events: TimerEvent[], now: number, prepMs = 0) {
+  return replay(workout, buildPlan(workout, prepMs), events, now);
+}
+
+const at = (ms: number) => T0 + ms;
+
+describe('Dosis mit Schema (E-102)', () => {
+  const m = sample('sample-21-15-9-finisher').modules[0] as Module;
+  it('liest das Schema je Runde, mit Faktor und fester Dosis', () => {
+    const [squat, , du, run200] = m.entries;
+    if (!squat || !du || !run200) throw new Error('Einträge fehlen');
+    expect([1, 2, 3].map((r) => resolveDose(squat, m, r).value)).toEqual([21, 15, 9]);
+    expect([1, 2, 3].map((r) => resolveDose(du, m, r).value)).toEqual([42, 30, 18]);
+    expect(resolveDose(run200, m, 2)).toEqual({ value: 200, measure: 'meters' });
+  });
+  it('rundet Faktoren auf ganze Wdh und Sekunden auf 5 s', () => {
+    const mod: Module = { ...m, schema: [21, 15, 9] };
+    const reps = { id: 'x', name: 'X', measure: 'reps', dose: { mode: 'schema', factor: 1.5 } } as const;
+    const secs = { id: 'y', name: 'Y', measure: 'seconds', dose: { mode: 'schema', factor: 1.5 } } as const;
+    expect(resolveDose(reps, mod, 1).value).toBe(32);
+    expect(resolveDose(secs, mod, 3).value).toBe(15);
+  });
+});
+
+describe('Uhr ohne Abdrift', () => {
+  it('rechnet die Zeit aus der Uhr, nicht aus Ticks', () => {
+    const w = sample('sample-kb-hinge-push');
+    const v = run(w, [{ type: 'start', at: at(0) }], at(10 * MIN + 7));
+    expect(v.activeMs).toBe(10 * MIN + 7);
+  });
+  it('zählt Pausen nicht als Arbeitszeit (E-043)', () => {
+    const w = sample('sample-kb-hinge-push');
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'pause', at: at(10 * S) },
+      { type: 'resume', at: at(70 * S) },
+    ];
+    const v = run(w, events, at(75 * S));
+    expect(v.activeMs).toBe(15 * S);
+    expect(v.status).toBe('running');
+  });
+});
+
+describe('Tabata, Übergang, AMRAP, Buy-out', () => {
+  const w = sample('sample-kb-hinge-push');
+  it('führt Vorlauf, Arbeit und Pause mit Countdown', () => {
+    const plan = buildPlan(w, 10 * S);
+    const v1 = replay(w, plan, [{ type: 'start', at: at(0) }], at(4 * S));
+    expect(v1.segment?.kind).toBe('prep');
+    expect(formatClock(v1.clockMs, v1.countsDown)).toBe('0:06');
+    const v2 = replay(w, plan, [{ type: 'start', at: at(0) }], at(10 * S + 25 * S));
+    expect(v2.segment).toMatchObject({ kind: 'rest', round: 1 });
+    expect(formatClock(v2.clockMs, v2.countsDown)).toBe('0:05');
+  });
+  it('streicht die letzte Tabata-Pause und geht in die Übergangspause', () => {
+    // 8 × 20 s Arbeit + 7 × 10 s Pause = 230 s, dann 60 s Übergang
+    const v = run(w, [{ type: 'start', at: at(0) }], at(231 * S));
+    expect(v.segment).toMatchObject({ kind: 'between', moduleIndex: 1 });
+    expect(v.results[0]).toMatchObject({ moduleIndex: 0, endMs: 230 * S, capped: false });
+  });
+  it('zählt AMRAP-Runden per Tippen', () => {
+    const start = 290 * S;
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      ...[1, 2, 3].map((i) => ({ type: 'round' as const, at: at(start + i * MIN) })),
+    ];
+    const v = run(w, events, at(start + 4 * MIN));
+    expect(v.segment).toMatchObject({ kind: 'work', moduleIndex: 1 });
+    expect(v.amrapRounds).toBe(3);
+    expect(formatClock(v.clockMs, v.countsDown)).toBe('16:00');
+  });
+  it('beendet das Buy-out per Runde und dann das Workout', () => {
+    const buyoutStart = 290 * S + 20 * MIN + 30 * S;
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'round', at: at(buyoutStart + 70 * S) },
+    ];
+    const v = run(w, events, at(buyoutStart + 80 * S));
+    expect(v.status).toBe('done');
+    expect(v.activeMs).toBe(buyoutStart + 70 * S);
+    expect(v.results.at(-1)).toMatchObject({ moduleIndex: 2, splitsMs: [70 * S], capped: false });
+  });
+  it('beendet das Buy-out beim Cap', () => {
+    const buyoutStart = 290 * S + 20 * MIN + 30 * S;
+    const v = run(w, [{ type: 'start', at: at(0) }], at(buyoutStart + 4 * MIN));
+    expect(v.status).toBe('done');
+    expect(v.results.at(-1)).toMatchObject({ moduleIndex: 2, capped: true, endMs: buyoutStart + 3 * MIN });
+  });
+});
+
+describe('For Time mit Schema und AMRAP in der Restzeit (E-102)', () => {
+  const w = sample('sample-21-15-9-finisher');
+  it('zählt hoch, zeigt Cap-Rest und Splits je Stufe', () => {
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'round', at: at(4 * MIN) },
+      { type: 'round', at: at(7 * MIN) },
+    ];
+    const v = run(w, events, at(8 * MIN));
+    expect(v.segment).toMatchObject({ kind: 'work', moduleIndex: 0, round: 3 });
+    expect(v.countsDown).toBe(false);
+    expect(formatClock(v.clockMs, false)).toBe('8:00');
+    expect(v.capRemainingMs).toBe(7 * MIN);
+  });
+  it('läuft nach dem Hauptteil als AMRAP bis zum gemeinsamen Cap', () => {
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'round', at: at(4 * MIN) },
+      { type: 'round', at: at(7 * MIN) },
+      { type: 'round', at: at(9 * MIN) },
+      { type: 'round', at: at(11 * MIN) },
+    ];
+    const v = run(w, events, at(12 * MIN));
+    expect(v.segment).toMatchObject({ kind: 'work', moduleIndex: 1 });
+    expect(v.amrapRounds).toBe(1);
+    expect(formatClock(v.clockMs, true)).toBe('3:00');
+    expect(v.results[0]).toMatchObject({ splitsMs: [4 * MIN, 7 * MIN, 9 * MIN], capped: false });
+    const end = run(w, events, at(16 * MIN));
+    expect(end.status).toBe('done');
+    expect(end.results[1]).toMatchObject({ moduleIndex: 1, capped: true, endMs: 15 * MIN, rounds: 1 });
+  });
+  it('lässt das AMRAP entfallen, wenn der Hauptteil den Cap reißt', () => {
+    const v = run(w, [{ type: 'start', at: at(0) }], at(16 * MIN));
+    expect(v.status).toBe('done');
+    expect(v.results[0]).toMatchObject({ capped: true, endMs: 15 * MIN });
+    expect(v.results[1]).toMatchObject({ capped: true, startMs: 15 * MIN, endMs: 15 * MIN });
+  });
+});
+
+describe('EMOM/EXMOM und Steuerung', () => {
+  const w = sample('sample-e3mom-pull-core');
+  it('wechselt das Fenster automatisch und setzt den Fokus zurück', () => {
+    const events: TimerEvent[] = [
+      { type: 'start', at: at(0) },
+      { type: 'focus', at: at(30 * S) },
+      { type: 'focus', at: at(60 * S) },
+    ];
+    expect(run(w, events, at(90 * S)).focusIndex).toBe(2);
+    const v = run(w, events, at(3 * MIN + 1));
+    expect(v.segment?.round).toBe(2);
+    expect(v.focusIndex).toBe(0);
+  });
+  it('ignoriert „Runde“ bei zeitgesteuerten Fenstern', () => {
+    const v = run(
+      w,
+      [
+        { type: 'start', at: at(0) },
+        { type: 'round', at: at(10 * S) },
+      ],
+      at(20 * S),
+    );
+    expect(v.segment?.round).toBe(1);
+  });
+  it('beendet vorzeitig mit Finish (E-043)', () => {
+    const v = run(
+      w,
+      [
+        { type: 'start', at: at(0) },
+        { type: 'finish', at: at(5 * MIN) },
+      ],
+      at(9 * MIN),
+    );
+    expect(v.status).toBe('done');
+    expect(v.activeMs).toBe(5 * MIN);
+    expect(v.results[0]).toMatchObject({ skipped: true, endMs: 5 * MIN });
+  });
+  it('überspringt ein Modul', () => {
+    const k = sample('sample-kb-hinge-push');
+    const v = run(
+      k,
+      [
+        { type: 'start', at: at(0) },
+        { type: 'skip', at: at(30 * S) },
+      ],
+      at(31 * S),
+    );
+    expect(v.segment).toMatchObject({ kind: 'between', moduleIndex: 1 });
+    expect(v.results[0]).toMatchObject({ skipped: true, endMs: 30 * S });
+  });
+  it('ignoriert Ereignisse vor dem Start und doppelten Start', () => {
+    const v = run(
+      w,
+      [
+        { type: 'round', at: at(0) },
+        { type: 'start', at: at(0) },
+        { type: 'start', at: at(MIN) },
+      ],
+      at(2 * MIN),
+    );
+    expect(v.activeMs).toBe(2 * MIN);
+  });
+});
+
+describe('Klänge (E-050, E-051)', () => {
+  const w = sample('sample-kb-hinge-push');
+  const plan = buildPlan(w, 10 * S);
+  const v = (ms: number) => replay(w, plan, [{ type: 'start', at: at(0) }], at(ms));
+  it('piept 3-2-1 vor dem Start und gibt das Startsignal einmal', () => {
+    expect(cuesBetween(v(6900), v(7000))).toEqual(['tick']);
+    expect(cuesBetween(v(7000), v(7500))).toEqual([]);
+    expect(cuesBetween(v(9999), v(10_000))).toEqual(['go']);
+  });
+  it('meldet Pause und Ende', () => {
+    expect(cuesBetween(v(29_999), v(30_000))).toEqual(['rest']);
+    const idle = replay(w, plan, [], at(0));
+    const done = replay(
+      w,
+      plan,
+      [
+        { type: 'start', at: at(0) },
+        { type: 'finish', at: at(MIN) },
+      ],
+      at(MIN),
+    );
+    expect(cuesBetween(idle, done)).toEqual(['done']);
+    expect(cuesBetween(done, done)).toEqual([]);
+  });
+});
+
+describe('Anzeige der Uhr', () => {
+  it('rundet Countdown auf und Hochzählen ab', () => {
+    expect(formatClock(59_001, true)).toBe('1:00');
+    expect(formatClock(59_999, false)).toBe('0:59');
+    expect(formatClock(-5, true)).toBe('0:00');
+  });
+});

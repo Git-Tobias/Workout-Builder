@@ -4,9 +4,21 @@ Eine Web-App (PWA für Handy und PC), mit der du **eigene MetCon-Workouts aus Mo
 
 ## Status
 
-**Phase 1 – Grundlagen.** Wir legen zuerst Vision, Kontext, Leitlinien, Ziele und Anforderungen fest. Es gibt bewusst noch **keinen App-Code**, bis die Grundlagen ausdrücklich freigegeben sind.
+**Phase 3 – Bauen.** Meilenstein 1 ist der Timer (siehe [`docs/grundlagen/17-mvp.md`](docs/grundlagen/17-mvp.md)). Die App läuft nach jedem Merge unter <https://git-tobias.github.io/Workout-Builder/>.
 
 Einstieg in die Dokumentation: [`docs/README.md`](docs/README.md)
+
+## Entwickeln
+
+Node 22 (`.nvmrc`), dann:
+
+```sh
+npm ci
+npm run dev      # Entwicklungsserver
+npm run check    # Lint, Typen, Unit-Tests
+npm run e2e      # Endtests im Browser (Handy- und PC-Größe)
+npm run build    # Ausgabe in dist/
+```
 
 ## Lizenz
 

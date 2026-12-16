@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./');
+});
+
+test('führt 21-15-9 mit Schema-Leiste und Restzeit-AMRAP', async ({ page }) => {
+  await page.getByRole('button', { name: '21-15-9 & Swing-Finisher starten' }).click();
+  await expect(page.getByText('Gleich geht’s los')).toBeVisible();
+  await page.clock.fastForward(11_000);
+  await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('42 Double Under');
+  await page.clock.fastForward(60_000);
+  await page.getByRole('button', { name: 'Runde fertig → 15' }).click();
+  await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('30 Double Under');
+  await page.getByRole('button', { name: 'Runde fertig → 9' }).click();
+  await page.getByRole('button', { name: 'Runde fertig', exact: true }).click();
+  await expect(page.getByText('Finisher · AMRAP in der Restzeit')).toBeVisible();
+  await page.getByRole('button', { name: 'Runde +1' }).click();
+  await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
+});
+
+test('übersteht ein Neuladen und setzt fort (Autosave)', async ({ page }) => {
+  await page.getByRole('button', { name: 'KB Hinge & Push starten' }).click();
+  await page.clock.fastForward(15_000);
+  await page.reload();
+  await expect(page.getByText('Workout läuft noch')).toBeVisible();
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(page.getByText('Buy-in · Tabata 8 × 20/10')).toBeVisible();
+});
+
+test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
+  await page.getByRole('button', { name: 'E3MOM Pull & Core starten' }).click();
+  await page.clock.fastForward(12_000);
+  await page.keyboard.press('p');
+  await expect(page.getByText('Pausiert')).toBeVisible();
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zur Übersicht' }).click();
+  await expect(page.getByRole('heading', { name: 'Start' })).toBeVisible();
+});

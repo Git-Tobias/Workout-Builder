@@ -123,6 +123,8 @@ Jede Festlegung bekommt eine Nummer. Entscheidungen werden nicht gelöscht; wird
 | E-117 | 16.12.2026 | **Export als Datei** (Workouts und Verlauf, JSON und Text) zusätzlich zu Intervals und Liftosaur; kein Strava oder Health. | Tobi in der Fragenrunde (F-23) | gültig |
 | E-118 | 16.12.2026 | **Startbestand der Workout-Bibliothek:** Tobis Workouts und KB-Komplexe plus Girls und Heroes als Tests mit Bestzeit; keine Open-Workouts. | Tobi in der Fragenrunde (F-14) | gültig |
 | E-119 | 16.12.2026 | **ATP-Wochenziele immer von Hand:** Excel bleibt die Quelle, kein Import und kein ATP-Editor in der App. | Tobi in der Fragenrunde (F-08) | gültig |
+| E-120 | 16.12.2026 | **Freigabe Phase 3 (Bauen):** Tobi gibt die Grundlagen frei („Los gehts“). Start mit Meilenstein 1 (Timer) nach [17](../grundlagen/17-mvp.md) inkl. der drei Wegwerf-Versuche. Projektanweisungen, CLAUDE.md und Spiegel angepasst. Ersetzt die Code-Sperre aus E-001 und E-069. | Tobi im Projekt-Chat nach Abschluss der Fragenrunde | gültig |
+| E-121 | 16.12.2026 | **Technik in Meilenstein 1 (von Claude im Auftrag festgelegt):** TypeScript 6.0 statt 7.0, weil `svelte-check` 4.8 TS 7 noch nicht unterstützt (Wechsel ohne Codeänderung, sobald möglich). Timer-Sicherung in `localStorage` (nur das Ereignis-Protokoll); Dexie und Zod kommen erst mit Meilenstein 2 (YAGNI). Schichtenregel per Biome statt dependency-cruiser. Timer-Kern als reine Funktion über ein Ereignis-Protokoll (Zeit immer aus der Uhr, keine Abdrift). Veröffentlichung über GitHub Actions auf GitHub Pages. | Umsetzung von E-120; nach E-099 entscheidet Claude Details selbst | gültig |
 
 ## Vorlage für neue Einträge
 

@@ -1,0 +1,42 @@
+import type { Entry, Measure, Module } from './model';
+
+/** Aufgelöste Dosis eines Eintrags in einer Runde. `value` fehlt bei Max Reps. */
+export interface ResolvedDose {
+  readonly value?: number;
+  readonly measure: Measure;
+}
+
+// Sekunden werden auf 5 s gerundet, alles andere auf ganze Zahlen (E-102).
+function roundFor(measure: Measure, value: number): number {
+  if (measure === 'seconds') return Math.max(5, Math.round(value / 5) * 5);
+  return Math.max(1, Math.round(value));
+}
+
+/** Rundenzahl eines Moduls: bei For Time mit Schema aus dem Schema, sonst aus dem Format. */
+export function roundCount(module: Module): number | undefined {
+  const f = module.format;
+  switch (f.kind) {
+    case 'forTime':
+      return module.schema?.length ?? f.rounds;
+    case 'everyX':
+    case 'intervals':
+      return f.rounds;
+    default:
+      return undefined;
+  }
+}
+
+/** Schemawert einer Runde (1-basiert). Offene Folgen wiederholen sich (AMRAP mit fester Folge, E-102). */
+export function schemaValue(schema: readonly number[], round: number): number | undefined {
+  if (schema.length === 0) return undefined;
+  return schema[(round - 1) % schema.length];
+}
+
+export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {
+  const d = entry.dose;
+  if (d.mode === 'max') return { measure: entry.measure };
+  if (d.mode === 'fixed') return { value: d.value, measure: entry.measure };
+  const base = module.schema ? schemaValue(module.schema, round) : undefined;
+  if (base === undefined) return { measure: entry.measure };
+  return { value: roundFor(entry.measure, base * d.factor), measure: entry.measure };
+}
