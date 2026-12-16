@@ -1,6 +1,6 @@
 # 17 – MVP: die erste nutzbare Version
 
-_Status: v0.2 – von Tobi bestätigt [E-086, E-088]: Umfang und Meilensteine gelten. Die Erfolgskriterien sind noch Vorschlag [F-03]._
+_Status: v0.3 – von Tobi bestätigt [E-086, E-088, E-104]: Umfang, Meilensteine und Erfolgskriterien gelten. Gebaut wird seit E-120; Meilenstein 1 (Timer) ist in Arbeit._
 
 ## Was „MVP“ heißt
 

@@ -1,12 +1,13 @@
 # Hinweise für Claude-Sessions in diesem Repo
 
 - **Sprache:** Kommunikation und Dokumentation auf Deutsch. Fachbegriffe aus dem CrossFit (AMRAP, EMOM, Thruster …) bleiben englisch.
-- **Phase 1 (aktuell): Grundlagen.** Kein App-Code, keine Projekt-Scaffolds, keine Abhängigkeiten anlegen, bis Tobi die Grundlagen ausdrücklich freigibt (siehe `docs/entscheidungen/`).
+- **Phase 3 (seit 16.12.2026, E-120): Bauen.** Meilenstein 1 ist der Timer (`docs/grundlagen/17-mvp.md`). Claude baut, Tobi testet; bei größeren Änderungen eine kurze deutsche Erklärung im PR. Wegwerf-Versuche liegen nur unter `experiments/` und sind keine Produktion.
+- **Befehle:** `npm ci`, `npm run check` (Lint, Typen, Tests), `npm run dev`, `npm run build`, `npm run e2e`.
 - **Quelle der Wahrheit:** `docs/`. Startpunkt ist `docs/README.md`. Dokumente zeigen den aktuellen Stand, die Geschichte steht im Entscheidungslog (E-087). MVP-Umfang: `docs/grundlagen/17-mvp.md`.
 - **Entscheidungen:** Jede getroffene Entscheidung kommt als Eintrag in `docs/entscheidungen/README.md` (Log) und wird in den betroffenen Grundlagen-Dokumenten nachgezogen. Danach `docs/projektanweisungen.md` aktualisieren.
 - **Kennzeichnung in Entwürfen:** `[Annahme]` = Vorschlag von Claude, noch nicht bestätigt. `[F-xx]` = verweist auf eine offene Frage in `docs/offene-fragen.md`. `[Entschieden E-xxx]` = verweist auf den Entscheidungslog.
 - Beantwortete Fragen in `docs/offene-fragen.md` nicht löschen, sondern mit Antwort und Verweis auf die Entscheidung markieren.
 - **Proaktiv sein (E-003):** In jeder Runde Erweiterungen/Verbesserungen vorschlagen, klare Verbesserungen direkt umsetzen, ehrliche Kritik geben – auch an eigenen früheren Entwürfen.
-- **Code-Leitlinien (E-078):** Sobald Code geschrieben wird, gelten `docs/grundlagen/16-code-leitlinien.md` und Tobis Original `docs/referenzen/code-leitlinien-tobi.md` verbindlich.
+- **Code-Leitlinien (E-078, E-105):** Es gelten `docs/grundlagen/16-code-leitlinien.md` und Tobis Original `docs/referenzen/code-leitlinien-tobi.md` verbindlich.
 - **PRs selbst mergen (E-008):** Fertige PRs merged Claude selbst und schickt Tobi den Link.
-- **Prüfungen vor dem Merge (E-082):** Sobald es Code gibt, vor jedem Merge die drei Prüfstufen aus `docs/grundlagen/16-code-leitlinien.md` durchlaufen (CI grün, KI-Review mit Vereinfachungs-Durchgang, fachliche Prüfung gegen die Entscheidungen). Befunde erst prüfen, dann beheben.
+- **Prüfungen vor dem Merge (E-082):** Vor jedem Merge die drei Prüfstufen aus `docs/grundlagen/16-code-leitlinien.md` durchlaufen (CI grün, KI-Review mit Vereinfachungs-Durchgang, fachliche Prüfung gegen die Entscheidungen). Befunde erst prüfen, dann beheben.

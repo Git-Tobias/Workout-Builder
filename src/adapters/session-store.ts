@@ -1,0 +1,61 @@
+import { EVENT_TYPES, type TimerEvent } from '../core/timer/engine';
+
+// Autosave des laufenden Workouts (FA-84): Nur das Ereignisprotokoll wird gespeichert,
+// der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
+const KEY = 'wb.session.v1';
+const KNOWN_TYPES: ReadonlySet<string> = new Set(EVENT_TYPES);
+
+export interface Session {
+  readonly workoutId: string;
+  readonly prepMs: number;
+  readonly events: readonly TimerEvent[];
+}
+
+function isEvent(x: unknown): x is TimerEvent {
+  if (typeof x !== 'object' || x === null) return false;
+  const e = x as { type?: unknown; at?: unknown };
+  return typeof e.type === 'string' && KNOWN_TYPES.has(e.type) && typeof e.at === 'number' && Number.isFinite(e.at);
+}
+
+/** Prüft den gespeicherten Stand streng; Unlesbares wird verworfen statt die App zu stören. */
+function parseSession(raw: string | null): Session | undefined {
+  if (!raw) return undefined;
+  try {
+    const x: unknown = JSON.parse(raw);
+    if (typeof x !== 'object' || x === null) return undefined;
+    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown };
+    if (typeof s.workoutId !== 'string' || typeof s.prepMs !== 'number' || !Array.isArray(s.events)) return undefined;
+    if (!s.events.every(isEvent)) return undefined;
+    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events };
+  } catch {
+    return undefined;
+  }
+}
+
+export function loadSession(): Session | undefined {
+  try {
+    const s = parseSession(localStorage.getItem(KEY));
+    if (!s) localStorage.removeItem(KEY);
+    return s;
+  } catch (err) {
+    console.warn('Gespeichertes Workout nicht lesbar', err);
+    return undefined;
+  }
+}
+
+export function saveSession(s: Session): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch (err) {
+    // Speicher voll oder gesperrt (privater Modus): Training läuft weiter, nur ohne Autosave.
+    console.warn('Autosave fehlgeschlagen', err);
+  }
+}
+
+export function clearSession(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch (err) {
+    console.warn('Autosave nicht löschbar', err);
+  }
+}

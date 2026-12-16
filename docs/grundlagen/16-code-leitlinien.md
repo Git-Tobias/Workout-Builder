@@ -102,17 +102,17 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 | Bereich | Vorschlag | Version (Dez. 2026) | Warum | Alternative |
 |---|---|---|---|---|
-| Sprache | **TypeScript**, `strict` | 7.0 | Typen fangen Fehler im Fachkern früh; TS 7 ist der neue, deutlich schnellere Compiler | – |
+| Sprache | **TypeScript**, `strict` | 6.0 (Ziel 7.0) [E-121] | Typen fangen Fehler im Fachkern früh; TS 7 ist der neue, deutlich schnellere Compiler, wird aber von `svelte-check` noch nicht unterstützt | – |
 | Oberfläche | **Svelte 5** [E-079] | 5.61 | Wenig Code je Ansicht, sehr feine Reaktivität (gut für Timer und Live-Bilanz), kleine Bundles | **React 19** (19.3): größtes Ökosystem, mehr Beispiele |
 | Build | **Vite** | 8.4 | Standard für beide Frameworks, schnell | – |
 | PWA | **vite-plugin-pwa** | 2.0 | Manifest, Service Worker, Offline, Update-Hinweis | eigener Service Worker |
-| Lokale Daten | **IndexedDB über Dexie** | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
-| Datenprüfung | **Zod** (Schemas, `zod/mini` für kleine Bundles) | 4.6 | Prüft alles, was von außen kommt (Sync, Import, Text-Parser); in Tobis Leitlinien genannt | Valibot 1.6 |
+| Lokale Daten | **IndexedDB über Dexie** (ab Meilenstein 2; im Timer reicht `localStorage` [E-121]) | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
+| Datenprüfung | **Zod** (Schemas, `zod/mini` für kleine Bundles; ab Meilenstein 2 [E-121]) | 4.6 | Prüft alles, was von außen kommt (Sync, Import, Text-Parser); in Tobis Leitlinien genannt | Valibot 1.6 |
 | Unit-Tests | **Vitest** | 5.1 | Gleiche Konfiguration wie Vite, schnell | – |
 | Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
 | Lint + Format | **Biome** | 2.6 | Ein Werkzeug statt ESLint + Prettier, schnell | ESLint 10 + Prettier |
 | Eigenschaftstests | **fast-check** (nur Entwicklung) | 4.11 | Parser und Rundung mit zufälligen Eingaben prüfen | – |
-| Schichtenregel | **dependency-cruiser** (nur Entwicklung) | 18.9 | Prüft automatisch, dass der Kern nichts aus Oberfläche/Browser importiert | Biome-Regel |
+| Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] | 2.6 | Verbietet im Kern Browser-Zugriffe (window, document, localStorage, performance) | dependency-cruiser 18.9, falls Importregeln nötig werden |
 | CI | **GitHub Actions** | – | Prüft jeden PR, baut und veröffentlicht auf GitHub Pages | – |
 | Sync | **GitHub REST API** (Contents) | – | Privates Daten-Repo, eine Datei je Objekt (E-029) | – |
 
@@ -284,4 +284,4 @@ Bevor die App entsteht, klären drei kleine Wegwerf-Versuche die größten Risik
 - **Svelte ist die weniger verbreitete Wahl** (E-079). Für ein Ein-Personen-Projekt ist das in Ordnung; sollte die App später ein Produkt mit mehreren Entwicklern werden (F-04), ist ein Wechsel aufwendig. Der Kern bleibt deshalb strikt framework-frei.
 - **GitHub als Datenbank** ist ungewöhnlich. Für einen Nutzer mit zwei Geräten reicht es und kostet nichts; bei vielen kleinen Änderungen (Ereignisprotokoll) sollte nur das Endergebnis synchronisiert werden, nicht jedes Ereignis.
 - **Wer pflegt den Code (F-24)?** Wenn Tobi den Code nicht selbst lesen will, müssen Tests und Doku umso besser sein, denn sie sind dann die einzige Kontrolle.
-- **TypeScript 7** ist sehr neu. Falls Werkzeuge noch hinterherhinken, ist TS 5.9 der sichere Rückweg ohne Codeänderung.
+- **TypeScript 7** ist sehr neu, und `svelte-check` 4.8 unterstützt es noch nicht. Deshalb läuft das Projekt vorerst auf TS 6.0 [E-121]; der Wechsel auf 7 braucht keine Codeänderung.
