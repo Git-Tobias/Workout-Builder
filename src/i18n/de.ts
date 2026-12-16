@@ -1,4 +1,5 @@
 import type { ResolvedDose } from '../core/timer/dose';
+import { formatClock } from '../core/timer/format';
 import type { Format, Module } from '../core/timer/model';
 
 // Alle Oberflächentexte zum Timer an einem Ort (Doku 16, Ordnerstruktur).
@@ -11,7 +12,7 @@ export function doseLabel(d: ResolvedDose): string {
   return `${d.value}${UNIT[d.measure]}`;
 }
 
-const min = (sec: number) => (sec % 60 === 0 ? `${sec / 60}:00` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+const min = (sec: number) => formatClock(sec * 1000, false);
 
 export function formatLabel(f: Format): string {
   switch (f.kind) {
@@ -35,14 +36,12 @@ export function moduleHeading(m: Module): string {
 }
 
 export const T = {
-  appTitle: 'Workout Builder',
   start: 'Starten',
   resume: 'Fortsetzen',
   discard: 'Verwerfen',
   running: 'Workout läuft noch',
   prep: 'Gleich geht’s los',
   rest: 'Pause',
-  between: 'Übergang',
   next: 'Gleich',
   pause: 'Pause',
   continue: 'Weiter',

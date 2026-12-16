@@ -1,7 +1,8 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
+import { now } from '../adapters/clock';
 import { clearSession, loadSession } from '../adapters/session-store';
-import { DEFAULT_PREP_MS } from '../core/timer/engine';
+import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { SAMPLE_WORKOUTS } from '../core/timer/samples';
 import Home from './Home.svelte';
@@ -9,10 +10,12 @@ import Timer from './Timer.svelte';
 import { TimerController } from './timer-controller.svelte';
 
 const saved = loadSession();
-const savedWorkout = saved ? SAMPLE_WORKOUTS.find((w) => w.id === saved.workoutId) : undefined;
-if (saved && !savedWorkout) clearSession();
+const savedWorkout = saved && SAMPLE_WORKOUTS.find((w) => w.id === saved.workoutId);
+// Nur anbieten, was es noch gibt und was noch läuft.
+const canResume = !!savedWorkout && replay(savedWorkout, buildPlan(savedWorkout, saved.prepMs), saved.events, now()).status !== 'done';
+if (saved && !canResume) clearSession();
 
-let resumable = $state(savedWorkout);
+let resumable = $state(canResume ? savedWorkout : undefined);
 let ctl: TimerController | undefined = $state();
 
 function open(c: TimerController) {
@@ -29,7 +32,7 @@ function start(w: Workout) {
 }
 
 function resume() {
-  if (!saved || !savedWorkout) return;
+  if (!saved || !savedWorkout || !canResume) return;
   resumable = undefined;
   open(new TimerController(savedWorkout, saved.prepMs, saved.events));
 }

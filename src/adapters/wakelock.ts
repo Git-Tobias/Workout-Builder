@@ -6,7 +6,16 @@ let wanted = false;
 async function request(): Promise<void> {
   if (!wanted || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
   try {
-    sentinel = await navigator.wakeLock.request('screen');
+    const lock = await navigator.wakeLock.request('screen');
+    // Während des Wartens kann das Training geendet oder eine zweite Anforderung gewonnen haben.
+    if (!wanted || sentinel) {
+      void lock.release();
+      return;
+    }
+    sentinel = lock;
+    lock.addEventListener('release', () => {
+      if (sentinel === lock) sentinel = undefined;
+    });
   } catch (err) {
     console.warn('Wake Lock abgelehnt', err);
   }

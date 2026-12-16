@@ -1,9 +1,9 @@
-import type { TimerEvent } from '../core/timer/engine';
+import { EVENT_TYPES, type TimerEvent } from '../core/timer/engine';
 
 // Autosave des laufenden Workouts (FA-84): Nur das Ereignisprotokoll wird gespeichert,
 // der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
 const KEY = 'wb.session.v1';
-const EVENT_TYPES = new Set(['start', 'pause', 'resume', 'round', 'focus', 'skip', 'finish']);
+const KNOWN_TYPES: ReadonlySet<string> = new Set(EVENT_TYPES);
 
 export interface Session {
   readonly workoutId: string;
@@ -14,11 +14,11 @@ export interface Session {
 function isEvent(x: unknown): x is TimerEvent {
   if (typeof x !== 'object' || x === null) return false;
   const e = x as { type?: unknown; at?: unknown };
-  return typeof e.type === 'string' && EVENT_TYPES.has(e.type) && typeof e.at === 'number' && Number.isFinite(e.at);
+  return typeof e.type === 'string' && KNOWN_TYPES.has(e.type) && typeof e.at === 'number' && Number.isFinite(e.at);
 }
 
 /** Prüft den gespeicherten Stand streng; Unlesbares wird verworfen statt die App zu stören. */
-export function parseSession(raw: string | null): Session | undefined {
+function parseSession(raw: string | null): Session | undefined {
   if (!raw) return undefined;
   try {
     const x: unknown = JSON.parse(raw);

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { resolveDose, schemaValue } from '../core/timer/dose';
+import { resolveDose } from '../core/timer/dose';
 import { formatClock } from '../core/timer/format';
 import { doseLabel, formatLabel, moduleHeading, T } from '../i18n/de';
 import Results from './Results.svelte';
@@ -19,8 +19,17 @@ const module = $derived(seg ? ctl.workout.modules[seg.moduleIndex] : undefined);
 const kind = $derived(module?.format.kind);
 const paused = $derived(v.status === 'paused');
 const isWork = $derived(seg?.kind === 'work');
+// Einzelwerte statt `v.*` in den Blöcken: gleiche Zahlen stoppen das Neuberechnen je Takt.
+const focusIndex = $derived(v.focusIndex);
+const totalRounds = $derived(v.totalRounds);
+const amrapRounds = $derived(v.amrapRounds);
+const canFocus = $derived(isWork && kind !== 'intervals' && (module?.entries.length ?? 0) >= 2);
+// Nach der letzten Intervall-Pause folgt keine Runde mehr.
+const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
-const showRound = $derived(seg?.kind === 'work' ? seg.round : seg?.kind === 'rest' && seg.round > 0 ? seg.round + 1 : 1);
+const showRound = $derived(
+  seg?.kind === 'work' ? seg.round : seg?.kind === 'rest' && seg.round > 0 && !lastRest ? seg.round + 1 : seg?.round || 1,
+);
 
 const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
@@ -43,7 +52,7 @@ const rows = $derived.by(() => {
   return module.entries.map((entry, i) => ({
     entry,
     dose: doseLabel(resolveDose(entry, module, showRound)),
-    focus: isWork && i === v.focusIndex,
+    focus: isWork && i === focusIndex,
   }));
 });
 
@@ -52,27 +61,29 @@ const schemaSteps = $derived.by(() => {
   return module.schema.map((n, i) => ({ n, state: i + 1 < showRound ? 'done' : i + 1 === showRound ? 'now' : 'next' }));
 });
 
+const capLeft = $derived(v.capRemainingMs === undefined ? '' : formatClock(v.capRemainingMs, true));
+
 const statusLine = $derived.by(() => {
   if (!seg || !module) return '';
   if (seg.kind === 'prep') return T.prep;
   if (seg.kind === 'between') return `${T.next}: ${moduleHeading(module)}`;
-  if (seg.kind === 'rest') return v.totalRounds ? `${T.rest} · ${T.next}: ${T.round} ${showRound} ${T.of} ${v.totalRounds}` : T.rest;
-  if (kind === 'amrap' || kind === 'amrapUntilCap') return `${T.round} ${v.amrapRounds + 1}`;
-  const cap = v.capRemainingMs !== undefined ? ` · ${T.capLeft} ${formatClock(v.capRemainingMs, true)}` : '';
-  if (v.totalRounds) return `${T.round} ${seg.round} ${T.of} ${v.totalRounds}${cap}`;
-  return cap.slice(3);
+  if (seg.kind === 'rest')
+    return totalRounds && !lastRest ? `${T.rest} · ${T.next}: ${T.round} ${showRound} ${T.of} ${totalRounds}` : T.rest;
+  if (kind === 'amrap' || kind === 'amrapUntilCap') return `${T.round} ${amrapRounds + 1}`;
+  const parts = totalRounds ? [`${T.round} ${seg.round} ${T.of} ${totalRounds}`] : [];
+  if (capLeft) parts.push(`${T.capLeft} ${capLeft}`);
+  return parts.join(' · ');
 });
 
 const main = $derived.by((): { label: string; run: () => void; disabled?: boolean } => {
   if (paused) return { label: T.continue, run: () => ctl.act('resume') };
   if (seg?.kind !== 'work') return { label: T.continue, run: () => ctl.act('skip') };
   if (kind === 'forTime') {
-    const last = v.totalRounds !== undefined && seg.round >= v.totalRounds;
-    const nextVal = module?.schema ? schemaValue(module.schema, seg.round + 1) : undefined;
-    return { label: last ? T.roundDone : nextVal ? `${T.roundDone} → ${nextVal}` : T.roundDone, run: () => ctl.act('round') };
+    const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
+    return { label: nextVal ? `${T.roundDone} → ${nextVal}` : T.roundDone, run: () => ctl.act('round') };
   }
   if (kind === 'amrap' || kind === 'amrapUntilCap') return { label: T.roundPlus, run: () => ctl.act('round') };
-  return { label: T.focusNext, run: () => ctl.act('focus'), disabled: (module?.entries.length ?? 0) < 2 || kind === 'intervals' };
+  return { label: T.focusNext, run: () => ctl.act('focus'), disabled: !canFocus };
 });
 
 function togglePause() {
@@ -81,13 +92,15 @@ function togglePause() {
 
 // PC: Leertaste = Hauptaktion, P = Pause, Pfeil runter = Fokus (Doku 18, Bedienmuster).
 function onkey(e: KeyboardEvent) {
-  if (v.status === 'done' || menuOpen || e.target instanceof HTMLInputElement) return;
+  // Fokussierte Knöpfe lösen selbst aus; gehaltene Tasten wiederholen nicht.
+  if (v.status === 'done' || menuOpen || e.repeat) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
   if (e.code === 'Space') {
     e.preventDefault();
     if (!main.disabled) main.run();
   } else if (e.key === 'p' || e.key === 'P') {
     togglePause();
-  } else if (e.key === 'ArrowDown' && isWork) {
+  } else if (e.key === 'ArrowDown' && canFocus) {
     e.preventDefault();
     ctl.act('focus');
   }
@@ -132,7 +145,7 @@ function onkey(e: KeyboardEvent) {
       <ol class="round" aria-label="Übungen dieser Runde">
         {#each rows as r (r.entry.id)}
           <li class:focus={r.focus}>
-            <button class="rowbtn" onclick={() => isWork && kind !== 'intervals' && ctl.act('focus')} disabled={!isWork || kind === 'intervals'}>
+            <button class="rowbtn" onclick={() => ctl.act('focus')} disabled={!canFocus}>
               <span class="dose">{r.dose}</span>
               <span class="name">{r.entry.name}</span>
               {#if r.entry.load}<span class="load">{r.entry.load}</span>{/if}
@@ -356,14 +369,5 @@ function onkey(e: KeyboardEvent) {
     display: flex;
     flex-direction: column;
     gap: 10px;
-  }
-  .pill {
-    min-height: 56px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .outline {
-    border: 2px solid var(--line2);
   }
 </style>

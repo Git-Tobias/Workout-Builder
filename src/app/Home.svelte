@@ -73,9 +73,6 @@ let { workouts, resumable, onstart, onresume, ondiscard }: Props = $props();
     gap: 12px;
   }
   .card {
-    background: var(--surf);
-    border-radius: 24px;
-    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -106,20 +103,5 @@ let { workouts, resumable, onstart, onresume, ondiscard }: Props = $props();
   }
   .pill {
     flex: 1;
-    min-height: 52px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .solid {
-    background: var(--acc);
-    color: var(--on-acc);
-  }
-  .outline {
-    border: 2px solid var(--line2);
   }
 </style>

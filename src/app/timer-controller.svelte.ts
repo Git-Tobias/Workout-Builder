@@ -1,6 +1,6 @@
 import { play, unlockAudio } from '../adapters/audio';
 import { now } from '../adapters/clock';
-import { saveSession } from '../adapters/session-store';
+import { clearSession, saveSession } from '../adapters/session-store';
 import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
 import { buildPlan, replay, type Segment, type TimerEvent, type TimerView } from '../core/timer/engine';
@@ -16,52 +16,58 @@ export class TimerController {
   readonly workout: Workout;
   readonly prepMs: number;
   readonly plan: readonly Segment[];
-  events: TimerEvent[] = $state([]);
-  view: TimerView = $state() as TimerView;
+  // Das Protokoll liest niemand reaktiv; die Ansicht wird je Takt als Ganzes ersetzt (raw = ohne Proxy).
+  readonly #events: TimerEvent[];
+  view: TimerView = $state.raw() as TimerView;
   #timer: ReturnType<typeof setInterval> | undefined;
 
   constructor(workout: Workout, prepMs: number, events: readonly TimerEvent[] = []) {
     this.workout = workout;
     this.prepMs = prepMs;
     this.plan = buildPlan(workout, prepMs);
-    this.events = [...events];
+    this.#events = [...events];
     // Beim Fortsetzen keine nachgeholten Klänge: der erste Zustand ist der Ausgangspunkt.
     this.view = this.#compute();
-    if (this.view.status === 'running' || this.view.status === 'paused') this.#run();
+    this.#sync();
   }
 
   #compute(): TimerView {
-    return replay(this.workout, this.plan, this.events, now());
+    return replay(this.workout, this.plan, this.#events, now());
   }
 
-  #run(): void {
-    keepAwake(true);
-    this.#timer ??= setInterval(() => this.#tick(), TICK_MS);
+  /** Takt nur, solange die Uhr läuft (Akku); Bildschirm bleibt an, bis das Workout endet (E-033). */
+  #sync(): void {
+    const { status } = this.view;
+    if (status === 'running') this.#timer ??= setInterval(() => this.#tick(), TICK_MS);
+    else this.#clearTimer();
+    if (status === 'done') {
+      keepAwake(false);
+      clearSession(); // Fertige Workouts nicht mehr zum Fortsetzen anbieten.
+    } else if (status !== 'idle') keepAwake(true);
+  }
+
+  #clearTimer(): void {
+    if (this.#timer !== undefined) clearInterval(this.#timer);
+    this.#timer = undefined;
   }
 
   #tick(): void {
     const next = this.#compute();
     for (const cue of cuesBetween(this.view, next)) play(cue);
+    const changed = next.status !== this.view.status;
     this.view = next;
-    if (next.status === 'done') this.#stop();
-  }
-
-  #stop(): void {
-    if (this.#timer !== undefined) clearInterval(this.#timer);
-    this.#timer = undefined;
-    keepAwake(false);
+    if (changed) this.#sync();
   }
 
   #push(event: TimerEvent): void {
-    this.events.push(event);
-    saveSession({ workoutId: this.workout.id, prepMs: this.prepMs, events: $state.snapshot(this.events) });
+    this.#events.push(event);
+    saveSession({ workoutId: this.workout.id, prepMs: this.prepMs, events: this.#events });
     this.#tick();
   }
 
   start(): void {
     unlockAudio();
     this.#push({ type: 'start', at: now() });
-    this.#run();
   }
 
   act(type: Action): void {
@@ -71,6 +77,7 @@ export class TimerController {
   }
 
   destroy(): void {
-    this.#stop();
+    this.#clearTimer();
+    keepAwake(false);
   }
 }

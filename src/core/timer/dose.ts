@@ -17,10 +17,10 @@ export function roundCount(module: Module): number | undefined {
   const f = module.format;
   switch (f.kind) {
     case 'forTime':
-      return module.schema?.length ?? f.rounds;
+      return Math.max(1, module.schema?.length || f.rounds);
     case 'everyX':
     case 'intervals':
-      return f.rounds;
+      return Math.max(1, f.rounds);
     default:
       return undefined;
   }

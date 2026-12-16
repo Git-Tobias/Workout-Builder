@@ -1,5 +1,6 @@
 /**
- * Monotone Uhr mit Epoch-Bezug: läuft nicht rückwärts, wenn die Systemzeit verstellt wird,
- * und bleibt über ein Neuladen vergleichbar (für das gespeicherte Ereignisprotokoll).
+ * Wanduhr in ms. Bewusst nicht `performance.now()`: Das bleibt auf Handys im Ruhezustand
+ * stehen und hat nach einem Neuladen einen anderen Nullpunkt. Das gespeicherte Ereignis-
+ * Protokoll braucht eine Zeit, die über Schlaf und Neuladen hinweg weiterläuft.
  */
-export const now = (): number => performance.timeOrigin + performance.now();
+export const now = (): number => Date.now();

@@ -6,7 +6,6 @@
   --surf: #ffffff;
   --ink: #0f1012;
   --ink2: #5e6070;
-  --ink3: #b4b5bc;
   --line: #e4e4de;
   --line2: #cfcfc8;
   --chip: #edede8;
@@ -35,7 +34,6 @@
     --surf: #1c1e22;
     --ink: #f4f4f0;
     --ink2: #9a9ca6;
-    --ink3: #4a4c55;
     --line: #2a2d32;
     --line2: #3a3d44;
     --chip: #2a2d32;
@@ -83,11 +81,26 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* Gemeinsame Bausteine: runde Tasten (E-094, Aktionsleiste 56 px) und Karten. */
+.pill {
+  min-height: 56px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.solid {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.outline {
+  border: 2px solid var(--line2);
+}
+.card {
+  background: var(--surf);
+  border-radius: 24px;
+  padding: 16px;
 }

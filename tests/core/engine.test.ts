@@ -242,3 +242,26 @@ describe('Anzeige der Uhr', () => {
     expect(formatClock(-5, true)).toBe('0:00');
   });
 });
+
+describe('Fehlkonfigurationen', () => {
+  const entry = { id: 'e', name: 'Burpee', measure: 'reps', dose: { mode: 'fixed', value: 10 } } as const;
+  const mod = (id: string, format: Module['format'], extra: Partial<Module> = {}): Module => ({
+    id,
+    role: 'main',
+    title: id,
+    format,
+    entries: [entry],
+    transition: { kind: 'direct' },
+    ...extra,
+  });
+
+  it('nimmt bei leerem Schema die Rundenzahl des Formats', () => {
+    const w: Workout = { id: 'w', name: 'W', modules: [mod('ft', { kind: 'forTime', rounds: 3 }, { schema: [] })] };
+    expect(buildPlan(w, 0).filter((s) => s.kind === 'work')).toHaveLength(3);
+  });
+
+  it('lehnt AMRAP in der Restzeit ohne For Time mit Cap davor ab', () => {
+    const w: Workout = { id: 'w', name: 'W', modules: [mod('ft', { kind: 'forTime', rounds: 1 }), mod('rest', { kind: 'amrapUntilCap' })] };
+    expect(() => buildPlan(w, 0)).toThrow(/Cap/);
+  });
+});

@@ -38,7 +38,7 @@ const time = (ms: number) => formatClock(ms, false);
     {/each}
   </ul>
   <p class="hint">Ergebnis eintragen und bewerten kommt mit Meilenstein 3.</p>
-  <button class="pill" onclick={onexit}>{T.back}</button>
+  <button class="pill solid" onclick={onexit}>{T.back}</button>
 </main>
 
 <style>
@@ -69,11 +69,6 @@ const time = (ms: number) => formatClock(ms, false);
     flex-direction: column;
     gap: 12px;
   }
-  .card {
-    background: var(--surf);
-    border-radius: 24px;
-    padding: 16px;
-  }
   h2 {
     margin: 0 0 6px;
     font-size: 13px;
@@ -101,14 +96,6 @@ const time = (ms: number) => formatClock(ms, false);
     padding: 8px 0;
     border-radius: 14px;
     background: var(--chip);
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .pill {
-    min-height: 56px;
-    border-radius: 999px;
-    background: var(--acc);
-    color: var(--on-acc);
     font-size: 16px;
     font-weight: 800;
   }

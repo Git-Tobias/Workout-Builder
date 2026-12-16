@@ -6,7 +6,10 @@ import type { Module, Workout } from './model';
 // Abdrift (Zeit kommt immer von der Uhr, nie aus gezählten Ticks), und nach einem Neuladen
 // stellt dasselbe Protokoll denselben Zustand wieder her (Autosave, FA-84).
 
-/** Zeitpunkte in ms auf einer monotonen Uhr mit Epoch-Bezug (Adapter `clock`). */
+/** Arten der Ereignisse; auch die Prüfung des gespeicherten Protokolls nutzt diese Liste. */
+export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'skip', 'finish'] as const;
+
+/** Zeitpunkte in ms der Wanduhr (Adapter `clock`). */
 export type TimerEvent =
   | { readonly type: 'start'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
@@ -71,6 +74,12 @@ export const DEFAULT_PREP_MS = 10_000;
 
 /** Ablaufplan aus den Modulen: Vorlauf, Runden, Pausen, Übergänge. */
 export function buildPlan(workout: Workout, prepMs = DEFAULT_PREP_MS): Segment[] {
+  workout.modules.forEach((m, i) => {
+    // Ohne Uhr davor wäre die Restzeit null: lieber laut scheitern als still überspringen.
+    if (m.format.kind === 'amrapUntilCap' && capOwner(workout, i) === undefined) {
+      throw new Error(`Modul „${m.title}“: AMRAP in der Restzeit braucht davor ein For-Time-Modul mit Cap.`);
+    }
+  });
   const segments: Segment[] = [];
   if (prepMs > 0) segments.push({ kind: 'prep', moduleIndex: 0, round: 0, durationMs: prepMs });
   workout.modules.forEach((m, i) => {
@@ -86,13 +95,12 @@ export function buildPlan(workout: Workout, prepMs = DEFAULT_PREP_MS): Segment[]
 
 function moduleSegments(m: Module, i: number): Segment[] {
   const f = m.format;
+  const n = roundCount(m) ?? 1;
   const out: Segment[] = [];
   switch (f.kind) {
-    case 'forTime': {
-      const n = roundCount(m) ?? 1;
+    case 'forTime':
       for (let r = 1; r <= n; r++) out.push({ kind: 'work', moduleIndex: i, round: r });
       break;
-    }
     case 'amrap':
       out.push({ kind: 'work', moduleIndex: i, round: 1, durationMs: f.durationSec * 1000 });
       break;
@@ -100,12 +108,12 @@ function moduleSegments(m: Module, i: number): Segment[] {
       out.push({ kind: 'work', moduleIndex: i, round: 1 });
       break;
     case 'everyX':
-      for (let r = 1; r <= f.rounds; r++) out.push({ kind: 'work', moduleIndex: i, round: r, durationMs: f.intervalSec * 1000 });
+      for (let r = 1; r <= n; r++) out.push({ kind: 'work', moduleIndex: i, round: r, durationMs: f.intervalSec * 1000 });
       break;
     case 'intervals':
-      for (let r = 1; r <= f.rounds; r++) {
+      for (let r = 1; r <= n; r++) {
         out.push({ kind: 'work', moduleIndex: i, round: r, durationMs: f.workSec * 1000 });
-        const last = r === f.rounds;
+        const last = r === n;
         if (f.restSec > 0 && !(last && f.skipLastRest)) {
           out.push({ kind: 'rest', moduleIndex: i, round: r, durationMs: f.restSec * 1000 });
         }
@@ -124,6 +132,18 @@ export function capOwner(workout: Workout, moduleIndex: number): number | undefi
   if (m?.format.kind !== 'amrapUntilCap') return undefined;
   const prev = workout.modules[moduleIndex - 1];
   return prev?.format.kind === 'forTime' && prev.format.capSec ? moduleIndex - 1 : undefined;
+}
+
+/** Ende der Cap-Uhr, die für ein Modul gilt (eigene bei For Time, geteilte bei Restzeit-AMRAP). */
+function capEndMs(workout: Workout, moduleStart: ReadonlyMap<number, number>, moduleIndex: number): number | undefined {
+  const m = workout.modules[moduleIndex];
+  if (!m) return undefined;
+  const owner = m.format.kind === 'forTime' ? moduleIndex : capOwner(workout, moduleIndex);
+  if (owner === undefined) return undefined;
+  const f = workout.modules[owner]?.format;
+  const start = moduleStart.get(owner);
+  if (f?.kind !== 'forTime' || !f.capSec || start === undefined) return undefined;
+  return start + f.capSec * 1000;
 }
 
 interface Cursor {
@@ -145,16 +165,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   let doneAt = 0;
   const active = (t: number) => (status === 'running' ? activeBase + Math.max(0, t - runningSince) : activeBase);
 
-  const capEnd = (moduleIndex: number): number | undefined => {
-    const m = workout.modules[moduleIndex];
-    if (!m) return undefined;
-    const owner = m.format.kind === 'forTime' ? moduleIndex : capOwner(workout, moduleIndex);
-    if (owner === undefined) return undefined;
-    const f = workout.modules[owner]?.format;
-    const start = c.moduleStart.get(owner);
-    if (f?.kind !== 'forTime' || !f.capSec || start === undefined) return undefined;
-    return start + f.capSec * 1000;
-  };
+  const capEnd = (moduleIndex: number) => capEndMs(workout, c.moduleStart, moduleIndex);
 
   const endModule = (moduleIndex: number, at: number, capped: boolean, skipped: boolean) => {
     if (!c.ended.has(moduleIndex)) c.ended.set(moduleIndex, { end: at, capped, skipped });
@@ -302,41 +313,18 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
   const amrapRounds = c.rounds.get(seg.moduleIndex) ?? 0;
   const totalRounds = module ? roundCount(module) : undefined;
   const sinceSeg = activeMs - c.segStart;
-  const owner = module?.format.kind === 'forTime' ? seg.moduleIndex : capOwner(workout, seg.moduleIndex);
-  const ownerFormat = owner === undefined ? undefined : workout.modules[owner]?.format;
-  const ownerStart = owner === undefined ? undefined : c.moduleStart.get(owner);
-  const capRemainingMs =
-    seg.kind === 'work' && ownerFormat?.kind === 'forTime' && ownerFormat.capSec && ownerStart !== undefined
-      ? Math.max(0, ownerStart + ownerFormat.capSec * 1000 - activeMs)
-      : undefined;
+  const capEnd = seg.kind === 'work' ? capEndMs(workout, c.moduleStart, seg.moduleIndex) : undefined;
+  const capRemainingMs = capEnd === undefined ? undefined : Math.max(0, capEnd - activeMs);
+  const common = { ...base, segment: seg, capRemainingMs, totalRounds, amrapRounds };
 
-  if (seg.durationMs !== undefined) {
-    const remaining = Math.max(0, seg.durationMs - sinceSeg);
-    return {
-      ...base,
-      segment: seg,
-      clockMs: remaining,
-      countsDown: true,
-      segmentRemainingMs: remaining,
-      capRemainingMs,
-      totalRounds,
-      amrapRounds,
-    };
-  }
-  if (module?.format.kind === 'amrapUntilCap') {
-    const remaining = capRemainingMs ?? 0;
-    return {
-      ...base,
-      segment: seg,
-      clockMs: remaining,
-      countsDown: true,
-      segmentRemainingMs: remaining,
-      capRemainingMs,
-      totalRounds,
-      amrapRounds,
-    };
-  }
-  // For Time zählt hoch ab Modulstart.
+  // Feste Dauer oder Restzeit-AMRAP zählen herunter, For Time zählt hoch ab Modulstart.
+  const remaining =
+    seg.durationMs !== undefined
+      ? Math.max(0, seg.durationMs - sinceSeg)
+      : module?.format.kind === 'amrapUntilCap'
+        ? (capRemainingMs ?? 0)
+        : undefined;
+  if (remaining !== undefined) return { ...common, clockMs: remaining, countsDown: true, segmentRemainingMs: remaining };
   const moduleStart = c.moduleStart.get(seg.moduleIndex) ?? c.segStart;
-  return { ...base, segment: seg, clockMs: activeMs - moduleStart, countsDown: false, capRemainingMs, totalRounds, amrapRounds };
+  return { ...common, clockMs: activeMs - moduleStart, countsDown: false };
 }
