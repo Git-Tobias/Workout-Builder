@@ -24,6 +24,12 @@
   --t-hl: #eeeeff;
   --t-main: #ffffff;
   --t-main-fg: #3d3ff5;
+  --t-bar: rgba(61, 63, 245, 0.16);
+  /* Pause, Vorlauf, Übergang: dunkle Fläche statt Akzent, von Weitem klar anders als Arbeit. */
+  --t-rest-bg: #22242a;
+  --t-rest-fg2: #b4b5bc;
+  --t-rest-main: #ffffff;
+  --t-rest-main-fg: #22242a;
   --font: "Archivo Variable", system-ui, sans-serif;
   color-scheme: light dark;
 }
@@ -39,17 +45,22 @@
     --chip: #2a2d32;
     --acc-ink: #a3a5ff;
     --acc-soft: #2a2c5e;
-    /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). */
-    --t-bg: #0f1012;
-    --t-fg: #f4f4f0;
-    --t-fg2: #9a9ca6;
-    --t-b2: #2a2d32;
+    /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). Arbeit = tiefes Akzentblau, Pause = Schwarz. */
+    --t-bg: #2b2db8;
+    --t-fg: #ffffff;
+    --t-fg2: #d0d1ff;
+    --t-b2: rgba(255, 255, 255, 0.16);
     --t-card: #1c1e22;
     --t-card-fg: #f4f4f0;
     --t-card-fg2: #9a9ca6;
     --t-hl: #2a2c5e;
-    --t-main: #3d3ff5;
-    --t-main-fg: #ffffff;
+    --t-main: #ffffff;
+    --t-main-fg: #2b2db8;
+    --t-bar: rgba(163, 165, 255, 0.22);
+    --t-rest-bg: #0f1012;
+    --t-rest-fg2: #9a9ca6;
+    --t-rest-main: #3d3ff5;
+    --t-rest-main-fg: #ffffff;
   }
 }
 

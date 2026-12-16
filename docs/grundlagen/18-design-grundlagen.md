@@ -141,7 +141,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 | Thema | Regel |
 |---|---|
-| Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Signalfarben im Timer klar davon getrennt (Vorschlag: Arbeit = Grün, Pause = Blau-Violett-hell oder Grau, Vorwarnung = Orange), immer mit Text |
+| Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Im Timer [E-122]: **Arbeit = Akzent-Fläche** (hell #3D3FF5, dunkel #2B2DB8), **Pause, Vorlauf, Übergang = dunkle Fläche** (hell #22242A, dunkel #0F1012), weich übergeblendet, immer mit Text in der Statuszeile |
 | Status-Farben | **Gemacht = Akzent gefüllt**, geplant = Akzent-Rand gestrichelt bzw. Ring, heute = Akzent-Rand; **Grün nur für „Ziel erreicht“** (z. B. Pull 1/1, KW 3/3) [Annahme]; **Bernstein nur für Hinweise auf Unstimmigkeiten** (hell #FFF1CC/#6B4800, dunkel #3A2F12/#FFD580), immer mit „!“-Zeichen und Text, nie als Sperre [E-103] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
@@ -149,7 +149,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
 | Seitenarten | Die vier **Tab-Seiten** (Heute, Bibliothek, Kalender, Profil) haben den breiten Seitentitel und die Leiste unten. **Unterseiten und Modi** (Editor, Workout-Detail, Steckbrief, Wochenziele, Planen, Danach) haben eine Kopfzeile mit Zurück und ruhigem Titel, keine Leiste, Aktionen unten in einer festen Leiste [Annahme] |
 | Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis, Eingabe- und Suchfelder als Pille. **Sichtbare Größe und Tippfläche sind getrennt** [E-097]: Zähler +/− sichtbar **32 px**, Symbolknöpfe (Zurück/Weiter, Neu) sichtbar **40 px**, die Tippfläche ist immer mindestens 48 × 48 px (unsichtbarer Rand). Größere Formen nur beim Mittelknopf, den Timer-Tasten (64 px) und in der unteren Aktionsleiste (56 px) |
-| Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite, gleiche Abstände und Positionen; nur die Farben wechseln |
+| Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite, gleiche Abstände und Positionen; nur die Farben wechseln. Die Zeit hat in jeder Phase dieselbe Größe [E-122]. Fokus-Rahmen in Karten konzentrisch: Innenradius = Kartenradius − Abstand (24 − 6 = 18) |
 | Größen | Tippflächen ≥ 48 × 48 px, auch wenn die Form kleiner ist [E-097]; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer: 300) [E-103]. Andere Größen gibt es nicht |
 | Raster | 4-px-Raster für Abstände: Seitenrand 20, Abstand zwischen Karten 12, Innenabstand der Karten 16 |

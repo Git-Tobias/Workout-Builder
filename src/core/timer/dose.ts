@@ -32,6 +32,23 @@ export function schemaValue(schema: readonly number[], round: number): number | 
   return schema[(round - 1) % schema.length];
 }
 
+/** Dauer einer Zeit-Übung (Haltezeit, z. B. Plank 30 s) in ms; undefined bei allen anderen. */
+export function entryDurationMs(entry: Entry, module: Module, round: number): number | undefined {
+  if (entry.measure !== 'seconds') return undefined;
+  const v = resolveDose(entry, module, round).value;
+  return v === undefined ? undefined : v * 1000;
+}
+
+/**
+ * Läuft das Modul nur über Zeit? Dann wählt der Timer die Übungen selbst nacheinander aus.
+ * Intervalle sowieso; sonst, wenn jede Übung eine feste Zeit hat. Mit Wdh-Übungen wählt man selbst.
+ */
+export function isTimeDriven(module: Module): boolean {
+  if (module.format.kind === 'intervals') return true;
+  if (module.format.kind === 'rest' || module.entries.length === 0) return false;
+  return module.entries.every((e) => entryDurationMs(e, module, 1) !== undefined);
+}
+
 export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {
   const d = entry.dose;
   if (d.mode === 'max') return { measure: entry.measure };

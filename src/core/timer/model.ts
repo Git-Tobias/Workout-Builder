@@ -8,13 +8,19 @@ export type Measure = 'reps' | 'seconds' | 'calories' | 'meters';
 export type DoseSpec =
   { readonly mode: 'schema'; readonly factor: number } | { readonly mode: 'fixed'; readonly value: number } | { readonly mode: 'max' };
 
+/** Last einer Übung: Gewicht in kg und ein kurzer Zusatz wie Bereich („Light“) oder Gerät („Weste“). */
+export interface Load {
+  readonly kg?: number;
+  readonly note?: string;
+}
+
 export interface Entry {
   readonly id: string;
   readonly name: string;
   readonly measure: Measure;
   readonly dose: DoseSpec;
-  /** Kurzer Text zur Last, z. B. „Heavy“ oder „+ Weste“. Echte Lasten kommen mit Meilenstein 2. */
-  readonly load?: string;
+  /** Last im Timer. Ab Meilenstein 2 kommt sie aus Bibliothek und Arbeitsgewichten (E-070, E-084). */
+  readonly load?: Load;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */
   readonly cue?: string;
 }
