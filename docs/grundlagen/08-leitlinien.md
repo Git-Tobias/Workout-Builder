@@ -23,7 +23,7 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 
 ## Design-Leitlinien [Annahme]
 
-**Entschieden [E-046]:** Die App bekommt ein **eigenes, individuelles und in sich schlüssiges Design**. Das Design-System des ATP-Projekts wird nicht übernommen (früherer Vorschlag verworfen). Grundlagen und Referenzen dafür folgen in einem eigenen Schritt [F-69]. Die folgenden Punkte sind erste Annahmen, die dort überprüft werden.
+**Entschieden [E-046]:** Die App bekommt ein **eigenes, individuelles und in sich schlüssiges Design**. Das Design-System des ATP-Projekts wird nicht übernommen (früherer Vorschlag verworfen). Grundlagen und Referenzen: [18 Design-Grundlagen](18-design-grundlagen.md) [F-69]. Kurzfassung:
 
 - **Zwei Modi:** Planen (ruhig, informationsreich) und Trainieren (reduziert, riesig, kontrastreich).
 - Dunkles Design als Standard im Trainingsmodus.
