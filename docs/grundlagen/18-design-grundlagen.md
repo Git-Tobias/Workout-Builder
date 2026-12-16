@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.2 – Grundlage für das Design [F-69, E-046, E-069, E-089]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Referenzen, Hell/Dunkel und eigene Schrift sind entschieden (E-089); Schriftwahl, Akzentfarbe, Stimmung und Navigation sind offen [F-98, F-100, F-101, F-103]._
+_Status: Entwurf v0.3 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090]. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Offen: Stimmung [F-98], Übungsbilder [F-104]._
 
 ## Wozu dieses Dokument
 
@@ -45,11 +45,13 @@ Handy: Leiste unten                         PC: Leiste links
 │        Inhalt             │               │ Workouts │        Inhalt              │
 │                           │               │ Übungen  │   (Liste | Detail oder     │
 │                           │               │ Kalender │    Bibliothek | Editor)    │
-├──────┬──────┬──────┬──────┤               │          │                            │
-│Heute │Work- │Übun- │Kalen-│               │ ⚙ Einst. │                            │
-│      │outs  │gen   │der   │               └──────────┴────────────────────────────┘
-└──────┴──────┴──────┴──────┘
+├─────┬─────┬─────┬─────┬─────┤             │ ⚙ Einst. │                            │
+│Heute│Work-│ (▶) │Übun-│Kalen│             └──────────┴────────────────────────────┘
+│     │outs │Work-│gen  │der  │             (PC: „Workout“ als hervorgehobene
+└─────┴─────┴out──┴─────┴─────┘              Taste oben in der Leiste)
 ```
+
+**Mittelknopf „Workout“ [E-090]:** erhöht in der Mitte der Leiste, wie bei Liftosaur. Ein Tipp öffnet ein kleines Blatt: heute geplantes Workout starten (wenn vorhanden, oben und groß), ein gespeichertes Workout wählen oder ein neues bauen [Annahme].
 
 | Bereich | Inhalt | Wichtigste Aktion |
 |---|---|---|
@@ -133,9 +135,10 @@ Handy: Leiste unten                         PC: Leiste links
 
 | Thema | Regel |
 |---|---|
+| Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Signalfarben im Timer klar davon getrennt (Vorschlag: Arbeit = Grün, Pause = Blau-Violett-hell oder Grau, Vorwarnung = Orange), immer mit Text |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
-| Schrift | Eine Schriftfamilie; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
+| Schrift | **Archivo** [E-090], eine Schriftfamilie; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
 | Größen | Tipp-Ziele ≥ 48 × 48 px; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Raster | 4-px-Raster für Abstände; wenige feste Stufen |
@@ -149,7 +152,7 @@ Handy: Leiste unten                         PC: Leiste links
 - **Erst eingebaute Browser-Elemente** (`<dialog>`, `<input type="range">`, Formulare), weil sie barrierefrei und klein sind (KISS, YAGNI). Eine Headless-Bibliothek wie **Bits UI** (2.24, Stand npm 16.12.2026) nur, wenn ein Baustein (z. B. Popover, Combobox) sonst aufwendig würde.
 - **Drag & Drop:** `svelte-dnd-action` (0.9) wie in 16 vorgesehen; Antippen bleibt am Handy der Hauptweg.
 - **Symbole:** Lucide (`@lucide/svelte`, 1.x, ISC-Lizenz), nur einzeln importiert.
-- **Schrift:** eigene Schrift mit Charakter [E-089], als variable WOFF2-Datei **selbst ausgeliefert**, nicht von einem fremden Server (Datenschutz, CSP in 16); Systemschrift nur als Ausweichschrift. Ziffern per `font-variant-numeric: tabular-nums` gleich breit. Auswahl siehe [Schrift](#schrift-vorschlag-f-103).
+- **Schrift:** **Archivo** [E-090] (eigene Schrift mit Charakter, E-089), als variable WOFF2-Datei mit Breiten- und Stärke-Achse **selbst ausgeliefert**, nicht von einem fremden Server (Datenschutz, CSP in 16); Systemschrift nur als Ausweichschrift. Ziffern per `font-variant-numeric: tabular-nums` gleich breit. Begründung siehe [Schrift](#schrift-archivo-e-090).
 
 ## Wie wir zum Design kommen
 
@@ -183,28 +186,45 @@ Tobis Vorgaben: **Liftosaur** ist die Hauptreferenz, das ganze Design einschlie�
 5. **Untere Leiste mit Mittelknopf** für die Hauptaktion (Workout starten/bauen), wie bei Liftosaur [F-101].
 6. **Eine Schrift mit Charakter**, kräftig in Überschriften und Zahlen, ruhig im Fließtext.
 
-## Schrift: Vorschlag [F-103]
+## Schrift: Archivo [E-090]
 
 Geprüft wurden freie Schriften, die selbst ausgeliefert werden dürfen. Alle drei Kandidaten haben die SIL Open Font License, gleich breite Ziffern (tabular) und Umlaute; die Größen gelten für eine variable WOFF2-Datei mit lateinischen Zeichen (Fontsource, 16.12.2026).
 
 | Schrift | Charakter | Datei | Passt zu |
 |---|---|---|---|
-| **Archivo** (Empfehlung) | Sportliche Grotesk mit **Breiten-Achse** (62–125 %) und Stärken 100–900 | ~90 KB | Breite Überschriften wie CORE, schmale riesige Timer-Ziffern (mehr Ziffernhöhe bei gleicher Breite), kräftige Zahlen wie FitLoop; eine Datei für alles |
+| **Archivo** (gewählt) | Sportliche Grotesk mit **Breiten-Achse** (62–125 %) und Stärken 100–900 | ~90 KB | Breite Überschriften wie CORE, schmale riesige Timer-Ziffern (mehr Ziffernhöhe bei gleicher Breite), kräftige Zahlen wie FitLoop; eine Datei für alles |
 | Sora | Geometrisch, freundlich-technisch | ~34 KB | Nah an Liftosaur (Poppins) und Luna; eher rund als sportlich |
 | Space Grotesk | Technisch, eigenwillige Formen | ~22 KB | Wirkt wie ein Messinstrument; Stärken nur 300–700 |
 
-Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr breit bzw. groß, im Fließtext anstrengend), Manrope, Outfit, Plus Jakarta Sans, Barlow (gut, aber weniger eigen). **Empfehlung Archivo:** Die Breiten-Achse löst zwei Aufgaben mit einer Datei: breite, kräftige Überschriften für den Charakter und schmale, sehr hohe Ziffern für die Zeit im Training (Ziel ≥ 25 % der Bildschirmhöhe). Nachteil: die größte Datei (~90 KB), einmal geladen und danach offline im Cache.
+Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr breit bzw. groß, im Fließtext anstrengend), Manrope, Outfit, Plus Jakarta Sans, Barlow (gut, aber weniger eigen). **Warum Archivo:** Die Breiten-Achse löst zwei Aufgaben mit einer Datei: breite, kräftige Überschriften für den Charakter und schmale, sehr hohe Ziffern für die Zeit im Training (Ziel ≥ 25 % der Bildschirmhöhe). Nachteil: die größte Datei (~90 KB), einmal geladen und danach offline im Cache.
 
 Vergleich mit gleichem Inhalt (Timer, Fokus-Karte, Editor): Design-Canvas „Workout Builder – Schriftvergleich“ (nur für Tobi sichtbar, außerhalb des Repos).
+
+## Übungsbilder [F-104]
+
+Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Zwei Wege standen zur Wahl:
+
+| | Gekaufte Bilder (Gymvisual, wie Liftosaur) | Eigene Figur als SVG im Spotify-HIIT-Stil |
+|---|---|---|
+| Aussehen | Realistische 3D-Figuren mit Muskeln; fremder Stil | Flach, farbig, passt zu unserem Design; Farben folgen hell/dunkel und dem Akzent |
+| Umfang | Laut Gymvisual-Shop rund 6.700 Illustrationen und 6.500 GIFs (inkl. Varianten) | Was wir anlegen |
+| Kosten | Laut [Preisseite](https://gymvisual.com/content/6-price-rules): Illustration 3 $ (unter 10 je Bestellung) bzw. 0,75 $ (ab 10), GIF 3,60 $ bzw. 0,90 $. 150 Übungen also etwa 110–140 $, jede spätere Übung einzeln | Keine; Arbeit für das Anlegen der Posen |
+| Lizenz | Einmalig, dauerhaft, für Apps und Webseiten, aber **keine Weitergabe und kein Download-Angebot** (laut Zusammenfassungen der Lizenz; den Originaltext konnte ich nicht abrufen). Bilder dürfen deshalb **nicht ins öffentliche Repo**, nur ins private Daten-Repo | Unsere eigene Arbeit, darf ins öffentliche Repo |
+| Neue Übung | Bild suchen und kaufen (macht Tobi, Claude kann nicht kaufen) | Claude legt zwei Posen an; später in der App einstellbar |
+| Größe | Rasterbilder bzw. GIFs, deutlich größer | Animiert etwa 6–7 KB je Übung, gepackt etwa 1,5 KB; als Posen-Daten nur rund 200 Bytes |
+| Schwächen | Fremder Stil, Kosten je Übung, Lizenzgrenzen | Weniger Details (Griff, Hände, Gesicht); seltene Geräte (Ringe, Rower, Langhantel) müssen gezeichnet werden; komplexe Bewegungen (Snatch, Muscle-up, Turkish Get-up) brauchen drei bis fünf Posen statt zwei |
+
+**Versuch (16.12.2026):** KB Swing, Push-up und Goblet Squat als animierte SVG mit einer gemeinsamen Figur, Start- und Endpose als Gelenkwinkel, im Design-Canvas neben dem Schriftvergleich. Ergebnis: Bewegung ist klar erkennbar, Dateien sind winzig, hell und dunkel funktionieren mit derselben Figur; Feinschliff fehlt noch.
+
+**Vorschlag [Annahme]:** Eigene Figur. Gespeichert werden je Übung nur die **Posen als Daten** im Steckbrief ([12](12-bewegungsbibliothek.md)); eine Svelte-Komponente zeichnet daraus Standbild und Bewegung (eine Figur, ein Stil, Theme automatisch). Ohne Posen zeigt die Übung ihre Muster-Plakette. Andere Formate sind schlechter geeignet: Lottie braucht eine zusätzliche Bibliothek und ein Animationsprogramm, Videos sind groß und passen sich nicht an Farben an. Später kann man je Übung zusätzlich ein eigenes Foto oder Video-Link hinterlegen.
 
 ## Kritik (ehrlich)
 
 - **Der Editor ist die schwerste Gestaltungsaufgabe.** Alle Variablen, Gesamtbilanz und Bibliothek auf einem Handy-Bildschirm widersprechen sich ein Stück weit. Die Skizze löst das mit einer einklappbaren Bilanz-Leiste und Bottom Sheets; ob das reicht, zeigt erst der Klick-Prototyp.
 - **„Aus 3 m lesbar“ gilt am Handy nur für die Zeit.** Übungsname und Last sind aus 3 m nur lesbar, wenn die Karte sehr knapp ist. Für Workouts mit vielen Angaben ist der PC-Bildschirm im Training deutlich besser.
-- **Lime und Liftosaur-Violett vertragen sich nicht als Doppel-Akzent.** Die Referenzen haben je einen Akzent; wir sollten auch genau einen wählen [F-100], sonst wirkt es unruhig.
-- **Signalfarben vs. Akzent:** Ist der Akzent Lime, liegt er nah an einem typischen „Arbeit“-Grün. Die Timer-Farben müssen dann klar anders sein (z. B. Arbeit = Akzent, Pause = Blau, Vorwarnung = Orange) und immer mit Text.
+- **Blau-Violett im Dunkeln:** Das kräftige #3D3FF5 hat auf Fast-Schwarz zu wenig Kontrast für Text (etwa 3:1). Im dunklen Design braucht es eine hellere Stufe für Text und Symbole; die volle Farbe nur für Flächen mit weißer Schrift.
 - **Eigenes Design kostet Zeit.** Ein ruhiges, sachliches Design mit wenigen Farben ist schneller fertig und altert langsamer als ein auffälliger Stil. Ich empfehle, den Charakter über Farbe und Schrift zu holen, nicht über Effekte.
 
 ## Fragen an Tobi
 
-Siehe [offene Fragen](../offene-fragen.md#k--design-f-69): offen F-98, F-100, F-101, F-103.
+Siehe [offene Fragen](../offene-fragen.md#k--design-f-69): offen F-98, F-104.
