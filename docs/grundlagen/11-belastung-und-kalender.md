@@ -12,6 +12,8 @@ Jedes MC-Workout wird in der App in einem **eigenen Kalender** festgehalten. Zu 
 
 ## Der Regelkreis
 
+_Zielbild mit Generator; seit E-053 ersetzt Tobi den Generator: Er baut selbst im Editor und sieht dabei das Protokoll._
+
 ```
 ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► Durchführung mit Timer ──► Ergebnis (Ist)
         ▲                   ▲                                                               │
@@ -21,7 +23,7 @@ ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► 
 
 ## MC-Kalender
 
-- Tages-, Wochen- und Monatsansicht; Wochen mit ATP-Planname (z. B. `2026-KW50 · Base 2 · W3 · Build`) und Mikrozyklus-Farbe.
+- Tages-, Wochen- und Monatsansicht; Wochen mit ATP-Planname (z. B. `2026-KW50 · Base 2 · W3 · Build`) und Mikrozyklus-Farbe, sobald ATP-Daten in der App sind (ruht, E-060).
 - Je Eintrag: Status (geplant / durchgeführt / ausgelassen / verschoben), Format, Formatzeit (z. B. AMRAP 20), **gesamte Workout-Dauer** inkl. Buy-in/Buy-out [E-040], Zone, MC-Muster, Ergebnis (Runden + Wdh bzw. Zeit), Notiz.
 - Geplante Einträge werden mit dem Intervals.icu-Kalender abgeglichen (E-009); der App-Kalender ist die vollständige Quelle.
 - Neben den MC-Einträgen optional **Kontext-Einträge** aus Intervals.icu/Liftosaur (z. B. „Run Z6“, „Kraft: schwerer DL“) nur zur Anzeige, damit Belastungen anderer Sportarten sichtbar sind [F-40].
@@ -59,7 +61,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 
 ## Überblick (Auswertungen)
 
-- **Wochenbilanz** je MC-Muster: Soll aus dem ATP | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
+- **Wochenbilanz** je MC-Muster: Soll (aus dem ATP ruht vorerst, E-060; Quelle offen [F-93]) | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
 - **Verläufe** über Wochen/Mesozyklen: Session-Load, Tonnage je Muster, Kontakte (Jump), Minuten je Zone.
 - **Heatmap** Muster/CT-Regionen der letzten 7/14/28 Tage (keine Muskelgruppen, E-048).
 - **Leistung:** Ergebnisse wiederholter oder ähnlicher Workouts, geschätzte Pace je Übung (Grundlage für die Dauer-Schätzung).

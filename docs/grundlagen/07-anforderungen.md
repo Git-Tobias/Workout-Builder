@@ -66,6 +66,8 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-127 | **e1RM-Prüfung nach jedem Workout:** je benutzter Übung einmal aus Sätzen in Heavy/Moderate (3–12 Wdh) das Estimated 1RM mit der Nuzzo-Tabelle (Wdh + RIR) berechnen; ist es höher, Hinweis mit „annehmen / ablehnen“; nur nach oben; Herkunft „aus Workout gelernt“; Arbeitsgewichte bleiben unberührt; Übungen mit „1RM nicht sinnvoll“ ausgenommen | M [E-075, E-076, E-077] |
 
 ### Plan (ATP)
+
+_Seit E-053 und E-060 ruhen der ATP-Import und die Erzeugung aus Wochenzielen. Die Prioritäten unten stammen aus der Zeit davor und werden mit dem MVP-Schnitt neu gesetzt [F-83]; das „Soll“ je Muster ist offen [F-93]._
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-20 | ATP importieren (Format abhängig von F-05) | M |
@@ -93,7 +95,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-92 | Optional: Takt je Wdh (Metronom aus „Zeit je Wdh“); Bild/GIF der Übung in der Trainingsansicht; App-Verknüpfungen auf dem Startbildschirm (z. B. „Heutiges MC starten“) | S [E-052] |
 | FA-31 | Eigene Übungen ergänzen | S |
 | FA-32 | Trainingsorte mit eigener Ausstattung (z. B. Studio, zu Hause, Reise); Geräte mit Last-Setup (Scheiben, feste Gewichte mit Anzahl, Block, Bänder) und MetCon-Geräte (Ergometer, Box, Rig …) nach [14](14-ausstattung.md) | M [E-035] |
-| FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Generator filtert nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
+| FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Bibliothek und Editor filtern nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] |
 | FA-71 | Ausstattung (Gyms, Equipment) aus Liftosaur übernehmen, falls die Schnittstelle das hergibt | K [F-64] |
 | FA-33 | Athletenprofil: Körpergewicht, Skill-Level, Beschwerden/Ausschlüsse | M |
 | FA-72 | Buy-in und Buy-out als eigene Segmente vor und nach dem Hauptteil (z. B. Tabata-Buy-in → AMRAP → Buy-out For Time); AMRAP-Zeit nur für die Runden; Gesamtzeit läuft mit | M [E-040] |
@@ -107,10 +109,10 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-62 | MC-Muster Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump; Regler „vereinheitlicht / individuell“ für Push und Pull in Auswertung und Steuerung; Zuordnung ATP-Gruppen → MC-Muster | M [E-021] |
 | FA-63 | Gemeinsame Kennzahl „Bodenkontakte“ (Jump + Gait) für Achillessehne/Wade | S [E-021] |
 | FA-36 | Mehrere Referenzwerte je Übung eintragen (1RM, Rep-Maxes, Max-Wdh, Haltezeiten, Pace …) mit Typ, Datum, Quelle; bei der Ziel-RPE alle vorhandenen Werte als Richtwerte anzeigen | M [E-018, E-022] |
-| FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
+| FA-37 | [F-94] Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
 | FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |
 | FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur **höchstens einmal** zum Start importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen); danach pflegt die App ihre Bibliothek selbst | M [E-022, E-023, E-073] |
-| FA-34 | Benchmark-WODs als Vorlagen und Tests | S [F-14] |
+| FA-34 | Benchmark-WODs als Vorlagen und Tests (deckt sich mit FA-104) | S [F-14] |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] |
 | FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041] |
 | FA-86 | Alle Timer-Variablen einstellbar (Vorlauf, Signale, Ansagen, Übergänge, Takt, Zählrichtung, Farben, Lautstärke …): Standards in den Einstellungen, Anpassung je Workout; gut ins Design integriert, ohne die Trainingsansicht zu überladen | M [E-045] |
@@ -128,7 +130,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S |
 | FA-45 | Sprachansagen (siehe FA-82) | S [E-044] |
 | FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] |
-| FA-80 | Pacer: Soll-Rundenzeit aus dem Generator, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] |
+| FA-80 | Pacer: Soll-Rundenzeit aus der Dauer-Schätzung bzw. dem Bestergebnis, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] |
 | FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, E-045] |
 | FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, E-045] |
 | FA-83 | Übergänge: Tabata-Pause nach letzter Runde wahlweise streichen; Übergangs-Countdown zwischen Teilen einstellbar | S [E-044, E-045] |

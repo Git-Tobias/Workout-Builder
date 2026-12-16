@@ -6,8 +6,8 @@ Hier liegt alles, was wir in der Grundlagenphase festlegen. Die Dokumente sind *
 
 | Phase | Inhalt | Ergebnis | Freigabe durch |
 |---|---|---|---|
-| **1 – Grundlagen** (aktuell) | Vision, Ziele, Zielgruppe, Domänenwissen, ATP-Modell, Generator-Logik, Begleitung/Timer, Anforderungen, Leitlinien, Referenzen | Freigegebene Dokumente in `docs/grundlagen/` | Tobi (ausdrücklich) |
-| 2 – Konzept | Informationsarchitektur, Wireframes/Klick-Prototyp, Datenmodell, Architektur- und Technikentscheidung | Konzept-Dokumente, ggf. Mockups | Tobi |
+| **1 – Grundlagen** (aktuell) | Vision, Ziele, Zielgruppe, Domänenwissen, ATP-Modell, Workout-Editor und Bibliothek, Begleitung/Timer, Code-Leitlinien, Anforderungen, Leitlinien, Referenzen | Freigegebene Dokumente in `docs/grundlagen/` | Tobi (ausdrücklich) |
+| 2 – Konzept | MVP-Schnitt [F-83], Design-Grundlagen [F-69], Informationsarchitektur, Wireframes/Klick-Prototyp, Datenmodell; dazu drei Wegwerf-Versuche (Timer am Handy, GitHub-Sync, Intervals-CORS), die nie in `main` landen ([16](grundlagen/16-code-leitlinien.md#phase-2-erst-prüfen-dann-bauen)) | Konzept-Dokumente, ggf. Mockups | Tobi |
 | 3 – MVP | Erste nutzbare Version (Umfang laut Anforderungen „Muss“) | Lauffähige App | Tobi |
 | 4 – Ausbau | „Soll“/„Kann“-Anforderungen, Feinschliff, ggf. KI-Funktionen | Releases | Tobi |
 
@@ -17,8 +17,8 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 
 | Dokument | Worum es geht | Stand |
 |---|---|---|
-| [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | v0.1 |
-| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | Runde 1 teils beantwortet, Runde 2 neu |
+| [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | laufend |
+| [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | F-01 bis F-95, Status je Frage |
 | [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 82 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
@@ -28,16 +28,16 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 | [06 Workout-Begleitung](grundlagen/06-workout-begleitung.md) | Timer, Anzeige, Interaktion im Training | Entwurf |
 | [07 Anforderungen](grundlagen/07-anforderungen.md) | Funktionale und nicht-funktionale Anforderungen mit Priorität | Entwurf |
 | [08 Leitlinien](grundlagen/08-leitlinien.md) | Produkt-, Trainings-, Design- und Entwicklungsprinzipien | Entwurf |
-| [09 Technik-Optionen](grundlagen/09-technik-optionen.md) | Plattform- und Architekturoptionen (noch keine Entscheidung) | Entwurf |
+| [09 Technik-Optionen](grundlagen/09-technik-optionen.md) | Plattform, Hosting, Daten-Repo und Sync, Integrationen (entschieden: Web-App E-030, Svelte E-079) | Entwurf |
+| [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
 | [11 Kalender und Belastung](grundlagen/11-belastung-und-kalender.md) | MC-Kalender, Belastungsprotokoll nach Mustern, Belastungssteuerung | Entwurf |
-| [12 Bewegungsbibliothek](grundlagen/12-bewegungsbibliothek.md) | Übungsattribute, Referenzwerte (1RM u. a.), Ziel-RPE je Übung | Entwurf |
+| [12 Bewegungsbibliothek](grundlagen/12-bewegungsbibliothek.md) | Übungsattribute, Referenzwerte (1RM u. a.), Arbeitsgewichte, e1RM, Ziel-RPE je Übung | Entwurf |
 | [13 Bewegungsmuster](grundlagen/13-bewegungsmuster.md) | Neun MC-Muster, Push/Pull-Regler, Zählregeln, Gait vs. Jump | Entwurf |
 | [14 Ausstattung](grundlagen/14-ausstattung.md) | Trainingsorte, Geräte, Gewichte und Übung-Gerät-Zuordnung nach Liftosaur | Entwurf |
 | [15 Workout-Editor und Bibliothek](grundlagen/15-workout-editor-und-bibliothek.md) | Eigene Workouts aus Modulen bauen (Editor von oben nach unten, Drag & Drop), Workout-Bibliothek, Planen, Bewerten (E-053, E-056) | Entwurf |
 | [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md) | Grundsätze, Tobis Leitlinien übertragen, Stack, Architektur, Datenmodell-Skizze, Tests, Qualität, Sicherheit (E-069, E-078) | Entwurf |
-| [10 Referenzen](grundlagen/10-referenzen.md) | Quellen, Fachliteratur, vergleichbare Apps | Entwurf |
 | [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
-| [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für den Generator: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
+| [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für Tests, Text-Parser und Startbestand: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
 | [The WOD Generator](referenzen/thewodgenerator.md) | Auswertung der App als Referenz: Funktionen, Vergleich, Übernahmen (E-041) | v0.1 |
 | [Vergleich Workout-Editoren](referenzen/vergleich-workout-editoren.md) | Wie Wodify, TrainHeroic, Hevy, Liftosaur Workouts aufbauen; Review unseres Konzepts, Leitbild (E-065) | v0.1 |
 | [Tobis Code-Leitlinien](referenzen/code-leitlinien-tobi.md) | Originaltext von Tobi (E-078) | 15.12.2026 |

@@ -19,7 +19,7 @@ _Status: Entwurf v0.2 – Plattform entschieden (**eine Web-App für Handy und P
 | **Cross-Platform nativ (React Native/Expo, Flutter)** | Echte App, gute Hintergrund-/Audio-Kontrolle, Health-Integrationen möglich, eine Codebasis | Store-Prozesse, mehr Setup, Builds |
 | **Nativ (Swift/Kotlin)** | Beste Integration (Apple Watch, Live Activities, Health) | Zwei Codebasen bzw. Festlegung auf eine Plattform |
 
-**Entschieden [E-030]:** **Progressive Web App** – eine Codebasis für Android-Handy und Windows-PC. Fachlogik (Generator, Timer-Modell, Datenmodell) bleibt trotzdem ein eigener, oberflächenunabhängiger Kern, damit eine native Hülle später möglich bleibt, falls Phase 2 das erzwingt.
+**Entschieden [E-030]:** **Progressive Web App** – eine Codebasis für Android-Handy und Windows-PC. Fachlogik (Rechenregeln, Timer-Modell, Datenmodell) bleibt trotzdem ein eigener, oberflächenunabhängiger Kern, damit eine native Hülle später möglich bleibt, falls Phase 2 das erzwingt.
 
 ### Was die Web-App am Handy leisten muss [E-030]
 
@@ -70,7 +70,7 @@ Diese Liste galt für „Android nativ + Web“. Seit E-030 zählen nur noch Web
 
 ### Framework-Kandidaten für die Web-App [E-030]
 
-Wahl in Phase 2. Rahmen: statische Seite für GitHub Pages (kein eigener Server), TypeScript für die Fachlogik, PWA-fähig, Tests für Generator und Timer [Annahme].
+Entschieden: Svelte 5 (E-079), siehe [16](16-code-leitlinien.md). Rahmen: statische Seite für GitHub Pages (kein eigener Server), TypeScript für die Fachlogik, PWA-fähig, Tests für Rechenregeln und Timer.
 
 | Ansatz | Stärken | Schwächen |
 |---|---|---|
@@ -79,7 +79,7 @@ Wahl in Phase 2. Rahmen: statische Seite für GitHub Pages (kein eigener Server)
 | **Vue (mit Vite)** | einsteigerfreundlich, gute Doku | – |
 | Flutter Web | eine Sprache, falls später doch nativ | schwere Seiten, schwächer im Browser |
 
-Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Generator und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme]. Ausführlicher Stack-Vorschlag mit Versionen: [16 Code-Leitlinien](16-code-leitlinien.md#technik-stack-vorschlag) (**entschieden: Svelte 5, E-079**).
+Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Rechenregeln und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme]. Ausführlicher Stack-Vorschlag mit Versionen: [16 Code-Leitlinien](16-code-leitlinien.md#technik-stack-vorschlag) (**entschieden: Svelte 5, E-079**).
 
 Weitere Punkte:
 - **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
@@ -150,7 +150,7 @@ Nicht ins Daten-Repo: der Token selbst und reine Gerätezustände.
 | **Liftosaur** | Kraftprogramme, Gewichte, Tracking | REST-API mit Liftoscript (Premium vorhanden) | Kein Ziel (E-009); evtl. Quelle für aktuelle Lasten/1RMs und geplante schwere Tage [F-31] |
 | Sportuhr + Brustgurt | Aufzeichnung, HF, HRV | über Intervals.icu | Herzfrequenz im MetCon, Tagesform (HRV) |
 
-**Entschieden [E-009]:** Der Builder macht MetCon (Generator + Timer) selbst und schreibt eine Übersicht in den Intervals.icu-Kalender. Kraft und Ausdauer bleiben in ihren Werkzeugen.
+**Entschieden [E-009]:** Der Builder macht MetCon (seit E-053: Editor + Timer, Generator zurückgestellt) selbst und schreibt eine Übersicht in den Intervals.icu-Kalender. Kraft und Ausdauer bleiben in ihren Werkzeugen.
 
 ## Daten
 

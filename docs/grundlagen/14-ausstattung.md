@@ -4,10 +4,10 @@ _Status: Entwurf v0.1. Grundlage: Entscheidung E-035 (Tobi, 15.12.2026). Quelle:
 
 ## Ziel
 
-Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden sind, und jede Übung ist mit dem Gerät verbunden, das sie nutzt. Damit kann der Generator
+Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden sind, und jede Übung ist mit dem Gerät verbunden, das sie nutzt. Damit kann die App beim Bauen (Editor, „Was passt heute?“, später auch ein Generator)
 
 1. nur Übungen vorschlagen, deren Gerät am gewählten Ort vorhanden ist, und
-2. eine berechnete Last (aus Referenzwert und Ziel-RPE, siehe [12](12-bewegungsbibliothek.md)) auf ein **tatsächlich vorhandenes Gewicht** runden (z. B. 22 kg → KB 20 oder 24 kg).
+2. eine Last (seit E-077 das Arbeitsgewicht der Übung, siehe [12](12-bewegungsbibliothek.md#arbeitsgewichte-je-übung-e-070-e-071)) auf ein **tatsächlich vorhandenes Gewicht** runden (z. B. 22 kg → KB 20 oder 24 kg).
 
 **Entschieden [E-035]:** Die Ausstattung wird wie in Liftosaur modelliert. Tobi trägt seine reale Ausstattung später in der App ein; eine feste Liste in diesen Dokumenten braucht es nicht (beantwortet F-13).
 
@@ -30,7 +30,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
 | **Setup-Typen** | `plates`, `fixed`, `stack`, `bands` übernehmen; `electric` nur bei Bedarf | **`fixed` mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik) |
 | **Rundung** | ja: „abrunden“ (Standard für MC, lieber leichter) oder „nächstes“ [Annahme] | – |
-| **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt der Generator eine Alternative mit gleichem Muster vor |
+| **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt die App beim Bauen eine Alternative mit gleichem Muster vor |
 | **Unterstützung / Körpergewicht** | ja (Assisted, Anteil Körpergewicht) | wichtig für Gymnastics-Übungen |
 
 ### MetCon-Geräte ohne Last-Setup [Annahme]
@@ -47,11 +47,13 @@ Liftosaur ist auf Krafttraining ausgelegt. Für MetCons kommen Geräte dazu, die
 | GHD, Hantelbank, Wand für HSPU | vorhanden |
 | Laufstrecke | vorhanden, Rundenlänge (für Gait, E-025) |
 
-## Wie der Generator die Ausstattung nutzt
+## Wie die App die Ausstattung nutzt
+
+_Seit E-053 gilt das für den Editor (Ausstattungs-Check, Bibliotheksfilter) und „Was passt heute?“; ein späterer Generator nutzt dieselben Regeln._
 
 1. **Filter:** Nur Übungen, deren Gerät am aktiven Ort vorhanden ist (Schritt 4 in [05](05-wod-generierung.md)).
-2. **Last runden:** Berechnete Last → vorhandenes Gewicht nach Rundungsregel. Die Ziel-RPE wird danach **neu berechnet und angezeigt**, damit sichtbar ist, was die Rundung bewirkt (z. B. „24 kg · @8 statt @7“) [Annahme].
-3. **Gleichzeitiger Bedarf:** In einem MC liegen mehrere Geräte zugleich bereit. Der Generator prüft, ob die **Anzahl** reicht (z. B. Double KB braucht 2 × 24 kg; KB Swing 24 kg und Goblet Squat 16 kg brauchen zwei verschiedene KBs) [Annahme].
+2. **Last runden:** Arbeitsgewicht bzw. eingetragene Last → vorhandenes Gewicht nach Rundungsregel. Die Ziel-RPE wird danach **neu berechnet und angezeigt**, damit sichtbar ist, was die Rundung bewirkt (z. B. „24 kg · @8 statt @7“) [Annahme].
+3. **Gleichzeitiger Bedarf:** In einem MC liegen mehrere Geräte zugleich bereit. Die App prüft, ob die **Anzahl** reicht (z. B. Double KB braucht 2 × 24 kg; KB Swing 24 kg und Goblet Squat 16 kg brauchen zwei verschiedene KBs) [Annahme].
 4. **Wenig Umbau:** Bevorzugt Kombinationen, die mit demselben Gerät oder Gewicht auskommen (keine Scheibenwechsel mitten im Sprint) [Annahme, passt zu „praktikable Übergänge“ in 05].
 
 ## Import aus Liftosaur
