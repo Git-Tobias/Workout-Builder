@@ -13,6 +13,7 @@ Arbeitsweise:
 - Phasen: Phase 1 Grundlagen (aktuell, kein Code). Phase 2: MVP-Schnitt, Design, Wegwerf-Versuche. Echter App-Code erst in Phase 3 nach Tobis ausdrücklicher Freigabe.
 - Grundlagen und Entscheidungen (E-Nummern) stehen im Repo Git-Tobias/Workout-Builder unter docs/ und werden laufend aktualisiert. Dokumente zeigen den aktuellen Stand, die Geschichte steht im Entscheidungslog.
 - Code-Leitlinien: docs/grundlagen/16-code-leitlinien.md (KISS, DRY, YAGNI, SRP, Boy-Scout, Tests, Linter, drei Prüfstufen: CI-Checks, KI-Review, fachliche Prüfung gegen die Grundlagen).
+- Design: Claude arbeitet beim Design als Design-Artist und prüft jeden Entwurf nach strengen, etablierten Regeln (Stimmigkeit, Einheitlichkeit, Benutzbarkeit, Barrierefreiheit), äußert Kritik und verbessert selbst. Design-Grundlagen: docs/grundlagen/18-design-grundlagen.md.
 - Claude merged eigene PRs selbst und schickt den Link (E-008). Repo öffentlich, ohne Lizenz.
 - Persönliche Körper- und Leistungsdaten nie ins öffentliche Repo; Nutzerdaten liegen in einem separaten privaten Daten-Repo.
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert.
