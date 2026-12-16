@@ -17,7 +17,7 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 - Jedes WOD hat einen klar formulierten **Stimulus** und **Scaling** für unterschiedliche Leistungsstände.
 - Belastung wird über die Woche gesteuert, nicht nur pro Tag (Ermüdungsachsen, Impact, Volumen).
 - Keine medizinischen Aussagen. Hinweise bei Beschwerden: Übung ersetzen, im Zweifel Fachperson fragen.
-- Fachliche Regeln werden dokumentiert (in [05](05-wod-generierung.md)) und sind damit überprüfbar und änderbar.
+- Fachliche Regeln werden dokumentiert (in [11](11-belastung-und-kalender.md), [12](12-bewegungsbibliothek.md), [13](13-bewegungsmuster.md); Generator-Regeln in [05](05-wod-generierung.md), zurückgestellt) und sind damit überprüfbar und änderbar.
 - **Evidenz offenlegen** [E-006]: Jede Trainingsregel trägt eine Evidenzstufe (Stark / Moderat / Schwach / Praxis-Evidenz / Expertenmeinung) und, wo vorhanden, eine Quelle – wie im ATP-Konzept.
 - **Eine Sprache mit dem ATP** [E-004]: Kürzel und Begriffe (Zonen, S/H/P/R/CT/MC, Muster, MC-Gruppen, Mikrozyklus-Typen) werden 1:1 übernommen, nie umbenannt, nur ergänzt. **Ausnahme:** Die MC-Muster legt die App neu fest (E-021); der ATP wird später angeglichen.
 
@@ -36,9 +36,9 @@ _Status: Entwurf v0.1 – Prinzipien, an denen wir später jede Entscheidung mes
 
 
 - Dokumentation zuerst: Fachliche Änderung → erst Doku/Entscheidung, dann Code.
-- Generator-Regeln sind automatisiert getestet, inklusive „Goldstandard-WODs“ als Referenzfälle.
+- Fachregeln (Muster-Bilanz, Dauer, Lasten, e1RM, Timer) sind automatisiert getestet, inklusive Tobis „Goldstandard-Workouts“ als Referenzfälle (E-036).
 - Kleine, nachvollziehbare Pull Requests mit deutscher Beschreibung.
-- Fachlogik (Generator, Timer-Modell) unabhängig von der Oberfläche, damit sie testbar und plattformunabhängig bleibt.
+- Fachlogik (Rechenregeln, Timer-Modell, Text-Parser) unabhängig von der Oberfläche, damit sie testbar und plattformunabhängig bleibt.
 - Keine personenbezogenen Daten in Logs, Tests oder dem öffentlichen Repo.
 
 ## Zusammenarbeit (Tobi ↔ Claude)

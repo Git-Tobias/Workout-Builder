@@ -159,7 +159,7 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 Zwei Richtungen, wie im ATP:
 - **Wdh + Last gegeben → RPE berechnet:** z. B. Thruster 43 kg bei 1RM Thruster 80 kg (≈ 54 %) → Max-Wdh ca. 20–25 (Nuzzo, konservativ) → Satz mit 10 Wdh ≈ RIR 10+, also deutlich unter @7. Die App zeigt: „Ziel ca. @6, frisch“.
-- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM.
+- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM. _Seit E-077 kommt die Last aus dem Arbeitsgewicht; ob diese Richtung bleibt, ist offen [F-94]._
 
 **Wichtige Einschränkung (ehrlich):** Die Nuzzo-Tabelle gilt für **einzelne, ausgeruhte Sätze**. Im MetCon mit kurzen Pausen und Vorermüdung liegt die tatsächliche RIR meist **niedriger** als berechnet, vor allem in späten Runden. Vorschlag [Annahme]:
 - Die App zeigt die berechnete RPE für Runde 1 und eine **geschätzte RPE für die letzte Runde** (Ermüdungsaufschlag, anfangs grob, später aus Tobis Ist-RPE gelernt).
@@ -171,6 +171,8 @@ Zwei Richtungen, wie im ATP:
 
 ## Nutzung in der Belastungssteuerung
 
+_Steigern und Senken laufen seit E-072 über „zu leicht / passt / zu schwer“ je Übung; wie das mit der Ist-RPE zusammengeht, ist offen [F-95]._
+
 - Protokoll je Übung: **Soll-RPE vs. Ist-RPE**, Wdh und Sätze je Muster (E-013).
 - Liegt die Ist-RPE wiederholt über dem Soll → Last/Wdh dieser Übung beim nächsten Mal senken bzw. Referenzwert prüfen; liegt sie darunter → steigern (ähnlich ATP-Progression Push/Hold/Extend/Reset/Gefühl).
 - Referenzwerte können aus Workouts **automatisch nachgeschärft** werden (z. B. 25 unbroken Pull-ups im Workout > gespeicherte Max-Wdh 20 → Vorschlag zur Aktualisierung).
@@ -179,7 +181,7 @@ Zwei Richtungen, wie im ATP:
 
 - **Vorschlag:** Start mit ca. 80–120 Übungen, die in MetCons wirklich vorkommen (Langhantel, KB, DB, Medizinball/Wall Ball, Körpergewicht, Gymnastik, Monostrukturell, Sandbag/Carry), vollständig attribuiert. Danach eigene Übungen ergänzbar.
 - Bibliothek als **versionierte Daten** (nicht im Code), damit sie ohne Programmierung erweitert werden kann.
-- **Import aus Liftosaur [E-023]:** Die App übernimmt die 1RM-Werte der Übungen aus Liftosaur (REST-API).
+- **Import aus Liftosaur [E-023, E-073]:** Die App übernimmt die 1RM-Werte der Übungen aus Liftosaur **höchstens einmal** zum Start (REST-API); danach pflegt sie ihre Werte selbst.
 - **Namen wie in Liftosaur [E-023]:** Die Bibliothek orientiert sich an den Übungsnamen in Liftosaur – etablierte englische Bezeichnungen, einschließlich Tobis eigener Liftosaur-Übungen (vor allem die vielen Kettlebell-Varianten). So lassen sich Werte eindeutig zuordnen.
 - Vorschlag: je Übung zusätzlich **Aliase** (z. B. „KB Swing“ = „Kettlebell Swing“ = „Russian KB Swing“?), damit Import und Suche robust sind [Annahme].
 

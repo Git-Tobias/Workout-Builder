@@ -9,10 +9,10 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
 | **F-01** | **Für wen ist die App? Nur für dich, für dich als Coach mit Athleten, für eine Box/Gruppe oder später öffentlich (App Store)?** | Bestimmt Konten, Datenhaltung, Scaling, Rechtliches, Aufwand | teilweise: Ausgangspunkt ist Tobi selbst; Erweiterung offen |
-| **F-02** | **Was heißt „klug“ für dich?** Welche Stufen aus [01](grundlagen/01-vision-und-ziele.md#was-klug-bedeuten-kann-f-02) sind Pflicht? Soll KI (Sprachmodell) eingesetzt werden? | Kern des Generators, Kosten, Offline | offen |
+| **F-02** | **Was heißt „klug“ für dich?** Welche Stufen aus [01](grundlagen/01-vision-und-ziele.md#was-klug-bedeuten-kann-f-02) sind Pflicht? Soll KI (Sprachmodell) eingesetzt werden? | Kern des Generators, Kosten, Offline | teilweise: „klug“ heißt seit E-053 Live-Bilanz, Ausstattungs-Check, Lastrundung, „Was passt heute?“, Steigerungsangebote, kein KI-Generator ([15](grundlagen/15-workout-editor-und-bibliothek.md)); KI-Frage ruht |
 | F-03 | Woran merkst du in 6 Monaten, dass die App ein Erfolg ist? | Erfolgskriterien, Priorisierung | offen |
 | F-04 | Privates Projekt, Lernprojekt, Open Source oder späteres Produkt? | Lizenz, Repo-Sichtbarkeit, Qualitätsanspruch | teilweise beantwortet: privates Projekt, vorerst kein Open Source, Repo öffentlich ohne Lizenz [E-081] |
-| F-26 | Was soll zuerst nutzbar sein: der Timer/Begleiter oder der Generator? Gibt es einen Wunschtermin (z. B. Start eines neuen Blocks, Open)? | Reihenfolge, MVP-Umfang | offen |
+| F-26 | Was soll zuerst nutzbar sein: der Timer/Begleiter oder der Generator? Gibt es einen Wunschtermin (z. B. Start eines neuen Blocks, Open)? | Reihenfolge, MVP-Umfang | ruht in dieser Form (Generator zurückgestellt, E-053); die Frage nach dem ersten nutzbaren Umfang steckt jetzt in F-83 |
 
 ## B – Annual Training Plan
 
@@ -27,13 +27,13 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-09** | **Was soll generiert werden: nur der Metcon oder die ganze Einheit (Warm-up, Skill, Kraft, Metcon, Cool-down)?** | Umfang des Generators | offen |
-| F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | offen |
+| **F-09** | **Was soll generiert werden: nur der Metcon oder die ganze Einheit (Warm-up, Skill, Kraft, Metcon, Cool-down)?** | Umfang des Generators | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
+| F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | teilweise: Präferenzen wirken jetzt als Filter und Filterprofile beim Bauen (E-058, E-064); Generator-Präferenzen ruhen (E-053) |
 | F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | teilweise: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
 | **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | beantwortet: ja, über Referenzwerte je Übung und Ziel-RPE (E-017, E-018) |
 | F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | beantwortet: Ausstattung wie in Liftosaur, Tobi trägt sie in der App ein (E-035, [14](grundlagen/14-ausstattung.md)) |
-| F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | teilweise: Benchmarks und Heroes sind Maßstab für den Generator (E-036); als wählbare Vorlagen in der App [Annahme: ja] |
-| F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | offen |
+| F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | teilweise: Benchmarks und Heroes sind Maßstab (E-036) und als Startbestand der Workout-Bibliothek eingeplant (FA-104) [Annahme] |
+| F-15 | Wie viel Kontrolle willst du: fertiger Vorschlag, Auswahl aus 3 Vorschlägen, Baukasten mit Sperren/Neu würfeln? | Bedienkonzept | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
 | F-28 | Kannst du 10–20 WODs nennen, die du richtig gut findest – und ein paar, die du schlecht findest, mit Begründung? | Goldstandard zum Testen des Generators | beantwortet: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036); schlechte Beispiele noch offen |
 
 ## D – Begleitung im Training
@@ -43,18 +43,18 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | **F-16** | **Welche Timer-Formate brauchst du sicher, welche selten?** (For Time, AMRAP, EMOM/E2MOM, Tabata, freie Intervalle, Death By, Pausen-Timer für Kraft …) | Timer-Umfang | beantwortet: alle CrossFit-Formate mit Time Cap und Presets (E-012) |
 | **F-17** | **Welches Gerät nutzt du im Training und wo liegt/steht es?** (Handy am Boden, Tablet, TV in der Box, Smartwatch) | Layout, Plattformwahl | beantwortet: Smartphone oder Desktop/Laptop mit großem Bildschirm (E-016) |
 | F-18 | Audio: Signaltöne, Sprachansagen (Deutsch/Englisch), Musik parallel? Vibration? | Audio-Konzept | teilweise: Klangschema mit eigenem Klang je Ereignis (E-050, E-051), Sprachansagen geplant (FA-82); Sprache der Ansagen offen |
-| F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | teilweise: Ergebnis, RPE, Notiz; Rückschreiben an Intervals (E-011) |
+| F-19 | Willst du während des Workouts Runden tippen/Splits erfassen? Was willst du nach dem Workout festhalten? | Datenerfassung, Lernfähigkeit | teilweise: Runden freiwillig tippen, Splits (E-043); nach dem Workout Ergebnis je Modul, Session-RPE, Ist-RPE je Übung, Bewertung (E-059), zu leicht/passt/zu schwer je Übung (E-072), Notiz; Rückschreiben an Intervals (E-011). Umfang der Erfassung siehe F-95 |
 
 ## E – Technik und Daten
 
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
-| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | beantwortet: Android-Smartphone + Desktop/Laptop (E-016, E-019); PC-Betriebssystem siehe F-51 |
-| F-21 | Ist Offline-Nutzung in der Box Pflicht? | Architektur | offen |
-| F-22 | Daten nur lokal oder Sync zwischen Geräten (Konto/Cloud)? | Architektur, Datenschutz | offen |
-| F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu, Liftosaur, Sportuhr + Brustgurt; Rolle offen (F-31) |
+| **F-20** | **Welche Geräte/Betriebssysteme nutzt du (iPhone, Android, iPad, Mac/PC)?** | Plattformwahl | beantwortet: Android-Smartphone + Windows-PC (E-016, F-51); eine Web-App für beide (E-030, ersetzt E-019) |
+| F-21 | Ist Offline-Nutzung in der Box Pflicht? | Architektur | beantwortet: ja, offline zuerst; Editor, Bibliothek und Timer laufen ohne Netz (E-029, NFA-01, [16](grundlagen/16-code-leitlinien.md)) |
+| F-22 | Daten nur lokal oder Sync zwischen Geräten (Konto/Cloud)? | Architektur, Datenschutz | beantwortet: lokal auf jedem Gerät plus Sync über ein privates GitHub-Daten-Repo (E-029, Details in [09](grundlagen/09-technik-optionen.md#hosting-und-synchronisation-über-github-e-029)) |
+| F-23 | Integrationen gewünscht? (Apple Health/Google Fit, Pulsgurt, Kalender, Strava, Export) | Plattformwahl | teilweise: Intervals.icu (Kalender, Rückschreiben) und Liftosaur (einmaliger 1RM-Import), Rollen in F-31; Sportuhr mit Brustgurt zeichnet auf, die App selbst verbindet keinen Gurt (E-026); weitere Integrationen offen |
 | F-24 | Hast du Programmiererfahrung bzw. willst du den Code selbst verstehen/pflegen? Technische Vorlieben? | Technikwahl, Doku-Tiefe | offen |
-| F-25 | Sprache der App: Deutsch, Englisch oder beides? Übungsnamen englisch lassen? | Oberfläche | teilweise: Begriffe/Kürzel wie im ATP (E-004); Oberflächensprache offen |
+| F-25 | Sprache der App: Deutsch, Englisch oder beides? Übungsnamen englisch lassen? | Oberfläche | teilweise: Begriffe/Kürzel wie im ATP (E-004), Übungsnamen und Bereichsnamen englisch (E-023, E-074), Code englisch (E-080); **Oberflächensprache vor dem Design klären** (Empfehlung: deutsche Oberfläche, NFA-08) |
 | F-27 | Das Repo ist derzeit **öffentlich**. Soll es privat werden (z. B. bevor dein echter ATP hineinkommt)? | Datenschutz | beantwortet: bleibt öffentlich wegen GitHub Pages; persönliche Daten nur im privaten Daten-Repo bzw. in den Projektdateien [E-007, E-029, E-081] |
 
 ## F – Neu aus dem ATP-Kontext (Runde 2)
@@ -62,33 +62,33 @@ Antworten gerne formlos im Chat, z. B. „F-05: Excel, lade ich hoch“. Stichpu
 | Nr. | Frage | Warum wichtig | Status |
 |---|---|---|---|
 | **F-29** | **Umfang: Soll der Workout Builder nur MetCons erzeugen, oder auch Kraft- (S/H/P/R/CT) und Ausdauer-Einheiten bzw. kombinierte Einheiten aus den Wochenzielen?** | Bestimmt Charakter und Größe der App; Überschneidung mit Intervals.icu/Liftosaur | beantwortet: nur MetCon, Übersicht im Intervals.icu-Kalender (E-009) |
-| **F-30** | **Wie kommen die Wochenziele in die App?** Excel direkt, eine definierte JSON-Austauschdatei aus dem ATP-Projekt, über Intervals.icu oder manuell? | Schnittstelle, Entkopplung | offen |
+| **F-30** | **Wie kommen die Wochenziele in die App?** Excel direkt, eine definierte JSON-Austauschdatei aus dem ATP-Projekt, über Intervals.icu oder manuell? | Schnittstelle, Entkopplung | ruht: ATP-Wochenziele vorerst nicht in der App (E-060); siehe F-93 |
 | F-31 | Rolle von Intervals.icu und Liftosaur: ersetzen, beliefern (Export) oder nur als Datenquelle (Ist-Werte, Lasten)? | Doppelarbeit vermeiden | beantwortet: Intervals.icu = Kalender und Rückschreiben (E-009, E-011); Liftosaur = Quelle für 1RM und Namen (E-023) |
 | F-32 | Design-Tokens aus dem ATP-Projekt (Inter, Zonenfarben) übernehmen? Dunkle Variante für den Trainingsmodus? | Einheitlicher Look | beantwortet: nein, eigenes Design (E-046); siehe F-69 |
-| F-33 | Welche Sportuhr nutzt du? Soll die App Workouts auf die Uhr bringen (z. B. über Intervals.icu) oder läuft der Timer nur auf Handy/Tablet? | Begleitung im Training, Plattformwahl | offen |
-| F-34 | Soll die App die ganze Woche verteilen (welche Einheit an welchem Tag, Doppeleinheiten) oder nur „die nächste Einheit“ auf Abruf erzeugen? | Wochenplaner vs. Tagesgenerator | offen |
-| F-35 | Soll der Workout Builder die offenen Punkte aus ATP-Abschnitt 10 übernehmen (Kombi-Einheiten als Baustein, Wochenzeit inkl. Kraft, Soll-Ist-Vergleich, Monitoring)? | Möglicher Mehrwert über das Excel hinaus | offen |
+| F-33 | Welche Sportuhr nutzt du? Soll die App Workouts auf die Uhr bringen (z. B. über Intervals.icu) oder läuft der Timer nur auf Handy/Tablet? | Begleitung im Training, Plattformwahl | teilweise: Garmin-Uhr mit HRM-Pro Plus zeichnet auf (E-020, E-026); Workouts auf die Uhr bringen offen |
+| F-34 | Soll die App die ganze Woche verteilen (welche Einheit an welchem Tag, Doppeleinheiten) oder nur „die nächste Einheit“ auf Abruf erzeugen? | Wochenplaner vs. Tagesgenerator | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
+| F-35 | Soll der Workout Builder die offenen Punkte aus ATP-Abschnitt 10 übernehmen (Kombi-Einheiten als Baustein, Wochenzeit inkl. Kraft, Soll-Ist-Vergleich, Monitoring)? | Möglicher Mehrwert über das Excel hinaus | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
 | F-36 | Passt das vorgeschlagene Schema für den Intervals-Kalendereintrag (Titel „MC · E2MOM 20 · Z3+4“, Übungsliste mit Lasten, Gruppen, Stimulus, Brutto-Dauer)? Was soll unbedingt drinstehen, was nicht? | Einheitliche, lesbare Übersicht | beantwortet: Schema für Anzeige ok, Zone mit aufführen, zonenbasierte Planung nicht vorrangig (E-011) |
 | F-37 | Soll eine Änderung, die du direkt in Intervals.icu machst (z. B. Workout auf anderen Tag schieben), in die App zurückfließen? | Synchronisationsrichtung | offen |
 | F-38 | Soll das Ergebnis (Zeit/Runden, RPE, Notiz) nach dem Workout an die aufgezeichnete Aktivität in Intervals.icu angehängt werden? | Vollständiger Trainingsverlauf an einem Ort | beantwortet: ja, notwendige Variablen zurückschreiben (E-011) |
-| F-39 | Soll die MC-Belastung nach Mustern/Muskelgruppen zusammen mit den S/H-Sätzen aus Liftosaur angezeigt werden (getrennt markiert), oder strikt getrennt bleiben, wie im ATP? | Gesamtbild vs. Doppelzählung | offen |
+| F-39 | Soll die MC-Belastung nach Mustern/Muskelgruppen zusammen mit den S/H-Sätzen aus Liftosaur angezeigt werden (getrennt markiert), oder strikt getrennt bleiben, wie im ATP? | Gesamtbild vs. Doppelzählung | offen (ohne Muskelgruppen, E-048: nur Muster) |
 | F-40 | Sollen Einheiten anderer Sportarten (aus Intervals.icu/Liftosaur) im App-Kalender als Kontext erscheinen? | Belastungssteuerung über Sportarten hinweg | offen |
 | F-41 | Welche 3–5 Kennzahlen willst du im Belastungsüberblick auf einen Blick sehen (z. B. Session-Load, Reps je MC-Gruppe, Sprungkontakte, Zonenminuten, Tonnage)? | Übersicht statt Zahlenfriedhof | beantwortet: Wdh und Sätze je Muster, Session-Load, Brutto-Zeit; Tonnage nur Anzeige (E-013) |
 | F-42 | Zählrichtung: Du hast „hochzählen für AMRAP, runterzählen für For Time“ geschrieben. Üblich ist es umgekehrt (For Time zählt hoch bis zum Cap, AMRAP zählt runter). Vorschlag: Standard nach Konvention, in jedem Timer umschaltbar. Passt das? | Standardverhalten der Timer | beantwortet: Konvention, umschaltbar (E-014) |
 | F-43 | Wenn die Uhr ein MC nicht aufgezeichnet hat: Soll die App dann selbst eine (manuelle) Aktivität in Intervals.icu anlegen? | Vollständiger Verlauf in Intervals | überholt: App lädt keine eigene Aktivität hoch (E-026); siehe F-59; durch E-032 doch: ja, wenn keine Aufzeichnung existiert |
 | F-44 | Passt die vorgeschlagene Definition „Satz im MetCon = zusammenhängender Arbeitsblock einer Übung je Runde/Intervall“ (siehe [11](grundlagen/11-belastung-und-kalender.md))? | Vergleichbare Satzzählung | beantwortet: ja (E-014) |
 | **F-45** | **Ist dein Smartphone ein iPhone oder Android? Und welches Betriebssystem/welchen Browser nutzt du am PC/Laptop?** | Entscheidet, ob eine Web-App reicht oder für den Pulsgurt eine native App nötig ist (siehe [09](grundlagen/09-technik-optionen.md#pulsgurt-und-plattform-e-015-e-016)) | beantwortet: Android zuerst, native App (E-019); überholt durch E-030 (eine Web-App) |
-| F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | beantwortet: Garmin HRM-Pro Plus (Haupt), Polar H10 (E-020) |
-| F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | beantwortet: ja (E-020) |
+| F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | beantwortet (E-020), überholt: die App verbindet keinen Gurt (E-026) |
+| F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | beantwortet: ja (E-020); seit E-026 hängt die App ihre Infos immer an die Uhr-Aktivität |
 | F-48 | Ist-RPE nach dem Workout: reicht ein Wert je Übung, oder willst du (optional) je Runde/Satz erfassen? | Aufwand vs. Genauigkeit | beantwortet: ein Wert je Übung (E-022) |
-| F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | beantwortet: 1RM aus Liftosaur übernehmen, Namen an Liftosaur ausrichten (E-023); Startumfang offen |
+| F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | beantwortet: 1RM aus Liftosaur höchstens einmal übernehmen (E-023, E-073), Namen an Liftosaur ausrichten; Startumfang offen |
 | F-50 | Ab wann gilt ein Referenzwert als veraltet (Vorschlag 12 Wochen), und soll die App dann einen Test vorschlagen? | Aktuelle Dosierung | offen |
 | F-51 | Welches Betriebssystem hat dein PC/Laptop für den großen Bildschirm (Windows, macOS, Linux)? | Wahl des Frameworks für die Desktop-Ansicht | beantwortet: Windows; PC als Web-App (E-024) |
-| F-52 | Muss der PC/Laptop selbst den Pulsgurt verbinden, oder reicht es, wenn das Handy den Gurt verbindet und die HF (und den Timer) an den großen Bildschirm spiegelt? | Vereinfacht die Desktop-Technik deutlich | beantwortet: Gurt nur am Handy, PC ohne Gurt, HF ggf. über Uhr (E-024) |
+| F-52 | Muss der PC/Laptop selbst den Pulsgurt verbinden, oder reicht es, wenn das Handy den Gurt verbindet und die HF (und den Timer) an den großen Bildschirm spiegelt? | Vereinfacht die Desktop-Technik deutlich | beantwortet (E-024), überholt: kein Gurt in der App (E-026) |
 | F-53 | Zählung bei mehreren Mustern: Hauptmuster 1, Nebenmuster 0,5 (wie ATP-Faktor)? Passen die Beispielzuordnungen in [13](grundlagen/13-bewegungsmuster.md) (z. B. Wall Ball = Squat 1 · Push V 0,5)? | Grundlage aller Muster-Zahlen | beantwortet: Faktor je Übung einstellbar, Standard 0,5 (E-025) |
 | F-54 | Was gehört zu Gait: nur Fortbewegung über den Boden (Laufen, Gehen, Crawls, Handstand Walk)? Und bleiben Row/AirBike/Ski/Bike ohne Muster (wie im ATP)? | Abgrenzung Gait | beantwortet: Gait = Fortbewegung am Boden; Row/Bike/Ski ohne Muster (E-025) |
 | F-55 | Soll Core intern noch unterteilt werden (Flexion / Rotation / Stabilität), wie Push/Pull mit Regler? | Feinheit der Core-Steuerung | offen |
-| F-56 | Soll der Push/Pull-Regler nur die Anzeige ändern oder auch die Steuerung des Generators (z. B. „Push V und Push H je mindestens 1× pro Woche“)? | Generator-Logik | offen |
+| F-56 | Soll der Push/Pull-Regler nur die Anzeige ändern oder auch die Steuerung des Generators (z. B. „Push V und Push H je mindestens 1× pro Woche“)? | Generator-Logik | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
 | F-57 | Passt die Empfehlung für Row, Bike, Ski: eigene Kategorie „Mono“ (Minuten/Kalorien/Meter, in der Session-Load), lokale Belastung nur über Muskelgruppen und CT-Regionen (siehe [13](grundlagen/13-bewegungsmuster.md#empfehlung-für-row-bike-ski-f-57))? | Abgrenzung Ergometer | beantwortet: verworfen, Ergometer ohne Kategorie (E-027) |
 | **F-58** | **Sync zwischen Handy und PC:** Kalender, Bibliothek, Referenzwerte und Protokoll müssen auf beiden Geräten gleich sein. Ist ein kleiner Cloud-Speicher mit Konto für dich in Ordnung (z. B. ein gehosteter Dienst), oder sollen die Daten nur bei dir liegen (z. B. eigener Rechner/NAS)? | Architektur, Datenschutz, Kosten | beantwortet: über GitHub – privates Daten-Repo, App über GitHub Pages (E-029) |
 | F-59 | Wenn es zu einem Workout keine Aufzeichnung von Uhr/anderer App gibt: Soll die App dann eine einfache manuelle Aktivität (ohne Puls) in Intervals.icu anlegen, oder nichts tun? | Lückenloser Verlauf | beantwortet: eigene Aktivität anlegen (E-032) |
@@ -144,3 +144,12 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 | **F-90** | **Oberfläche: Svelte 5 (Empfehlung: weniger Code, feine Reaktivität für Timer und Live-Bilanz) oder React 19 (größtes Ökosystem, leichter weiterzugeben)?** | Prägt den ganzen Code | beantwortet: Svelte (E-079) |
 | F-91 | Bezeichner im Code englisch (`Exercise`, `Module`, `WorkingWeight`) mit Begriffstabelle zur Doku, Kommentare und PRs deutsch, ATP-Kürzel wörtlich – einverstanden? | Lesbarkeit, Konsistenz | beantwortet: ja (E-080) |
 | F-92 | Lizenz des öffentlichen Codes (z. B. MIT, oder Repo privat und ohne Lizenz)? Hängt an F-04 und F-27. | Muss vor dem ersten Code feststehen | beantwortet: keine Lizenz, alle Rechte vorbehalten, Repo bleibt öffentlich [E-081] |
+
+## J – Projekt-Review 16.12.2026
+
+| Nr. | Frage | Warum wichtig | Status |
+|---|---|---|---|
+| **F-93** | **Woher kommt das „Soll“ je Muster?** „Was passt heute?“ (E-063), die Wochenbilanz (11) und der Kalender-Wochenkopf brauchen Ziele, um „offen“ zu berechnen. Die ATP-Wochenziele sind aber vorerst nicht in der App (E-060). Vorschlag: (a) im MVP ohne Soll, stattdessen „zuletzt gemacht vor X Tagen“ und „diese Woche schon X Wdh“ je Muster; (b) später eigene einfache Wochenziele je Muster in der App oder (c) ATP-Import. | Sonst rechnen drei Funktionen mit einem Wert, den es nicht gibt | offen |
+| **F-94** | **Ziel-RPE neben Arbeitsgewichten:** Seit E-077 kommt die Last aus dem Arbeitsgewicht, nicht aus dem 1RM. 12 und FA-37 sehen aber noch „Ziel-RPE + Wdh → Last berechnen“ vor. Vorschlag: Die Last kommt immer aus dem Arbeitsgewicht; die Ziel-RPE ist eine Vorgabe bzw. Anzeige (aus Arbeitsgewicht, Wdh und 1RM geschätzt), sie berechnet keine Last. | Zwei Wege zur Last widersprechen sich | offen |
+| **F-95** | **Erfassung nach dem Workout verschlanken:** Geplant sind Ergebnis je Modul, Session-RPE, Ist-RPE je Übung (E-017), zu leicht/passt/zu schwer je Übung (E-072), fünf Bewertungskriterien (E-059), Max-Reps-Ist, Notiz und danach e1RM-Hinweise. Vorschlag: je Übung **ein** Regler (RIR bzw. RPE, beschriftet mit zu leicht/passt/zu schwer im Vergleich zum Ziel), daraus Steigerung und e1RM; von der Bewertung nur Sterne Pflicht, der Rest aufklappbar. Ziel: unter einer Minute. | Leitbild „schnell“ (E-065); doppelte Eingaben vermeiden | offen |
+
