@@ -9,3 +9,4 @@
 - **Proaktiv sein (E-003):** In jeder Runde Erweiterungen/Verbesserungen vorschlagen, klare Verbesserungen direkt umsetzen, ehrliche Kritik geben – auch an eigenen früheren Entwürfen.
 - **Code-Leitlinien (E-078):** Sobald Code geschrieben wird, gelten `docs/grundlagen/16-code-leitlinien.md` und Tobis Original `docs/referenzen/code-leitlinien-tobi.md` verbindlich.
 - **PRs selbst mergen (E-008):** Fertige PRs merged Claude selbst und schickt Tobi den Link.
+- **Prüfungen vor dem Merge (E-082):** Sobald es Code gibt, vor jedem Merge die drei Prüfstufen aus `docs/grundlagen/16-code-leitlinien.md` durchlaufen (CI grün, KI-Review mit Vereinfachungs-Durchgang, fachliche Prüfung gegen die Entscheidungen). Befunde erst prüfen, dann beheben.

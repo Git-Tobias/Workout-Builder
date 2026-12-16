@@ -1,6 +1,6 @@
 # 16 – Code-Leitlinien
 
-_Status: Entwurf v0.2 – Grundlagen fürs Programmieren [E-069], mit Tobis Code-Leitlinien [E-078]. Gilt ab Phase 3; bis zur Freigabe wird kein Code geschrieben (E-001). Alles ohne Entscheidungsverweis ist [Annahme]. Versionen: Stand npm am 15.12.2026._
+_Status: Entwurf v0.3 – Grundlagen fürs Programmieren [E-069], mit Tobis Code-Leitlinien [E-078] und den Prüfungen vor dem Merge [E-082]. Gilt ab Phase 3; bis zur Freigabe wird kein Code geschrieben (E-001). Alles ohne Entscheidungsverweis ist [Annahme]. Versionen: Stand npm am 15.12.2026._
 
 ## Wozu dieses Dokument
 
@@ -82,7 +82,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 2. **Barrierefreiheit** als feste Regel (Tastatur, Kontrast, Farbe nie allein, NFA-10).
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet, vor jeder Migration automatische lokale Sicherung, Export jederzeit möglich (FA-53).
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
-5. **Selbstprüfung vor dem Merge:** Claude lässt vor jedem Merge eine Code-Review über den Diff laufen und behebt Befunde, bevor es merged (E-008).
+5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
 6. **Leistungsbudgets** als Test: Startgröße, Zeit bis bedienbar am Handy, keine langen Aufgaben im Timer.
 
 ## Technik-Stack (Vorschlag)
@@ -227,9 +227,25 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 
 Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunden wird, bekommt zuerst einen Test, der ihn zeigt.
 
+## Prüfungen vor jedem Merge [E-082]
+
+Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentliche Absicherung. Sie gelten ab dem ersten Code (Phase 2 nur für Versuche, die in `main` sollen).
+
+| Stufe | Was | Wer/Wie | Pflicht |
+|---|---|---|---|
+| 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Unit-Tests, Build; Ende-zu-Ende vor jeder Veröffentlichung | GitHub Actions bei jedem PR, kostenlos | Ja: rot = kein Merge |
+| 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien), danach **Vereinfachung und Effizienz** in einem zweiten Durchgang | Claude Code: Review-Agent (z. B. `/code-review`) und Vereinfachungs-Durchgang (z. B. `/simplify`) | Ja, vor jedem Merge |
+| 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 3–6/7–12/13–19/20+ (E-071), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | eigener Prüf-Agent mit Prüfliste im Repo; dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
+
+**Regeln dazu:**
+- Befunde aus Stufe 2 und 3 werden **erst geprüft, dann behoben**: Ein KI-Review übersieht Dinge und meldet auch Scheinprobleme. Was echt ist, wird behoben (mit Test, wenn es ein Fehler war); was nicht stimmt, wird im PR kurz begründet.
+- Die PR-Beschreibung nennt, welche Stufen gelaufen sind und was gefunden wurde.
+- **Die feste Grundlage bleiben Tests** für den Kern (Timer, 1RM/e1RM, Arbeitsgewichte, Rundung, Sync). Mehr Agenten ersetzen keine Tests.
+- Die Prüfliste für Stufe 3 wird beim ersten Fach-PR aus dem Entscheidungslog erstellt und mit jeder neuen Entscheidung ergänzt.
+
 ## Qualität und Ablauf
 
-- **Jeder PR** läuft durch: Typprüfung, Biome, Unit-Tests, Build. Ende-zu-Ende-Tests vor jeder Veröffentlichung.
+- **Jeder PR** durchläuft die drei Prüfstufen oben [E-082].
 - **Claude merged nur grüne PRs** (E-008), mit deutscher Beschreibung und Verweis auf die betroffenen Entscheidungen (E-xxx) und Anforderungen (FA-xxx).
 - **Kleine PRs:** eine Funktion bzw. ein Thema je PR.
 - **Veröffentlichung:** Merge auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages. Die App zeigt „Neue Version verfügbar“ und lädt nie mitten im Training neu.
