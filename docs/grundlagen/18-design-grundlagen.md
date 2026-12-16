@@ -59,7 +59,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Workouts** | Workout-Bibliothek mit Suche und Muster-Filter; Detail mit Verlauf und Bestergebnis | **Neues Workout** / Bearbeiten / Kopieren / Planen |
 | **Übungen** | Bibliothek und Meine Übungen; Steckbrief mit 1RM und vier Arbeitsgewichten | Gewicht anpassen |
 | **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen-Modus [E-095]; Wochenziele eingeben (Vorwoche kopieren) | Planen / Wochenziele eintragen |
-| Einstellungen | Orte und Ausstattung, Timer-Standards, Klänge, Sync, Export | – |
+| Einstellungen (Zahnrad oben rechts auf Heute) | Orte und Ausstattung, Timer-Standards, Klänge, Sync, Export | – |
 
 **Editor und Timer sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
@@ -77,7 +77,9 @@ Handy: Leiste unten                         PC: Leiste links
 | Briefing | vorbereiten | ganzes Workout, Gewichte zum Bereitlegen, Start |
 | **Timer** | geführt werden | Zeit, Fokus-Karte, Runde, nächste Übung (06) |
 | **Danach** | in unter 1 min fertig | Ergebnis je Modul, ein Regler je Übung, Sterne, Notiz (E-085) |
-| Einstellungen | einrichten | Orte, Timer, Klänge, Sync |
+| Einstellungen | einrichten | Darstellung (hell/dunkel/System), Kalender-Startansicht, Übungsbilder an/aus, Orte, Timer, Klänge, Bildschirm an, Sync, Export |
+
+**Entworfen** (16.12.2026, Design-Canvas): Heute, Workout-Bibliothek (Suche, Filterprofil, Sortierung „Passt heute“, fehlende Ausstattung ausgegraut), Workout-Detail, Editor, Übungsbibliothek, Kalender (drei Ansichten), Wochenziele (ATP-Woche, MC-Einheiten und -Minuten, Einheiten und optional Wdh-Ziel je Muster, Vorwoche kopieren), Timer hell und dunkel, Danach, Einstellungen. **Noch offen:** Steckbrief, Briefing, PC-Ansichten.
 
 ### Skizze Editor am Handy
 
@@ -141,7 +143,8 @@ Handy: Leiste unten                         PC: Leiste links
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
 | Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
-| Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis (Mittelknopf, Pause, Weiter, Zähler +/−); Eingabe- und Suchfelder ebenfalls als Pille |
+| Seitenarten | Die vier **Tab-Seiten** (Heute, Workouts, Übungen, Kalender) haben den breiten Seitentitel und die Leiste unten. **Unterseiten und Modi** (Editor, Workout-Detail, Wochenziele, Planen, Danach, Einstellungen) haben eine Kopfzeile mit Zurück und ruhigem Titel, keine Leiste, Aktionen unten in einer festen Leiste [Annahme] |
+| Tasten | **Alle Tasten rund** [E-094]: Symbolknöpfe einheitlich 48 px (Zurück/Weiter, Zähler, Zahnrad, Neu); Textknöpfe als Pille, Symbolknöpfe als Kreis (Mittelknopf, Pause, Weiter, Zähler +/−); Eingabe- und Suchfelder ebenfalls als Pille |
 | Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite, gleiche Abstände und Positionen; nur die Farben wechseln |
 | Größen | Tipp-Ziele ≥ 48 × 48 px; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Raster | 4-px-Raster für Abstände; wenige feste Stufen |
