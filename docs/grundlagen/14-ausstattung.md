@@ -1,6 +1,6 @@
 # 14 – Ausstattung (Equipment) nach dem Vorbild von Liftosaur
 
-_Status: Entwurf v0.1. Grundlage: Entscheidung E-035 (Tobi, 15.12.2026). Quelle: Open-Source-Code von Liftosaur ([github.com/astashov/liftosaur](https://github.com/astashov/liftosaur), Stand 13.12.2026, v. a. `src/types.ts` und `src/models/equipment*.ts`)._
+_Status: Entwurf v0.2. Grundlage: Entscheidungen E-035 (Tobi, 15.12.2026) und E-099 (16.12.2026). Quelle: Open-Source-Code von Liftosaur ([github.com/astashov/liftosaur](https://github.com/astashov/liftosaur), Stand 13.12.2026, v. a. `src/types.ts` und `src/models/equipment*.ts`)._
 
 ## Ziel
 
@@ -18,7 +18,9 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Gym** | `IGym { id, name, equipment }`; mehrere Gyms, eins ist das aktuelle (`currentGymId`) | Trainingsort mit eigener Ausstattung |
 | **Equipment** | Eingebaut: barbell, cable, dumbbell, smith, band, kettlebell, bodyweight, leverageMachine, medicineball, ezbar, trapbar; dazu eigene Geräte mit Namen | Geräteart |
 | **Equipment-Setup** (je Gym) | Fünf Typen: `plates` (Stange + Scheiben mit Anzahl, Seiten), `fixed` (feste Gewichte als Liste oder Bereich von–bis–Schritt), `stack` (Kabelturm/Gewichtsblock), `electric` (min/max/Schritt), `bands` (Bänder mit Gewichtswert und Anzahl, kombinierbar) | Welche Lasten am Gerät möglich sind |
-| **Gemeinsame Optionen** | Einheit kg/lb; Rundung „abrunden“ oder „nächstes“; Richtung „Last addiert“ oder „unterstützt“ (z. B. Assisted Pull-up); Anteil Körpergewicht | Wie gerundet und gerechnet wird |
+| **Gemeinsame Optionen** | Einheit kg/lb; Rundung „abrunden“ oder „nächstes“; Richtung „Last addiert“ oder „unterstützt“ (`direction: adds \| assists`); **Körpergewicht einrechnen** mit Anteil 0 bis 100 % (`bodyweight: { share }`) | Wie gerundet und die Gesamtlast gerechnet wird |
+| **Gerät** (Daten) | Name, Notiz, „ähnlich wie“ (`similarTo`), gelöscht-Markierung | eigene Geräte mit Namen, Ersatz-Hinweis |
+| **Körpergewicht** | ein aktueller Wert in den Einstellungen (`currentBodyweight`, ohne Eintrag rechnet die Vorschau mit 80 kg), Verlauf als Messwerte | Grundlage für alle Geräte mit „Körpergewicht einrechnen“ |
 | **Übung ↔ Gerät** | Übung = ID + Standard-Gerät; je Übung und **je Gym** ein gewähltes Gerät (`exerciseData[übung].equipment[gymId]`) | Dieselbe Übung kann je Ort ein anderes Gerät nutzen |
 | Weitere Übungsdaten | 1RM, Rundung, `isUnilateral`, Volumen- und Muskel-Faktoren | Passt zu E-022, E-025, E-028 |
 
@@ -31,7 +33,8 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Setup-Typen** | `plates`, `fixed`, `stack`, `bands` übernehmen; `electric` nur bei Bedarf | **`fixed` mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik) |
 | **Rundung** | ja: „abrunden“ (Standard für MC, lieber leichter) oder „nächstes“ [Annahme] | – |
 | **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt die App beim Bauen eine Alternative mit gleichem Muster vor |
-| **Unterstützung / Körpergewicht** | ja (Assisted, Anteil Körpergewicht) | wichtig für Gymnastics-Übungen |
+| **Unterstützung / Körpergewicht** | ja, wie Liftosaur am Gerät: „Körpergewicht einrechnen“, Anteil, Richtung addiert/unterstützt [E-099] | **zusätzlich je Übung überschreibbar** (Push-up rechnet mit einem kleineren Anteil als Pull-up, auch wenn beide das Gerät „Körpergewicht“ nutzen) |
+| **Körpergewicht** | ja: Eingabe im Profil mit Datum, Verlauf bleibt; die App rechnet mit dem neuesten Wert [E-099] | Wert liegt nur im privaten Daten-Repo (E-007) |
 
 ### MetCon-Geräte ohne Last-Setup [Annahme]
 
@@ -46,6 +49,17 @@ Liftosaur ist auf Krafttraining ausgelegt. Für MetCons kommen Geräte dazu, die
 | Wall Ball, Medizinball, Slam Ball, Sandbag | Gewichte mit Anzahl (Typ `fixed`) |
 | GHD, Hantelbank, Wand für HSPU | vorhanden |
 | Laufstrecke | vorhanden, Rundenlänge (für Gait, E-025) |
+
+## So sieht es in der App aus [E-099]
+
+Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
+
+1. **Orte:** Liste aller Orte mit Anzahl Geräte, einer ist aktiv; eigene Orte mit Namen anlegen, umbenennen, kopieren (z. B. „Box“ aus „Home Gym“), löschen. Alte Workouts behalten ihre Lasten.
+2. **Ort:** Geräte gruppiert nach „mit Gewichten“ und „ohne Gewicht“; „+ Gerät“ bietet die eingebauten Geräte und „eigenes Gerät“ mit Namen an.
+3. **Gerät:** Name, Art des Setups (Feste Gewichte · Scheiben · Bänder · Block), die Gewichte mit **Anzahl**, Rundung (abrunden/nächstes), **Körpergewicht einrechnen** (aus/an, Anteil, Richtung addiert/unterstützt) mit einer Vorschau der Gesamtlast, Notiz, „ähnlich wie“.
+4. **Übung:** Im Steckbrief steht je Ort, welches Gerät die Übung dort nutzt und welche Gewichte es gibt; fehlt es, zeigt die App eine Alternative mit gleichem Muster.
+
+**Körpergewicht:** im Profil unter Training, mit Datum. Eintrag von Hand; ein Import (z. B. aus Intervals.icu) ist ein späterer Schritt [Annahme].
 
 ## Wie die App die Ausstattung nutzt
 
