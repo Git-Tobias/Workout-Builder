@@ -20,7 +20,7 @@ Meine Übungen ──► Workout-Editor ──► Workout-Bibliothek ──► P
 Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im Würfeln. Tobi entscheidet, die App rechnet, prüft und erinnert [Annahme]:
 
 - **Live-Bilanz** während des Bauens: Wdh und Sätze je Muster (Haupt- und Nebenmuster mit Faktor, E-025), geschätzte Dauer und Brutto-Zeit, geschätzter Session-Load aus Ziel-RPE, Gesamtdauer mit Buy-in/Buy-out (E-040).
-- **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Die ATP-Wochenziele stehen vorerst **nicht** im Editor [E-060].
+- **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Das Soll kommt aus den **von Hand eingegebenen ATP-Wochenzielen** [E-083]; dazu je Muster „zuletzt vor X Tagen“ und die Wdh dieser Woche.
 - **Ausstattungs-Check** für den gewählten Ort: Gibt es die nötigen Geräte in der nötigen Anzahl (E-035)? Lasten auf vorhandene Gewichte runden, Ziel-RPE neu anzeigen (E-017).
 - **Hinweise statt Verbote:** Trainingsregeln aus [05](05-wod-generierung.md#beispiel-regeln-zur-diskussion-annahme) erscheinen als Hinweis („viel Hinge vor dem Ruck morgen“), blockieren aber nie.
 - **Ersetzen nach Muster:** Eine Übung tauschen und nur Übungen mit gleichem Hauptmuster angeboten bekommen, die am Ort möglich sind (E-041).
@@ -200,7 +200,7 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 
 Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. Der Vorschlag gilt vorerst so und kann später angepasst werden; die Kriterien sollen deshalb in den Einstellungen änderbar sein [Annahme].
 
-**Nach dem Workout** (auf demselben Bildschirm wie Ergebnis, sRPE und Notizen, E-040), alles optional und in unter 30 Sekunden:
+**Nach dem Workout** (auf demselben Bildschirm wie Ergebnis, sRPE, dem Regler je Übung und Notizen, E-040): **nur die Sterne sind Pflicht**, die übrigen Kriterien sind aufklappbar [E-085]. Die ganze Erfassung dauert unter einer Minute.
 
 | Kriterium | Skala | Wozu |
 |---|---|---|

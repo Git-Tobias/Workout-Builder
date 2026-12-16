@@ -159,7 +159,7 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 Zwei Richtungen, wie im ATP:
 - **Wdh + Last gegeben → RPE berechnet:** z. B. Thruster 43 kg bei 1RM Thruster 80 kg (≈ 54 %) → Max-Wdh ca. 20–25 (Nuzzo, konservativ) → Satz mit 10 Wdh ≈ RIR 10+, also deutlich unter @7. Die App zeigt: „Ziel ca. @6, frisch“.
-- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM. _Seit E-077 kommt die Last aus dem Arbeitsgewicht; ob diese Richtung bleibt, ist offen [F-94]._
+- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM. _Bleibt als wählbarer Lastmodus je Übung im Workout [E-084]: nur wenn ein 1RM vorhanden ist; Standard ist das Arbeitsgewicht, und die gespeicherten Arbeitsgewichte ändern sich dadurch nicht (E-077)._
 
 **Wichtige Einschränkung (ehrlich):** Die Nuzzo-Tabelle gilt für **einzelne, ausgeruhte Sätze**. Im MetCon mit kurzen Pausen und Vorermüdung liegt die tatsächliche RIR meist **niedriger** als berechnet, vor allem in späten Runden. Vorschlag [Annahme]:
 - Die App zeigt die berechnete RPE für Runde 1 und eine **geschätzte RPE für die letzte Runde** (Ermüdungsaufschlag, anfangs grob, später aus Tobis Ist-RPE gelernt).
@@ -171,7 +171,7 @@ Zwei Richtungen, wie im ATP:
 
 ## Nutzung in der Belastungssteuerung
 
-_Steigern und Senken laufen seit E-072 über „zu leicht / passt / zu schwer“ je Übung; wie das mit der Ist-RPE zusammengeht, ist offen [F-95]._
+_Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist-RPE und zeigt im Vergleich zur Ziel-RPE „zu leicht / passt / zu schwer“ [Annahme: ab 1 RPE-Stufe Abweichung]. Daraus folgen das Steigerungsangebot (E-072) und die e1RM-Prüfung (E-075)._
 
 - Protokoll je Übung: **Soll-RPE vs. Ist-RPE**, Wdh und Sätze je Muster (E-013).
 - Liegt die Ist-RPE wiederholt über dem Soll → Last/Wdh dieser Übung beim nächsten Mal senken bzw. Referenzwert prüfen; liegt sie darunter → steigern (ähnlich ATP-Progression Push/Hold/Extend/Reset/Gefühl).

@@ -249,7 +249,7 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].
 - Ergebnis automatisch vorbelegt (Zeit, Runden + Reps aus den Tipps), korrigierbar.
 - Rx / Scaled / eigene Anpassung festhalten.
-- **Ist-RPE je Übung** (ein Wert je Übung, optional je Runde [F-48]) und Session-RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE) [E-017], optional „unbroken / mit Pausen“, Notiz, ggf. Gefühl („zu leicht / passend / zu schwer“) – Grundlage für das Lernen des Generators.
+- **Ein Regler je Übung** für die Ist-RPE, beschriftet mit „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE [E-017, E-072, E-085], und die Session-RPE nach der ATP-Skala (@5–@10 in 0,5er-Schritten, RIR = 10 − RPE); optional „unbroken / mit Pausen“ und Notiz. Daraus folgen Steigerungsangebot und e1RM-Prüfung.
 
 ## Kritik und offene Punkte
 

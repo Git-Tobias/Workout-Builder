@@ -1,6 +1,6 @@
 # 07 – Anforderungen
 
-_Status: Entwurf v0.3, Umfang laut E-009 (MetCon-Builder). Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, **N**icht jetzt). Alle Prioritäten sind [Annahme], bis Tobi sie bestätigt._
+_Status: Entwurf v0.4, Umfang laut E-009 und E-053. Priorisierung nach MoSCoW (**M**uss, **S**oll, **K**ann, **N**icht jetzt) beschreibt die langfristige Wichtigkeit; **welche Anforderungen ins MVP kommen, legt [17](17-mvp.md) fest** [E-086]. Alle Prioritäten sind [Annahme], bis Tobi sie bestätigt._
 
 ## Funktionale Anforderungen
 
@@ -36,7 +36,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-97 | **Workout-Bibliothek:** Vorlagen mit Name, Beschreibung, Tags, Status (Entwurf/bereit/Archiv), Favorit; berechnetes Profil (Dauer, Muster, Equipment, machbare Orte); Suche, Filter, Sortierung | M |
 | FA-98 | Verlauf je Vorlage: Durchführungen, Ergebnisse, Bestergebnis, Bewertungen, Notizen | M |
 | FA-99 | Vorlage an einem Tag **planen** (App-Kalender + Intervals.icu) oder **sofort starten**; geplantes Workout ist eine Kopie, Änderungen nur auf Wunsch zurück in die Vorlage | M [E-061] |
-| FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout) und Zusammenfassung an der Vorlage ; Kriterien später anpassbar | M [E-059] |
+| FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout: Sterne Pflicht, weitere Kriterien aufklappbar) und Zusammenfassung an der Vorlage; Kriterien später anpassbar | M [E-059, E-085] |
 | FA-101 | Beschreibungen auf drei Ebenen: Vorlage (Ziel, Pacing, Scaling), Modul, Durchführung (Notiz); dazu Hinweise je Übung (E-049) | M |
 | FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S |
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
@@ -61,13 +61,16 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-122 | **„Nächstes Mal“-Vorschlag** nach Bewertung oder Bestergebnis (z. B. +4 kg, +1 Runde); nur Vorschlag, Tobi entscheidet; Details folgen | S [E-068] |
 | FA-123 | **Programme/Wochenvorlagen:** mehrere gespeicherte Workouts als Woche zusammenfassen und gemeinsam einplanen | K [F-82] |
 | FA-124 | **Vier Arbeitsgewichte je Übung mit Gewicht** (Heavy 3–6, Moderate 7–12, Light 13–19, Volume 20+ Wdh), mit Verlauf; im Editor automatisch passend zur Wdh-Zahl gewählt, direkt auswählbar, je Workout überschreibbar; Startwerte aus dem 1RM vorschlagen | M [E-070, E-071, E-073, E-074] |
-| FA-125 | **Steigern nach dem Workout:** je Übung per Regler/Auswahl „zu leicht / passt / zu schwer“; bei „zu leicht“ Steigerung, bei „zu schwer“ Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression; Details später | M [E-070, E-072] |
+| FA-125 | **Steigern nach dem Workout:** je Übung ein Regler (Ist-RPE, beschriftet „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE, E-085); bei „zu leicht“ Steigerung, bei „zu schwer“ Senkung anbieten; Schritt +2,5 kg (Rundung der Übung) bei Scheiben bzw. nächsthöheres vorhandenes Gewicht bei festen Gewichten; optional Doppelprogression; Details später | M [E-070, E-072] |
 | FA-126 | Jedes Arbeitsgewicht je Bereich und Übung in der Bibliothek **direkt einstellbar**; **1RM je Übung selbst eingeben** | M [E-075] |
 | FA-127 | **e1RM-Prüfung nach jedem Workout:** je benutzter Übung einmal aus Sätzen in Heavy/Moderate (3–12 Wdh) das Estimated 1RM mit der Nuzzo-Tabelle (Wdh + RIR) berechnen; ist es höher, Hinweis mit „annehmen / ablehnen“; nur nach oben; Herkunft „aus Workout gelernt“; Arbeitsgewichte bleiben unberührt; Übungen mit „1RM nicht sinnvoll“ ausgenommen | M [E-075, E-076, E-077] |
+| FA-128 | **ATP-Wochenziele von Hand** je Woche eingeben: Planname/Mikrozyklus (optional), MC-Einheiten, MC-Minuten, Soll je Muster [F-96]; „Vorwoche kopieren“; Soll für Gesamtbilanz, Wochenbilanz, Kalender und „Was passt heute?“ | M [E-083] |
+| FA-129 | Je Muster „zuletzt gemacht vor X Tagen“ und Wdh dieser Woche anzeigen (Editor, Bibliothek, Wochenbilanz) | M [E-083] |
+| FA-130 | **Lastmodus je Übung im Workout:** Arbeitsgewicht des passenden Bereichs (Standard) oder Ziel-RPE → Gewicht aus 1RM, Wdh-Bereich und Ziel-RPE (Nuzzo), nur wenn ein 1RM vorhanden ist; auf Ausstattung runden; Arbeitsgewichte bleiben unverändert | M [E-084] |
 
 ### Plan (ATP)
 
-_Seit E-053 und E-060 ruhen der ATP-Import und die Erzeugung aus Wochenzielen. Die Prioritäten unten stammen aus der Zeit davor und werden mit dem MVP-Schnitt neu gesetzt [F-83]; das „Soll“ je Muster ist offen [F-93]._
+_Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die App (E-083, FA-128) statt per Import; FA-20, FA-24 und FA-29 ruhen damit, FA-25 gilt für die von Hand eingegebenen Ziele. MVP-Umfang: [17](17-mvp.md)._
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-20 | ATP importieren (Format abhängig von F-05) | M |
@@ -109,8 +112,8 @@ _Seit E-053 und E-060 ruhen der ATP-Import und die Erzeugung aus Wochenzielen. D
 | FA-62 | MC-Muster Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump; Regler „vereinheitlicht / individuell“ für Push und Pull in Auswertung und Steuerung; Zuordnung ATP-Gruppen → MC-Muster | M [E-021] |
 | FA-63 | Gemeinsame Kennzahl „Bodenkontakte“ (Jump + Gait) für Achillessehne/Wade | S [E-021] |
 | FA-36 | Mehrere Referenzwerte je Übung eintragen (1RM, Rep-Maxes, Max-Wdh, Haltezeiten, Pace …) mit Typ, Datum, Quelle; bei der Ziel-RPE alle vorhandenen Werte als Richtwerte anzeigen | M [E-018, E-022] |
-| FA-37 | [F-94] Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen oder vorgeben und Last/Wdh daraus ableiten (ATP-Rechenregeln) | M [E-017] |
-| FA-38 | Ist-RPE je Übung nach dem Workout erfassen, Soll/Ist-Vergleich im Protokoll | M [E-017] |
+| FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen (Anzeige) oder vorgeben und die Last daraus berechnen (siehe FA-130) | M [E-017, E-084] |
+| FA-38 | Ist-RPE je Übung nach dem Workout erfassen, als **ein Regler** zusammen mit „zu leicht / passt / zu schwer“ (FA-125); Soll/Ist-Vergleich im Protokoll | M [E-017, E-085] |
 | FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur **höchstens einmal** zum Start importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen); danach pflegt die App ihre Bibliothek selbst | M [E-022, E-023, E-073] |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests (deckt sich mit FA-104) | S [F-14] |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] |
@@ -166,7 +169,7 @@ _Seit E-053 und E-060 ruhen der ATP-Import und die Erzeugung aus Wochenzielen. D
 | NFA-05 | **Geschwindigkeit:** Live-Bilanz im Editor aktualisiert sich ohne spürbare Verzögerung; Bibliothek filtert sofort | M [E-053] |
 | NFA-06 | **Datenschutz:** Daten primär lokal; Gesundheitsdaten (Beschwerden, Gewicht) nur mit Zustimmung und DSGVO-konform, falls Cloud | M |
 | NFA-07 | **Nachvollziehbarkeit:** Berechnungen (Muster-Zahlen, Dauer, Lasten, Session-Load) reproduzierbar und testbar; für einen späteren Generator zusätzlich gleiche Eingabe + Seed → gleiches WOD | M |
-| NFA-08 | **Sprache:** Deutsche Oberfläche, Übungsnamen englisch (CrossFit-üblich); vorbereitet für weitere Sprachen | S [F-25] |
+| NFA-08 | **Sprache:** Deutsche Oberfläche, Übungsnamen englisch (CrossFit-üblich); vorbereitet für weitere Sprachen | M [E-086] |
 | NFA-09 | **Einheiten:** kg/lb, m/ft umschaltbar | S |
 | NFA-10 | **Barrierefreiheit:** Farbe nie einziges Signal; Screenreader-Grundunterstützung | S |
 | NFA-11 | **Akku:** 60 min Timer ohne übermäßigen Verbrauch | S |

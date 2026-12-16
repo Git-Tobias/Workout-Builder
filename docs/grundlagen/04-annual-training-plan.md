@@ -65,7 +65,7 @@ Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus,
 | Über Intervals.icu (Wochenziele, Phasen) | Bereits geplant im ATP-Projekt | Kraft und MetCon-Gruppen fehlen dort |
 | Manuelle Eingabe der Wochenziele in der App | Unabhängig | Doppelte Pflege |
 
-**Vorschlag:** Eine kleine, versionierte **ATP-Wochen-Schnittstelle (JSON)** definieren, die das ATP-Projekt exportiert und der Workout Builder liest. Das entkoppelt beide Projekte. [Annahme]
+**Entschieden [E-083]:** Tobi gibt die Wochenziele **von Hand** in der App ein (mit „Vorwoche kopieren“). Welche Felder genau, klärt [F-96]. Eine versionierte Austauschdatei (JSON) aus dem ATP-Projekt bleibt eine spätere Möglichkeit, um die doppelte Pflege zu sparen.
 
 ## Kritik und offene Punkte
 
