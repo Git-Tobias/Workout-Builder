@@ -9,7 +9,7 @@ import type { Workout } from '../core/timer/model';
 // 20 Hz reicht für Anzeige und 3-2-1; die Zeit selbst kommt immer aus der Uhr, nie aus diesem Takt.
 const TICK_MS = 50;
 
-type Action = Exclude<TimerEvent['type'], 'start' | 'undo'>;
+type Action = Exclude<TimerEvent['type'], 'start' | 'undo' | 'jump'>;
 
 /** Verbindet die reine Engine mit Uhr, Klang, Wake Lock und Autosave. */
 export class TimerController {
@@ -74,6 +74,18 @@ export class TimerController {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
     this.#push({ type, at: now() });
+  }
+
+  /** Übung antippen (E-127): Fokus auf sie, im zeitgesteuerten Modul springt die Abfolge dorthin. */
+  focusOn(index: number): void {
+    unlockAudio();
+    this.#push({ type: 'focus', at: now(), index });
+  }
+
+  /** Timer ohne Übungen: zu einem Schritt springen, auch zurück zum Anfang (E-127). */
+  jumpTo(index: number): void {
+    unlockAudio();
+    this.#push({ type: 'jump', at: now(), index });
   }
 
   /** Versehentlich getippte Runde zurücknehmen (E-123); geht auch noch auf der Ergebnis-Seite. */

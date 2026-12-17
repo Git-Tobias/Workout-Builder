@@ -101,6 +101,10 @@ Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für R
 
 Jede Zeit-Übung (Plank 30 s, Wall Sit …) hat ein Feld **Vorbereitung** in Sekunden. Leer heißt: Standard aus den Einstellungen (3 s); 0 schaltet sie ab, höhere Werte geben mehr Zeit zum Einnehmen der Position.
 
+### Seitenablauf einseitiger Übungen [E-127]
+
+Ist eine Übung im Steckbrief **unilateral**, zeigt ihr Eintrag die Wahl **„Seiten: nacheinander · abwechselnd · je Runde wechseln“** (vorbelegt aus dem Steckbrief). Die Dosis gilt immer je Seite (E-031, E-037). Die Bilanz rechnet die Zeit beider Seiten (Zeit-Übung „nacheinander“ = zweimal Zeit plus Seitenwechsel), die Wdh je Muster zählen je Seite. Bei „je Runde wechseln“ mit ungerader Rundenzahl zeigt der Editor den Hinweis (Bernstein, E-103), dass eine Seite öfter dran ist. Double-Varianten sind eigene Übungen mit Gerät-Anzahl 2 (siehe [12](12-bewegungsbibliothek.md)); im Eintrag steht dann „2 × 16 kg“.
+
 ### Steigerung oder Senkung je Runde [E-125]
 
 Bei Modulen mit mehreren Runden (For Time mit Runden, EMOM/EXMOM, Intervalle, AMRAP) kann jede Übung je Runde **um X steigen oder sinken**: Wdh, Sekunden, Meter oder Kalorien (je nach erlaubter Messart der Übung) und bei Übungen mit Arbeitsgewicht auch **kg**. Beispiel: KB Swing 10 Wdh, je Runde +2 → 10, 12, 14 …; Goblet Squat 16 kg, je Runde +4 kg.
@@ -121,7 +125,7 @@ Der Editor zeigt immer: **erfüllte Muster** (gegen die Wochenziele, E-083), **W
 
 ### Nur Timer, ohne Übungen [E-124]
 
-Ein Workout darf Module ohne Übungen haben, z. B. „Tabata 8 × 20/10“ oder „EMOM 10“. Der Timer zeigt dann statt der Übungen die nächsten Schritte mit Dauer (Vorbereitung 0:10 · Work 1 0:20 · Rest 0:10 …). In der Bibliothek lassen sich solche Timer genauso speichern, filtern („Nur Timer“) und starten.
+Ein Workout darf Module ohne Übungen haben, z. B. „Tabata 8 × 20/10“ oder „EMOM 10“. Der Timer zeigt dann statt der Übungen alle Schritte des Moduls mit Dauer (Vorbereitung 0:10 · Work 1 0:20 · Rest 0:10 …); antippen springt zu einem Schritt, „Zum Anfang“ zurück zum ersten (E-127). In der Bibliothek lassen sich solche Timer genauso speichern, filtern („Nur Timer“) und starten.
 
 ### Dieselbe Übung mehrfach [E-102]
 

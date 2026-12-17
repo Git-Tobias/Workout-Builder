@@ -2,7 +2,8 @@
 import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import { doseLabel, formatLabel, kgLabel, moduleHeading, stepLabel, T } from '../i18n/de';
+import type { Entry } from '../core/timer/model';
+import { doseLabel, equipLabel, formatLabel, kgLabel, moduleHeading, sideLabel, stepLabel, T } from '../i18n/de';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
 
@@ -33,6 +34,8 @@ const phase = $derived(v.phase);
 // Nur über Zeit: der Timer wählt die Übungen selbst (Tobis Test 16.12.).
 const timeDriven = $derived(module ? isTimeDriven(module) : false);
 const canFocus = $derived(isWork && phase === 'work' && !timeDriven && (module?.entries.length ?? 0) >= 2);
+// Antippen wählt die Übung (E-127); im zeitgesteuerten Modul springt die Abfolge dorthin, auch nach ihrem Ende.
+const canSelect = $derived(isWork && kind !== 'intervals' && (phase === 'work' || timeDriven));
 // Haltezeit der Übung im Fokus: Ladebalken und Restsekunden.
 // Während der Vorbereitung (E-123) bleibt der Balken leer und zählt „in 3, 2, 1“.
 const holdProgress = $derived(v.hold ? Math.min(1, Math.max(0, v.hold.elapsedMs - v.hold.prepMs) / v.hold.durationMs) : undefined);
@@ -78,33 +81,46 @@ const meta = $derived.by(() => {
   return module.title.includes(label) ? '' : label;
 });
 
+// „Seite je Runde“ zählt im AMRAP die getippten Runden, sonst die Runde des Abschnitts.
+const sideRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
+
 const rows = $derived.by(() => {
   if (!module) return [];
+  const row = (entry: Entry, index: number, focus: boolean) => ({
+    entry,
+    index,
+    focus,
+    dose: doseLabel(resolveDose(entry, module, showRound)),
+    equip: equipLabel(entry),
+    side: sideLabel(entry, sideRound, focus ? v.hold : undefined),
+    // Hervorheben, wenn es eine bestimmte Seite ist (laufende Haltezeit oder Seite der Runde).
+    sideNow: entry.sides === 'perRound' || (focus && v.hold?.side !== undefined),
+  });
   if (kind === 'intervals') {
     const n = module.entries.length;
-    const e = module.entries[(showRound - 1) % n];
-    return e ? [{ entry: e, dose: doseLabel(resolveDose(e, module, showRound)), focus: isWork }] : [];
+    const i = (showRound - 1) % n;
+    const e = module.entries[i];
+    return e ? [row(e, i, isWork)] : [];
   }
-  return module.entries.map((entry, i) => ({
-    entry,
-    dose: doseLabel(resolveDose(entry, module, showRound)),
-    focus: isWork && phase === 'work' && i === focusIndex,
-  }));
+  return module.entries.map((entry, i) => row(entry, i, isWork && phase === 'work' && i === focusIndex));
 });
 
-// Timer ohne Übungen (E-124): statt der Übungen die nächsten Schritte mit Dauer.
+// Timer ohne Übungen (E-124): alle Schritte des Moduls; antippen springt dorthin, auch zum Anfang (E-127).
 const steps = $derived.by(() => {
-  if (!module || module.entries.length > 0) return [];
-  const i = v.segmentIndex;
-  return ctl.plan.slice(i, i + 5).map((s, k) => {
+  if (!module || !seg || module.entries.length > 0) return [];
+  const inModule = seg.kind === 'work' || seg.kind === 'rest';
+  return ctl.plan.flatMap((s, i) => {
+    if (s.moduleIndex !== seg.moduleIndex) return [];
     const m = ctl.workout.modules[s.moduleIndex];
-    return {
-      key: i + k,
-      label: stepLabel(s, m),
-      time: s.durationMs === undefined ? T.self : formatClock(s.durationMs, false),
-      now: k === 0,
-    };
+    const jumpable = inModule && (s.kind === 'work' || s.kind === 'rest') && s.durationMs !== undefined;
+    const time = s.durationMs === undefined ? T.self : formatClock(s.durationMs, false);
+    return [{ index: i, label: stepLabel(s, m), time, now: i === v.segmentIndex, jumpable }];
   });
+});
+// „Zum Anfang“ nur, wenn man schon über den ersten Schritt hinaus ist.
+const restartAt = $derived.by(() => {
+  const first = steps.find((s) => s.jumpable)?.index;
+  return first !== undefined && v.segmentIndex > first ? first : undefined;
 });
 const stepProgress = $derived(
   seg?.durationMs !== undefined && v.segmentRemainingMs !== undefined ? 1 - v.segmentRemainingMs / seg.durationMs : undefined,
@@ -113,6 +129,19 @@ const stepProgress = $derived(
 const schemaSteps = $derived.by(() => {
   if (!module?.schema || kind !== 'forTime') return [];
   return module.schema.map((n, i) => ({ n, state: i + 1 < showRound ? 'done' : i + 1 === showRound ? 'now' : 'next' }));
+});
+
+// Die Zeile im Fokus bleibt sichtbar, auch wenn die Liste länger als der Platz ist (E-127).
+let list: HTMLOListElement | undefined = $state();
+const focusKey = $derived(steps.length ? v.segmentIndex : focusIndex);
+$effect(() => {
+  void focusKey;
+  const row = list?.querySelector('li.focus');
+  if (!list || !row) return;
+  // Oben ausrichten, damit sichtbar bleibt, was als Nächstes kommt.
+  const top = list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top - 6;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  list.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
 });
 
 const capLeft = $derived(v.capRemainingMs === undefined ? '' : formatClock(v.capRemainingMs, true));
@@ -217,27 +246,43 @@ function onkey(e: KeyboardEvent) {
     </section>
 
     {#if steps.length}
-      <ol class="round" aria-label={T.steps}>
-        {#each steps as s (s.key)}
-          <li class:focus={s.now}>
-            {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
-            <div class="rowbtn">
-              <span class="dose">{s.time}</span>
-              <span class="name">{s.label}</span>
-            </div>
-          </li>
-        {/each}
-      </ol>
+      <div class="card">
+        <div class="cardhead">
+          <span>{T.steps}</span>
+          {#if restartAt !== undefined}
+            {@const first = restartAt}
+            <button class="restart" onclick={() => ctl.jumpTo(first)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+                ><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
+              >{T.toStart}
+            </button>
+          {/if}
+        </div>
+        <ol class="round" aria-label={T.steps} bind:this={list}>
+          {#each steps as s (s.index)}
+            <li class:focus={s.now}>
+              {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
+              <button class="rowbtn" onclick={() => ctl.jumpTo(s.index)} disabled={!s.jumpable || s.now}>
+                <span class="dose">{s.time}</span>
+                <span class="name">{s.label}</span>
+              </button>
+            </li>
+          {/each}
+        </ol>
+      </div>
     {:else if rows.length}
-      <ol class="round" aria-label="Übungen dieser Runde">
+      <ol class="round card" aria-label="Übungen dieser Runde" bind:this={list}>
         {#each rows as r (r.entry.id)}
           {@const timed = r.focus && holdProgress !== undefined}
           <li class:focus={r.focus}>
             {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
-            <button class="rowbtn" onclick={() => ctl.act('focus')} disabled={!canFocus}>
+            <!-- Die laufende Zeile ist gesperrt: ein Streifen mit nassen Fingern startet sonst die Haltezeit neu. -->
+            <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect || r.focus}>
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name"
-                >{r.entry.name}{#if r.entry.equipment}<small class="equip">{r.entry.equipment}</small>{/if}</span
+                >{r.entry.name}{#if r.equip || r.side}<small class="equip"
+                    >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class="side" class:live={r.sideNow}>{r.side}</b>{/if}</small
+                  >{/if}</span
               >
               {#if r.entry.load}
                 {@const kg = kgLabel(r.entry.load)}
@@ -291,6 +336,10 @@ function onkey(e: KeyboardEvent) {
       color 0.5s ease;
     color: var(--t-fg);
     padding: 12px 20px calc(110px + env(safe-area-inset-bottom));
+    /* Feste Höhe: Uhr und Tasten bleiben stehen, eine lange Liste scrollt in ihrer Karte (E-127). */
+    height: 100dvh;
+    /* Notlösung für sehr kleine Fenster (Handy quer): dann scrollt die ganze Seite. */
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -397,14 +446,48 @@ function onkey(e: KeyboardEvent) {
   .paused .big {
     opacity: 0.55;
   }
+  .card {
+    background: var(--t-card);
+    color: var(--t-card-fg);
+    border-radius: 24px;
+    flex: 0 1 auto;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+  }
   .round {
     list-style: none;
     margin: 0;
     /* Gleicher Abstand rundum, damit der Fokus-Rahmen konzentrisch zur Karte sitzt (Radius 24 − 6). */
     padding: 6px;
-    background: var(--t-card);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .card > .round {
+    padding-top: 0;
+  }
+  .cardhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 6px 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--t-card-fg2);
+  }
+  .restart {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    font-size: 14px;
+    font-weight: 800;
     color: var(--t-card-fg);
-    border-radius: 24px;
   }
   .round li {
     position: relative;
@@ -443,6 +526,7 @@ function onkey(e: KeyboardEvent) {
   .rowbtn {
     width: 100%;
     min-height: 52px;
+    padding: 6px 0;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -470,6 +554,13 @@ function onkey(e: KeyboardEvent) {
     font-size: 13px;
     font-weight: 600;
     color: var(--t-card-fg2);
+  }
+  .side {
+    font-weight: 600;
+  }
+  .side.live {
+    font-weight: 900;
+    color: var(--acc-ink);
   }
   .load {
     display: flex;

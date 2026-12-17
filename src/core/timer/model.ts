@@ -20,9 +20,21 @@ export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
  */
 export interface Load {
   readonly range?: WorkRange;
+  /** Gewicht je Gerät bzw. Hand. */
   readonly kg?: number;
   readonly kind?: 'external' | 'added' | 'assist';
+  /** Anzahl gleicher Geräte, z. B. 2 bei Double KB („2 × 16 kg“, E-127). Fehlt = 1. */
+  readonly count?: number;
 }
+
+/**
+ * Seitenablauf einseitiger Übungen (E-028, E-127). Die Dosis gilt immer je Seite (E-031, E-037).
+ * - sequential: erst links, dann rechts, in derselben Runde
+ * - alternating: links und rechts im Wechsel je Wdh
+ * - perRound: Seite je Runde wechseln (Runde 1 links, Runde 2 rechts …)
+ */
+export type SideFlow = 'sequential' | 'alternating' | 'perRound';
+export type Side = 'L' | 'R';
 
 export interface Entry {
   readonly id: string;
@@ -31,8 +43,10 @@ export interface Entry {
   readonly dose: DoseSpec;
   /** Last im Timer. Ab Meilenstein 2 kommt sie aus Bibliothek und Arbeitsgewichten (E-070, E-084). */
   readonly load?: Load;
-  /** Verwendetes Gerät, wenn es nicht schon im Namen steckt (z. B. „Weste“, „Band“, „Kettlebell“ beim Goblet Squat). */
+  /** Gerät aus dem Steckbrief (E-127): steht immer unter dem Namen, sobald die Übung eins hat. */
   readonly equipment?: string;
+  /** Nur bei einseitigen Übungen (Steckbrief „unilateral“); fehlt = beidseitig. */
+  readonly sides?: SideFlow;
   /** Zeit-Übungen: kurze Vorbereitung vor der Haltezeit in Sekunden (Standard aus den Einstellungen, E-123). */
   readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */
