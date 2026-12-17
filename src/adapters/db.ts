@@ -4,6 +4,7 @@ import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
+import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 
 export class WorkoutDb extends Dexie {
@@ -13,6 +14,7 @@ export class WorkoutDb extends Dexie {
   /** Kleine Einstellungen als Schlüssel/Wert, z. B. der aktive Ort. */
   settings!: EntityTable<{ key: string; value: string }, 'key'>;
   workouts!: EntityTable<StoredWorkout, 'id'>;
+  history!: EntityTable<HistoryEntry, 'id'>;
 
   constructor(name = 'workout-builder') {
     super(name);
@@ -21,6 +23,8 @@ export class WorkoutDb extends Dexie {
     this.version(2).stores({ locations: 'id', bodyweights: 'date', settings: 'key' });
     // M2.4: eigene Workouts (Editor), Entwürfe und gespeicherte.
     this.version(3).stores({ workouts: 'id, updatedAt' });
+    // M2.5: Verlauf, je Durchführung ein Eintrag mit Schnappschuss des Workouts (E-141).
+    this.version(4).stores({ history: 'id, workoutId, endedAt' });
   }
 }
 
@@ -119,4 +123,13 @@ export async function saveWorkout(db: WorkoutDb, w: StoredWorkout): Promise<void
 
 export async function deleteWorkout(db: WorkoutDb, id: string): Promise<void> {
   await db.workouts.delete(id);
+}
+
+/** Verlauf, neueste Durchführung zuerst. */
+export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
+  return validRows(await db.history.orderBy('endedAt').reverse().toArray(), parseHistoryEntry, 'Verlaufseintrag');
+}
+
+export async function saveHistoryEntry(db: WorkoutDb, r: HistoryEntry): Promise<void> {
+  await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
 }

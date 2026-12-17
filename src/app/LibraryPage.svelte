@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
+import type { SourcedWorkout } from '../core/workout/find';
 import { ED, EX, LIB } from '../i18n/de';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
@@ -9,10 +10,10 @@ import { workouts as own } from './workouts.svelte';
 
 interface Props {
   view: LibraryView;
-  workouts: readonly Workout[];
+  catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
 }
-let { view, workouts, onstart }: Props = $props();
+let { view, catalog, onstart }: Props = $props();
 
 let error = $state('');
 async function create() {
@@ -40,7 +41,7 @@ async function create() {
   </div>
   <div class="seg" role="group" aria-label={LIB.title}>
     <button aria-pressed={view === 'workouts'} onclick={() => router.go({ tab: 'bibliothek', view: 'workouts' })}>
-      {LIB.workouts} · {workouts.length + own.list.length}
+      {LIB.workouts} · {catalog.length + own.list.length}
     </button>
     <button aria-pressed={view === 'uebungen'} onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>
       {LIB.exercises} · {library.exercises.length}
@@ -49,7 +50,7 @@ async function create() {
 
   {#if view === 'workouts'}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <WorkoutList {workouts} own={own.list} {onstart} />
+    <WorkoutList {catalog} own={own.list} {onstart} />
   {:else if library.status === 'error'}
     <p class="card note">{LIB.loadError}</p>
   {:else if library.status === 'loading'}

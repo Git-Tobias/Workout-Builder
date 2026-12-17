@@ -22,7 +22,8 @@ const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  if (!ex) return e.measure === 'seconds' ? 1 : FALLBACK_TEMPO[e.measure];
+  // Das Tempo im Steckbrief gilt in der Standard-Messart (erste); Rudern in Metern ist nicht 3 Cal je 10 s (B-024).
+  if (!ex || e.measure !== ex.measures[0]) return e.measure === 'seconds' ? 1 : FALLBACK_TEMPO[e.measure];
   const r = rangeOf(e);
   return r ? tempoFor(ex.tempo, ex.tempoByRange, r) : ex.tempo;
 }
@@ -159,6 +160,15 @@ export function balance(w: Workout, lib: Lib): PatternTotal[] {
     if (total > 0) out.push({ family, total, byRange });
   }
   return out.sort((a, b) => b.total - a.total);
+}
+
+/**
+ * Muster nach Wdh-Menge (Bilanz), dahinter die ohne Wdh: Lauf, Plank, Carry zählen für Filter und Liste
+ * mit, auch wenn sie keine Wdh haben (B-025).
+ */
+export function workoutFamilies(w: Workout, lib: Lib): PatternFamily[] {
+  const present = w.modules.flatMap((m) => m.entries.map((e) => (e.exerciseId ? lib.get(e.exerciseId)?.primary : undefined)));
+  return [...new Set([...balance(w, lib).map((t) => t.family), ...present.filter((p) => p !== undefined).map(familyOf)])];
 }
 
 /** Was bereitliegen muss (Briefing „Bereitlegen“, E-103): je Gerät die Lasten, oder eine Laufstrecke. */

@@ -12,7 +12,7 @@ export interface ExerciseFilter {
 export const NO_FILTER: ExerciseFilter = { query: '', mine: false, families: [] };
 
 /** Groß-/Kleinschreibung, Bindestriche und Leerzeichen zählen nicht: „pullup“ findet „Pull-up“. */
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
+export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
 
 export function matches(e: Exercise, f: ExerciseFilter): boolean {
   if (f.mine && !e.mine) return false;

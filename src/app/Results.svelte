@@ -9,7 +9,7 @@ interface Props {
   workout: Workout;
   view: TimerView;
   onexit: () => void;
-  /** Ergebnis nicht behalten (E-124). Bis Meilenstein 3 wird noch nichts gespeichert, dann trennen sich die Wege. */
+  /** Ergebnis nicht behalten (E-124); „Speichern“ legt es in den Verlauf (E-141). */
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
@@ -55,13 +55,13 @@ const time = (ms: number) => formatClock(ms, false);
       {/if}
     {/each}
   </ul>
-  <p class="hint">Ergebnis eintragen und bewerten kommt mit Meilenstein 3.</p>
+  <p class="hint">{T.keptHint}</p>
   {#if onundo && undoOpen}
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
   <footer class="actions">
     <button class="pill outline" onclick={ondiscard}>{T.discard}</button>
-    <button class="pill solid" onclick={onexit}>{T.back}</button>
+    <button class="pill solid" onclick={onexit}>{T.keep}</button>
   </footer>
 </main>
 

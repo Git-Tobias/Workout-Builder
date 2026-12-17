@@ -1,111 +1,203 @@
 <script lang="ts">
+import { todayIso } from '../adapters/clock';
+import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
-import { linkExercises, problems } from '../core/workout/edit';
+import {
+  describeWorkouts,
+  filterWorkouts,
+  type LibraryWorkout,
+  NO_WORKOUT_FILTER,
+  type SourcedWorkout,
+  WORKOUT_SOURCES,
+  type WorkoutFilter,
+} from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { ED, formatLabel, T } from '../i18n/de';
+import { ED, FAMILY_LABEL, formatLabel, LIB, WL } from '../i18n/de';
+import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
-import { workouts as store } from './workouts.svelte';
+import SearchField from './ui/SearchField.svelte';
 
-// Eigene Workouts (bearbeiten, starten) und Beispiele (starten oder als Kopie bearbeiten), M2.4.
+// Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
+// in Abschnitten. Antippen öffnet das Briefing, dort geht es zu Start oder Anpassen; Entwürfe öffnen den Editor.
 interface Props {
-  workouts: readonly Workout[];
-  own?: readonly StoredWorkout[];
+  own: readonly StoredWorkout[];
+  /** Beispiele und Startbestand, fest mit der App ausgeliefert. */
+  catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
 }
-let { workouts, own = [], onstart }: Props = $props();
+let { own, catalog, onstart }: Props = $props();
 
-let error = $state('');
+const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises));
+const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
+let filter = $state<WorkoutFilter>(NO_WORKOUT_FILTER);
+const shown = $derived(filterWorkouts(items, filter));
+const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0);
+const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
+const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
+const today = todayIso();
 
-/** Unvollständiges öffnet den Editor, dort steht, was fehlt (Vollständigkeits-Check, Doku 15). */
-function startOwn(w: StoredWorkout) {
-  if (problems(w).length) router.go({ tab: 'bibliothek', view: 'bauen', id: w.id });
-  else onstart(w);
+function toggleFamily(f: PatternFamily) {
+  const has = filter.families.includes(f);
+  filter = { ...filter, families: has ? filter.families.filter((x) => x !== f) : [...filter.families, f] };
 }
 
-async function copy(w: Workout) {
-  try {
-    const c = await store.create(linkExercises(w, library.exercises), ED.copyName(w.name));
-    router.go({ tab: 'bibliothek', view: 'bauen', id: c.id });
-  } catch (e) {
-    error = String(e);
-  }
+/** Entwürfe sind noch nicht fertig: der Editor zeigt, was fehlt (Doku 15). */
+function open(w: LibraryWorkout) {
+  if (drafts.has(w.workout.id)) router.go({ tab: 'bibliothek', view: 'bauen', id: w.workout.id });
+  else onstart(w.workout);
+}
+
+/** Muster (höchstens drei), Formate und Dauer; die Dauer bricht nie zwischen Zahl und „min“ um (P-12). */
+function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } {
+  return {
+    pat: w.families
+      .slice(0, 3)
+      .map((f) => FAMILY_LABEL[f])
+      .join(' · '),
+    formats: w.workout.modules.map((m) => formatLabel(m.format)).join(' + '),
+    est: w.sec > 0 ? ED.estimate(w.sec) : '',
+  };
 }
 </script>
 
-{#if error}<p class="error" role="alert">{error}</p>{/if}
-{#if own.length}
-  <h2 class="section">{ED.own}</h2>
-  <ul class="list">
-    {#each own as w (w.id)}
-      <li class="card">
-        <div class="top">
-          <h3>{w.name || ED.untitled}</h3>
-          {#if w.status === 'draft'}<span class="badge">{ED.draft}</span>{/if}
-        </div>
-        <p class="modules">{w.modules.map((m) => formatLabel(m.format)).join(' · ')}</p>
-        <div class="pair">
-          <button class="pill outline" onclick={() => router.go({ tab: 'bibliothek', view: 'bauen', id: w.id })} aria-label="{w.name || ED.untitled} bearbeiten">{ED.edit}</button>
-          <button class="pill solid" onclick={() => startOwn(w)} aria-label="{w.name || ED.untitled} starten">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-            {T.start}
-          </button>
-        </div>
+{#if historyLog.error}<p class="error" role="alert">{WL.saveError} {historyLog.error}</p>{/if}
+<SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
+
+{#if sources.length > 1}
+  <div class="chips" role="group" aria-label={WL.sources}>
+    {#each sources as s (s)}
+      <button class="chip" aria-pressed={filter.source === s} onclick={() => (filter = { ...filter, source: filter.source === s ? undefined : s })}>
+        {WL.source[s]}
+      </button>
+    {/each}
+  </div>
+{/if}
+<div class="chips" role="group" aria-label={LIB.patterns}>
+  {#each PATTERN_FAMILIES as f (f)}
+    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => toggleFamily(f)}>{FAMILY_LABEL[f]}</button>
+  {/each}
+</div>
+
+<p class="count">{WL.count(shown.length, items.length)}</p>
+
+{#snippet list(ws: readonly LibraryWorkout[], label: string)}
+  <ul class="card list" aria-label={label}>
+    {#each ws as w (w.workout.id)}
+      {@const m = meta(w)}
+      {@const u = historyLog.usage.get(w.workout.id)}
+      <li>
+        <button class="rowbtn" onclick={() => open(w)}>
+          <span class="text">
+            <span class="top">
+              <span class="name">{w.workout.name || ED.untitled}</span>
+              {#if drafts.has(w.workout.id)}<span class="badge">{ED.draft}</span>
+              {:else if u}<span class="usage">{WL.usage(u, today)}</span>{/if}
+            </span>
+            <span class="meta"
+              >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
+            >
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
+          >
+        </button>
       </li>
     {/each}
   </ul>
-  <h2 class="section">{ED.examples}</h2>
-{/if}
-<ul class="list">
-  {#each workouts as w (w.id)}
-    <li class="card">
-      <h3>{w.name}</h3>
-      <p class="modules">{w.modules.map((m) => formatLabel(m.format)).join(' · ')}</p>
-      {#if w.description}<p class="desc">{w.description}</p>{/if}
-      <div class="pair">
-        <button class="pill outline" onclick={() => copy(w)} aria-label="{w.name} als Kopie bearbeiten">{ED.editCopy}</button>
-        <button class="pill solid" onclick={() => onstart(w)} aria-label="{w.name} starten">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-          {T.start}
-        </button>
-      </div>
-    </li>
+{/snippet}
+
+{#if !shown.length}
+  <div class="card empty">
+    <p>{WL.none}</p>
+    <button class="pill outline" onclick={() => (filter = NO_WORKOUT_FILTER)}>{LIB.resetFilter}</button>
+  </div>
+{:else if filtered}
+  {@render list(shown, WL.search)}
+{:else}
+  {#each sections as s (s.source)}
+    {#if s.list.length}
+      <h2 class="section">{WL.source[s.source]}</h2>
+      {@render list(s.list, WL.source[s.source])}
+    {/if}
   {/each}
-</ul>
+{/if}
 
 <style>
-  .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .chips {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 20px;
+    margin: -8px -20px;
+    scrollbar-width: none;
   }
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  .count {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
   }
   .section {
-    margin: 8px 0 0;
+    margin: 8px 0 -4px;
     font-size: 13px;
     font-weight: 700;
     color: var(--ink2);
     text-transform: uppercase;
     letter-spacing: 0.4px;
   }
-  .top {
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 16px;
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  .rowbtn {
+    width: 100%;
+    min-height: 60px;
     display: flex;
     align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .rowbtn svg {
+    flex-shrink: 0;
+    color: var(--ink2);
+  }
+  .text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 8px;
   }
-  h3 {
-    margin: 0;
-    font-size: 22px;
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
     font-weight: 750;
   }
+  .usage {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
   .badge {
+    flex-shrink: 0;
     padding: 2px 10px;
     border-radius: 999px;
     background: var(--warn-bg);
@@ -113,23 +205,26 @@ async function copy(w: Workout) {
     font-size: 13px;
     font-weight: 700;
   }
-  p {
-    margin: 0;
-  }
-  .modules {
-    font-size: 14px;
+  .meta {
+    font-size: 13px;
     color: var(--ink2);
   }
-  .desc {
-    font-size: 14px;
-    line-height: 1.4;
+  .est {
+    white-space: nowrap;
   }
-  .pair {
+  .pat {
+    color: var(--acc-ink);
+    font-weight: 650;
+  }
+  .empty {
     display: flex;
-    gap: 10px;
+    flex-direction: column;
+    gap: 12px;
   }
-  .pair .pill {
-    flex: 1;
+  .empty p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink2);
   }
   .error {
     margin: 0;

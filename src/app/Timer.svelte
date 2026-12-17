@@ -9,7 +9,8 @@ import type { TimerController } from './timer-controller.svelte';
 
 interface Props {
   ctl: TimerController;
-  onexit: () => void;
+  /** keep: Ergebnis in den Verlauf (E-141); false bei „Verwerfen“ oder ohne Ergebnis. */
+  onexit: (keep: boolean) => void;
 }
 let { ctl, onexit }: Props = $props();
 
@@ -17,7 +18,7 @@ let menuOpen = $state(false);
 
 // Im Vorlauf abgebrochen, bevor ein Modul lief: nichts zu zeigen, direkt verwerfen (E-124).
 $effect(() => {
-  if (ctl.view.status === 'done' && ctl.view.results.length === 0) onexit();
+  if (ctl.view.status === 'done' && ctl.view.results.length === 0) onexit(false);
 });
 
 const v = $derived(ctl.view);
@@ -211,7 +212,7 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} {onexit} ondiscard={onexit} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} onexit={() => onexit(true)} ondiscard={() => onexit(false)} onundo={() => ctl.undoRound()} />
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">
