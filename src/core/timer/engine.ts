@@ -100,6 +100,16 @@ export interface TimerView {
 
 export const DEFAULT_PREP_MS = 10_000;
 
+/** Geplante Gesamtdauer, wenn jeder Abschnitt eine feste Dauer hat; sonst undefined (For Time, Restzeit-AMRAP). */
+export function plannedTotalMs(plan: readonly Segment[]): number | undefined {
+  let sum = 0;
+  for (const s of plan) {
+    if (s.durationMs === undefined) return undefined;
+    sum += s.durationMs;
+  }
+  return sum;
+}
+
 /** Ablaufplan aus den Modulen: Vorlauf, Runden, Pausen, Übergänge. */
 export function buildPlan(workout: Workout, prepMs = DEFAULT_PREP_MS): Segment[] {
   workout.modules.forEach((m, i) => {

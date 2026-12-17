@@ -1,7 +1,8 @@
 <script lang="ts">
 import { isTimeDriven, resolveDose } from '../core/timer/dose';
+import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import { doseLabel, formatLabel, moduleHeading, T } from '../i18n/de';
+import { doseLabel, formatLabel, kgLabel, moduleHeading, stepLabel, T } from '../i18n/de';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
 
@@ -12,6 +13,11 @@ interface Props {
 let { ctl, onexit }: Props = $props();
 
 let menuOpen = $state(false);
+
+// Im Vorlauf abgebrochen, bevor ein Modul lief: nichts zu zeigen, direkt verwerfen (E-124).
+$effect(() => {
+  if (ctl.view.status === 'done' && ctl.view.results.length === 0) onexit();
+});
 
 const v = $derived(ctl.view);
 const seg = $derived(v.segment);
@@ -47,13 +53,29 @@ const showRound = $derived(
 
 const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
-// Kopfzeile: nur was die Modul-Überschrift nicht schon sagt (z. B. das Cap).
+// Gesamtzeit bei mehreren Modulen (E-124): läuft herunter, wenn alles feste Dauern hat, sonst hoch.
+// Restzeit = Rest des Abschnitts + alle folgenden Abschnitte; stimmt so auch nach Überspringen.
+const multiModule = $derived(ctl.workout.modules.length >= 2);
+const fixedTotal = $derived(plannedTotalMs(ctl.plan) !== undefined);
+const afterMs = $derived.by(() => {
+  const sums = new Array<number>(ctl.plan.length + 1).fill(0);
+  for (let i = ctl.plan.length - 1; i >= 0; i--) sums[i] = (ctl.plan[i]?.durationMs ?? 0) + (sums[i + 1] ?? 0);
+  return sums;
+});
+const totalTime = $derived.by(() => {
+  if (!multiModule) return '';
+  if (!fixedTotal) return `${T.total} ${formatClock(v.activeMs, false)}`;
+  const left = (v.segmentRemainingMs ?? 0) + (afterMs[v.segmentIndex + 1] ?? 0);
+  return `${T.totalLeft} ${formatClock(left, true)}`;
+});
+
+// Kopfzeile: nur was die Modul-Überschrift nicht schon sagt (z. B. das Cap), darunter die Gesamtzeit.
 const meta = $derived.by(() => {
   if (!module) return '';
   const f = module.format;
   if (f.kind === 'forTime') return f.capSec ? `Cap ${formatClock(f.capSec * 1000, false)}` : '';
   const label = formatLabel(f);
-  return label === module.title ? '' : label;
+  return module.title.includes(label) ? '' : label;
 });
 
 const rows = $derived.by(() => {
@@ -69,6 +91,24 @@ const rows = $derived.by(() => {
     focus: isWork && phase === 'work' && i === focusIndex,
   }));
 });
+
+// Timer ohne Übungen (E-124): statt der Übungen die nächsten Schritte mit Dauer.
+const steps = $derived.by(() => {
+  if (!module || module.entries.length > 0) return [];
+  const i = v.segmentIndex;
+  return ctl.plan.slice(i, i + 5).map((s, k) => {
+    const m = ctl.workout.modules[s.moduleIndex];
+    return {
+      key: i + k,
+      label: stepLabel(s, m),
+      time: s.durationMs === undefined ? T.self : formatClock(s.durationMs, false),
+      now: k === 0,
+    };
+  });
+});
+const stepProgress = $derived(
+  seg?.durationMs !== undefined && v.segmentRemainingMs !== undefined ? 1 - v.segmentRemainingMs / seg.durationMs : undefined,
+);
 
 const schemaSteps = $derived.by(() => {
   if (!module?.schema || kind !== 'forTime') return [];
@@ -134,12 +174,15 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} {onexit} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} {onexit} ondiscard={onexit} onundo={() => ctl.undoRound()} />
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">
       <span class="heading">{module ? moduleHeading(module) : ''}</span>
-      <span class="meta">{meta}</span>
+      <span class="meta">
+        {#if meta}<span>{meta}</span>{/if}
+        {#if totalTime}<span class="total">{totalTime}</span>{/if}
+      </span>
       {#if canUndo}
         <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
         <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
@@ -173,7 +216,19 @@ function onkey(e: KeyboardEvent) {
       <div class="status" aria-live="polite">{paused ? T.paused : statusLine}</div>
     </section>
 
-    {#if rows.length}
+    {#if steps.length}
+      <ol class="round" aria-label={T.steps}>
+        {#each steps as s (s.key)}
+          <li class:focus={s.now}>
+            {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
+            <div class="rowbtn">
+              <span class="dose">{s.time}</span>
+              <span class="name">{s.label}</span>
+            </div>
+          </li>
+        {/each}
+      </ol>
+    {:else if rows.length}
       <ol class="round" aria-label="Übungen dieser Runde">
         {#each rows as r (r.entry.id)}
           {@const timed = r.focus && holdProgress !== undefined}
@@ -181,11 +236,14 @@ function onkey(e: KeyboardEvent) {
             {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
             <button class="rowbtn" onclick={() => ctl.act('focus')} disabled={!canFocus}>
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
-              <span class="name">{r.entry.name}</span>
+              <span class="name"
+                >{r.entry.name}{#if r.entry.equipment}<small class="equip">{r.entry.equipment}</small>{/if}</span
+              >
               {#if r.entry.load}
+                {@const kg = kgLabel(r.entry.load)}
                 <span class="load">
-                  {#if r.entry.load.kg !== undefined}<b>{r.entry.load.kg} kg</b>{/if}
-                  {#if r.entry.load.note}<span>{r.entry.load.note}</span>{/if}
+                  {#if kg}<b>{kg}</b>{/if}
+                  {#if r.entry.load.range}<span>{r.entry.load.range}</span>{/if}
                 </span>
               {/if}
             </button>
@@ -242,16 +300,27 @@ function onkey(e: KeyboardEvent) {
   .top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     font-size: 16px;
     font-weight: 800;
   }
   .heading {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    white-space: nowrap;
     color: var(--t-fg2);
     font-size: 14px;
+  }
+  .total {
+    font-variant-numeric: tabular-nums;
   }
   .undo {
     color: var(--t-fg2);
@@ -395,6 +464,12 @@ function onkey(e: KeyboardEvent) {
     flex: 1;
     font-size: 18px;
     font-weight: 800;
+  }
+  .equip {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--t-card-fg2);
   }
   .load {
     display: flex;

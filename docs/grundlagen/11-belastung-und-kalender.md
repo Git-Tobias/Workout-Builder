@@ -41,6 +41,15 @@ Von Tobi festgelegt:
 
 **Was ist ein „Satz“ im MetCon?** [E-014] Festgelegt: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
 
+## Wdh je Muster und Bereich [E-125]
+
+Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Bereich** (Heavy · Moderate · Light · Volume): im Editor als Bilanz, in der Planung gegen die Wochenziele und nach dem Workout im Protokoll. Beispiel: Hinge 45 Wdh = 0 Heavy · 30 Moderate · 15 Light · 0 Volume.
+
+- **Übungen mit Arbeitsgewichten:** Der Bereich ist der gewählte Arbeitsgewicht-Bereich. Passen Wdh und Bereich nicht zusammen (15 Wdh „Heavy“), gilt trotzdem der gewählte Bereich, und der Editor zeigt den Hinweis aus E-103.
+- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit denselben Grenzen 3–6 / 7–12 / 13–19 / 20+ [F-110: eigene Grenzen für Körpergewicht?]. 25 Push-ups am Stück zählen als Volume.
+- **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche).
+- **Zeit, Distanz, Kalorien** (Plank, Run, Row) haben keine Wdh und deshalb keinen Bereich; sie stehen als eigene Spalte „Zeit/Strecke“ je Muster (von Claude festgelegt). Max Reps zählen geschätzt, nach dem Workout mit dem eingetragenen Ist-Wert.
+
 ## Was je Workout protokolliert wird
 
 Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (Ist) berechnet. Manuell erfasst werden nur Ergebnis, RPE und Notiz. [Annahme]

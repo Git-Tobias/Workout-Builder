@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
 import { now } from '../adapters/clock';
+import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
 import { withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
@@ -21,6 +22,8 @@ if (saved && !canResume) clearSession();
 
 let resumable = $state(canResume ? savedWorkout : undefined);
 let ctl: TimerController | undefined = $state();
+// Updates nur einspielen, wenn kein Workout offen oder fortsetzbar ist.
+$effect(() => setAppBusy(!!ctl || !!resumable));
 
 function open(c: TimerController) {
   ctl?.destroy();

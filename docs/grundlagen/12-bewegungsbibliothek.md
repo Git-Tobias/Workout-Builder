@@ -53,13 +53,18 @@ Beispiel durchgehend: **KB Swing**.
 | **Standard-Rundung** (wie Liftosaur: Standard 2,5 kg bzw. 5 lb, je Übung änderbar) und Richtung (abrunden / nächstes) | bei KB unwichtig, da feste Gewichte | Last runden | – |
 | Rx-Last (Männer/Frauen) | 24 / 16 kg | Vorschlag ohne Referenzwert, Benchmarks | – |
 
+**Arbeitsgewichte ja/nein [E-125]:** Jede Übung hat den Schalter **„Mit Arbeitsgewichten“**. Aus = Körpergewicht bzw. ein festes Gerät ohne Gewichtswahl (Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). An = vier Arbeitsgewichte (E-071). Wählt man bei einer Körpergewichts-Übung eine Weste, einen Rucksack oder einen Dip-Gürtel, schaltet sich der Schalter mit ein (Lastart „KG + Zusatz“); ein Band schaltet „unterstützt“ ein. So gilt für jede Übung dieselbe Logik in Steckbrief, Editor, Timer und Auswertung.
+
+**Last im Timer [E-124]:** Bereich (Heavy · Moderate · Light · Volume) und kg, einheitlich für alle Übungen: externe Last „24 kg“, Zusatzlast „+10 kg“, Unterstützung „−10 kg“. Reines Körpergewicht zeigt nichts, auch wenn ein Gerät gewählt ist, das nichts hinzufügt. Das **Gerät** steht klein unter dem Namen, außer es steckt schon im Namen (KB Swing, DB Snatch); das erkennt die App am Kürzel, im Steckbrief ist es je Übung umschaltbar („Gerät im Timer zeigen: automatisch · immer · nie“).
+
 **Reihenfolge beim Runden [Annahme]:** Hat das gewählte Gerät feste Gewichte (KB, DB, Wall Ball), gewinnt das Geräte-Setup (nächstes vorhandenes Gewicht). Nur bei frei ladbaren Geräten (Langhantel mit Scheiben) gilt die Standard-Rundung der Übung, begrenzt durch die vorhandenen Scheiben.
 
 ### D. Messart und Dosierung
 
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
-| Messart | Wdh (sonst: Zeit · Distanz · Kalorien) | Dosierung, Ergebnis | ja |
+| Messart(en) [E-125] | Wdh (sonst: Zeit · Distanz · Kalorien); **eine Standard-Messart, weitere erlaubt** (Row: Cal oder m; Plank: nur Zeit) | Dosierung, Ergebnis; der Editor bietet nur die erlaubten Einheiten an | ja |
+| Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
 | **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Arbeitsgewicht-Bereich**; bei Übungen ohne Gewicht ein Wert; Test-Taste daneben [E-099, E-100] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
 | Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |

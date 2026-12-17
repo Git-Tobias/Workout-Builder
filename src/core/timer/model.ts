@@ -8,10 +8,20 @@ export type Measure = 'reps' | 'seconds' | 'calories' | 'meters';
 export type DoseSpec =
   { readonly mode: 'schema'; readonly factor: number } | { readonly mode: 'fixed'; readonly value: number } | { readonly mode: 'max' };
 
-/** Last einer Übung: Gewicht in kg und ein kurzer Zusatz wie Bereich („Light“) oder Gerät („Weste“). */
+/** Arbeitsgewicht-Bereiche nach Wdh (E-071, E-074). */
+export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
+
+/**
+ * Last einer Übung (E-124):
+ * - external: Gewicht in der Hand bzw. auf der Stange („24 kg“)
+ * - added: zusätzlich zum Körpergewicht, z. B. Weste, Rucksack, Dip-Gürtel („+10 kg“)
+ * - assist: Entlastung, z. B. Band bei Pull-ups („−10 kg“)
+ * Reines Körpergewicht hat keine Last; dann steht nichts da.
+ */
 export interface Load {
+  readonly range?: WorkRange;
   readonly kg?: number;
-  readonly note?: string;
+  readonly kind?: 'external' | 'added' | 'assist';
 }
 
 export interface Entry {
@@ -21,6 +31,8 @@ export interface Entry {
   readonly dose: DoseSpec;
   /** Last im Timer. Ab Meilenstein 2 kommt sie aus Bibliothek und Arbeitsgewichten (E-070, E-084). */
   readonly load?: Load;
+  /** Verwendetes Gerät, wenn es nicht schon im Namen steckt (z. B. „Weste“, „Band“, „Kettlebell“ beim Goblet Squat). */
+  readonly equipment?: string;
   /** Zeit-Übungen: kurze Vorbereitung vor der Haltezeit in Sekunden (Standard aus den Einstellungen, E-123). */
   readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */

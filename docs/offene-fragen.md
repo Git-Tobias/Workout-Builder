@@ -171,3 +171,9 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 | **F-107** | **Zeitpunkt:** Da Bilder optional sind (E-092): Figur und eigenes Bild in Stufe 2, das MVP bleibt ohne Bilder (Vorschlag)? | MVP-Umfang [17](grundlagen/17-mvp.md) | beantwortet: Stufe 2 [E-112] |
 | **F-108** | **Kalender:** Welche Ansicht(en)? 1 Wochenliste, 2 Muster-Raster, 3 Monat, 4 Planen (Vorschlag: 2 als Standard, 3 per Umschalter, Planen als Modus darin). Entwürfe im Design-Canvas, beschrieben in [18](grundlagen/18-design-grundlagen.md#wie-wir-zum-design-kommen). | Kalender, Wochenziele, „Was passt heute?“ | beantwortet: alle drei (Woche mit Muster-Raster als Standard, Monat, Planen), jede als Standard setzbar; Monat → Woche per Antippen, Woche → Planen (E-095) |
 | **F-109** | **Navigation mit Bibliothek:** Workouts und Übungen werden ein Tab „Bibliothek“ mit Umschalter (Vorschlag). Was kommt auf den frei gewordenen Platz der Leiste: Profil (Einrichtung und Einstellungen, Vorschlag), Verlauf, oder bleiben es zwei Tabs? | Navigation, Seitenarten [18](grundlagen/18-design-grundlagen.md) | beantwortet: Bibliothek mit Umschalter Workouts \| Übungen und Profil-Tab für Einrichtung und Einstellungen (E-098) |
+
+## L – Rückmeldungen 17.12.2026
+
+| Nr. | Frage | Bezug | Status |
+|---|---|---|---|
+| **F-110** | **Bereiche ohne Arbeitsgewichte:** Gelten für Übungen ohne Arbeitsgewichte dieselben Grenzen (3–6 / 7–12 / 13–19 / 20+ Wdh) oder eigene, z. B. Volume erst ab 25? Vorschlag: dieselben Grenzen als Standard, je Übung verschiebbar. | [11](grundlagen/11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125), E-125 | offen |
