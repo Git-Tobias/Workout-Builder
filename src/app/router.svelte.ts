@@ -4,7 +4,10 @@ export type Tab = 'heute' | 'bibliothek' | 'start' | 'kalender' | 'profil';
 export type LibraryView = 'uebungen' | 'workouts';
 
 export type Route =
-  | { readonly tab: Exclude<Tab, 'bibliothek' | 'profil'> }
+  | { readonly tab: 'heute' | 'kalender' }
+  /** Start-Seite und Briefing vor dem Start eines Workouts (eigenes oder Beispiel, E-103). */
+  | { readonly tab: 'start'; readonly view: 'main' }
+  | { readonly tab: 'start'; readonly view: 'briefing'; readonly id: string }
   /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
   | { readonly tab: 'profil'; readonly view: 'main' }
   | { readonly tab: 'profil'; readonly view: 'orte' }
@@ -24,7 +27,7 @@ export const PLATES_ID = 'scheiben';
 /** Startseite je Tab, z. B. für die Navigation unten. */
 export function tabHome(t: Tab): Route {
   if (t === 'bibliothek') return { tab: t, view: 'uebungen' };
-  if (t === 'profil') return { tab: t, view: 'main' };
+  if (t === 'profil' || t === 'start') return { tab: t, view: 'main' };
   return { tab: t };
 }
 
@@ -43,6 +46,7 @@ export function parseRoute(hash: string): Route {
       }
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
+      return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
     case 'kalender':
     case 'heute':
       return { tab };
@@ -58,6 +62,7 @@ export function routeHash(r: Route): string {
     const loc = `#/profil/ort/${encodeURIComponent(r.id)}`;
     return r.view === 'ort' ? loc : `${loc}/geraet/${encodeURIComponent(r.gear)}`;
   }
+  if (r.tab === 'start') return r.view === 'briefing' ? `#/start/${encodeURIComponent(r.id)}` : '#/start';
   if (r.tab !== 'bibliothek') return `#/${r.tab}`;
   if (r.view === 'uebung') return `#/bibliothek/uebung/${encodeURIComponent(r.id)}`;
   if (r.view === 'bauen') return `#/bibliothek/workout/${encodeURIComponent(r.id)}`;
@@ -74,9 +79,12 @@ const depth = (): number => {
 
 class Router {
   route = $state<Route>(parseRoute(location.hash));
+  /** Seite vor dem letzten `go`, z. B. damit das Briefing weiß, ob es aus dem Editor kam. */
+  previous: Route | undefined;
 
   constructor() {
     const sync = () => {
+      this.previous = undefined;
       this.route = parseRoute(location.hash);
     };
     addEventListener('popstate', sync);
@@ -87,6 +95,7 @@ class Router {
     const hash = routeHash(r);
     if (location.hash === hash) return;
     history.pushState({ wbDepth: depth() + 1 }, '', hash);
+    this.previous = this.route;
     this.route = parseRoute(hash);
   }
 

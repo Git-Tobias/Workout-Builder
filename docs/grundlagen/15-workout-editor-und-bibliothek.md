@@ -117,7 +117,7 @@ Bei Modulen mit mehreren Runden (For Time mit Runden, EMOM/EXMOM, Intervalle, AM
 
 ### Skizze wie am Whiteboard [E-125]
 
-Im Editor gibt es die Taste **„Skizze“**: das Workout so, wie es in der Box am Whiteboard steht, mit allen Variablen, Geräten, Lasten und Zeiten, auf einen Blick. Es ist dieselbe Ansicht wie das Briefing vor dem Start (E-103), nur ohne Start-Taste; so gibt es eine Darstellung statt zwei.
+Die **Skizze** zeigt das Workout so, wie es in der Box am Whiteboard steht, mit allen Variablen, Geräten, Lasten und Zeiten, auf einen Blick. Sie ist das Briefing vor dem Start (E-103): „Starten“ im Editor öffnet genau diese Ansicht, erst dort startet der Timer; „Anpassen“ führt zurück. Eine eigene Taste „Skizze“ gibt es deshalb nicht [E-138].
 
 ### Bilanz im Editor [E-125]
 
@@ -172,7 +172,7 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 - **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
 - **Gesamtdauer und Live-Bilanz** stehen oben bzw. daneben und aktualisieren sich bei jeder Änderung (FA-96).
 
-**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. Noch offen (M2.4b): Ziehen am PC und dreispaltige PC-Ansicht, Bilanz je Bereich und gegen Wochenziele, Skizze, Text-Schnelleingabe; Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
+**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. **Umgesetzt in M2.4b1 [E-138]:** Briefing vor jedem Start, das zugleich die Skizze ist (keine eigene Taste), Bilanz-Blatt mit Wdh je Muster und Bereich und „Bereitlegen“, Notiz „So läuft es gut“. Noch offen: Ziehen am PC und dreispaltige PC-Ansicht (M2.4b2), Text-Schnelleingabe (M2.4b3), Bilanz gegen Wochenziele (M2.5); Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
 
 ### Bibliothek daneben, Übungen hineinziehen
 

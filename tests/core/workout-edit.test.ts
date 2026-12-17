@@ -7,14 +7,11 @@ import {
   entryFrom,
   linkExercises,
   mapModule,
-  moduleSec,
   move,
   newModule,
   newWorkout,
-  patternReps,
   problems,
   withFormat,
-  workoutSec,
 } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 
@@ -100,43 +97,6 @@ describe('Editor: verändern und prüfen', () => {
     expect(canShareCap(w, 1)).toBe(true);
     expect(problems(w).map((p) => p.kind)).toEqual(['schemaWithoutSchema']);
     expect(StoredWorkoutSchema.safeParse(w).success).toBe(true);
-  });
-});
-
-describe('Editor: Bilanz', () => {
-  const byId = new Map([['kb-swing', ex()]]);
-  it('feste Formate rechnen genau, For Time aus Tempo mit 40 % Pause, gedeckelt', () => {
-    expect(moduleSec(newModule('m', 'Buy-in', 'intervals'), byId)).toBe(8 * 30 - 10);
-    expect(moduleSec(newModule('m', 'Hauptteil', 'everyX'), byId)).toBe(600);
-    const ft: Module = {
-      ...newModule('m', 'Hauptteil', 'forTime'),
-      entries: [{ id: 'e', exerciseId: 'kb-swing', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 30 } }],
-    };
-    // 3 Runden × 30 Wdh bei 5 Wdh je 10 s = 180 s Arbeit → 300 s mit Pausenanteil.
-    expect(moduleSec(ft, byId)).toBeCloseTo(300);
-    expect(moduleSec({ ...ft, format: { kind: 'forTime', rounds: 3, capSec: 240 } }, byId)).toBe(240);
-  });
-  it('Restzeit-AMRAP füllt das Cap, Übergänge zählen', () => {
-    const ft: Module = {
-      ...newModule('a', 'Hauptteil', 'forTime'),
-      format: { kind: 'forTime', rounds: 1, capSec: 900 },
-      transition: { kind: 'rest', sec: 60 },
-      entries: [{ id: 'e', exerciseId: 'kb-swing', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 60 } }],
-    };
-    const w = { ...newWorkout('w', 'x', 0), name: 'T', modules: [ft, newModule('b', 'Finisher', 'amrapUntilCap')] };
-    expect(workoutSec(w, byId)).toBe(900 + 60);
-  });
-  it('Wdh je Muster mit Nebenmuster-Faktor, AMRAP-Runden geschätzt', () => {
-    const m: Module = {
-      ...newModule('m', 'Hauptteil', 'forTime'),
-      format: { kind: 'forTime', rounds: 2 },
-      entries: [{ id: 'e', exerciseId: 'kb-swing', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 15 } }],
-    };
-    const w = { ...newWorkout('w', 'x', 0), modules: [m] };
-    expect(Object.fromEntries(patternReps(w, byId))).toEqual({ hinge: 30, core: 15 });
-    // AMRAP 5 min, eine Runde 15 Wdh = 30 s Arbeit = 50 s → 6 Runden.
-    const a = { ...m, format: { kind: 'amrap' as const, durationSec: 300 } };
-    expect(patternReps({ ...w, modules: [a] }, byId).get('hinge')).toBe(90);
   });
 });
 

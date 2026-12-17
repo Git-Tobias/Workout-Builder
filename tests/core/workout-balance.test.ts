@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import type { Exercise } from '../../src/core/library/exercise';
+import type { Entry, Module } from '../../src/core/timer/model';
+import { balance, estimatedRounds, moduleSec, needs, workoutSec } from '../../src/core/workout/balance';
+import { newModule, newWorkout } from '../../src/core/workout/edit';
+
+const swing: Exercise = {
+  id: 'kb-swing',
+  name: 'KB Swing',
+  primary: 'hinge',
+  secondary: [{ pattern: 'core', factor: 0.5 }],
+  measures: ['reps'],
+  equipment: 'kettlebell',
+  equipmentCount: 1,
+  withWeights: true,
+  unilateral: false,
+  tempo: 5,
+  mine: true,
+  source: 'standard',
+  v: 1,
+};
+const lib = new Map([['kb-swing', swing]]);
+const sw = (value: number, over: Partial<Entry> = {}): Entry => ({
+  id: `e${value}`,
+  exerciseId: 'kb-swing',
+  name: 'KB Swing',
+  measure: 'reps',
+  dose: { mode: 'fixed', value },
+  ...over,
+});
+const wo = (...modules: Module[]) => ({ ...newWorkout('w', 'x', 0), name: 'T', modules });
+
+describe('Bilanz: Dauer', () => {
+  it('feste Formate rechnen genau, For Time aus Tempo mit 40 % Pause, gedeckelt', () => {
+    expect(moduleSec(newModule('m', 'Buy-in', 'intervals'), lib)).toBe(8 * 30 - 10);
+    expect(moduleSec(newModule('m', 'Hauptteil', 'everyX'), lib)).toBe(600);
+    const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), entries: [sw(30)] };
+    // 3 Runden × 30 Wdh bei 5 Wdh je 10 s = 180 s Arbeit → 300 s mit Pausenanteil.
+    expect(moduleSec(ft, lib)).toBeCloseTo(300);
+    expect(moduleSec({ ...ft, format: { kind: 'forTime', rounds: 3, capSec: 240 } }, lib)).toBe(240);
+  });
+  it('ohne Steckbrief rechnet jede Messart mit eigenem Tempo (B-021): 210 m Lauf ≈ 60 s, nicht 700 s', () => {
+    const run: Entry = { id: 'r', name: 'Run', measure: 'meters', dose: { mode: 'fixed', value: 210 } };
+    const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [run] };
+    expect(moduleSec(ft, lib)).toBeCloseTo(100);
+  });
+  it('Restzeit-AMRAP füllt das Cap, Übergänge zählen', () => {
+    const ft: Module = {
+      ...newModule('a', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 1, capSec: 900 },
+      transition: { kind: 'rest', sec: 60 },
+      entries: [sw(60)],
+    };
+    expect(workoutSec(wo(ft, newModule('b', 'Finisher', 'amrapUntilCap')), lib)).toBe(900 + 60);
+  });
+});
+
+describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
+  it('Hauptmuster voll, Nebenmuster mit Faktor; Bereich aus den Wdh je Satz (E-126)', () => {
+    const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 2 }, entries: [sw(15)] };
+    expect(balance(wo(m), lib)).toEqual([
+      { family: 'hinge', total: 30, byRange: { light: 30 } },
+      { family: 'core', total: 15, byRange: { light: 15 } },
+    ]);
+  });
+  it('Arbeitsgewicht-Bereich des Eintrags geht vor; Schema wandert durch die Bereiche', () => {
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      schema: [21, 15, 9],
+      entries: [sw(0, { id: 'a', dose: { mode: 'schema', factor: 1 } }), sw(5, { id: 'b', load: { range: 'Light', kg: 16 } })],
+    };
+    const [hinge] = balance(wo(m), lib);
+    // 21 Volume, 15 Light, 9 Moderate; dazu 3 × 5 als Light (Arbeitsgewicht gewählt).
+    expect(hinge).toEqual({ family: 'hinge', total: 60, byRange: { volume: 21, light: 30, moderate: 9 } });
+  });
+  it('AMRAP: Runden aus Tempo geschätzt, angebrochene Runde anteilig', () => {
+    // Eine Runde 15 Wdh = 30 s Arbeit = 50 s mit Pausenanteil; 5 min → 6 Runden, 4 min → 4,8 Runden.
+    const a: Module = { ...newModule('m'), format: { kind: 'amrap', durationSec: 300 }, entries: [sw(15)] };
+    expect(estimatedRounds(wo(a), 0, lib)).toBeCloseTo(6);
+    expect(balance(wo(a), lib)[0]?.total).toBe(90);
+    const b: Module = { ...a, format: { kind: 'amrap', durationSec: 240 } };
+    expect(estimatedRounds(wo(b), 0, lib)).toBeCloseTo(4.8);
+    expect(balance(wo(b), lib)[0]?.total).toBe(72);
+  });
+  it('Restzeit-AMRAP zählt mit der Zeit, die vom Cap übrig bleibt', () => {
+    const ft: Module = {
+      ...newModule('a', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 1, capSec: 600 },
+      entries: [sw(60)],
+    };
+    const rest: Module = { ...newModule('b', 'Finisher', 'amrapUntilCap'), entries: [sw(15)] };
+    // For Time ≈ 200 s, bleiben 400 s → 8 Runden à 15.
+    expect(estimatedRounds(wo(ft, rest), 1, lib)).toBeCloseTo(8);
+    expect(balance(wo(ft, rest), lib)[0]?.total).toBe(60 + 120);
+  });
+  it('Intervalle: je Runde eine Übung reihum; Max aus Tempo × Arbeitszeit', () => {
+    const t: Module = { ...newModule('m', 'Hauptteil', 'intervals'), entries: [sw(0, { dose: { mode: 'max' } })] };
+    // 8 Runden × 20 s × 5 Wdh je 10 s = 80 Wdh.
+    expect(balance(wo(t), lib)[0]).toEqual({ family: 'hinge', total: 80, byRange: { moderate: 80 } });
+    const two: Module = { ...t, entries: [sw(10, { id: 'a' }), sw(20, { id: 'b' })] };
+    expect(balance(wo(two), lib)[0]?.total).toBe(4 * 10 + 4 * 20);
+  });
+  it('einseitig nacheinander zählt beide Seiten; Zeit-Übungen und Unverknüpftes zählen nicht', () => {
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 1 },
+      entries: [
+        sw(10, { sides: 'sequential' }),
+        sw(30, { id: 'p', measure: 'seconds' }),
+        { id: 'x', name: 'Unbekannt', measure: 'reps', dose: { mode: 'fixed', value: 50 } },
+      ],
+    };
+    expect(balance(wo(m), lib)[0]).toEqual({ family: 'hinge', total: 20, byRange: { moderate: 20 } });
+  });
+});
+
+describe('Bilanz: Bereitlegen', () => {
+  it('je Gerät alle Lasten (leichteste zuerst), Strecke ohne Gerät, erster Einsatz', () => {
+    const a: Module = {
+      ...newModule('a', 'Hauptteil', 'forTime'),
+      entries: [
+        sw(10, { id: 'a', equipment: 'Kettlebell', load: { kg: 24 } }),
+        { id: 'r', name: 'Run', measure: 'meters', dose: { mode: 'fixed', value: 200 } },
+        { id: 'p', name: 'Pull-up', measure: 'reps', dose: { mode: 'fixed', value: 5 }, equipment: 'Klimmzugstange' },
+      ],
+    };
+    const b: Module = {
+      ...newModule('b', 'Finisher'),
+      entries: [
+        sw(15, { id: 'b', equipment: 'Kettlebell', load: { kg: 16 } }),
+        sw(15, { id: 'c', name: 'Goblet Squat', equipment: 'Kettlebell', load: { kg: 16 } }),
+        {
+          id: 'v',
+          name: 'Push-up',
+          measure: 'reps',
+          dose: { mode: 'fixed', value: 10 },
+          equipment: 'Weste',
+          load: { kg: 10, kind: 'added' },
+        },
+      ],
+    };
+    expect(needs(wo(a, b))).toEqual([
+      { equipment: 'Kettlebell', loads: [{ kg: 16 }, { kg: 24 }], names: ['KB Swing', 'Goblet Squat'], from: 0 },
+      { loads: [], meters: 200, names: ['Run'], from: 0 },
+      { equipment: 'Klimmzugstange', loads: [], names: ['Pull-up'], from: 0 },
+      { equipment: 'Weste', loads: [{ kg: 10, kind: 'added' }], names: ['Push-up'], from: 1 },
+    ]);
+  });
+});

@@ -17,7 +17,7 @@ let { workouts, resumable, onstart, onresume, ondiscard }: Props = $props();
 
 <main class="page">
   <h1 class="page-title">{NAV.start}</h1>
-  <p class="page-sub">Beispiel-Workouts, bis Editor und Workout-Bibliothek kommen.</p>
+  <p class="page-sub">Eigene Workouts und Beispiele; vor dem Start kommt das Briefing.</p>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
   <WorkoutList {workouts} own={own.list.filter((w) => w.status === 'saved')} {onstart} />
 </main>

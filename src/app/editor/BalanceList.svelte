@@ -1,0 +1,61 @@
+<script lang="ts">
+import { RANGES } from '../../core/rules/ranges';
+import type { PatternTotal } from '../../core/workout/balance';
+import { ED, FAMILY_LABEL, num, RANGE_LABEL } from '../../i18n/de';
+
+// Wdh je Muster und Bereich (Doku 15 „Bilanz im Editor“, E-125). Text statt Farbe, damit es ohne Farbe lesbar bleibt.
+interface Props {
+  totals: readonly PatternTotal[];
+}
+let { totals }: Props = $props();
+</script>
+
+{#if totals.length}
+  <ul class="balance">
+    {#each totals as t (t.family)}
+      <li>
+        <span class="fam">{FAMILY_LABEL[t.family]}</span>
+        <b>{num(t.total)} Wdh</b>
+        <small>{RANGES.flatMap((r) => (t.byRange[r] ? [`${RANGE_LABEL[r]} ${num(t.byRange[r] ?? 0)}`] : [])).join(' · ')}</small>
+      </li>
+    {/each}
+  </ul>
+{:else}
+  <p class="empty">{ED.balanceEmpty}</p>
+{/if}
+
+<style>
+  .balance {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  li:first-child {
+    border-top: 0;
+  }
+  .fam {
+    font-size: 16px;
+    font-weight: 750;
+  }
+  b {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  small {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+</style>

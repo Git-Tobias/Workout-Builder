@@ -21,7 +21,7 @@ const date = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric',
   <section class="card empty">
     <h2>{TODAY.nothingPlanned}</h2>
     <p>{TODAY.planningSoon}</p>
-    <button class="pill solid" onclick={() => router.go({ tab: 'start' })}>{TODAY.choose}</button>
+    <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'main' })}>{TODAY.choose}</button>
   </section>
 </main>
 
