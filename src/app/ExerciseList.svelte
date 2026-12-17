@@ -2,6 +2,7 @@
 import { type Exercise, familyOf, PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises } from '../core/library/filter';
 import { exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
+import { router } from './router.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
@@ -52,10 +53,15 @@ function families(e: Exercise): string {
   <ul class="card list" aria-label={LIB.exercises}>
     {#each shown as e (e.id)}
       <li>
-        <span class="name">{e.name}</span>
-        <span class="meta">
-{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}
-        </span>
+        <button class="rowbtn" onclick={() => router.go({ tab: 'bibliothek', view: 'uebung', id: e.id })}>
+          <span class="text">
+            <span class="name">{e.name}</span>
+            <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
+          >
+        </button>
       </li>
     {/each}
   </ul>
@@ -112,11 +118,28 @@ function families(e: Exercise): string {
     padding: 4px 16px;
   }
   li {
+    border-bottom: 1px solid var(--line);
+  }
+  .rowbtn {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .rowbtn svg {
+    flex-shrink: 0;
+    color: var(--ink2);
+  }
+  .text {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
+    min-width: 0;
   }
   li:last-child {
     border-bottom: 0;

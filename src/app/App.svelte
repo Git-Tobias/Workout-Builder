@@ -9,6 +9,8 @@ import type { Workout } from '../core/timer/model';
 import { SAMPLE_WORKOUTS } from '../core/timer/samples';
 import { NAV, SOON } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
+import ExerciseDetail from './ExerciseDetail.svelte';
+import ExerciseEdit from './ExerciseEdit.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
@@ -74,7 +76,11 @@ onDestroy(() => ctl?.destroy());
 {:else}
   {#if route.tab === 'heute'}
     <TodayPage {resumable} onresume={resume} ondiscard={discard} />
-  {:else if route.tab === 'bibliothek'}
+  {:else if route.tab === 'bibliothek' && route.view === 'uebung'}
+    <ExerciseDetail id={route.id} />
+  {:else if route.tab === 'bibliothek' && route.view === 'bearbeiten'}
+    {#key route.id}<ExerciseEdit id={route.id} />{/key}
+  {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
     <LibraryPage view={route.view} {workouts} onstart={start} />
   {:else if route.tab === 'start'}
     <StartPage {workouts} {resumable} onstart={start} onresume={resume} ondiscard={discard} />
@@ -83,5 +89,6 @@ onDestroy(() => ctl?.destroy());
   {:else}
     <SoonPage title={NAV.profile} text={SOON.profile} />
   {/if}
-  <BottomNav />
+  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. -->
+  {#if !(route.tab === 'bibliothek' && route.view === 'bearbeiten')}<BottomNav />{/if}
 {/if}

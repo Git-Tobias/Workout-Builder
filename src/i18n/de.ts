@@ -1,8 +1,9 @@
+import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { type ResolvedDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Load, Module, Side } from '../core/timer/model';
+import type { Entry, Format, Load, Measure, Module, Side, SideFlow } from '../core/timer/model';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -203,3 +204,73 @@ export const SOON = {
   calendar: 'Der Kalender mit Woche, Monat und Planen kommt in Meilenstein 2 (Schritt 5).',
   profile: 'Profil mit Körpergewicht, Orten und Einstellungen kommt in Meilenstein 2 (Schritt 3).',
 } as const;
+
+export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
+export const TEMPO_UNIT: Record<Measure, string> = { reps: 'Wdh je 10 s', seconds: '', calories: 'Cal je 10 s', meters: 'm je 10 s' };
+export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
+  sequential: 'nacheinander',
+  alternating: 'abwechselnd',
+  perRound: 'Seite je Runde',
+};
+
+/** Zahlen deutsch: „0,5“. */
+export const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+
+export const EX = {
+  back: 'Zurück',
+  edit: 'Bearbeiten',
+  newTitle: 'Neue Übung',
+  editTitle: 'Übung bearbeiten',
+  cancel: 'Abbrechen',
+  save: 'Speichern',
+  add: 'Übung anlegen',
+  notFound: 'Diese Übung gibt es nicht (mehr).',
+  toList: 'Zur Übungsliste',
+  mine: 'In Meine Übungen',
+  inMine: 'in Meine Übungen',
+  bilateral: 'beidseitig',
+  unilateral: 'einseitig',
+  own: 'eigene Übung',
+  changed: 'geändert',
+  cue: 'Hinweis',
+  details: 'Details',
+  name: 'Name',
+  aliases: 'Weitere Namen',
+  aliasesHint: 'mit Komma trennen, hilft bei der Suche',
+  primary: 'Hauptmuster',
+  noPrimary: 'keins (Ergometer)',
+  secondary: 'Nebenmuster',
+  addSecondary: 'Nebenmuster',
+  remove: 'Entfernen',
+  factor: 'Faktor',
+  measures: 'Messarten',
+  measuresHint: 'Die erste gewählte ist der Standard.',
+  standardMeasure: 'Standard',
+  equipment: 'Gerät',
+  noEquipment: 'keins (Körpergewicht)',
+  count: 'Anzahl',
+  withWeights: 'Mit Arbeitsgewichten',
+  withWeightsHint: 'Aus bei Körpergewicht oder festen Geräten ohne Gewichtswahl.',
+  sides: 'Einseitig',
+  sideFlow: 'Seitenablauf',
+  tempo: 'Tempo',
+  cueHint: 'steht im Workout klein bei der Übung',
+  reset: 'Auf Standard zurücksetzen',
+  resetConfirm: 'Wirklich zurücksetzen? Eigene Änderungen gehen verloren.',
+  delete: 'Übung löschen',
+  deleteConfirm: 'Wirklich löschen? Das lässt sich nicht rückgängig machen.',
+  yes: 'Ja',
+  no: 'Nein',
+  saveError: 'Speichern ging nicht:',
+  more: 'Arbeitsgewichte, Verlauf und „In Workouts“ kommen mit den nächsten Schritten.',
+} as const;
+
+export const EDIT_PROBLEM: Record<EditProblem, string> = {
+  nameMissing: 'Name fehlt.',
+  nameTaken: 'Diesen Namen gibt es schon.',
+  secondaryIsPrimary: 'Ein Nebenmuster ist gleich dem Hauptmuster.',
+  secondaryTwice: 'Ein Nebenmuster ist doppelt.',
+  noMeasure: 'Mindestens eine Messart wählen.',
+  tempo: 'Tempo muss größer als 0 sein.',
+  invalid: 'Eine Angabe ist ungültig.',
+};
