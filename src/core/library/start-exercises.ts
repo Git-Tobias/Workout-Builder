@@ -1,0 +1,181 @@
+// Startbibliothek (Doku 12 „Startumfang“, Doku 17 M2.1): Übungen, die in MetCons wirklich vorkommen, mit den Pflichtfeldern.
+// Claude befüllt, Tobi prüft (E-048). Namen englisch wie in Liftosaur (E-023). Neue Einträge kommen beim nächsten Start dazu,
+// eigene Änderungen an bestehenden bleiben erhalten (siehe adapters/db.ts).
+import type { Measure, SideFlow } from '../timer/model';
+import type { Equipment, Exercise, Pattern } from './exercise';
+
+interface Spec {
+  readonly name: string;
+  readonly primary?: Pattern;
+  /** Nebenmuster mit Faktor, z. B. { core: 0.5 }. */
+  readonly sec?: Partial<Record<Pattern, number>>;
+  readonly measures?: readonly Measure[];
+  readonly eq?: Equipment;
+  readonly count?: number;
+  /** Mit Arbeitsgewichten (E-125); Standard: ja, wenn ein Gerät mit Gewicht dabei ist. */
+  readonly weights?: boolean;
+  readonly sides?: SideFlow;
+  readonly tempo: number;
+  readonly aliases?: readonly string[];
+  readonly cue?: string;
+  /** Kommt in Tobis Beispiel-Workouts vor: von Anfang an in „Meine Übungen“ (E-058). */
+  readonly mine?: boolean;
+}
+
+const WEIGHTED: ReadonlySet<Equipment> = new Set(['kettlebell', 'dumbbell', 'barbell', 'wallBall', 'medBall', 'sandbag']);
+
+const slug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+function make(s: Spec): Exercise {
+  return {
+    id: slug(s.name),
+    name: s.name,
+    ...(s.aliases ? { aliases: [...s.aliases] } : {}),
+    ...(s.primary ? { primary: s.primary } : {}),
+    secondary: Object.entries(s.sec ?? {}).map(([pattern, factor]) => ({ pattern: pattern as Pattern, factor: factor as number })),
+    measures: [...(s.measures ?? ['reps'])],
+    ...(s.eq ? { equipment: s.eq } : {}),
+    equipmentCount: s.count ?? 1,
+    withWeights: s.weights ?? (s.eq !== undefined && WEIGHTED.has(s.eq)),
+    unilateral: s.sides !== undefined,
+    ...(s.sides ? { sides: s.sides } : {}),
+    tempo: s.tempo,
+    ...(s.cue ? { cue: s.cue } : {}),
+    mine: s.mine ?? false,
+    source: 'standard',
+    v: 1,
+  };
+}
+
+const SECONDS: readonly Measure[] = ['seconds'];
+const DIST: readonly Measure[] = ['meters'];
+const ERG: readonly Measure[] = ['calories', 'meters'];
+
+const SPECS: readonly Spec[] = [
+  // Squat
+  { name: 'Air Squat', primary: 'squat', tempo: 5, mine: true },
+  { name: 'Goblet Squat', primary: 'squat', eq: 'kettlebell', tempo: 3.5, mine: true },
+  { name: 'Double KB Front Squat', primary: 'squat', eq: 'kettlebell', count: 2, tempo: 3, mine: true },
+  { name: 'Front Squat', primary: 'squat', eq: 'barbell', tempo: 3 },
+  { name: 'Back Squat', primary: 'squat', eq: 'barbell', tempo: 3 },
+  { name: 'Overhead Squat', primary: 'squat', sec: { core: 0.5 }, eq: 'barbell', tempo: 2.5 },
+  { name: 'Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'barbell', tempo: 3 },
+  { name: 'KB Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'kettlebell', count: 2, tempo: 3 },
+  { name: 'Wall Ball', primary: 'squat', sec: { pushV: 0.5 }, eq: 'wallBall', tempo: 3, aliases: ['Wall Ball Shot'] },
+  { name: 'Wall Sit', primary: 'squat', measures: SECONDS, tempo: 10, mine: true },
+  // Lunge
+  { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4 },
+  { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4 },
+  { name: 'KB Front Rack Lunge', primary: 'lunge', eq: 'kettlebell', sides: 'alternating', tempo: 3 },
+  { name: 'DB Walking Lunge', primary: 'lunge', eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 3.5 },
+  { name: 'Bulgarian Split Squat', primary: 'lunge', sides: 'sequential', tempo: 3 },
+  { name: 'Step-up', primary: 'lunge', eq: 'box', sides: 'alternating', tempo: 3.5, aliases: ['Box Step-up'] },
+  { name: 'Pistol', primary: 'lunge', sides: 'alternating', tempo: 2, aliases: ['Pistol Squat'] },
+  { name: 'Jumping Lunge', primary: 'jump', sec: { lunge: 0.5 }, sides: 'alternating', tempo: 4 },
+  // Hinge
+  {
+    name: 'KB Swing',
+    primary: 'hinge',
+    sec: { core: 0.5 },
+    eq: 'kettlebell',
+    tempo: 4,
+    aliases: ['Kettlebell Swing', 'Russian KB Swing'],
+    cue: 'Hüfte explosiv strecken, Rücken neutral',
+    mine: true,
+  },
+  { name: 'American KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', tempo: 3.5 },
+  { name: 'Single Arm KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 4, mine: true },
+  { name: 'Double KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', count: 2, tempo: 3.5 },
+  { name: 'KB Deadlift', primary: 'hinge', eq: 'kettlebell', tempo: 4 },
+  { name: 'Deadlift', primary: 'hinge', eq: 'barbell', tempo: 3 },
+  { name: 'Romanian Deadlift', primary: 'hinge', eq: 'barbell', tempo: 3, aliases: ['RDL'] },
+  { name: 'Single Leg RDL', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', sides: 'sequential', tempo: 2.5 },
+  { name: 'KB Clean', primary: 'hinge', eq: 'kettlebell', sides: 'sequential', tempo: 3 },
+  { name: 'Power Clean', primary: 'hinge', sec: { squat: 0.5 }, eq: 'barbell', tempo: 2 },
+  { name: 'Squat Clean', primary: 'squat', sec: { hinge: 1 }, eq: 'barbell', tempo: 2 },
+  { name: 'Hang Power Clean', primary: 'hinge', sec: { squat: 0.5 }, eq: 'barbell', tempo: 2.5 },
+  { name: 'Power Snatch', primary: 'hinge', sec: { pushV: 0.5 }, eq: 'barbell', tempo: 2 },
+  { name: 'DB Snatch', primary: 'hinge', sec: { pushV: 0.5 }, eq: 'dumbbell', sides: 'alternating', tempo: 3 },
+  { name: 'KB Snatch', primary: 'hinge', sec: { pushV: 0.5 }, eq: 'kettlebell', sides: 'sequential', tempo: 3 },
+  { name: 'Sumo Deadlift High Pull', primary: 'pullV', sec: { hinge: 0.5 }, eq: 'barbell', tempo: 3, aliases: ['SDHP'] },
+  { name: 'KB High Pull', primary: 'pullV', sec: { hinge: 0.5 }, eq: 'kettlebell', tempo: 3.5 },
+  { name: 'GHD Hip Extension', primary: 'hinge', eq: 'ghd', tempo: 3 },
+  { name: 'Good Morning', primary: 'hinge', eq: 'barbell', tempo: 3 },
+  { name: 'Sandbag Over Shoulder', primary: 'hinge', sec: { squat: 0.5 }, eq: 'sandbag', tempo: 1.5 },
+  // Push horizontal
+  { name: 'Push-up', primary: 'pushH', sec: { core: 0.5 }, tempo: 4, mine: true },
+  { name: 'Hand Release Push-up', primary: 'pushH', sec: { core: 0.5 }, tempo: 3 },
+  { name: 'Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 2 },
+  { name: 'Bar Facing Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 1.5 },
+  { name: 'Burpee Box Jump Over', primary: 'jump', sec: { pushH: 1, squat: 0.5 }, eq: 'box', tempo: 1.2 },
+  { name: 'Bench Press', primary: 'pushH', eq: 'barbell', tempo: 3 },
+  { name: 'DB Bench Press', primary: 'pushH', eq: 'dumbbell', count: 2, tempo: 3 },
+  // Push vertikal
+  { name: 'Strict Press', primary: 'pushV', eq: 'barbell', tempo: 3, aliases: ['Shoulder Press'] },
+  { name: 'Push Press', primary: 'pushV', sec: { squat: 0.5 }, eq: 'barbell', tempo: 3 },
+  { name: 'Push Jerk', primary: 'pushV', sec: { squat: 0.5 }, eq: 'barbell', tempo: 2.5 },
+  { name: 'KB Clean & Press', primary: 'pushV', sec: { hinge: 0.5 }, eq: 'kettlebell', count: 2, tempo: 2 },
+  { name: 'Single Arm KB Clean & Press', primary: 'pushV', sec: { hinge: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 2, mine: true },
+  { name: 'KB Push Press', primary: 'pushV', sec: { squat: 0.5 }, eq: 'kettlebell', count: 2, tempo: 3 },
+  { name: 'DB Push Press', primary: 'pushV', sec: { squat: 0.5 }, eq: 'dumbbell', count: 2, tempo: 3 },
+  { name: 'Handstand Push-up', primary: 'pushV', tempo: 2, aliases: ['HSPU'] },
+  { name: 'Pike Push-up', primary: 'pushV', tempo: 3 },
+  { name: 'Ring Dip', primary: 'pushV', eq: 'rings', tempo: 2.5 },
+  // Pull horizontal
+  { name: 'Ring Row', primary: 'pullH', eq: 'rings', tempo: 3.5 },
+  { name: 'Bent Over Row', primary: 'pullH', sec: { hinge: 0.5 }, eq: 'barbell', tempo: 3 },
+  { name: 'Single Arm KB Row', primary: 'pullH', eq: 'kettlebell', sides: 'sequential', tempo: 3.5, mine: true },
+  { name: 'KB Gorilla Row', primary: 'pullH', sec: { core: 0.5 }, eq: 'kettlebell', count: 2, sides: 'alternating', tempo: 3, mine: true },
+  { name: 'Renegade Row', primary: 'pullH', sec: { core: 0.5, pushH: 0.5 }, eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 2 },
+  { name: 'DB Row', primary: 'pullH', eq: 'dumbbell', sides: 'sequential', tempo: 3.5 },
+  // Pull vertikal
+  { name: 'Pull-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, mine: true },
+  { name: 'Chin-up', primary: 'pullV', eq: 'pullupBar', tempo: 3 },
+  { name: 'Chest to Bar Pull-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, aliases: ['C2B'] },
+  { name: 'Bar Muscle-up', primary: 'pullV', sec: { pushV: 0.5 }, eq: 'pullupBar', tempo: 1.5 },
+  { name: 'Ring Muscle-up', primary: 'pullV', sec: { pushV: 0.5 }, eq: 'rings', tempo: 1 },
+  { name: 'Rope Climb', primary: 'pullV', eq: 'climbingRope', tempo: 0.5 },
+  // Core
+  { name: 'Sit-up', primary: 'core', tempo: 4, aliases: ['AbMat Sit-up'] },
+  { name: 'GHD Sit-up', primary: 'core', eq: 'ghd', tempo: 3 },
+  { name: 'Toes-to-Bar', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['T2B'], mine: true },
+  { name: 'Knees to Elbows', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['K2E'] },
+  { name: 'V-up', primary: 'core', tempo: 3 },
+  { name: 'Hollow Hold', primary: 'core', measures: SECONDS, tempo: 10, mine: true },
+  { name: 'Hollow Rock', primary: 'core', tempo: 5 },
+  { name: 'Plank', primary: 'core', measures: SECONDS, tempo: 10, mine: true },
+  { name: 'Side Plank', primary: 'core', measures: SECONDS, sides: 'sequential', tempo: 10, mine: true },
+  { name: 'L-Sit', primary: 'core', measures: SECONDS, eq: 'parallettes', tempo: 10 },
+  { name: 'Russian Twist', primary: 'core', eq: 'medBall', tempo: 5 },
+  { name: 'Med Ball Slam', primary: 'core', sec: { hinge: 0.5 }, eq: 'medBall', tempo: 3, aliases: ['Slam Ball'] },
+  // Carry
+  { name: 'Farmer Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
+  { name: 'Suitcase Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 12 },
+  { name: 'Front Rack Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
+  { name: 'Overhead Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 10 },
+  { name: 'Sandbag Bear Hug Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'sandbag', tempo: 10 },
+  // Gait
+  { name: 'Run', primary: 'gait', measures: DIST, tempo: 35, mine: true },
+  { name: 'Shuttle Run', primary: 'gait', measures: DIST, tempo: 30 },
+  { name: 'Bear Crawl', primary: 'gait', sec: { core: 0.5 }, measures: DIST, tempo: 8 },
+  { name: 'Handstand Walk', primary: 'gait', sec: { pushV: 0.5 }, measures: DIST, tempo: 5 },
+  // Jump
+  { name: 'Double Under', primary: 'jump', eq: 'jumpRope', tempo: 20, mine: true, aliases: ['DU'] },
+  { name: 'Single Under', primary: 'jump', eq: 'jumpRope', tempo: 25 },
+  { name: 'Box Jump', primary: 'jump', eq: 'box', tempo: 2.5 },
+  { name: 'Box Jump Over', primary: 'jump', eq: 'box', tempo: 2 },
+  { name: 'Broad Jump', primary: 'jump', tempo: 2 },
+  { name: 'Tuck Jump', primary: 'jump', tempo: 3 },
+  // Ergometer ohne Muster (E-027)
+  { name: 'Row', measures: ERG, eq: 'rower', tempo: 3, aliases: ['Rudern'] },
+  { name: 'Airbike', measures: ERG, eq: 'airbike', tempo: 3, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
+  { name: 'SkiErg', measures: ERG, eq: 'skiErg', tempo: 3 },
+  { name: 'BikeErg', measures: ERG, eq: 'bikeErg', tempo: 3.5 },
+];
+
+export const START_EXERCISES: readonly Exercise[] = SPECS.map(make);

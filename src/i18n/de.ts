@@ -1,9 +1,10 @@
+import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { type ResolvedDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Module, Side } from '../core/timer/model';
 
-// Alle Oberflächentexte zum Timer an einem Ort (Doku 16, Ordnerstruktur).
+// Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
 const UNIT: Record<ResolvedDose['measure'], string> = { reps: '', seconds: ' s', calories: ' Cal', meters: ' m' };
 
@@ -117,4 +118,88 @@ export const T = {
   inPrep: 'in',
   undoLast: 'Letzte Runde zurücknehmen',
   close: 'Schließen',
+} as const;
+
+// Bibliothek und Navigation (Meilenstein 2).
+
+export const NAV = { today: 'Heute', library: 'Bibliothek', start: 'Start', calendar: 'Kalender', profile: 'Profil' } as const;
+
+export const PATTERN_LABEL: Record<Pattern, string> = {
+  squat: 'Squat',
+  lunge: 'Lunge',
+  hinge: 'Hinge',
+  pushH: 'Push H',
+  pushV: 'Push V',
+  pullH: 'Pull H',
+  pullV: 'Pull V',
+  core: 'Core',
+  carry: 'Carry',
+  gait: 'Gait',
+  jump: 'Jump',
+};
+
+export const FAMILY_LABEL: Record<PatternFamily, string> = {
+  squat: 'Squat',
+  lunge: 'Lunge',
+  hinge: 'Hinge',
+  push: 'Push',
+  pull: 'Pull',
+  core: 'Core',
+  carry: 'Carry',
+  gait: 'Gait',
+  jump: 'Jump',
+};
+
+export const EQUIPMENT_LABEL: Record<Equipment, string> = {
+  kettlebell: 'Kettlebell',
+  dumbbell: 'Kurzhantel',
+  barbell: 'Langhantel',
+  pullupBar: 'Klimmzugstange',
+  rings: 'Ringe',
+  jumpRope: 'Springseil',
+  box: 'Box',
+  wallBall: 'Wall Ball',
+  medBall: 'Medizinball',
+  sandbag: 'Sandbag',
+  climbingRope: 'Kletterseil',
+  ghd: 'GHD',
+  parallettes: 'Parallettes',
+  rower: 'Rudergerät',
+  airbike: 'Airbike',
+  skiErg: 'SkiErg',
+  bikeErg: 'BikeErg',
+};
+
+/** Gerät in Listen: „Kettlebell“, bei Double „2 × Kettlebell“, ohne Gerät „Körpergewicht“ (E-127). */
+export function exerciseEquipLabel(e: Exercise): string {
+  if (!e.equipment) return LIB.bodyweight;
+  const name = EQUIPMENT_LABEL[e.equipment];
+  return e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name;
+}
+
+export const LIB = {
+  title: 'Bibliothek',
+  workouts: 'Workouts',
+  exercises: 'Übungen',
+  search: 'Übung suchen',
+  mine: 'Meine Übungen',
+  bodyweight: 'Körpergewicht',
+  noPattern: 'ohne Muster',
+  of: 'von',
+  none: 'Keine Übung passt. Filter lockern oder anders suchen.',
+  resetFilter: 'Filter zurücksetzen',
+  loading: 'Bibliothek wird geladen …',
+  loadError: 'Die Bibliothek ließ sich nicht laden.',
+  patterns: 'Muster',
+} as const;
+
+export const TODAY = {
+  nothingPlanned: 'Heute ist nichts geplant.',
+  planningSoon: 'Planen und Wochenziele kommen in den nächsten Schritten von Meilenstein 2.',
+  choose: 'Workout wählen',
+} as const;
+
+export const SOON = {
+  calendar: 'Der Kalender mit Woche, Monat und Planen kommt in Meilenstein 2 (Schritt 5).',
+  profile: 'Profil mit Körpergewicht, Orten und Einstellungen kommt in Meilenstein 2 (Schritt 3).',
 } as const;
