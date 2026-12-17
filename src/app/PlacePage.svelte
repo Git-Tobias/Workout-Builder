@@ -1,7 +1,7 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
 import { GEAR_TYPES, type GearType, hasWeights, newGear } from '../core/equipment/location';
-import { EX, GEAR, GEAR_LABEL, gearName, gearSummary, PLACES, weightsText } from '../i18n/de';
+import { EX, GEAR, GEAR_LABEL, gearCount, gearName, gearSummary, PLACES, weightsText } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { PLATES_ID, router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -59,7 +59,7 @@ async function addGear(type: GearType, name?: string) {
   {:else}
     <h1>{loc.name}</h1>
     {#if isActive}
-      <p class="page-sub">{PLACES.activeSub} · {loc.gear.length} {loc.gear.length === 1 ? 'Gerät' : 'Geräte'}</p>
+      <p class="page-sub">{PLACES.activeSub} · {gearCount(loc.gear.length)}</p>
     {:else}
       <button class="pill outline" onclick={() => run(() => equipment.setActive(id))}>{PLACES.makeActive}</button>
     {/if}
