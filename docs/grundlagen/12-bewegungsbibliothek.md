@@ -55,7 +55,7 @@ Beispiel durchgehend: **KB Swing**.
 
 **Gerät im Timer und Editor [E-127]:** Hat eine Übung ein Gerät im Steckbrief, steht es **immer** klein unter dem Namen (Kettlebell, Klimmzugstange, Springseil …). Nichts steht nur bei Übungen ohne Gerät und wenn der Name selbst das Gerät ist (Airbike, von Claude festgelegt).
 
-**Double und einarmig [E-127]:** Jede Variante bleibt eine eigene Übung (E-028), z. B. „Single Arm KB Swing“ und „Double KB Swing“, mit eigenen Arbeitsgewichten. Das Gerät ist bei beiden **„Kettlebell“**, bei Double mit **Anzahl 2**; ein eigenes Gerät „Double Kettlebell“ gibt es nicht. So bleibt die Ausstattung eine Liste echter Geräte, „Was passt heute?“ prüft, ob zwei gleiche Kettlebells da sind, und das Arbeitsgewicht gilt je Gerät. Anzeige: **„2 × 16 kg“** [zur Auswahl gestellt]; Tonnage rechnet 2 × 16 kg. Unterschiedliche Gewichte (Offset, 16 + 20 kg) später als „16 + 20 kg“.
+**Double und einarmig [E-127]:** Jede Variante bleibt eine eigene Übung (E-028), z. B. „Single Arm KB Swing“ und „Double KB Swing“, mit eigenen Arbeitsgewichten. Das Gerät ist bei beiden **„Kettlebell“**, bei Double mit **Anzahl 2**; ein eigenes Gerät „Double Kettlebell“ gibt es nicht. So bleibt die Ausstattung eine Liste echter Geräte, „Was passt heute?“ prüft, ob zwei gleiche Kettlebells da sind, und das Arbeitsgewicht gilt je Gerät. Anzeige: **„2 × 16 kg“** (Tobi per Karte); Tonnage rechnet 2 × 16 kg. Unterschiedliche Gewichte (Offset, 16 + 20 kg) später als „16 + 20 kg“.
 
 **Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite), vorbelegt mit dem Standard-Seitenablauf der Übung.
 
