@@ -6,8 +6,10 @@ import { router } from './router.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
+  /** Im Editor: Antippen fügt die Übung ein, statt den Steckbrief zu öffnen (Doku 15). */
+  onpick?: ((e: Exercise) => void) | undefined;
 }
-let { exercises }: Props = $props();
+let { exercises, onpick }: Props = $props();
 
 // Startet wie im Entwurf mit „Meine Übungen“ (E-058); die Zeile darunter sagt, wie viele es insgesamt gibt.
 let filter = $state<ExerciseFilter>({ query: '', mine: true, families: [] });
@@ -53,14 +55,18 @@ function families(e: Exercise): string {
   <ul class="card list" aria-label={LIB.exercises}>
     {#each shown as e (e.id)}
       <li>
-        <button class="rowbtn" onclick={() => router.go({ tab: 'bibliothek', view: 'uebung', id: e.id })}>
+        <button class="rowbtn" onclick={() => (onpick ? onpick(e) : router.go({ tab: 'bibliothek', view: 'uebung', id: e.id }))}>
           <span class="text">
             <span class="name">{e.name}</span>
             <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-          >
+          {#if onpick}
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+          {:else}
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+              ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
+            >
+          {/if}
         </button>
       </li>
     {/each}

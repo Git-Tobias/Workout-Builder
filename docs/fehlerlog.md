@@ -50,5 +50,6 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | B-017 | 17.12.2026 | Pausen-Module standen im Ergebnis mit ihrer Zeit. | Jedes Modul bekam eine Ergebnis-Karte. | Pausen-Module ohne Karte (E-132). | P-03 |
 | B-018 | 17.12.2026 | Nach „Übung anlegen“ führte Zurück wieder ins leere Formular (eigener Test, M2.2). | Der neue Steckbrief wurde an die Geschichte angehängt statt das Formular zu ersetzen. | `router.replace` nach Anlegen und Löschen (E-134). | P-13 |
 | B-019 | 17.12.2026 | Lasten mit Komma standen im Timer als „22.5 kg“ (eigene Prüfung, M2.3b). | `kgLabel` setzte die Zahl direkt in den Text statt über `num()`. | `num()` in `kgLabel`, Test mit 22,5 (E-136). | P-14 |
+| B-020 | 17.12.2026 | Eigene Workouts hätten sich nach einem Neuladen nicht fortsetzen lassen, und eine Änderung im Editor hätte ein laufendes Workout verändert (eigene Prüfung vor dem Merge, M2.4). | Der gespeicherte Stand kannte nur die Kennung des Workouts und suchte es unter den Beispielen. | Der Stand speichert das gestartete Workout mit; Endtest „eigenes Workout fortsetzen“ (E-137). | P-11 |
 
 **Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.

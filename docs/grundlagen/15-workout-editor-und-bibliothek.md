@@ -172,6 +172,8 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 - **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
 - **Gesamtdauer und Live-Bilanz** stehen oben bzw. daneben und aktualisieren sich bei jeder Änderung (FA-96).
 
+**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. Noch offen (M2.4b): Ziehen am PC und dreispaltige PC-Ansicht, Bilanz je Bereich und gegen Wochenziele, Skizze, Text-Schnelleingabe; Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
+
 ### Bibliothek daneben, Übungen hineinziehen
 
 Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich Workouts vollständig erstellen. Nur die Anordnung und die Bedienung passen sich der Bildschirmgröße an.

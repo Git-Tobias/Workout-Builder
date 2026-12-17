@@ -45,6 +45,10 @@ function onkey(e: KeyboardEvent) {
     background: var(--surf);
     color: var(--ink);
   }
+  /* Im Blatt scrollt das Blatt, nicht der Inhalt: nichts darf schrumpfen (sonst werden Chip-Reihen abgeschnitten). */
+  .sheet > :global(*) {
+    flex-shrink: 0;
+  }
   .grip {
     align-self: center;
     width: 40px;

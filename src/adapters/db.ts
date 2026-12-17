@@ -4,6 +4,7 @@ import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
+import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
@@ -11,12 +12,15 @@ export class WorkoutDb extends Dexie {
   bodyweights!: EntityTable<Bodyweight, 'date'>;
   /** Kleine Einstellungen als Schlüssel/Wert, z. B. der aktive Ort. */
   settings!: EntityTable<{ key: string; value: string }, 'key'>;
+  workouts!: EntityTable<StoredWorkout, 'id'>;
 
   constructor(name = 'workout-builder') {
     super(name);
     this.version(1).stores({ exercises: 'id, name' });
     // M2.3b: Orte und Ausstattung, Körpergewicht (Doku 14). Neue Tabellen, Übungen bleiben unverändert.
     this.version(2).stores({ locations: 'id', bodyweights: 'date', settings: 'key' });
+    // M2.4: eigene Workouts (Editor), Entwürfe und gespeicherte.
+    this.version(3).stores({ workouts: 'id, updatedAt' });
   }
 }
 
@@ -102,4 +106,17 @@ export async function setActiveLocation(db: WorkoutDb, id: string): Promise<void
 
 export async function saveBodyweight(db: WorkoutDb, b: Bodyweight): Promise<void> {
   await db.bodyweights.put(checked(b, parseBodyweight, 'Körpergewicht'));
+}
+
+/** Eigene Workouts, zuletzt geänderte zuerst. */
+export async function loadWorkouts(db: WorkoutDb): Promise<StoredWorkout[]> {
+  return validRows(await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout, 'Workout');
+}
+
+export async function saveWorkout(db: WorkoutDb, w: StoredWorkout): Promise<void> {
+  await db.workouts.put(checked(w, parseWorkout, 'Workout'));
+}
+
+export async function deleteWorkout(db: WorkoutDb, id: string): Promise<void> {
+  await db.workouts.delete(id);
 }

@@ -1,0 +1,91 @@
+// Gespeicherte Workouts (Editor M2.4, Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
+import * as z from 'zod/mini';
+import { type Parsed, parseWith } from '../parse';
+import type { Workout } from '../timer/model';
+
+const id = z.string().check(z.minLength(1), z.maxLength(64));
+const sec = z.number().check(z.int(), z.gte(0), z.lte(24 * 3600));
+const rounds = z.number().check(z.int(), z.gte(1), z.lte(200));
+const measure = z.enum(['reps', 'seconds', 'calories', 'meters']);
+
+const DoseSchema = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('schema'), factor: z.number().check(z.gt(0), z.lte(10)) }),
+  z.object({ mode: z.literal('fixed'), value: z.number().check(z.gt(0), z.lte(100000)) }),
+  z.object({ mode: z.literal('max') }),
+]);
+
+const LoadSchema = z.object({
+  range: z.exactOptional(z.enum(['Heavy', 'Moderate', 'Light', 'Volume'])),
+  kg: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
+  kind: z.exactOptional(z.enum(['external', 'added', 'assist'])),
+  count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
+});
+
+const EntrySchema = z.object({
+  id,
+  exerciseId: z.exactOptional(id),
+  name: z.string().check(z.minLength(1), z.maxLength(80)),
+  measure,
+  dose: DoseSchema,
+  load: z.exactOptional(LoadSchema),
+  equipment: z.exactOptional(z.string().check(z.maxLength(60))),
+  sides: z.exactOptional(z.enum(['sequential', 'alternating', 'perRound'])),
+  side: z.exactOptional(z.enum(['L', 'R'])),
+  prepSec: z.exactOptional(sec),
+  cue: z.exactOptional(z.string().check(z.maxLength(140))),
+});
+
+const FormatSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('forTime'), rounds, capSec: z.exactOptional(sec) }),
+  z.object({ kind: z.literal('amrap'), durationSec: sec }),
+  z.object({ kind: z.literal('amrapUntilCap') }),
+  z.object({ kind: z.literal('everyX'), intervalSec: sec, rounds }),
+  z.object({ kind: z.literal('intervals'), workSec: sec, restSec: sec, rounds, skipLastRest: z.boolean() }),
+  z.object({ kind: z.literal('rest'), durationSec: sec }),
+]);
+
+const TransitionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('direct') }),
+  z.object({ kind: z.literal('rest'), sec }),
+  z.object({ kind: z.literal('countdown'), sec }),
+]);
+
+const ModuleSchema = z.object({
+  id,
+  role: z.string().check(z.maxLength(40)),
+  title: z.string().check(z.maxLength(60)),
+  format: FormatSchema,
+  schema: z.exactOptional(z.array(z.number().check(z.gt(0), z.lte(10000))).check(z.minLength(1), z.maxLength(50))),
+  entries: z.array(EntrySchema).check(z.maxLength(40)),
+  transition: TransitionSchema,
+});
+
+const workoutShape = {
+  id,
+  name: z.string().check(z.maxLength(80)),
+  description: z.exactOptional(z.string().check(z.maxLength(1000))),
+  modules: z.array(ModuleSchema).check(z.maxLength(20)),
+};
+
+/** Ein Workout, wie der Timer es bekommt; auch der Stand eines laufenden Workouts wird damit geprüft. */
+export const WorkoutSchema = z.object(workoutShape);
+export const parseWorkout = (x: unknown): Parsed<Workout> => parseWith(WorkoutSchema, x);
+
+export const StoredWorkoutSchema = z.object({
+  ...workoutShape,
+  /** Entwurf (Autosave) oder in der Bibliothek gespeichert (Doku 15 „Damit es schnell geht“). */
+  status: z.enum(['draft', 'saved']),
+  updatedAt: z.number(),
+  v: z.literal(1),
+});
+
+/** Workout des Timers plus Status und Zeitstempel; das Schema oben prüft genau diese Form. */
+export type StoredWorkout = Workout & { readonly status: 'draft' | 'saved'; readonly updatedAt: number; readonly v: 1 };
+
+export const parseStoredWorkout = (x: unknown): Parsed<StoredWorkout> => parseWith(StoredWorkoutSchema, x);
+
+/** Der Timer braucht nur das Workout; Status und Zeitstempel bleiben in der Bibliothek. */
+export function toWorkout(s: StoredWorkout): Workout {
+  const { status: _s, updatedAt: _u, v: _v, ...w } = s;
+  return w;
+}
