@@ -54,17 +54,23 @@ const showRound = $derived(
 const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
 // Gesamtzeit bei mehreren Modulen (E-124): läuft herunter, wenn alles feste Dauern hat, sonst hoch.
-const plannedTotal = $derived(plannedTotalMs(ctl.plan));
+// Restzeit = Rest des Abschnitts + alle folgenden Abschnitte; stimmt so auch nach Überspringen.
+const multiModule = $derived(ctl.workout.modules.length >= 2);
+const fixedTotal = $derived(plannedTotalMs(ctl.plan) !== undefined);
+const afterMs = $derived.by(() => {
+  const sums = new Array<number>(ctl.plan.length + 1).fill(0);
+  for (let i = ctl.plan.length - 1; i >= 0; i--) sums[i] = (ctl.plan[i]?.durationMs ?? 0) + (sums[i + 1] ?? 0);
+  return sums;
+});
 const totalTime = $derived.by(() => {
-  if (ctl.workout.modules.length < 2) return '';
-  return plannedTotal === undefined
-    ? `${T.total} ${formatClock(v.activeMs, false)}`
-    : `${T.totalLeft} ${formatClock(Math.max(0, plannedTotal - v.activeMs), true)}`;
+  if (!multiModule) return '';
+  if (!fixedTotal) return `${T.total} ${formatClock(v.activeMs, false)}`;
+  const left = (v.segmentRemainingMs ?? 0) + (afterMs[v.segmentIndex + 1] ?? 0);
+  return `${T.totalLeft} ${formatClock(left, true)}`;
 });
 
-// Kopfzeile: Gesamtzeit, sonst nur was die Modul-Überschrift nicht schon sagt (z. B. das Cap).
+// Kopfzeile: nur was die Modul-Überschrift nicht schon sagt (z. B. das Cap), darunter die Gesamtzeit.
 const meta = $derived.by(() => {
-  if (totalTime) return totalTime;
   if (!module) return '';
   const f = module.format;
   if (f.kind === 'forTime') return f.capSec ? `Cap ${formatClock(f.capSec * 1000, false)}` : '';
@@ -173,7 +179,10 @@ function onkey(e: KeyboardEvent) {
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">
       <span class="heading">{module ? moduleHeading(module) : ''}</span>
-      <span class="meta">{meta}</span>
+      <span class="meta">
+        {#if meta}<span>{meta}</span>{/if}
+        {#if totalTime}<span class="total">{totalTime}</span>{/if}
+      </span>
       {#if canUndo}
         <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
         <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
@@ -291,16 +300,27 @@ function onkey(e: KeyboardEvent) {
   .top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     font-size: 16px;
     font-weight: 800;
   }
   .heading {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    white-space: nowrap;
     color: var(--t-fg2);
     font-size: 14px;
+  }
+  .total {
+    font-variant-numeric: tabular-nums;
   }
   .undo {
     color: var(--t-fg2);
