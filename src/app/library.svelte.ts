@@ -1,14 +1,16 @@
 // Übungen für die Oberfläche: einmal laden, bei Änderungen in der Datenbank neu (Dexie liveQuery).
 import { liveQuery, type Subscription } from 'dexie';
-import { addMissingStandard, loadExercises, WorkoutDb } from '../adapters/db';
+import { addMissingStandard, deleteExercise, loadExercises, saveExercise, WorkoutDb } from '../adapters/db';
 import type { Exercise } from '../core/library/exercise';
 
 class Library {
   exercises = $state.raw<readonly Exercise[]>([]);
   status = $state<'loading' | 'ready' | 'error'>('loading');
+  #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
 
   async init(db = new WorkoutDb()): Promise<void> {
+    this.#db = db;
     try {
       await addMissingStandard(db);
       this.#sub?.unsubscribe();
@@ -22,6 +24,26 @@ class Library {
     } catch (e) {
       this.#fail(e);
     }
+  }
+
+  get(id: string): Exercise | undefined {
+    return this.exercises.find((e) => e.id === id);
+  }
+
+  /** Speichert und meldet Fehler an die Oberfläche weiter (nie still verschluckt). */
+  async save(e: Exercise): Promise<void> {
+    if (!this.#db) throw new Error('Bibliothek nicht geladen');
+    await saveExercise(this.#db, e);
+  }
+
+  async remove(id: string): Promise<void> {
+    if (!this.#db) throw new Error('Bibliothek nicht geladen');
+    await deleteExercise(this.#db, id);
+  }
+
+  async toggleMine(id: string): Promise<void> {
+    const e = this.get(id);
+    if (e) await this.save({ ...e, mine: !e.mine });
   }
 
   #fail(e: unknown): void {

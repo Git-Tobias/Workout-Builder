@@ -30,6 +30,10 @@
   --t-rest-fg2: #b4b5bc;
   --t-rest-main: #ffffff;
   --t-rest-main-fg: #22242a;
+  --err: #b3261e;
+  /* Hinweis-Ton Bernstein nur für Unstimmigkeiten (E-103). */
+  --warn-bg: #fff1cc;
+  --warn-fg: #6b4800;
   --font: "Archivo Variable", system-ui, sans-serif;
   color-scheme: light dark;
 }
@@ -45,6 +49,9 @@
     --chip: #2a2d32;
     --acc-ink: #a3a5ff;
     --acc-soft: #2a2c5e;
+    --err: #f2b8b5;
+    --warn-bg: #3a2f12;
+    --warn-fg: #ffd580;
     /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). Arbeit = tiefes Akzentblau, Pause = Schwarz. */
     --t-bg: #2b2db8;
     --t-fg: #ffffff;

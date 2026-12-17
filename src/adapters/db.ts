@@ -42,3 +42,7 @@ export async function saveExercise(db: WorkoutDb, e: Exercise): Promise<void> {
   if (!r.ok) throw new Error(`Übung ungültig: ${r.error}`);
   await db.exercises.put(r.value);
 }
+
+export async function deleteExercise(db: WorkoutDb, id: string): Promise<void> {
+  await db.exercises.delete(id);
+}

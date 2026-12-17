@@ -24,6 +24,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-10 | **Ein automatischer Schritt verträgt den Tipp aus Gewohnheit.** Was die App selbst erledigt (Runde abgeschlossen, nächste Übung), darf ein kurz danach folgender Tipp nicht doppelt auslösen. | Test: Auto-Schritt, dann Tipp innerhalb der Schonfrist. |
 | P-11 | **Nichts unterbricht ein laufendes Workout**: kein Update, kein Neuladen, kein Verlust des Stands. | Endtest Neuladen + Fortsetzen; Update nur, wenn die App frei ist. |
 | P-12 | **Alles passt auf den Bildschirm**: lange Namen, viele Übungen, kleine Handys. Text kürzt mit „…“, Listen scrollen in ihrer Karte. | Screenshot bei 360 px Breite und mit langem Namen vor dem Merge. |
+| P-13 | **Zurück führt nie in ein erledigtes Formular oder auf eine gelöschte Seite.** Nach „Anlegen“ oder „Löschen“ wird die Seite in der Geschichte ersetzt, nicht neu angehängt. | Endtest: anlegen, dann Zurück → Liste. |
 
 ## Einträge
 
@@ -46,5 +47,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | B-015 | 17.12.2026 | AMRAP mit Schema zeigte immer die erste Stufe, auch für Haltezeiten. | Runde des Abschnitts statt getippter Runde (wie B-005). | Getippte Runde für Dosis und Haltezeit (E-132). | P-04 |
 | B-016 | 17.12.2026 | Fenster von 90 s hießen „E1.5MOM“. | Formel nur für volle Minuten gedacht. | „Alle 1:30 × 10“ (E-132). | P-08 |
 | B-017 | 17.12.2026 | Pausen-Module standen im Ergebnis mit ihrer Zeit. | Jedes Modul bekam eine Ergebnis-Karte. | Pausen-Module ohne Karte (E-132). | P-03 |
+
+| B-018 | 17.12.2026 | Nach „Übung anlegen“ führte Zurück wieder ins leere Formular (eigener Test, M2.2). | Der neue Steckbrief wurde an die Geschichte angehängt statt das Formular zu ersetzen. | `router.replace` nach Anlegen und Löschen (E-134). | P-13 |
 
 **Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.

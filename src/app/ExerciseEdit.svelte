@@ -1,0 +1,390 @@
+<script lang="ts">
+import { newId } from '../adapters/ids';
+import { blankExercise, editProblems, finish, freeSecondary, isChanged, resetToStandard } from '../core/library/edit';
+import { DEFAULT_SECONDARY_FACTOR, EQUIPMENT, type Exercise, MEASURES, PATTERNS, type Pattern, SIDE_FLOWS } from '../core/library/exercise';
+import { START_EXERCISES } from '../core/library/start-exercises';
+import type { Measure, SideFlow } from '../core/timer/model';
+import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, MEASURE_LABEL, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_UNIT } from '../i18n/de';
+import { library } from './library.svelte';
+import { router } from './router.svelte';
+import Stepper from './ui/Stepper.svelte';
+import Switch from './ui/Switch.svelte';
+
+// Steckbrief bearbeiten oder neue Übung anlegen (M2.2, E-047: jeder Wert anpassbar).
+interface Props {
+  id: string;
+}
+let { id }: Props = $props();
+
+const isNew = $derived(id === 'neu');
+const original = $derived(isNew ? undefined : library.get(id));
+const standard = $derived(START_EXERCISES.find((s) => s.id === id));
+
+// Arbeitskopie: Änderungen landen erst mit „Speichern“ in der Bibliothek.
+let draft = $state<Exercise | undefined>();
+$effect.pre(() => {
+  if (draft) return;
+  if (isNew) draft = blankExercise(newId());
+  else if (original) draft = structuredClone($state.snapshot(original)) as Exercise;
+});
+
+let tried = $state(false);
+let confirm = $state<'reset' | 'delete' | undefined>();
+let error = $state('');
+const problems = $derived(draft ? editProblems(draft, library.exercises) : []);
+const aliasText = $derived(draft?.aliases?.join(', ') ?? '');
+
+function update(patch: Partial<Exercise>) {
+  if (draft) draft = { ...draft, ...patch } as Exercise;
+}
+
+function setPrimary(v: string) {
+  if (!draft) return;
+  const { primary: _, ...rest } = draft;
+  const p = v ? (v as Pattern) : undefined;
+  // Wird ein Nebenmuster zum Hauptmuster, fällt es als Nebenmuster weg.
+  draft = { ...rest, ...(p ? { primary: p } : {}), secondary: draft.secondary.filter((s) => s.pattern !== p) };
+}
+
+function toggleMeasure(m: Measure) {
+  if (!draft) return;
+  const has = draft.measures.includes(m);
+  update({ measures: has ? draft.measures.filter((x) => x !== m) : [...draft.measures, m] });
+}
+
+function setEquipment(v: string) {
+  if (!draft) return;
+  const { equipment: _, ...rest } = draft;
+  draft = v ? { ...rest, equipment: v as Exercise['equipment'] & string } : { ...rest, equipmentCount: 1 };
+}
+
+function addSecondary() {
+  if (!draft) return;
+  const p = freeSecondary(draft, PATTERNS)[0];
+  if (p) update({ secondary: [...draft.secondary, { pattern: p, factor: DEFAULT_SECONDARY_FACTOR }] });
+}
+
+function setSecondary(i: number, patch: Partial<{ pattern: Pattern; factor: number }>) {
+  if (!draft) return;
+  update({ secondary: draft.secondary.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
+}
+
+function done(savedId: string) {
+  if (isNew) router.replace({ tab: 'bibliothek', view: 'uebung', id: savedId });
+  else router.back({ tab: 'bibliothek', view: 'uebung', id: savedId });
+}
+
+async function save() {
+  tried = true;
+  if (!draft || problems.length) return;
+  try {
+    const clean = finish(draft);
+    await library.save(clean);
+    done(clean.id);
+  } catch (err) {
+    error = `${EX.saveError} ${String(err)}`;
+  }
+}
+
+async function reset() {
+  if (!draft || !standard) return;
+  draft = resetToStandard(draft, standard);
+  confirm = undefined;
+}
+
+async function remove() {
+  try {
+    await library.remove(id);
+    // Steckbrief und Formular gibt es nicht mehr; zurück zur Liste, ohne tote Seiten in der Geschichte.
+    router.replace({ tab: 'bibliothek', view: 'uebungen' });
+  } catch (err) {
+    error = `${EX.saveError} ${String(err)}`;
+  }
+}
+
+function cancel() {
+  router.back(isNew ? { tab: 'bibliothek', view: 'uebungen' } : { tab: 'bibliothek', view: 'uebung', id });
+}
+</script>
+
+<main class="page edit">
+  <header class="bar">
+    <button class="link plain" onclick={cancel}>{EX.cancel}</button>
+    <h1>{isNew ? EX.newTitle : EX.editTitle}</h1>
+    <button class="link" onclick={save}>{EX.save}</button>
+  </header>
+
+  {#if !draft}
+    <p class="card note">{library.status === 'ready' ? EX.notFound : '…'}</p>
+  {:else}
+    <section class="card">
+      <label class="field">
+        <span>{EX.name}</span>
+        <input value={draft.name} oninput={(e) => update({ name: e.currentTarget.value })} maxlength="80" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>{EX.aliases} <small>{EX.aliasesHint}</small></span>
+        <input
+          value={aliasText}
+          onchange={(e) => update({ aliases: e.currentTarget.value.split(',') })}
+          autocomplete="off"
+        />
+      </label>
+    </section>
+
+    <section class="card">
+      <label class="row">
+        <span>{EX.primary}</span>
+        <select value={draft.primary ?? ''} onchange={(e) => setPrimary(e.currentTarget.value)}>
+          <option value="">{EX.noPrimary}</option>
+          {#each PATTERNS as p (p)}<option value={p}>{PATTERN_LABEL[p]}</option>{/each}
+        </select>
+      </label>
+      {#each draft.secondary as s, i (i)}
+        <div class="sec">
+          <select aria-label="{EX.secondary} {i + 1}" value={s.pattern} onchange={(e) => setSecondary(i, { pattern: e.currentTarget.value as Pattern })}>
+            {#each PATTERNS as p (p)}<option value={p} disabled={p === draft.primary}>{PATTERN_LABEL[p]}</option>{/each}
+          </select>
+          <Stepper label={EX.factor} value={s.factor} step={0.25} min={0.25} max={1} onchange={(v) => setSecondary(i, { factor: v })} />
+          <button class="icon" aria-label="{EX.remove}: {PATTERN_LABEL[s.pattern]}" onclick={() => update({ secondary: draft?.secondary.filter((_, k) => k !== i) ?? [] })}>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+      {/each}
+      {#if freeSecondary(draft, PATTERNS).length}
+        <button class="add" onclick={addSecondary}>+ {EX.addSecondary}</button>
+      {/if}
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <span>{EX.measures} <small>{EX.measuresHint}</small></span>
+        <div class="chips" role="group" aria-label={EX.measures}>
+          {#each MEASURES as m (m)}
+            <button class="chip" aria-pressed={draft.measures.includes(m)} onclick={() => toggleMeasure(m)}>
+              {MEASURE_LABEL[m]}{#if draft.measures[0] === m}{' · '}{EX.standardMeasure}{/if}
+            </button>
+          {/each}
+        </div>
+      </div>
+      {#if draft.measures[0] && draft.measures[0] !== 'seconds'}
+        <Stepper label={EX.tempo} value={draft.tempo} step={0.5} min={0.5} max={60} unit={TEMPO_UNIT[draft.measures[0]]} onchange={(v) => update({ tempo: v })} />
+      {/if}
+    </section>
+
+    <section class="card">
+      <label class="row">
+        <span>{EX.equipment}</span>
+        <select value={draft.equipment ?? ''} onchange={(e) => setEquipment(e.currentTarget.value)}>
+          <option value="">{EX.noEquipment}</option>
+          {#each EQUIPMENT as q (q)}<option value={q}>{EQUIPMENT_LABEL[q]}</option>{/each}
+        </select>
+      </label>
+      {#if draft.equipment}
+        <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
+      {/if}
+      <Switch label={EX.withWeights} hint={EX.withWeightsHint} checked={draft.withWeights} onchange={(v) => update({ withWeights: v })} />
+      <Switch label={EX.sides} checked={draft.unilateral} onchange={(v) => update({ unilateral: v, ...(v && !draft?.sides ? { sides: 'sequential' } : {}) })} />
+      {#if draft.unilateral}
+        <label class="row">
+          <span>{EX.sideFlow}</span>
+          <select value={draft.sides ?? 'sequential'} onchange={(e) => update({ sides: e.currentTarget.value as SideFlow })}>
+            {#each SIDE_FLOWS as f (f)}<option value={f}>{SIDE_FLOW_LABEL[f]}</option>{/each}
+          </select>
+        </label>
+      {/if}
+    </section>
+
+    <section class="card">
+      <label class="field">
+        <span>{EX.cue} <small>{EX.cueHint}</small></span>
+        <textarea rows="2" maxlength="140" value={draft.cue ?? ''} oninput={(e) => update({ cue: e.currentTarget.value })}></textarea>
+      </label>
+      <Switch label={EX.mine} checked={draft.mine} onchange={(v) => update({ mine: v })} />
+    </section>
+
+    {#if tried && problems.length}
+      <ul class="problems" role="alert">
+        {#each problems as p (p)}<li>{EDIT_PROBLEM[p]}</li>{/each}
+      </ul>
+    {/if}
+    {#if error}<p class="problems" role="alert">{error}</p>{/if}
+
+    {#if standard && isChanged(draft, standard)}
+      {#if confirm === 'reset'}
+        <div class="confirm">
+          <p>{EX.resetConfirm}</p>
+          <div class="pair">
+            <button class="pill outline" onclick={() => (confirm = undefined)}>{EX.cancel}</button>
+            <button class="pill solid" onclick={reset}>{EX.yes}</button>
+          </div>
+        </div>
+      {:else}
+        <button class="pill outline" onclick={() => (confirm = 'reset')}>{EX.reset}</button>
+      {/if}
+    {/if}
+    {#if !isNew && original?.source === 'own'}
+      {#if confirm === 'delete'}
+        <div class="confirm">
+          <p>{EX.deleteConfirm}</p>
+          <div class="pair">
+            <button class="pill outline" onclick={() => (confirm = undefined)}>{EX.cancel}</button>
+            <button class="pill danger" onclick={remove}>{EX.yes}</button>
+          </div>
+        </div>
+      {:else}
+        <button class="pill outline danger-text" onclick={() => (confirm = 'delete')}>{EX.delete}</button>
+      {/if}
+    {/if}
+    <button class="pill solid" onclick={save}>{isNew ? EX.add : EX.save}</button>
+  {/if}
+</main>
+
+<style>
+  .edit {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 48px;
+    margin: -12px -8px 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    text-align: center;
+  }
+  .link {
+    min-height: 48px;
+    padding: 0 8px;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--acc-ink);
+    justify-self: end;
+  }
+  .link.plain {
+    justify-self: start;
+    color: var(--ink2);
+    font-weight: 650;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  small {
+    font-size: 12px;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--line2);
+    border-radius: 14px;
+    min-height: 48px;
+    padding: 10px 14px;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 0;
+    border-color: var(--acc-ink);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .row select {
+    max-width: 60%;
+  }
+  .sec {
+    display: grid;
+    grid-template-columns: 1fr auto 48px;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec :global(.row) {
+    gap: 8px;
+  }
+  .sec :global(.label) {
+    display: none;
+  }
+  .icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: var(--ink2);
+  }
+  .add {
+    align-self: flex-start;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--acc-ink);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .problems {
+    margin: 0;
+    padding: 12px 16px 12px 32px;
+    border-radius: 16px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    font-size: 14px;
+  }
+  p.problems {
+    padding-left: 16px;
+  }
+  .confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .confirm p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .pair {
+    display: flex;
+    gap: 10px;
+  }
+  .pair .pill {
+    flex: 1;
+  }
+  .danger {
+    background: var(--err);
+    color: var(--bg);
+  }
+  .danger-text {
+    color: var(--err);
+  }
+  .note {
+    margin: 0;
+    color: var(--ink2);
+  }
+</style>
