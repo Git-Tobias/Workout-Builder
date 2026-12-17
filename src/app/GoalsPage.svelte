@@ -36,13 +36,17 @@ function setPattern(f: PatternFamily, g: PatternGoal | undefined) {
   draft = { ...draft, patterns };
 }
 
-/** Wdh-Ziel aus dem Feld: ganze Zahl 1–5000, leer = kein Ziel; alles andere wird nicht übernommen. */
+/** Felder mit ungültigem Wdh-Ziel: Hinweis darunter, Speichern wartet (nichts bleibt still liegen, P-01). */
+let invalid = $state<readonly PatternFamily[]>([]);
+
+/** Wdh-Ziel aus dem Feld: ganze Zahl 1–5000, leer = kein Ziel. */
 function setReps(f: PatternFamily, text: string) {
   const units = draft?.patterns[f]?.units ?? 0;
   const t = text.trim();
-  if (t === '') return setPattern(f, { units });
   const n = Number(t);
-  if (Number.isInteger(n) && n > 0 && n <= 5000) setPattern(f, { units, reps: n });
+  const ok = t === '' || (Number.isInteger(n) && n > 0 && n <= 5000);
+  invalid = ok ? invalid.filter((x) => x !== f) : [...new Set([...invalid, f])];
+  if (ok) setPattern(f, t === '' ? { units } : { units, reps: n });
 }
 
 function setNumber(key: 'units' | 'minutes', v: number) {
@@ -59,7 +63,7 @@ function setAtp(text: string) {
 }
 
 async function save() {
-  if (!draft) return;
+  if (!draft || invalid.length) return;
   try {
     await goals.save(draft);
     back();
@@ -108,9 +112,11 @@ async function save() {
             placeholder={GOALS.reps}
             aria-label={GOALS.repsLabel(FAMILY_LABEL[f])}
             value={g?.reps ?? ''}
+            aria-invalid={invalid.includes(f)}
             onchange={(e) => setReps(f, e.currentTarget.value)}
           />
         </div>
+        {#if invalid.includes(f)}<p class="error" role="alert">{GOALS.repsInvalid}</p>{/if}
       {/each}
     </section>
   {/if}

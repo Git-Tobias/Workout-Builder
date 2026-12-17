@@ -2,7 +2,7 @@
 import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesWith, repsWith, weekPatterns } from '../core/calendar/week';
 import { formatClock } from '../core/timer/format';
-import { CAL, ED, FAMILY_LABEL } from '../i18n/de';
+import { CAL, dayOfMonth, ED, FAMILY_LABEL, num } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -88,7 +88,7 @@ function open(it: DayItem) {
       {@const planned = list.some((x) => x.kind === 'planned')}
       <button class="day" class:today={d === today} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
         <span class="wd">{CAL.weekday(i)}</span>
-        <span class="num">{Number(d.slice(8))}</span>
+        <span class="num">{dayOfMonth(d)}</span>
         <span class="mark" class:done class:planned={planned && !done} aria-hidden="true"></span>
       </button>
     {/each}
@@ -125,7 +125,7 @@ function open(it: DayItem) {
     <table>
       <thead>
         <tr>
-          <th scope="col"><span class="sr">Muster</span></th>
+          <th scope="col"><span class="sr">{CAL.patternCol}</span></th>
           {#each days as d, i (d)}<th scope="col" class:sel={d === day}>{CAL.weekday(i)}</th>{/each}
           <th scope="col" class="num-col">{CAL.weekCol}</th>
           <th scope="col" class="num-col">{CAL.lastCol}</th>
@@ -145,7 +145,7 @@ function open(it: DayItem) {
               </td>
             {/each}
             <td class="num-col count" class:ok={!!g?.units && r.done >= g.units}>
-              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> ✓{/if}{:else}{r.done}{/if}{#if r.planned}<span class="plus">{' '}+{r.planned}</span>{/if}
+              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> ✓{/if}{:else}{num(r.done)}{/if}{#if r.planned}<span class="plus">{' '}+{num(r.planned)}</span>{/if}
             </td>
             <td class="num-col last">{r.last ? CAL.agoShort(daysBetween(r.last, today)) : '–'}</td>
           </tr>

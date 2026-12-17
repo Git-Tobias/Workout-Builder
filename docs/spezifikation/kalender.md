@@ -1,0 +1,65 @@
+# Tab Kalender
+
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+
+Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
+
+## Woche (`#/kalender[/<tag>]`, Tab-Seite)
+
+Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
+
+1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit Wochenzielen eine zweite Zeile: ATP-Name · „MC 2/4“ (gemacht/Soll-Einheiten). Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
+2. Umschalter **Woche | Monat** und Taste **„Planen“**.
+3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
+4. **Karte des Tages:** Kopf „Do 17. Dez · heute“; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit ✓ bzw. ▶. Leer: „Nichts geplant.“
+5. **Muster-Raster:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „Zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (grün nur mit erreicht). Kopf rechts Link **„Ziele“**. Legende gemacht/geplant. Ohne Ziele: „Noch keine Wochenziele für diese Woche.“ mit Link „Ziele eintragen“.
+
+| Element | Wirkung |
+|---|---|
+| Zeile geplant | Briefing des Plans (`#/start/<planId>`); nach dem Workout zurück hierher (E-148) |
+| Zeile gemacht | Briefing des Workouts (nochmal machen) [F-111] |
+| Monat | Monat dieses Tages (ersetzt die Adresse) |
+| Planen | Planen dieser Woche |
+| Ziele / Ziele eintragen | Wochenziele dieser Woche |
+
+## Monat (`#/kalender/<tag>/monat`, Tab-Seite)
+
+1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.).
+2. Umschalter Woche | Monat. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
+3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst Montag).
+4. **Muster im Dezember:** je Familie ein Balken mit Anzahl gemachter Einheiten. Leer: Hinweis.
+
+## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
+
+Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis.
+
+Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“, nicht antippbar; geplant: antippbar), rechts **+**.
+
+| Element | Wirkung |
+|---|---|
+| + | Blatt „Workout für Do 17. Dez“: Umschalter **Vorschläge \| Alle**. Vorschläge = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle = die Workout-Liste mit Suche. Antippen legt eine **Kopie** auf den Tag (E-061) und schließt das Blatt |
+| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
+
+Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Vorschläge öffnen, wenn es welche gibt, sonst „Alle“.
+
+## Wochenziele (`#/kalender/<tag>/ziele`, Vollbild ohne Leiste)
+
+Kopfzeile Zurück (verwirft) · **„Speichern“** (speichert, zurück). Titel „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt ohne Vorwoche; übernimmt alles in den Entwurf).
+
+Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), MC-Einheiten 0–21, MC-Minuten 0–1500 (Schritt 5), je mit „Vorwoche: 4“ daneben; je Musterfamilie Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
+
+Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, steht „wird geladen“ (sonst würde ein leerer Entwurf gespeicherte Ziele überdecken).
+
+## Regeln
+
+- Gemacht und geplant nie in einer Zahl (P-16); „+geplant“ steht immer getrennt.
+- Grün nur für „Ziel erreicht“ und immer mit ✓ (Farbe nie allein).
+- Alle Zahlen über `num()` (P-14), auch Tageszahlen und Raster-Zähler.
+
+## Offen (bekannt, noch nicht gebaut)
+
+- **Startansicht wählbar** (E-095: Woche, Monat oder Planen als Standard).
+- **Ziehen am PC** beim Planen (E-095).
+- **Auslassen:** ein vergangener, nicht gemachter Plan bleibt „geplant“. [Annahme] Vergangene offene Pläne als „ausgelassen“ zeigen und nicht mehr als geplant zählen.
+- **MC-Minuten Ist/Soll:** Minuten werden als Ziel gespeichert, aber noch nirgends mit dem Ist verglichen.
+- [F-111] Was ein Tipp auf ein gemachtes Workout zeigt.

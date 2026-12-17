@@ -86,8 +86,15 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await page.getByRole('button', { name: 'MC-Einheiten mehr' }).click();
   await page.getByRole('button', { name: 'Pull mehr' }).click();
   await page.getByRole('button', { name: 'Pull mehr' }).click();
+  // Ungültiges bleibt nicht still liegen (P-01): Hinweis, und Speichern wartet.
+  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).fill('abc');
+  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).blur();
+  await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).fill('50');
   await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).blur();
+  await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page.getByText(/Base 2 · W3 · Build · MC 0\/2/)).toBeVisible();

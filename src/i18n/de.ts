@@ -307,6 +307,7 @@ export const CAL = {
   weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
   dayHead: (iso: string, i: number, today: boolean) => `${WEEKDAY_SHORT[i] ?? ''} ${shortDate(iso)}${today ? ' · heute' : ''}`,
   nothing: 'Nichts geplant.',
+  patternCol: 'Muster',
   done: 'gemacht',
   planned: 'geplant',
   open: (name: string) => `${name} öffnen`,
@@ -367,6 +368,7 @@ export const GOALS = {
   patternsHint: 'Einheiten je Woche, Wdh-Ziel optional',
   reps: 'Wdh',
   repsLabel: (fam: string) => `${fam}: Wdh-Ziel`,
+  repsInvalid: 'Ganze Zahl von 1 bis 5000, leer = kein Ziel.',
   saveError: 'Die Wochenziele ließen sich nicht speichern:',
   weekFit: 'Diese Woche',
   weekFitOpen: (fams: string) => `offen: ${fams}`,
@@ -527,6 +529,9 @@ export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
 }
+
+/** Tag im Monat aus „JJJJ-MM-TT“ („17“), für Tagesleisten und Raster. */
+export const dayOfMonth = (iso: string): string => num(Number(iso.slice(8)));
 
 /** „Donnerstag, 17. Dezember“ (Kopf von Heute). */
 export function longDate(iso: string): string {
