@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
 import type { SourcedWorkout } from '../core/workout/find';
-import { ED, EX, LIB } from '../i18n/de';
+import { ED, EX, LIB, num } from '../i18n/de';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
 import { type LibraryView, router } from './router.svelte';
@@ -41,10 +41,10 @@ async function create() {
   </div>
   <div class="seg" role="group" aria-label={LIB.title}>
     <button aria-pressed={view === 'workouts'} onclick={() => router.go({ tab: 'bibliothek', view: 'workouts' })}>
-      {LIB.workouts} · {catalog.length + own.list.length}
+      {LIB.workouts} · {num(catalog.length + own.list.length)}
     </button>
     <button aria-pressed={view === 'uebungen'} onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>
-      {LIB.exercises} · {library.exercises.length}
+      {LIB.exercises} · {num(library.exercises.length)}
     </button>
   </div>
 

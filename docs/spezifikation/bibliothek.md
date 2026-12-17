@@ -1,0 +1,105 @@
+# Tab Bibliothek
+
+Adressen `#/bibliothek` (Workouts) und `#/bibliothek/uebungen`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
+
+## Tab-Seite
+
+1. **Titel** „Bibliothek“, rechts runde Taste **+** (48 px): bei Workouts „Neues Workout“, bei Übungen „Neue Übung“.
+2. **Umschalter** „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert). Der Umschalter ändert die Adresse.
+3. Darunter die Liste der gewählten Hälfte.
+
+| Element | Wirkung |
+|---|---|
+| + bei Workouts | legt sofort einen leeren **Entwurf** an und öffnet den Editor (`#/bibliothek/workout/<id>`) |
+| + bei Übungen | öffnet „Neue Übung“ (`#/bibliothek/uebung/neu/bearbeiten`) |
+
+## Workouts (geteilte Liste, auch auf Start)
+
+Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Muster, Abschnitte, „3× · vor 2 Tagen“.
+
+- Antippen eines fertigen Workouts → Briefing. Antippen eines **Entwurfs** (Abzeichen „Entwurf“) → Editor.
+- Eigene Workouts stehen unter „Eigene“, Entwürfe dort mit Abzeichen.
+
+## Übungen
+
+1. Suchfeld „Übung suchen“ (Name und weitere Namen).
+2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
+3. Zeile „18 von 120 Übungen“.
+4. Liste: Name; darunter Musterfamilien (Hauptmuster zuerst) · Gerät. Ergometer ohne Muster: nur Gerät bzw. „ohne Muster“, wenn das Gerät schon im Namen steckt.
+5. Nichts gefunden: „Keine Übung passt …“ und, wenn ein Filter aktiv ist, **„Filter zurücksetzen“** (setzt auch „Meine Übungen“ aus).
+6. Lädt die Bibliothek noch: „Bibliothek wird geladen …“; Fehler: „Die Bibliothek ließ sich nicht laden.“
+
+Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Pfeil) und am PC lassen sich Zeilen ziehen.
+
+## Steckbrief (`#/bibliothek/uebung/<id>`, Unterseite)
+
+Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
+
+1. Name (30 px), darunter Gerät bzw. „Körpergewicht“ · „beidseitig“ oder „einseitig, nacheinander“ · „eigene“ bzw. „geändert“ (weicht vom Startbestand ab).
+2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
+3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
+4. **Arbeitsgewichte** (nur wenn „Mit Arbeitsgewichten“ an), siehe unten.
+5. **Am Ort · <Ort>** (nur mit Gerät): Gerät mit Gewichten am aktiven Ort; ohne aktiven Ort „Kein Ort aktiv“; fehlt das Gerät dort, ein Hinweis.
+6. Hinweis (Cue), wenn eingetragen.
+7. **Details:** Messarten (Standard zuerst), Gerät mit Anzahl, Mit Arbeitsgewichten ja/nein, Seiten-Ablauf, Tempo in der Standard-Messart (nicht bei Sekunden), weitere Namen.
+
+Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur Liste.
+
+### Arbeitsgewichte (E-071, E-073..E-075, E-099, E-126)
+
+- Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+: Gewicht (oder „–“), daneben „auf 22,5 kg“, wenn am Ort nur ein anderes Gewicht vorhanden ist, und das Tempo „3 /10 s“.
+- Antippen → Blatt mit Gewicht (Zahl > 0 bis 500, Komma erlaubt; leer = entfernen) und Tempo-Zähler (Schritt 0,5). Nur ein vom Standard abweichendes Tempo wird gemerkt.
+- **1RM-Zeile:** Gewicht und Datum; Antippen → Blatt. Das Datum ändert sich nur, wenn sich der Wert ändert. Das 1RM ändert die Arbeitsgewichte nie (E-077).
+- **Startwerte:** Gibt es ein 1RM, aber noch keine Arbeitsgewichte, erscheint einmal der Vorschlag aus der Nuzzo-Tabelle (auf 2,5 kg abgerundet) mit „Übernehmen“.
+- Fehler beim Speichern stehen in der Karte.
+
+## Übung bearbeiten / neu (`…/bearbeiten`, Vollbild ohne Leiste)
+
+Kopfzeile: **Abbrechen** · Titel · **Speichern**. Änderungen gelten erst mit Speichern (Arbeitskopie).
+
+Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), Messarten als Chips (erste = Standard, „· Standard“), Tempo (nicht bei Sekunden), Gerät mit Anzahl 1–4, Schalter „Mit Arbeitsgewichten“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
+
+| Element | Wirkung |
+|---|---|
+| Speichern / Übernehmen (neu: „Hinzufügen“) | prüft; Fehler stehen als Liste über den Tasten. Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
+| Abbrechen | verwirft die Arbeitskopie, zurück |
+| „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage; setzt die Arbeitskopie zurück (Speichern nötig) |
+| „Übung löschen“ | nur eigene Übungen; Rückfrage; danach Liste (ersetzt, P-13) |
+
+## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)
+
+Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave), Rückgängig bis 50 Schritte.
+
+Aufbau: Name (wächst mit), Ort-Chip (→ Profil › Orte) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Leiste** (≈ Dauer, bis 4 Muster mit Wdh; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen Übergänge („dann Pause 1:00“), Notiz „So läuft es gut“, **„Als Text“**, **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
+
+Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/≈ Dauer) → Blatt Modul. Schema-Zeile „21-15-9“. Je Übung eine Zeile mit Dosis-, Gewicht- und Bereich-Chips → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste.
+
+| Element | Wirkung |
+|---|---|
+| Speichern | Status „gespeichert“, zurück zur Liste |
+| Zurück | zurück; der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
+| Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module markiert; sonst sichern und Briefing |
+| Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout, Editor wird durch die Liste ersetzt (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
+| Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
+
+**Blatt Modul:** Rolle (Chips), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden, Cap, Dauer, Intervall, Arbeit/Pause, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, „Modul entfernen“, Fertig.
+
+**Blatt Eintrag:** Messart, Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Arbeitsgewichten) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
+
+**Blatt Als Text:** Text eintippen/einfügen, Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
+
+**PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
+
+## Regeln
+
+- Kein Speicherfehler nur in der Konsole (P-19): Fehler beim Sichern stehen im Editor; schlägt das Sichern beim Verlassen fehl, steht die Meldung oben auf der nächsten Seite.
+- Zahlen und Daten nur über `num`, `kg`, `shortDate` (P-14), auch Zähler wie „Workouts · 42“ und das 1RM-Datum („17. Dez“).
+- Alle Texte in `de.ts`, auch „Cap“ und „Runde/Runden“ im Modulkopf.
+
+## Abweichungen (Code ≠ Spezifikation, offen)
+
+- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief sagt „kommen mit der Workout-Bibliothek“, die es inzwischen gibt. Wird mit der Bibliothek-Runde gebaut.
+
+## Offen
+
+- [Annahme] Beispiele und Klassiker lassen sich nicht löschen oder ausblenden; „Anpassen“ macht eine eigene Kopie.

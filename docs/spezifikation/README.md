@@ -28,6 +28,6 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 | [start.md](start.md) | Tab Start, Briefing | 17.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 17.12.2026 |
 | timer.md | Modus Timer | folgt (bis dahin Doku 06 und E-122..E-131) |
-| bibliothek.md | Tab Bibliothek: Workouts, Übungen, Steckbrief, Editor | folgt |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 17.12.2026 |
 | kalender.md | Tab Kalender: Woche, Monat, Planen, Wochenziele | folgt |
 | profil.md | Tab Profil: Körpergewicht, Orte, Geräte | folgt |

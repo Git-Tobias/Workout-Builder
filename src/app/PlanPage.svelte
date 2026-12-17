@@ -287,7 +287,4 @@ async function remove(id: string) {
   .movedays .pill:disabled {
     opacity: 0.45;
   }
-  .danger {
-    color: var(--err);
-  }
 </style>

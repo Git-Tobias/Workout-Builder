@@ -137,6 +137,10 @@ button:focus-visible {
 .outline {
   border: 2px solid var(--line2);
 }
+/* Löschen und Entfernen: Umriss mit roter Schrift; die rote Fläche gibt es nur in der Rückfrage. */
+.outline.danger {
+  color: var(--err);
+}
 .card {
   background: var(--surf);
   border-radius: 24px;

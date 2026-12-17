@@ -19,7 +19,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | laufend |
 | [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | F-01 bis F-112, Status je Frage |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 148 Einträge |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 149 Einträge |
 | [Spezifikation](spezifikation/README.md) | **Bauanleitung je Tab:** was jede Seite zeigt, was jede Taste tut, Zustände, Grenzfälle; erst sie ändern, dann den Code (E-147) | Heute, Start, Danach; Rest folgt |
 | [Fehlerlog](fehlerlog.md) | Inhaltliche Fehler mit Ursache und Lehre, daraus Prüfregeln P-xx für jeden PR (E-132) | laufend |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |

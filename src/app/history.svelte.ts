@@ -7,6 +7,8 @@ import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type HistoryEntry, recordOf, usageByWorkout } from '../core/workout/history';
 import type { Review } from '../core/workout/review';
+import { WL } from '../i18n/de';
+import { notice } from './notice.svelte';
 
 /** Was „Danach“ zum Speichern übergibt: korrigierte Ergebnisse und die Bewertung (E-145). */
 export interface Finished {
@@ -16,8 +18,6 @@ export interface Finished {
 
 class HistoryStore {
   list = $state.raw<readonly HistoryEntry[]>([]);
-  /** Fehler beim Speichern bleiben sichtbar, statt still verloren zu gehen. */
-  error = $state('');
   readonly usage = $derived(usageByWorkout(this.list));
   #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
@@ -43,10 +43,9 @@ class HistoryStore {
     try {
       if (!this.#db) throw new Error('Verlauf nicht geladen');
       await saveHistoryEntry(this.#db, entry);
-      this.error = '';
     } catch (e) {
-      console.error('Verlaufseintrag ließ sich nicht speichern:', e);
-      this.error = String(e);
+      // Fehler bleiben sichtbar, statt still verloren zu gehen.
+      notice.report(WL.saveError, e);
     }
   }
 }

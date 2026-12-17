@@ -168,3 +168,24 @@ test('Workout als Text einfügen, Vorschlag für Unbekanntes, übernehmen und r�
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(page.locator('[data-entry]')).toHaveCount(0);
 });
+
+test('Leerer Entwurf verschwindet beim Verlassen, eigenes Workout lässt sich löschen (B-031)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await expect(page.getByText('Workout bauen')).toBeVisible();
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page.getByRole('heading', { name: 'Bibliothek', level: 1 })).toBeVisible();
+  await expect(page.getByText('Entwurf', { exact: true })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Löschtest');
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByText('Löschtest', { exact: true }).click();
+  await page.getByRole('button', { name: 'Workout löschen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
+  await expect(page.getByRole('heading', { name: 'Bibliothek', level: 1 })).toBeVisible();
+  await expect(page.getByText('Löschtest', { exact: true })).toHaveCount(0);
+  // Zurück führt nicht in den gelöschten Editor (P-13).
+  await page.goBack();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveCount(0);
+});
