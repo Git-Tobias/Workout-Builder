@@ -214,6 +214,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Briefing (= Skizze) | `BriefingPage` |
 | Workout-Bibliothek · Herkunft · Startbestand | `LibraryWorkout` · `WorkoutSource` · `startWorkouts` |
 | Geplantes Workout · Muster der Woche · Wochenziele | `PlannedWorkout` · `weekPatterns` → `PatternRow` · `WeekGoals` |
+| Bewertung nach dem Workout · Übung zum Bewerten · Steigern/Senken · 1RM-Hinweis | `Review` · `RateItem` · `Offer` · `E1rmHint` |
 | Filterprofil | `FilterProfile` |
 | Wertung | `Scoring` |
 | Bewertung | `Rating` |

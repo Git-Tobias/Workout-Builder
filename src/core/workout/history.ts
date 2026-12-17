@@ -1,10 +1,11 @@
 // Verlauf (Doku 15 „Verlauf“, E-141): Jede behaltene Durchführung wird gespeichert, mit dem Workout als
-// Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Bewertung und
-// Ergebnis-Eingabe kommen mit Meilenstein 3 („Danach“), dann wächst der Eintrag (v: 2).
+// Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
+// „Danach“ (Meilenstein 3) ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import type { ModuleResult, TimerView } from '../timer/engine';
 import type { Workout } from '../timer/model';
+import { type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
 const ms = z.number().check(z.gte(0));
@@ -32,6 +33,8 @@ export const HistoryEntrySchema = z.object({
   grossMs: ms,
   results: z.array(ModuleResultSchema).check(z.maxLength(20)),
   workout: WorkoutSchema,
+  /** Bewertung aus „Danach“ (E-085); fehlt bei Einträgen von vor Meilenstein 3. */
+  review: z.exactOptional(ReviewSchema),
   v: z.literal(1),
 });
 
@@ -44,6 +47,7 @@ export interface HistoryEntry {
   readonly grossMs: number;
   readonly results: readonly ModuleResult[];
   readonly workout: Workout;
+  readonly review?: Review;
   readonly v: 1;
 }
 
@@ -57,10 +61,11 @@ export function recordOf(
   endedAt: number,
   date: string,
   planId?: string,
+  review?: Review,
 ): HistoryEntry | undefined {
   if (view.status !== 'done' || view.results.length === 0) return undefined;
-  const plan = planId ? { planId } : {};
-  return { id, workoutId: workout.id, ...plan, date, endedAt, grossMs: view.workoutMs, results: view.results, workout, v: 1 };
+  const extra = { ...(planId ? { planId } : {}), ...(review ? { review } : {}) };
+  return { id, workoutId: workout.id, ...extra, date, endedAt, grossMs: view.workoutMs, results: view.results, workout, v: 1 };
 }
 
 export interface Usage {

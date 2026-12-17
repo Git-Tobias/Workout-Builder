@@ -1,0 +1,197 @@
+// „Danach“ (Meilenstein 3, Doku 17, E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Gewicht,
+// daraus Steigern/Senken (E-070, E-072) und die e1RM-Prüfung (E-075, E-076, E-126). Nichts passiert
+// automatisch: Die Funktionen hier machen nur Vorschläge, Tobi nimmt sie an oder nicht.
+import * as z from 'zod/mini';
+import type { Exercise } from '../library/exercise';
+import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
+import { type Range, rangeForReps } from '../rules/ranges';
+import { resolveDose } from '../timer/dose';
+import type { Entry, Load, Module, Workout } from '../timer/model';
+import { typicalReps } from './edit';
+
+type Lib = ReadonlyMap<string, Exercise>;
+
+/** RPE-Tasten nach dem Workout: „≤5“ steht für 5 und alles darunter (Entwurf „Entwürfe 3: Danach“). */
+export const RPE_MIN = 5;
+export const RPE_MAX = 10;
+/** Ziel-RPE ohne Vorgabe und ohne 1RM (Doku 12, Standard-Ziel-RPE @7). */
+export const DEFAULT_TARGET_RPE = 7;
+/** Schritt beim Steigern ohne bekannte Ausstattung (E-070: +2,5 kg). */
+export const DEFAULT_STEP_KG = 2.5;
+/** e1RM aus Sätzen bis 12 Wdh (Heavy und Moderate, E-126). */
+const E1RM_MAX_REPS = 12;
+/** Singles und Doubles zählen nur mit Ist-RPE, sonst wäre jeder Satz mit Reserve ein 1RM (E-126). */
+const E1RM_NEEDS_RPE_UP_TO = 2;
+
+const rpe = z.number().check(z.int(), z.gte(RPE_MIN), z.lte(RPE_MAX));
+const score = z.number().check(z.int(), z.gte(1), z.lte(5));
+
+export const ReviewSchema = z.object({
+  /** Pflicht (E-085). */
+  stars: score,
+  sessionRpe: z.exactOptional(rpe),
+  scale: z.exactOptional(z.enum(['scaled', 'rx', 'rxplus'])),
+  /** Weitere Bewertung, aufklappbar (E-059). */
+  fun: z.exactOptional(score),
+  stimulus: z.exactOptional(score),
+  flow: z.exactOptional(score),
+  again: z.exactOptional(z.boolean()),
+  note: z.exactOptional(z.string().check(z.maxLength(1000))),
+  /** Ist-RPE je bewerteter Übung, Schlüssel = `RateItem.key`. Nicht angetippt = fehlt (zählt nicht als „passt“). */
+  rpe: z.partialRecord(z.string().check(z.maxLength(64)), rpe),
+  /** Angefangene Runde im AMRAP: Wdh über die vollen Runden hinaus, je Modul. */
+  extraReps: z.partialRecord(z.string().check(z.regex(/^\d{1,2}$/)), z.number().check(z.int(), z.gte(0), z.lte(9999))),
+});
+
+export type Review = z.infer<typeof ReviewSchema>;
+
+/** Eine Übung mit Gewicht, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung + gleiches Gewicht = eine Zeile. */
+export interface RateItem {
+  readonly key: string;
+  readonly exerciseId: string;
+  readonly name: string;
+  readonly range: Range;
+  readonly load: Load & { readonly kg: number };
+  /** Wdh je Satz, wie sie im Workout vorkamen (für die e1RM-Prüfung). */
+  readonly reps: readonly number[];
+  readonly targetRpe: number;
+}
+
+/** Wdh je Satz eines Eintrags: feste Dosis oder jeder Schemawert; Max Reps hat keine. */
+function repsOf(e: Entry, m: Module): number[] {
+  if (e.measure !== 'reps' || e.dose.mode === 'max') return [];
+  if (e.dose.mode === 'fixed') return [e.dose.value];
+  const n = m.schema?.length ?? 0;
+  const out: number[] = [];
+  for (let r = 1; r <= n; r++) {
+    const v = resolveDose(e, m, r).value;
+    if (v !== undefined) out.push(v);
+  }
+  return out;
+}
+
+/** Mittlere Max-Wdh bei einem %1RM (Nuzzo), linear zwischen den Stufen; über 100 % gilt 1. */
+export function maxRepsAt(pct: number): number {
+  const first = NUZZO_MEAN[0];
+  if (!first || pct >= first[0]) return 1;
+  for (let i = 1; i < NUZZO_MEAN.length; i++) {
+    const hi = NUZZO_MEAN[i - 1] as readonly [number, number];
+    const lo = NUZZO_MEAN[i] as readonly [number, number];
+    if (pct >= lo[0]) return lo[1] + ((pct - lo[0]) / (hi[0] - lo[0])) * (hi[1] - lo[1]);
+  }
+  return (NUZZO_MEAN[NUZZO_MEAN.length - 1] as readonly [number, number])[1];
+}
+
+const clampRpe = (x: number) => Math.min(RPE_MAX, Math.max(RPE_MIN, Math.round(x)));
+
+/**
+ * Ziel-RPE einer Übung (Doku 12 „Ziel-RPE je Übung“): mit 1RM, Gewicht und Wdh aus der Nuzzo-Tabelle
+ * (RPE = 10 − (Max-Wdh − Wdh)), sonst der Standard @7. Gilt nur für Gewicht in der Hand bzw. auf der Stange.
+ */
+export function targetRpe(ex: Exercise, load: Load, reps: number | undefined): number {
+  const isExternal = load.kind === undefined || load.kind === 'external';
+  if (!ex.oneRm || load.kg === undefined || reps === undefined || !isExternal) return DEFAULT_TARGET_RPE;
+  const rir = maxRepsAt((load.kg / ex.oneRm.kg) * 100) - reps;
+  return clampRpe(10 - rir);
+}
+
+const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg}`;
+
+/** Übungen mit Gewicht aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war das Gewicht?“). */
+export function rateItems(w: Workout, lib: Lib): RateItem[] {
+  const out = new Map<string, RateItem>();
+  for (const m of w.modules) {
+    for (const e of m.entries) {
+      const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
+      const kg = e.load?.kg;
+      if (!ex?.withWeights || !e.load || kg === undefined) continue;
+      const load = { ...e.load, kg };
+      const key = keyOf(ex.id, load);
+      const reps = repsOf(e, m);
+      const prev = out.get(key);
+      if (prev) {
+        out.set(key, { ...prev, reps: [...prev.reps, ...reps] });
+        continue;
+      }
+      const typical = typicalReps(e, m);
+      const range = (e.load.range?.toLowerCase() as Range | undefined) ?? rangeForReps(typical ?? 10);
+      out.set(key, { key, exerciseId: ex.id, name: e.name, range, load, reps, targetRpe: targetRpe(ex, load, typical) });
+    }
+  }
+  return [...out.values()];
+}
+
+export type Verdict = 'light' | 'ok' | 'heavy';
+
+/** „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE, ab einer ganzen RPE-Stufe Abstand (Doku 12, E-085). */
+export function verdictOf(ist: number, target: number): Verdict {
+  if (ist <= target - 1) return 'light';
+  if (ist >= target + 1) return 'heavy';
+  return 'ok';
+}
+
+export interface Offer {
+  readonly exerciseId: string;
+  readonly range: Range;
+  readonly from: number;
+  readonly to: number;
+  readonly direction: 'up' | 'down';
+}
+
+/**
+ * Steigern bei „zu leicht“, Senken bei „zu schwer“ (E-070, E-072, FA-125): das nächste vorhandene Gewicht am Ort,
+ * ohne Ausstattung ±2,5 kg. Bei Entlastung (Band) heißt leichter machen „mehr Hilfe“, also umgekehrt.
+ * Kein Angebot, wenn es kein schwereres bzw. leichteres Gewicht gibt.
+ */
+export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly number[]): Offer | undefined {
+  if (verdict === 'ok') return undefined;
+  const harder = verdict === 'light';
+  const up = item.load.kind === 'assist' ? !harder : harder;
+  const from = item.load.kg;
+  let to: number | undefined;
+  if (loads?.length) {
+    const eps = 1e-6;
+    to = up ? loads.find((x) => x > from + eps) : [...loads].reverse().find((x) => x < from - eps);
+  } else {
+    const next = up ? from + DEFAULT_STEP_KG : from - DEFAULT_STEP_KG;
+    to = next > 0 ? next : undefined;
+  }
+  return to === undefined ? undefined : { exerciseId: item.exerciseId, range: item.range, from, to, direction: up ? 'up' : 'down' };
+}
+
+export interface E1rmHint {
+  readonly exerciseId: string;
+  readonly from: number;
+  readonly to: number;
+  /** Satz, aus dem es kommt („aus 5 Wdh @ 8“). */
+  readonly reps: number;
+  readonly kg: number;
+  readonly rpe?: number;
+}
+
+/**
+ * e1RM-Prüfung nach dem Workout (E-075, FA-127): je Übung einmal, aus Sätzen mit 1–12 Wdh, RIR = 10 − Ist-RPE
+ * (ohne Ist-RPE RIR 0, konservativ; Singles und Doubles nur mit Ist-RPE). Je Satz zählt die kleinste
+ * Wdh-Zahl, weil ein RPE-Wert für die ganze Übung gilt (von Claude festgelegt: konservativ). Nur nach oben,
+ * nur bei Übungen, die schon ein 1RM haben (ballistische Übungen wie KB Swing bekommen so keins).
+ * Gewicht nur in der Hand bzw. auf der Stange; Weste und Band zählen nicht.
+ */
+export function e1rmHints(items: readonly RateItem[], review: Pick<Review, 'rpe'>, lib: Lib): E1rmHint[] {
+  const best = new Map<string, E1rmHint>();
+  for (const it of items) {
+    const ex = lib.get(it.exerciseId);
+    const kind = it.load.kind ?? 'external';
+    if (!ex?.oneRm || kind !== 'external') continue;
+    const ist = review.rpe[it.key];
+    const usable = it.reps.filter((r) => r >= 1 && r <= E1RM_MAX_REPS && (r > E1RM_NEEDS_RPE_UP_TO || ist !== undefined));
+    if (!usable.length) continue;
+    const reps = Math.min(...usable);
+    const rir = ist === undefined ? 0 : 10 - ist;
+    const e1rm = roundDown((it.load.kg * 100) / percentFor(reps, rir));
+    const prev = best.get(ex.id);
+    if (e1rm > ex.oneRm.kg && (!prev || e1rm > prev.to)) {
+      best.set(ex.id, { exerciseId: ex.id, from: ex.oneRm.kg, to: e1rm, reps, kg: it.load.kg, ...(ist === undefined ? {} : { rpe: ist }) });
+    }
+  }
+  return [...best.values()];
+}
