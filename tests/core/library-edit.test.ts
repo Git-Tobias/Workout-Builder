@@ -42,6 +42,16 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     const { name, ...rest } = swing;
     expect(isChanged({ ...rest, name }, swing)).toBe(false);
   });
+  it('zählt 1RM, Arbeitsgewichte und eigenes Tempo nicht als Änderung und behält sie beim Zurücksetzen', () => {
+    const own = { ...swing, cue: 'x', oneRm: { kg: 40, date: '2026-12-17' }, weights: { heavy: 32 }, tempoByRange: { heavy: 3 } };
+    expect(isChanged({ ...swing, weights: { light: 16 } }, swing)).toBe(false);
+    expect(resetToStandard(own, swing)).toMatchObject({
+      cue: swing.cue,
+      oneRm: own.oneRm,
+      weights: own.weights,
+      tempoByRange: own.tempoByRange,
+    });
+  });
   it('bietet nur freie Nebenmuster an', () => {
     expect(freeSecondary(swing, PATTERNS)).not.toContain('hinge');
     expect(freeSecondary(swing, PATTERNS)).not.toContain('core');

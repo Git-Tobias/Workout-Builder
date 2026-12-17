@@ -1,5 +1,6 @@
 // Übungs-Steckbrief (Doku 12, E-047, E-048). Meilenstein 2.1: nur die Pflichtfelder aus dem MVP (Doku 17).
 import * as z from 'zod/mini';
+import { RANGES } from '../rules/ranges';
 import type { Measure, SideFlow } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
@@ -45,6 +46,9 @@ export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const sat
 export const DEFAULT_SECONDARY_FACTOR = 0.5;
 
 const pattern = z.enum(PATTERNS);
+const kg = z.number().check(z.gt(0), z.lte(500));
+/** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
+const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
 
 /** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
 export const ExerciseSchema = z.object({
@@ -71,6 +75,12 @@ export const ExerciseSchema = z.object({
   tempo: z.number().check(z.gt(0)),
   /** Dauerhafter Hinweis, im Workout klein bei der Übung (E-049). */
   cue: z.optional(z.string().check(z.maxLength(140))),
+  /** 1RM je Hand bzw. Gerät, selbst eingegeben (E-075), mit Datum (ISO). Weitere Referenzwerte folgen (E-022). */
+  oneRm: z.optional(z.object({ kg, date: z.string() })),
+  /** Vier Arbeitsgewichte in kg je Gerät (E-071, E-075); nur bei „Mit Arbeitsgewichten“. */
+  weights: z.optional(perRange(kg)),
+  /** Eigenes Tempo je Bereich; fehlt ein Wert, gilt der Standard aus `tempo` (E-099). */
+  tempoByRange: z.optional(perRange(z.number().check(z.gt(0)))),
   /** In „Meine Übungen“ (E-058). */
   mine: z.boolean(),
   source: z.enum(['standard', 'own']),

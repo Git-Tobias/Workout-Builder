@@ -5,6 +5,7 @@ import { EQUIPMENT_LABEL, EX, LIB, MEASURE_LABEL, num, PATTERN_LABEL, SIDE_FLOW_
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import Switch from './ui/Switch.svelte';
+import WeightsCard from './WeightsCard.svelte';
 
 // Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Arbeitsgewichte, Verlauf und „In Workouts“ folgen in M2.3/M2.5.
 interface Props {
@@ -67,6 +68,8 @@ async function toggleMine() {
       <Switch label={EX.mine} checked={e.mine} onchange={toggleMine} />
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
+
+    {#if e.withWeights}<WeightsCard exercise={e} />{/if}
 
     {#if e.cue}
       <section class="card">

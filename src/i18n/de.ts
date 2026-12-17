@@ -1,5 +1,6 @@
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
+import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
@@ -262,7 +263,7 @@ export const EX = {
   yes: 'Ja',
   no: 'Nein',
   saveError: 'Speichern ging nicht:',
-  more: 'Arbeitsgewichte, Verlauf und „In Workouts“ kommen mit den nächsten Schritten.',
+  more: 'Verlauf und „In Workouts“ kommen mit der Workout-Bibliothek.',
 } as const;
 
 export const EDIT_PROBLEM: Record<EditProblem, string> = {
@@ -274,3 +275,33 @@ export const EDIT_PROBLEM: Record<EditProblem, string> = {
   tempo: 'Tempo muss größer als 0 sein.',
   invalid: 'Eine Angabe ist ungültig.',
 };
+
+export const RANGE_LABEL: Record<Range, string> = { heavy: 'Heavy', moderate: 'Moderate', light: 'Light', volume: 'Volume' };
+
+/** „1–6 Wdh“, „20+ Wdh“ (E-126). */
+export function rangeReps(r: Range): string {
+  const { min, max } = RANGE_REPS[r];
+  return max === undefined ? `${min}+ Wdh` : `${min}–${max} Wdh`;
+}
+
+export const kg = (n: number) => `${num(n)} kg`;
+
+export const W = {
+  title: 'Arbeitsgewichte',
+  columns: 'Gewicht · Tempo',
+  perTen: '/10 s',
+  empty: '–',
+  oneRm: '1RM',
+  oneRmNone: 'nicht eingetragen',
+  oneRmHint: 'je Hand bzw. Gerät; ändert die Arbeitsgewichte nicht',
+  weight: 'Gewicht',
+  weightHint: 'kg je Hand bzw. Gerät',
+  tempo: 'Tempo',
+  clear: 'Leeren',
+  apply: 'Übernehmen',
+  cancel: 'Abbrechen',
+  startTitle: 'Startwerte aus dem 1RM',
+  startHint: 'Einmalig vorgeschlagen, abgerundet auf 2,5 kg. Danach änderst du sie hier oder nach dem Workout.',
+  invalid: 'Bitte eine Zahl größer als 0 eingeben.',
+  off: 'Diese Übung hat keine Arbeitsgewichte. Einschalten unter „Bearbeiten“.',
+} as const;
