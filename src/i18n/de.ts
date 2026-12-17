@@ -31,21 +31,16 @@ export function equipLabel(entry: Entry): string | undefined {
 
 const SIDE: Record<Side, string> = { L: 'Links', R: 'Rechts' };
 
-/**
- * Seite einseitiger Übungen (E-028, E-127): „je Seite“, „je Seite, abwechselnd“ oder die Seite der Runde.
- * Während einer Haltezeit die laufende Seite, bei zwei Seiten mit „1/2“.
- */
-export function sideLabel(entry: Entry, round: number, now?: { side?: Side | undefined; part: number; parts: number }): string | undefined {
-  if (!entry.sides) return undefined;
-  if (now?.side) return now.parts > 1 ? `${SIDE[now.side]} · ${now.part + 1}/${now.parts}` : SIDE[now.side];
-  switch (entry.sides) {
-    case 'sequential':
-      return 'je Seite';
-    case 'alternating':
-      return 'je Seite, abwechselnd';
-    case 'perRound':
-      return SIDE[roundSide(round)];
-  }
+/** Feste Seite einer Zeile (aus „nacheinander“, E-128) oder die Seite der Runde bei „Seite je Runde“. */
+export function entrySide(entry: Entry, round: number): Side | undefined {
+  return entry.side ?? (entry.sides === 'perRound' ? roundSide(round) : undefined);
+}
+
+/** Seite unter dem Namen (E-028, E-127, E-128): „Links“, „Rechts“ oder „je Seite, abwechselnd“. */
+export function sideLabel(entry: Entry, round: number): string | undefined {
+  const side = entrySide(entry, round);
+  if (side) return SIDE[side];
+  return entry.sides === 'alternating' ? 'je Seite, abwechselnd' : undefined;
 }
 
 /** Name eines Schritts für Timer ohne Übungen (E-124), z. B. „Work“, „Rest“, „Runde 3“. */

@@ -50,27 +50,35 @@ export interface Part {
 export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 
 /**
- * Haltezeiten eines Eintrags in einer Runde (leer ohne feste Zeit). Die Dosis gilt je Seite:
- * „nacheinander“ gibt zwei Haltezeiten mit Vorbereitung als Seitenwechsel, „abwechselnd“ eine doppelt so lange.
- * `sideRound` zählt die Runden für „Seite je Runde“; im AMRAP sind das die gezählten Runden, nicht der Abschnitt.
+ * Haltezeit eines Eintrags in einer Runde (fehlt ohne feste Zeit). Die Dosis gilt je Seite, „abwechselnd“
+ * dauert deshalb doppelt so lang. `sideRound` zählt die Runden für „Seite je Runde“; im AMRAP sind das
+ * die gezählten Runden, nicht der Abschnitt. „Nacheinander“ ist schon in zwei Zeilen geteilt (`splitSides`).
  */
-export function entryParts(entry: Entry, module: Module, round: number, sideRound = round): Part[] {
+export function entryHold(entry: Entry, module: Module, round: number, sideRound = round): Part | undefined {
   const d = entryDurationMs(entry, module, round);
-  if (d === undefined || d <= 0) return [];
+  if (d === undefined || d <= 0) return undefined;
   const prepMs = Math.max(0, entry.prepSec ?? 0) * 1000;
-  switch (entry.sides) {
-    case 'sequential':
-      return [
-        { prepMs, durationMs: d, side: 'L' },
-        { prepMs, durationMs: d, side: 'R' },
-      ];
-    case 'perRound':
-      return [{ prepMs, durationMs: d, side: roundSide(sideRound) }];
-    case 'alternating':
-      return [{ prepMs, durationMs: 2 * d }];
-    default:
-      return [{ prepMs, durationMs: d }];
-  }
+  if (entry.sides === 'alternating') return { prepMs, durationMs: 2 * d };
+  const side = entry.side ?? (entry.sides === 'perRound' ? roundSide(sideRound) : undefined);
+  return side ? { prepMs, durationMs: d, side } : { prepMs, durationMs: d };
+}
+
+/**
+ * „Erst links, dann rechts“ wird zu zwei Zeilen mit fester Seite (E-128): Man sieht sofort, dass beide
+ * Seiten drankommen, und Fokus, Antippen und das Weiter nach einer Zeit-Übung gelten je Seite.
+ */
+export function splitSides(workout: Workout): Workout {
+  return {
+    ...workout,
+    modules: workout.modules.map((m) => ({
+      ...m,
+      entries: m.entries.flatMap((e) => {
+        if (e.sides !== 'sequential') return [e];
+        const { sides: _, ...rest } = e;
+        return (['L', 'R'] as const).map((side) => ({ ...rest, id: `${e.id}-${side}`, side }));
+      }),
+    })),
+  };
 }
 
 /** Gesamtzeit der Haltezeiten mit Vorbereitung. */

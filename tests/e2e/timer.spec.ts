@@ -72,12 +72,13 @@ test('wählt Übungen per Antippen und geht nach der Zeit-Übung von selbst weit
   await page.clock.fastForward(11_000);
   const list = page.getByRole('list', { name: 'Übungen dieser Runde' });
   await expect(list).toContainText('2 × 16 kg');
-  await expect(list).toContainText('je Seite');
-  await list.getByRole('button', { name: /Side Plank/ }).click();
+  // „Nacheinander“ steht als zwei Zeilen da (E-128).
+  await expect(list.getByRole('button', { name: /Single Arm KB Swing/ })).toHaveCount(2);
+  await list.getByRole('button', { name: /Side Plank.*Links/ }).click();
   await page.clock.fastForward(4_000);
-  await expect(list).toContainText('Links · 1/2');
+  await expect(list.locator('li.focus')).toContainText('Links');
   await page.clock.fastForward(23_000);
-  await expect(list).toContainText('Rechts · 2/2');
+  await expect(list.locator('li.focus')).toContainText('Rechts');
   await page.clock.fastForward(23_000);
   await expect(page.getByText('Runde 2 von 3')).toBeVisible();
 });

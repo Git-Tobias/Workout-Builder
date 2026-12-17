@@ -1,4 +1,4 @@
-import { entryParts, isTimeDriven, type Part, partsTotalMs, roundCount, roundSide } from './dose';
+import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundSide } from './dose';
 import type { Module, Side, Workout } from './model';
 
 // Timer-Engine als reine Funktion über ein Ereignisprotokoll (Doku 16, Architektur):
@@ -83,13 +83,10 @@ export interface Hold {
    * segment = die Haltezeit ist der Abschnitt selbst (Intervalle), Klänge kommen dann vom Abschnitt.
    */
   readonly source: 'entry' | 'sequence' | 'segment';
-  /** Begann von selbst, weil die Haltezeit davor um war (nächste Übung oder zweite Seite). */
+  /** Begann von selbst, weil die Haltezeit davor in der Abfolge um war. */
   readonly auto: boolean;
   /** Seite bei einseitigen Übungen (E-028). */
   readonly side?: Side | undefined;
-  /** Teil der Übung, z. B. 2 von 2 bei „erst links, dann rechts“. */
-  readonly part: number;
-  readonly parts: number;
 }
 
 export interface TimerView {
@@ -186,9 +183,6 @@ function moduleSegments(m: Module, i: number): Segment[] {
 /** Eine Haltezeit der Abfolge und zu welcher Übung sie gehört. */
 interface Slot extends Part {
   readonly entry: number;
-  /** Teil der Übung (zweite Seite = 1) und wie viele Teile sie hat. */
-  readonly part: number;
-  readonly parts: number;
 }
 
 /** Stand der Übungsfolge in einem zeitgesteuerten Modul nach `elapsed` ms Abfolge-Zeit. */
@@ -209,11 +203,11 @@ function skipFirst<P extends Part>(list: readonly P[], skip: boolean): P[] {
   return list.map((p, i) => (i === 0 && skip ? { ...p, prepMs: 0 } : p));
 }
 
-/** Alle Haltezeiten der Runde nacheinander, einseitige Übungen mit beiden Seiten. */
+/** Alle Haltezeiten der Runde nacheinander. */
 function slots(m: Module, round: number, skipFirstPrep: boolean): Slot[] {
   const all = m.entries.flatMap((e, entry) => {
-    const parts = entryParts(e, m, round);
-    return parts.map((p, part) => ({ ...p, entry, part, parts: parts.length }));
+    const h = entryHold(e, m, round);
+    return h ? [{ ...h, entry }] : [];
   });
   return skipFirst(all, skipFirstPrep);
 }
@@ -256,12 +250,13 @@ function sequenceStartOf(m: Module, round: number, elapsed: number, skipFirstPre
   return k < 0 ? elapsed : q.cycleStartMs + partsTotalMs(q.list.slice(0, k));
 }
 
-/** Haltezeiten der selbst gewählten Übung im Fokus; die erste ohne Vorbereitung direkt nach einem 3-2-1. */
-function focusParts(m: Module, seg: Segment, c: Cursor): Part[] {
+/** Haltezeit der selbst gewählten Übung im Fokus; ohne Vorbereitung direkt nach einem 3-2-1. */
+function focusHold(m: Module, seg: Segment, c: Cursor): Part | undefined {
   const e = m.entries[c.focus];
-  if (!e) return [];
+  if (!e) return undefined;
   const sideRound = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : seg.round;
-  return skipFirst(entryParts(e, m, seg.round, sideRound), c.focusAt === c.segStart && c.afterCountdown);
+  const h = entryHold(e, m, seg.round, sideRound);
+  return h && c.focusAt === c.segStart && c.afterCountdown ? { ...h, prepMs: 0 } : h;
 }
 
 /** Index des Moduls, dessen Uhr ein Restzeit-AMRAP teilt (das For-Time-Modul davor mit Cap). */
@@ -419,8 +414,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     const seg = plan[c.index];
     const m = seg ? workout.modules[seg.moduleIndex] : undefined;
     if (seg?.kind !== 'work' || !m || isTimeDriven(m) || c.windowDone) return undefined;
-    const parts = focusParts(m, seg, c);
-    return parts.length ? c.focusAt + partsTotalMs(parts) : undefined;
+    const h = focusHold(m, seg, c);
+    return h ? c.focusAt + h.prepMs + h.durationMs : undefined;
   };
 
   /** Nächste Übung der Runde, nach der letzten die nächste Runde. */
@@ -589,8 +584,6 @@ function focusState(
             elapsedMs: sinceSeg,
             source: 'segment',
             auto: false,
-            part: 0,
-            parts: 1,
           };
     return { index, phase: 'work', ...(hold ? { hold } : {}) };
   }
@@ -612,32 +605,17 @@ function focusState(
       // Die angetippte Übung beginnt mit Vorbereitung, nicht mit dem Endton der vorigen.
       auto: c.segStart + q.startMs - c.seqShift !== c.jumpAt,
       side: perRound ? roundSide(q.cycles + 1) : slot.side,
-      part: slot.part,
-      parts: slot.parts,
     };
     return { index: slot.entry, phase, hold, ...(cycling ? { cycles: q.cycles } : {}) };
   }
   // Selbst gewählt: eine Zeit-Übung im Fokus startet ihre Vorbereitung und Haltezeit beim Auswählen.
   const phase: Phase = m.format.kind === 'everyX' && c.windowDone ? 'rest' : 'work';
-  const parts = phase === 'work' ? focusParts(m, seg, c) : [];
-  if (parts.length === 0) return { index: c.focus, phase };
-  const elapsed = activeMs - c.focusAt;
-  const at = locate(parts, elapsed);
-  const p = parts[at.index] as Part;
+  const h = phase === 'work' ? focusHold(m, seg, c) : undefined;
+  if (!h) return { index: c.focus, phase };
   return {
     index: c.focus,
     phase,
-    hold: {
-      key: `m${c.index}:${c.focusAt}:${at.index}`,
-      prepMs: p.prepMs,
-      durationMs: p.durationMs,
-      elapsedMs: elapsed - at.startMs,
-      source: 'entry',
-      auto: at.index > 0,
-      side: p.side,
-      part: at.index,
-      parts: parts.length,
-    },
+    hold: { key: `m${c.index}:${c.focusAt}`, ...h, elapsedMs: activeMs - c.focusAt, source: 'entry', auto: false },
   };
 }
 
