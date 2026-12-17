@@ -1,9 +1,10 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
-import { isoWeek, weekDays } from '../core/calendar/dates';
+import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesWith } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { CAL, ED, FAMILY_LABEL, NAV, TODAY } from '../i18n/de';
+import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
@@ -63,7 +64,7 @@ const meta = (it: DayItem) =>
 
   <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
     <span class="text">
-      <span class="wname">{TODAY.week(isoWeek(today).week)}</span>
+      <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
       <span class="meta">{TODAY.weekDone(weekDone, weekPlanned)}</span>
     </span>
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>

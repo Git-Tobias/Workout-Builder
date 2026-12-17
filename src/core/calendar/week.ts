@@ -2,7 +2,7 @@
 // Muster-Raster „Muster der Woche“ (MC-Einheiten je Muster, E-088). Wochenziele (Soll) kommen in M2.5c.
 import { type Exercise, PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
-import { workoutFamilies } from '../workout/balance';
+import { balance, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import type { LibraryWorkout } from '../workout/find';
 import type { HistoryEntry } from '../workout/history';
@@ -33,6 +33,8 @@ export interface PatternRow {
   /** MC-Einheiten der Woche mit diesem Muster. */
   readonly done: number;
   readonly planned: number;
+  /** Gemachte Wdh der Woche (für das optionale Wdh-Ziel, E-088). */
+  readonly reps: number;
   /** Letzter Tag mit diesem Muster im ganzen Verlauf. */
   readonly last?: string;
 }
@@ -51,12 +53,27 @@ export function familiesWith(exercises: readonly Exercise[]): (w: Workout) => re
   };
 }
 
+/** Wdh je Muster eines Workouts aus der Bilanz (nur Wdh-Übungen, E-125). */
+export function repsWith(exercises: readonly Exercise[]): (w: Workout) => ReadonlyMap<PatternFamily, number> {
+  const lib = new Map(exercises.map((e) => [e.id, e]));
+  const cache = new WeakMap<Workout, ReadonlyMap<PatternFamily, number>>();
+  return (w) => {
+    let r = cache.get(w);
+    if (!r) {
+      r = new Map(balance(linkExercises(w, exercises), lib).map((t) => [t.family, t.total]));
+      cache.set(w, r);
+    }
+    return r;
+  };
+}
+
 /** Raster für sieben Tage, in der festen Reihenfolge der Muster. */
 export function weekPatterns(
   days: readonly string[],
   plans: readonly PlannedWorkout[],
   history: readonly HistoryEntry[],
   families: (w: Workout) => readonly PatternFamily[],
+  reps?: (w: Workout) => ReadonlyMap<PatternFamily, number>,
 ): PatternRow[] {
   const items = days.map((d) => dayItems(d, plans, history));
   const last = new Map<PatternFamily, string>();
@@ -69,12 +86,14 @@ export function weekPatterns(
   return PATTERN_FAMILIES.map((family) => {
     let done = 0;
     let planned = 0;
+    let doneReps = 0;
     const marks = items.map((list): Mark => {
       let mark: Mark;
       for (const it of list) {
         if (!families(it.workout).includes(family)) continue;
         if (it.kind === 'done') {
           done++;
+          doneReps += reps?.(it.workout).get(family) ?? 0;
           mark = 'done';
         } else {
           planned++;
@@ -84,7 +103,7 @@ export function weekPatterns(
       return mark;
     });
     const l = last.get(family);
-    return { family, days: marks, done, planned, ...(l ? { last: l } : {}) };
+    return { family, days: marks, done, planned, reps: doneReps, ...(l ? { last: l } : {}) };
   });
 }
 
@@ -96,18 +115,18 @@ export interface Suggestion {
 
 /**
  * „Passt in die Woche“ (Entwurf KW-Planen, E-063): Workouts, die offene Muster abdecken, zuerst die mit den
- * meisten, bei Gleichstand das, was länger nicht gemacht wurde. Nichts wird erzeugt, nur sortiert. Ohne
- * Wochenziele (M2.5c) ist „offen“ jedes Muster ohne Einheit in der Woche.
+ * meisten, bei Gleichstand das, was länger nicht gemacht wurde. Nichts wird erzeugt, nur sortiert. Was offen
+ * ist, sagt `openFamilies` (goals.ts) mit oder ohne Wochenziele.
  */
 export function suggestForWeek(
   items: readonly LibraryWorkout[],
-  rows: readonly PatternRow[],
+  open: readonly PatternFamily[],
   lastDone: (workoutId: string) => string | undefined,
   limit = 5,
 ): Suggestion[] {
-  const open = new Set(rows.filter((r) => r.done + r.planned === 0).map((r) => r.family));
+  const want = new Set(open);
   return items
-    .map((item) => ({ item, open: item.families.filter((f) => open.has(f)) }))
+    .map((item) => ({ item, open: item.families.filter((f) => want.has(f)) }))
     .filter((s) => s.open.length > 0)
     .sort((a, b) => b.open.length - a.open.length || (lastDone(a.item.workout.id) ?? '').localeCompare(lastDone(b.item.workout.id) ?? ''))
     .slice(0, limit);

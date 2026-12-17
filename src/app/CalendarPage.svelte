@@ -1,9 +1,10 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesWith, weekPatterns } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesWith, repsWith, weekPatterns } from '../core/calendar/week';
 import { formatClock } from '../core/timer/format';
 import { CAL, ED, FAMILY_LABEL } from '../i18n/de';
+import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
@@ -24,8 +25,10 @@ const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
 const families = $derived(familiesWith(library.exercises));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
-const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families));
+const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families, repsWith(library.exercises)));
+const goal = $derived(goals.get(weekStart(day)));
 const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
+const weekDone = $derived(marks.flat().filter((x) => x.kind === 'done').length);
 const isThisWeek = $derived(weekStart(day) === weekStart(today));
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
@@ -47,9 +50,12 @@ function open(it: DayItem) {
   <div>
     <h1 class="page-title">{CAL.title(kw.week)}</h1>
     <div class="sub">
-      <p class="page-sub">
-        {CAL.range(days[0] ?? day, days[6] ?? day)}
-        {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
+      <p class="page-sub lines">
+        <span>
+          {CAL.range(days[0] ?? day, days[6] ?? day)}
+          {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
+        </span>
+        {#if goal?.atp || goal?.units}<span class="atp">{[goal.atp ?? '', CAL.mc(weekDone, goal.units)].filter(Boolean).join(' · ')}</span>{/if}
       </p>
       <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
     </div>
@@ -112,7 +118,10 @@ function open(it: DayItem) {
   </section>
 
   <section class="card">
-    <h2 class="dhead">{CAL.patterns}</h2>
+    <div class="rhead">
+      <h2 class="dhead">{CAL.patterns}</h2>
+      <button class="link" aria-label={CAL.goalsOpen} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}>{CAL.goals}</button>
+    </div>
     <table>
       <thead>
         <tr>
@@ -124,14 +133,20 @@ function open(it: DayItem) {
       </thead>
       <tbody>
         {#each rows as r (r.family)}
+          {@const g = goal?.patterns[r.family]}
           <tr>
-            <th scope="row">{FAMILY_LABEL[r.family]}</th>
+            <th scope="row">
+              {FAMILY_LABEL[r.family]}
+              {#if g?.reps}<small class:ok={r.reps >= g.reps}>{CAL.repsOf(r.reps, g.reps)}</small>{/if}
+            </th>
             {#each r.days as m, i (i)}
               <td class:sel={days[i] === day}>
                 {#if m}<span class="dot {m}" role="img" aria-label={m === 'done' ? CAL.done : CAL.planned}></span>{:else}<span class="dot none" aria-hidden="true"></span>{/if}
               </td>
             {/each}
-            <td class="num-col count">{r.done}{#if r.planned}<span class="plus">{' '}+{r.planned}</span>{/if}</td>
+            <td class="num-col count" class:ok={!!g?.units && r.done >= g.units}>
+              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> ✓{/if}{:else}{r.done}{/if}{#if r.planned}<span class="plus">{' '}+{r.planned}</span>{/if}
+            </td>
             <td class="num-col last">{r.last ? CAL.agoShort(daysBetween(r.last, today)) : '–'}</td>
           </tr>
         {/each}
@@ -141,11 +156,30 @@ function open(it: DayItem) {
       <span><span class="dot done" aria-hidden="true"></span>{CAL.done}</span>
       <span><span class="dot planned" aria-hidden="true"></span>{CAL.planned}</span>
     </p>
-    <p class="hint">{CAL.patternsHint}</p>
+    {#if goal}
+      <p class="hint">{CAL.patternsHint}</p>
+    {:else}
+      <p class="hint">{CAL.noGoals} <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}>{CAL.setGoals}</button></p>
+    {/if}
   </section>
 </main>
 
 <style>
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .lines span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .atp {
+    font-weight: 700;
+    color: var(--ink);
+  }
   .sub {
     display: flex;
     align-items: center;
@@ -328,6 +362,25 @@ function open(it: DayItem) {
   .count {
     font-size: 14px;
     font-weight: 800;
+    white-space: nowrap;
+  }
+  .ok {
+    color: var(--ok-ink);
+  }
+  tbody th small {
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  tbody th small.ok {
+    color: var(--ok-ink);
+  }
+  .rhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
   }
   .plus {
     font-weight: 650;

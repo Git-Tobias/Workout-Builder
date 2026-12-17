@@ -74,3 +74,34 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await page.getByRole('radio', { name: 'Monat' }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-21\/monat$/);
 });
+
+test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster beim Planen (E-144)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-17');
+  await page.getByRole('button', { name: 'Ziele eintragen' }).click();
+  await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W3 · Build');
+  await page.getByRole('button', { name: 'MC-Einheiten mehr' }).click();
+  await page.getByRole('button', { name: 'MC-Einheiten mehr' }).click();
+  await page.getByRole('button', { name: 'Pull mehr' }).click();
+  await page.getByRole('button', { name: 'Pull mehr' }).click();
+  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).fill('50');
+  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).blur();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  await expect(page.getByText(/Base 2 · W3 · Build · MC 0\/2/)).toBeVisible();
+  const pull = page.getByRole('row', { name: /^Pull/ });
+  await expect(pull).toContainText('0/2');
+  await expect(pull).toContainText('0/50 Wdh');
+
+  // Mit Soll ist nur offen, was das Soll nicht deckt.
+  await page.getByRole('button', { name: 'Planen' }).click();
+  await page.getByRole('button', { name: /^Workout hinzufügen · Fr 18/ }).click();
+  await expect(page.getByRole('dialog').getByText('offen: Pull', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Nächste Woche: Vorwoche kopieren übernimmt alles.
+  await page.goto('./#/kalender/2026-12-24/ziele');
+  await page.getByRole('button', { name: 'Vorwoche kopieren' }).click();
+  await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Base 2 · W3 · Build');
+  await expect(page.getByRole('group', { name: 'Pull' })).toContainText('2');
+});
