@@ -182,3 +182,26 @@ button:focus-visible {
   background: var(--acc);
   color: var(--on-acc);
 }
+
+/* Feste Aktionsleiste unten (Editor, Briefing; Entwurf S-Editor, P-Briefing): rechte Taste ist die Hauptaktion. */
+.actionbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.actionbar .pill {
+  flex: 1;
+}
+.actionbar .solid {
+  flex: 1.4;
+}
+.with-actionbar {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}

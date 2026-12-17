@@ -1,4 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+
+/** Start-Seite → Briefing → Starten (E-103). */
+async function startWorkout(page: Page, name: string) {
+  await page.getByRole('button', { name: `${name} starten` }).click();
+  await expect(page.getByRole('heading', { name: 'Ablauf' })).toBeVisible();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
@@ -6,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('führt 21-15-9 mit Schema-Leiste und Restzeit-AMRAP', async ({ page }) => {
-  await page.getByRole('button', { name: '21-15-9 & Swing-Finisher starten' }).click();
+  await startWorkout(page, '21-15-9 & Swing-Finisher');
   await expect(page.getByText('Gleich geht’s los')).toBeVisible();
   await page.clock.fastForward(11_000);
   await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('42 Double Under');
@@ -25,7 +32,7 @@ test('führt 21-15-9 mit Schema-Leiste und Restzeit-AMRAP', async ({ page }) => 
 });
 
 test('übersteht ein Neuladen und setzt fort (Autosave)', async ({ page }) => {
-  await page.getByRole('button', { name: 'KB Hinge & Push starten' }).click();
+  await startWorkout(page, 'KB Hinge & Push');
   await page.clock.fastForward(15_000);
   await page.reload();
   await expect(page.getByText('Workout läuft noch')).toBeVisible();
@@ -34,7 +41,7 @@ test('übersteht ein Neuladen und setzt fort (Autosave)', async ({ page }) => {
 });
 
 test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
-  await page.getByRole('button', { name: 'E3MOM Pull & Core starten' }).click();
+  await startWorkout(page, 'E3MOM Pull & Core');
   await page.clock.fastForward(12_000);
   await page.keyboard.press('p');
   await expect(page.getByText('Pausiert')).toBeVisible();
@@ -49,7 +56,7 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
 });
 
 test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ page }) => {
-  await page.getByRole('button', { name: 'E3MOM Pull & Core starten' }).click();
+  await startWorkout(page, 'E3MOM Pull & Core');
   await page.clock.fastForward(3_000);
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('button', { name: 'Workout beenden' }).click();
@@ -58,7 +65,7 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
 });
 
 test('zeigt bei Timern ohne Übungen die Schritte, springt per Antippen und überspringt Pausen (E-124, E-127, E-131)', async ({ page }) => {
-  await page.getByRole('button', { name: 'Nur Timer: Tabata starten' }).click();
+  await startWorkout(page, 'Nur Timer: Tabata');
   const steps = page.getByRole('list', { name: 'Schritte' });
   await expect(steps).toContainText('Vorbereitung');
   await expect(steps).toContainText('Work 8');
@@ -81,7 +88,7 @@ test('zeigt bei Timern ohne Übungen die Schritte, springt per Antippen und übe
 });
 
 test('wählt Übungen per Antippen und geht nach der Zeit-Übung von selbst weiter (E-127)', async ({ page }) => {
-  await page.getByRole('button', { name: 'Einseitig & Double KB starten' }).click();
+  await startWorkout(page, 'Einseitig & Double KB');
   await page.clock.fastForward(11_000);
   const list = page.getByRole('list', { name: 'Übungen dieser Runde' });
   await expect(list).toContainText('2 × 16 kg');

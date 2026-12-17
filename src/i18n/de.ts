@@ -5,7 +5,8 @@ import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Load, Measure, Module, Side, SideFlow } from '../core/timer/model';
+import type { Entry, Format, Load, Measure, Module, Side, SideFlow, Transition } from '../core/timer/model';
+import type { Need } from '../core/workout/balance';
 import type { FormatKind } from '../core/workout/edit';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
@@ -567,5 +568,49 @@ export const ED = {
   removeWorkout: 'Workout löschen',
   removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen?`,
   untitled: 'Ohne Namen',
+  notFound: 'Dieses Workout gibt es nicht mehr.',
+  note: 'So läuft es gut',
+  notePlaceholder: 'Plan, Strategie, Hinweise (optional)',
+  balance: 'Bilanz',
+  balanceOpen: 'Bilanz ansehen',
+  balanceHint: 'Wdh je Muster und Arbeitsgewicht-Bereich, geschätzt aus Format und Tempo.',
+  balanceEmpty: 'Noch keine Übungen mit Wdh.',
+} as const;
+
+/** Menge wie am Whiteboard: Wdh ohne Einheit („21-15-9“, „8“), sonst mit („200 m“, „30 s“). */
+export function boardDose(e: Entry, m: Module): string {
+  const d = e.dose;
+  const unit = e.measure === 'reps' ? '' : ` ${MEASURE_UNIT[e.measure]}`;
+  if (d.mode === 'max') return `Max${unit}`;
+  if (d.mode === 'fixed') return `${num(d.value)}${unit}`;
+  const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
+  return seq ? `${seq}${unit}` : '–';
+}
+
+/** „Kettlebell 16 · 24 kg“, „Weste 10 kg“, „Strecke 200 m“. */
+export function needLabel(n: Need): string {
+  if (n.equipment === undefined) return `Strecke ${num(n.meters ?? 0)} m`;
+  const kgs = n.loads.flatMap((l) => (l.kg === undefined ? [] : [`${l.count && l.count > 1 ? `${l.count} × ` : ''}${num(l.kg)}`]));
+  return kgs.length ? `${n.equipment} ${kgs.join(' · ')} kg` : n.equipment;
+}
+
+export const BR = {
+  title: 'Briefing',
+  flow: 'Ablauf',
+  plan: 'So läuft es gut',
+  planHint: 'Geschätzt aus deinem Tempo je Übung und Gewicht.',
+  ready: 'Bereitlegen',
+  readyCount: (done: number, all: number) => `${done} von ${all}`,
+  firstIn: (role: string) => `erst im ${role}`,
+  perRound: 'je Runde',
+  perSide: 'je Seite',
+  timerOnly: 'nur Timer, ohne Übungen',
+  afterwards: (t: Transition) => (t.kind === 'direct' ? 'dann direkt' : `dann ${t.kind === 'rest' ? 'Pause' : 'Countdown'} ${min(t.sec)}`),
+  rounds: (n: number) => {
+    const k = Math.max(1, Math.round(n));
+    return `≈ ${num(k)} ${k === 1 ? 'Runde' : 'Runden'}`;
+  },
+  adjust: 'Anpassen',
+  start: 'Starten',
   notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;

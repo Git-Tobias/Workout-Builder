@@ -202,7 +202,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Meine Übungen | `myExercise` (Markierung) |
 | Workout (gespeichert) | `Workout` |
 | Modul | `Module` |
-| Übungseintrag im Modul | `ExerciseEntry` |
+| Übungseintrag im Modul | `Entry` |
 | Durchführung | `Session` |
 | Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
 | Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
@@ -210,6 +210,8 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Ort · Geräteart (der Übung) · Gerät am Ort | `Location` · `Equipment` · `Gear` |
 | Gewichtsart Fest/Scheiben/Stapel/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
 | Körpergewicht | `Bodyweight` |
+| Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
+| Briefing (= Skizze) | `BriefingPage` |
 | Filterprofil | `FilterProfile` |
 | Wertung | `Scoring` |
 | Bewertung | `Rating` |

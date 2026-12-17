@@ -11,6 +11,7 @@ import { SAMPLE_WORKOUTS } from '../core/timer/samples';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
 import { NAV, SOON, shortTitle } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
+import BriefingPage from './BriefingPage.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
@@ -64,11 +65,18 @@ function open(c: TimerController) {
 }
 
 function start(w: Workout) {
+  // Nach dem Workout landet man auf „Start“, nicht wieder im Briefing.
+  if (route.tab === 'start') router.replace({ tab: 'start', view: 'main' });
   clearSession();
   resumable = undefined;
   const c = new TimerController(prepare(w), DEFAULT_PREP_MS);
   open(c);
   c.start();
+}
+
+/** Vor jedem Start das Briefing (E-103); von dort startet `start`. */
+function brief(w: Workout) {
+  router.go({ tab: 'start', view: 'briefing', id: w.id });
 }
 
 function resume() {
@@ -101,11 +109,13 @@ onDestroy(() => ctl?.destroy());
   {:else if route.tab === 'bibliothek' && route.view === 'bearbeiten'}
     {#key route.id}<ExerciseEdit id={route.id} />{/key}
   {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
-    {#key route.id}<EditorPage id={route.id} onstart={start} />{/key}
+    {#key route.id}<EditorPage id={route.id} onstart={brief} />{/key}
   {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
-    <LibraryPage view={route.view} {workouts} onstart={start} />
+    <LibraryPage view={route.view} {workouts} onstart={brief} />
+  {:else if route.tab === 'start' && route.view === 'briefing'}
+    {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
   {:else if route.tab === 'start'}
-    <StartPage {workouts} {resumable} onstart={start} onresume={resume} ondiscard={discard} />
+    <StartPage {workouts} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender'}
     <SoonPage title={NAV.calendar} text={SOON.calendar} />
   {:else if route.tab === 'profil' && route.view === 'orte'}
@@ -117,6 +127,6 @@ onDestroy(() => ctl?.destroy());
   {:else}
     <ProfilePage />
   {/if}
-  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. -->
-  {#if !(route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen'))}<BottomNav />{/if}
+  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Das Briefing hat eigene Tasten. -->
+  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing'))}<BottomNav />{/if}
 {/if}

@@ -4,20 +4,11 @@ import { newId } from '../../adapters/ids';
 import type { Exercise } from '../../core/library/exercise';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
-import {
-  canShareCap,
-  entryFrom,
-  mapEntry,
-  mapModule,
-  moduleSec,
-  move,
-  newModule,
-  patternReps,
-  problems,
-  workoutSec,
-} from '../../core/workout/edit';
+import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
+import { canShareCap, entryFrom, mapEntry, mapModule, move, newModule, problems } from '../../core/workout/edit';
 import type { StoredWorkout } from '../../core/workout/schema';
 import {
+  BR,
   ED,
   EX,
   entryDoseLabel,
@@ -36,8 +27,10 @@ import { library } from '../library.svelte';
 import { router } from '../router.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { workouts } from '../workouts.svelte';
+import BalanceList from './BalanceList.svelte';
 import EntrySheet from './EntrySheet.svelte';
 import ModuleSheet from './ModuleSheet.svelte';
+import ReadyList from './ReadyList.svelte';
 
 // Workout bauen (Doku 15, Entwurf S-Editor): Module von oben nach unten, Übungen darin, Bilanz oben.
 // Jede Änderung landet sofort als Entwurf in der Datenbank (Autosave) und lässt sich rückgängig machen.
@@ -52,7 +45,8 @@ let past = $state.raw<StoredWorkout[]>([]);
 let future = $state.raw<StoredWorkout[]>([]);
 let error = $state('');
 let showProblems = $state(false);
-type Open = { kind: 'module'; id: string } | { kind: 'entry'; module: string; id: string } | { kind: 'pick'; module: string };
+type Open =
+  { kind: 'module'; id: string } | { kind: 'entry'; module: string; id: string } | { kind: 'pick'; module: string } | { kind: 'balance' };
 let open = $state<Open | undefined>();
 
 // Einmal laden, sobald die Workouts da sind; danach gilt der Stand hier (die Datenbank folgt).
@@ -63,7 +57,7 @@ $effect(() => {
 const byId = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 const place = $derived(equipment.active);
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
-const pats = $derived(doc ? [...patternReps(doc, byId)].sort((a, b) => b[1] - a[1]).slice(0, 4) : []);
+const totals = $derived(doc ? balance(doc, byId) : []);
 const missing = $derived(doc ? problems(doc) : []);
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -163,17 +157,24 @@ async function save() {
   }
 }
 
-function start() {
+async function start() {
   if (!doc) return;
   if (missing.length) {
     showProblems = true;
     return;
   }
-  onstart(doc);
+  // Erst sichern, damit das Briefing den aktuellen Stand liest.
+  clearTimeout(timer);
+  try {
+    await workouts.save(doc);
+    onstart(doc);
+  } catch (e) {
+    error = `${EX.saveError} ${String(e)}`;
+  }
 }
 
 const openModule = $derived.by(() => {
-  if (!open || !doc) return undefined;
+  if (!open || open.kind === 'balance' || !doc) return undefined;
   const mid = open.kind === 'module' ? open.id : open.module;
   return doc.modules.find((m) => m.id === mid);
 });
@@ -184,14 +185,14 @@ const openEntry = $derived.by(() => {
 });
 const moduleIndex = $derived(openModule && doc ? doc.modules.indexOf(openModule) : -1);
 
-/** Textfeld wächst mit seinem Inhalt (auch beim Rückgängig). */
-function grow(el: HTMLTextAreaElement) {
+/** Textfelder wachsen mit ihrem Inhalt (auch beim Rückgängig); `read` nennt den Wert, dem sie folgen. */
+const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
   $effect(() => {
-    void doc?.name;
+    read();
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   });
-}
+};
 
 function chips(e: Entry, m: Module): string[] {
   const out = [entryDoseLabel(e, m)];
@@ -204,10 +205,10 @@ function chips(e: Entry, m: Module): string[] {
 /** Groß im Modulkopf das Format; Cap und Runden stehen rechts (Entwurf S-Editor). */
 const headLabel = (m: Module) => (m.format.kind === 'forTime' ? FORMAT_KIND_LABEL.forTime : formatLabel(m.format));
 
-function moduleMeta(m: Module): string {
+function moduleMeta(m: Module, i: number): string {
   const f = m.format;
-  if (f.kind === 'amrapUntilCap') return '';
-  const s = moduleSec(m, byId);
+  if (!doc) return '';
+  const s = moduleSecAt(doc, i, byId);
   if (f.kind !== 'forTime') return s === undefined ? '' : minutes(s);
   const rounds = m.schema?.length || f.rounds;
   return [
@@ -220,7 +221,7 @@ function moduleMeta(m: Module): string {
 }
 </script>
 
-<main class="page editor">
+<main class="page with-actionbar">
   <header class="bar">
     <button class="icon" aria-label={EX.back} onclick={() => router.back({ tab: 'bibliothek', view: 'workouts' })}>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
@@ -250,7 +251,7 @@ function moduleMeta(m: Module): string {
       placeholder={ED.namePlaceholder}
       maxlength="80"
       value={doc.name}
-      {@attach grow}
+      {@attach grow(() => doc?.name)}
       oninput={(e) => doc && change({ ...doc, name: e.currentTarget.value.replace(/\n/g, ' ') })}
       onkeydown={(e) => e.key === 'Enter' && e.preventDefault()}
     ></textarea>
@@ -258,10 +259,10 @@ function moduleMeta(m: Module): string {
       <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
-    <ul class="stats" aria-label="Bilanz">
-      <li class="time">{ED.estimate(total)}</li>
-      {#each pats as [f, n] (f)}<li>{FAMILY_LABEL[f]} {num(n)}</li>{/each}
-    </ul>
+    <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
+      <span class="time">{ED.estimate(total)}</span>
+      {#each totals.slice(0, 4) as t (t.family)}<span>{FAMILY_LABEL[t.family]} {num(t.total)}</span>{/each}
+    </button>
 
     {#if showProblems && missing.length}
       <div class="warn" role="alert">
@@ -273,7 +274,7 @@ function moduleMeta(m: Module): string {
     {#each doc.modules as m, i (m.id)}
       {#if i > 0 && doc.modules[i - 1]?.transition.kind !== 'direct'}
         {@const t = doc.modules[i - 1]?.transition}
-        {#if t && t.kind !== 'direct'}<p class="transition">{ED.transitionKinds[t.kind]} {num(t.sec)} s</p>{/if}
+        {#if t && t.kind !== 'direct'}<p class="transition">{BR.afterwards(t)}</p>{/if}
       {/if}
       <section class="card module" class:bad={showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id)}>
         <button class="mhead" onclick={() => (open = { kind: 'module', id: m.id })}>
@@ -281,7 +282,7 @@ function moduleMeta(m: Module): string {
             <small>{m.role}{m.title && m.title !== shortTitle(m.format) ? ` · ${m.title}` : ''}</small>
             <b>{headLabel(m)}</b>
           </span>
-          <span class="mmeta">{moduleMeta(m)}</span>
+          <span class="mmeta">{moduleMeta(m, i)}</span>
         </button>
         {#if m.schema?.length}<p class="schema"><span>{ED.schema}</span><b>{m.schema.join('-')}</b></p>{/if}
         {#if m.format.kind !== 'rest'}
@@ -300,6 +301,22 @@ function moduleMeta(m: Module): string {
         {/if}
       </section>
     {/each}
+    <label class="card notecard">
+      <span>{ED.note}</span>
+      <textarea
+        rows="2"
+        maxlength="1000"
+        placeholder={ED.notePlaceholder}
+        value={doc.description ?? ''}
+        {@attach grow(() => doc?.description)}
+        oninput={(e) => {
+          if (!doc) return;
+          const { description: _, ...rest } = doc;
+          const text = e.currentTarget.value;
+          change(text.trim() ? { ...rest, description: text } : rest);
+        }}
+      ></textarea>
+    </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <div class="actionbar">
@@ -343,6 +360,16 @@ function moduleMeta(m: Module): string {
     onremove={() => entryOp(mid, eid, 'remove')}
     onclose={() => (open = undefined)}
   />
+{:else if doc && open?.kind === 'balance'}
+  {@const list = needs(doc)}
+  <Sheet title={ED.balance} onclose={() => (open = undefined)}>
+    <p class="sheethint">{ED.balanceHint}</p>
+    <BalanceList {totals} />
+    {#if list.length}
+      <h3 class="sheetsub">{BR.ready}</h3>
+      <ReadyList needs={list} workout={doc} />
+    {/if}
+  </Sheet>
 {:else if open?.kind === 'pick' && openModule}
   {@const mid = openModule.id}
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
@@ -351,9 +378,6 @@ function moduleMeta(m: Module): string {
 {/if}
 
 <style>
-  .editor {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom));
-  }
   .bar {
     display: grid;
     grid-template-columns: 48px 1fr auto;
@@ -440,14 +464,13 @@ function moduleMeta(m: Module): string {
     inset: -8px 0;
   }
   .stats {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    padding: 0;
+    text-align: left;
   }
-  .stats li {
+  .stats span {
     min-height: 32px;
     display: flex;
     align-items: center;
@@ -586,23 +609,45 @@ function moduleMeta(m: Module): string {
     font-size: 14px;
     color: var(--ink2);
   }
-  .actionbar {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 10;
+  .notecard {
     display: flex;
-    gap: 10px;
-    max-width: 560px;
-    margin: 0 auto;
-    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-    background: var(--bg);
-    border-top: 1px solid var(--line);
+    flex-direction: column;
+    gap: 6px;
   }
-  .actionbar .pill {
-    flex: 1;
+  .notecard span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
   }
-  .actionbar .solid {
-    flex: 1.4;
+  .notecard textarea {
+    resize: none;
+    overflow: hidden;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .notecard textarea:focus {
+    outline: 0;
+  }
+  .notecard:focus-within {
+    outline: 2px solid var(--acc-ink);
+  }
+  .notecard textarea::placeholder {
+    color: var(--ink2);
+  }
+  .sheethint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .sheetsub {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 800;
   }
   .error {
     margin: 0;

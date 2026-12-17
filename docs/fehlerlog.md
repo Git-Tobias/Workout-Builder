@@ -26,6 +26,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-12 | **Alles passt auf den Bildschirm**: lange Namen, viele Übungen, kleine Handys. Text kürzt mit „…“, Listen scrollen in ihrer Karte. | Screenshot bei 360 px Breite und mit langem Namen vor dem Merge. |
 | P-13 | **Zurück führt nie in ein erledigtes Formular oder auf eine gelöschte Seite.** Nach „Anlegen“ oder „Löschen“ wird die Seite in der Geschichte ersetzt, nicht neu angehängt. | Endtest: anlegen, dann Zurück → Liste. |
 | P-14 | **Zahlen immer deutsch:** Dezimalkomma, Datum „17. Dez“. Jede Zahl im Text läuft über `num()`, `kg()` oder `shortDate()`, nie direkt als `${zahl}`. | Bei neuen Texten mit Zahlen nach `${` suchen; Test mit einem Wert wie 22,5. |
+| P-15 | **Schätzungen rechnen in der Einheit der Messart.** Wdh, Meter, Cal und Sekunden haben je eigene Standard- und Rückfallwerte; nie ein Wert für alle. Mehrzahl und Anzeige kommen aus dem gerundeten Wert. | Test je Messart ohne Steckbrief; Screenshot der Schätzungen mit einem Beispiel. |
 
 ## Einträge
 
@@ -51,5 +52,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | B-018 | 17.12.2026 | Nach „Übung anlegen“ führte Zurück wieder ins leere Formular (eigener Test, M2.2). | Der neue Steckbrief wurde an die Geschichte angehängt statt das Formular zu ersetzen. | `router.replace` nach Anlegen und Löschen (E-134). | P-13 |
 | B-019 | 17.12.2026 | Lasten mit Komma standen im Timer als „22.5 kg“ (eigene Prüfung, M2.3b). | `kgLabel` setzte die Zahl direkt in den Text statt über `num()`. | `num()` in `kgLabel`, Test mit 22,5 (E-136). | P-14 |
 | B-020 | 17.12.2026 | Eigene Workouts hätten sich nach einem Neuladen nicht fortsetzen lassen, und eine Änderung im Editor hätte ein laufendes Workout verändert (eigene Prüfung vor dem Merge, M2.4). | Der gespeicherte Stand kannte nur die Kennung des Workouts und suchte es unter den Beispielen. | Der Stand speichert das gestartete Workout mit; Endtest „eigenes Workout fortsetzen“ (E-137). | P-11 |
+| B-021 | 17.12.2026 | Die Bilanz schätzte 200 m Lauf ohne Steckbrief auf über 11 min; „Finisher ≈ 1 Runden“ (eigene Prüfung am Briefing, M2.4b). | Ohne verknüpfte Übung galt ein Tempo von 3 je 10 s für jede Messart, auch für Meter und Cal; Beispiele waren im Briefing nicht mit der Bibliothek verknüpft; die Mehrzahl prüfte den ungerundeten Wert. | Rückfall-Tempo je Messart (Wdh 3, m 35, Cal 3), Briefing verknüpft Beispiele über den Namen, Mehrzahl aus dem gerundeten Wert; roter Test zuerst (E-138). | P-15 |
+| B-022 | 17.12.2026 | Nach dem Beenden eines Workouts stand man wieder im Briefing statt auf „Start“ (Endtest, M2.4b). | Der Timer legt sich über die aktuelle Seite; die war das Briefing. | Beim Start ersetzt „Start“ das Briefing in der Geschichte (E-138). | P-13 |
 
 **Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.

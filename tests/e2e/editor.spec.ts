@@ -50,6 +50,12 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
   await expect(page.getByText('Zum Starten fehlt noch')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Starten' }).click();
+  // Briefing vor dem Start (E-103): Ablauf wie am Whiteboard, Bereitlegen zum Abhaken; „Anpassen“ zurück in den Editor.
+  await expect(page.getByRole('heading', { name: 'Ablauf' })).toBeVisible();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toBeVisible();
+  await page.getByRole('button', { name: 'Starten' }).click();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await expect(page.getByText('Gleich geht’s los')).toBeVisible();
   await page.clock.fastForward(12_000);
   await expect(page.getByText('Hauptteil · AMRAP')).toBeVisible();
@@ -73,4 +79,24 @@ test('Beispiel als Kopie bearbeiten und speichern landet unter „Eigene“', as
   // Auf „Start“ stehen gespeicherte eigene Workouts mit dabei.
   await page.goto('./#/start');
   await expect(page.getByRole('button', { name: 'KB Hinge & Push (Kopie) starten' })).toBeVisible();
+});
+
+test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpassen', async ({ page }) => {
+  await page.goto('./#/start');
+  await page.getByRole('button', { name: '21-15-9 & Swing-Finisher starten' }).click();
+  await expect(page.getByRole('heading', { name: '21-15-9 & Swing-Finisher' })).toBeVisible();
+  await expect(page.getByText('Hauptteil · For Time · Cap 15:00 · 21-15-9')).toBeVisible();
+  await expect(page.getByText('42-30-18', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Finisher ≈ \d+ min · ≈ \d+ Runden?$/)).toBeVisible();
+  const ready = page.getByRole('checkbox');
+  await expect(page.getByText('0 von')).toBeVisible();
+  await ready.first().click();
+  await expect(ready.first()).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('1 von')).toBeVisible();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('21-15-9 & Swing-Finisher (Kopie)');
+  // Bilanz je Muster und Bereich als Blatt.
+  await page.getByRole('button', { name: 'Bilanz ansehen' }).click();
+  await expect(page.getByRole('dialog', { name: 'Bilanz' })).toContainText('Hinge');
+  await expect(page.getByRole('dialog', { name: 'Bilanz' })).toContainText('Bereitlegen');
 });
