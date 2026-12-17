@@ -44,3 +44,21 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
   await page.getByRole('button', { name: 'Zur Übersicht' }).click();
   await expect(page.getByRole('heading', { name: 'Start' })).toBeVisible();
 });
+
+test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ page }) => {
+  await page.getByRole('button', { name: 'E3MOM Pull & Core starten' }).click();
+  await page.clock.fastForward(3_000);
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await expect(page.getByRole('heading', { name: 'Start' })).toBeVisible();
+  await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
+});
+
+test('zeigt bei Timern ohne Übungen die nächsten Schritte (E-124)', async ({ page }) => {
+  await page.getByRole('button', { name: 'Nur Timer: Tabata starten' }).click();
+  const steps = page.getByRole('list', { name: 'Nächste Schritte' });
+  await expect(steps).toContainText('Vorbereitung');
+  await expect(steps).toContainText('Work 1');
+  await page.clock.fastForward(11_000);
+  await expect(steps).toContainText('Rest');
+});

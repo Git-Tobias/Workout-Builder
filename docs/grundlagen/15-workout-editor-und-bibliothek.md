@@ -101,6 +101,28 @@ Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für R
 
 Jede Zeit-Übung (Plank 30 s, Wall Sit …) hat ein Feld **Vorbereitung** in Sekunden. Leer heißt: Standard aus den Einstellungen (3 s); 0 schaltet sie ab, höhere Werte geben mehr Zeit zum Einnehmen der Position.
 
+### Steigerung oder Senkung je Runde [E-125]
+
+Bei Modulen mit mehreren Runden (For Time mit Runden, EMOM/EXMOM, Intervalle, AMRAP) kann jede Übung je Runde **um X steigen oder sinken**: Wdh, Sekunden, Meter oder Kalorien (je nach erlaubter Messart der Übung) und bei Übungen mit Arbeitsgewicht auch **kg**. Beispiel: KB Swing 10 Wdh, je Runde +2 → 10, 12, 14 …; Goblet Squat 16 kg, je Runde +4 kg.
+
+- **Verhältnis zum Schema (E-102):** Ein Schema (21-15-9) gilt fürs ganze Modul, die Steigerung je Übung. Beides zusammen geht nicht in einem Eintrag; der Editor bietet je Eintrag „Schema · fest · steigend“ an. Ladder bleibt eine Vorlage, die ein steigendes Schema erzeugt.
+- **kg und echte Geräte:** Die Steigerung landet immer auf einem vorhandenen Gewicht der Ausstattung am Ort (E-035, E-101): KB 16 → 20 → 24, nicht 16 → 18. Gibt es das nächste Gewicht nicht, bleibt es stehen und der Editor zeigt den Hinweis (Bernstein, E-103).
+- **Bereich wandert mit:** Steigen die Wdh über eine Bereichsgrenze, wechselt der Bereich in der Bilanz (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)); bei Arbeitsgewichten zeigt der Editor den Hinweis aus E-103, wenn Wdh und Bereich auseinanderlaufen.
+- **AMRAP:** Die Rundenzahl ist vorher unbekannt; die Bilanz schätzt sie aus dem Tempo (E-099) und zeigt die Spanne.
+- **Untergrenze:** Senken endet bei 1 Wdh bzw. 5 s; nie 0 oder negativ.
+
+### Skizze wie am Whiteboard [E-125]
+
+Im Editor gibt es die Taste **„Skizze“**: das Workout so, wie es in der Box am Whiteboard steht, mit allen Variablen, Geräten, Lasten und Zeiten, auf einen Blick. Es ist dieselbe Ansicht wie das Briefing vor dem Start (E-103), nur ohne Start-Taste; so gibt es eine Darstellung statt zwei.
+
+### Bilanz im Editor [E-125]
+
+Der Editor zeigt immer: **erfüllte Muster** (gegen die Wochenziele, E-083), **Wdh je Muster und Bereich**, **geschätzte Dauer** (aus Formaten, Pausen und Tempo; bei For Time als Spanne) und Geräte-Bedarf. So lässt sich damit planen, bevor das Workout gespeichert ist.
+
+### Nur Timer, ohne Übungen [E-124]
+
+Ein Workout darf Module ohne Übungen haben, z. B. „Tabata 8 × 20/10“ oder „EMOM 10“. Der Timer zeigt dann statt der Übungen die nächsten Schritte mit Dauer (Vorbereitung 0:10 · Work 1 0:20 · Rest 0:10 …). In der Bibliothek lassen sich solche Timer genauso speichern, filtern („Nur Timer“) und starten.
+
 ### Dieselbe Übung mehrfach [E-102]
 
 Eine Übung darf **mehrfach im selben Modul und im selben Workout** stehen, jeder **Eintrag** mit eigener Dosis, eigenem Arbeitsgewicht, eigenem Gerät, eigener Variante und eigenem tragbarem Zusatz (z. B. KB Swing 24 kg Heavy und KB Swing 16 kg Light; Push-up mit und ohne Weste, [14](14-ausstattung.md#gewichtsarten-e-101)).

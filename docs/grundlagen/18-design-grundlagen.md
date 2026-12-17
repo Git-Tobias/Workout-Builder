@@ -174,6 +174,10 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 | **Fitts und Hick** | Trainingsaktionen groß und unten in Daumennähe; wenige Optionen je Schritt |
 | **Eigene Regeln** | Gestaltungsregeln oben: Schriftgrößen-Skala, Raster, Tasten, Seitenarten, Status-Farben, Standard ohne Bild |
 
+**Vor und nach jeder Änderung [E-124]:** Nicht nur neue Entwürfe, auch jede Änderung am gebauten Produkt wird vorher (passt der Plan zu den Grundlagen?) und nachher (Messung und Sichtprüfung) geprüft: Grundlagen und Prinzipien eingehalten, Abstände im Raster, Gleiches sieht gleich aus, alles wirkt als ein Produkt.
+
+**Mehrere Entwürfe zur Auswahl [E-124]:** Bringt ein Meilenstein oder eine Rückmeldung mehrere sichtbare Änderungen, zeigt Claude für die Gestaltungsfragen darin jeweils zwei bis drei Entwürfe nebeneinander, mit Empfehlung und Kritik; Tobi wählt. Eindeutige Korrekturen (Fehler, Abstände, Einheitlichkeit) werden direkt umgesetzt.
+
 **Ablauf je Runde:** (1) Messung per Skript über alle Bildschirme hell und dunkel: Kontrast jedes Texts, Größe runder Tasten, verwendete Schriftgrößen, Überlauf über den Bildschirmrand (`audit.js` im Projektordner `design/`). (2) Sichtprüfung jedes Bildschirms als Bild. (3) Befunde beheben, dann zeigen; was bewusst bleibt, wird begründet.
 
 ## Technik fürs Design

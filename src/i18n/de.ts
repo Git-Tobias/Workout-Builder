@@ -1,6 +1,7 @@
 import type { ResolvedDose } from '../core/timer/dose';
+import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Format, Module } from '../core/timer/model';
+import type { Format, Load, Module } from '../core/timer/model';
 
 // Alle Oberflächentexte zum Timer an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -13,6 +14,30 @@ export function doseLabel(d: ResolvedDose): string {
 }
 
 const min = (sec: number) => formatClock(sec * 1000, false);
+
+/** Last kurz: „24 kg“, mit Weste „+10 kg“, mit Band „−10 kg“ (E-124). */
+export function kgLabel(load: Load): string | undefined {
+  if (load.kg === undefined) return undefined;
+  const sign = load.kind === 'added' ? '+' : load.kind === 'assist' ? '−' : '';
+  return `${sign}${load.kg} kg`;
+}
+
+/** Name eines Schritts für Timer ohne Übungen (E-124), z. B. „Work“, „Rest“, „Runde 3“. */
+export function stepLabel(seg: Segment, m: Module | undefined): string {
+  if (seg.kind === 'prep') return 'Vorbereitung';
+  if (seg.kind === 'between') return 'Übergang';
+  if (seg.kind === 'rest') return m?.format.kind === 'rest' ? 'Pause' : 'Rest';
+  switch (m?.format.kind) {
+    case 'intervals':
+      return `Work ${seg.round}`;
+    case 'amrap':
+      return 'AMRAP';
+    case 'amrapUntilCap':
+      return 'AMRAP Restzeit';
+    default:
+      return `${T.round} ${seg.round}`;
+  }
+}
 
 export function formatLabel(f: Format): string {
   switch (f.kind) {
@@ -54,6 +79,10 @@ export const T = {
   back: 'Zur Übersicht',
   paused: 'Pausiert',
   capLeft: 'Cap noch',
+  total: 'Gesamt',
+  totalLeft: 'Gesamt noch',
+  self: 'selbst',
+  steps: 'Nächste Schritte',
   round: 'Runde',
   of: 'von',
   capped: 'Cap erreicht',

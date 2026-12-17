@@ -71,6 +71,12 @@
 html,
 body {
   margin: 0;
+  /* Wie eine App: kein Markieren von Text, kein Langdruck-Menü, kein Nachziehen beim Scrollen (E-124). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
@@ -85,6 +91,17 @@ button {
   background: none;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
 }
 
 button:focus-visible {

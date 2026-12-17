@@ -9,10 +9,12 @@ interface Props {
   workout: Workout;
   view: TimerView;
   onexit: () => void;
+  /** Ergebnis nicht behalten (E-124). Bis Meilenstein 3 wird noch nichts gespeichert, dann trennen sich die Wege. */
+  ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
 }
-let { workout, view, onexit, onundo }: Props = $props();
+let { workout, view, onexit, ondiscard, onundo }: Props = $props();
 
 // Die Anzeige steht hier still; der Link verschwindet, wenn das Zeitfenster abgelaufen ist.
 let undoOpen = $state(false);
@@ -51,17 +53,20 @@ const time = (ms: number) => formatClock(ms, false);
     {/each}
   </ul>
   <p class="hint">Ergebnis eintragen und bewerten kommt mit Meilenstein 3.</p>
-  <button class="pill solid" onclick={onexit}>{T.back}</button>
   {#if onundo && undoOpen}
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
+  <footer class="actions">
+    <button class="pill outline" onclick={ondiscard}>{T.discard}</button>
+    <button class="pill solid" onclick={onexit}>{T.back}</button>
+  </footer>
 </main>
 
 <style>
   .results {
     max-width: 560px;
     margin: 0 auto;
-    padding: 24px 20px 40px;
+    padding: 24px 20px calc(100px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -76,6 +81,20 @@ const time = (ms: number) => formatClock(ms, false);
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
+  }
+  /* Feste Aktionsleiste unten wie auf allen Unterseiten (Doku 18, Seitenarten). */
+  .actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
   }
   .undo {
     min-height: 48px;
