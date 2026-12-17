@@ -27,7 +27,7 @@ test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page
 
   // Zurück-Taste führt zur vorigen Seite (eine Adresse je Seite).
   await page.getByRole('button', { name: /Workouts · / }).click();
-  await expect(page.getByRole('button', { name: 'KB Hinge & Push starten' })).toBeVisible();
+  await expect(page.getByText('KB Hinge & Push', { exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/bibliothek\/uebungen$/);
   await page.goBack();
@@ -40,4 +40,21 @@ test('behält eigene Daten nach dem Neuladen (Datenbank)', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: /Übungen · \d+/ })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('KB Swing');
+});
+
+test('Workout-Bibliothek: Klassiker, Herkunft, Suche über Übungen (E-141)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await expect(page.getByRole('list', { name: 'Heroes' })).toContainText('Murph');
+  const sources = page.getByRole('group', { name: 'Herkunft' });
+  await sources.getByRole('button', { name: 'Heroes' }).click();
+  await expect(page.getByText(/^4 von \d+ Workouts$/)).toBeVisible();
+  await sources.getByRole('button', { name: 'Heroes' }).click();
+
+  await page.getByRole('searchbox', { name: 'Workout suchen' }).fill('thruster pullup');
+  const hits = page.getByRole('list', { name: 'Workout suchen' });
+  await expect(hits).toContainText('Fran');
+  await expect(hits).not.toContainText('Cindy');
+  await page.getByText('Fran', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fran', level: 1 })).toBeVisible();
+  await expect(page.getByText('noch nie gemacht')).toBeVisible();
 });

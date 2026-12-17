@@ -3,6 +3,7 @@ import { findExercise, similarExercises } from '../../src/core/library/match';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
 import { linkExercises } from '../../src/core/workout/edit';
+import { startWorkouts } from '../../src/core/workout/start-workouts';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 
 const exercises = START_EXERCISES;
@@ -111,5 +112,26 @@ describe('Text-Schnelleingabe (E-067)', () => {
       expect(back.name).toBe(w.name);
       expect(back.modules.map(strip)).toEqual(linked.modules.map(strip));
     }
+  });
+});
+
+describe('Startbestand der Workout-Bibliothek (E-118)', () => {
+  const all = startWorkouts(exercises, () => 'Gerät');
+  it('jede Vorlage liest sich vollständig: keine unbekannte Übung, mindestens ein Modul mit Übungen', () => {
+    for (const s of all) {
+      expect(s.unknown, s.workout.name).toEqual([]);
+      expect(
+        s.workout.modules.some((m) => m.entries.length > 0),
+        s.workout.name,
+      ).toBe(true);
+    }
+    expect(new Set(all.map((s) => s.workout.id)).size).toBe(all.length);
+  });
+  it('Stichproben: Fran, Murph mit Weste, Mary abwechselnd', () => {
+    const by = (n: string) => all.find((s) => s.workout.name === n)?.workout;
+    expect(by('Fran')?.modules[0]).toMatchObject({ format: { kind: 'forTime', rounds: 3 }, schema: [21, 15, 9] });
+    expect(by('Fran')?.modules[0]?.entries[0]?.load).toMatchObject({ kg: 42.5 });
+    expect(by('Murph')?.modules[0]?.entries.every((e) => e.load?.kind === 'added' && e.load.kg === 9)).toBe(true);
+    expect(by('Mary')?.modules[0]?.entries[1]).toMatchObject({ name: 'Pistol', sides: 'alternating', dose: { mode: 'fixed', value: 5 } });
   });
 });

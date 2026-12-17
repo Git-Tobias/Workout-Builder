@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
-/** Start-Seite → Briefing → Starten (E-103). */
+/** Start-Seite → Briefing → Starten (E-103). Eine Zeile der Liste öffnet das Briefing (E-141). */
 async function startWorkout(page: Page, name: string) {
-  await page.getByRole('button', { name: `${name} starten` }).click();
+  await page.getByText(name, { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ablauf' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
 }
@@ -51,8 +51,10 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
   await page.getByRole('button', { name: 'Workout beenden' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await expect(page.getByText('vorzeitig beendet')).toBeVisible();
-  await page.getByRole('button', { name: 'Zur Übersicht' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  // Im Verlauf (E-141): die Liste zeigt, wie oft und wann zuletzt.
+  await expect(page.getByRole('listitem').filter({ hasText: 'E3MOM Pull & Core' })).toContainText('1× · heute');
 });
 
 test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ page }) => {

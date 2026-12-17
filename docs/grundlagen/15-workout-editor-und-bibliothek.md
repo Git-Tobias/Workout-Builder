@@ -274,7 +274,11 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 
 **Duplizieren und Varianten:** Eine Vorlage kopieren und ändern (z. B. „mit 24 kg statt 32 kg“, „E2MOM statt E3MOM“). Die Kopie merkt sich, woher sie stammt [Annahme].
 
-**Startbestand:** Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks und Heroes ([Beispiel-Workouts](../referenzen/beispiel-workouts.md), E-036) kommen als Vorlagen in die Bibliothek, damit sie nicht leer startet [Annahme].
+**Startbestand [E-118, E-141]:** KB-Komplexe (Humane Burpee), The Girls (Cindy, Chelsea, Helen, Eva, Fran, Karen, Angie, Barbara, Annie, Mary, Jackie, Nancy) und Heroes (Murph, Nate, DT, JT) kommen mit der App, mit den öffentlichen Rx-Lasten ([Beispiel-Workouts](../referenzen/beispiel-workouts.md), E-036). Sie sind in der Text-Schreibweise geschrieben (E-140) und werden beim Start gelesen. Tobis eigene Workouts kommen nicht ins öffentliche Repo (E-007); er tippt sie als Text ein.
+
+**So sieht die Liste aus [E-141]:** Suche über Name, Modultitel und Übungen; Chips für die Herkunft (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) und für Muster (alle gewählten müssen vorkommen). Ohne Filter steht die Liste in Abschnitten. Jede Zeile: Name, „3× · vor 2 Tagen“, darunter Muster, Timer und geschätzte Dauer. Antippen öffnet das Briefing; dort geht es zu Starten oder Anpassen. Entwürfe öffnen den Editor.
+
+**Verlauf [E-141]:** „Speichern“ nach dem Workout legt die Durchführung mit Datum, Brutto-Zeit, Ergebnissen je Modul und einem Schnappschuss des Workouts ab; „Verwerfen“ nicht. Liste und Briefing zeigen, wie oft und wann zuletzt. Ergebnis-Eingabe, Bewertung und Bestwert folgen mit Meilenstein 3.
 
 ## Planen und Starten
 

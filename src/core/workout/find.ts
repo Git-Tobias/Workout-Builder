@@ -1,0 +1,67 @@
+// Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
+// Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
+import type { Exercise, PatternFamily } from '../library/exercise';
+import { norm } from '../library/filter';
+import type { Workout } from '../timer/model';
+import { workoutFamilies, workoutSec } from './balance';
+import { linkExercises } from './edit';
+import { START_GROUPS } from './start-workouts';
+
+/** Herkunft, zugleich die Abschnitte der Liste in dieser Reihenfolge. */
+export const WORKOUT_SOURCES = ['own', 'sample', ...START_GROUPS] as const;
+export type WorkoutSource = (typeof WORKOUT_SOURCES)[number];
+
+/** Ein Workout mit seiner Herkunft, so wie die Liste es bekommt. */
+export interface SourcedWorkout {
+  readonly workout: Workout;
+  readonly source: WorkoutSource;
+}
+
+export interface LibraryWorkout {
+  readonly workout: Workout;
+  readonly source: WorkoutSource;
+  readonly sec: number;
+  /** Muster nach Menge sortiert, das häufigste zuerst. */
+  readonly families: readonly PatternFamily[];
+  /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
+  readonly words: readonly string[];
+}
+
+export interface WorkoutFilter {
+  readonly query: string;
+  /** Nur eine Herkunft; fehlt = alle. */
+  readonly source?: WorkoutSource | undefined;
+  /** ALLE gewählten Muster müssen vorkommen (z. B. Hinge + Push, E-058); leer = alle. */
+  readonly families: readonly PatternFamily[];
+}
+
+export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', families: [] };
+
+/** Dauer und Muster wie im Briefing, mit dem Tempo aus den Steckbriefen; einmal je Liste gerechnet. */
+export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[]): LibraryWorkout[] {
+  const lib = new Map(exercises.map((e) => [e.id, e]));
+  return list.map(({ workout, source }) => {
+    const linked = linkExercises(workout, exercises);
+    const names = [workout.name, ...workout.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)])];
+    return {
+      workout,
+      source,
+      sec: workoutSec(linked, lib),
+      families: workoutFamilies(linked, lib),
+      words: names.map(norm).filter(Boolean),
+    };
+  });
+}
+
+/** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“. */
+export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
+  if (f.source && w.source !== f.source) return false;
+  if (!f.families.every((x) => w.families.includes(x))) return false;
+  const parts = f.query.split(/\s+/).map(norm).filter(Boolean);
+  return parts.every((p) => w.words.some((word) => word.includes(p)));
+}
+
+/** Reihenfolge bleibt (eigene zuerst, dann Beispiele und Startbestand), damit die Liste nicht springt. */
+export function filterWorkouts(all: readonly LibraryWorkout[], f: WorkoutFilter): LibraryWorkout[] {
+  return all.filter((w) => matchesWorkout(w, f));
+}

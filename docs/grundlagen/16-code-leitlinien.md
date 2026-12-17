@@ -203,7 +203,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Workout (gespeichert) | `Workout` |
 | Modul | `Module` |
 | Übungseintrag im Modul | `Entry` |
-| Durchführung | `Session` |
+| Durchführung im Verlauf · laufender Stand des Timers | `HistoryEntry` · `Session` |
 | Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
 | Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
 | Muster (Haupt/Neben) | `Pattern` (`primary`/`secondary`) |
@@ -212,6 +212,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Körpergewicht | `Bodyweight` |
 | Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
 | Briefing (= Skizze) | `BriefingPage` |
+| Workout-Bibliothek · Herkunft · Startbestand | `LibraryWorkout` · `WorkoutSource` · `startWorkouts` |
 | Filterprofil | `FilterProfile` |
 | Wertung | `Scoring` |
 | Bewertung | `Rating` |

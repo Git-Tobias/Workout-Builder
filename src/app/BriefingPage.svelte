@@ -1,10 +1,12 @@
 <script lang="ts">
+import { todayIso } from '../adapters/clock';
 import type { Module, Workout } from '../core/timer/model';
-import { balance, estimatedRounds, moduleSecAt, needs, workoutSec } from '../core/workout/balance';
+import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { linkExercises, problems } from '../core/workout/edit';
-import { BR, boardDose, ED, EX, FAMILY_LABEL, formatLabel, kgLabel, minutes } from '../i18n/de';
+import { BR, boardDose, ED, EX, FAMILY_LABEL, formatLabel, kgLabel, minutes, WL } from '../i18n/de';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
+import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -25,8 +27,9 @@ const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 // Beispiele kennen ihre Übungen nur beim Namen; verknüpft rechnen Dauer und Muster mit dem Tempo aus dem Steckbrief.
 const linked = $derived(w && linkExercises(w, library.exercises));
 const total = $derived(linked ? workoutSec(linked, lib) : 0);
-const families = $derived(linked ? balance(linked, lib).slice(0, 4) : []);
+const families = $derived(linked ? workoutFamilies(linked, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w) : []);
+const usage = $derived(historyLog.usage.get(id));
 let done = $state(new Set<number>());
 let error = $state('');
 
@@ -48,7 +51,8 @@ async function adjust() {
   }
   try {
     const c = await own.create(linkExercises(w, library.exercises), ED.copyName(w.name));
-    router.go(editRoute(c.id));
+    // Die Kopie ersetzt das Briefing des Originals: Speichern führt zurück zur Liste, nicht zum Original.
+    router.replace(editRoute(c.id));
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
@@ -96,8 +100,9 @@ function timing(i: number): string | undefined {
       <h1 class="name">{w.name || ED.untitled}</h1>
       <p class="meta">
         <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{equipment.active?.name ?? ED.noPlace}</button>
-        <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f.family])].join(' · ')}</span>
+        <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
+      <p class="usage">{usage ? WL.usageLong(usage, todayIso()) : WL.never}</p>
     </div>
 
     <section class="card">
@@ -161,6 +166,11 @@ function timing(i: number): string | undefined {
     flex-wrap: wrap;
     gap: 8px;
     margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .usage {
+    margin: 6px 0 0;
     font-size: 13px;
     color: var(--ink2);
   }

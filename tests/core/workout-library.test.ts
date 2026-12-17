@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import type { TimerView } from '../../src/core/timer/engine';
+import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
+import { daysBetween, parseHistoryEntry, recordOf, usageByWorkout } from '../../src/core/workout/history';
+import { parseWorkout } from '../../src/core/workout/schema';
+import { startWorkouts } from '../../src/core/workout/start-workouts';
+
+const stock = startWorkouts(START_EXERCISES, () => 'Gerät');
+const all = describeWorkouts(
+  [
+    ...SAMPLE_WORKOUTS.map((workout) => ({ workout, source: 'sample' as const })),
+    ...stock.map((s) => ({ workout: s.workout, source: s.group })),
+  ],
+  START_EXERCISES,
+);
+const names = (f: Partial<typeof NO_WORKOUT_FILTER>) => filterWorkouts(all, { ...NO_WORKOUT_FILTER, ...f }).map((w) => w.workout.name);
+
+describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
+  it('Startbestand besteht die Prüfung, mit der Kopien gespeichert werden', () => {
+    for (const s of stock) expect(parseWorkout(s.workout).ok, s.workout.name).toBe(true);
+  });
+  it('ohne Filter alles in der gegebenen Reihenfolge', () => {
+    expect(names({})).toEqual(all.map((w) => w.workout.name));
+  });
+  it('Suche findet Name und Übung, jedes Wort muss passen, Schreibweise egal', () => {
+    expect(names({ query: 'fran' })).toEqual(['Fran']);
+    expect(names({ query: 'thruster pullup' })).toEqual(expect.arrayContaining(['Fran', 'Jackie']));
+    expect(names({ query: 'thruster pullup' })).not.toContain('Cindy');
+    expect(names({ query: 'zzz' })).toEqual([]);
+  });
+  it('Herkunft und Muster: alle gewählten Muster müssen vorkommen', () => {
+    expect(names({ source: 'heroes' })).toEqual(['Murph', 'Nate', 'DT', 'JT']);
+    const pullSquat = names({ families: ['pull', 'squat'] });
+    expect(pullSquat).toContain('Cindy');
+    expect(pullSquat).not.toContain('Annie');
+  });
+  it('Muster auch aus Zeit- und Strecken-Übungen (B-025): Murph hat Gait, Planks sind Core', () => {
+    expect(all.find((w) => w.workout.name === 'Murph')?.families).toContain('gait');
+    expect(all.find((w) => w.workout.name === 'E2MOM Core auf Zeit')?.families).toEqual(['core']);
+    expect(names({ families: ['gait'] })).toEqual(expect.arrayContaining(['Helen', 'Murph', 'Nancy']));
+  });
+  it('Dauer und Muster sind geschätzt, Cindy dauert 20 min', () => {
+    const cindy = all.find((w) => w.workout.name === 'Cindy');
+    expect(Math.round((cindy?.sec ?? 0) / 60)).toBe(20);
+    expect(cindy?.families).toEqual(expect.arrayContaining(['pull', 'push', 'squat']));
+  });
+});
+
+describe('Verlauf (E-141)', () => {
+  const w = all[0]?.workout ?? { id: 'w', name: 'W', modules: [] };
+  const result = { moduleIndex: 0, startMs: 0, endMs: 600_000, splitsMs: [], rounds: 0, capped: false, skipped: false };
+  const view = { status: 'done', workoutMs: 610_000, results: [result] } as unknown as TimerView;
+
+  it('nur ein beendetes Workout mit Ergebnis wird behalten, und der Eintrag besteht die Prüfung', () => {
+    const r = recordOf(w, view, 'r1', 1_000, '2026-12-17');
+    expect(r).toMatchObject({ workoutId: w.id, grossMs: 610_000, date: '2026-12-17', v: 1 });
+    expect(parseHistoryEntry(r).ok).toBe(true);
+    expect(recordOf(w, { ...view, results: [] } as TimerView, 'r2', 1, '2026-12-17')).toBeUndefined();
+    expect(recordOf(w, { ...view, status: 'running' } as TimerView, 'r3', 1, '2026-12-17')).toBeUndefined();
+  });
+  it('ungültige Einträge fallen durch', () => {
+    const r = recordOf(w, view, 'r1', 1_000, '2026-12-17');
+    expect(parseHistoryEntry({ ...r, date: '17.12.2026' }).ok).toBe(false);
+    expect(parseHistoryEntry({ ...r, grossMs: -1 }).ok).toBe(false);
+  });
+  it('wie oft und wann zuletzt, je Workout', () => {
+    const base = { id: 'x', workoutId: 'x', date: '', endedAt: 0, grossMs: 0, results: [], workout: w, v: 1 as const };
+    const rec = (id: string, date: string) => ({ ...base, id, date, workoutId: id.slice(0, 1) });
+    const u = usageByWorkout([rec('a1', '2026-12-10'), rec('a2', '2026-12-15'), rec('a3', '2026-12-01'), rec('b1', '2026-11-30')]);
+    expect(u.get('a')).toEqual({ count: 3, last: '2026-12-15' });
+    expect(u.get('b')).toEqual({ count: 1, last: '2026-11-30' });
+  });
+  it('Tage zwischen zwei Daten, über Monats- und Jahreswechsel und die Zeitumstellung', () => {
+    expect(daysBetween('2026-12-15', '2026-12-17')).toBe(2);
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1);
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+  });
+});

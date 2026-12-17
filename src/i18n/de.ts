@@ -8,6 +8,8 @@ import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, Transition } from '../core/timer/model';
 import type { Need } from '../core/workout/balance';
 import type { FormatKind } from '../core/workout/edit';
+import type { WorkoutSource } from '../core/workout/find';
+import { daysBetween, type Usage } from '../core/workout/history';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -106,7 +108,8 @@ export const T = {
   endModule: 'Modul beenden',
   finish: 'Workout beenden',
   done: 'Geschafft',
-  back: 'Zur Übersicht',
+  keep: 'Speichern',
+  keptHint: 'Speichern legt das Workout in den Verlauf. Ergebnis eintragen und bewerten kommt mit Meilenstein 3.',
   paused: 'Pausiert',
   capLeft: 'Cap noch',
   total: 'Gesamt',
@@ -197,6 +200,32 @@ export const LIB = {
   loadError: 'Die Bibliothek ließ sich nicht laden.',
   patterns: 'Muster',
 } as const;
+
+/** Workout-Bibliothek (E-141). */
+export const WL = {
+  search: 'Workout suchen',
+  sources: 'Herkunft',
+  source: { own: 'Eigene', sample: 'Beispiele', kb: 'KB-Komplexe', girls: 'The Girls', heroes: 'Heroes' } satisfies Record<
+    WorkoutSource,
+    string
+  >,
+  count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
+  none: 'Kein Workout passt. Filter lockern oder anders suchen.',
+  never: 'noch nie gemacht',
+  /** „3× · vor 2 Tagen“ in der Liste. */
+  usage: (u: Usage, today: string) => `${num(u.count)}× · ${ago(u.last, today)}`,
+  /** „3× gemacht, zuletzt gestern“ im Briefing. */
+  usageLong: (u: Usage, today: string) => `${num(u.count)}× gemacht, zuletzt ${ago(u.last, today)}`,
+  saveError: 'Das Workout ließ sich nicht im Verlauf speichern:',
+} as const;
+
+/** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum. */
+export function ago(iso: string, today: string): string {
+  const d = daysBetween(iso, today);
+  if (d <= 0) return 'heute';
+  if (d === 1) return 'gestern';
+  return d <= 30 ? `vor ${num(d)} Tagen` : `am ${shortDate(iso)}`;
+}
 
 export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
@@ -559,11 +588,7 @@ export const ED = {
     schemaWithoutSchema: 'ein Schema im Modul, weil eine Übung dem Schema folgt',
   },
   newWorkout: 'Neues Workout',
-  edit: 'Bearbeiten',
-  editCopy: 'Kopie bearbeiten',
   copyName: (n: string) => `${n} (Kopie)`.slice(0, 80),
-  own: 'Eigene',
-  examples: 'Beispiele',
   draft: 'Entwurf',
   removeWorkout: 'Workout löschen',
   removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen?`,

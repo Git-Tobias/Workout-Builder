@@ -4,6 +4,7 @@ import { type ExerciseFilter, filterExercises } from '../core/library/filter';
 import { exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { router } from './router.svelte';
+import SearchField from './ui/SearchField.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
@@ -43,12 +44,7 @@ function families(e: Exercise): string {
 }
 </script>
 
-<label class="search">
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-    ><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="m16 16 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg
-  >
-  <input type="search" placeholder={LIB.search} aria-label={LIB.search} value={filter.query} oninput={(e) => (filter = { ...filter, query: e.currentTarget.value })} enterkeyhint="search" />
-</label>
+<SearchField value={filter.query} label={LIB.search} oninput={(query) => (filter = { ...filter, query })} />
 
 <div class="chips" role="group" aria-label={LIB.patterns}>
   <button class="chip" aria-pressed={filter.mine} onclick={() => (filter = { ...filter, mine: !filter.mine })}>{LIB.mine}</button>
@@ -94,30 +90,6 @@ function families(e: Exercise): string {
 {/if}
 
 <style>
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: var(--surf);
-    border: 1.5px solid var(--line2);
-    color: var(--ink2);
-  }
-  .search:focus-within {
-    border-color: var(--acc-ink);
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: none;
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-  }
   .chips {
     display: flex;
     gap: 8px;

@@ -7,16 +7,17 @@ import { clearSession, loadSession } from '../adapters/session-store';
 import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
-import { SAMPLE_WORKOUTS } from '../core/timer/samples';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
 import { NAV, SOON, shortTitle } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
+import { CATALOG, CATALOG_WORKOUTS } from './catalog';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
 import { equipment } from './equipment.svelte';
 import GearPage from './GearPage.svelte';
+import { historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
 import PlacePage from './PlacePage.svelte';
@@ -36,6 +37,7 @@ const db = new WorkoutDb();
 library.init(db);
 equipment.init(db);
 own.init(db);
+historyLog.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
@@ -47,7 +49,7 @@ function prepare(w: Workout): Workout {
   const titled = { ...plain, modules: plain.modules.map((m) => (m.title ? m : { ...m, title: shortTitle(m.format) })) };
   return splitSides(withHoldPrep(titled, SETTINGS.holdPrepSec));
 }
-const workouts = SAMPLE_WORKOUTS;
+const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
 const savedWorkout = saved && (saved.workout ?? (savedSample && prepare(savedSample)));
 // Nur anbieten, was es noch gibt und was noch läuft.
@@ -90,7 +92,8 @@ function discard() {
   resumable = undefined;
 }
 
-function exit() {
+function exit(keep: boolean) {
+  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now());
   ctl?.destroy();
   ctl = undefined;
   clearSession();
@@ -111,11 +114,11 @@ onDestroy(() => ctl?.destroy());
   {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
     {#key route.id}<EditorPage id={route.id} onstart={brief} />{/key}
   {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
-    <LibraryPage view={route.view} {workouts} onstart={brief} />
+    <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
   {:else if route.tab === 'start' && route.view === 'briefing'}
     {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
   {:else if route.tab === 'start'}
-    <StartPage {workouts} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
+    <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender'}
     <SoonPage title={NAV.calendar} text={SOON.calendar} />
   {:else if route.tab === 'profil' && route.view === 'orte'}

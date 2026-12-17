@@ -72,19 +72,20 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
 
 test('Beispiel als Kopie bearbeiten und speichern landet unter „Eigene“', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
-  await page.getByRole('button', { name: 'KB Hinge & Push als Kopie bearbeiten' }).click();
+  await page.getByText('KB Hinge & Push', { exact: true }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('KB Hinge & Push (Kopie)');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Eigene' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'KB Hinge & Push (Kopie) starten' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Eigene' })).toContainText('KB Hinge & Push (Kopie)');
   // Auf „Start“ stehen gespeicherte eigene Workouts mit dabei.
   await page.goto('./#/start');
-  await expect(page.getByRole('button', { name: 'KB Hinge & Push (Kopie) starten' })).toBeVisible();
+  await expect(page.getByText('KB Hinge & Push (Kopie)', { exact: true })).toBeVisible();
 });
 
 test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpassen', async ({ page }, info) => {
   await page.goto('./#/start');
-  await page.getByRole('button', { name: '21-15-9 & Swing-Finisher starten' }).click();
+  await page.getByText('21-15-9 & Swing-Finisher', { exact: true }).click();
   await expect(page.getByRole('heading', { name: '21-15-9 & Swing-Finisher' })).toBeVisible();
   await expect(page.getByText('Hauptteil · For Time · Cap 15:00 · 21-15-9')).toBeVisible();
   await expect(page.getByText('42-30-18', { exact: true })).toBeVisible();
