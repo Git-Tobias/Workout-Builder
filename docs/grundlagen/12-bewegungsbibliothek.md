@@ -73,7 +73,7 @@ Beispiel durchgehend: **KB Swing**.
 
 ### E. Referenzwerte und Arbeitsgewichte
 
-- **Vier Arbeitsgewichte** Heavy 3–6, Moderate 7–12, Light 13–19, Volume 20+ Wdh (E-074) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070-e-071) [E-070, E-071].
+- **Vier Arbeitsgewichte** Heavy 1–6, Moderate 7–12, Light 13–19, Volume 20+ Wdh (E-074, E-126) für jede Übung mit Gewicht, mit Verlauf; siehe [Arbeitsgewichte](#arbeitsgewichte-je-übung-e-070-e-071) [E-070, E-071].
 - **Varianten Scaled / Rx / Rx+** je Übung, siehe [15](15-workout-editor-und-bibliothek.md#varianten-scaled--rx--rx-e-066) [E-066].
 
 Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere je Übung. Beispiel: Max-Wdh unbroken @ 24 kg, 32 kg.
@@ -114,7 +114,7 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 **Festgelegt:**
 - Das **1RM** lässt sich für jede Übung **selbst eingeben**, wann immer man möchte.
-- Nach **jedem Workout**, in dem eine Übung mit Gewicht vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (3–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage sind 1RM-Rechner.
+- Nach **jedem Workout**, in dem eine Übung mit Gewicht vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (1–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage ist die Nuzzo-Tabelle mit Wdh und RIR (E-076); bei Sätzen mit 1–2 Wdh zählt die Ist-RPE, denn ein Single mit Reserve ist kein 1RM (E-126, von Claude festgelegt).
 - Ist das e1RM höher als der gespeicherte Wert, erscheint ein **Hinweis**, über den man den neuen Wert **annehmen** kann (oder ablehnen). Nichts ändert sich automatisch.
 
 **Ausgestaltung [Annahme]:**
@@ -135,7 +135,7 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 | Bereich [E-074] | Wdh je Satz bzw. Runde | Beispiel KB Swing (Russian) | Startwert aus 1RM [Annahme] |
 |---|---|---|---|
-| **Heavy** | 3–6 | Laststufe hoch | ≈ 5RM mit etwas Reserve |
+| **Heavy** | 1–6 [E-126] | Laststufe hoch | ≈ 5RM mit etwas Reserve |
 | **Moderate** | 7–12 | Laststufe mittel | ≈ 10RM mit Reserve |
 | **Light** | 13–19 | Laststufe leicht | ≈ 15RM mit Reserve |
 | **Volume** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
