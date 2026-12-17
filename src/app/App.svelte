@@ -7,10 +7,20 @@ import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { SAMPLE_WORKOUTS } from '../core/timer/samples';
-import Home from './Home.svelte';
+import { NAV, SOON } from '../i18n/de';
+import BottomNav from './BottomNav.svelte';
+import LibraryPage from './LibraryPage.svelte';
+import { library } from './library.svelte';
+import { router } from './router.svelte';
+import SoonPage from './SoonPage.svelte';
+import StartPage from './StartPage.svelte';
 import { SETTINGS } from './settings';
 import Timer from './Timer.svelte';
+import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
+
+library.init();
+const route = $derived(router.route);
 
 const saved = loadSession();
 // Standards aus den Einstellungen gelten überall, wo das Workout nichts Eigenes vorgibt.
@@ -62,5 +72,16 @@ onDestroy(() => ctl?.destroy());
 {#if ctl}
   <Timer {ctl} onexit={exit} />
 {:else}
-  <Home {workouts} {resumable} onstart={start} onresume={resume} ondiscard={discard} />
+  {#if route.tab === 'heute'}
+    <TodayPage {resumable} onresume={resume} ondiscard={discard} />
+  {:else if route.tab === 'bibliothek'}
+    <LibraryPage view={route.view} {workouts} onstart={start} />
+  {:else if route.tab === 'start'}
+    <StartPage {workouts} {resumable} onstart={start} onresume={resume} ondiscard={discard} />
+  {:else if route.tab === 'kalender'}
+    <SoonPage title={NAV.calendar} text={SOON.calendar} />
+  {:else}
+    <SoonPage title={NAV.profile} text={SOON.profile} />
+  {/if}
+  <BottomNav />
 {/if}

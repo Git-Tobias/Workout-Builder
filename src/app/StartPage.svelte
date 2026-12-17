@@ -1,0 +1,22 @@
+<script lang="ts">
+import type { Workout } from '../core/timer/model';
+import { NAV } from '../i18n/de';
+import ResumeCard from './ResumeCard.svelte';
+import WorkoutList from './WorkoutList.svelte';
+
+interface Props {
+  workouts: readonly Workout[];
+  resumable: Workout | undefined;
+  onstart: (w: Workout) => void;
+  onresume: () => void;
+  ondiscard: () => void;
+}
+let { workouts, resumable, onstart, onresume, ondiscard }: Props = $props();
+</script>
+
+<main class="page">
+  <h1 class="page-title">{NAV.start}</h1>
+  <p class="page-sub">Beispiel-Workouts, bis Editor und Workout-Bibliothek kommen.</p>
+  {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
+  <WorkoutList {workouts} {onstart} />
+</main>

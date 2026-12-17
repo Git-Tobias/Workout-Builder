@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto('./');
+  await page.goto('./#/start');
 });
 
 test('führt 21-15-9 mit Schema-Leiste und Restzeit-AMRAP', async ({ page }) => {
@@ -45,7 +45,7 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await expect(page.getByText('vorzeitig beendet')).toBeVisible();
   await page.getByRole('button', { name: 'Zur Übersicht' }).click();
-  await expect(page.getByRole('heading', { name: 'Start' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
 });
 
 test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ page }) => {
@@ -53,7 +53,7 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
   await page.clock.fastForward(3_000);
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('button', { name: 'Workout beenden' }).click();
-  await expect(page.getByRole('heading', { name: 'Start' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
   await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
 });
 

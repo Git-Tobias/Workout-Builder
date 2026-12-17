@@ -1,0 +1,92 @@
+// Übungs-Steckbrief (Doku 12, E-047, E-048). Meilenstein 2.1: nur die Pflichtfelder aus dem MVP (Doku 17).
+import * as z from 'zod/mini';
+import type { Measure, SideFlow } from '../timer/model';
+
+/** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
+export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
+export type Pattern = (typeof PATTERNS)[number];
+
+/** Muster ohne Richtung, für Filter und Listen (Regler „vereinheitlicht“, Doku 13). */
+export const PATTERN_FAMILIES = ['squat', 'lunge', 'hinge', 'push', 'pull', 'core', 'carry', 'gait', 'jump'] as const;
+export type PatternFamily = (typeof PATTERN_FAMILIES)[number];
+
+export function familyOf(p: Pattern): PatternFamily {
+  if (p === 'pushH' || p === 'pushV') return 'push';
+  if (p === 'pullH' || p === 'pullV') return 'pull';
+  return p;
+}
+
+/** Geräte als feste Schlüssel; die Namen stehen in i18n/de.ts. Ausstattung je Ort folgt in M2.3 (Doku 14). */
+export const EQUIPMENT = [
+  'kettlebell',
+  'dumbbell',
+  'barbell',
+  'pullupBar',
+  'rings',
+  'jumpRope',
+  'box',
+  'wallBall',
+  'medBall',
+  'sandbag',
+  'climbingRope',
+  'ghd',
+  'parallettes',
+  'rower',
+  'airbike',
+  'skiErg',
+  'bikeErg',
+] as const;
+export type Equipment = (typeof EQUIPMENT)[number];
+
+export const MEASURES = ['reps', 'seconds', 'calories', 'meters'] as const satisfies readonly Measure[];
+export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
+
+/** Standard-Faktor für Nebenmuster, wenn die Übung keinen eigenen hat (Doku 13, wie im ATP). */
+export const DEFAULT_SECONDARY_FACTOR = 0.5;
+
+const pattern = z.enum(PATTERNS);
+
+/** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
+export const ExerciseSchema = z.object({
+  /** Feste Kennung; Standardübungen haben lesbare Kennungen („kb-swing“), eigene zufällige (M2.2). */
+  id: z.string().check(z.minLength(1)),
+  /** Englischer Name wie in Liftosaur (E-023). */
+  name: z.string().check(z.minLength(1), z.maxLength(80)),
+  aliases: z.optional(z.array(z.string())),
+  /** Hauptmuster; fehlt nur bei Ergometern (E-027). */
+  primary: z.optional(pattern),
+  /** Nebenmuster mit Faktor (E-025). */
+  secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
+  /** Erlaubte Messarten, die erste ist der Standard (E-125). */
+  measures: z.array(z.enum(MEASURES)).check(z.minLength(1)),
+  equipment: z.optional(z.enum(EQUIPMENT)),
+  /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
+  equipmentCount: z.number().check(z.int(), z.gte(1), z.lte(4)),
+  /** Schalter „Mit Arbeitsgewichten“ (E-125). */
+  withWeights: z.boolean(),
+  unilateral: z.boolean(),
+  /** Standard-Seitenablauf einseitiger Übungen (E-127). */
+  sides: z.optional(z.enum(SIDE_FLOWS)),
+  /** Tempo in Wdh (bzw. Cal oder m) je 10 s, Standardwert ohne Bereich (E-099, E-100). */
+  tempo: z.number().check(z.gt(0)),
+  /** Dauerhafter Hinweis, im Workout klein bei der Übung (E-049). */
+  cue: z.optional(z.string().check(z.maxLength(140))),
+  /** In „Meine Übungen“ (E-058). */
+  mine: z.boolean(),
+  source: z.enum(['standard', 'own']),
+  /** Schema-Version des gespeicherten Objekts (Doku 16, Regeln fürs Modell). */
+  v: z.literal(1),
+});
+
+export type Exercise = z.infer<typeof ExerciseSchema>;
+
+/** Alle Muster einer Übung, Hauptmuster zuerst. */
+export function patternsOf(e: Exercise): Pattern[] {
+  return [...(e.primary ? [e.primary] : []), ...e.secondary.map((s) => s.pattern)];
+}
+
+/** Liest unbekannte Daten als Übung; Ungültiges wird gemeldet statt still übernommen. */
+export function parseExercise(x: unknown): { ok: true; value: Exercise } | { ok: false; error: string } {
+  const r = ExerciseSchema.safeParse(x);
+  return r.success ? { ok: true, value: r.data } : { ok: false, error: z.prettifyError(r.error) };
+}

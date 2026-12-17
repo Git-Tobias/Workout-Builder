@@ -132,3 +132,46 @@ button:focus-visible {
   border-radius: 24px;
   padding: 16px;
 }
+
+/* Seiten mit Navigation unten: breite Schrift nur im Seitentitel der Tabs (E-094). */
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 20px calc(112px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.page-title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.3px;
+}
+.page-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink2);
+}
+/* Auswahl-Chips: sichtbar 32 px, Tippfläche 48 px (E-097). */
+.chip {
+  position: relative;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--acc);
+  color: var(--on-acc);
+}
