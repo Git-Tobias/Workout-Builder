@@ -382,9 +382,52 @@ describe('Runde zurücknehmen (E-123)', () => {
     expect(back.status).toBe('running');
   });
 
+  it('bietet es nach dem Ende nur an, wenn der Tipp das Workout beendet hat', () => {
+    const k = sample('sample-kb-hinge-push');
+    const amrapEnd = 8 * 30 * S - 10 * S + 60 * S + 20 * MIN;
+    const v = run(
+      k,
+      [start, { type: 'round', at: at(amrapEnd - 20 * S) }, { type: 'finish', at: at(amrapEnd - 10 * S) }],
+      at(amrapEnd - 5 * S),
+    );
+    expect(v.status).toBe('done');
+    expect(v.undoRef).toBeUndefined();
+  });
+
   it('macht im EMOM die Pause des Fensters wieder zur Arbeit', () => {
     const e = sample('sample-e3mom-pull-core');
     const v = run(e, [start, { type: 'round', at: at(MIN) }, { type: 'undo', at: at(MIN + S), ref: at(MIN) }], at(MIN + 2 * S));
     expect(v.phase).toBe('work');
+  });
+});
+
+describe('Vorbereitung nach Überspringen (E-123)', () => {
+  it('gibt der ersten Zeit-Übung ihre Vorbereitung, wenn kein 3-2-1 lief', () => {
+    const hold = { id: 'h', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 30 }, prepSec: 3 } as const;
+    const w: Workout = {
+      id: 'w',
+      name: 'W',
+      modules: [
+        { id: 'a', role: 'r', title: 'A', format: { kind: 'amrap', durationSec: 300 }, entries: [], transition: { kind: 'direct' } },
+        {
+          id: 'b',
+          role: 'r',
+          title: 'B',
+          format: { kind: 'everyX', intervalSec: 60, rounds: 2 },
+          entries: [hold],
+          transition: { kind: 'direct' },
+        },
+      ],
+    };
+    const v = run(
+      w,
+      [
+        { type: 'start', at: at(0) },
+        { type: 'skip', at: at(10 * S) },
+      ],
+      at(11 * S),
+    );
+    expect(v.hold).toMatchObject({ prepMs: 3 * S });
+    expect(run(w, [{ type: 'start', at: at(0) }], at(301 * S)).hold).toMatchObject({ prepMs: 0 });
   });
 });

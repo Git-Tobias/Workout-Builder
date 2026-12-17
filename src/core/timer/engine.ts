@@ -208,9 +208,6 @@ function sequenceAt(m: Module, round: number, elapsed: number, skipFirstPrep: bo
   return { index: 0, startMs: 0, prepMs: 0, durationMs: 0, cycles, finished };
 }
 
-/** Begann der Abschnitt von selbst nach einem Countdown (3-2-1)? Dann braucht die erste Übung keine Vorbereitung. */
-const startsAfterCountdown = (plan: readonly Segment[], index: number) => index > 0 && plan[index - 1]?.durationMs !== undefined;
-
 /** Index des Moduls, dessen Uhr ein Restzeit-AMRAP teilt (das For-Time-Modul davor mit Cap). */
 export function capOwner(workout: Workout, moduleIndex: number): number | undefined {
   const m = workout.modules[moduleIndex];
@@ -245,6 +242,10 @@ interface Cursor {
   windowDone: boolean;
   /** Letzte wirksam getippte Runde: Zeitpunkt, Abschnitt und ob sie nur ein EMOM-Fenster beendet hat. */
   lastRound?: { at: number; index: number; windowOnly: boolean };
+  /** Runde, deren Tipp das Workout beendet hat (nur dann bietet die Ergebnis-Seite das Zurücknehmen an). */
+  doneByRound?: number;
+  /** Begann der Abschnitt von selbst nach einem hörbaren 3-2-1? Dann braucht die erste Übung keine Vorbereitung. */
+  afterCountdown: boolean;
 }
 
 /** Berechnet den Zustand zum Zeitpunkt `now` aus dem Protokoll. */
@@ -259,6 +260,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     focus: 0,
     focusAt: 0,
     windowDone: false,
+    afterCountdown: false,
   };
   let status: Status = 'idle';
   let activeBase = 0;
@@ -276,7 +278,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     const seg = plan[c.index];
     const cycling = m?.format.kind === 'amrap' || m?.format.kind === 'amrapUntilCap';
     if (m && cycling && seg?.kind === 'work' && seg.moduleIndex === moduleIndex && isTimeDriven(m)) {
-      c.rounds.set(moduleIndex, sequenceAt(m, seg.round, at - c.segStart, startsAfterCountdown(plan, c.index)).cycles);
+      c.rounds.set(moduleIndex, sequenceAt(m, seg.round, at - c.segStart, c.afterCountdown).cycles);
     }
   };
 
@@ -297,6 +299,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     c.focus = 0;
     c.focusAt = at;
     c.windowDone = false;
+    c.afterCountdown = false;
     if (inModule(seg) && !c.moduleStart.has(seg.moduleIndex)) c.moduleStart.set(seg.moduleIndex, at);
   };
 
@@ -317,7 +320,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     else if (m?.format.kind === 'amrapUntilCap') fixed = cap ?? c.segStart;
     // For Time nur über Zeit: die Runde endet, wenn die letzte Übung durch ist.
     else if (m?.format.kind === 'forTime' && seg.kind === 'work' && isTimeDriven(m))
-      fixed = c.segStart + sequenceTotal(m, seg.round, startsAfterCountdown(plan, c.index));
+      fixed = c.segStart + sequenceTotal(m, seg.round, c.afterCountdown);
     if (cap !== undefined && (fixed === undefined || cap <= fixed)) return { at: Math.max(cap, c.segStart), byCap: true };
     return fixed === undefined ? undefined : { at: fixed, byCap: false };
   };
@@ -333,6 +336,9 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       const e = segEnd();
       if (!e || e.at > t) return false;
       const seg = plan[c.index];
+      // 3-2-1 klingt bei allem, was herunterzählt: feste Dauer oder Restzeit-AMRAP (siehe cues.ts).
+      const counted =
+        seg?.durationMs !== undefined || (seg !== undefined && workout.modules[seg.moduleIndex]?.format.kind === 'amrapUntilCap');
       if (seg && e.byCap) {
         endModule(seg.moduleIndex, e.at, true, false);
         enter(firstIndexAfterModule(seg.moduleIndex), e.at);
@@ -340,6 +346,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         if (seg?.kind === 'work' && workout.modules[seg.moduleIndex]?.format.kind === 'forTime') addSplit(seg.moduleIndex, e.at);
         enter(c.index + 1, e.at);
       }
+      c.afterCountdown = counted;
     }
   };
 
@@ -383,7 +390,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         if (kind === 'forTime') {
           addSplit(seg.moduleIndex, a);
           enter(c.index + 1, a);
-          advanceTo(a);
+          if (advanceTo(a)) c.doneByRound = ev.at;
         } else if (kind === 'amrap' || kind === 'amrapUntilCap') {
           c.rounds.set(seg.moduleIndex, (c.rounds.get(seg.moduleIndex) ?? 0) + 1);
           c.focus = 0;
@@ -424,7 +431,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const activeMs = status === 'done' ? doneAt : active(now);
   // Zurücknehmen nur kurz danach; im EMOM nur im selben Fenster, sonst hätte es keine Wirkung mehr.
   const r = c.lastRound;
-  const undoRef = r && status !== 'idle' && now - r.at <= UNDO_WINDOW_MS && (!r.windowOnly || r.index === c.index) ? r.at : undefined;
+  const stillFits = status === 'done' ? c.doneByRound === r?.at : status !== 'idle' && (!r?.windowOnly || r.index === c.index);
+  const undoRef = r && stillFits && now - r.at <= UNDO_WINDOW_MS ? r.at : undefined;
   return { ...view(workout, plan, c, status, activeMs), undoRef };
 }
 
@@ -447,7 +455,7 @@ function focusState(
         : { key: `s${c.index}`, prepMs: 0, durationMs: seg.durationMs, elapsedMs: sinceSeg, source: 'segment' };
     return { index, phase: 'work', ...(hold ? { hold } : {}) };
   }
-  const afterCountdown = startsAfterCountdown(plan, c.index);
+  const afterCountdown = c.afterCountdown;
   if (isTimeDriven(m)) {
     const q = sequenceAt(m, seg.round, sinceSeg, afterCountdown);
     const cycling = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';

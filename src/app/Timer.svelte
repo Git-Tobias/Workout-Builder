@@ -112,13 +112,16 @@ function togglePause() {
 function onkey(e: KeyboardEvent) {
   // Fokussierte Knöpfe lösen selbst aus; gehaltene Tasten wiederholen nicht.
   if (v.status === 'done' || menuOpen || e.repeat) return;
+  // Vor der Knopf-Prüfung: nach einem Mausklick hat der Knopf den Fokus, Rücktaste soll trotzdem gehen.
+  if (e.key === 'Backspace' && canUndo && !(e.target instanceof HTMLInputElement)) {
+    e.preventDefault();
+    ctl.undoRound();
+    return;
+  }
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
   if (e.code === 'Space') {
     e.preventDefault();
     if (!main.disabled) main.run();
-  } else if (e.key === 'Backspace' && canUndo) {
-    e.preventDefault();
-    ctl.undoRound();
   } else if (e.key === 'p' || e.key === 'P') {
     togglePause();
   } else if (e.key === 'ArrowDown' && canFocus) {
