@@ -13,8 +13,9 @@ export interface Session {
 
 function isEvent(x: unknown): x is TimerEvent {
   if (typeof x !== 'object' || x === null) return false;
-  const e = x as { type?: unknown; at?: unknown };
-  return typeof e.type === 'string' && KNOWN_TYPES.has(e.type) && typeof e.at === 'number' && Number.isFinite(e.at);
+  const e = x as { type?: unknown; at?: unknown; ref?: unknown };
+  if (typeof e.type !== 'string' || !KNOWN_TYPES.has(e.type) || typeof e.at !== 'number' || !Number.isFinite(e.at)) return false;
+  return e.type !== 'undo' || (typeof e.ref === 'number' && Number.isFinite(e.ref));
 }
 
 /** Prüft den gespeicherten Stand streng; Unlesbares wird verworfen statt die App zu stören. */

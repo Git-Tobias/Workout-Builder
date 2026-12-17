@@ -130,6 +130,8 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 - **Modul mit Wdh-Übungen:** Man wählt die Zeit-Übung selbst aus (Tippen bzw. Pfeil runter); mit dem Auswählen startet ihre Zeit.
 - **Modul nur mit Zeit-Übungen oder Intervalle:** Der Timer wählt die Übungen selbst nacheinander aus. For Time schließt die Runde ab, wenn die letzte Übung durch ist; im EMOM ist der Rest des Fensters Pause; ein AMRAP beginnt von vorn und zählt die Runden selbst.
 
+**Vorbereitung vor Zeit-Übungen [E-123]:** Vor jeder Haltezeit läuft eine kurze Vorbereitung (Standard **3 s** in den Einstellungen, im Editor je Übung auf 0 oder höher änderbar). Das Feld zeigt „in 3, 2, 1“, der Balken bleibt leer, ein leiser, tieferer Pieper zählt die Sekunden; danach der Startton. Beginnt die Runde selbst schon mit 3-2-1 (EMOM-Fenster, Intervall, nach dem Vorlauf), entfällt die Vorbereitung für die erste Übung, damit nicht doppelt gezählt wird.
+
 Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist hier genau, weil die Zeiten feststehen.
 
 ## Interaktion
@@ -146,6 +148,7 @@ Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist
 - **Nach dem Finish:** Runden + Wdh (bzw. Zeit) sind aus den Tipps vorausgefüllt und lassen sich **immer nachtragen oder korrigieren**, auch wenn im Workout gar nicht gezählt wurde [E-043, E-040].
 - **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.
 - Schutz gegen versehentliches Tippen (z. B. kurze Sperre nach Tippen, Pause nur per Halten).
+- **Runde zurücknehmen [E-123]:** Nach „Runde fertig“, „Runde +1“ oder „Runde fertig“ im EMOM-Fenster erscheint oben neben „…“ eine kleine, unauffällige Zurück-Taste (am PC Rücktaste). Sie nimmt die letzte Runde eine Minute lang zurück, als wäre sie nie getippt worden: Schema-Stufe, Split und Zähler stimmen danach wieder, die Uhr läuft durch. Hat der Fehltipp das Workout beendet, steht der Link auf der Ergebnis-Seite. Nicht in Modulen, die nur über Zeit laufen (dort tippt man keine Runden).
 - Bildschirm bleibt an (Wake Lock) [E-033]: Am Handy und am PC ist die App im Training immer offen und sichtbar. Geht der Wake Lock verloren (z. B. Anruf, App-Wechsel), fordert die App ihn bei Rückkehr neu an und zeigt die Zeit sofort korrekt an.
 - Optional Bedienung über Kopfhörer-Tasten oder Smartwatch [F-17].
 

@@ -97,6 +97,10 @@ Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für R
 
 **Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh je Runde** (21-15-9 → Ø 15 → Light); man kann jeden Bereich direkt wählen. Eine eigene Last je Runde (schwerer werdend) folgt in Stufe 2.
 
+### Vorbereitung bei Zeit-Übungen [E-123]
+
+Jede Zeit-Übung (Plank 30 s, Wall Sit …) hat ein Feld **Vorbereitung** in Sekunden. Leer heißt: Standard aus den Einstellungen (3 s); 0 schaltet sie ab, höhere Werte geben mehr Zeit zum Einnehmen der Position.
+
 ### Dieselbe Übung mehrfach [E-102]
 
 Eine Übung darf **mehrfach im selben Modul und im selben Workout** stehen, jeder **Eintrag** mit eigener Dosis, eigenem Arbeitsgewicht, eigenem Gerät, eigener Variante und eigenem tragbarem Zusatz (z. B. KB Swing 24 kg Heavy und KB Swing 16 kg Light; Push-up mit und ohne Weste, [14](14-ausstattung.md#gewichtsarten-e-101)).

@@ -5,10 +5,11 @@ import type { TimerView } from './engine';
  * - tick: 3-2-1 in den letzten drei Sekunden eines zeitgesteuerten Abschnitts
  * - go: Arbeit beginnt (einmal je Runde bzw. Fenster)
  * - rest: Pause oder Übergang beginnt
- * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (Tobis Test 16.12.)
+ * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
+ * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (E-122)
  * - done: Workout fertig
  */
-export type Cue = 'tick' | 'go' | 'rest' | 'holdStart' | 'holdEnd' | 'done';
+export type Cue = 'tick' | 'go' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'done';
 
 const secondsLeft = (ms: number | undefined) => (ms === undefined ? undefined : Math.ceil(ms / 1000));
 
@@ -25,12 +26,29 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   const before = changed ? undefined : secondsLeft(prev.segmentRemainingMs);
   const now = secondsLeft(next.segmentRemainingMs);
   if (now !== undefined && now >= 1 && now <= 3 && now !== before) out.push('tick');
-  // Haltezeiten: Beginn nur, wenn nicht schon der Abschnittsbeginn klingt; Intervalle klingen über den Abschnitt.
-  const h = next.hold;
-  if (h?.source === 'entry') {
-    const same = prev.hold?.key === h.key;
-    if (!same && !changed) out.push('holdStart');
-    else if (same && (prev.hold?.elapsedMs ?? 0) < h.durationMs && h.elapsedMs >= h.durationMs) out.push('holdEnd');
-  }
+  out.push(...holdCues(prev, next, changed));
   return out;
+}
+
+/**
+ * Klänge der Haltezeiten. Nie zwei auf einmal: Beginnt ein Abschnitt, klingt nur er;
+ * wechselt der Timer selbst zur nächsten Übung, klingt das Ende der alten (ohne Vorbereitung gleich der Beginn).
+ */
+function holdCues(prev: TimerView, next: TimerView, segmentChanged: boolean): Cue[] {
+  const h = next.hold;
+  if (!h || h.source === 'segment') return [];
+  const p = prev.hold?.key === h.key ? prev.hold : undefined;
+  const end = h.prepMs + h.durationMs;
+  if (!p) {
+    if (segmentChanged) return []; // Der Rundenstart klingt schon.
+    if (prev.hold?.source === 'sequence' && h.prepMs > 0) return ['holdEnd'];
+    return h.elapsedMs < h.prepMs ? ['holdTick'] : ['holdStart'];
+  }
+  if (h.elapsedMs < h.prepMs) {
+    const left = (e: number) => Math.ceil((h.prepMs - e) / 1000);
+    return left(h.elapsedMs) !== left(p.elapsedMs) ? ['holdTick'] : [];
+  }
+  if (p.elapsedMs < h.prepMs) return ['holdStart'];
+  if (p.elapsedMs < end && h.elapsedMs >= end) return ['holdEnd'];
+  return [];
 }

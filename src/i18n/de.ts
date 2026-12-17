@@ -59,5 +59,8 @@ export const T = {
   capped: 'Cap erreicht',
   rounds: 'Runden',
   more: 'Mehr',
+  undo: 'Runde zurück',
+  inPrep: 'in',
+  undoLast: 'Letzte Runde zurücknehmen',
   close: 'Schließen',
 } as const;

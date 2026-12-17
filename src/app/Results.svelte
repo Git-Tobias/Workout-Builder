@@ -1,5 +1,6 @@
 <script lang="ts">
-import type { TimerView } from '../core/timer/engine';
+import { now } from '../adapters/clock';
+import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { moduleHeading, T } from '../i18n/de';
@@ -8,8 +9,20 @@ interface Props {
   workout: Workout;
   view: TimerView;
   onexit: () => void;
+  /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
+  onundo?: () => void;
 }
-let { workout, view, onexit }: Props = $props();
+let { workout, view, onexit, onundo }: Props = $props();
+
+// Die Anzeige steht hier still; der Link verschwindet, wenn das Zeitfenster abgelaufen ist.
+let undoOpen = $state(false);
+$effect(() => {
+  const ref = view.undoRef;
+  undoOpen = ref !== undefined;
+  if (ref === undefined) return;
+  const t = setTimeout(() => (undoOpen = false), Math.max(0, ref + UNDO_WINDOW_MS - now()));
+  return () => clearTimeout(t);
+});
 
 const time = (ms: number) => formatClock(ms, false);
 </script>
@@ -39,6 +52,9 @@ const time = (ms: number) => formatClock(ms, false);
   </ul>
   <p class="hint">Ergebnis eintragen und bewerten kommt mit Meilenstein 3.</p>
   <button class="pill solid" onclick={onexit}>{T.back}</button>
+  {#if onundo && undoOpen}
+    <button class="undo" onclick={onundo}>{T.undoLast}</button>
+  {/if}
 </main>
 
 <style>
@@ -60,6 +76,12 @@ const time = (ms: number) => formatClock(ms, false);
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
+  }
+  .undo {
+    min-height: 48px;
+    font-size: 14px;
+    color: var(--ink2);
+    text-decoration: underline;
   }
   ul {
     list-style: none;
