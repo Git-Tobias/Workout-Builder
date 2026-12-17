@@ -21,6 +21,8 @@ export interface Entry {
   readonly dose: DoseSpec;
   /** Last im Timer. Ab Meilenstein 2 kommt sie aus Bibliothek und Arbeitsgewichten (E-070, E-084). */
   readonly load?: Load;
+  /** Zeit-Übungen: kurze Vorbereitung vor der Haltezeit in Sekunden (Standard aus den Einstellungen, E-123). */
+  readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */
   readonly cue?: string;
 }

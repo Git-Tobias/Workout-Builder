@@ -1,4 +1,4 @@
-import type { Entry, Measure, Module } from './model';
+import type { Entry, Measure, Module, Workout } from './model';
 
 /** Aufgelöste Dosis eines Eintrags in einer Runde. `value` fehlt bei Max Reps. */
 export interface ResolvedDose {
@@ -37,6 +37,22 @@ export function entryDurationMs(entry: Entry, module: Module, round: number): nu
   if (entry.measure !== 'seconds') return undefined;
   const v = resolveDose(entry, module, round).value;
   return v === undefined ? undefined : v * 1000;
+}
+
+/** Vorbereitung vor einer Zeit-Übung in ms (E-123); 0 bei allen anderen. */
+export function entryPrepMs(entry: Entry, module: Module, round: number): number {
+  return entryDurationMs(entry, module, round) === undefined ? 0 : Math.max(0, entry.prepSec ?? 0) * 1000;
+}
+
+/** Setzt die Standard-Vorbereitung aus den Einstellungen bei allen Zeit-Übungen ohne eigenen Wert (E-123). */
+export function withHoldPrep(workout: Workout, prepSec: number): Workout {
+  return {
+    ...workout,
+    modules: workout.modules.map((m) => ({
+      ...m,
+      entries: m.entries.map((e) => (e.measure === 'seconds' && e.prepSec === undefined ? { ...e, prepSec } : e)),
+    })),
+  };
 }
 
 /**

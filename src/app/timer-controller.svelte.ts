@@ -9,7 +9,7 @@ import type { Workout } from '../core/timer/model';
 // 20 Hz reicht für Anzeige und 3-2-1; die Zeit selbst kommt immer aus der Uhr, nie aus diesem Takt.
 const TICK_MS = 50;
 
-type Action = Exclude<TimerEvent['type'], 'start'>;
+type Action = Exclude<TimerEvent['type'], 'start' | 'undo'>;
 
 /** Verbindet die reine Engine mit Uhr, Klang, Wake Lock und Autosave. */
 export class TimerController {
@@ -74,6 +74,13 @@ export class TimerController {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
     this.#push({ type, at: now() });
+  }
+
+  /** Versehentlich getippte Runde zurücknehmen (E-123); geht auch noch auf der Ergebnis-Seite. */
+  undoRound(): void {
+    // Frisch rechnen: Auf der Ergebnis-Seite steht die Anzeige still, das Zeitfenster läuft aber weiter.
+    const ref = this.#compute().undoRef;
+    if (ref !== undefined) this.#push({ type: 'undo', at: now(), ref });
   }
 
   destroy(): void {

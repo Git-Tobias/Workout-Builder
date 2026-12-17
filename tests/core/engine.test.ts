@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cuesBetween } from '../../src/core/timer/cues';
-import { resolveDose } from '../../src/core/timer/dose';
+import { resolveDose, withHoldPrep } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
 import { formatClock } from '../../src/core/timer/format';
 import type { Module, Workout } from '../../src/core/timer/model';
@@ -317,5 +317,74 @@ describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
     const v = run(sample('sample-kb-hinge-push'), [{ type: 'start', at: at(0) }], at(5 * S));
     expect(v.hold).toMatchObject({ durationMs: 20 * S, elapsedMs: 5 * S, source: 'segment' });
     expect(run(sample('sample-kb-hinge-push'), [{ type: 'start', at: at(0) }], at(25 * S)).phase).toBe('rest');
+  });
+});
+
+describe('Vorbereitung vor Zeit-Übungen (E-123)', () => {
+  const core = withHoldPrep(sample('sample-e2mom-core-hold'), 3);
+  // Mit Vorlauf 10 s, wie im echten Ablauf: Das erste Fenster beginnt nach einem 3-2-1.
+  const v = (ms: number) => run(core, [{ type: 'start', at: at(0) }], at(ms + 10 * S), 10 * S);
+
+  it('übernimmt den Standard nur, wo nichts eingestellt ist', () => {
+    const own = { ...core.modules[0], entries: [{ ...core.modules[0]?.entries[0], prepSec: 0 }] };
+    expect(withHoldPrep({ ...core, modules: [own as Module] }, 3).modules[0]?.entries[0]?.prepSec).toBe(0);
+    expect(core.modules[0]?.entries.map((e) => e.prepSec)).toEqual([3, 3, 3]);
+  });
+
+  it('lässt die erste Übung nach dem 3-2-1 des Fensters ohne Vorbereitung, die folgenden mit', () => {
+    expect(v(10 * S)).toMatchObject({ focusIndex: 0, hold: { prepMs: 0, elapsedMs: 10 * S } });
+    expect(v(41 * S)).toMatchObject({ focusIndex: 1, hold: { prepMs: 3 * S, durationMs: 30 * S, elapsedMs: 1 * S } });
+    // 40 + 3 + 30 + 3 + 30 = 106 s, danach Pause bis zum nächsten Fenster
+    expect(v(105 * S).phase).toBe('work');
+    expect(v(107 * S).phase).toBe('rest');
+  });
+
+  it('piept Ende, Vorbereitung und Beginn nacheinander', () => {
+    const plan = buildPlan(core, 10 * S);
+    const r = (ms: number) => replay(core, plan, [{ type: 'start', at: at(0) }], at(ms + 10 * S));
+    expect(cuesBetween(r(39_950), r(40_000))).toEqual(['holdEnd']);
+    expect(cuesBetween(r(40_950), r(41_000))).toEqual(['holdTick']);
+    expect(cuesBetween(r(41_500), r(41_600))).toEqual([]);
+    expect(cuesBetween(r(42_950), r(43_000))).toEqual(['holdStart']);
+  });
+
+  it('startet bei selbst gewählter Zeit-Übung mit Vorbereitung', () => {
+    const w = withHoldPrep(sample('sample-e3mom-pull-core'), 3);
+    const events: TimerEvent[] = [{ type: 'start', at: at(0) }, ...[10, 20, 30].map((s) => ({ type: 'focus', at: at(s * S) }) as const)];
+    expect(run(w, events, at(32 * S)).hold).toMatchObject({ prepMs: 3 * S, durationMs: 30 * S, elapsedMs: 2 * S });
+  });
+});
+
+describe('Runde zurücknehmen (E-123)', () => {
+  const w = sample('sample-21-15-9-finisher');
+  const start: TimerEvent = { type: 'start', at: at(0) };
+
+  it('nimmt eine versehentliche Runde zurück, als wäre sie nie getippt worden', () => {
+    const tapped = run(w, [start, { type: 'round', at: at(MIN) }], at(MIN + 5 * S));
+    expect(tapped.segment?.round).toBe(2);
+    expect(tapped.undoRef).toBe(at(MIN));
+    const v = run(w, [start, { type: 'round', at: at(MIN) }, { type: 'undo', at: at(MIN + 5 * S), ref: at(MIN) }], at(MIN + 10 * S));
+    expect(v.segment?.round).toBe(1);
+    expect(v.clockMs).toBe(MIN + 10 * S);
+    expect(v.undoRef).toBeUndefined();
+  });
+
+  it('bietet das nur eine Minute lang an', () => {
+    expect(run(w, [start, { type: 'round', at: at(MIN) }], at(2 * MIN + 1)).undoRef).toBeUndefined();
+  });
+
+  it('holt auch ein versehentlich beendetes Workout zurück', () => {
+    const k = sample('sample-kb-hinge-push');
+    const end = 8 * 30 * S - 10 * S + 60 * S + 20 * MIN + 30 * S + 30 * S;
+    const done = run(k, [start, { type: 'round', at: at(end) }], at(end));
+    expect(done.status).toBe('done');
+    const back = run(k, [start, { type: 'round', at: at(end) }, { type: 'undo', at: at(end + 3 * S), ref: at(end) }], at(end + 4 * S));
+    expect(back.status).toBe('running');
+  });
+
+  it('macht im EMOM die Pause des Fensters wieder zur Arbeit', () => {
+    const e = sample('sample-e3mom-pull-core');
+    const v = run(e, [start, { type: 'round', at: at(MIN) }, { type: 'undo', at: at(MIN + S), ref: at(MIN) }], at(MIN + 2 * S));
+    expect(v.phase).toBe('work');
   });
 });

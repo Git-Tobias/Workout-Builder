@@ -28,8 +28,16 @@ const phase = $derived(v.phase);
 const timeDriven = $derived(module ? isTimeDriven(module) : false);
 const canFocus = $derived(isWork && phase === 'work' && !timeDriven && (module?.entries.length ?? 0) >= 2);
 // Haltezeit der Übung im Fokus: Ladebalken und Restsekunden.
-const holdProgress = $derived(v.hold ? Math.min(1, v.hold.elapsedMs / v.hold.durationMs) : undefined);
-const holdLeft = $derived(v.hold ? `${Math.max(0, Math.ceil((v.hold.durationMs - v.hold.elapsedMs) / 1000))} s` : undefined);
+// Während der Vorbereitung (E-123) bleibt der Balken leer und zählt „in 3, 2, 1“.
+const holdProgress = $derived(v.hold ? Math.min(1, Math.max(0, v.hold.elapsedMs - v.hold.prepMs) / v.hold.durationMs) : undefined);
+const holdLeft = $derived.by(() => {
+  const h = v.hold;
+  if (!h) return undefined;
+  const sec = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
+  if (h.elapsedMs < h.prepMs) return `${T.inPrep} ${sec(h.prepMs - h.elapsedMs)}`;
+  return `${sec(h.prepMs + h.durationMs - h.elapsedMs)} s`;
+});
+const canUndo = $derived(v.undoRef !== undefined);
 // Nach der letzten Intervall-Pause folgt keine Runde mehr.
 const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
@@ -108,6 +116,9 @@ function onkey(e: KeyboardEvent) {
   if (e.code === 'Space') {
     e.preventDefault();
     if (!main.disabled) main.run();
+  } else if (e.key === 'Backspace' && canUndo) {
+    e.preventDefault();
+    ctl.undoRound();
   } else if (e.key === 'p' || e.key === 'P') {
     togglePause();
   } else if (e.key === 'ArrowDown' && canFocus) {
@@ -120,12 +131,20 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} {onexit} />
+  <Results workout={ctl.workout} view={v} {onexit} onundo={() => ctl.undoRound()} />
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">
       <span class="heading">{module ? moduleHeading(module) : ''}</span>
       <span class="meta">{meta}</span>
+      {#if canUndo}
+        <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
+        <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
+          >
+        </button>
+      {/if}
       <button class="more" aria-label={T.more} onclick={() => (menuOpen = true)}>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
           ><circle cx="5" cy="12" r="2.2" fill="currentColor" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><circle
@@ -230,6 +249,9 @@ function onkey(e: KeyboardEvent) {
   .meta {
     color: var(--t-fg2);
     font-size: 14px;
+  }
+  .undo {
+    color: var(--t-fg2);
   }
   .more {
     width: 48px;
