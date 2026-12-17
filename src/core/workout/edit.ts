@@ -2,6 +2,7 @@
 import { loadsOf, roundTo } from '../equipment/loads';
 import { gearFor, type Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
+import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
@@ -64,6 +65,9 @@ const WORK_RANGE: Record<ReturnType<typeof rangeForReps>, WorkRange> = {
   volume: 'Volume',
 };
 
+/** Arbeitsgewicht-Bereich zu Wdh je Satz (E-071, E-126). */
+export const workRangeFor = (reps: number): WorkRange => WORK_RANGE[rangeForReps(reps)];
+
 /** Typische Wdh eines Eintrags für den Arbeitsgewicht-Bereich: bei Schemas der Durchschnitt (Doku 15 „Last bei Schemas“). */
 export function typicalReps(entry: Entry, m: Module): number | undefined {
   if (entry.measure !== 'reps') return undefined;
@@ -99,7 +103,7 @@ export function entryFrom(ex: Exercise, id: string, m: Module, loc: Location | u
   };
   if (!ex.withWeights) return base;
   const reps = typicalReps(base, m) ?? 10;
-  return { ...base, load: entryLoad(ex, WORK_RANGE[rangeForReps(reps)], loc) };
+  return { ...base, load: entryLoad(ex, workRangeFor(reps), loc) };
 }
 
 // —— Verändern (alles unveränderlich) ——
@@ -187,15 +191,12 @@ export function problems(w: Workout): Problem[] {
 
 /** Verknüpft Einträge ohne Übung über den Namen mit der Bibliothek (z. B. Beispiele beim Kopieren). */
 export function linkExercises(w: Workout, exercises: readonly Exercise[]): Workout {
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const byName = new Map<string, string>();
-  for (const e of exercises) for (const n of [e.name, ...(e.aliases ?? [])]) if (!byName.has(norm(n))) byName.set(norm(n), e.id);
   return {
     ...w,
     modules: w.modules.map((m) => ({
       ...m,
       entries: m.entries.map((e) => {
-        const exerciseId = e.exerciseId ?? byName.get(norm(e.name));
+        const exerciseId = e.exerciseId ?? findExercise(e.name, exercises)?.id;
         return exerciseId ? { ...e, exerciseId } : e;
       }),
     })),
