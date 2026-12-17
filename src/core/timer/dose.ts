@@ -52,8 +52,9 @@ export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 /**
  * Haltezeiten eines Eintrags in einer Runde (leer ohne feste Zeit). Die Dosis gilt je Seite:
  * „nacheinander“ gibt zwei Haltezeiten mit Vorbereitung als Seitenwechsel, „abwechselnd“ eine doppelt so lange.
+ * `sideRound` zählt die Runden für „Seite je Runde“; im AMRAP sind das die gezählten Runden, nicht der Abschnitt.
  */
-export function entryParts(entry: Entry, module: Module, round: number): Part[] {
+export function entryParts(entry: Entry, module: Module, round: number, sideRound = round): Part[] {
   const d = entryDurationMs(entry, module, round);
   if (d === undefined || d <= 0) return [];
   const prepMs = Math.max(0, entry.prepSec ?? 0) * 1000;
@@ -64,7 +65,7 @@ export function entryParts(entry: Entry, module: Module, round: number): Part[] 
         { prepMs, durationMs: d, side: 'R' },
       ];
     case 'perRound':
-      return [{ prepMs, durationMs: d, side: roundSide(round) }];
+      return [{ prepMs, durationMs: d, side: roundSide(sideRound) }];
     case 'alternating':
       return [{ prepMs, durationMs: 2 * d }];
     default:

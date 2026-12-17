@@ -1,4 +1,4 @@
-import { entryParts, isTimeDriven, type Part, partsTotalMs, roundCount } from './dose';
+import { entryParts, isTimeDriven, type Part, partsTotalMs, roundCount, roundSide } from './dose';
 import type { Module, Side, Workout } from './model';
 
 // Timer-Engine als reine Funktion über ein Ereignisprotokoll (Doku 16, Architektur):
@@ -11,6 +11,11 @@ export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'jump'
 
 /** So lange lässt sich eine versehentlich getippte Runde zurücknehmen (E-123). */
 export const UNDO_WINDOW_MS = 60_000;
+
+/** So lange zählt ein Runden-Tipp nach einer von selbst abgeschlossenen Runde nicht (Tipp aus Gewohnheit, E-127). */
+export const AUTO_ROUND_GRACE_MS = 3_000;
+
+const isCycling = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
 /** Zeitpunkte in ms der Wanduhr (Adapter `clock`). */
 export type TimerEvent =
@@ -232,7 +237,7 @@ function sequenceTotal(m: Module, round: number, skipFirstPrep: boolean): number
 function sequenceAt(m: Module, round: number, elapsed: number, skipFirstPrep: boolean): SequenceState {
   const first = slots(m, round, skipFirstPrep);
   const t0 = partsTotalMs(first);
-  const cycling = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
+  const cycling = isCycling(m);
   // Ab dem zweiten AMRAP-Durchgang hat auch die erste Übung ihre Vorbereitung.
   const again = cycling ? slots(m, round, false) : first;
   const tn = partsTotalMs(again);
@@ -252,9 +257,11 @@ function sequenceStartOf(m: Module, round: number, elapsed: number, skipFirstPre
 }
 
 /** Haltezeiten der selbst gewählten Übung im Fokus; die erste ohne Vorbereitung direkt nach einem 3-2-1. */
-function focusParts(m: Module, round: number, c: Cursor): Part[] {
+function focusParts(m: Module, seg: Segment, c: Cursor): Part[] {
   const e = m.entries[c.focus];
-  return e ? skipFirst(entryParts(e, m, round), c.focusAt === c.segStart && c.afterCountdown) : [];
+  if (!e) return [];
+  const sideRound = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : seg.round;
+  return skipFirst(entryParts(e, m, seg.round, sideRound), c.focusAt === c.segStart && c.afterCountdown);
 }
 
 /** Index des Moduls, dessen Uhr ein Restzeit-AMRAP teilt (das For-Time-Modul davor mit Cap). */
@@ -299,6 +306,10 @@ interface Cursor {
   seqShift: number;
   /** Wie oft der Timer nach einer selbst gewählten Zeit-Übung von allein weiterging. */
   autoSteps: number;
+  /** Wann der Timer zuletzt selbst eine Runde abgeschlossen hat (aktive Zeit). */
+  autoRoundAt?: number;
+  /** Wann man in der Abfolge eine Übung angetippt hat; diese Haltezeit beginnt nicht „von selbst“. */
+  jumpAt?: number | undefined;
 }
 
 /** Berechnet den Zustand zum Zeitpunkt `now` aus dem Protokoll. */
@@ -331,7 +342,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     // Zeitgesteuertes AMRAP zählt seine Runden selbst.
     const m = workout.modules[moduleIndex];
     const seg = plan[c.index];
-    const cycling = m?.format.kind === 'amrap' || m?.format.kind === 'amrapUntilCap';
+    const cycling = m !== undefined && isCycling(m);
     if (m && cycling && seg?.kind === 'work' && seg.moduleIndex === moduleIndex && isTimeDriven(m)) {
       c.rounds.set(moduleIndex, sequenceAt(m, seg.round, at - c.segStart + c.seqShift, c.afterCountdown).cycles);
     }
@@ -356,6 +367,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     c.windowDone = false;
     c.afterCountdown = false;
     c.seqShift = 0;
+    c.jumpAt = undefined;
     if (inModule(seg) && !c.moduleStart.has(seg.moduleIndex)) c.moduleStart.set(seg.moduleIndex, at);
   };
 
@@ -407,7 +419,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     const seg = plan[c.index];
     const m = seg ? workout.modules[seg.moduleIndex] : undefined;
     if (seg?.kind !== 'work' || !m || isTimeDriven(m) || c.windowDone) return undefined;
-    const parts = focusParts(m, seg.round, c);
+    const parts = focusParts(m, seg, c);
     return parts.length ? c.focusAt + partsTotalMs(parts) : undefined;
   };
 
@@ -420,7 +432,10 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     if (c.focus < m.entries.length - 1) {
       c.focus++;
       c.focusAt = at;
-    } else completeRound(seg, m, at);
+    } else {
+      completeRound(seg, m, at);
+      c.autoRoundAt = at;
+    }
   };
 
   /** Läuft bis `t` weiter; true, wenn das Workout dabei endet. */
@@ -487,6 +502,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         const m = seg ? workout.modules[seg.moduleIndex] : undefined;
         // Zeitgesteuerte Module laufen von selbst.
         if (seg?.kind !== 'work' || !m || isTimeDriven(m)) break;
+        // Gerade von selbst abgeschlossen: ein Tipp aus Gewohnheit überspringt sonst eine ganze Runde.
+        if (c.autoRoundAt !== undefined && a - c.autoRoundAt < AUTO_ROUND_GRACE_MS) break;
         const kind = m.format.kind;
         if (kind === 'forTime' || kind === 'amrap' || kind === 'amrapUntilCap' || kind === 'everyX') {
           c.lastRound = { at: ev.at, index: c.index, windowOnly: kind === 'everyX' };
@@ -506,6 +523,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
           if (ev.index === undefined) break;
           const since = a - c.segStart;
           c.seqShift = sequenceStartOf(m, seg.round, since + c.seqShift, c.afterCountdown, target) - since;
+          c.jumpAt = a;
           break;
         }
         c.focus = target;
@@ -580,17 +598,20 @@ function focusState(
     const elapsed = sinceSeg + c.seqShift;
     const q = sequenceAt(m, seg.round, elapsed, c.afterCountdown);
     const slot = q.list[q.index];
-    const cycling = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
+    const cycling = isCycling(m);
     const phase: Phase = q.finished ? 'rest' : 'work';
     if (!slot) return { index: 0, phase };
+    // Im AMRAP wechselt „Seite je Runde“ mit jedem Durchgang; die Zeiten bleiben gleich.
+    const perRound = cycling && m.entries[slot.entry]?.sides === 'perRound';
     const hold: Hold = {
       key: `a${c.index}:${c.seqShift}:${q.cycles}:${q.index}`,
       prepMs: slot.prepMs,
       durationMs: slot.durationMs,
       elapsedMs: elapsed - q.startMs,
       source: 'sequence',
-      auto: true,
-      side: slot.side,
+      // Die angetippte Übung beginnt mit Vorbereitung, nicht mit dem Endton der vorigen.
+      auto: c.segStart + q.startMs - c.seqShift !== c.jumpAt,
+      side: perRound ? roundSide(q.cycles + 1) : slot.side,
       part: slot.part,
       parts: slot.parts,
     };
@@ -598,7 +619,7 @@ function focusState(
   }
   // Selbst gewählt: eine Zeit-Übung im Fokus startet ihre Vorbereitung und Haltezeit beim Auswählen.
   const phase: Phase = m.format.kind === 'everyX' && c.windowDone ? 'rest' : 'work';
-  const parts = phase === 'work' ? focusParts(m, seg.round, c) : [];
+  const parts = phase === 'work' ? focusParts(m, seg, c) : [];
   if (parts.length === 0) return { index: c.focus, phase };
   const elapsed = activeMs - c.focusAt;
   const at = locate(parts, elapsed);

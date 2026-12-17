@@ -544,3 +544,30 @@ describe('Antippen und Springen (E-127)', () => {
     expect(run(w, [start, jump(5, 99)], at(6 * S)).segmentIndex).toBe(0);
   });
 });
+
+describe('Befunde aus dem Review (E-127)', () => {
+  it('wechselt „Seite je Runde“ im AMRAP mit den gezählten Runden', () => {
+    const w = mod({ kind: 'amrap', durationSec: 300 }, [reps('a', 5), { ...hold('b', 10), sides: 'perRound' }]);
+    const round: TimerEvent = { type: 'round', at: at(20 * S) };
+    expect(run(w, [start, focus(5)], at(7 * S)).hold?.side).toBe('L');
+    expect(run(w, [start, round, focus(25)], at(27 * S)).hold?.side).toBe('R');
+    const timed = mod({ kind: 'amrap', durationSec: 300 }, [{ ...hold('b', 10), sides: 'perRound' }]);
+    expect(run(timed, [start], at(5 * S)).hold?.side).toBe('L');
+    expect(run(timed, [start], at(15 * S)).hold?.side).toBe('R');
+  });
+
+  it('zählt einen Runden-Tipp direkt nach einer selbst abgeschlossenen Runde nicht', () => {
+    const w = mod({ kind: 'forTime', rounds: 3 }, [reps('a', 10), hold('b', 20)]);
+    const tap = (s: number): TimerEvent => ({ type: 'round', at: at(s * S) });
+    expect(run(w, [start, focus(10), tap(31)], at(32 * S)).segment?.round).toBe(2);
+    expect(run(w, [start, focus(10), tap(40)], at(41 * S)).segment?.round).toBe(3);
+  });
+
+  it('startet die angetippte Übung mit Vorbereitung statt mit dem Endton', () => {
+    const w = withHoldPrep(CORE_HOLD, 3);
+    const plan = buildPlan(w, 0);
+    const r = (ms: number, ev: TimerEvent[]) => replay(w, plan, ev, at(ms));
+    const tapped = [start, focus(10, 2)];
+    expect(cuesBetween(r(9_950, [start]), r(10_000, tapped))).toEqual(['holdTick']);
+  });
+});

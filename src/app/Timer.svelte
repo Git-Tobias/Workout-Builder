@@ -81,6 +81,9 @@ const meta = $derived.by(() => {
   return module.title.includes(label) ? '' : label;
 });
 
+// „Seite je Runde“ zählt im AMRAP die getippten Runden, sonst die Runde des Abschnitts.
+const sideRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
+
 const rows = $derived.by(() => {
   if (!module) return [];
   const row = (entry: Entry, index: number, focus: boolean) => ({
@@ -89,7 +92,7 @@ const rows = $derived.by(() => {
     focus,
     dose: doseLabel(resolveDose(entry, module, showRound)),
     equip: equipLabel(entry),
-    side: sideLabel(entry, showRound, focus ? v.hold : undefined),
+    side: sideLabel(entry, sideRound, focus ? v.hold : undefined),
     // Hervorheben, wenn es eine bestimmte Seite ist (laufende Haltezeit oder Seite der Runde).
     sideNow: entry.sides === 'perRound' || (focus && v.hold?.side !== undefined),
   });
@@ -270,7 +273,8 @@ function onkey(e: KeyboardEvent) {
           {@const timed = r.focus && holdProgress !== undefined}
           <li class:focus={r.focus}>
             {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
-            <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect}>
+            <!-- Die laufende Zeile ist gesperrt: ein Streifen mit nassen Fingern startet sonst die Haltezeit neu. -->
+            <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect || r.focus}>
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name"
                 >{r.entry.name}{#if r.equip || r.side}<small class="equip"
@@ -331,7 +335,8 @@ function onkey(e: KeyboardEvent) {
     padding: 12px 20px calc(110px + env(safe-area-inset-bottom));
     /* Feste Höhe: Uhr und Tasten bleiben stehen, eine lange Liste scrollt in ihrer Karte (E-127). */
     height: 100dvh;
-    overflow: hidden;
+    /* Notlösung für sehr kleine Fenster (Handy quer): dann scrollt die ganze Seite. */
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
