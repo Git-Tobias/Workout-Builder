@@ -104,7 +104,6 @@ export const T = {
   totalLeft: 'Gesamt noch',
   self: 'selbst',
   steps: 'Schritte',
-  toStart: 'Zum Anfang',
   round: 'Runde',
   of: 'von',
   capped: 'Cap erreicht',

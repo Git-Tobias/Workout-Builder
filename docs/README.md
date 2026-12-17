@@ -19,7 +19,7 @@ Vor dem Wechsel in die nächste Phase gibt Tobi die aktuelle Phase ausdrücklich
 |---|---|---|
 | [Projektanweisungen](projektanweisungen.md) | Aktueller Text der Projektanweisungen (Spiegel) | laufend |
 | [Offene Fragen](offene-fragen.md) | Fragenkatalog an Tobi, nach Themen | F-01 bis F-108, Status je Frage |
-| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 129 Einträge |
+| [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen | 130 Einträge |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | Entwurf |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | Entwurf |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Modalitäten, Formate, Variablen, Glossar | Entwurf |

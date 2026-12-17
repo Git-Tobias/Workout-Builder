@@ -54,7 +54,7 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
   await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
 });
 
-test('zeigt bei Timern ohne Übungen die Schritte und springt zum Anfang (E-124, E-127)', async ({ page }) => {
+test('zeigt bei Timern ohne Übungen die Schritte und springt per Antippen (E-124, E-127)', async ({ page }) => {
   await page.getByRole('button', { name: 'Nur Timer: Tabata starten' }).click();
   const steps = page.getByRole('list', { name: 'Schritte' });
   await expect(steps).toContainText('Vorbereitung');
@@ -63,7 +63,7 @@ test('zeigt bei Timern ohne Übungen die Schritte und springt zum Anfang (E-124,
   await expect(page.getByText('Runde 3 von 8')).toBeVisible();
   // Auch mit nur einem Modul: Die große Uhr zeigt nur den Abschnitt, daher die Gesamtzeit (E-129).
   await expect(page.getByText('Gesamt noch 2:49')).toBeVisible();
-  await page.getByRole('button', { name: 'Zum Anfang' }).click();
+  await steps.getByRole('button', { name: /Work 1/ }).click();
   await expect(page.getByText('Runde 1 von 8')).toBeVisible();
   await steps.getByRole('button', { name: /Work 5/ }).click();
   await expect(page.getByText('Runde 5 von 8')).toBeVisible();

@@ -142,7 +142,7 @@ Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist
 - **Die Liste scrollt**, wenn sie nicht ganz passt; Uhr und Tasten bleiben stehen. Die Zeile im Fokus rückt nach oben, damit sichtbar bleibt, was als Nächstes kommt.
 - **Antippen wählt die Übung** (nicht nur „die nächste“). In Modulen nur mit Zeit-Übungen springt die Abfolge zur angetippten Übung, die Uhr des Fensters läuft weiter. Die laufende Zeile ist gesperrt, damit ein versehentliches Streifen die Haltezeit nicht neu startet.
 - **Runde von selbst abgeschlossen:** Ein Tipp auf „Runde fertig“ in den 3 Sekunden danach zählt nicht, sonst würde ein Tipp aus Gewohnheit eine ganze Runde überspringen (von Claude festgelegt).
-- **Timer ohne Übungen** zeigen alle Schritte des Moduls (Work, Rest, Runden). Antippen springt zu diesem Schritt, „Zum Anfang“ oben in der Karte springt zum ersten. Springen geht nur innerhalb des laufenden Moduls; zu anderen Modulen führt weiter „Modul beenden“.
+- **Timer ohne Übungen** zeigen alle Schritte des Moduls (Work, Rest, Runden). Antippen springt zu diesem Schritt, auch zurück zum ersten (eine eigene Taste „Zum Anfang“ gibt es nicht, E-130). Springen geht nur innerhalb des laufenden Moduls; zu anderen Modulen führt weiter „Modul beenden“.
 
 ## Interaktion
 
