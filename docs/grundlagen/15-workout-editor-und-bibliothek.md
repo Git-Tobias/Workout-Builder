@@ -130,7 +130,7 @@ Eine Übung darf **mehrfach im selben Modul und im selben Workout** stehen, jede
 - **Unterscheidbar:** Im Editor und auf der Fokus-Karte steht das, worin sich die Einträge unterscheiden, als Chip direkt am Namen (Gewicht, „+ Weste 10 kg“, Gerät).
 - **Zählung:** Gesamtbilanz und Muster-Zahlen zählen alle Einträge einer Übung zusammen; Tempo, Ziel-RPE und Lastrundung rechnen je Eintrag.
 - **Danach:** Der Regler „zu leicht / passt / zu schwer“ gilt **je Eintrag**, damit das Steigerungsangebot das richtige Arbeitsgewicht trifft.
-- **Wdh passen nicht zum Bereich:** Liegen die Wdh eines Eintrags außerhalb des gewählten Arbeitsgewicht-Bereichs (z. B. 15 Wdh mit Heavy 3–6), zeigt der Editor einen Hinweis mit Vorschlag („Light nehmen · 16 kg“ oder „lassen“). Nie eine Sperre: bewusst schwerer zu arbeiten bleibt erlaubt [E-103].
+- **Wdh passen nicht zum Bereich:** Liegen die Wdh eines Eintrags außerhalb des gewählten Arbeitsgewicht-Bereichs (z. B. 15 Wdh mit Heavy 1–6), zeigt der Editor einen Hinweis mit Vorschlag („Light nehmen · 16 kg“ oder „lassen“). Nie eine Sperre: bewusst schwerer zu arbeiten bleibt erlaubt [E-103].
 - **Ergebnis bei Schemas:** For Time wertet die Zeit und zeigt die Zeit je Stufe (21 · 15 · 9); eine offene Leiter im AMRAP wertet erreichte Stufe + Wdh, die App rechnet die Gesamt-Wdh [E-103].
 
 ### Module nacheinander [E-102]

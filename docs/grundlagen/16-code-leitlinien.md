@@ -248,7 +248,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 |---|---|---|---|
 | 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Unit-Tests, Build; Ende-zu-Ende vor jeder Veröffentlichung | GitHub Actions bei jedem PR, kostenlos | Ja: rot = kein Merge |
 | 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien), danach **Vereinfachung und Effizienz** in einem zweiten Durchgang | Claude Code: Review-Agent (z. B. `/code-review`) und Vereinfachungs-Durchgang (z. B. `/simplify`) | Ja, vor jedem Merge |
-| 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 3–6/7–12/13–19/20+ (E-071), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | eigener Prüf-Agent mit Prüfliste im Repo; dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
+| 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 1–6/7–12/13–19/20+ (E-071, E-126), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | eigener Prüf-Agent mit Prüfliste im Repo; dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
 
 **Regeln dazu:**
 - Befunde aus Stufe 2 und 3 werden **erst geprüft, dann behoben**: Ein KI-Review übersieht Dinge und meldet auch Scheinprobleme. Was echt ist, wird behoben (mit Test, wenn es ein Fehler war); was nicht stimmt, wird im PR kurz begründet.
