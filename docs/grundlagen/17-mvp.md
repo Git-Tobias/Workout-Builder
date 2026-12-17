@@ -96,6 +96,17 @@ Jeder Schritt ist ein eigener PR, danach sofort auf Pages zum Testen. Gebaut wir
 | M2.4b Editor | b1 ✓ Briefing = Skizze, Bilanz je Muster und Bereich, Bereitlegen (E-138); b2 ✓ Ziehen am PC und dreispaltige PC-Ansicht mit Tastatur (E-139); b3 ✓ Text-Schnelleingabe und Workout als Text (E-140); Bilanz gegen Wochenziele ✓ (E-144) | ein E3MOM oder AMRAP mit Buy-in am Handy in unter 5 min gebaut und gestartet |
 | M2.5 Workout-Bibliothek, Planen, Wochenziele | a ✓ Startbestand (KB-Komplexe, Girls, Heroes; Tobis Workouts per Text), Suche, Herkunft- und Muster-Filter, Verlauf „wie oft, zuletzt“ (E-141); b1 ✓ Woche planen (Kopie je Tag), Kalender-Woche mit Muster-Raster, Heute (E-142); b2 ✓ Monat, „Passt in die Woche“, Verschieben (E-143), Ziehen am PC später; c ✓ Wochenziele von Hand, Soll im Raster, offene Muster beim Planen und im Editor (E-144) | Kreislauf bis „geplant → gestartet“ geschlossen |
 
+### Meilenstein 3 in Schritten [E-145, E-146]
+
+Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
+
+| Schritt | Inhalt | Fertig, wenn |
+|---|---|---|
+| M3.1 Rechenregeln ✓ | Bewertung am Verlaufseintrag, Ziel-RPE, zu leicht/passt/zu schwer, Steigern/Senken, e1RM-Prüfung (E-145) | Tests grün |
+| M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Scaled/Rx/Rx+, Sterne (Pflicht), Gesamt-RPE, RPE je Übung mit Gewicht und Angebot direkt darunter, 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
+| M3.3 Sync | Daten-Repo auf GitHub, Token nur für dieses Repo | Handy und PC zeigen denselben Stand |
+| M3.4 Export | Verlauf und Bibliothek als Datei | Datei lässt sich wieder einlesen |
+
 ## Kritik (ehrlich)
 
 - **Auch dieses MVP ist groß.** Es hat rund 50 Anforderungen. Kleiner geht es kaum, ohne den Kreislauf zu brechen. Darum die drei Meilensteine: Schon nach dem ersten bringt die App Tobi im Training etwas.

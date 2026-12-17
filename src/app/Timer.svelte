@@ -1,16 +1,18 @@
 <script lang="ts">
+import type { Exercise } from '../core/library/exercise';
 import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
 import { doseLabel, entrySide, equipLabel, formatLabel, kgLabel, moduleHeading, sideLabel, stepLabel, T } from '../i18n/de';
+import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
 
 interface Props {
   ctl: TimerController;
-  /** keep: Ergebnis in den Verlauf (E-141); false bei „Verwerfen“ oder ohne Ergebnis. */
-  onexit: (keep: boolean) => void;
+  /** keep: Ergebnis in den Verlauf (E-141); false bei „Verwerfen“ oder ohne Ergebnis. Mit Bewertung aus „Danach“ (E-145). */
+  onexit: (keep: boolean, finished?: Finished, updates?: readonly Exercise[]) => void;
 }
 let { ctl, onexit }: Props = $props();
 
@@ -212,7 +214,7 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} onexit={() => onexit(true)} ondiscard={() => onexit(false)} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} onsave={(f, u) => onexit(true, f, u)} ondiscard={() => onexit(false)} onundo={() => ctl.undoRound()} />
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">

@@ -11,6 +11,7 @@ import {
   rateItems,
   targetRpe,
   verdictOf,
+  withAccepted,
 } from '../../src/core/workout/review';
 
 // Testwerte allgemein, keine echten Lasten (E-007).
@@ -111,13 +112,15 @@ describe('Steigern und Senken', () => {
   it('nächstes vorhandenes Gewicht am Ort, ohne Ausstattung ±2,5 kg', () => {
     expect(offerFor(item(), 'light', [12, 16, 24, 28, 32])).toMatchObject({ from: 24, to: 28, direction: 'up', range: 'moderate' });
     expect(offerFor(item(), 'heavy', [12, 16, 24, 28])).toMatchObject({ to: 16, direction: 'down' });
-    expect(offerFor(item(), 'light')).toMatchObject({ to: 26.5 });
+    expect(offerFor(item(), 'light', undefined, 2.5)).toMatchObject({ to: 26.5 });
     expect(offerFor(item(), 'ok', [28])).toBeUndefined();
   });
 
   it('kein Angebot am Ende der Ausstattung, Band umgekehrt', () => {
     expect(offerFor(item(), 'light', [16, 24])).toBeUndefined();
-    expect(offerFor(item({ load: { kg: 2.5 } }), 'heavy')).toBeUndefined();
+    expect(offerFor(item({ load: { kg: 2.5 } }), 'heavy', undefined, 2.5)).toBeUndefined();
+    // B-027: Kettlebell ohne Ausstattung am Ort: kein „24 → 26,5 kg“, so eine KB gibt es nicht.
+    expect(offerFor(item(), 'light')).toBeUndefined();
     // Band: zu leicht → weniger Hilfe → leichteres Band.
     expect(offerFor(item({ load: { kg: 20, kind: 'assist' } }), 'light', [10, 20, 30])).toMatchObject({ to: 10, direction: 'down' });
   });
@@ -155,5 +158,18 @@ describe('Bewertung lesen', () => {
     expect(ReviewSchema.safeParse({ rpe: {}, extraReps: {} }).success).toBe(false);
     expect(ReviewSchema.safeParse({ stars: 4, rpe: { a: 11 }, extraReps: {} }).success).toBe(false);
     expect(ReviewSchema.safeParse({ stars: 6, rpe: {}, extraReps: {} }).success).toBe(false);
+  });
+});
+
+describe('Übernehmen', () => {
+  it('setzt nur angenommene Werte der eigenen Übung', () => {
+    const ex = { ...squat, weights: { heavy: 80, moderate: 60 } };
+    const up = { exerciseId: 'front-squat', range: 'heavy' as const, from: 80, to: 82.5, direction: 'up' as const };
+    const other = { ...up, exerciseId: 'kb-swing', range: 'moderate' as const };
+    const hint = { exerciseId: 'front-squat', from: 100, to: 105, reps: 5, kg: 90 };
+    const out = withAccepted(ex, [up, other], hint, '2026-12-17');
+    expect(out.weights).toEqual({ heavy: 82.5, moderate: 60 });
+    expect(out.oneRm).toEqual({ kg: 105, date: '2026-12-17' });
+    expect(withAccepted(ex, [], undefined, '2026-12-17')).toBe(ex);
   });
 });

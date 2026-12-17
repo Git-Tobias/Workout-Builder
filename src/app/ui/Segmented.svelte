@@ -3,7 +3,8 @@
 interface Props {
   label: string;
   options: readonly { value: T; label: string }[];
-  value: T;
+  /** Ohne Wert ist nichts gewählt (z. B. „Wieder machen?“ noch offen). */
+  value: T | undefined;
   onchange: (v: T) => void;
 }
 let { label, options, value, onchange }: Props = $props();

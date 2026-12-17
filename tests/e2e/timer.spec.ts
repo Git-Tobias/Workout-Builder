@@ -51,6 +51,10 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
   await page.getByRole('button', { name: 'Workout beenden' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await expect(page.getByText('vorzeitig beendet')).toBeVisible();
+  // Danach (E-085, E-145): Speichern erst mit Sternen.
+  await expect(page.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 8' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
   // Im Verlauf (E-141): die Liste zeigt, wie oft und wann zuletzt.
