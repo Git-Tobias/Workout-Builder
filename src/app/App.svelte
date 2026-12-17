@@ -4,12 +4,11 @@ import { now } from '../adapters/clock';
 import { WorkoutDb } from '../adapters/db';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
-import type { Exercise } from '../core/library/exercise';
 import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
-import { shortTitle } from '../i18n/de';
+import { shortTitle, WL } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
@@ -75,8 +74,8 @@ function open(c: TimerController) {
 }
 
 function start(w: Workout, planId?: string) {
-  // Nach dem Workout landet man auf „Start“, nicht wieder im Briefing.
-  if (route.tab === 'start') router.replace({ tab: 'start', view: 'main' });
+  // Nach dem Workout steht man auf der Seite vor dem Briefing (Heute, Kalender, Start), nie im Briefing (B-022, E-148).
+  if (route.tab === 'start' && route.view === 'briefing') router.back({ tab: 'start', view: 'main' });
   clearSession();
   resumable = undefined;
   const c = new TimerController(prepare(w), DEFAULT_PREP_MS, [], planId);
@@ -100,10 +99,8 @@ function discard() {
   resumable = undefined;
 }
 
-function exit(keep: boolean, finished?: Finished, updates: readonly Exercise[] = []) {
+function exit(keep: boolean, finished?: Finished) {
   if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
-  // Angenommene Arbeitsgewichte und 1RM (E-145); Fehler werden gemeldet, nie verschluckt.
-  for (const ex of updates) library.save(ex).catch((e: unknown) => console.error('Übung ließ sich nicht speichern:', e));
   ctl?.destroy();
   ctl = undefined;
   clearSession();
@@ -115,6 +112,8 @@ onDestroy(() => ctl?.destroy());
 {#if ctl}
   <Timer {ctl} onexit={exit} />
 {:else}
+  <!-- Fehler beim Speichern nach dem Workout bleiben auf jeder Seite sichtbar (nie verschluckt). -->
+  {#if historyLog.error}<p class="error saved" role="alert">{WL.saveError} {historyLog.error}</p>{/if}
   {#if route.tab === 'heute'}
     <TodayPage {resumable} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'bibliothek' && route.view === 'uebung'}
@@ -149,3 +148,11 @@ onDestroy(() => ctl?.destroy());
   <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Briefing und Planen haben eigene Tasten (Vollbild, E-095). -->
   {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing') || (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele')))}<BottomNav />{/if}
 {/if}
+
+<style>
+  .saved {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+  }
+</style>

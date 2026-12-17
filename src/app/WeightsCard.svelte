@@ -215,9 +215,4 @@ async function takeProposal() {
     margin: 0;
     font-size: 14px;
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

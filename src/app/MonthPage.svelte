@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import { addDays, weekStart } from '../core/calendar/dates';
 import { familiesWith, monthPatterns, monthWeeks } from '../core/calendar/week';
 import { CAL, FAMILY_LABEL, num } from '../i18n/de';
@@ -7,6 +6,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
 
@@ -17,7 +17,7 @@ interface Props {
 }
 let { date }: Props = $props();
 
-const today = todayIso();
+const today = $derived(currentDay.iso);
 const weeks = $derived(monthWeeks(date, plans.list, historyLog.list));
 const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
 const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));

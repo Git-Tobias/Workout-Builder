@@ -61,7 +61,7 @@ const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / s
     height: 32px;
     border-radius: 50%;
     background: var(--chip);
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1;
   }

@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { openFamilies } from '../core/calendar/goals';
 import { dayItems, familiesWith, suggestForWeek, weekPatterns } from '../core/calendar/week';
@@ -13,6 +12,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -27,7 +27,7 @@ interface Props {
 }
 let { date }: Props = $props();
 
-const today = todayIso();
+const today = $derived(currentDay.iso);
 const days = $derived(weekDays(date));
 const kw = $derived(isoWeek(date));
 let picking = $state<{ day: string; label: string } | undefined>();
@@ -289,10 +289,5 @@ async function remove(id: string) {
   }
   .danger {
     color: var(--err);
-  }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
   }
 </style>

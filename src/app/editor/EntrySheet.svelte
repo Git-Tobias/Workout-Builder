@@ -228,7 +228,7 @@ const mismatch = $derived.by(() => {
     padding: 0;
     border-radius: 50%;
     background: var(--chip);
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1;
   }

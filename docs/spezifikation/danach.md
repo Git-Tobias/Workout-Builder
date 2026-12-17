@@ -23,8 +23,9 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 
 | Taste | Wirkung |
 |---|---|
-| Speichern | legt die Durchführung mit korrigierten Runden und der Bewertung in den Verlauf; übernimmt alle mit Ja/Annehmen bestätigten Gewichte und 1RM in die Bibliothek; danach Tab Start |
-| Verwerfen | nichts wird gespeichert oder übernommen; danach Tab Start |
+| Speichern | übernimmt zuerst alle mit Ja/Annehmen bestätigten Gewichte und 1RM in die Bibliothek; klappt das nicht, bleibt die Seite offen mit Meldung „Speichern ging nicht: …“ und nichts ist im Verlauf (erneut tippen möglich). Sonst legt es die Durchführung mit korrigierten Runden und Bewertung in den Verlauf und schließt. Während des Speicherns ist die Taste gesperrt (kein doppelter Eintrag) |
+| Verwerfen | nichts wird gespeichert oder übernommen; schließt |
+| Nach dem Schließen | zurück auf die Seite vor dem Briefing (Heute, Kalender oder Start); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148). Schlägt der Verlaufseintrag fehl, steht die Meldung oben auf Start |
 | Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen |
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
@@ -37,10 +38,6 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 - **e1RM:** nur Übungen mit vorhandenem 1RM, nur Gewicht in der Hand/auf der Stange, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet, nur wenn höher als bisher.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
 - Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft).
-
-## Abweichungen (Code ≠ Spezifikation, offen)
-
-- Schlägt das Übernehmen in die Bibliothek fehl, steht der Fehler nur in der Konsole; Soll: sichtbare Meldung wie beim Verlauf („Verschlucke niemals Fehler“).
 
 ## Offen
 

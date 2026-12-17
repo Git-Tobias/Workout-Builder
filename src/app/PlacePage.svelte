@@ -201,9 +201,4 @@ async function addGear(type: GearType, name?: string) {
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

@@ -107,9 +107,4 @@ async function create() {
     font-size: 14px;
     color: var(--ink2);
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

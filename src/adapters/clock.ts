@@ -10,3 +10,8 @@ export function todayIso(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+/** Millisekunden bis zum nächsten Tagesbeginn in Ortszeit (auch an Tagen mit Zeitumstellung). */
+export function msUntilTomorrow(d = new Date()): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - d.getTime();
+}

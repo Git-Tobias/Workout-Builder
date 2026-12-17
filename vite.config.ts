@@ -31,5 +31,5 @@ export default defineConfig({
     }),
   ],
   build: { target: 'es2022', sourcemap: true },
-  test: { include: ['tests/{core,adapters}/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/{core,adapters,app}/**/*.test.ts'], environment: 'node' },
 });

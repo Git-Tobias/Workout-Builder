@@ -101,8 +101,6 @@ async function save(t: string) {
     color: var(--ink);
   }
   .error {
-    margin: 8px 0 0;
-    color: var(--err);
-    font-size: 14px;
+    margin-top: 8px;
   }
 </style>

@@ -235,8 +235,4 @@ async function toggleMine() {
     font-size: 13px;
     color: var(--ink2);
   }
-  .error {
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

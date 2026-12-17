@@ -40,18 +40,13 @@ Aufbau:
 | Anpassen (eigenes Workout) | öffnet den Editor; kam man aus dem Editor, geht es dorthin zurück statt einen zweiten Editor zu stapeln |
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer; bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht) |
+| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer; bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
 
 Regeln:
 
 - Dauer und Muster rechnen mit den Übungen der Bibliothek, auch bei Beispielen, die ihre Übungen nur beim Namen kennen (Verknüpfen über den Namen).
 - Die Dauer ist eine Schätzung (For Time mit 40 % Pausenanteil, E-099).
 - Existiert `<id>` nicht (mehr): „Dieses Workout gibt es nicht mehr.“
-
-## Abweichungen (Code ≠ Spezifikation, offen)
-
-- Der Untertitel von Start steht direkt im Code statt in `de.ts` (Regel: alle Texte in `de.ts`).
-- Nach Danach landet man immer auf Start, auch wenn der Plan von Heute aus gestartet wurde. [Annahme] Soll: zurück zur Seite vor dem Briefing.
 
 ## Offen
 

@@ -247,9 +247,4 @@ function setTransition(kind: Transition['kind']) {
   .pill:disabled {
     opacity: 0.35;
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

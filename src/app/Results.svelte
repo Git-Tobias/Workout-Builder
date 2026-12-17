@@ -2,7 +2,6 @@
 import { now, todayIso } from '../adapters/clock';
 import { loadsOf } from '../core/equipment/loads';
 import { gearFor } from '../core/equipment/location';
-import type { Exercise } from '../core/library/exercise';
 import { type ModuleResult, type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
@@ -18,7 +17,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { DA, kg, kgLabel, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
+import { DA, EX, kg, kgLabel, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -32,7 +31,7 @@ import Stars from './ui/Stars.svelte';
 interface Props {
   workout: Workout;
   view: TimerView;
-  onsave: (finished: Finished, updates: readonly Exercise[]) => void;
+  onsave: (finished: Finished) => void;
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
@@ -96,8 +95,13 @@ const offers = $derived(
 const hints = $derived(e1rmHints(items, { rpe }, lib));
 const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: rounds[r.moduleIndex] ?? r.rounds })));
 
-function save() {
-  if (stars === undefined) return;
+// Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
+// mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
+let saving = $state(false);
+let error = $state('');
+
+async function save() {
+  if (stars === undefined || saving) return;
   const review: Review = {
     stars,
     scale,
@@ -127,7 +131,16 @@ function save() {
         ]
       : [];
   });
-  onsave({ results, review }, updates);
+  saving = true;
+  try {
+    await Promise.all(updates.map((ex) => library.save(ex)));
+  } catch (e) {
+    console.error('Übung ließ sich nicht speichern:', e);
+    error = `${EX.saveError} ${String(e)}`;
+    saving = false;
+    return;
+  }
+  onsave({ results, review });
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
@@ -265,9 +278,10 @@ const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
   {#if stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
+  {#if error}<p class="error center" role="alert">{error}</p>{/if}
   <footer class="actionbar">
     <button class="pill outline" onclick={ondiscard}>{T.discard}</button>
-    <button class="pill solid" disabled={stars === undefined} onclick={save}>{T.keep}</button>
+    <button class="pill solid" disabled={stars === undefined || saving} onclick={save}>{T.keep}</button>
   </footer>
 </main>
 
