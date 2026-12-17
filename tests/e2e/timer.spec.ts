@@ -54,7 +54,7 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
   await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
 });
 
-test('zeigt bei Timern ohne Übungen die Schritte und springt per Antippen (E-124, E-127)', async ({ page }) => {
+test('zeigt bei Timern ohne Übungen die Schritte, springt per Antippen und überspringt Pausen (E-124, E-127, E-131)', async ({ page }) => {
   await page.getByRole('button', { name: 'Nur Timer: Tabata starten' }).click();
   const steps = page.getByRole('list', { name: 'Schritte' });
   await expect(steps).toContainText('Vorbereitung');
@@ -67,6 +67,14 @@ test('zeigt bei Timern ohne Übungen die Schritte und springt per Antippen (E-12
   await expect(page.getByText('Runde 1 von 8')).toBeVisible();
   await steps.getByRole('button', { name: /Work 5/ }).click();
   await expect(page.getByText('Runde 5 von 8')).toBeVisible();
+  // „Weiter“ in der Pause überspringt nur die Pause, nicht das Workout (Tobis Test 17.12., E-131).
+  await page.clock.fastForward(21_000);
+  await expect(page.getByText('Pause · Gleich: Runde 6 von 8')).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByText('Runde 6 von 8', { exact: true })).toBeVisible();
+  // Bei nur einem Modul wäre „Modul beenden“ dasselbe wie „Workout beenden“.
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await expect(page.getByRole('button', { name: 'Modul beenden' })).toHaveCount(0);
 });
 
 test('wählt Übungen per Antippen und geht nach der Zeit-Übung von selbst weiter (E-127)', async ({ page }) => {

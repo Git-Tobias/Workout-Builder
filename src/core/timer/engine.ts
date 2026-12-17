@@ -7,7 +7,7 @@ import type { Module, Side, Workout } from './model';
 // stellt dasselbe Protokoll denselben Zustand wieder her (Autosave, FA-84).
 
 /** Arten der Ereignisse; auch die Prüfung des gespeicherten Protokolls nutzt diese Liste. */
-export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'jump', 'skip', 'finish', 'undo'] as const;
+export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'jump', 'next', 'skip', 'finish', 'undo'] as const;
 
 /** So lange lässt sich eine versehentlich getippte Runde zurücknehmen (E-123). */
 export const UNDO_WINDOW_MS = 60_000;
@@ -31,6 +31,8 @@ export type TimerEvent =
   | { readonly type: 'focus'; readonly at: number; readonly index?: number }
   /** Timer ohne Übungen: zu einem Schritt des laufenden Moduls springen, auch zurück zum Anfang (E-127). */
   | { readonly type: 'jump'; readonly at: number; readonly index: number }
+  /** Vorlauf, Pause oder Übergang überspringen, weiter zum nächsten Abschnitt (E-131). Arbeit bleibt unberührt. */
+  | { readonly type: 'next'; readonly at: number }
   /** Aktuelles Modul vorzeitig beenden, weiter zum nächsten. */
   | { readonly type: 'skip'; readonly at: number }
   /** Ganzes Workout beenden, auch vorzeitig (E-043). */
@@ -532,6 +534,12 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         enter(ev.index, a);
         break;
       }
+      case 'next':
+        // Wie das natürliche Ende des Abschnitts, nur früher; die Pause beendet nie das Modul (E-131).
+        if (!seg || seg.kind === 'work') break;
+        enter(c.index + 1, a);
+        advanceTo(a);
+        break;
       case 'skip':
         if (inModule(seg)) {
           endModule(seg.moduleIndex, a, false, true);

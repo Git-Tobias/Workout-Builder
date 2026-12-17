@@ -91,6 +91,7 @@ export const T = {
   next: 'Gleich',
   pause: 'Pause',
   continue: 'Weiter',
+  complete: 'Fertig',
   roundDone: 'Runde fertig',
   roundPlus: 'Runde +1',
   auto: 'Läuft automatisch',

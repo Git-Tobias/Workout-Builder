@@ -47,6 +47,9 @@ const holdLeft = $derived.by(() => {
   return `${sec(h.prepMs + h.durationMs - h.elapsedMs)} s`;
 });
 const canUndo = $derived(v.undoRef !== undefined);
+const isLastSegment = $derived(v.segmentIndex === ctl.plan.length - 1);
+// Nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ (E-131).
+const canEndModule = $derived((seg?.kind === 'work' || seg?.kind === 'rest') && seg.moduleIndex < ctl.workout.modules.length - 1);
 // Nach der letzten Intervall-Pause folgt keine Runde mehr.
 const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
@@ -160,7 +163,8 @@ const statusLine = $derived.by(() => {
 
 const main = $derived.by((): { label: string; run: () => void; disabled?: boolean } => {
   if (paused) return { label: T.continue, run: () => ctl.act('resume') };
-  if (seg?.kind !== 'work') return { label: T.continue, run: () => ctl.act('skip') };
+  // Vorlauf, Pause, Übergang überspringen; nie das ganze Modul (E-131). Nach der letzten Pause kommt das Ergebnis.
+  if (seg?.kind !== 'work') return { label: isLastSegment ? T.complete : T.continue, run: () => ctl.act('next') };
   if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };
   if (kind === 'forTime') {
     const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
@@ -303,7 +307,9 @@ function onkey(e: KeyboardEvent) {
     {#if menuOpen}
       <div class="scrim" role="presentation" onclick={() => (menuOpen = false)}></div>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={T.more}>
-        <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
+        {#if canEndModule}
+          <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
+        {/if}
         <button class="pill outline" onclick={() => { ctl.act('finish'); menuOpen = false; }}>{T.finish}</button>
         <button class="pill" onclick={() => (menuOpen = false)}>{T.close}</button>
       </div>

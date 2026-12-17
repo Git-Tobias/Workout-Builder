@@ -154,6 +154,8 @@ Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist
 | **Übersicht ansehen** | Wischen oder Taste „Übersicht“ | Taste oder Seitenleiste (am großen Bildschirm dauerhaft sichtbar) | ganzes Workout mit allen Teilen, Übungen, Wdh, Lasten und Reihenfolge; aktuelle Stelle markiert; Uhr läuft weiter |
 | **Runde zählen** | großer Tipp-Bereich | Klick oder Taste (z. B. „R“ oder Eingabe) | **freiwillig**; zählt bei AMRAP die Runden hoch und liefert Splits; Rückgängig möglich |
 | **Finish** | Taste „Finish“ (mit kurzer Bestätigung) | Taste oder Klick | beendet regulär oder **vorzeitig**; bei vorzeitigem Ende wird das vermerkt |
+| **Weiter** (in Pause, Vorlauf, Übergang) | große Taste unten | Leertaste | überspringt **nur diesen Abschnitt**, nie das Modul oder das Workout [E-131]; nach der letzten Pause heißt die Taste „Fertig“ und führt regulär zum Ergebnis |
+| **Modul beenden** | Menü „…“ | Menü „…“ | nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ [E-131] |
 
 - **Nach dem Finish:** Runden + Wdh (bzw. Zeit) sind aus den Tipps vorausgefüllt und lassen sich **immer nachtragen oder korrigieren**, auch wenn im Workout gar nicht gezählt wurde [E-043, E-040].
 - **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.
