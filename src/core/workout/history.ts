@@ -23,6 +23,8 @@ const ModuleResultSchema = z.object({
 export const HistoryEntrySchema = z.object({
   id: z.string().check(z.minLength(1), z.maxLength(64)),
   workoutId: z.string().check(z.minLength(1), z.maxLength(64)),
+  /** Aus einem geplanten Workout gestartet (E-142); der Plan gilt dann als gemacht. */
+  planId: z.exactOptional(z.string().check(z.minLength(1), z.maxLength(64))),
   /** Tag in Ortszeit „JJJJ-MM-TT“, für Kalender und „zuletzt“. */
   date: z.string().check(z.regex(ISO_DATE)),
   endedAt: ms,
@@ -36,6 +38,7 @@ export const HistoryEntrySchema = z.object({
 export interface HistoryEntry {
   readonly id: string;
   readonly workoutId: string;
+  readonly planId?: string;
   readonly date: string;
   readonly endedAt: number;
   readonly grossMs: number;
@@ -47,9 +50,17 @@ export interface HistoryEntry {
 export const parseHistoryEntry = (x: unknown): Parsed<HistoryEntry> => parseWith(HistoryEntrySchema, x);
 
 /** Eintrag aus dem Ende des Timers; ohne ein einziges Ergebnis gibt es nichts zu behalten. */
-export function recordOf(workout: Workout, view: TimerView, id: string, endedAt: number, date: string): HistoryEntry | undefined {
+export function recordOf(
+  workout: Workout,
+  view: TimerView,
+  id: string,
+  endedAt: number,
+  date: string,
+  planId?: string,
+): HistoryEntry | undefined {
   if (view.status !== 'done' || view.results.length === 0) return undefined;
-  return { id, workoutId: workout.id, date, endedAt, grossMs: view.workoutMs, results: view.results, workout, v: 1 };
+  const plan = planId ? { planId } : {};
+  return { id, workoutId: workout.id, ...plan, date, endedAt, grossMs: view.workoutMs, results: view.results, workout, v: 1 };
 }
 
 export interface Usage {
@@ -66,13 +77,4 @@ export function usageByWorkout(records: readonly HistoryEntry[]): Map<string, Us
     out.set(r.workoutId, { count: (u?.count ?? 0) + 1, last: u && u.last > r.date ? u.last : r.date });
   }
   return out;
-}
-
-/** Ganze Kalendertage von `from` bis `to` (beide „JJJJ-MM-TT“); Zeitumstellung zählt nicht. */
-export function daysBetween(from: string, to: string): number {
-  const utc = (iso: string) => {
-    const [y, m, d] = iso.split('-').map(Number);
-    return Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1);
-  };
-  return Math.round((utc(to) - utc(from)) / 86_400_000);
 }

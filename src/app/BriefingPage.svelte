@@ -8,6 +8,7 @@ import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
+import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import { workouts as own } from './workouts.svelte';
@@ -17,19 +18,22 @@ import { workouts as own } from './workouts.svelte';
 interface Props {
   id: string;
   samples: readonly Workout[];
-  onstart: (w: Workout) => void;
+  /** planId, wenn aus einem geplanten Workout gestartet wird (E-142). */
+  onstart: (w: Workout, planId?: string) => void;
 }
 let { id, samples, onstart }: Props = $props();
 
 const stored = $derived(own.get(id));
-const w = $derived<Workout | undefined>(stored ?? samples.find((s) => s.id === id));
+// Geplante Workouts sind Kopien für einen Tag (E-061); ihre Adresse ist die Kennung des Plans.
+const planned = $derived(stored ? undefined : plans.get(id));
+const w = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 // Beispiele kennen ihre Übungen nur beim Namen; verknüpft rechnen Dauer und Muster mit dem Tempo aus dem Steckbrief.
 const linked = $derived(w && linkExercises(w, library.exercises));
 const total = $derived(linked ? workoutSec(linked, lib) : 0);
 const families = $derived(linked ? workoutFamilies(linked, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w) : []);
-const usage = $derived(historyLog.usage.get(id));
+const usage = $derived(w && historyLog.usage.get(w.id));
 let done = $state(new Set<number>());
 let error = $state('');
 
@@ -62,7 +66,7 @@ function start() {
   if (!w) return;
   // Unvollständige eigene Workouts zeigt der Editor mit dem, was fehlt (Doku 15).
   if (stored && problems(stored).length) router.go(editRoute(stored.id));
-  else onstart(w);
+  else onstart(w, planned?.id);
 }
 
 /** Kopfzeile eines Moduls am Whiteboard: Rolle, Titel und Timer ohne Doppelung („For Time“ steckt in „For Time · Cap 15:00“), Schema. */
@@ -144,7 +148,11 @@ function timing(i: number): string | undefined {
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <div class="actionbar">
-      <button class="pill outline" onclick={adjust}>{BR.adjust}</button>
+      {#if planned}
+        <button class="pill outline" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: planned.date })}>{BR.replan}</button>
+      {:else}
+        <button class="pill outline" onclick={adjust}>{BR.adjust}</button>
+      {/if}
       <button class="pill solid" onclick={start}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
         {BR.start}

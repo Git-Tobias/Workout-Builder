@@ -94,7 +94,7 @@ Jeder Schritt ist ein eigener PR, danach sofort auf Pages zum Testen. Gebaut wir
 | M2.3b Ausstattung | Orte mit Geräten und Gewichten, Körpergewicht im Profil, Runden auf Vorhandenes (E-136) | Lasten im Editor kommen aus Arbeitsgewicht und Ort |
 | M2.4a Editor | Module mit Format, Runden, Schema, Übergang; Einträge mit Dosis, Last, Seite; Bibliothek als Blatt; Rückgängig, Autosave, Vollständigkeits-Check; Dauer und Wdh je Muster; Starten im Timer (E-137) | ein AMRAP mit Buy-out am Handy gebaut und gestartet |
 | M2.4b Editor | b1 ✓ Briefing = Skizze, Bilanz je Muster und Bereich, Bereitlegen (E-138); b2 ✓ Ziehen am PC und dreispaltige PC-Ansicht mit Tastatur (E-139); b3 ✓ Text-Schnelleingabe und Workout als Text (E-140); Bilanz gegen Wochenziele mit M2.5 | ein E3MOM oder AMRAP mit Buy-in am Handy in unter 5 min gebaut und gestartet |
-| M2.5 Workout-Bibliothek, Planen, Wochenziele | a ✓ Startbestand (KB-Komplexe, Girls, Heroes; Tobis Workouts per Text), Suche, Herkunft- und Muster-Filter, Verlauf „wie oft, zuletzt“ (E-141); b Tag planen, Kalender Woche/Monat, Heute; c Wochenziele von Hand, Bilanz gegen Wochenziele | Kreislauf bis „geplant → gestartet“ geschlossen |
+| M2.5 Workout-Bibliothek, Planen, Wochenziele | a ✓ Startbestand (KB-Komplexe, Girls, Heroes; Tobis Workouts per Text), Suche, Herkunft- und Muster-Filter, Verlauf „wie oft, zuletzt“ (E-141); b1 ✓ Woche planen (Kopie je Tag), Kalender-Woche mit Muster-Raster, Heute (E-142); b2 Monat, Ziehen, „Passt in die Woche“; c Wochenziele von Hand, Bilanz gegen Wochenziele | Kreislauf bis „geplant → gestartet“ geschlossen |
 
 ## Kritik (ehrlich)
 

@@ -29,8 +29,8 @@ class HistoryStore {
   }
 
   /** Behält eine Durchführung; ohne Ergebnis (sofort abgebrochen) gibt es nichts zu speichern. */
-  async keep(workout: Workout, view: TimerView, endedAt: number): Promise<void> {
-    const entry = recordOf(workout, view, newId(), endedAt, todayIso(new Date(endedAt)));
+  async keep(workout: Workout, view: TimerView, endedAt: number, planId?: string): Promise<void> {
+    const entry = recordOf(workout, view, newId(), endedAt, todayIso(new Date(endedAt)), planId);
     if (!entry) return;
     try {
       if (!this.#db) throw new Error('Verlauf nicht geladen');

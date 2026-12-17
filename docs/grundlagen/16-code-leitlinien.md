@@ -213,6 +213,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
 | Briefing (= Skizze) | `BriefingPage` |
 | Workout-Bibliothek · Herkunft · Startbestand | `LibraryWorkout` · `WorkoutSource` · `startWorkouts` |
+| Geplantes Workout · Muster der Woche | `PlannedWorkout` · `weekPatterns` → `PatternRow` |
 | Filterprofil | `FilterProfile` |
 | Wertung | `Scoring` |
 | Bewertung | `Rating` |

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { daysBetween } from '../../src/core/calendar/dates';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { TimerView } from '../../src/core/timer/engine';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
 import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
-import { daysBetween, parseHistoryEntry, recordOf, usageByWorkout } from '../../src/core/workout/history';
+import { parseHistoryEntry, recordOf, usageByWorkout } from '../../src/core/workout/history';
 import { parseWorkout } from '../../src/core/workout/schema';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 

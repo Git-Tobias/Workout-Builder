@@ -16,6 +16,8 @@ export interface Session {
   readonly workout?: Workout;
   readonly prepMs: number;
   readonly events: readonly TimerEvent[];
+  /** Aus einem geplanten Workout gestartet: der Verlauf verknüpft das Ergebnis mit dem Plan (E-142). */
+  readonly planId?: string;
 }
 
 function isEvent(x: unknown): x is TimerEvent {
@@ -35,12 +37,13 @@ function parseSession(raw: string | null): Session | undefined {
   try {
     const x: unknown = JSON.parse(raw);
     if (typeof x !== 'object' || x === null) return undefined;
-    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown; workout?: unknown };
+    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown; workout?: unknown; planId?: unknown };
     if (typeof s.workoutId !== 'string' || typeof s.prepMs !== 'number' || !Array.isArray(s.events)) return undefined;
     if (!s.events.every(isEvent)) return undefined;
     const w = s.workout === undefined ? undefined : parseWorkout(s.workout);
     if (w && !w.ok) return undefined;
-    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events, ...(w?.ok ? { workout: w.value } : {}) };
+    const plan = typeof s.planId === 'string' && s.planId ? { planId: s.planId } : {};
+    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events, ...(w?.ok ? { workout: w.value } : {}), ...plan };
   } catch {
     return undefined;
   }

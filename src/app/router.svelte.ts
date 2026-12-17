@@ -4,7 +4,10 @@ export type Tab = 'heute' | 'bibliothek' | 'start' | 'kalender' | 'profil';
 export type LibraryView = 'uebungen' | 'workouts';
 
 export type Route =
-  | { readonly tab: 'heute' | 'kalender' }
+  | { readonly tab: 'heute' }
+  /** Kalender-Woche um einen Tag (ohne Tag: diese Woche) und Planen der Woche (E-095, E-142). */
+  | { readonly tab: 'kalender'; readonly view: 'woche'; readonly date?: string }
+  | { readonly tab: 'kalender'; readonly view: 'planen'; readonly date: string }
   /** Start-Seite und Briefing vor dem Start eines Workouts (eigenes oder Beispiel, E-103). */
   | { readonly tab: 'start'; readonly view: 'main' }
   | { readonly tab: 'start'; readonly view: 'briefing'; readonly id: string }
@@ -21,6 +24,8 @@ export type Route =
 
 export const HOME: Route = { tab: 'heute' };
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 /** Feste Adresse für „Scheiben des Ortes“ auf der Geräte-Seite; Geräte haben zufällige Kennungen (adapters/ids). */
 export const PLATES_ID = 'scheiben';
 
@@ -28,6 +33,7 @@ export const PLATES_ID = 'scheiben';
 export function tabHome(t: Tab): Route {
   if (t === 'bibliothek') return { tab: t, view: 'uebungen' };
   if (t === 'profil' || t === 'start') return { tab: t, view: 'main' };
+  if (t === 'kalender') return { tab: t, view: 'woche' };
   return { tab: t };
 }
 
@@ -47,7 +53,11 @@ export function parseRoute(hash: string): Route {
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
       return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
-    case 'kalender':
+    case 'kalender': {
+      const date = sub && ISO_DATE.test(sub) ? sub : undefined;
+      if (date && id === 'planen') return { tab, view: 'planen', date };
+      return date ? { tab, view: 'woche', date } : { tab, view: 'woche' };
+    }
     case 'heute':
       return { tab };
     default:
@@ -61,6 +71,10 @@ export function routeHash(r: Route): string {
     if (r.view === 'orte') return '#/profil/orte';
     const loc = `#/profil/ort/${encodeURIComponent(r.id)}`;
     return r.view === 'ort' ? loc : `${loc}/geraet/${encodeURIComponent(r.gear)}`;
+  }
+  if (r.tab === 'kalender') {
+    if (r.view === 'planen') return `#/kalender/${r.date}/planen`;
+    return r.date ? `#/kalender/${r.date}` : '#/kalender';
   }
   if (r.tab === 'start') return r.view === 'briefing' ? `#/start/${encodeURIComponent(r.id)}` : '#/start';
   if (r.tab !== 'bibliothek') return `#/${r.tab}`;

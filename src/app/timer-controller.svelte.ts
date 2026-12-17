@@ -16,13 +16,16 @@ export class TimerController {
   readonly workout: Workout;
   readonly prepMs: number;
   readonly plan: readonly Segment[];
+  /** Geplantes Workout, aus dem gestartet wurde (E-142). */
+  readonly planId: string | undefined;
   // Das Protokoll liest niemand reaktiv; die Ansicht wird je Takt als Ganzes ersetzt (raw = ohne Proxy).
   readonly #events: TimerEvent[];
   view: TimerView = $state.raw() as TimerView;
   #timer: ReturnType<typeof setInterval> | undefined;
 
-  constructor(workout: Workout, prepMs: number, events: readonly TimerEvent[] = []) {
+  constructor(workout: Workout, prepMs: number, events: readonly TimerEvent[] = [], planId?: string) {
     this.workout = workout;
+    this.planId = planId;
     this.prepMs = prepMs;
     this.plan = buildPlan(workout, prepMs);
     this.#events = [...events];
@@ -61,7 +64,8 @@ export class TimerController {
 
   #push(event: TimerEvent): void {
     this.#events.push(event);
-    saveSession({ workoutId: this.workout.id, workout: this.workout, prepMs: this.prepMs, events: this.#events });
+    const plan = this.planId ? { planId: this.planId } : {};
+    saveSession({ workoutId: this.workout.id, workout: this.workout, prepMs: this.prepMs, events: this.#events, ...plan });
     this.#tick();
   }
 
