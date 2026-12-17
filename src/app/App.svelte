@@ -8,9 +8,10 @@ import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
-import { NAV, SOON, shortTitle } from '../i18n/de';
+import { shortTitle } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
+import CalendarPage from './CalendarPage.svelte';
 import { CATALOG, CATALOG_WORKOUTS } from './catalog';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
@@ -22,9 +23,10 @@ import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
 import PlacePage from './PlacePage.svelte';
 import PlacesPage from './PlacesPage.svelte';
+import PlanPage from './PlanPage.svelte';
 import ProfilePage from './ProfilePage.svelte';
+import { plans } from './plans.svelte';
 import { router } from './router.svelte';
-import SoonPage from './SoonPage.svelte';
 import StartPage from './StartPage.svelte';
 import { SETTINGS } from './settings';
 import Timer from './Timer.svelte';
@@ -38,6 +40,7 @@ library.init(db);
 equipment.init(db);
 own.init(db);
 historyLog.init(db);
+plans.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
@@ -66,12 +69,12 @@ function open(c: TimerController) {
   ctl = c;
 }
 
-function start(w: Workout) {
+function start(w: Workout, planId?: string) {
   // Nach dem Workout landet man auf „Start“, nicht wieder im Briefing.
   if (route.tab === 'start') router.replace({ tab: 'start', view: 'main' });
   clearSession();
   resumable = undefined;
-  const c = new TimerController(prepare(w), DEFAULT_PREP_MS);
+  const c = new TimerController(prepare(w), DEFAULT_PREP_MS, [], planId);
   open(c);
   c.start();
 }
@@ -84,7 +87,7 @@ function brief(w: Workout) {
 function resume() {
   if (!saved || !savedWorkout || !canResume) return;
   resumable = undefined;
-  open(new TimerController(savedWorkout, saved.prepMs, saved.events));
+  open(new TimerController(savedWorkout, saved.prepMs, saved.events, saved.planId));
 }
 
 function discard() {
@@ -93,7 +96,7 @@ function discard() {
 }
 
 function exit(keep: boolean) {
-  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now());
+  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId);
   ctl?.destroy();
   ctl = undefined;
   clearSession();
@@ -119,8 +122,10 @@ onDestroy(() => ctl?.destroy());
     {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
   {:else if route.tab === 'start'}
     <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
+  {:else if route.tab === 'kalender' && route.view === 'planen'}
+    {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender'}
-    <SoonPage title={NAV.calendar} text={SOON.calendar} />
+    <CalendarPage date={route.date} />
   {:else if route.tab === 'profil' && route.view === 'orte'}
     <PlacesPage />
   {:else if route.tab === 'profil' && route.view === 'ort'}
@@ -130,6 +135,6 @@ onDestroy(() => ctl?.destroy());
   {:else}
     <ProfilePage />
   {/if}
-  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Das Briefing hat eigene Tasten. -->
-  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing'))}<BottomNav />{/if}
+  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Briefing und Planen haben eigene Tasten (Vollbild, E-095). -->
+  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing') || (route.tab === 'kalender' && route.view === 'planen'))}<BottomNav />{/if}
 {/if}

@@ -24,6 +24,7 @@ ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► 
 ## MC-Kalender
 
 - Drei Ansichten [E-095]: **Woche** mit Muster-Raster (Standard; der Tag erscheint als gewählter Tag darin), **Monat** und **Planen**; jede kann als Startansicht gesetzt werden. Wochen mit ATP-Planname (z. B. `2026-KW50 · Base 2 · W3 · Build`) und Mikrozyklus-Farbe, sofern in den Wochenzielen eingetragen (E-083).
+- **Stand [E-142]:** Woche planen (Kopie je Tag), Kalender-Woche mit Tagesleiste, gewähltem Tag und Muster-Raster (gemachte Einheiten +geplante je Muster, „zuletzt“), Heute mit den Workouts des Tages und dem Wochenblock. Monat, Ziehen und Wochenziele folgen.
 - Je Eintrag: Status (geplant / durchgeführt / ausgelassen / verschoben), Format, Formatzeit (z. B. AMRAP 20), **gesamte Workout-Dauer** inkl. Buy-in/Buy-out [E-040], Zone, MC-Muster, Ergebnis (Runden + Wdh bzw. Zeit), Notiz.
 - Geplante Einträge werden mit dem Intervals.icu-Kalender abgeglichen (E-009); der App-Kalender ist die vollständige Quelle.
 - Neben den MC-Einträgen optional **Kontext-Einträge** aus Intervals.icu/Liftosaur (z. B. „Run Z6“, „Kraft: schwerer DL“) nur zur Anzeige, damit Belastungen anderer Sportarten sichtbar sind [F-40].

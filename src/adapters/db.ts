@@ -5,6 +5,7 @@ import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
+import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 
 export class WorkoutDb extends Dexie {
@@ -15,6 +16,7 @@ export class WorkoutDb extends Dexie {
   settings!: EntityTable<{ key: string; value: string }, 'key'>;
   workouts!: EntityTable<StoredWorkout, 'id'>;
   history!: EntityTable<HistoryEntry, 'id'>;
+  plans!: EntityTable<PlannedWorkout, 'id'>;
 
   constructor(name = 'workout-builder') {
     super(name);
@@ -25,6 +27,8 @@ export class WorkoutDb extends Dexie {
     this.version(3).stores({ workouts: 'id, updatedAt' });
     // M2.5: Verlauf, je Durchführung ein Eintrag mit Schnappschuss des Workouts (E-141).
     this.version(4).stores({ history: 'id, workoutId, endedAt' });
+    // M2.5b: geplante Workouts als Kopie je Tag (E-061, E-142).
+    this.version(5).stores({ plans: 'id, date' });
   }
 }
 
@@ -132,4 +136,17 @@ export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
 
 export async function saveHistoryEntry(db: WorkoutDb, r: HistoryEntry): Promise<void> {
   await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
+}
+
+/** Geplante Workouts nach Tag. */
+export async function loadPlans(db: WorkoutDb): Promise<PlannedWorkout[]> {
+  return validRows(await db.plans.orderBy('date').toArray(), parsePlannedWorkout, 'Geplantes Workout');
+}
+
+export async function savePlan(db: WorkoutDb, p: PlannedWorkout): Promise<void> {
+  await db.plans.put(checked(p, parsePlannedWorkout, 'Geplantes Workout'));
+}
+
+export async function deletePlan(db: WorkoutDb, id: string): Promise<void> {
+  await db.plans.delete(id);
 }

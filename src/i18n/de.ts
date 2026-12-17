@@ -1,3 +1,4 @@
+import { daysBetween } from '../core/calendar/dates';
 import type { Gear, GearType, LoadKind, Location, WeightCount } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
@@ -9,7 +10,7 @@ import type { Entry, Format, Load, Measure, Module, Side, SideFlow, Transition }
 import type { Need } from '../core/workout/balance';
 import type { FormatKind } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
-import { daysBetween, type Usage } from '../core/workout/history';
+import type { Usage } from '../core/workout/history';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -229,12 +230,44 @@ export function ago(iso: string, today: string): string {
 
 export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
-  planningSoon: 'Planen und Wochenziele kommen in den nächsten Schritten von Meilenstein 2.',
   choose: 'Workout wählen',
+  planWeek: 'Woche planen',
+  week: (week: number) => `Woche ${num(week)}`,
+  /** „2 gemacht · 1 geplant“ im Wochenblock; geplant = noch offen. */
+  weekDone: (done: number, open: number) =>
+    [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : ''].filter(Boolean).join(' · ') || 'noch nichts geplant',
 } as const;
 
-export const SOON = {
-  calendar: 'Der Kalender mit Woche, Monat und Planen kommt in Meilenstein 2 (Schritt 5).',
+const WEEKDAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
+
+/** Kalender (E-095, E-142). */
+export const CAL = {
+  title: (week: number) => `Woche ${num(week)}`,
+  range: (from: string, to: string) => `${shortDate(from).replace(/ .*/, '')}–${shortDate(to)}`,
+  prev: 'Vorige Woche',
+  next: 'Nächste Woche',
+  thisWeek: 'Diese Woche',
+  plan: 'Planen',
+  days: 'Tage der Woche',
+  weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
+  dayHead: (iso: string, i: number, today: boolean) => `${WEEKDAY_SHORT[i] ?? ''} ${shortDate(iso)}${today ? ' · heute' : ''}`,
+  nothing: 'Nichts geplant.',
+  done: 'gemacht',
+  planned: 'geplant',
+  open: (name: string) => `${name} öffnen`,
+  gross: (clock: string) => `Brutto ${clock}`,
+  patterns: 'Muster der Woche',
+  patternsHint: 'Woche: gemachte Einheiten je Muster, dahinter +geplante. Wochenziele zum Vergleich kommen im nächsten Schritt.',
+  weekCol: 'Woche',
+  lastCol: 'zuletzt',
+  agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
+  planTitle: (week: number) => `Woche ${num(week)} planen`,
+  planHint: 'Mit + legst du ein Workout auf den Tag. Geplant wird eine Kopie; die Vorlage bleibt, wie sie ist.',
+  finish: 'Fertig',
+  pickTitle: (day: string) => `Workout für ${day}`,
+  remove: (name: string) => `${name} aus dem Plan nehmen`,
+  add: 'Workout hinzufügen',
+  saveError: 'Der Plan ließ sich nicht speichern:',
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
@@ -656,6 +689,7 @@ export const BR = {
     return `≈ ${num(k)} ${k === 1 ? 'Runde' : 'Runden'}`;
   },
   adjust: 'Anpassen',
+  replan: 'Umplanen',
   start: 'Starten',
   notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;

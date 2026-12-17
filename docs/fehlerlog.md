@@ -27,6 +27,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-13 | **Zurück führt nie in ein erledigtes Formular oder auf eine gelöschte Seite.** Nach „Anlegen“ oder „Löschen“ wird die Seite in der Geschichte ersetzt, nicht neu angehängt. | Endtest: anlegen, dann Zurück → Liste. |
 | P-14 | **Zahlen immer deutsch:** Dezimalkomma, Datum „17. Dez“. Jede Zahl im Text läuft über `num()`, `kg()` oder `shortDate()`, nie direkt als `${zahl}`. | Bei neuen Texten mit Zahlen nach `${` suchen; Test mit einem Wert wie 22,5. |
 | P-15 | **Schätzungen rechnen in der Einheit der Messart.** Wdh, Meter, Cal und Sekunden haben je eigene Standard- und Rückfallwerte; nie ein Wert für alle. Das Tempo im Steckbrief gilt nur in seiner Standard-Messart. Mehrzahl und Anzeige kommen aus dem gerundeten Wert. | Test je Messart ohne Steckbrief; Screenshot der Schätzungen mit einem Beispiel. |
+| P-16 | **Jede Zahl zählt genau eine Sache.** Gemacht und geplant, Einheiten und Wdh nie in einer Zahl mischen; das Wort daneben sagt, was gezählt ist. | Test mit einem gemachten, nicht geplanten Workout. |
 
 ## Einträge
 
@@ -57,5 +58,6 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | B-023 | 17.12.2026 | Eine Kopie aus dem Briefing landete nach „Speichern“ wieder im Briefing des Originals statt in der Liste (Endtest, M2.5a). | Seit Zeilen das Briefing öffnen, geht der Weg zur Kopie über das Briefing des Originals; Speichern geht eine Seite zurück. | „Anpassen“ ersetzt das Briefing des Originals durch den Editor der Kopie (E-141). | P-13 |
 | B-024 | 17.12.2026 | Jackie stand mit „≈ 100 min“ in der Bibliothek, 1000 m Rudern allein ≈ 55 min (Bildschirmfoto, M2.5a). | Das Tempo im Steckbrief gilt in der Standard-Messart (Rudern: 3 Cal je 10 s), die Schätzung nahm es auch für Meter. | Tempo nur in der Standard-Messart, sonst der Rückfallwert der Messart; roter Test zuerst (E-141). | P-15 |
 | B-025 | 17.12.2026 | Der Muster-Filter „Gait“ fand Murph und Helen nicht, „E2MOM Core auf Zeit“ hatte gar kein Muster (Durchsicht aller Schätzungen, M2.5a). | Die Muster kamen nur aus der Bilanz, und die zählt nur Wdh; Lauf, Plank und Carry fielen heraus. | Liste und Filter nehmen zusätzlich jedes Hauptmuster der Übungen, nach den Wdh-Mustern; roter Test zuerst (E-141). | P-15 |
+| B-026 | 17.12.2026 | Der Wochenblock auf Heute zeigte „1 von 1 geplanten gemacht“, auch wenn das Workout gar nicht geplant war (Endtest, M2.5b). | Gemachte Workouts wurden zu den geplanten gezählt. | Der Block nennt beides getrennt: „1 gemacht · 2 geplant“, geplant heißt noch offen (E-142). | P-16 |
 
 **Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.
