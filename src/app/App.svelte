@@ -18,6 +18,8 @@ import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
 import { equipment } from './equipment.svelte';
 import GearPage from './GearPage.svelte';
+import GoalsPage from './GoalsPage.svelte';
+import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
@@ -42,6 +44,7 @@ equipment.init(db);
 own.init(db);
 historyLog.init(db);
 plans.init(db);
+goals.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
@@ -125,6 +128,8 @@ onDestroy(() => ctl?.destroy());
     <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender' && route.view === 'monat'}
     <MonthPage date={route.date} />
+  {:else if route.tab === 'kalender' && route.view === 'ziele'}
+    {#key route.date}<GoalsPage date={route.date} />{/key}
   {:else if route.tab === 'kalender' && route.view === 'planen'}
     {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender'}
@@ -139,5 +144,5 @@ onDestroy(() => ctl?.destroy());
     <ProfilePage />
   {/if}
   <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Briefing und Planen haben eigene Tasten (Vollbild, E-095). -->
-  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing') || (route.tab === 'kalender' && route.view === 'planen'))}<BottomNav />{/if}
+  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing') || (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele')))}<BottomNav />{/if}
 {/if}

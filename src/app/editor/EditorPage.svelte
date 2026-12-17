@@ -46,6 +46,7 @@ import EntrySheet from './EntrySheet.svelte';
 import ModuleSheet from './ModuleSheet.svelte';
 import ReadyList from './ReadyList.svelte';
 import TextSheet from './TextSheet.svelte';
+import WeekFit from './WeekFit.svelte';
 
 // Workout bauen (Doku 15, Entwurf S-Editor): Module von oben nach unten, Übungen darin, Bilanz oben.
 // Jede Änderung landet sofort als Entwurf in der Datenbank (Autosave) und lässt sich rückgängig machen.
@@ -523,6 +524,7 @@ function moduleMeta(m: Module, i: number): string {
           <span class="time">{ED.estimate(total)}</span><span>{ED.modules(doc.modules.length)}</span><span>{ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
         <BalanceList {totals} />
+        <WeekFit workout={doc} />
       </section>
       {#if ready.length}
         <section class="card col">
@@ -580,6 +582,7 @@ function moduleMeta(m: Module, i: number): string {
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
     <p class="sheethint">{ED.balanceHint}</p>
     <BalanceList {totals} />
+    <WeekFit workout={doc} />
     {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>
       <ReadyList needs={ready} workout={doc} />

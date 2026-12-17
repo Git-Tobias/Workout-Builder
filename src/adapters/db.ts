@@ -1,5 +1,6 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
 import Dexie, { type EntityTable } from 'dexie';
+import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from '../core/equipment/location';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
@@ -17,6 +18,7 @@ export class WorkoutDb extends Dexie {
   workouts!: EntityTable<StoredWorkout, 'id'>;
   history!: EntityTable<HistoryEntry, 'id'>;
   plans!: EntityTable<PlannedWorkout, 'id'>;
+  goals!: EntityTable<WeekGoals, 'week'>;
 
   constructor(name = 'workout-builder') {
     super(name);
@@ -29,6 +31,8 @@ export class WorkoutDb extends Dexie {
     this.version(4).stores({ history: 'id, workoutId, endedAt' });
     // M2.5b: geplante Workouts als Kopie je Tag (E-061, E-142).
     this.version(5).stores({ plans: 'id, date' });
+    // M2.5c: Wochenziele von Hand, je Woche ein Eintrag (E-083, E-144).
+    this.version(6).stores({ goals: 'week' });
   }
 }
 
@@ -149,4 +153,12 @@ export async function savePlan(db: WorkoutDb, p: PlannedWorkout): Promise<void> 
 
 export async function deletePlan(db: WorkoutDb, id: string): Promise<void> {
   await db.plans.delete(id);
+}
+
+export async function loadGoals(db: WorkoutDb): Promise<WeekGoals[]> {
+  return validRows(await db.goals.toArray(), parseWeekGoals, 'Wochenziel');
+}
+
+export async function saveGoals(db: WorkoutDb, g: WeekGoals): Promise<void> {
+  await db.goals.put(checked(g, parseWeekGoals, 'Wochenziel'));
 }

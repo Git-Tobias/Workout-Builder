@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates';
-import { dayItems, familiesWith, monthPatterns, monthWeeks, suggestForWeek, weekPatterns } from '../../src/core/calendar/week';
+import { copyGoals, emptyGoals, openFamilies, parseWeekGoals } from '../../src/core/calendar/goals';
+import { dayItems, familiesWith, monthPatterns, monthWeeks, repsWith, suggestForWeek, weekPatterns } from '../../src/core/calendar/week';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Workout } from '../../src/core/timer/model';
 import { describeWorkouts } from '../../src/core/workout/find';
@@ -75,7 +76,16 @@ describe('Planen und Woche (E-061, E-142)', () => {
     expect(pull).toMatchObject({ done: 2, planned: 1, last: '2026-12-15' });
     expect(pull?.days).toEqual(['done', 'done', undefined, undefined, 'planned', undefined, undefined]);
     expect(rows.find((r) => r.family === 'gait')).toMatchObject({ done: 0, planned: 1, last: '2026-12-01' });
-    expect(rows.find((r) => r.family === 'carry')).toEqual({ family: 'carry', days: Array(7).fill(undefined), done: 0, planned: 0 });
+    expect(rows.find((r) => r.family === 'carry')).toEqual({
+      family: 'carry',
+      days: Array(7).fill(undefined),
+      done: 0,
+      planned: 0,
+      reps: 0,
+    });
+    // Wdh der Woche nur mit Zählfunktion: Cindy 20 min ≈ 10 Runden × 5 Pull-ups, Fran 45 Pull-ups.
+    const withReps = weekPatterns(days, plans, history, familiesWith(START_EXERCISES), repsWith(START_EXERCISES));
+    expect(withReps.find((r) => r.family === 'pull')?.reps).toBeGreaterThan(45);
   });
 });
 
@@ -97,11 +107,42 @@ describe('Monat und „Passt in die Woche“ (E-143)', () => {
     );
     const days = weekDays('2026-12-17');
     const rows = weekPatterns(days, [], [entry(get('Cindy'), '2026-12-14')], familiesWith(START_EXERCISES));
-    const s = suggestForWeek(lib, rows, () => undefined, 30);
+    const s = suggestForWeek(lib, openFamilies(rows, undefined), () => undefined, 30);
     expect(s.length).toBeGreaterThan(0);
     for (const x of s) expect(x.open.every((f) => !['squat', 'push', 'pull', 'core'].includes(f))).toBe(true);
     expect(s.map((x) => x.item.workout.name)).not.toContain('Angie');
     const counts = s.map((x) => x.open.length);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+});
+
+describe('Wochenziele (E-144)', () => {
+  const days = weekDays('2026-12-17');
+  const rows = weekPatterns(
+    days,
+    [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)],
+    [entry(get('Cindy'), '2026-12-14')],
+    familiesWith(START_EXERCISES),
+  );
+  it('offen ist, was das Soll noch nicht deckt; ohne Soll je Muster gilt „nichts in der Woche“', () => {
+    const goals = { ...emptyGoals('2026-12-14'), patterns: { pull: { units: 3 }, squat: { units: 1 }, lunge: { units: 1, reps: 60 } } };
+    // Pull: 1 gemacht + 1 geplant < 3; Squat gedeckt; Lunge nichts.
+    expect(openFamilies(rows, goals)).toEqual(['lunge', 'pull']);
+    expect(openFamilies(rows, emptyGoals('2026-12-14'))).toEqual(openFamilies(rows, undefined));
+    expect(openFamilies(rows, undefined)).toEqual(['lunge', 'carry', 'jump']);
+  });
+  it('Vorwoche kopieren übernimmt alles außer der Woche; die Prüfung lässt nur gültige Werte durch', () => {
+    const g = {
+      ...emptyGoals('2026-12-07'),
+      atp: 'Base 2 · W3 · Build',
+      units: 4,
+      minutes: 90,
+      patterns: { hinge: { units: 2, reps: 60 } },
+    };
+    const c = copyGoals(g, '2026-12-14');
+    expect(c).toMatchObject({ week: '2026-12-14', atp: 'Base 2 · W3 · Build', units: 4, patterns: { hinge: { units: 2, reps: 60 } } });
+    expect(parseWeekGoals(c).ok).toBe(true);
+    expect(parseWeekGoals({ ...c, patterns: { hinge: { units: -1 } } }).ok).toBe(false);
+    expect(parseWeekGoals({ ...c, patterns: { tanzen: { units: 1 } } }).ok).toBe(false);
   });
 });

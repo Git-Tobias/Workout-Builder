@@ -232,7 +232,7 @@ export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
   choose: 'Workout wählen',
   planWeek: 'Woche planen',
-  week: (week: number) => `Woche ${num(week)}`,
+  week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
   /** „2 gemacht · 1 geplant“ im Wochenblock; geplant = noch offen. */
   weekDone: (done: number, open: number) =>
     [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : ''].filter(Boolean).join(' · ') || 'noch nichts geplant',
@@ -257,7 +257,7 @@ export const CAL = {
   open: (name: string) => `${name} öffnen`,
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Muster der Woche',
-  patternsHint: 'Woche: gemachte Einheiten je Muster, dahinter +geplante. Wochenziele zum Vergleich kommen im nächsten Schritt.',
+  patternsHint: 'Woche: gemacht/Soll je Muster, dahinter +geplant. ✓ = Ziel erreicht.',
   weekCol: 'Woche',
   lastCol: 'zuletzt',
   agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
@@ -288,6 +288,36 @@ export const CAL = {
   noOpen: 'Alle Muster sind diese Woche schon dabei. Unter „Alle Workouts“ findest du den Rest.',
   moveTitle: (name: string) => `${name} verschieben`,
   moveTo: (day: string) => `Auf ${day} legen`,
+  goals: 'Ziele',
+  goalsOpen: 'Wochenziele ansehen',
+  noGoals: 'Noch keine Wochenziele für diese Woche.',
+  setGoals: 'Ziele eintragen',
+  mc: (done: number, units: number | undefined) => (units ? `MC ${num(done)}/${num(units)}` : ''),
+  reached: 'Ziel erreicht',
+  soll: (done: number, units: number) => `${num(done)}/${num(units)}`,
+  repsOf: (reps: number, goal: number) => `${num(reps)}/${num(goal)} Wdh`,
+} as const;
+
+/** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
+export const GOALS = {
+  title: 'Wochenziele',
+  save: 'Speichern',
+  copy: 'Vorwoche kopieren',
+  atp: 'ATP-Woche',
+  atpPlaceholder: 'z. B. Base 2 · W3 · Build',
+  units: 'MC-Einheiten',
+  minutes: 'MC-Minuten',
+  prev: (v: number | undefined) => (v === undefined ? 'Vorwoche ohne Ziel' : `Vorwoche ${num(v)}`),
+  patterns: 'Muster',
+  patternsHint: 'Einheiten je Woche, Wdh-Ziel optional',
+  reps: 'Wdh',
+  repsLabel: (fam: string) => `${fam}: Wdh-Ziel`,
+  saveError: 'Die Wochenziele ließen sich nicht speichern:',
+  weekFit: 'Diese Woche',
+  weekFitOpen: (fams: string) => `offen: ${fams}`,
+  weekFitCovers: (fams: string) => `Dieses Workout deckt ${fams} ab.`,
+  weekFitNone: 'Dieses Workout deckt keines der offenen Muster ab.',
+  weekFitDone: 'Alle Muster der Woche sind gemacht oder geplant.',
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };

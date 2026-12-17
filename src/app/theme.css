@@ -31,6 +31,8 @@
   --t-rest-main: #ffffff;
   --t-rest-main-fg: #22242a;
   --err: #b3261e;
+  /* Grün nur für „Ziel erreicht“ (Doku 18), immer mit ✓. */
+  --ok-ink: #1b7a3a;
   /* Hinweis-Ton Bernstein nur für Unstimmigkeiten (E-103). */
   --warn-bg: #fff1cc;
   --warn-fg: #6b4800;
@@ -50,6 +52,7 @@
     --acc-ink: #a3a5ff;
     --acc-soft: #2a2c5e;
     --err: #f2b8b5;
+    --ok-ink: #7ad39a;
     --warn-bg: #3a2f12;
     --warn-fg: #ffd580;
     /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). Arbeit = tiefes Akzentblau, Pause = Schwarz. */

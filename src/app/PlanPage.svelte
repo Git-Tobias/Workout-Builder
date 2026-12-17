@@ -1,12 +1,14 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
-import { isoWeek, weekDays } from '../core/calendar/dates';
+import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
+import { openFamilies } from '../core/calendar/goals';
 import { dayItems, familiesWith, suggestForWeek, weekPatterns } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { describeWorkouts } from '../core/workout/find';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, ED, EX, FAMILY_LABEL } from '../i18n/de';
 import { CATALOG } from './catalog';
+import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
@@ -35,11 +37,12 @@ let error = $state('');
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
 const families = $derived(familiesWith(library.exercises));
 const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families));
-const open = $derived(rows.filter((r) => r.done + r.planned === 0).map((r) => FAMILY_LABEL[r.family]));
+const openFams = $derived(openFamilies(rows, goals.get(weekStart(date))));
+const open = $derived(openFams.map((f) => FAMILY_LABEL[f]));
 const suggestions = $derived(
   suggestForWeek(
     describeWorkouts([...saved.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG], library.exercises),
-    rows,
+    openFams,
     (id) => historyLog.usage.get(id)?.last,
   ),
 );
