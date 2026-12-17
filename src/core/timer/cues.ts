@@ -31,19 +31,21 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
 }
 
 /**
- * Klänge der Haltezeiten. Nie zwei auf einmal: Beginnt ein Abschnitt, klingt nur er;
- * wechselt der Timer selbst zur nächsten Übung, klingt das Ende der alten (ohne Vorbereitung gleich der Beginn).
+ * Klänge der Haltezeiten. Nie zwei auf einmal: Beginnt ein Abschnitt, klingt nur er.
+ * Geht der Timer selbst weiter (nächste Übung, zweite Seite, nächste Runde), klingt das Ende der alten;
+ * beginnt die nächste ohne Vorbereitung, klingt gleich ihr Beginn.
  */
 function holdCues(prev: TimerView, next: TimerView, segmentChanged: boolean): Cue[] {
-  const h = next.hold;
-  if (!h || h.source === 'segment') return [];
+  if (segmentChanged) return []; // Der Rundenstart klingt schon.
+  const ended = next.autoSteps !== prev.autoSteps;
+  const h = next.hold?.source === 'segment' ? undefined : next.hold;
+  if (!h) return ended ? ['holdEnd'] : [];
   const p = prev.hold?.key === h.key ? prev.hold : undefined;
-  const end = h.prepMs + h.durationMs;
   if (!p) {
-    if (segmentChanged) return []; // Der Rundenstart klingt schon.
-    if (prev.hold?.source === 'sequence' && h.prepMs > 0) return ['holdEnd'];
+    if (ended || h.auto) return h.prepMs > 0 ? ['holdEnd'] : ['holdStart'];
     return h.elapsedMs < h.prepMs ? ['holdTick'] : ['holdStart'];
   }
+  const end = h.prepMs + h.durationMs;
   if (h.elapsedMs < h.prepMs) {
     const left = (e: number) => Math.ceil((h.prepMs - e) / 1000);
     return left(h.elapsedMs) !== left(p.elapsedMs) ? ['holdTick'] : [];

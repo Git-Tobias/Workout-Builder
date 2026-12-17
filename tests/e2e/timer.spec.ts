@@ -54,11 +54,30 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
   await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
 });
 
-test('zeigt bei Timern ohne Übungen die nächsten Schritte (E-124)', async ({ page }) => {
+test('zeigt bei Timern ohne Übungen die Schritte und springt zum Anfang (E-124, E-127)', async ({ page }) => {
   await page.getByRole('button', { name: 'Nur Timer: Tabata starten' }).click();
-  const steps = page.getByRole('list', { name: 'Nächste Schritte' });
+  const steps = page.getByRole('list', { name: 'Schritte' });
   await expect(steps).toContainText('Vorbereitung');
-  await expect(steps).toContainText('Work 1');
+  await expect(steps).toContainText('Work 8');
+  await page.clock.fastForward(11_000 + 60_000);
+  await expect(page.getByText('Runde 3 von 8')).toBeVisible();
+  await page.getByRole('button', { name: 'Zum Anfang' }).click();
+  await expect(page.getByText('Runde 1 von 8')).toBeVisible();
+  await steps.getByRole('button', { name: /Work 5/ }).click();
+  await expect(page.getByText('Runde 5 von 8')).toBeVisible();
+});
+
+test('wählt Übungen per Antippen und geht nach der Zeit-Übung von selbst weiter (E-127)', async ({ page }) => {
+  await page.getByRole('button', { name: 'Einseitig & Double KB starten' }).click();
   await page.clock.fastForward(11_000);
-  await expect(steps).toContainText('Rest');
+  const list = page.getByRole('list', { name: 'Übungen dieser Runde' });
+  await expect(list).toContainText('2 × 16 kg');
+  await expect(list).toContainText('je Seite');
+  await list.getByRole('button', { name: /Side Plank/ }).click();
+  await page.clock.fastForward(4_000);
+  await expect(list).toContainText('Links · 1/2');
+  await page.clock.fastForward(23_000);
+  await expect(list).toContainText('Rechts · 2/2');
+  await page.clock.fastForward(23_000);
+  await expect(page.getByText('Runde 2 von 3')).toBeVisible();
 });

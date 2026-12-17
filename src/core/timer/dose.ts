@@ -1,4 +1,4 @@
-import type { Entry, Measure, Module, Workout } from './model';
+import type { Entry, Measure, Module, Side, Workout } from './model';
 
 /** Aufgelöste Dosis eines Eintrags in einer Runde. `value` fehlt bei Max Reps. */
 export interface ResolvedDose {
@@ -39,9 +39,42 @@ export function entryDurationMs(entry: Entry, module: Module, round: number): nu
   return v === undefined ? undefined : v * 1000;
 }
 
-/** Vorbereitung vor einer Zeit-Übung in ms (E-123); 0 bei allen anderen. */
-export function entryPrepMs(entry: Entry, module: Module, round: number): number {
-  return entryDurationMs(entry, module, round) === undefined ? 0 : Math.max(0, entry.prepSec ?? 0) * 1000;
+/** Eine Haltezeit mit Vorbereitung davor (E-123); bei einseitigen Übungen mit Seite. */
+export interface Part {
+  readonly prepMs: number;
+  readonly durationMs: number;
+  readonly side?: Side;
+}
+
+/** Seite einer Runde bei „Seite je Runde wechseln“: ungerade links, gerade rechts. */
+export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
+
+/**
+ * Haltezeiten eines Eintrags in einer Runde (leer ohne feste Zeit). Die Dosis gilt je Seite:
+ * „nacheinander“ gibt zwei Haltezeiten mit Vorbereitung als Seitenwechsel, „abwechselnd“ eine doppelt so lange.
+ */
+export function entryParts(entry: Entry, module: Module, round: number): Part[] {
+  const d = entryDurationMs(entry, module, round);
+  if (d === undefined || d <= 0) return [];
+  const prepMs = Math.max(0, entry.prepSec ?? 0) * 1000;
+  switch (entry.sides) {
+    case 'sequential':
+      return [
+        { prepMs, durationMs: d, side: 'L' },
+        { prepMs, durationMs: d, side: 'R' },
+      ];
+    case 'perRound':
+      return [{ prepMs, durationMs: d, side: roundSide(round) }];
+    case 'alternating':
+      return [{ prepMs, durationMs: 2 * d }];
+    default:
+      return [{ prepMs, durationMs: d }];
+  }
+}
+
+/** Gesamtzeit der Haltezeiten mit Vorbereitung. */
+export function partsTotalMs(parts: readonly Part[]): number {
+  return parts.reduce((a, p) => a + p.prepMs + p.durationMs, 0);
 }
 
 /** Setzt die Standard-Vorbereitung aus den Einstellungen bei allen Zeit-Übungen ohne eigenen Wert (E-123). */

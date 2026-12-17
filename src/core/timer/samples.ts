@@ -2,8 +2,11 @@ import type { Workout } from './model';
 
 // Beispiel-Workouts für Meilenstein 1, bis Editor und Bibliothek kommen (Meilenstein 2).
 // Lasten sind allgemeine Beispielwerte (übliche KB-Größen), keine persönlichen Werte (E-007).
+// Geräte stehen hier je Eintrag; ab Meilenstein 2 kommen sie aus dem Steckbrief der Übung (E-127).
 
 const direct = { kind: 'direct' } as const;
+const KB = 'Kettlebell';
+const BAR = 'Klimmzugstange';
 
 export const SAMPLE_WORKOUTS: readonly Workout[] = [
   {
@@ -25,10 +28,10 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             measure: 'reps',
             dose: { mode: 'schema', factor: 1 },
             load: { range: 'Light', kg: 16 },
-            equipment: 'Kettlebell',
+            equipment: KB,
           },
-          { id: 'e2', name: 'Pull-up', measure: 'reps', dose: { mode: 'schema', factor: 1 } },
-          { id: 'e3', name: 'Double Under', measure: 'reps', dose: { mode: 'schema', factor: 2 } },
+          { id: 'e2', name: 'Pull-up', measure: 'reps', dose: { mode: 'schema', factor: 1 }, equipment: BAR },
+          { id: 'e3', name: 'Double Under', measure: 'reps', dose: { mode: 'schema', factor: 2 }, equipment: 'Springseil' },
           { id: 'e4', name: 'Run', measure: 'meters', dose: { mode: 'fixed', value: 200 } },
         ],
       },
@@ -39,7 +42,14 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
         format: { kind: 'amrapUntilCap' },
         transition: direct,
         entries: [
-          { id: 'e5', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 8 }, load: { range: 'Moderate', kg: 24 } },
+          {
+            id: 'e5',
+            name: 'KB Swing',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 8 },
+            load: { range: 'Moderate', kg: 24 },
+            equipment: KB,
+          },
           {
             id: 'e6',
             name: 'Push-up',
@@ -48,7 +58,14 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             load: { range: 'Moderate', kg: 10, kind: 'added' },
             equipment: 'Weste',
           },
-          { id: 'e7', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 15 }, load: { range: 'Light', kg: 16 } },
+          {
+            id: 'e7',
+            name: 'KB Swing',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 15 },
+            load: { range: 'Light', kg: 16 },
+            equipment: KB,
+          },
         ],
       },
     ],
@@ -64,7 +81,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
         title: 'Tabata 8 × 20/10',
         format: { kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: true },
         transition: { kind: 'rest', sec: 60 },
-        entries: [{ id: 'e1', name: 'Airbike', measure: 'calories', dose: { mode: 'max' } }],
+        entries: [{ id: 'e1', name: 'Airbike', measure: 'calories', dose: { mode: 'max' }, equipment: 'Airbike' }],
       },
       {
         id: 'm2',
@@ -79,6 +96,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             measure: 'reps',
             dose: { mode: 'fixed', value: 15 },
             load: { range: 'Light', kg: 20 },
+            equipment: KB,
             cue: 'Hüfte explosiv, Arme locker',
           },
           { id: 'e3', name: 'Push-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } },
@@ -88,7 +106,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             measure: 'reps',
             dose: { mode: 'fixed', value: 10 },
             load: { range: 'Moderate', kg: 24 },
-            equipment: 'Kettlebell',
+            equipment: KB,
           },
         ],
       },
@@ -98,7 +116,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
         title: 'For Time',
         format: { kind: 'forTime', rounds: 1, capSec: 3 * 60 },
         transition: direct,
-        entries: [{ id: 'e5', name: 'Airbike', measure: 'calories', dose: { mode: 'fixed', value: 20 } }],
+        entries: [{ id: 'e5', name: 'Airbike', measure: 'calories', dose: { mode: 'fixed', value: 20 }, equipment: 'Airbike' }],
       },
     ],
   },
@@ -120,11 +138,72 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             measure: 'reps',
             dose: { mode: 'fixed', value: 8 },
             load: { range: 'Moderate', kg: 10, kind: 'assist' },
-            equipment: 'Band',
+            equipment: `${BAR} + Band`,
           },
-          { id: 'e2', name: 'Toes-to-Bar', measure: 'reps', dose: { mode: 'fixed', value: 10 } },
-          { id: 'e3', name: 'KB Gorilla Row', measure: 'reps', dose: { mode: 'fixed', value: 12 }, load: { range: 'Moderate', kg: 20 } },
+          { id: 'e2', name: 'Toes-to-Bar', measure: 'reps', dose: { mode: 'fixed', value: 10 }, equipment: BAR },
+          {
+            id: 'e3',
+            name: 'KB Gorilla Row',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 6 },
+            load: { range: 'Moderate', kg: 20, count: 2 },
+            equipment: KB,
+            sides: 'alternating',
+          },
           { id: 'e4', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 30 } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sample-single-double',
+    name: 'Einseitig & Double KB',
+    description: 'Seiten je Runde wechseln; die Zeit-Übung am Ende schließt die Runde von selbst ab.',
+    modules: [
+      {
+        id: 'm1',
+        role: 'Hauptteil',
+        title: '3 Runden For Time',
+        format: { kind: 'forTime', rounds: 3, capSec: 12 * 60 },
+        transition: { kind: 'rest', sec: 60 },
+        entries: [
+          {
+            id: 'e1',
+            name: 'Double KB Front Squat',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 10 },
+            load: { range: 'Moderate', kg: 16, count: 2 },
+            equipment: KB,
+          },
+          {
+            id: 'e2',
+            name: 'Single Arm KB Swing',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 8 },
+            load: { range: 'Moderate', kg: 16 },
+            equipment: KB,
+            sides: 'sequential',
+          },
+          { id: 'e3', name: 'Side Plank', measure: 'seconds', dose: { mode: 'fixed', value: 20 }, sides: 'sequential' },
+        ],
+      },
+      {
+        id: 'm2',
+        role: 'Finisher',
+        title: 'EMOM × 6',
+        format: { kind: 'everyX', intervalSec: 60, rounds: 6 },
+        transition: direct,
+        entries: [
+          {
+            id: 'e4',
+            name: 'Single Arm KB Clean & Press',
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 5 },
+            load: { range: 'Heavy', kg: 16 },
+            equipment: KB,
+            sides: 'perRound',
+          },
+          { id: 'e5', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 10 } },
         ],
       },
     ],
@@ -141,9 +220,9 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
         format: { kind: 'everyX', intervalSec: 120, rounds: 4 },
         transition: direct,
         entries: [
-          { id: 'e1', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 40 } },
+          { id: 'e1', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 30 } },
           { id: 'e2', name: 'Hollow Hold', measure: 'seconds', dose: { mode: 'fixed', value: 30 } },
-          { id: 'e3', name: 'Wall Sit', measure: 'seconds', dose: { mode: 'fixed', value: 30 } },
+          { id: 'e3', name: 'Side Plank', measure: 'seconds', dose: { mode: 'fixed', value: 20 }, sides: 'sequential' },
         ],
       },
     ],

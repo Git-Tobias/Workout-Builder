@@ -47,11 +47,17 @@ Beispiel durchgehend: **KB Swing**.
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
 | **Standard-Equipment** und **wählbares Equipment je Ort** | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
-| Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC | ja |
+| Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC; Anzeige „2 × 16 kg“ (E-127) | ja |
 | Lastart | externe Last (sonst: Körpergewicht · KG + Zusatz · unterstützt) | Ziel-RPE, Tonnage | ja |
 | Anteil Körpergewicht [E-099] | kommt vom Gerät (z. B. Körpergewicht 100 %), je Übung überschreibbar (Push-up ca. 64 % [Quelle prüfen]) | Gesamtlast, e1RM und Ziel-RPE bei Übungen mit Körpergewicht, Tonnage | – |
 | **Standard-Rundung** (wie Liftosaur: Standard 2,5 kg bzw. 5 lb, je Übung änderbar) und Richtung (abrunden / nächstes) | bei KB unwichtig, da feste Gewichte | Last runden | – |
 | Rx-Last (Männer/Frauen) | 24 / 16 kg | Vorschlag ohne Referenzwert, Benchmarks | – |
+
+**Gerät im Timer und Editor [E-127]:** Hat eine Übung ein Gerät im Steckbrief, steht es **immer** klein unter dem Namen (Kettlebell, Klimmzugstange, Springseil …). Nichts steht nur bei Übungen ohne Gerät und wenn der Name selbst das Gerät ist (Airbike, von Claude festgelegt).
+
+**Double und einarmig [E-127]:** Jede Variante bleibt eine eigene Übung (E-028), z. B. „Single Arm KB Swing“ und „Double KB Swing“, mit eigenen Arbeitsgewichten. Das Gerät ist bei beiden **„Kettlebell“**, bei Double mit **Anzahl 2**; ein eigenes Gerät „Double Kettlebell“ gibt es nicht. So bleibt die Ausstattung eine Liste echter Geräte, „Was passt heute?“ prüft, ob zwei gleiche Kettlebells da sind, und das Arbeitsgewicht gilt je Gerät. Anzeige: **„2 × 16 kg“** [zur Auswahl gestellt]; Tonnage rechnet 2 × 16 kg. Unterschiedliche Gewichte (Offset, 16 + 20 kg) später als „16 + 20 kg“.
+
+**Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite), vorbelegt mit dem Standard-Seitenablauf der Übung.
 
 **Arbeitsgewichte ja/nein [E-125]:** Jede Übung hat den Schalter **„Mit Arbeitsgewichten“**. Aus = Körpergewicht bzw. ein festes Gerät ohne Gewichtswahl (Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). An = vier Arbeitsgewichte (E-071). Wählt man bei einer Körpergewichts-Übung eine Weste, einen Rucksack oder einen Dip-Gürtel, schaltet sich der Schalter mit ein (Lastart „KG + Zusatz“); ein Band schaltet „unterstützt“ ein. So gilt für jede Übung dieselbe Logik in Steckbrief, Editor, Timer und Auswertung.
 

@@ -54,7 +54,7 @@ Für alle Timer:
 - Pausieren/Fortsetzen, Übersicht, Finish (auch vorzeitig), Runden per Tippen/Klick, Zeitkorrektur [E-043].
 - Kombinierte Abschnitte und Partner-Modus bleiben „Soll“ bzw. „Kann“.
 
-## Einseitige Übungen: Seitenlogik im Timer [E-028]
+## Einseitige Übungen: Seitenlogik im Timer [E-028, E-127]
 
 Ob eine Übung **unilateral** (einarmig/einbeinig) oder **bilateral** (beidarmig/beidbeinig) ist, steht als Regler in der Bibliothek ([12](12-bewegungsbibliothek.md)). Für unilaterale Übungen berücksichtigt der Timer die Seiten.
 
@@ -68,7 +68,10 @@ Beim Erstellen des Workouts gibt es dafür Vorschläge und Einstellungen für al
 | **Seitenwechsel** | bei Zeit: automatisch mit Signal; bei Wdh: per Tippen oder automatisch nach geschätzter Zeit [Annahme] | „Wechsel – rechts“ |
 
 - **Zeitbasierte Workouts:** z. B. Intervall 40/20 mit „30 s je Seite“ → die App plant zwei Arbeitssegmente (links, rechts) und kündigt den Wechsel an. Die Gesamtdauer passt sich an.
-- **Anzeige:** große Seitenangabe „LINKS“ / „RECHTS“ neben der Übung, plus „Seite 1/2“.
+- **Umgesetzt im Timer [E-127]:** nacheinander · abwechselnd · Seite je Runde. Die Dosis gilt immer **je Seite**. Zeit-Übungen „nacheinander“ laufen als zwei Haltezeiten (links, dann rechts); die Vorbereitung dazwischen ist der Seitenwechsel mit eigenem Signal. „Abwechselnd“ als Zeit-Übung dauert doppelt so lang (je Seite). Startseite ist links. „Nur eine Seite“ kommt mit dem Editor.
+- **Anzeige [E-127, zur Auswahl gestellt]:** unter dem Namen neben dem Gerät „je Seite“, „je Seite, abwechselnd“ bzw. bei „Seite je Runde“ die Seite dieser Runde (hervorgehoben). Während einer Haltezeit steht dort die laufende Seite hervorgehoben, z. B. „Links · 1/2“.
+- **Gesamtzeiten:** Zeit-Übungen zählen mit beiden Seiten (zweimal Zeit + Seitenwechsel); die Wdh-Zählung bleibt bei E-031/E-037 (je Seite).
+- **Seite je Runde mit ungerader Rundenzahl** (EMOM × 5) trainiert eine Seite öfter. Der Editor weist darauf hin und schlägt eine gerade Rundenzahl vor [E-127, von Claude festgelegt].
 - **Zählung:** beide Seiten zusammen = **1 Satz** (wie im ATP). Für „Wdh je Muster“ zählt **10/10 als 10 Wdh** (je Seite) [E-031]. „7x alternating“ bedeutet 7 je Seite und zählt als 7 [E-037]. Abgeleitet [Annahme]: „nur eine Seite“ bzw. „Seitenwechsel je Runde“ zählt die Wdh der jeweiligen Runde (Runde 1 links 10 = 10). Die doppelte Arbeitszeit einseitiger Übungen steckt in Netto-/Brutto-Zeit und Session-Load.
 
 
@@ -127,12 +130,18 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 
 Übungen mit einer festen Zeit (Plank 30 s, Wall Sit, Stationen in Intervallen) zeigen im Fokus einen **Ladebalken**, der sich von links nach rechts füllt; statt der Dosis stehen die **Restsekunden**. Ein **Signalton** markiert Beginn und Ende der Haltezeit.
 
-- **Modul mit Wdh-Übungen:** Man wählt die Zeit-Übung selbst aus (Tippen bzw. Pfeil runter); mit dem Auswählen startet ihre Zeit.
+- **Modul mit Wdh-Übungen:** Man wählt die Zeit-Übung selbst aus (Antippen bzw. Pfeil runter); mit dem Auswählen startet ihre Zeit. **Ist sie um, geht es von selbst weiter [E-127]:** zur nächsten Übung; nach der letzten Übung schließt die Runde ab wie mit „Runde fertig“ (For Time: nächste Runde mit Split, AMRAP: Runde +1, EMOM: Rest des Fensters ist Pause). Der Signalton zum Ende markiert den Wechsel.
 - **Modul nur mit Zeit-Übungen oder Intervalle:** Der Timer wählt die Übungen selbst nacheinander aus. For Time schließt die Runde ab, wenn die letzte Übung durch ist; im EMOM ist der Rest des Fensters Pause; ein AMRAP beginnt von vorn und zählt die Runden selbst.
 
 **Vorbereitung vor Zeit-Übungen [E-123]:** Vor jeder Haltezeit läuft eine kurze Vorbereitung (Standard **3 s** in den Einstellungen, im Editor je Übung auf 0 oder höher änderbar). Das Feld zeigt „in 3, 2, 1“, der Balken bleibt leer, ein leiser, tieferer Pieper zählt die Sekunden; danach der Startton. Beginnt die Runde selbst schon mit 3-2-1 (EMOM-Fenster, Intervall, nach dem Vorlauf), entfällt die Vorbereitung für die erste Übung, damit nicht doppelt gezählt wird.
 
 Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist hier genau, weil die Zeiten feststehen.
+
+### Übungen und Schritte antippen [E-127]
+
+- **Die Liste scrollt**, wenn sie nicht ganz passt; Uhr und Tasten bleiben stehen. Die Zeile im Fokus rückt nach oben, damit sichtbar bleibt, was als Nächstes kommt.
+- **Antippen wählt die Übung** (nicht nur „die nächste“). In Modulen nur mit Zeit-Übungen springt die Abfolge zur angetippten Übung, die Uhr des Fensters läuft weiter. Eine laufende Zeit-Übung erneut antippen startet sie neu.
+- **Timer ohne Übungen** zeigen alle Schritte des Moduls (Work, Rest, Runden). Antippen springt zu diesem Schritt, „Zum Anfang“ oben in der Karte springt zum ersten. Springen geht nur innerhalb des laufenden Moduls; zu anderen Modulen führt weiter „Modul beenden“.
 
 ## Interaktion
 

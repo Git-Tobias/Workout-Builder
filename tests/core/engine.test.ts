@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { cuesBetween } from '../../src/core/timer/cues';
-import { resolveDose, withHoldPrep } from '../../src/core/timer/dose';
+import { entryParts, resolveDose, withHoldPrep } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
 import { formatClock } from '../../src/core/timer/format';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+import { kgLabel } from '../../src/i18n/de';
 
 const S = 1000;
 const MIN = 60 * S;
@@ -27,6 +28,25 @@ function run(workout: Workout, events: TimerEvent[], now: number, prepMs = 0) {
 }
 
 const at = (ms: number) => T0 + ms;
+
+const hold = (id: string, sec: number) => ({ id, name: id, measure: 'seconds', dose: { mode: 'fixed', value: sec } }) as const;
+const reps = (id: string, n: number) => ({ id, name: id, measure: 'reps', dose: { mode: 'fixed', value: n } }) as const;
+
+/** Feste Testdaten statt Beispiel-Workout, damit geänderte Beispiele die Tests nicht brechen. */
+const CORE_HOLD: Workout = {
+  id: 'core',
+  name: 'E2MOM Core',
+  modules: [
+    {
+      id: 'm1',
+      role: 'Hauptteil',
+      title: 'E2MOM × 4',
+      format: { kind: 'everyX', intervalSec: 120, rounds: 4 },
+      transition: { kind: 'direct' },
+      entries: [hold('Plank', 40), hold('Hollow Hold', 30), hold('Wall Sit', 30)],
+    },
+  ],
+};
 
 describe('Dosis mit Schema (E-102)', () => {
   const m = sample('sample-21-15-9-finisher').modules[0] as Module;
@@ -283,7 +303,7 @@ describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
   });
 
   it('wählt bei reinen Zeit-Übungen selbst weiter und macht danach Pause', () => {
-    const w = sample('sample-e2mom-core-hold');
+    const w = CORE_HOLD;
     const v = (s: number) => run(w, [{ type: 'start', at: at(0) }], at(s * S));
     expect(v(10)).toMatchObject({ focusIndex: 0, phase: 'work', hold: { elapsedMs: 10 * S, durationMs: 40 * S } });
     expect(v(50)).toMatchObject({ focusIndex: 1, hold: { elapsedMs: 10 * S } });
@@ -293,7 +313,7 @@ describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
   });
 
   it('piept zu Beginn und Ende jeder Haltezeit, ohne doppelt zum Rundenstart', () => {
-    const w = sample('sample-e2mom-core-hold');
+    const w = CORE_HOLD;
     const plan = buildPlan(w, 0);
     const v = (ms: number) => replay(w, plan, [{ type: 'start', at: at(0) }], at(ms));
     expect(cuesBetween(v(39_950), v(40_000))).toEqual(['holdStart']);
@@ -302,7 +322,6 @@ describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
   });
 
   it('schließt For Time nur mit Zeit-Übungen selbst ab und zählt AMRAP-Runden', () => {
-    const hold = (id: string, sec: number) => ({ id, name: id, measure: 'seconds', dose: { mode: 'fixed', value: sec } }) as const;
     const base = { role: 'main', title: 'x', transition: { kind: 'direct' }, entries: [hold('a', 20), hold('b', 10)] } as const;
     const ft: Workout = { id: 'f', name: 'F', modules: [{ ...base, id: 'm', format: { kind: 'forTime', rounds: 2 } }] };
     const done = run(ft, [{ type: 'start', at: at(0) }], at(61 * S));
@@ -321,7 +340,7 @@ describe('Zeit-Übungen mit Ladebalken (Tobis Test 16.12.)', () => {
 });
 
 describe('Vorbereitung vor Zeit-Übungen (E-123)', () => {
-  const core = withHoldPrep(sample('sample-e2mom-core-hold'), 3);
+  const core = withHoldPrep(CORE_HOLD, 3);
   // Mit Vorlauf 10 s, wie im echten Ablauf: Das erste Fenster beginnt nach einem 3-2-1.
   const v = (ms: number) => run(core, [{ type: 'start', at: at(0) }], at(ms + 10 * S), 10 * S);
 
@@ -429,5 +448,99 @@ describe('Vorbereitung nach Überspringen (E-123)', () => {
     );
     expect(v.hold).toMatchObject({ prepMs: 3 * S });
     expect(run(w, [{ type: 'start', at: at(0) }], at(301 * S)).hold).toMatchObject({ prepMs: 0 });
+  });
+});
+
+const mod = (format: Module['format'], entries: Module['entries']): Workout => ({
+  id: 'w',
+  name: 'W',
+  modules: [{ id: 'm', role: 'r', title: 'T', format, entries, transition: { kind: 'direct' } }],
+});
+const start: TimerEvent = { type: 'start', at: at(0) };
+const focus = (s: number, index?: number): TimerEvent => ({ type: 'focus', at: at(s * S), ...(index === undefined ? {} : { index }) });
+
+describe('Nach einer Zeit-Übung von allein weiter (E-127)', () => {
+  it('schließt die For-Time-Runde ab, wenn die letzte Übung eine Zeit-Übung ist', () => {
+    const w = mod({ kind: 'forTime', rounds: 2 }, [reps('a', 10), hold('b', 20)]);
+    const v = run(w, [start, focus(10)], at(31 * S));
+    expect(v).toMatchObject({ segment: { round: 2 }, focusIndex: 0, autoSteps: 1 });
+    expect(v.results).toEqual([]);
+    expect(run(w, [start, focus(10)], at(30 * S)).segment?.round).toBe(2);
+  });
+
+  it('geht in der Runde zur nächsten Übung und zählt im AMRAP die Runde', () => {
+    const w = mod({ kind: 'amrap', durationSec: 300 }, [hold('a', 10), reps('b', 5), hold('c', 10)]);
+    expect(run(w, [start], at(11 * S))).toMatchObject({ focusIndex: 1, autoSteps: 1, amrapRounds: 0 });
+    expect(run(w, [start, focus(20)], at(31 * S))).toMatchObject({ focusIndex: 0, amrapRounds: 1, autoSteps: 2 });
+  });
+
+  it('macht im EMOM den Rest des Fensters zur Pause', () => {
+    const w = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('a', 10), hold('b', 20)]);
+    expect(run(w, [start, focus(10)], at(31 * S)).phase).toBe('rest');
+    expect(run(w, [start, focus(10)], at(61 * S))).toMatchObject({ phase: 'work', focusIndex: 0, segment: { round: 2 } });
+  });
+
+  it('piept zum Ende, auch wenn danach eine Wdh-Übung kommt', () => {
+    const w = mod({ kind: 'amrap', durationSec: 300 }, [hold('a', 10), reps('b', 5)]);
+    const plan = buildPlan(w, 0);
+    const r = (ms: number) => replay(w, plan, [start], at(ms));
+    expect(cuesBetween(r(9_950), r(10_000))).toEqual(['holdEnd']);
+    expect(cuesBetween(r(10_000), r(10_050))).toEqual([]);
+  });
+});
+
+describe('Einseitige Übungen und Double (E-127)', () => {
+  const side = { ...hold('Side Plank', 20), prepSec: 3, sides: 'sequential' } as const;
+
+  it('hält erst links, dann rechts mit Vorbereitung als Seitenwechsel', () => {
+    const w = mod({ kind: 'forTime', rounds: 1 }, [reps('a', 10), side]);
+    const v = (s: number) => run(w, [start, focus(10)], at(s * S));
+    expect(v(20).hold).toMatchObject({ side: 'L', part: 0, parts: 2, elapsedMs: 10 * S });
+    expect(v(34).hold).toMatchObject({ side: 'R', part: 1, auto: true, prepMs: 3 * S, elapsedMs: 1 * S });
+    expect(v(57).status).toBe('done');
+    const plan = buildPlan(w, 0);
+    const r = (ms: number) => replay(w, plan, [start, focus(10)], at(ms));
+    expect(cuesBetween(r(32_950), r(33_000))).toEqual(['holdEnd']);
+  });
+
+  it('plant beide Seiten in zeitgesteuerten Modulen ein', () => {
+    const w = mod({ kind: 'forTime', rounds: 1 }, [hold('a', 10), side]);
+    expect(run(w, [start], at(60 * S)).status).toBe('done');
+    expect(run(w, [start], at(55 * S))).toMatchObject({ focusIndex: 1, hold: { side: 'R' } });
+  });
+
+  it('wechselt die Seite je Runde und verdoppelt abwechselnde Zeiten', () => {
+    const m = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, []).modules[0] as Module;
+    expect(entryParts({ ...hold('x', 20), sides: 'perRound' }, m, 2)).toEqual([{ prepMs: 0, durationMs: 20 * S, side: 'R' }]);
+    expect(entryParts({ ...hold('x', 20), sides: 'alternating' }, m, 1)).toEqual([{ prepMs: 0, durationMs: 40 * S }]);
+    expect(entryParts(reps('x', 5), m, 1)).toEqual([]);
+  });
+
+  it('schreibt Double als 2 × kg', () => {
+    expect(kgLabel({ kg: 16, count: 2 })).toBe('2 × 16 kg');
+    expect(kgLabel({ kg: 10, kind: 'assist' })).toBe('−10 kg');
+  });
+});
+
+describe('Antippen und Springen (E-127)', () => {
+  it('setzt den Fokus direkt auf die angetippte Übung', () => {
+    const w = mod({ kind: 'amrap', durationSec: 300 }, [reps('a', 5), reps('b', 5), hold('c', 30)]);
+    expect(run(w, [start, focus(5, 2)], at(10 * S))).toMatchObject({ focusIndex: 2, hold: { elapsedMs: 5 * S } });
+    expect(run(w, [start, focus(5, 7)], at(10 * S)).focusIndex).toBe(0);
+  });
+
+  it('lässt die Abfolge im zeitgesteuerten Modul zur angetippten Übung springen', () => {
+    const v = (s: number) => run(CORE_HOLD, [start, focus(10, 2)], at(s * S));
+    expect(v(15)).toMatchObject({ focusIndex: 2, hold: { elapsedMs: 5 * S }, segmentRemainingMs: 105 * S });
+    expect(v(41).phase).toBe('rest');
+    expect(run(CORE_HOLD, [start, focus(50, 0)], at(55 * S))).toMatchObject({ focusIndex: 0, hold: { elapsedMs: 5 * S } });
+  });
+
+  it('springt bei Timern ohne Übungen zu einem Schritt im Modul, auch zum Anfang', () => {
+    const w = sample('timer-tabata');
+    const jump = (s: number, index: number): TimerEvent => ({ type: 'jump', at: at(s * S), index });
+    expect(run(w, [start, jump(65, 0)], at(70 * S))).toMatchObject({ segmentIndex: 0, segment: { round: 1 }, clockMs: 15 * S });
+    expect(run(w, [start, jump(5, 6)], at(6 * S))).toMatchObject({ segmentIndex: 6, segment: { round: 4, kind: 'work' } });
+    expect(run(w, [start, jump(5, 99)], at(6 * S)).segmentIndex).toBe(0);
   });
 });
