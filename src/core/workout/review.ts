@@ -16,8 +16,8 @@ export const RPE_MIN = 5;
 export const RPE_MAX = 10;
 /** Ziel-RPE ohne Vorgabe und ohne 1RM (Doku 12, Standard-Ziel-RPE @7). */
 export const DEFAULT_TARGET_RPE = 7;
-/** Schritt beim Steigern ohne bekannte Ausstattung (E-070: +2,5 kg). */
-export const DEFAULT_STEP_KG = 2.5;
+/** Schritt für ladbare Stangen ohne bekannte Ausstattung (E-070: +2,5 kg); feste Gewichte haben keinen (B-027). */
+export const BARBELL_STEP_KG = 2.5;
 /** e1RM aus Sätzen bis 12 Wdh (Heavy und Moderate, E-126). */
 const E1RM_MAX_REPS = 12;
 /** Singles und Doubles zählen nur mit Ist-RPE, sonst wäre jeder Satz mit Reserve ein 1RM (E-126). */
@@ -140,10 +140,11 @@ export interface Offer {
 
 /**
  * Steigern bei „zu leicht“, Senken bei „zu schwer“ (E-070, E-072, FA-125): das nächste vorhandene Gewicht am Ort,
- * ohne Ausstattung ±2,5 kg. Bei Entlastung (Band) heißt leichter machen „mehr Hilfe“, also umgekehrt.
+ * ohne Ausstattung nur mit festem Schritt (Langhantel ±2,5 kg); eine Kettlebell mit 26,5 kg gibt es nicht (B-027).
+ * Bei Entlastung (Band) heißt leichter machen „mehr Hilfe“, also umgekehrt.
  * Kein Angebot, wenn es kein schwereres bzw. leichteres Gewicht gibt.
  */
-export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly number[]): Offer | undefined {
+export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly number[], step?: number): Offer | undefined {
   if (verdict === 'ok') return undefined;
   const harder = verdict === 'light';
   const up = item.load.kind === 'assist' ? !harder : harder;
@@ -152,8 +153,8 @@ export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly numb
   if (loads?.length) {
     const eps = 1e-6;
     to = up ? loads.find((x) => x > from + eps) : [...loads].reverse().find((x) => x < from - eps);
-  } else {
-    const next = up ? from + DEFAULT_STEP_KG : from - DEFAULT_STEP_KG;
+  } else if (step) {
+    const next = up ? from + step : from - step;
     to = next > 0 ? next : undefined;
   }
   return to === undefined ? undefined : { exerciseId: item.exerciseId, range: item.range, from, to, direction: up ? 'up' : 'down' };
@@ -194,4 +195,17 @@ export function e1rmHints(items: readonly RateItem[], review: Pick<Review, 'rpe'
     }
   }
   return [...best.values()];
+}
+
+/** Übernimmt, was Tobi angenommen hat: neue Arbeitsgewichte je Bereich und ein höheres 1RM mit Datum. */
+export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmHint | undefined, date: string): Exercise {
+  const mine = offers.filter((o) => o.exerciseId === ex.id);
+  let out = ex;
+  if (mine.length) {
+    const weights = { ...ex.weights };
+    for (const o of mine) weights[o.range] = o.to;
+    out = { ...out, weights };
+  }
+  if (hint?.exerciseId === ex.id) out = { ...out, oneRm: { kg: hint.to, date } };
+  return out;
 }

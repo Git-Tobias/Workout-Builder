@@ -28,6 +28,7 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await page.clock.fastForward(12_000);
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '3 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   // Gemacht: Heute zeigt es als gemacht, der Kalender im Tag und im Muster-Raster.

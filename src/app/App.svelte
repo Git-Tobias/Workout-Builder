@@ -4,6 +4,7 @@ import { now } from '../adapters/clock';
 import { WorkoutDb } from '../adapters/db';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
+import type { Exercise } from '../core/library/exercise';
 import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
@@ -20,7 +21,7 @@ import { equipment } from './equipment.svelte';
 import GearPage from './GearPage.svelte';
 import GoalsPage from './GoalsPage.svelte';
 import { goals } from './goals.svelte';
-import { historyLog } from './history.svelte';
+import { type Finished, historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
 import MonthPage from './MonthPage.svelte';
@@ -99,8 +100,10 @@ function discard() {
   resumable = undefined;
 }
 
-function exit(keep: boolean) {
-  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId);
+function exit(keep: boolean, finished?: Finished, updates: readonly Exercise[] = []) {
+  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
+  // Angenommene Arbeitsgewichte und 1RM (E-145); Fehler werden gemeldet, nie verschluckt.
+  for (const ex of updates) library.save(ex).catch((e: unknown) => console.error('Übung ließ sich nicht speichern:', e));
   ctl?.destroy();
   ctl = undefined;
   clearSession();
