@@ -21,6 +21,7 @@ import {
 import type { StoredWorkout } from '../../core/workout/schema';
 import {
   BR,
+  capLabel,
   ED,
   EX,
   entryDoseLabel,
@@ -377,9 +378,7 @@ function moduleMeta(m: Module, i: number): string {
   const s = moduleSecAt(doc, i, byId);
   if (f.kind !== 'forTime') return s === undefined ? '' : minutes(s);
   const rounds = m.schema?.length || f.rounds;
-  return [f.capSec ? ED.capLabel(formatClock(f.capSec * 1000, false)) : '', ED.roundsCount(rounds), s === undefined ? '' : ED.estimate(s)]
-    .filter(Boolean)
-    .join(' · ');
+  return [f.capSec ? capLabel(f.capSec) : '', ED.roundsCount(rounds), s === undefined ? '' : ED.estimate(s)].filter(Boolean).join(' · ');
 }
 </script>
 

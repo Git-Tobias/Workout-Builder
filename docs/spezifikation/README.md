@@ -27,7 +27,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 | [heute.md](heute.md) | Tab Heute | 17.12.2026 |
 | [start.md](start.md) | Tab Start, Briefing | 17.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 17.12.2026 |
-| timer.md | Modus Timer | folgt (bis dahin Doku 06 und E-122..E-131) |
+| [timer.md](timer.md) | Modus Timer | 17.12.2026 |
 | [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 17.12.2026 |
 | [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 17.12.2026 |
-| profil.md | Tab Profil: Körpergewicht, Orte, Geräte | folgt |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Geräte | 17.12.2026 |

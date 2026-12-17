@@ -45,8 +45,10 @@ test('pausiert mit Taste P und beendet über das Menü', async ({ page }) => {
   await page.clock.fastForward(12_000);
   await page.keyboard.press('p');
   await expect(page.getByText('Pausiert')).toBeVisible();
-  // „Weiter“ überspringt Abschnitte; nach einer Pause geht es eindeutig mit „Fortsetzen“ weiter.
-  await expect(page.getByRole('button', { name: 'Fortsetzen' })).toBeVisible();
+  // „Weiter“ überspringt Abschnitte; nach einer Pause geht es eindeutig mit „Fortsetzen“ weiter,
+  // auch für Vorleser an der runden Pause-Taste (B-037).
+  await expect(page.getByRole('button', { name: 'Fortsetzen' })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Weiter' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('button', { name: 'Workout beenden' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();

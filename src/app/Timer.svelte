@@ -3,7 +3,7 @@ import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
-import { doseLabel, entrySide, equipLabel, formatLabel, kgLabel, moduleHeading, sideLabel, stepLabel, T } from '../i18n/de';
+import { capLabel, doseLabel, entrySide, equipLabel, formatLabel, kgLabel, moduleHeading, num, sideLabel, stepLabel, T } from '../i18n/de';
 import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
@@ -89,7 +89,7 @@ const totalTime = $derived.by(() => {
 const meta = $derived.by(() => {
   if (!module) return '';
   const f = module.format;
-  if (f.kind === 'forTime') return f.capSec ? `Cap ${formatClock(f.capSec * 1000, false)}` : '';
+  if (f.kind === 'forTime') return f.capSec ? capLabel(f.capSec) : '';
   const label = formatLabel(f);
   return module.title.includes(label) ? '' : label;
 });
@@ -158,12 +158,11 @@ const statusLine = $derived.by(() => {
   if (!seg || !module) return '';
   if (seg.kind === 'prep') return T.prep;
   if (seg.kind === 'between') return `${T.next}: ${moduleHeading(module)}`;
-  if (seg.kind === 'rest')
-    return totalRounds && !lastRest ? `${T.rest} · ${T.next}: ${T.round} ${showRound} ${T.of} ${totalRounds}` : T.rest;
+  if (seg.kind === 'rest') return totalRounds && !lastRest ? `${T.rest} · ${T.next}: ${T.roundOf(showRound, totalRounds)}` : T.rest;
   if (phase === 'rest')
-    return totalRounds && seg.round < totalRounds ? `${T.rest} · ${T.next}: ${T.round} ${seg.round + 1} ${T.of} ${totalRounds}` : T.rest;
-  if (kind === 'amrap' || kind === 'amrapUntilCap') return `${T.round} ${amrapRounds + 1}`;
-  const parts = totalRounds ? [`${T.round} ${seg.round} ${T.of} ${totalRounds}`] : [];
+    return totalRounds && seg.round < totalRounds ? `${T.rest} · ${T.next}: ${T.roundOf(seg.round + 1, totalRounds)}` : T.rest;
+  if (kind === 'amrap' || kind === 'amrapUntilCap') return T.roundN(amrapRounds + 1);
+  const parts = totalRounds ? [T.roundOf(seg.round, totalRounds)] : [];
   if (capLeft) parts.push(`${T.capLeft} ${capLeft}`);
   return parts.join(' · ');
 });
@@ -176,7 +175,7 @@ const main = $derived.by((): { label: string; run: () => void; disabled?: boolea
   if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };
   if (kind === 'forTime') {
     const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
-    return { label: nextVal ? `${T.roundDone} → ${nextVal}` : T.roundDone, run: () => ctl.act('round') };
+    return { label: nextVal ? `${T.roundDone} → ${num(nextVal)}` : T.roundDone, run: () => ctl.act('round') };
   }
   if (kind === 'amrap' || kind === 'amrapUntilCap') return { label: T.roundPlus, run: () => ctl.act('round') };
   // EMOM/EXMOM: Runde fertig → der Rest des Fensters ist Pause (E-039).
@@ -243,14 +242,14 @@ function onkey(e: KeyboardEvent) {
     </header>
 
     {#if schemaSteps.length}
-      <ol class="steps" aria-label="Schema">
+      <ol class="steps" aria-label={T.schema}>
         {#each schemaSteps as s, i (i)}
           <li class={s.state}>{#if s.state === 'done'}<span aria-hidden="true">✓</span>{/if}{s.n}</li>
         {/each}
       </ol>
     {/if}
 
-    <section class="clock" aria-label="Uhr">
+    <section class="clock" aria-label={T.clock}>
       <div class="big">{clock}</div>
       <div class="status" aria-live="polite">{paused ? T.paused : statusLine}</div>
     </section>
@@ -268,7 +267,7 @@ function onkey(e: KeyboardEvent) {
         {/each}
       </ol>
     {:else if rows.length}
-      <ol class="round card" aria-label="Übungen dieser Runde" bind:this={list}>
+      <ol class="round card" aria-label={T.roundList} bind:this={list}>
         {#each rows as r (r.entry.id)}
           {@const timed = r.focus && holdProgress !== undefined}
           <li class:focus={r.focus}>
@@ -296,7 +295,7 @@ function onkey(e: KeyboardEvent) {
     {/if}
 
     <footer class="controls">
-      <button class="round-btn" aria-label={paused ? T.continue : T.pause} onclick={togglePause}>
+      <button class="round-btn" aria-label={paused ? T.resume : T.pause} onclick={togglePause}>
         {#if paused}
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
         {:else}

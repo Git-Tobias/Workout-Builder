@@ -59,13 +59,13 @@ export function stepLabel(seg: Segment, m: Module | undefined): string {
   if (seg.kind === 'rest') return m?.format.kind === 'rest' ? 'Pause' : 'Rest';
   switch (m?.format.kind) {
     case 'intervals':
-      return `Work ${seg.round}`;
+      return `Work ${num(seg.round)}`;
     case 'amrap':
       return 'AMRAP';
     case 'amrapUntilCap':
       return 'AMRAP Restzeit';
     default:
-      return `${T.round} ${seg.round}`;
+      return T.roundN(seg.round);
   }
 }
 
@@ -126,6 +126,11 @@ export const T = {
   inPrep: 'in',
   undoLast: 'Letzte Runde zurücknehmen',
   close: 'Schließen',
+  clock: 'Uhr',
+  schema: 'Schema',
+  roundList: 'Übungen dieser Runde',
+  roundOf: (r: number, all: number) => `Runde ${num(r)} von ${num(all)}`,
+  roundN: (r: number) => `Runde ${num(r)}`,
 } as const;
 
 // „Danach“ (Meilenstein 3, E-085, E-145).
@@ -517,11 +522,14 @@ export function gearSummary(g: Gear): string {
   return parts.join(' · ');
 }
 
+/** „1 Gerät“, „5 Geräte“. */
+export const gearCount = (n: number): string => (n === 1 ? '1 Gerät' : `${num(n)} Geräte`);
+
 export function locationSummary(loc: Location): string {
   const n = loc.gear.length;
   if (!n) return GEAR.noGear;
   const names = loc.gear.slice(0, 3).map(gearName).join(', ');
-  return `${n} ${n === 1 ? 'Gerät' : 'Geräte'} · ${names}${n > 3 ? ' …' : ''}`;
+  return `${gearCount(n)} · ${names}${n > 3 ? ' …' : ''}`;
 }
 
 /** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
@@ -529,6 +537,9 @@ export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
 }
+
+/** „Cap 20:00“ im Modulkopf und im Timer. */
+export const capLabel = (sec: number): string => `Cap ${formatClock(sec * 1000, false)}`;
 
 /** Tag im Monat aus „JJJJ-MM-TT“ („17“), für Tagesleisten und Raster. */
 export const dayOfMonth = (iso: string): string => num(Number(iso.slice(8)));
@@ -545,9 +556,9 @@ export const PROFILE = {
   bodyweightNone: 'nicht eingetragen',
   bodyweightHint: 'kg, mit Datum von heute; die App rechnet mit dem neuesten Wert',
   places: 'Orte und Ausstattung',
-  placesCount: (n: number) => (n === 1 ? '1 Ort' : `${n} Orte`),
+  placesCount: (n: number) => (n === 1 ? '1 Ort' : `${num(n)} Orte`),
   history: 'Verlauf',
-  later: 'Wochenziele, Timer-Standards, Klänge, Darstellung und Sync kommen in den nächsten Schritten.',
+  later: 'Timer-Standards, Klänge, Darstellung und Sync kommen in den nächsten Schritten.',
 } as const;
 
 export const PLACES = {
@@ -627,6 +638,7 @@ export const GEAR = {
   adds: 'addiert',
   assists: 'unterstützt',
   preview: (body: string) => `Bei ${body} Körpergewicht`,
+  span: (from: string, to: string) => (from === to ? from : `${from} bis ${to}`),
   previewNoBody: 'Für die Vorschau Körpergewicht im Profil eintragen.',
   name: 'Name',
   remove: 'Gerät entfernen',
@@ -742,7 +754,6 @@ export const ED = {
   removeWorkout: 'Workout löschen',
   removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen? Pläne und Verlauf bleiben. Das lässt sich nicht rückgängig machen.`,
   removeYes: 'Löschen',
-  capLabel: (clock: string) => `Cap ${clock}`,
   roundsCount: (n: number) => (n === 1 ? '1 Runde' : `${num(n)} Runden`),
   untitled: 'Ohne Namen',
   notFound: 'Dieses Workout gibt es nicht mehr.',

@@ -97,8 +97,8 @@ const preview = $derived.by(() => {
   if (!gear?.bodyweight || !body) return undefined;
   const bw = gear.bodyweight;
   const ends = span ? [span.min, span.max] : [0];
-  const totals = [...new Set(ends.map((x) => totalLoad(x, body.kg, bw)))].sort((a, b) => a - b);
-  return totals.map(kg).join(' bis ');
+  const totals = ends.map((x) => totalLoad(x, body.kg, bw)).sort((a, b) => a - b);
+  return GEAR.span(kg(totals[0] ?? 0), kg(totals.at(-1) ?? 0));
 });
 </script>
 
