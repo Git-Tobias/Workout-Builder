@@ -1,4 +1,5 @@
 <script lang="ts">
+import { todayIso } from '../adapters/clock';
 import type { Exercise } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { RANGES, type Range } from '../core/rules/ranges';
@@ -59,7 +60,9 @@ async function apply() {
   }
   if (editing.kind === 'oneRm') {
     const { oneRm: _, ...rest } = e;
-    await store(v === null ? rest : { ...rest, oneRm: { kg: v, date: new Date().toISOString().slice(0, 10) } });
+    // Das Datum ändert sich nur mit dem Wert; bloßes Bestätigen lässt es stehen.
+    const date = v === e.oneRm?.kg ? e.oneRm.date : todayIso();
+    await store(v === null ? rest : { ...rest, oneRm: { kg: v, date } });
     return;
   }
   const { range, tempo } = editing;

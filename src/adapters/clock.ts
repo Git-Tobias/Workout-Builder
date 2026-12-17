@@ -4,3 +4,9 @@
  * Protokoll braucht eine Zeit, die über Schlaf und Neuladen hinweg weiterläuft.
  */
 export const now = (): number => Date.now();
+
+/** Heutiges Datum als „JJJJ-MM-TT“ in Ortszeit (toISOString wäre UTC und kurz nach Mitternacht noch gestern). */
+export function todayIso(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
