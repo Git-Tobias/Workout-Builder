@@ -38,6 +38,8 @@ export type Side = 'L' | 'R';
 
 export interface Entry {
   readonly id: string;
+  /** Übung aus der Bibliothek (M2.4); fehlt bei Beispielen und Text ohne Treffer. */
+  readonly exerciseId?: string;
   readonly name: string;
   readonly measure: Measure;
   readonly dose: DoseSpec;

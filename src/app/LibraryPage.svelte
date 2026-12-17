@@ -1,10 +1,11 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
-import { EX, LIB } from '../i18n/de';
+import { ED, EX, LIB } from '../i18n/de';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
 import { type LibraryView, router } from './router.svelte';
 import WorkoutList from './WorkoutList.svelte';
+import { workouts as own } from './workouts.svelte';
 
 interface Props {
   view: LibraryView;
@@ -12,12 +13,26 @@ interface Props {
   onstart: (w: Workout) => void;
 }
 let { view, workouts, onstart }: Props = $props();
+
+let error = $state('');
+async function create() {
+  try {
+    const w = await own.create();
+    router.go({ tab: 'bibliothek', view: 'bauen', id: w.id });
+  } catch (e) {
+    error = `${EX.saveError} ${String(e)}`;
+  }
+}
 </script>
 
 <main class="page">
   <div class="head">
     <h1 class="page-title">{LIB.title}</h1>
-    {#if view === 'uebungen'}
+    {#if view === 'workouts'}
+      <button class="plus" aria-label={ED.newWorkout} onclick={create}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+      </button>
+    {:else}
       <button class="plus" aria-label={EX.newTitle} onclick={() => router.go({ tab: 'bibliothek', view: 'bearbeiten', id: 'neu' })}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
       </button>
@@ -25,7 +40,7 @@ let { view, workouts, onstart }: Props = $props();
   </div>
   <div class="seg" role="group" aria-label={LIB.title}>
     <button aria-pressed={view === 'workouts'} onclick={() => router.go({ tab: 'bibliothek', view: 'workouts' })}>
-      {LIB.workouts} · {workouts.length}
+      {LIB.workouts} · {workouts.length + own.list.length}
     </button>
     <button aria-pressed={view === 'uebungen'} onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>
       {LIB.exercises} · {library.exercises.length}
@@ -33,7 +48,8 @@ let { view, workouts, onstart }: Props = $props();
   </div>
 
   {#if view === 'workouts'}
-    <WorkoutList {workouts} {onstart} />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <WorkoutList {workouts} own={own.list} {onstart} />
   {:else if library.status === 'error'}
     <p class="card note">{LIB.loadError}</p>
   {:else if library.status === 'loading'}
@@ -89,5 +105,10 @@ let { view, workouts, onstart }: Props = $props();
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
+  }
+  .error {
+    margin: 0;
+    color: var(--err);
+    font-size: 14px;
   }
 </style>

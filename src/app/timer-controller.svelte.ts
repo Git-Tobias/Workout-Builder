@@ -61,7 +61,7 @@ export class TimerController {
 
   #push(event: TimerEvent): void {
     this.#events.push(event);
-    saveSession({ workoutId: this.workout.id, prepMs: this.prepMs, events: this.#events });
+    saveSession({ workoutId: this.workout.id, workout: this.workout, prepMs: this.prepMs, events: this.#events });
     this.#tick();
   }
 

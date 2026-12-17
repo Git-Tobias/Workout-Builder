@@ -8,10 +8,12 @@ import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { SAMPLE_WORKOUTS } from '../core/timer/samples';
-import { NAV, SOON } from '../i18n/de';
+import { type StoredWorkout, toWorkout } from '../core/workout/schema';
+import { NAV, SOON, shortTitle } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
+import EditorPage from './editor/EditorPage.svelte';
 import { equipment } from './equipment.svelte';
 import GearPage from './GearPage.svelte';
 import LibraryPage from './LibraryPage.svelte';
@@ -26,18 +28,27 @@ import { SETTINGS } from './settings';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
+import { workouts as own } from './workouts.svelte';
 
 // Eine Datenbank für Bibliothek und Ausstattung.
 const db = new WorkoutDb();
 library.init(db);
 equipment.init(db);
+own.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
 // Standards aus den Einstellungen gelten überall, wo das Workout nichts Eigenes vorgibt.
-// „Nacheinander“ wird zu zwei Zeilen Links/Rechts (E-128).
-const workouts = SAMPLE_WORKOUTS.map((w) => splitSides(withHoldPrep(w, SETTINGS.holdPrepSec)));
-const savedWorkout = saved && workouts.find((w) => w.id === saved.workoutId);
+// „Nacheinander“ wird zu zwei Zeilen Links/Rechts (E-128). Module ohne Titel heißen wie ihr Timer.
+// Eigene Workouts kommen als StoredWorkout; toWorkout lässt Status und Zeitstempel weg.
+function prepare(w: Workout): Workout {
+  const plain = 'status' in w ? toWorkout(w as StoredWorkout) : w;
+  const titled = { ...plain, modules: plain.modules.map((m) => (m.title ? m : { ...m, title: shortTitle(m.format) })) };
+  return splitSides(withHoldPrep(titled, SETTINGS.holdPrepSec));
+}
+const workouts = SAMPLE_WORKOUTS;
+const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
+const savedWorkout = saved && (saved.workout ?? (savedSample && prepare(savedSample)));
 // Nur anbieten, was es noch gibt und was noch läuft.
 const canResume = !!savedWorkout && replay(savedWorkout, buildPlan(savedWorkout, saved.prepMs), saved.events, now()).status !== 'done';
 if (saved && !canResume) clearSession();
@@ -55,7 +66,7 @@ function open(c: TimerController) {
 function start(w: Workout) {
   clearSession();
   resumable = undefined;
-  const c = new TimerController(w, DEFAULT_PREP_MS);
+  const c = new TimerController(prepare(w), DEFAULT_PREP_MS);
   open(c);
   c.start();
 }
@@ -89,6 +100,8 @@ onDestroy(() => ctl?.destroy());
     <ExerciseDetail id={route.id} />
   {:else if route.tab === 'bibliothek' && route.view === 'bearbeiten'}
     {#key route.id}<ExerciseEdit id={route.id} />{/key}
+  {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
+    {#key route.id}<EditorPage id={route.id} onstart={start} />{/key}
   {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
     <LibraryPage view={route.view} {workouts} onstart={start} />
   {:else if route.tab === 'start'}
@@ -105,5 +118,5 @@ onDestroy(() => ctl?.destroy());
     <ProfilePage />
   {/if}
   <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. -->
-  {#if !(route.tab === 'bibliothek' && route.view === 'bearbeiten')}<BottomNav />{/if}
+  {#if !(route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen'))}<BottomNav />{/if}
 {/if}

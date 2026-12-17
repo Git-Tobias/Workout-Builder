@@ -1,4 +1,6 @@
 import { EVENT_TYPES, type TimerEvent } from '../core/timer/engine';
+import type { Workout } from '../core/timer/model';
+import { parseWorkout } from '../core/workout/schema';
 
 // Autosave des laufenden Workouts (FA-84): Nur das Ereignisprotokoll wird gespeichert,
 // der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
@@ -7,6 +9,11 @@ const KNOWN_TYPES: ReadonlySet<string> = new Set(EVENT_TYPES);
 
 export interface Session {
   readonly workoutId: string;
+  /**
+   * Das Workout, wie es gestartet wurde (M2.4). So lässt sich auch ein eigenes Workout fortsetzen,
+   * und eine spätere Änderung im Editor verändert ein laufendes Workout nicht (P-11).
+   */
+  readonly workout?: Workout;
   readonly prepMs: number;
   readonly events: readonly TimerEvent[];
 }
@@ -28,10 +35,12 @@ function parseSession(raw: string | null): Session | undefined {
   try {
     const x: unknown = JSON.parse(raw);
     if (typeof x !== 'object' || x === null) return undefined;
-    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown };
+    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown; workout?: unknown };
     if (typeof s.workoutId !== 'string' || typeof s.prepMs !== 'number' || !Array.isArray(s.events)) return undefined;
     if (!s.events.every(isEvent)) return undefined;
-    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events };
+    const w = s.workout === undefined ? undefined : parseWorkout(s.workout);
+    if (w && !w.ok) return undefined;
+    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events, ...(w?.ok ? { workout: w.value } : {}) };
   } catch {
     return undefined;
   }

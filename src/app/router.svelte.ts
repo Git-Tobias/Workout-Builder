@@ -12,7 +12,9 @@ export type Route =
   | { readonly tab: 'profil'; readonly view: 'geraet'; readonly id: string; readonly gear: string }
   | { readonly tab: 'bibliothek'; readonly view: LibraryView }
   /** Steckbrief einer Übung, ansehen oder bearbeiten; id „neu“ = neue eigene Übung (M2.2). */
-  | { readonly tab: 'bibliothek'; readonly view: 'uebung' | 'bearbeiten'; readonly id: string };
+  | { readonly tab: 'bibliothek'; readonly view: 'uebung' | 'bearbeiten'; readonly id: string }
+  /** Workout bauen (M2.4). */
+  | { readonly tab: 'bibliothek'; readonly view: 'bauen'; readonly id: string };
 
 export const HOME: Route = { tab: 'heute' };
 
@@ -30,6 +32,7 @@ export function parseRoute(hash: string): Route {
   const [tab, sub, id, mode, gear] = hash.replace(/^#\/?/, '').split('/');
   switch (tab) {
     case 'bibliothek':
+      if (sub === 'workout' && id) return { tab, view: 'bauen', id: decodeURIComponent(id) };
       if (sub === 'uebung' && id)
         return { tab, view: mode === 'bearbeiten' || id === 'neu' ? 'bearbeiten' : 'uebung', id: decodeURIComponent(id) };
       return { tab, view: sub === 'workouts' ? 'workouts' : 'uebungen' };
@@ -57,6 +60,7 @@ export function routeHash(r: Route): string {
   }
   if (r.tab !== 'bibliothek') return `#/${r.tab}`;
   if (r.view === 'uebung') return `#/bibliothek/uebung/${encodeURIComponent(r.id)}`;
+  if (r.view === 'bauen') return `#/bibliothek/workout/${encodeURIComponent(r.id)}`;
   if (r.view === 'bearbeiten')
     return r.id === 'neu' ? '#/bibliothek/uebung/neu' : `#/bibliothek/uebung/${encodeURIComponent(r.id)}/bearbeiten`;
   return `#/bibliothek/${r.view}`;

@@ -1,0 +1,275 @@
+<script lang="ts">
+import { loadsOf } from '../../core/equipment/loads';
+import { gearFor, type Location } from '../../core/equipment/location';
+import type { Exercise } from '../../core/library/exercise';
+import { rangeForReps } from '../../core/rules/ranges';
+import type { Entry, Measure, Module, WorkRange } from '../../core/timer/model';
+import { entryLoad, typicalReps } from '../../core/workout/edit';
+import { ED, entryDoseLabel, kg, MEASURE_LABEL, num, SIDE_FLOW_LABEL } from '../../i18n/de';
+import Segmented from '../ui/Segmented.svelte';
+import Sheet from '../ui/Sheet.svelte';
+import Stepper from '../ui/Stepper.svelte';
+
+// Ein Eintrag im Modul (Entwurf S-Eintrag, P-Warnung): Dosis, Messart, Arbeitsgewicht, Seiten.
+interface Props {
+  entry: Entry;
+  module: Module;
+  exercise: Exercise | undefined;
+  location: Location | undefined;
+  isFirst: boolean;
+  isLast: boolean;
+  onchange: (e: Entry) => void;
+  onmove: (by: -1 | 1) => void;
+  onduplicate: () => void;
+  onremove: () => void;
+  onclose: () => void;
+}
+let { entry: e, module: m, exercise: ex, location, isFirst, isLast, onchange, onmove, onduplicate, onremove, onclose }: Props = $props();
+
+const WORK_RANGES: readonly WorkRange[] = ['Heavy', 'Moderate', 'Light', 'Volume'];
+const STEP: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 10 };
+const DEFAULT: Record<Measure, number> = { reps: 10, seconds: 30, calories: 15, meters: 200 };
+
+type Mode = 'schema' | 'factor' | 'fixed' | 'max';
+const mode = $derived<Mode>(e.dose.mode === 'schema' ? (e.dose.factor === 1 ? 'schema' : 'factor') : e.dose.mode);
+const hasSchema = $derived(!!m.schema?.length);
+const modes = $derived(
+  (hasSchema ? (['schema', 'factor', 'fixed', 'max'] as const) : (['fixed', 'max'] as const)).map((k) => ({
+    value: k,
+    label: ED.doseModes[k],
+  })),
+);
+
+function setMode(k: Mode) {
+  const dose =
+    k === 'schema'
+      ? { mode: 'schema' as const, factor: 1 }
+      : k === 'factor'
+        ? { mode: 'schema' as const, factor: 2 }
+        : k === 'max'
+          ? { mode: 'max' as const }
+          : { mode: 'fixed' as const, value: DEFAULT[e.measure] };
+  onchange({ ...e, dose });
+}
+
+const measures = $derived(ex && ex.measures.length > 1 ? ex.measures.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : []);
+
+/** Gewichte am Ort für das Gerät der Übung; ohne Ort in 2,5-kg-Schritten. */
+const gear = $derived(location && ex?.equipment ? gearFor(location, ex.equipment) : undefined);
+const loads = $derived(location && gear ? loadsOf(gear, location, ex?.equipmentCount ?? 1) : []);
+
+function stepKg(by: -1 | 1) {
+  const cur = e.load?.kg ?? 0;
+  let next: number | undefined;
+  if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
+  else next = Math.max(0, cur + by * 2.5) || undefined;
+  if (next === undefined) return;
+  onchange({ ...e, load: { ...e.load, kg: next } });
+}
+
+function setRange(r: WorkRange | 'none') {
+  if (r === 'none') {
+    const { load: _, ...rest } = e;
+    onchange(rest);
+  } else if (ex) onchange({ ...e, load: entryLoad(ex, r, location) });
+}
+
+// Hinweis, wenn Wdh und Bereich nicht zusammenpassen (E-103): nie eine Sperre, nur ein Vorschlag.
+const mismatch = $derived.by(() => {
+  const reps = typicalReps(e, m);
+  const chosen = e.load?.range;
+  if (reps === undefined || !chosen || !ex) return undefined;
+  const fitsKey = rangeForReps(reps);
+  const fits = (fitsKey.charAt(0).toUpperCase() + fitsKey.slice(1)) as WorkRange;
+  if (fits === chosen) return undefined;
+  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location) };
+});
+</script>
+
+<Sheet title={e.name} {onclose}>
+  <p class="sub">{m.role}{m.schema?.length ? ` · ${m.schema.join('-')}` : ''}</p>
+
+  {#if measures.length}
+    <div class="line">
+      <span class="label">{ED.measure}</span>
+      <Segmented
+        label={ED.measure}
+        options={measures}
+        value={e.measure}
+        onchange={(measure) => onchange({ ...e, measure, dose: e.dose.mode === 'fixed' ? { mode: 'fixed', value: DEFAULT[measure] } : e.dose })}
+      />
+    </div>
+  {/if}
+
+  <Segmented label={ED.dose} options={modes} value={hasSchema || mode === 'fixed' || mode === 'max' ? mode : 'fixed'} onchange={setMode} />
+  {#if e.dose.mode === 'fixed'}
+    {@const d = e.dose}
+    <Stepper
+      label={ED.value}
+      unit={MEASURE_LABEL[e.measure]}
+      value={d.value}
+      step={STEP[e.measure]}
+      min={STEP[e.measure]}
+      max={10000}
+      onchange={(value) => onchange({ ...e, dose: { mode: 'fixed', value } })}
+    />
+  {:else if e.dose.mode === 'schema' && mode === 'factor'}
+    <Stepper label={ED.factor} value={e.dose.factor} step={0.5} min={0.5} max={10} onchange={(factor) => onchange({ ...e, dose: { mode: 'schema', factor } })} />
+  {/if}
+  {#if e.dose.mode !== 'max'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
+
+  {#if ex?.withWeights}
+    <div class="group" role="group" aria-label={ED.load}>
+      <span class="label">{ED.load}</span>
+      <div class="chips">
+        {#each WORK_RANGES as r (r)}
+          <button class="chip" aria-pressed={e.load?.range === r} onclick={() => setRange(r)}>{r}</button>
+        {/each}
+        <button class="chip" aria-pressed={!e.load} onclick={() => setRange('none')}>{ED.loadNone}</button>
+      </div>
+    </div>
+    {#if e.load}
+      <div class="line" role="group" aria-label={ED.kg}>
+        <span class="label">{ED.kg}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
+        <span class="ctl">
+          <button class="pm" aria-label="{ED.kg} weniger" onclick={() => stepKg(-1)}>−</button>
+          <output>{e.load.kg === undefined ? '–' : kg(e.load.kg)}</output>
+          <button class="pm" aria-label="{ED.kg} mehr" onclick={() => stepKg(1)}>+</button>
+        </span>
+      </div>
+    {/if}
+    {#if mismatch}
+      <div class="warn" role="status">
+        <p>{ED.rangeMismatch(mismatch.reps, mismatch.fits, mismatch.chosen)}</p>
+        <button class="pill take" onclick={() => onchange({ ...e, load: mismatch.load })}>
+          {ED.takeRange(mismatch.fits, mismatch.load.kg === undefined ? undefined : kg(mismatch.load.kg))}
+        </button>
+      </div>
+    {/if}
+  {/if}
+
+  {#if e.sides}
+    <div class="group" role="group" aria-label={ED.sides}>
+      <span class="label">{ED.sides}</span>
+      <div class="chips">
+        {#each ['sequential', 'alternating', 'perRound'] as const as s (s)}
+          <button class="chip" aria-pressed={e.sides === s} onclick={() => onchange({ ...e, sides: s })}>{SIDE_FLOW_LABEL[s]}</button>
+        {/each}
+      </div>
+    </div>
+  {/if}
+
+  <div class="actions">
+    <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}>↑</button>
+    <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}>↓</button>
+    <button class="pill outline" onclick={onduplicate}>{ED.duplicate}</button>
+    <button class="pill outline danger" onclick={onremove}>{ED.remove}</button>
+  </div>
+  <button class="pill solid" onclick={onclose}>{ED.done}</button>
+</Sheet>
+
+<style>
+  .sub {
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .label {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ink2);
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 8px;
+    padding: 4px 0;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+  }
+  .line :global(.seg) {
+    flex: 0 1 240px;
+  }
+  .preview {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--acc-soft);
+    color: var(--acc-ink);
+    font-size: 18px;
+    font-weight: 750;
+    text-align: center;
+  }
+  .ctl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  output {
+    min-width: 72px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 750;
+  }
+  .pm {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--chip);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pm::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+  .warn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+  }
+  .warn p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .take {
+    min-height: 48px;
+    align-self: flex-start;
+    padding: 0 16px;
+    border: 2px solid currentColor;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .actions .pill {
+    min-width: 56px;
+    padding: 0 16px;
+  }
+  .actions .danger {
+    color: var(--err);
+  }
+  .pill:disabled {
+    opacity: 0.35;
+  }
+</style>

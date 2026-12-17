@@ -2,10 +2,11 @@ import type { Gear, GearType, LoadKind, Location, WeightCount } from '../core/eq
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
-import { type ResolvedDose, roundSide } from '../core/timer/dose';
+import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow } from '../core/timer/model';
+import type { FormatKind } from '../core/workout/edit';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -457,4 +458,114 @@ export const GEAR = {
   missing: (place: string) => `Am aktiven Ort „${place}“ fehlt dieses Gerät.`,
   noActive: 'Lege im Profil einen Ort an, dann zeigt die App hier, welche Gewichte es gibt.',
   rounded: (v: string) => `am Ort ${v}`,
+} as const;
+
+export const FORMAT_KIND_LABEL: Record<FormatKind, string> = {
+  forTime: 'For Time',
+  amrap: 'AMRAP',
+  everyX: 'EMOM / EXMOM',
+  intervals: 'Intervalle',
+  rest: 'Pause',
+  amrapUntilCap: 'AMRAP in der Restzeit',
+};
+
+/** Kurzer Modultitel, wenn keiner eingetragen ist (Timer-Kopfzeile „Rolle · Titel“). */
+export function shortTitle(f: Format): string {
+  if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8) return 'Tabata';
+  if (f.kind === 'everyX') return formatLabel(f).split(' × ')[0] ?? 'EMOM';
+  return FORMAT_KIND_LABEL[f.kind];
+}
+
+const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calories: 'Cal', meters: 'm' };
+
+/** Dosis eines Eintrags im Editor: „21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“, „Max Wdh“ (Entwurf S-Editor). */
+export function entryDoseLabel(e: Entry, m: Module): string {
+  const unit = MEASURE_UNIT[e.measure];
+  const d = e.dose;
+  if (d.mode === 'max') return `Max ${unit}`;
+  if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length ? ' je Runde' : ''}`;
+  const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
+  if (!seq) return `Schema ${unit}`;
+  return d.factor === 1 ? `${seq} ${unit}` : `× ${num(d.factor)} → ${seq}`;
+}
+
+export const minutes = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
+
+export const ED = {
+  title: 'Workout bauen',
+  save: 'Speichern',
+  undo: 'Rückgängig',
+  redo: 'Wiederholen',
+  name: 'Name des Workouts',
+  namePlaceholder: 'Name des Workouts',
+  draftSaved: 'Entwurf gesichert',
+  saved: 'in der Bibliothek',
+  modules: (n: number) => (n === 1 ? '1 Modul' : `${n} Module`),
+  noPlace: 'kein Ort',
+  addModule: 'Modul',
+  addEntry: 'Übung',
+  start: 'Starten',
+  estimate: (sec: number) => `≈ ${minutes(sec)}`,
+  pickTitle: 'Übung hinzufügen',
+  moduleTitle: 'Modul',
+  role: 'Rolle',
+  format: 'Timer',
+  rounds: 'Runden',
+  roundsFromSchema: 'aus dem Schema',
+  cap: 'Time Cap',
+  capMin: 'Cap in Minuten',
+  duration: 'Dauer in Minuten',
+  every: 'Alle … Sekunden',
+  work: 'Arbeit in Sekunden',
+  rest: 'Pause in Sekunden',
+  restSec: 'Pause in Sekunden',
+  skipLastRest: 'Letzte Pause weglassen',
+  schema: 'Schema für alle Übungen',
+  schemaHint: 'z. B. 21-15-9; jede Übung liest es in ihrer Messart',
+  schemaNone: 'kein Schema',
+  schemaInvalid: 'Zahlen mit Bindestrich, z. B. 21-15-9 (höchstens 50 Stufen).',
+  ownTitle: 'Eigener Titel',
+  ownTitleHint: 'leer = Name des Timers',
+  transition: 'Danach',
+  transitionKinds: { direct: 'direkt', rest: 'Pause', countdown: 'Countdown' },
+  transitionSec: 'Sekunden',
+  up: 'Nach oben',
+  down: 'Nach unten',
+  duplicate: 'Duplizieren',
+  remove: 'Entfernen',
+  removeModule: 'Modul entfernen',
+  done: 'Fertig',
+  dose: 'Dosis',
+  doseModes: { schema: 'Schema', factor: '× Faktor', fixed: 'Eigene', max: 'Max' },
+  value: 'Je Runde',
+  factor: 'Faktor',
+  perRound: 'je Runde',
+  measure: 'Messart',
+  load: 'Arbeitsgewicht',
+  loadNone: 'ohne',
+  kg: 'Gewicht',
+  sides: 'Seiten',
+  rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
+  takeRange: (r: string, kg?: string) => (kg ? `${r} nehmen · ${kg}` : `${r} nehmen`),
+  keep: 'lassen',
+  empty: 'Noch keine Übung. Ohne Übungen läuft das Modul als reiner Timer.',
+  problemsTitle: 'Zum Starten fehlt noch',
+  problem: {
+    noName: 'ein Name für das Workout',
+    noModules: 'mindestens ein Modul',
+    noEntries: 'Übungen im For-Time-Modul (es endet erst, wenn die letzte Runde geschafft ist)',
+    noCap: '„AMRAP in der Restzeit“ braucht direkt davor ein For Time mit Cap',
+    schemaWithoutSchema: 'ein Schema im Modul, weil eine Übung dem Schema folgt',
+  },
+  newWorkout: 'Neues Workout',
+  edit: 'Bearbeiten',
+  editCopy: 'Kopie bearbeiten',
+  copyName: (n: string) => `${n} (Kopie)`.slice(0, 80),
+  own: 'Eigene',
+  examples: 'Beispiele',
+  draft: 'Entwurf',
+  removeWorkout: 'Workout löschen',
+  removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen?`,
+  untitled: 'Ohne Namen',
+  notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;
