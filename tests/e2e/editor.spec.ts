@@ -147,3 +147,23 @@ test('PC: Bibliothek daneben, Ziehen an eine Stelle, auch zwischen Modulen, Tast
   await expect(page.getByRole('complementary', { name: 'Bilanz' })).toContainText('Hinge');
   await expect(page.getByRole('button', { name: 'Briefing und Start' })).toBeVisible();
 });
+
+test('Workout als Text einfügen, Vorschlag für Unbekanntes, übernehmen und rückgängig (E-067)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: 'Als Text' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workout als Text' });
+  await sheet
+    .getByRole('textbox')
+    .fill(['# Montag', 'Buy in: Tabata Airbike', 'AMRAP 15:', '- 15x KB Swing w/ 24kg', '- 10 Push Ups', '- 8 Gobblet Squat'].join('\n'));
+  await expect(sheet).toContainText('2 Module · 4 Übungen · 1 unbekannt');
+  await sheet.getByRole('button', { name: 'Goblet Squat' }).click();
+  await expect(sheet).toContainText('2 Module · 4 Übungen');
+  await expect(sheet).not.toContainText('unbekannt');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('Montag');
+  await expect(page.locator('[data-entry]')).toHaveCount(4);
+  await expect(page.locator('[data-entry]').nth(1)).toContainText('24 kg');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.locator('[data-entry]')).toHaveCount(0);
+});

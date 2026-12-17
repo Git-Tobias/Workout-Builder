@@ -172,7 +172,7 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 - **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
 - **Gesamtdauer und Live-Bilanz** stehen oben bzw. daneben und aktualisieren sich bei jeder Änderung (FA-96).
 
-**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. **Umgesetzt in M2.4b1 [E-138]:** Briefing vor jedem Start, das zugleich die Skizze ist (keine eigene Taste), Bilanz-Blatt mit Wdh je Muster und Bereich und „Bereitlegen“, Notiz „So läuft es gut“. **Umgesetzt in M2.4b2 [E-139]:** PC ab 1100 px dreispaltig, Ziehen aus der Bibliothek und zwischen Modulen, aktives Modul, Tastatur. Noch offen: Text-Schnelleingabe (M2.4b3), Ziehen von Modulen, Bilanz gegen Wochenziele (M2.5); Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
+**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. **Umgesetzt in M2.4b1 [E-138]:** Briefing vor jedem Start, das zugleich die Skizze ist (keine eigene Taste), Bilanz-Blatt mit Wdh je Muster und Bereich und „Bereitlegen“, Notiz „So läuft es gut“. **Umgesetzt in M2.4b2 [E-139]:** PC ab 1100 px dreispaltig, Ziehen aus der Bibliothek und zwischen Modulen, aktives Modul, Tastatur. **Umgesetzt in M2.4b3 [E-140]:** „Als Text“ im Editor (lesen, Vorschau mit Vorschlägen für Unbekanntes, übernehmen, kopieren). Noch offen: Ziehen von Modulen, Bilanz gegen Wochenziele (M2.5); Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
 
 ### Bibliothek daneben, Übungen hineinziehen
 
@@ -214,7 +214,7 @@ Jede Übung kann neben der normalen Fassung (**Rx**) eine **leichtere** (**Scale
 
 ### Schnelleingabe als Text [E-067]
 
-Ein Workout lässt sich auch **als Text eintippen oder einfügen**, in Tobis Schreibweise. Die App baut daraus Module und Übungen und zeigt das Ergebnis im Editor zur Kontrolle.
+Ein Workout lässt sich auch **als Text eintippen oder einfügen**, in Tobis Schreibweise. Die App baut daraus Module und Übungen und zeigt das Ergebnis im Editor zur Kontrolle. Umgesetzt im Editor über „Als Text“; was die App liest, steht in [E-140].
 
 ```
 Buy-in: Tabata Airbike

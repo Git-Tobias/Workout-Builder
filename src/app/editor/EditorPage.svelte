@@ -45,6 +45,7 @@ import { ENTRY_DRAG, EXERCISE_DRAG } from './drag';
 import EntrySheet from './EntrySheet.svelte';
 import ModuleSheet from './ModuleSheet.svelte';
 import ReadyList from './ReadyList.svelte';
+import TextSheet from './TextSheet.svelte';
 
 // Workout bauen (Doku 15, Entwurf S-Editor): Module von oben nach unten, Übungen darin, Bilanz oben.
 // Jede Änderung landet sofort als Entwurf in der Datenbank (Autosave) und lässt sich rückgängig machen.
@@ -60,7 +61,11 @@ let future = $state.raw<StoredWorkout[]>([]);
 let error = $state('');
 let showProblems = $state(false);
 type Open =
-  { kind: 'module'; id: string } | { kind: 'entry'; module: string; id: string } | { kind: 'pick'; module: string } | { kind: 'balance' };
+  | { kind: 'module'; id: string }
+  | { kind: 'entry'; module: string; id: string }
+  | { kind: 'pick'; module: string }
+  | { kind: 'balance' }
+  | { kind: 'text' };
 let open = $state<Open | undefined>();
 /** Modul, in das Klick oder Enter in der Bibliothek einfügt (PC); zuletzt berührt, sonst das letzte mit Übungen. */
 let active = $state<string | undefined>();
@@ -311,7 +316,7 @@ async function start() {
 }
 
 const openModule = $derived.by(() => {
-  if (!open || open.kind === 'balance' || !doc) return undefined;
+  if (!open || open.kind === 'balance' || open.kind === 'text' || !doc) return undefined;
   const mid = open.kind === 'module' ? open.id : open.module;
   return doc.modules.find((m) => m.id === mid);
 });
@@ -485,6 +490,10 @@ function moduleMeta(m: Module, i: number): string {
         }}
       ></textarea>
     </label>
+    <button class="pill outline textbtn" onclick={() => (open = { kind: 'text' })}>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      {ED.text}
+    </button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
@@ -556,6 +565,15 @@ function moduleMeta(m: Module, i: number): string {
     onmove={(by) => entryOp(mid, eid, by < 0 ? 'up' : 'down')}
     onduplicate={() => entryOp(mid, eid, 'dup')}
     onremove={() => entryOp(mid, eid, 'remove')}
+    onclose={() => (open = undefined)}
+  />
+{:else if doc && open?.kind === 'text'}
+  <TextSheet
+    workout={doc}
+    onapply={(t) => {
+      if (doc) change({ ...doc, ...(t.name ? { name: t.name } : {}), modules: t.modules });
+      open = undefined;
+    }}
     onclose={() => (open = undefined)}
   />
 {:else if doc && open?.kind === 'balance'}
@@ -639,6 +657,10 @@ function moduleMeta(m: Module, i: number): string {
     font-size: 13px;
     line-height: 1.5;
     color: var(--ink2);
+  }
+  .textbtn {
+    align-self: flex-start;
+    padding: 0 24px;
   }
   .addmod {
     align-self: flex-start;

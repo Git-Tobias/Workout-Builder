@@ -584,6 +584,17 @@ export const ED = {
   entries: (n: number) => (n === 1 ? '1 Übung' : `${num(n)} Übungen`),
   briefingStart: 'Briefing und Start',
   keys: 'Alt+↑/↓ verschiebt · Entf löscht · Strg+Z rückgängig, Strg+Umschalt+Z wiederholt · / sucht',
+  text: 'Als Text',
+  textTitle: 'Workout als Text',
+  textHint:
+    'Eintippen oder einfügen, z. B. „AMRAP 20“ und darunter „15x KB Swing w/ 24kg“. Übernehmen ersetzt die Module; Rückgängig holt sie zurück.',
+  textPreview: (modules: number, entries: number, unknown: number) =>
+    `${modules === 1 ? '1 Modul' : `${num(modules)} Module`} · ${entries === 1 ? '1 Übung' : `${num(entries)} Übungen`}${unknown ? ` · ${num(unknown)} unbekannt` : ''}`,
+  textUnknown: (line: number, name: string) => `Zeile ${num(line)}: „${name}“ kenne ich nicht. Meintest du …`,
+  textApply: 'Übernehmen',
+  copy: 'Kopieren',
+  copied: 'Kopiert',
+  copyError: 'Kopieren ging nicht:',
 } as const;
 
 /** Menge wie am Whiteboard: Wdh ohne Einheit („21-15-9“, „8“), sonst mit („200 m“, „30 s“). */

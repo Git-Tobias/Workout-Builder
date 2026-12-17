@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { findExercise, similarExercises } from '../../src/core/library/match';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+import { linkExercises } from '../../src/core/workout/edit';
+import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
+
+const exercises = START_EXERCISES;
+let n = 0;
+const opts = { exercises, equipLabel: () => 'Gerät', newId: () => `id${++n}` };
+
+describe('Übungen beim Namen finden', () => {
+  it('Schreibweise, Mehrzahl, Wortfolge und bekannte Zusätze', () => {
+    expect(findExercise('Push Ups', exercises)?.name).toBe('Push-up');
+    expect(findExercise('pull up', exercises)?.name).toBe('Pull-up');
+    expect(findExercise('Air Bike', exercises)?.name).toBe('Airbike');
+    expect(findExercise('KB Snatch (Single Arm)', exercises)?.name).toBe('KB Snatch');
+    expect(findExercise('Kettlebell Swing', exercises)?.name).toBe('KB Swing');
+  });
+  it('rät nicht: andere Wörter bleiben unbekannt, mit ähnlichen Vorschlägen', () => {
+    expect(findExercise('KB Side-Swing Halo', exercises)).toBeUndefined();
+    expect(similarExercises('KB Side-Swing Halo', exercises).map((e) => e.name)).toContain('KB Swing');
+  });
+});
+
+describe('Text-Schnelleingabe (E-067)', () => {
+  it('liest Tobis Schreibweise: Buy-in mit Übung in der Zeile, X Rounds = AMRAP, Lasten, Seiten, Buy-out', () => {
+    const text = [
+      'Hinge & Push',
+      'Buy in: Tabata Airbike',
+      'X Rounds:',
+      '- 15x KB Swing w/ 24kg',
+      '- 15 Push Ups',
+      '- 6 Pull Ups w/ BW',
+      '- 7x KB Snatch (Single Arm) w/ 12kg alternating',
+      '- 10x KB Thruster w/ 2x12 kg',
+      '- 8 Side Swing Halo',
+      'Buy out: 20 cal Airbike',
+    ].join('\n');
+    const r = parseWorkoutText(text, opts);
+    expect(r.name).toBe('Hinge & Push');
+    expect(r.modules.map((m) => [m.role, m.format.kind])).toEqual([
+      ['Buy-in', 'intervals'],
+      ['Hauptteil', 'amrap'],
+      ['Buy-out', 'forTime'],
+    ]);
+    const [buyIn, main, buyOut] = r.modules;
+    expect(buyIn?.entries[0]).toMatchObject({ name: 'Airbike', measure: 'calories', dose: { mode: 'max' } });
+    expect(main?.entries.map((e) => e.name)).toEqual(['KB Swing', 'Push-up', 'Pull-up', 'KB Snatch', 'KB Thruster', 'Side Swing Halo']);
+    expect(main?.entries[0]).toMatchObject({ dose: { mode: 'fixed', value: 15 }, load: { range: 'Light', kg: 24 } });
+    expect(main?.entries[2]?.load).toBeUndefined();
+    expect(main?.entries[3]).toMatchObject({ sides: 'alternating', load: { kg: 12 } });
+    expect(main?.entries[4]?.load).toMatchObject({ kg: 12, count: 2 });
+    expect(buyOut?.entries[0]).toMatchObject({ name: 'Airbike', measure: 'calories', dose: { mode: 'fixed', value: 20 } });
+    expect(r.unknown).toEqual([{ line: 9, name: 'Side Swing Halo', suggestions: expect.arrayContaining(['KB Swing']) }]);
+  });
+  it('Schema aus der Kopfzeile oder aus der ersten Übung; Vielfache werden zum Faktor; Cap, EMOM, Pause', () => {
+    const r = parseWorkoutText(
+      [
+        'For Time, Cap 12',
+        '21-15-9 Thruster w/ 40kg',
+        '42-30-18 Double Under',
+        '200 m Run',
+        'Pause 2',
+        'E3MOM x 5',
+        '5 Burpee',
+        'AMRAP 7:30',
+        'max Wall Ball',
+      ].join('\n'),
+      opts,
+    );
+    const [ft, pause, emom, amrap] = r.modules;
+    expect(ft?.format).toEqual({ kind: 'forTime', rounds: 3, capSec: 720 });
+    expect(ft?.schema).toEqual([21, 15, 9]);
+    expect(ft?.entries.map((e) => e.dose)).toEqual([
+      { mode: 'schema', factor: 1 },
+      { mode: 'schema', factor: 2 },
+      { mode: 'fixed', value: 200 },
+    ]);
+    expect(ft?.entries[2]?.measure).toBe('meters');
+    expect(pause?.format).toEqual({ kind: 'rest', durationSec: 120 });
+    expect(emom?.format).toEqual({ kind: 'everyX', intervalSec: 180, rounds: 5 });
+    expect(amrap?.format).toEqual({ kind: 'amrap', durationSec: 450 });
+    expect(amrap?.entries[0]?.dose).toEqual({ mode: 'max' });
+  });
+  it('ohne Last nimmt sie das Arbeitsgewicht des Bereichs (E-070); Übungen vor jedem Kopf landen in einem AMRAP', () => {
+    const swing = exercises.find((e) => e.name === 'KB Swing');
+    const withWeights = exercises.map((e) => (e === swing ? { ...e, weights: { light: 16, moderate: 24 } } : e));
+    const r = parseWorkoutText('15x KB Swing', { ...opts, exercises: withWeights });
+    expect(r.name).toBeUndefined();
+    expect(r.modules[0]?.format.kind).toBe('amrap');
+    expect(r.modules[0]?.entries[0]?.load).toEqual({ range: 'Light', kg: 16 });
+  });
+  it('Text hin und zurück ergibt dasselbe Workout (Beispiele)', () => {
+    const strip = (m: (typeof SAMPLE_WORKOUTS)[number]['modules'][number]) => ({
+      role: m.role,
+      format: m.format,
+      schema: m.schema,
+      entries: m.entries.map((e) => ({
+        name: e.name,
+        measure: e.measure,
+        dose: e.dose,
+        kg: e.load?.kg,
+        count: e.load?.count,
+        sides: e.sides,
+      })),
+    });
+    for (const w of SAMPLE_WORKOUTS) {
+      const linked = linkExercises(w, exercises);
+      const back = parseWorkoutText(workoutToText(linked), opts);
+      expect(back.name).toBe(w.name);
+      expect(back.modules.map(strip)).toEqual(linked.modules.map(strip));
+    }
+  });
+});
