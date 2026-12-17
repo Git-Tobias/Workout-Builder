@@ -160,6 +160,11 @@ button:focus-visible {
   font-stretch: 125%;
   letter-spacing: -0.3px;
 }
+.error {
+  margin: 0;
+  color: var(--err);
+  font-size: 14px;
+}
 .page-sub {
   margin: 0;
   font-size: 14px;

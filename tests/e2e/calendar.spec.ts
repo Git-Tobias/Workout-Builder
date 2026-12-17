@@ -31,8 +31,9 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '3 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
 
-  // Gemacht: Heute zeigt es als gemacht, der Kalender im Tag und im Muster-Raster.
-  await page.goto('./#/heute');
+  // Zurück dorthin, wo das Briefing geöffnet wurde (E-148): Heute zeigt es als gemacht,
+  // der Kalender im Tag und im Muster-Raster.
+  await expect(page).toHaveURL(/#\/heute$/);
   await expect(page.getByText('gemacht', { exact: true })).toBeVisible();
   await expect(page.getByText(/^1 gemacht$/)).toBeVisible();
   await page.getByRole('button', { name: /^Woche \d+/ }).click();

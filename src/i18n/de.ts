@@ -277,6 +277,10 @@ export function ago(iso: string, today: string): string {
   return d <= 30 ? `vor ${num(d)} Tagen` : `am ${shortDate(iso)}`;
 }
 
+export const START = {
+  sub: 'Eigene Workouts, Beispiele und Klassiker; vor dem Start kommt das Briefing.',
+} as const;
+
 export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
   choose: 'Workout wählen',
@@ -520,6 +524,12 @@ export function locationSummary(loc: Location): string {
 export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+}
+
+/** „Donnerstag, 17. Dezember“ (Kopf von Heute). */
+export function longDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 export const PROFILE = {

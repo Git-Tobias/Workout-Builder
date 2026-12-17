@@ -367,9 +367,4 @@ const preview = $derived.by(() => {
     font-weight: 700;
     color: var(--err);
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

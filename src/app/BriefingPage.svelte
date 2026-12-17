@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { linkExercises, problems } from '../core/workout/edit';
@@ -10,6 +9,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -106,7 +106,7 @@ function timing(i: number): string | undefined {
         <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{equipment.active?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
-      <p class="usage">{usage ? WL.usageLong(usage, todayIso()) : WL.never}</p>
+      <p class="usage">{usage ? WL.usageLong(usage, currentDay.iso) : WL.never}</p>
     </div>
 
     <section class="card">
@@ -274,10 +274,5 @@ function timing(i: number): string | undefined {
     margin: 0;
     font-size: 13px;
     color: var(--ink2);
-  }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
   }
 </style>

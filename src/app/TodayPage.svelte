@@ -1,15 +1,15 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesWith } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { CAL, ED, FAMILY_LABEL, NAV, TODAY } from '../i18n/de';
+import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 
 // Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, darunter der Wochenblock,
 // der in die Kalender-Woche führt.
@@ -20,8 +20,7 @@ interface Props {
 }
 let { resumable, onresume, ondiscard }: Props = $props();
 
-const today = todayIso();
-const date = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+const today = $derived(currentDay.iso);
 const families = $derived(familiesWith(library.exercises));
 const items = $derived(dayItems(today, plans.list, historyLog.list));
 const week = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
@@ -37,7 +36,7 @@ const meta = (it: DayItem) =>
 
 <main class="page">
   <h1 class="page-title">{NAV.today}</h1>
-  <p class="page-sub">{date}</p>
+  <p class="page-sub">{longDate(today)}</p>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
@@ -122,7 +121,7 @@ const meta = (it: DayItem) =>
     gap: 2px;
   }
   .wname {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 750;
   }
 </style>

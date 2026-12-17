@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../../adapters/clock';
 import { weekDays, weekStart } from '../../core/calendar/dates';
 import { openFamilies } from '../../core/calendar/goals';
 import { familiesWith, weekPatterns } from '../../core/calendar/week';
@@ -9,6 +8,7 @@ import { goals } from '../goals.svelte';
 import { historyLog } from '../history.svelte';
 import { library } from '../library.svelte';
 import { plans } from '../plans.svelte';
+import { currentDay } from '../today.svelte';
 
 // Bilanz gegen die Woche (E-083, E-144): Welche Muster sind diese Woche noch offen, und deckt dieses Workout sie ab?
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 }
 let { workout }: Props = $props();
 
-const today = todayIso();
+const today = $derived(currentDay.iso);
 const families = $derived(familiesWith(library.exercises));
 const open = $derived(openFamilies(weekPatterns(weekDays(today), plans.list, historyLog.list, families), goals.get(weekStart(today))));
 const covers = $derived(families(workout).filter((f) => open.includes(f)));

@@ -965,9 +965,4 @@ function moduleMeta(m: Module, i: number): string {
     font-size: 16px;
     font-weight: 800;
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

@@ -112,7 +112,7 @@ const read = (t: string) => (parseWeights(t) ? { ok: true as const } : { ok: fal
     height: 32px;
     border-radius: 50%;
     background: var(--chip);
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1;
   }

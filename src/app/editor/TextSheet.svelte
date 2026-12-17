@@ -132,9 +132,4 @@ async function copy() {
   .solid:disabled {
     opacity: 0.4;
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

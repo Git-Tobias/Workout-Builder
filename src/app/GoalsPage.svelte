@@ -194,9 +194,4 @@ async function save() {
     text-align: center;
     font-size: 14px;
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
 </style>

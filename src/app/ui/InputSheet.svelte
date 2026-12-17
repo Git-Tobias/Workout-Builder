@@ -96,11 +96,6 @@ async function save() {
   input[aria-invalid="true"] {
     border-color: var(--err);
   }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
-  }
   .pair {
     display: flex;
     gap: 10px;

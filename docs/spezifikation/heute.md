@@ -19,7 +19,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 |---|---|
 | Weiter-Karte „Fortsetzen“ | öffnet den Timer genau am gespeicherten Stand |
 | Weiter-Karte „Verwerfen“ | löscht den gespeicherten Stand; nichts kommt in den Verlauf |
-| „Briefing und Start“ | öffnet das Briefing des Plans (`#/start/<planId>`) |
+| „Briefing und Start“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | „Workout wählen“ | öffnet den Tab Start |
 | Wochenblock | öffnet die Kalender-Woche (aktuelle Woche) |
@@ -31,13 +31,9 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 - **Wochenblock zählt getrennt:** „gemacht“ = gespeicherte Durchführungen der Woche, „geplant“ = noch offene Pläne. Nie eine Zahl für beides (P-16).
 - **Weiter-Karte** erscheint nur, wenn der gespeicherte Stand zu einem vorhandenen Workout gehört und nach dem Nachrechnen noch nicht fertig ist; sonst wird er beim Öffnen der App still gelöscht. Dieselbe Karte steht auch auf Start.
 - Woche = ISO-Woche, Montag bis Sonntag (E-142).
-
-## Abweichungen (Code ≠ Spezifikation, offen)
-
-- **Mitternacht:** „heute“ wird nur beim Öffnen der Seite bestimmt. Bleibt die App über Mitternacht offen, zeigt Heute den Vortag, bis man die Seite wechselt. Soll: Der Tag wird beim Zurückkehren in die App und beim Seitenwechsel neu bestimmt. → wird als Fehler behoben.
-- **Schriftgröße:** Der Wochenname im Wochenblock hat 17 px und Gewicht 750; die Skala erlaubt nur 12·13·14·16·18·22·30·40 (E-097). Soll: 18 px.
+- **Der Tag springt mit:** „heute“ kommt für die ganze App aus einer Quelle (`src/app/today.svelte.ts`). Bleibt die App über Mitternacht offen, wechseln Datum, Karten und Wochenblock um Mitternacht von selbst, spätestens beim Zurückkehren in die App (B-028, P-17). Endtest `heute.spec.ts`.
+- Wochenname im Wochenblock 18 px (Skala E-097, Test `type-scale.test.ts`).
 
 ## Offen
 
 - [F-111] Was zeigt ein Tipp auf ein gemachtes Workout (Ergebnis, Bewertung, Notiz)? Dafür fehlt noch eine Verlauf-Ansicht.
-- [Annahme] Nach dem Workout führt Danach dorthin zurück, wo gestartet wurde (heute immer Tab Start, siehe [start.md](start.md#abweichungen-code--spezifikation-offen)).

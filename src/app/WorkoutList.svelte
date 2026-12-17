@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
 import {
@@ -16,6 +15,7 @@ import { ED, FAMILY_LABEL, formatLabel, LIB, WL } from '../i18n/de';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import SearchField from './ui/SearchField.svelte';
 
 // Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
@@ -35,7 +35,7 @@ const shown = $derived(filterWorkouts(items, filter));
 const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0);
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
-const today = todayIso();
+const today = $derived(currentDay.iso);
 
 function toggleFamily(f: PatternFamily) {
   const has = filter.families.includes(f);
@@ -61,7 +61,6 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 }
 </script>
 
-{#if historyLog.error}<p class="error" role="alert">{WL.saveError} {historyLog.error}</p>{/if}
 <SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
 
 {#if sources.length > 1}
@@ -225,10 +224,5 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
-  }
-  .error {
-    margin: 0;
-    color: var(--err);
-    font-size: 14px;
   }
 </style>

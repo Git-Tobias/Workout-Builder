@@ -1,5 +1,4 @@
 <script lang="ts">
-import { todayIso } from '../adapters/clock';
 import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesWith, repsWith, weekPatterns } from '../core/calendar/week';
 import { formatClock } from '../core/timer/format';
@@ -9,6 +8,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
 
@@ -19,7 +19,7 @@ interface Props {
 }
 let { date }: Props = $props();
 
-const today = todayIso();
+const today = $derived(currentDay.iso);
 const day = $derived(date ?? today);
 const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
@@ -292,7 +292,7 @@ function open(it: DayItem) {
     gap: 2px;
   }
   .name {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 750;
     overflow: hidden;
     text-overflow: ellipsis;
