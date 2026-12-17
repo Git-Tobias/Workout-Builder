@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetzen (M2.4)', async ({ page }) => {
+test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetzen (M2.4)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf; am PC gilt der eigene Test mit Ziehen');
   await page.clock.install();
   await page.goto('./#/bibliothek/workouts');
   await page.getByRole('button', { name: 'Neues Workout' }).click();
@@ -81,7 +82,7 @@ test('Beispiel als Kopie bearbeiten und speichern landet unter „Eigene“', as
   await expect(page.getByRole('button', { name: 'KB Hinge & Push (Kopie) starten' })).toBeVisible();
 });
 
-test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpassen', async ({ page }) => {
+test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpassen', async ({ page }, info) => {
   await page.goto('./#/start');
   await page.getByRole('button', { name: '21-15-9 & Swing-Finisher starten' }).click();
   await expect(page.getByRole('heading', { name: '21-15-9 & Swing-Finisher' })).toBeVisible();
@@ -95,8 +96,54 @@ test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpas
   await expect(page.getByText('1 von')).toBeVisible();
   await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('21-15-9 & Swing-Finisher (Kopie)');
-  // Bilanz je Muster und Bereich als Blatt.
-  await page.getByRole('button', { name: 'Bilanz ansehen' }).click();
-  await expect(page.getByRole('dialog', { name: 'Bilanz' })).toContainText('Hinge');
-  await expect(page.getByRole('dialog', { name: 'Bilanz' })).toContainText('Bereitlegen');
+  // Bilanz je Muster und Bereich: am Handy als Blatt, am PC als rechte Spalte.
+  if (info.project.name !== 'pc') await page.getByRole('button', { name: 'Bilanz ansehen' }).click();
+  const balance =
+    info.project.name === 'pc' ? page.getByRole('complementary', { name: 'Bilanz' }) : page.getByRole('dialog', { name: 'Bilanz' });
+  await expect(balance).toContainText('Hinge');
+  await expect(balance).toContainText('Bereitlegen');
+});
+
+test('PC: Bibliothek daneben, Ziehen an eine Stelle, auch zwischen Modulen, Tastatur (M2.4b)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'nur am PC');
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  const lib = page.getByRole('complementary', { name: 'Bibliothek' });
+  const entries = page.locator('[data-entry]');
+  const names = () => entries.locator('.ename').allTextContents();
+
+  // Klick fügt ins aktive Modul ein, Ziehen in die obere Hälfte einer Zeile setzt davor.
+  await lib.getByRole('searchbox').fill('kb swing');
+  await lib.getByRole('button', { name: /^KB Swing/ }).click();
+  await lib.getByRole('searchbox').fill('push-up');
+  await lib
+    .getByRole('button', { name: /^Push-up/ })
+    .first()
+    .dragTo(entries.first(), { targetPosition: { x: 20, y: 4 } });
+  await expect.poll(names).toEqual(['Push-up', 'KB Swing · Kettlebell']);
+
+  // Alt+↓ verschiebt, Entf löscht, Strg+Z holt zurück.
+  await entries.first().focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect.poll(names).toEqual(['KB Swing · Kettlebell', 'Push-up']);
+  await expect(entries.nth(1)).toBeFocused();
+  await page.keyboard.press('Delete');
+  await expect.poll(names).toEqual(['KB Swing · Kettlebell']);
+  await page.keyboard.press('Control+z');
+  await expect.poll(names).toEqual(['KB Swing · Kettlebell', 'Push-up']);
+
+  // Zweites Modul; Eintrag hinüberziehen.
+  await page.getByRole('button', { name: 'Modul', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Fertig' }).click();
+  const second = page.locator('section.module').nth(1);
+  await entries.first().dragTo(second.getByRole('button', { name: 'Übung', exact: true }));
+  await expect(second.locator('[data-entry]')).toHaveCount(1);
+  await expect(page.locator('section.module').first().locator('[data-entry]')).toHaveCount(1);
+
+  // „/“ springt in die Suche; rechts die Bilanz mit Start.
+  await page.locator('body').click({ position: { x: 700, y: 5 } });
+  await page.keyboard.press('/');
+  await expect(lib.getByRole('searchbox')).toBeFocused();
+  await expect(page.getByRole('complementary', { name: 'Bilanz' })).toContainText('Hinge');
+  await expect(page.getByRole('button', { name: 'Briefing und Start' })).toBeVisible();
 });

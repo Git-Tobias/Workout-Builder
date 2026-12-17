@@ -1,11 +1,23 @@
 <script lang="ts">
-import { onDestroy } from 'svelte';
+import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
 import type { Exercise } from '../../core/library/exercise';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
 import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
-import { canShareCap, entryFrom, mapEntry, mapModule, move, newModule, problems } from '../../core/workout/edit';
+import {
+  acceptsEntries,
+  canShareCap,
+  entryFrom,
+  insertEntry,
+  mapEntry,
+  mapModule,
+  move,
+  moveEntry,
+  newModule,
+  problems,
+  type Slot,
+} from '../../core/workout/edit';
 import type { StoredWorkout } from '../../core/workout/schema';
 import {
   BR,
@@ -26,8 +38,10 @@ import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
 import { router } from '../router.svelte';
 import Sheet from '../ui/Sheet.svelte';
+import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
 import BalanceList from './BalanceList.svelte';
+import { ENTRY_DRAG, EXERCISE_DRAG } from './drag';
 import EntrySheet from './EntrySheet.svelte';
 import ModuleSheet from './ModuleSheet.svelte';
 import ReadyList from './ReadyList.svelte';
@@ -48,6 +62,10 @@ let showProblems = $state(false);
 type Open =
   { kind: 'module'; id: string } | { kind: 'entry'; module: string; id: string } | { kind: 'pick'; module: string } | { kind: 'balance' };
 let open = $state<Open | undefined>();
+/** Modul, in das Klick oder Enter in der Bibliothek einfügt (PC); zuletzt berührt, sonst das letzte mit Übungen. */
+let active = $state<string | undefined>();
+/** Wo eine gezogene Übung landen würde (Doku 15 „Klare Drop-Ziele“). */
+let drop = $state<Slot | undefined>();
 
 // Einmal laden, sobald die Workouts da sind; danach gilt der Stand hier (die Datenbank folgt).
 $effect(() => {
@@ -59,6 +77,11 @@ const place = $derived(equipment.active);
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
 const totals = $derived(doc ? balance(doc, byId) : []);
 const missing = $derived(doc ? problems(doc) : []);
+const ready = $derived(doc ? needs(doc) : []);
+const target = $derived.by(() => {
+  const list = doc?.modules.filter(acceptsEntries) ?? [];
+  return list.find((m) => m.id === active) ?? list.at(-1);
+});
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 function persist(w: StoredWorkout) {
@@ -120,15 +143,129 @@ function addModule() {
   open = { kind: 'module', id: m.id };
 }
 
-function addEntry(mid: string, ex: Exercise) {
+/** Übung an eine Stelle setzen; ohne Stelle ans Ende des aktiven Moduls (gibt es keins, ein neues). */
+function placeExercise(ex: Exercise, slot?: Slot) {
   if (!doc) return;
-  change(
-    mapModule(doc, mid, (m) => ({
-      ...m,
-      entries: [...m.entries, entryFrom(ex, newId(), m, place, ex.equipment ? exerciseEquipLabel(ex) : undefined)],
-    })),
-  );
+  let w = doc;
+  let at = slot ?? (target && { moduleId: target.id, index: target.entries.length });
+  if (!at) {
+    const m = newModule(newId());
+    w = { ...w, modules: [...w.modules, m] };
+    at = { moduleId: m.id, index: 0 };
+  }
+  const mid = at.moduleId;
+  const m = w.modules.find((x) => x.id === mid);
+  if (!m) return;
+  change(insertEntry(w, entryFrom(ex, newId(), m, place, ex.equipment ? exerciseEquipLabel(ex) : undefined), at));
+  active = mid;
+}
+
+function addEntry(mid: string, ex: Exercise) {
+  const m = doc?.modules.find((x) => x.id === mid);
+  if (m) placeExercise(ex, { moduleId: mid, index: m.entries.length });
   open = undefined;
+}
+
+// —— Ziehen am PC (Doku 15): Übungen aus der Bibliothek und Einträge, auch zwischen Modulen ——
+
+function dragEntry(ev: DragEvent, mid: string, eid: string) {
+  ev.dataTransfer?.setData(ENTRY_DRAG, `${mid}/${eid}`);
+  if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move';
+}
+
+function dragOver(ev: DragEvent, m: Module, index: number) {
+  ev.stopPropagation();
+  const types = ev.dataTransfer?.types ?? [];
+  if (!acceptsEntries(m) || !(types.includes(EXERCISE_DRAG) || types.includes(ENTRY_DRAG))) {
+    drop = undefined;
+    return;
+  }
+  ev.preventDefault();
+  if (drop?.moduleId !== m.id || drop.index !== index) drop = { moduleId: m.id, index };
+}
+
+/** Obere Hälfte einer Zeile = davor, untere = danach. */
+function dragOverEntry(ev: DragEvent, m: Module, i: number) {
+  const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+  dragOver(ev, m, ev.clientY < r.top + r.height / 2 ? i : i + 1);
+}
+
+function dropHere(ev: DragEvent) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const slot = drop;
+  drop = undefined;
+  if (!slot || !doc) return;
+  const exId = ev.dataTransfer?.getData(EXERCISE_DRAG);
+  const [mid, eid] = (ev.dataTransfer?.getData(ENTRY_DRAG) ?? '').split('/');
+  const ex = exId ? byId.get(exId) : undefined;
+  if (ex) placeExercise(ex, slot);
+  else if (mid && eid) {
+    const next = moveEntry(doc, mid, eid, slot);
+    if (next !== doc) change(next);
+    active = slot.moduleId;
+  }
+}
+
+// —— Tastatur (Doku 15 „Tastatur am PC“) ——
+
+/** Nächstes Modul davor bzw. danach, das Übungen annimmt. */
+function neighbour(mi: number, by: -1 | 1): Module | undefined {
+  const list = doc?.modules ?? [];
+  for (let i = mi + by; i >= 0 && i < list.length; i += by) {
+    const m = list[i];
+    if (m && acceptsEntries(m)) return m;
+  }
+  return undefined;
+}
+
+/** Alt+↑/↓: eine Stelle weiter, am Rand ins Nachbarmodul. Der Fokus bleibt auf dem Eintrag. */
+function nudge(mid: string, eid: string, by: -1 | 1) {
+  if (!doc) return;
+  const mi = doc.modules.findIndex((m) => m.id === mid);
+  const m = doc.modules[mi];
+  const i = m?.entries.findIndex((e) => e.id === eid) ?? -1;
+  if (!m || i < 0) return;
+  let slot: Slot | undefined;
+  if (by < 0) {
+    const prev = i === 0 ? neighbour(mi, -1) : undefined;
+    slot = i > 0 ? { moduleId: mid, index: i - 1 } : prev && { moduleId: prev.id, index: prev.entries.length };
+  } else {
+    const next = i === m.entries.length - 1 ? neighbour(mi, 1) : undefined;
+    slot = i < m.entries.length - 1 ? { moduleId: mid, index: i + 2 } : next && { moduleId: next.id, index: 0 };
+  }
+  if (!slot) return;
+  change(moveEntry(doc, mid, eid, slot));
+  active = slot.moduleId;
+  tick().then(() => document.querySelector<HTMLElement>(`[data-entry="${eid}"]`)?.focus());
+}
+
+function entryKey(ev: KeyboardEvent, mid: string, eid: string) {
+  if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+    ev.preventDefault();
+    nudge(mid, eid, ev.key === 'ArrowUp' ? -1 : 1);
+  } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+    ev.preventDefault();
+    entryOp(mid, eid, 'remove');
+  }
+}
+
+/** Strg/Cmd+Z, Strg+Umschalt+Z bzw. Strg+Y; „/“ sucht in der Bibliothek. Nicht beim Tippen und nicht bei offenem Blatt. */
+function pageKey(ev: KeyboardEvent) {
+  if (open || (ev.target as HTMLElement | null)?.closest('input, textarea')) return;
+  const mod = ev.ctrlKey || ev.metaKey;
+  const key = ev.key.toLowerCase();
+  if (mod && key === 'z') {
+    ev.preventDefault();
+    if (ev.shiftKey) redo();
+    else undo();
+  } else if (mod && key === 'y') {
+    ev.preventDefault();
+    redo();
+  } else if (ev.key === '/' && wide.on) {
+    ev.preventDefault();
+    document.querySelector<HTMLInputElement>('.lib input[type="search"]')?.focus();
+  }
 }
 
 function entryOp(mid: string, eid: string, op: 'up' | 'down' | 'dup' | 'remove') {
@@ -221,7 +358,17 @@ function moduleMeta(m: Module, i: number): string {
 }
 </script>
 
-<main class="page with-actionbar">
+<svelte:window onkeydown={pageKey} ondragend={() => (drop = undefined)} />
+
+<div class="layout" class:wide={wide.on}>
+  {#if wide.on && doc}
+    <aside class="lib" aria-label={ED.library}>
+      <div class="colhead"><h2>{ED.library}</h2><span>{ED.searchKey}</span></div>
+      <ExerciseList exercises={library.exercises} onpick={(ex) => placeExercise(ex)} draggable />
+      <p class="keys">{ED.libHint(target && `${target.role} · ${headLabel(target)}`)}</p>
+    </aside>
+  {/if}
+<main class="page center" class:with-actionbar={!wide.on} ondragover={() => (drop = undefined)}>
   <header class="bar">
     <button class="icon" aria-label={EX.back} onclick={() => router.back({ tab: 'bibliothek', view: 'workouts' })}>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
@@ -259,10 +406,12 @@ function moduleMeta(m: Module, i: number): string {
       <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
-    <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
-      <span class="time">{ED.estimate(total)}</span>
-      {#each totals.slice(0, 4) as t (t.family)}<span>{FAMILY_LABEL[t.family]} {num(t.total)}</span>{/each}
-    </button>
+    {#if !wide.on}
+      <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
+        <span class="time">{ED.estimate(total)}</span>
+        {#each totals.slice(0, 4) as t (t.family)}<span>{FAMILY_LABEL[t.family]} {num(t.total)}</span>{/each}
+      </button>
+    {/if}
 
     {#if showProblems && missing.length}
       <div class="warn" role="alert">
@@ -276,7 +425,16 @@ function moduleMeta(m: Module, i: number): string {
         {@const t = doc.modules[i - 1]?.transition}
         {#if t && t.kind !== 'direct'}<p class="transition">{BR.afterwards(t)}</p>{/if}
       {/if}
-      <section class="card module" class:bad={showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id)}>
+      <section
+        class="card module"
+        class:bad={showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id)}
+        class:active={wide.on && target?.id === m.id}
+        aria-label="{m.role} · {headLabel(m)}"
+        ondragover={(ev) => dragOver(ev, m, m.entries.length)}
+        ondrop={dropHere}
+        onfocusin={() => (active = m.id)}
+        onpointerdown={() => (active = m.id)}
+      >
         <button class="mhead" onclick={() => (open = { kind: 'module', id: m.id })}>
           <span class="mtext">
             <small>{m.role}{m.title && m.title !== shortTitle(m.format) ? ` · ${m.title}` : ''}</small>
@@ -286,14 +444,24 @@ function moduleMeta(m: Module, i: number): string {
         </button>
         {#if m.schema?.length}<p class="schema"><span>{ED.schema}</span><b>{m.schema.join('-')}</b></p>{/if}
         {#if m.format.kind !== 'rest'}
-          {#each m.entries as e (e.id)}
-            <button class="entry" onclick={() => (open = { kind: 'entry', module: m.id, id: e.id })}>
+          {#each m.entries as e, ei (e.id)}
+            {#if drop?.moduleId === m.id && drop.index === ei}<span class="dropline" aria-hidden="true"></span>{/if}
+            <button
+              class="entry"
+              data-entry={e.id}
+              draggable={wide.on}
+              ondragstart={(ev) => dragEntry(ev, m.id, e.id)}
+              ondragover={(ev) => dragOverEntry(ev, m, ei)}
+              onkeydown={(ev) => entryKey(ev, m.id, e.id)}
+              onclick={() => (open = { kind: 'entry', module: m.id, id: e.id })}
+            >
               <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
               <span class="echips">{#each chips(e, m) as c, ci (ci)}<span class="echip">{c}</span>{/each}</span>
             </button>
           {:else}
             <p class="empty">{ED.empty}</p>
           {/each}
+          {#if drop?.moduleId === m.id && drop.index === m.entries.length}<span class="dropline" aria-hidden="true"></span>{/if}
           <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
             {ED.addEntry}
@@ -319,18 +487,48 @@ function moduleMeta(m: Module, i: number): string {
     </label>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-    <div class="actionbar">
-      <button class="pill outline" onclick={addModule}>
+    {#if wide.on}
+      <button class="pill outline addmod" onclick={addModule}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
         {ED.addModule}
       </button>
-      <button class="pill solid" onclick={start}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-        {ED.start}
-      </button>
-    </div>
+    {:else}
+      <div class="actionbar">
+        <button class="pill outline" onclick={addModule}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+          {ED.addModule}
+        </button>
+        <button class="pill solid" onclick={start}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          {ED.start}
+        </button>
+      </div>
+    {/if}
   {/if}
 </main>
+  {#if wide.on && doc}
+    <aside class="side" aria-label={ED.balance}>
+      <section class="card col">
+        <h2>{ED.balance}</h2>
+        <p class="stats static">
+          <span class="time">{ED.estimate(total)}</span><span>{ED.modules(doc.modules.length)}</span><span>{ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
+        </p>
+        <BalanceList {totals} />
+      </section>
+      {#if ready.length}
+        <section class="card col">
+          <h2>{BR.ready}</h2>
+          <ReadyList needs={ready} workout={doc} />
+        </section>
+      {/if}
+      <button class="pill solid" onclick={start}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        {ED.briefingStart}
+      </button>
+      <p class="keys">{ED.keys}</p>
+    </aside>
+  {/if}
+</div>
 
 {#if doc && open?.kind === 'module' && openModule}
   <ModuleSheet
@@ -361,13 +559,12 @@ function moduleMeta(m: Module, i: number): string {
     onclose={() => (open = undefined)}
   />
 {:else if doc && open?.kind === 'balance'}
-  {@const list = needs(doc)}
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
     <p class="sheethint">{ED.balanceHint}</p>
     <BalanceList {totals} />
-    {#if list.length}
+    {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>
-      <ReadyList needs={list} workout={doc} />
+      <ReadyList needs={ready} workout={doc} />
     {/if}
   </Sheet>
 {:else if open?.kind === 'pick' && openModule}
@@ -378,6 +575,96 @@ function moduleMeta(m: Module, i: number): string {
 {/if}
 
 <style>
+  .layout.wide {
+    display: grid;
+    grid-template-columns: minmax(300px, 26%) minmax(0, 1fr) minmax(260px, 22%);
+    gap: 24px;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 24px;
+    align-items: start;
+  }
+  .wide .center {
+    max-width: none;
+    margin: 0;
+    padding: 24px 0 48px;
+  }
+  .lib,
+  .side {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow: hidden auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px 0;
+  }
+  .lib {
+    padding: 24px 20px;
+  }
+  /* Spalten scrollen selbst; ihre Teile dürfen nicht schrumpfen (sonst werden Chip-Reihen abgeschnitten, wie in Sheet). */
+  .lib > :global(*),
+  .side > :global(*) {
+    flex-shrink: 0;
+  }
+  .colhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .colhead h2,
+  .col h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col h2 {
+    font-size: 18px;
+  }
+  .stats.static {
+    margin: 0;
+  }
+  .keys {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .addmod {
+    align-self: flex-start;
+    padding: 0 24px;
+  }
+  .module.active {
+    outline: 2px solid var(--acc);
+  }
+  .dropline {
+    position: relative;
+    display: block;
+    height: 4px;
+    margin: -2px 0;
+    border-radius: 2px;
+    background: var(--acc);
+  }
+  .dropline::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: -4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--acc);
+  }
   .bar {
     display: grid;
     grid-template-columns: 48px 1fr auto;
@@ -389,6 +676,9 @@ function moduleMeta(m: Module, i: number): string {
     font-size: 16px;
     font-weight: 750;
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* Bei schmalen Handys trägt die Zeile nicht alles; der Titel ist dort entbehrlich (P-12). */
   @media (max-width: 379px) {
@@ -515,6 +805,7 @@ function moduleMeta(m: Module, i: number): string {
   .mtext b {
     font-size: 18px;
     font-weight: 800;
+    white-space: nowrap;
   }
   .mmeta {
     font-size: 13px;

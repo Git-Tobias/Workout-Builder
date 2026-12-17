@@ -5,15 +5,17 @@ import type { Module } from '../../src/core/timer/model';
 import {
   canShareCap,
   entryFrom,
+  insertEntry,
   linkExercises,
   mapModule,
   move,
+  moveEntry,
   newModule,
   newWorkout,
   problems,
   withFormat,
 } from '../../src/core/workout/edit';
-import { StoredWorkoutSchema } from '../../src/core/workout/schema';
+import { type StoredWorkout, StoredWorkoutSchema } from '../../src/core/workout/schema';
 
 const ex = (over: Partial<Exercise> = {}): Exercise => ({
   id: 'kb-swing',
@@ -117,5 +119,34 @@ describe('Editor: Beispiele verknüpfen', () => {
     };
     const linked = linkExercises(w, [ex({ aliases: ['Russian KB Swing'] })]);
     expect(linked.modules[0]?.entries.map((e) => e.exerciseId)).toEqual(['kb-swing', 'kb-swing', undefined]);
+  });
+});
+
+describe('Editor: Ziehen und Einfügen an eine Stelle', () => {
+  const e = (id: string) => ({ id, name: id, measure: 'reps' as const, dose: { mode: 'fixed' as const, value: 10 } });
+  const a: Module = { ...newModule('a', 'Hauptteil', 'forTime'), schema: [21, 15, 9], entries: [e('x'), e('y'), e('z')] };
+  const b: Module = { ...newModule('b', 'Finisher'), entries: [e('q')] };
+  const p: Module = newModule('p', 'Pause', 'rest');
+  const w: StoredWorkout = { ...newWorkout('w', 'm', 0), modules: [a, b, p] };
+  const names = (x: StoredWorkout, mid: string) => x.modules.find((m) => m.id === mid)?.entries.map((n) => n.id);
+
+  it('innerhalb eines Moduls: nach unten zählt die Stelle vor dem Herausnehmen', () => {
+    expect(names(moveEntry(w, 'a', 'x', { moduleId: 'a', index: 3 }), 'a')).toEqual(['y', 'z', 'x']);
+    expect(names(moveEntry(w, 'a', 'z', { moduleId: 'a', index: 0 }), 'a')).toEqual(['z', 'x', 'y']);
+    expect(moveEntry(w, 'a', 'y', { moduleId: 'a', index: 2 })).toBe(w);
+  });
+  it('in ein anderes Modul; Schema-Dosis wird ohne Schema im Ziel zur Ø-Menge', () => {
+    const s = mapModule(w, 'a', (m) => ({
+      ...m,
+      entries: m.entries.map((x) => (x.id === 'y' ? { ...x, dose: { mode: 'schema' as const, factor: 2 } } : x)),
+    }));
+    const moved = moveEntry(s, 'a', 'y', { moduleId: 'b', index: 0 });
+    expect(names(moved, 'a')).toEqual(['x', 'z']);
+    expect(moved.modules[1]?.entries[0]).toMatchObject({ id: 'y', dose: { mode: 'fixed', value: 30 } });
+  });
+  it('Pausen nehmen nichts an; Einfügen klemmt die Stelle', () => {
+    expect(moveEntry(w, 'a', 'x', { moduleId: 'p', index: 0 })).toBe(w);
+    expect(names(insertEntry(w, e('n'), { moduleId: 'b', index: 9 }), 'b')).toEqual(['q', 'n']);
+    expect(names(insertEntry(w, e('n'), { moduleId: 'p', index: 0 }), 'p')).toEqual([]);
   });
 });

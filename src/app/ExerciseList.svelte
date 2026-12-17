@@ -2,14 +2,22 @@
 import { type Exercise, familyOf, PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises } from '../core/library/filter';
 import { exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
+import { EXERCISE_DRAG } from './editor/drag';
 import { router } from './router.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
   /** Im Editor: Antippen fügt die Übung ein, statt den Steckbrief zu öffnen (Doku 15). */
   onpick?: ((e: Exercise) => void) | undefined;
+  /** Am PC: Zeilen lassen sich in den Editor ziehen (Doku 15 „Bibliothek daneben“). */
+  draggable?: boolean;
 }
-let { exercises, onpick }: Props = $props();
+let { exercises, onpick, draggable = false }: Props = $props();
+
+function dragStart(ev: DragEvent, e: Exercise) {
+  ev.dataTransfer?.setData(EXERCISE_DRAG, e.id);
+  if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copy';
+}
 
 // Startet wie im Entwurf mit „Meine Übungen“ (E-058); die Zeile darunter sagt, wie viele es insgesamt gibt.
 let filter = $state<ExerciseFilter>({ query: '', mine: true, families: [] });
@@ -55,7 +63,12 @@ function families(e: Exercise): string {
   <ul class="card list" aria-label={LIB.exercises}>
     {#each shown as e (e.id)}
       <li>
-        <button class="rowbtn" onclick={() => (onpick ? onpick(e) : router.go({ tab: 'bibliothek', view: 'uebung', id: e.id }))}>
+        <button
+          class="rowbtn"
+          {draggable}
+          ondragstart={(ev) => dragStart(ev, e)}
+          onclick={() => (onpick ? onpick(e) : router.go({ tab: 'bibliothek', view: 'uebung', id: e.id }))}
+        >
           <span class="text">
             <span class="name">{e.name}</span>
             <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
