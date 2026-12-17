@@ -4,7 +4,7 @@ import type { Exercise } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoFor } from '../core/rules/tempo';
-import { EX, GEAR, kg, num, RANGE_LABEL, rangeReps, TEMPO_UNIT, W } from '../i18n/de';
+import { EX, GEAR, kg, num, RANGE_LABEL, rangeReps, shortDate, TEMPO_UNIT, W } from '../i18n/de';
 import { library } from './library.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -109,7 +109,7 @@ async function takeProposal() {
   {/if}
 
   <button class="row onerm" onclick={openOneRm}>
-    <span class="name"><b>{W.oneRm}</b><small>{e.oneRm ? e.oneRm.date.split('-').reverse().join('.') : W.oneRmNone}</small></span>
+    <span class="name"><b>{W.oneRm}</b><small>{e.oneRm ? shortDate(e.oneRm.date) : W.oneRmNone}</small></span>
     <span class="kg">{e.oneRm ? kg(e.oneRm.kg) : W.empty}</span>
   </button>
   {#if error}<p class="error" role="alert">{error}</p>{/if}

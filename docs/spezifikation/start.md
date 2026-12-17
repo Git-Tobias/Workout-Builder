@@ -20,7 +20,7 @@ Tab-Seite mit Leiste. Aufbau:
 - Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“.
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
 - **Antippen:** Entwurf → Editor; sonst → Briefing.
-- Fehler beim Speichern in den Verlauf erscheinen oben als Meldung, bis das nächste Speichern klappt.
+- Fehler beim Speichern in den Verlauf erscheinen oben auf jeder Seite als Meldung, bis man sie mit × schließt (P-19).
 
 ## Briefing – `#/start/<id>`
 

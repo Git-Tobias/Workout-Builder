@@ -25,7 +25,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 |---|---|
 | Speichern | übernimmt zuerst alle mit Ja/Annehmen bestätigten Gewichte und 1RM in die Bibliothek; klappt das nicht, bleibt die Seite offen mit Meldung „Speichern ging nicht: …“ und nichts ist im Verlauf (erneut tippen möglich). Sonst legt es die Durchführung mit korrigierten Runden und Bewertung in den Verlauf und schließt. Während des Speicherns ist die Taste gesperrt (kein doppelter Eintrag) |
 | Verwerfen | nichts wird gespeichert oder übernommen; schließt |
-| Nach dem Schließen | zurück auf die Seite vor dem Briefing (Heute, Kalender oder Start); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148). Schlägt der Verlaufseintrag fehl, steht die Meldung oben auf Start |
+| Nach dem Schließen | zurück auf die Seite vor dem Briefing (Heute, Kalender oder Start); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148). Schlägt der Verlaufseintrag fehl, steht die Meldung oben auf der Seite, bis man sie schließt |
 | Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen |
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)

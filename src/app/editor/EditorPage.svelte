@@ -36,7 +36,9 @@ import {
 import ExerciseList from '../ExerciseList.svelte';
 import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
+import { notice } from '../notice.svelte';
 import { router } from '../router.svelte';
+import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
@@ -98,10 +100,31 @@ function persist(w: StoredWorkout) {
     });
   }, 300);
 }
+// Beim Verlassen sichern; ein Entwurf ohne Name und ohne Übungen ist nichts wert und wird gelöscht (B-031).
+// Fehler überleben die Seite als Meldung oben (P-19).
 onDestroy(() => {
   clearTimeout(timer);
-  if (doc) workouts.save(doc).catch((e: unknown) => console.error('Workout ließ sich nicht sichern:', e));
+  if (!doc || deleted) return;
+  const empty = doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
+  (empty ? workouts.remove(doc.id) : workouts.save(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
 });
+
+let asking = $state(false);
+/** Gelöscht: beim Verlassen nichts mehr sichern (sonst stünde es wieder da). */
+let deleted = false;
+async function removeWorkout() {
+  if (!doc) return;
+  clearTimeout(timer);
+  try {
+    await workouts.remove(doc.id);
+    deleted = true;
+    // Der Editor verschwindet aus der Geschichte (P-13).
+    router.replace({ tab: 'bibliothek', view: 'workouts' });
+  } catch (e) {
+    asking = false;
+    error = `${EX.saveError} ${String(e)}`;
+  }
+}
 
 function change(next: StoredWorkout) {
   if (!doc) return;
@@ -354,11 +377,7 @@ function moduleMeta(m: Module, i: number): string {
   const s = moduleSecAt(doc, i, byId);
   if (f.kind !== 'forTime') return s === undefined ? '' : minutes(s);
   const rounds = m.schema?.length || f.rounds;
-  return [
-    f.capSec ? `Cap ${formatClock(f.capSec * 1000, false)}` : '',
-    `${rounds} ${rounds === 1 ? 'Runde' : 'Runden'}`,
-    s === undefined ? '' : `≈ ${minutes(s)}`,
-  ]
+  return [f.capSec ? ED.capLabel(formatClock(f.capSec * 1000, false)) : '', ED.roundsCount(rounds), s === undefined ? '' : ED.estimate(s)]
     .filter(Boolean)
     .join(' · ');
 }
@@ -495,6 +514,7 @@ function moduleMeta(m: Module, i: number): string {
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
       {ED.text}
     </button>
+    <button class="pill outline danger textbtn" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
@@ -593,6 +613,10 @@ function moduleMeta(m: Module, i: number): string {
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
     <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} />
   </Sheet>
+{/if}
+
+{#if asking && doc}
+  <ConfirmSheet title={ED.removeWorkout} text={ED.removeAsk(doc.name)} confirmLabel={ED.removeYes} onconfirm={removeWorkout} onclose={() => (asking = false)} />
 {/if}
 
 <style>

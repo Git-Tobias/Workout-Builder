@@ -8,7 +8,7 @@ import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
-import { shortTitle, WL } from '../i18n/de';
+import { NOTICE, shortTitle } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
@@ -24,6 +24,7 @@ import { type Finished, historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
 import MonthPage from './MonthPage.svelte';
+import { notice } from './notice.svelte';
 import PlacePage from './PlacePage.svelte';
 import PlacesPage from './PlacesPage.svelte';
 import PlanPage from './PlanPage.svelte';
@@ -112,8 +113,13 @@ onDestroy(() => ctl?.destroy());
 {#if ctl}
   <Timer {ctl} onexit={exit} />
 {:else}
-  <!-- Fehler beim Speichern nach dem Workout bleiben auf jeder Seite sichtbar (nie verschluckt). -->
-  {#if historyLog.error}<p class="error saved" role="alert">{WL.saveError} {historyLog.error}</p>{/if}
+  <!-- Fehler, die eine Seite überleben müssen, stehen oben auf jeder Seite (nie verschluckt, P-19). -->
+  {#if notice.text}
+    <div class="notice" role="alert">
+      <p class="error">{notice.text}</p>
+      <button class="close" aria-label={NOTICE.close} onclick={() => notice.clear()}>×</button>
+    </div>
+  {/if}
   {#if route.tab === 'heute'}
     <TodayPage {resumable} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'bibliothek' && route.view === 'uebung'}
@@ -150,9 +156,23 @@ onDestroy(() => ctl?.destroy());
 {/if}
 
 <style>
-  .saved {
+  .notice {
     max-width: 560px;
     margin: 0 auto;
     padding: 16px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .notice p {
+    flex: 1;
+  }
+  .close {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 22px;
+    color: var(--ink2);
   }
 </style>

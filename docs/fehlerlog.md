@@ -31,6 +31,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-17 | **„Heute“ in der Anzeige kommt nur aus `currentDay`** (`src/app/today.svelte.ts`), nie aus einem einmal berechneten `todayIso()`. Beim Speichern zählt `todayIso()` im Moment des Speicherns. | Endtest `heute.spec.ts`: Uhr auf 23:59, zwei Minuten vor, neuer Tag steht da. |
 | P-18 | **Nur Größen der Skala** (12·13·14·16·18·22·30·40, Timer 156/300, E-097). | `tests/app/type-scale.test.ts` liest alle `.svelte`- und `.css`-Dateien. |
 | P-19 | **Kein Speicherfehler nur in der Konsole.** Jeder Fehler beim Speichern steht sichtbar dort, wo er entstand, und nichts geht halb gespeichert weiter. | Bei jedem `.catch` fragen: Wo sieht Tobi das? |
+| P-20 | **Was man anlegen kann, kann man auch löschen**, und nichts Leeres bleibt liegen. | Endtest je Art: anlegen, verlassen, löschen. |
 
 ## Einträge
 
@@ -66,5 +67,8 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | B-028 | 17.12.2026 | Blieb die App über Mitternacht offen, zeigten Heute, Kalender und Listen weiter den Vortag (Spezifikation Heute). | Jede Seite berechnete „heute“ einmal beim Öffnen. | Eine Quelle `currentDay`, springt um Mitternacht und beim Zurückkehren in die App; roter Endtest zuerst (E-148). | P-17 |
 | B-029 | 17.12.2026 | Wochenname auf Heute und Workout-Name im Kalender mit 17 px, Zeichen „−/+“ mit 20 px (Spezifikation Heute). | Größen von Hand gesetzt, nichts prüfte die Skala. | 18 bzw. 22 px; Test über alle Stildateien (E-148). | P-18 |
 | B-030 | 17.12.2026 | Schlug das Übernehmen von Gewicht oder 1RM nach dem Workout fehl, stand das nur in der Konsole, der Verlauf war trotzdem gespeichert (Spezifikation Danach). | Das Speichern lief nach dem Schließen von Danach im Hintergrund. | Danach speichert die Bibliothek zuerst und bleibt bei Fehler mit Meldung offen (E-148). | P-19 |
+| B-031 | 17.12.2026 | Jedes „+ Neues Workout“ blieb als leerer Entwurf in der Liste, und eigene Workouts ließen sich gar nicht löschen (Spezifikation Bibliothek). | „+“ legt sofort an; Löschen war vorbereitet (Texte, `workouts.remove`), aber nie mit einer Taste verbunden. | Entwurf ohne Name und Übungen wird beim Verlassen gelöscht; „Workout löschen“ im Editor mit Rückfrage; roter Endtest zuerst (E-149). | P-13, P-20 |
+| B-032 | 17.12.2026 | Schlug das Sichern beim Verlassen des Editors fehl, stand das nur in der Konsole (Spezifikation Bibliothek). | Die Seite war schon weg, es gab keinen Ort für die Meldung. | Gemeinsame Meldung oben auf jeder Seite (`notice`), mit × schließbar (E-149). | P-19 |
+| B-033 | 17.12.2026 | Zähler „Workouts · 42“, „18 von 120 Übungen“, „Runden“ und „Cap“ im Modulkopf liefen an `num()` bzw. `de.ts` vorbei; das 1RM-Datum stand als „17.12.2026“ statt „17. Dez“ (Spezifikation Bibliothek). | Von Hand zusammengesetzt. | Über `num()`, `shortDate()` und Texte in `de.ts` (E-149). | P-14 |
 
 **Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.

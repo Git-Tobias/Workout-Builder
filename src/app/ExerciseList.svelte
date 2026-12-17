@@ -53,7 +53,7 @@ function families(e: Exercise): string {
   {/each}
 </div>
 
-<p class="count">{shown.length} {LIB.of} {exercises.length} {LIB.exercises}</p>
+<p class="count">{LIB.count(shown.length, exercises.length)}</p>
 
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>

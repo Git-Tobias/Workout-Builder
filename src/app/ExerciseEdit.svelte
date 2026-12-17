@@ -233,7 +233,7 @@ function cancel() {
           </div>
         </div>
       {:else}
-        <button class="pill outline danger-text" onclick={() => (confirm = 'delete')}>{EX.delete}</button>
+        <button class="pill outline danger" onclick={() => (confirm = 'delete')}>{EX.delete}</button>
       {/if}
     {/if}
     <button class="pill solid" onclick={save}>{isNew ? EX.add : EX.save}</button>
@@ -376,12 +376,9 @@ function cancel() {
   .pair .pill {
     flex: 1;
   }
-  .danger {
+  .confirm .danger {
     background: var(--err);
     color: var(--bg);
-  }
-  .danger-text {
-    color: var(--err);
   }
   .note {
     margin: 0;

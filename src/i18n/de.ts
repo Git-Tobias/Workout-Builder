@@ -243,7 +243,7 @@ export const LIB = {
   mine: 'Meine Übungen',
   bodyweight: 'Körpergewicht',
   noPattern: 'ohne Muster',
-  of: 'von',
+  count: (n: number, all: number) => `${num(n)} von ${num(all)} Übungen`,
   none: 'Keine Übung passt. Filter lockern oder anders suchen.',
   resetFilter: 'Filter zurücksetzen',
   loading: 'Bibliothek wird geladen …',
@@ -276,6 +276,8 @@ export function ago(iso: string, today: string): string {
   if (d === 1) return 'gestern';
   return d <= 30 ? `vor ${num(d)} Tagen` : `am ${shortDate(iso)}`;
 }
+
+export const NOTICE = { close: 'Meldung schließen' } as const;
 
 export const START = {
   sub: 'Eigene Workouts, Beispiele und Klassiker; vor dem Start kommt das Briefing.',
@@ -430,7 +432,7 @@ export const EX = {
   yes: 'Ja',
   no: 'Nein',
   saveError: 'Speichern ging nicht:',
-  more: 'Verlauf und „In Workouts“ kommen mit der Workout-Bibliothek.',
+  more: 'Verlauf und „In Workouts“ folgen.',
 } as const;
 
 export const EDIT_PROBLEM: Record<EditProblem, string> = {
@@ -672,7 +674,7 @@ export const ED = {
   namePlaceholder: 'Name des Workouts',
   draftSaved: 'Entwurf gesichert',
   saved: 'in der Bibliothek',
-  modules: (n: number) => (n === 1 ? '1 Modul' : `${n} Module`),
+  modules: (n: number) => (n === 1 ? '1 Modul' : `${num(n)} Module`),
   noPlace: 'kein Ort',
   addModule: 'Modul',
   addEntry: 'Übung',
@@ -733,7 +735,10 @@ export const ED = {
   copyName: (n: string) => `${n} (Kopie)`.slice(0, 80),
   draft: 'Entwurf',
   removeWorkout: 'Workout löschen',
-  removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen?`,
+  removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen? Pläne und Verlauf bleiben. Das lässt sich nicht rückgängig machen.`,
+  removeYes: 'Löschen',
+  capLabel: (clock: string) => `Cap ${clock}`,
+  roundsCount: (n: number) => (n === 1 ? '1 Runde' : `${num(n)} Runden`),
   untitled: 'Ohne Namen',
   notFound: 'Dieses Workout gibt es nicht mehr.',
   note: 'So läuft es gut',
