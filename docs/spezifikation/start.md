@@ -1,0 +1,58 @@
+# Tab Start und Briefing
+
+Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten).
+
+## Tab Start – `#/start`
+
+Tab-Seite mit Leiste. Aufbau:
+
+1. Titel „Start“, Untertitel „Eigene Workouts, Beispiele und Klassiker; vor dem Start kommt das Briefing.“
+2. Weiter-Karte „Workout läuft noch“ wie auf [Heute](heute.md).
+3. **Workout-Liste** – dieselbe Liste wie Bibliothek › Workouts, mit einem Unterschied: **Entwürfe fehlen hier**, weil sie nicht startbar sind.
+
+### Workout-Liste (geteilt mit Bibliothek › Workouts)
+
+- **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118).
+- **Suche:** jedes Suchwort muss im Namen, einem Modultitel oder einem Übungsnamen vorkommen („fran thruster“); Groß/Klein, Leer- und Satzzeichen egal („pullup“ findet „Pull-up“, `norm`). Die Beschreibung wird nicht durchsucht.
+- **Herkunft-Chips** (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) nur, wenn es mehr als eine Herkunft gibt; ein Chip auf einmal, nochmal tippen hebt auf.
+- **Muster-Chips** (alle neun Familien): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten.
+- Zähler „N von M Workouts“.
+- Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“.
+- **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
+- **Antippen:** Entwurf → Editor; sonst → Briefing.
+- Fehler beim Speichern in den Verlauf erscheinen oben als Meldung, bis das nächste Speichern klappt.
+
+## Briefing – `#/start/<id>`
+
+Vollbild-Unterseite ohne Leiste, Aktionen unten. `<id>` ist ein eigenes Workout, ein Plan (dann gilt die Kopie im Plan, E-061) oder ein Beispiel/Startbestand.
+
+Aufbau:
+
+1. Zurück (zur vorigen Seite, sonst Start).
+2. Name; darunter **Ort-Chip** (aktiver Ort, ohne Ort „kein Ort“; Tipp → Profil › Orte) und „≈ Dauer · bis zu vier Muster“; darunter „3× gemacht, zuletzt gestern“ oder „noch nie gemacht“.
+3. **Ablauf** wie am Whiteboard: je Modul Kopfzeile „Rolle · Titel/Timer · Schema“, je Übung „Dosis Name · Last · je Seite · je Runde“; zwischen Modulen „dann Pause 1:00“ / „dann Countdown 0:10“ (bei „direkt“ nichts). Modul ohne Übungen: „nur Timer, ohne Übungen“ (nicht bei Pause-Modulen).
+4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“ (AMRAP zusätzlich „≈ 4 Runden“), Hinweis „Geschätzt aus deinem Tempo je Übung und Gewicht.“
+5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken, Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
+6. Aktionsleiste: links **„Anpassen“** bzw. bei Plänen **„Umplanen“**, rechts **„Starten“**.
+
+| Taste | Wirkung |
+|---|---|
+| Anpassen (eigenes Workout) | öffnet den Editor; kam man aus dem Editor, geht es dorthin zurück statt einen zweiten Editor zu stapeln |
+| Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
+| Umplanen (Plan) | öffnet Planen der Woche des Plans |
+| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer; bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht) |
+
+Regeln:
+
+- Dauer und Muster rechnen mit den Übungen der Bibliothek, auch bei Beispielen, die ihre Übungen nur beim Namen kennen (Verknüpfen über den Namen).
+- Die Dauer ist eine Schätzung (For Time mit 40 % Pausenanteil, E-099).
+- Existiert `<id>` nicht (mehr): „Dieses Workout gibt es nicht mehr.“
+
+## Abweichungen (Code ≠ Spezifikation, offen)
+
+- Der Untertitel von Start steht direkt im Code statt in `de.ts` (Regel: alle Texte in `de.ts`).
+- Nach Danach landet man immer auf Start, auch wenn der Plan von Heute aus gestartet wurde. [Annahme] Soll: zurück zur Seite vor dem Briefing.
+
+## Offen
+
+- [F-112] Ein geplantes Workout lässt sich heute nur umplanen, nicht für diesen einen Tag anpassen. E-061 sieht genau das vor („Kopie, Rückfrage vor Übernahme in die Vorlage“). Gehört das ins MVP?

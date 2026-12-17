@@ -177,3 +177,10 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 | Nr. | Frage | Bezug | Status |
 |---|---|---|---|
 | **F-110** | **Bereiche ohne Arbeitsgewichte:** Gelten für Übungen ohne Arbeitsgewichte dieselben Grenzen (3–6 / 7–12 / 13–19 / 20+ Wdh) oder eigene, z. B. Volume erst ab 25? Vorschlag: dieselben Grenzen als Standard, je Übung verschiebbar. | [11](grundlagen/11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125), E-125 | beantwortet: dieselben Grenzen, je Übung verschiebbar; Heavy jetzt 1–6 (E-126) |
+
+## M – Spezifikation 17.12.2026
+
+| Nr. | Frage | Bezug | Status |
+|---|---|---|---|
+| **F-111** | **Verlauf ansehen:** Wo sieht man gespeicherte Ergebnisse, Bewertung und Notiz wieder? Vorschlag: Tipp auf ein gemachtes Workout (Heute, Kalender) öffnet den Eintrag; im Steckbrief einer Übung „Verlauf“ mit Gewicht und Ist-RPE je Mal. | [heute.md](spezifikation/heute.md), [danach.md](spezifikation/danach.md) | offen |
+| F-112 | **Geplantes Workout für einen Tag anpassen:** Heute geht nur Umplanen. E-061 sieht vor: Kopie anpassen, danach Rückfrage, ob die Vorlage mitgeändert wird. Ins MVP? | [start.md](spezifikation/start.md), E-061 | offen |

@@ -1,0 +1,49 @@
+# Modus Danach
+
+Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde – aber nur, wenn es mindestens ein Ergebnis gibt; ein im Vorlauf abgebrochenes Workout verschwindet ohne Danach (E-124). Ganzer Bildschirm, keine Leiste. Quelle: E-085, E-145, E-146 (Variante A „Eine Seite“), Canvas „Entwürfe 3: Danach“.
+
+## Aufbau (von oben)
+
+1. „Geschafft“, darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
+2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf „Rolle · Titel“, rechts „aus dem Timer“:
+   - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
+   - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Splits darunter.
+3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
+4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“): fünf Sterne (leer als Umriss ☆, voll ★), darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
+5. **Wie schwer war das Gewicht?** – nur wenn es Übungen mit Gewicht gibt (siehe Regeln). Je Übung: Name + Gewicht-Chip, rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
+   - Urteil ≠ passt **und** ein anderes Gewicht ist möglich → **Angebot** direkt darunter: „Front Squat steigern?“ / „… senken?“, „Heavy 60 kg → 62,5 kg“, **Ja / Nein**. Nach der Wahl: „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“.
+   - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte).“
+6. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“, **Annehmen / Ablehnen** (danach wie beim Angebot), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“
+7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
+8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
+9. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
+10. Aktionsleiste: **Verwerfen** · **Speichern** (gesperrt ohne Sterne).
+
+## Bedienung
+
+| Taste | Wirkung |
+|---|---|
+| Speichern | legt die Durchführung mit korrigierten Runden und der Bewertung in den Verlauf; übernimmt alle mit Ja/Annehmen bestätigten Gewichte und 1RM in die Bibliothek; danach Tab Start |
+| Verwerfen | nichts wird gespeichert oder übernommen; danach Tab Start |
+| Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen |
+
+## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
+
+- **Übungen mit Gewicht** = Schalter „Mit Arbeitsgewichten“ an **und** Last im Workout. Gleiche Übung + gleiches Gewicht + gleiche Lastart = eine Zeile; anderes Gewicht = eigene Zeile. Reihenfolge wie im Workout.
+- **Nicht angetippt** bleibt „noch offen“, wird nicht gespeichert und zählt nie als „passt“.
+- **Ziel-RPE:** mit 1RM, Gewicht (in der Hand bzw. auf der Stange) und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; sonst @7. Weste und Band: @7.
+- **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.
+- **Angebot:** nächstes vorhandenes Gewicht am aktiven Ort (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Band umgekehrt (zu leicht → weniger Hilfe). Gilt für das Arbeitsgewicht des Bereichs der Zeile.
+- **e1RM:** nur Übungen mit vorhandenem 1RM, nur Gewicht in der Hand/auf der Stange, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet, nur wenn höher als bisher.
+- **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
+- Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft).
+
+## Abweichungen (Code ≠ Spezifikation, offen)
+
+- Schlägt das Übernehmen in die Bibliothek fehl, steht der Fehler nur in der Konsole; Soll: sichtbare Meldung wie beim Verlauf („Verschlucke niemals Fehler“).
+
+## Offen
+
+- [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“); bei „Cap erreicht“ die geschafften Wdh eintragen.
+- [Annahme] Übungen ohne Gewicht bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.
+- [F-111] Wo sieht man gespeicherte Ergebnisse und Bewertungen wieder (Verlauf-Ansicht, Steckbrief „Verlauf“)?
