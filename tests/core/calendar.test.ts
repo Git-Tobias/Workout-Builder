@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates';
-import { dayItems, familiesWith, weekPatterns } from '../../src/core/calendar/week';
+import { dayItems, familiesWith, monthPatterns, monthWeeks, suggestForWeek, weekPatterns } from '../../src/core/calendar/week';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Workout } from '../../src/core/timer/model';
+import { describeWorkouts } from '../../src/core/workout/find';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { parsePlannedWorkout, planWorkout } from '../../src/core/workout/plan';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
@@ -75,5 +76,32 @@ describe('Planen und Woche (E-061, E-142)', () => {
     expect(pull?.days).toEqual(['done', 'done', undefined, undefined, 'planned', undefined, undefined]);
     expect(rows.find((r) => r.family === 'gait')).toMatchObject({ done: 0, planned: 1, last: '2026-12-01' });
     expect(rows.find((r) => r.family === 'carry')).toEqual({ family: 'carry', days: Array(7).fill(undefined), done: 0, planned: 0 });
+  });
+});
+
+describe('Monat und „Passt in die Woche“ (E-143)', () => {
+  it('Dezember 2026: sechs Wochenzeilen ab Mo 30. Nov, Zahlen nur aus dem Monat', () => {
+    const plans = [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)];
+    const history = [entry(get('Cindy'), '2026-11-30'), entry(get('Fran'), '2026-12-01')];
+    const weeks = monthWeeks('2026-12-17', plans, history);
+    expect(weeks.map((w) => w.week)).toEqual([49, 50, 51, 52, 53]);
+    expect(weeks[0]).toMatchObject({ start: '2026-11-30', done: 1, planned: 0 });
+    expect(weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
+    expect(weeks[2]).toMatchObject({ planned: 1 });
+    expect(monthPatterns('2026-12', history, familiesWith(START_EXERCISES))).toEqual(expect.arrayContaining([{ family: 'pull', done: 1 }]));
+  });
+  it('Vorschläge decken offene Muster ab, die meisten zuerst, nichts ohne offenes Muster', () => {
+    const lib = describeWorkouts(
+      stock.map((s) => ({ workout: s.workout, source: s.group })),
+      START_EXERCISES,
+    );
+    const days = weekDays('2026-12-17');
+    const rows = weekPatterns(days, [], [entry(get('Cindy'), '2026-12-14')], familiesWith(START_EXERCISES));
+    const s = suggestForWeek(lib, rows, () => undefined, 30);
+    expect(s.length).toBeGreaterThan(0);
+    for (const x of s) expect(x.open.every((f) => !['squat', 'push', 'pull', 'core'].includes(f))).toBe(true);
+    expect(s.map((x) => x.item.workout.name)).not.toContain('Angie');
+    const counts = s.map((x) => x.open.length);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 });
