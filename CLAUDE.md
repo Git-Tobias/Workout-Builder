@@ -3,6 +3,7 @@
 - **Sprache:** Kommunikation und Dokumentation auf Deutsch. Fachbegriffe aus dem CrossFit (AMRAP, EMOM, Thruster …) bleiben englisch.
 - **Phase 3 (seit 16.12.2026, E-120): Bauen.** Meilenstein 1 ist der Timer (`docs/grundlagen/17-mvp.md`). Claude baut, Tobi testet; bei größeren Änderungen eine kurze deutsche Erklärung im PR. Wegwerf-Versuche liegen nur unter `experiments/` und sind keine Produktion.
 - **Befehle:** `npm ci`, `npm run check` (Lint, Typen, Tests), `npm run dev`, `npm run build`, `npm run e2e`.
+- **Spezifikation zuerst (E-147):** `docs/spezifikation/` beschreibt je Tab, was jede Seite zeigt und jede Taste tut. Jede Änderung an Verhalten oder Oberfläche ändert zuerst die Spezifikation, dann Tests aus ihren Sätzen, dann den kleinsten Code. Kein App-PR ohne aktualisierte Spezifikation. Änderungswünsche werden je Tab gesammelt und je Tab in einem PR umgesetzt; Fehler sofort.
 - **Quelle der Wahrheit:** `docs/`. Startpunkt ist `docs/README.md`. Dokumente zeigen den aktuellen Stand, die Geschichte steht im Entscheidungslog (E-087). MVP-Umfang: `docs/grundlagen/17-mvp.md`.
 - **Entscheidungen:** Jede getroffene Entscheidung kommt als Eintrag in `docs/entscheidungen/README.md` (Log) und wird in den betroffenen Grundlagen-Dokumenten nachgezogen. Danach `docs/projektanweisungen.md` aktualisieren.
 - **Kennzeichnung in Entwürfen:** `[Annahme]` = Vorschlag von Claude, noch nicht bestätigt. `[F-xx]` = verweist auf eine offene Frage in `docs/offene-fragen.md`. `[Entschieden E-xxx]` = verweist auf den Entscheidungslog.

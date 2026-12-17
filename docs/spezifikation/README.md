@@ -1,0 +1,33 @@
+# Spezifikation – die Bauanleitung je Tab
+
+Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifikation beschreibt **was genau**: Für jede Seite steht hier, was sie zeigt, was jede Taste tut, welche Zustände und Grenzfälle es gibt und welche Regel dahintersteckt. Ziel (Tobi, 17.12.2026): Aus diesen Dateien lässt sich die App jederzeit vollständig neu bauen, ohne raten zu müssen.
+
+## Regeln
+
+- **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
+- **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
+- **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
+- Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
+
+## Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| **Tab** | einer der fünf Punkte der Leiste unten: Heute, Bibliothek, Start, Kalender, Profil (E-098). Start ist der erhöhte Mittelknopf |
+| **Tab-Seite** | die Seite, die ein Tab öffnet: breiter Titel (40 px), Leiste unten sichtbar |
+| **Unterseite** | aus einem Tab geöffnet (Steckbrief, Editor, Briefing, Wochenziele …): Kopfzeile mit Zurück, ruhiger Titel; Vollbild-Unterseiten ohne Leiste, Aktionen in fester Leiste unten |
+| **Modus** | Timer und Danach: ganzer Bildschirm, keine Leiste, kein Zurück |
+| **Karte** | ein abgerundeter Kasten auf einer Seite |
+| **Blatt** | schiebt sich von unten über die Seite (Auswahl, Bearbeiten) |
+
+## Dateien
+
+| Datei | Inhalt | Stand |
+|---|---|---|
+| [heute.md](heute.md) | Tab Heute | 17.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing | 17.12.2026 |
+| [danach.md](danach.md) | Modus Danach | 17.12.2026 |
+| timer.md | Modus Timer | folgt (bis dahin Doku 06 und E-122..E-131) |
+| bibliothek.md | Tab Bibliothek: Workouts, Übungen, Steckbrief, Editor | folgt |
+| kalender.md | Tab Kalender: Woche, Monat, Planen, Wochenziele | folgt |
+| profil.md | Tab Profil: Körpergewicht, Orte, Geräte | folgt |
