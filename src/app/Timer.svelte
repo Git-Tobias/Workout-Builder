@@ -3,7 +3,7 @@ import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
-import { doseLabel, equipLabel, formatLabel, kgLabel, moduleHeading, sideLabel, stepLabel, T } from '../i18n/de';
+import { doseLabel, entrySide, equipLabel, formatLabel, kgLabel, moduleHeading, sideLabel, stepLabel, T } from '../i18n/de';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
 
@@ -92,9 +92,9 @@ const rows = $derived.by(() => {
     focus,
     dose: doseLabel(resolveDose(entry, module, showRound)),
     equip: equipLabel(entry),
-    side: sideLabel(entry, sideRound, focus ? v.hold : undefined),
-    // Hervorheben, wenn es eine bestimmte Seite ist (laufende Haltezeit oder Seite der Runde).
-    sideNow: entry.sides === 'perRound' || (focus && v.hold?.side !== undefined),
+    side: sideLabel(entry, sideRound),
+    // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
+    sideFixed: entrySide(entry, sideRound) !== undefined,
   });
   if (kind === 'intervals') {
     const n = module.entries.length;
@@ -281,7 +281,7 @@ function onkey(e: KeyboardEvent) {
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name"
                 >{r.entry.name}{#if r.equip || r.side}<small class="equip"
-                    >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class="side" class:live={r.sideNow}>{r.side}</b>{/if}</small
+                    >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class="side" class:fixed={r.sideFixed} class:live={r.focus && r.sideFixed}>{r.side}</b>{/if}</small
                   >{/if}</span
               >
               {#if r.entry.load}
@@ -558,8 +558,11 @@ function onkey(e: KeyboardEvent) {
   .side {
     font-weight: 600;
   }
+  .side.fixed {
+    font-weight: 800;
+    color: var(--t-card-fg);
+  }
   .side.live {
-    font-weight: 900;
     color: var(--acc-ink);
   }
   .load {

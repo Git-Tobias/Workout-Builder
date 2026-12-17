@@ -29,7 +29,7 @@ export interface Load {
 
 /**
  * Seitenablauf einseitiger Übungen (E-028, E-127). Die Dosis gilt immer je Seite (E-031, E-037).
- * - sequential: erst links, dann rechts, in derselben Runde
+ * - sequential: erst links, dann rechts, in derselben Runde; der Timer macht daraus zwei Zeilen (E-128)
  * - alternating: links und rechts im Wechsel je Wdh
  * - perRound: Seite je Runde wechseln (Runde 1 links, Runde 2 rechts …)
  */
@@ -47,6 +47,8 @@ export interface Entry {
   readonly equipment?: string;
   /** Nur bei einseitigen Übungen (Steckbrief „unilateral“); fehlt = beidseitig. */
   readonly sides?: SideFlow;
+  /** Feste Seite dieser Zeile; entsteht aus „nacheinander“ (siehe `splitSides`, E-128). */
+  readonly side?: Side;
   /** Zeit-Übungen: kurze Vorbereitung vor der Haltezeit in Sekunden (Standard aus den Einstellungen, E-123). */
   readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */

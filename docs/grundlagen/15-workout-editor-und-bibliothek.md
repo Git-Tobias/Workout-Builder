@@ -103,7 +103,7 @@ Jede Zeit-Übung (Plank 30 s, Wall Sit …) hat ein Feld **Vorbereitung** in Sek
 
 ### Seitenablauf einseitiger Übungen [E-127]
 
-Ist eine Übung im Steckbrief **unilateral**, zeigt ihr Eintrag die Wahl **„Seiten: nacheinander · abwechselnd · je Runde wechseln“** (vorbelegt aus dem Steckbrief). Die Dosis gilt immer je Seite (E-031, E-037). Die Bilanz rechnet die Zeit beider Seiten (Zeit-Übung „nacheinander“ = zweimal Zeit plus Seitenwechsel), die Wdh je Muster zählen je Seite. Bei „je Runde wechseln“ mit ungerader Rundenzahl zeigt der Editor den Hinweis (Bernstein, E-103), dass eine Seite öfter dran ist. Double-Varianten sind eigene Übungen mit Gerät-Anzahl 2 (siehe [12](12-bewegungsbibliothek.md)); im Eintrag steht dann „2 × 16 kg“.
+Ist eine Übung im Steckbrief **unilateral**, zeigt ihr Eintrag die Wahl **„Seiten: nacheinander · abwechselnd · je Runde wechseln“** (vorbelegt aus dem Steckbrief). Im Editor bleibt „nacheinander“ ein Eintrag; Timer, Briefing und Skizze zeigen ihn als zwei Zeilen „Links“ und „Rechts“ (E-128). Die Dosis gilt immer je Seite (E-031, E-037). Die Bilanz rechnet die Zeit beider Seiten (Zeit-Übung „nacheinander“ = zweimal Zeit plus Seitenwechsel), die Wdh je Muster zählen je Seite. Bei „je Runde wechseln“ mit ungerader Rundenzahl zeigt der Editor den Hinweis (Bernstein, E-103), dass eine Seite öfter dran ist. Double-Varianten sind eigene Übungen mit Gerät-Anzahl 2 (siehe [12](12-bewegungsbibliothek.md)); im Eintrag steht dann „2 × 16 kg“.
 
 ### Steigerung oder Senkung je Runde [E-125]
 

@@ -3,7 +3,7 @@ import { onDestroy } from 'svelte';
 import { now } from '../adapters/clock';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
-import { withHoldPrep } from '../core/timer/dose';
+import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { SAMPLE_WORKOUTS } from '../core/timer/samples';
@@ -14,7 +14,8 @@ import { TimerController } from './timer-controller.svelte';
 
 const saved = loadSession();
 // Standards aus den Einstellungen gelten überall, wo das Workout nichts Eigenes vorgibt.
-const workouts = SAMPLE_WORKOUTS.map((w) => withHoldPrep(w, SETTINGS.holdPrepSec));
+// „Nacheinander“ wird zu zwei Zeilen Links/Rechts (E-128).
+const workouts = SAMPLE_WORKOUTS.map((w) => splitSides(withHoldPrep(w, SETTINGS.holdPrepSec)));
 const savedWorkout = saved && workouts.find((w) => w.id === saved.workoutId);
 // Nur anbieten, was es noch gibt und was noch läuft.
 const canResume = !!savedWorkout && replay(savedWorkout, buildPlan(savedWorkout, saved.prepMs), saved.events, now()).status !== 'done';

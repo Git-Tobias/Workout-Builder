@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cuesBetween } from '../../src/core/timer/cues';
-import { entryParts, resolveDose, withHoldPrep } from '../../src/core/timer/dose';
+import { entryHold, resolveDose, splitSides, withHoldPrep } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
 import { formatClock } from '../../src/core/timer/format';
 import type { Module, Workout } from '../../src/core/timer/model';
@@ -492,11 +492,20 @@ describe('Nach einer Zeit-Übung von allein weiter (E-127)', () => {
 describe('Einseitige Übungen und Double (E-127)', () => {
   const side = { ...hold('Side Plank', 20), prepSec: 3, sides: 'sequential' } as const;
 
+  it('teilt „nacheinander“ in zwei Zeilen Links und Rechts (E-128)', () => {
+    const w = splitSides(mod({ kind: 'forTime', rounds: 1 }, [reps('a', 10), side]));
+    expect(w.modules[0]?.entries.map((e) => [e.id, e.side, e.sides])).toEqual([
+      ['a', undefined, undefined],
+      ['Side Plank-L', 'L', undefined],
+      ['Side Plank-R', 'R', undefined],
+    ]);
+  });
+
   it('hält erst links, dann rechts mit Vorbereitung als Seitenwechsel', () => {
-    const w = mod({ kind: 'forTime', rounds: 1 }, [reps('a', 10), side]);
+    const w = splitSides(mod({ kind: 'forTime', rounds: 1 }, [reps('a', 10), side]));
     const v = (s: number) => run(w, [start, focus(10)], at(s * S));
-    expect(v(20).hold).toMatchObject({ side: 'L', part: 0, parts: 2, elapsedMs: 10 * S });
-    expect(v(34).hold).toMatchObject({ side: 'R', part: 1, auto: true, prepMs: 3 * S, elapsedMs: 1 * S });
+    expect(v(20)).toMatchObject({ focusIndex: 1, hold: { side: 'L', elapsedMs: 10 * S } });
+    expect(v(34)).toMatchObject({ focusIndex: 2, autoSteps: 1, hold: { side: 'R', prepMs: 3 * S, elapsedMs: 1 * S } });
     expect(v(57).status).toBe('done');
     const plan = buildPlan(w, 0);
     const r = (ms: number) => replay(w, plan, [start, focus(10)], at(ms));
@@ -504,16 +513,16 @@ describe('Einseitige Übungen und Double (E-127)', () => {
   });
 
   it('plant beide Seiten in zeitgesteuerten Modulen ein', () => {
-    const w = mod({ kind: 'forTime', rounds: 1 }, [hold('a', 10), side]);
+    const w = splitSides(mod({ kind: 'forTime', rounds: 1 }, [hold('a', 10), side]));
     expect(run(w, [start], at(60 * S)).status).toBe('done');
-    expect(run(w, [start], at(55 * S))).toMatchObject({ focusIndex: 1, hold: { side: 'R' } });
+    expect(run(w, [start], at(55 * S))).toMatchObject({ focusIndex: 2, hold: { side: 'R' } });
   });
 
   it('wechselt die Seite je Runde und verdoppelt abwechselnde Zeiten', () => {
     const m = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, []).modules[0] as Module;
-    expect(entryParts({ ...hold('x', 20), sides: 'perRound' }, m, 2)).toEqual([{ prepMs: 0, durationMs: 20 * S, side: 'R' }]);
-    expect(entryParts({ ...hold('x', 20), sides: 'alternating' }, m, 1)).toEqual([{ prepMs: 0, durationMs: 40 * S }]);
-    expect(entryParts(reps('x', 5), m, 1)).toEqual([]);
+    expect(entryHold({ ...hold('x', 20), sides: 'perRound' }, m, 2)).toEqual({ prepMs: 0, durationMs: 20 * S, side: 'R' });
+    expect(entryHold({ ...hold('x', 20), sides: 'alternating' }, m, 1)).toEqual({ prepMs: 0, durationMs: 40 * S });
+    expect(entryHold(reps('x', 5), m, 1)).toBeUndefined();
   });
 
   it('schreibt Double als 2 × kg', () => {
