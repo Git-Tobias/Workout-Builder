@@ -61,6 +61,8 @@ test('zeigt bei Timern ohne Übungen die Schritte und springt zum Anfang (E-124,
   await expect(steps).toContainText('Work 8');
   await page.clock.fastForward(11_000 + 60_000);
   await expect(page.getByText('Runde 3 von 8')).toBeVisible();
+  // Auch mit nur einem Modul: Die große Uhr zeigt nur den Abschnitt, daher die Gesamtzeit (E-129).
+  await expect(page.getByText('Gesamt noch 2:49')).toBeVisible();
   await page.getByRole('button', { name: 'Zum Anfang' }).click();
   await expect(page.getByText('Runde 1 von 8')).toBeVisible();
   await steps.getByRole('button', { name: /Work 5/ }).click();

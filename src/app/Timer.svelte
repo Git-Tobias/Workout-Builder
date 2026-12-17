@@ -56,9 +56,12 @@ const showRound = $derived(
 
 const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
-// Gesamtzeit bei mehreren Modulen (E-124): läuft herunter, wenn alles feste Dauern hat, sonst hoch.
-// Restzeit = Rest des Abschnitts + alle folgenden Abschnitte; stimmt so auch nach Überspringen.
-const multiModule = $derived(ctl.workout.modules.length >= 2);
+// Gesamtzeit (E-124, E-129): immer dann, wenn die große Uhr nur einen Abschnitt zeigt, also bei mehreren
+// Modulen oder mehreren festen Abschnitten (Intervalle, EMOM). Ein einzelnes AMRAP oder For Time zeigt sie schon groß.
+// Läuft herunter, wenn alles feste Dauern hat, sonst hoch. Restzeit = Rest des Abschnitts + alle folgenden.
+const showTotal = $derived(
+  ctl.workout.modules.length >= 2 || ctl.plan.filter((s) => s.kind !== 'prep' && s.durationMs !== undefined).length >= 2,
+);
 const fixedTotal = $derived(plannedTotalMs(ctl.plan) !== undefined);
 const afterMs = $derived.by(() => {
   const sums = new Array<number>(ctl.plan.length + 1).fill(0);
@@ -66,7 +69,7 @@ const afterMs = $derived.by(() => {
   return sums;
 });
 const totalTime = $derived.by(() => {
-  if (!multiModule) return '';
+  if (!showTotal) return '';
   if (!fixedTotal) return `${T.total} ${formatClock(v.activeMs, false)}`;
   const left = (v.segmentRemainingMs ?? 0) + (afterMs[v.segmentIndex + 1] ?? 0);
   return `${T.totalLeft} ${formatClock(left, true)}`;
