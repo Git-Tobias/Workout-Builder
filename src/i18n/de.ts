@@ -262,12 +262,32 @@ export const CAL = {
   lastCol: 'zuletzt',
   agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
   planTitle: (week: number) => `Woche ${num(week)} planen`,
-  planHint: 'Mit + legst du ein Workout auf den Tag. Geplant wird eine Kopie; die Vorlage bleibt, wie sie ist.',
+  planHint:
+    'Mit + legst du ein Workout auf den Tag; ein Tipp auf ein Workout verschiebt oder entfernt es. Geplant wird eine Kopie, die Vorlage bleibt, wie sie ist.',
   finish: 'Fertig',
   pickTitle: (day: string) => `Workout für ${day}`,
   remove: (name: string) => `${name} aus dem Plan nehmen`,
   add: 'Workout hinzufügen',
   saveError: 'Der Plan ließ sich nicht speichern:',
+  views: 'Ansicht',
+  week: 'Woche',
+  month: 'Monat',
+  monthName: (iso: string) =>
+    new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1).toLocaleDateString('de-DE', { month: 'long' }),
+  monthSub: (iso: string, done: number, planned: number) =>
+    [iso.slice(0, 4), done ? `${num(done)} gemacht` : '', planned ? `${num(planned)} geplant` : ''].filter(Boolean).join(' · '),
+  prevMonth: 'Voriger Monat',
+  nextMonth: 'Nächster Monat',
+  weekRow: (week: number, done: number, planned: number) => `Woche ${num(week)}: ${num(done)} gemacht, ${num(planned)} geplant`,
+  kw: (week: number) => `KW ${num(week)}`,
+  monthPatterns: (iso: string): string => `Muster im ${CAL.monthName(iso)}`,
+  monthEmpty: 'In diesem Monat ist noch nichts gemacht.',
+  suggest: 'Passt in die Woche',
+  all: 'Alle Workouts',
+  openPatterns: (fams: string) => `offen: ${fams}`,
+  noOpen: 'Alle Muster sind diese Woche schon dabei. Unter „Alle Workouts“ findest du den Rest.',
+  moveTitle: (name: string) => `${name} verschieben`,
+  moveTo: (day: string) => `Auf ${day} legen`,
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };

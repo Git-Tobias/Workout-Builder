@@ -10,10 +10,13 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   // Heute ist markiert; + öffnet die Auswahl, ein Tipp legt eine Kopie auf den Tag.
   await page.getByRole('button', { name: /^Workout hinzufügen · .* · heute$/ }).click();
   const sheet = page.getByRole('dialog');
+  // „Passt in die Woche“ zuerst; alle Workouts mit Suche daneben.
+  await expect(sheet.getByText(/^offen: Squat, Lunge, Hinge/)).toBeVisible();
+  await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
   await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('fran');
   await sheet.getByText('Fran', { exact: true }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Fran aus dem Plan nehmen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fran', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fertig' }).click();
 
   // Zurück auf Heute: der Plan steht dort, Start über das Briefing.
@@ -43,4 +46,31 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await expect(page.getByText('Nichts geplant.')).toBeVisible();
   await page.getByRole('button', { name: 'Diese Woche' }).click();
   await expect(page.getByRole('button', { name: 'Fran öffnen' })).toBeVisible();
+});
+
+test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-143)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-17/planen');
+  await page.getByRole('button', { name: /^Workout hinzufügen · Mo 14/ }).click();
+  const sheet = page.getByRole('dialog');
+  // Leere Woche: alles ist offen, Vorschläge decken die meisten Muster ab.
+  const first = sheet.locator('.sug').first();
+  const name = (await first.locator('b').textContent()) ?? '';
+  await first.click();
+  const chip = page.getByRole('button', { name, exact: true });
+  await expect(chip).toBeVisible();
+
+  await chip.click();
+  await page.getByRole('button', { name: /^Auf Mi 16/ }).click();
+  await expect(page.locator('li', { hasText: 'Mi' }).filter({ has: page.getByRole('button', { name, exact: true }) })).toHaveCount(1);
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.getByRole('button', { name: `${name} aus dem Plan nehmen` }).click();
+  await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+
+  await page.goto('./#/kalender/2026-12-17/monat');
+  await expect(page.getByRole('heading', { name: 'Dezember', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: /^Woche 52:/ }).click();
+  await expect(page).toHaveURL(/#\/kalender\/2026-12-21$/);
+  await expect(page.getByRole('heading', { name: 'Woche 52', level: 1 })).toBeVisible();
+  await page.getByRole('radio', { name: 'Monat' }).click();
+  await expect(page).toHaveURL(/#\/kalender\/2026-12-21\/monat$/);
 });

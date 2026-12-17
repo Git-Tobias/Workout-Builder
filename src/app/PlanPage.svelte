@@ -1,20 +1,25 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { isoWeek, weekDays } from '../core/calendar/dates';
-import { dayItems } from '../core/calendar/week';
+import { dayItems, familiesWith, suggestForWeek, weekPatterns } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { CAL, ED, EX } from '../i18n/de';
+import { describeWorkouts } from '../core/workout/find';
+import type { PlannedWorkout } from '../core/workout/plan';
+import { CAL, ED, EX, FAMILY_LABEL } from '../i18n/de';
 import { CATALOG } from './catalog';
 import { historyLog } from './history.svelte';
+import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
-// Woche planen (Entwurf KW-Planen, E-095, E-096, E-142): Tag antippen, Workout auswählen, es landet als Kopie
-// auf dem Tag (E-061). Ziehen und „Passt in die Woche“ folgen im nächsten Schritt.
+// Woche planen (Entwurf KW-Planen, E-095, E-096, E-142, E-143): „+“ öffnet die Auswahl mit „Passt in die Woche“
+// (offene Muster zuerst) und allen Workouts; es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
+// verschiebt oder entfernt den Plan.
 interface Props {
   date: string;
 }
@@ -24,7 +29,35 @@ const today = todayIso();
 const days = $derived(weekDays(date));
 const kw = $derived(isoWeek(date));
 let picking = $state<{ day: string; label: string } | undefined>();
+let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
+
+const saved = $derived(own.list.filter((w) => w.status === 'saved'));
+const families = $derived(familiesWith(library.exercises));
+const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families));
+const open = $derived(rows.filter((r) => r.done + r.planned === 0).map((r) => FAMILY_LABEL[r.family]));
+const suggestions = $derived(
+  suggestForWeek(
+    describeWorkouts([...saved.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG], library.exercises),
+    rows,
+    (id) => historyLog.usage.get(id)?.last,
+  ),
+);
+let tab = $state<'suggest' | 'all'>('suggest');
+
+function choose(day: string, label: string) {
+  tab = suggestions.length ? 'suggest' : 'all';
+  picking = { day, label };
+}
+
+async function move(p: PlannedWorkout, day: string) {
+  moving = undefined;
+  try {
+    await plans.move(p, day);
+  } catch (e) {
+    error = `${CAL.saveError} ${String(e)}`;
+  }
+}
 
 const back = () => router.back({ tab: 'kalender', view: 'woche', date });
 
@@ -40,6 +73,7 @@ async function pick(w: Workout) {
 }
 
 async function remove(id: string) {
+  moving = undefined;
   try {
     await plans.remove(id);
   } catch (e) {
@@ -67,16 +101,11 @@ async function remove(id: string) {
             {#if it.kind === 'done'}
               <span class="chip done">{it.workout.name || ED.untitled} ✓</span>
             {:else}
-              <span class="chip planned">
-                {it.workout.name || ED.untitled}
-                <button class="x" aria-label={CAL.remove(it.workout.name)} onclick={() => remove(it.plan.id)}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" /></svg>
-                </button>
-              </span>
+              <button class="chip planned" onclick={() => (moving = it.plan)}>{it.workout.name || ED.untitled}</button>
             {/if}
           {/each}
         </div>
-        <button class="add" aria-label="{CAL.add} · {label}" onclick={() => (picking = { day: d, label })}>
+        <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label)}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
         </button>
       </li>
@@ -86,7 +115,46 @@ async function remove(id: string) {
 
 {#if picking}
   <Sheet title={CAL.pickTitle(picking.label)} onclose={() => (picking = undefined)}>
-    <WorkoutList catalog={CATALOG} own={own.list.filter((w) => w.status === 'saved')} onstart={pick} />
+    <Segmented
+      label={CAL.pickTitle(picking.label)}
+      options={[
+        { value: 'suggest', label: CAL.suggest },
+        { value: 'all', label: CAL.all },
+      ]}
+      value={tab}
+      onchange={(v) => (tab = v)}
+    />
+    {#if tab === 'suggest'}
+      {#if open.length}<p class="open">{CAL.openPatterns(open.join(', '))}</p>{/if}
+      {#each suggestions as sg (sg.item.workout.id)}
+        <button class="sug" onclick={() => pick(sg.item.workout)}>
+          <span class="top"><b>{sg.item.workout.name}</b><span>{ED.estimate(sg.item.sec)}</span></span>
+          <span class="fams">
+            {#each sg.item.families.slice(0, 4) as f (f)}
+              <span class="chip" class:hit={sg.open.includes(f)}>{FAMILY_LABEL[f]}</span>
+            {/each}
+          </span>
+        </button>
+      {:else}
+        <p class="open">{CAL.noOpen}</p>
+      {/each}
+    {:else}
+      <WorkoutList catalog={CATALOG} own={saved} onstart={pick} />
+    {/if}
+  </Sheet>
+{/if}
+
+{#if moving}
+  {@const p = moving}
+  <Sheet title={CAL.moveTitle(p.workout.name)} onclose={() => (moving = undefined)}>
+    <div class="movedays">
+      {#each days as d, i (d)}
+        <button class="pill outline" disabled={d === p.date} aria-label={CAL.moveTo(CAL.dayHead(d, i, d === today))} onclick={() => move(p, d)}>
+          <span class="wd">{CAL.weekday(i)}</span>{Number(d.slice(8))}.
+        </button>
+      {/each}
+    </div>
+    <button class="pill outline danger" onclick={() => remove(p.id)}>{CAL.remove(p.workout.name)}</button>
   </Sheet>
 {/if}
 
@@ -140,31 +208,12 @@ async function remove(id: string) {
     gap: 6px;
   }
   .chip.planned {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding-right: 0;
     background: var(--acc-soft);
     color: var(--acc-ink);
-    line-height: 32px;
   }
   .chip.done {
     line-height: 32px;
     color: var(--ink2);
-  }
-  .x {
-    position: relative;
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: inherit;
-  }
-  .x::after {
-    content: "";
-    position: absolute;
-    inset: -8px -4px;
   }
   /* Symbolknopf 40 px sichtbar, Tippfläche 48 px (E-097). */
   .add {
@@ -182,6 +231,61 @@ async function remove(id: string) {
     content: "";
     position: absolute;
     inset: -4px;
+  }
+  .open {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .sug {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: var(--bg);
+    text-align: left;
+    color: var(--ink);
+  }
+  .sug .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .sug .top span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
+    white-space: nowrap;
+  }
+  .fams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fams .chip {
+    display: inline-flex;
+    align-items: center;
+  }
+  .fams .chip.hit {
+    background: var(--acc-soft);
+    color: var(--acc-ink);
+  }
+  .movedays {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .movedays .pill {
+    min-height: 56px;
+    gap: 4px;
+  }
+  .movedays .pill:disabled {
+    opacity: 0.45;
+  }
+  .danger {
+    color: var(--err);
   }
   .error {
     margin: 0;

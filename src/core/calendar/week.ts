@@ -4,8 +4,10 @@ import { type Exercise, PATTERN_FAMILIES, type PatternFamily } from '../library/
 import type { Workout } from '../timer/model';
 import { workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
+import type { LibraryWorkout } from '../workout/find';
 import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
+import { addDays, isoWeek, weekDays, weekStart } from './dates';
 
 export type DayItem =
   | { readonly kind: 'done'; readonly entry: HistoryEntry; readonly workout: Workout }
@@ -84,4 +86,74 @@ export function weekPatterns(
     const l = last.get(family);
     return { family, days: marks, done, planned, ...(l ? { last: l } : {}) };
   });
+}
+
+export interface Suggestion {
+  readonly item: LibraryWorkout;
+  /** Muster des Workouts, die diese Woche noch offen sind (weder gemacht noch geplant). */
+  readonly open: readonly PatternFamily[];
+}
+
+/**
+ * „Passt in die Woche“ (Entwurf KW-Planen, E-063): Workouts, die offene Muster abdecken, zuerst die mit den
+ * meisten, bei Gleichstand das, was länger nicht gemacht wurde. Nichts wird erzeugt, nur sortiert. Ohne
+ * Wochenziele (M2.5c) ist „offen“ jedes Muster ohne Einheit in der Woche.
+ */
+export function suggestForWeek(
+  items: readonly LibraryWorkout[],
+  rows: readonly PatternRow[],
+  lastDone: (workoutId: string) => string | undefined,
+  limit = 5,
+): Suggestion[] {
+  const open = new Set(rows.filter((r) => r.done + r.planned === 0).map((r) => r.family));
+  return items
+    .map((item) => ({ item, open: item.families.filter((f) => open.has(f)) }))
+    .filter((s) => s.open.length > 0)
+    .sort((a, b) => b.open.length - a.open.length || (lastDone(a.item.workout.id) ?? '').localeCompare(lastDone(b.item.workout.id) ?? ''))
+    .slice(0, limit);
+}
+
+export interface MonthWeek {
+  /** Montag der Woche. */
+  readonly start: string;
+  readonly week: number;
+  readonly days: readonly { readonly date: string; readonly inMonth: boolean; readonly mark: Mark }[];
+  readonly done: number;
+  readonly planned: number;
+}
+
+/** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag gemacht schlägt geplant, je Woche die Zahlen. */
+export function monthWeeks(month: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): MonthWeek[] {
+  const m = month.slice(0, 7);
+  const out: MonthWeek[] = [];
+  for (let start = weekStart(`${m}-01`); start.slice(0, 7) <= m; start = addDays(start, 7)) {
+    const days = weekDays(start).map((date) => {
+      const items = dayItems(date, plans, history);
+      const mark: Mark = items.some((i) => i.kind === 'done') ? 'done' : items.length ? 'planned' : undefined;
+      return { date, inMonth: date.slice(0, 7) === m, mark, items };
+    });
+    const inMonth = days.filter((d) => d.inMonth).flatMap((d) => d.items);
+    out.push({
+      start,
+      week: isoWeek(start).week,
+      days: days.map(({ date, inMonth: m, mark }) => ({ date, inMonth: m, mark })),
+      done: inMonth.filter((i) => i.kind === 'done').length,
+      planned: inMonth.filter((i) => i.kind === 'planned').length,
+    });
+  }
+  return out;
+}
+
+/** Gemachte Einheiten je Muster in einem Monat („Muster im Dezember“), größtes zuerst, ohne leere. */
+export function monthPatterns(
+  month: string,
+  history: readonly HistoryEntry[],
+  families: (w: Workout) => readonly PatternFamily[],
+): { family: PatternFamily; done: number }[] {
+  const m = month.slice(0, 7);
+  const count = new Map<PatternFamily, number>();
+  for (const h of history) if (h.date.startsWith(m)) for (const f of families(h.workout)) count.set(f, (count.get(f) ?? 0) + 1);
+  return PATTERN_FAMILIES.map((family) => ({ family, done: count.get(family) ?? 0 }))
+    .filter((r) => r.done > 0)
+    .sort((a, b) => b.done - a.done);
 }

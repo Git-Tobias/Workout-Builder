@@ -8,6 +8,8 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import PrevNext from './ui/PrevNext.svelte';
+import Segmented from './ui/Segmented.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
 // dann das Muster-Raster. Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
@@ -44,17 +46,27 @@ function open(it: DayItem) {
 <main class="page">
   <div>
     <h1 class="page-title">{CAL.title(kw.week)}</h1>
-    <p class="page-sub">{CAL.range(days[0] ?? day, days[6] ?? day)}</p>
+    <div class="sub">
+      <p class="page-sub">
+        {CAL.range(days[0] ?? day, days[6] ?? day)}
+        {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
+      </p>
+      <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
+    </div>
   </div>
 
   <div class="tools">
-    <button class="round" aria-label={CAL.prev} onclick={() => show(addDays(day, -7))}>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </button>
-    <button class="round" aria-label={CAL.next} onclick={() => show(addDays(day, 7))}>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </button>
-    {#if !isThisWeek}<button class="chip" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
+    <div class="views">
+      <Segmented
+        label={CAL.views}
+        options={[
+          { value: 'woche', label: CAL.week },
+          { value: 'monat', label: CAL.month },
+        ]}
+        value="woche"
+        onchange={() => router.replace({ tab: 'kalender', view: 'monat', date: day })}
+      />
+    </div>
     <button class="pill outline plan" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
         ><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 10h16M9 3.5v4M15 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg
@@ -134,30 +146,32 @@ function open(it: DayItem) {
 </main>
 
 <style>
+  .sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .link {
+    position: relative;
+    font: inherit;
+    font-weight: 750;
+    color: var(--acc-ink);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: -14px -6px;
+  }
   .tools {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
-  /* Symbolknopf 40 px sichtbar, Tippfläche 48 px (E-097). */
-  .round {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--surf);
-    color: var(--ink);
-    border: 1.5px solid var(--line2);
-  }
-  .round::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
+  .views {
+    flex: 1;
   }
   .plan {
-    margin-left: auto;
     min-height: 48px;
     padding: 0 18px;
     display: flex;
@@ -296,19 +310,19 @@ function open(it: DayItem) {
     color: var(--ink2);
   }
   tbody th {
-    width: 64px;
+    width: 56px;
     text-align: left;
     font-size: 14px;
     font-weight: 750;
   }
   thead th:first-child {
-    width: 64px;
+    width: 56px;
   }
   .sel {
     background: var(--chip);
   }
   .num-col {
-    width: 52px;
+    width: 46px;
     text-align: right;
   }
   .count {

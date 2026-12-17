@@ -21,6 +21,7 @@ import GearPage from './GearPage.svelte';
 import { historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
+import MonthPage from './MonthPage.svelte';
 import PlacePage from './PlacePage.svelte';
 import PlacesPage from './PlacesPage.svelte';
 import PlanPage from './PlanPage.svelte';
@@ -122,6 +123,8 @@ onDestroy(() => ctl?.destroy());
     {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
   {:else if route.tab === 'start'}
     <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
+  {:else if route.tab === 'kalender' && route.view === 'monat'}
+    <MonthPage date={route.date} />
   {:else if route.tab === 'kalender' && route.view === 'planen'}
     {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender'}
