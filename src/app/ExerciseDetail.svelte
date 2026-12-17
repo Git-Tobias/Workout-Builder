@@ -1,9 +1,25 @@
 <script lang="ts">
+import { roundAt } from '../core/equipment/loads';
+import { gearFor } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import { EQUIPMENT_LABEL, EX, LIB, MEASURE_LABEL, num, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_UNIT } from '../i18n/de';
+import {
+  EQUIPMENT_LABEL,
+  EX,
+  GEAR,
+  gearName,
+  gearSummary,
+  LIB,
+  MEASURE_LABEL,
+  num,
+  PATTERN_LABEL,
+  SIDE_FLOW_LABEL,
+  TEMPO_UNIT,
+} from '../i18n/de';
+import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
+import BackBar from './ui/BackBar.svelte';
 import Switch from './ui/Switch.svelte';
 import WeightsCard from './WeightsCard.svelte';
 
@@ -16,6 +32,14 @@ let { id }: Props = $props();
 const e = $derived(library.get(id));
 const standard = $derived(START_EXERCISES.find((s) => s.id === id));
 const changed = $derived(e ? isChanged(e, standard) : false);
+// Gerät am aktiven Ort (Doku 14, Punkt 4 „Übung“): was es dort gibt und worauf die Arbeitsgewichte gerundet werden.
+const place = $derived(equipment.active);
+const gear = $derived(place && e?.equipment ? gearFor(place, e.equipment) : undefined);
+const round = $derived.by(() => {
+  if (!place || !e?.equipment) return undefined;
+  const { equipment: eq, equipmentCount } = e;
+  return (kg: number) => roundAt(place, eq, equipmentCount, kg);
+});
 
 const sub = $derived.by(() => {
   if (!e) return '';
@@ -38,14 +62,11 @@ async function toggleMine() {
 </script>
 
 <main class="page">
-  <header class="bar">
-    <button class="icon" aria-label={EX.back} onclick={() => router.back({ tab: 'bibliothek', view: 'uebungen' })}>
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-        ><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
-      >
-    </button>
-    {#if e}<button class="link" onclick={() => router.go({ tab: 'bibliothek', view: 'bearbeiten', id })}>{EX.edit}</button>{/if}
-  </header>
+  <BackBar
+    backLabel={EX.back}
+    onback={() => router.back({ tab: 'bibliothek', view: 'uebungen' })}
+    action={e ? { label: EX.edit, onclick: () => router.go({ tab: 'bibliothek', view: 'bearbeiten', id }) } : undefined}
+  />
 
   {#if library.status !== 'ready'}
     <p class="card note">…</p>
@@ -69,7 +90,20 @@ async function toggleMine() {
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
 
-    {#if e.withWeights}<WeightsCard exercise={e} />{/if}
+    {#if e.withWeights}<WeightsCard exercise={e} {round} />{/if}
+
+    {#if e.equipment}
+      <section class="card">
+        <h2>{GEAR.atPlace}{#if place}<span class="place">{` · ${place.name}`}</span>{/if}</h2>
+        {#if !place}
+          <p class="muted">{GEAR.noActive}</p>
+        {:else if gear}
+          <p><b>{gearName(gear)}</b><br /><span class="muted">{gearSummary(gear)}</span></p>
+        {:else}
+          <p class="warn">{GEAR.missing(place.name)}</p>
+        {/if}
+      </section>
+    {/if}
 
     {#if e.cue}
       <section class="card">
@@ -99,27 +133,6 @@ async function toggleMine() {
 </main>
 
 <style>
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    margin: -12px -8px 0;
-  }
-  .icon {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-  }
-  .link {
-    min-height: 48px;
-    padding: 0 8px;
-    font-size: 16px;
-    font-weight: 750;
-    color: var(--acc-ink);
-  }
   h1 {
     margin: 0;
     font-size: 30px;
@@ -202,6 +215,20 @@ async function toggleMine() {
   }
   .note p {
     margin: 0;
+  }
+  .place {
+    font-weight: 500;
+    color: var(--ink2);
+  }
+  .muted {
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  .warn {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
   }
   .more {
     margin: 0;

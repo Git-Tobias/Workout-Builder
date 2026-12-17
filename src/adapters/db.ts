@@ -1,15 +1,40 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
 import Dexie, { type EntityTable } from 'dexie';
+import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from '../core/equipment/location';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
+import { type Parsed, parseWith } from '../core/parse';
 
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
+  locations!: EntityTable<Location, 'id'>;
+  bodyweights!: EntityTable<Bodyweight, 'date'>;
+  /** Kleine Einstellungen als Schlüssel/Wert, z. B. der aktive Ort. */
+  settings!: EntityTable<{ key: string; value: string }, 'key'>;
 
   constructor(name = 'workout-builder') {
     super(name);
     this.version(1).stores({ exercises: 'id, name' });
+    // M2.3b: Orte und Ausstattung, Körpergewicht (Doku 14). Neue Tabellen, Übungen bleiben unverändert.
+    this.version(2).stores({ locations: 'id', bodyweights: 'date', settings: 'key' });
   }
+}
+
+/** Liest Zeilen und prüft jede; Ungültiges wird gemeldet und ausgelassen, nie still übernommen (Doku 16). */
+function validRows<T>(rows: unknown[], parse: (x: unknown) => Parsed<T>, what: string): T[] {
+  const out: T[] = [];
+  for (const row of rows) {
+    const r = parse(row);
+    if (r.ok) out.push(r.value);
+    else console.warn(`${what} in der Datenbank ist ungültig und wird ausgelassen:`, r.error);
+  }
+  return out;
+}
+
+function checked<T>(x: T, parse: (x: unknown) => Parsed<T>, what: string): T {
+  const r = parse(x);
+  if (!r.ok) throw new Error(`${what} ungültig: ${r.error}`);
+  return r.value;
 }
 
 /**
@@ -27,22 +52,54 @@ export async function addMissingStandard(db: WorkoutDb, start: readonly Exercise
 
 /** Liest alle Übungen und prüft jede gegen das Schema; Ungültiges wird gemeldet und ausgelassen, nie still übernommen. */
 export async function loadExercises(db: WorkoutDb): Promise<Exercise[]> {
-  const rows: unknown[] = await db.exercises.toArray();
-  const out: Exercise[] = [];
-  for (const row of rows) {
-    const r = parseExercise(row);
-    if (r.ok) out.push(r.value);
-    else console.warn('Übung in der Datenbank ist ungültig und wird ausgelassen:', r.error);
-  }
-  return out;
+  return validRows(await db.exercises.toArray(), parseExercise, 'Übung');
 }
 
 export async function saveExercise(db: WorkoutDb, e: Exercise): Promise<void> {
-  const r = parseExercise(e);
-  if (!r.ok) throw new Error(`Übung ungültig: ${r.error}`);
-  await db.exercises.put(r.value);
+  await db.exercises.put(checked(e, parseExercise, 'Übung'));
 }
 
 export async function deleteExercise(db: WorkoutDb, id: string): Promise<void> {
   await db.exercises.delete(id);
+}
+
+const parseLocation = (x: unknown) => parseWith(LocationSchema, x);
+const parseBodyweight = (x: unknown) => parseWith(BodyweightSchema, x);
+const ACTIVE = 'activeLocation';
+
+export interface EquipmentData {
+  locations: Location[];
+  activeId: string | undefined;
+  bodyweights: Bodyweight[];
+}
+
+export async function loadEquipment(db: WorkoutDb): Promise<EquipmentData> {
+  const [locs, active, bws] = await Promise.all([db.locations.toArray(), db.settings.get(ACTIVE), db.bodyweights.toArray()]);
+  const locations = validRows(locs, parseLocation, 'Ort').sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const activeId = locations.some((l) => l.id === active?.value) ? active?.value : undefined;
+  return { locations, activeId, bodyweights: validRows(bws, parseBodyweight, 'Körpergewicht') };
+}
+
+export async function saveLocation(db: WorkoutDb, loc: Location): Promise<void> {
+  await db.locations.put(checked(loc, parseLocation, 'Ort'));
+}
+
+/** Löscht einen Ort; war er aktiv, wird der nächste aktiv (oder keiner). */
+export async function deleteLocation(db: WorkoutDb, id: string): Promise<void> {
+  await db.transaction('rw', db.locations, db.settings, async () => {
+    await db.locations.delete(id);
+    const active = await db.settings.get(ACTIVE);
+    if (active?.value !== id) return;
+    const next = await db.locations.toCollection().first();
+    if (next) await db.settings.put({ key: ACTIVE, value: next.id });
+    else await db.settings.delete(ACTIVE);
+  });
+}
+
+export async function setActiveLocation(db: WorkoutDb, id: string): Promise<void> {
+  await db.settings.put({ key: ACTIVE, value: id });
+}
+
+export async function saveBodyweight(db: WorkoutDb, b: Bodyweight): Promise<void> {
+  await db.bodyweights.put(checked(b, parseBodyweight, 'Körpergewicht'));
 }

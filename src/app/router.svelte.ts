@@ -4,23 +4,43 @@ export type Tab = 'heute' | 'bibliothek' | 'start' | 'kalender' | 'profil';
 export type LibraryView = 'uebungen' | 'workouts';
 
 export type Route =
-  | { readonly tab: Exclude<Tab, 'bibliothek'> }
+  | { readonly tab: Exclude<Tab, 'bibliothek' | 'profil'> }
+  /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
+  | { readonly tab: 'profil'; readonly view: 'main' }
+  | { readonly tab: 'profil'; readonly view: 'orte' }
+  | { readonly tab: 'profil'; readonly view: 'ort'; readonly id: string }
+  | { readonly tab: 'profil'; readonly view: 'geraet'; readonly id: string; readonly gear: string }
   | { readonly tab: 'bibliothek'; readonly view: LibraryView }
   /** Steckbrief einer Übung, ansehen oder bearbeiten; id „neu“ = neue eigene Übung (M2.2). */
   | { readonly tab: 'bibliothek'; readonly view: 'uebung' | 'bearbeiten'; readonly id: string };
 
 export const HOME: Route = { tab: 'heute' };
 
+/** Feste Adresse für „Scheiben des Ortes“ auf der Geräte-Seite; Geräte haben zufällige Kennungen (adapters/ids). */
+export const PLATES_ID = 'scheiben';
+
+/** Startseite je Tab, z. B. für die Navigation unten. */
+export function tabHome(t: Tab): Route {
+  if (t === 'bibliothek') return { tab: t, view: 'uebungen' };
+  if (t === 'profil') return { tab: t, view: 'main' };
+  return { tab: t };
+}
+
 export function parseRoute(hash: string): Route {
-  const [tab, sub, id, mode] = hash.replace(/^#\/?/, '').split('/');
+  const [tab, sub, id, mode, gear] = hash.replace(/^#\/?/, '').split('/');
   switch (tab) {
     case 'bibliothek':
       if (sub === 'uebung' && id)
         return { tab, view: mode === 'bearbeiten' || id === 'neu' ? 'bearbeiten' : 'uebung', id: decodeURIComponent(id) };
       return { tab, view: sub === 'workouts' ? 'workouts' : 'uebungen' };
+    case 'profil':
+      if (sub === 'ort' && id) {
+        const loc = decodeURIComponent(id);
+        return mode === 'geraet' && gear ? { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) } : { tab, view: 'ort', id: loc };
+      }
+      return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
     case 'kalender':
-    case 'profil':
     case 'heute':
       return { tab };
     default:
@@ -29,6 +49,12 @@ export function parseRoute(hash: string): Route {
 }
 
 export function routeHash(r: Route): string {
+  if (r.tab === 'profil') {
+    if (r.view === 'main') return '#/profil';
+    if (r.view === 'orte') return '#/profil/orte';
+    const loc = `#/profil/ort/${encodeURIComponent(r.id)}`;
+    return r.view === 'ort' ? loc : `${loc}/geraet/${encodeURIComponent(r.gear)}`;
+  }
   if (r.tab !== 'bibliothek') return `#/${r.tab}`;
   if (r.view === 'uebung') return `#/bibliothek/uebung/${encodeURIComponent(r.id)}`;
   if (r.view === 'bearbeiten')

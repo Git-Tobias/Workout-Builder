@@ -20,6 +20,7 @@ let { label, checked, hint, onchange }: Props = $props();
 <style>
   .row {
     width: 100%;
+    padding: 0;
     min-height: 48px;
     display: flex;
     align-items: center;

@@ -1,3 +1,4 @@
+import type { Gear, GearType, LoadKind, Location, WeightCount } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
@@ -23,7 +24,7 @@ export function kgLabel(load: Load): string | undefined {
   if (load.kg === undefined) return undefined;
   const sign = load.kind === 'added' ? '+' : load.kind === 'assist' ? '−' : '';
   const count = load.count && load.count > 1 ? `${load.count} × ` : '';
-  return `${count}${sign}${load.kg} kg`;
+  return `${count}${sign}${num(load.kg)} kg`;
 }
 
 /** Gerät unter dem Namen (E-127); entfällt nur, wenn der Name schon das Gerät ist (Airbike). */
@@ -203,7 +204,6 @@ export const TODAY = {
 
 export const SOON = {
   calendar: 'Der Kalender mit Woche, Monat und Planen kommt in Meilenstein 2 (Schritt 5).',
-  profile: 'Profil mit Körpergewicht, Orten und Einstellungen kommt in Meilenstein 2 (Schritt 3).',
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
@@ -304,4 +304,157 @@ export const W = {
   startHint: 'Einmalig vorgeschlagen, abgerundet auf 2,5 kg. Danach änderst du sie hier oder nach dem Workout.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
   off: 'Diese Übung hat keine Arbeitsgewichte. Einschalten unter „Bearbeiten“.',
+} as const;
+
+export const GEAR_LABEL: Record<GearType, string> = {
+  ...EQUIPMENT_LABEL,
+  loadingPin: 'Loading Pin',
+  vest: 'Weste',
+  dipBelt: 'Dip-Gürtel',
+  backpack: 'Rucksack',
+  band: 'Widerstandsband',
+  custom: 'Eigenes Gerät',
+};
+
+export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
+  none: 'Ohne',
+  fixed: 'Fest',
+  plates: 'Scheiben',
+  stack: 'Stapel',
+  bands: 'Bänder',
+};
+
+export const gearName = (g: Gear): string => g.name ?? GEAR_LABEL[g.type];
+
+/** „12 · 16 ×2 · 24 kg“ (Anzahl nur, wenn mehr als eins). */
+export function weightsText(list: readonly WeightCount[]): string {
+  if (!list.length) return '';
+  return `${list.map((w) => (w.count > 1 ? `${num(w.kg)} ×${w.count}` : num(w.kg))).join(' · ')} kg`;
+}
+
+/** Kurzbeschreibung in der Geräteliste eines Ortes, z. B. „Fest · 12 · 16 ×2 kg“ (Entwurf O-Ort). */
+export function gearSummary(g: Gear): string {
+  const l = g.load;
+  const parts: string[] = [];
+  if (l.kind === 'none') parts.push(g.count > 1 ? `${g.count} Stück` : GEAR.present);
+  else parts.push(LOAD_KIND_LABEL[l.kind]);
+  if (g.portable) parts.push(GEAR.portable.toLowerCase());
+  if (l.kind === 'fixed' || l.kind === 'bands') parts.push(weightsText(l.items) || GEAR.noWeights);
+  if (l.kind === 'plates' || l.kind === 'stack')
+    parts.push(`${kg(l.base)} + ${l.own ? (l.kind === 'plates' ? GEAR.ownPlates : GEAR.ownInserts) : GEAR.locationPlates}`);
+  if (g.bodyweight) parts.push(`${g.bodyweight.direction === 'assists' ? '−' : '+'}\u00a0${GEAR.bodyweight}`);
+  return parts.join(' · ');
+}
+
+export function locationSummary(loc: Location): string {
+  const n = loc.gear.length;
+  if (!n) return GEAR.noGear;
+  const names = loc.gear.slice(0, 3).map(gearName).join(', ');
+  return `${n} ${n === 1 ? 'Gerät' : 'Geräte'} · ${names}${n > 3 ? ' …' : ''}`;
+}
+
+/** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+}
+
+export const PROFILE = {
+  training: 'Training',
+  bodyweight: 'Körpergewicht',
+  bodyweightNone: 'nicht eingetragen',
+  bodyweightHint: 'kg, mit Datum von heute; die App rechnet mit dem neuesten Wert',
+  places: 'Orte und Ausstattung',
+  placesCount: (n: number) => (n === 1 ? '1 Ort' : `${n} Orte`),
+  history: 'Verlauf',
+  later: 'Wochenziele, Timer-Standards, Klänge, Darstellung und Sync kommen in den nächsten Schritten.',
+} as const;
+
+export const PLACES = {
+  title: 'Orte',
+  sub: 'Ausstattung je Trainingsort',
+  active: 'aktiv',
+  empty: 'Noch kein Ort. Lege zuerst den Ort an, an dem du meistens trainierst.',
+  hint: 'Der aktive Ort bestimmt, welche Übungen passen und auf welche Gewichte gerundet wird.',
+  create: 'Ort anlegen',
+  name: 'Name des Ortes',
+  namePlaceholder: 'z. B. Home Gym',
+  nameInvalid: 'Bitte einen Namen eingeben (höchstens 40 Zeichen).',
+  rename: 'Umbenennen',
+  copy: 'Kopieren',
+  copyOf: (name: string) => `${name} (Kopie)`.slice(0, 40),
+  makeActive: 'Als aktiven Ort setzen',
+  activeSub: 'aktiver Ort',
+  remove: 'Ort löschen',
+  removeAsk: (name: string) => `„${name}“ mit allen Geräten löschen? Gespeicherte Workouts behalten ihre Lasten.`,
+  notFound: 'Diesen Ort gibt es nicht mehr.',
+  toList: 'Zu den Orten',
+  withWeights: 'Mit Gewichten',
+  withoutWeights: 'Ohne Gewicht',
+  plates: 'Scheiben des Ortes',
+  platesHint: 'Anzahl = Stück insgesamt. Langhantel, Loading Pin und Gürtel nutzen sie gemeinsam.',
+  addGear: 'Gerät',
+  addGearTitle: 'Gerät hinzufügen',
+  ownName: 'Name des Geräts',
+} as const;
+
+export const GEAR = {
+  present: 'vorhanden',
+  portable: 'Tragbar',
+  portableHint: 'zu Übung, Modul oder ganzem Workout dazunehmen',
+  noWeights: 'noch keine Gewichte',
+  noGear: 'noch keine Geräte',
+  locationPlates: 'Scheiben des Ortes',
+  ownPlates: 'eigene Scheiben',
+  ownInserts: 'eigene Einsätze',
+  bodyweight: 'Körpergewicht',
+  builtin: 'eingebautes Gerät',
+  own: 'eigenes Gerät',
+  kind: 'Gewichtsart',
+  withWeights: 'Mit Gewichten',
+  weights: 'Gewichte',
+  bands: 'Bänder',
+  inserts: 'Einsätze',
+  count: 'Anzahl',
+  pieces: 'Anzahl Geräte',
+  addWeight: 'Gewicht',
+  addTitle: 'Gewichte hinzufügen',
+  addLabel: 'Gewichte in kg',
+  addHint: 'z. B. „12 16 24“ oder „8-32/4“ für 8 bis 32 in 4er-Schritten',
+  addInvalid: 'Nicht lesbar. Beispiele: „12 16 24“, „22,5“, „5-25/2,5“.',
+  addCount: 'Anzahl je Gewicht',
+  less: (w: string) => `${w} weniger`,
+  more: (w: string) => `${w} mehr`,
+  base: { plates: 'Stange', stack: 'Grundgewicht' },
+  baseHint: 'zählt zur Last',
+  source: 'Scheiben',
+  sourceLocation: 'aus dem Ort',
+  sourceOwn: 'eigene',
+  possible: 'Was geht',
+  lightest: 'Leichteste Last',
+  step: 'Kleinster Schritt',
+  heaviest: 'Schwerste Last',
+  nothingYet: 'Noch keine Last möglich: Gewichte oder Scheiben eintragen.',
+  calc: 'Rechnen',
+  rounding: 'Rundung',
+  roundingDown: 'Abrunden',
+  roundingNearest: 'Nächstes',
+  withBody: 'Körpergewicht einrechnen',
+  withBodyOff: 'aus: nur das Gewicht des Geräts zählt',
+  withBodyOn: 'Gesamtlast = Anteil × Körpergewicht ± Gerät',
+  share: 'Anteil',
+  direction: 'Richtung',
+  adds: 'addiert',
+  assists: 'unterstützt',
+  preview: (body: string) => `Bei ${body} Körpergewicht`,
+  previewNoBody: 'Für die Vorschau Körpergewicht im Profil eintragen.',
+  name: 'Name',
+  remove: 'Gerät entfernen',
+  removeAsk: (name: string) => `„${name}“ von diesem Ort entfernen?`,
+  notFound: 'Dieses Gerät gibt es an diesem Ort nicht mehr.',
+  done: 'Fertig',
+  atPlace: 'Am Ort',
+  missing: (place: string) => `Am aktiven Ort „${place}“ fehlt dieses Gerät.`,
+  noActive: 'Lege im Profil einen Ort an, dann zeigt die App hier, welche Gewichte es gibt.',
+  rounded: (v: string) => `am Ort ${v}`,
 } as const;

@@ -1,0 +1,48 @@
+<script lang="ts" generics="T extends string">
+// Umschalter mit 2–5 Optionen (Entwurf O-Geraet „Gewichtsart“, „Rundung“). Gewählt = helle Fläche + fett, nicht nur Farbe.
+interface Props {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onchange: (v: T) => void;
+}
+let { label, options, value, onchange }: Props = $props();
+</script>
+
+<div class="seg" role="radiogroup" aria-label={label}>
+  {#each options as o (o.value)}
+    <button role="radio" aria-checked={o.value === value} onclick={() => o.value !== value && onchange(o.value)}>{o.label}</button>
+  {/each}
+</div>
+
+<style>
+  .seg {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--chip);
+  }
+  button {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink2);
+    white-space: nowrap;
+    position: relative;
+  }
+  button::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  button[aria-checked="true"] {
+    background: var(--surf);
+    color: var(--ink);
+    font-weight: 800;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+</style>

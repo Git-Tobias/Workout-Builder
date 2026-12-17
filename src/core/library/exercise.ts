@@ -1,5 +1,6 @@
 // Übungs-Steckbrief (Doku 12, E-047, E-048). Meilenstein 2.1: nur die Pflichtfelder aus dem MVP (Doku 17).
 import * as z from 'zod/mini';
+import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import type { Measure, SideFlow } from '../timer/model';
 
@@ -96,7 +97,4 @@ export function patternsOf(e: Exercise): Pattern[] {
 }
 
 /** Liest unbekannte Daten als Übung; Ungültiges wird gemeldet statt still übernommen. */
-export function parseExercise(x: unknown): { ok: true; value: Exercise } | { ok: false; error: string } {
-  const r = ExerciseSchema.safeParse(x);
-  return r.success ? { ok: true, value: r.data } : { ok: false, error: z.prettifyError(r.error) };
-}
+export const parseExercise = (x: unknown): Parsed<Exercise> => parseWith(ExerciseSchema, x);
