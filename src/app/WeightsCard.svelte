@@ -4,33 +4,32 @@ import type { Exercise } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoFor } from '../core/rules/tempo';
-import { EX, kg, num, RANGE_LABEL, rangeReps, TEMPO_UNIT, W } from '../i18n/de';
+import { EX, GEAR, kg, num, RANGE_LABEL, rangeReps, TEMPO_UNIT, W } from '../i18n/de';
 import { library } from './library.svelte';
-import Sheet from './ui/Sheet.svelte';
+import InputSheet from './ui/InputSheet.svelte';
 import Stepper from './ui/Stepper.svelte';
 
 // Arbeitsgewichte direkt im Steckbrief einstellen (E-075), mit 1RM und einmaligen Startwerten (E-073).
 interface Props {
   exercise: Exercise;
+  /** Rundet auf ein am aktiven Ort vorhandenes Gewicht (M2.3b); fehlt ohne Ort oder Gerät. */
+  round?: ((kg: number) => number | undefined) | undefined;
 }
-let { exercise: e }: Props = $props();
+let { exercise: e, round }: Props = $props();
 
 type Editing = { kind: 'range'; range: Range; text: string; tempo: number } | { kind: 'oneRm'; text: string };
 let editing = $state<Editing | undefined>();
-let invalid = $state(false);
 let error = $state('');
 
 const unit = $derived(TEMPO_UNIT[e.measures[0] ?? 'reps']);
 const proposal = $derived(e.oneRm && !e.weights ? startWeights(e.oneRm.kg) : undefined);
 
 function open(range: Range) {
-  invalid = false;
   const w = e.weights?.[range];
   editing = { kind: 'range', range, text: w === undefined ? '' : num(w), tempo: tempoFor(e.tempo, e.tempoByRange, range) };
 }
 
 function openOneRm() {
-  invalid = false;
   editing = { kind: 'oneRm', text: e.oneRm ? num(e.oneRm.kg) : '' };
 }
 
@@ -51,13 +50,11 @@ function readKg(text: string): number | null | undefined {
   return v !== undefined && v > 0 && v <= 500 ? v : undefined;
 }
 
-async function apply() {
-  if (!editing) return;
-  const v = readKg(editing.text);
-  if (v === undefined) {
-    invalid = true;
-    return;
-  }
+const check = (t: string) => (readKg(t) === undefined ? { ok: false as const, error: W.invalid } : { ok: true as const });
+
+async function apply(text: string) {
+  const v = readKg(text);
+  if (!editing || v === undefined) return;
   if (editing.kind === 'oneRm') {
     const { oneRm: _, ...rest } = e;
     // Das Datum ändert sich nur mit dem Wert; bloßes Bestätigen lässt es stehen.
@@ -93,9 +90,12 @@ async function takeProposal() {
   </div>
   {#each RANGES as r (r)}
     {@const w = e.weights?.[r]}
+    {@const atPlace = w === undefined ? undefined : round?.(w)}
     <button class="row" onclick={() => open(r)} aria-label="{RANGE_LABEL[r]} {w === undefined ? W.empty : kg(w)}">
       <span class="name"><b>{RANGE_LABEL[r]}</b><small>{rangeReps(r)}</small></span>
-      <span class="kg">{w === undefined ? W.empty : kg(w)}</span>
+      <span class="kg"
+        >{w === undefined ? W.empty : kg(w)}{#if atPlace !== undefined && atPlace !== w}<small>{GEAR.rounded(kg(atPlace))}</small>{/if}</span
+      >
       <span class="tempo">{num(tempoFor(e.tempo, e.tempoByRange, r))}<small>{W.perTen}</small></span>
     </button>
   {/each}
@@ -116,21 +116,16 @@ async function takeProposal() {
 </section>
 
 {#if editing}
-  <Sheet title={editing.kind === 'oneRm' ? W.oneRm : `${RANGE_LABEL[editing.range]} · ${rangeReps(editing.range)}`} onclose={() => (editing = undefined)}>
-    <label class="field">
-      <span>{editing.kind === 'oneRm' ? W.oneRm : W.weight} <small>{editing.kind === 'oneRm' ? W.oneRmHint : W.weightHint}</small></span>
-      <input
-        inputmode="decimal"
-        autocomplete="off"
-        value={editing.text}
-        oninput={(ev) => {
-          if (editing) editing = { ...editing, text: ev.currentTarget.value };
-          invalid = false;
-        }}
-        aria-invalid={invalid}
-      />
-    </label>
-    {#if invalid}<p class="error" role="alert">{W.invalid}</p>{/if}
+  <InputSheet
+    title={editing.kind === 'oneRm' ? W.oneRm : `${RANGE_LABEL[editing.range]} · ${rangeReps(editing.range)}`}
+    label={editing.kind === 'oneRm' ? W.oneRm : W.weight}
+    hint={editing.kind === 'oneRm' ? W.oneRmHint : W.weightHint}
+    value={editing.text}
+    numeric
+    read={check}
+    onsave={apply}
+    onclose={() => (editing = undefined)}
+  >
     {#if editing.kind === 'range'}
       <Stepper
         label={W.tempo}
@@ -144,11 +139,7 @@ async function takeProposal() {
         }}
       />
     {/if}
-    <div class="pair">
-      <button class="pill outline" onclick={() => (editing = undefined)}>{W.cancel}</button>
-      <button class="pill solid" onclick={apply}>{W.apply}</button>
-    </div>
-  </Sheet>
+  </InputSheet>
 {/if}
 
 <style>
@@ -177,6 +168,7 @@ async function takeProposal() {
     align-items: center;
     gap: 12px;
     min-height: 56px;
+    padding: 0;
     border-bottom: 1px solid var(--line);
     text-align: left;
   }
@@ -198,6 +190,9 @@ async function takeProposal() {
     font-weight: 500;
   }
   .kg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 16px;
     font-weight: 750;
   }
@@ -219,38 +214,6 @@ async function takeProposal() {
   .proposal p {
     margin: 0;
     font-size: 14px;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  input {
-    font: inherit;
-    font-size: 22px;
-    font-weight: 750;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: 14px;
-    min-height: 56px;
-    padding: 8px 14px;
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
-  }
-  input[aria-invalid="true"] {
-    border-color: var(--err);
-  }
-  .pair {
-    display: flex;
-    gap: 10px;
-  }
-  .pair .pill {
-    flex: 1;
   }
   .error {
     margin: 0;

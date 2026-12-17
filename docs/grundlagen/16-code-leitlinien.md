@@ -207,7 +207,9 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
 | Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
 | Muster (Haupt/Neben) | `Pattern` (`primary`/`secondary`) |
-| Ort · Gerät | `Location` · `Equipment` |
+| Ort · Geräteart (der Übung) · Gerät am Ort | `Location` · `Equipment` · `Gear` |
+| Gewichtsart Fest/Scheiben/Stapel/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
+| Körpergewicht | `Bodyweight` |
 | Filterprofil | `FilterProfile` |
 | Wertung | `Scoring` |
 | Bewertung | `Rating` |

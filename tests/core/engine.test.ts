@@ -528,6 +528,8 @@ describe('Einseitige Übungen und Double (E-127)', () => {
   it('schreibt Double als 2 × kg', () => {
     expect(kgLabel({ kg: 16, count: 2 })).toBe('2 × 16 kg');
     expect(kgLabel({ kg: 10, kind: 'assist' })).toBe('−10 kg');
+    // B-019: Dezimalzahlen deutsch, nie „22.5 kg“.
+    expect(kgLabel({ kg: 22.5 })).toBe('22,5 kg');
   });
 });
 

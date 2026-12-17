@@ -1,0 +1,108 @@
+<script lang="ts">
+import { todayIso } from '../adapters/clock';
+import { parseDecimal } from '../core/rules/nuzzo';
+import { EX, kg, NAV, num, PROFILE, shortDate, W } from '../i18n/de';
+import { equipment } from './equipment.svelte';
+import { router } from './router.svelte';
+import InputSheet from './ui/InputSheet.svelte';
+import LinkRow from './ui/LinkRow.svelte';
+
+// Profil (E-098, Entwurf O-Koerpergewicht): Körpergewicht mit Datum und Orte. Weitere Einstellungen folgen.
+let editing = $state(false);
+let error = $state('');
+
+const bw = $derived(equipment.bodyweight);
+const history = $derived([...equipment.data.bodyweights].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5));
+
+const read = (t: string) => {
+  const v = parseDecimal(t);
+  return v !== undefined && v >= 20 && v <= 400 ? { ok: true as const } : { ok: false as const, error: W.invalid };
+};
+
+async function save(t: string) {
+  error = '';
+  try {
+    await equipment.saveBodyweight({ date: todayIso(), kg: parseDecimal(t) as number });
+    editing = false;
+  } catch (e) {
+    error = `${EX.saveError} ${String(e)}`;
+  }
+}
+</script>
+
+<main class="page">
+  <h1 class="page-title">{NAV.profile}</h1>
+  <section class="card">
+    <h2>{PROFILE.training}</h2>
+    <LinkRow
+      title={PROFILE.bodyweight}
+      value={bw ? `${kg(bw.kg)} · ${shortDate(bw.date)}` : PROFILE.bodyweightNone}
+      onclick={() => (editing = true)}
+    />
+    <LinkRow
+      title={PROFILE.places}
+      value={PROFILE.placesCount(equipment.data.locations.length)}
+      onclick={() => router.go({ tab: 'profil', view: 'orte' })}
+    />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </section>
+  <p class="later">{PROFILE.later}</p>
+</main>
+
+{#if editing}
+  <InputSheet
+    title={PROFILE.bodyweight}
+    label={PROFILE.bodyweight}
+    hint={PROFILE.bodyweightHint}
+    value={bw ? num(bw.kg) : ''}
+    numeric
+    {read}
+    onsave={save}
+    onclose={() => (editing = false)}
+  >
+    {#if history.length}
+      <ul aria-label={PROFILE.history}>
+        {#each history as h (h.date)}<li><span>{shortDate(h.date)}</span><b>{kg(h.kg)}</b></li>{/each}
+      </ul>
+    {/if}
+  </InputSheet>
+{/if}
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+  }
+  h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 750;
+  }
+  .later {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    min-height: 40px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  li b {
+    color: var(--ink);
+  }
+  .error {
+    margin: 8px 0 0;
+    color: var(--err);
+    font-size: 14px;
+  }
+</style>

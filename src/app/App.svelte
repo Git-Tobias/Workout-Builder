@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
 import { now } from '../adapters/clock';
+import { WorkoutDb } from '../adapters/db';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
 import { splitSides, withHoldPrep } from '../core/timer/dose';
@@ -11,8 +12,13 @@ import { NAV, SOON } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
+import { equipment } from './equipment.svelte';
+import GearPage from './GearPage.svelte';
 import LibraryPage from './LibraryPage.svelte';
 import { library } from './library.svelte';
+import PlacePage from './PlacePage.svelte';
+import PlacesPage from './PlacesPage.svelte';
+import ProfilePage from './ProfilePage.svelte';
 import { router } from './router.svelte';
 import SoonPage from './SoonPage.svelte';
 import StartPage from './StartPage.svelte';
@@ -21,7 +27,10 @@ import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
 
-library.init();
+// Eine Datenbank für Bibliothek und Ausstattung.
+const db = new WorkoutDb();
+library.init(db);
+equipment.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
@@ -86,8 +95,14 @@ onDestroy(() => ctl?.destroy());
     <StartPage {workouts} {resumable} onstart={start} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender'}
     <SoonPage title={NAV.calendar} text={SOON.calendar} />
+  {:else if route.tab === 'profil' && route.view === 'orte'}
+    <PlacesPage />
+  {:else if route.tab === 'profil' && route.view === 'ort'}
+    {#key route.id}<PlacePage id={route.id} />{/key}
+  {:else if route.tab === 'profil' && route.view === 'geraet'}
+    {#key route.gear}<GearPage locId={route.id} gearId={route.gear} />{/key}
   {:else}
-    <SoonPage title={NAV.profile} text={SOON.profile} />
+    <ProfilePage />
   {/if}
   <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. -->
   {#if !(route.tab === 'bibliothek' && route.view === 'bearbeiten')}<BottomNav />{/if}

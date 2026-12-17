@@ -1,12 +1,12 @@
 <script lang="ts">
 import { NAV } from '../i18n/de';
-import { router, type Tab } from './router.svelte';
+import { router, type Tab, tabHome } from './router.svelte';
 
 // Navigation E-098: Heute · Bibliothek · Start (erhöht, Mitte) · Kalender · Profil.
 const tab = $derived(router.route.tab);
 
 function go(t: Tab) {
-  router.go(t === 'bibliothek' ? { tab: t, view: 'uebungen' } : { tab: t });
+  router.go(tabHome(t));
 }
 </script>
 
