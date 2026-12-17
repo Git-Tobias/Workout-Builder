@@ -16,7 +16,7 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
 
 **Buy-in und Buy-out [E-040]:** Buy-in und Buy-out sind **eigene Segmente vor und nach** dem Hauptteil und werden vollständig durchlaufen. Beispiel aus Tobis Workouts: Buy-in (Tabata Airbike, eigener 20/10-Timer) → AMRAP 20 min (nur die Runden) → Buy-out (20 cal Airbike, For Time). Die AMRAP-Uhr startet erst nach dem Buy-in und gilt nur für die Runden.
-- **Anzeige:** groß die Uhr des laufenden Segments (Tabata-Takt, AMRAP-Restzeit, Buy-out-Zeit), klein die **Gesamtzeit** des Workouts, die durchläuft [Annahme].
+- **Anzeige:** groß die Uhr des laufenden Segments (Tabata-Takt, AMRAP-Restzeit, Buy-out-Zeit), klein oben rechts die **Gesamtzeit** des Workouts („Gesamt noch 3:50“, bei For Time hochlaufend „Gesamt 12:05“). Sie steht immer dann da, wenn die große Uhr nur einen Abschnitt zeigt: bei mehreren Modulen und bei Intervallen oder EMOM auch mit nur einem Modul. Bei einem einzelnen AMRAP oder For Time ist die große Uhr schon die Gesamtzeit [E-124, E-129].
 - **Übergänge:** Zwischen Buy-in und AMRAP sowie zwischen AMRAP und Buy-out geht es direkt weiter; optional ein kurzer Übergangs-Countdown (z. B. 10 s) [Annahme].
 - **Einschub „alle X Minuten“ [E-042]:** Zusätzlich zum Hauptteil kann ein Einschub laufen: alle X Minuten (einstellbar, Vorschläge 2 · 3 · 4 · 5 min) eine feste Übung mit festen Wdh, z. B. „AMRAP 20, alle 4 min 10 Burpees“. Einstellungen und Standards [Annahme]:
   - **Start:** bei 0:00 oder erst nach dem ersten Intervall (Standard: nach dem ersten Intervall, also bei 4:00).
@@ -142,7 +142,7 @@ Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist
 - **Die Liste scrollt**, wenn sie nicht ganz passt; Uhr und Tasten bleiben stehen. Die Zeile im Fokus rückt nach oben, damit sichtbar bleibt, was als Nächstes kommt.
 - **Antippen wählt die Übung** (nicht nur „die nächste“). In Modulen nur mit Zeit-Übungen springt die Abfolge zur angetippten Übung, die Uhr des Fensters läuft weiter. Die laufende Zeile ist gesperrt, damit ein versehentliches Streifen die Haltezeit nicht neu startet.
 - **Runde von selbst abgeschlossen:** Ein Tipp auf „Runde fertig“ in den 3 Sekunden danach zählt nicht, sonst würde ein Tipp aus Gewohnheit eine ganze Runde überspringen (von Claude festgelegt).
-- **Timer ohne Übungen** zeigen alle Schritte des Moduls (Work, Rest, Runden). Antippen springt zu diesem Schritt, „Zum Anfang“ oben in der Karte springt zum ersten. Springen geht nur innerhalb des laufenden Moduls; zu anderen Modulen führt weiter „Modul beenden“.
+- **Timer ohne Übungen** zeigen alle Schritte des Moduls (Work, Rest, Runden). Antippen springt zu diesem Schritt, auch zurück zum ersten (eine eigene Taste „Zum Anfang“ gibt es nicht, E-130). Springen geht nur innerhalb des laufenden Moduls; zu anderen Modulen führt weiter „Modul beenden“.
 
 ## Interaktion
 
@@ -154,6 +154,8 @@ Das ersetzt für diese Fälle die Regel aus E-055: Ein automatischer Wechsel ist
 | **Übersicht ansehen** | Wischen oder Taste „Übersicht“ | Taste oder Seitenleiste (am großen Bildschirm dauerhaft sichtbar) | ganzes Workout mit allen Teilen, Übungen, Wdh, Lasten und Reihenfolge; aktuelle Stelle markiert; Uhr läuft weiter |
 | **Runde zählen** | großer Tipp-Bereich | Klick oder Taste (z. B. „R“ oder Eingabe) | **freiwillig**; zählt bei AMRAP die Runden hoch und liefert Splits; Rückgängig möglich |
 | **Finish** | Taste „Finish“ (mit kurzer Bestätigung) | Taste oder Klick | beendet regulär oder **vorzeitig**; bei vorzeitigem Ende wird das vermerkt |
+| **Weiter** (in Pause, Vorlauf, Übergang) | große Taste unten | Leertaste | überspringt **nur diesen Abschnitt**, nie das Modul oder das Workout [E-131]; nach der letzten Pause heißt die Taste „Fertig“ und führt regulär zum Ergebnis |
+| **Modul beenden** | Menü „…“ | Menü „…“ | nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ [E-131] |
 
 - **Nach dem Finish:** Runden + Wdh (bzw. Zeit) sind aus den Tipps vorausgefüllt und lassen sich **immer nachtragen oder korrigieren**, auch wenn im Workout gar nicht gezählt wurde [E-043, E-040].
 - **Großer Tipp-Bereich** (halber Bildschirm) für „Runde/Übung erledigt“ – liefert Splits.

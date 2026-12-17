@@ -125,7 +125,7 @@ Der Editor zeigt immer: **erfüllte Muster** (gegen die Wochenziele, E-083), **W
 
 ### Nur Timer, ohne Übungen [E-124]
 
-Ein Workout darf Module ohne Übungen haben, z. B. „Tabata 8 × 20/10“ oder „EMOM 10“. Der Timer zeigt dann statt der Übungen alle Schritte des Moduls mit Dauer (Vorbereitung 0:10 · Work 1 0:20 · Rest 0:10 …); antippen springt zu einem Schritt, „Zum Anfang“ zurück zum ersten (E-127). In der Bibliothek lassen sich solche Timer genauso speichern, filtern („Nur Timer“) und starten.
+Ein Workout darf Module ohne Übungen haben, z. B. „Tabata 8 × 20/10“ oder „EMOM 10“. Der Timer zeigt dann statt der Übungen alle Schritte des Moduls mit Dauer (Vorbereitung 0:10 · Work 1 0:20 · Rest 0:10 …); antippen springt zu einem Schritt, auch zurück zum ersten (E-127, E-130). In der Bibliothek lassen sich solche Timer genauso speichern, filtern („Nur Timer“) und starten.
 
 ### Dieselbe Übung mehrfach [E-102]
 

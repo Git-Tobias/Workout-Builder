@@ -47,6 +47,9 @@ const holdLeft = $derived.by(() => {
   return `${sec(h.prepMs + h.durationMs - h.elapsedMs)} s`;
 });
 const canUndo = $derived(v.undoRef !== undefined);
+const isLastSegment = $derived(v.segmentIndex === ctl.plan.length - 1);
+// Nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ (E-131).
+const canEndModule = $derived((seg?.kind === 'work' || seg?.kind === 'rest') && seg.moduleIndex < ctl.workout.modules.length - 1);
 // Nach der letzten Intervall-Pause folgt keine Runde mehr.
 const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
@@ -56,9 +59,12 @@ const showRound = $derived(
 
 const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
-// Gesamtzeit bei mehreren Modulen (E-124): läuft herunter, wenn alles feste Dauern hat, sonst hoch.
-// Restzeit = Rest des Abschnitts + alle folgenden Abschnitte; stimmt so auch nach Überspringen.
-const multiModule = $derived(ctl.workout.modules.length >= 2);
+// Gesamtzeit (E-124, E-129): immer dann, wenn die große Uhr nur einen Abschnitt zeigt, also bei mehreren
+// Modulen oder mehreren festen Abschnitten (Intervalle, EMOM). Ein einzelnes AMRAP oder For Time zeigt sie schon groß.
+// Läuft herunter, wenn alles feste Dauern hat, sonst hoch. Restzeit = Rest des Abschnitts + alle folgenden.
+const showTotal = $derived(
+  ctl.workout.modules.length >= 2 || ctl.plan.filter((s) => s.kind !== 'prep' && s.durationMs !== undefined).length >= 2,
+);
 const fixedTotal = $derived(plannedTotalMs(ctl.plan) !== undefined);
 const afterMs = $derived.by(() => {
   const sums = new Array<number>(ctl.plan.length + 1).fill(0);
@@ -66,7 +72,7 @@ const afterMs = $derived.by(() => {
   return sums;
 });
 const totalTime = $derived.by(() => {
-  if (!multiModule) return '';
+  if (!showTotal) return '';
   if (!fixedTotal) return `${T.total} ${formatClock(v.activeMs, false)}`;
   const left = (v.segmentRemainingMs ?? 0) + (afterMs[v.segmentIndex + 1] ?? 0);
   return `${T.totalLeft} ${formatClock(left, true)}`;
@@ -105,7 +111,7 @@ const rows = $derived.by(() => {
   return module.entries.map((entry, i) => row(entry, i, isWork && phase === 'work' && i === focusIndex));
 });
 
-// Timer ohne Übungen (E-124): alle Schritte des Moduls; antippen springt dorthin, auch zum Anfang (E-127).
+// Timer ohne Übungen (E-124): alle Schritte des Moduls; antippen springt dorthin (E-127, E-130).
 const steps = $derived.by(() => {
   if (!module || !seg || module.entries.length > 0) return [];
   const inModule = seg.kind === 'work' || seg.kind === 'rest';
@@ -116,11 +122,6 @@ const steps = $derived.by(() => {
     const time = s.durationMs === undefined ? T.self : formatClock(s.durationMs, false);
     return [{ index: i, label: stepLabel(s, m), time, now: i === v.segmentIndex, jumpable }];
   });
-});
-// „Zum Anfang“ nur, wenn man schon über den ersten Schritt hinaus ist.
-const restartAt = $derived.by(() => {
-  const first = steps.find((s) => s.jumpable)?.index;
-  return first !== undefined && v.segmentIndex > first ? first : undefined;
 });
 const stepProgress = $derived(
   seg?.durationMs !== undefined && v.segmentRemainingMs !== undefined ? 1 - v.segmentRemainingMs / seg.durationMs : undefined,
@@ -162,7 +163,8 @@ const statusLine = $derived.by(() => {
 
 const main = $derived.by((): { label: string; run: () => void; disabled?: boolean } => {
   if (paused) return { label: T.continue, run: () => ctl.act('resume') };
-  if (seg?.kind !== 'work') return { label: T.continue, run: () => ctl.act('skip') };
+  // Vorlauf, Pause, Übergang überspringen; nie das ganze Modul (E-131). Nach der letzten Pause kommt das Ergebnis.
+  if (seg?.kind !== 'work') return { label: isLastSegment ? T.complete : T.continue, run: () => ctl.act('next') };
   if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };
   if (kind === 'forTime') {
     const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
@@ -246,30 +248,17 @@ function onkey(e: KeyboardEvent) {
     </section>
 
     {#if steps.length}
-      <div class="card">
-        <div class="cardhead">
-          <span>{T.steps}</span>
-          {#if restartAt !== undefined}
-            {@const first = restartAt}
-            <button class="restart" onclick={() => ctl.jumpTo(first)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-                ><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
-              >{T.toStart}
+      <ol class="round card" aria-label={T.steps} bind:this={list}>
+        {#each steps as s (s.index)}
+          <li class:focus={s.now}>
+            {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
+            <button class="rowbtn" onclick={() => ctl.jumpTo(s.index)} disabled={!s.jumpable || s.now}>
+              <span class="dose">{s.time}</span>
+              <span class="name">{s.label}</span>
             </button>
-          {/if}
-        </div>
-        <ol class="round" aria-label={T.steps} bind:this={list}>
-          {#each steps as s (s.index)}
-            <li class:focus={s.now}>
-              {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
-              <button class="rowbtn" onclick={() => ctl.jumpTo(s.index)} disabled={!s.jumpable || s.now}>
-                <span class="dose">{s.time}</span>
-                <span class="name">{s.label}</span>
-              </button>
-            </li>
-          {/each}
-        </ol>
-      </div>
+          </li>
+        {/each}
+      </ol>
     {:else if rows.length}
       <ol class="round card" aria-label="Übungen dieser Runde" bind:this={list}>
         {#each rows as r (r.entry.id)}
@@ -318,7 +307,9 @@ function onkey(e: KeyboardEvent) {
     {#if menuOpen}
       <div class="scrim" role="presentation" onclick={() => (menuOpen = false)}></div>
       <div class="sheet" role="dialog" aria-modal="true" aria-label={T.more}>
-        <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
+        {#if canEndModule}
+          <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
+        {/if}
         <button class="pill outline" onclick={() => { ctl.act('finish'); menuOpen = false; }}>{T.finish}</button>
         <button class="pill" onclick={() => (menuOpen = false)}>{T.close}</button>
       </div>
@@ -463,31 +454,6 @@ function onkey(e: KeyboardEvent) {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-  .card > .round {
-    padding-top: 0;
-  }
-  .cardhead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    padding: 0 6px 0 16px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--t-card-fg2);
-  }
-  .restart {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 2px solid var(--line);
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--t-card-fg);
   }
   .round li {
     position: relative;

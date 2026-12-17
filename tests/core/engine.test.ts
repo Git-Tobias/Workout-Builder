@@ -580,3 +580,27 @@ describe('Befunde aus dem Review (E-127)', () => {
     expect(cuesBetween(r(9_950, [start]), r(10_000, tapped))).toEqual(['holdTick']);
   });
 });
+
+describe('Weiter in Pause, Vorlauf und Übergang (E-131)', () => {
+  const tabata = sample('timer-tabata');
+  const next = (ms: number): TimerEvent => ({ type: 'next', at: at(ms) });
+  it('überspringt nur die Pause, das Workout läuft weiter', () => {
+    const v = run(tabata, [start, next(22 * S)], at(23 * S));
+    expect(v.status).toBe('running');
+    expect(v.segment).toMatchObject({ kind: 'work', round: 2 });
+    expect(v.results).toHaveLength(0);
+  });
+  it('überspringt den Vorlauf', () => {
+    const v = run(tabata, [start, next(2 * S)], at(3 * S), 10 * S);
+    expect(v.segment).toMatchObject({ kind: 'work', round: 1 });
+  });
+  it('lässt die Arbeit unberührt', () => {
+    expect(run(tabata, [start, next(5 * S)], at(6 * S)).segment).toMatchObject({ kind: 'work', round: 1 });
+  });
+  it('beendet nach der letzten Pause das Workout regulär, nicht als übersprungen', () => {
+    const w = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 2, skipLastRest: false }, []);
+    const v = run(w, [start, next(52 * S)], at(53 * S));
+    expect(v.status).toBe('done');
+    expect(v.results[0]).toMatchObject({ skipped: false, endMs: 52 * S });
+  });
+});
