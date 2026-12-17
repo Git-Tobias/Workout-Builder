@@ -117,8 +117,11 @@ const steps = $derived.by(() => {
     return [{ index: i, label: stepLabel(s, m), time, now: i === v.segmentIndex, jumpable }];
   });
 });
-const firstStep = $derived(steps.find((s) => s.jumpable)?.index);
-const canRestart = $derived(firstStep !== undefined && v.segmentIndex > firstStep);
+// „Zum Anfang“ nur, wenn man schon über den ersten Schritt hinaus ist.
+const restartAt = $derived.by(() => {
+  const first = steps.find((s) => s.jumpable)?.index;
+  return first !== undefined && v.segmentIndex > first ? first : undefined;
+});
 const stepProgress = $derived(
   seg?.durationMs !== undefined && v.segmentRemainingMs !== undefined ? 1 - v.segmentRemainingMs / seg.durationMs : undefined,
 );
@@ -246,8 +249,8 @@ function onkey(e: KeyboardEvent) {
       <div class="card">
         <div class="cardhead">
           <span>{T.steps}</span>
-          {#if canRestart && firstStep !== undefined}
-            {@const first = firstStep}
+          {#if restartAt !== undefined}
+            {@const first = restartAt}
             <button class="restart" onclick={() => ctl.jumpTo(first)}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
                 ><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
