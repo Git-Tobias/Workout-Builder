@@ -150,6 +150,8 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
+**Umgesetzt in M2.3a [E-135]:** Karte „Arbeitsgewichte“ im Steckbrief mit Gewicht und Tempo je Bereich, 1RM mit Datum, einmaliger Startwert-Vorschlag aus dem 1RM (5/10/15/22 Wdh mit 2 Wdh Reserve, Nuzzo, abgerundet auf 2,5 kg).
+
 **In der Bibliothek [E-075]:** Jedes der vier Arbeitsgewichte lässt sich je Übung **direkt einstellen**, unabhängig von Startwerten und Steigerungsangeboten.
 
 **Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.

@@ -51,9 +51,24 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Standardwerte zurückholen; „Meine Übungen“ ist eine eigene Auswahl und bleibt (E-058). */
+/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, 1RM, Arbeitsgewichte, eigenes Tempo je Bereich. */
+function personal(e: Exercise): Partial<Exercise> {
+  return {
+    mine: e.mine,
+    ...(e.oneRm ? { oneRm: e.oneRm } : {}),
+    ...(e.weights ? { weights: e.weights } : {}),
+    ...(e.tempoByRange ? { tempoByRange: e.tempoByRange } : {}),
+  };
+}
+
+const withoutPersonal = (e: Exercise) => {
+  const { mine: _m, oneRm: _o, weights: _w, tempoByRange: _t, ...rest } = e;
+  return rest;
+};
+
+/** Standardwerte zurückholen; persönliche Werte (Meine Übungen, 1RM, Arbeitsgewichte) bleiben (E-058, E-075). */
 export function resetToStandard(current: Exercise, standard: Exercise): Exercise {
-  return { ...standard, mine: current.mine };
+  return { ...standard, ...personal(current) };
 }
 
 /** Vergleichbarer Text, unabhängig von der Reihenfolge der Felder. */
@@ -69,10 +84,10 @@ function canonical(x: unknown): string {
   return JSON.stringify(x);
 }
 
-/** Weicht eine Standardübung vom Auslieferungsstand ab? („Meine Übungen“ zählt nicht.) */
+/** Weicht eine Standardübung vom Auslieferungsstand ab? Persönliche Werte zählen nicht. */
 export function isChanged(current: Exercise, standard: Exercise | undefined): boolean {
   if (!standard) return false;
-  return canonical({ ...current, mine: false }) !== canonical({ ...standard, mine: false });
+  return canonical(withoutPersonal(current)) !== canonical(withoutPersonal(standard));
 }
 
 /** Nebenmuster, die noch frei sind (nicht Hauptmuster, nicht schon gewählt). */

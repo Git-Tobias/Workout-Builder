@@ -90,7 +90,8 @@ Jeder Schritt ist ein eigener PR, danach sofort auf Pages zum Testen. Gebaut wir
 |---|---|---|
 | **M2.1 Grundgerüst und Übungsliste** | Navigation Heute · Bibliothek · Start · Kalender · Profil (E-098), Adressen je Seite (Zurück-Taste am Handy), lokale Datenbank (Dexie) mit Prüfung beim Einlesen (Zod), Startbibliothek mit Pflichtfeldern, Liste „Übungen“ mit Suche, Muster-Filter und „Meine Übungen“ | Bibliothek öffnet, sucht und filtert; Daten bleiben nach Neuladen |
 | M2.2 Steckbrief | Steckbrief ansehen und bearbeiten, eigene Übung anlegen, „Meine Übungen“ an- und abwählen | jede Pflichtangabe änderbar, Zurücksetzen auf Standard |
-| M2.3 Gewichte und Ausstattung | 1RM, vier Arbeitsgewichte, Startwerte aus dem 1RM, Tempo; Orte mit Geräten und Gewichten, Körpergewicht im Profil, Runden auf Vorhandenes | Lasten im Editor kommen aus Arbeitsgewicht und Ort |
+| M2.3a Gewichte | 1RM, vier Arbeitsgewichte, Startwerte aus dem 1RM, Tempo je Bereich (E-135) | im Steckbrief einstellbar |
+| M2.3b Ausstattung | Orte mit Geräten und Gewichten, Körpergewicht im Profil, Runden auf Vorhandenes | Lasten im Editor kommen aus Arbeitsgewicht und Ort |
 | M2.4 Editor | Module mit Format, Runden, Schema, Übergang; Einträge mit Dosis, Last, Seite; Bibliothek daneben; Rückgängig, Autosave, Vollständigkeits-Check; Gesamtbilanz; Starten im Timer | ein E3MOM oder AMRAP mit Buy-in am Handy in unter 5 min gebaut und gestartet |
 | M2.5 Workout-Bibliothek, Planen, Wochenziele | Startbestand (Tobis Workouts, KB-Komplexe, Girls, Heroes), speichern, kopieren, Suche und Filter, Verlauf; Tag planen, Kalender Woche/Monat, Heute; Wochenziele von Hand | Kreislauf bis „geplant → gestartet“ geschlossen |
 
