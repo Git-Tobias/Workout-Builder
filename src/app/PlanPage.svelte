@@ -5,7 +5,7 @@ import { dayItems, familiesWith, suggestForWeek, weekPatterns } from '../core/ca
 import type { Workout } from '../core/timer/model';
 import { describeWorkouts } from '../core/workout/find';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, ED, EX, FAMILY_LABEL } from '../i18n/de';
+import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL } from '../i18n/de';
 import { CATALOG } from './catalog';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
@@ -98,7 +98,7 @@ async function remove(id: string) {
       {@const label = CAL.dayHead(d, i, d === today)}
       {@const items = dayItems(d, plans.list, historyLog.list)}
       <li class="card day" class:today={d === today}>
-        <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{Number(d.slice(8))}.</span></span>
+        <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
         <div class="chips">
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
@@ -153,7 +153,7 @@ async function remove(id: string) {
     <div class="movedays">
       {#each days as d, i (d)}
         <button class="pill outline" disabled={d === p.date} aria-label={CAL.moveTo(CAL.dayHead(d, i, d === today))} onclick={() => move(p, d)}>
-          <span class="wd">{CAL.weekday(i)}</span>{Number(d.slice(8))}.
+          <span class="wd">{CAL.weekday(i)}</span>{dayOfMonth(d)}.
         </button>
       {/each}
     </div>

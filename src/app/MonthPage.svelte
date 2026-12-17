@@ -1,7 +1,7 @@
 <script lang="ts">
 import { addDays, weekStart } from '../core/calendar/dates';
 import { familiesWith, monthPatterns, monthWeeks } from '../core/calendar/week';
-import { CAL, FAMILY_LABEL, num } from '../i18n/de';
+import { CAL, dayOfMonth, FAMILY_LABEL, num } from '../i18n/de';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
@@ -67,7 +67,7 @@ const openWeek = (start: string) => router.go({ tab: 'kalender', view: 'woche', 
         >
         {#each w.days as d (d.date)}
           <span class="cell" class:out={!d.inMonth}>
-            <span class="n" class:today={d.date === today}>{Number(d.date.slice(8))}</span>
+            <span class="n" class:today={d.date === today}>{dayOfMonth(d.date)}</span>
             <span class="bar {d.inMonth ? (d.mark ?? '') : ''}"></span>
           </span>
         {/each}
