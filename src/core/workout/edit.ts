@@ -3,6 +3,7 @@ import { loadsOf, roundTo } from '../equipment/loads';
 import { gearFor, type Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
 import { rangeForReps } from '../rules/ranges';
+import { resolveDose } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
 import type { StoredWorkout } from './schema';
 
@@ -119,6 +120,45 @@ export function move<T>(list: readonly T[], index: number, by: -1 | 1): T[] {
   const [x] = out.splice(index, 1);
   out.splice(to, 0, x as T);
   return out;
+}
+
+/** Stelle im Workout: vor dem Eintrag mit diesem Index (gleich Länge = ans Ende). */
+export interface Slot {
+  readonly moduleId: string;
+  readonly index: number;
+}
+
+/** Pausen nehmen keine Übungen an (Doku 15 „Klare Drop-Ziele“). */
+export const acceptsEntries = (m: Module): boolean => m.format.kind !== 'rest';
+
+/** Folgt der Eintrag einem Schema, das es im Ziel nicht gibt, wird daraus die Ø-Menge als feste Dosis. */
+function fitDose(e: Entry, from: Module, to: Module): Entry {
+  if (e.dose.mode !== 'schema' || to.schema?.length) return e;
+  const values = (from.schema ?? []).map((_, r) => resolveDose(e, from, r + 1).value ?? 0);
+  const value = values.length ? Math.max(1, Math.round(values.reduce((a, b) => a + b, 0) / values.length)) : DEFAULT_VALUE[e.measure];
+  return { ...e, dose: { mode: 'fixed', value } };
+}
+
+/** Eintrag an eine Stelle setzen (Einfügen aus der Bibliothek, Ziehen am PC). */
+export function insertEntry(w: StoredWorkout, e: Entry, to: Slot): StoredWorkout {
+  return mapModule(w, to.moduleId, (m) => {
+    if (!acceptsEntries(m)) return m;
+    const i = Math.max(0, Math.min(to.index, m.entries.length));
+    return { ...m, entries: [...m.entries.slice(0, i), e, ...m.entries.slice(i)] };
+  });
+}
+
+/** Eintrag verschieben, auch in ein anderes Modul; die Stelle zählt im Ziel vor dem Herausnehmen. */
+export function moveEntry(w: StoredWorkout, moduleId: string, entryId: string, to: Slot): StoredWorkout {
+  const from = w.modules.find((m) => m.id === moduleId);
+  const target = w.modules.find((m) => m.id === to.moduleId);
+  const index = from?.entries.findIndex((e) => e.id === entryId) ?? -1;
+  const e = from?.entries[index];
+  if (!from || !target || !e || !acceptsEntries(target)) return w;
+  const same = from.id === target.id;
+  if (same && (to.index === index || to.index === index + 1)) return w;
+  const without = mapModule(w, from.id, (m) => ({ ...m, entries: m.entries.filter((x) => x.id !== entryId) }));
+  return insertEntry(without, fitDose(e, from, target), { ...to, index: same && to.index > index ? to.index - 1 : to.index });
 }
 
 // —— Prüfen (Vollständigkeits-Check, Doku 15) ——

@@ -575,6 +575,15 @@ export const ED = {
   balanceOpen: 'Bilanz ansehen',
   balanceHint: 'Wdh je Muster und Arbeitsgewicht-Bereich, geschätzt aus Format und Tempo.',
   balanceEmpty: 'Noch keine Übungen mit Wdh.',
+  library: 'Bibliothek',
+  searchKey: '/ zum Suchen',
+  libHint: (into?: string) =>
+    into
+      ? `Ziehen an eine Stelle; Klick oder Enter fügt in „${into}“ ein.`
+      : 'Ziehen an eine Stelle; Klick fügt ein neues Modul mit der Übung an.',
+  entries: (n: number) => (n === 1 ? '1 Übung' : `${num(n)} Übungen`),
+  briefingStart: 'Briefing und Start',
+  keys: 'Alt+↑/↓ verschiebt · Entf löscht · Strg+Z rückgängig, Strg+Umschalt+Z wiederholt · / sucht',
 } as const;
 
 /** Menge wie am Whiteboard: Wdh ohne Einheit („21-15-9“, „8“), sonst mit („200 m“, „30 s“). */
