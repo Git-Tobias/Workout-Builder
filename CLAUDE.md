@@ -11,3 +11,4 @@
 - **Code-Leitlinien (E-078, E-105):** Es gelten `docs/grundlagen/16-code-leitlinien.md` und Tobis Original `docs/referenzen/code-leitlinien-tobi.md` verbindlich.
 - **PRs selbst mergen (E-008):** Fertige PRs merged Claude selbst und schickt Tobi den Link.
 - **Prüfungen vor dem Merge (E-082):** Vor jedem Merge die drei Prüfstufen aus `docs/grundlagen/16-code-leitlinien.md` durchlaufen (CI grün, KI-Review mit Vereinfachungs-Durchgang, fachliche Prüfung gegen die Entscheidungen). Befunde erst prüfen, dann beheben.
+- **Fehlerlog (E-132):** Vor jedem App-PR die Prüfregeln P-xx in `docs/fehlerlog.md` durchgehen. Jeder gefundene inhaltliche Fehler bekommt dort eine Zeile (Ursache, Lehre, Regel) und zuerst einen roten Test.

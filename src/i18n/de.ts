@@ -69,7 +69,9 @@ export function formatLabel(f: Format): string {
     case 'amrapUntilCap':
       return 'AMRAP in der Restzeit';
     case 'everyX':
-      return f.intervalSec === 60 ? `EMOM × ${f.rounds}` : `E${f.intervalSec / 60}MOM × ${f.rounds}`;
+      // Nur volle Minuten heißen EXMOM; sonst „Alle 1:30 × 10“.
+      if (f.intervalSec === 60) return `EMOM × ${f.rounds}`;
+      return f.intervalSec % 60 === 0 ? `E${f.intervalSec / 60}MOM × ${f.rounds}` : `Alle ${min(f.intervalSec)} × ${f.rounds}`;
     case 'intervals':
       return `${f.rounds} × ${f.workSec}/${f.restSec}`;
     case 'rest':
@@ -108,6 +110,7 @@ export const T = {
   round: 'Runde',
   of: 'von',
   capped: 'Cap erreicht',
+  endedEarly: 'vorzeitig beendet',
   rounds: 'Runden',
   more: 'Mehr',
   undo: 'Runde zurück',
