@@ -49,7 +49,10 @@ const holdLeft = $derived.by(() => {
 const canUndo = $derived(v.undoRef !== undefined);
 const isLastSegment = $derived(v.segmentIndex === ctl.plan.length - 1);
 // Nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ (E-131).
-const canEndModule = $derived((seg?.kind === 'work' || seg?.kind === 'rest') && seg.moduleIndex < ctl.workout.modules.length - 1);
+// Ein Pausen-Modul überspringt schon „Weiter“.
+const canEndModule = $derived(
+  (seg?.kind === 'work' || seg?.kind === 'rest') && kind !== 'rest' && seg.moduleIndex < ctl.workout.modules.length - 1,
+);
 // Nach der letzten Intervall-Pause folgt keine Runde mehr.
 const lastRest = $derived(seg?.kind === 'rest' && totalRounds !== undefined && seg.round >= totalRounds);
 // Bei Pause, Übergang und Vorlauf zeigt die Runde schon, was als Nächstes kommt.
@@ -61,7 +64,7 @@ const clock = $derived(formatClock(v.clockMs, v.countsDown));
 
 // Gesamtzeit (E-124, E-129): immer dann, wenn die große Uhr nur einen Abschnitt zeigt, also bei mehreren
 // Modulen oder mehreren festen Abschnitten (Intervalle, EMOM). Ein einzelnes AMRAP oder For Time zeigt sie schon groß.
-// Läuft herunter, wenn alles feste Dauern hat, sonst hoch. Restzeit = Rest des Abschnitts + alle folgenden.
+// Läuft herunter, wenn alles feste Dauern hat, sonst hoch. Restzeit = Rest des Abschnitts + alle folgenden, ohne Vorlauf.
 const showTotal = $derived(
   ctl.workout.modules.length >= 2 || ctl.plan.filter((s) => s.kind !== 'prep' && s.durationMs !== undefined).length >= 2,
 );
@@ -73,8 +76,10 @@ const afterMs = $derived.by(() => {
 });
 const totalTime = $derived.by(() => {
   if (!showTotal) return '';
-  if (!fixedTotal) return `${T.total} ${formatClock(v.activeMs, false)}`;
-  const left = (v.segmentRemainingMs ?? 0) + (afterMs[v.segmentIndex + 1] ?? 0);
+  if (!fixedTotal) return `${T.total} ${formatClock(v.workoutMs, false)}`;
+  // Der Vorlauf zählt nicht mit: währenddessen steht die volle Workout-Dauer.
+  const current = seg?.kind === 'prep' ? 0 : (v.segmentRemainingMs ?? 0);
+  const left = current + (afterMs[v.segmentIndex + 1] ?? 0);
   return `${T.totalLeft} ${formatClock(left, true)}`;
 });
 
@@ -87,8 +92,8 @@ const meta = $derived.by(() => {
   return module.title.includes(label) ? '' : label;
 });
 
-// „Seite je Runde“ zählt im AMRAP die getippten Runden, sonst die Runde des Abschnitts.
-const sideRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
+// Im AMRAP zählen die getippten Runden (Schema-Stufe, „Seite je Runde“), sonst die Runde des Abschnitts.
+const doseRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
 
 const rows = $derived.by(() => {
   if (!module) return [];
@@ -96,11 +101,11 @@ const rows = $derived.by(() => {
     entry,
     index,
     focus,
-    dose: doseLabel(resolveDose(entry, module, showRound)),
+    dose: doseLabel(resolveDose(entry, module, doseRound)),
     equip: equipLabel(entry),
-    side: sideLabel(entry, sideRound),
+    side: sideLabel(entry, doseRound),
     // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
-    sideFixed: entrySide(entry, sideRound) !== undefined,
+    sideFixed: entrySide(entry, doseRound) !== undefined,
   });
   if (kind === 'intervals') {
     const n = module.entries.length;
@@ -162,7 +167,8 @@ const statusLine = $derived.by(() => {
 });
 
 const main = $derived.by((): { label: string; run: () => void; disabled?: boolean } => {
-  if (paused) return { label: T.continue, run: () => ctl.act('resume') };
+  // „Weiter“ überspringt Abschnitte (E-131); nach einer Pause heißt es daher eindeutig „Fortsetzen“.
+  if (paused) return { label: T.resume, run: () => ctl.act('resume') };
   // Vorlauf, Pause, Übergang überspringen; nie das ganze Modul (E-131). Nach der letzten Pause kommt das Ergebnis.
   if (seg?.kind !== 'work') return { label: isLastSegment ? T.complete : T.continue, run: () => ctl.act('next') };
   if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };

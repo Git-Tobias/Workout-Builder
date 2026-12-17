@@ -255,6 +255,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 - Die PR-Beschreibung nennt, welche Stufen gelaufen sind und was gefunden wurde.
 - **Die feste Grundlage bleiben Tests** für den Kern (Timer, 1RM/e1RM, Arbeitsgewichte, Rundung, Sync). Mehr Agenten ersetzen keine Tests.
 - Die Prüfliste für Stufe 3 wird beim ersten Fach-PR aus dem Entscheidungslog erstellt und mit jeder neuen Entscheidung ergänzt.
+- **Fehlerlog [E-132]:** Jeder inhaltliche Fehler kommt mit Ursache und Lehre ins [Fehlerlog](../fehlerlog.md). Dessen Prüfregeln P-xx gehören zu Stufe 3 bei jedem PR, der die App berührt.
 
 ## Qualität und Ablauf
 

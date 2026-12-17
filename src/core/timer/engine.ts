@@ -97,6 +97,8 @@ export interface TimerView {
   readonly segmentIndex: number;
   /** Aktive Zeit seit Start ohne Pausen (E-043: Pausen zählen nicht als Arbeitszeit). */
   readonly activeMs: number;
+  /** Aktive Zeit seit Beginn des ersten Moduls: der Vorlauf ist kein Training (Brutto-Zeit, Gesamtzeit). */
+  readonly workoutMs: number;
   /** Anzuzeigende Uhr in ms. */
   readonly clockMs: number;
   readonly countsDown: boolean;
@@ -256,8 +258,9 @@ function sequenceStartOf(m: Module, round: number, elapsed: number, skipFirstPre
 function focusHold(m: Module, seg: Segment, c: Cursor): Part | undefined {
   const e = m.entries[c.focus];
   if (!e) return undefined;
-  const sideRound = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : seg.round;
-  const h = entryHold(e, m, seg.round, sideRound);
+  // Im AMRAP zählen die getippten Runden: Schema-Stufe und Seite je Runde.
+  const round = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : seg.round;
+  const h = entryHold(e, m, round);
   return h && c.focusAt === c.segStart && c.afterCountdown ? { ...h, prepMs: 0 } : h;
 }
 
@@ -641,7 +644,9 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
     });
   }
   const seg = status === 'done' ? undefined : plan[c.index];
-  const base = { status, segmentIndex: c.index, activeMs, results };
+  const first = c.moduleStart.get(0);
+  const workoutMs = first === undefined ? 0 : Math.max(0, activeMs - first);
+  const base = { status, segmentIndex: c.index, activeMs, workoutMs, results };
   if (!seg) return { ...base, clockMs: activeMs, countsDown: false, amrapRounds: 0, focusIndex: 0, phase: 'rest' };
 
   const module = workout.modules[seg.moduleIndex];

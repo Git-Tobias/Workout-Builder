@@ -1,0 +1,50 @@
+# Fehlerlog
+
+Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tobis Tests, im KI-Review oder bei einer eigenen Prüfung. Zu jedem Fehler gehört die **Ursache** und die **Lehre** daraus. Die Lehren sind als **Prüfregeln** (P-xx) gesammelt; sie gelten bei jedem PR, der die App berührt (Prüfstufe 3, [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md#prüfungen-vor-jedem-merge-e-082)).
+
+**So wird das Log geführt**
+- Neuer Fehler → neue Zeile B-xxx: was passierte, warum, wie behoben (PR, Entscheidung), welche Prüfregel ihn künftig verhindert.
+- Passt keine Prüfregel, kommt eine neue dazu. Eine Regel, die nichts mehr findet, bleibt trotzdem stehen.
+- Jeder Fehler bekommt zuerst einen Test, der ihn zeigt (rot), dann die Behebung (grün).
+- Reine Geschmacksfragen am Design gehören nicht hierher, sondern ins Entscheidungslog.
+
+## Prüfregeln
+
+| Nr | Regel | So wird geprüft |
+|---|---|---|
+| P-01 | **Jede Taste tut in jedem Zustand genau, was ihre Beschriftung sagt.** Ein Wort hat überall dieselbe Bedeutung („Weiter“ überspringt einen Abschnitt, „Fortsetzen“ hebt die Pause auf). | Tabelle Taste × Zustand durchgehen: Vorlauf, Arbeit, Pause im Ablauf, Übergang, EMOM-Restfenster, pausiert, letzter Abschnitt, letztes Modul. Für jede Zelle: Was steht da, was passiert? |
+| P-02 | **Ein Ereignis = eine Bedeutung.** Nie ein bestehendes Ereignis für einen zweiten Zweck wiederverwenden, nur weil es im Normalfall gleich wirkt. | Bei jedem neuen Knopf fragen: Wirkt das Ereignis in *jedem* Abschnitt so, wie der Knopf es verspricht? |
+| P-03 | **Grenzfälle der Menge:** ein Modul und mehrere, erste und letzte Runde, letzte Pause, leere Übungsliste, nur Zeit-Übungen, nur Wdh-Übungen. | Für jede neue Regel ein Test mit „genau einem“ und „dem letzten“. |
+| P-04 | **Welche Runde?** Runde des Abschnitts (For Time, EMOM, Intervalle) und getippte Runde (AMRAP) sind verschieden. Dosis, Schema-Stufe, Seite und Haltezeit nehmen im AMRAP die getippte Runde. | Jede Stelle, die eine Runde braucht, nutzt dieselbe Regel; Test mit AMRAP + Schema. |
+| P-05 | **Jede angezeigte Zeit sagt, was sie misst.** Vorlauf und Pause-Taste sind kein Training; Gesamt- und Brutto-Zeit beginnen mit dem ersten Modul. | Test: Vorlauf läuft, Zeit bleibt 0. |
+| P-06 | **Vorzeitiges Ende ist sichtbar.** Was über „Modul beenden“ oder „Workout beenden“ endet, steht im Ergebnis als „vorzeitig beendet“, nie wie ein reguläres Ergebnis. | Endtest über das Menü prüft den Vermerk. |
+| P-07 | **Grundregeln gegen Zufallsfolgen.** Keine Uhr unter 0, keine rückwärts laufende Zeit, kein „vorzeitig“ ohne Ende-Taste, kein laufender Timer ohne Abschnitt. | `tests/core/invariants.test.ts` spielt je Beispiel-Workout feste Zufallsfolgen aller Ereignisse durch. Neue Ereignisse dort aufnehmen. |
+| P-08 | **Fachbegriffe richtig schreiben.** Schreibweisen aus dem CrossFit nur dort, wo sie stimmen (EXMOM nur für volle Minuten, sonst „Alle 1:30“). | Test je Formatbezeichnung mit krummen Werten. |
+| P-09 | **Tests hängen nicht an Beispieldaten.** Feste Testdaten im Test, Beispiel-Workouts nur für Endtests und P-07. | Beim Ändern der Beispiele dürfen Unit-Tests nicht brechen. |
+| P-10 | **Ein automatischer Schritt verträgt den Tipp aus Gewohnheit.** Was die App selbst erledigt (Runde abgeschlossen, nächste Übung), darf ein kurz danach folgender Tipp nicht doppelt auslösen. | Test: Auto-Schritt, dann Tipp innerhalb der Schonfrist. |
+| P-11 | **Nichts unterbricht ein laufendes Workout**: kein Update, kein Neuladen, kein Verlust des Stands. | Endtest Neuladen + Fortsetzen; Update nur, wenn die App frei ist. |
+| P-12 | **Alles passt auf den Bildschirm**: lange Namen, viele Übungen, kleine Handys. Text kürzt mit „…“, Listen scrollen in ihrer Karte. | Screenshot bei 360 px Breite und mit langem Namen vor dem Merge. |
+
+## Einträge
+
+| Nr | Datum | Fehler | Ursache | Behebung | Regel |
+|---|---|---|---|---|---|
+| B-001 | 16.12.2026 | Unit-Tests brachen, als Beispiel-Workouts angepasst wurden. | Tests lasen Werte aus den Beispielen. | Feste Testdaten im Test (PR 80). | P-09 |
+| B-002 | 17.12.2026 | Gesamtzeit „noch“ stimmte nicht. | Nur die folgenden Abschnitte gezählt, nicht der Rest des laufenden. | Rest des Abschnitts + alle folgenden (PR 77). | P-05 |
+| B-003 | 17.12.2026 | Ein Update hätte mitten im Workout neu laden können. | Update-Abfrage kannte den Workout-Zustand nicht. | `setAppBusy` (PR 77). | P-11 |
+| B-004 | 17.12.2026 | Lange Modul-Namen schoben die Kopfzeile auseinander. | Keine Kürzung. | „…“ in der Kopfzeile (PR 77). | P-12 |
+| B-005 | 17.12.2026 | „Seite je Runde“ im AMRAP wechselte nicht. | Runde des Abschnitts statt getippter Runde. | Getippte Runde (PR 80). | P-04 |
+| B-006 | 17.12.2026 | Ein Tipp kurz nach einer von selbst abgeschlossenen Runde übersprang eine ganze Runde. | Auto-Schritt und Tipp zählten beide. | 3 s Schonfrist (PR 80). | P-10 |
+| B-007 | 17.12.2026 | Angetippte Übung im Zeit-Ablauf spielte den Endton statt der Vorbereitung. | Antippen sah aus wie ein Auto-Wechsel. | `jumpAt` (PR 80). | P-01 |
+| B-008 | 17.12.2026 | Die laufende Zeile ließ sich erneut antippen und startete ihre Haltezeit neu. | Zeile nicht gesperrt. | Laufende Zeile gesperrt (PR 80). | P-01 |
+| B-009 | 17.12.2026 | Beim Tabata lief keine Gesamtzeit (Tobi). | Regel „ab 2 Modulen“ dachte nur an Workouts, nicht an Abschnitte. | Gesamtzeit, sobald die große Uhr nur einen Abschnitt zeigt (E-129, PR 83). | P-03 |
+| B-010 | 17.12.2026 | „Weiter“ in einer Pause beendete das Workout (Tobi). | „Weiter“ nutzte das Ereignis „Modul beenden“; bei einem Modul ist das das Ende. | Eigenes Ereignis `next` (E-131, PR 83). | P-01, P-02, P-07 |
+| B-011 | 17.12.2026 | In der Pause (Pause-Taste) hieß der große Knopf „Weiter“ wie das Überspringen. | Zwei Bedeutungen für ein Wort. | „Fortsetzen“ (E-132). | P-01 |
+| B-012 | 17.12.2026 | „Modul beenden“ stand auch im Vorlauf, im Übergang, im letzten Modul und im Pausen-Modul. | Menü kannte den Zustand nicht. | Nur mitten in einem Modul mit Folgemodul (E-131, E-132). | P-01, P-03 |
+| B-013 | 17.12.2026 | Vorzeitig beendete Module sahen im Ergebnis regulär aus. | Vermerk berechnet, aber nicht angezeigt. | „vorzeitig beendet“ (E-132). | P-06 |
+| B-014 | 17.12.2026 | Brutto- und Gesamtzeit zählten den 10-s-Vorlauf mit. | Zeit ab Start statt ab erstem Modul. | `workoutMs` (E-132). | P-05 |
+| B-015 | 17.12.2026 | AMRAP mit Schema zeigte immer die erste Stufe, auch für Haltezeiten. | Runde des Abschnitts statt getippter Runde (wie B-005). | Getippte Runde für Dosis und Haltezeit (E-132). | P-04 |
+| B-016 | 17.12.2026 | Fenster von 90 s hießen „E1.5MOM“. | Formel nur für volle Minuten gedacht. | „Alle 1:30 × 10“ (E-132). | P-08 |
+| B-017 | 17.12.2026 | Pausen-Module standen im Ergebnis mit ihrer Zeit. | Jedes Modul bekam eine Ergebnis-Karte. | Pausen-Module ohne Karte (E-132). | P-03 |
+
+**Bekannte Grenze (kein Fehler, notiert):** Ein AMRAP *nur aus Zeit-Übungen* mit Schema hält die Zeiten je Durchgang gleich (erste Stufe). Kommt mit dem Editor, falls so ein Workout gebaut wird.

@@ -31,17 +31,20 @@ const time = (ms: number) => formatClock(ms, false);
 
 <main class="results">
   <h1>{T.done}</h1>
-  <p class="sub">{workout.name} · Brutto {time(view.activeMs)}</p>
+  <p class="sub">{workout.name} · Brutto {time(view.workoutMs)}</p>
   <ul>
     {#each view.results as r (r.moduleIndex)}
       {@const m = workout.modules[r.moduleIndex]}
-      {#if m}
+      <!-- Pausen-Module haben kein Ergebnis. -->
+      {#if m && m.format.kind !== 'rest'}
         <li class="card">
           <h2>{moduleHeading(m)}</h2>
           {#if m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap'}
-            <p class="value">{r.rounds} {T.rounds}</p>
+            <p class="value">{r.rounds} {T.rounds}{#if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}</p>
           {:else}
-            <p class="value">{time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{/if}</p>
+            <p class="value">
+              {time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{:else if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}
+            </p>
           {/if}
           {#if r.splitsMs.length > 1}
             <p class="splits">

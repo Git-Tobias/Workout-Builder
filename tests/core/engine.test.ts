@@ -5,7 +5,7 @@ import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine'
 import { formatClock } from '../../src/core/timer/format';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
-import { kgLabel } from '../../src/i18n/de';
+import { formatLabel, kgLabel } from '../../src/i18n/de';
 
 const S = 1000;
 const MIN = 60 * S;
@@ -602,5 +602,27 @@ describe('Weiter in Pause, Vorlauf und Übergang (E-131)', () => {
     const v = run(w, [start, next(52 * S)], at(53 * S));
     expect(v.status).toBe('done');
     expect(v.results[0]).toMatchObject({ skipped: false, endMs: 52 * S });
+  });
+});
+
+describe('Inhaltliche Prüfung 17.12.', () => {
+  it('zählt den Vorlauf nicht zur Workout-Zeit (Brutto, Gesamtzeit)', () => {
+    const w = sample('timer-tabata');
+    expect(run(w, [start], at(5 * S), 10 * S).workoutMs).toBe(0);
+    expect(run(w, [start], at(25 * S), 10 * S).workoutMs).toBe(15 * S);
+  });
+  it('nimmt im AMRAP mit Schema die Stufe der getippten Runde, auch für Haltezeiten', () => {
+    const base = mod({ kind: 'amrap', durationSec: 600 }, [
+      { id: 'p', name: 'Plank', measure: 'seconds', dose: { mode: 'schema', factor: 1 } },
+      reps('Burpee', 5),
+    ]);
+    const w: Workout = { ...base, modules: base.modules.map((m) => ({ ...m, schema: [20, 30] })) };
+    expect(run(w, [start], at(S)).hold).toMatchObject({ durationMs: 20 * S });
+    const v = run(w, [start, { type: 'round', at: at(60 * S) }, focus(61, 0)], at(62 * S));
+    expect(v.hold).toMatchObject({ durationMs: 30 * S });
+  });
+  it('schreibt Fenster ohne volle Minuten nicht als EXMOM', () => {
+    expect(formatLabel({ kind: 'everyX', intervalSec: 90, rounds: 10 })).toBe('Alle 1:30 × 10');
+    expect(formatLabel({ kind: 'everyX', intervalSec: 120, rounds: 6 })).toBe('E2MOM × 6');
   });
 });
