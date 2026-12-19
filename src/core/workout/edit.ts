@@ -7,7 +7,7 @@ import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
-import { loadFromTotal } from './body';
+import { loadFromTotal, withTotal } from './body';
 import type { StoredWorkout } from './schema';
 
 /** Rollen eines Moduls (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
@@ -90,7 +90,8 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
   if (!ex.withWeights) {
     const total = ex.bwTotals?.[key];
-    if (total === undefined) return { range, kind: 'bodyweight' };
+    // Ohne Steckbrief-Wert nur BW, aber mit der Gesamtlast von heute, damit auch dieser Eintrag dem Körpergewicht folgt (B-061).
+    if (total === undefined) return withTotal(ex, { range, kind: 'bodyweight' }, bw);
     return { range, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc)) };
   }
   const target = ex.weights?.[key];

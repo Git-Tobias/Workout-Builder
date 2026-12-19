@@ -168,6 +168,40 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
   });
 
+  it('B-062: v11 ergänzt die Gesamtlast in Workouts und Plänen, der Verlauf bleibt', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(10).stores({ ...V6, gear: 'id' });
+    const pull = START_EXERCISES.find((x) => x.id === 'pull-up');
+    if (!pull) throw new Error('fehlt');
+    await old.table('exercises').put(pull);
+    await old.table('bodyweights').put({ date: '2026-12-19', kg: 80 });
+    const entry = {
+      id: 'e',
+      exerciseId: 'pull-up',
+      name: 'Pull-up',
+      measure: 'reps',
+      dose: { mode: 'fixed', value: 5 },
+      load: { kind: 'added', kg: 10 },
+    };
+    const modules = [
+      {
+        id: 'm',
+        role: 'Hauptteil',
+        title: '',
+        format: { kind: 'amrap', durationSec: 600 },
+        entries: [entry],
+        transition: { kind: 'direct' },
+      },
+    ];
+    await old.table('workouts').put({ id: 'w1', name: 'BW', modules, status: 'saved', updatedAt: 1, v: 1 });
+    await old.table('plans').put({ id: 'p1', date: '2026-12-20', workout: { id: 'w1', name: 'BW', modules } });
+    old.close();
+    const db = new WorkoutDb(name);
+    expect((await db.workouts.get('w1'))?.modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 10, total: 90 });
+    expect((await db.plans.get('p1'))?.workout.modules[0]?.entries[0]?.load?.total).toBe(90);
+  });
+
   it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
     const db = fresh();
     await addMissingStandard(db);

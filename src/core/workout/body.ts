@@ -3,7 +3,7 @@
 import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
-import type { Load } from '../timer/model';
+import type { Load, Workout } from '../timer/model';
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -42,4 +42,20 @@ export function withTotal(ex: Exercise, load: Load, bw: number | undefined): Loa
   const body = load.kind === 'added' || load.kind === 'assist' || load.kind === 'bodyweight';
   const total = !ex.withWeights && body ? totalOf(ex, signedExtra(load), bw) : undefined;
   return total === undefined ? rest : { ...rest, total };
+}
+
+/**
+ * Gesamtlast in Körpergewichts-Einträgen nachtragen, die noch keine haben (B-062, Übernahme alter Workouts und Pläne);
+ * ohne Körpergewicht bleibt alles, wie es ist.
+ */
+export function withTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, bw: number | undefined): W {
+  if (bw === undefined) return w;
+  const modules = w.modules.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => {
+      const ex = lib.get(e.exerciseId ?? '');
+      return ex && e.load && e.load.total === undefined ? { ...e, load: withTotal(ex, e.load, bw) } : e;
+    }),
+  }));
+  return { ...w, modules };
 }

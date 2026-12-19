@@ -6,6 +6,7 @@ import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
+import { withTotals } from '../core/workout/body';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -122,6 +123,20 @@ export class WorkoutDb extends Dexie {
             }
             delete e.bwWeights;
             if (Object.keys(totals).length) e.bwTotals = totals;
+          });
+        // Einträge in Workouts und Plänen merken sich ab jetzt die Gesamtlast (B-062); der Verlauf bleibt unverändert.
+        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
+        await tx
+          .table('workouts')
+          .toCollection()
+          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
+            ref.value = withTotals(w, lib, bw);
+          });
+        await tx
+          .table('plans')
+          .toCollection()
+          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+            ref.value = { ...p, workout: withTotals(p.workout, lib, bw) };
           });
       });
   }

@@ -7,7 +7,7 @@ import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { withTotal } from '../../src/core/workout/body';
+import { withTotal, withTotals } from '../../src/core/workout/body';
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 
@@ -149,7 +149,9 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   it('Bereich → Gesamtlast → BW ± Zusatz mit dem Körpergewicht, am Ort gerundet (E-158)', () => {
     expect(entryLoad(pullUp, 'Heavy', place(), 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 11, via: 'dipBelt', total: 93 });
     expect(entryLoad(pullUp, 'Moderate', place(), 80)).toEqual({ range: 'Moderate', kind: 'bodyweight', total: 80 });
-    expect(entryLoad(pullUp, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
+    // B-061: auch ohne Steckbrief-Wert merkt sich der Eintrag die Gesamtlast von heute.
+    expect(entryLoad(pullUp, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'bodyweight', total: 80 });
+    expect(entryLoad(pullUp, 'Light', place())).toEqual({ range: 'Light', kind: 'bodyweight' });
     expect(entryLoad(pullUp, 'Volume', place(), 80)).toEqual({ range: 'Volume', kind: 'assist', kg: 25, via: 'band', total: 50 });
     expect(entryLoad(pullUp, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 13, total: 93 });
     expect(entryLoad(run, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'added', kg: 10, via: 'vest', total: 90 });
@@ -188,6 +190,25 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     // Ohne Körpergewicht bleibt der Zusatz.
     expect(atPlace(w, lib, undefined, label).modules[0]?.entries[0]?.load?.kg).toBe(13);
     expect(StoredWorkoutSchema.safeParse(atPlace(w, lib, place(), label, 75)).success).toBe(true);
+  });
+
+  it('B-062: Workouts ohne Gesamtlast bekommen sie mit dem Körpergewicht nachgetragen', () => {
+    const m = newModule('m');
+    const e = (load: Load): Entry => ({
+      id: 'e',
+      exerciseId: 'pull-up',
+      name: 'Pull-up',
+      measure: 'reps',
+      dose: { mode: 'fixed', value: 5 },
+      load,
+    });
+    const w = {
+      ...newWorkout('w', 'x', 1),
+      modules: [{ ...m, entries: [e({ kind: 'added', kg: 10 }), e({ kind: 'assist', kg: 25, total: 60 })] }],
+    };
+    const out = withTotals(w, new Map([['pull-up', pullUp]]), 80);
+    expect(out.modules[0]?.entries.map((x) => x.load?.total)).toEqual([90, 60]);
+    expect(withTotals(w, new Map([['pull-up', pullUp]]), undefined)).toBe(w);
   });
 
   it('Gesamtlast nach Zusatz-Änderung im Eintrag neu setzen', () => {
