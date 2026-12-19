@@ -26,7 +26,7 @@ let error = $state('');
 const parsed = $derived(
   parseWorkoutText(text, {
     exercises: library.exercises,
-    location: equipment.active,
+    location: equipment.location(workout.place),
     equipLabel: exerciseEquipLabel,
     newId,
   }),

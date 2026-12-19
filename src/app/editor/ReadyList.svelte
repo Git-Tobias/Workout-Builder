@@ -1,4 +1,5 @@
 <script lang="ts">
+import { sameName } from '../../core/library/match';
 import type { Workout } from '../../core/timer/model';
 import type { Need } from '../../core/workout/balance';
 import { BR, needLabel } from '../../i18n/de';
@@ -15,7 +16,7 @@ let { needs, workout, done, ontoggle }: Props = $props();
 function sub(n: Need): string {
   const role = n.from > 0 ? workout.modules[n.from]?.role : undefined;
   // „Airbike“ unter „Airbike“ sagt nichts; nur Namen, die nicht das Gerät selbst sind.
-  const names = n.names.filter((x) => x.toLowerCase() !== n.equipment?.toLowerCase());
+  const names = n.names.filter((x) => !n.equipment || !sameName(x, n.equipment));
   return [...names, role ? BR.firstIn(role) : ''].filter(Boolean).join(' · ');
 }
 </script>

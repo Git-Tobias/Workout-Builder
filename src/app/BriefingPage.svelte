@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
-import { linkExercises, problems } from '../core/workout/edit';
-import { BR, boardDose, ED, EX, FAMILY_LABEL, formatLabel, kgLabel, minutes, WL } from '../i18n/de';
+import { atPlace, linkExercises, missingAt, problems } from '../core/workout/edit';
+import { BR, boardDose, ED, EQUIPMENT_LABEL, EX, FAMILY_LABEL, formatLabel, kgLabel, minutes, placeSummary, WL } from '../i18n/de';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -11,6 +11,7 @@ import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
+import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Briefing vor dem Start und Skizze wie am Whiteboard (E-103, E-125, Entwurf P-Briefing): Ablauf, Zeiten,
@@ -26,13 +27,23 @@ let { id, samples, onstart }: Props = $props();
 const stored = $derived(own.get(id));
 // Geplante Workouts sind Kopien für einen Tag (E-061); ihre Adresse ist die Kennung des Plans.
 const planned = $derived(stored ? undefined : plans.get(id));
-const w = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
+const base = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+// Ort nur für diesen Start (E-153): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
+let override = $state<string | undefined>();
+const loc = $derived(equipment.location(override ?? base?.place));
+const w = $derived(base && atPlace(base, lib, loc));
+let placing = $state(false);
+const placeChoices = $derived([
+  { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
+  ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
+]);
 // Beispiele kennen ihre Übungen nur beim Namen; verknüpft rechnen Dauer und Muster mit dem Tempo aus dem Steckbrief.
 const linked = $derived(w && linkExercises(w, library.exercises));
 const total = $derived(linked ? workoutSec(linked, lib) : 0);
 const families = $derived(linked ? workoutFamilies(linked, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w) : []);
+const lacking = $derived(linked ? missingAt(linked, lib, loc) : []);
 const usage = $derived(w && historyLog.usage.get(w.id));
 let done = $state(new Set<number>());
 let error = $state('');
@@ -54,7 +65,7 @@ async function adjust() {
     return;
   }
   try {
-    const c = await own.create(linkExercises(w, library.exercises), ED.copyName(w.name));
+    const c = await own.create(linkExercises(base ?? w, library.exercises), ED.copyName(w.name));
     // Die Kopie ersetzt das Briefing des Originals: Speichern führt zurück zur Liste, nicht zum Original.
     router.replace(editRoute(c.id));
   } catch (e) {
@@ -103,9 +114,10 @@ function timing(i: number): string | undefined {
     <div>
       <h1 class="name">{w.name || ED.untitled}</h1>
       <p class="meta">
-        <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{equipment.active?.name ?? ED.noPlace}</button>
+        <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
+      {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => EQUIPMENT_LABEL[x]).join(' · '))}</p>{/if}
       <p class="usage">{usage ? WL.usageLong(usage, currentDay.iso) : WL.never}</p>
     </div>
 
@@ -161,7 +173,26 @@ function timing(i: number): string | undefined {
   {/if}
 </main>
 
+{#if placing}
+  <ChoiceSheet
+    title={BR.placeTitle}
+    choices={placeChoices}
+    value={override ?? base?.place ?? ''}
+    onchoose={(id) => ((override = id), (placing = false))}
+    onclose={() => (placing = false)}
+    hint={equipment.data.locations.length ? BR.placeHint : ED.placeSetup}
+  />
+{/if}
+
 <style>
+  .warn {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    font-size: 14px;
+  }
   .name {
     margin: 0;
     font-size: 30px;

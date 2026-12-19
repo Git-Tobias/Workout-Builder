@@ -7,11 +7,13 @@ import type { Entry, Module, Workout } from '../../core/timer/model';
 import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
 import {
   acceptsEntries,
+  atPlace,
   canShareCap,
   entryFrom,
   insertEntry,
   mapEntry,
   mapModule,
+  missingAt,
   move,
   moveEntry,
   newModule,
@@ -23,6 +25,7 @@ import {
   BR,
   capLabel,
   ED,
+  EQUIPMENT_LABEL,
   EX,
   entryDoseLabel,
   exerciseEquipLabel,
@@ -32,6 +35,7 @@ import {
   kgLabel,
   minutes,
   num,
+  placeSummary,
   shortTitle,
 } from '../../i18n/de';
 import ExerciseList from '../ExerciseList.svelte';
@@ -39,6 +43,7 @@ import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
 import { notice } from '../notice.svelte';
 import { router } from '../router.svelte';
+import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { wide } from '../wide.svelte';
@@ -82,7 +87,18 @@ $effect(() => {
 });
 
 const byId = $derived(new Map(library.exercises.map((e) => [e.id, e])));
-const place = $derived(equipment.active);
+const place = $derived(equipment.location(doc?.place));
+const lacking = $derived(doc ? missingAt(doc, byId, place) : []);
+const placeChoices = $derived([
+  { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
+  ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
+]);
+let placing = $state(false);
+/** Ort des Workouts wählen (E-153): Lasten runden auf die Gewichte dort, gespeichert im Workout. */
+function choosePlace(id: string) {
+  if (doc) change(atPlace(doc, byId, equipment.location(id || undefined)));
+  placing = false;
+}
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
 const totals = $derived(doc ? balance(doc, byId) : []);
 const missing = $derived(doc ? problems(doc) : []);
@@ -427,9 +443,10 @@ function moduleMeta(m: Module, i: number): string {
       onkeydown={(e) => e.key === 'Enter' && e.preventDefault()}
     ></textarea>
     <p class="meta">
-      <button class="placechip" onclick={() => router.go({ tab: 'profil', view: 'orte' })}>{place?.name ?? ED.noPlace}</button>
+      <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
+    {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => EQUIPMENT_LABEL[x]).join(' · '))}</p>{/if}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
         <span class="time">{ED.estimate(total)}</span>
@@ -612,6 +629,17 @@ function moduleMeta(m: Module, i: number): string {
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
     <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} />
   </Sheet>
+{/if}
+
+{#if placing && doc}
+  <ChoiceSheet
+    title={ED.placeTitle}
+    choices={placeChoices}
+    value={doc.place ?? ''}
+    onchoose={choosePlace}
+    onclose={() => (placing = false)}
+    hint={equipment.data.locations.length ? ED.placeHint : ED.placeSetup}
+  />
 {/if}
 
 {#if asking && doc}

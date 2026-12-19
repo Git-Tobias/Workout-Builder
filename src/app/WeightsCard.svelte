@@ -4,7 +4,7 @@ import type { Exercise } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoFor } from '../core/rules/tempo';
-import { EX, GEAR, kg, num, RANGE_LABEL, rangeReps, shortDate, TEMPO_UNIT, W } from '../i18n/de';
+import { EX, kg, num, RANGE_LABEL, rangeReps, shortDate, TEMPO_UNIT, W } from '../i18n/de';
 import { library } from './library.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -12,10 +12,8 @@ import Stepper from './ui/Stepper.svelte';
 // Arbeitsgewichte direkt im Steckbrief einstellen (E-075), mit 1RM und einmaligen Startwerten (E-073).
 interface Props {
   exercise: Exercise;
-  /** Rundet auf ein am aktiven Ort vorhandenes Gewicht (M2.3b); fehlt ohne Ort oder Gerät. */
-  round?: ((kg: number) => number | undefined) | undefined;
 }
-let { exercise: e, round }: Props = $props();
+let { exercise: e }: Props = $props();
 
 type Editing = { kind: 'range'; range: Range; text: string; tempo: number } | { kind: 'oneRm'; text: string };
 let editing = $state<Editing | undefined>();
@@ -90,11 +88,10 @@ async function takeProposal() {
   </div>
   {#each RANGES as r (r)}
     {@const w = e.weights?.[r]}
-    {@const atPlace = w === undefined ? undefined : round?.(w)}
     <button class="row" onclick={() => open(r)} aria-label="{RANGE_LABEL[r]} {w === undefined ? W.empty : kg(w)}">
       <span class="name"><b>{RANGE_LABEL[r]}</b><small>{rangeReps(r)}</small></span>
       <span class="kg"
-        >{w === undefined ? W.empty : kg(w)}{#if atPlace !== undefined && atPlace !== w}<small>{GEAR.rounded(kg(atPlace))}</small>{/if}</span
+        >{w === undefined ? W.empty : kg(w)}</span
       >
       <span class="tempo">{num(tempoFor(e.tempo, e.tempoByRange, r))}<small>{W.perTen}</small></span>
     </button>

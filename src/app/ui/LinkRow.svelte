@@ -9,16 +9,18 @@ interface Props {
   badge?: string | undefined;
   /** Symbol links, z. B. das Equipment-Symbol (E-151). */
   lead?: Snippet | undefined;
+  /** Zusatz im Hinweis-Ton, z. B. „nichts Passendes“ (E-153). */
+  warn?: boolean;
   onclick: () => void;
 }
-let { title, sub, value, badge, lead, onclick }: Props = $props();
+let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
 </script>
 
 <button class="row" {onclick}>
   {#if lead}<span class="lead">{@render lead()}</span>{/if}
   <span class="text">
     <span class="title">{title}{#if badge}<span class="badge">{badge}</span>{/if}</span>
-    {#if sub}<small>{sub}</small>{/if}
+    {#if sub}<small class:warn>{sub}</small>{/if}
   </span>
   {#if value}<span class="value">{value}</span>{/if}
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
@@ -93,5 +95,9 @@ let { title, sub, value, badge, lead, onclick }: Props = $props();
   svg {
     flex-shrink: 0;
     color: var(--ink2);
+  }
+  small.warn {
+    color: var(--warn-fg);
+    font-weight: 650;
   }
 </style>

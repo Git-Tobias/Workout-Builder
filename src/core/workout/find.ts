@@ -1,7 +1,7 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
-import { feasibleAt, type Location } from '../equipment/location';
-import type { Equipment, Exercise, PatternFamily } from '../library/exercise';
+import { feasibleAt, type Location, type Need } from '../equipment/location';
+import type { Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
@@ -26,8 +26,8 @@ export interface LibraryWorkout {
   readonly families: readonly PatternFamily[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
   readonly words: readonly string[];
-  /** Equipment-Arten, die die Übungen brauchen (Ort-Chip, E-151). */
-  readonly needs: readonly Equipment[];
+  /** Übungen mit Equipment: Art und Wahl je Ort (Ort-Chip, E-151, E-153). */
+  readonly needs: readonly Need[];
 }
 
 export interface WorkoutFilter {
@@ -54,7 +54,9 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
       words: names.map(norm).filter(Boolean),
-      needs: [...new Set(linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '')?.equipment ?? [])))],
+      needs: [...new Set(linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])))].filter(
+        (x) => x.equipment,
+      ),
     };
   });
 }

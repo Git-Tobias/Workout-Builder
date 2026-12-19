@@ -15,6 +15,9 @@ export function tokens(s: string): string[] {
 }
 
 const key = (s: string) => tokens(s).join('');
+
+/** Gleicher Name, egal wie geschrieben („Airbike“ = „Air Bike“). */
+export const sameName = (a: string, b: string): boolean => key(a) === key(b);
 const bag = (s: string) => [...new Set(tokens(s))].sort().join(' ');
 
 const namesOf = (e: Exercise) => [e.name, ...(e.aliases ?? [])];

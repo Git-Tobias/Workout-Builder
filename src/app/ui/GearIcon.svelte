@@ -1,7 +1,7 @@
 <script lang="ts" module>
-import type { Icon } from '../../core/equipment/catalog';
+import type { Icon } from '../../core/equipment/location';
 
-// Eigene Linien-Symbole je Equipment (E-151, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
+// Eigene Linien-Symbole je Equipment (E-151, überarbeitet E-153, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
 const PATHS: Record<Icon, string> = {
   kettlebell: 'M9 9V7.2a3 3 0 0 1 6 0V9M17.5 14.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0',
   dumbbell: 'M2.5 10v4M21.5 10v4M6 7v10M18 7v10M6 12h12',
@@ -9,21 +9,21 @@ const PATHS: Record<Icon, string> = {
   plates: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M14.2 12a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0',
   pullupBar: 'M3 5h18M6 5v15M18 5v15M9.5 5v4M14.5 5v4',
   rings: 'M8 3v7M16 3v7M12 14.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0M20 14.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0',
-  jumpRope: 'M5 4v5M19 4v5M5 9c0 12 14 12 14 0',
+  jumpRope: 'M4 3h2.5v6H4zM17.5 3H20v6h-2.5zM5.25 9c0 13 13.5 13 13.5 0',
   box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
   wallBall: 'M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0M4 10c5 2 11 2 16 0M6 18c3-4 9-4 12 0',
   medBall: 'M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0M12 3.5v17M3.5 12h17',
-  sandbag: 'M5 8h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM9 8V6h6v2',
-  climbingRope: 'M12 2v20M9 6c2 1 4 1 6 0M9 11c2 1 4 1 6 0M9 16c2 1 4 1 6 0',
-  ghd: 'M3 19l5-7h8l3-4M8 12v7M16 12v7M17 8h4',
+  sandbag: 'M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 9V6.5a1.5 1.5 0 0 1 3 0V9M13 9V6.5a1.5 1.5 0 0 1 3 0V9M4 14h16',
+  climbingRope: 'M8 3h8M12 3v3M12 6c-2.5 2 2.5 4 0 6s2.5 4 0 6s1.5 2.5 0 4',
+  ghd: 'M3 20h18M6 20l3.5-7M17 20v-7M7 13h12M14 9.5h5a1.5 1.5 0 0 1 0 3h-5a1.5 1.5 0 0 1 0-3M20.5 6.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0',
   parallettes: 'M3 18h7M14 18h7M4 18v-6h5v6M15 18v-6h5v6',
-  rower: 'M9 14a3 3 0 1 1-6 0a3 3 0 1 1 6 0M3 20h18M9 14h11M14 14l-3-5H8',
-  airbike: 'M10 16a4 4 0 1 1-8 0a4 4 0 1 1 8 0M21 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0M6 16l5-8 7 9M11 8h3M9 4l2 4',
-  skiErg: 'M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16M6 21h12M10 7l-4 6M14 7l4 6',
-  bikeErg: 'M10 17a4 4 0 1 1-8 0a4 4 0 1 1 8 0M6 17l4-7h6l2 7M16 10l1-4h3M10 10l-1-3H7',
+  rower: 'M9 13.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0M2 20h20M5.5 17v3M9 13.5h12v6.5M13 10.5h4v3M5.5 13.5h.01',
+  airbike: 'M12 14.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0M7 9.5v10M2 14.5h10M7 14.5l7-8M12 4.5l2 2M14 6.5l4 13M16 9.5h4',
+  skiErg: 'M12 2.5v18.5M8 21h8M9 2.5h6M10.5 4l-3.5 9M13.5 4l3.5 9M5.5 13h3M15.5 13h3',
+  bikeErg: 'M21 15.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0M17 15.5L11 8M8 8h5M17 15.5H7L4 20M3 20h6M11 8l-3 7.5',
   runSurface: 'M7 21l3-18M17 21l-3-18M12 6v2M12 11v2M12 16v2',
   treadmill: 'M3 18h15l3-3M5 18v2M16 18v2M15 15l2-10h3',
-  loadingPin: 'M12 2v20M8 8h8M8 12h8M8 16h8',
+  loadingPin: 'M12 2.5V18M7 18h10M8 21h8M7 8h10v3H7zM7 12h10v3H7z',
   vest: 'M8 3l4 3 4-3 3 4v14H5V7zM12 6v15M9 13h6',
   dipBelt: 'M3 9c3 3 15 3 18 0M12 11v5M9 16h6v5H9z',
   backpack: 'M7 8a5 5 0 0 1 10 0v12H7zM9 3h6M9 14h6v6H9z',

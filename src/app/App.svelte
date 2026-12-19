@@ -13,8 +13,6 @@ import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
 import { CATALOG, CATALOG_WORKOUTS } from './catalog';
-import EquipmentListPage from './EquipmentListPage.svelte';
-import EquipmentPage from './EquipmentPage.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
@@ -30,9 +28,11 @@ import { notice } from './notice.svelte';
 import PlacePage from './PlacePage.svelte';
 import PlacesPage from './PlacesPage.svelte';
 import PlanPage from './PlanPage.svelte';
+import PlateSetPage from './PlateSetPage.svelte';
 import ProfilePage from './ProfilePage.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
 import { SETTINGS } from './settings';
 import Timer from './Timer.svelte';
@@ -144,16 +144,16 @@ onDestroy(() => ctl?.destroy());
     {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender'}
     <CalendarPage date={route.date} />
-  {:else if route.tab === 'profil' && route.view === 'equipment'}
-    <EquipmentListPage />
-  {:else if route.tab === 'profil' && route.view === 'equip'}
-    {#key route.id}<EquipmentPage id={route.id} />{/key}
   {:else if route.tab === 'profil' && route.view === 'orte'}
     <PlacesPage />
   {:else if route.tab === 'profil' && route.view === 'ort'}
     {#key route.id}<PlacePage id={route.id} />{/key}
   {:else if route.tab === 'profil' && route.view === 'geraet'}
     {#key route.gear}<GearPage locId={route.id} gearId={route.gear} />{/key}
+  {:else if route.tab === 'profil' && route.view === 'auswahl'}
+    {#key route.id}<SelectPage id={route.id} />{/key}
+  {:else if route.tab === 'profil' && route.view === 'scheiben'}
+    {#key route.set}<PlateSetPage locId={route.id} setId={route.set} />{/key}
   {:else}
     <ProfilePage />
   {/if}

@@ -12,7 +12,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“): fünf Sterne (leer als Umriss ☆, voll ★), darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
 5. **Wie schwer war das Gewicht?** – nur wenn es Übungen mit Gewicht gibt (siehe Regeln). Je Übung: Name + Gewicht-Chip, rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
    - Urteil ≠ passt **und** ein anderes Gewicht ist möglich → **Angebot** direkt darunter: „Front Squat steigern?“ / „… senken?“, „Heavy 60 kg → 62,5 kg“, **Ja / Nein**. Nach der Wahl: „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“.
-   - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte).“
+   - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte und Equipment).“
 6. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“, **Annehmen / Ablehnen** (danach wie beim Angebot), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“
 7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
 8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).

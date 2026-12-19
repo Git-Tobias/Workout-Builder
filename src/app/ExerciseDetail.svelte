@@ -1,6 +1,5 @@
 <script lang="ts">
-import { roundAt } from '../core/equipment/loads';
-import { gearFor } from '../core/equipment/location';
+import { autoGear, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import {
@@ -8,11 +7,11 @@ import {
   EX,
   GEAR,
   gearName,
-  gearSummary,
   LIB,
   MEASURE_LABEL,
   num,
   PATTERN_LABEL,
+  placeGearSummary,
   SIDE_FLOW_LABEL,
   TEMPO_UNIT,
 } from '../i18n/de';
@@ -20,6 +19,9 @@ import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import GearIcon from './ui/GearIcon.svelte';
+import LinkRow from './ui/LinkRow.svelte';
 import Switch from './ui/Switch.svelte';
 import WeightsCard from './WeightsCard.svelte';
 
@@ -32,14 +34,47 @@ let { id }: Props = $props();
 const e = $derived(library.get(id));
 const standard = $derived(START_EXERCISES.find((s) => s.id === id));
 const changed = $derived(e ? isChanged(e, standard) : false);
-// Gerät am aktiven Ort (Doku 14, Punkt 4 „Übung“): was es dort gibt und worauf die Arbeitsgewichte gerundet werden.
-const place = $derived(equipment.active);
-const gear = $derived(place && e?.equipment ? gearFor(place, e.equipment) : undefined);
-const round = $derived.by(() => {
-  if (!place || !e?.equipment) return undefined;
-  const { equipment: eq, equipmentCount } = e;
-  return (kg: number) => roundAt(place, eq, equipmentCount, kg);
+const places = $derived(equipment.data.locations);
+
+/** Zeile „Je Ort“ (E-153): Equipment, das die Übung dort nutzt, und ob es eine eigene Wahl ist. */
+function placeRow(loc: Location) {
+  if (!e) return { sub: '', warn: false };
+  const choice = e.gearAt?.[loc.id];
+  if (choice === NO_GEAR) return { sub: GEAR.none, warn: false };
+  const g = gearFor(loc, e);
+  if (!g) return { sub: GEAR.nothing, warn: true };
+  const text = `${gearName(g)} · ${placeGearSummary(g, loc)}`;
+  const own = choice !== undefined && g.id === choice;
+  return { sub: own ? text : `${text} · ${GEAR.auto}`, warn: false, icon: g.icon };
+}
+
+let picking = $state<Location | undefined>();
+let pickError = $state('');
+const pickChoices = $derived.by(() => {
+  const loc = picking;
+  if (!loc || !e?.equipment) return [];
+  const auto = autoGear(loc, e.equipment);
+  return [
+    { id: '', name: GEAR.autoTitle, sub: auto ? GEAR.autoPick(gearName(auto)) : GEAR.autoNone, warn: !auto },
+    ...loc.gear.map((g) => ({ id: g.id, name: gearName(g), sub: placeGearSummary(g, loc) })),
+    { id: NO_GEAR, name: GEAR.none, sub: GEAR.noneHint },
+  ];
 });
+
+async function pickGear(choice: string) {
+  const loc = picking;
+  if (!e || !loc) return;
+  const { [loc.id]: _, ...rest } = e.gearAt ?? {};
+  const next = choice ? { ...rest, [loc.id]: choice } : rest;
+  const { gearAt: __, ...base } = e;
+  pickError = '';
+  try {
+    await library.save(Object.keys(next).length ? { ...base, gearAt: next } : base);
+    picking = undefined;
+  } catch (err) {
+    pickError = `${EX.saveError} ${String(err)}`;
+  }
+}
 
 const sub = $derived.by(() => {
   if (!e) return '';
@@ -90,17 +125,20 @@ async function toggleMine() {
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
 
-    {#if e.withWeights}<WeightsCard exercise={e} {round} />{/if}
+    {#if e.withWeights}<WeightsCard exercise={e} />{/if}
 
     {#if e.equipment}
       <section class="card">
-        <h2>{GEAR.atPlace}{#if place}<span class="place">{` · ${place.name}`}</span>{/if}</h2>
-        {#if !place}
-          <p class="muted">{GEAR.noActive}</p>
-        {:else if gear}
-          <p><b>{gearName(gear)}</b><br /><span class="muted">{gearSummary(gear)}</span></p>
+        <h2>{GEAR.perPlace}</h2>
+        {#if !places.length}
+          <p class="muted">{GEAR.noPlaces}</p>
         {:else}
-          <p class="warn">{GEAR.missing(place.name)}</p>
+          {#each places as loc (loc.id)}
+            {@const row = placeRow(loc)}
+            <LinkRow title={loc.name} sub={row.sub} warn={row.warn} onclick={() => ((pickError = ''), (picking = loc))}>
+              {#snippet lead()}<GearIcon icon={row.icon ?? 'generic'} />{/snippet}
+            </LinkRow>
+          {/each}
         {/if}
       </section>
     {/if}
@@ -131,6 +169,18 @@ async function toggleMine() {
     <p class="more">{EX.more}</p>
   {/if}
 </main>
+
+{#if picking && e}
+  <ChoiceSheet
+    title={GEAR.pickTitle(picking.name)}
+    choices={pickChoices}
+    value={e.gearAt?.[picking.id] ?? ''}
+    onchoose={pickGear}
+    onclose={() => (picking = undefined)}
+    hint={GEAR.pickHint(e.name)}
+    error={pickError}
+  />
+{/if}
 
 <style>
   h1 {
@@ -216,19 +266,9 @@ async function toggleMine() {
   .note p {
     margin: 0;
   }
-  .place {
-    font-weight: 500;
-    color: var(--ink2);
-  }
   .muted {
     font-size: 14px;
     color: var(--ink2);
-  }
-  .warn {
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--warn-bg);
-    color: var(--warn-fg);
   }
   .more {
     margin: 0;

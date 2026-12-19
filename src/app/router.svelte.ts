@@ -14,10 +14,10 @@ export type Route =
   /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
   | { readonly tab: 'profil'; readonly view: 'main' }
   | { readonly tab: 'profil'; readonly view: 'orte' }
-  | { readonly tab: 'profil'; readonly view: 'equipment' }
-  | { readonly tab: 'profil'; readonly view: 'equip'; readonly id: string }
   | { readonly tab: 'profil'; readonly view: 'ort'; readonly id: string }
+  | { readonly tab: 'profil'; readonly view: 'auswahl'; readonly id: string }
   | { readonly tab: 'profil'; readonly view: 'geraet'; readonly id: string; readonly gear: string }
+  | { readonly tab: 'profil'; readonly view: 'scheiben'; readonly id: string; readonly set: string }
   | { readonly tab: 'bibliothek'; readonly view: LibraryView }
   /** Steckbrief einer Übung, ansehen oder bearbeiten; id „neu“ = neue eigene Übung (M2.2). */
   | { readonly tab: 'bibliothek'; readonly view: 'uebung' | 'bearbeiten'; readonly id: string }
@@ -47,11 +47,10 @@ export function parseRoute(hash: string): Route {
     case 'profil':
       if (sub === 'ort' && id) {
         const loc = decodeURIComponent(id);
-        return mode === 'equipment' && gear
-          ? { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) }
-          : { tab, view: 'ort', id: loc };
+        if (mode === 'equipment' && gear) return { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) };
+        if (mode === 'scheiben' && gear) return { tab, view: 'scheiben', id: loc, set: decodeURIComponent(gear) };
+        return mode === 'auswahl' ? { tab, view: 'auswahl', id: loc } : { tab, view: 'ort', id: loc };
       }
-      if (sub === 'equipment') return id ? { tab, view: 'equip', id: decodeURIComponent(id) } : { tab, view: 'equipment' };
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
       return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
@@ -70,10 +69,12 @@ export function parseRoute(hash: string): Route {
 export function routeHash(r: Route): string {
   if (r.tab === 'profil') {
     if (r.view === 'main') return '#/profil';
-    if (r.view === 'orte' || r.view === 'equipment') return `#/profil/${r.view}`;
-    if (r.view === 'equip') return `#/profil/equipment/${encodeURIComponent(r.id)}`;
+    if (r.view === 'orte') return '#/profil/orte';
     const loc = `#/profil/ort/${encodeURIComponent(r.id)}`;
-    return r.view === 'ort' ? loc : `${loc}/equipment/${encodeURIComponent(r.gear)}`;
+    if (r.view === 'auswahl') return `${loc}/auswahl`;
+    if (r.view === 'geraet') return `${loc}/equipment/${encodeURIComponent(r.gear)}`;
+    if (r.view === 'scheiben') return `${loc}/scheiben/${encodeURIComponent(r.set)}`;
+    return loc;
   }
   if (r.tab === 'kalender') {
     if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}`;

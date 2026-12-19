@@ -1,6 +1,6 @@
 import { daysBetween } from '../core/calendar/dates';
-import type { GearDef, PlaceGear } from '../core/equipment/catalog';
-import type { Builtin, Gear, Load as GearLoad, GearType, LoadKind, WeightCount } from '../core/equipment/location';
+import { fitsOf } from '../core/equipment/catalog';
+import { type Builtin, type Gear, type GearType, type LoadKind, type Location, setFor, type WeightCount } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
@@ -157,7 +157,9 @@ export const DA = {
   offerDown: (name: string) => `${name} senken?`,
   offerLine: (range: string, from: number, to: number) => `${range} ${kg(from)} → ${kg(to)}`,
   noOffer: (up: boolean) =>
-    up ? 'Kein schwereres Gewicht am Ort eingetragen (Profil › Orte).' : 'Kein leichteres Gewicht am Ort eingetragen (Profil › Orte).',
+    up
+      ? 'Kein schwereres Gewicht am Ort eingetragen (Profil › Orte und Equipment).'
+      : 'Kein leichteres Gewicht am Ort eingetragen (Profil › Orte und Equipment).',
   yes: 'Ja',
   no: 'Nein',
   takenYes: 'Wird beim Speichern übernommen',
@@ -214,25 +216,26 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
   jump: 'Jump',
 };
 
+/** Arten der Übungen, englisch wie die Übungsnamen (E-153). */
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   kettlebell: 'Kettlebell',
-  dumbbell: 'Kurzhantel',
-  barbell: 'Langhantel',
-  pullupBar: 'Klimmzugstange',
-  rings: 'Ringe',
-  jumpRope: 'Springseil',
-  box: 'Box',
+  dumbbell: 'Dumbbell',
+  barbell: 'Barbell',
+  pullupBar: 'Pull-up Bar',
+  rings: 'Rings',
+  jumpRope: 'Jump Rope',
+  box: 'Plyo Box',
   wallBall: 'Wall Ball',
-  medBall: 'Medizinball',
+  medBall: 'Medicine Ball',
   sandbag: 'Sandbag',
-  climbingRope: 'Kletterseil',
+  climbingRope: 'Climbing Rope',
   ghd: 'GHD',
   parallettes: 'Parallettes',
-  rower: 'Rudergerät',
-  airbike: 'Airbike',
+  rower: 'Rower',
+  airbike: 'Air Bike',
   skiErg: 'SkiErg',
   bikeErg: 'BikeErg',
-  run: 'Laufen',
+  run: 'Running',
 };
 
 /** Gerät in Listen: „Kettlebell“, bei Double „2 × Kettlebell“, ohne Gerät „Körpergewicht“ (E-127). */
@@ -260,7 +263,6 @@ export const LIB = {
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
   placeAllSub: 'Filter aus',
-  placeHint: 'Ändert nicht deinen aktiven Ort.',
   placeAt: (name: string) => `machbar in ${name}`,
 } as const;
 
@@ -492,17 +494,45 @@ export const W = {
 
 export const GEAR_LABEL: Record<GearType, string> = {
   ...EQUIPMENT_LABEL,
-  plates: 'Hantelscheiben',
+  plates: 'Plates',
   loadingPin: 'Loading Pin',
-  vest: 'Weste',
-  dipBelt: 'Dip-Gürtel',
-  backpack: 'Rucksack',
-  band: 'Widerstandsband',
+  vest: 'Weight Vest',
+  dipBelt: 'Dip Belt',
+  backpack: 'Backpack',
+  band: 'Resistance Band',
   custom: 'Eigenes Equipment',
 };
 
-/** Eingebautes Equipment im Katalog (E-151). */
-export const BUILTIN_LABEL: Record<Builtin, string> = { ...GEAR_LABEL, runSurface: 'Lauffläche', treadmill: 'Laufband' };
+/** Standard-Equipment (E-153), englisch. */
+export const BUILTIN_LABEL: Record<Builtin, string> = { ...GEAR_LABEL, runSurface: 'Outdoor Run', treadmill: 'Treadmill' };
+
+/** Deutscher Begriff klein unter dem englischen Namen in der Auswahl (E-153). */
+export const BUILTIN_DE: Record<Builtin, string> = {
+  kettlebell: 'Kettlebell',
+  dumbbell: 'Kurzhantel',
+  barbell: 'Langhantel',
+  pullupBar: 'Klimmzugstange',
+  rings: 'Ringe',
+  jumpRope: 'Springseil',
+  box: 'Box',
+  wallBall: 'Wall Ball',
+  medBall: 'Medizinball',
+  sandbag: 'Sandsack',
+  climbingRope: 'Kletterseil',
+  ghd: 'Glute-Ham-Bank',
+  parallettes: 'Parallettes',
+  rower: 'Rudergerät',
+  airbike: 'Airbike',
+  skiErg: 'Ski-Ergometer',
+  bikeErg: 'Rad-Ergometer',
+  runSurface: 'Lauffläche',
+  treadmill: 'Laufband',
+  loadingPin: 'Ladestange',
+  vest: 'Gewichtsweste',
+  dipBelt: 'Dip-Gürtel',
+  backpack: 'Rucksack',
+  band: 'Widerstandsband',
+};
 
 export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
   none: 'Ohne',
@@ -521,20 +551,6 @@ export function weightsText(list: readonly WeightCount[]): string {
   return `${list.map((w) => (w.count > 1 ? `${num(w.kg)} ×${w.count}` : num(w.kg))).join(' · ')} kg`;
 }
 
-/** Kurzbeschreibung in der Geräteliste eines Ortes, z. B. „Fest · 12 · 16 ×2 kg“ (Entwurf O-Ort). */
-export function gearSummary(g: Gear): string {
-  const l = g.load;
-  const parts: string[] = [];
-  if (l.kind === 'none') parts.push(g.count > 1 ? `${g.count} Stück` : GEAR.present);
-  else parts.push(LOAD_KIND_LABEL[l.kind]);
-  if (g.portable) parts.push(GEAR.portable.toLowerCase());
-  if (l.kind === 'fixed' || l.kind === 'bands') parts.push(weightsText(l.items) || GEAR.noWeights);
-  if (l.kind === 'plates' || l.kind === 'stack')
-    parts.push(`${kg(l.base)} + ${l.own ? (l.kind === 'plates' ? GEAR.ownPlates : GEAR.ownInserts) : GEAR.locationPlates}`);
-  if (g.bodyweight) parts.push(`${g.bodyweight.direction === 'assists' ? '−' : '+'}\u00a0${GEAR.bodyweight}`);
-  return parts.join(' · ');
-}
-
 /** „8–24 kg · 6 Stück“: Spanne und Stück insgesamt, kurz genug für jede Zeile (P-12). */
 export function spanText(list: readonly WeightCount[]): string {
   if (!list.length) return GEAR.noWeights;
@@ -545,33 +561,34 @@ export function spanText(list: readonly WeightCount[]): string {
   return `${lo === hi ? num(lo) : `${num(lo)}–${num(hi)}`} kg · ${num(pieces)} Stück`;
 }
 
-/** Was es von einem Equipment an einem Ort gibt (Spezifikation Profil). */
-export function placeGearSummary(load: GearLoad, count: number): string {
-  if (load.kind === 'none') return GEAR.piecesText(count);
-  if (load.kind === 'fixed' || load.kind === 'bands') return spanText(load.items);
-  const src = load.own ? (load.kind === 'plates' ? GEAR.ownPlates : GEAR.ownInserts) : GEAR.locationPlates;
-  return `${kg(load.base)} + ${src}`;
+/** Was es von einem Equipment an einem Ort gibt: „8–24 kg · 6 Stück“, „20 kg + 50 mm“ (Spezifikation Profil). */
+export function placeGearSummary(g: Gear, loc: Location): string {
+  const l = g.load;
+  if (l.kind === 'none') return GEAR.piecesText(g.count);
+  if (l.kind === 'fixed' || l.kind === 'bands') return spanText(l.items);
+  const src = l.own ? (l.kind === 'plates' ? GEAR.ownPlates : GEAR.ownInserts) : (setFor(loc, g)?.name ?? GEAR.noPlates);
+  return `${kg(l.base)} + ${src}`;
 }
 
-/** Zeile im Katalog: „Fest · Home Gym, Box“, ohne Gewichtsart nur die Orte. */
-export function defSummary(def: GearDef, places: readonly string[]): string {
-  const where = places.length ? places.join(', ') : EQ.nowhere;
-  return def.kind === 'none' ? where : `${LOAD_KIND_LABEL[def.kind]} · ${where}`;
-}
+/** „passt zu: Pull-up Bar · Rings“ bzw. „passt zu: keiner“ (E-152). */
+export const fitsLabel = (g: Pick<Gear, 'type' | 'also'>): string =>
+  fitsOf(g)
+    .map((e) => EQUIPMENT_LABEL[e])
+    .join(' · ') || EQ.fitsNone;
+export const fitsText = (g: Pick<Gear, 'type' | 'also'>): string => EQ.fitsSub(fitsLabel(g));
 
 /** „12 Equipment · 1 Bedingung“. */
-export function placeSummary(gear: readonly PlaceGear[], rules: number): string {
-  if (!gear.length) return GEAR.noGear;
-  return rules ? `${PLACES.equipCount(gear.length)} · ${PLACES.ruleCount(rules)}` : PLACES.equipCount(gear.length);
+export function placeSummary(loc: Location): string {
+  if (!loc.gear.length) return GEAR.noGear;
+  const n = PLACES.equipCount(loc.gear.length);
+  return loc.rules.length ? `${n} · ${PLACES.ruleCount(loc.rules.length)}` : n;
 }
 
 export const EQ = {
   title: 'Equipment',
-  sub: 'Alles, was deine Übungen brauchen. Gewichte stellst du je Ort ein.',
-  withWeights: (n: number) => `Mit Gewichten · ${num(n)}`,
-  withoutWeights: (n: number) => `Ohne Gewichte · ${num(n)}`,
-  hidden: (n: number) => `Ausgeblendet · ${num(n)}`,
-  create: 'Equipment anlegen',
+  standard: (n: number) => `Standard-Equipment · ${num(n)}`,
+  ownList: (n: number) => `Eigenes Equipment · ${num(n)}`,
+  create: 'Eigenes Equipment anlegen',
   createShort: 'Anlegen',
   icon: 'Symbol',
   iconGeneric: 'Allgemein',
@@ -579,24 +596,16 @@ export const EQ = {
   fits: 'Passt zu Übungen mit',
   fitsNone: 'keiner',
   fitsSub: (x: string) => `passt zu: ${x}`,
-  fitsLocked: (x: string) => `${x} gehört zum eingebauten Equipment und bleibt gewählt.`,
+  fitsLocked: (x: string) => `${x} gehört zum Standard-Equipment und bleibt gewählt.`,
   kind: 'Gewichtsart',
   withWeightsSwitch: 'Mit Gewichten',
   withWeightsOff: 'wird am Ort nur ausgewählt',
-  builtin: 'eingebaut',
-  own: 'eigenes',
-  settings: 'Einstellungen für alle Orte',
-  hide: 'Ausblenden',
-  hideHint: 'nicht in der Auswahl am Ort',
-  perPlace: 'Je Ort',
-  nowhere: 'an keinem Ort',
-  nowhereHint: 'An keinem Ort ausgewählt. Wähle es unter Orte aus.',
-  remove: 'Equipment löschen',
-  removeAsk: (name: string) => `„${name}“ löschen? Es verschwindet auch an allen Orten und aus allen Bedingungen.`,
+  settings: (place: string) => `Einstellungen · nur ${place}`,
   kindChange: 'Gewichtsart ändern',
-  kindAsk: (places: string) => `Die eingetragenen Gewichte in ${places} passen nicht zur neuen Gewichtsart und werden verworfen.`,
-  notFound: 'Dieses Equipment gibt es nicht mehr.',
-  toList: 'Zum Equipment',
+  kindAsk: 'Die eingetragenen Gewichte passen nicht zur neuen Gewichtsart und werden verworfen.',
+  dropAsk: (name: string) => `Bei „${name}“ sind schon Gewichte eingetragen. Abwählen verwirft sie.`,
+  removeOwnAsk: (name: string) => `„${name}“ an diesem Ort löschen? Es fällt auch aus den Bedingungen.`,
+  drop: 'Abwählen',
   nameInvalid: 'Bitte einen Namen eingeben (höchstens 40 Zeichen).',
 } as const;
 
@@ -623,20 +632,16 @@ export const PROFILE = {
   bodyweight: 'Körpergewicht',
   bodyweightNone: 'nicht eingetragen',
   bodyweightHint: 'kg, mit Datum von heute; die App rechnet mit dem neuesten Wert',
-  equipment: 'Equipment',
-  equipmentCount: (n: number, hidden: number) => (hidden ? `${num(n)} · ${num(hidden)} ausgeblendet` : num(n)),
-  places: 'Orte',
-  placesCount: (n: number) => (n === 1 ? '1 Ort' : `${num(n)} Orte`),
+  places: 'Orte und Equipment',
+  placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : n === 1 ? '1 Ort' : `${num(n)} Orte`),
   history: 'Verlauf',
   later: 'Timer-Standards, Klänge, Darstellung und Sync kommen in den nächsten Schritten.',
 } as const;
 
 export const PLACES = {
-  title: 'Orte',
-  sub: 'Equipment je Trainingsort',
-  active: 'aktiv',
-  empty: 'Noch kein Ort. Lege zuerst den Ort an, an dem du meistens trainierst.',
-  hint: 'Der aktive Ort bestimmt, welche Übungen passen und auf welche Gewichte gerundet wird.',
+  title: 'Orte und Equipment',
+  sub: 'Jeder Ort hat sein eigenes Equipment. Ein Workout nutzt die Gewichte seines Ortes.',
+  empty: 'Noch kein Ort. Lege den Ort an, an dem du meistens trainierst.',
   create: 'Ort anlegen',
   name: 'Name des Ortes',
   namePlaceholder: 'z. B. Home Gym',
@@ -644,20 +649,22 @@ export const PLACES = {
   rename: 'Umbenennen',
   copy: 'Kopieren',
   copyOf: (name: string) => `${name} (Kopie)`.slice(0, 40),
-  makeActive: 'Als aktiven Ort setzen',
-  activeSub: 'aktiver Ort',
   remove: 'Ort löschen',
-  removeAsk: (name: string) => `„${name}“ mit Auswahl, Gewichten und Bedingungen löschen? Gespeicherte Workouts behalten ihre Lasten.`,
+  removeAsk: (name: string) =>
+    `„${name}“ mit Equipment, Scheiben und Bedingungen löschen? Workouts mit diesem Ort haben danach keinen Ort.`,
   notFound: 'Diesen Ort gibt es nicht mehr.',
   toList: 'Zu den Orten',
-  withWeights: 'Mit Gewichten',
-  withoutWeights: 'Ohne Gewichte',
+  withWeights: (n: number) => `Mit Gewichten · ${num(n)}`,
+  withoutWeights: (n: number) => `Ohne Gewichte · ${num(n)}`,
   equipCount: (n: number) => `${num(n)} Equipment`,
   noGear: 'Noch kein Equipment. Wähle aus, was es hier gibt.',
   select: 'Equipment auswählen',
-  selectMissing: 'Fehlt etwas? Equipment anlegen',
-  dropAsk: (names: string) => `Bei ${names} sind schon Gewichte eingetragen. Abwählen verwirft sie.`,
-  drop: 'Abwählen',
+  sets: 'Hantelscheiben',
+  setsNone: 'Keine Hantelscheiben. Barbell und Co. rechnen dann nur mit eigenen Scheiben.',
+  setCreate: 'Scheiben-Satz anlegen',
+  setName: 'Name oder Durchmesser',
+  setDiameters: ['50 mm', '30 mm', '25 mm'] as readonly string[],
+  setExists: 'Diesen Satz gibt es hier schon.',
   rules: 'Bedingungen',
   ruleTitle: 'Nur eins gleichzeitig',
   ruleNone: 'Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.',
@@ -669,7 +676,6 @@ export const PLACES = {
   ruleSave: 'Anlegen',
   ruleCount: (n: number) => (n === 1 ? '1 Bedingung' : `${num(n)} Bedingungen`),
   ruleTooFew: 'Für eine Bedingung braucht der Ort mindestens zwei Equipments.',
-  platesHint: 'Anzahl = Stück insgesamt. Langhantel, Loading Pin und Gürtel nutzen sie gemeinsam.',
   apply: 'Übernehmen',
 } as const;
 
@@ -681,7 +687,8 @@ export const GEAR = {
   portableHint: 'zu Übung, Modul oder ganzem Workout dazunehmen',
   noWeights: 'noch keine Gewichte',
   noGear: 'noch kein Equipment',
-  locationPlates: 'Hantelscheiben des Ortes',
+  platesShort: 'Scheiben',
+  noPlates: 'keine Scheiben',
   ownPlates: 'eigene Scheiben',
   ownInserts: 'eigene Einsätze',
   bodyweight: 'Körpergewicht',
@@ -706,8 +713,8 @@ export const GEAR = {
   base: { plates: 'Stange', stack: 'Grundgewicht' },
   baseHint: 'zählt zur Last',
   source: 'Scheiben',
-  sourceLocation: 'aus dem Ort',
   sourceOwn: 'eigene',
+  noSetsHint: 'Dieser Ort hat noch keine Hantelscheiben.',
   possible: 'Was geht',
   lightest: 'Leichteste Last',
   step: 'Kleinster Schritt',
@@ -731,14 +738,23 @@ export const GEAR = {
   remove: 'Vom Ort entfernen',
   removeAsk: (name: string) => `„${name}“ von diesem Ort entfernen? Eingetragene Gewichte und Bedingungen mit diesem Equipment fallen weg.`,
   notFound: 'Dieses Equipment ist an diesem Ort nicht ausgewählt.',
-  settingsLink: 'Einstellungen für alle Orte',
-  platesMissing: 'An diesem Ort sind keine Hantelscheiben ausgewählt.',
-  platesAdd: 'Hantelscheiben auswählen',
+  setTitle: 'Hantelscheiben',
+  setHint: 'Anzahl = Stück insgesamt. Gilt nur für diesen Ort.',
+  setRemove: 'Satz löschen',
+  setRemoveAsk: (name: string) => `„${name}“ löschen? Equipment, das ihn nutzt, nimmt dann den Standard-Satz.`,
+  setNotFound: 'Diesen Scheiben-Satz gibt es nicht mehr.',
   done: 'Fertig',
-  atPlace: 'Am Ort',
-  missing: (place: string) => `Am aktiven Ort „${place}“ fehlt dieses Equipment.`,
-  noActive: 'Lege im Profil einen Ort an, dann zeigt die App hier, welche Gewichte es gibt.',
-  rounded: (v: string) => `am Ort ${v}`,
+  perPlace: 'Je Ort',
+  auto: 'automatisch',
+  autoTitle: 'Automatisch',
+  autoPick: (name: string) => `nimmt ${name}`,
+  autoNone: 'nichts Passendes am Ort',
+  nothing: 'nichts Passendes',
+  none: 'Keins',
+  noneHint: 'ohne Equipment',
+  pickTitle: (place: string) => `Equipment in ${place}`,
+  pickHint: (ex: string) => `Gilt für ${ex} an diesem Ort.`,
+  noPlaces: 'Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.',
 } as const;
 
 export const FORMAT_KIND_LABEL: Record<FormatKind, string> = {
@@ -783,6 +799,12 @@ export const ED = {
   saved: 'in der Bibliothek',
   modules: (n: number) => (n === 1 ? '1 Modul' : `${num(n)} Module`),
   noPlace: 'kein Ort',
+  placeTitle: 'Ort für dieses Workout',
+  placeNone: 'Kein Ort',
+  placeNoneSub: 'Lasten ohne Ort, alles machbar',
+  placeHint: 'Mit Ort rechnen Lasten mit den Gewichten dort.',
+  placeSetup: 'Orte legst du unter Profil › Orte und Equipment an.',
+  missingAt: (list: string) => `Am Ort fehlt: ${list}`,
   addModule: 'Modul',
   addEntry: 'Übung',
   start: 'Starten',
@@ -893,6 +915,8 @@ export function needLabel(n: Need): string {
 }
 
 export const BR = {
+  placeTitle: 'Ort für diesen Start',
+  placeHint: 'Gilt nur für diesen Start; das Workout behält seinen Ort.',
   title: 'Briefing',
   flow: 'Ablauf',
   plan: 'So läuft es gut',

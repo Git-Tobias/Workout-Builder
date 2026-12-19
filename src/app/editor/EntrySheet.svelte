@@ -55,7 +55,7 @@ function setMode(k: Mode) {
 const measures = $derived(ex && ex.measures.length > 1 ? ex.measures.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : []);
 
 /** Gewichte am Ort für das Gerät der Übung; ohne Ort in 2,5-kg-Schritten. */
-const gear = $derived(location && ex?.equipment ? gearFor(location, ex.equipment) : undefined);
+const gear = $derived(location && ex ? gearFor(location, ex) : undefined);
 const loads = $derived(location && gear ? loadsOf(gear, location, ex?.equipmentCount ?? 1) : []);
 
 function stepKg(by: -1 | 1) {
