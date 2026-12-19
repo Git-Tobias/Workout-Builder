@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Profil: Körpergewicht, Ort mit Kettlebells, Runden im Steckbrief (M2.3b)', async ({ page }) => {
+test('Profil: Körpergewicht, Ort mit Kettlebells, Bedingung, Runden im Steckbrief (M2.3b, E-151)', async ({ page }) => {
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
   const bw = page.getByRole('dialog', { name: 'Körpergewicht' });
@@ -8,17 +8,23 @@ test('Profil: Körpergewicht, Ort mit Kettlebells, Runden im Steckbrief (M2.3b)'
   await bw.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: /Körpergewicht/ })).toContainText('80,5 kg');
 
-  await page.getByRole('button', { name: /Orte und Ausstattung/ }).click();
+  await page.getByRole('button', { name: /^Orte/ }).click();
   await expect(page.getByText('Noch kein Ort.')).toBeVisible();
   await page.getByRole('button', { name: 'Ort anlegen' }).click();
   await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('textbox').fill('Home Gym');
   await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('button', { name: 'Übernehmen' }).click();
   // Der erste Ort wird gleich aktiv.
   await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
-  await expect(page.getByText('aktiver Ort · 0 Geräte')).toBeVisible();
+  await expect(page.getByText('aktiver Ort · 0 Equipment')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Gerät', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Gerät hinzufügen' }).getByRole('button', { name: 'Kettlebell' }).click();
+  // Equipment aus dem Katalog auswählen (E-151).
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  const pick = page.getByRole('dialog', { name: 'Equipment auswählen' });
+  for (const name of ['Kettlebell', 'Rudergerät', 'Airbike']) await pick.getByRole('checkbox', { name }).click();
+  await pick.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByText('aktiver Ort · 3 Equipment')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
   await expect(page.getByRole('heading', { name: 'Kettlebell', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
   const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
@@ -27,12 +33,27 @@ test('Profil: Körpergewicht, Ort mit Kettlebells, Runden im Steckbrief (M2.3b)'
   await page.getByRole('button', { name: '16 kg mehr' }).click();
   await expect(page.getByRole('group', { name: '16 kg' })).toContainText('2');
   await expect(page.getByText('Leichteste Last')).toBeVisible();
-
-  // Zurück zum Ort: Zusammenfassung wie im Entwurf O-Ort.
   await page.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('button', { name: /Kettlebell/ })).toContainText('Fest · 12 · 16 ×2 · 24 kg');
+  await expect(page.getByRole('button', { name: /^Kettlebell/ })).toContainText('12–24 kg · 4 Stück');
 
-  // Steckbrief: Gerät am Ort und Rundung des Arbeitsgewichts (abrunden: 22 → 16).
+  // Bedingung „nur eins gleichzeitig“.
+  await page.getByRole('button', { name: 'Bedingung anlegen' }).click();
+  const rule = page.getByRole('dialog', { name: 'Bedingung anlegen' });
+  await rule.getByRole('checkbox', { name: 'Airbike' }).click();
+  await rule.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(rule.getByText('Mindestens 2 wählen.')).toBeVisible();
+  await rule.getByRole('checkbox', { name: 'Rudergerät' }).click();
+  await rule.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Airbike · Rudergerät');
+
+  // Im Katalog steht unten je Ort, was es dort gibt, mit Sprung zum Ort.
+  await page.goto('./#/profil/equipment');
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await expect(page.getByText('eingebaut · passt zu: Kettlebell')).toBeVisible();
+  await page.getByRole('button', { name: /^Home Gym/ }).click();
+  await expect(page.getByText('Home Gym · Fest')).toBeVisible();
+
+  // Steckbrief: Equipment am Ort und Rundung des Arbeitsgewichts (abrunden: 22 → 16).
   await page.goto('./#/bibliothek/uebung/kb-swing');
   await expect(page.getByRole('heading', { name: /Am Ort/ })).toContainText('Home Gym');
   await page.getByRole('button', { name: /^Heavy/ }).click();
@@ -40,9 +61,32 @@ test('Profil: Körpergewicht, Ort mit Kettlebells, Runden im Steckbrief (M2.3b)'
   await page.getByRole('dialog', { name: /Heavy/ }).getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: 'Heavy 22 kg' })).toContainText('am Ort 16 kg');
 
-  // Fehlt das Gerät am Ort, sagt der Steckbrief es (Bernstein-Hinweis).
+  // Fehlt das Equipment am Ort, sagt der Steckbrief es (Bernstein-Hinweis).
   await page.goto('./#/bibliothek/uebung/front-squat');
-  await expect(page.getByText('Am aktiven Ort „Home Gym“ fehlt dieses Gerät.')).toBeVisible();
+  await expect(page.getByText('Am aktiven Ort „Home Gym“ fehlt dieses Equipment.')).toBeVisible();
+
+  // Neue Gewichtsart verwirft eingetragene Gewichte erst nach Rückfrage.
+  await page.goto('./#/profil/equipment/eq-kettlebell');
+  await page.getByRole('radio', { name: 'Bänder' }).click();
+  await expect(page.getByRole('dialog', { name: 'Gewichtsart ändern' })).toContainText('Home Gym');
+  await page.getByRole('dialog', { name: 'Gewichtsart ändern' }).getByRole('button', { name: 'Gewichtsart ändern' }).click();
+  await page.getByRole('button', { name: /^Home Gym/ }).click();
+  await expect(page.getByText('Home Gym · Bänder')).toBeVisible();
+});
+
+test('Eigenes Equipment anlegen und löschen (E-151, P-20)', async ({ page }) => {
+  await page.goto('./#/profil/equipment');
+  await page.getByRole('button', { name: 'Equipment anlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Equipment anlegen' });
+  await sheet.getByRole('radio', { name: 'Sandbag' }).click();
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Schlitten');
+  await sheet.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByRole('heading', { name: 'Schlitten', level: 1 })).toBeVisible();
+  await expect(page.getByText('eigenes · passt zu: keiner')).toBeVisible();
+  await page.getByRole('button', { name: 'Equipment löschen' }).click();
+  await page.getByRole('dialog', { name: 'Equipment löschen' }).getByRole('button', { name: 'Equipment löschen' }).click();
+  await expect(page.getByRole('heading', { name: 'Equipment', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Schlitten/ })).toHaveCount(0);
 });
 
 test('Ort löschen führt zurück zur Liste (P-13)', async ({ page }) => {

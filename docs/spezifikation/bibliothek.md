@@ -98,6 +98,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
+- Ort-Chip (E-151) ist spezifiziert, aber noch nicht gebaut (folgt im nächsten PR).
 - **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief sagt „kommen mit der Workout-Bibliothek“, die es inzwischen gibt. Wird mit der Bibliothek-Runde gebaut.
 
 ## Offen

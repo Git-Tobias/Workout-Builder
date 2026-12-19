@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newGear, newLocation } from '../../src/core/equipment/location';
+import { type Location, newGear } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
 import type { Module } from '../../src/core/timer/model';
 import {
@@ -35,8 +35,11 @@ const ex = (over: Partial<Exercise> = {}): Exercise => ({
   ...over,
 });
 
-const home = {
-  ...newLocation('l', 'Home'),
+const home: Location = {
+  id: 'l',
+  name: 'Home',
+  plates: [],
+  v: 1,
   gear: [{ ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [16, 20, 24].map((kg) => ({ kg, count: 1 })) } }],
 };
 

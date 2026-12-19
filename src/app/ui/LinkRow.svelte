@@ -1,16 +1,21 @@
 <script lang="ts">
+import type { Snippet } from 'svelte';
+
 // Zeile, die zu einer Unterseite führt: Titel, Zusatz darunter, Wert rechts, Pfeil (Entwurf O-Orte, O-Ort, Profil).
 interface Props {
   title: string;
   sub?: string | undefined;
   value?: string | undefined;
   badge?: string | undefined;
+  /** Symbol links, z. B. das Equipment-Symbol (E-151). */
+  lead?: Snippet | undefined;
   onclick: () => void;
 }
-let { title, sub, value, badge, onclick }: Props = $props();
+let { title, sub, value, badge, lead, onclick }: Props = $props();
 </script>
 
 <button class="row" {onclick}>
+  {#if lead}<span class="lead">{@render lead()}</span>{/if}
   <span class="text">
     <span class="title">{title}{#if badge}<span class="badge">{badge}</span>{/if}</span>
     {#if sub}<small>{sub}</small>{/if}
@@ -22,6 +27,16 @@ let { title, sub, value, badge, onclick }: Props = $props();
 </button>
 
 <style>
+  .lead {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--acc-soft);
+    color: var(--acc-ink);
+  }
   .row {
     width: 100%;
     min-height: 64px;

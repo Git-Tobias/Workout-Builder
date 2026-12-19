@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import {
   addMissingStandard,
@@ -6,12 +7,14 @@ import {
   loadEquipment,
   loadExercises,
   saveBodyweight,
+  saveEquipment,
   saveExercise,
-  saveLocation,
+  savePlace,
   setActiveLocation,
   WorkoutDb,
 } from '../../src/adapters/db';
-import { newLocation } from '../../src/core/equipment/location';
+import { builtinDef, newPlace } from '../../src/core/equipment/catalog';
+import { BUILTIN, newGear } from '../../src/core/equipment/location';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 let n = 0;
@@ -41,14 +44,15 @@ describe('Lokale Datenbank', () => {
 describe('Ausstattung in der Datenbank (M2.3b)', () => {
   it('speichert Orte geprüft, liest Ungültiges nicht ein und hält den aktiven Ort gültig', async () => {
     const db = fresh();
-    await saveLocation(db, newLocation('a', 'Home Gym'));
-    await saveLocation(db, newLocation('b', 'Box'));
+    await savePlace(db, newPlace('a', 'Home Gym'));
+    await savePlace(db, newPlace('b', 'Box'));
     await setActiveLocation(db, 'a');
     await db.locations.put({ id: 'kaputt' } as never);
     let data = await loadEquipment(db);
     expect(data.locations.map((l) => l.name)).toEqual(['Box', 'Home Gym']);
     expect(data.activeId).toBe('a');
-    await expect(saveLocation(db, { ...newLocation('c', 'X'), name: '' })).rejects.toThrow(/ungültig/);
+    await expect(savePlace(db, { ...newPlace('c', 'X'), name: '' })).rejects.toThrow(/ungültig/);
+    await expect(savePlace(db, { ...newPlace('c', 'X'), rules: [['nur-eins']] })).rejects.toThrow(/ungültig/);
     // Wird der aktive Ort gelöscht, rückt ein anderer nach; ohne Orte gibt es keinen aktiven.
     await deleteLocation(db, 'a');
     data = await loadEquipment(db);
@@ -57,6 +61,32 @@ describe('Ausstattung in der Datenbank (M2.3b)', () => {
     await db.locations.clear();
     await deleteLocation(db, data.activeId ?? '');
     expect((await loadEquipment(db)).activeId).toBeUndefined();
+  });
+  it('übernimmt alte Orte beim Update in Katalog und Orte (E-151)', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(6).stores({
+      exercises: 'id, name',
+      locations: 'id',
+      bodyweights: 'date',
+      settings: 'key',
+      workouts: 'id, updatedAt',
+      history: 'id, workoutId, endedAt',
+      plans: 'id, date',
+      goals: 'week',
+    });
+    const kb = { ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 2 }] } };
+    await old.table('locations').put({ id: 'h', name: 'Home Gym', plates: [{ kg: 5, count: 2 }], gear: [kb], v: 1 });
+    old.close();
+    const data = await loadEquipment(new WorkoutDb(name));
+    expect(data.defs).toHaveLength(BUILTIN.length);
+    expect(data.places[0]?.gear.map((g) => g.gear)).toEqual(['eq-kettlebell', 'eq-plates']);
+    expect(data.locations[0]?.plates).toEqual([{ kg: 5, count: 2 }]);
+    expect(data.locations[0]?.gear[0]?.load).toEqual(kb.load);
+    // Geändertes Eingebautes wird gespeichert und gewinnt über die Vorgabe.
+    const db = new WorkoutDb(name);
+    await saveEquipment(db, { defs: [{ ...builtinDef('rower'), hidden: true }] });
+    expect((await loadEquipment(db)).defs.find((d) => d.id === 'eq-rower')?.hidden).toBe(true);
   });
   it('Körpergewicht: ein Wert je Tag, späterer Eintrag am selben Tag ersetzt', async () => {
     const db = fresh();

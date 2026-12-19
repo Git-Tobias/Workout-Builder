@@ -11,7 +11,7 @@ interface Props {
   items: readonly WeightCount[];
   /** Vorschlag für die Anzahl beim Hinzufügen, z. B. 2 bei Scheiben (ein Paar). */
   defaultCount?: number;
-  hint?: string;
+  hint?: string | undefined;
   onchange: (items: WeightCount[]) => void;
 }
 let { title, items, defaultCount = 1, hint, onchange }: Props = $props();

@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { loadsOf, mergeWeights, parseWeights, range, roundAt, roundTo, totalLoad } from '../../src/core/equipment/loads';
 import {
-  copyLocation,
-  type Gear,
-  gearFor,
-  LocationSchema,
-  latestBodyweight,
-  newGear,
-  newLocation,
-} from '../../src/core/equipment/location';
+  builtinDef,
+  builtinId,
+  type GearDef,
+  hasEntries,
+  migrateLocations,
+  newDef,
+  type Place,
+  PlaceSchema,
+  resolvePlace,
+  withBuiltins,
+  withSelection,
+} from '../../src/core/equipment/catalog';
+import { loadsOf, mergeWeights, parseWeights, range, roundAt, roundTo, totalLoad } from '../../src/core/equipment/loads';
+import { BUILTIN, type Gear, gearFor, type Location, LocationSchema, latestBodyweight, newGear } from '../../src/core/equipment/location';
+
+const newLocation = (id: string, name: string): Location => ({ id, name, plates: [], gear: [], v: 1 });
 
 const home = () => ({
   ...newLocation('l1', 'Home Gym'),
@@ -133,14 +140,10 @@ describe('Ausstattung: Schnelleingabe und Daten', () => {
       { kg: 16, count: 2 },
     ]);
   });
-  it('Gerät zur Übung, Kopie mit neuen Kennungen, neuestes Körpergewicht', () => {
+  it('Gerät zur Übung, neuestes Körpergewicht', () => {
     const loc = { ...home(), gear: [kb()] };
     expect(gearFor(loc, 'kettlebell')?.id).toBe('g1');
     expect(gearFor(loc, 'barbell')).toBeUndefined();
-    let n = 0;
-    const copy = copyLocation(loc, 'l2', 'Box', () => `c${++n}`);
-    expect(copy.gear.map((g) => g.id)).toEqual(['c1']);
-    expect(LocationSchema.safeParse(copy).success).toBe(true);
     expect(
       latestBodyweight([
         { date: '2026-12-07', kg: 80.6 },
@@ -151,5 +154,115 @@ describe('Ausstattung: Schnelleingabe und Daten', () => {
   it('das Schema weist Unsinn zurück', () => {
     expect(LocationSchema.safeParse({ ...home(), plates: [{ kg: -1, count: 2 }] }).success).toBe(false);
     expect(LocationSchema.safeParse({ ...home(), gear: [{ ...kb(), load: { kind: 'magic' } }] }).success).toBe(false);
+  });
+});
+
+describe('Equipment-Katalog und Orte (E-151)', () => {
+  const kgs = (...xs: number[]) => xs.map((kg) => ({ kg, count: 1 }));
+  const byId = (defs: GearDef[]) => new Map(defs.map((d) => [d.id, d]));
+
+  it('Katalog: alles Eingebaute einmal, Gespeichertes gewinnt; Lauffläche und Laufband erfüllen „Laufen“', () => {
+    const own = { ...builtinDef('kettlebell'), rounding: 'nearest' as const };
+    const defs = withBuiltins([own]);
+    expect(defs).toHaveLength(BUILTIN.length);
+    expect(defs.find((d) => d.id === builtinId('kettlebell'))?.rounding).toBe('nearest');
+    expect(defs.filter((d) => d.type === 'run').map((d) => d.builtin)).toEqual(['runSurface', 'treadmill']);
+    expect(builtinDef('plates').kind).toBe('fixed');
+    expect(builtinDef('skiErg').kind).toBe('none');
+    expect(newDef('x', 'Schlitten', 'generic', 'custom', 'none')).toMatchObject({
+      name: 'Schlitten',
+      type: 'custom',
+      kind: 'none',
+      hidden: false,
+    });
+  });
+
+  it('aufgelöster Ort: Hantelscheiben werden die Scheiben des Ortes, Gewichte der alten Gewichtsart zählen nicht', () => {
+    const kbDef = builtinDef('kettlebell');
+    const bar = builtinDef('barbell');
+    const plates = builtinDef('plates');
+    const pairs = [
+      { kg: 5, count: 2 },
+      { kg: 10, count: 2 },
+    ];
+    const place: Place = {
+      id: 'p',
+      name: 'Home Gym',
+      gear: [
+        { gear: kbDef.id, count: 1, load: { kind: 'stack', base: 0 } },
+        { gear: bar.id, count: 1, load: { kind: 'plates', base: 15 } },
+        { gear: plates.id, count: 1, load: { kind: 'fixed', items: pairs } },
+        { gear: 'gibt-es-nicht', count: 1, load: { kind: 'none' } },
+      ],
+      rules: [[kbDef.id, bar.id]],
+      v: 2,
+    };
+    const loc = resolvePlace(place, byId([kbDef, bar, plates]));
+    expect(loc.plates).toEqual(pairs);
+    expect(loc.gear.map((g) => g.id)).toEqual([kbDef.id, bar.id]);
+    expect(loc.gear[0]?.load).toEqual({ kind: 'fixed', items: [] });
+    expect(loc.gear[0]?.builtin).toBe('kettlebell');
+    expect(loc.rules).toEqual([[kbDef.id, bar.id]]);
+    // Langhantel mit den Scheiben des Ortes: 15 + 2 × 5 = 25 als leichteste Last über der Stange.
+    expect(loadsOf(loc.gear[1] as Gear, loc)).toContain(25);
+    expect(LocationSchema.safeParse(loc).success).toBe(true);
+  });
+
+  it('Auswahl am Ort: Vorhandenes behält Gewichte, Abgewähltes fällt auch aus Bedingungen', () => {
+    const [kbDef, row, bike, ski] = [builtinDef('kettlebell'), builtinDef('rower'), builtinDef('airbike'), builtinDef('skiErg')];
+    const defs = byId([kbDef, row, bike, ski]);
+    const place: Place = {
+      id: 'p',
+      name: 'Home Gym',
+      gear: [
+        { gear: kbDef.id, count: 1, load: { kind: 'fixed', items: kgs(16) } },
+        { gear: row.id, count: 1, load: { kind: 'none' } },
+        { gear: bike.id, count: 1, load: { kind: 'none' } },
+      ],
+      rules: [
+        [row.id, bike.id],
+        [row.id, bike.id, kbDef.id],
+      ],
+      v: 2,
+    };
+    const next = withSelection(place, [kbDef.id, bike.id, ski.id], defs);
+    expect(next.gear.map((g) => g.gear)).toEqual([kbDef.id, bike.id, ski.id]);
+    expect(next.gear[0]?.load).toEqual({ kind: 'fixed', items: kgs(16) });
+    expect(next.rules).toEqual([[bike.id, kbDef.id]]);
+    expect(PlaceSchema.safeParse(next).success).toBe(true);
+    expect(hasEntries(place.gear[0] as Place['gear'][number])).toBe(true);
+    expect(hasEntries({ gear: row.id, count: 1, load: { kind: 'none' } })).toBe(false);
+    expect(hasEntries({ gear: row.id, count: 2, load: { kind: 'none' } })).toBe(true);
+  });
+
+  it('Übernahme alter Orte: je Art ein Eintrag, Gewichte bleiben je Ort, nichts geht verloren', () => {
+    const homeKb: Gear = { ...newGear('a1', 'kettlebell'), rounding: 'nearest', load: { kind: 'fixed', items: kgs(8, 16) } };
+    const homeRow: Gear = { ...newGear('a2', 'rower'), count: 2 };
+    const sled: Gear = { ...newGear('a3', 'custom', 'Schlitten') };
+    const boxKb: Gear = { ...newGear('b1', 'kettlebell'), load: { kind: 'fixed', items: kgs(4, 32) } };
+    const boxKb2: Gear = { ...newGear('b2', 'kettlebell'), load: { kind: 'fixed', items: kgs(40) } };
+    const boxDb: Gear = { ...newGear('b3', 'dumbbell'), load: { kind: 'stack', base: 2 } };
+    const old: Location[] = [
+      { ...newLocation('h', 'Home Gym'), plates: kgs(5), gear: [homeKb, homeRow, sled] },
+      { ...newLocation('b', 'Box'), gear: [boxKb, boxKb2, boxDb, { ...sled, id: 'b4' }] },
+    ];
+    let n = 0;
+    const { defs, places } = migrateLocations(old, () => `n${++n}`);
+    const ids = defs.map((d) => d.id);
+    expect(ids).toEqual([builtinId('kettlebell'), builtinId('rower'), 'n1', builtinId('plates'), 'n2', builtinId('dumbbell')]);
+    expect(defs[0]?.rounding).toBe('nearest');
+    expect(defs.find((d) => d.id === 'n1')).toMatchObject({ name: 'Schlitten', type: 'custom', icon: 'generic' });
+    for (const p of places) expect(PlaceSchema.safeParse(p).success).toBe(true);
+    const all = withBuiltins(defs);
+    const [home, box] = places.map((p) => resolvePlace(p, byId(all)));
+    expect(home?.plates).toEqual(kgs(5));
+    expect(home?.gear.map((g) => [g.type, g.count, g.load])).toEqual([
+      ['kettlebell', 1, homeKb.load],
+      ['rower', 2, { kind: 'none' }],
+      ['custom', 1, { kind: 'none' }],
+    ]);
+    // Zwei Kettlebell-Sätze am selben Ort: der zweite wird ein eigener Eintrag; Schlitten an beiden Orten derselbe.
+    expect(box?.gear.map((g) => g.id)).toEqual([builtinId('kettlebell'), 'n2', builtinId('dumbbell'), 'n1']);
+    expect(box?.gear.map((g) => g.load)).toEqual([boxKb.load, boxKb2.load, boxDb.load, { kind: 'none' }]);
   });
 });

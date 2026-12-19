@@ -13,6 +13,8 @@ import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
 import { CATALOG, CATALOG_WORKOUTS } from './catalog';
+import EquipmentListPage from './EquipmentListPage.svelte';
+import EquipmentPage from './EquipmentPage.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
@@ -142,6 +144,10 @@ onDestroy(() => ctl?.destroy());
     {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender'}
     <CalendarPage date={route.date} />
+  {:else if route.tab === 'profil' && route.view === 'equipment'}
+    <EquipmentListPage />
+  {:else if route.tab === 'profil' && route.view === 'equip'}
+    {#key route.id}<EquipmentPage id={route.id} />{/key}
   {:else if route.tab === 'profil' && route.view === 'orte'}
     <PlacesPage />
   {:else if route.tab === 'profil' && route.view === 'ort'}

@@ -52,3 +52,7 @@ Regeln:
 ## Offen
 
 - [F-112] Ein geplantes Workout lässt sich heute nur umplanen, nicht für diesen einen Tag anpassen. E-061 sieht genau das vor („Kopie, Rückfrage vor Übernahme in die Vorlage“). Gehört das ins MVP?
+
+## Abweichungen (Code ≠ Spezifikation, offen)
+
+- Ort-Chip (E-151) ist spezifiziert, aber noch nicht gebaut (folgt im nächsten PR).

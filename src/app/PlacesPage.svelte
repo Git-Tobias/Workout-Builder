@@ -1,12 +1,12 @@
 <script lang="ts">
-import { EX, locationSummary, PLACES } from '../i18n/de';
+import { EX, PLACES, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Orte (Entwurf O-Orte, Doku 14): Liste mit aktivem Ort, neuen Ort anlegen.
+// Orte (Entwurf O-Orte, Doku 14, E-151): Liste mit aktivem Ort, neuen Ort anlegen.
 let creating = $state(false);
 
 const readName = (t: string) =>
@@ -25,13 +25,13 @@ async function create(name: string) {
   <p class="page-sub">{PLACES.sub}</p>
   {#if equipment.status === 'loading'}
     <p class="card note">…</p>
-  {:else if equipment.data.locations.length}
+  {:else if equipment.data.places.length}
     <section class="card list">
-      {#each equipment.data.locations as l (l.id)}
+      {#each equipment.data.places as l (l.id)}
         <LinkRow
           title={l.name}
           badge={l.id === equipment.data.activeId ? PLACES.active : undefined}
-          sub={locationSummary(l)}
+          sub={placeSummary(l.gear, l.rules.length)}
           onclick={() => router.go({ tab: 'profil', view: 'ort', id: l.id })}
         />
       {/each}

@@ -21,16 +21,16 @@ Kopfzeile Zurück; Titel „Equipment“ mit Untertitel „Alles, was deine Übu
 
 1. Liste, eine Karte je Equipment (Vorbild Liftosaur): **Symbol** (24 px im Kreis 40 px) · **Name** · darunter Gewichtsart und Orte, z. B. „Fest · Home Gym, Box“, „Scheiben · an keinem Ort“, ohne Gewichtsart nur die Orte („Home Gym, Box“) · Pfeil. Zwei Karten: **„Mit Gewichten · 6“** und **„Ohne Gewichte · 7“** (Entwurf B). Antippen → Equipment-Seite. Innerhalb der Karten alphabetisch.
 2. **Ausgeblendet (12)**: zugeklappte Zeile; aufgeklappt dieselben Karten, gedimmt. Ausgeblendetes Equipment erscheint nicht in der Auswahl am Ort.
-3. Taste **„Equipment anlegen“** → Blatt: **Symbol** (Raster aller Symbole, eins gewählt), **Name** (1–40 Zeichen), **Passt zu Übungen mit** (eingebaute Art oder „keiner“, z. B. „Laufband“ passt zu „Laufen“), **Gewichtsart**. „Anlegen“ öffnet die neue Equipment-Seite.
+3. Taste **„Equipment anlegen“** → Blatt: **Symbol** (Raster aller Symbole, eins gewählt), **Name** (1–40 Zeichen), **Passt zu Übungen mit** (Art aus der Übungsbibliothek oder „keiner“, z. B. „Laufband“ passt zu „Laufen“), Schalter **„Mit Gewichten“** und darunter die Gewichtsart. Ohne gültigen Namen erscheint der Hinweis im Blatt. „Anlegen“ öffnet die neue Equipment-Seite.
 
-Der Katalog startet mit allen eingebauten Equipments (Kettlebell, Dumbbell, Barbell, Hantelscheiben, Pull-up Bar, Rings, Jump Rope, Box, Wall Ball, Med Ball, Sandbag, Climbing Rope, GHD, Parallettes, Rower, Airbike, Ski-Erg, Bike-Erg, Lauffläche, Laufband, Loading Pin, Weste, Dip-Gürtel, Rucksack, Bänder).
+Der Katalog startet mit allen eingebauten Equipments (Kettlebell, Kurzhantel, Langhantel, Hantelscheiben, Klimmzugstange, Ringe, Springseil, Box, Wall Ball, Medizinball, Sandbag, Kletterseil, GHD, Parallettes, Rudergerät, Airbike, SkiErg, BikeErg, Lauffläche, Laufband, Loading Pin, Weste, Dip-Gürtel, Rucksack, Widerstandsband). Gespeichert wird eingebautes Equipment erst, wenn es geändert wird.
 
 ## Equipment-Seite (`#/profil/equipment/<eid>`, Unterseite)
 
 Kopfzeile Zurück · **„Fertig“** (beide nur zurück, alles ist gespeichert). Titel = Symbol + Name, darunter „eingebaut“ bzw. „eigenes“ und „passt zu: Laufen“.
 
 1. **Einstellungen** (gelten an allen Orten):
-   - **Gewichtsart**: Ohne · Fest · Scheiben · Stapel · Bänder. „Ohne“ = wird am Ort nur ausgewählt (Ski-Erg, Laufband, Lauffläche, Box …). Wechsel der Gewichtsart fragt nach, wenn an einem Ort schon Gewichte eingetragen sind, und verwirft sie dann.
+   - Schalter **„Mit Gewichten“** (aus = „wird am Ort nur ausgewählt“: SkiErg, Laufband, Lauffläche, Box …), darunter, wenn an, die **Gewichtsart** Fest · Scheiben · Stapel · Bänder (fünf Optionen passen nicht in eine Reihe, P-12). Wechsel der Gewichtsart fragt nach, wenn an einem Ort schon Gewichte eingetragen sind, und verwirft sie dann.
    - **Rechnen** (nur mit Gewichtsart): Runden „abrunden“ | „nächstes“; bei Stapel „tragbar“; **„Körpergewicht einrechnen“** mit Anteil 5–100 % und Richtung „kommt dazu“ | „hilft“.
    - **Symbol** → Blatt mit dem Raster. **Name** → Blatt (1–40 Zeichen). **Passt zu Übungen mit** (nur eigene).
    - Schalter **„Ausblenden“**.
@@ -48,7 +48,7 @@ Kopfzeile Zurück · **„Umbenennen“**. Titel = Name; ist der Ort aktiv: „a
 1. **Equipment** an diesem Ort: zuerst mit Gewichten, dann ohne; je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei 1 „vorhanden“) · Pfeil → Equipment am Ort.
 2. Taste **„Equipment auswählen“** → Blatt: Katalog (ohne Ausgeblendetes) als Liste mit Symbol und Haken, vorhandene angehakt; „Übernehmen“. Abwählen von Equipment mit eingetragenen Gewichten fragt nach. Unten im Blatt „Fehlt etwas? Equipment anlegen“ → Equipment.
 3. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Airbike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
-4. **„Ort kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Auswahl, Gewichte und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13).
+4. **„Kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Auswahl, Gewichte und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13).
 
 ## Equipment am Ort (`#/profil/ort/<id>/equipment/<eid>`, Unterseite)
 
@@ -72,9 +72,7 @@ Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home G
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- Equipment-Katalog, Equipment am Ort, Bedingungen und Übernahme (E-151) sind spezifiziert, aber noch nicht gebaut; der Code hat noch Geräte je Ort.
-
-Sonst keine bekannten (behoben: Geräte-Zähler und „bis“ in der Vorschau standen im Code, der Hinweis nannte Wochenziele als „kommt noch“, obwohl es sie im Kalender gibt; B-036).
+Keine bekannten (behoben: Geräte-Zähler und „bis“ in der Vorschau standen im Code, der Hinweis nannte Wochenziele als „kommt noch“, obwohl es sie im Kalender gibt; B-036).
 
 ## Offen (bekannt, noch nicht gebaut)
 
