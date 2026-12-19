@@ -17,7 +17,7 @@ import {
   withoutSet,
   withSet,
 } from '../../src/core/equipment/catalog';
-import { loadsOf, mergeWeights, parseWeights, range, roundAt, roundTo, totalLoad } from '../../src/core/equipment/loads';
+import { loadsOf, mergeWeights, range, roundAt, roundTo, totalLoad, weightRange } from '../../src/core/equipment/loads';
 import {
   BUILTIN,
   defaultSet,
@@ -126,6 +126,30 @@ describe('Ausstattung: mögliche Lasten', () => {
     ).toEqual([10, 20, 30]);
     expect(loadsOf(newGear('r', 'rower'), home())).toEqual([]);
   });
+  it('Bänder mit Farbe; nicht kombinierbar = jedes Band allein (E-155)', () => {
+    const bands = {
+      ...newGear('x', 'band'),
+      load: {
+        kind: 'bands' as const,
+        items: [
+          { kg: 10, count: 1, color: 'red' as const },
+          { kg: 20, count: 2, color: 'black' as const, name: 'Dickes' },
+        ],
+      },
+    };
+    expect(loadsOf(bands, home())).toEqual([10, 20, 30, 40, 50]);
+    expect(loadsOf({ ...bands, load: { ...bands.load, combine: false } }, home())).toEqual([10, 20]);
+    expect(LocationSchema.safeParse({ ...home(), gear: [bands] }).success).toBe(true);
+    expect(
+      LocationSchema.safeParse({ ...home(), gear: [{ ...bands, load: { kind: 'bands', items: [{ kg: 5, count: 1, color: 'pink' }] } }] })
+        .success,
+    ).toBe(false);
+  });
+  it('Dip Belt: Scheiben auf einer Seite, Schritt = eine Scheibe; Barbell: zwei (E-155, B-052)', () => {
+    const loc: Location = { ...newPlace('p', 'P'), sets: [{ ...newSet('s'), items: [{ kg: 20, count: 2 }] }] };
+    expect(range(loadsOf(builtinGear('dipBelt'), loc))?.step).toBe(20);
+    expect(range(loadsOf(builtinGear('barbell'), loc))?.step).toBe(40);
+  });
 });
 
 describe('Ausstattung: runden', () => {
@@ -136,17 +160,19 @@ describe('Ausstattung: runden', () => {
     expect(roundTo(10, loads, 'down')).toBe(12);
     expect(roundTo(40, loads, 'down')).toBe(28);
   });
-  it('nächstes: bei Gleichstand das leichtere', () => {
-    expect(roundTo(22, loads, 'nearest')).toBe(24);
-    expect(roundTo(20, loads, 'nearest')).toBe(16);
-    expect(roundTo(20, [], 'nearest')).toBeUndefined();
+  it('aufrunden: leichteste ≥ Ziel, darüber die schwerste (E-155)', () => {
+    expect(roundTo(17, loads, 'up')).toBe(24);
+    expect(roundTo(16, loads, 'up')).toBe(16);
+    expect(roundTo(10, loads, 'up')).toBe(12);
+    expect(roundTo(40, loads, 'up')).toBe(28);
+    expect(roundTo(20, [], 'up')).toBeUndefined();
   });
   it('Übung am Ort: Gerät der Übung mit seiner Regel, Double braucht zwei Stück', () => {
     const loc = { ...home(), gear: [kb()] };
     expect(roundAt(loc, need('kettlebell'), 1, 22)).toBe(16);
     expect(roundAt(loc, need('kettlebell'), 1, 26)).toBe(24);
     expect(roundAt(loc, need('kettlebell'), 2, 30)).toBe(24);
-    expect(roundAt({ ...loc, gear: [{ ...kb(), rounding: 'nearest' }] }, need('kettlebell'), 1, 22)).toBe(24);
+    expect(roundAt({ ...loc, gear: [{ ...kb(), rounding: 'up' }] }, need('kettlebell'), 1, 22)).toBe(24);
     expect(roundAt(loc, need('barbell'), 1, 60)).toBeUndefined();
   });
   it('Gesamtlast mit Körpergewicht addiert oder unterstützt', () => {
@@ -157,12 +183,18 @@ describe('Ausstattung: runden', () => {
 });
 
 describe('Ausstattung: Schnelleingabe und Daten', () => {
-  it('liest Listen, Bereiche und Dezimalkomma', () => {
-    expect(parseWeights('12 16 24')).toEqual([12, 16, 24]);
-    expect(parseWeights('12, 16; 22,5')).toEqual([12, 16, 22.5]);
-    expect(parseWeights('8-32/4')).toEqual([8, 12, 16, 20, 24, 28, 32]);
-    expect(parseWeights('5 – 10')).toEqual([5, 7.5, 10]);
-    for (const bad of ['', 'abc', '10-5', '0', '1-1000/0,1']) expect(parseWeights(bad)).toBeUndefined();
+  it('Von–bis in Schritten, ohne „/“ (E-155)', () => {
+    expect(weightRange(8, 32, 4)).toEqual([8, 12, 16, 20, 24, 28, 32]);
+    expect(weightRange(1.25, 2.5, 1.25)).toEqual([1.25, 2.5]);
+    expect(weightRange(5, 5, 2.5)).toEqual([5]);
+    for (const [a, b, c] of [
+      [10, 5, 1],
+      [0, 5, 1],
+      [1, 1000, 1],
+      [1, 100, 0.1],
+      [1, 5, 0],
+    ] as const)
+      expect(weightRange(a, b, c)).toBeUndefined();
   });
   it('fügt Gewichte sortiert hinzu und überschreibt die Anzahl vorhandener', () => {
     expect(mergeWeights([{ kg: 16, count: 1 }], [12, 16], 2)).toEqual([
@@ -398,7 +430,7 @@ describe('Übernahme älterer Orte (E-154)', () => {
     const [loc] = migratePlaces([v1], [], newId);
     expect(loc?.sets).toEqual([{ id: 'n1', name: '50 mm', items: [{ kg: 5, count: 2 }] }]);
     expect(loc?.gear.map((g) => [g.id, g.builtin, g.icon, g.rounding])).toEqual([
-      ['a1', 'kettlebell', 'kettlebell', 'nearest'],
+      ['a1', 'kettlebell', 'kettlebell', 'up'],
       ['a2', undefined, 'generic', 'down'],
       ['a3', 'barbell', 'barbell', 'down'],
     ]);
@@ -441,7 +473,7 @@ describe('Übernahme älterer Orte (E-154)', () => {
     const [loc] = migratePlaces([v2, { kaputt: true }], defs, newId);
     expect(loc?.sets).toEqual([{ id: 'n1', name: '50 mm', items: kgs(20) }]);
     expect(loc?.gear.map((g) => g.id)).toEqual([builtinId('kettlebell'), 'eq-rower', 'd1', 'eq-dumbbell']);
-    expect(loc?.gear[0]).toMatchObject({ rounding: 'nearest', icon: 'kettlebell', load: { kind: 'fixed', items: kgs(16) } });
+    expect(loc?.gear[0]).toMatchObject({ rounding: 'up', icon: 'kettlebell', load: { kind: 'fixed', items: kgs(16) } });
     expect(loc?.gear[1]).toMatchObject({ builtin: 'rower', count: 2 });
     expect(loc?.gear[2]).toMatchObject({ name: 'Rig', also: ['pullupBar'] });
     expect(loc?.gear[3]?.load).toEqual({ kind: 'fixed', items: [] });

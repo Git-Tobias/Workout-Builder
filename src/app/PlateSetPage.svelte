@@ -37,7 +37,8 @@ const editSet = (f: (x: PlateSet) => PlateSet) =>
     const x = p.sets.find((s) => s.id === setId);
     return x ? withSet(p, f(x)) : p;
   });
-const setItems = (items: WeightCount[]) => run(() => editSet((x) => ({ ...x, items })));
+/** Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
+const setItems = (items: WeightCount[]) => editSet((x) => ({ ...x, items }));
 const readName = (t: string) => {
   const n = t.trim();
   if (!n || n.length > 40) return { ok: false as const, error: PLACES.nameInvalid };

@@ -1,5 +1,6 @@
-// Auswahl der Gewichtsart (E-101): vier Arten in einer Reihe; „ohne“ ist ein eigener Schalter, fünf passen nicht (P-12).
-import { LOAD_KINDS } from '../core/equipment/location';
-import { LOAD_KIND_LABEL } from '../i18n/de';
+// Auswahl der Gewichtsart (E-101, E-155): vier Arten mit kurzer Erklärung; „ohne“ ist der Schalter „Mit Gewichten“.
+import { LOAD_KINDS, type LoadKind } from '../core/equipment/location';
+import { LOAD_KIND_HINT, LOAD_KIND_LABEL } from '../i18n/de';
 
-export const KINDS = LOAD_KINDS.filter((k) => k !== 'none').map((k) => ({ value: k, label: LOAD_KIND_LABEL[k] }));
+export const KINDS = LOAD_KINDS.filter((k) => k !== 'none').map((k) => ({ id: k, name: LOAD_KIND_LABEL[k], sub: LOAD_KIND_HINT[k] }));
+export const isKind = (v: string): v is LoadKind => (LOAD_KINDS as readonly string[]).includes(v);

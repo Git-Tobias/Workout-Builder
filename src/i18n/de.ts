@@ -1,6 +1,8 @@
 import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
 import {
+  type Band,
+  type BandColor,
   type Builtin,
   type Gear,
   type GearType,
@@ -241,6 +243,7 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   climbingRope: 'Climbing Rope',
   ghd: 'GHD',
   parallettes: 'Parallettes',
+  dipBar: 'Dip Bar',
   rower: 'Rower',
   airbike: 'Air Bike',
   skiErg: 'SkiErg',
@@ -539,6 +542,7 @@ export const BUILTIN_DE: Record<Builtin, string> = {
   climbingRope: 'Kletterseil',
   ghd: 'Glute-Ham-Bank',
   parallettes: 'Parallettes',
+  dipBar: 'Dip-Barren',
   rower: 'Rudergerät',
   airbike: 'Airbike',
   skiErg: 'Ski-Ergometer',
@@ -555,10 +559,32 @@ export const BUILTIN_DE: Record<Builtin, string> = {
 export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
   none: 'Ohne',
   fixed: 'Fest',
-  plates: 'Scheiben',
-  stack: 'Stapel',
+  plates: 'Scheiben · 2 Seiten',
+  stack: 'Scheiben · 1 Seite',
   bands: 'Bänder',
 };
+
+/** Was die Gewichtsart meint (E-155: „Stapel“ war unklar). */
+export const LOAD_KIND_HINT: Record<LoadKind, string> = {
+  none: 'Nur vorhanden, z. B. Rower, Pull-up Bar',
+  fixed: 'Einzelne Gewichte, z. B. Kettlebell, Dumbbell',
+  plates: 'Stange mit Scheiben auf beiden Seiten, z. B. Barbell',
+  stack: 'Scheiben an einer Stelle, z. B. Dip Belt, Weste, Loading Pin',
+  bands: 'Jedes Band zählt als ein Gewicht',
+};
+
+/** Etablierte Bandfarben (E-155). */
+export const BAND_COLOR_LABEL: Record<BandColor, string> = {
+  yellow: 'Gelb',
+  orange: 'Orange',
+  red: 'Rot',
+  black: 'Schwarz',
+  purple: 'Lila',
+  green: 'Grün',
+  blue: 'Blau',
+  gray: 'Grau',
+};
+export const bandName = (b: Band): string => b.name ?? (b.color ? BAND_COLOR_LABEL[b.color] : GEAR.band);
 
 export const gearName = (g: Pick<Gear, 'name' | 'builtin' | 'type'>): string =>
   g.name ?? (g.builtin ? BUILTIN_LABEL[g.builtin] : GEAR_LABEL[g.type]);
@@ -584,11 +610,11 @@ export function placeGearSummary(g: Gear, loc: Location): string {
   const l = g.load;
   if (l.kind === 'none') return GEAR.piecesText(g.count);
   if (l.kind === 'fixed' || l.kind === 'bands') return spanText(l.items);
-  const src = l.own ? (l.kind === 'plates' ? GEAR.ownPlates : GEAR.ownInserts) : (setFor(loc, g)?.name ?? GEAR.noPlates);
+  const src = l.own ? GEAR.ownPlates : (setFor(loc, g)?.name ?? GEAR.noPlates);
   return `${kg(l.base)} + ${src}`;
 }
 
-/** „passt zu: Pull-up Bar · Rings“ bzw. „passt zu: keiner“ (E-152). */
+/** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
 export const fitsLabel = (g: Pick<Gear, 'type' | 'also'>): string =>
   fitsOf(g)
     .map((e) => EQUIPMENT_LABEL[e])
@@ -611,9 +637,9 @@ export const EQ = {
   icon: 'Symbol',
   iconGeneric: 'Allgemein',
   name: 'Name',
-  fits: 'Passt zu Übungen mit',
+  fits: 'Nutzbar als',
   fitsNone: 'keiner',
-  fitsSub: (x: string) => `passt zu: ${x}`,
+  fitsSub: (x: string) => `nutzbar als: ${x}`,
   fitsLocked: (x: string) => `${x} gehört zum Standard-Equipment und bleibt gewählt.`,
   kind: 'Gewichtsart',
   withWeightsSwitch: 'Mit Gewichten',
@@ -708,7 +734,6 @@ export const GEAR = {
   platesShort: 'Scheiben',
   noPlates: 'keine Scheiben',
   ownPlates: 'eigene Scheiben',
-  ownInserts: 'eigene Einsätze',
   bodyweight: 'Körpergewicht',
   builtin: 'eingebaut',
   own: 'eigenes',
@@ -716,20 +741,44 @@ export const GEAR = {
   withWeights: 'Mit Gewichten',
   weights: 'Gewichte',
   bands: 'Bänder',
-  inserts: 'Einsätze',
   count: 'Anzahl',
   pieces: 'Anzahl Stück',
   piecesText: (n: number) => (n === 1 ? GEAR_PRESENT : `${num(n)} Stück`),
   addWeight: 'Gewicht',
   addTitle: 'Gewichte hinzufügen',
-  addLabel: 'Gewichte in kg',
-  addHint: 'z. B. „12 16 24“ oder „8-32/4“ für 8 bis 32 in 4er-Schritten',
-  addInvalid: 'Nicht lesbar. Beispiele: „12 16 24“, „22,5“, „5-25/2,5“.',
+  addSingle: 'Einzeln',
+  addRange: 'Von–bis',
+  addLabel: 'Gewicht in kg',
+  addFrom: 'Von kg',
+  addTo: 'Bis kg',
+  addStep: 'Schritt kg',
+  addButton: 'Hinzufügen',
+  addSingleHint: 'Hinzufügen, dann das nächste eintippen.',
+  addAdded: (w: string) => `Hinzugefügt: ${w}`,
+  addPreview: (list: string, n: number) => `${list} (${num(n)} Gewichte)`,
+  addInvalid: 'Bitte ein Gewicht über 0 und bis 500 kg eingeben.',
+  addRangeInvalid: 'Von, bis und Schritt prüfen (höchstens 60 Gewichte, bis 500 kg).',
   addCount: 'Anzahl je Gewicht',
   less: (w: string) => `${w} weniger`,
   more: (w: string) => `${w} mehr`,
-  base: { plates: 'Stange', stack: 'Grundgewicht' },
-  baseHint: 'zählt zur Last',
+  removeItem: (w: string) => `${w} entfernen`,
+  base: 'Eigengewicht',
+  baseHint: 'Gewicht ohne Scheiben, zählt zur Last',
+  stepPlates: 'Je Seite eine Scheibe: der Schritt ist zwei kleinste Scheiben.',
+  band: 'Band',
+  addBand: 'Band',
+  bandAdd: 'Band hinzufügen',
+  bandEdit: 'Band ändern',
+  bandColor: 'Farbe',
+  bandName: 'Name',
+  bandNameHint: 'leer = Farbe',
+  bandKg: 'Zählt als kg',
+  bandCounts: (w: string) => `zählt als ${w}`,
+  bandRemove: 'Band entfernen',
+  bandInvalid: 'Bitte „zählt als“ über 0 und bis 500 kg eingeben.',
+  combine: 'Bänder kombinierbar',
+  combineOn: 'mehrere Bänder zugleich, ihre Werte zählen zusammen',
+  combineOff: 'immer nur ein Band',
   source: 'Scheiben',
   sourceOwn: 'eigene',
   noSetsHint: 'Dieser Ort hat noch keine Hantelscheiben.',
@@ -741,7 +790,11 @@ export const GEAR = {
   calc: 'Rechnen',
   rounding: 'Rundung',
   roundingDown: 'Abrunden',
-  roundingNearest: 'Nächstes',
+  roundingUp: 'Aufrunden',
+  roundingHint: {
+    down: 'Nimmt das schwerste vorhandene Gewicht, das nicht über dem Ziel liegt: lieber etwas leichter.',
+    up: 'Nimmt das leichteste vorhandene Gewicht, das nicht unter dem Ziel liegt: lieber etwas schwerer.',
+  },
   withBody: 'Körpergewicht einrechnen',
   withBodyOff: 'aus: nur das Gewicht des Geräts zählt',
   withBodyOn: 'Gesamtlast = Anteil × Körpergewicht ± Gerät',

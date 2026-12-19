@@ -47,11 +47,11 @@ export function loadsOf(g: Gear, loc: Location, need = 1): number[] {
       return sorted([...(base > 0 ? [base] : []), ...extra.map((s) => base + s)]);
     }
     case 'bands':
-      return sorted(sums(l.items));
+      return l.combine === false ? sorted(l.items.map((b) => toU(b.kg))) : sorted(sums(l.items));
   }
 }
 
-/** Auf eine vorhandene Last runden. Abrunden: die schwerste ≤ Ziel, sonst die leichteste. Nächstes: bei Gleichstand leichter. */
+/** Auf eine vorhandene Last runden. Abrunden: die schwerste ≤ Ziel, sonst die leichteste. Aufrunden: die leichteste ≥ Ziel, sonst die schwerste (E-155). */
 export function roundTo(target: number, loads: readonly number[], mode: Rounding): number | undefined {
   if (!loads.length) return undefined;
   const eps = 1e-6;
@@ -60,9 +60,7 @@ export function roundTo(target: number, loads: readonly number[], mode: Rounding
     for (const x of loads) if (x <= target + eps) best = x;
     return best ?? loads[0];
   }
-  let best = loads[0] as number;
-  for (const x of loads) if (Math.abs(x - target) < Math.abs(best - target) - eps) best = x;
-  return best;
+  return loads.find((x) => x >= target - eps) ?? loads.at(-1);
 }
 
 /**
@@ -93,37 +91,12 @@ export function totalLoad(gearKg: number, bodyKg: number, bw: { share: number; d
   return Math.max(0, Math.round(total * 10) / 10);
 }
 
-/**
- * Schnelleingabe für Gewichte: „12 16 24“, „12; 16“, „8-32/4“ (von–bis in Schritten), Komma als Dezimalzeichen
- * („22,5“). Ohne Schritt gilt 2,5 kg. Liefert undefined bei Unsinn oder mehr als 60 Werten.
- */
-export function parseWeights(text: string): number[] | undefined {
-  const parts = text
-    .trim()
-    .replace(/,(?=\s|$)/g, ' ')
-    .replace(/\s*[–-]\s*/g, '-')
-    .replace(/\s*\/\s*/g, '/')
-    .split(/[\s;]+/)
-    .filter(Boolean);
-  if (!parts.length) return undefined;
-  const out = new Set<number>();
-  const num = String.raw`\d+(?:[.,]\d+)?`;
-  const re = new RegExp(`^(${num})(?:-(${num})(?:/(${num}))?)?$`);
-  const read = (s: string | undefined) => (s === undefined ? undefined : Number(s.replace(',', '.')));
-  for (const p of parts) {
-    const m = re.exec(p);
-    if (!m) return undefined;
-    const from = read(m[1]) as number;
-    const to = read(m[2]);
-    const step = read(m[3]) ?? 2.5;
-    if (to === undefined) out.add(toU(from));
-    else {
-      if (to < from || step <= 0 || (to - from) / step > 60) return undefined;
-      for (let u = toU(from); u <= toU(to); u += toU(step)) out.add(u);
-    }
-  }
-  const list = sorted(out);
-  return list.length <= 60 && list.every((kg) => kg > 0 && kg <= 500) ? list : undefined;
+/** Gewichte von–bis in Schritten (Blatt „Gewichte hinzufügen“, E-155); undefined bei Unsinn oder mehr als 60 Werten. */
+export function weightRange(from: number, to: number, step: number): number[] | undefined {
+  if (!(from > 0) || to < from || to > 500 || !(step > 0) || (to - from) / step > 59) return undefined;
+  const out: number[] = [];
+  for (let u = toU(from); u <= toU(to); u += toU(step)) out.push(u);
+  return out.map(toKg);
 }
 
 /** Fügt Gewichte mit Anzahl hinzu; vorhandene Gewichte bekommen die neue Anzahl. Aufsteigend sortiert. */

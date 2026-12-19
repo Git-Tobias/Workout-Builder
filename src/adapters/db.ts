@@ -78,6 +78,17 @@ export class WorkoutDb extends Dexie {
         }
         await tx.table('settings').delete(ACTIVE);
       });
+    // E-155: Rundung „nächstes“ wird „aufrunden“.
+    this.version(9)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table('locations')
+          .toCollection()
+          .modify((l: { gear?: { rounding?: string }[] }) => {
+            for (const g of l.gear ?? []) if (g.rounding === 'nearest') g.rounding = 'up';
+          });
+      });
   }
 }
 

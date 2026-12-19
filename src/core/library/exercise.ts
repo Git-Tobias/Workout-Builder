@@ -33,6 +33,7 @@ export const EQUIPMENT = [
   'climbingRope',
   'ghd',
   'parallettes',
+  'dipBar',
   'rower',
   'airbike',
   'skiErg',

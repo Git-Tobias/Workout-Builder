@@ -126,6 +126,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Handstand Push-up', primary: 'pushV', tempo: 2, aliases: ['HSPU'] },
   { name: 'Pike Push-up', primary: 'pushV', tempo: 3 },
   { name: 'Ring Dip', primary: 'pushV', eq: 'rings', tempo: 2.5 },
+  { name: 'Dip', primary: 'pushV', eq: 'dipBar', tempo: 2.5, aliases: ['Bar Dip'] },
   // Pull horizontal
   { name: 'Ring Row', primary: 'pullH', eq: 'rings', tempo: 3.5 },
   { name: 'Bent Over Row', primary: 'pullH', sec: { hinge: 0.5 }, eq: 'barbell', tempo: 3 },

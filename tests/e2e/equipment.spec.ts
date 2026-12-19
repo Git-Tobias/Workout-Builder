@@ -38,8 +38,16 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Ste
   await expect(page.getByRole('heading', { name: 'Kettlebell', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
   const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
-  await add.getByRole('textbox').fill('12 16 24');
-  await add.getByRole('button', { name: 'Übernehmen' }).click();
+  // Einzeln: eintippen, hinzufügen, nächstes (E-155).
+  for (const w of ['12', '16', '20', '24']) {
+    await add.getByRole('textbox').fill(w);
+    await add.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(add.getByText(`Hinzugefügt: ${w} kg`)).toBeVisible();
+  }
+  await add.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: '20 kg entfernen' }).click();
+  await expect(page.getByRole('group', { name: '20 kg' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '16 kg weniger' })).toBeDisabled();
   await page.getByRole('button', { name: '16 kg mehr' }).click();
   await expect(page.getByRole('group', { name: '16 kg' })).toContainText('2');
   // Einstellungen gelten nur hier; Standard-Equipment hat keinen eigenen Namen oder Symbol.
@@ -56,8 +64,14 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Ste
   await set.getByRole('button', { name: 'Anlegen' }).click();
   await expect(page.getByRole('heading', { name: '50 mm', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('5 10');
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  // Von–bis mit Schritt statt „/“, das die Zifferntastatur nicht hat.
+  const plates = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
+  await plates.getByRole('radio', { name: 'Von–bis' }).click();
+  await plates.getByRole('textbox', { name: 'Von kg' }).fill('5');
+  await plates.getByRole('textbox', { name: 'Bis kg' }).fill('10');
+  await plates.getByRole('textbox', { name: 'Schritt kg' }).fill('5');
+  await expect(plates).toContainText('5 · 10 kg (2 Gewichte)');
+  await plates.getByRole('button', { name: 'Hinzufügen' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + 50 mm');
   await page.getByRole('button', { name: /^Barbell/ }).click();
@@ -168,7 +182,7 @@ test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152
   await expect(sheet.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
   await sheet.getByRole('button', { name: 'Anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Rig', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Passt zu/ })).toContainText('Pull-up Bar · Rings');
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Pull-up Bar · Rings');
 
   // Scheitert das Speichern im Blatt, steht der Fehler im Blatt.
   await page.evaluate(() => {
@@ -182,21 +196,21 @@ test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152
   await expect(icon.getByRole('alert')).toContainText('kaputt');
 });
 
-test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Passt zu“, entfernen führt zum Ort (E-152, E-154)', async ({
+test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Nutzbar als“, entfernen führt zum Ort (E-152, E-154)', async ({
   page,
 }) => {
   await createPlace(page, 'Home Gym');
   await selectGear(page, ['Medicine Ball', 'Weight Vest']);
   await page.getByRole('button', { name: /^Medicine Ball/ }).click();
-  await page.getByRole('button', { name: /^Passt zu/ }).click();
-  const fits = page.getByRole('dialog', { name: 'Passt zu Übungen mit' });
+  await page.getByRole('button', { name: /^Nutzbar als/ }).click();
+  const fits = page.getByRole('dialog', { name: 'Nutzbar als' });
   await expect(fits.getByRole('button', { name: 'Medicine Ball' })).toBeDisabled();
   await fits.getByRole('button', { name: 'Wall Ball' }).click();
   await fits.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('button', { name: /^Passt zu/ })).toContainText('Medicine Ball · Wall Ball');
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Medicine Ball · Wall Ball');
   await page.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: /^Weight Vest/ }).click();
-  await expect(page.getByRole('button', { name: /^Passt zu/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Vom Ort entfernen' }).click();
   await page.getByRole('dialog', { name: 'Vom Ort entfernen' }).getByRole('button', { name: 'Vom Ort entfernen' }).click();
   await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
@@ -209,7 +223,8 @@ test('Beispiel-Workout im Briefing: Lasten runden auf den Ort (B-047)', async ({
   await page.getByRole('button', { name: /^Kettlebell/ }).click();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('16');
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await page.goto('./#/start/sample-kb-hinge-push');
   await expect(page.getByText('KB Swing · 20 kg')).toBeVisible();
   await page.getByRole('button', { name: 'kein Ort' }).click();
@@ -226,7 +241,26 @@ test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async 
   await page.getByRole('button', { name: /^Barbell/ }).click();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('10');
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + eigene Scheiben');
+});
+
+test('Gewichte hinzufügen: scheitert das Speichern, steht der Fehler im Blatt, nicht „Hinzugefügt“ (B-053)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new Error('kaputt');
+    };
+  });
+  await add.getByRole('textbox').fill('12');
+  await add.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(add.getByRole('alert')).toContainText('kaputt');
+  await expect(add.getByText('Hinzugefügt: 12 kg')).toHaveCount(0);
+  await expect(add.getByRole('textbox')).toHaveValue('12');
 });
