@@ -19,6 +19,8 @@ import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 import { newId } from './ids';
 
+const RUN_IDS = ['run', 'shuttle-run'];
+
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
   /** Orte (E-151: Auswahl aus dem Katalog mit Gewichten je Ort und Bedingungen). */
@@ -55,6 +57,14 @@ export class WorkoutDb extends Dexie {
         await tx.table('gear').bulkPut(defs);
         await tx.table('locations').clear();
         await tx.table('locations').bulkPut(places);
+        // Laufen braucht jetzt Lauffläche oder Laufband (E-151); nur unveränderte Startübungen ohne Equipment.
+        await tx
+          .table('exercises')
+          .where('id')
+          .anyOf(RUN_IDS)
+          .modify((e: { equipment?: string }) => {
+            e.equipment ??= 'run';
+          });
       });
   }
 }

@@ -66,7 +66,7 @@ Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home G
 
 - Fehler beim Speichern stehen unter dem Inhalt der Seite bzw. im Blatt (P-19).
 - Zahlen und Texte nur über `num`/`kg`/`shortDate` und `de.ts` (P-14).
-- Ein Equipment gilt für eine Übung, wenn seine Art („passt zu“) zum Equipment der Übung passt; mehrere Equipments können dieselbe Art erfüllen (Lauffläche und Laufband → Laufen). Die Anzahl gleichzeitig (z. B. 2 Kettlebells) kommt aus dem Steckbrief (Doku 14).
+- Ein Equipment gilt für eine Übung, wenn seine Art („passt zu“) zum Equipment der Übung passt; mehrere Equipments können dieselbe Art erfüllen (Lauffläche und Laufband → Laufen). Run und Shuttle Run brauchen „Laufen“; beim Update bekommen die unveränderten Startübungen diese Art. Die Anzahl gleichzeitig (z. B. 2 Kettlebells) kommt aus dem Steckbrief (Doku 14).
 - **Machbar an einem Ort** (für den Ortsfilter, E-151): Jede Übung des Workouts hat am Ort ein passendes Equipment, und keine Bedingung wird verletzt. Eine Bedingung „nur eins gleichzeitig“ ist verletzt, wenn das Workout zwei oder mehr ihrer Equipments braucht, also Arten, die am Ort nur von Equipments dieser Bedingung erfüllt werden. Das gilt fürs ganze Workout, auch über Module hinweg. Gewichte und Anzahl prüft der Filter (noch) nicht.
 - Beim Update werden vorhandene Geräte in den Katalog übernommen: je Art ein Eintrag (Einstellungen vom ersten Ort), Gewichte und Anzahl bleiben am jeweiligen Ort, die Scheiben eines Ortes werden zu „Hantelscheiben“ an diesem Ort, eigene Geräte werden eigene Equipments (gleicher Name = ein Eintrag).
 

@@ -160,8 +160,8 @@ const SPECS: readonly Spec[] = [
   { name: 'Overhead Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 10 },
   { name: 'Sandbag Bear Hug Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'sandbag', tempo: 10 },
   // Gait
-  { name: 'Run', primary: 'gait', measures: DIST, tempo: 35, mine: true },
-  { name: 'Shuttle Run', primary: 'gait', measures: DIST, tempo: 30 },
+  { name: 'Run', primary: 'gait', measures: DIST, eq: 'run', tempo: 35, mine: true },
+  { name: 'Shuttle Run', primary: 'gait', measures: DIST, eq: 'run', tempo: 30 },
   { name: 'Bear Crawl', primary: 'gait', sec: { core: 0.5 }, measures: DIST, tempo: 8 },
   { name: 'Handstand Walk', primary: 'gait', sec: { pushV: 0.5 }, measures: DIST, tempo: 5 },
   // Jump

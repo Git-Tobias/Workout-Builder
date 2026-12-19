@@ -75,6 +75,10 @@ describe('Ausstattung in der Datenbank (M2.3b)', () => {
       plans: 'id, date',
       goals: 'week',
     });
+    const run = START_EXERCISES.find((e) => e.id === 'run');
+    if (!run) throw new Error('Run fehlt');
+    const { equipment: _, ...oldRun } = run;
+    await old.table('exercises').put(oldRun);
     const kb = { ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 2 }] } };
     await old.table('locations').put({ id: 'h', name: 'Home Gym', plates: [{ kg: 5, count: 2 }], gear: [kb], v: 1 });
     old.close();
@@ -83,6 +87,7 @@ describe('Ausstattung in der Datenbank (M2.3b)', () => {
     expect(data.places[0]?.gear.map((g) => g.gear)).toEqual(['eq-kettlebell', 'eq-plates']);
     expect(data.locations[0]?.plates).toEqual([{ kg: 5, count: 2 }]);
     expect(data.locations[0]?.gear[0]?.load).toEqual(kb.load);
+    expect((await loadExercises(new WorkoutDb(name))).find((e) => e.id === 'run')?.equipment).toBe('run');
     // Geändertes Eingebautes wird gespeichert und gewinnt über die Vorgabe.
     const db = new WorkoutDb(name);
     await saveEquipment(db, { defs: [{ ...builtinDef('rower'), hidden: true }] });
