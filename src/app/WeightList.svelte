@@ -1,11 +1,10 @@
 <script lang="ts">
-import { mergeWeights, parseWeights } from '../core/equipment/loads';
+import { mergeWeights } from '../core/equipment/loads';
 import type { WeightCount } from '../core/equipment/location';
 import { GEAR, kg } from '../i18n/de';
-import InputSheet from './ui/InputSheet.svelte';
-import Stepper from './ui/Stepper.svelte';
+import AddWeightsSheet from './AddWeightsSheet.svelte';
 
-// Gewichte mit Anzahl (Entwurf O-Geraet): je Zeile −/+; „−“ bei 1 nimmt das Gewicht heraus.
+// Gewichte mit Anzahl (Entwurf O-Geraet): je Zeile −/+ (ab 1) und X zum Entfernen (E-155).
 interface Props {
   title: string;
   items: readonly WeightCount[];
@@ -17,14 +16,9 @@ interface Props {
 let { title, items, defaultCount = 1, hint, onchange }: Props = $props();
 
 let adding = $state(false);
-// svelte-ignore state_referenced_locally
-let addCount = $state(defaultCount);
 
-function setCount(i: number, c: number) {
-  onchange(c < 1 ? items.filter((_, j) => j !== i) : items.map((w, j) => (j === i ? { ...w, count: Math.min(99, c) } : w)));
-}
-
-const read = (t: string) => (parseWeights(t) ? { ok: true as const } : { ok: false as const, error: GEAR.addInvalid });
+const setCount = (i: number, c: number) => onchange(items.map((w, j) => (j === i ? { ...w, count: Math.max(1, Math.min(99, c)) } : w)));
+const remove = (i: number) => onchange(items.filter((_, j) => j !== i));
 </script>
 
 <section class="card">
@@ -36,9 +30,12 @@ const read = (t: string) => (parseWeights(t) ? { ok: true as const } : { ok: fal
     <div class="row" role="group" aria-label={kg(w.kg)}>
       <b>{kg(w.kg)}</b>
       <span class="ctl">
-        <button class="pm" aria-label={GEAR.less(kg(w.kg))} onclick={() => setCount(i, w.count - 1)}>−</button>
+        <button class="pm" aria-label={GEAR.less(kg(w.kg))} disabled={w.count <= 1} onclick={() => setCount(i, w.count - 1)}>−</button>
         <output>{w.count}</output>
         <button class="pm" aria-label={GEAR.more(kg(w.kg))} disabled={w.count >= 99} onclick={() => setCount(i, w.count + 1)}>+</button>
+        <button class="pm x" aria-label={GEAR.removeItem(kg(w.kg))} onclick={() => remove(i)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </button>
       </span>
     </div>
   {/each}
@@ -50,21 +47,7 @@ const read = (t: string) => (parseWeights(t) ? { ok: true as const } : { ok: fal
 </section>
 
 {#if adding}
-  <InputSheet
-    title={GEAR.addTitle}
-    label={GEAR.addLabel}
-    hint={GEAR.addHint}
-    value=""
-    numeric
-    {read}
-    onsave={(t) => {
-      onchange(mergeWeights(items, parseWeights(t) ?? [], addCount));
-      adding = false;
-    }}
-    onclose={() => (adding = false)}
-  >
-    <Stepper label={GEAR.addCount} value={addCount} step={1} min={1} max={99} onchange={(v) => (addCount = v)} />
-  </InputSheet>
+  <AddWeightsSheet {defaultCount} onadd={(list, count) => onchange(mergeWeights(items, list, count))} onclose={() => (adding = false)} />
 {/if}
 
 <style>
@@ -120,6 +103,12 @@ const read = (t: string) => (parseWeights(t) ? { ok: true as const } : { ok: fal
     content: "";
     position: absolute;
     inset: -8px;
+  }
+  .x {
+    display: grid;
+    place-items: center;
+    margin-left: 8px;
+    color: var(--ink2);
   }
   .pm:disabled {
     opacity: 0.35;

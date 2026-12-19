@@ -2,16 +2,18 @@
 import { newId } from '../adapters/ids';
 import { canFit, fitsOf, hasEntries, newSet, ownFit, withFits, withSet } from '../core/equipment/catalog';
 import { loadsOf, range, totalLoad } from '../core/equipment/loads';
-import { type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
+import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { EQ, EX, fitsLabel, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
+import BandList from './BandList.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
-import { KINDS } from './gear-kinds';
+import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import GearIcon from './ui/GearIcon.svelte';
 import InputSheet from './ui/InputSheet.svelte';
@@ -22,7 +24,7 @@ import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 import WeightList from './WeightList.svelte';
 
-// Equipment am Ort (E-154; Entwürfe O-Geraet, OE-AmOrt): Gewichte → Möglich → Einstellungen, alles nur für diesen Ort.
+// Equipment am Ort (E-154, E-155): „Mit Gewichten“ und Gewichtsart → Gewichte → Was geht → Rechnen, alles nur für diesen Ort.
 // Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
 interface Props {
   locId: string;
@@ -37,7 +39,7 @@ const span = $derived(range(loads));
 const body = $derived(equipment.bodyweight);
 const isOwn = $derived(!!gear && !gear.builtin);
 
-let sheet = $state<'base' | 'remove' | 'icon' | 'name' | 'fits' | undefined>();
+let sheet = $state<'kind' | 'base' | 'remove' | 'icon' | 'name' | 'fits' | undefined>();
 let pendingKind = $state<Gear['load']['kind'] | undefined>();
 let error = $state('');
 const back = () => router.back({ tab: 'profil', view: 'ort', id: locId });
@@ -63,7 +65,7 @@ const setLoad = (l: Load) => gear && put({ ...gear, load: l });
 
 function setItems(items: WeightCount[]) {
   const l = gear?.load;
-  if (l?.kind === 'fixed' || l?.kind === 'bands') setLoad({ ...l, items });
+  if (l?.kind === 'fixed') setLoad({ ...l, items });
   else if (l?.kind === 'plates' || l?.kind === 'stack') setLoad({ ...l, own: items });
 }
 
@@ -94,6 +96,17 @@ function askKind(kind: Gear['load']['kind']) {
   if (hasEntries(gear)) pendingKind = kind;
   else setKind(kind);
 }
+function setBands(items: Band[]) {
+  const l = gear?.load;
+  if (l?.kind === 'bands') setLoad({ ...l, items });
+}
+function setCombine(on: boolean) {
+  const l = gear?.load;
+  if (l?.kind !== 'bands') return;
+  const { combine: _, ...rest } = l;
+  setLoad(on ? rest : { ...rest, combine: false });
+}
+
 const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loadFor(kind, gear.type) });
 
 function setBody(on: boolean) {
@@ -142,26 +155,36 @@ const preview = $derived.by(() => {
       </div>
     </div>
 
+    <h2 class="label">{EQ.settings(loc.name)}</h2>
+    <section class="card list">
+      <Switch label={EQ.withWeightsSwitch} hint={l.kind === 'none' ? EQ.withWeightsOff : undefined} checked={l.kind !== 'none'} onchange={(on) => askKind(on ? 'fixed' : 'none')} />
+      {#if l.kind !== 'none'}
+        <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((error = ''), (sheet = 'kind'))} />
+      {/if}
+    </section>
+
     {#if l.kind === 'none'}
       <section class="card">
         <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => put({ ...gear, count })} />
       </section>
-    {:else if l.kind === 'fixed' || l.kind === 'bands'}
-      <WeightList title={l.kind === 'bands' ? GEAR.bands : GEAR.weights} items={l.items} defaultCount={1} hint={undefined} onchange={setItems} />
+    {:else if l.kind === 'fixed'}
+      <WeightList title={GEAR.weights} items={l.items} defaultCount={1} onchange={setItems} />
+    {:else if l.kind === 'bands'}
+      <BandList items={l.items} combine={l.combine !== false} onchange={setBands} oncombine={setCombine} />
     {:else}
       <section class="card">
         <button class="line" onclick={() => (sheet = 'base')}>
-          <span class="name"><b>{GEAR.base[l.kind]}</b><small>{GEAR.baseHint}</small></span>
+          <span class="name"><b>{GEAR.base}</b><small>{GEAR.baseHint}</small></span>
           <b>{kg(l.base)}</b>
         </button>
         <div class="field">
-          <span class="name"><b>{l.kind === 'plates' ? GEAR.source : GEAR.inserts}</b></span>
+          <span class="name"><b>{GEAR.source}</b></span>
           <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
         </div>
       </section>
       <!-- Ohne Satz am Ort gelten eigene Scheiben sofort, auch ohne Liste (B-048). -->
       {#if l.own || !loc.sets.length}
-        <WeightList title={l.kind === 'plates' ? GEAR.source : GEAR.inserts} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
+        <WeightList title={GEAR.source} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
       {/if}
       {#if !l.own && !loc.sets.length}
         <div class="card warn">
@@ -183,6 +206,7 @@ const preview = $derived.by(() => {
         {:else}
           <p class="muted">{GEAR.nothingYet}</p>
         {/if}
+        {#if l.kind === 'plates'}<p class="muted">{GEAR.stepPlates}</p>{/if}
       </section>
     {/if}
     {#if gear.bodyweight}
@@ -191,13 +215,6 @@ const preview = $derived.by(() => {
       </p>
     {/if}
 
-    <h2 class="label">{EQ.settings(loc.name)}</h2>
-    <section class="card">
-      <Switch label={EQ.withWeightsSwitch} hint={l.kind === 'none' ? EQ.withWeightsOff : undefined} checked={l.kind !== 'none'} onchange={(on) => askKind(on ? 'fixed' : 'none')} />
-      {#if l.kind !== 'none'}
-        <Segmented label={EQ.kind} options={KINDS} value={l.kind} onchange={askKind} />
-      {/if}
-    </section>
     <section class="card">
       <h3>{GEAR.calc}</h3>
       {#if l.kind !== 'none'}
@@ -207,12 +224,13 @@ const preview = $derived.by(() => {
             label={GEAR.rounding}
             options={[
               { value: 'down', label: GEAR.roundingDown },
-              { value: 'nearest', label: GEAR.roundingNearest },
+              { value: 'up', label: GEAR.roundingUp },
             ]}
             value={gear.rounding}
             onchange={(rounding) => put({ ...gear, rounding })}
           />
         </div>
+        <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
       {/if}
       {#if l.kind === 'stack'}
         <Switch label={GEAR.portable} hint={GEAR.portableHint} checked={gear.portable} onchange={(portable) => put({ ...gear, portable })} />
@@ -253,11 +271,23 @@ const preview = $derived.by(() => {
   {/if}
 </main>
 
-{#if gear && sheet === 'base' && (gear.load.kind === 'plates' || gear.load.kind === 'stack')}
+{#if gear && sheet === 'kind'}
+  <ChoiceSheet
+    title={EQ.kind}
+    choices={KINDS}
+    value={gear.load.kind}
+    {error}
+    onchoose={(k) => {
+      if (isKind(k)) askKind(k);
+      sheet = undefined;
+    }}
+    onclose={close}
+  />
+{:else if gear && sheet === 'base' && (gear.load.kind === 'plates' || gear.load.kind === 'stack')}
   {@const l = gear.load}
   <InputSheet
-    title={GEAR.base[l.kind]}
-    label={GEAR.base[l.kind]}
+    title={GEAR.base}
+    label={GEAR.base}
     hint={`kg, ${GEAR.baseHint}`}
     value={num(l.base)}
     numeric

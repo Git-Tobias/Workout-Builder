@@ -22,6 +22,7 @@ export const BUILTIN = [
   'climbingRope',
   'ghd',
   'parallettes',
+  'dipBar',
   'rower',
   'airbike',
   'skiErg',
@@ -50,6 +51,18 @@ const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count 
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 
+/** Etablierte Bandfarben (E-155, Vorbild Liftosaur); Name des Bandes ist ohne eigenen Namen die Farbe. */
+export const BAND_COLORS = ['yellow', 'orange', 'red', 'black', 'purple', 'green', 'blue', 'gray'] as const;
+export type BandColor = (typeof BAND_COLORS)[number];
+const Band = z.object({
+  /** „zählt als“ in kg. */
+  kg: z.number().check(z.gt(0), z.lte(500)),
+  count,
+  color: z.optional(z.enum(BAND_COLORS)),
+  name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
+});
+export type Band = z.infer<typeof Band>;
+
 /** Scheiben und Stapel nutzen ohne eigene Liste einen Scheiben-Satz des Ortes (E-101, E-154). */
 export const LoadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
@@ -57,11 +70,13 @@ export const LoadSchema = z.discriminatedUnion('kind', [
   /** Quelle: eigene Scheiben, sonst der Scheiben-Satz `set` des Ortes, sonst sein Standard-Satz (E-154). */
   z.object({ kind: z.literal('plates'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
   z.object({ kind: z.literal('stack'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
-  z.object({ kind: z.literal('bands'), items: weightList }),
+  /** Bänder; `combine: false` = immer nur ein Band (fehlt = kombinierbar). */
+  z.object({ kind: z.literal('bands'), items: z.array(Band).check(z.maxLength(60)), combine: z.optional(z.boolean()) }),
 ]);
 export type Load = z.infer<typeof LoadSchema>;
 
-export const ROUNDINGS = ['down', 'nearest'] as const;
+/** Abrunden: schwerstes Gewicht ≤ Ziel; Aufrunden: leichtestes ≥ Ziel (E-155). */
+export const ROUNDINGS = ['down', 'up'] as const;
 export type Rounding = (typeof ROUNDINGS)[number];
 export const DIRECTIONS = ['adds', 'assists'] as const;
 export type Direction = (typeof DIRECTIONS)[number];
@@ -137,7 +152,7 @@ const DEFAULT_BASE: Partial<Record<GearType, number>> = { barbell: 20, loadingPi
 const PORTABLE: ReadonlySet<GearType> = new Set(['vest', 'dipBelt', 'backpack']);
 
 /** Liegt das Gewicht am Körper, rechnet die App das Körpergewicht standardmäßig ein (Pull-up mit Weste). */
-const WITH_BODYWEIGHT: ReadonlySet<GearType> = new Set(['vest', 'dipBelt', 'backpack', 'pullupBar', 'rings', 'parallettes']);
+const WITH_BODYWEIGHT: ReadonlySet<GearType> = new Set(['vest', 'dipBelt', 'backpack', 'pullupBar', 'rings', 'parallettes', 'dipBar']);
 
 export function loadFor(kind: LoadKind, type: GearType): Load {
   switch (kind) {

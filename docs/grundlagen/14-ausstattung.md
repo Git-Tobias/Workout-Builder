@@ -18,7 +18,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Gym** | `IGym { id, name, equipment }`; mehrere Gyms, eins ist das aktuelle (`currentGymId`) | Trainingsort mit eigener Ausstattung |
 | **Equipment** | Eingebaut: barbell, cable, dumbbell, smith, band, kettlebell, bodyweight, leverageMachine, medicineball, ezbar, trapbar; dazu eigene Geräte mit Namen | Geräteart |
 | **Equipment-Setup** (je Gym) | Fünf Typen: `plates` (Stange + Scheiben mit Anzahl, Seiten), `fixed` (feste Gewichte als Liste oder Bereich von–bis–Schritt), `stack` (Kabelturm/Gewichtsblock), `electric` (min/max/Schritt), `bands` (Bänder mit Gewichtswert und Anzahl, kombinierbar) | Welche Lasten am Gerät möglich sind |
-| **Gemeinsame Optionen** | Einheit kg/lb; Rundung „abrunden“ oder „nächstes“; Richtung „Last addiert“ oder „unterstützt“ (`direction: adds \| assists`); **Körpergewicht einrechnen** mit Anteil 0 bis 100 % (`bodyweight: { share }`) | Wie gerundet und die Gesamtlast gerechnet wird |
+| **Gemeinsame Optionen** | Einheit kg/lb; Rundung „Abrunden“ oder „Aufrunden“ [E-155]; Richtung „Last addiert“ oder „unterstützt“ (`direction: adds \| assists`); **Körpergewicht einrechnen** mit Anteil 0 bis 100 % (`bodyweight: { share }`) | Wie gerundet und die Gesamtlast gerechnet wird |
 | **Gerät** (Daten) | Name, Notiz, „ähnlich wie“ (`similarTo`), gelöscht-Markierung | eigene Geräte mit Namen, Ersatz-Hinweis |
 | **Körpergewicht** | ein aktueller Wert in den Einstellungen (`currentBodyweight`, ohne Eintrag rechnet die Vorschau mit 80 kg), Verlauf als Messwerte | Grundlage für alle Geräte mit „Körpergewicht einrechnen“ |
 | **Übung ↔ Gerät** | Übung = ID + Standard-Gerät; je Übung und **je Gym** ein gewähltes Gerät (`exerciseData[übung].equipment[gymId]`) | Dieselbe Übung kann je Ort ein anderes Gerät nutzen |
@@ -31,7 +31,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise), einer ist aktiv | Ort wird beim Erstellen gewählt (Tageskontext, [05](05-wod-generierung.md)) |
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
 | **Gewichtsarten** [E-101] | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Stapel** als eigene Art für einseitig beladene Geräte |
-| **Rundung** | ja: „abrunden“ (Standard für MC, lieber leichter) oder „nächstes“ [Annahme] | – |
+| **Rundung** | ja: „Abrunden“ (Standard für MC, lieber leichter) oder „Aufrunden“ (lieber schwerer) [E-155] | – |
 | **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt die App beim Bauen eine Alternative mit gleichem Muster vor |
 | **Unterstützung / Körpergewicht** | ja, wie Liftosaur am Gerät: „Körpergewicht einrechnen“, Anteil, Richtung addiert/unterstützt [E-099] | **zusätzlich je Übung überschreibbar** (Push-up rechnet mit einem kleineren Anteil als Pull-up, auch wenn beide das Gerät „Körpergewicht“ nutzen) |
 | **Körpergewicht** | ja: Eingabe im Profil mit Datum, Verlauf bleibt; die App rechnet mit dem neuesten Wert [E-099] | Wert liegt nur im privaten Daten-Repo (E-007) |
@@ -58,8 +58,8 @@ Vier Arten reichen für alle Geräte im MetCon, auch für Weste, Rucksack und Lo
 |---|---|---|---|
 | **Fest** (Fixed Weights) | feste Gewichte mit Anzahl, als Liste oder von–bis–Schritt | Kettlebell, Kurzhantel, Wall Ball, Medizinball, Slam Ball, Sandbag, feste Weste | `fixed` |
 | **Scheiben** (Plates) | Grundgewicht (Stange) plus Scheiben **auf zwei Seiten**, Anzahl je Scheibe | Barbell (20/15 kg), Kurzhantelgriffe zum Beladen | `plates`, `sides: 2` |
-| **Stapel** (Weight Stack) | Grundgewicht plus Scheiben oder Einsätze **auf einer Seite** gestapelt | Loading Pin, Dip-Gürtel, verstellbare Weste mit Einsätzen, Rucksack (Rucking) mit Scheiben | `plates`, `sides: 1` |
-| **Bänder** (Bands) | Bänder mit Gewichtswert und Anzahl, kombinierbar; addiert oder unterstützt | Widerstandsband, Hilfsband für Pull-ups | `bands` |
+| **Scheiben · 1 Seite** (Weight Stack, E-155; Code `stack`) | Grundgewicht plus Scheiben oder Einsätze **auf einer Seite** gestapelt | Loading Pin, Dip-Gürtel, verstellbare Weste mit Einsätzen, Rucksack (Rucking) mit Scheiben | `plates`, `sides: 1` |
+| **Bänder** (Bands) | Bänder wie Liftosaur: je Band Farbe (Gelb · Orange · Rot · Schwarz · Lila · Grün · Blau · Grau), Name (Standard = Farbe), „zählt als“ kg und Anzahl; je Equipment einstellbar, ob Bänder kombiniert werden (Standard ja) [E-155]; addiert oder unterstützt | Widerstandsband, Hilfsband für Pull-ups | `bands` |
 
 Jede Art hat dieselben Optionen: Rundung, **Körpergewicht einrechnen** (Anteil, Richtung) und Notiz.
 
@@ -67,7 +67,7 @@ Jede Art hat dieselben Optionen: Rundung, **Körpergewicht einrechnen** (Anteil,
 
 - **Tragbare Zusatzgeräte:** Weste, Rucksack und Dip-Gürtel sind als **„tragbar“** markiert. Man kann sie im Editor zu jeder Übung mit Körpergewicht dazunehmen (Pull-up + Weste 10 kg) oder für ein ganzes Modul bzw. Workout (Murph mit Weste). Die Gesamtlast zählt dann für RPE, e1RM und Tonnage. Liftosaur kennt nur ein Gerät je Übung.
 - **Scheiben des Ortes:** Scheiben trägt man **einmal je Ort** ein. Barbell, Loading Pin, Dip-Gürtel und Rucksack nutzen sie gemeinsam („Scheiben: aus dem Ort“), eigene Scheiben bleiben möglich. So prüft die App auch, ob die Scheiben reichen, wenn zwei Geräte gleichzeitig beladen sind. In Liftosaur hat jedes Gerät seine eigene Scheibenliste.
-- **Leergewicht zählt:** Bei Stapel und Scheiben gehört das Grundgewicht (Stange, Pin, leere Weste, Rucksack) zur Last, so wie die Stange bei Liftosaur.
+- **Leergewicht zählt:** Bei Scheiben (2 Seiten und 1 Seite) gehört das Grundgewicht (Stange, Pin, leere Weste, Rucksack) zur Last, so wie die Stange bei Liftosaur.
 
 ## So sieht es in der App aus [E-099]
 
@@ -75,7 +75,7 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 
 1. **Orte:** Liste aller Orte mit Anzahl Geräte, einer ist aktiv; eigene Orte mit Namen anlegen, umbenennen, kopieren (z. B. „Box“ aus „Home Gym“), löschen. Alte Workouts behalten ihre Lasten.
 2. **Ort:** Geräte gruppiert nach „mit Gewichten“ und „ohne Gewicht“; „+ Gerät“ bietet die eingebauten Geräte und „eigenes Gerät“ mit Namen an.
-3. **Gerät:** Name, Gewichtsart (Fest · Scheiben · Stapel · Bänder), die Gewichte mit **Anzahl**, Rundung (abrunden/nächstes), **Körpergewicht einrechnen** (aus/an, Anteil, Richtung addiert/unterstützt) mit einer Vorschau der Gesamtlast, Notiz, „ähnlich wie“.
+3. **Gerät:** Name, Gewichtsart (Fest · Scheiben · 2 Seiten · Scheiben · 1 Seite · Bänder), die Gewichte mit **Anzahl**, Rundung (Abrunden/Aufrunden), **Körpergewicht einrechnen** (aus/an, Anteil, Richtung addiert/unterstützt) mit einer Vorschau der Gesamtlast, Notiz, „ähnlich wie“.
 4. **Übung:** Im Steckbrief steht je Ort, welches Gerät die Übung dort nutzt und welche Gewichte es gibt; fehlt es, zeigt die App eine Alternative mit gleichem Muster.
 
 **Körpergewicht:** im Profil unter Training, mit Datum. Eintrag von Hand; ein Import (z. B. aus Intervals.icu) ist ein späterer Schritt [Annahme].

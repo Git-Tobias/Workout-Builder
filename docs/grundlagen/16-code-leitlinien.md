@@ -208,7 +208,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
 | Muster (Haupt/Neben) | `Pattern` (`primary`/`secondary`) |
 | Ort · Geräteart (der Übung) · Gerät am Ort | `Location` · `Equipment` · `Gear` |
-| Gewichtsart Fest/Scheiben/Stapel/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
+| Gewichtsart Fest/Scheiben · 2 Seiten/Scheiben · 1 Seite/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
 | Körpergewicht | `Bodyweight` |
 | Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
 | Briefing (= Skizze) | `BriefingPage` |

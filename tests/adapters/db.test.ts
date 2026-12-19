@@ -118,10 +118,10 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const db = new WorkoutDb(name);
     const [box, home] = (await loadEquipment(db)).locations;
     expect(home?.gear.map((g) => [g.id, g.rounding])).toEqual([
-      ['eq-kettlebell', 'nearest'],
+      ['eq-kettlebell', 'up'],
       ['eq-rower', 'down'],
     ]);
-    expect(box?.gear[0]?.rounding).toBe('nearest');
+    expect(box?.gear[0]?.rounding).toBe('up');
     expect(await db.table('gear').count()).toBe(0);
     expect((await db.workouts.toArray()).length).toBe(0);
   });

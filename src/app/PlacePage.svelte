@@ -142,17 +142,6 @@ function saveSet() {
     <h1>{place.name}</h1>
     <p class="page-sub">{placeSummary(place)}</p>
 
-    {#if weighted.length}
-      <h2>{PLACES.withWeights(weighted.length)}</h2>
-      <section class="card list">{@render rows(weighted)}</section>
-    {/if}
-    {#if plain.length}
-      <h2>{PLACES.withoutWeights(plain.length)}</h2>
-      <section class="card list">{@render rows(plain)}</section>
-    {/if}
-    {#if !place.gear.length}<p class="card note">{PLACES.noGear}</p>{/if}
-    <button class="pill outline" onclick={() => router.go({ tab: 'profil', view: 'auswahl', id })}>{PLACES.select}</button>
-
     <h2>{PLACES.sets}</h2>
     {#if place.sets.length}
       <section class="card list">
@@ -166,6 +155,17 @@ function saveSet() {
       <p class="card note">{PLACES.setsNone}</p>
     {/if}
     <button class="pill outline" onclick={startSet}>{PLACES.setCreate}</button>
+
+    {#if weighted.length}
+      <h2>{PLACES.withWeights(weighted.length)}</h2>
+      <section class="card list">{@render rows(weighted)}</section>
+    {/if}
+    {#if plain.length}
+      <h2>{PLACES.withoutWeights(plain.length)}</h2>
+      <section class="card list">{@render rows(plain)}</section>
+    {/if}
+    {#if !place.gear.length}<p class="card note">{PLACES.noGear}</p>{/if}
+    <button class="pill outline" onclick={() => router.go({ tab: 'profil', view: 'auswahl', id })}>{PLACES.select}</button>
 
     <h2>{PLACES.rules}</h2>
     {#if place.rules.length}

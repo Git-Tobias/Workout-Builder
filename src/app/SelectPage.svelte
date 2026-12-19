@@ -7,12 +7,12 @@ import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } f
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import GearPicker from './GearPicker.svelte';
-import { KINDS } from './gear-kinds';
+import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
-import Segmented from './ui/Segmented.svelte';
+import RadioList from './ui/RadioList.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Switch from './ui/Switch.svelte';
 
@@ -148,7 +148,7 @@ function create() {
     </div>
     <Switch label={EQ.withWeightsSwitch} hint={kind === 'none' ? EQ.withWeightsOff : undefined} checked={kind !== 'none'} onchange={(on) => (kind = on ? 'fixed' : 'none')} />
     {#if kind !== 'none'}
-      <Segmented label={EQ.kind} options={KINDS} value={kind} onchange={(k) => (kind = k)} />
+      <RadioList label={EQ.kind} choices={KINDS} value={kind} onchoose={(k) => isKind(k) && (kind = k)} />
     {/if}
     {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">

@@ -18,12 +18,15 @@ import {
   LoadSchema,
   type Location,
   loadFor,
-  ROUNDINGS,
+  type Rounding,
   STANDARD_SET,
   type WeightCount,
 } from './location';
 
 const id = z.string().check(z.minLength(1));
+/** Bis E-155 gab es „nächstes“ statt „aufrunden“. */
+const legacyRounding = z.enum(['down', 'nearest', 'up']);
+const asRounding = (r: z.infer<typeof legacyRounding>): Rounding => (r === 'down' ? 'down' : 'up');
 const weightList = z.array(z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count })).check(z.maxLength(60));
 const bodyweight = z.optional(z.object({ share: z.number().check(z.int(), z.gte(5), z.lte(100)), direction: z.enum(DIRECTIONS) }));
 
@@ -34,7 +37,7 @@ const V1Gear = z.object({
   name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
   count,
   load: LoadSchema,
-  rounding: z.enum(ROUNDINGS),
+  rounding: legacyRounding,
   portable: z.boolean(),
   bodyweight,
 });
@@ -54,7 +57,7 @@ const Def = z.object({
   name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
   icon: z.optional(z.string()),
   kind: z.enum(LOAD_KINDS),
-  rounding: z.enum(ROUNDINGS),
+  rounding: legacyRounding,
   portable: z.boolean(),
   bodyweight,
 });
@@ -86,7 +89,7 @@ function virtualDef(defId: string): Def | undefined {
 function fromV1(o: z.infer<typeof V1>, newId: () => string): Location {
   const gear: Gear[] = o.gear.map((g) => {
     const b = g.name ? undefined : asBuiltin(g.type);
-    return { ...g, icon: asIcon(g.type), ...(b ? { builtin: b } : {}) };
+    return { ...g, rounding: asRounding(g.rounding), icon: asIcon(g.type), ...(b ? { builtin: b } : {}) };
   });
   return { id: o.id, name: o.name, sets: o.plates.length ? [plateSet(o.plates, newId)] : [], gear, rules: [], v: 3 };
 }
@@ -112,7 +115,7 @@ function fromV2(o: z.infer<typeof V2>, defs: ReadonlyMap<string, Def>, newId: ()
       ...(d.name ? { name: d.name } : {}),
       count: pg.count,
       load,
-      rounding: d.rounding,
+      rounding: asRounding(d.rounding),
       portable: d.portable,
       ...(d.bodyweight ? { bodyweight: d.bodyweight } : {}),
     });
