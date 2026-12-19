@@ -7,6 +7,7 @@ import {
   hasEntries,
   migrateLocations,
   newDef,
+  ownFit,
   type Place,
   PlaceSchema,
   resolvePlace,
@@ -370,6 +371,11 @@ describe('Equipment erfüllt mehrere Arten (E-152)', () => {
     const both = withFits(med, ['wallBall']);
     expect(fitsOf(both)).toEqual(['medBall', 'wallBall']);
     expect(withFits(both, []).also).toBeUndefined();
+    expect(ownFit(both)).toBe('medBall');
+    // Eingebautes ohne Übungsart (Weste): nichts gesperrt, dazugewählte Arten bleiben abwählbar (B-045).
+    const vest = withFits(builtinDef('vest'), ['pullupBar']);
+    expect(ownFit(vest)).toBeUndefined();
+    expect(fitsOf(withFits(vest, []))).toEqual([]);
     const own = newDef('d1', 'Rig', 'generic', 'custom', 'none');
     expect(fitsOf(own)).toEqual([]);
     const r = withFits(own, ['rings', 'pullupBar']);

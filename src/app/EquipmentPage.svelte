@@ -1,5 +1,5 @@
 <script lang="ts">
-import { fitsOf, type GearDef, hasEntries, loadAt, withFits } from '../core/equipment/catalog';
+import { fitsOf, type GearDef, hasEntries, loadAt, ownFit, withFits } from '../core/equipment/catalog';
 import type { Equipment } from '../core/library/exercise';
 import { EQ, EQUIPMENT_LABEL, EX, GEAR, gearName, placeGearSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
@@ -70,7 +70,8 @@ const fitsLabel = (d: GearDef) =>
   fitsOf(d)
     .map((e) => EQUIPMENT_LABEL[e])
     .join(' · ') || EQ.fitsNone;
-const lockedFit = $derived(def?.builtin ? fitsOf(def)[0] : undefined);
+// Nur die eigene Art von eingebautem Equipment ist gesperrt, nie eine dazugewählte (B-045).
+const lockedFit = $derived(def?.builtin ? ownFit(def) : undefined);
 function toggleFit(e: Equipment) {
   if (!def) return;
   const now = fitsOf(def);

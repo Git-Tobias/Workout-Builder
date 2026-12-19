@@ -132,8 +132,14 @@ export function resolvePlace(place: Place, defs: ReadonlyMap<string, GearDef>): 
 
 const isEquipment = (t: GearType): t is Equipment => (EQUIPMENT as readonly GearType[]).includes(t);
 
+/** Eigene Art, wenn sie eine Übungsart ist (Weste, Loading Pin … haben keine). */
+export const ownFit = (def: GearDef): Equipment | undefined => (isEquipment(def.type) ? def.type : undefined);
+
 /** Alle Arten, die das Equipment erfüllt („passt zu“, E-152), eigene zuerst. */
-export const fitsOf = (def: GearDef): Equipment[] => [...(isEquipment(def.type) ? [def.type] : []), ...(def.also ?? [])];
+export const fitsOf = (def: GearDef): Equipment[] => {
+  const own = ownFit(def);
+  return [...(own ? [own] : []), ...(def.also ?? [])];
+};
 
 /**
  * Setzt „passt zu“ (E-152) in fester Reihenfolge. Eingebautes behält seine Art; eigenes behält sie, solange sie gewählt
