@@ -1,8 +1,9 @@
 <script lang="ts">
-import { type GearDef, hasEntries, loadAt } from '../core/equipment/catalog';
-import { EQUIPMENT, type Equipment } from '../core/library/exercise';
+import { fitsOf, type GearDef, hasEntries, loadAt, ownFit, withFits } from '../core/equipment/catalog';
+import type { Equipment } from '../core/library/exercise';
 import { EQ, EQUIPMENT_LABEL, EX, GEAR, gearName, placeGearSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import FitsPicker from './FitsPicker.svelte';
 import { KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
@@ -65,8 +66,17 @@ function setBody(on: boolean) {
 }
 
 const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: EQ.nameInvalid });
-const FITS = [{ value: 'custom' as const, label: EQ.fitsNone }, ...EQUIPMENT.map((e) => ({ value: e, label: EQUIPMENT_LABEL[e] }))];
-const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.find((f) => f.value === d.type)?.label ?? gearName(d)));
+const fitsLabel = (d: GearDef) =>
+  fitsOf(d)
+    .map((e) => EQUIPMENT_LABEL[e])
+    .join(' · ') || EQ.fitsNone;
+// Nur die eigene Art von eingebautem Equipment ist gesperrt, nie eine dazugewählte (B-045).
+const lockedFit = $derived(def?.builtin ? ownFit(def) : undefined);
+function toggleFit(e: Equipment) {
+  if (!def) return;
+  const now = fitsOf(def);
+  put(withFits(def, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
+}
 </script>
 
 <main class="page">
@@ -138,7 +148,7 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
         {#snippet lead()}<GearIcon icon={def.icon} />{/snippet}
       </LinkRow>
       <LinkRow title={EQ.name} value={gearName(def)} onclick={() => (sheet = 'name')} />
-      {#if isOwn}<LinkRow title={EQ.fits} value={fitsLabel(def)} onclick={() => (sheet = 'fits')} />{/if}
+      {#if def.type !== 'plates'}<LinkRow title={EQ.fits} value={fitsLabel(def)} onclick={() => (sheet = 'fits')} />{/if}
       <Switch label={EQ.hide} hint={EQ.hideHint} checked={def.hidden} onchange={(hidden) => put({ ...def, hidden })} />
     </section>
 
@@ -186,19 +196,9 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
   />
 {:else if def && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <div class="choices">
-      {#each FITS as f (f.value)}
-        <button
-          class="chip"
-          aria-pressed={def.type === f.value}
-          onclick={() => run(async () => {
-            await equipment.saveDef({ ...def, type: f.value as Equipment | 'custom' });
-            sheet = undefined;
-          })}>{f.label}</button
-        >
-      {/each}
-    </div>
+    <FitsPicker selected={fitsOf(def)} locked={lockedFit} ontoggle={toggleFit} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>
 {:else if def && sheet === 'remove'}
   <ConfirmSheet
@@ -303,12 +303,6 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
   }
   .note p {
     margin: 0;
-  }
-  .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 8px;
-    padding: 8px 0;
   }
   .remove {
     align-self: center;

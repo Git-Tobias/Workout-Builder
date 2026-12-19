@@ -1,9 +1,10 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { type GearDef, type Icon, newDef } from '../core/equipment/catalog';
-import { EQUIPMENT, type Equipment } from '../core/library/exercise';
-import { defSummary, EQ, EQUIPMENT_LABEL, EX, gearName } from '../i18n/de';
+import { type GearDef, type Icon, newDef, withFits } from '../core/equipment/catalog';
+import type { Equipment } from '../core/library/exercise';
+import { defSummary, EQ, EX, gearName } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import FitsPicker from './FitsPicker.svelte';
 import { KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
@@ -29,15 +30,14 @@ const open = (d: GearDef) => router.go({ tab: 'profil', view: 'equip', id: d.id 
 let creating = $state(false);
 let icon = $state<Icon>('generic');
 let name = $state('');
-let fits = $state<Equipment | 'custom'>('custom');
+let fits = $state<Equipment[]>([]);
 let kind = $state<GearDef['kind']>('none');
 let error = $state('');
-const FITS = [{ value: 'custom' as const, label: EQ.fitsNone }, ...EQUIPMENT.map((e) => ({ value: e, label: EQUIPMENT_LABEL[e] }))];
 
 function startCreate() {
   icon = 'generic';
   name = '';
-  fits = 'custom';
+  fits = [];
   kind = 'none';
   error = '';
   creating = true;
@@ -50,7 +50,7 @@ async function create() {
     return;
   }
   try {
-    const d = newDef(newId(), n, icon, fits, kind);
+    const d = withFits(newDef(newId(), n, icon, 'custom', kind), fits);
     await equipment.saveDef(d);
     creating = false;
     router.go({ tab: 'profil', view: 'equip', id: d.id });
@@ -116,12 +116,10 @@ async function create() {
         }}
       />
     </label>
-    <label class="field">
+    <div class="field">
       <span class="lbl">{EQ.fits}</span>
-      <select aria-label={EQ.fits} value={fits} onchange={(e) => (fits = e.currentTarget.value as Equipment | 'custom')}>
-        {#each FITS as f (f.value)}<option value={f.value}>{f.label}</option>{/each}
-      </select>
-    </label>
+      <FitsPicker selected={fits} ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])} />
+    </div>
     <Switch label={EQ.withWeightsSwitch} hint={kind === 'none' ? EQ.withWeightsOff : undefined} checked={kind !== 'none'} onchange={(on) => (kind = on ? 'fixed' : 'none')} />
     {#if kind !== 'none'}
       <Segmented label={EQ.kind} options={KINDS} value={kind} onchange={(k) => (kind = k)} />
@@ -188,8 +186,7 @@ async function create() {
     flex-direction: column;
     gap: 6px;
   }
-  input,
-  select {
+  input {
     min-height: 48px;
     padding: 0 14px;
     border-radius: 16px;

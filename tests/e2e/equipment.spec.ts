@@ -165,3 +165,26 @@ test('Equipment-Seite: Scheitert das Speichern im Blatt, steht der Fehler im Bla
   await icon.getByRole('radio').nth(2).click();
   await expect(icon.getByRole('alert')).toContainText('kaputt');
 });
+
+test('Equipment erfüllt mehrere Arten: anlegen und eingebautes erweitern (E-152)', async ({ page }) => {
+  await page.goto('./#/profil/equipment');
+  await page.getByRole('button', { name: 'Equipment anlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Equipment anlegen' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Rig');
+  await sheet.getByRole('button', { name: 'Klimmzugstange' }).click();
+  await sheet.getByRole('button', { name: 'Ringe' }).click();
+  await expect(sheet.getByRole('button', { name: 'Ringe' })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByText('eigenes · passt zu: Klimmzugstange · Ringe')).toBeVisible();
+
+  // Eingebautes: eigene Art bleibt gewählt, weitere kommen dazu.
+  await page.goto('./#/profil/equipment');
+  await page.getByRole('button', { name: /^Medizinball/ }).click();
+  await page.getByRole('button', { name: /^Passt zu Übungen mit/ }).click();
+  const fits = page.getByRole('dialog', { name: 'Passt zu Übungen mit' });
+  await expect(fits.getByRole('button', { name: 'Medizinball' })).toBeDisabled();
+  await fits.getByRole('button', { name: 'Wall Ball' }).click();
+  await expect(fits.getByRole('button', { name: 'Wall Ball' })).toHaveAttribute('aria-pressed', 'true');
+  await fits.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByText('eingebaut · passt zu: Medizinball · Wall Ball')).toBeVisible();
+});

@@ -1,6 +1,7 @@
 // Equipment-Katalog und Orte getrennt (E-151): jedes Equipment einmal im Katalog, Gewichte und Anzahl je Ort,
 // Bedingungen „nur eins gleichzeitig“ je Ort. Die übrige App rechnet weiter mit der aufgelösten Ansicht `Location`.
 import * as z from 'zod/mini';
+import { EQUIPMENT, type Equipment } from '../library/exercise';
 import {
   BUILTIN,
   type Builtin,
@@ -29,8 +30,10 @@ const name = z.string().check(z.minLength(1), z.maxLength(40));
 export const GearDefSchema = z.object({
   id,
   builtin: z.optional(z.enum(BUILTIN)),
-  /** Art, die Übungen brauchen („passt zu“); „custom“ = passt zu keiner Übung. */
+  /** Eigene Art, die Übungen brauchen („passt zu“); „custom“ = keine. Bei eingebautem fest. */
   type: z.enum(GEAR_TYPES),
+  /** Weitere Arten, die es erfüllt (E-152). */
+  also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
   /** Eigener Name; eingebautes Equipment heißt ohne Namen wie eingebaut (i18n). */
   name: z.optional(name),
   icon: z.enum(ICONS),
@@ -114,6 +117,7 @@ export function resolvePlace(place: Place, defs: ReadonlyMap<string, GearDef>): 
     gear.push({
       id: d.id,
       type: d.type,
+      ...(d.also?.length ? { also: d.also } : {}),
       ...(d.builtin ? { builtin: d.builtin } : {}),
       ...(d.name ? { name: d.name } : {}),
       count: pg.count,
@@ -124,6 +128,32 @@ export function resolvePlace(place: Place, defs: ReadonlyMap<string, GearDef>): 
     });
   }
   return { id: place.id, name: place.name, plates, gear, rules: place.rules, v: 1 };
+}
+
+const isEquipment = (t: GearType): t is Equipment => (EQUIPMENT as readonly GearType[]).includes(t);
+
+/** Eigene Art, wenn sie eine Übungsart ist (Weste, Loading Pin … haben keine). */
+export const ownFit = (def: GearDef): Equipment | undefined => (isEquipment(def.type) ? def.type : undefined);
+
+/** Alle Arten, die das Equipment erfüllt („passt zu“, E-152), eigene zuerst. */
+export const fitsOf = (def: GearDef): Equipment[] => {
+  const own = ownFit(def);
+  return [...(own ? [own] : []), ...(def.also ?? [])];
+};
+
+/**
+ * Setzt „passt zu“ (E-152) in fester Reihenfolge. Eingebautes behält seine Art; eigenes behält sie, solange sie gewählt
+ * ist, sonst wird es „custom“ und alle gewählten sind weitere Arten. Hantelscheiben passen zu keiner Übung.
+ */
+export function withFits(def: GearDef, chosen: readonly Equipment[]): GearDef {
+  // Hantelscheiben werden am Ort zum Scheibenvorrat, nie zu einem Gerät für Übungen (B-046).
+  if (def.type === 'plates') return def;
+  const set = EQUIPMENT.filter((e) => chosen.includes(e));
+  const keep = def.builtin || !isEquipment(def.type) || set.includes(def.type);
+  const type: GearType = keep ? def.type : 'custom';
+  const also = set.filter((e) => e !== type);
+  const { also: _, ...rest } = def;
+  return { ...rest, type, ...(also.length ? { also } : {}) };
 }
 
 export const newPlace = (placeId: string, placeName: string): Place => ({ id: placeId, name: placeName, gear: [], rules: [], v: 2 });
