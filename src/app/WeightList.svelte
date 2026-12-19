@@ -1,7 +1,7 @@
 <script lang="ts">
 import { mergeWeights } from '../core/equipment/loads';
 import type { WeightCount } from '../core/equipment/location';
-import { GEAR, kg } from '../i18n/de';
+import { EX, GEAR, kg } from '../i18n/de';
 import AddWeightsSheet from './AddWeightsSheet.svelte';
 
 // Gewichte mit Anzahl (Entwurf O-Geraet): je Zeile −/+ (ab 1) und X zum Entfernen (E-155).
@@ -11,14 +11,24 @@ interface Props {
   /** Vorschlag für die Anzahl beim Hinzufügen, z. B. 2 bei Scheiben (ein Paar). */
   defaultCount?: number;
   hint?: string | undefined;
-  onchange: (items: WeightCount[]) => void;
+  /** Speichert; ein Fehler steht dann in der Karte bzw. im offenen Blatt (P-19). */
+  onchange: (items: WeightCount[]) => Promise<void>;
 }
 let { title, items, defaultCount = 1, hint, onchange }: Props = $props();
 
 let adding = $state(false);
+let error = $state('');
 
-const setCount = (i: number, c: number) => onchange(items.map((w, j) => (j === i ? { ...w, count: Math.max(1, Math.min(99, c)) } : w)));
-const remove = (i: number) => onchange(items.filter((_, j) => j !== i));
+async function save(next: WeightCount[]) {
+  error = '';
+  try {
+    await onchange(next);
+  } catch (e) {
+    error = `${EX.saveError} ${String(e)}`;
+  }
+}
+const setCount = (i: number, c: number) => save(items.map((w, j) => (j === i ? { ...w, count: Math.max(1, Math.min(99, c)) } : w)));
+const remove = (i: number) => save(items.filter((_, j) => j !== i));
 </script>
 
 <section class="card">
@@ -43,6 +53,7 @@ const remove = (i: number) => onchange(items.filter((_, j) => j !== i));
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
     {GEAR.addWeight}
   </button>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if hint}<p class="hint">{hint}</p>{/if}
 </section>
 

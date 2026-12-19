@@ -1,7 +1,7 @@
 <script lang="ts">
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { BAND_COLOR_LABEL, bandName, GEAR, kg, num, W } from '../i18n/de';
+import { BAND_COLOR_LABEL, bandName, EX, GEAR, kg, num, W } from '../i18n/de';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
@@ -11,8 +11,9 @@ import Switch from './ui/Switch.svelte';
 interface Props {
   items: readonly Band[];
   combine: boolean;
-  onchange: (items: Band[]) => void;
-  oncombine: (on: boolean) => void;
+  /** Speichern; ein Fehler steht im offenen Blatt bzw. in der Karte (P-19). */
+  onchange: (items: Band[]) => Promise<void>;
+  oncombine: (on: boolean) => Promise<void>;
 }
 let { items, combine, onchange, oncombine }: Props = $props();
 
@@ -31,6 +32,22 @@ const HEX: Record<BandColor, string> = {
 type Draft = { index: number | undefined; color: BandColor; name: string; kg: string; count: number };
 let draft = $state<Draft | undefined>();
 let error = $state('');
+let cardError = $state('');
+
+/** Speichert; gibt zurück, ob es geklappt hat, und legt den Fehler ab (im Blatt, wenn eines offen ist). */
+async function attempt(f: () => Promise<void>): Promise<boolean> {
+  error = '';
+  cardError = '';
+  try {
+    await f();
+    return true;
+  } catch (e) {
+    const msg = `${EX.saveError} ${String(e)}`;
+    if (draft) error = msg;
+    else cardError = msg;
+    return false;
+  }
+}
 
 function open(index?: number) {
   error = '';
@@ -41,7 +58,7 @@ function open(index?: number) {
     : { index, color: free, name: '', kg: '', count: 1 };
 }
 
-function save() {
+async function save() {
   if (!draft) return;
   const v = parseDecimal(draft.kg);
   const name = draft.name.trim();
@@ -51,12 +68,12 @@ function save() {
   }
   const band: Band = { kg: v, count: draft.count, color: draft.color, ...(name && name !== BAND_COLOR_LABEL[draft.color] ? { name } : {}) };
   const i = draft.index;
-  onchange(i === undefined ? [...items, band] : items.map((x, j) => (j === i ? band : x)));
-  draft = undefined;
+  if (await attempt(() => onchange(i === undefined ? [...items, band] : items.map((x, j) => (j === i ? band : x))))) draft = undefined;
 }
 
-const setCount = (i: number, c: number) => onchange(items.map((b, j) => (j === i ? { ...b, count: Math.max(1, Math.min(99, c)) } : b)));
-const remove = (i: number) => onchange(items.filter((_, j) => j !== i));
+const setCount = (i: number, c: number) =>
+  attempt(() => onchange(items.map((b, j) => (j === i ? { ...b, count: Math.max(1, Math.min(99, c)) } : b))));
+const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !== i)));
 </script>
 
 <section class="card">
@@ -84,7 +101,8 @@ const remove = (i: number) => onchange(items.filter((_, j) => j !== i));
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
     {GEAR.addBand}
   </button>
-  <Switch label={GEAR.combine} hint={combine ? GEAR.combineOn : GEAR.combineOff} checked={combine} onchange={oncombine} />
+  <Switch label={GEAR.combine} hint={combine ? GEAR.combineOn : GEAR.combineOff} checked={combine} onchange={(on) => attempt(() => oncombine(on))} />
+  {#if cardError}<p class="error" role="alert">{cardError}</p>{/if}
 </section>
 
 {#if draft}

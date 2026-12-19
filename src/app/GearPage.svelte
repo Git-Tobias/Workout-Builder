@@ -63,10 +63,14 @@ async function run(f: () => Promise<void>) {
 const put = (next: Gear) => run(() => equipment.saveGear(locId, next));
 const setLoad = (l: Load) => gear && put({ ...gear, load: l });
 
-function setItems(items: WeightCount[]) {
+/** Gewichte und Bänder: Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
+const saveLoad = async (l: Load) => {
+  if (gear) await equipment.saveGear(locId, { ...gear, load: l });
+};
+async function setItems(items: WeightCount[]) {
   const l = gear?.load;
-  if (l?.kind === 'fixed') setLoad({ ...l, items });
-  else if (l?.kind === 'plates' || l?.kind === 'stack') setLoad({ ...l, own: items });
+  if (l?.kind === 'fixed') await saveLoad({ ...l, items });
+  else if (l?.kind === 'plates' || l?.kind === 'stack') await saveLoad({ ...l, own: items });
 }
 
 /** Quelle der Scheiben: ein Satz des Ortes oder „eigene“ (E-154). */
@@ -96,15 +100,15 @@ function askKind(kind: Gear['load']['kind']) {
   if (hasEntries(gear)) pendingKind = kind;
   else setKind(kind);
 }
-function setBands(items: Band[]) {
+async function setBands(items: Band[]) {
   const l = gear?.load;
-  if (l?.kind === 'bands') setLoad({ ...l, items });
+  if (l?.kind === 'bands') await saveLoad({ ...l, items });
 }
-function setCombine(on: boolean) {
+async function setCombine(on: boolean) {
   const l = gear?.load;
   if (l?.kind !== 'bands') return;
   const { combine: _, ...rest } = l;
-  setLoad(on ? rest : { ...rest, combine: false });
+  await saveLoad(on ? rest : { ...rest, combine: false });
 }
 
 const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loadFor(kind, gear.type) });

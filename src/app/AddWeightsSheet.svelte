@@ -1,7 +1,7 @@
 <script lang="ts">
 import { weightRange } from '../core/equipment/loads';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { GEAR, kg, num, W } from '../i18n/de';
+import { EX, GEAR, kg, num, W } from '../i18n/de';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -10,7 +10,8 @@ import Stepper from './ui/Stepper.svelte';
 // denn die Zifferntastatur am Handy hat kein „/“, kein Leerzeichen und kein Minus.
 interface Props {
   defaultCount: number;
-  onadd: (weights: number[], count: number) => void;
+  /** Speichert; erst danach gilt „Hinzugefügt“, ein Fehler bleibt im Blatt (P-19). */
+  onadd: (weights: number[], count: number) => Promise<void>;
   onclose: () => void;
 }
 let { defaultCount, onadd, onclose }: Props = $props();
@@ -35,25 +36,35 @@ const list = $derived.by(() => {
   return a === undefined || b === undefined || c === undefined ? undefined : weightRange(a, b, c);
 });
 
-function addSingle() {
+async function add(weights: number[]): Promise<boolean> {
+  try {
+    await onadd(weights, count);
+    return true;
+  } catch (e) {
+    added = '';
+    error = `${EX.saveError} ${String(e)}`;
+    return false;
+  }
+}
+
+async function addSingle() {
   const v = one(single);
   if (v === undefined) {
     error = GEAR.addInvalid;
     return;
   }
-  onadd([v], count);
+  if (!(await add([v]))) return;
   added = GEAR.addAdded(kg(v));
   single = '';
   field?.focus();
 }
 
-function addRange() {
+async function addRange() {
   if (!list) {
     error = GEAR.addRangeInvalid;
     return;
   }
-  onadd(list, count);
-  onclose();
+  if (await add(list)) onclose();
 }
 
 const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInputElement }) => {

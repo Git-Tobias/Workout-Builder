@@ -246,3 +246,21 @@ test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async 
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + eigene Scheiben');
 });
+
+test('Gewichte hinzufügen: scheitert das Speichern, steht der Fehler im Blatt, nicht „Hinzugefügt“ (B-053)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new Error('kaputt');
+    };
+  });
+  await add.getByRole('textbox').fill('12');
+  await add.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(add.getByRole('alert')).toContainText('kaputt');
+  await expect(add.getByText('Hinzugefügt: 12 kg')).toHaveCount(0);
+  await expect(add.getByRole('textbox')).toHaveValue('12');
+});
