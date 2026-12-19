@@ -10,9 +10,10 @@ import {
   saveExercise,
   savePlace,
   setFilterPlace,
+  updatePlace,
   WorkoutDb,
 } from '../../src/adapters/db';
-import { newPlace } from '../../src/core/equipment/catalog';
+import { newPlace, toggleBuiltin } from '../../src/core/equipment/catalog';
 import { newGear } from '../../src/core/equipment/location';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
@@ -65,6 +66,15 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect((await loadEquipment(db)).filterId).toBe('a');
     await deleteLocation(db, 'a');
     expect((await loadEquipment(db)).filterId).toBeUndefined();
+  });
+
+  it('schnelle Änderungen hintereinander gehen nicht verloren (B-050)', async () => {
+    const db = fresh();
+    await savePlace(db, newPlace('a', 'Home Gym'));
+    await Promise.all(['kettlebell', 'rower', 'airbike'].map((b) => updatePlace(db, 'a', (p) => toggleBuiltin(p, b as 'rower'))));
+    expect((await loadEquipment(db)).locations[0]?.gear.map((g) => g.builtin).sort()).toEqual(['airbike', 'kettlebell', 'rower']);
+    await expect(updatePlace(db, 'weg', (p) => p)).rejects.toThrow(/nicht gefunden/);
+    await expect(updatePlace(db, 'a', (p) => ({ ...p, name: '' }))).rejects.toThrow(/ungültig/);
   });
 
   it('Update von v1: Orte bekommen eigenes Equipment, der aktive Ort wird Ort der Workouts und Pläne', async () => {

@@ -54,15 +54,15 @@ async function save(f: () => Promise<void>, inSheet = false) {
 
 function toggleStd(b: string) {
   if (!place) return;
-  const next = toggleBuiltin(place, b as Builtin);
+  const apply = () => equipment.update(id, (p) => toggleBuiltin(p, b as Builtin));
   const filled = place.gear.filter((g) => g.builtin === b && hasEntries(g));
-  if (filled.length) drop = { name: BUILTIN_LABEL[b as Builtin], apply: () => equipment.savePlace(next) };
-  else save(() => equipment.savePlace(next));
+  if (filled.length) drop = { name: BUILTIN_LABEL[b as Builtin], apply };
+  else save(apply);
 }
 
 function toggleOwn(gid: string) {
   const g = own.find((x) => x.id === gid);
-  if (place && g) drop = { name: gearName(g), apply: () => equipment.savePlace(withoutGear(place, gid)) };
+  if (place && g) drop = { name: gearName(g), apply: () => equipment.removeGear(id, gid) };
 }
 
 function startCreate() {

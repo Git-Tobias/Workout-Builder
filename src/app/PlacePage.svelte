@@ -90,7 +90,7 @@ function saveRule(remove = false) {
   else if (remove) rules.splice(ruleIndex, 1);
   else rules[ruleIndex] = group;
   runSheet(async () => {
-    await equipment.savePlace({ ...place, rules });
+    await equipment.update(id, (p) => ({ ...p, rules }));
     sheet = undefined;
   });
 }
@@ -114,7 +114,7 @@ function saveSet() {
   }
   const x = newSet(newId(), n);
   runSheet(async () => {
-    await equipment.savePlace(withSet(place, x));
+    await equipment.update(id, (p) => withSet(p, x));
     sheet = undefined;
     router.go({ tab: 'profil', view: 'scheiben', id, set: x.id });
   });
@@ -205,7 +205,7 @@ function saveSet() {
     value={place.name}
     read={readName}
     onsave={(t) => run(async () => {
-      await equipment.savePlace({ ...place, name: t.trim() });
+      await equipment.update(id, (p) => ({ ...p, name: t.trim() }));
       sheet = undefined;
     })}
     onclose={() => (sheet = undefined)}

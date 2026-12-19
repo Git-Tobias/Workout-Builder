@@ -154,6 +154,18 @@ export async function savePlace(db: WorkoutDb, place: Location): Promise<void> {
   await db.locations.put(checked(place, parsePlace, 'Ort'));
 }
 
+/**
+ * Ändert einen Ort auf dem aktuellen Stand der Datenbank (B-050): Schnelle Änderungen hintereinander rechnen nie mit
+ * einem veralteten Ort und überschreiben sich nicht gegenseitig.
+ */
+export async function updatePlace(db: WorkoutDb, id: string, change: (place: Location) => Location): Promise<void> {
+  await db.transaction('rw', db.locations, async () => {
+    const r = parsePlace(await db.locations.get(id));
+    if (!r.ok) throw new Error('Ort nicht gefunden');
+    await db.locations.put(checked(change(r.value), parsePlace, 'Ort'));
+  });
+}
+
 export async function deleteLocation(db: WorkoutDb, id: string): Promise<void> {
   await db.locations.delete(id);
 }

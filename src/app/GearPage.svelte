@@ -83,7 +83,7 @@ async function addSet() {
   if (!loc) return;
   const x = newSet(newId());
   await run(async () => {
-    await equipment.savePlace(withSet(loc, x));
+    await equipment.update(locId, (p) => withSet(p, x));
     router.go({ tab: 'profil', view: 'scheiben', id: locId, set: x.id });
   });
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { withoutSet, withSet } from '../core/equipment/catalog';
-import type { WeightCount } from '../core/equipment/location';
+import type { PlateSet, WeightCount } from '../core/equipment/location';
 import { EX, GEAR, PLACES } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
@@ -31,7 +31,13 @@ async function run(f: () => Promise<void>) {
   }
 }
 
-const setItems = (items: WeightCount[]) => loc && set && run(() => equipment.savePlace(withSet(loc, { ...set, items })));
+/** Ändert den Satz auf dem gespeicherten Stand des Ortes (B-050). */
+const editSet = (f: (x: PlateSet) => PlateSet) =>
+  equipment.update(locId, (p) => {
+    const x = p.sets.find((s) => s.id === setId);
+    return x ? withSet(p, f(x)) : p;
+  });
+const setItems = (items: WeightCount[]) => run(() => editSet((x) => ({ ...x, items })));
 const readName = (t: string) => {
   const n = t.trim();
   if (!n || n.length > 40) return { ok: false as const, error: PLACES.nameInvalid };
@@ -62,7 +68,7 @@ const readName = (t: string) => {
     value={set.name}
     read={readName}
     onsave={async (t) => {
-      await equipment.savePlace(withSet(loc, { ...set, name: t.trim() }));
+      await editSet((x) => ({ ...x, name: t.trim() }));
       sheet = undefined;
     }}
     onclose={() => (sheet = undefined)}
@@ -74,7 +80,7 @@ const readName = (t: string) => {
     confirmLabel={GEAR.setRemove}
     {error}
     onconfirm={() => run(async () => {
-      await equipment.savePlace(withoutSet(loc, setId));
+      await equipment.update(locId, (p) => withoutSet(p, setId));
       sheet = undefined;
       back();
     })}

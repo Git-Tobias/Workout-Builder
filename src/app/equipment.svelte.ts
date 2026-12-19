@@ -7,6 +7,7 @@ import {
   saveBodyweight,
   savePlace,
   setFilterPlace,
+  updatePlace,
   type WorkoutDb,
 } from '../adapters/db';
 import { newId } from '../adapters/ids';
@@ -48,13 +49,14 @@ class EquipmentStore {
     return this.#db;
   }
 
-  async savePlace(place: Location): Promise<void> {
-    await savePlace(this.#store, place);
+  /** Ort ändern, immer auf dem gespeicherten Stand (B-050). */
+  async update(id: string, change: (place: Location) => Location): Promise<void> {
+    await updatePlace(this.#store, id, change);
   }
 
   async create(name: string, from?: Location): Promise<Location> {
     const place = from ? copyPlace(from, newId(), name) : newPlace(newId(), name);
-    await this.savePlace(place);
+    await savePlace(this.#store, place);
     return place;
   }
 
@@ -68,14 +70,11 @@ class EquipmentStore {
 
   /** Equipment am Ort ändern oder anlegen. */
   async saveGear(placeId: string, g: Gear): Promise<void> {
-    const place = this.location(placeId);
-    if (!place) throw new Error('Ort nicht gefunden');
-    await this.savePlace(withGear(place, g));
+    await this.update(placeId, (p) => withGear(p, g));
   }
 
   async removeGear(placeId: string, gearId: string): Promise<void> {
-    const place = this.location(placeId);
-    if (place) await this.savePlace(withoutGear(place, gearId));
+    await this.update(placeId, (p) => withoutGear(p, gearId));
   }
 
   async saveBodyweight(b: Bodyweight): Promise<void> {
