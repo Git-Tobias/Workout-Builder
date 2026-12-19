@@ -148,7 +148,7 @@ function toggleFit(e: Equipment) {
         {#snippet lead()}<GearIcon icon={def.icon} />{/snippet}
       </LinkRow>
       <LinkRow title={EQ.name} value={gearName(def)} onclick={() => (sheet = 'name')} />
-      <LinkRow title={EQ.fits} value={fitsLabel(def)} onclick={() => (sheet = 'fits')} />
+      {#if def.type !== 'plates'}<LinkRow title={EQ.fits} value={fitsLabel(def)} onclick={() => (sheet = 'fits')} />{/if}
       <Switch label={EQ.hide} hint={EQ.hideHint} checked={def.hidden} onchange={(hidden) => put({ ...def, hidden })} />
     </section>
 

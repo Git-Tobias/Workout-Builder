@@ -376,6 +376,8 @@ describe('Equipment erfüllt mehrere Arten (E-152)', () => {
     const vest = withFits(builtinDef('vest'), ['pullupBar']);
     expect(ownFit(vest)).toBeUndefined();
     expect(fitsOf(withFits(vest, []))).toEqual([]);
+    // Hantelscheiben sind der Scheibenvorrat des Ortes und passen zu keiner Übung (B-046).
+    expect(fitsOf(withFits(builtinDef('plates'), ['box']))).toEqual([]);
     const own = newDef('d1', 'Rig', 'generic', 'custom', 'none');
     expect(fitsOf(own)).toEqual([]);
     const r = withFits(own, ['rings', 'pullupBar']);

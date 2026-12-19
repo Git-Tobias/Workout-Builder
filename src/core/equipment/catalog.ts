@@ -143,9 +143,11 @@ export const fitsOf = (def: GearDef): Equipment[] => {
 
 /**
  * Setzt „passt zu“ (E-152) in fester Reihenfolge. Eingebautes behält seine Art; eigenes behält sie, solange sie gewählt
- * ist, sonst wird es „custom“ und alle gewählten sind weitere Arten.
+ * ist, sonst wird es „custom“ und alle gewählten sind weitere Arten. Hantelscheiben passen zu keiner Übung.
  */
 export function withFits(def: GearDef, chosen: readonly Equipment[]): GearDef {
+  // Hantelscheiben werden am Ort zum Scheibenvorrat, nie zu einem Gerät für Übungen (B-046).
+  if (def.type === 'plates') return def;
   const set = EQUIPMENT.filter((e) => chosen.includes(e));
   const keep = def.builtin || !isEquipment(def.type) || set.includes(def.type);
   const type: GearType = keep ? def.type : 'custom';
