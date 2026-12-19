@@ -6,7 +6,7 @@ import BackBar from './ui/BackBar.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Orte und Equipment (E-153, Entwurf OE-Orte): Liste der Orte, neuen (leeren) Ort anlegen.
+// Orte und Equipment (E-154, Entwurf OE-Orte): Liste der Orte, neuen (leeren) Ort anlegen.
 let creating = $state(false);
 
 const readName = (t: string) =>

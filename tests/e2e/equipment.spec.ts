@@ -16,7 +16,7 @@ async function selectGear(page: Page, names: string[]) {
   await page.getByRole('button', { name: 'Fertig' }).click();
 }
 
-test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Steckbrief (E-153)', async ({ page }) => {
+test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Steckbrief (E-154)', async ({ page }) => {
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
   const bw = page.getByRole('dialog', { name: 'Körpergewicht' });
@@ -91,7 +91,7 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Ste
   await expect(page.getByRole('button', { name: /^Home Gym/ })).toContainText('nichts Passendes');
 });
 
-test('Ort je Workout: Editor speichert den Ort, Briefing wechselt nur für diesen Start (E-153)', async ({ page }) => {
+test('Ort je Workout: Editor speichert den Ort, Briefing wechselt nur für diesen Start (E-154)', async ({ page }) => {
   await createPlace(page, 'Home Gym');
   await selectGear(page, ['Kettlebell']);
   // Fran braucht Barbell und Pull-up Bar; der Hinweis sperrt nichts.
@@ -129,7 +129,7 @@ test('Ort löschen führt zurück zur Liste (P-13)', async ({ page }) => {
   await expect(page.getByText('Noch kein Ort.')).toBeVisible();
 });
 
-test('Ort-Chip zeigt nur, was am Ort machbar ist; Standard „Alle Orte“ (E-151, E-153)', async ({ page }) => {
+test('Ort-Chip zeigt nur, was am Ort machbar ist; Standard „Alle Orte“ (E-151, E-154)', async ({ page }) => {
   await createPlace(page, 'Home Gym');
   await selectGear(page, ['Kettlebell']);
 
@@ -182,7 +182,7 @@ test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152
   await expect(icon.getByRole('alert')).toContainText('kaputt');
 });
 
-test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Passt zu“, entfernen führt zum Ort (E-152, E-153)', async ({
+test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Passt zu“, entfernen führt zum Ort (E-152, E-154)', async ({
   page,
 }) => {
   await createPlace(page, 'Home Gym');

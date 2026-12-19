@@ -7,7 +7,7 @@ export const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack'
 export const GEAR_TYPES = [...EQUIPMENT, ...EXTRA_GEAR, 'custom'] as const;
 export type GearType = (typeof GEAR_TYPES)[number];
 
-/** Standard-Equipment, fest in der App (E-153); Hantelscheiben sind Scheiben-Sätze des Ortes. Lauffläche und Laufband erfüllen beide „Laufen“. */
+/** Standard-Equipment, fest in der App (E-154); Hantelscheiben sind Scheiben-Sätze des Ortes. Lauffläche und Laufband erfüllen beide „Laufen“. */
 export const BUILTIN = [
   'kettlebell',
   'dumbbell',
@@ -50,11 +50,11 @@ const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count 
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 
-/** Scheiben und Stapel nutzen ohne eigene Liste einen Scheiben-Satz des Ortes (E-101, E-153). */
+/** Scheiben und Stapel nutzen ohne eigene Liste einen Scheiben-Satz des Ortes (E-101, E-154). */
 export const LoadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
   z.object({ kind: z.literal('fixed'), items: weightList }),
-  /** Quelle: eigene Scheiben, sonst der Scheiben-Satz `set` des Ortes, sonst sein Standard-Satz (E-153). */
+  /** Quelle: eigene Scheiben, sonst der Scheiben-Satz `set` des Ortes, sonst sein Standard-Satz (E-154). */
   z.object({ kind: z.literal('plates'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
   z.object({ kind: z.literal('stack'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
   z.object({ kind: z.literal('bands'), items: weightList }),
@@ -71,7 +71,7 @@ export const GearSchema = z.object({
   type: z.enum(GEAR_TYPES),
   /** Weitere Arten, die es erfüllt (E-152), z. B. Rig → Klimmzugstange und Ringe. */
   also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
-  /** Standard-Equipment (E-153): ohne eigenen Namen heißt es wie eingebaut (i18n). */
+  /** Standard-Equipment (E-154): ohne eigenen Namen heißt es wie eingebaut (i18n). */
   builtin: z.optional(z.enum(BUILTIN)),
   icon: z.enum(ICONS),
   /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei eigenem Equipment Pflicht. */
@@ -88,7 +88,7 @@ export const GearSchema = z.object({
 });
 export type Gear = z.infer<typeof GearSchema>;
 
-/** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-153); Anzahl = Stück insgesamt (nicht je Seite). */
+/** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-154); Anzahl = Stück insgesamt (nicht je Seite). */
 export const PlateSetSchema = z.object({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1), z.maxLength(40)),
@@ -96,7 +96,7 @@ export const PlateSetSchema = z.object({
 });
 export type PlateSet = z.infer<typeof PlateSetSchema>;
 
-/** Ein Ort mit seinem Equipment; alle Einstellungen gelten nur hier (E-153, Vorbild Liftosaur). */
+/** Ein Ort mit seinem Equipment; alle Einstellungen gelten nur hier (E-154, Vorbild Liftosaur). */
 export const LocationSchema = z.object({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1), z.maxLength(40)),
@@ -170,7 +170,7 @@ export function newGear(id: string, type: GearType, name?: string, icon: Icon = 
 /** Erfüllt das Equipment diese Art, als eigene oder weitere (E-152)? */
 export const fits = (g: Pick<Gear, 'type' | 'also'>, need: Equipment): boolean => g.type === need || !!g.also?.includes(need);
 
-/** Wahl im Steckbrief „Je Ort“ (E-153): Kennung eines Equipments des Ortes oder „keins“. */
+/** Wahl im Steckbrief „Je Ort“ (E-154): Kennung eines Equipments des Ortes oder „keins“. */
 export const NO_GEAR = 'none';
 
 /** Was eine Übung braucht: ihre Art und ihre Wahl je Ort (Ort-Kennung → Equipment-Kennung bzw. „none“). */
@@ -184,7 +184,7 @@ export function autoGear(loc: Location, equipment: Equipment): Gear | undefined 
   return loc.gear.find((g) => g.type === equipment) ?? loc.gear.find((g) => fits(g, equipment));
 }
 
-/** Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-153). */
+/** Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154). */
 export function gearFor(loc: Location, ex: Need): Gear | undefined {
   const choice = ex.gearAt?.[loc.id];
   if (choice === NO_GEAR) return undefined;
@@ -205,7 +205,7 @@ function providers(loc: Location, ex: Need): string[] | undefined {
 export const hasGear = (loc: Location, ex: Need): boolean => providers(loc, ex)?.length !== 0;
 
 /**
- * Machbar an einem Ort (E-151..E-153): Jede Übung hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
+ * Machbar an einem Ort (E-151..E-154): Jede Übung hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
  * wird verletzt. Gebunden an eine Bedingung sind die Übungen, die am Ort nur Equipment dieser Bedingung nutzen können;
  * verletzt ist sie, wenn kein einzelnes ihrer Equipments alle gebundenen erfüllt. Gilt fürs ganze Workout, auch über
  * Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
@@ -224,7 +224,7 @@ export function feasibleAt(needs: Iterable<Need>, loc: Location): boolean {
   });
 }
 
-/** Standard-Satz eines Ortes: „50 mm“, sonst der erste (E-153). */
+/** Standard-Satz eines Ortes: „50 mm“, sonst der erste (E-154). */
 export const defaultSet = (loc: Location): PlateSet | undefined => loc.sets.find((x) => x.name === STANDARD_SET) ?? loc.sets[0];
 export const STANDARD_SET = '50 mm';
 

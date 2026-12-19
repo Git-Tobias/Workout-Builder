@@ -3,7 +3,7 @@ import { EX, LIB, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 
-// Ort-Chip in Workouts und Übungen (E-151, E-153): zeigt nur, was am gewählten Ort machbar ist. Standard „Alle Orte“;
+// Ort-Chip in Workouts und Übungen (E-151, E-154): zeigt nur, was am gewählten Ort machbar ist. Standard „Alle Orte“;
 // die Wahl bleibt gespeichert. Ohne Orte gibt es keinen Chip.
 let open = $state(false);
 let error = $state('');

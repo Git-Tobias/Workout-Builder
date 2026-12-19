@@ -157,7 +157,7 @@ describe('Editor: Ziehen und Einfügen an eine Stelle', () => {
   });
 });
 
-describe('Ort je Workout (E-153)', () => {
+describe('Ort je Workout (E-154)', () => {
   const lib = new Map([
     ['kb-swing', ex()],
     ['thruster', ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' })],

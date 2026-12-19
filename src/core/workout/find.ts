@@ -26,7 +26,7 @@ export interface LibraryWorkout {
   readonly families: readonly PatternFamily[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
   readonly words: readonly string[];
-  /** Übungen mit Equipment: Art und Wahl je Ort (Ort-Chip, E-151, E-153). */
+  /** Übungen mit Equipment: Art und Wahl je Ort (Ort-Chip, E-151, E-154). */
   readonly needs: readonly Need[];
 }
 

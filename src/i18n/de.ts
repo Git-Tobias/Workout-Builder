@@ -216,7 +216,7 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
   jump: 'Jump',
 };
 
-/** Arten der Übungen, englisch wie die Übungsnamen (E-153). */
+/** Arten der Übungen, englisch wie die Übungsnamen (E-154). */
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   kettlebell: 'Kettlebell',
   dumbbell: 'Dumbbell',
@@ -503,10 +503,10 @@ export const GEAR_LABEL: Record<GearType, string> = {
   custom: 'Eigenes Equipment',
 };
 
-/** Standard-Equipment (E-153), englisch. */
+/** Standard-Equipment (E-154), englisch. */
 export const BUILTIN_LABEL: Record<Builtin, string> = { ...GEAR_LABEL, runSurface: 'Outdoor Run', treadmill: 'Treadmill' };
 
-/** Deutscher Begriff klein unter dem englischen Namen in der Auswahl (E-153). */
+/** Deutscher Begriff klein unter dem englischen Namen in der Auswahl (E-154). */
 export const BUILTIN_DE: Record<Builtin, string> = {
   kettlebell: 'Kettlebell',
   dumbbell: 'Kurzhantel',

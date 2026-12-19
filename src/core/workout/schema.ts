@@ -65,7 +65,7 @@ const workoutShape = {
   name: z.string().check(z.maxLength(80)),
   description: z.exactOptional(z.string().check(z.maxLength(1000))),
   modules: z.array(ModuleSchema).check(z.maxLength(20)),
-  /** Ort des Workouts (E-153); fehlt = kein Ort. */
+  /** Ort des Workouts (E-154); fehlt = kein Ort. */
   place: z.exactOptional(z.string().check(z.minLength(1))),
 };
 

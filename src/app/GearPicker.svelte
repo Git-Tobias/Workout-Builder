@@ -2,7 +2,7 @@
 import type { Icon } from '../core/equipment/location';
 import GearIcon from './ui/GearIcon.svelte';
 
-// Mehrfachauswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-153). Zeilen 56 px, Haken nicht nur über Farbe.
+// Mehrfachauswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154). Zeilen 56 px, Haken nicht nur über Farbe.
 export interface PickItem {
   readonly id: string;
   readonly icon: Icon;

@@ -34,7 +34,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 - **Nicht angetippt** bleibt „noch offen“, wird nicht gespeichert und zählt nie als „passt“.
 - **Ziel-RPE:** mit 1RM, Gewicht (in der Hand bzw. auf der Stange) und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; sonst @7. Weste und Band: @7.
 - **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.
-- **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-153) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Band umgekehrt (zu leicht → weniger Hilfe). Gilt für das Arbeitsgewicht des Bereichs der Zeile.
+- **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Band umgekehrt (zu leicht → weniger Hilfe). Gilt für das Arbeitsgewicht des Bereichs der Zeile.
 - **e1RM:** nur Übungen mit vorhandenem 1RM, nur Gewicht in der Hand/auf der Stange, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet, nur wenn höher als bisher.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
 - Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft).

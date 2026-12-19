@@ -9,7 +9,7 @@ interface Props {
   badge?: string | undefined;
   /** Symbol links, z. B. das Equipment-Symbol (E-151). */
   lead?: Snippet | undefined;
-  /** Zusatz im Hinweis-Ton, z. B. „nichts Passendes“ (E-153). */
+  /** Zusatz im Hinweis-Ton, z. B. „nichts Passendes“ (E-154). */
   warn?: boolean;
   onclick: () => void;
 }

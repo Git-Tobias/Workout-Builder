@@ -1,4 +1,4 @@
-// Standard-Equipment und Änderungen an einem Ort (E-153, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
+// Standard-Equipment und Änderungen an einem Ort (E-154, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
 // allen Einstellungen; das Standard-Equipment ist nur die Vorlage, aus der man auswählt.
 import { EQUIPMENT, type Equipment } from '../library/exercise';
 import {
@@ -57,7 +57,7 @@ export function withFits<T extends Pick<Gear, 'type' | 'also' | 'builtin'>>(g: T
   return { ...rest, type, ...(also.length ? { also } : {}) } as T;
 }
 
-/** Neuer Ort startet leer (E-153). */
+/** Neuer Ort startet leer (E-154). */
 export const newPlace = (placeId: string, placeName: string): Location => ({
   id: placeId,
   name: placeName,
@@ -97,7 +97,7 @@ export function hasEntries(g: Gear): boolean {
   return !!l.own?.length || (empty.kind === l.kind && l.base !== empty.base);
 }
 
-/** Neuer Scheiben-Satz; der erste heißt „50 mm“ (Olympic, E-153). */
+/** Neuer Scheiben-Satz; der erste heißt „50 mm“ (Olympic, E-154). */
 export const newSet = (setId: string, setName = STANDARD_SET): PlateSet => ({ id: setId, name: setName, items: [] });
 
 export const withSet = (loc: Location, x: PlateSet): Location => ({

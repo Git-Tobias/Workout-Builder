@@ -1,7 +1,7 @@
 <script lang="ts" module>
 import type { Icon } from '../../core/equipment/location';
 
-// Eigene Linien-Symbole je Equipment (E-151, überarbeitet E-153, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
+// Eigene Linien-Symbole je Equipment (E-151, überarbeitet E-154, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
 const PATHS: Record<Icon, string> = {
   kettlebell: 'M9 9V7.2a3 3 0 0 1 6 0V9M17.5 14.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0',
   dumbbell: 'M2.5 10v4M21.5 10v4M6 7v10M18 7v10M6 12h12',

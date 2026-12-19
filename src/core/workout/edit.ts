@@ -86,7 +86,7 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
 }
 
 /**
- * Workout an einem Ort (E-153): setzt den Ort und rundet jede eingetragene Last auf das, was das Equipment der Übung dort
+ * Workout an einem Ort (E-154): setzt den Ort und rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt. Ohne Ort oder ohne passendes Equipment bleibt die Last, wie sie ist; nichts wird gesperrt.
  */
 export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): W {
@@ -106,7 +106,7 @@ export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exerci
   return out;
 }
 
-/** Arten, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-153); nur ein Hinweis, Starten bleibt möglich. */
+/** Arten, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154); nur ein Hinweis, Starten bleibt möglich. */
 export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Equipment[] {
   if (!loc) return [];
   const out = new Set<Equipment>();

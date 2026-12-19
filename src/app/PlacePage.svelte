@@ -13,7 +13,7 @@ import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Sheet from './ui/Sheet.svelte';
 
-// Ein Ort (E-153, wie Liftosaur): sein Equipment mit dem, was hier vorhanden ist, Scheiben-Sätze, Bedingungen
+// Ein Ort (E-154, wie Liftosaur): sein Equipment mit dem, was hier vorhanden ist, Scheiben-Sätze, Bedingungen
 // „nur eins gleichzeitig“, umbenennen, kopieren, löschen. Auswahl und Einstellungen stehen auf Unterseiten.
 interface Props {
   id: string;

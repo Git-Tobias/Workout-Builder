@@ -22,7 +22,7 @@ import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 import WeightList from './WeightList.svelte';
 
-// Equipment am Ort (E-153; Entwürfe O-Geraet, OE-AmOrt): Gewichte → Möglich → Einstellungen, alles nur für diesen Ort.
+// Equipment am Ort (E-154; Entwürfe O-Geraet, OE-AmOrt): Gewichte → Möglich → Einstellungen, alles nur für diesen Ort.
 // Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
 interface Props {
   locId: string;
@@ -67,7 +67,7 @@ function setItems(items: WeightCount[]) {
   else if (l?.kind === 'plates' || l?.kind === 'stack') setLoad({ ...l, own: items });
 }
 
-/** Quelle der Scheiben: ein Satz des Ortes oder „eigene“ (E-153). */
+/** Quelle der Scheiben: ein Satz des Ortes oder „eigene“ (E-154). */
 function setSource(v: string) {
   const l = gear?.load;
   if (l?.kind !== 'plates' && l?.kind !== 'stack') return;

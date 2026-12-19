@@ -40,7 +40,7 @@ describe('Lokale Datenbank', () => {
   });
 });
 
-describe('Ausstattung in der Datenbank (M2.3b, E-153)', () => {
+describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
   const V6 = {
     exercises: 'id, name',
     locations: 'id',

@@ -1,4 +1,4 @@
-// Übernahme älterer Ausstattung in Orte mit eigenem Equipment (E-153). Zwei Vorstufen:
+// Übernahme älterer Ausstattung in Orte mit eigenem Equipment (E-154). Zwei Vorstufen:
 // v1 = Orte mit eigenen Geräten und einer Scheibenliste (bis E-150), v2 = Orte mit Verweisen auf den Katalog (E-151).
 import * as z from 'zod/mini';
 import { EQUIPMENT } from '../library/exercise';
@@ -123,7 +123,7 @@ function fromV2(o: z.infer<typeof V2>, defs: ReadonlyMap<string, Def>, newId: ()
 }
 
 /**
- * Alte Orte (v1 oder v2 mit Katalog) → Orte mit eigenem Equipment (E-153). Jeder Ort bekommt eine Kopie der
+ * Alte Orte (v1 oder v2 mit Katalog) → Orte mit eigenem Equipment (E-154). Jeder Ort bekommt eine Kopie der
  * Katalog-Einstellungen; Gewichte bleiben; die Scheiben eines Ortes werden sein Satz „50 mm“. Ungültiges fällt weg.
  */
 export function migratePlaces(rows: readonly unknown[], defRows: readonly unknown[], newId: () => string): Location[] {

@@ -36,7 +36,7 @@ const standard = $derived(START_EXERCISES.find((s) => s.id === id));
 const changed = $derived(e ? isChanged(e, standard) : false);
 const places = $derived(equipment.data.locations);
 
-/** Zeile „Je Ort“ (E-153): Equipment, das die Übung dort nutzt, und ob es eine eigene Wahl ist. */
+/** Zeile „Je Ort“ (E-154): Equipment, das die Übung dort nutzt, und ob es eine eigene Wahl ist. */
 function placeRow(loc: Location) {
   if (!e) return { sub: '', warn: false };
   const choice = e.gearAt?.[loc.id];

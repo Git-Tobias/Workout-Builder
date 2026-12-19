@@ -25,7 +25,7 @@ function sums(items: readonly WeightCount[], perUse = 1): number[] {
 
 const sorted = (u: Iterable<number>) => [...new Set(u)].sort((a, b) => a - b).map(toKg);
 
-/** Scheiben eines Geräts: eigene oder die seines Scheiben-Satzes am Ort (E-153). */
+/** Scheiben eines Geräts: eigene oder die seines Scheiben-Satzes am Ort (E-154). */
 export const platesOf = (g: Gear, loc: Location): readonly WeightCount[] =>
   g.load.kind === 'plates' || g.load.kind === 'stack' ? (g.load.own ?? setFor(loc, g)?.items ?? []) : [];
 

@@ -1,4 +1,4 @@
-// Orte mit eigenem Equipment und Körpergewicht für die Oberfläche (Doku 14, E-153). Liest live aus der Datenbank.
+// Orte mit eigenem Equipment und Körpergewicht für die Oberfläche (Doku 14, E-154). Liest live aus der Datenbank.
 import { liveQuery, type Subscription } from 'dexie';
 import {
   deleteLocation,
@@ -38,7 +38,7 @@ class EquipmentStore {
     });
   }
 
-  /** Ort nach Kennung; ein gelöschter Ort gilt als „kein Ort“ (E-153). */
+  /** Ort nach Kennung; ein gelöschter Ort gilt als „kein Ort“ (E-154). */
   location(id: string | undefined): Location | undefined {
     return id === undefined ? undefined : this.data.locations.find((l) => l.id === id);
   }

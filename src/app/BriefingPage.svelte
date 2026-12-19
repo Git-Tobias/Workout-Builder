@@ -29,7 +29,7 @@ const stored = $derived(own.get(id));
 const planned = $derived(stored ? undefined : plans.get(id));
 const base = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
-// Ort nur für diesen Start (E-153): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
+// Ort nur für diesen Start (E-154): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
 let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
 const w = $derived(base && atPlace(base, lib, loc));

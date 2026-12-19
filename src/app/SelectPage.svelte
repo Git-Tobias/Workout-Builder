@@ -16,7 +16,7 @@ import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Switch from './ui/Switch.svelte';
 
-// Equipment eines Ortes auswählen (E-153, Entwurf OE-Auswahl): alles Standard-Equipment zum An- und Abhaken,
+// Equipment eines Ortes auswählen (E-154, Entwurf OE-Auswahl): alles Standard-Equipment zum An- und Abhaken,
 // darunter das eigene Equipment des Ortes und „Eigenes Equipment anlegen“. Jede Änderung speichert sofort.
 interface Props {
   id: string;

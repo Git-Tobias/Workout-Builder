@@ -15,7 +15,7 @@ const RUN_IDS = ['run', 'shuttle-run'];
 
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
-  /** Orte mit eigenem Equipment, Scheiben-Sätzen und Bedingungen (E-153). */
+  /** Orte mit eigenem Equipment, Scheiben-Sätzen und Bedingungen (E-154). */
   locations!: EntityTable<Location, 'id'>;
   bodyweights!: EntityTable<Bodyweight, 'date'>;
   /** Kleine Einstellungen als Schlüssel/Wert, z. B. der Ort-Chip der Listen. */
@@ -39,7 +39,7 @@ export class WorkoutDb extends Dexie {
     // M2.5c: Wochenziele von Hand, je Woche ein Eintrag (E-083, E-144).
     this.version(6).stores({ goals: 'week' });
     // E-151: Tabelle für den damaligen Equipment-Katalog; Laufen braucht jetzt Lauffläche oder Laufband.
-    // Die Orte übernimmt seit E-153 erst Version 8, damit beide Vorstufen denselben Weg gehen.
+    // Die Orte übernimmt seit E-154 erst Version 8, damit beide Vorstufen denselben Weg gehen.
     this.version(7)
       .stores({ gear: 'id' })
       .upgrade(async (tx) => {
@@ -52,7 +52,7 @@ export class WorkoutDb extends Dexie {
             e.equipment ??= 'run';
           });
       });
-    // E-153: Orte mit eigenem Equipment (wie Liftosaur), kein aktiver Ort mehr: der bisher aktive wird Ort der Workouts.
+    // E-154: Orte mit eigenem Equipment (wie Liftosaur), kein aktiver Ort mehr: der bisher aktive wird Ort der Workouts.
     this.version(8)
       .stores({})
       .upgrade(async (tx) => {
@@ -126,9 +126,9 @@ export async function deleteExercise(db: WorkoutDb, id: string): Promise<void> {
 
 const parsePlace = (x: unknown) => parseWith(LocationSchema, x);
 const parseBodyweight = (x: unknown) => parseWith(BodyweightSchema, x);
-/** Bis E-152 der aktive Ort; nur noch für die Übernahme (E-153). */
+/** Bis E-152 der aktive Ort; nur noch für die Übernahme (E-154). */
 const ACTIVE = 'activeLocation';
-/** Ort-Chip der Listen (E-151): Kennung eines Ortes oder „all“; fehlt = alle Orte (E-153). */
+/** Ort-Chip der Listen (E-151): Kennung eines Ortes oder „all“; fehlt = alle Orte (E-154). */
 const FILTER_PLACE = 'filterPlace';
 
 export interface EquipmentData {

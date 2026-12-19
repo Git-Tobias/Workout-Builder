@@ -94,7 +94,7 @@ const placeChoices = $derived([
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
 ]);
 let placing = $state(false);
-/** Ort des Workouts wählen (E-153): Lasten runden auf die Gewichte dort, gespeichert im Workout. */
+/** Ort des Workouts wählen (E-154): Lasten runden auf die Gewichte dort, gespeichert im Workout. */
 function choosePlace(id: string) {
   if (doc) change(atPlace(doc, byId, equipment.location(id || undefined)));
   placing = false;

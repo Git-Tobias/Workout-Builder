@@ -9,7 +9,7 @@ import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import WeightList from './WeightList.svelte';
 
-// Scheiben-Satz eines Ortes (E-153, Tobi): z. B. „50 mm“ mit seinen Gewichten, nur für diesen Ort.
+// Scheiben-Satz eines Ortes (E-154, Tobi): z. B. „50 mm“ mit seinen Gewichten, nur für diesen Ort.
 interface Props {
   locId: string;
   setId: string;

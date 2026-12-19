@@ -187,7 +187,7 @@ describe('Ausstattung: Schnelleingabe und Daten', () => {
   });
 });
 
-describe('Scheiben-Sätze je Ort (E-153)', () => {
+describe('Scheiben-Sätze je Ort (E-154)', () => {
   const bar = (): Gear => ({ ...newGear('b', 'barbell'), load: { kind: 'plates', base: 15 } });
   const twoSets = (): Location => ({
     ...newPlace('p', 'Home Gym'),
@@ -223,7 +223,7 @@ describe('Scheiben-Sätze je Ort (E-153)', () => {
   });
 });
 
-describe('Orte mit eigenem Equipment (E-153)', () => {
+describe('Orte mit eigenem Equipment (E-154)', () => {
   it('neuer Ort ist leer; Standard-Equipment an- und abwählen, auch aus Bedingungen', () => {
     const empty = newPlace('p', 'Box');
     expect(empty).toEqual({ id: 'p', name: 'Box', sets: [], gear: [], rules: [], v: 3 });
@@ -274,7 +274,7 @@ describe('Orte mit eigenem Equipment (E-153)', () => {
   });
 });
 
-describe('Equipment je Übung und Ort (E-153)', () => {
+describe('Equipment je Übung und Ort (E-154)', () => {
   const loc = (): Location => ({ ...newPlace('h', 'Home Gym'), gear: [kb(), { ...newGear('g2', 'kettlebell'), name: 'Competition KB' }] });
 
   it('automatisch nach Art, eigene Wahl gewinnt, „keins“ braucht nichts', () => {
@@ -378,7 +378,7 @@ describe('Equipment erfüllt mehrere Arten (E-152)', () => {
   });
 });
 
-describe('Übernahme älterer Orte (E-153)', () => {
+describe('Übernahme älterer Orte (E-154)', () => {
   let n = 0;
   const newId = () => `n${++n}`;
 
