@@ -39,12 +39,16 @@ export function doseLabel(d: ResolvedDose): string {
 
 const min = (sec: number) => formatClock(sec * 1000, false);
 
-/** Last kurz: „24 kg“, mit Weste „+10 kg“, mit Band „−10 kg“ (E-124), Double „2 × 16 kg“ (E-127). */
+const BW = 'BW';
+
+/** Last kurz: „24 kg“, Double „2 × 16 kg“ (E-127), bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“ (E-157). */
 export function kgLabel(load: Load): string | undefined {
+  if (load.kind === 'bodyweight') return BW;
   if (load.kg === undefined) return undefined;
-  const sign = load.kind === 'added' ? '+' : load.kind === 'assist' ? '−' : '';
-  const count = load.count && load.count > 1 ? `${load.count} × ` : '';
-  return `${count}${sign}${num(load.kg)} kg`;
+  const kgText = `${num(load.kg)} kg`;
+  if (load.kind === 'added') return `${BW} + ${kgText}`;
+  if (load.kind === 'assist') return `${BW} − ${kgText}`;
+  return load.count && load.count > 1 ? `${load.count} × ${kgText}` : kgText;
 }
 
 /** Gerät unter dem Namen (E-127); entfällt nur, wenn der Name schon das Gerät ist (Airbike). */
@@ -263,7 +267,7 @@ export function exerciseEquipLabel(e: Exercise): string {
 /** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
 export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
   const base = baseLabelAt(ex, loc);
-  const extra = loc ? extraLabel(loc, load) : undefined;
+  const extra = loc ? extraLabel(loc, ex, load) : undefined;
   const label = extra ? (base ? `${base} + ${extra}` : extra) : base;
   // Viele lange Bandnamen: kürzen, damit das Workout speicherbar bleibt (B-057).
   return label && label.length > EQUIP_LABEL_MAX ? `${label.slice(0, EQUIP_LABEL_MAX - 1)}…` : label;
@@ -277,9 +281,9 @@ function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefine
 }
 
 /** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
-function extraLabel(loc: Location, load: Load | undefined): string | undefined {
+function extraLabel(loc: Location, ex: Exercise, load: Load | undefined): string | undefined {
   const kind = extraOf(load);
-  const g = kind ? extraGear(loc, kind, load?.via) : undefined;
+  const g = kind ? extraGear(loc, kind, load?.via, ex.extras ?? []) : undefined;
   if (!g) return undefined;
   const bands = g.load.kind === 'bands' && load?.kg !== undefined ? bandsFor(g, load.kg) : undefined;
   if (!bands) return gearName(g);
@@ -533,6 +537,22 @@ export const W = {
   startHint: 'Einmalig vorgeschlagen, abgerundet auf 2,5 kg. Danach änderst du sie hier oder nach dem Workout.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
   off: 'Diese Übung hat keine Arbeitsgewichte. Einschalten unter „Bearbeiten“.',
+} as const;
+
+/** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
+export const BWT = {
+  title: 'Zusatz',
+  hint: 'Was zu dieser Übung passt. Der Editor bietet nur das an, wenn es am Ort da ist.',
+  share: 'Körperanteil',
+  shareUnit: '% des Körpergewichts',
+  weights: 'Arbeitsgewichte',
+  columns: 'Zusatz · gesamt',
+  noBodyweight: 'Gesamtlast erscheint mit Körpergewicht im Profil.',
+  mode: 'Art',
+  modes: { bw: 'Nur BW', added: '+ Gewicht', assist: 'Hilfe' },
+  kg: 'Zusatz',
+  kgUnit: 'kg',
+  remove: 'Entfernen',
 } as const;
 
 export const GEAR_LABEL: Record<GearType, string> = {

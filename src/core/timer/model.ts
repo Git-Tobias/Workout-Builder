@@ -19,13 +19,15 @@ export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
  * Reines Körpergewicht hat keine Last; dann steht nichts da.
  */
 /** Equipment, das bei Körpergewichtsübungen Zusatz gibt (E-156): Gewicht am Körper oder Bänder als Hilfe. */
-export type ExtraType = 'dipBelt' | 'vest' | 'backpack' | 'band';
+export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'band'] as const;
+export type ExtraType = (typeof EXTRA_TYPES)[number];
 
 export interface Load {
   readonly range?: WorkRange;
   /** Gewicht je Gerät bzw. Hand. */
   readonly kg?: number;
-  readonly kind?: 'external' | 'added' | 'assist';
+  /** Gewicht in der Hand (Standard), am Körper dazu, Hilfe (Band) oder nur Körpergewicht mit Bereich („BW“, E-157). */
+  readonly kind?: 'external' | 'added' | 'assist' | 'bodyweight';
   /** Anzahl gleicher Geräte, z. B. 2 bei Double KB („2 × 16 kg“, E-127). Fehlt = 1. */
   readonly count?: number;
   /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */

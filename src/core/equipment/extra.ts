@@ -1,37 +1,47 @@
 // Zusatz bei Körpergewichtsübungen (E-156): Gewicht am Körper (Dip Belt, Weste, Rucksack) oder Hilfe durch Bänder.
 // Gewählt wird er im Eintrag des Editors, nicht am Equipment; der Ort liefert nur, was es dort gibt.
-import type { ExtraType } from '../timer/model';
+import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import { loadsOf, roundTo } from './loads';
 import type { Band, Gear, Location } from './location';
 
-export type { ExtraType };
+export { EXTRA_TYPES, type ExtraType };
 export type ExtraKind = 'added' | 'assist';
 
-/** Feste Reihenfolge der Chips „Zusatz“; Bänder helfen, alles andere kommt dazu. */
-export const EXTRA_TYPES: readonly ExtraType[] = ['dipBelt', 'vest', 'backpack', 'band'];
 export const extraKind = (t: ExtraType): ExtraKind => (t === 'band' ? 'assist' : 'added');
 const isExtra = (t: string): t is ExtraType => (EXTRA_TYPES as readonly string[]).includes(t);
 
-/** Zusatz-Equipment am Ort mit Gewichten, je Art das erste, in der Reihenfolge von EXTRA_TYPES. */
-export function extrasAt(loc: Location): Gear[] {
-  return EXTRA_TYPES.flatMap((t) => loc.gear.find((g) => g.type === t && g.load.kind !== 'none') ?? []);
+/** Zusätze, die zu einer Übung passen (Steckbrief „Zusatz“, E-157); ohne Angabe alle. */
+type Allowed = readonly ExtraType[];
+
+/** Zusatz-Equipment am Ort mit Gewichten, je Art das erste, in der Reihenfolge von EXTRA_TYPES; nur passende Arten. */
+export function extrasAt(loc: Location, allowed: Allowed = EXTRA_TYPES): Gear[] {
+  return EXTRA_TYPES.filter((t) => allowed.includes(t)).flatMap((t) => loc.gear.find((g) => g.type === t && g.load.kind !== 'none') ?? []);
 }
 
-/** Equipment für einen Zusatz am Ort: das gewählte (`via`), sonst das erste dieser Wirkung. */
-export function extraGear(loc: Location, kind: ExtraKind, via?: ExtraType): Gear | undefined {
+/**
+ * Equipment für einen Zusatz am Ort: das gewählte (`via`, auch wenn es inzwischen nicht mehr passt, damit ein gespeicherter
+ * Eintrag stimmt), sonst das erste passende dieser Wirkung.
+ */
+export function extraGear(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): Gear | undefined {
   const list = extrasAt(loc).filter((g) => isExtra(g.type) && extraKind(g.type) === kind);
-  return list.find((g) => g.type === via) ?? list[0];
+  return list.find((g) => g.type === via) ?? list.find((g) => allowed.includes(g.type as ExtraType));
 }
 
 /** Mögliche Zusatzlasten am Ort, aufsteigend; leer, wenn es dort nichts Passendes gibt. */
-export function extraLoads(loc: Location, kind: ExtraKind, via?: ExtraType): number[] {
-  const g = extraGear(loc, kind, via);
+export function extraLoads(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): number[] {
+  const g = extraGear(loc, kind, via, allowed);
   return g ? loadsOf(g, loc) : [];
 }
 
 /** Zusatz auf Vorhandenes am Ort runden, mit der Rundung des Equipments; undefined ohne passendes Equipment. */
-export function roundExtra(loc: Location, kind: ExtraKind, via: ExtraType | undefined, kg: number): number | undefined {
-  const g = extraGear(loc, kind, via);
+export function roundExtra(
+  loc: Location,
+  kind: ExtraKind,
+  via: ExtraType | undefined,
+  kg: number,
+  allowed: Allowed = EXTRA_TYPES,
+): number | undefined {
+  const g = extraGear(loc, kind, via, allowed);
   return g ? roundTo(kg, loadsOf(g, loc), g.rounding) : undefined;
 }
 

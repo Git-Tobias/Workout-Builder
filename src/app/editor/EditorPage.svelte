@@ -202,7 +202,13 @@ function placeExercise(ex: Exercise, slot?: Slot) {
   const mid = at.moduleId;
   const m = w.modules.find((x) => x.id === mid);
   if (!m) return;
-  change(insertEntry(w, entryFrom(ex, newId(), m, place, equipLabelAt(ex, place)), at));
+  change(
+    insertEntry(
+      w,
+      entryFrom(ex, newId(), m, place, (load) => equipLabelAt(ex, place, load)),
+      at,
+    ),
+  );
   active = mid;
 }
 

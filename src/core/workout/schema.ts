@@ -1,7 +1,7 @@
 // Gespeicherte Workouts (Editor M2.4, Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
-import type { Workout } from '../timer/model';
+import { EXTRA_TYPES, type Workout } from '../timer/model';
 
 /** Längste Gerätebeschriftung eines Eintrags (B-057). */
 export const EQUIP_LABEL_MAX = 240;
@@ -20,9 +20,9 @@ const DoseSchema = z.discriminatedUnion('mode', [
 const LoadSchema = z.object({
   range: z.exactOptional(z.enum(['Heavy', 'Moderate', 'Light', 'Volume'])),
   kg: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
-  kind: z.exactOptional(z.enum(['external', 'added', 'assist'])),
+  kind: z.exactOptional(z.enum(['external', 'added', 'assist', 'bodyweight'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
-  via: z.exactOptional(z.enum(['dipBelt', 'vest', 'backpack', 'band'])),
+  via: z.exactOptional(z.enum(EXTRA_TYPES)),
 });
 
 const EntrySchema = z.object({

@@ -1,5 +1,5 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { roundExtra } from '../equipment/extra';
+import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
 import type { Equipment, Exercise } from '../library/exercise';
@@ -78,12 +78,31 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
   return undefined;
 }
 
-/** Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). */
+/** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Arbeitsgewichte (E-157)? Dann bekommt ein neuer Eintrag eine. */
+export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extras?.length && Object.keys(ex.bwWeights ?? {}).length > 0);
+
+/** Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136); ohne Gewichte BW ± Zusatz. */
 export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined): Load {
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
+  if (!ex.withWeights) return bwLoad(ex, range, ex.bwWeights?.[key], loc);
   const target = ex.weights?.[key];
   const kg = target !== undefined && loc ? (roundAt(loc, ex, ex.equipmentCount, target) ?? target) : target;
   return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+}
+
+/**
+ * BW-Last (E-157): Zusatz (+) oder Hilfe (−) aus dem Steckbrief, am Ort über das erste passende Zusatz-Equipment
+ * gerundet; ohne Wert nur Körpergewicht mit Bereich („BW“).
+ */
+function bwLoad(ex: Exercise, range: WorkRange, extra: number | undefined, loc: Location | undefined): Load {
+  const kind = extra && extra > 0 ? 'added' : 'assist';
+  const allowed = ex.extras ?? [];
+  // Ohne passenden Zusatz dieser Wirkung nur BW, auch wenn noch ein Wert gespeichert ist (B-059).
+  if (!extra || !allowed.some((t) => extraKind(t) === kind)) return { range, kind: 'bodyweight' };
+  const via = loc ? (extraGear(loc, kind, undefined, allowed)?.type as ExtraType | undefined) : undefined;
+  const target = Math.abs(extra);
+  const r = loc && via ? roundExtra(loc, kind, via, target, allowed) : undefined;
+  return { range, kind, kg: r && r > 0 ? r : target, ...(via ? { via } : {}) };
 }
 
 /** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
@@ -109,7 +128,7 @@ export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exerci
       const r =
         loc && kg !== undefined
           ? extra
-            ? roundExtra(loc, extra, e.load?.via, kg)
+            ? roundExtra(loc, extra, e.load?.via, kg, ex.extras ?? [])
             : roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg)
           : undefined;
       const load = e.load && r !== undefined && r !== kg ? { ...e.load, kg: r } : e.load;
@@ -136,7 +155,13 @@ export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: L
 }
 
 /** Neuer Eintrag aus einer Übung der Bibliothek, mit Dosis, Gerät, Seite und Last vorbelegt. */
-export function entryFrom(ex: Exercise, id: string, m: Module, loc: Location | undefined, equipLabel: string | undefined): Entry {
+export function entryFrom(
+  ex: Exercise,
+  id: string,
+  m: Module,
+  loc: Location | undefined,
+  equipLabel: (load?: Load) => string | undefined,
+): Entry {
   const measure = ex.measures[0] ?? 'reps';
   const dose: DoseSpec = m.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
   const base: Entry = {
@@ -145,13 +170,13 @@ export function entryFrom(ex: Exercise, id: string, m: Module, loc: Location | u
     name: ex.name,
     measure,
     dose,
-    ...(equipLabel ? { equipment: equipLabel } : {}),
     ...(ex.unilateral && ex.sides ? { sides: ex.sides } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
-  if (!ex.withWeights) return base;
-  const reps = typicalReps(base, m) ?? 10;
-  return { ...base, load: entryLoad(ex, workRangeFor(reps), loc) };
+  const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc) : undefined;
+  // Die Beschriftung kennt den Zusatz („Pull-up Bar + Dip Belt“, E-156).
+  const label = equipLabel(load);
+  return { ...base, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) };
 }
 
 // —— Verändern (alles unveränderlich) ——

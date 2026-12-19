@@ -10,6 +10,7 @@ import {
   saveExercise,
   savePlace,
   setFilterPlace,
+  updateExercise,
   updatePlace,
   WorkoutDb,
 } from '../../src/adapters/db';
@@ -124,6 +125,36 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(box?.gear[0]?.rounding).toBe('up');
     expect(await db.table('gear').count()).toBe(0);
     expect((await db.workouts.toArray()).length).toBe(0);
+  });
+
+  it('Update auf v10 (E-157): Startübungen bekommen Zusatz und Körperanteil, eigene Wahl bleibt', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(9).stores({ ...V6, gear: 'id' });
+    const std = (id: string) => {
+      const e = START_EXERCISES.find((x) => x.id === id);
+      if (!e) throw new Error(`${id} fehlt`);
+      const { extras: _, bodyPct: __, ...rest } = e;
+      return rest;
+    };
+    await old.table('exercises').bulkPut([std('push-up'), { ...std('pull-up'), extras: ['band'] }, std('kb-swing')]);
+    old.close();
+    const db = new WorkoutDb(name);
+    const byId = new Map((await loadExercises(db)).map((e) => [e.id, e]));
+    expect(byId.get('push-up')).toMatchObject({ extras: ['vest'], bodyPct: 65 });
+    expect(byId.get('pull-up')?.extras).toEqual(['band']);
+    expect(byId.get('kb-swing')?.extras).toBeUndefined();
+  });
+
+  it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
+    const db = fresh();
+    await addMissingStandard(db);
+    await Promise.all([
+      updateExercise(db, 'pull-up', (e) => ({ ...e, bodyPct: 90 })),
+      updateExercise(db, 'pull-up', (e) => ({ ...e, extras: ['band'] })),
+    ]);
+    expect((await loadExercises(db)).find((e) => e.id === 'pull-up')).toMatchObject({ bodyPct: 90, extras: ['band'] });
+    await expect(updateExercise(db, 'weg', (e) => e)).rejects.toThrow(/nicht gefunden/);
   });
 
   it('Körpergewicht: ein Wert je Tag, späterer Eintrag am selben Tag ersetzt', async () => {

@@ -316,6 +316,9 @@ describe('Equipment je Übung und Ort (E-154)', () => {
     // Gewählt werden darf jedes Equipment des Ortes, auch eins anderer Art (Push-up auf Parallettes).
     const par = { ...loc(), gear: [...loc().gear, newGear('par', 'parallettes')] };
     expect(gearFor(par, need(undefined, { h: 'par' }))?.id).toBe('par');
+    // Mit Art gilt nur eine passende Wahl (E-157): Parallettes für eine Kettlebell-Übung → wieder automatisch.
+    expect(gearFor(par, need('kettlebell', { h: 'par' }))?.id).toBe('g1');
+    expect(hasGear(par, need('kettlebell', { h: 'par' }))).toBe(true);
   });
 
   it('Bedingung: eigene Wahl bindet an genau dieses Equipment', () => {

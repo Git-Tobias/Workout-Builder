@@ -51,18 +51,19 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, 1RM, Arbeitsgewichte, eigenes Tempo je Bereich. */
+/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, 1RM, Arbeitsgewichte (auch BW), eigenes Tempo je Bereich. */
 function personal(e: Exercise): Partial<Exercise> {
   return {
     mine: e.mine,
     ...(e.oneRm ? { oneRm: e.oneRm } : {}),
     ...(e.weights ? { weights: e.weights } : {}),
     ...(e.tempoByRange ? { tempoByRange: e.tempoByRange } : {}),
+    ...(e.bwWeights ? { bwWeights: e.bwWeights } : {}),
   };
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { mine: _m, oneRm: _o, weights: _w, tempoByRange: _t, ...rest } = e;
+  const { mine: _m, oneRm: _o, weights: _w, tempoByRange: _t, bwWeights: _b, ...rest } = e;
   return rest;
 };
 

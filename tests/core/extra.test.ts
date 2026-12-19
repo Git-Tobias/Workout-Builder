@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { builtinGear, newPlace, withGear, withSet } from '../../src/core/equipment/catalog';
 import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, roundExtra } from '../../src/core/equipment/extra';
 import type { Gear, Location } from '../../src/core/equipment/location';
+import { isChanged } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
+import { parseExercise } from '../../src/core/library/exercise';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { atPlace, type EquipLabel, extraOf, newModule, newWorkout } from '../../src/core/workout/edit';
+import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 
 // Zusatz bei Körpergewichtsübungen (E-156): Dip Belt, Weste, Rucksack geben Gewicht dazu, Bänder helfen.
@@ -67,6 +70,7 @@ describe('Zusatz am Ort (E-156)', () => {
       equipment: 'pullupBar',
       equipmentCount: 1,
       withWeights: false,
+      extras: ['dipBelt', 'vest', 'band'],
       unilateral: false,
       tempo: 3,
       mine: true,
@@ -109,5 +113,80 @@ describe('Codex-Befunde PR 111', () => {
   it('B-056: jede angebotene Bandlast hat ihre Bänder, auch mit mehr als vier gleichen', () => {
     const many: Gear = { ...builtinGear('band'), load: { kind: 'bands', items: [{ kg: 5, count: 6, color: 'green' }] } };
     expect(bandsFor(many, 30)).toHaveLength(6);
+  });
+});
+
+describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
+  const pullUp: Exercise = {
+    id: 'pull-up',
+    name: 'Pull-up',
+    primary: 'pullV',
+    secondary: [],
+    measures: ['reps'],
+    equipment: 'pullupBar',
+    equipmentCount: 1,
+    withWeights: false,
+    extras: ['dipBelt', 'vest', 'band'],
+    bwWeights: { heavy: 13, moderate: 0, volume: -30 },
+    unilateral: false,
+    tempo: 3,
+    mine: true,
+    source: 'standard',
+    v: 1,
+  };
+  const run: Exercise = { ...pullUp, id: 'run', name: 'Run', equipment: 'run', extras: ['vest', 'backpack'], bwWeights: { light: 10 } };
+
+  it('nur passender Zusatz: Run bekommt nie den Dip Belt', () => {
+    expect(extrasAt(place(), run.extras).map((g) => g.type)).toEqual(['vest']);
+    expect(extraGear(place(), 'added', undefined, run.extras)?.type).toBe('vest');
+    expect(extraGear(place(), 'assist', undefined, run.extras)).toBeUndefined();
+    // Ein gespeichertes Equipment zählt weiter, damit alte Einträge stimmen.
+    expect(extraGear(place(), 'added', 'dipBelt', run.extras)?.type).toBe('dipBelt');
+  });
+
+  it('Bereich → BW ± Zusatz, am Ort gerundet über das erste passende Equipment', () => {
+    expect(entryLoad(pullUp, 'Heavy', place())).toEqual({ range: 'Heavy', kind: 'added', kg: 11, via: 'dipBelt' });
+    expect(entryLoad(pullUp, 'Moderate', place())).toEqual({ range: 'Moderate', kind: 'bodyweight' });
+    expect(entryLoad(pullUp, 'Light', place())).toEqual({ range: 'Light', kind: 'bodyweight' });
+    expect(entryLoad(pullUp, 'Volume', place())).toEqual({ range: 'Volume', kind: 'assist', kg: 25, via: 'band' });
+    expect(entryLoad(pullUp, 'Heavy', undefined)).toEqual({ range: 'Heavy', kind: 'added', kg: 13 });
+    expect(entryLoad(run, 'Light', place())).toEqual({ range: 'Light', kind: 'added', kg: 10, via: 'vest' });
+  });
+
+  it('B-059: ohne passenden Zusatz nur BW, auch wenn noch ein Wert gespeichert ist', () => {
+    const noBand: Exercise = { ...pullUp, extras: ['dipBelt'] };
+    expect(entryLoad(noBand, 'Volume', place())).toEqual({ range: 'Volume', kind: 'bodyweight' });
+    expect(entryLoad(noBand, 'Volume', undefined)).toEqual({ range: 'Volume', kind: 'bodyweight' });
+    const { extras: _, ...none } = pullUp;
+    expect(usesLoad(none)).toBe(false);
+    expect(entryLoad(none, 'Heavy', place())).toEqual({ range: 'Heavy', kind: 'bodyweight' });
+  });
+
+  it('neuer Eintrag: Last nur mit BW-Arbeitsgewicht, Beschriftung mit Zusatz', () => {
+    const m = newModule('m');
+    const label = (load?: Load) => (extraOf(load) ? `Bar + ${load?.via}` : 'Bar');
+    const e = entryFrom({ ...pullUp, bwWeights: { moderate: 13 } }, 'e', m, place(), label);
+    expect(e.load).toEqual({ range: 'Moderate', kind: 'added', kg: 11, via: 'dipBelt' });
+    expect(e.equipment).toBe('Bar + dipBelt');
+    const { bwWeights: _, ...plain } = pullUp;
+    expect(entryFrom(plain, 'e', m, place(), label).load).toBeUndefined();
+    expect(usesLoad(plain)).toBe(false);
+  });
+
+  it('Schema: BW-Arbeitsgewichte −200..200, Körperanteil 5–100 %', () => {
+    expect(parseExercise({ ...pullUp, bodyPct: 65 }).ok).toBe(true);
+    expect(parseExercise({ ...pullUp, bodyPct: 0 }).ok).toBe(false);
+    expect(parseExercise({ ...pullUp, bwWeights: { heavy: 250 } }).ok).toBe(false);
+    expect(parseExercise({ ...pullUp, extras: ['rope'] }).ok).toBe(false);
+  });
+
+  it('Startübungen bringen Vorschläge mit; BW-Arbeitsgewichte sind persönlich', () => {
+    const byId = new Map(START_EXERCISES.map((e) => [e.id, e]));
+    expect(byId.get('pull-up')?.extras).toEqual(['dipBelt', 'vest', 'band']);
+    expect(byId.get('run')?.extras).toEqual(['vest', 'backpack']);
+    expect(byId.get('push-up')).toMatchObject({ extras: ['vest'], bodyPct: 65 });
+    const std = byId.get('pull-up') as Exercise;
+    expect(isChanged({ ...std, bwWeights: { heavy: 10 } }, std)).toBe(false);
+    expect(isChanged({ ...std, extras: ['vest'] }, std)).toBe(true);
   });
 });

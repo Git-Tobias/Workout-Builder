@@ -89,6 +89,22 @@ export class WorkoutDb extends Dexie {
             for (const g of l.gear ?? []) if (g.rounding === 'nearest') g.rounding = 'up';
           });
       });
+    // E-157: Startübungen bekommen die Vorschläge für „Zusatz“ und „Körperanteil“, solange dort nichts eingetragen ist.
+    this.version(10)
+      .stores({})
+      .upgrade(async (tx) => {
+        const start = new Map(START_EXERCISES.filter((e) => e.extras).map((e) => [e.id, e]));
+        await tx
+          .table('exercises')
+          .where('id')
+          .anyOf([...start.keys()])
+          .modify((e: { extras?: unknown; bodyPct?: number; id: string }) => {
+            const s = start.get(e.id);
+            if (!s || e.extras !== undefined) return;
+            e.extras = s.extras;
+            if (s.bodyPct !== undefined) e.bodyPct ??= s.bodyPct;
+          });
+      });
   }
 }
 
@@ -129,6 +145,15 @@ export async function loadExercises(db: WorkoutDb): Promise<Exercise[]> {
 
 export async function saveExercise(db: WorkoutDb, e: Exercise): Promise<void> {
   await db.exercises.put(checked(e, parseExercise, 'Übung'));
+}
+
+/** Ändert eine Übung auf dem gespeicherten Stand (Transaktion), damit schnelle Änderungen sich nicht überschreiben (B-060). */
+export async function updateExercise(db: WorkoutDb, id: string, change: (e: Exercise) => Exercise): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const r = parseExercise(await db.exercises.get(id));
+    if (!r.ok) throw new Error('Übung nicht gefunden');
+    await db.exercises.put(checked(change(r.value), parseExercise, 'Übung'));
+  });
 }
 
 export async function deleteExercise(db: WorkoutDb, id: string): Promise<void> {
