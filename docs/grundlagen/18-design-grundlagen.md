@@ -176,7 +176,7 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 
 **Vor und nach jeder Änderung [E-124]:** Nicht nur neue Entwürfe, auch jede Änderung am gebauten Produkt wird vorher (passt der Plan zu den Grundlagen?) und nachher (Messung und Sichtprüfung) geprüft: Grundlagen und Prinzipien eingehalten, Abstände im Raster, Gleiches sieht gleich aus, alles wirkt als ein Produkt.
 
-**Mehrere Entwürfe zur Auswahl [E-124]:** Bringt ein Meilenstein oder eine Rückmeldung mehrere sichtbare Änderungen, zeigt Claude für die Gestaltungsfragen darin jeweils zwei bis drei Entwürfe nebeneinander, mit Empfehlung und Kritik; Tobi wählt. Eindeutige Korrekturen (Fehler, Abstände, Einheitlichkeit) werden direkt umgesetzt.
+**Mehrere Entwürfe zur Auswahl [E-124, E-153]:** Nur bei echten Richtungsfragen zeigt Claude zwei bis drei Entwürfe nebeneinander, mit Empfehlung und Kritik; Tobi wählt. Kleine sichtbare Änderungen und eindeutige Korrekturen (Fehler, Abstände, Einheitlichkeit) baut Claude direkt.
 
 **Ablauf je Runde:** (1) Messung per Skript über alle Bildschirme hell und dunkel: Kontrast jedes Texts, Größe runder Tasten, verwendete Schriftgrößen, Überlauf über den Bildschirmrand (`audit.js` im Projektordner `design/`). (2) Sichtprüfung jedes Bildschirms als Bild. (3) Befunde beheben, dann zeigen; was bewusst bleibt, wird begründet.
 
