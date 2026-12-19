@@ -1,7 +1,7 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
 import Dexie, { type EntityTable } from 'dexie';
 import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
-import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from '../core/equipment/location';
+import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
@@ -103,6 +103,25 @@ export class WorkoutDb extends Dexie {
             if (!s || e.extras !== undefined) return;
             e.extras = s.extras;
             if (s.bodyPct !== undefined) e.bodyPct ??= s.bodyPct;
+          });
+      });
+    // E-158: BW-Arbeitsgewichte werden Gesamtlasten; der bisherige Zusatz zählt mit dem neuesten Körpergewicht.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        const bw = latestBodyweight(await tx.table('bodyweights').toArray())?.kg;
+        await tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { bwWeights?: Record<string, number>; bwTotals?: Record<string, number>; bodyPct?: number }) => {
+            if (!e.bwWeights) return;
+            const totals: Record<string, number> = {};
+            for (const [range, extra] of Object.entries(e.bwWeights)) {
+              const t = bw === undefined ? 0 : Math.round(((bw * (e.bodyPct ?? 100)) / 100 + extra) * 10) / 10;
+              if (t > 0 && t <= 500) totals[range] = t;
+            }
+            delete e.bwWeights;
+            if (Object.keys(totals).length) e.bwTotals = totals;
           });
       });
   }

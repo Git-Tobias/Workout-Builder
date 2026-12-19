@@ -30,6 +30,8 @@ export interface Load {
   readonly kind?: 'external' | 'added' | 'assist' | 'bodyweight';
   /** Anzahl gleicher Geräte, z. B. 2 bei Double KB („2 × 16 kg“, E-127). Fehlt = 1. */
   readonly count?: number;
+  /** Gesamtlast einer Körpergewichtsübung (E-158); der Zusatz wird daraus mit dem aktuellen Körpergewicht neu gerechnet. */
+  readonly total?: number;
   /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */
   readonly via?: ExtraType;
 }

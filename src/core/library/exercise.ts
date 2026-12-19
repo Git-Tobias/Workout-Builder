@@ -90,8 +90,8 @@ export const ExerciseSchema = z.object({
   extras: z.exactOptional(z.array(z.enum(EXTRA_TYPES))),
   /** Körperanteil in %, den die Übung bewegt (E-157), nur zum Rechnen; fehlt = 100. */
   bodyPct: z.exactOptional(z.number().check(z.int(), z.gte(5), z.lte(100))),
-  /** BW-Arbeitsgewichte (E-157): Zusatz zum Körpergewicht je Bereich in kg, + Gewicht dazu, − Hilfe, 0 = nur BW. */
-  bwWeights: z.exactOptional(perRange(z.number().check(z.gte(-200), z.lte(200)))),
+  /** BW-Arbeitsgewichte als Gesamtlast je Bereich (E-157, E-158): Körpergewicht × Anteil ± Zusatz; der Zusatz folgt dem Körpergewicht. */
+  bwTotals: z.exactOptional(perRange(kg)),
   /** In „Meine Übungen“ (E-058). */
   mine: z.boolean(),
   source: z.enum(['standard', 'own']),

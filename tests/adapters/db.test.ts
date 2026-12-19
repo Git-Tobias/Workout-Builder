@@ -146,6 +146,28 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('kb-swing')?.extras).toBeUndefined();
   });
 
+  it('Update auf v11 (E-158): bisheriger Zusatz wird mit dem neuesten Körpergewicht zur Gesamtlast', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(10).stores({ ...V6, gear: 'id' });
+    const pull = START_EXERCISES.find((x) => x.id === 'pull-up');
+    const push = START_EXERCISES.find((x) => x.id === 'push-up');
+    if (!pull || !push) throw new Error('fehlt');
+    await old.table('exercises').bulkPut([
+      { ...pull, bwWeights: { heavy: 20, moderate: 0, volume: -25 } },
+      { ...push, bwWeights: { heavy: 10 } },
+    ]);
+    await old.table('bodyweights').bulkPut([
+      { date: '2026-12-01', kg: 90 },
+      { date: '2026-12-19', kg: 80 },
+    ]);
+    old.close();
+    const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
+    expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100, moderate: 80, volume: 55 });
+    expect(byId.get('push-up')?.bwTotals).toEqual({ heavy: 62 });
+    expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
+  });
+
   it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
     const db = fresh();
     await addMissingStandard(db);

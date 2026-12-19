@@ -5,6 +5,7 @@ import { gearFor, type Location } from '../../core/equipment/location';
 import type { Exercise } from '../../core/library/exercise';
 import { rangeForReps } from '../../core/rules/ranges';
 import type { Entry, Measure, Module, WorkRange } from '../../core/timer/model';
+import { withTotal } from '../../core/workout/body';
 import { entryLoad, extraOf, typicalReps } from '../../core/workout/edit';
 import { ED, entryDoseLabel, equipLabelAt, gearName, kg, kgLabel, MEASURE_LABEL, num, SIDE_FLOW_LABEL } from '../../i18n/de';
 import Segmented from '../ui/Segmented.svelte';
@@ -17,6 +18,8 @@ interface Props {
   module: Module;
   exercise: Exercise | undefined;
   location: Location | undefined;
+  /** Aktuelles Körpergewicht aus dem Profil für die BW-Gesamtlast (E-158). */
+  bodyweight: number | undefined;
   isFirst: boolean;
   isLast: boolean;
   onchange: (e: Entry) => void;
@@ -25,7 +28,20 @@ interface Props {
   onremove: () => void;
   onclose: () => void;
 }
-let { entry: e, module: m, exercise: ex, location, isFirst, isLast, onchange, onmove, onduplicate, onremove, onclose }: Props = $props();
+let {
+  entry: e,
+  module: m,
+  exercise: ex,
+  location,
+  bodyweight,
+  isFirst,
+  isLast,
+  onchange,
+  onmove,
+  onduplicate,
+  onremove,
+  onclose,
+}: Props = $props();
 
 const WORK_RANGES: readonly WorkRange[] = ['Heavy', 'Moderate', 'Light', 'Volume'];
 const STEP: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 10 };
@@ -86,9 +102,13 @@ const extraChosen = $derived.by(() => {
 });
 const extraMissing = $derived(!!location && !!extra && !extraChosen);
 
-/** Neue Beschriftung samt Zusatz, damit Zeile, Bereitlegen und Timer dasselbe zeigen. */
-function withLabel(next: Entry): Entry {
-  if (!ex) return next;
+/**
+ * Neue Beschriftung samt Zusatz, damit Zeile, Bereitlegen und Timer dasselbe zeigen; nach einer Änderung des Zusatzes
+ * dazu die Gesamtlast mit dem Körpergewicht von heute, damit der Zusatz später dem Körpergewicht folgt (E-158).
+ */
+function withLabel(entry: Entry, retotal = true): Entry {
+  if (!ex) return entry;
+  const next = retotal && entry.load ? { ...entry, load: withTotal(ex, entry.load, bodyweight) } : entry;
   const { equipment: _, ...rest } = next;
   const label = equipLabelAt(ex, location, next.load);
   return label ? { ...rest, equipment: label } : rest;
@@ -121,8 +141,9 @@ function setRange(r: WorkRange | 'none') {
     const { load: _, ...rest } = e;
     onchange(ex && !ex.withWeights ? withLabel(rest) : rest);
   } else if (ex) {
-    const next = { ...e, load: entryLoad(ex, r, location) };
-    onchange(ex.withWeights ? next : withLabel(next));
+    const next = { ...e, load: entryLoad(ex, r, location, bodyweight) };
+    // Die Gesamtlast kommt hier aus dem Steckbrief und bleibt, auch wenn der Zusatz am Ort gerundet ist.
+    onchange(ex.withWeights ? next : withLabel(next, false));
   }
 }
 
@@ -134,7 +155,7 @@ const mismatch = $derived.by(() => {
   const fitsKey = rangeForReps(reps);
   const fits = (fitsKey.charAt(0).toUpperCase() + fitsKey.slice(1)) as WorkRange;
   if (fits === chosen) return undefined;
-  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location) };
+  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location, bodyweight) };
 });
 </script>
 

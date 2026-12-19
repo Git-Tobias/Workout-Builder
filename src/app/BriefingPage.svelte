@@ -47,7 +47,7 @@ let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
 // Beispiele kennen ihre Übungen nur beim Namen: erst verknüpfen, dann rechnen Dauer, Muster und die Lasten am Ort
 // mit dem Steckbrief (B-047).
-const w = $derived(base && atPlace(linkExercises(base, library.exercises), lib, loc, equipLabelAt));
+const w = $derived(base && atPlace(linkExercises(base, library.exercises), lib, loc, equipLabelAt, equipment.bodyweight?.kg));
 let placing = $state(false);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },

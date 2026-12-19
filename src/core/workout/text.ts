@@ -10,6 +10,8 @@ import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, usesLoad, 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
   readonly location?: Location | undefined;
+  /** Aktuelles Körpergewicht für BW-Gesamtlasten (E-158). */
+  readonly bodyweight?: number | undefined;
   /** Gerät unter dem Namen, wie im Editor (kommt aus der Oberfläche, damit der Kern ohne Texte bleibt). */
   /** Beschriftung des Geräts am Ort, mit Last samt Zusatz (E-156). */
   readonly equipLabel: (e: Exercise, load?: Load) => string | undefined;
@@ -225,7 +227,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
     module = { ...m, schema: p.values, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: p.values.length } } : {}) };
   }
   const base: Entry = ex
-    ? entryFrom(ex, o.newId(), module, o.location, (load) => o.equipLabel(ex, load))
+    ? entryFrom(ex, o.newId(), module, o.location, (load) => o.equipLabel(ex, load), o.bodyweight)
     : {
         id: o.newId(),
         name: p.name,
@@ -249,7 +251,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
       ...p.load,
       ...(kind ? { kind } : {}),
     };
-  } else if (ex && usesLoad(ex)) load = entryLoad(ex, workRangeFor(reps), o.location);
+  } else if (ex && usesLoad(ex)) load = entryLoad(ex, workRangeFor(reps), o.location, o.bodyweight);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
   const label = ex ? o.equipLabel(ex, load) : equip;

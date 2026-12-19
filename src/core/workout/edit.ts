@@ -1,5 +1,5 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
+import { roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
 import type { Equipment, Exercise } from '../library/exercise';
@@ -7,6 +7,7 @@ import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
+import { loadFromTotal } from './body';
 import type { StoredWorkout } from './schema';
 
 /** Rollen eines Moduls (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
@@ -78,31 +79,23 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
   return undefined;
 }
 
-/** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Arbeitsgewichte (E-157)? Dann bekommt ein neuer Eintrag eine. */
-export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extras?.length && Object.keys(ex.bwWeights ?? {}).length > 0);
+/** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
+export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extras?.length && Object.keys(ex.bwTotals ?? {}).length > 0);
 
-/** Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136); ohne Gewichte BW ± Zusatz. */
-export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined): Load {
+/**
+ * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
+ * BW-Gesamtlast mit dem aktuellen Körpergewicht `bw` (E-158); ohne beides nur BW.
+ */
+export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined, bw?: number): Load {
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
-  if (!ex.withWeights) return bwLoad(ex, range, ex.bwWeights?.[key], loc);
+  if (!ex.withWeights) {
+    const total = ex.bwTotals?.[key];
+    if (total === undefined) return { range, kind: 'bodyweight' };
+    return { range, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc)) };
+  }
   const target = ex.weights?.[key];
   const kg = target !== undefined && loc ? (roundAt(loc, ex, ex.equipmentCount, target) ?? target) : target;
   return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
-}
-
-/**
- * BW-Last (E-157): Zusatz (+) oder Hilfe (−) aus dem Steckbrief, am Ort über das erste passende Zusatz-Equipment
- * gerundet; ohne Wert nur Körpergewicht mit Bereich („BW“).
- */
-function bwLoad(ex: Exercise, range: WorkRange, extra: number | undefined, loc: Location | undefined): Load {
-  const kind = extra && extra > 0 ? 'added' : 'assist';
-  const allowed = ex.extras ?? [];
-  // Ohne passenden Zusatz dieser Wirkung nur BW, auch wenn noch ein Wert gespeichert ist (B-059).
-  if (!extra || !allowed.some((t) => extraKind(t) === kind)) return { range, kind: 'bodyweight' };
-  const via = loc ? (extraGear(loc, kind, undefined, allowed)?.type as ExtraType | undefined) : undefined;
-  const target = Math.abs(extra);
-  const r = loc && via ? roundExtra(loc, kind, via, target, allowed) : undefined;
-  return { range, kind, kg: r && r > 0 ? r : target, ...(via ? { via } : {}) };
 }
 
 /** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
@@ -114,15 +107,29 @@ export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || lo
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
- * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt.
+ * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt. Körpergewichts-Einträge mit Gesamtlast rechnen den
+ * Zusatz aus dem aktuellen Körpergewicht `bw` neu (E-158).
  */
-export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined, label: EquipLabel): W {
+export function atPlace<W extends Workout>(
+  w: W,
+  lib: ReadonlyMap<string, Exercise>,
+  loc: Location | undefined,
+  label: EquipLabel,
+  bw?: number,
+): W {
   const modules = w.modules.map((m) => ({
     ...m,
     entries: m.entries.map((e) => {
       const ex = lib.get(e.exerciseId ?? '');
       if (!ex) return e;
       const { equipment: _, load: __, ...rest } = e;
+      const total = e.load?.total;
+      if (!ex.withWeights && total !== undefined && bw !== undefined) {
+        const range = e.load?.range;
+        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load?.via) };
+        const name = label(ex, loc, load);
+        return { ...rest, ...(name ? { equipment: name } : {}), load };
+      }
       const kg = e.load?.kg;
       const extra = extraOf(e.load);
       const r =
@@ -161,6 +168,7 @@ export function entryFrom(
   m: Module,
   loc: Location | undefined,
   equipLabel: (load?: Load) => string | undefined,
+  bw?: number,
 ): Entry {
   const measure = ex.measures[0] ?? 'reps';
   const dose: DoseSpec = m.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
@@ -173,7 +181,7 @@ export function entryFrom(
     ...(ex.unilateral && ex.sides ? { sides: ex.sides } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
-  const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc) : undefined;
+  const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc, bw) : undefined;
   // Die Beschriftung kennt den Zusatz („Pull-up Bar + Dip Belt“, E-156).
   const label = equipLabel(load);
   return { ...base, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) };

@@ -96,7 +96,7 @@ const placeChoices = $derived([
 let placing = $state(false);
 /** Ort des Workouts wählen (E-154): Lasten runden auf die Gewichte dort, gespeichert im Workout. */
 function choosePlace(id: string) {
-  if (doc) change(atPlace(doc, byId, equipment.location(id || undefined), equipLabelAt));
+  if (doc) change(atPlace(doc, byId, equipment.location(id || undefined), equipLabelAt, equipment.bodyweight?.kg));
   placing = false;
 }
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
@@ -205,7 +205,7 @@ function placeExercise(ex: Exercise, slot?: Slot) {
   change(
     insertEntry(
       w,
-      entryFrom(ex, newId(), m, place, (load) => equipLabelAt(ex, place, load)),
+      entryFrom(ex, newId(), m, place, (load) => equipLabelAt(ex, place, load), equipment.bodyweight?.kg),
       at,
     ),
   );
@@ -603,6 +603,7 @@ function moduleMeta(m: Module, i: number): string {
     module={openModule}
     exercise={openEntry.exerciseId ? byId.get(openEntry.exerciseId) : undefined}
     location={place}
+    bodyweight={equipment.bodyweight?.kg}
     isFirst={idx === 0}
     isLast={idx === openModule.entries.length - 1}
     onchange={(e) => setEntry(mid, e)}
