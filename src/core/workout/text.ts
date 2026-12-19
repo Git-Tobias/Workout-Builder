@@ -5,6 +5,7 @@ import type { Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
+import { withTotal } from './body';
 import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, usesLoad, workRangeFor } from './edit';
 
 export interface TextOptions {
@@ -251,6 +252,8 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
       ...p.load,
       ...(kind ? { kind } : {}),
     };
+    // Der Text kennt nur den Zusatz; die Gesamtlast kommt mit dem Körpergewicht von heute dazu (B-063).
+    if (ex) load = withTotal(ex, load, o.bodyweight);
   } else if (ex && usesLoad(ex)) load = entryLoad(ex, workRangeFor(reps), o.location, o.bodyweight);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
