@@ -153,6 +153,15 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     expect(entryLoad(run, 'Light', place())).toEqual({ range: 'Light', kind: 'added', kg: 10, via: 'vest' });
   });
 
+  it('B-059: ohne passenden Zusatz nur BW, auch wenn noch ein Wert gespeichert ist', () => {
+    const noBand: Exercise = { ...pullUp, extras: ['dipBelt'] };
+    expect(entryLoad(noBand, 'Volume', place())).toEqual({ range: 'Volume', kind: 'bodyweight' });
+    expect(entryLoad(noBand, 'Volume', undefined)).toEqual({ range: 'Volume', kind: 'bodyweight' });
+    const { extras: _, ...none } = pullUp;
+    expect(usesLoad(none)).toBe(false);
+    expect(entryLoad(none, 'Heavy', place())).toEqual({ range: 'Heavy', kind: 'bodyweight' });
+  });
+
   it('neuer Eintrag: Last nur mit BW-Arbeitsgewicht, Beschriftung mit Zusatz', () => {
     const m = newModule('m');
     const label = (load?: Load) => (extraOf(load) ? `Bar + ${load?.via}` : 'Bar');

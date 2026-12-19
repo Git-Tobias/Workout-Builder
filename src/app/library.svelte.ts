@@ -1,6 +1,6 @@
 // Übungen für die Oberfläche: einmal laden, bei Änderungen in der Datenbank neu (Dexie liveQuery).
 import { liveQuery, type Subscription } from 'dexie';
-import { addMissingStandard, deleteExercise, loadExercises, saveExercise, WorkoutDb } from '../adapters/db';
+import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, WorkoutDb } from '../adapters/db';
 import type { Exercise } from '../core/library/exercise';
 
 class Library {
@@ -34,6 +34,12 @@ class Library {
   async save(e: Exercise): Promise<void> {
     if (!this.#db) throw new Error('Bibliothek nicht geladen');
     await saveExercise(this.#db, e);
+  }
+
+  /** Ändert auf dem gespeicherten Stand statt auf der Anzeige (B-060). */
+  async update(id: string, change: (e: Exercise) => Exercise): Promise<void> {
+    if (!this.#db) throw new Error('Bibliothek nicht geladen');
+    await updateExercise(this.#db, id, change);
   }
 
   async remove(id: string): Promise<void> {

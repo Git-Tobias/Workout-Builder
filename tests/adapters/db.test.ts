@@ -10,6 +10,7 @@ import {
   saveExercise,
   savePlace,
   setFilterPlace,
+  updateExercise,
   updatePlace,
   WorkoutDb,
 } from '../../src/adapters/db';
@@ -143,6 +144,17 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('push-up')).toMatchObject({ extras: ['vest'], bodyPct: 65 });
     expect(byId.get('pull-up')?.extras).toEqual(['band']);
     expect(byId.get('kb-swing')?.extras).toBeUndefined();
+  });
+
+  it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
+    const db = fresh();
+    await addMissingStandard(db);
+    await Promise.all([
+      updateExercise(db, 'pull-up', (e) => ({ ...e, bodyPct: 90 })),
+      updateExercise(db, 'pull-up', (e) => ({ ...e, extras: ['band'] })),
+    ]);
+    expect((await loadExercises(db)).find((e) => e.id === 'pull-up')).toMatchObject({ bodyPct: 90, extras: ['band'] });
+    await expect(updateExercise(db, 'weg', (e) => e)).rejects.toThrow(/nicht gefunden/);
   });
 
   it('Körpergewicht: ein Wert je Tag, späterer Eintrag am selben Tag ersetzt', async () => {

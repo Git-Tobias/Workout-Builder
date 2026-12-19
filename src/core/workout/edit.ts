@@ -1,5 +1,5 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { type ExtraType, extraGear, roundExtra } from '../equipment/extra';
+import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
 import type { Equipment, Exercise } from '../library/exercise';
@@ -79,7 +79,7 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Arbeitsgewichte (E-157)? Dann bekommt ein neuer Eintrag eine. */
-export const usesLoad = (ex: Exercise): boolean => ex.withWeights || Object.keys(ex.bwWeights ?? {}).length > 0;
+export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extras?.length && Object.keys(ex.bwWeights ?? {}).length > 0);
 
 /** Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136); ohne Gewichte BW ± Zusatz. */
 export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined): Load {
@@ -95,9 +95,10 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
  * gerundet; ohne Wert nur Körpergewicht mit Bereich („BW“).
  */
 function bwLoad(ex: Exercise, range: WorkRange, extra: number | undefined, loc: Location | undefined): Load {
-  if (!extra) return { range, kind: 'bodyweight' };
-  const kind = extra > 0 ? 'added' : 'assist';
+  const kind = extra && extra > 0 ? 'added' : 'assist';
   const allowed = ex.extras ?? [];
+  // Ohne passenden Zusatz dieser Wirkung nur BW, auch wenn noch ein Wert gespeichert ist (B-059).
+  if (!extra || !allowed.some((t) => extraKind(t) === kind)) return { range, kind: 'bodyweight' };
   const via = loc ? (extraGear(loc, kind, undefined, allowed)?.type as ExtraType | undefined) : undefined;
   const target = Math.abs(extra);
   const r = loc && via ? roundExtra(loc, kind, via, target, allowed) : undefined;

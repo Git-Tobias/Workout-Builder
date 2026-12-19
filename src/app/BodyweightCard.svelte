@@ -21,10 +21,11 @@ const extras = $derived(e.extras ?? []);
 const pct = $derived(e.bodyPct ?? 100);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 
-async function store(next: Exercise): Promise<boolean> {
+/** Jede Änderung rechnet mit dem gespeicherten Stand, damit schnelle Tipps sich nicht überschreiben (B-060). */
+async function store(change: (x: Exercise) => Exercise): Promise<boolean> {
   try {
     error = '';
-    await library.save(next);
+    await library.update(e.id, change);
     return true;
   } catch (err) {
     error = `${EX.saveError} ${String(err)}`;
@@ -33,14 +34,19 @@ async function store(next: Exercise): Promise<boolean> {
 }
 
 function toggle(t: ExtraType) {
-  const list = EXTRA_TYPES.filter((x) => (x === t ? !extras.includes(t) : extras.includes(x)));
-  const { extras: _, ...rest } = e;
-  void store(list.length ? { ...rest, extras: list } : rest);
+  void store((x) => {
+    const now = x.extras ?? [];
+    const list = EXTRA_TYPES.filter((y) => (y === t ? !now.includes(t) : now.includes(y)));
+    const { extras: _, ...rest } = x;
+    return list.length ? { ...rest, extras: list } : rest;
+  });
 }
 
 function setPct(v: number) {
-  const { bodyPct: _, ...rest } = e;
-  void store(v === 100 ? rest : { ...rest, bodyPct: v });
+  void store((x) => {
+    const { bodyPct: _, ...rest } = x;
+    return v === 100 ? rest : { ...rest, bodyPct: v };
+  });
 }
 
 /** Zusatz als Last, damit Steckbrief, Editor und Timer dieselbe Schreibweise zeigen („BW + 20 kg“). */
@@ -64,11 +70,14 @@ function open(r: Range) {
 async function apply(remove: boolean) {
   if (!editing) return;
   const { range, mode, kg: amount } = editing;
-  const weights = { ...e.bwWeights };
-  if (remove) delete weights[range];
-  else weights[range] = mode === 'bw' ? 0 : mode === 'added' ? amount : -amount;
-  const { bwWeights: _, ...rest } = e;
-  if (await store(Object.keys(weights).length ? { ...rest, bwWeights: weights } : rest)) editing = undefined;
+  const ok = await store((x) => {
+    const weights = { ...x.bwWeights };
+    if (remove) delete weights[range];
+    else weights[range] = mode === 'bw' ? 0 : mode === 'added' ? amount : -amount;
+    const { bwWeights: _, ...rest } = x;
+    return Object.keys(weights).length ? { ...rest, bwWeights: weights } : rest;
+  });
+  if (ok) editing = undefined;
 }
 </script>
 

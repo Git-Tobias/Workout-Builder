@@ -147,6 +147,15 @@ export async function saveExercise(db: WorkoutDb, e: Exercise): Promise<void> {
   await db.exercises.put(checked(e, parseExercise, 'Übung'));
 }
 
+/** Ändert eine Übung auf dem gespeicherten Stand (Transaktion), damit schnelle Änderungen sich nicht überschreiben (B-060). */
+export async function updateExercise(db: WorkoutDb, id: string, change: (e: Exercise) => Exercise): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const r = parseExercise(await db.exercises.get(id));
+    if (!r.ok) throw new Error('Übung nicht gefunden');
+    await db.exercises.put(checked(change(r.value), parseExercise, 'Übung'));
+  });
+}
+
 export async function deleteExercise(db: WorkoutDb, id: string): Promise<void> {
   await db.exercises.delete(id);
 }
