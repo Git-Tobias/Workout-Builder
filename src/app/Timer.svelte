@@ -1,10 +1,25 @@
 <script lang="ts">
+import { entryPace } from '../core/rules/pace';
 import { isTimeDriven, resolveDose } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
-import { capLabel, doseLabel, entrySide, equipLabel, formatLabel, kgLabel, moduleHeading, num, sideLabel, stepLabel, T } from '../i18n/de';
+import {
+  capLabel,
+  doseLabel,
+  entrySide,
+  equipLabel,
+  formatLabel,
+  kgLabel,
+  moduleHeading,
+  num,
+  PACE,
+  sideLabel,
+  stepLabel,
+  T,
+} from '../i18n/de';
 import type { Finished } from './history.svelte';
+import { library } from './library.svelte';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
 
@@ -97,6 +112,12 @@ const meta = $derived.by(() => {
 // Im AMRAP zählen die getippten Runden (Schema-Stufe, „Seite je Runde“), sonst die Runde des Abschnitts.
 const doseRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
 
+/** Ziel-Pace bei Lauf, Ergometern und Cal aus dem Steckbrief (E-159), zum Vergleich mit dem Display am Gerät. */
+function paceLabel(entry: Entry): string | undefined {
+  const p = entryPace(entry.exerciseId ? library.get(entry.exerciseId) : undefined, entry);
+  return p && PACE.target(PACE.text(p.unit, p.measure, p.per10));
+}
+
 const rows = $derived.by(() => {
   if (!module) return [];
   const row = (entry: Entry, index: number, focus: boolean) => ({
@@ -104,7 +125,7 @@ const rows = $derived.by(() => {
     index,
     focus,
     dose: doseLabel(resolveDose(entry, module, doseRound)),
-    equip: equipLabel(entry),
+    equip: [equipLabel(entry), paceLabel(entry)].filter(Boolean).join(' · ') || undefined,
     side: sideLabel(entry, doseRound),
     // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
     sideFixed: entrySide(entry, doseRound) !== undefined,

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Exercise } from '../../src/core/library/exercise';
 import { parseDecimal, percentFor, roundDown, startWeights } from '../../src/core/rules/nuzzo';
 import { rangeForReps } from '../../src/core/rules/ranges';
-import { tempoFor } from '../../src/core/rules/tempo';
+import { tempoAt, withTempo } from '../../src/core/rules/tempo';
 
 describe('Arbeitsgewicht-Bereiche (E-071, E-126)', () => {
   it('trifft die Grenzen 6/7, 12/13, 19/20 und beginnt bei 1', () => {
@@ -39,13 +40,29 @@ describe('Nuzzo-Tabelle wie im ATP (E-076)', () => {
   });
 });
 
-describe('Tempo je Bereich (E-099)', () => {
-  it('leitet aus dem Standard ab, eigene Werte gehen vor', () => {
-    expect(tempoFor(4, undefined, 'light')).toBe(4);
-    expect(tempoFor(4, undefined, 'heavy')).toBe(3);
-    expect(tempoFor(4, undefined, 'moderate')).toBe(3.5);
-    expect(tempoFor(4, undefined, 'volume')).toBe(4);
-    expect(tempoFor(4, { heavy: 2.5 }, 'heavy')).toBe(2.5);
-    expect(tempoFor(0.5, undefined, 'heavy')).toBe(0.5);
+describe('Tempo je Messart und Bereich (E-099, E-159)', () => {
+  const t = (tempo: Exercise['tempo'], tempoByRange?: Exercise['tempoByRange']) => ({ tempo, ...(tempoByRange ? { tempoByRange } : {}) });
+  it('leitet aus dem Grundtempo der Messart ab, eigene Werte gehen vor', () => {
+    expect(tempoAt(t({ reps: 4 }), 'reps', 'light')).toBe(4);
+    expect(tempoAt(t({ reps: 4 }), 'reps', 'heavy')).toBe(3);
+    expect(tempoAt(t({ reps: 4 }), 'reps', 'moderate')).toBe(3.5);
+    expect(tempoAt(t({ reps: 4 }), 'reps', 'volume')).toBe(4);
+    expect(tempoAt(t({ reps: 4 }, { reps: { heavy: 2.5 } }), 'reps', 'heavy')).toBe(2.5);
+    expect(tempoAt(t({ reps: 0.5 }), 'reps', 'heavy')).toBe(0.5);
+  });
+  it('jede Messart hat ihr eigenes Tempo, ohne Wert gilt der Vorschlag', () => {
+    const row = t({ calories: 3, meters: 35 }, { calories: { heavy: 2 } });
+    expect(tempoAt(row, 'meters')).toBe(35);
+    expect(tempoAt(row, 'meters', 'heavy')).toBe(28);
+    expect(tempoAt(row, 'calories', 'heavy')).toBe(2);
+    expect(tempoAt(t({}), 'reps')).toBe(3);
+    expect(tempoAt(t({}), 'meters')).toBe(35);
+  });
+  it('merkt nur ein vom Vorschlag abweichendes Tempo je Bereich', () => {
+    const swing = t({ reps: 4 });
+    const slow = withTempo(swing, 'reps', 'heavy', 2.5);
+    expect(slow.tempoByRange).toEqual({ reps: { heavy: 2.5 } });
+    expect(withTempo(slow, 'reps', 'heavy', 3)).not.toHaveProperty('tempoByRange');
+    expect(withTempo(swing, 'meters', undefined, 40).tempo).toEqual({ reps: 4, meters: 40 });
   });
 });

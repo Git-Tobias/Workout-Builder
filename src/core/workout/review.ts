@@ -2,7 +2,7 @@
 // daraus Steigern/Senken (E-070, E-072) und die e1RM-Prüfung (E-075, E-076, E-126). Nichts passiert
 // automatisch: Die Funktionen hier machen nur Vorschläge, Tobi nimmt sie an oder nicht.
 import * as z from 'zod/mini';
-import type { Exercise } from '../library/exercise';
+import { type Exercise, hasWeights } from '../library/exercise';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -104,7 +104,7 @@ export function rateItems(w: Workout, lib: Lib): RateItem[] {
     for (const e of m.entries) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
       const kg = e.load?.kg;
-      if (!ex?.withWeights || !e.load || kg === undefined) continue;
+      if (!ex || !hasWeights(ex) || !e.load || kg === undefined) continue;
       const load = { ...e.load, kg };
       const key = keyOf(ex.id, load);
       const reps = repsOf(e, m);

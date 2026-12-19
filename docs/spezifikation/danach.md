@@ -30,7 +30,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
 
-- **Übungen mit Gewicht** = Schalter „Mit Arbeitsgewichten“ an **und** Last im Workout. Gleiche Übung + gleiches Gewicht + gleiche Lastart = eine Zeile; anderes Gewicht = eigene Zeile. Reihenfolge wie im Workout.
+- **Übungen mit Gewicht** = Gerät mit Gewicht (E-159) **und** Last im Workout. Gleiche Übung + gleiches Gewicht + gleiche Lastart = eine Zeile; anderes Gewicht = eigene Zeile. Reihenfolge wie im Workout.
 - **Nicht angetippt** bleibt „noch offen“, wird nicht gespeichert und zählt nie als „passt“.
 - **Ziel-RPE:** mit 1RM, Gewicht (in der Hand bzw. auf der Stange) und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; sonst @7. Weste und Band: @7.
 - **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.

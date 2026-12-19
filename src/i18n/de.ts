@@ -15,7 +15,8 @@ import {
   type WeightCount,
 } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
-import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
+import type { Equipment, Exercise, Pattern, PatternFamily, TempoMeasure } from '../core/library/exercise';
+import { type PaceUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
@@ -478,13 +479,13 @@ export const EX = {
   remove: 'Entfernen',
   factor: 'Faktor',
   measures: 'Messarten',
-  measuresHint: 'Die erste gewählte ist der Standard.',
+  measuresHint: 'Alle, die passen. Im Editor wählbar, Standard vorgewählt.',
   standardMeasure: 'Standard',
   equipment: 'Gerät',
   noEquipment: 'keins (Körpergewicht)',
   count: 'Anzahl',
-  withWeights: 'Mit Arbeitsgewichten',
-  withWeightsHint: 'Aus bei Körpergewicht oder festen Geräten ohne Gewichtswahl.',
+  equipmentHint:
+    'Mit Gewicht (Kettlebell, Langhantel …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
   sides: 'Einseitig',
   sideFlow: 'Seitenablauf',
   tempo: 'Tempo',
@@ -505,7 +506,6 @@ export const EDIT_PROBLEM: Record<EditProblem, string> = {
   secondaryIsPrimary: 'Ein Nebenmuster ist gleich dem Hauptmuster.',
   secondaryTwice: 'Ein Nebenmuster ist doppelt.',
   noMeasure: 'Mindestens eine Messart wählen.',
-  tempo: 'Tempo muss größer als 0 sein.',
   invalid: 'Eine Angabe ist ungültig.',
 };
 
@@ -521,7 +521,6 @@ export const kg = (n: number) => `${num(n)} kg`;
 
 export const W = {
   title: 'Arbeitsgewichte',
-  columns: 'Gewicht · Tempo',
   perTen: '/10 s',
   empty: '–',
   oneRm: '1RM',
@@ -536,17 +535,40 @@ export const W = {
   startTitle: 'Startwerte aus dem 1RM',
   startHint: 'Einmalig vorgeschlagen, abgerundet auf 2,5 kg. Danach änderst du sie hier oder nach dem Workout.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
-  off: 'Diese Übung hat keine Arbeitsgewichte. Einschalten unter „Bearbeiten“.',
 } as const;
+
+/** Steckbrief-Karte „Last und Tempo“ (E-159): eine Tabelle für Gewicht und Körpergewicht, sonst Tempo je Messart. */
+export const LT = {
+  title: 'Last und Tempo',
+  tempoTitle: 'Tempo',
+  tempoHint: 'Ohne Gewicht: ein Tempo je Messart.',
+  range: 'Bereich',
+  load: 'Last',
+  weight: 'Gewicht',
+  standard: 'Standard',
+  /** Spaltenkopf je Messart: „Wdh /10 s“. */
+  column: { reps: 'Wdh /10 s', calories: 'Cal /10 s', meters: 'm /10 s' } satisfies Record<Exclude<Measure, 'seconds'>, string>,
+  tempoOf: (measure: string) => `Tempo ${measure}`,
+} as const;
+
+/** Tempo in der Einheit des Geräts (E-159): „2:00 /500 m“, „4:45 /km“, „18 Cal/min“, sonst „3 Wdh je 10 s“. */
+export const PACE = {
+  unit: (u: PaceUnit, m: TempoMeasure): string =>
+    u.kind === 'split' ? (u.km ? '/km' : `/${num(u.per)} m`) : u.kind === 'perMin' ? 'Cal/min' : TEMPO_UNIT[m],
+  column: (u: PaceUnit, m: TempoMeasure): string => (u.kind === 'per10' ? LT.column[m] : PACE.unit(u, m)),
+  /** Wert in der Anzeige-Einheit; Split als m:ss. */
+  value: (u: PaceUnit, shown: number): string => (u.kind === 'split' ? formatClock(shown * 1000, false) : num(shown)),
+  text: (u: PaceUnit, m: TempoMeasure, per10: number): string => `${PACE.value(u, toPace(u, per10))} ${PACE.unit(u, m)}`,
+  target: (pace: string) => `Ziel ${pace}`,
+  estimate: (clock: string) => `≈ ${clock}`,
+};
 
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
 export const BWT = {
   title: 'Zusatz',
-  hint: 'Was zu dieser Übung passt. Der Editor bietet nur das an, wenn es am Ort da ist.',
+  hint: 'Zusatz, der passt. Der Editor bietet nur das an, wenn es am Ort da ist.',
   share: 'Körperanteil',
   shareUnit: '% des Körpergewichts',
-  weights: 'Arbeitsgewichte',
-  columns: 'gesamt · heute',
   noBodyweight: 'Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.',
   preview: (kg: string) => `= ${kg} gesamt mit deinem Körpergewicht von heute`,
   invalid: 'So bleibt keine Last übrig: weniger Hilfe wählen.',

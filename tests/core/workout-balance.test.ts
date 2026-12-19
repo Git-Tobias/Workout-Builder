@@ -12,9 +12,8 @@ const swing: Exercise = {
   measures: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,
-  withWeights: true,
   unilateral: false,
-  tempo: 5,
+  tempo: { reps: 5 },
   mine: true,
   source: 'standard',
   v: 1,
@@ -44,7 +43,7 @@ describe('Bilanz: Dauer', () => {
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [run] };
     expect(moduleSec(ft, lib)).toBeCloseTo(100);
   });
-  it('Tempo gilt nur in der Standard-Messart (B-024): 1000 m Rudern ≈ 8 min, nicht 55 min mit 3 Cal je 10 s', () => {
+  it('Tempo je Messart (B-024, E-159): 1000 m Rudern ≈ 8 min, nicht 55 min mit 3 Cal je 10 s', () => {
     const row: Exercise = {
       ...swing,
       id: 'row',
@@ -52,7 +51,7 @@ describe('Bilanz: Dauer', () => {
       primary: undefined,
       secondary: [],
       measures: ['calories', 'meters'],
-      tempo: 3,
+      tempo: { calories: 3 },
     };
     const rows: Entry = { id: 'r', exerciseId: 'row', name: 'Row', measure: 'meters', dose: { mode: 'fixed', value: 1000 } };
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [rows] };

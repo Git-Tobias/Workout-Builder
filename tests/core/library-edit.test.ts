@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blankExercise, editProblems, finish, freeSecondary, isChanged, resetToStandard } from '../../src/core/library/edit';
+import {
+  blankExercise,
+  editProblems,
+  finish,
+  freeSecondary,
+  isChanged,
+  resetToStandard,
+  withStandardMeasure,
+} from '../../src/core/library/edit';
 import { PATTERNS } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
@@ -32,18 +40,19 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(out.aliases).toEqual(['a']);
     expect(finish({ ...swing, unilateral: true }).sides).toBe('sequential');
   });
-  it('setzt auf Standard zurück und behält „Meine Übungen“ (E-058)', () => {
-    const mine = { ...swing, tempo: 9, cue: 'x', mine: false };
+  it('setzt auf Standard zurück und behält „Meine Übungen“ und das Tempo (E-058, E-159)', () => {
+    const mine = { ...swing, tempo: { reps: 9 }, cue: 'x', mine: false };
     expect(isChanged(mine, swing)).toBe(true);
+    expect(isChanged({ ...swing, tempo: { reps: 9 } }, swing)).toBe(false);
     const back = resetToStandard(mine, swing);
-    expect(back).toMatchObject({ tempo: swing.tempo, cue: swing.cue, mine: false });
+    expect(back).toMatchObject({ tempo: { reps: 9 }, cue: swing.cue, mine: false });
     expect(isChanged(back, swing)).toBe(false);
     // Reihenfolge der Felder spielt keine Rolle.
     const { name, ...rest } = swing;
     expect(isChanged({ ...rest, name }, swing)).toBe(false);
   });
   it('zählt 1RM, Arbeitsgewichte und eigenes Tempo nicht als Änderung und behält sie beim Zurücksetzen', () => {
-    const own = { ...swing, cue: 'x', oneRm: { kg: 40, date: '2026-12-17' }, weights: { heavy: 32 }, tempoByRange: { heavy: 3 } };
+    const own = { ...swing, cue: 'x', oneRm: { kg: 40, date: '2026-12-17' }, weights: { heavy: 32 }, tempoByRange: { reps: { heavy: 3 } } };
     expect(isChanged({ ...swing, weights: { light: 16 } }, swing)).toBe(false);
     expect(resetToStandard(own, swing)).toMatchObject({
       cue: swing.cue,
@@ -51,6 +60,10 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
       weights: own.weights,
       tempoByRange: own.tempoByRange,
     });
+  });
+  it('Standard-Messart rückt nach vorn, die anderen behalten ihre Reihenfolge (E-159)', () => {
+    expect(withStandardMeasure(['calories', 'meters', 'seconds'], 'meters')).toEqual(['meters', 'calories', 'seconds']);
+    expect(withStandardMeasure(['reps'], 'reps')).toEqual(['reps']);
   });
   it('bietet nur freie Nebenmuster an', () => {
     expect(freeSecondary(swing, PATTERNS)).not.toContain('hinge');

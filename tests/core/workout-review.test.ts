@@ -23,16 +23,16 @@ const base: Exercise = {
   measures: ['reps'],
   equipment: 'barbell',
   equipmentCount: 1,
-  withWeights: true,
   unilateral: false,
-  tempo: 3,
+  tempo: { reps: 3 },
   mine: true,
   source: 'standard',
   v: 1,
 };
 const squat: Exercise = { ...base, id: 'front-squat', name: 'Front Squat', oneRm: { kg: 100, date: '2026-01-01' } };
 const swing: Exercise = { ...base, id: 'kb-swing', name: 'KB Swing', primary: 'hinge', equipment: 'kettlebell' };
-const pushup: Exercise = { ...base, id: 'push-up', name: 'Push-up', primary: 'pushH', withWeights: false };
+const { equipment: _, ...bodyweight } = base;
+const pushup: Exercise = { ...bodyweight, id: 'push-up', name: 'Push-up', primary: 'pushH' };
 const lib = new Map([squat, swing, pushup].map((e) => [e.id, e]));
 
 const entry = (ex: Exercise, id: string, over: Partial<Entry> = {}): Entry => ({

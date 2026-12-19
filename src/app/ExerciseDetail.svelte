@@ -2,21 +2,9 @@
 import { autoGear, fits, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import {
-  EQUIPMENT_LABEL,
-  EX,
-  GEAR,
-  gearName,
-  LIB,
-  MEASURE_LABEL,
-  num,
-  PATTERN_LABEL,
-  placeGearSummary,
-  SIDE_FLOW_LABEL,
-  TEMPO_UNIT,
-} from '../i18n/de';
-import BodyweightCard from './BodyweightCard.svelte';
+import { EQUIPMENT_LABEL, EX, GEAR, gearName, LIB, MEASURE_LABEL, num, PATTERN_LABEL, placeGearSummary, SIDE_FLOW_LABEL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -24,7 +12,6 @@ import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import GearIcon from './ui/GearIcon.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Switch from './ui/Switch.svelte';
-import WeightsCard from './WeightsCard.svelte';
 
 // Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Arbeitsgewichte, Verlauf und „In Workouts“ folgen in M2.3/M2.5.
 interface Props {
@@ -128,7 +115,7 @@ async function toggleMine() {
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
 
-    {#if e.withWeights}<WeightsCard exercise={e} />{:else}<BodyweightCard exercise={e} />{/if}
+    <LoadCard exercise={e} />
 
     {#if e.equipment}
       <section class="card">
@@ -156,16 +143,12 @@ async function toggleMine() {
     <section class="card">
       <h2>{EX.details}</h2>
       <dl>
-        <div><dt>{EX.measures}</dt><dd>{e.measures.map((m) => MEASURE_LABEL[m]).join(' · ')}</dd></div>
+        <div><dt>{EX.measures}</dt><dd>{e.measures.map((m, i) => (i === 0 ? `${MEASURE_LABEL[m]} · ${EX.standardMeasure}` : MEASURE_LABEL[m])).join(', ')}</dd></div>
         <div>
           <dt>{EX.equipment}</dt>
           <dd>{e.equipment ? `${e.equipmentCount > 1 ? `${e.equipmentCount} × ` : ''}${EQUIPMENT_LABEL[e.equipment]}` : '–'}</dd>
         </div>
-        <div><dt>{EX.withWeights}</dt><dd>{e.withWeights ? EX.yes : EX.no}</dd></div>
         {#if e.unilateral && e.sides}<div><dt>{EX.sideFlow}</dt><dd>{SIDE_FLOW_LABEL[e.sides]}</dd></div>{/if}
-        {#if e.measures[0] && e.measures[0] !== 'seconds'}
-          <div><dt>{EX.tempo}</dt><dd>{num(e.tempo)} {TEMPO_UNIT[e.measures[0]]}</dd></div>
-        {/if}
         {#if e.aliases?.length}<div><dt>{EX.aliases}</dt><dd>{e.aliases.join(', ')}</dd></div>{/if}
       </dl>
     </section>

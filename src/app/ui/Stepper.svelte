@@ -9,9 +9,11 @@ interface Props {
   min: number;
   max: number;
   unit?: string;
+  /** Eigene Anzeige des Werts, z. B. „2:00“ bei einer Pace (E-159). */
+  format?: (v: number) => string;
   onchange: (v: number) => void;
 }
-let { label, value, step, min, max, unit, onchange }: Props = $props();
+let { label, value, step, min, max, unit, format = num, onchange }: Props = $props();
 
 const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
 </script>
@@ -20,7 +22,7 @@ const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / s
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
     <button class="pm" aria-label="{label} weniger" disabled={value <= min} onclick={() => set(value - step)}>−</button>
-    <output aria-live="polite">{num(value)}</output>
+    <output aria-live="polite">{format(value)}</output>
     <button class="pm" aria-label="{label} mehr" disabled={value >= max} onclick={() => set(value + step)}>+</button>
   </span>
 </div>

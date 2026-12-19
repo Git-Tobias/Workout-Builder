@@ -15,7 +15,7 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
           const tx = r.result.transaction(['exercises', 'workouts'], 'readwrite');
           const ex = tx.objectStore('exercises');
           const g = ex.get('front-squat');
-          g.onsuccess = () => ex.put({ ...g.result, withWeights: true, oneRm: { kg: 70, date: '2026-01-01' }, weights: { heavy: 60 } });
+          g.onsuccess = () => ex.put({ ...g.result, oneRm: { kg: 70, date: '2026-01-01' }, weights: { heavy: 60 } });
           const entry = { id: 'c', exerciseId: 'front-squat', name: 'Front Squat', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
           tx.objectStore('workouts').put({
             id: 'e2e-danach',

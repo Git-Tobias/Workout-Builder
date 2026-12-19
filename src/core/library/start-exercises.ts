@@ -2,7 +2,7 @@
 // Claude befüllt, Tobi prüft (E-048). Namen englisch wie in Liftosaur (E-023). Neue Einträge kommen beim nächsten Start dazu,
 // eigene Änderungen an bestehenden bleiben erhalten (siehe adapters/db.ts).
 import type { ExtraType, Measure, SideFlow } from '../timer/model';
-import type { Equipment, Exercise, Pattern } from './exercise';
+import { type Equipment, type Exercise, hasTempo, type Pattern } from './exercise';
 
 interface Spec {
   readonly name: string;
@@ -12,10 +12,11 @@ interface Spec {
   readonly measures?: readonly Measure[];
   readonly eq?: Equipment;
   readonly count?: number;
-  /** Mit Arbeitsgewichten (E-125); Standard: ja, wenn ein Gerät mit Gewicht dabei ist. */
-  readonly weights?: boolean;
   readonly sides?: SideFlow;
-  readonly tempo: number;
+  /** Grundtempo in der Standard-Messart je 10 s; Sekunden haben keins. */
+  readonly tempo?: number;
+  /** Tempo in Metern je 10 s bei Ergometern, die auch Cal zählen (E-159). */
+  readonly m?: number;
   readonly aliases?: readonly string[];
   readonly cue?: string;
   /** Passender Zusatz bei Körpergewicht (E-157), Vorschlag für den Steckbrief. */
@@ -26,8 +27,6 @@ interface Spec {
   readonly mine?: boolean;
 }
 
-const WEIGHTED: ReadonlySet<Equipment> = new Set(['kettlebell', 'dumbbell', 'barbell', 'wallBall', 'medBall', 'sandbag']);
-
 const slug = (name: string) =>
   name
     .toLowerCase()
@@ -36,19 +35,20 @@ const slug = (name: string) =>
     .replace(/^-|-$/g, '');
 
 function make(s: Spec): Exercise {
+  const measures = [...(s.measures ?? ['reps'])];
+  const first = measures[0] ?? 'reps';
   return {
     id: slug(s.name),
     name: s.name,
     ...(s.aliases ? { aliases: [...s.aliases] } : {}),
     ...(s.primary ? { primary: s.primary } : {}),
     secondary: Object.entries(s.sec ?? {}).map(([pattern, factor]) => ({ pattern: pattern as Pattern, factor: factor as number })),
-    measures: [...(s.measures ?? ['reps'])],
+    measures,
     ...(s.eq ? { equipment: s.eq } : {}),
     equipmentCount: s.count ?? 1,
-    withWeights: s.weights ?? (s.eq !== undefined && WEIGHTED.has(s.eq)),
     unilateral: s.sides !== undefined,
     ...(s.sides ? { sides: s.sides } : {}),
-    tempo: s.tempo,
+    tempo: { ...(s.tempo && hasTempo(first) ? { [first]: s.tempo } : {}), ...(s.m ? { meters: s.m } : {}) },
     ...(s.cue ? { cue: s.cue } : {}),
     ...(s.extras ? { extras: [...s.extras] } : {}),
     ...(s.pct ? { bodyPct: s.pct } : {}),
@@ -77,7 +77,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'barbell', tempo: 3 },
   { name: 'KB Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'kettlebell', count: 2, tempo: 3 },
   { name: 'Wall Ball', primary: 'squat', sec: { pushV: 0.5 }, eq: 'wallBall', tempo: 3, aliases: ['Wall Ball Shot'] },
-  { name: 'Wall Sit', primary: 'squat', measures: SECONDS, tempo: 10, mine: true },
+  { name: 'Wall Sit', primary: 'squat', measures: SECONDS, mine: true },
   // Lunge
   { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
   { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
@@ -157,11 +157,11 @@ const SPECS: readonly Spec[] = [
   { name: 'Toes-to-Bar', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['T2B'], mine: true },
   { name: 'Knees to Elbows', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['K2E'] },
   { name: 'V-up', primary: 'core', tempo: 3 },
-  { name: 'Hollow Hold', primary: 'core', measures: SECONDS, tempo: 10, mine: true },
+  { name: 'Hollow Hold', primary: 'core', measures: SECONDS, mine: true },
   { name: 'Hollow Rock', primary: 'core', tempo: 5 },
-  { name: 'Plank', primary: 'core', measures: SECONDS, tempo: 10, mine: true },
-  { name: 'Side Plank', primary: 'core', measures: SECONDS, sides: 'sequential', tempo: 10, mine: true },
-  { name: 'L-Sit', primary: 'core', measures: SECONDS, eq: 'parallettes', tempo: 10 },
+  { name: 'Plank', primary: 'core', measures: SECONDS, mine: true },
+  { name: 'Side Plank', primary: 'core', measures: SECONDS, sides: 'sequential', mine: true },
+  { name: 'L-Sit', primary: 'core', measures: SECONDS, eq: 'parallettes' },
   { name: 'Russian Twist', primary: 'core', eq: 'medBall', tempo: 5 },
   { name: 'Med Ball Slam', primary: 'core', sec: { hinge: 0.5 }, eq: 'medBall', tempo: 3, aliases: ['Slam Ball'] },
   // Carry
@@ -183,10 +183,10 @@ const SPECS: readonly Spec[] = [
   { name: 'Broad Jump', primary: 'jump', tempo: 2 },
   { name: 'Tuck Jump', primary: 'jump', tempo: 3 },
   // Ergometer ohne Muster (E-027)
-  { name: 'Row', measures: ERG, eq: 'rower', tempo: 3, aliases: ['Rudern'] },
-  { name: 'Airbike', measures: ERG, eq: 'airbike', tempo: 3, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
-  { name: 'SkiErg', measures: ERG, eq: 'skiErg', tempo: 3 },
-  { name: 'BikeErg', measures: ERG, eq: 'bikeErg', tempo: 3.5 },
+  { name: 'Row', measures: ERG, eq: 'rower', tempo: 3, m: 35, aliases: ['Rudern'] },
+  { name: 'Airbike', measures: ERG, eq: 'airbike', tempo: 3, m: 55, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
+  { name: 'SkiErg', measures: ERG, eq: 'skiErg', tempo: 3, m: 30 },
+  { name: 'BikeErg', measures: ERG, eq: 'bikeErg', tempo: 3.5, m: 75 },
 ];
 
 export const START_EXERCISES: readonly Exercise[] = SPECS.map(make);

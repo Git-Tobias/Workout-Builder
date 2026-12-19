@@ -59,7 +59,7 @@ Beispiel durchgehend: **KB Swing**.
 
 **Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite), vorbelegt mit dem Standard-Seitenablauf der Übung.
 
-**Arbeitsgewichte ja/nein [E-125]:** Jede Übung hat den Schalter **„Mit Arbeitsgewichten“**. Aus = Körpergewicht bzw. ein festes Gerät ohne Gewichtswahl (Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). An = vier Arbeitsgewichte (E-071). Bei Körpergewichtsübungen legt der Steckbrief fest, welcher **Zusatz** passt (Dip Belt, Weste, Rucksack = „KG + Zusatz“, Band = „unterstützt“), und hat dann vier **BW-Arbeitsgewichte** als Gesamtlast (Körpergewicht × Anteil ± Zusatz), angezeigt mit dem Zusatz von heute („BW + 20 kg“ … „BW − 25 kg“); ändert sich das Körpergewicht, passt die App den Zusatz an [E-157, E-158]. So gilt für jede Übung dieselbe Bereichslogik in Steckbrief, Editor, Timer und Auswertung.
+**Arbeitsgewichte ja/nein [E-125, E-159]:** Das **Gerät** entscheidet, einen Schalter gibt es nicht. Gerät mit Gewicht (Kettlebell, Dumbbell, Barbell, Wall Ball, Med Ball, Sandbag) = vier Arbeitsgewichte (E-071). Ergometer (Rower, Airbike, SkiErg, BikeErg) = nur Tempo je Messart. Alles andere ist Körpergewicht (auch ohne Gerät, Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). Bei Körpergewichtsübungen legt der Steckbrief fest, welcher **Zusatz** passt (Dip Belt, Weste, Rucksack = „KG + Zusatz“, Band = „unterstützt“), und hat dann vier **BW-Arbeitsgewichte** als Gesamtlast (Körpergewicht × Anteil ± Zusatz), angezeigt mit dem Zusatz von heute („BW + 20 kg“ … „BW − 25 kg“); ändert sich das Körpergewicht, passt die App den Zusatz an [E-157, E-158]. So gilt für jede Übung dieselbe Bereichslogik in Steckbrief, Editor, Timer und Auswertung, und beide Arten zeigen im Steckbrief dieselbe Tabelle „Last und Tempo“.
 
 **Last im Timer [E-124]:** Bereich (Heavy · Moderate · Light · Volume) und kg, einheitlich für alle Übungen: externe Last „24 kg“, Zusatzlast „BW + 10 kg“, Unterstützung „BW − 10 kg“, Körpergewicht mit Bereich „BW“ [E-157]; ohne Bereich zeigt reines Körpergewicht nichts. Das **Gerät** steht klein unter dem Namen, außer es steckt schon im Namen (KB Swing, DB Snatch); das erkennt die App am Kürzel, im Steckbrief ist es je Übung umschaltbar („Gerät im Timer zeigen: automatisch · immer · nie“).
 
@@ -71,7 +71,7 @@ Beispiel durchgehend: **KB Swing**.
 |---|---|---|---|
 | Messart(en) [E-125] | Wdh (sonst: Zeit · Distanz · Kalorien); **eine Standard-Messart, weitere erlaubt** (Row: Cal oder m; Plank: nur Zeit) | Dosierung, Ergebnis; der Editor bietet nur die erlaubten Einheiten an | ja |
 | Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
-| **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Arbeitsgewicht-Bereich**; bei Übungen ohne Gewicht ein Wert; Test-Taste daneben [E-099, E-100] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
+| **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
 | Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |
 | Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
@@ -173,7 +173,7 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 ## Tempo je Übung und Arbeitsgewicht [E-099]
 
-**Festgelegt [E-100]:** Jede Übung hat ein **Tempo**: wie viele Wdh man in **10 Sekunden** schafft (Schritt 0,5). Übungen mit Gewicht haben es **je Arbeitsgewicht-Bereich** (Heavy ist langsamer als Light), Übungen ohne Gewicht einen Wert. Bei Ergometern gilt Cal bzw. m je 10 s. Gemeint ist **zügiges Arbeiten ohne Pause**, wie in einem kurzen Intervall von 20 bis 40 Sekunden. Pausen in längeren Modulen rechnet die App getrennt dazu (siehe Pausenanteil).
+**Festgelegt [E-100]:** Jede Übung hat ein **Tempo**: wie viele Wdh man in **10 Sekunden** schafft (Schritt 0,5). Jede Messart außer Sekunden hat ihr eigenes Tempo (Row: Cal und Meter, E-159). Übungen mit Tabelle (Gewicht oder Körpergewicht mit Zusatz) haben es zusätzlich **je Arbeitsgewicht-Bereich** (Heavy ist langsamer als Light, Vorschlag aus dem Grundtempo), Übungen ohne Tabelle einen Wert je Messart. Bei Ergometern gilt Cal bzw. m je 10 s. Gemeint ist **zügiges Arbeiten ohne Pause**, wie in einem kurzen Intervall von 20 bis 40 Sekunden. Pausen in längeren Modulen rechnet die App getrennt dazu (siehe Pausenanteil).
 
 | Wofür | Beispiel |
 |---|---|

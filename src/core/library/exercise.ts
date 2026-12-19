@@ -2,7 +2,7 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
-import { EXTRA_TYPES, type Measure, type SideFlow } from '../timer/model';
+import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
@@ -43,6 +43,10 @@ export const EQUIPMENT = [
 export type Equipment = (typeof EQUIPMENT)[number];
 
 export const MEASURES = ['reps', 'seconds', 'calories', 'meters'] as const satisfies readonly Measure[];
+/** Messarten mit Tempo; Sekunden haben keins (E-159). */
+export const TEMPO_MEASURES = ['reps', 'calories', 'meters'] as const satisfies readonly Measure[];
+export type TempoMeasure = (typeof TEMPO_MEASURES)[number];
+export const hasTempo = (m: Measure): m is TempoMeasure => m !== 'seconds';
 export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
 
 /** Standard-Faktor für Nebenmuster, wenn die Übung keinen eigenen hat (Doku 13, wie im ATP). */
@@ -52,6 +56,7 @@ const pattern = z.enum(PATTERNS);
 const kg = z.number().check(z.gt(0), z.lte(500));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
+const tempoValue = z.number().check(z.gt(0), z.lte(200));
 
 /** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
 export const ExerciseSchema = z.object({
@@ -71,21 +76,19 @@ export const ExerciseSchema = z.object({
   gearAt: z.exactOptional(z.record(z.string(), z.string().check(z.minLength(1)))),
   /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
   equipmentCount: z.number().check(z.int(), z.gte(1), z.lte(4)),
-  /** Schalter „Mit Arbeitsgewichten“ (E-125). */
-  withWeights: z.boolean(),
   unilateral: z.boolean(),
   /** Standard-Seitenablauf einseitiger Übungen (E-127). */
   sides: z.optional(z.enum(SIDE_FLOWS)),
-  /** Tempo in Wdh (bzw. Cal oder m) je 10 s, Standardwert ohne Bereich (E-099, E-100). */
-  tempo: z.number().check(z.gt(0)),
+  /** Grundtempo je Messart in Wdh, Cal oder m je 10 s (E-099, E-100, E-159); fehlt eine Messart, gilt der Vorschlag. */
+  tempo: z.partialRecord(z.enum(TEMPO_MEASURES), tempoValue),
   /** Dauerhafter Hinweis, im Workout klein bei der Übung (E-049). */
   cue: z.optional(z.string().check(z.maxLength(140))),
   /** 1RM je Hand bzw. Gerät, selbst eingegeben (E-075), mit Datum (ISO). Weitere Referenzwerte folgen (E-022). */
   oneRm: z.optional(z.object({ kg, date: z.string() })),
-  /** Vier Arbeitsgewichte in kg je Gerät (E-071, E-075); nur bei „Mit Arbeitsgewichten“. */
+  /** Vier Arbeitsgewichte in kg je Gerät (E-071, E-075); nur bei Geräten mit Gewicht (E-159). */
   weights: z.optional(perRange(kg)),
-  /** Eigenes Tempo je Bereich; fehlt ein Wert, gilt der Standard aus `tempo` (E-099). */
-  tempoByRange: z.optional(perRange(z.number().check(z.gt(0)))),
+  /** Eigenes Tempo je Messart und Bereich; fehlt ein Wert, gilt der Vorschlag aus dem Grundtempo (E-099, E-159). */
+  tempoByRange: z.optional(z.partialRecord(z.enum(TEMPO_MEASURES), perRange(tempoValue))),
   /** Zusatz, der zu dieser Körpergewichtsübung passt (E-157); nur diese bietet der Editor an. Fehlt = keiner. */
   extras: z.exactOptional(z.array(z.enum(EXTRA_TYPES))),
   /** Körperanteil in %, den die Übung bewegt (E-157), nur zum Rechnen; fehlt = 100. */
@@ -100,6 +103,29 @@ export const ExerciseSchema = z.object({
 });
 
 export type Exercise = z.infer<typeof ExerciseSchema>;
+
+/** Geräte mit Gewicht: die Übung hat Arbeitsgewichte (E-159). */
+const WEIGHTED: ReadonlySet<Equipment> = new Set(['kettlebell', 'dumbbell', 'barbell', 'wallBall', 'medBall', 'sandbag']);
+/** Ergometer: weder Gewicht noch Zusatz, nur Tempo (E-159). */
+const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg', 'bikeErg']);
+
+/** Was die Last einer Übung ausmacht; folgt allein aus dem Gerät (E-159). */
+export type LoadKind = 'weights' | 'body' | 'none';
+
+export function loadKindOf(e: Pick<Exercise, 'equipment'>): LoadKind {
+  if (e.equipment && WEIGHTED.has(e.equipment)) return 'weights';
+  if (e.equipment && ERGOMETERS.has(e.equipment)) return 'none';
+  return 'body';
+}
+
+export const hasWeights = (e: Pick<Exercise, 'equipment'>): boolean => loadKindOf(e) === 'weights';
+
+/** Zusatz, der zur Übung passt; nur Körpergewichtsübungen haben einen (E-157, E-159). */
+export const extrasOf = (e: Pick<Exercise, 'equipment' | 'extras'>): readonly ExtraType[] =>
+  loadKindOf(e) === 'body' ? (e.extras ?? []) : [];
+
+/** Messarten mit Tempo, Standard zuerst. */
+export const tempoMeasuresOf = (e: Pick<Exercise, 'measures'>): TempoMeasure[] => e.measures.filter(hasTempo);
 
 /** Alle Muster einer Übung, Hauptmuster zuerst. */
 export function patternsOf(e: Exercise): Pattern[] {
