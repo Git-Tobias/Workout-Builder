@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
-import { entryPace, fromPace, paceUnit, secondsFor, toPace } from '../../src/core/rules/pace';
+import { ExerciseSchema } from '../../src/core/library/exercise';
+import { entryPace, fromPace, paceStepper, paceUnit, secondsFor, toPace } from '../../src/core/rules/pace';
 import { PACE } from '../../src/i18n/de';
 
 describe('Tempo in der Einheit des Geräts (E-159)', () => {
@@ -26,5 +27,17 @@ describe('Tempo in der Einheit des Geräts (E-159)', () => {
     expect(entryPace(row, { measure: 'seconds' })).toBeUndefined();
     const swing = { equipment: 'kettlebell', tempo: { reps: 4 } } as unknown as Exercise;
     expect(entryPace(swing, { measure: 'reps' })).toBeUndefined();
+  });
+  it('B-064: jeder Wert des Zählers ist speicherbar, auch der schnellste Split', () => {
+    for (const eq of ['run', 'rower', 'bikeErg', 'airbike'] as const) {
+      const u = paceUnit(eq, 'meters');
+      const { min, max } = paceStepper(u, 'meters');
+      for (const shown of [min, max]) {
+        const tempo = { meters: fromPace(u, shown) };
+        expect(ExerciseSchema.shape.tempo.safeParse(tempo).success, `${eq} ${shown}`).toBe(true);
+      }
+    }
+    const cal = paceUnit('rower', 'calories');
+    expect(ExerciseSchema.shape.tempo.safeParse({ calories: fromPace(cal, paceStepper(cal, 'calories').max) }).success).toBe(true);
   });
 });

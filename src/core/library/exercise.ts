@@ -2,6 +2,7 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
+import { MAX_TEMPO } from '../rules/tempo';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
@@ -56,7 +57,7 @@ const pattern = z.enum(PATTERNS);
 const kg = z.number().check(z.gt(0), z.lte(500));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
-const tempoValue = z.number().check(z.gt(0), z.lte(200));
+const tempoValue = z.number().check(z.gt(0), z.lte(MAX_TEMPO));
 
 /** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
 export const ExerciseSchema = z.object({

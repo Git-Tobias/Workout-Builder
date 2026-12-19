@@ -3,7 +3,7 @@
 import { type Equipment, type Exercise, hasTempo, type TempoMeasure } from '../library/exercise';
 import type { Entry } from '../timer/model';
 import type { Range } from './ranges';
-import { tempoAt } from './tempo';
+import { MAX_TEMPO, tempoAt } from './tempo';
 
 /** Wie das Tempo angezeigt und eingegeben wird. */
 export type PaceUnit = { kind: 'per10' } | { kind: 'perMin' } | { kind: 'split'; per: 500 | 1000; km: boolean };
@@ -18,7 +18,8 @@ export function paceUnit(equipment: Equipment | undefined, m: TempoMeasure): Pac
 
 /** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit. */
 export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: number; max: number } {
-  if (u.kind === 'split') return { step: 5, min: 30, max: 1200 };
+  // Der schnellste Split darf nicht über dem speicherbaren Tempo liegen (B-064): 1.000 m ab 0:50, 500 m ab 0:30.
+  if (u.kind === 'split') return { step: 5, min: Math.max(30, Math.ceil((u.per * 10) / MAX_TEMPO / 5) * 5), max: 1200 };
   if (u.kind === 'perMin') return { step: 1, min: 1, max: 120 };
   return { step: 0.5, min: 0.5, max: m === 'meters' ? 200 : 60 };
 }
