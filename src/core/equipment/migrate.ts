@@ -8,7 +8,6 @@ import {
   BUILTIN,
   type Builtin,
   count,
-  DIRECTIONS,
   GEAR_TYPES,
   type Gear,
   ICONS,
@@ -28,7 +27,7 @@ const id = z.string().check(z.minLength(1));
 const legacyRounding = z.enum(['down', 'nearest', 'up']);
 const asRounding = (r: z.infer<typeof legacyRounding>): Rounding => (r === 'down' ? 'down' : 'up');
 const weightList = z.array(z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count })).check(z.maxLength(60));
-const bodyweight = z.optional(z.object({ share: z.number().check(z.int(), z.gte(5), z.lte(100)), direction: z.enum(DIRECTIONS) }));
+// „tragbar“ und „Körpergewicht“ alter Daten (vor E-156) fallen beim Lesen weg.
 
 const V1Gear = z.object({
   id,
@@ -38,8 +37,6 @@ const V1Gear = z.object({
   count,
   load: LoadSchema,
   rounding: legacyRounding,
-  portable: z.boolean(),
-  bodyweight,
 });
 const V1 = z.object({ id, name: z.string(), plates: weightList, gear: z.array(V1Gear), v: z.literal(1) });
 const V2 = z.object({
@@ -58,8 +55,6 @@ const Def = z.object({
   icon: z.optional(z.string()),
   kind: z.enum(LOAD_KINDS),
   rounding: legacyRounding,
-  portable: z.boolean(),
-  bodyweight,
 });
 type Def = z.infer<typeof Def>;
 
@@ -71,7 +66,7 @@ const plateSet = (items: readonly WeightCount[], newId: () => string) => ({ id: 
 /** Eingebautes Equipment, das in v2 nur gespeichert war, wenn es geändert wurde. */
 function virtualDef(defId: string): Def | undefined {
   const key = defId.startsWith('eq-') ? defId.slice(3) : '';
-  if (key === 'plates') return { id: defId, type: 'plates', kind: 'fixed', rounding: 'down', portable: false };
+  if (key === 'plates') return { id: defId, type: 'plates', kind: 'fixed', rounding: 'down' };
   const b = asBuiltin(key);
   if (!b) return undefined;
   const g = builtinGear(b);
@@ -81,8 +76,6 @@ function virtualDef(defId: string): Def | undefined {
     type: g.type,
     kind: g.load.kind,
     rounding: g.rounding,
-    portable: g.portable,
-    ...(g.bodyweight ? { bodyweight: g.bodyweight } : {}),
   };
 }
 
@@ -116,8 +109,6 @@ function fromV2(o: z.infer<typeof V2>, defs: ReadonlyMap<string, Def>, newId: ()
       count: pg.count,
       load,
       rounding: asRounding(d.rounding),
-      portable: d.portable,
-      ...(d.bodyweight ? { bodyweight: d.bodyweight } : {}),
     });
   }
   const have = new Set(gear.map((g) => g.id));

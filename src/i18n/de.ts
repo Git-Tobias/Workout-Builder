@@ -1,5 +1,6 @@
 import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
+import { bandsFor, extraGear } from '../core/equipment/extra';
 import {
   type Band,
   type BandColor,
@@ -21,9 +22,10 @@ import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, Transition } from '../core/timer/model';
 import type { Need } from '../core/workout/balance';
-import type { FormatKind } from '../core/workout/edit';
+import { extraOf, type FormatKind } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import type { Usage } from '../core/workout/history';
+import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -259,11 +261,31 @@ export function exerciseEquipLabel(e: Exercise): string {
 }
 
 /** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
-export function equipLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {
+export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
+  const base = baseLabelAt(ex, loc);
+  const extra = loc ? extraLabel(loc, load) : undefined;
+  const label = extra ? (base ? `${base} + ${extra}` : extra) : base;
+  // Viele lange Bandnamen: kürzen, damit das Workout speicherbar bleibt (B-057).
+  return label && label.length > EQUIP_LABEL_MAX ? `${label.slice(0, EQUIP_LABEL_MAX - 1)}…` : label;
+}
+
+function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {
   if (loc && ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
   const g = loc ? gearFor(loc, ex) : undefined;
   if (!g) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
   return ex.equipmentCount > 1 ? `${ex.equipmentCount} × ${gearName(g)}` : gearName(g);
+}
+
+/** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
+function extraLabel(loc: Location, load: Load | undefined): string | undefined {
+  const kind = extraOf(load);
+  const g = kind ? extraGear(loc, kind, load?.via) : undefined;
+  if (!g) return undefined;
+  const bands = g.load.kind === 'bands' && load?.kg !== undefined ? bandsFor(g, load.kg) : undefined;
+  if (!bands) return gearName(g);
+  const counts = new Map<Band, number>();
+  for (const b of bands) counts.set(b, (counts.get(b) ?? 0) + 1);
+  return [...counts].map(([b, n]) => (n > 1 ? `${n} × ${bandName(b)}` : bandName(b))).join(' + ');
 }
 
 export const LIB = {
@@ -727,14 +749,11 @@ const GEAR_PRESENT = 'vorhanden';
 
 export const GEAR = {
   present: GEAR_PRESENT,
-  portable: 'Tragbar',
-  portableHint: 'zu Übung, Modul oder ganzem Workout dazunehmen',
   noWeights: 'noch keine Gewichte',
   noGear: 'noch kein Equipment',
   platesShort: 'Scheiben',
   noPlates: 'keine Scheiben',
   ownPlates: 'eigene Scheiben',
-  bodyweight: 'Körpergewicht',
   builtin: 'eingebaut',
   own: 'eigenes',
   kind: 'Gewichtsart',
@@ -795,16 +814,6 @@ export const GEAR = {
     down: 'Nimmt das schwerste vorhandene Gewicht, das nicht über dem Ziel liegt: lieber etwas leichter.',
     up: 'Nimmt das leichteste vorhandene Gewicht, das nicht unter dem Ziel liegt: lieber etwas schwerer.',
   },
-  withBody: 'Körpergewicht einrechnen',
-  withBodyOff: 'aus: nur das Gewicht des Geräts zählt',
-  withBodyOn: 'Gesamtlast = Anteil × Körpergewicht ± Gerät',
-  share: 'Anteil',
-  direction: 'Richtung',
-  adds: 'addiert',
-  assists: 'unterstützt',
-  preview: (body: string) => `Bei ${body} Körpergewicht`,
-  span: (from: string, to: string) => (from === to ? from : `${from} bis ${to}`),
-  previewNoBody: 'Für die Vorschau Körpergewicht im Profil eintragen.',
   name: 'Name',
   remove: 'Vom Ort entfernen',
   removeAsk: (name: string) => `„${name}“ von diesem Ort entfernen? Eingetragene Gewichte und Bedingungen mit diesem Equipment fallen weg.`,
@@ -917,6 +926,12 @@ export const ED = {
   measure: 'Messart',
   load: 'Arbeitsgewicht',
   loadNone: 'ohne',
+  extra: 'Zusatz',
+  extraNone: 'Ohne',
+  extraAdded: '+ Gewicht',
+  extraAssist: 'Hilfe',
+  extraKg: (kind: 'added' | 'assist') => (kind === 'added' ? 'Zusatzgewicht' : 'Hilfe'),
+  extraMissing: 'Am Ort nicht vorhanden: der Wert bleibt, wie er ist.',
   kg: 'Gewicht',
   sides: 'Seiten',
   rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,

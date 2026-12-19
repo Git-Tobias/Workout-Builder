@@ -1,7 +1,7 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
 import { canFit, fitsOf, hasEntries, newSet, ownFit, withFits, withSet } from '../core/equipment/catalog';
-import { loadsOf, range, totalLoad } from '../core/equipment/loads';
+import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
@@ -36,7 +36,6 @@ const loc = $derived(equipment.location(locId));
 const gear = $derived(loc?.gear.find((g) => g.id === gearId));
 const loads = $derived(loc && gear ? loadsOf(gear, loc) : []);
 const span = $derived(range(loads));
-const body = $derived(equipment.bodyweight);
 const isOwn = $derived(!!gear && !gear.builtin);
 
 let sheet = $state<'kind' | 'base' | 'remove' | 'icon' | 'name' | 'fits' | undefined>();
@@ -113,12 +112,6 @@ async function setCombine(on: boolean) {
 
 const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loadFor(kind, gear.type) });
 
-function setBody(on: boolean) {
-  if (!gear) return;
-  const { bodyweight: _, ...rest } = gear;
-  put(on ? { ...rest, bodyweight: { share: 100, direction: 'adds' } } : rest);
-}
-
 const readKg = (t: string) => {
   const v = parseDecimal(t);
   return v !== undefined && v <= 500 ? { ok: true as const } : { ok: false as const, error: W.invalid };
@@ -132,15 +125,6 @@ function toggleFit(e: Equipment) {
   const now = fitsOf(gear);
   put(withFits(gear, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
 }
-
-/** Vorschau der Gesamtlast mit Körpergewicht: leichteste bis schwerste Last (ohne Gewichte nur der Körperanteil). */
-const preview = $derived.by(() => {
-  if (!gear?.bodyweight || !body) return undefined;
-  const bw = gear.bodyweight;
-  const ends = span ? [span.min, span.max] : [0];
-  const totals = ends.map((x) => totalLoad(x, body.kg, bw)).sort((a, b) => a - b);
-  return GEAR.span(kg(totals[0] ?? 0), kg(totals.at(-1) ?? 0));
-});
 </script>
 
 <main class="page">
@@ -181,10 +165,13 @@ const preview = $derived.by(() => {
           <span class="name"><b>{GEAR.base}</b><small>{GEAR.baseHint}</small></span>
           <b>{kg(l.base)}</b>
         </button>
-        <div class="field">
-          <span class="name"><b>{GEAR.source}</b></span>
-          <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
-        </div>
+        <!-- Ohne Satz am Ort gibt es nur „eigene“: dann keine Wahl, die Liste steht gleich darunter. -->
+        {#if loc.sets.length}
+          <div class="field">
+            <span class="name"><b>{GEAR.source}</b></span>
+            <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
+          </div>
+        {/if}
       </section>
       <!-- Ohne Satz am Ort gelten eigene Scheiben sofort, auch ohne Liste (B-048). -->
       {#if l.own || !loc.sets.length}
@@ -213,15 +200,10 @@ const preview = $derived.by(() => {
         {#if l.kind === 'plates'}<p class="muted">{GEAR.stepPlates}</p>{/if}
       </section>
     {/if}
-    {#if gear.bodyweight}
-      <p class="preview">
-        {#if preview && body}<b>{GEAR.preview(kg(body.kg))}</b><br />{preview}{:else}{GEAR.previewNoBody}{/if}
-      </p>
-    {/if}
 
-    <section class="card">
-      <h3>{GEAR.calc}</h3>
-      {#if l.kind !== 'none'}
+    {#if l.kind !== 'none'}
+      <section class="card">
+        <h3>{GEAR.calc}</h3>
         <div class="line">
           <b>{GEAR.rounding}</b>
           <Segmented
@@ -235,30 +217,8 @@ const preview = $derived.by(() => {
           />
         </div>
         <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
-      {/if}
-      {#if l.kind === 'stack'}
-        <Switch label={GEAR.portable} hint={GEAR.portableHint} checked={gear.portable} onchange={(portable) => put({ ...gear, portable })} />
-      {/if}
-      <Switch label={GEAR.withBody} hint={gear.bodyweight ? GEAR.withBodyOn : GEAR.withBodyOff} checked={!!gear.bodyweight} onchange={setBody} />
-      {#if gear.bodyweight}
-        {@const bw = gear.bodyweight}
-        <Stepper label={GEAR.share} unit="%" value={bw.share} step={5} min={5} max={100} onchange={(share) => put({ ...gear, bodyweight: { ...bw, share } })} />
-        {#if l.kind !== 'none'}
-          <div class="line">
-            <b>{GEAR.direction}</b>
-            <Segmented
-              label={GEAR.direction}
-              options={[
-                { value: 'adds', label: GEAR.adds },
-                { value: 'assists', label: GEAR.assists },
-              ]}
-              value={bw.direction}
-              onchange={(direction) => put({ ...gear, bodyweight: { ...bw, direction } })}
-            />
-          </div>
-        {/if}
-      {/if}
-    </section>
+      </section>
+    {/if}
     {#if canFit(gear) || isOwn}
       <section class="card list">
         {#if canFit(gear)}<LinkRow title={EQ.fits} value={fitsLabel(gear)} onclick={() => (sheet = 'fits')} />{/if}
@@ -474,15 +434,6 @@ const preview = $derived.by(() => {
     margin: 0;
     font-size: 16px;
     font-weight: 750;
-  }
-  .preview {
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: var(--acc-soft);
-    color: var(--acc-ink);
-    font-size: 14px;
-    line-height: 1.4;
   }
   .note {
     margin: 0;

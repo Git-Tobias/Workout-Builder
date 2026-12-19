@@ -135,3 +135,18 @@ describe('Startbestand der Workout-Bibliothek (E-118)', () => {
     expect(by('Mary')?.modules[0]?.entries[1]).toMatchObject({ name: 'Pistol', sides: 'alternating', dose: { mode: 'fixed', value: 5 } });
   });
 });
+
+describe('Zusatz im Text (E-156, B-058)', () => {
+  it('Zusatz-Equipment bleibt beim Text hin und zurück erhalten', () => {
+    const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ +10kg Weight Vest\n- 5 Pull-up w/ -25kg Band\n- 5 Pull-up w/ +5kg', opts);
+    const loads = r.modules[0]?.entries.map((e) => e.load);
+    expect(loads).toEqual([
+      { kind: 'added', kg: 10, via: 'vest' },
+      { kind: 'assist', kg: 25, via: 'band' },
+      { kind: 'added', kg: 5 },
+    ]);
+    const again = parseWorkoutText(workoutToText({ id: 'w', name: 'Test', modules: r.modules }), opts);
+    expect(again.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
+    expect(r.modules[0]?.entries[0]?.name).toBe('Pull-up');
+  });
+});

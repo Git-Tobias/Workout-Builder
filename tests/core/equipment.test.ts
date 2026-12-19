@@ -17,7 +17,7 @@ import {
   withoutSet,
   withSet,
 } from '../../src/core/equipment/catalog';
-import { loadsOf, mergeWeights, range, roundAt, roundTo, totalLoad, weightRange } from '../../src/core/equipment/loads';
+import { loadsOf, mergeWeights, range, roundAt, roundTo, weightRange } from '../../src/core/equipment/loads';
 import {
   BUILTIN,
   defaultSet,
@@ -89,7 +89,8 @@ describe('Ausstattung: mögliche Lasten', () => {
     expect(loadsOf(pin, home()).slice(0, 3)).toEqual([2, 3.25, 4.5]);
     const vest = newGear('v', 'vest');
     expect(vest.load).toEqual({ kind: 'stack', base: 5, own: [] });
-    expect(vest.portable).toBe(true);
+    // „tragbar“ gibt es nicht mehr (E-156).
+    expect('portable' in vest).toBe(false);
     expect(
       loadsOf(
         {
@@ -174,11 +175,6 @@ describe('Ausstattung: runden', () => {
     expect(roundAt(loc, need('kettlebell'), 2, 30)).toBe(24);
     expect(roundAt({ ...loc, gear: [{ ...kb(), rounding: 'up' }] }, need('kettlebell'), 1, 22)).toBe(24);
     expect(roundAt(loc, need('barbell'), 1, 60)).toBeUndefined();
-  });
-  it('Gesamtlast mit Körpergewicht addiert oder unterstützt', () => {
-    expect(totalLoad(15, 80, { share: 100, direction: 'adds' })).toBe(95);
-    expect(totalLoad(15, 80, { share: 64, direction: 'adds' })).toBe(66.2);
-    expect(totalLoad(20, 80, { share: 100, direction: 'assists' })).toBe(60);
   });
 });
 

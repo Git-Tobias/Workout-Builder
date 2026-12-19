@@ -1,11 +1,12 @@
 <script lang="ts">
+import { type ExtraType, extraGear, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
 import type { Exercise } from '../../core/library/exercise';
 import { rangeForReps } from '../../core/rules/ranges';
 import type { Entry, Measure, Module, WorkRange } from '../../core/timer/model';
-import { entryLoad, typicalReps } from '../../core/workout/edit';
-import { ED, entryDoseLabel, kg, MEASURE_LABEL, num, SIDE_FLOW_LABEL } from '../../i18n/de';
+import { entryLoad, extraOf, typicalReps } from '../../core/workout/edit';
+import { ED, entryDoseLabel, equipLabelAt, gearName, kg, kgLabel, MEASURE_LABEL, num, SIDE_FLOW_LABEL } from '../../i18n/de';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
@@ -54,9 +55,47 @@ function setMode(k: Mode) {
 
 const measures = $derived(ex && ex.measures.length > 1 ? ex.measures.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : []);
 
-/** Gewichte am Ort für das Gerät der Übung; ohne Ort in 2,5-kg-Schritten. */
+/** Gewichte am Ort für das Gerät der Übung bzw. den Zusatz (E-156); ohne Ort in 2,5-kg-Schritten. */
 const gear = $derived(location && ex ? gearFor(location, ex) : undefined);
-const loads = $derived(location && gear ? loadsOf(gear, location, ex?.equipmentCount ?? 1) : []);
+const extra = $derived(extraOf(e.load));
+const loads = $derived(
+  location && extra ? extraLoads(location, extra, e.load?.via) : location && gear ? loadsOf(gear, location, ex?.equipmentCount ?? 1) : [],
+);
+
+// Zusatz bei Körpergewichtsübungen (E-156): am Ort je passendem Equipment ein Chip, ohne Ort „+ Gewicht“ und „Hilfe“.
+const extraChips = $derived(
+  location
+    ? extrasAt(location).map((g) => ({ id: g.type as ExtraType, label: gearName(g) }))
+    : [
+        { id: 'vest' as ExtraType, label: ED.extraAdded },
+        { id: 'band' as ExtraType, label: ED.extraAssist },
+      ],
+);
+/** Gewählter Chip: am Ort das Equipment, das der Zusatz wirklich nutzt; ohne Ort nur die Wirkung. */
+const extraChosen = $derived.by(() => {
+  if (!extra) return undefined;
+  if (!location) return extra === 'added' ? 'vest' : 'band';
+  return extraGear(location, extra, e.load?.via)?.type as ExtraType | undefined;
+});
+const extraMissing = $derived(!!location && !!extra && !extraChosen);
+
+/** Neue Beschriftung samt Zusatz, damit Zeile, Bereitlegen und Timer dasselbe zeigen. */
+function withLabel(next: Entry): Entry {
+  if (!ex) return next;
+  const { equipment: _, ...rest } = next;
+  const label = equipLabelAt(ex, location, next.load);
+  return label ? { ...rest, equipment: label } : rest;
+}
+
+function setExtra(t: ExtraType | 'none') {
+  const { load: _, ...rest } = e;
+  if (t === 'none') {
+    onchange(withLabel(rest));
+    return;
+  }
+  const kgNow = e.load?.kind === extraKind(t) ? e.load.kg : undefined;
+  onchange(withLabel({ ...rest, load: extraLoad(location, t, kgNow) }));
+}
 
 function stepKg(by: -1 | 1) {
   const cur = e.load?.kg ?? 0;
@@ -64,7 +103,8 @@ function stepKg(by: -1 | 1) {
   if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
   else next = Math.max(0, cur + by * 2.5) || undefined;
   if (next === undefined) return;
-  onchange({ ...e, load: { ...e.load, kg: next } });
+  const changed = { ...e, load: { ...e.load, kg: next } };
+  onchange(extra ? withLabel(changed) : changed);
 }
 
 function setRange(r: WorkRange | 'none') {
@@ -145,6 +185,29 @@ const mismatch = $derived.by(() => {
           {ED.takeRange(mismatch.fits, mismatch.load.kg === undefined ? undefined : kg(mismatch.load.kg))}
         </button>
       </div>
+    {/if}
+  {/if}
+
+  {#if ex && !ex.withWeights}
+    <div class="group" role="group" aria-label={ED.extra}>
+      <span class="label">{ED.extra}</span>
+      <div class="chips">
+        <button class="chip" aria-pressed={!extra} onclick={() => setExtra('none')}>{ED.extraNone}</button>
+        {#each extraChips as c (c.id)}
+          <button class="chip" aria-pressed={extraChosen === c.id} onclick={() => setExtra(c.id)}>{c.label}</button>
+        {/each}
+      </div>
+    </div>
+    {#if extra && e.load}
+      <div class="line" role="group" aria-label={ED.extraKg(extra)}>
+        <span class="label">{ED.extraKg(extra)}</span>
+        <span class="ctl">
+          <button class="pm" aria-label="{ED.extraKg(extra)} weniger" onclick={() => stepKg(-1)}>−</button>
+          <output>{kgLabel(e.load) ?? '–'}</output>
+          <button class="pm" aria-label="{ED.extraKg(extra)} mehr" onclick={() => stepKg(1)}>+</button>
+        </span>
+      </div>
+      {#if extraMissing}<p class="hint">{ED.extraMissing}</p>{/if}
     {/if}
   {/if}
 
@@ -236,6 +299,11 @@ const mismatch = $derived.by(() => {
     content: "";
     position: absolute;
     inset: -8px;
+  }
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
   }
   .warn {
     display: flex;

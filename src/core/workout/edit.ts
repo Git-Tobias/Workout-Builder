@@ -1,4 +1,5 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
+import { roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
 import type { Equipment, Exercise } from '../library/exercise';
@@ -85,8 +86,11 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
   return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
 }
 
-/** Geräte-Beschriftung eines Eintrags an einem Ort (i18n liefert sie); undefined = ohne Gerät. */
-export type EquipLabel = (ex: Exercise, loc: Location | undefined) => string | undefined;
+/** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
+export type EquipLabel = (ex: Exercise, loc: Location | undefined, load?: Load) => string | undefined;
+
+/** Zusatz bei Körpergewichtsübungen (E-156): „added“ oder „assist“, sonst undefined. */
+export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || load?.kind === 'assist' ? load.kind : undefined);
 
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
@@ -99,12 +103,18 @@ export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exerci
     entries: m.entries.map((e) => {
       const ex = lib.get(e.exerciseId ?? '');
       if (!ex) return e;
-      const { equipment: _, ...rest } = e;
-      const name = label(ex, loc);
-      const out: Entry = name ? { ...rest, equipment: name } : rest;
+      const { equipment: _, load: __, ...rest } = e;
       const kg = e.load?.kg;
-      const r = loc && kg !== undefined ? roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg) : undefined;
-      return r === undefined || r === kg ? out : { ...out, load: { ...e.load, kg: r } };
+      const extra = extraOf(e.load);
+      const r =
+        loc && kg !== undefined
+          ? extra
+            ? roundExtra(loc, extra, e.load?.via, kg)
+            : roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg)
+          : undefined;
+      const load = e.load && r !== undefined && r !== kg ? { ...e.load, kg: r } : e.load;
+      const name = label(ex, loc, load);
+      return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
     }),
   }));
   const out: { -readonly [K in keyof W]: W[K] } = { ...w, modules };

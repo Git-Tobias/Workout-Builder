@@ -264,3 +264,77 @@ test('Gewichte hinzufügen: scheitert das Speichern, steht der Fehler im Blatt, 
   await expect(add.getByText('Hinzugefügt: 12 kg')).toHaveCount(0);
   await expect(add.getByRole('textbox')).toHaveValue('12');
 });
+
+test('Gewichte hinzufügen: während des Speicherns gesperrt, neue Eingabe bleibt stehen (B-054)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
+  // Speichern hängt: die Anfrage meldet sich nie zurück.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => ({}) as IDBRequest;
+  });
+  await add.getByRole('textbox').fill('12');
+  await add.getByRole('button', { name: 'Hinzufügen' }).click();
+  await expect(add.getByRole('button', { name: 'Hinzufügen' })).toBeDisabled();
+  await add.getByRole('textbox').fill('16');
+  await expect(add.getByRole('textbox')).toHaveValue('16');
+});
+
+test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort gerundet und benannt (E-156)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Pull-up Bar', 'Dip Belt', 'Resistance Band']);
+  // Scheiben 5 und 10 kg je zweimal; ein Band, das 25 kg zählt (Farbe Gelb vorgewählt).
+  await page.getByRole('button', { name: 'Scheiben-Satz anlegen' }).click();
+  await page.getByRole('dialog', { name: 'Scheiben-Satz anlegen' }).getByRole('button', { name: 'Anlegen' }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  const plates = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
+  await plates.getByRole('radio', { name: 'Von–bis' }).click();
+  await plates.getByRole('textbox', { name: 'Von kg' }).fill('5');
+  await plates.getByRole('textbox', { name: 'Bis kg' }).fill('10');
+  await plates.getByRole('textbox', { name: 'Schritt kg' }).fill('5');
+  await plates.getByRole('button', { name: 'Hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: /^Resistance Band/ }).click();
+  await page.getByRole('button', { name: 'Band', exact: true }).click();
+  const band = page.getByRole('dialog', { name: 'Band hinzufügen' });
+  await band.getByRole('textbox', { name: /Zählt als/ }).fill('25');
+  await band.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('group', { name: 'Gelb' })).toContainText('zählt als 25 kg');
+  // „Körpergewicht einrechnen“ und „Tragbar“ gibt es nicht mehr.
+  await expect(page.getByText('Körpergewicht einrechnen')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fertig' }).click();
+
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Zusatz-Test');
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für dieses Workout' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  await page.getByRole('button', { name: 'Übung', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Übung hinzufügen' })
+    .getByRole('button', { name: /^Pull-up/ })
+    .first()
+    .click();
+  await page
+    .getByRole('button', { name: /Pull-up/ })
+    .first()
+    .click();
+  const entry = page.getByRole('dialog', { name: 'Pull-up' });
+  await entry.getByRole('button', { name: 'Dip Belt' }).click();
+  // Dip Belt: 1 kg Eigengewicht, dann je eine Scheibe dazu.
+  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('+1 kg');
+  await entry.getByRole('button', { name: 'Zusatzgewicht mehr' }).click();
+  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('+6 kg');
+  await entry.getByRole('button', { name: 'Resistance Band' }).click();
+  await expect(entry.getByRole('group', { name: 'Hilfe' })).toContainText('−25 kg');
+  await entry.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('Zusatz-Test', { exact: true }).click();
+  await expect(page.getByText('Pull-up Bar + Gelb')).toBeVisible();
+});

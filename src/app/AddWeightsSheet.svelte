@@ -25,6 +25,8 @@ let to = $state('');
 let step = $state('');
 let error = $state('');
 let added = $state('');
+/** Während des Speicherns ist „Hinzufügen“ gesperrt, sonst rechnet der nächste Tipp mit altem Stand (B-054). */
+let busy = $state(false);
 let field = $state<HTMLInputElement>();
 
 const one = (t: string) => {
@@ -37,6 +39,7 @@ const list = $derived.by(() => {
 });
 
 async function add(weights: number[]): Promise<boolean> {
+  busy = true;
   try {
     await onadd(weights, count);
     return true;
@@ -44,6 +47,8 @@ async function add(weights: number[]): Promise<boolean> {
     added = '';
     error = `${EX.saveError} ${String(e)}`;
     return false;
+  } finally {
+    busy = false;
   }
 }
 
@@ -53,9 +58,11 @@ async function addSingle() {
     error = GEAR.addInvalid;
     return;
   }
+  const sent = single;
   if (!(await add([v]))) return;
   added = GEAR.addAdded(kg(v));
-  single = '';
+  // Schon das nächste eingetippt? Dann bleibt es stehen (B-054).
+  if (single === sent) single = '';
   field?.focus();
 }
 
@@ -95,7 +102,7 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
         value={single}
         aria-invalid={!!error}
         oninput={edit((v) => (single = v))}
-        onkeydown={(e) => e.key === 'Enter' && addSingle()}
+        onkeydown={(e) => e.key === 'Enter' && !busy && addSingle()}
       />
     </label>
   {:else}
@@ -111,10 +118,10 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
   <div class="pair">
     {#if mode === 'single'}
       <button class="pill outline" onclick={onclose}>{GEAR.done}</button>
-      <button class="pill solid" onclick={addSingle}>{GEAR.addButton}</button>
+      <button class="pill solid" disabled={busy} onclick={addSingle}>{GEAR.addButton}</button>
     {:else}
       <button class="pill outline" onclick={onclose}>{W.cancel}</button>
-      <button class="pill solid" onclick={addRange}>{GEAR.addButton}</button>
+      <button class="pill solid" disabled={busy} onclick={addRange}>{GEAR.addButton}</button>
     {/if}
   </div>
 </Sheet>
