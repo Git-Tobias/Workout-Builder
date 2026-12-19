@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   builtinDef,
   builtinId,
+  fitsOf,
   type GearDef,
   hasEntries,
   migrateLocations,
@@ -10,6 +11,7 @@ import {
   PlaceSchema,
   resolvePlace,
   withBuiltins,
+  withFits,
   withSelection,
 } from '../../src/core/equipment/catalog';
 import { loadsOf, mergeWeights, parseWeights, range, roundAt, roundTo, totalLoad } from '../../src/core/equipment/loads';
@@ -335,5 +337,47 @@ describe('Ort-Chip: machbar an einem Ort (E-151)', () => {
     const ex = (equipment?: Equipment) => ({ ...START_EXERCISES[0], equipment }) as never;
     expect(matches(ex('barbell'), { ...NO_FILTER, place: loc })).toBe(false);
     expect(matches(ex(undefined), { ...NO_FILTER, place: loc })).toBe(true);
+  });
+});
+
+describe('Equipment erfüllt mehrere Arten (E-152)', () => {
+  const rig = (): Gear => ({ ...newGear('rig', 'custom', 'Rig'), also: ['pullupBar', 'rings'] });
+  const loc = (gear: Gear[], rules: string[][] = []): Location => ({ ...newLocation('h', 'Home Gym'), gear, rules });
+
+  it('eine weitere Art reicht für Übung, Filter und Machbarkeit', () => {
+    expect(hasGear(loc([rig()]), 'rings')).toBe(true);
+    expect(hasGear(loc([rig()]), 'box')).toBe(false);
+    expect(feasibleAt(['pullupBar', 'rings'], loc([rig()]))).toBe(true);
+    expect(gearFor(loc([rig()]), 'pullupBar')?.id).toBe('rig');
+  });
+
+  it('zuerst das Equipment mit genau dieser Art, sonst das erste der Liste', () => {
+    const med: Gear = { ...newGear('med', 'medBall'), also: ['wallBall'] };
+    const wall = newGear('wall', 'wallBall');
+    expect(gearFor(loc([med, wall]), 'wallBall')?.id).toBe('wall');
+    expect(gearFor(loc([med]), 'wallBall')?.id).toBe('med');
+  });
+
+  it('Bedingung: ein einzelnes Equipment, das alle betroffenen Arten erfüllt, verletzt sie nicht', () => {
+    const row = newGear('row', 'rower');
+    expect(feasibleAt(['pullupBar', 'rings'], loc([rig(), row], [['rig', 'row']]))).toBe(true);
+    expect(feasibleAt(['pullupBar', 'rower'], loc([rig(), row], [['rig', 'row']]))).toBe(false);
+  });
+
+  it('Katalog: Arten wählen, eingebaute Art bleibt, Auflösung trägt sie zum Ort', () => {
+    const med = builtinDef('medBall');
+    expect(fitsOf(med)).toEqual(['medBall']);
+    const both = withFits(med, ['wallBall']);
+    expect(fitsOf(both)).toEqual(['medBall', 'wallBall']);
+    expect(withFits(both, []).also).toBeUndefined();
+    const own = newDef('d1', 'Rig', 'generic', 'custom', 'none');
+    expect(fitsOf(own)).toEqual([]);
+    const r = withFits(own, ['rings', 'pullupBar']);
+    expect(fitsOf(r).sort()).toEqual(['pullupBar', 'rings']);
+    expect(withFits(r, [])).toMatchObject({ type: 'custom' });
+    expect(withFits(r, []).also).toBeUndefined();
+    const place: Place = { id: 'p', name: 'P', gear: [{ gear: 'd1', count: 1, load: { kind: 'none' } }], rules: [], v: 2 };
+    const at = resolvePlace(place, new Map([['d1', r]]));
+    expect(hasGear(at, 'rings')).toBe(true);
   });
 });

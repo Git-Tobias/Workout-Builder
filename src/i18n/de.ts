@@ -579,6 +579,7 @@ export const EQ = {
   fits: 'Passt zu Übungen mit',
   fitsNone: 'keiner',
   fitsSub: (x: string) => `passt zu: ${x}`,
+  fitsLocked: (x: string) => `${x} gehört zum eingebauten Equipment und bleibt gewählt.`,
   kind: 'Gewichtsart',
   withWeightsSwitch: 'Mit Gewichten',
   withWeightsOff: 'wird am Ort nur ausgewählt',

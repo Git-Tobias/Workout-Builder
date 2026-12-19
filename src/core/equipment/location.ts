@@ -65,6 +65,8 @@ export type Direction = (typeof DIRECTIONS)[number];
 export const GearSchema = z.object({
   id: z.string().check(z.minLength(1)),
   type: z.enum(GEAR_TYPES),
+  /** Weitere Arten, die es erfüllt (E-152), z. B. Rig → Klimmzugstange und Ringe. */
+  also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
   /** Eingebautes Equipment aus dem Katalog (E-151): Name und Symbol kommen von dort. */
   builtin: z.optional(z.enum(BUILTIN)),
   /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei „eigenes Gerät“ Pflicht. */
@@ -150,29 +152,36 @@ export function newGear(id: string, type: GearType, name?: string): Gear {
   };
 }
 
-/** Das Gerät, das eine Übung am Ort nutzt: das erste der passenden Art (Doku 14 „Übung ↔ Gerät“). */
+/** Erfüllt das Equipment diese Art, als eigene oder weitere (E-152)? */
+export const fits = (g: Pick<Gear, 'type' | 'also'>, need: Equipment): boolean => g.type === need || !!g.also?.includes(need);
+
+/** Das Gerät, das eine Übung am Ort nutzt: zuerst eines mit genau dieser Art, sonst das erste passende (E-152). */
 export function gearFor(loc: Location, equipment: Equipment): Gear | undefined {
-  return loc.gear.find((g) => g.type === equipment);
+  return loc.gear.find((g) => g.type === equipment) ?? loc.gear.find((g) => fits(g, equipment));
 }
 
 export const hasWeights = (g: Gear): boolean => g.load.kind !== 'none';
 
 /** Hat der Ort Equipment dieser Art? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
-export const hasGear = (loc: Location, need: Equipment | undefined): boolean => !need || loc.gear.some((g) => g.type === need);
+export const hasGear = (loc: Location, need: Equipment | undefined): boolean => !need || loc.gear.some((g) => fits(g, need));
 
 /**
- * Machbar an einem Ort (E-151): Jede Art hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“ wird
- * verletzt. Verletzt ist sie, wenn zwei oder mehr gebrauchte Arten am Ort nur von Equipment dieser Bedingung erfüllt
- * werden. Gilt fürs ganze Workout, auch über Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
+ * Machbar an einem Ort (E-151, E-152): Jede Art hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
+ * wird verletzt. Gebunden an eine Bedingung sind die Arten, die am Ort nur Equipment dieser Bedingung erfüllt; verletzt
+ * ist sie, wenn kein einzelnes ihrer Equipments alle gebundenen Arten erfüllt. Gilt fürs ganze Workout, auch über
+ * Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
  */
 export function feasibleAt(needs: Iterable<Equipment>, loc: Location): boolean {
   const providers: string[][] = [];
   for (const need of new Set(needs)) {
-    const ids = loc.gear.filter((g) => g.type === need).map((g) => g.id);
+    const ids = loc.gear.filter((g) => fits(g, need)).map((g) => g.id);
     if (!ids.length) return false;
     providers.push(ids);
   }
-  return (loc.rules ?? []).every((rule) => providers.filter((ids) => ids.every((id) => rule.includes(id))).length < 2);
+  return (loc.rules ?? []).every((rule) => {
+    const bound = providers.filter((ids) => ids.every((id) => rule.includes(id)));
+    return rule.some((id) => bound.every((ids) => ids.includes(id)));
+  });
 }
 
 /** Neuester Eintrag zählt (Doku 14). */
