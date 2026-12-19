@@ -25,6 +25,7 @@ import type { Need } from '../core/workout/balance';
 import { extraOf, type FormatKind } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import type { Usage } from '../core/workout/history';
+import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -263,7 +264,9 @@ export function exerciseEquipLabel(e: Exercise): string {
 export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
   const base = baseLabelAt(ex, loc);
   const extra = loc ? extraLabel(loc, load) : undefined;
-  return extra ? (base ? `${base} + ${extra}` : extra) : base;
+  const label = extra ? (base ? `${base} + ${extra}` : extra) : base;
+  // Viele lange Bandnamen: kürzen, damit das Workout speicherbar bleibt (B-057).
+  return label && label.length > EQUIP_LABEL_MAX ? `${label.slice(0, EQUIP_LABEL_MAX - 1)}…` : label;
 }
 
 function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {

@@ -3,6 +3,9 @@ import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import type { Workout } from '../timer/model';
 
+/** Längste Gerätebeschriftung eines Eintrags (B-057). */
+export const EQUIP_LABEL_MAX = 240;
+
 const id = z.string().check(z.minLength(1), z.maxLength(64));
 const sec = z.number().check(z.int(), z.gte(0), z.lte(24 * 3600));
 const rounds = z.number().check(z.int(), z.gte(1), z.lte(200));
@@ -29,7 +32,8 @@ const EntrySchema = z.object({
   measure,
   dose: DoseSchema,
   load: z.exactOptional(LoadSchema),
-  equipment: z.exactOptional(z.string().check(z.maxLength(60))),
+  /** Gerät samt Zusatz, z. B. „Pull-up Bar + Rot + Gelb“ (E-156); länger kürzt die Beschriftung (B-057). */
+  equipment: z.exactOptional(z.string().check(z.maxLength(EQUIP_LABEL_MAX))),
   sides: z.exactOptional(z.enum(['sequential', 'alternating', 'perRound'])),
   side: z.exactOptional(z.enum(['L', 'R'])),
   prepSec: z.exactOptional(sec),
