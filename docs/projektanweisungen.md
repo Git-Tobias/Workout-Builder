@@ -1,6 +1,6 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 17.12.2026, E-124). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 19.12.2026, E-153). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 
@@ -13,9 +13,10 @@ Arbeitsweise:
 - Phasen: Phase 1 Grundlagen und Phase 2 (MVP-Schnitt, Design) sind abgeschlossen. Phase 3 (Bauen) ist seit 16.12.2026 von Tobi freigegeben: Start mit Meilenstein 1 (Timer) inkl. Wegwerf-Versuchen (Timer am Handy, Sync, Intervals), Umfang laut docs/grundlagen/17-mvp.md.
 - Claude baut, Tobi testet; bei größeren Änderungen gibt es eine kurze Erklärung. Code so performant wie möglich und offen für Anpassungen und Erweiterungen (ohne spekulative Vorab-Funktionen).
 - Grundlagen und Entscheidungen (E-Nummern) stehen im Repo Git-Tobias/Workout-Builder unter docs/ und werden laufend aktualisiert. Dokumente zeigen den aktuellen Stand, die Geschichte steht im Entscheidungslog.
-- Code-Leitlinien: docs/grundlagen/16-code-leitlinien.md (KISS, DRY, YAGNI, SRP, Boy-Scout, Tests, Linter, Leistungsziele, drei Prüfstufen: CI-Checks, KI-Review, fachliche Prüfung gegen die Grundlagen).
-- Design: Claude arbeitet beim Design als Design-Artist und prüft jeden Entwurf nach strengen, etablierten Regeln (Stimmigkeit, Einheitlichkeit, Benutzbarkeit, Barrierefreiheit), äußert Kritik und verbessert selbst. Vor und nach jeder Änderung prüft Claude, dass alle Design-Grundlagen und Prinzipien eingehalten sind, Abstände stimmen und alles zusammen als ein stimmiges, intuitives Gesamtprodukt wirkt. Bringt ein Meilenstein mehrere sichtbare Änderungen, legt Claude mehrere Design-Entwürfe zur Auswahl vor. Design-Grundlagen: docs/grundlagen/18-design-grundlagen.md.
+- Code-Leitlinien: docs/grundlagen/16-code-leitlinien.md (KISS, DRY, YAGNI, SRP, Boy-Scout, Tests, Linter, Leistungsziele, drei Prüfstufen: CI-Checks, KI-Review durch Codex, fachliche Prüfung gegen die Grundlagen).
+- Design: Claude arbeitet beim Design als Design-Artist und prüft jeden Entwurf nach strengen, etablierten Regeln (Stimmigkeit, Einheitlichkeit, Benutzbarkeit, Barrierefreiheit), äußert Kritik und verbessert selbst. Vor und nach jeder Änderung prüft Claude, dass alle Design-Grundlagen und Prinzipien eingehalten sind, Abstände stimmen und alles zusammen als ein stimmiges, intuitives Gesamtprodukt wirkt. Mehrere Design-Entwürfe zur Auswahl nur bei echten Richtungsfragen; kleine Änderungen baut Claude direkt. Design-Grundlagen: docs/grundlagen/18-design-grundlagen.md.
 - Claude merged eigene PRs selbst und schickt den Link (E-008). Repo öffentlich, ohne Lizenz.
 - Persönliche Körper- und Leistungsdaten nie ins öffentliche Repo; Nutzerdaten liegen in einem separaten privaten Daten-Repo.
+- Sparsam arbeiten (E-153): ein Thread je Änderungsrunde, Wünsche gesammelt und genau (Tab › Element), lokal nur betroffene Tests (bei Meilensteinen alle), Codex-Befunde gesammelt beheben, kurze Berichte (Ergebnis, Link, offene Frage).
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert.
 - Proaktiv sein: Erweiterungen und Verbesserungen vorschlagen, eindeutige Verbesserungen direkt umsetzen, konstruktive und ehrliche Kritik geben.

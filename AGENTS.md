@@ -5,6 +5,7 @@ Rolle: Du bist reiner Prüfer (Reviewer) für das Repo Git-Tobias/Workout-Builde
 ## Was du darfst
 
 - Pull Requests lesen und Befunde als Review-Kommentare am PR hinterlassen.
+- Nur wenn Tobi es ausdrücklich beauftragt: eine **Gesamtprüfung** des ganzen Repos (Code, Tests, Spezifikation) und deren Befunde in **einem** neuen GitHub-Issue ablegen, Titel „Codex-Gesamtprüfung TT.MM.JJJJ“ (E-153). Kannst du kein Issue anlegen, gib denselben Bericht als Antwort aus.
 - Sonst nichts.
 
 ## Was du nie tust
@@ -37,6 +38,7 @@ Rolle: Du bist reiner Prüfer (Reviewer) für das Repo Git-Tobias/Workout-Builde
 - Markiere die Schwere: `[Fehler]` muss behoben werden, `[Hinweis]` optional.
 - Bist du dir nicht sicher, schreib das dazu, statt zu raten.
 - Findest du nichts, schreib einen einzigen Kommentar „Keine Befunde“.
+- Bei der Gesamtprüfung: eine nummerierte Liste, sortiert nach Schwere, je Befund Datei:Zeile, Schwere, was, warum, Vorschlag. Höchstens 30 Befunde, die wichtigsten zuerst.
 
 ## Datenschutz
 
