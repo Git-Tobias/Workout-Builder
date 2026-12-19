@@ -3,6 +3,7 @@ import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra'
 import type { Exercise } from '../core/library/exercise';
 import { RANGES, type Range } from '../core/rules/ranges';
 import type { Load } from '../core/timer/model';
+import { bodyKg, totalOf } from '../core/workout/body';
 import { BWT, EX, GEAR_LABEL, kg, kgLabel, RANGE_LABEL, rangeReps, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -10,7 +11,8 @@ import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
 
-// Steckbrief einer Körpergewichtsübung (E-157): passender Zusatz, Körperanteil und Arbeitsgewichte als BW ± Zusatz.
+// Steckbrief einer Körpergewichtsübung (E-157, E-158): passender Zusatz, Körperanteil und Arbeitsgewichte als Gesamtlast,
+// darunter der Zusatz mit dem heutigen Körpergewicht.
 interface Props {
   exercise: Exercise;
 }
@@ -51,8 +53,8 @@ function setPct(v: number) {
 
 /** Zusatz als Last, damit Steckbrief, Editor und Timer dieselbe Schreibweise zeigen („BW + 20 kg“). */
 const asLoad = (v: number): Load => (v === 0 ? { kind: 'bodyweight' } : { kind: v > 0 ? 'added' : 'assist', kg: Math.abs(v) });
-/** Gesamtlast grau daneben: Körpergewicht × Anteil ± Zusatz; ohne Körpergewicht im Profil nichts. */
-const total = (v: number) => (bodyweight === undefined ? undefined : Math.round((bodyweight * pct) / 10 + v * 10) / 10);
+/** Zusatz von heute zu einer Gesamtlast (E-158): Gesamtlast − Körpergewicht × Anteil. */
+const extraToday = (total: number, bw: number) => Math.round((total - bodyKg(e, bw)) * 10) / 10;
 
 type Mode = 'bw' | 'added' | 'assist';
 let editing = $state<{ range: Range; mode: Mode; kg: number } | undefined>();
@@ -61,21 +63,30 @@ const modes = $derived.by(() => {
   const ok = (m: Mode) => m === 'bw' || m === now || extras.some((t) => extraKind(t) === m);
   return (['bw', 'added', 'assist'] as const).filter(ok).map((m) => ({ value: m, label: BWT.modes[m] }));
 });
+const signed = (ed: { mode: Mode; kg: number }) => (ed.mode === 'bw' ? 0 : ed.mode === 'added' ? ed.kg : -ed.kg);
+/** Vorschau im Blatt: Gesamtlast aus heutigem Körpergewicht und gewähltem Zusatz. */
+const preview = $derived(editing ? totalOf(e, signed(editing), bodyweight) : undefined);
 
-function open(r: Range) {
-  const v = e.bwWeights?.[r];
-  editing = { range: r, mode: !v ? 'bw' : v > 0 ? 'added' : 'assist', kg: v ? Math.abs(v) : 10 };
+function open(r: Range, bw: number) {
+  const t = e.bwTotals?.[r];
+  const v = t === undefined ? 0 : extraToday(t, bw);
+  editing = { range: r, mode: v === 0 ? 'bw' : v > 0 ? 'added' : 'assist', kg: v ? Math.abs(v) : 10 };
 }
 
 async function apply(remove: boolean) {
   if (!editing) return;
-  const { range, mode, kg: amount } = editing;
+  const { range } = editing;
+  const total = preview;
+  if (!remove && total === undefined) {
+    error = BWT.invalid;
+    return;
+  }
   const ok = await store((x) => {
-    const weights = { ...x.bwWeights };
-    if (remove) delete weights[range];
-    else weights[range] = mode === 'bw' ? 0 : mode === 'added' ? amount : -amount;
-    const { bwWeights: _, ...rest } = x;
-    return Object.keys(weights).length ? { ...rest, bwWeights: weights } : rest;
+    const totals = { ...x.bwTotals };
+    if (remove || total === undefined) delete totals[range];
+    else totals[range] = total;
+    const { bwTotals: _, ...rest } = x;
+    return Object.keys(totals).length ? { ...rest, bwTotals: totals } : rest;
   });
   if (ok) editing = undefined;
 }
@@ -97,13 +108,16 @@ async function apply(remove: boolean) {
       <span>{BWT.columns}</span>
     </div>
     {#each RANGES as r (r)}
-      {@const v = e.bwWeights?.[r]}
-      {@const label = v === undefined ? W.empty : kgLabel(asLoad(v))}
-      {@const sum = v === undefined ? undefined : total(v)}
-      <button class="row" onclick={() => open(r)} aria-label="{RANGE_LABEL[r]} {label}{sum === undefined ? '' : `, ${kg(sum)}`}">
+      {@const t = e.bwTotals?.[r]}
+      {@const today = t !== undefined && bodyweight !== undefined ? kgLabel(asLoad(extraToday(t, bodyweight))) : undefined}
+      <button
+        class="row"
+        disabled={bodyweight === undefined}
+        onclick={() => bodyweight !== undefined && open(r, bodyweight)}
+        aria-label="{RANGE_LABEL[r]} {t === undefined ? W.empty : kg(t)}{today ? `, ${today}` : ''}"
+      >
         <span class="name"><b>{RANGE_LABEL[r]}</b><small>{rangeReps(r)}</small></span>
-        <span class="kg">{label}</span>
-        <span class="sum">{sum === undefined ? '' : kg(sum)}</span>
+        <span class="kg">{t === undefined ? W.empty : kg(t)}{#if today}<small>{today}</small>{/if}</span>
       </button>
     {/each}
     {#if bodyweight === undefined}<p class="hint">{BWT.noBodyweight}</p>{/if}
@@ -118,9 +132,10 @@ async function apply(remove: boolean) {
     {#if ed.mode !== 'bw'}
       <Stepper label={BWT.kg} unit={BWT.kgUnit} value={ed.kg} step={2.5} min={2.5} max={200} onchange={(v) => (editing = { ...ed, kg: v })} />
     {/if}
+    <p class="preview">{preview === undefined ? BWT.invalid : BWT.preview(kg(preview))}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
-      {#if e.bwWeights?.[ed.range] !== undefined}
+      {#if e.bwTotals?.[ed.range] !== undefined}
         <button class="pill outline danger" onclick={() => apply(true)}>{BWT.remove}</button>
       {/if}
       <button class="pill solid" onclick={() => apply(false)}>{W.apply}</button>
@@ -167,7 +182,7 @@ async function apply(remove: boolean) {
   }
   .row {
     display: grid;
-    grid-template-columns: 1fr auto 72px;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 12px;
     min-height: 56px;
@@ -189,14 +204,19 @@ async function apply(remove: boolean) {
     font-weight: 500;
   }
   .kg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-size: 16px;
     font-weight: 750;
-    text-align: right;
   }
-  .sum {
-    text-align: right;
+  .row:disabled {
+    opacity: 1;
+    color: inherit;
+  }
+  .preview {
+    margin: 0;
     font-size: 14px;
-    font-weight: 600;
     color: var(--ink2);
   }
   .actions {

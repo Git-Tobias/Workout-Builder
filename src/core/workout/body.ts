@@ -1,0 +1,61 @@
+// Körpergewichtsübungen (E-157, E-158): Gesamtlast = Körpergewicht × Körperanteil ± Zusatz. Gespeichert wird die
+// Gesamtlast; der Zusatz folgt dem aktuellen Körpergewicht und wird am Ort über passendes Zusatz-Equipment gerundet.
+import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
+import type { Location } from '../equipment/location';
+import type { Exercise } from '../library/exercise';
+import type { Load, Workout } from '../timer/model';
+
+const round1 = (x: number) => Math.round(x * 10) / 10;
+
+/** Körpergewicht, das die Übung bewegt (Körperanteil, E-157). */
+export const bodyKg = (ex: Exercise, bw: number): number => round1((bw * (ex.bodyPct ?? 100)) / 100);
+
+/** Zusatz mit Vorzeichen: + Gewicht dazu, − Hilfe, 0 = nur BW. */
+export const signedExtra = (load: Load): number => (load.kind === 'added' ? (load.kg ?? 0) : load.kind === 'assist' ? -(load.kg ?? 0) : 0);
+
+/** Gesamtlast aus Körpergewicht und Zusatz; undefined ohne Körpergewicht oder wenn nichts Sinnvolles übrig bleibt. */
+export function totalOf(ex: Exercise, extra: number, bw: number | undefined): number | undefined {
+  if (bw === undefined) return undefined;
+  const t = round1(bodyKg(ex, bw) + extra);
+  return t > 0 && t <= 500 ? t : undefined;
+}
+
+/**
+ * Last aus der Gesamtlast (E-158): Zusatz = Gesamtlast − Körpergewicht × Anteil, als Gewicht dazu oder Hilfe, am Ort
+ * über passendes Zusatz-Equipment gerundet (`via` zuerst). Ohne passenden Zusatz dieser Wirkung nur BW (B-059).
+ */
+export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Location | undefined, via?: ExtraType): Load {
+  const diff = round1(total - bodyKg(ex, bw));
+  const kind = diff > 0 ? 'added' : 'assist';
+  const allowed = ex.extras ?? [];
+  if (diff === 0 || !allowed.some((t) => extraKind(t) === kind)) return { kind: 'bodyweight', total };
+  const g = loc ? extraGear(loc, kind, via, allowed) : undefined;
+  const target = Math.abs(diff);
+  const r = loc && g ? roundExtra(loc, kind, g.type as ExtraType, target, allowed) : undefined;
+  const keep = g ? (g.type as ExtraType) : via && extraKind(via) === kind ? via : undefined;
+  return { kind, kg: r && r > 0 ? r : target, ...(keep ? { via: keep } : {}), total };
+}
+
+/** Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. */
+export function withTotal(ex: Exercise, load: Load, bw: number | undefined): Load {
+  const { total: _, ...rest } = load;
+  const body = load.kind === 'added' || load.kind === 'assist' || load.kind === 'bodyweight';
+  const total = !ex.withWeights && body ? totalOf(ex, signedExtra(load), bw) : undefined;
+  return total === undefined ? rest : { ...rest, total };
+}
+
+/**
+ * Gesamtlast in Körpergewichts-Einträgen nachtragen, die noch keine haben (B-062, Übernahme alter Workouts und Pläne);
+ * ohne Körpergewicht bleibt alles, wie es ist.
+ */
+export function withTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, bw: number | undefined): W {
+  if (bw === undefined) return w;
+  const modules = w.modules.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => {
+      const ex = lib.get(e.exerciseId ?? '');
+      return ex && e.load && e.load.total === undefined ? { ...e, load: withTotal(ex, e.load, bw) } : e;
+    }),
+  }));
+  return { ...w, modules };
+}

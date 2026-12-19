@@ -361,6 +361,14 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('BW + 12,5 kg');
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('92,5 kg');
+  // E-158: Gespeichert ist die Gesamtlast; 5 kg weniger Körpergewicht = 5 kg mehr Zusatz.
+  await page.goto('./#/profil');
+  await page.getByRole('button', { name: /Körpergewicht/ }).click();
+  await page.getByRole('dialog', { name: 'Körpergewicht' }).getByRole('textbox').fill('75');
+  await page.getByRole('dialog', { name: 'Körpergewicht' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.goto('./#/bibliothek/uebung/pull-up');
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('92,5 kg');
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('BW + 17,5 kg');
   // „Je Ort“ bietet nur, was als Klimmzugstange nutzbar ist, nie den Dip Belt.
   await page.getByRole('button', { name: /^Home Gym/ }).click();
   const pick = page.getByRole('dialog', { name: /Home Gym/ });

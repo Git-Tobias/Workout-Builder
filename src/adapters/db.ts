@@ -1,11 +1,12 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
 import Dexie, { type EntityTable } from 'dexie';
 import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
-import { type Bodyweight, BodyweightSchema, type Location, LocationSchema } from '../core/equipment/location';
+import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
+import { withTotals } from '../core/workout/body';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -103,6 +104,39 @@ export class WorkoutDb extends Dexie {
             if (!s || e.extras !== undefined) return;
             e.extras = s.extras;
             if (s.bodyPct !== undefined) e.bodyPct ??= s.bodyPct;
+          });
+      });
+    // E-158: BW-Arbeitsgewichte werden Gesamtlasten; der bisherige Zusatz zählt mit dem neuesten Körpergewicht.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        const bw = latestBodyweight(await tx.table('bodyweights').toArray())?.kg;
+        await tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { bwWeights?: Record<string, number>; bwTotals?: Record<string, number>; bodyPct?: number }) => {
+            if (!e.bwWeights) return;
+            const totals: Record<string, number> = {};
+            for (const [range, extra] of Object.entries(e.bwWeights)) {
+              const t = bw === undefined ? 0 : Math.round(((bw * (e.bodyPct ?? 100)) / 100 + extra) * 10) / 10;
+              if (t > 0 && t <= 500) totals[range] = t;
+            }
+            delete e.bwWeights;
+            if (Object.keys(totals).length) e.bwTotals = totals;
+          });
+        // Einträge in Workouts und Plänen merken sich ab jetzt die Gesamtlast (B-062); der Verlauf bleibt unverändert.
+        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
+        await tx
+          .table('workouts')
+          .toCollection()
+          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
+            ref.value = withTotals(w, lib, bw);
+          });
+        await tx
+          .table('plans')
+          .toCollection()
+          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+            ref.value = { ...p, workout: withTotals(p.workout, lib, bw) };
           });
       });
   }
