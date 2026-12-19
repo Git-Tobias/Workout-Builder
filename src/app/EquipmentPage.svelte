@@ -31,6 +31,11 @@ let sheet = $state<'icon' | 'name' | 'fits' | 'remove' | undefined>();
 let pendingKind = $state<GearDef['kind'] | undefined>();
 let error = $state('');
 const back = () => router.back({ tab: 'profil', view: 'equipment' });
+const close = () => {
+  sheet = undefined;
+  pendingKind = undefined;
+  error = '';
+};
 
 async function run(f: () => Promise<void>) {
   error = '';
@@ -42,6 +47,9 @@ async function run(f: () => Promise<void>) {
 }
 
 const put = (next: GearDef) => run(() => equipment.saveDef(next));
+
+/** Ist ein Blatt offen, steht `error` im Blatt, sonst auf der Seite (P-19, B-044). */
+const inSheet = $derived(!!sheet || !!pendingKind);
 
 /** Wechsel der Gewichtsart verwirft eingetragene Gewichte: dann erst nachfragen. */
 function askKind(kind: GearDef['kind']) {
@@ -148,13 +156,13 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
     {:else}
       <p class="card note">{EQ.nowhereHint}</p>
     {/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if error && !inSheet}<p class="error" role="alert">{error}</p>{/if}
     {#if isOwn}<button class="remove" onclick={() => (sheet = 'remove')}>{EQ.remove}</button>{/if}
   {/if}
 </main>
 
 {#if def && sheet === 'icon'}
-  <Sheet title={EQ.icon} onclose={() => (sheet = undefined)}>
+  <Sheet title={EQ.icon} onclose={close}>
     <IconGrid
       value={def.icon}
       onchange={(icon) => run(async () => {
@@ -162,6 +170,7 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
         sheet = undefined;
       })}
     />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
   </Sheet>
 {:else if def && sheet === 'name'}
   <InputSheet
@@ -173,10 +182,10 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
       await equipment.saveDef({ ...def, name: t.trim() });
       sheet = undefined;
     }}
-    onclose={() => (sheet = undefined)}
+    onclose={close}
   />
 {:else if def && sheet === 'fits'}
-  <Sheet title={EQ.fits} onclose={() => (sheet = undefined)}>
+  <Sheet title={EQ.fits} onclose={close}>
     <div class="choices">
       {#each FITS as f (f.value)}
         <button
@@ -189,19 +198,21 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
         >
       {/each}
     </div>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
   </Sheet>
 {:else if def && sheet === 'remove'}
   <ConfirmSheet
     title={EQ.remove}
     text={EQ.removeAsk(gearName(def))}
     confirmLabel={EQ.remove}
+    {error}
     onconfirm={() => run(async () => {
       await equipment.removeDef(def.id);
       sheet = undefined;
       // Nicht „zurück“: Der Weg kann über das gelöschte Equipment am Ort führen (P-13, B-040).
       router.replace({ tab: 'profil', view: 'equipment' });
     })}
-    onclose={() => (sheet = undefined)}
+    onclose={close}
   />
 {:else if def && pendingKind}
   {@const kind = pendingKind}
@@ -209,11 +220,12 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
     title={EQ.kindChange}
     text={EQ.kindAsk(at.filter((p) => hasEntries(p.entry, def)).map((p) => p.place.name).join(', '))}
     confirmLabel={EQ.kindChange}
+    {error}
     onconfirm={() => run(async () => {
       await equipment.setKind(def, kind);
       pendingKind = undefined;
     })}
-    onclose={() => (pendingKind = undefined)}
+    onclose={close}
   />
 {/if}
 

@@ -177,7 +177,13 @@ function saveRule(remove = false) {
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <button class="pill outline" onclick={() => (sheet = 'copy')}>{PLACES.copy}</button>
-    <button class="remove" onclick={() => (sheet = 'remove')}>{PLACES.remove}</button>
+    <button
+      class="remove"
+      onclick={() => {
+        sheetError = '';
+        sheet = 'remove';
+      }}>{PLACES.remove}</button
+    >
   {/if}
 </main>
 
@@ -240,7 +246,8 @@ function saveRule(remove = false) {
     title={PLACES.remove}
     text={PLACES.removeAsk(place.name)}
     confirmLabel={PLACES.remove}
-    onconfirm={() => run(async () => {
+    error={sheetError}
+    onconfirm={() => runSheet(async () => {
       await equipment.remove(id);
       sheet = undefined;
       back();

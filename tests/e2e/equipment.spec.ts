@@ -149,3 +149,19 @@ test('Ort-Chip zeigt nur, was am Ort machbar ist (E-151)', async ({ page }) => {
   await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(page.getByRole('button', { name: /^Ort/ })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('Equipment-Seite: Scheitert das Speichern im Blatt, steht der Fehler im Blatt (P-19, B-044)', async ({ page }) => {
+  await page.goto('./#/profil/equipment');
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await expect(page.getByRole('heading', { name: 'Kettlebell', level: 1 })).toBeVisible();
+  // Jedes weitere Schreiben in die Datenbank scheitert.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new Error('kaputt');
+    };
+  });
+  await page.getByRole('button', { name: /^Symbol/ }).click();
+  const icon = page.getByRole('dialog', { name: 'Symbol' });
+  await icon.getByRole('radio').nth(2).click();
+  await expect(icon.getByRole('alert')).toContainText('kaputt');
+});
