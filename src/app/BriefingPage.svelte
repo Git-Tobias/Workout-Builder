@@ -2,7 +2,20 @@
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { atPlace, linkExercises, missingAt, problems } from '../core/workout/edit';
-import { BR, boardDose, ED, EQUIPMENT_LABEL, EX, FAMILY_LABEL, formatLabel, kgLabel, minutes, placeSummary, WL } from '../i18n/de';
+import {
+  BR,
+  boardDose,
+  ED,
+  EQUIPMENT_LABEL,
+  EX,
+  equipLabelAt,
+  FAMILY_LABEL,
+  formatLabel,
+  kgLabel,
+  minutes,
+  placeSummary,
+  WL,
+} from '../i18n/de';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -34,7 +47,7 @@ let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
 // Beispiele kennen ihre Übungen nur beim Namen: erst verknüpfen, dann rechnen Dauer, Muster und die Lasten am Ort
 // mit dem Steckbrief (B-047).
-const w = $derived(base && atPlace(linkExercises(base, library.exercises), lib, loc));
+const w = $derived(base && atPlace(linkExercises(base, library.exercises), lib, loc, equipLabelAt));
 let placing = $state(false);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },

@@ -1,6 +1,16 @@
 import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
-import { type Builtin, type Gear, type GearType, type LoadKind, type Location, setFor, type WeightCount } from '../core/equipment/location';
+import {
+  type Builtin,
+  type Gear,
+  type GearType,
+  gearFor,
+  type LoadKind,
+  type Location,
+  NO_GEAR,
+  setFor,
+  type WeightCount,
+} from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import type { Equipment, Exercise, Pattern, PatternFamily } from '../core/library/exercise';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
@@ -243,6 +253,14 @@ export function exerciseEquipLabel(e: Exercise): string {
   if (!e.equipment) return LIB.bodyweight;
   const name = EQUIPMENT_LABEL[e.equipment];
   return e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name;
+}
+
+/** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
+export function equipLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {
+  if (loc && ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
+  const g = loc ? gearFor(loc, ex) : undefined;
+  if (!g) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
+  return ex.equipmentCount > 1 ? `${ex.equipmentCount} × ${gearName(g)}` : gearName(g);
 }
 
 export const LIB = {

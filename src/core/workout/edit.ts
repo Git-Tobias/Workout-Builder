@@ -85,19 +85,26 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
   return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
 }
 
+/** Geräte-Beschriftung eines Eintrags an einem Ort (i18n liefert sie); undefined = ohne Gerät. */
+export type EquipLabel = (ex: Exercise, loc: Location | undefined) => string | undefined;
+
 /**
- * Workout an einem Ort (E-154): setzt den Ort und rundet jede eingetragene Last auf das, was das Equipment der Übung dort
- * hergibt. Ohne Ort oder ohne passendes Equipment bleibt die Last, wie sie ist; nichts wird gesperrt.
+ * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
+ * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
+ * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt.
  */
-export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): W {
+export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined, label: EquipLabel): W {
   const modules = w.modules.map((m) => ({
     ...m,
     entries: m.entries.map((e) => {
       const ex = lib.get(e.exerciseId ?? '');
+      if (!ex) return e;
+      const { equipment: _, ...rest } = e;
+      const name = label(ex, loc);
+      const out: Entry = name ? { ...rest, equipment: name } : rest;
       const kg = e.load?.kg;
-      if (!loc || !ex || kg === undefined) return e;
-      const r = roundAt(loc, ex, ex.equipmentCount, kg);
-      return r === undefined || r === kg ? e : { ...e, load: { ...e.load, kg: r } };
+      const r = loc && kg !== undefined ? roundAt(loc, ex, ex.equipmentCount, kg) : undefined;
+      return r === undefined || r === kg ? out : { ...out, load: { ...e.load, kg: r } };
     }),
   }));
   const out: { -readonly [K in keyof W]: W[K] } = { ...w, modules };

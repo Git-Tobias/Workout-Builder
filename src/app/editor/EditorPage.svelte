@@ -28,7 +28,7 @@ import {
   EQUIPMENT_LABEL,
   EX,
   entryDoseLabel,
-  exerciseEquipLabel,
+  equipLabelAt,
   FAMILY_LABEL,
   FORMAT_KIND_LABEL,
   formatLabel,
@@ -96,7 +96,7 @@ const placeChoices = $derived([
 let placing = $state(false);
 /** Ort des Workouts wählen (E-154): Lasten runden auf die Gewichte dort, gespeichert im Workout. */
 function choosePlace(id: string) {
-  if (doc) change(atPlace(doc, byId, equipment.location(id || undefined)));
+  if (doc) change(atPlace(doc, byId, equipment.location(id || undefined), equipLabelAt));
   placing = false;
 }
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
@@ -202,7 +202,7 @@ function placeExercise(ex: Exercise, slot?: Slot) {
   const mid = at.moduleId;
   const m = w.modules.find((x) => x.id === mid);
   if (!m) return;
-  change(insertEntry(w, entryFrom(ex, newId(), m, place, ex.equipment ? exerciseEquipLabel(ex) : undefined), at));
+  change(insertEntry(w, entryFrom(ex, newId(), m, place, equipLabelAt(ex, place)), at));
   active = mid;
 }
 
