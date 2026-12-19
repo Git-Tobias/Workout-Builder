@@ -1,5 +1,5 @@
 <script lang="ts">
-import { autoGear, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
+import { autoGear, fits, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import {
@@ -15,6 +15,7 @@ import {
   SIDE_FLOW_LABEL,
   TEMPO_UNIT,
 } from '../i18n/de';
+import BodyweightCard from './BodyweightCard.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
@@ -52,11 +53,13 @@ let picking = $state<Location | undefined>();
 let pickError = $state('');
 const pickChoices = $derived.by(() => {
   const loc = picking;
-  if (!loc || !e?.equipment) return [];
-  const auto = autoGear(loc, e.equipment);
+  const need = e?.equipment;
+  if (!loc || !need) return [];
+  const auto = autoGear(loc, need);
   return [
     { id: '', name: GEAR.autoTitle, sub: auto ? GEAR.autoPick(gearName(auto)) : GEAR.autoNone, warn: !auto },
-    ...loc.gear.map((g) => ({ id: g.id, name: gearName(g), sub: placeGearSummary(g, loc) })),
+    // Nur, was als Art der Übung nutzbar ist, nie Zusatz-Equipment (E-157).
+    ...loc.gear.filter((g) => fits(g, need)).map((g) => ({ id: g.id, name: gearName(g), sub: placeGearSummary(g, loc) })),
     { id: NO_GEAR, name: GEAR.none, sub: GEAR.noneHint },
   ];
 });
@@ -125,7 +128,7 @@ async function toggleMine() {
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
 
-    {#if e.withWeights}<WeightsCard exercise={e} />{/if}
+    {#if e.withWeights}<WeightsCard exercise={e} />{:else}<BodyweightCard exercise={e} />{/if}
 
     {#if e.equipment}
       <section class="card">
@@ -174,7 +177,7 @@ async function toggleMine() {
   <ChoiceSheet
     title={GEAR.pickTitle(picking.name)}
     choices={pickChoices}
-    value={e.gearAt?.[picking.id] ?? ''}
+    value={pickChoices.find((c) => c.id === e.gearAt?.[picking?.id ?? ''])?.id ?? ''}
     onchoose={pickGear}
     onclose={() => (picking = undefined)}
     hint={GEAR.pickHint(e.name)}

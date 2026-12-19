@@ -39,7 +39,8 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
 3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
 4. **Arbeitsgewichte** (nur wenn „Mit Arbeitsgewichten“ an), siehe unten.
-5. **Je Ort** (nur mit Gerät und wenn es Orte gibt, E-154): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“ (Hinweis-Ton, keine Sperre). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, **Keins** (ohne Gerät, z. B. Push-up statt Dip-Gürtel); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
+   **Zusatz und Körpergewicht** (nur wenn „Mit Arbeitsgewichten“ aus, E-157), siehe unten.
+5. **Je Ort** (nur mit Gerät und wenn es Orte gibt, E-154): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“ (Hinweis-Ton, keine Sperre). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, das als Art der Übung nutzbar ist (eigene Art oder „Nutzbar als“, E-157; nie Zusatz-Equipment wie Dip Belt), **Keins** (ohne Gerät); eine frühere Wahl, die nicht mehr passt, gilt nicht (Automatik); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
 6. Hinweis (Cue), wenn eingetragen.
 7. **Details:** Messarten (Standard zuerst), Gerät mit Anzahl, Mit Arbeitsgewichten ja/nein, Seiten-Ablauf, Tempo in der Standard-Messart (nicht bei Sekunden), weitere Namen.
 
@@ -51,6 +52,16 @@ Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur List
 - Antippen → Blatt mit Gewicht (Zahl > 0 bis 500, Komma erlaubt; leer = entfernen) und Tempo-Zähler (Schritt 0,5). Nur ein vom Standard abweichendes Tempo wird gemerkt.
 - **1RM-Zeile:** Gewicht und Datum; Antippen → Blatt. Das Datum ändert sich nur, wenn sich der Wert ändert. Das 1RM ändert die Arbeitsgewichte nie (E-077).
 - **Startwerte:** Gibt es ein 1RM, aber noch keine Arbeitsgewichte, erscheint einmal der Vorschlag aus der Nuzzo-Tabelle (auf 2,5 kg abgerundet) mit „Übernehmen“.
+- Fehler beim Speichern stehen in der Karte.
+
+### Zusatz und Körpergewicht (E-157)
+
+Nur bei Übungen ohne Arbeitsgewichte (Pull-up, Dip, Push-up, Run …).
+
+- **Zusatz:** Chips Dip Belt · Weight Vest · Backpack · Resistance Band, mehrere wählbar, Antippen speichert. Gewählt heißt: passt zu dieser Übung. Nur diese bietet der Editor als Zusatz an (wenn am Ort vorhanden). Nichts gewählt: kein Zusatz im Editor. Startübungen bringen Vorschläge mit: Pull-ups, Muscle-ups, Dips: Dip Belt, Weight Vest, Band; Push-ups, Burpee, Squats, Lunges, Step-up, Pistol, Bear Crawl: Weight Vest; Run, Shuttle Run: Weight Vest, Backpack.
+- Erst mit mindestens einem Zusatz darunter:
+  - **Körperanteil** in % (Zähler, Schritt 5, 5–100): so viel des Körpergewichts bewegt die Übung. Standard 100 %, Push-ups 65 %.
+  - **Arbeitsgewichte** wie bei Übungen mit Gewicht: vier Zeilen Heavy · Moderate · Light · Volume mit „BW + 20 kg“, „BW“, „BW − 25 kg“ oder „–“; rechts grau die Gesamtlast (Körpergewicht aus dem Profil × Körperanteil ± Zusatz, z. B. „100 kg“), ohne Körpergewicht im Profil ohne Gesamtlast. Antippen → Blatt: Wahl **Nur BW** · **+ Gewicht** (nur mit Dip Belt, Weste oder Rucksack gewählt) · **Hilfe** (nur mit Band gewählt), darunter Zähler kg (Schritt 2,5, 2,5–200), **Übernehmen**, **Entfernen** (Zeile wieder „–“). Keine negative Zahl tippen (auf der Ziffern-Tastatur fehlt das Minus).
 - Fehler beim Speichern stehen in der Karte.
 
 ## Übung bearbeiten / neu (`…/bearbeiten`, Vollbild ohne Leiste)
@@ -84,15 +95,16 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 **Blatt Modul:** Rolle (Chips), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden, Cap, Dauer, Intervall, Arbeit/Pause, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, „Modul entfernen“, Fertig.
 
-**Blatt Eintrag:** Messart, Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Arbeitsgewichten) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Übungen ohne Arbeitsgewichte, E-156, siehe unten), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
+**Blatt Eintrag:** Messart, Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Arbeitsgewichten) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Übungen ohne Arbeitsgewichte mit passendem Zusatz, E-156, E-157, siehe unten), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
 
-**Zusatz** (E-156, Tobi per Karte „Zusatz im Editor wählbar“): Körpergewichtsübungen (Pull-up, Dip, Push-up, Lunge, Run …) bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, ohne Einstellung am Equipment oder im Steckbrief.
-- Zeile **„Zusatz“** mit Chips: **„Ohne“** (Standard) und, wenn das Workout einen Ort hat, je passendem Equipment dort ein Chip mit seinem Namen: Dip Belt, Weight Vest, Backpack (mit Gewichten) = **Zusatzgewicht**, Bänder = **Hilfe**. Ohne Ort: „+ Gewicht“ und „Hilfe“.
-- Gewählt: darunter **Gewicht ±** wie beim Arbeitsgewicht, mit Vorzeichen („+10 kg“, Hilfe „−25 kg“). Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg; Wechsel zu anderem Equipment derselben Wirkung rundet den bisherigen Wert auf dessen Lasten (B-055).
-- Gerät und Last folgen dem Eintrag: in der Zeile, in Bilanz/Bereitlegen („Pull-up Bar + Dip Belt · +10 kg“, bei Bändern deren Namen: „Pull-up Bar + Rot · −25 kg“) und im Timer.
+**Zusatz** (E-156, E-157): Körpergewichtsübungen bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, aber nur, was im Steckbrief unter „Zusatz“ zur Übung passt. Ohne gewählten Zusatz zeigt das Blatt nichts davon.
+- **Arbeitsgewicht-Bereich** Heavy · Moderate · Light · Volume · Ohne wie bei Gewichten: der Bereich nimmt das BW-Arbeitsgewicht aus dem Steckbrief (Zusatz, Hilfe oder nur BW; „–“ = nur BW) und rundet am Ort auf das Equipment. Neue Einträge bekommen den Bereich aus den Wdh automatisch, sobald die Übung ein BW-Arbeitsgewicht hat; der Hinweis bei Wdh ↔ Bereich-Widerspruch gilt auch hier.
+- Zeile **„Zusatz“** mit Chips: **„Ohne“** und, wenn das Workout einen Ort hat, je passendem Zusatz-Equipment dort (laut Steckbrief) ein Chip mit seinem Namen: Dip Belt, Weight Vest, Backpack = **Zusatzgewicht**, Bänder = **Hilfe**. Ohne Ort: „+ Gewicht“ und „Hilfe“, soweit passend. Der Bereich bleibt beim Wechsel stehen; „Ohne“ mit Bereich = nur BW.
+- Gewählt: darunter **Gewicht ±**. Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg; Wechsel zu anderem Equipment derselben Wirkung rundet den bisherigen Wert auf dessen Lasten (B-055).
+- **Beschriftung der Last** überall (Zeile, Bilanz, Bereitlegen, Timer, Danach): „BW + 10 kg“, „BW − 25 kg“, mit Bereich ohne Zusatz „BW“. Gerät dazu: „Pull-up Bar + Dip Belt“, bei Bändern deren Namen („Pull-up Bar + Rot“).
 - Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 
-**Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
+**Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
 

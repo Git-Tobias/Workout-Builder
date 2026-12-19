@@ -36,5 +36,7 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
 test('Übungen ohne Arbeitsgewichte zeigen keine Gewichtskarte (E-125)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/push-up');
   await expect(page.getByRole('heading', { name: 'Push-up', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Arbeitsgewichte' })).toHaveCount(0);
+  // Statt Gewichtskarte: Zusatz und BW-Arbeitsgewichte (E-157), ohne 1RM.
+  await expect(page.getByRole('heading', { name: 'Zusatz' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^1RM/ })).toHaveCount(0);
 });

@@ -49,7 +49,7 @@ Beispiel durchgehend: **KB Swing**.
 | **Standard-Equipment** und **wählbares Equipment je Ort** | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
 | Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC; Anzeige „2 × 16 kg“ (E-127) | ja |
 | Lastart | externe Last (sonst: Körpergewicht · KG + Zusatz · unterstützt) | Ziel-RPE, Tonnage | ja |
-| Anteil Körpergewicht [E-099] | kommt vom Gerät (z. B. Körpergewicht 100 %), je Übung überschreibbar (Push-up ca. 64 % [Quelle prüfen]) | Gesamtlast, e1RM und Ziel-RPE bei Übungen mit Körpergewicht, Tonnage | – |
+| Anteil Körpergewicht [E-157] | **Körperanteil** in % je Übung im Steckbrief (Standard 100 %, Push-up 65 %), nur zum Rechnen | Gesamtlast, e1RM und Ziel-RPE bei Übungen mit Körpergewicht, Tonnage | – |
 | **Standard-Rundung** (wie Liftosaur: Standard 2,5 kg bzw. 5 lb, je Übung änderbar) und Richtung (abrunden / nächstes) | bei KB unwichtig, da feste Gewichte | Last runden | – |
 | Rx-Last (Männer/Frauen) | 24 / 16 kg | Vorschlag ohne Referenzwert, Benchmarks | – |
 
@@ -59,9 +59,9 @@ Beispiel durchgehend: **KB Swing**.
 
 **Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite), vorbelegt mit dem Standard-Seitenablauf der Übung.
 
-**Arbeitsgewichte ja/nein [E-125]:** Jede Übung hat den Schalter **„Mit Arbeitsgewichten“**. Aus = Körpergewicht bzw. ein festes Gerät ohne Gewichtswahl (Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). An = vier Arbeitsgewichte (E-071). Wählt man bei einer Körpergewichts-Übung eine Weste, einen Rucksack oder einen Dip-Gürtel, schaltet sich der Schalter mit ein (Lastart „KG + Zusatz“); ein Band schaltet „unterstützt“ ein. So gilt für jede Übung dieselbe Logik in Steckbrief, Editor, Timer und Auswertung.
+**Arbeitsgewichte ja/nein [E-125]:** Jede Übung hat den Schalter **„Mit Arbeitsgewichten“**. Aus = Körpergewicht bzw. ein festes Gerät ohne Gewichtswahl (Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). An = vier Arbeitsgewichte (E-071). Bei Körpergewichtsübungen legt der Steckbrief fest, welcher **Zusatz** passt (Dip Belt, Weste, Rucksack = „KG + Zusatz“, Band = „unterstützt“), und hat dann vier **BW-Arbeitsgewichte** als Zusatz zum Körpergewicht („BW + 20 kg“ … „BW − 25 kg“) mit grauer Gesamtlast [E-157]. So gilt für jede Übung dieselbe Bereichslogik in Steckbrief, Editor, Timer und Auswertung.
 
-**Last im Timer [E-124]:** Bereich (Heavy · Moderate · Light · Volume) und kg, einheitlich für alle Übungen: externe Last „24 kg“, Zusatzlast „+10 kg“, Unterstützung „−10 kg“. Reines Körpergewicht zeigt nichts, auch wenn ein Gerät gewählt ist, das nichts hinzufügt. Das **Gerät** steht klein unter dem Namen, außer es steckt schon im Namen (KB Swing, DB Snatch); das erkennt die App am Kürzel, im Steckbrief ist es je Übung umschaltbar („Gerät im Timer zeigen: automatisch · immer · nie“).
+**Last im Timer [E-124]:** Bereich (Heavy · Moderate · Light · Volume) und kg, einheitlich für alle Übungen: externe Last „24 kg“, Zusatzlast „BW + 10 kg“, Unterstützung „BW − 10 kg“, Körpergewicht mit Bereich „BW“ [E-157]; ohne Bereich zeigt reines Körpergewicht nichts. Das **Gerät** steht klein unter dem Namen, außer es steckt schon im Namen (KB Swing, DB Snatch); das erkennt die App am Kürzel, im Steckbrief ist es je Übung umschaltbar („Gerät im Timer zeigen: automatisch · immer · nie“).
 
 **Reihenfolge beim Runden [Annahme]:** Hat das gewählte Gerät feste Gewichte (KB, DB, Wall Ball), gewinnt das Geräte-Setup (nächstes vorhandenes Gewicht). Nur bei frei ladbaren Geräten (Langhantel mit Scheiben) gilt die Standard-Rundung der Übung, begrenzt durch die vorhandenen Scheiben.
 

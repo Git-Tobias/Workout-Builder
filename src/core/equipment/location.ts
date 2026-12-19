@@ -189,19 +189,25 @@ export function autoGear(loc: Location, equipment: Equipment): Gear | undefined 
   return loc.gear.find((g) => g.type === equipment) ?? loc.gear.find((g) => fits(g, equipment));
 }
 
+/** Eigene Wahl im Steckbrief, solange sie als Art der Übung nutzbar ist (E-157); eine unpassende gilt nicht. */
+function chosenGear(loc: Location, ex: Need): Gear | undefined {
+  const choice = ex.gearAt?.[loc.id];
+  const need = ex.equipment;
+  return choice ? loc.gear.find((g) => g.id === choice && (!need || fits(g, need))) : undefined;
+}
+
 /** Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154). */
 export function gearFor(loc: Location, ex: Need): Gear | undefined {
-  const choice = ex.gearAt?.[loc.id];
-  if (choice === NO_GEAR) return undefined;
-  const chosen = choice ? loc.gear.find((g) => g.id === choice) : undefined;
-  return chosen ?? (ex.equipment ? autoGear(loc, ex.equipment) : undefined);
+  if (ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
+  return chosenGear(loc, ex) ?? (ex.equipment ? autoGear(loc, ex.equipment) : undefined);
 }
 
 /** Equipment, das diese Übung am Ort nutzen kann; undefined = braucht keins (ohne Art oder „keins“ gewählt). */
 function providers(loc: Location, ex: Need): string[] | undefined {
   const choice = ex.gearAt?.[loc.id];
   if (choice === NO_GEAR || !ex.equipment) return undefined;
-  if (choice && loc.gear.some((g) => g.id === choice)) return [choice];
+  const chosen = chosenGear(loc, ex);
+  if (chosen) return [chosen.id];
   const need = ex.equipment;
   return loc.gear.filter((g) => fits(g, need)).map((g) => g.id);
 }

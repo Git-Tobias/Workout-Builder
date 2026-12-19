@@ -328,13 +328,74 @@ test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort ge
   const entry = page.getByRole('dialog', { name: 'Pull-up' });
   await entry.getByRole('button', { name: 'Dip Belt' }).click();
   // Dip Belt: 1 kg Eigengewicht, dann je eine Scheibe dazu.
-  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('+1 kg');
+  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('BW + 1 kg');
   await entry.getByRole('button', { name: 'Zusatzgewicht mehr' }).click();
-  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('+6 kg');
+  await expect(entry.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('BW + 6 kg');
   await entry.getByRole('button', { name: 'Resistance Band' }).click();
-  await expect(entry.getByRole('group', { name: 'Hilfe' })).toContainText('−25 kg');
+  await expect(entry.getByRole('group', { name: 'Hilfe' })).toContainText('BW − 25 kg');
   await entry.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByText('Zusatz-Test', { exact: true }).click();
   await expect(page.getByText('Pull-up Bar + Gelb')).toBeVisible();
+});
+
+test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusatz, Je Ort nur passend (E-157)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await page.goto('./#/profil');
+  await page.getByRole('button', { name: /Körpergewicht/ }).click();
+  await page.getByRole('dialog', { name: 'Körpergewicht' }).getByRole('textbox').fill('80');
+  await page.getByRole('dialog', { name: 'Körpergewicht' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Pull-up Bar', 'Dip Belt', 'Weight Vest', 'Outdoor Run']);
+
+  // Steckbrief Pull-up: Vorschläge gewählt, Heavy = BW + 20 kg, grau die Gesamtlast.
+  await page.goto('./#/bibliothek/uebung/pull-up');
+  const extras = page.getByRole('group', { name: 'Zusatz' });
+  await expect(extras.getByRole('button', { name: 'Dip Belt' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(extras.getByRole('button', { name: 'Backpack' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: /^Heavy/ }).click();
+  const sheet = page.getByRole('dialog', { name: /^Heavy/ });
+  await sheet.getByRole('radio', { name: '+ Gewicht' }).click();
+  await sheet.getByRole('button', { name: 'Zusatz mehr' }).click();
+  await expect(sheet.getByRole('group', { name: 'Zusatz' })).toContainText('12,5');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('BW + 12,5 kg');
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('92,5 kg');
+  // „Je Ort“ bietet nur, was als Klimmzugstange nutzbar ist, nie den Dip Belt.
+  await page.getByRole('button', { name: /^Home Gym/ }).click();
+  const pick = page.getByRole('dialog', { name: /Home Gym/ });
+  await expect(pick.getByRole('radio')).toHaveCount(3);
+  await expect(pick.getByRole('radio', { name: 'Pull-up Bar vorhanden' })).toBeVisible();
+  await expect(pick.getByRole('radio', { name: /Dip Belt/ })).toHaveCount(0);
+  await pick.getByRole('radio', { name: /Automatisch/ }).click();
+
+  // Run: kein Dip Belt als Zusatz im Editor, nur die Weste.
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('BW-Test');
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für dieses Workout' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  for (const name of [/^Run/, /^Pull-up/]) {
+    await page.getByRole('button', { name: 'Übung', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name }).first().click();
+  }
+  await page.getByRole('button', { name: /^Run/ }).first().click();
+  const run = page.getByRole('dialog', { name: 'Run' });
+  await expect(run.getByRole('group', { name: 'Zusatz' }).getByRole('button')).toHaveText(['Ohne', 'Weight Vest']);
+  await run.getByRole('button', { name: 'Fertig' }).click();
+  // Pull-up mit 5 Wdh: Heavy, BW-Arbeitsgewicht über den Dip Belt gerundet und beschriftet.
+  await page
+    .getByRole('button', { name: /^Pull-up/ })
+    .first()
+    .click();
+  const pull = page.getByRole('dialog', { name: 'Pull-up' });
+  await pull.getByRole('button', { name: 'Heavy' }).click();
+  await expect(pull.getByRole('group', { name: 'Zusatzgewicht' })).toContainText('BW + 1 kg');
+  await pull.getByRole('button', { name: 'Ohne', exact: true }).click();
+  await expect(pull.getByRole('button', { name: 'Heavy' })).toHaveAttribute('aria-pressed', 'true');
+  await pull.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Pull-up/ }).first()).toContainText('BW');
 });

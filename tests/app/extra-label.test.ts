@@ -20,7 +20,14 @@ describe('Zusatz-Beschriftung (E-156, B-057)', () => {
       ],
     },
   });
-  const pullUp = { id: 'pull-up', name: 'Pull-up', equipment: 'pullupBar', equipmentCount: 1, withWeights: false } as Exercise;
+  const pullUp = {
+    id: 'pull-up',
+    name: 'Pull-up',
+    equipment: 'pullupBar',
+    equipmentCount: 1,
+    withWeights: false,
+    extras: ['dipBelt', 'vest', 'band'],
+  } as Exercise;
 
   it('Bandnamen stehen im Gerät; lange Kombinationen bleiben speicherbar', () => {
     expect(equipLabelAt(pullUp, loc, { kind: 'assist', kg: 10 })).toBe(`Pull-up Bar + ${long('A')}`);

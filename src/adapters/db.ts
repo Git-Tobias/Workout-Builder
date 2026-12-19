@@ -89,6 +89,22 @@ export class WorkoutDb extends Dexie {
             for (const g of l.gear ?? []) if (g.rounding === 'nearest') g.rounding = 'up';
           });
       });
+    // E-157: Startübungen bekommen die Vorschläge für „Zusatz“ und „Körperanteil“, solange dort nichts eingetragen ist.
+    this.version(10)
+      .stores({})
+      .upgrade(async (tx) => {
+        const start = new Map(START_EXERCISES.filter((e) => e.extras).map((e) => [e.id, e]));
+        await tx
+          .table('exercises')
+          .where('id')
+          .anyOf([...start.keys()])
+          .modify((e: { extras?: unknown; bodyPct?: number; id: string }) => {
+            const s = start.get(e.id);
+            if (!s || e.extras !== undefined) return;
+            e.extras = s.extras;
+            if (s.bodyPct !== undefined) e.bodyPct ??= s.bodyPct;
+          });
+      });
   }
 }
 

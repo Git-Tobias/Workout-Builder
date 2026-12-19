@@ -49,15 +49,15 @@ const home: Location = {
 
 describe('Editor: Einträge vorbelegen', () => {
   it('Dosis aus der Messart, Last aus dem Bereich der Wdh, gerundet auf den Ort', () => {
-    const e = entryFrom(ex(), 'e1', newModule('m'), home, 'Kettlebell');
+    const e = entryFrom(ex(), 'e1', newModule('m'), home, () => 'Kettlebell');
     expect(e).toMatchObject({ exerciseId: 'kb-swing', measure: 'reps', dose: { mode: 'fixed', value: 10 }, equipment: 'Kettlebell' });
     // 10 Wdh → Moderate 22 kg → am Ort abgerundet 20 kg.
     expect(e.load).toEqual({ range: 'Moderate', kg: 20 });
-    expect(entryFrom(ex(), 'e1', newModule('m'), undefined, undefined).load).toEqual({ range: 'Moderate', kg: 22 });
+    expect(entryFrom(ex(), 'e1', newModule('m'), undefined, () => undefined).load).toEqual({ range: 'Moderate', kg: 22 });
   });
   it('mit Schema folgt der Eintrag dem Schema, Bereich nach Ø Wdh (21-15-9 → 15 → Light)', () => {
     const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), schema: [21, 15, 9] };
-    const e = entryFrom(ex(), 'e1', m, undefined, undefined);
+    const e = entryFrom(ex(), 'e1', m, undefined, () => undefined);
     expect(e.dose).toEqual({ mode: 'schema', factor: 1 });
     expect(e.load?.range).toBe('Light');
   });
@@ -67,7 +67,7 @@ describe('Editor: Einträge vorbelegen', () => {
       'e',
       newModule('m'),
       home,
-      undefined,
+      () => undefined,
     );
     expect(plank.load).toBeUndefined();
     expect(plank.sides).toBe('sequential');
@@ -80,7 +80,7 @@ describe('Editor: verändern und prüfen', () => {
     const m: Module = {
       ...newModule('m', 'Hauptteil', 'forTime'),
       schema: [21, 15, 9],
-      entries: [entryFrom(ex(), 'e', newModule('x'), undefined, undefined)],
+      entries: [entryFrom(ex(), 'e', newModule('x'), undefined, () => undefined)],
     };
     expect(withFormat(m, 'amrap')).toMatchObject({ format: { kind: 'amrap' }, schema: [21, 15, 9] });
     expect(withFormat(m, 'amrap').entries).toHaveLength(1);
@@ -169,8 +169,8 @@ describe('Ort je Workout (E-154)', () => {
   const w = (): StoredWorkout => {
     const base = newWorkout('w', 'Test', 1);
     const m = newModule('m');
-    const swing = { ...entryFrom(ex(), 'e1', m, undefined, undefined), load: { range: 'Moderate' as const, kg: 22 } };
-    const thr = entryFrom(ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' }), 'e2', m, undefined, undefined);
+    const swing = { ...entryFrom(ex(), 'e1', m, undefined, () => undefined), load: { range: 'Moderate' as const, kg: 22 } };
+    const thr = entryFrom(ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' }), 'e2', m, undefined, () => undefined);
     return { ...base, modules: [{ ...m, entries: [swing, thr] }] };
   };
 

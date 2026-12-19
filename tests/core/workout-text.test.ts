@@ -49,7 +49,8 @@ describe('Text-Schnelleingabe (E-067)', () => {
     expect(buyIn?.entries[0]).toMatchObject({ name: 'Airbike', measure: 'calories', dose: { mode: 'max' } });
     expect(main?.entries.map((e) => e.name)).toEqual(['KB Swing', 'Push-up', 'Pull-up', 'KB Snatch', 'KB Thruster', 'Side Swing Halo']);
     expect(main?.entries[0]).toMatchObject({ dose: { mode: 'fixed', value: 15 }, load: { range: 'Light', kg: 24 } });
-    expect(main?.entries[2]?.load).toBeUndefined();
+    // „w/ BW“ = nur Körpergewicht mit Bereich aus den Wdh (E-157).
+    expect(main?.entries[2]?.load).toEqual({ range: 'Heavy', kind: 'bodyweight' });
     expect(main?.entries[3]).toMatchObject({ sides: 'alternating', load: { kg: 12 } });
     expect(main?.entries[4]?.load).toMatchObject({ kg: 12, count: 2 });
     expect(buyOut?.entries[0]).toMatchObject({ name: 'Airbike', measure: 'calories', dose: { mode: 'fixed', value: 20 } });
@@ -148,5 +149,12 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     const again = parseWorkoutText(workoutToText({ id: 'w', name: 'Test', modules: r.modules }), opts);
     expect(again.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
     expect(r.modules[0]?.entries[0]?.name).toBe('Pull-up');
+  });
+  it('nur BW bleibt als „w/ BW“ erhalten (E-157)', () => {
+    const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ BW', opts);
+    expect(r.modules[0]?.entries[0]?.load).toEqual({ range: 'Heavy', kind: 'bodyweight' });
+    const text = workoutToText({ id: 'w', name: 'Test', modules: r.modules });
+    expect(text).toContain('5x Pull-up w/ BW');
+    expect(parseWorkoutText(text, opts).modules[0]?.entries[0]?.load).toEqual({ range: 'Heavy', kind: 'bodyweight' });
   });
 });

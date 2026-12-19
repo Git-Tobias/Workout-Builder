@@ -2,7 +2,7 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
-import type { Measure, SideFlow } from '../timer/model';
+import { EXTRA_TYPES, type Measure, type SideFlow } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
@@ -86,6 +86,12 @@ export const ExerciseSchema = z.object({
   weights: z.optional(perRange(kg)),
   /** Eigenes Tempo je Bereich; fehlt ein Wert, gilt der Standard aus `tempo` (E-099). */
   tempoByRange: z.optional(perRange(z.number().check(z.gt(0)))),
+  /** Zusatz, der zu dieser Körpergewichtsübung passt (E-157); nur diese bietet der Editor an. Fehlt = keiner. */
+  extras: z.exactOptional(z.array(z.enum(EXTRA_TYPES))),
+  /** Körperanteil in %, den die Übung bewegt (E-157), nur zum Rechnen; fehlt = 100. */
+  bodyPct: z.exactOptional(z.number().check(z.int(), z.gte(5), z.lte(100))),
+  /** BW-Arbeitsgewichte (E-157): Zusatz zum Körpergewicht je Bereich in kg, + Gewicht dazu, − Hilfe, 0 = nur BW. */
+  bwWeights: z.exactOptional(perRange(z.number().check(z.gte(-200), z.lte(200)))),
   /** In „Meine Übungen“ (E-058). */
   mine: z.boolean(),
   source: z.enum(['standard', 'own']),

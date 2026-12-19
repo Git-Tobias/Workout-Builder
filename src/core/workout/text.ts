@@ -5,7 +5,7 @@ import type { Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
-import { defaultFormat, entryFrom, entryLoad, extraOf, newModule, typicalReps, workRangeFor } from './edit';
+import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, usesLoad, workRangeFor } from './edit';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
@@ -188,8 +188,9 @@ function parseEntryText(text: string): EntryText | undefined {
       t = t.replace(re, ' ');
       break;
     }
+  // „w/ BW“ = nur Körpergewicht mit Bereich (E-157); der Bereich kommt wie bei Gewichten aus den Wdh.
+  let load: Load | undefined = BODYWEIGHT.test(t) ? { kind: 'bodyweight' } : undefined;
   t = t.replace(BODYWEIGHT, ' ');
-  let load: Load | undefined;
   const l = t.match(LOAD);
   if (l?.[3]) {
     const count = l[2] ? num(l[2]) : 1;
@@ -224,7 +225,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
     module = { ...m, schema: p.values, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: p.values.length } } : {}) };
   }
   const base: Entry = ex
-    ? entryFrom(ex, o.newId(), module, o.location, ex.equipment ? o.equipLabel(ex) : undefined)
+    ? entryFrom(ex, o.newId(), module, o.location, (load) => o.equipLabel(ex, load))
     : {
         id: o.newId(),
         name: p.name,
@@ -243,11 +244,15 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   let load = base.load;
   if (p.load) {
     const kind = p.load.kind ?? (ex && !ex.withWeights ? 'added' : undefined);
-    load = { ...(ex?.withWeights ? { range: workRangeFor(reps) } : {}), ...p.load, ...(kind ? { kind } : {}) };
-  } else if (ex?.withWeights) load = entryLoad(ex, workRangeFor(reps), o.location);
+    load = {
+      ...(ex && (usesLoad(ex) || kind === 'bodyweight') ? { range: workRangeFor(reps) } : {}),
+      ...p.load,
+      ...(kind ? { kind } : {}),
+    };
+  } else if (ex && usesLoad(ex)) load = entryLoad(ex, workRangeFor(reps), o.location);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
-  const label = ex && extraOf(load) ? o.equipLabel(ex, load) : equip;
+  const label = ex ? o.equipLabel(ex, load) : equip;
   return { entry: { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) }, module, known: !!ex };
 }
 
@@ -335,7 +340,12 @@ function entryText(e: Entry, m: Module): string {
   const l = e.load;
   const sign = l?.kind === 'added' ? '+' : l?.kind === 'assist' ? '-' : '';
   const via = l?.via ? ` ${VIA_TEXT[l.via]}` : '';
-  const load = l?.kg !== undefined ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg${via}` : '';
+  const load =
+    l?.kind === 'bodyweight'
+      ? ' w/ BW'
+      : l?.kg !== undefined
+        ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg${via}`
+        : '';
   return `- ${dose}${e.name}${load}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
 }
 
