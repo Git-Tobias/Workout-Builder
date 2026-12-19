@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type ExtraType, extraGear, extraKind, extraLoads, extrasAt } from '../../core/equipment/extra';
+import { type ExtraType, extraGear, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
 import type { Exercise } from '../../core/library/exercise';
@@ -93,11 +93,8 @@ function setExtra(t: ExtraType | 'none') {
     onchange(withLabel(rest));
     return;
   }
-  const kind = extraKind(t);
-  const first = location ? extraLoads(location, kind, t)[0] : undefined;
-  const kgNow = e.load?.kind === kind ? e.load.kg : undefined;
-  const load = { kind, kg: kgNow ?? first ?? 10, ...(location ? { via: t } : {}) };
-  onchange(withLabel({ ...rest, load }));
+  const kgNow = e.load?.kind === extraKind(t) ? e.load.kg : undefined;
+  onchange(withLabel({ ...rest, load: extraLoad(location, t, kgNow) }));
 }
 
 function stepKg(by: -1 | 1) {

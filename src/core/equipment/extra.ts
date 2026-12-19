@@ -35,9 +35,25 @@ export function roundExtra(loc: Location, kind: ExtraKind, via: ExtraType | unde
   return g ? roundTo(kg, loadsOf(g, loc), g.rounding) : undefined;
 }
 
+/** Ohne Ort beginnt ein neuer Zusatz bei 10 kg (E-156). */
+const START_KG = 10;
+
+/**
+ * Last für einen gewählten Zusatz-Chip: am Ort über dieses Equipment gerundet (bisheriger Wert) bzw. seine leichteste
+ * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert, ohne `via`.
+ */
+export function extraLoad(
+  loc: Location | undefined,
+  t: ExtraType,
+  kgNow: number | undefined,
+): { kind: ExtraKind; kg: number; via?: ExtraType } {
+  const kind = extraKind(t);
+  if (!loc) return { kind, kg: kgNow ?? START_KG };
+  const kg = kgNow === undefined ? extraLoads(loc, kind, t)[0] : roundExtra(loc, kind, t, kgNow);
+  return { kind, kg: kg ?? kgNow ?? START_KG, via: t };
+}
+
 const U = 100;
-/** Höchstens so viele gleiche Bänder in einer Kombination: reicht für jede Praxis und hält die Suche klein. */
-const MAX_SAME = 4;
 
 /**
  * Welche Bänder zusammen `kg` zählen: die wenigsten, bei Gleichstand die in Listenreihenfolge zuerst kommen.
@@ -55,8 +71,9 @@ export function bandsFor(g: Gear, kg: number): Band[] | undefined {
   for (const b of items) {
     const next = new Map(best);
     const step = Math.round(b.kg * U);
+    // So viele gleiche Bänder wie vorhanden, wie in loadsOf (B-056); über dem Ziel hört die Suche auf.
     for (const [sum, list] of best)
-      for (let i = 1; i <= Math.min(b.count, MAX_SAME); i++) {
+      for (let i = 1; i <= b.count; i++) {
         const s = sum + i * step;
         if (s > target) break;
         const cand = [...list, ...Array<Band>(i).fill(b)];

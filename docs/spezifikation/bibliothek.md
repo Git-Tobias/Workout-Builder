@@ -88,7 +88,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 **Zusatz** (E-156, Tobi per Karte „Zusatz im Editor wählbar“): Körpergewichtsübungen (Pull-up, Dip, Push-up, Lunge, Run …) bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, ohne Einstellung am Equipment oder im Steckbrief.
 - Zeile **„Zusatz“** mit Chips: **„Ohne“** (Standard) und, wenn das Workout einen Ort hat, je passendem Equipment dort ein Chip mit seinem Namen: Dip Belt, Weight Vest, Backpack (mit Gewichten) = **Zusatzgewicht**, Bänder = **Hilfe**. Ohne Ort: „+ Gewicht“ und „Hilfe“.
-- Gewählt: darunter **Gewicht ±** wie beim Arbeitsgewicht, mit Vorzeichen („+10 kg“, Hilfe „−25 kg“). Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg.
+- Gewählt: darunter **Gewicht ±** wie beim Arbeitsgewicht, mit Vorzeichen („+10 kg“, Hilfe „−25 kg“). Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg; Wechsel zu anderem Equipment derselben Wirkung rundet den bisherigen Wert auf dessen Lasten (B-055).
 - Gerät und Last folgen dem Eintrag: in der Zeile, in Bilanz/Bereitlegen („Pull-up Bar + Dip Belt · +10 kg“, bei Bändern deren Namen: „Pull-up Bar + Rot · −25 kg“) und im Timer.
 - Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 

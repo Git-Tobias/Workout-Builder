@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { builtinGear, newPlace, withGear, withSet } from '../../src/core/equipment/catalog';
-import { bandsFor, extraGear, extraLoads, extrasAt, roundExtra } from '../../src/core/equipment/extra';
+import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, roundExtra } from '../../src/core/equipment/extra';
 import type { Gear, Location } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
 import type { Entry, Load } from '../../src/core/timer/model';
@@ -95,5 +95,19 @@ describe('Zusatz am Ort (E-156)', () => {
     expect(StoredWorkoutSchema.safeParse(at).success).toBe(true);
     // Ohne Ort bleibt der Wert und die Beschriftung ohne Zusatz.
     expect(atPlace(w, new Map([['pull-up', pullUp]]), undefined, label).modules[0]?.entries[0]?.load?.kg).toBe(13);
+  });
+});
+
+describe('Codex-Befunde PR 111', () => {
+  it('B-055: Wechsel des Zusatz-Equipments rundet die Last auf das neue Equipment', () => {
+    // Weste: 5 kg leer plus 4 × 2,5 kg; 16 kg vom Dip Belt gibt es dort nicht.
+    expect(extraLoad(place(), 'vest', 16)).toEqual({ kind: 'added', kg: 15, via: 'vest' });
+    expect(extraLoad(place(), 'dipBelt', undefined)).toEqual({ kind: 'added', kg: 1, via: 'dipBelt' });
+    expect(extraLoad(undefined, 'band', undefined)).toEqual({ kind: 'assist', kg: 10 });
+    expect(extraLoad(undefined, 'vest', 12.5)).toEqual({ kind: 'added', kg: 12.5 });
+  });
+  it('B-056: jede angebotene Bandlast hat ihre Bänder, auch mit mehr als vier gleichen', () => {
+    const many: Gear = { ...builtinGear('band'), load: { kind: 'bands', items: [{ kg: 5, count: 6, color: 'green' }] } };
+    expect(bandsFor(many, 30)).toHaveLength(6);
   });
 });
