@@ -92,7 +92,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 - Gerät und Last folgen dem Eintrag: in der Zeile, in Bilanz/Bereitlegen („Pull-up Bar + Dip Belt · +10 kg“, bei Bändern deren Namen: „Pull-up Bar + Rot · −25 kg“) und im Timer.
 - Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 
-**Blatt Als Text:** Text eintippen/einfügen, Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
+**Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
 

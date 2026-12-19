@@ -4,7 +4,7 @@
 import type { Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
-import type { DoseSpec, Entry, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
+import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
 import { defaultFormat, entryFrom, entryLoad, extraOf, newModule, typicalReps, workRangeFor } from './edit';
 
 export interface TextOptions {
@@ -150,7 +150,18 @@ const UNITS: Record<string, Measure> = {
   reps: 'reps',
 };
 const DOSE = /^(max|\d+(?:[.,]\d+)?(?:-\d+)*)\s*[x×]?\s*(kcal|cal|kal|meter|m|sek|sec|s|min|wdh|reps?)?(?![a-zäöü])\s*/i;
-const LOAD = /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b/i;
+const LOAD =
+  /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|bands?))?/i;
+/** Zusatz-Equipment hinter der Last (E-156, B-058): „+10kg Weight Vest“, „-25kg Band“. */
+const VIA_TEXT: Readonly<Record<ExtraType, string>> = { dipBelt: 'Dip Belt', vest: 'Weight Vest', backpack: 'Backpack', band: 'Band' };
+function viaOf(word: string | undefined): ExtraType | undefined {
+  const w = word?.toLowerCase().replace(/[\s-]+/g, '');
+  if (!w) return undefined;
+  if (w.startsWith('dip')) return 'dipBelt';
+  if (w.includes('vest') || w === 'weste') return 'vest';
+  if (w === 'backpack' || w === 'rucksack') return 'backpack';
+  return 'band';
+}
 const BODYWEIGHT = /\s*(?:w\/|with|mit|@)\s*(?:bw|körpergewicht|bodyweight)\b/i;
 const SIDES: readonly (readonly [RegExp, SideFlow])[] = [
   [/\bseite\s+je\s+runde\b/i, 'perRound'],
@@ -183,7 +194,8 @@ function parseEntryText(text: string): EntryText | undefined {
   if (l?.[3]) {
     const count = l[2] ? num(l[2]) : 1;
     const kind = l[1] === '+' ? 'added' : l[1] ? 'assist' : undefined;
-    load = { kg: num(l[3]), ...(count > 1 ? { count } : {}), ...(kind ? { kind } : {}) };
+    const via = viaOf(l[4]);
+    load = { kg: num(l[3]), ...(count > 1 ? { count } : {}), ...(kind ? { kind } : {}), ...(via ? { via } : {}) };
     t = t.replace(l[0], ' ');
   }
   const d = t.match(DOSE);
@@ -322,7 +334,8 @@ function entryText(e: Entry, m: Module): string {
   else if (d.factor !== 1 && m.schema?.length) dose = `${m.schema.map((v) => de(Math.max(1, Math.round(v * d.factor)))).join('-')}${unit} `;
   const l = e.load;
   const sign = l?.kind === 'added' ? '+' : l?.kind === 'assist' ? '-' : '';
-  const load = l?.kg !== undefined ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg` : '';
+  const via = l?.via ? ` ${VIA_TEXT[l.via]}` : '';
+  const load = l?.kg !== undefined ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg${via}` : '';
   return `- ${dose}${e.name}${load}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
 }
 
