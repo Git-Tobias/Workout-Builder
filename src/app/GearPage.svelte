@@ -159,9 +159,11 @@ const preview = $derived.by(() => {
           <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
         </div>
       </section>
-      {#if l.own}
-        <WeightList title={l.kind === 'plates' ? GEAR.source : GEAR.inserts} items={l.own} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
-      {:else if !loc.sets.length}
+      <!-- Ohne Satz am Ort gelten eigene Scheiben sofort, auch ohne Liste (B-048). -->
+      {#if l.own || !loc.sets.length}
+        <WeightList title={l.kind === 'plates' ? GEAR.source : GEAR.inserts} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
+      {/if}
+      {#if !l.own && !loc.sets.length}
         <div class="card warn">
           <p>{GEAR.noSetsHint}</p>
           <button class="pill outline" onclick={addSet}>{PLACES.setCreate}</button>

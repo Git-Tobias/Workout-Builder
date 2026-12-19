@@ -32,18 +32,18 @@ const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 // Ort nur für diesen Start (E-154): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
 let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
-const w = $derived(base && atPlace(base, lib, loc));
+// Beispiele kennen ihre Übungen nur beim Namen: erst verknüpfen, dann rechnen Dauer, Muster und die Lasten am Ort
+// mit dem Steckbrief (B-047).
+const w = $derived(base && atPlace(linkExercises(base, library.exercises), lib, loc));
 let placing = $state(false);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
 ]);
-// Beispiele kennen ihre Übungen nur beim Namen; verknüpft rechnen Dauer und Muster mit dem Tempo aus dem Steckbrief.
-const linked = $derived(w && linkExercises(w, library.exercises));
-const total = $derived(linked ? workoutSec(linked, lib) : 0);
-const families = $derived(linked ? workoutFamilies(linked, lib).slice(0, 4) : []);
+const total = $derived(w ? workoutSec(w, lib) : 0);
+const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w) : []);
-const lacking = $derived(linked ? missingAt(linked, lib, loc) : []);
+const lacking = $derived(w ? missingAt(w, lib, loc) : []);
 const usage = $derived(w && historyLog.usage.get(w.id));
 let done = $state(new Set<number>());
 let error = $state('');
@@ -97,11 +97,11 @@ function line(m: Module, e: Module['entries'][number]): string {
 
 /** „Hauptteil ≈ 9 min“, beim AMRAP mit geschätzten Runden. */
 function timing(i: number): string | undefined {
-  if (!linked) return undefined;
-  const m = linked.modules[i];
-  const sec = moduleSecAt(linked, i, lib);
+  if (!w) return undefined;
+  const m = w.modules[i];
+  const sec = moduleSecAt(w, i, lib);
   if (!m || sec === undefined || m.format.kind === 'rest') return undefined;
-  const r = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap' ? estimatedRounds(linked, i, lib) : undefined;
+  const r = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap' ? estimatedRounds(w, i, lib) : undefined;
   return [`${m.role} ≈ ${minutes(sec)}`, r === undefined ? '' : BR.rounds(r)].filter(Boolean).join(' · ');
 }
 </script>

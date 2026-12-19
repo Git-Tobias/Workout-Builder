@@ -202,3 +202,31 @@ test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Passt zu�
   await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Weight Vest/ })).toHaveCount(0);
 });
+
+test('Beispiel-Workout im Briefing: Lasten runden auf den Ort (B-047)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('16');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.goto('./#/start/sample-kb-hinge-push');
+  await expect(page.getByText('KB Swing · 20 kg')).toBeVisible();
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für diesen Start' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  await expect(page.getByText('KB Swing · 16 kg')).toBeVisible();
+});
+
+test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async ({ page }) => {
+  await createPlace(page, 'Hotel');
+  await selectGear(page, ['Barbell']);
+  await page.getByRole('button', { name: /^Barbell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('10');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + eigene Scheiben');
+});
