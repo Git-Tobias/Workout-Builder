@@ -157,6 +157,24 @@ export function gearFor(loc: Location, equipment: Equipment): Gear | undefined {
 
 export const hasWeights = (g: Gear): boolean => g.load.kind !== 'none';
 
+/** Hat der Ort Equipment dieser Art? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
+export const hasGear = (loc: Location, need: Equipment | undefined): boolean => !need || loc.gear.some((g) => g.type === need);
+
+/**
+ * Machbar an einem Ort (E-151): Jede Art hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“ wird
+ * verletzt. Verletzt ist sie, wenn zwei oder mehr gebrauchte Arten am Ort nur von Equipment dieser Bedingung erfüllt
+ * werden. Gilt fürs ganze Workout, auch über Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
+ */
+export function feasibleAt(needs: Iterable<Equipment>, loc: Location): boolean {
+  const providers: string[][] = [];
+  for (const need of new Set(needs)) {
+    const ids = loc.gear.filter((g) => g.type === need).map((g) => g.id);
+    if (!ids.length) return false;
+    providers.push(ids);
+  }
+  return (loc.rules ?? []).every((rule) => providers.filter((ids) => ids.every((id) => rule.includes(id))).length < 2);
+}
+
 /** Neuester Eintrag zählt (Doku 14). */
 export function latestBodyweight(list: readonly Bodyweight[]): Bodyweight | undefined {
   let best: Bodyweight | undefined;

@@ -24,7 +24,7 @@ Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Mu
 
 1. Suchfeld „Übung suchen“ (Name und weitere Namen).
 2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit passendem Equipment am Ort), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
-3. Zeile „18 von 120 Übungen“.
+3. Zeile „18 von 120 Übungen“, mit Ort-Chip dahinter „· machbar in Home Gym“.
 4. Liste: Name; darunter Musterfamilien (Hauptmuster zuerst) · Gerät. Ergometer ohne Muster: nur Gerät bzw. „ohne Muster“, wenn das Gerät schon im Namen steckt.
 5. Nichts gefunden: „Keine Übung passt …“ und, wenn ein Filter aktiv ist, **„Filter zurücksetzen“** (setzt auch „Meine Übungen“ aus).
 6. Lädt die Bibliothek noch: „Bibliothek wird geladen …“; Fehler: „Die Bibliothek ließ sich nicht laden.“
@@ -98,7 +98,6 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- Ort-Chip (E-151) ist spezifiziert, aber noch nicht gebaut (folgt im nächsten PR).
 - **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief sagt „kommen mit der Workout-Bibliothek“, die es inzwischen gibt. Wird mit der Bibliothek-Runde gebaut.
 
 ## Offen

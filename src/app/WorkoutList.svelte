@@ -11,9 +11,11 @@ import {
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { ED, FAMILY_LABEL, formatLabel, LIB, WL } from '../i18n/de';
+import { ED, EX, FAMILY_LABEL, formatLabel, LIB, WL } from '../i18n/de';
+import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
+import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import SearchField from './ui/SearchField.svelte';
@@ -31,11 +33,21 @@ let { own, catalog, onstart }: Props = $props();
 const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let filter = $state<WorkoutFilter>(NO_WORKOUT_FILTER);
-const shown = $derived(filterWorkouts(items, filter));
-const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0);
+const place = $derived(equipment.filterPlace);
+const shown = $derived(filterWorkouts(items, { ...filter, place }));
+const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0 || !!place);
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
 const today = $derived(currentDay.iso);
+
+/** Setzt auch den Ort-Chip auf „Alle Orte“ (Spezifikation Start). */
+let resetError = $state('');
+
+function reset() {
+  filter = NO_WORKOUT_FILTER;
+  resetError = '';
+  if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
+}
 
 function toggleFamily(f: PatternFamily) {
   const has = filter.families.includes(f);
@@ -63,9 +75,10 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 
 <SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
 
-{#if sources.length > 1}
+{#if sources.length > 1 || equipment.data.places.length}
   <div class="chips" role="group" aria-label={WL.sources}>
-    {#each sources as s (s)}
+    <PlaceChip />
+    {#each sources.length > 1 ? sources : [] as s (s)}
       <button class="chip" aria-pressed={filter.source === s} onclick={() => (filter = { ...filter, source: filter.source === s ? undefined : s })}>
         {WL.source[s]}
       </button>
@@ -78,7 +91,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   {/each}
 </div>
 
-<p class="count">{WL.count(shown.length, items.length)}</p>
+<p class="count">{WL.count(shown.length, items.length)}{#if place} · {LIB.placeAt(place.name)}{/if}</p>
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string)}
   <ul class="card list" aria-label={label}>
@@ -109,7 +122,8 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 {#if !shown.length}
   <div class="card empty">
     <p>{WL.none}</p>
-    <button class="pill outline" onclick={() => (filter = NO_WORKOUT_FILTER)}>{LIB.resetFilter}</button>
+    <button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>
+    {#if resetError}<p class="error" role="alert">{resetError}</p>{/if}
   </div>
 {:else if filtered}
   {@render list(shown, WL.search)}

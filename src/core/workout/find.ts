@@ -1,6 +1,7 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
-import type { Exercise, PatternFamily } from '../library/exercise';
+import { feasibleAt, type Location } from '../equipment/location';
+import type { Equipment, Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
@@ -25,6 +26,8 @@ export interface LibraryWorkout {
   readonly families: readonly PatternFamily[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
   readonly words: readonly string[];
+  /** Equipment-Arten, die die Übungen brauchen (Ort-Chip, E-151). */
+  readonly needs: readonly Equipment[];
 }
 
 export interface WorkoutFilter {
@@ -33,6 +36,8 @@ export interface WorkoutFilter {
   readonly source?: WorkoutSource | undefined;
   /** ALLE gewählten Muster müssen vorkommen (z. B. Hinge + Push, E-058); leer = alle. */
   readonly families: readonly PatternFamily[];
+  /** Nur am Ort machbare Workouts (E-151); fehlt = alle Orte. */
+  readonly place?: Location | undefined;
 }
 
 export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', families: [] };
@@ -49,6 +54,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
       words: names.map(norm).filter(Boolean),
+      needs: [...new Set(linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '')?.equipment ?? [])))],
     };
   });
 }
@@ -57,6 +63,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
   if (f.source && w.source !== f.source) return false;
   if (!f.families.every((x) => w.families.includes(x))) return false;
+  if (f.place && !feasibleAt(w.needs, f.place)) return false;
   const parts = f.query.split(/\s+/).map(norm).filter(Boolean);
   return parts.every((p) => w.words.some((word) => word.includes(p)));
 }

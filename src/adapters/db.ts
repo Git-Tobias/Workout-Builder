@@ -107,6 +107,8 @@ const parsePlace = (x: unknown) => parseWith(PlaceSchema, x);
 const parseDef = (x: unknown) => parseWith(GearDefSchema, x);
 const parseBodyweight = (x: unknown) => parseWith(BodyweightSchema, x);
 const ACTIVE = 'activeLocation';
+/** Ort-Chip der Listen (E-151): Kennung eines Ortes oder „all“; fehlt = aktiver Ort. */
+const FILTER_PLACE = 'filterPlace';
 
 export interface EquipmentData {
   /** Katalog, eingebautes Equipment ergänzt (E-151). */
@@ -115,25 +117,30 @@ export interface EquipmentData {
   /** Aufgelöste Orte für Rechnen, Editor und Steckbrief; gleiche Reihenfolge wie `places`. */
   locations: Location[];
   activeId: string | undefined;
+  /** Ort des Ort-Chips; undefined = alle Orte (E-151). */
+  filterId: string | undefined;
   bodyweights: Bodyweight[];
 }
 
 export async function loadEquipment(db: WorkoutDb): Promise<EquipmentData> {
-  const [rows, gear, active, bws] = await Promise.all([
+  const [rows, gear, active, chip, bws] = await Promise.all([
     db.locations.toArray(),
     db.gear.toArray(),
     db.settings.get(ACTIVE),
+    db.settings.get(FILTER_PLACE),
     db.bodyweights.toArray(),
   ]);
   const defs = withBuiltins(validRows(gear, parseDef, 'Equipment'));
   const byId = new Map(defs.map((d) => [d.id, d]));
   const places = validRows(rows, parsePlace, 'Ort').sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const activeId = places.some((l) => l.id === active?.value) ? active?.value : undefined;
+  const chosen = places.some((l) => l.id === chip?.value) ? chip?.value : undefined;
   return {
     defs,
     places,
     locations: places.map((p) => resolvePlace(p, byId)),
     activeId,
+    filterId: chip?.value === 'all' ? undefined : (chosen ?? activeId),
     bodyweights: validRows(bws, parseBodyweight, 'Körpergewicht'),
   };
 }
@@ -163,6 +170,11 @@ export async function deleteLocation(db: WorkoutDb, id: string): Promise<void> {
     if (next) await db.settings.put({ key: ACTIVE, value: next.id });
     else await db.settings.delete(ACTIVE);
   });
+}
+
+/** Wahl des Ort-Chips; undefined = alle Orte. Bleibt, bis sie geändert wird (Spezifikation Start). */
+export async function setFilterPlace(db: WorkoutDb, id: string | undefined): Promise<void> {
+  await db.settings.put({ key: FILTER_PLACE, value: id ?? 'all' });
 }
 
 export async function setActiveLocation(db: WorkoutDb, id: string): Promise<void> {

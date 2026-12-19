@@ -7,6 +7,7 @@ import {
   saveBodyweight,
   saveEquipment,
   setActiveLocation,
+  setFilterPlace,
   type WorkoutDb,
 } from '../adapters/db';
 import { newId } from '../adapters/ids';
@@ -23,12 +24,14 @@ import {
 import { type Bodyweight, type Location, latestBodyweight } from '../core/equipment/location';
 
 class EquipmentStore {
-  data = $state.raw<EquipmentData>({ defs: [], places: [], locations: [], activeId: undefined, bodyweights: [] });
+  data = $state.raw<EquipmentData>({ defs: [], places: [], locations: [], activeId: undefined, filterId: undefined, bodyweights: [] });
   status = $state<'loading' | 'ready' | 'error'>('loading');
   #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
 
   readonly active = $derived(this.data.locations.find((l) => l.id === this.data.activeId));
+  /** Ort des Ort-Chips in Workouts und Übungen (E-151). */
+  readonly filterPlace = $derived(this.data.locations.find((l) => l.id === this.data.filterId));
   readonly bodyweight = $derived(latestBodyweight(this.data.bodyweights));
   readonly defById = $derived(new Map(this.data.defs.map((d) => [d.id, d])));
 
@@ -107,6 +110,10 @@ class EquipmentStore {
 
   async remove(id: string): Promise<void> {
     await deleteLocation(this.#store, id);
+  }
+
+  async setFilter(id: string | undefined): Promise<void> {
+    await setFilterPlace(this.#store, id);
   }
 
   async setActive(id: string): Promise<void> {

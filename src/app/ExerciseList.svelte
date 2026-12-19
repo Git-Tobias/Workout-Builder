@@ -1,8 +1,10 @@
 <script lang="ts">
 import { type Exercise, familyOf, PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises } from '../core/library/filter';
-import { exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
+import { EX, exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
+import { equipment } from './equipment.svelte';
+import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import SearchField from './ui/SearchField.svelte';
 
@@ -22,8 +24,9 @@ function dragStart(ev: DragEvent, e: Exercise) {
 
 // Startet wie im Entwurf mit „Meine Übungen“ (E-058); die Zeile darunter sagt, wie viele es insgesamt gibt.
 let filter = $state<ExerciseFilter>({ query: '', mine: true, families: [] });
-const shown = $derived(filterExercises(exercises, filter));
-const filtered = $derived(filter.query !== '' || filter.mine || filter.families.length > 0);
+const place = $derived(equipment.filterPlace);
+const shown = $derived(filterExercises(exercises, { ...filter, place }));
+const filtered = $derived(filter.query !== '' || filter.mine || filter.families.length > 0 || !!place);
 
 function toggleFamily(f: PatternFamily) {
   const has = filter.families.includes(f);
@@ -37,6 +40,15 @@ function meta(e: Exercise): string {
   return ` · ${equip}`;
 }
 
+/** Setzt auch „Meine Übungen“ und den Ort-Chip zurück (Spezifikation Bibliothek). */
+let resetError = $state('');
+
+function reset() {
+  filter = { query: '', mine: false, families: [] };
+  resetError = '';
+  if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
+}
+
 /** Muster einmal je Familie, Hauptmuster zuerst; Ergometer haben keins (E-027). */
 function families(e: Exercise): string {
   const list = [...new Set(patternsOf(e).map(familyOf))];
@@ -48,12 +60,13 @@ function families(e: Exercise): string {
 
 <div class="chips" role="group" aria-label={LIB.patterns}>
   <button class="chip" aria-pressed={filter.mine} onclick={() => (filter = { ...filter, mine: !filter.mine })}>{LIB.mine}</button>
+  <PlaceChip />
   {#each PATTERN_FAMILIES as f (f)}
     <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => toggleFamily(f)}>{FAMILY_LABEL[f]}</button>
   {/each}
 </div>
 
-<p class="count">{LIB.count(shown.length, exercises.length)}</p>
+<p class="count">{LIB.count(shown.length, exercises.length)}{#if place} · {LIB.placeAt(place.name)}{/if}</p>
 
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>
@@ -84,7 +97,8 @@ function families(e: Exercise): string {
   <div class="card empty">
     <p>{LIB.none}</p>
     {#if filtered}
-      <button class="pill outline" onclick={() => (filter = { query: '', mine: false, families: [] })}>{LIB.resetFilter}</button>
+      <button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>
+      {#if resetError}<p class="error" role="alert">{resetError}</p>{/if}
     {/if}
   </div>
 {/if}

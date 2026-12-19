@@ -256,6 +256,12 @@ export const LIB = {
   loading: 'Bibliothek wird geladen …',
   loadError: 'Die Bibliothek ließ sich nicht laden.',
   patterns: 'Muster',
+  place: 'Ort',
+  placeTitle: 'Machbar an welchem Ort?',
+  placeAll: 'Alle Orte',
+  placeAllSub: 'Filter aus',
+  placeHint: 'Ändert nicht deinen aktiven Ort.',
+  placeAt: (name: string) => `machbar in ${name}`,
 } as const;
 
 /** Workout-Bibliothek (E-141). */

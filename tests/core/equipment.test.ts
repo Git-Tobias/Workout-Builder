@@ -13,7 +13,21 @@ import {
   withSelection,
 } from '../../src/core/equipment/catalog';
 import { loadsOf, mergeWeights, parseWeights, range, roundAt, roundTo, totalLoad } from '../../src/core/equipment/loads';
-import { BUILTIN, type Gear, gearFor, type Location, LocationSchema, latestBodyweight, newGear } from '../../src/core/equipment/location';
+import {
+  BUILTIN,
+  feasibleAt,
+  type Gear,
+  gearFor,
+  hasGear,
+  type Location,
+  LocationSchema,
+  latestBodyweight,
+  newGear,
+} from '../../src/core/equipment/location';
+import type { Equipment } from '../../src/core/library/exercise';
+import { matches, NO_FILTER } from '../../src/core/library/filter';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { matchesWorkout, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
 
 const newLocation = (id: string, name: string): Location => ({ id, name, plates: [], gear: [], v: 1 });
 
@@ -264,5 +278,44 @@ describe('Equipment-Katalog und Orte (E-151)', () => {
     // Zwei Kettlebell-Sätze am selben Ort: der zweite wird ein eigener Eintrag; Schlitten an beiden Orten derselbe.
     expect(box?.gear.map((g) => g.id)).toEqual([builtinId('kettlebell'), 'n2', builtinId('dumbbell'), 'n1']);
     expect(box?.gear.map((g) => g.load)).toEqual([boxKb.load, boxKb2.load, boxDb.load, { kind: 'none' }]);
+  });
+});
+
+describe('Ort-Chip: machbar an einem Ort (E-151)', () => {
+  const gear = (id: string, type: Gear['type']): Gear => ({ ...newGear(id, type) });
+  const homeGym = (rules: string[][] = []): Location => ({
+    ...newLocation('h', 'Home Gym'),
+    gear: [gear('kb', 'kettlebell'), gear('row', 'rower'), gear('bike', 'airbike'), gear('band', 'run'), gear('road', 'run')],
+    rules,
+  });
+
+  it('jede gebrauchte Art braucht Equipment am Ort; ohne Bedarf geht alles', () => {
+    expect(feasibleAt([], homeGym())).toBe(true);
+    expect(feasibleAt(['kettlebell', 'rower'], homeGym())).toBe(true);
+    expect(feasibleAt(['kettlebell', 'barbell'], homeGym())).toBe(false);
+    expect(hasGear(homeGym(), undefined)).toBe(true);
+    expect(hasGear(homeGym(), 'barbell')).toBe(false);
+  });
+
+  it('nur eins gleichzeitig: zwei Arten derselben Bedingung schließen das Workout aus, eine nicht', () => {
+    const loc = homeGym([['row', 'bike']]);
+    expect(feasibleAt(['rower', 'kettlebell'], loc)).toBe(true);
+    expect(feasibleAt(['rower', 'airbike'], loc)).toBe(false);
+    // Doppelt gebraucht zählt einmal.
+    expect(feasibleAt(['rower', 'rower'], loc)).toBe(true);
+    // Gibt es für eine Art Ersatz außerhalb der Bedingung, ist sie nicht gebunden.
+    expect(feasibleAt(['run', 'rower'], homeGym([['band', 'row']]))).toBe(true);
+    expect(feasibleAt(['run', 'rower'], homeGym([['band', 'road', 'row']]))).toBe(false);
+  });
+
+  it('Filter der Listen: Workouts nach Machbarkeit, Übungen nach Equipment', () => {
+    const loc = homeGym([['row', 'bike']]);
+    const w = (needs: Equipment[]) =>
+      ({ workout: { id: 'w', name: 'X', modules: [] }, source: 'own', sec: 0, families: [], words: [], needs }) as never;
+    expect(matchesWorkout(w(['rower', 'airbike']), { ...NO_WORKOUT_FILTER, place: loc })).toBe(false);
+    expect(matchesWorkout(w(['rower', 'airbike']), NO_WORKOUT_FILTER)).toBe(true);
+    const ex = (equipment?: Equipment) => ({ ...START_EXERCISES[0], equipment }) as never;
+    expect(matches(ex('barbell'), { ...NO_FILTER, place: loc })).toBe(false);
+    expect(matches(ex(undefined), { ...NO_FILTER, place: loc })).toBe(true);
   });
 });

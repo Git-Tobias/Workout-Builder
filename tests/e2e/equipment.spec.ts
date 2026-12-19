@@ -99,3 +99,41 @@ test('Ort löschen führt zurück zur Liste (P-13)', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Orte', level: 1 })).toBeVisible();
   await expect(page.getByText('Noch kein Ort.')).toBeVisible();
 });
+
+test('Ort-Chip zeigt nur, was am Ort machbar ist (E-151)', async ({ page }) => {
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: 'Ort anlegen' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Home Gym');
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  await page.getByRole('dialog').getByRole('checkbox', { name: 'Kettlebell' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+
+  // Ohne eigene Wahl gilt der aktive Ort; Fran braucht Langhantel und Klimmzugstange.
+  await page.goto('./#/bibliothek/workouts');
+  const chip = page.getByRole('button', { name: /^Home Gym/ });
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('searchbox').fill('fran');
+  await expect(page.getByText('Fran', { exact: true })).toHaveCount(0);
+  await chip.click();
+  await page
+    .getByRole('dialog', { name: 'Machbar an welchem Ort?' })
+    .getByRole('radio', { name: /Alle Orte/ })
+    .click();
+  await expect(page.getByText('Fran', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Ort/ })).toHaveAttribute('aria-pressed', 'false');
+
+  // Bei den Übungen dieselbe Wahl; Neuladen behält sie.
+  await page.getByRole('button', { name: /^Ort/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  await page.goto('./#/bibliothek/uebungen');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Home Gym/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('searchbox').fill('box jump');
+  await expect(page.getByText('Keine Übung passt', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(page.getByRole('button', { name: /^Ort/ })).toHaveAttribute('aria-pressed', 'false');
+});

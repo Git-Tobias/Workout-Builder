@@ -14,10 +14,10 @@ Tab-Seite mit Leiste. Aufbau:
 
 - **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118).
 - **Suche:** jedes Suchwort muss im Namen, einem Modultitel oder einem Übungsnamen vorkommen („fran thruster“); Groß/Klein, Leer- und Satzzeichen egal („pullup“ findet „Pull-up“, `norm`). Die Beschreibung wird nicht durchsucht.
-- **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus) und je Ort eine Zeile mit „12 Equipment“, der aktive Ort mit Abzeichen „aktiv“. Die Wahl ändert nicht den aktiven Ort und bleibt gespeichert, bis sie geändert wird. Gezeigt werden nur Workouts, die am Ort **machbar** sind (Regel in [profil.md](profil.md#regeln)). Ein Entwurf ohne Übungen gilt als machbar.
+- **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus) und je Ort eine Zeile mit „12 Equipment“, der aktive Ort mit Abzeichen „aktiv“. Ohne eigene Wahl gilt der aktive Ort. Die Wahl ändert nicht den aktiven Ort und bleibt gespeichert, bis sie geändert wird (auch „Alle Orte“). Gezeigt werden nur Workouts, die am Ort **machbar** sind (Regel in [profil.md](profil.md#regeln)). Ein Entwurf ohne Übungen gilt als machbar.
 - **Herkunft-Chips** (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) nur, wenn es mehr als eine Herkunft gibt; ein Chip auf einmal, nochmal tippen hebt auf.
 - **Muster-Chips** (alle neun Familien): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten.
-- Zähler „N von M Workouts“.
+- Zähler „N von M Workouts“, mit Ort-Chip dahinter „· machbar in Home Gym“.
 - Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“ (setzt auch den Ort-Chip auf „Alle Orte“).
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
 - **Antippen:** Entwurf → Editor; sonst → Briefing.
@@ -55,4 +55,4 @@ Regeln:
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- Ort-Chip (E-151) ist spezifiziert, aber noch nicht gebaut (folgt im nächsten PR).
+Keine bekannten.
