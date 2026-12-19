@@ -82,6 +82,8 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 
 **Umgesetzt in M2.3b [E-136]:** Profil → Körpergewicht und Orte und Ausstattung wie oben (Orte, Ort, Gerät), alle vier Gewichtsarten, Scheiben des Ortes, Rundung, Körpergewicht einrechnen mit Vorschau, Tragbar. Im Steckbrief zeigt die Karte „Am Ort“ das Gerät am aktiven Ort; Arbeitsgewichte zeigen, worauf sie dort gerundet werden. Noch offen: Gerät je Übung und Ort wählen (vorerst das erste Gerät der passenden Art), „Ähnlich wie“, Notiz, Box-Höhen und Rundenlänge, Anteil je Übung, Anzahl-Prüfung bei mehreren Stationen (Editor M2.4).
 
+**Neu aufgeteilt [E-151]:** Equipment ist ein Katalog (jedes Equipment einmal, mit Symbol, Art, Gewichtsart, Rechnen); Orte wählen daraus aus und tragen je Equipment ihre Gewichte bzw. Anzahl ein, dazu Bedingungen „nur eins gleichzeitig“. Die Scheiben eines Ortes sind das Equipment „Hantelscheiben“. Seiten und Regeln: [Spezifikation Profil](../spezifikation/profil.md).
+
 ## Wie die App die Ausstattung nutzt
 
 _Seit E-053 gilt das für den Editor (Ausstattungs-Check, Bibliotheksfilter) und „Was passt heute?“; ein späterer Generator nutzt dieselben Regeln._

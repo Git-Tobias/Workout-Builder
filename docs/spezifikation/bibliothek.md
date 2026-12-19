@@ -1,6 +1,6 @@
 # Tab Bibliothek
 
-Adressen `#/bibliothek` (Workouts) und `#/bibliothek/uebungen`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
+Adressen `#/bibliothek` (Workouts) und `#/bibliothek/uebungen`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
 
 ## Tab-Seite
 
@@ -23,7 +23,7 @@ Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Mu
 ## Übungen
 
 1. Suchfeld „Übung suchen“ (Name und weitere Namen).
-2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
+2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit passendem Equipment am Ort), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
 3. Zeile „18 von 120 Übungen“.
 4. Liste: Name; darunter Musterfamilien (Hauptmuster zuerst) · Gerät. Ergometer ohne Muster: nur Gerät bzw. „ohne Muster“, wenn das Gerät schon im Namen steckt.
 5. Nichts gefunden: „Keine Übung passt …“ und, wenn ein Filter aktiv ist, **„Filter zurücksetzen“** (setzt auch „Meine Übungen“ aus).
