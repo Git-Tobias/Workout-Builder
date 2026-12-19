@@ -57,6 +57,16 @@ async function run(f: () => Promise<void>) {
   }
 }
 
+/** Speichern aus einem offenen Blatt: der Fehler steht im Blatt, nicht dahinter (P-19, B-043). */
+async function runSheet(f: () => Promise<void>) {
+  sheetError = '';
+  try {
+    await f();
+  } catch (e) {
+    sheetError = `${EX.saveError} ${String(e)}`;
+  }
+}
+
 function toggle(gid: string) {
   const next = new Set(picked);
   if (next.has(gid)) next.delete(gid);
@@ -66,6 +76,7 @@ function toggle(gid: string) {
 }
 
 function startSelect() {
+  sheetError = '';
   picked = new Set(place?.gear.map((g) => g.gear));
   sheet = 'select';
 }
@@ -80,7 +91,7 @@ function applySelect(confirmed = false) {
     return;
   }
   const ids = equipment.data.defs.filter((d) => picked.has(d.id)).map((d) => d.id);
-  run(async () => {
+  runSheet(async () => {
     await equipment.savePlace(withSelection(place, ids, equipment.defById));
     sheet = undefined;
   });
@@ -104,7 +115,7 @@ function saveRule(remove = false) {
   if (ruleIndex === undefined) rules.push(group);
   else if (remove) rules.splice(ruleIndex, 1);
   else rules[ruleIndex] = group;
-  run(async () => {
+  runSheet(async () => {
     await equipment.savePlace({ ...place, rules });
     sheet = undefined;
   });
@@ -199,6 +210,7 @@ function saveRule(remove = false) {
   <Sheet title={PLACES.select} onclose={() => (sheet = undefined)}>
     <GearPicker defs={equipment.data.defs.filter((d) => !d.hidden || picked.has(d.id)).sort((a, b) => gearName(a).localeCompare(gearName(b), 'de'))} selected={picked} ontoggle={toggle} />
     <button class="link" onclick={() => router.go({ tab: 'profil', view: 'equipment' })}>{PLACES.selectMissing}</button>
+    {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
       <button class="pill solid" onclick={() => applySelect()}>{PLACES.apply}</button>

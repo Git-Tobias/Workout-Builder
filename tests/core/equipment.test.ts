@@ -253,6 +253,17 @@ describe('Equipment-Katalog und Orte (E-151)', () => {
     expect(hasEntries({ gear: bar.id, count: 1, load: { kind: 'plates', base: 15 } }, bar)).toBe(true);
   });
 
+  it('Übernahme: ein voller alter Ort (80 Geräte) mit Scheiben bleibt gültig (B-042)', () => {
+    const full: Location = {
+      ...newLocation('f', 'Voll'),
+      plates: kgs(5),
+      gear: Array.from({ length: 80 }, (_, i) => newGear(`g${i}`, 'box')),
+    };
+    const { places } = migrateLocations([full], () => 'x');
+    expect(places[0]?.gear).toHaveLength(81);
+    expect(PlaceSchema.safeParse(places[0]).success).toBe(true);
+  });
+
   it('Übernahme alter Orte: je Art ein Eintrag, Gewichte bleiben je Ort, nichts geht verloren', () => {
     const homeKb: Gear = { ...newGear('a1', 'kettlebell'), rounding: 'nearest', load: { kind: 'fixed', items: kgs(8, 16) } };
     const homeRow: Gear = { ...newGear('a2', 'rower'), count: 2 };

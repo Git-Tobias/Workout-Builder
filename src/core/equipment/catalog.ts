@@ -50,7 +50,8 @@ export type PlaceGear = z.infer<typeof PlaceGearSchema>;
 export const PlaceSchema = z.object({
   id,
   name,
-  gear: z.array(PlaceGearSchema).check(z.maxLength(80)),
+  /** Bis 80 alte Geräte plus Hantelscheiben passen bei der Übernahme (B-042); Spielraum für mehr. */
+  gear: z.array(PlaceGearSchema).check(z.maxLength(100)),
   /** Je Bedingung die Equipments, von denen nur eins gleichzeitig nutzbar ist (mindestens 2). */
   rules: z.array(z.array(id).check(z.minLength(2), z.maxLength(20))).check(z.maxLength(20)),
   v: z.literal(2),
