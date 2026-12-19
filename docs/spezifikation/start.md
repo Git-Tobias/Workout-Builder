@@ -14,7 +14,7 @@ Tab-Seite mit Leiste. Aufbau:
 
 - **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118).
 - **Suche:** jedes Suchwort muss im Namen, einem Modultitel oder einem Übungsnamen vorkommen („fran thruster“); Groß/Klein, Leer- und Satzzeichen egal („pullup“ findet „Pull-up“, `norm`). Die Beschreibung wird nicht durchsucht.
-- **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus) und je Ort eine Zeile mit „12 Equipment“, der aktive Ort mit Abzeichen „aktiv“. Ohne eigene Wahl gilt der aktive Ort. Die Wahl ändert nicht den aktiven Ort und bleibt gespeichert, bis sie geändert wird (auch „Alle Orte“). Gezeigt werden nur Workouts, die am Ort **machbar** sind (Regel in [profil.md](profil.md#regeln)). Ein Entwurf ohne Übungen gilt als machbar.
+- **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus, Standard) und je Ort eine Zeile mit „12 Equipment“. Die Wahl bleibt gespeichert, bis sie geändert wird. Gezeigt werden nur Workouts, die am Ort **machbar** sind (Regel in [profil.md](profil.md#regeln)). Ein Entwurf ohne Übungen gilt als machbar.
 - **Herkunft-Chips** (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) nur, wenn es mehr als eine Herkunft gibt; ein Chip auf einmal, nochmal tippen hebt auf.
 - **Muster-Chips** (alle neun Familien): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten.
 - Zähler „N von M Workouts“, mit Ort-Chip dahinter „· machbar in Home Gym“.
@@ -30,7 +30,7 @@ Vollbild-Unterseite ohne Leiste, Aktionen unten. `<id>` ist ein eigenes Workout,
 Aufbau:
 
 1. Zurück (zur vorigen Seite, sonst Start).
-2. Name; darunter **Ort-Chip** (aktiver Ort, ohne Ort „kein Ort“; Tipp → Profil › Orte) und „≈ Dauer · bis zu vier Muster“; darunter „3× gemacht, zuletzt gestern“ oder „noch nie gemacht“.
+2. Name; darunter **Ort-Chip** mit dem Ort des Workouts bzw. „kein Ort“ (E-153). Antippen → Blatt „Ort für diesen Start“ („Kein Ort“ und je Ort eine Zeile): gilt **nur für diesen Start**, das Workout behält seinen Ort; Last, Runden und Bereitlegen rechnen sofort neu. Fehlt am gewählten Ort Equipment, steht unter dem Chip „Am Ort fehlt: Barbell“ (Hinweis-Ton, Starten bleibt möglich). Daneben „≈ Dauer · bis zu vier Muster“; darunter „3× gemacht, zuletzt gestern“ oder „noch nie gemacht“.
 3. **Ablauf** wie am Whiteboard: je Modul Kopfzeile „Rolle · Titel/Timer · Schema“, je Übung „Dosis Name · Last · je Seite · je Runde“; zwischen Modulen „dann Pause 1:00“ / „dann Countdown 0:10“ (bei „direkt“ nichts). Modul ohne Übungen: „nur Timer, ohne Übungen“ (nicht bei Pause-Modulen).
 4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“ (AMRAP zusätzlich „≈ 4 Runden“), Hinweis „Geschätzt aus deinem Tempo je Übung und Gewicht.“
 5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken, Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
@@ -41,7 +41,7 @@ Aufbau:
 | Anpassen (eigenes Workout) | öffnet den Editor; kam man aus dem Editor, geht es dorthin zurück statt einen zweiten Editor zu stapeln |
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer; bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
+| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
 
 Regeln:
 

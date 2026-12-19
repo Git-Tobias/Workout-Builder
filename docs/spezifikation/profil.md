@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/equipment`, `#/profil/equipment/<eid>`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/equipment/<eid>`. Quelle: E-098..E-101, E-136, E-151, E-152, Doku 14, Entwürfe O-Koerpergewicht, O-Orte, O-Ort, O-Geraet, O-Barbell, O-Weste.
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`. Quelle: E-098..E-101, E-136, E-151..E-153, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-153).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -9,66 +9,56 @@ Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingab
 1. Titel „Profil“.
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
-   - **Equipment** „25 · 6 ausgeblendet“ → Equipment.
-   - **Orte** „2 Orte · aktiv: Home Gym“ → Orte.
+   - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
 3. Hinweis, was noch kommt (Timer-Standards, Klänge, Darstellung, Sync).
-
-## Equipment (`#/profil/equipment`, Unterseite)
-
-Ein Katalog mit allem, was Übungen brauchen, jedes Equipment genau **einmal** (E-151). Die Gewichte stehen nicht hier, sondern je Ort.
-
-Kopfzeile Zurück; Titel „Equipment“ mit Untertitel „Alles, was deine Übungen brauchen. Gewichte stellst du je Ort ein.“
-
-1. Liste, eine Karte je Equipment (Vorbild Liftosaur): **Symbol** (24 px im Kreis 40 px) · **Name** · darunter Gewichtsart und Orte, z. B. „Fest · Home Gym, Box“, „Scheiben · an keinem Ort“, ohne Gewichtsart nur die Orte („Home Gym, Box“) · Pfeil. Zwei Karten: **„Mit Gewichten · 6“** und **„Ohne Gewichte · 7“** (Entwurf B). Antippen → Equipment-Seite. Innerhalb der Karten alphabetisch.
-2. **Ausgeblendet (12)**: zugeklappte Zeile; aufgeklappt dieselben Karten, gedimmt. Ausgeblendetes Equipment erscheint nicht in der Auswahl am Ort.
-3. Taste **„Equipment anlegen“** → Blatt: **Symbol** (Raster aller Symbole, eins gewählt), **Name** (1–40 Zeichen), **Passt zu Übungen mit** (Mehrfachauswahl aus den Arten der Übungsbibliothek, Chips zum Umschalten; keine Auswahl = „keiner“; z. B. „Laufband“ → Laufen, „Rig“ → Klimmzugstange und Ringe, E-152), Schalter **„Mit Gewichten“** und darunter die Gewichtsart. Ohne gültigen Namen erscheint der Hinweis im Blatt. „Anlegen“ öffnet die neue Equipment-Seite.
-
-Der Katalog startet mit allen eingebauten Equipments (Kettlebell, Kurzhantel, Langhantel, Hantelscheiben, Klimmzugstange, Ringe, Springseil, Box, Wall Ball, Medizinball, Sandbag, Kletterseil, GHD, Parallettes, Rudergerät, Airbike, SkiErg, BikeErg, Lauffläche, Laufband, Loading Pin, Weste, Dip-Gürtel, Rucksack, Widerstandsband). Gespeichert wird eingebautes Equipment erst, wenn es geändert wird.
-
-## Equipment-Seite (`#/profil/equipment/<eid>`, Unterseite)
-
-Kopfzeile Zurück · **„Fertig“** (beide nur zurück, alles ist gespeichert). Titel = Symbol + Name, darunter „eingebaut“ bzw. „eigenes“ und „passt zu: Laufen“, bei mehreren Arten „passt zu: Wall Ball · Medizinball“.
-
-1. **Einstellungen** (gelten an allen Orten):
-   - Schalter **„Mit Gewichten“** (aus = „wird am Ort nur ausgewählt“: SkiErg, Laufband, Lauffläche, Box …), darunter, wenn an, die **Gewichtsart** Fest · Scheiben · Stapel · Bänder (fünf Optionen passen nicht in eine Reihe, P-12). Wechsel der Gewichtsart fragt nach, wenn an einem Ort schon Gewichte eingetragen sind, und verwirft sie dann.
-   - **Rechnen** (nur mit Gewichtsart): Runden „abrunden“ | „nächstes“; bei Stapel „tragbar“; **„Körpergewicht einrechnen“** mit Anteil 5–100 % und Richtung „kommt dazu“ | „hilft“.
-   - **Symbol** → Blatt mit dem Raster. **Name** → Blatt (1–40 Zeichen). **Passt zu Übungen mit** → Blatt mit denselben Chips (Mehrfachauswahl, jedes Antippen speichert) und „Fertig“. Bei eingebautem Equipment ist die eigene Art immer gewählt und gesperrt (Hinweis „eingebaut“), weitere lassen sich dazunehmen, z. B. Medizinball auch für Wall Ball (E-152). Hantelscheiben (Scheibenvorrat des Ortes) passen zu keiner Übung; bei ihnen fehlt die Zeile.
-   - Schalter **„Ausblenden“**.
-2. **Je Ort** (Liste unten): eine Zeile je Ort, an dem das Equipment ausgewählt ist, mit dem, was dort vorhanden ist: „Home Gym · 8–24 kg · 6 Stück“, „Box · 4–32 kg · 14 Stück“, ohne Gewichte „Box · 2 Stück“ bzw. „Box · vorhanden“, ohne Einträge „Home Gym · noch keine Gewichte“. Antippen → Equipment am Ort. Ist es an keinem Ort ausgewählt: „An keinem Ort ausgewählt. Wähle es unter Orte aus.“
-3. **„Equipment löschen“** (nur eigene) mit Rückfrage; entfernt es auch an allen Orten und aus allen Bedingungen → zurück zur Liste (P-13). Eingebautes lässt sich nur ausblenden.
 
 ## Orte (`#/profil/orte`, Unterseite)
 
-Kopfzeile Zurück; Titel „Orte“ mit Untertitel. Liste der Orte (Name, Abzeichen „aktiv“, „12 Equipment · 1 Bedingung“) → Ort. Hinweis, dass der aktive Ort für Arbeitsgewichte, Runden, Bereitlegen und den Ortsfilter der Bibliothek zählt. Ohne Orte ein Hinweis. Taste **„Ort anlegen“** → Blatt Name (1–40 Zeichen) → legt an und öffnet den neuen Ort.
+Kopfzeile Zurück; Titel „Orte und Equipment“ mit Untertitel „Jeder Ort hat sein eigenes Equipment. Ein Workout nutzt die Gewichte seines Ortes.“ Liste der Orte (Name, „12 Equipment · 1 Bedingung“) → Ort. Ohne Orte ein Hinweis. Taste **„Ort anlegen“** → Blatt Name (1–40 Zeichen) → legt einen **leeren** Ort an (kein Equipment) und öffnet ihn.
+
+Es gibt **keinen aktiven Ort** mehr (E-153): Welcher Ort gilt, bestimmt das Workout.
 
 ## Ort (`#/profil/ort/<id>`, Unterseite)
 
-Kopfzeile Zurück · **„Umbenennen“**. Titel = Name; ist der Ort aktiv: „aktiver Ort · 12 Equipment“, sonst Taste **„Als aktiven Ort wählen“**.
+Kopfzeile Zurück · **„Umbenennen“**. Titel = Name, darunter „12 Equipment · 1 Bedingung“.
 
-1. **Equipment** an diesem Ort: zuerst mit Gewichten, dann ohne; je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei 1 „vorhanden“) · Pfeil → Equipment am Ort.
-2. Taste **„Equipment auswählen“** → Blatt: Katalog (ohne Ausgeblendetes) als Liste mit Symbol und Haken, vorhandene angehakt; „Übernehmen“. Abwählen von Equipment mit eingetragenen Gewichten fragt nach. Unten im Blatt „Fehlt etwas? Equipment anlegen“ → Equipment.
-3. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Airbike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
-4. **„Kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Auswahl, Gewichte und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13).
+1. **Equipment** an diesem Ort, zwei Gruppen „Mit Gewichten · n“ und „Ohne Gewichte · n“ (Entwurf B, E-151); je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei 1 „vorhanden“) · Pfeil → Equipment am Ort. Ohne Equipment: „Noch kein Equipment. Wähle aus, was es hier gibt.“
+2. Taste **„Equipment auswählen“** → Auswahl (Unterseite).
+3. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Air Bike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
+4. **„Kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Equipment mit allen Einstellungen und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13). Workouts mit diesem Ort haben danach „kein Ort“.
 
-## Equipment am Ort (`#/profil/ort/<id>/equipment/<eid>`, Unterseite)
+## Equipment auswählen (`#/profil/ort/<id>/auswahl`, Unterseite)
 
-Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home Gym · Fest“. Aufbau wie bisher beim Gerät (E-101): **Gewichte → Möglich**, dann ein Verweis.
+Kopfzeile Zurück · **„Fertig“**; Titel „Equipment“, Untertitel = Ortsname.
 
-- **Ohne Gewichtsart:** Anzahl Stück 1–20.
-- **Fest / Bänder:** Liste der Gewichte mit Anzahl (−/+ je Gewicht, Gewicht hinzufügen).
-- **Scheiben / Stapel:** Grundgewicht (Stange bzw. Weste leer, Blatt kg ≤ 500) und Quelle „Hantelscheiben des Ortes“ | „eigene“ (bei Stapel: Einsätze); bei „eigene“ eine eigene Gewichtsliste. Sind am Ort keine Hantelscheiben ausgewählt, ein Hinweis mit Taste „Hantelscheiben auswählen“.
-- **Hantelscheiben** selbst: Gewichtsliste, Standard-Anzahl 2 je Gewicht, Hinweis „Anzahl = Stück insgesamt“.
-- **Möglich:** leichteste Last · Schritt · schwerste Last, sonst „Noch keine Gewichte eingetragen“; mit Körpergewicht die Vorschau „Bei 82 kg Körpergewicht“ und „82 kg bis 122 kg“ bzw. Hinweis, dass das Körpergewicht fehlt.
-- Zeile **„Einstellungen für alle Orte“** → Equipment-Seite.
-- **„Vom Ort entfernen“** mit Rückfrage (entfernt es auch aus Bedingungen des Ortes) → zurück zum Ort.
+1. **Standard-Equipment** (fest in der App): alle 25 als Liste, je Zeile Symbol · englischer Name · darunter klein der deutsche Begriff · Haken rechts. Antippen schaltet um und speichert sofort. Abwählen von Equipment mit eingetragenen Gewichten fragt nach („Die Gewichte hier gehen verloren.“); es fällt auch aus den Bedingungen des Ortes.
+2. **Eigenes Equipment** dieses Ortes (falls vorhanden) mit Haken an, Abwählen = vom Ort löschen (Rückfrage).
+3. Taste **„Eigenes Equipment anlegen“** → Blatt: **Symbol** (Raster), **Name** (1–40 Zeichen), **Passt zu Übungen mit** (Mehrfachauswahl der Arten, keine = „keiner“, E-152), Schalter **„Mit Gewichten“** und darunter die Gewichtsart. „Anlegen“ fügt es dem Ort hinzu und öffnet es.
+
+Neue Auswahl startet mit den Vorgaben aus Doku 14 (Gewichtsart, Leergewicht, tragbar, Körpergewicht), aber ohne Gewichte.
+
+## Equipment am Ort (`#/profil/ort/<id>/equipment/<gid>`, Unterseite)
+
+Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home Gym · Fest“. **Alles gilt nur für diesen Ort** (E-153: der Dip-Gürtel im Home Gym kann anders sein als in der Box).
+
+1. **Gewichte** (nur mit Gewichtsart), Aufbau wie bisher (E-101):
+   - **Ohne Gewichtsart:** Anzahl Stück 1–20.
+   - **Fest / Bänder:** Liste der Gewichte mit Anzahl (−/+ je Gewicht, Gewicht hinzufügen).
+   - **Scheiben / Stapel:** Grundgewicht (Stange bzw. Weste leer, Blatt kg ≤ 500) und Quelle „Plates des Ortes“ | „eigene“ (bei Stapel: Einsätze); bei „eigene“ eine eigene Gewichtsliste. Sind am Ort keine Plates ausgewählt, ein Hinweis mit Taste „Plates auswählen“.
+   - **Plates** selbst: Gewichtsliste, Standard-Anzahl 2 je Gewicht, Hinweis „Anzahl = Stück insgesamt“.
+2. **Möglich:** leichteste Last · Schritt · schwerste Last, sonst „Noch keine Gewichte eingetragen“; mit Körpergewicht die Vorschau „Bei 82 kg Körpergewicht“ und „82 kg bis 122 kg“ bzw. Hinweis, dass das Körpergewicht fehlt.
+3. **Einstellungen:** Schalter **„Mit Gewichten“** mit Gewichtsart Fest · Scheiben · Stapel · Bänder (Wechsel fragt nach, wenn Gewichte eingetragen sind, und verwirft sie dann); **Rechnen**: Runden „abrunden“ | „nächstes“, bei Stapel „tragbar“, **„Körpergewicht einrechnen“** mit Anteil 5–100 % und Richtung „kommt dazu“ | „hilft“; **Passt zu Übungen mit** (Chips, eigene Art von Standard-Equipment gesperrt, E-152; nur bei eigenem Equipment und Standard-Equipment mit einer Übungsart, also nicht bei Plates und Zusatz-Equipment wie Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band); bei eigenem Equipment **Symbol** und **Name**.
+4. **„Vom Ort entfernen“** mit Rückfrage (entfernt es auch aus Bedingungen des Ortes) → zurück zum Ort.
 
 ## Regeln
 
 - Fehler beim Speichern stehen unter dem Inhalt der Seite bzw. im Blatt (P-19).
 - Zahlen und Texte nur über `num`/`kg`/`shortDate` und `de.ts` (P-14).
-- Ein Equipment gilt für eine Übung, wenn eine seiner Arten („passt zu“) das Equipment der Übung ist (E-152). Mehrere Equipments können dieselbe Art erfüllen (Lauffläche und Laufband → Laufen), ein Equipment mehrere Arten (Rig → Klimmzugstange und Ringe). Erfüllen am Ort mehrere, nimmt die Übung (Steckbrief, Timer, Rechnen) zuerst eines, dessen eigene Art genau passt (Wall Ball vor Medizinball), sonst das erste der Ortsliste. Run und Shuttle Run brauchen „Laufen“; beim Update bekommen die unveränderten Startübungen diese Art. Die Anzahl gleichzeitig (z. B. 2 Kettlebells) kommt aus dem Steckbrief (Doku 14).
-- **Machbar an einem Ort** (für den Ortsfilter, E-151): Jede Übung des Workouts hat am Ort ein passendes Equipment, und keine Bedingung wird verletzt. Eine Bedingung „nur eins gleichzeitig“ ist verletzt, wenn das Workout zwei oder mehr ihrer Equipments braucht: Es gibt Arten, die am Ort nur von Equipments dieser Bedingung erfüllt werden, und kein einzelnes dieser Equipments erfüllt sie alle (ein Rig in einer Bedingung deckt Pull-up und Ring Row zusammen). Das gilt fürs ganze Workout, auch über Module hinweg. Gewichte und Anzahl prüft der Filter (noch) nicht.
-- Beim Update werden vorhandene Geräte in den Katalog übernommen: je Art ein Eintrag (Einstellungen vom ersten Ort), Gewichte und Anzahl bleiben am jeweiligen Ort, die Scheiben eines Ortes werden zu „Hantelscheiben“ an diesem Ort, eigene Geräte werden eigene Equipments (gleicher Name = ein Eintrag).
+- **Namen englisch** wie die Übungen (E-153): Kettlebell, Dumbbell, Barbell, Plates, Pull-up Bar, Rings, Jump Rope, Plyo Box, Wall Ball, Medicine Ball, Sandbag, Climbing Rope, GHD, Parallettes, Rower, Air Bike, SkiErg, BikeErg, Outdoor Run, Treadmill, Loading Pin, Weight Vest, Dip Belt, Backpack, Resistance Band. Arten für Übungen ebenso (Laufen = „Running“). Deutsch nur klein in der Auswahl.
+- **Jede Übung funktioniert immer** (E-153), mit oder ohne Equipment, mit oder ohne Ort. Equipment und Orte schränken nie ein, sie liefern nur Gewichte zum Runden, Bereitlegen und den Ortsfilter.
+- **Welches Equipment eine Übung an einem Ort nutzt:** automatisch das erste, das ihre Art erfüllt („passt zu“, E-152; zuerst eines mit genau dieser eigenen Art, Wall Ball vor Medicine Ball). Im Steckbrief lässt sich das je Ort ändern (anderes Equipment des Ortes oder „keins“); diese Wahl gilt dann vor der Automatik. Run und Shuttle Run brauchen „Running“. Die Anzahl gleichzeitig (z. B. 2 Kettlebells) kommt aus dem Steckbrief (Doku 14).
+- **Machbar an einem Ort** (für den Ortsfilter, E-151): Jede Übung des Workouts mit Equipment hat am Ort eines (Automatik oder eigene Wahl; „keins“ zählt als machbar), und keine Bedingung wird verletzt. Eine Bedingung „nur eins gleichzeitig“ ist verletzt, wenn das Workout zwei oder mehr ihrer Equipments braucht: Es gibt Arten, die am Ort nur von Equipments dieser Bedingung erfüllt werden, und kein einzelnes dieser Equipments erfüllt sie alle. Das gilt fürs ganze Workout, auch über Module hinweg. Gewichte und Anzahl prüft der Filter (noch) nicht.
+- **Übernahme beim Update (E-153):** Jeder Ort bekommt eine eigene Kopie der bisherigen Katalog-Einstellungen seines Equipments (Gewichtsart, Rechnen, Passt zu, Symbol, Name); Gewichte und Anzahl bleiben. Eigenes Katalog-Equipment wird eigenes Equipment an jedem Ort, an dem es ausgewählt war. Equipment, das an keinem Ort ausgewählt war, und „ausgeblendet“ fallen weg. Der bisher aktive Ort wird zum Ort aller vorhandenen eigenen Workouts, damit sich Gewichte nicht ändern.
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
