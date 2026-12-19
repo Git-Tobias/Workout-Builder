@@ -9,12 +9,15 @@ interface Props {
   confirmLabel: string;
   onconfirm: () => void;
   onclose: () => void;
+  /** Scheitert die Aktion, steht der Fehler hier im Blatt (P-19). */
+  error?: string | undefined;
 }
-let { title, text, confirmLabel, onconfirm, onclose }: Props = $props();
+let { title, text, confirmLabel, onconfirm, onclose, error }: Props = $props();
 </script>
 
 <Sheet {title} {onclose}>
   <p>{text}</p>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   <div class="pair">
     <button class="pill outline" onclick={onclose}>{W.cancel}</button>
     <button class="pill danger" onclick={onconfirm}>{confirmLabel}</button>

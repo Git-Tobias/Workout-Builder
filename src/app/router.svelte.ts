@@ -14,6 +14,8 @@ export type Route =
   /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
   | { readonly tab: 'profil'; readonly view: 'main' }
   | { readonly tab: 'profil'; readonly view: 'orte' }
+  | { readonly tab: 'profil'; readonly view: 'equipment' }
+  | { readonly tab: 'profil'; readonly view: 'equip'; readonly id: string }
   | { readonly tab: 'profil'; readonly view: 'ort'; readonly id: string }
   | { readonly tab: 'profil'; readonly view: 'geraet'; readonly id: string; readonly gear: string }
   | { readonly tab: 'bibliothek'; readonly view: LibraryView }
@@ -25,9 +27,6 @@ export type Route =
 export const HOME: Route = { tab: 'heute' };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Feste Adresse für „Scheiben des Ortes“ auf der Geräte-Seite; Geräte haben zufällige Kennungen (adapters/ids). */
-export const PLATES_ID = 'scheiben';
 
 /** Startseite je Tab, z. B. für die Navigation unten. */
 export function tabHome(t: Tab): Route {
@@ -48,8 +47,11 @@ export function parseRoute(hash: string): Route {
     case 'profil':
       if (sub === 'ort' && id) {
         const loc = decodeURIComponent(id);
-        return mode === 'geraet' && gear ? { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) } : { tab, view: 'ort', id: loc };
+        return mode === 'equipment' && gear
+          ? { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) }
+          : { tab, view: 'ort', id: loc };
       }
+      if (sub === 'equipment') return id ? { tab, view: 'equip', id: decodeURIComponent(id) } : { tab, view: 'equipment' };
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
       return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
@@ -68,9 +70,10 @@ export function parseRoute(hash: string): Route {
 export function routeHash(r: Route): string {
   if (r.tab === 'profil') {
     if (r.view === 'main') return '#/profil';
-    if (r.view === 'orte') return '#/profil/orte';
+    if (r.view === 'orte' || r.view === 'equipment') return `#/profil/${r.view}`;
+    if (r.view === 'equip') return `#/profil/equipment/${encodeURIComponent(r.id)}`;
     const loc = `#/profil/ort/${encodeURIComponent(r.id)}`;
-    return r.view === 'ort' ? loc : `${loc}/geraet/${encodeURIComponent(r.gear)}`;
+    return r.view === 'ort' ? loc : `${loc}/equipment/${encodeURIComponent(r.gear)}`;
   }
   if (r.tab === 'kalender') {
     if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}`;

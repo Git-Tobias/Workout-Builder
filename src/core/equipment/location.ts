@@ -3,22 +3,52 @@ import * as z from 'zod/mini';
 import { EQUIPMENT, type Equipment } from '../library/exercise';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
-export const EXTRA_GEAR = ['loadingPin', 'vest', 'dipBelt', 'backpack', 'band'] as const;
+export const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack', 'band'] as const;
 export const GEAR_TYPES = [...EQUIPMENT, ...EXTRA_GEAR, 'custom'] as const;
 export type GearType = (typeof GEAR_TYPES)[number];
+
+/** Eingebautes Equipment im Katalog (E-151). Lauffläche und Laufband erfüllen beide „Laufen“. */
+export const BUILTIN = [
+  'kettlebell',
+  'dumbbell',
+  'barbell',
+  'plates',
+  'pullupBar',
+  'rings',
+  'jumpRope',
+  'box',
+  'wallBall',
+  'medBall',
+  'sandbag',
+  'climbingRope',
+  'ghd',
+  'parallettes',
+  'rower',
+  'airbike',
+  'skiErg',
+  'bikeErg',
+  'runSurface',
+  'treadmill',
+  'loadingPin',
+  'vest',
+  'dipBelt',
+  'backpack',
+  'band',
+] as const;
+export type Builtin = (typeof BUILTIN)[number];
 
 /** Gewichtsarten (E-101) plus „ohne Gewicht“ für Geräte, die nur vorhanden sind (Rower, Klimmzugstange …). */
 export const LOAD_KINDS = ['none', 'fixed', 'plates', 'stack', 'bands'] as const;
 export type LoadKind = (typeof LOAD_KINDS)[number];
 
 const kg = z.number().check(z.gte(0), z.lte(500));
-const count = z.number().check(z.int(), z.gte(1), z.lte(99));
+export const count = z.number().check(z.int(), z.gte(1), z.lte(99));
 const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count });
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 
 /** Scheiben und Stapel nutzen ohne eigene Liste die Scheiben des Ortes (E-101 „einmal je Ort“). */
-const LoadSchema = z.discriminatedUnion('kind', [
+export const LoadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
   z.object({ kind: z.literal('fixed'), items: weightList }),
   z.object({ kind: z.literal('plates'), base: kg, own: z.optional(weightList) }),
@@ -35,6 +65,8 @@ export type Direction = (typeof DIRECTIONS)[number];
 export const GearSchema = z.object({
   id: z.string().check(z.minLength(1)),
   type: z.enum(GEAR_TYPES),
+  /** Eingebautes Equipment aus dem Katalog (E-151): Name und Symbol kommen von dort. */
+  builtin: z.optional(z.enum(BUILTIN)),
   /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei „eigenes Gerät“ Pflicht. */
   name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
   /** Anzahl gleicher Geräte, nur bei „ohne Gewicht“ (z. B. 2 Rower). */
@@ -55,6 +87,8 @@ export const LocationSchema = z.object({
   /** Scheiben des Ortes, Anzahl = Stück insgesamt (nicht je Seite). */
   plates: weightList,
   gear: z.array(GearSchema).check(z.maxLength(80)),
+  /** Bedingungen „nur eins gleichzeitig“ als Gruppen von Equipment-Kennungen (E-151); nur in der aufgelösten Ansicht. */
+  rules: z.optional(z.array(z.array(z.string()))),
   v: z.literal(1),
 });
 export type Location = z.infer<typeof LocationSchema>;
@@ -74,6 +108,7 @@ const DEFAULT_KIND: Partial<Record<GearType, LoadKind>> = {
   medBall: 'fixed',
   sandbag: 'fixed',
   barbell: 'plates',
+  plates: 'fixed',
   loadingPin: 'stack',
   vest: 'stack',
   dipBelt: 'stack',
@@ -115,21 +150,30 @@ export function newGear(id: string, type: GearType, name?: string): Gear {
   };
 }
 
-export function newLocation(id: string, name: string): Location {
-  return { id, name, plates: [], gear: [], v: 1 };
-}
-
-/** Kopie mit neuen Kennungen, z. B. „Box“ aus „Home Gym“ (Doku 14). */
-export function copyLocation(src: Location, id: string, name: string, gearId: () => string): Location {
-  return { ...src, id, name, gear: src.gear.map((g) => ({ ...g, id: gearId() })) };
-}
-
 /** Das Gerät, das eine Übung am Ort nutzt: das erste der passenden Art (Doku 14 „Übung ↔ Gerät“). */
 export function gearFor(loc: Location, equipment: Equipment): Gear | undefined {
   return loc.gear.find((g) => g.type === equipment);
 }
 
 export const hasWeights = (g: Gear): boolean => g.load.kind !== 'none';
+
+/** Hat der Ort Equipment dieser Art? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
+export const hasGear = (loc: Location, need: Equipment | undefined): boolean => !need || loc.gear.some((g) => g.type === need);
+
+/**
+ * Machbar an einem Ort (E-151): Jede Art hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“ wird
+ * verletzt. Verletzt ist sie, wenn zwei oder mehr gebrauchte Arten am Ort nur von Equipment dieser Bedingung erfüllt
+ * werden. Gilt fürs ganze Workout, auch über Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
+ */
+export function feasibleAt(needs: Iterable<Equipment>, loc: Location): boolean {
+  const providers: string[][] = [];
+  for (const need of new Set(needs)) {
+    const ids = loc.gear.filter((g) => g.type === need).map((g) => g.id);
+    if (!ids.length) return false;
+    providers.push(ids);
+  }
+  return (loc.rules ?? []).every((rule) => providers.filter((ids) => ids.every((id) => rule.includes(id))).length < 2);
+}
 
 /** Neuester Eintrag zählt (Doku 14). */
 export function latestBodyweight(list: readonly Bodyweight[]): Bodyweight | undefined {

@@ -3,7 +3,7 @@
 interface Props {
   label: string;
   checked: boolean;
-  hint?: string;
+  hint?: string | undefined;
   onchange: (v: boolean) => void;
 }
 let { label, checked, hint, onchange }: Props = $props();

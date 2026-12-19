@@ -40,6 +40,11 @@ async function save(t: string) {
       onclick={() => (editing = true)}
     />
     <LinkRow
+      title={PROFILE.equipment}
+      value={PROFILE.equipmentCount(equipment.data.defs.filter((d) => !d.hidden).length, equipment.data.defs.filter((d) => d.hidden).length)}
+      onclick={() => router.go({ tab: 'profil', view: 'equipment' })}
+    />
+    <LinkRow
       title={PROFILE.places}
       value={PROFILE.placesCount(equipment.data.locations.length)}
       onclick={() => router.go({ tab: 'profil', view: 'orte' })}

@@ -37,6 +37,7 @@ export const EQUIPMENT = [
   'airbike',
   'skiErg',
   'bikeErg',
+  'run',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
