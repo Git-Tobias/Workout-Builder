@@ -23,7 +23,7 @@ Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Mu
 ## Übungen
 
 1. Suchfeld „Übung suchen“ (Name und weitere Namen).
-2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit passendem Equipment am Ort), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
+2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit Equipment am Ort, Regel in [profil.md](profil.md#regeln)), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
 3. Zeile „18 von 120 Übungen“, mit Ort-Chip dahinter „· machbar in Home Gym“.
 4. Liste: Name; darunter Musterfamilien (Hauptmuster zuerst) · Gerät. Ergometer ohne Muster: nur Gerät bzw. „ohne Muster“, wenn das Gerät schon im Namen steckt.
 5. Nichts gefunden: „Keine Übung passt …“ und, wenn ein Filter aktiv ist, **„Filter zurücksetzen“** (setzt auch „Meine Übungen“ aus).
@@ -39,7 +39,7 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
 3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
 4. **Arbeitsgewichte** (nur wenn „Mit Arbeitsgewichten“ an), siehe unten.
-5. **Am Ort · <Ort>** (nur mit Gerät): Gerät mit Gewichten am aktiven Ort; ohne aktiven Ort „Kein Ort aktiv“; fehlt das Gerät dort, ein Hinweis.
+5. **Je Ort** (nur mit Gerät und wenn es Orte gibt, E-154): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“ (Hinweis-Ton, keine Sperre). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, **Keins** (ohne Gerät, z. B. Push-up statt Dip-Gürtel); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
 6. Hinweis (Cue), wenn eingetragen.
 7. **Details:** Messarten (Standard zuerst), Gerät mit Anzahl, Mit Arbeitsgewichten ja/nein, Seiten-Ablauf, Tempo in der Standard-Messart (nicht bei Sekunden), weitere Namen.
 
@@ -47,7 +47,7 @@ Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur List
 
 ### Arbeitsgewichte (E-071, E-073..E-075, E-099, E-126)
 
-- Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+: Gewicht (oder „–“), daneben „auf 22,5 kg“, wenn am Ort nur ein anderes Gewicht vorhanden ist, und das Tempo „3 /10 s“.
+- Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+: Gewicht (oder „–“), daneben das Tempo „3 /10 s“.
 - Antippen → Blatt mit Gewicht (Zahl > 0 bis 500, Komma erlaubt; leer = entfernen) und Tempo-Zähler (Schritt 0,5). Nur ein vom Standard abweichendes Tempo wird gemerkt.
 - **1RM-Zeile:** Gewicht und Datum; Antippen → Blatt. Das Datum ändert sich nur, wenn sich der Wert ändert. Das 1RM ändert die Arbeitsgewichte nie (E-077).
 - **Startwerte:** Gibt es ein 1RM, aber noch keine Arbeitsgewichte, erscheint einmal der Vorschlag aus der Nuzzo-Tabelle (auf 2,5 kg abgerundet) mit „Übernehmen“.
@@ -70,7 +70,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins),
 
 Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave), Rückgängig bis 50 Schritte.
 
-Aufbau: Name (wächst mit), Ort-Chip (→ Profil › Orte) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Leiste** (≈ Dauer, bis 4 Muster mit Wdh; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen Übergänge („dann Pause 1:00“), Notiz „So läuft es gut“, **„Als Text“**, **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
+Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ als Standard bzw. „Home Gym“; Antippen → Blatt „Ort für dieses Workout“: „Kein Ort“ und je Ort eine Zeile, gespeichert im Workout; ohne Orte nur „Kein Ort“ und ein Verweis auf Profil › Orte und Equipment) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Leiste** (≈ Dauer, bis 4 Muster mit Wdh; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen Übergänge („dann Pause 1:00“), Notiz „So läuft es gut“, **„Als Text“**, **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
 
 Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/≈ Dauer) → Blatt Modul. Schema-Zeile „21-15-9“. Je Übung eine Zeile mit Dosis-, Gewicht- und Bereich-Chips → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste.
 

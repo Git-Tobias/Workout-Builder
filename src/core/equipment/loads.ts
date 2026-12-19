@@ -1,6 +1,5 @@
 // Welche Lasten ein Gerät am Ort möglich macht, und Runden auf Vorhandenes (Doku 14 „Wie die App die Ausstattung nutzt“).
-import type { Equipment } from '../library/exercise';
-import { type Direction, type Gear, gearFor, type Location, type Rounding, type WeightCount } from './location';
+import { type Direction, type Gear, gearFor, type Location, type Need, type Rounding, setFor, type WeightCount } from './location';
 
 /** Rechnen in 10-g-Schritten, damit 1,25 + 2,5 ohne Gleitkomma-Reste aufgeht. */
 const UNIT = 100;
@@ -26,9 +25,9 @@ function sums(items: readonly WeightCount[], perUse = 1): number[] {
 
 const sorted = (u: Iterable<number>) => [...new Set(u)].sort((a, b) => a - b).map(toKg);
 
-/** Scheiben eines Geräts: eigene oder die des Ortes. */
+/** Scheiben eines Geräts: eigene oder die seines Scheiben-Satzes am Ort (E-154). */
 export const platesOf = (g: Gear, loc: Location): readonly WeightCount[] =>
-  g.load.kind === 'plates' || g.load.kind === 'stack' ? (g.load.own ?? loc.plates) : [];
+  g.load.kind === 'plates' || g.load.kind === 'stack' ? (g.load.own ?? setFor(loc, g)?.items ?? []) : [];
 
 /**
  * Mögliche Gerätelasten in kg, aufsteigend, ohne Körpergewicht.
@@ -70,8 +69,8 @@ export function roundTo(target: number, loads: readonly number[], mode: Rounding
  * Last einer Übung am Ort: das Gerät der Übung, auf Vorhandenes gerundet mit seiner Rundungsregel.
  * undefined, wenn das Gerät fehlt oder keine Last möglich ist; dann bleibt der eingetragene Wert stehen.
  */
-export function roundAt(loc: Location, equipment: Equipment, need: number, kg: number): number | undefined {
-  const g = gearFor(loc, equipment);
+export function roundAt(loc: Location, ex: Need, need: number, kg: number): number | undefined {
+  const g = gearFor(loc, ex);
   return g ? roundTo(kg, loadsOf(g, loc, need), g.rounding) : undefined;
 }
 

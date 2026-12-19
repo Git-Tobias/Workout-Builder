@@ -1,10 +1,15 @@
 <script lang="ts">
-import { builtinId, loadAt, type PlaceGear } from '../core/equipment/catalog';
+import { newId } from '../adapters/ids';
+import { canFit, fitsOf, hasEntries, newSet, ownFit, withFits, withSet } from '../core/equipment/catalog';
 import { loadsOf, range, totalLoad } from '../core/equipment/loads';
-import type { Load, WeightCount } from '../core/equipment/location';
+import { type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
+import type { Equipment } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EX, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
+import { EQ, EX, fitsLabel, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import FitsPicker from './FitsPicker.svelte';
+import { KINDS } from './gear-kinds';
+import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
@@ -12,34 +17,37 @@ import GearIcon from './ui/GearIcon.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Segmented from './ui/Segmented.svelte';
+import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
+import Switch from './ui/Switch.svelte';
 import WeightList from './WeightList.svelte';
 
-// Equipment am Ort (E-151; Entwürfe O-Geraet, O-Barbell, O-Weste): nur was hier vorhanden ist, Gewichte → Möglich.
-// Gewichtsart und Rechnen stehen beim Equipment selbst. Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
+// Equipment am Ort (E-154; Entwürfe O-Geraet, OE-AmOrt): Gewichte → Möglich → Einstellungen, alles nur für diesen Ort.
+// Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
 interface Props {
   locId: string;
   gearId: string;
 }
 let { locId, gearId }: Props = $props();
 
-const place = $derived(equipment.place(locId));
 const loc = $derived(equipment.location(locId));
-const def = $derived(equipment.def(gearId));
-const entry = $derived(place?.gear.find((g) => g.gear === gearId));
-const load = $derived(entry && def ? loadAt(entry, def) : undefined);
-const isPlates = $derived(def?.type === 'plates');
-/** Für „Möglich“ das aufgelöste Gerät (mit den Hantelscheiben des Ortes). */
 const gear = $derived(loc?.gear.find((g) => g.id === gearId));
 const loads = $derived(loc && gear ? loadsOf(gear, loc) : []);
-const span = $derived(isPlates ? undefined : range(loads));
+const span = $derived(range(loads));
 const body = $derived(equipment.bodyweight);
-const platesDef = $derived(equipment.def(builtinId('plates')));
-const hasPlates = $derived(!!place?.gear.some((g) => equipment.def(g.gear)?.type === 'plates'));
+const isOwn = $derived(!!gear && !gear.builtin);
 
-let sheet = $state<'base' | 'remove' | undefined>();
+let sheet = $state<'base' | 'remove' | 'icon' | 'name' | 'fits' | undefined>();
+let pendingKind = $state<Gear['load']['kind'] | undefined>();
 let error = $state('');
 const back = () => router.back({ tab: 'profil', view: 'ort', id: locId });
+const close = () => {
+  sheet = undefined;
+  pendingKind = undefined;
+  error = '';
+};
+/** Ist ein Blatt offen, steht `error` im Blatt, sonst auf der Seite (P-19, B-044). */
+const inSheet = $derived(!!sheet || !!pendingKind);
 
 async function run(f: () => Promise<void>) {
   error = '';
@@ -50,29 +58,68 @@ async function run(f: () => Promise<void>) {
   }
 }
 
-const put = (next: PlaceGear) => run(() => equipment.savePlaceGear(locId, next));
-const setLoad = (l: Load) => entry && put({ ...entry, load: l });
+const put = (next: Gear) => run(() => equipment.saveGear(locId, next));
+const setLoad = (l: Load) => gear && put({ ...gear, load: l });
 
 function setItems(items: WeightCount[]) {
-  if (load?.kind === 'fixed' || load?.kind === 'bands') setLoad({ ...load, items });
-  else if (load?.kind === 'plates' || load?.kind === 'stack') setLoad({ ...load, own: items });
+  const l = gear?.load;
+  if (l?.kind === 'fixed' || l?.kind === 'bands') setLoad({ ...l, items });
+  else if (l?.kind === 'plates' || l?.kind === 'stack') setLoad({ ...l, own: items });
 }
 
-function setSource(own: boolean) {
-  if (load?.kind !== 'plates' && load?.kind !== 'stack') return;
-  const { own: _, ...rest } = load;
-  setLoad(own ? { ...rest, own: [] } : rest);
+/** Quelle der Scheiben: ein Satz des Ortes oder „eigene“ (E-154). */
+function setSource(v: string) {
+  const l = gear?.load;
+  if (l?.kind !== 'plates' && l?.kind !== 'stack') return;
+  const { own: _, set: __, ...rest } = l;
+  setLoad(v === 'own' ? { ...rest, own: [] } : { ...rest, set: v });
+}
+
+const sourceValue = (l: Extract<Load, { kind: 'plates' | 'stack' }>) =>
+  l.own ? 'own' : loc && gear ? (setFor(loc, gear)?.id ?? 'own') : 'own';
+const sources = $derived([...(loc?.sets ?? []).map((x) => ({ value: x.id, label: x.name })), { value: 'own', label: GEAR.sourceOwn }]);
+
+async function addSet() {
+  if (!loc) return;
+  const x = newSet(newId());
+  await run(async () => {
+    await equipment.update(locId, (p) => withSet(p, x));
+    router.go({ tab: 'profil', view: 'scheiben', id: locId, set: x.id });
+  });
+}
+
+/** Neue Gewichtsart verwirft eingetragene Gewichte: dann erst nachfragen. */
+function askKind(kind: Gear['load']['kind']) {
+  if (!gear || kind === gear.load.kind) return;
+  if (hasEntries(gear)) pendingKind = kind;
+  else setKind(kind);
+}
+const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loadFor(kind, gear.type) });
+
+function setBody(on: boolean) {
+  if (!gear) return;
+  const { bodyweight: _, ...rest } = gear;
+  put(on ? { ...rest, bodyweight: { share: 100, direction: 'adds' } } : rest);
 }
 
 const readKg = (t: string) => {
   const v = parseDecimal(t);
   return v !== undefined && v <= 500 ? { ok: true as const } : { ok: false as const, error: W.invalid };
 };
+const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: EQ.nameInvalid });
+
+// Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
+const lockedFit = $derived(gear?.builtin ? ownFit(gear) : undefined);
+function toggleFit(e: Equipment) {
+  if (!gear) return;
+  const now = fitsOf(gear);
+  put(withFits(gear, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
+}
 
 /** Vorschau der Gesamtlast mit Körpergewicht: leichteste bis schwerste Last (ohne Gewichte nur der Körperanteil). */
 const preview = $derived.by(() => {
-  if (!def?.bodyweight || !body) return undefined;
-  const bw = def.bodyweight;
+  if (!gear?.bodyweight || !body) return undefined;
+  const bw = gear.bodyweight;
   const ends = span ? [span.min, span.max] : [0];
   const totals = ends.map((x) => totalLoad(x, body.kg, bw)).sort((a, b) => a - b);
   return GEAR.span(kg(totals[0] ?? 0), kg(totals.at(-1) ?? 0));
@@ -80,63 +127,51 @@ const preview = $derived.by(() => {
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={place && def && entry ? { label: GEAR.done, onclick: back } : undefined} />
-  {#if !place || !def || !entry || !load}
+  <BackBar backLabel={EX.back} onback={back} action={loc && gear ? { label: GEAR.done, onclick: back } : undefined} />
+  {#if !loc || !gear}
     <div class="card note">
       <p>{equipment.status === 'ready' ? GEAR.notFound : '…'}</p>
     </div>
   {:else}
-    {@const l = load}
+    {@const l = gear.load}
     <div class="head">
-      <span class="sym"><GearIcon icon={def.icon} size={28} /></span>
+      <span class="sym"><GearIcon icon={gear.icon} size={28} /></span>
       <div>
-        <h1>{gearName(def)}</h1>
-        <p class="page-sub">{place.name} · {LOAD_KIND_LABEL[l.kind]}</p>
+        <h1>{gearName(gear)}</h1>
+        <p class="page-sub">{loc.name} · {LOAD_KIND_LABEL[l.kind]}</p>
       </div>
     </div>
 
     {#if l.kind === 'none'}
       <section class="card">
-        <Stepper label={GEAR.pieces} value={entry.count} step={1} min={1} max={20} onchange={(count) => put({ ...entry, count })} />
+        <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => put({ ...gear, count })} />
       </section>
     {:else if l.kind === 'fixed' || l.kind === 'bands'}
-      <WeightList
-        title={l.kind === 'bands' ? GEAR.bands : GEAR.weights}
-        items={l.items}
-        defaultCount={isPlates ? 2 : 1}
-        hint={isPlates ? PLACES.platesHint : undefined}
-        onchange={setItems}
-      />
+      <WeightList title={l.kind === 'bands' ? GEAR.bands : GEAR.weights} items={l.items} defaultCount={1} hint={undefined} onchange={setItems} />
     {:else}
       <section class="card">
         <button class="line" onclick={() => (sheet = 'base')}>
           <span class="name"><b>{GEAR.base[l.kind]}</b><small>{GEAR.baseHint}</small></span>
           <b>{kg(l.base)}</b>
         </button>
-        <div class="line">
+        <div class="field">
           <span class="name"><b>{l.kind === 'plates' ? GEAR.source : GEAR.inserts}</b></span>
-          <Segmented
-            label={GEAR.source}
-            options={[
-              { value: 'loc', label: GEAR.sourceLocation },
-              { value: 'own', label: GEAR.sourceOwn },
-            ]}
-            value={l.own ? 'own' : 'loc'}
-            onchange={(v) => setSource(v === 'own')}
-          />
+          <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
         </div>
       </section>
-      {#if l.own}
-        <WeightList title={l.kind === 'plates' ? GEAR.source : GEAR.inserts} items={l.own} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
-      {:else if !hasPlates && platesDef}
+      <!-- Ohne Satz am Ort gelten eigene Scheiben sofort, auch ohne Liste (B-048). -->
+      {#if l.own || !loc.sets.length}
+        <WeightList title={l.kind === 'plates' ? GEAR.source : GEAR.inserts} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
+      {/if}
+      {#if !l.own && !loc.sets.length}
         <div class="card warn">
-          <p>{GEAR.platesMissing}</p>
-          <button class="pill outline" onclick={() => run(() => equipment.addToPlace(locId, platesDef))}>{GEAR.platesAdd}</button>
+          <p>{GEAR.noSetsHint}</p>
+          <button class="pill outline" onclick={addSet}>{PLACES.setCreate}</button>
         </div>
       {/if}
     {/if}
 
-    {#if l.kind !== 'none' && !isPlates}
+    {#if l.kind !== 'none'}
       <section class="card">
         <h2>{GEAR.possible}</h2>
         {#if span}
@@ -150,22 +185,76 @@ const preview = $derived.by(() => {
         {/if}
       </section>
     {/if}
-    {#if def.bodyweight}
+    {#if gear.bodyweight}
       <p class="preview">
         {#if preview && body}<b>{GEAR.preview(kg(body.kg))}</b><br />{preview}{:else}{GEAR.previewNoBody}{/if}
       </p>
     {/if}
 
-    <section class="card list">
-      <LinkRow title={GEAR.settingsLink} onclick={() => router.go({ tab: 'profil', view: 'equip', id: def.id })} />
+    <h2 class="label">{EQ.settings(loc.name)}</h2>
+    <section class="card">
+      <Switch label={EQ.withWeightsSwitch} hint={l.kind === 'none' ? EQ.withWeightsOff : undefined} checked={l.kind !== 'none'} onchange={(on) => askKind(on ? 'fixed' : 'none')} />
+      {#if l.kind !== 'none'}
+        <Segmented label={EQ.kind} options={KINDS} value={l.kind} onchange={askKind} />
+      {/if}
     </section>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <button class="remove" onclick={() => (sheet = 'remove')}>{GEAR.remove}</button>
+    <section class="card">
+      <h3>{GEAR.calc}</h3>
+      {#if l.kind !== 'none'}
+        <div class="line">
+          <b>{GEAR.rounding}</b>
+          <Segmented
+            label={GEAR.rounding}
+            options={[
+              { value: 'down', label: GEAR.roundingDown },
+              { value: 'nearest', label: GEAR.roundingNearest },
+            ]}
+            value={gear.rounding}
+            onchange={(rounding) => put({ ...gear, rounding })}
+          />
+        </div>
+      {/if}
+      {#if l.kind === 'stack'}
+        <Switch label={GEAR.portable} hint={GEAR.portableHint} checked={gear.portable} onchange={(portable) => put({ ...gear, portable })} />
+      {/if}
+      <Switch label={GEAR.withBody} hint={gear.bodyweight ? GEAR.withBodyOn : GEAR.withBodyOff} checked={!!gear.bodyweight} onchange={setBody} />
+      {#if gear.bodyweight}
+        {@const bw = gear.bodyweight}
+        <Stepper label={GEAR.share} unit="%" value={bw.share} step={5} min={5} max={100} onchange={(share) => put({ ...gear, bodyweight: { ...bw, share } })} />
+        {#if l.kind !== 'none'}
+          <div class="line">
+            <b>{GEAR.direction}</b>
+            <Segmented
+              label={GEAR.direction}
+              options={[
+                { value: 'adds', label: GEAR.adds },
+                { value: 'assists', label: GEAR.assists },
+              ]}
+              value={bw.direction}
+              onchange={(direction) => put({ ...gear, bodyweight: { ...bw, direction } })}
+            />
+          </div>
+        {/if}
+      {/if}
+    </section>
+    {#if canFit(gear) || isOwn}
+      <section class="card list">
+        {#if canFit(gear)}<LinkRow title={EQ.fits} value={fitsLabel(gear)} onclick={() => (sheet = 'fits')} />{/if}
+        {#if isOwn}
+          <LinkRow title={EQ.icon} onclick={() => (sheet = 'icon')}>
+            {#snippet lead()}<GearIcon icon={gear.icon} />{/snippet}
+          </LinkRow>
+          <LinkRow title={EQ.name} value={gearName(gear)} onclick={() => (sheet = 'name')} />
+        {/if}
+      </section>
+    {/if}
+    {#if error && !inSheet}<p class="error" role="alert">{error}</p>{/if}
+    <button class="remove" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
   {/if}
 </main>
 
-{#if entry && sheet === 'base' && (load?.kind === 'plates' || load?.kind === 'stack')}
-  {@const l = load}
+{#if gear && sheet === 'base' && (gear.load.kind === 'plates' || gear.load.kind === 'stack')}
+  {@const l = gear.load}
   <InputSheet
     title={GEAR.base[l.kind]}
     label={GEAR.base[l.kind]}
@@ -174,22 +263,65 @@ const preview = $derived.by(() => {
     numeric
     read={readKg}
     onsave={async (t) => {
-      await equipment.savePlaceGear(locId, { ...entry, load: { ...l, base: parseDecimal(t) ?? 0 } });
+      await equipment.saveGear(locId, { ...gear, load: { ...l, base: parseDecimal(t) ?? 0 } });
       sheet = undefined;
     }}
-    onclose={() => (sheet = undefined)}
+    onclose={close}
   />
-{:else if def && sheet === 'remove'}
+{:else if gear && sheet === 'icon'}
+  <Sheet title={EQ.icon} onclose={close}>
+    <IconGrid
+      value={gear.icon}
+      onchange={(icon) => run(async () => {
+        await equipment.saveGear(locId, { ...gear, icon });
+        sheet = undefined;
+      })}
+    />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </Sheet>
+{:else if gear && sheet === 'name'}
+  <InputSheet
+    title={EQ.name}
+    label={EQ.name}
+    value={gearName(gear)}
+    read={readName}
+    onsave={async (t) => {
+      await equipment.saveGear(locId, { ...gear, name: t.trim() });
+      sheet = undefined;
+    }}
+    onclose={close}
+  />
+{:else if gear && sheet === 'fits'}
+  <Sheet title={EQ.fits} onclose={close}>
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <button class="pill solid" onclick={close}>{GEAR.done}</button>
+  </Sheet>
+{:else if gear && sheet === 'remove'}
   <ConfirmSheet
     title={GEAR.remove}
-    text={GEAR.removeAsk(gearName(def))}
+    text={GEAR.removeAsk(gearName(gear))}
     confirmLabel={GEAR.remove}
+    {error}
     onconfirm={() => run(async () => {
-      await equipment.removeFromPlace(locId, gearId);
+      await equipment.removeGear(locId, gearId);
       sheet = undefined;
       back();
     })}
-    onclose={() => (sheet = undefined)}
+    onclose={close}
+  />
+{:else if gear && pendingKind}
+  {@const kind = pendingKind}
+  <ConfirmSheet
+    title={EQ.kindChange}
+    text={EQ.kindAsk}
+    confirmLabel={EQ.kindChange}
+    {error}
+    onconfirm={() => run(async () => {
+      await equipment.saveGear(locId, { ...gear, load: loadFor(kind, gear.type) });
+      pendingKind = undefined;
+    })}
+    onclose={close}
   />
 {/if}
 
@@ -238,9 +370,21 @@ const preview = $derived.by(() => {
     flex-direction: column;
     gap: 8px;
   }
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     font-size: 18px;
+    font-weight: 750;
+  }
+  .label {
+    margin: 8px 0 -4px 4px;
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--ink2);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .line b {
     font-weight: 750;
   }
   .line {
@@ -255,6 +399,12 @@ const preview = $derived.by(() => {
   }
   .line :global(.seg) {
     flex: 0 1 220px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 8px;
   }
   .name {
     display: flex;

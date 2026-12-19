@@ -75,7 +75,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 
 <SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
 
-{#if sources.length > 1 || equipment.data.places.length}
+{#if sources.length > 1 || equipment.data.locations.length}
   <div class="chips" role="group" aria-label={WL.sources}>
     <PlaceChip />
     {#each sources.length > 1 ? sources : [] as s (s)}

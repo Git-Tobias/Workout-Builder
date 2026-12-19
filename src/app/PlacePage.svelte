@@ -1,6 +1,8 @@
 <script lang="ts">
-import { type GearDef, hasEntries, loadAt, type PlaceGear, withSelection } from '../core/equipment/catalog';
-import { EX, gearName, PLACES, placeGearSummary } from '../i18n/de';
+import { newId } from '../adapters/ids';
+import { newSet, withSet } from '../core/equipment/catalog';
+import type { Gear } from '../core/equipment/location';
+import { EX, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearPicker from './GearPicker.svelte';
 import { router } from './router.svelte';
@@ -11,42 +13,36 @@ import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Sheet from './ui/Sheet.svelte';
 
-// Ein Ort (E-151): Equipment aus dem Katalog mit dem, was hier vorhanden ist, Bedingungen „nur eins gleichzeitig“,
-// umbenennen, kopieren, löschen. Gewichte stehen auf der Seite „Equipment am Ort“.
+// Ein Ort (E-154, wie Liftosaur): sein Equipment mit dem, was hier vorhanden ist, Scheiben-Sätze, Bedingungen
+// „nur eins gleichzeitig“, umbenennen, kopieren, löschen. Auswahl und Einstellungen stehen auf Unterseiten.
 interface Props {
   id: string;
 }
 let { id }: Props = $props();
 
-const place = $derived(equipment.place(id));
-const isActive = $derived(equipment.data.activeId === id);
-const byName = (a: { def: GearDef }, b: { def: GearDef }) => gearName(a.def).localeCompare(gearName(b.def), 'de');
-const here = $derived(
-  (place?.gear ?? []).flatMap((entry) => {
-    const def = equipment.def(entry.gear);
-    return def ? [{ entry, def }] : [];
-  }),
-);
-const weighted = $derived(here.filter((x) => x.def.kind !== 'none').sort(byName));
-const plain = $derived(here.filter((x) => x.def.kind === 'none').sort(byName));
-const hereDefs = $derived([...weighted, ...plain].map((x) => x.def));
+const place = $derived(equipment.location(id));
+const byName = (a: Gear, b: Gear) => gearName(a).localeCompare(gearName(b), 'en');
+const weighted = $derived((place?.gear ?? []).filter((g) => g.load.kind !== 'none').sort(byName));
+const plain = $derived((place?.gear ?? []).filter((g) => g.load.kind === 'none').sort(byName));
+const hereItems = $derived([...weighted, ...plain].map((g) => ({ id: g.id, icon: g.icon, name: gearName(g) })));
 const ruleNames = (r: readonly string[]) =>
   r
-    .map((g) => equipment.def(g))
-    .flatMap((d) => (d ? [gearName(d)] : []))
+    .map((x) => place?.gear.find((g) => g.id === x))
+    .flatMap((g) => (g ? [gearName(g)] : []))
     .join(' · ');
 
-let sheet = $state<'rename' | 'copy' | 'select' | 'drop' | 'rule' | 'remove' | undefined>();
-/** Auswahl im Blatt „Equipment auswählen“ bzw. „Bedingung“; Bedingung: welche wird geändert (sonst neu). */
+let sheet = $state<'rename' | 'copy' | 'set' | 'rule' | 'remove' | undefined>();
+/** Auswahl im Blatt „Bedingung“; welche wird geändert (sonst neu). */
 let picked = $state(new Set<string>());
 let ruleIndex = $state<number | undefined>();
+let setName = $state('');
 let error = $state('');
 let sheetError = $state('');
 
 const readName = (t: string) =>
   t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: PLACES.nameInvalid };
 const back = () => router.back({ tab: 'profil', view: 'orte' });
-const openGear = (d: GearDef) => router.go({ tab: 'profil', view: 'geraet', id, gear: d.id });
+const openGear = (g: Gear) => router.go({ tab: 'profil', view: 'geraet', id, gear: g.id });
 
 async function run(f: () => Promise<void>) {
   error = '';
@@ -75,28 +71,6 @@ function toggle(gid: string) {
   sheetError = '';
 }
 
-function startSelect() {
-  sheetError = '';
-  picked = new Set(place?.gear.map((g) => g.gear));
-  sheet = 'select';
-}
-
-/** Abgewählt, obwohl schon Gewichte eingetragen sind (Spezifikation: nachfragen). */
-const dropped = $derived(here.filter((x) => !picked.has(x.def.id) && hasEntries(x.entry, x.def)));
-
-function applySelect(confirmed = false) {
-  if (!place) return;
-  if (!confirmed && dropped.length) {
-    sheet = 'drop';
-    return;
-  }
-  const ids = equipment.data.defs.filter((d) => picked.has(d.id)).map((d) => d.id);
-  runSheet(async () => {
-    await equipment.savePlace(withSelection(place, ids, equipment.defById));
-    sheet = undefined;
-  });
-}
-
 function startRule(index?: number) {
   ruleIndex = index;
   picked = new Set(index === undefined ? [] : place?.rules[index]);
@@ -106,7 +80,7 @@ function startRule(index?: number) {
 
 function saveRule(remove = false) {
   if (!place) return;
-  const group = hereDefs.filter((d) => picked.has(d.id)).map((d) => d.id);
+  const group = hereItems.filter((x) => picked.has(x.id)).map((x) => x.id);
   if (!remove && group.length < 2) {
     sheetError = PLACES.ruleMin;
     return;
@@ -116,18 +90,45 @@ function saveRule(remove = false) {
   else if (remove) rules.splice(ruleIndex, 1);
   else rules[ruleIndex] = group;
   runSheet(async () => {
-    await equipment.savePlace({ ...place, rules });
+    await equipment.update(id, (p) => ({ ...p, rules }));
     sheet = undefined;
+  });
+}
+
+function startSet() {
+  setName = PLACES.setDiameters.find((d) => !place?.sets.some((x) => x.name === d)) ?? '';
+  sheetError = '';
+  sheet = 'set';
+}
+
+function saveSet() {
+  if (!place) return;
+  const n = setName.trim();
+  if (!n || n.length > 40) {
+    sheetError = PLACES.nameInvalid;
+    return;
+  }
+  if (place.sets.some((x) => x.name === n)) {
+    sheetError = PLACES.setExists;
+    return;
+  }
+  const x = newSet(newId(), n);
+  runSheet(async () => {
+    await equipment.update(id, (p) => withSet(p, x));
+    sheet = undefined;
+    router.go({ tab: 'profil', view: 'scheiben', id, set: x.id });
   });
 }
 </script>
 
-{#snippet rows(list: readonly { entry: PlaceGear; def: GearDef }[])}
-  {#each list as x (x.def.id)}
-    <LinkRow title={gearName(x.def)} sub={placeGearSummary(loadAt(x.entry, x.def), x.entry.count)} onclick={() => openGear(x.def)}>
-      {#snippet lead()}<GearIcon icon={x.def.icon} />{/snippet}
-    </LinkRow>
-  {/each}
+{#snippet rows(list: readonly Gear[])}
+  {#if place}
+    {#each list as g (g.id)}
+      <LinkRow title={gearName(g)} sub={placeGearSummary(g, place)} onclick={() => openGear(g)}>
+        {#snippet lead()}<GearIcon icon={g.icon} />{/snippet}
+      </LinkRow>
+    {/each}
+  {/if}
 {/snippet}
 
 <main class="page">
@@ -139,22 +140,32 @@ function saveRule(remove = false) {
     </div>
   {:else}
     <h1>{place.name}</h1>
-    {#if isActive}
-      <p class="page-sub">{PLACES.activeSub} · {PLACES.equipCount(place.gear.length)}</p>
-    {:else}
-      <button class="pill outline" onclick={() => run(() => equipment.setActive(id))}>{PLACES.makeActive}</button>
-    {/if}
+    <p class="page-sub">{placeSummary(place)}</p>
 
     {#if weighted.length}
-      <h2>{PLACES.withWeights}</h2>
+      <h2>{PLACES.withWeights(weighted.length)}</h2>
       <section class="card list">{@render rows(weighted)}</section>
     {/if}
     {#if plain.length}
-      <h2>{PLACES.withoutWeights}</h2>
+      <h2>{PLACES.withoutWeights(plain.length)}</h2>
       <section class="card list">{@render rows(plain)}</section>
     {/if}
-    {#if !here.length}<p class="card note">{PLACES.noGear}</p>{/if}
-    <button class="pill outline" onclick={startSelect}>{PLACES.select}</button>
+    {#if !place.gear.length}<p class="card note">{PLACES.noGear}</p>{/if}
+    <button class="pill outline" onclick={() => router.go({ tab: 'profil', view: 'auswahl', id })}>{PLACES.select}</button>
+
+    <h2>{PLACES.sets}</h2>
+    {#if place.sets.length}
+      <section class="card list">
+        {#each place.sets as x (x.id)}
+          <LinkRow title={x.name} sub={spanText(x.items)} onclick={() => router.go({ tab: 'profil', view: 'scheiben', id, set: x.id })}>
+            {#snippet lead()}<GearIcon icon="plates" />{/snippet}
+          </LinkRow>
+        {/each}
+      </section>
+    {:else}
+      <p class="card note">{PLACES.setsNone}</p>
+    {/if}
+    <button class="pill outline" onclick={startSet}>{PLACES.setCreate}</button>
 
     <h2>{PLACES.rules}</h2>
     {#if place.rules.length}
@@ -172,8 +183,8 @@ function saveRule(remove = false) {
     {:else}
       <p class="card note">{PLACES.ruleNone}</p>
     {/if}
-    <button class="pill outline" disabled={hereDefs.length < 2} onclick={() => startRule()}>{PLACES.ruleCreate}</button>
-    {#if hereDefs.length < 2}<p class="hint">{PLACES.ruleTooFew}</p>{/if}
+    <button class="pill outline" disabled={hereItems.length < 2} onclick={() => startRule()}>{PLACES.ruleCreate}</button>
+    {#if hereItems.length < 2}<p class="hint">{PLACES.ruleTooFew}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <button class="pill outline" onclick={() => (sheet = 'copy')}>{PLACES.copy}</button>
@@ -194,7 +205,7 @@ function saveRule(remove = false) {
     value={place.name}
     read={readName}
     onsave={(t) => run(async () => {
-      await equipment.savePlace({ ...place, name: t.trim() });
+      await equipment.update(id, (p) => ({ ...p, name: t.trim() }));
       sheet = undefined;
     })}
     onclose={() => (sheet = undefined)}
@@ -212,28 +223,36 @@ function saveRule(remove = false) {
     })}
     onclose={() => (sheet = undefined)}
   />
-{:else if place && sheet === 'select'}
-  <Sheet title={PLACES.select} onclose={() => (sheet = undefined)}>
-    <GearPicker defs={equipment.data.defs.filter((d) => !d.hidden || picked.has(d.id)).sort((a, b) => gearName(a).localeCompare(gearName(b), 'de'))} selected={picked} ontoggle={toggle} />
-    <button class="link" onclick={() => router.go({ tab: 'profil', view: 'equipment' })}>{PLACES.selectMissing}</button>
+{:else if place && sheet === 'set'}
+  <Sheet title={PLACES.setCreate} onclose={() => (sheet = undefined)}>
+    <div class="choices" role="group" aria-label={PLACES.setName}>
+      {#each PLACES.setDiameters as d (d)}
+        <button class="chip" aria-pressed={setName === d} onclick={() => ((setName = d), (sheetError = ''))}>{d}</button>
+      {/each}
+    </div>
+    <label class="field">
+      <span class="lbl">{PLACES.setName}</span>
+      <input
+        aria-label={PLACES.setName}
+        autocomplete="off"
+        value={setName}
+        aria-invalid={!!sheetError}
+        oninput={(e) => {
+          setName = e.currentTarget.value;
+          sheetError = '';
+        }}
+      />
+    </label>
     {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
-      <button class="pill solid" onclick={() => applySelect()}>{PLACES.apply}</button>
+      <button class="pill solid" onclick={saveSet}>{PLACES.ruleSave}</button>
     </div>
   </Sheet>
-{:else if place && sheet === 'drop'}
-  <ConfirmSheet
-    title={PLACES.drop}
-    text={PLACES.dropAsk(dropped.map((x) => gearName(x.def)).join(', '))}
-    confirmLabel={PLACES.drop}
-    onconfirm={() => applySelect(true)}
-    onclose={() => (sheet = 'select')}
-  />
 {:else if place && sheet === 'rule'}
   <Sheet title={ruleIndex === undefined ? PLACES.ruleCreate : PLACES.ruleEdit} onclose={() => (sheet = undefined)}>
     <p class="hint">{PLACES.ruleHint(place.name)}</p>
-    <GearPicker defs={hereDefs} selected={picked} ontoggle={toggle} />
+    <GearPicker items={hereItems} selected={picked} ontoggle={toggle} />
     {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
@@ -280,13 +299,31 @@ function saveRule(remove = false) {
     font-size: 14px;
     color: var(--ink2);
   }
-  .link {
-    align-self: flex-start;
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 8px;
+    padding: 8px 0;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lbl {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--ink2);
+  }
+  input {
     min-height: 48px;
-    padding: 0 4px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--acc-ink);
+    padding: 0 14px;
+    border-radius: 16px;
+    border: 2px solid var(--line2);
+    background: var(--surf);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
   }
   .pill:disabled {
     opacity: 0.45;

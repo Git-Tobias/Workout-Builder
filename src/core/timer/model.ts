@@ -102,4 +102,6 @@ export interface Workout {
   readonly name: string;
   readonly description?: string;
   readonly modules: readonly Module[];
+  /** Ort, dessen Gewichte gelten (E-154); fehlt = kein Ort. */
+  readonly place?: string;
 }

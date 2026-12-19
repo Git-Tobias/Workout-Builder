@@ -19,7 +19,7 @@ export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g
 
 export function matches(e: Exercise, f: ExerciseFilter): boolean {
   if (f.mine && !e.mine) return false;
-  if (f.place && !hasGear(f.place, e.equipment)) return false;
+  if (f.place && !hasGear(f.place, e)) return false;
   if (f.families.length > 0) {
     const fam = patternsOf(e).map(familyOf);
     if (!f.families.some((x) => fam.includes(x))) return false;

@@ -1,28 +1,38 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-test('Profil: Körpergewicht, Ort mit Kettlebells, Bedingung, Runden im Steckbrief (M2.3b, E-151)', async ({ page }) => {
+/** Neuer Ort über Profil › Orte und Equipment; danach steht man auf der Seite des Ortes. */
+async function createPlace(page: Page, name: string) {
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: 'Ort anlegen' }).click();
+  await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('textbox').fill(name);
+  await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+}
+
+/** Standard-Equipment am Ort an- oder abhaken und zurück zum Ort. */
+async function selectGear(page: Page, names: string[]) {
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  for (const name of names) await page.getByRole('checkbox', { name, exact: true }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+}
+
+test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Steckbrief (E-154)', async ({ page }) => {
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
   const bw = page.getByRole('dialog', { name: 'Körpergewicht' });
   await bw.getByRole('textbox').fill('80,5');
   await bw.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: /Körpergewicht/ })).toContainText('80,5 kg');
-
-  await page.getByRole('button', { name: /^Orte/ }).click();
+  // Keine eigene Equipment-Seite mehr: alles hängt am Ort.
+  await expect(page.getByRole('button', { name: /^Equipment/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Orte und Equipment/ }).click();
   await expect(page.getByText('Noch kein Ort.')).toBeVisible();
-  await page.getByRole('button', { name: 'Ort anlegen' }).click();
-  await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('textbox').fill('Home Gym');
-  await page.getByRole('dialog', { name: 'Ort anlegen' }).getByRole('button', { name: 'Übernehmen' }).click();
-  // Der erste Ort wird gleich aktiv.
-  await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
-  await expect(page.getByText('aktiver Ort · 0 Equipment')).toBeVisible();
 
-  // Equipment aus dem Katalog auswählen (E-151).
-  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
-  const pick = page.getByRole('dialog', { name: 'Equipment auswählen' });
-  for (const name of ['Kettlebell', 'Rudergerät', 'Airbike']) await pick.getByRole('checkbox', { name }).click();
-  await pick.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByText('aktiver Ort · 3 Equipment')).toBeVisible();
+  await createPlace(page, 'Home Gym');
+  await expect(page.getByText('Noch kein Equipment.')).toBeVisible();
+  await selectGear(page, ['Kettlebell', 'Rower', 'Air Bike', 'Barbell']);
+  await expect(page.getByRole('heading', { name: 'Mit Gewichten · 2' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ohne Gewichte · 2' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Kettlebell/ }).click();
   await expect(page.getByRole('heading', { name: 'Kettlebell', level: 1 })).toBeVisible();
@@ -32,115 +42,112 @@ test('Profil: Körpergewicht, Ort mit Kettlebells, Bedingung, Runden im Steckbri
   await add.getByRole('button', { name: 'Übernehmen' }).click();
   await page.getByRole('button', { name: '16 kg mehr' }).click();
   await expect(page.getByRole('group', { name: '16 kg' })).toContainText('2');
-  await expect(page.getByText('Leichteste Last')).toBeVisible();
+  // Einstellungen gelten nur hier; Standard-Equipment hat keinen eigenen Namen oder Symbol.
+  await expect(page.getByRole('heading', { name: 'Einstellungen · nur Home Gym' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Symbol/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /^Kettlebell/ })).toContainText('12–24 kg · 4 Stück');
+
+  // Scheiben-Satz „50 mm“: die Barbell nimmt ihn automatisch.
+  await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + keine Scheiben');
+  await page.getByRole('button', { name: 'Scheiben-Satz anlegen' }).click();
+  const set = page.getByRole('dialog', { name: 'Scheiben-Satz anlegen' });
+  await expect(set.getByRole('button', { name: '50 mm' })).toHaveAttribute('aria-pressed', 'true');
+  await set.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByRole('heading', { name: '50 mm', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('5 10');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + 50 mm');
+  await page.getByRole('button', { name: /^Barbell/ }).click();
+  await expect(page.getByRole('radio', { name: '50 mm' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('Leichteste Last')).toBeVisible();
+  await page.getByRole('button', { name: 'Fertig' }).click();
 
   // Bedingung „nur eins gleichzeitig“.
   await page.getByRole('button', { name: 'Bedingung anlegen' }).click();
   const rule = page.getByRole('dialog', { name: 'Bedingung anlegen' });
-  await rule.getByRole('checkbox', { name: 'Airbike' }).click();
+  await rule.getByRole('checkbox', { name: 'Air Bike' }).click();
   await rule.getByRole('button', { name: 'Anlegen' }).click();
   await expect(rule.getByText('Mindestens 2 wählen.')).toBeVisible();
-  await rule.getByRole('checkbox', { name: 'Rudergerät' }).click();
+  await rule.getByRole('checkbox', { name: 'Rower' }).click();
   await rule.getByRole('button', { name: 'Anlegen' }).click();
-  await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Airbike · Rudergerät');
+  await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Air Bike · Rower');
 
-  // Im Katalog steht unten je Ort, was es dort gibt, mit Sprung zum Ort.
-  await page.goto('./#/profil/equipment');
-  await page.getByRole('button', { name: /^Kettlebell/ }).click();
-  await expect(page.getByText('eingebaut · passt zu: Kettlebell')).toBeVisible();
-  await page.getByRole('button', { name: /^Home Gym/ }).click();
-  await expect(page.getByText('Home Gym · Fest')).toBeVisible();
-
-  // Steckbrief: Equipment am Ort und Rundung des Arbeitsgewichts (abrunden: 22 → 16).
+  // Steckbrief „Je Ort“: automatisch über die Art, änderbar; Arbeitsgewichte bleiben ungerundet.
   await page.goto('./#/bibliothek/uebung/kb-swing');
-  await expect(page.getByRole('heading', { name: /Am Ort/ })).toContainText('Home Gym');
-  await page.getByRole('button', { name: /^Heavy/ }).click();
-  await page.getByRole('dialog', { name: /Heavy/ }).getByRole('textbox').fill('22');
-  await page.getByRole('dialog', { name: /Heavy/ }).getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Heavy 22 kg' })).toContainText('am Ort 16 kg');
-
-  // Fehlt das Equipment am Ort, sagt der Steckbrief es (Bernstein-Hinweis).
+  const row = page.getByRole('button', { name: /^Home Gym/ });
+  await expect(row).toContainText('Kettlebell · 12–24 kg · 4 Stück · automatisch');
+  await row.click();
+  const pick = page.getByRole('dialog', { name: 'Equipment in Home Gym' });
+  await expect(pick.getByRole('radio', { name: /Automatisch/ })).toHaveAttribute('aria-checked', 'true');
+  await pick.getByRole('radio', { name: /^Keins/ }).click();
+  await expect(pick).toHaveCount(0);
+  await expect(row).toContainText('Keins');
   await page.goto('./#/bibliothek/uebung/front-squat');
-  await expect(page.getByText('Am aktiven Ort „Home Gym“ fehlt dieses Equipment.')).toBeVisible();
-
-  // Neue Gewichtsart verwirft eingetragene Gewichte erst nach Rückfrage.
-  await page.goto('./#/profil/equipment/eq-kettlebell');
-  await page.getByRole('radio', { name: 'Bänder' }).click();
-  await expect(page.getByRole('dialog', { name: 'Gewichtsart ändern' })).toContainText('Home Gym');
-  await page.getByRole('dialog', { name: 'Gewichtsart ändern' }).getByRole('button', { name: 'Gewichtsart ändern' }).click();
-  await page.getByRole('button', { name: /^Home Gym/ }).click();
-  await expect(page.getByText('Home Gym · Bänder')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Home Gym/ })).toContainText('Barbell · 20 kg + 50 mm · automatisch');
+  await page.goto('./#/bibliothek/uebung/box-jump');
+  await expect(page.getByRole('button', { name: /^Home Gym/ })).toContainText('nichts Passendes');
 });
 
-test('Eigenes Equipment anlegen und löschen (E-151, P-20)', async ({ page }) => {
-  await page.goto('./#/profil/equipment');
-  await page.getByRole('button', { name: 'Equipment anlegen' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Equipment anlegen' });
-  await sheet.getByRole('radio', { name: 'Sandbag' }).click();
-  await sheet.getByRole('textbox', { name: 'Name' }).fill('Schlitten');
-  await sheet.getByRole('button', { name: 'Anlegen' }).click();
-  await expect(page.getByRole('heading', { name: 'Schlitten', level: 1 })).toBeVisible();
-  await expect(page.getByText('eigenes · passt zu: keiner')).toBeVisible();
-  // Über einen Ort öffnen und dort löschen: danach die Liste, nicht die gelöschte Seite am Ort (P-13, B-040).
-  await page.goto('./#/profil/orte');
-  await page.getByRole('button', { name: 'Ort anlegen' }).click();
-  await page.getByRole('dialog').getByRole('textbox').fill('Hotel');
-  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
-  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
-  await page.getByRole('dialog').getByRole('checkbox', { name: 'Schlitten' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
-  await page.getByRole('button', { name: /^Schlitten/ }).click();
-  await page.getByRole('button', { name: /Einstellungen für alle Orte/ }).click();
-  await page.getByRole('button', { name: 'Equipment löschen' }).click();
-  await page.getByRole('dialog', { name: 'Equipment löschen' }).getByRole('button', { name: 'Equipment löschen' }).click();
-  await expect(page.getByRole('heading', { name: 'Equipment', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Schlitten/ })).toHaveCount(0);
+test('Ort je Workout: Editor speichert den Ort, Briefing wechselt nur für diesen Start (E-154)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  // Fran braucht Barbell und Pull-up Bar; der Hinweis sperrt nichts.
+  await page.goto('./#/start/std-fran');
+  const chip = page.getByRole('button', { name: 'kein Ort' });
+  await chip.click();
+  const sheet = page.getByRole('dialog', { name: 'Ort für diesen Start' });
+  await expect(sheet.getByRole('radio', { name: /Kein Ort/ })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByRole('radio', { name: /Home Gym/ }).click();
+  await expect(page.getByText('Am Ort fehlt: Barbell · Pull-up Bar')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'kein Ort' })).toBeVisible();
+
+  // Im Editor: Ort wählen, gespeichert im Workout; das Briefing nimmt ihn als Standard.
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Hotel-Workout');
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für dieses Workout' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  await expect(page.getByRole('button', { name: 'Home Gym', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('Hotel-Workout', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hotel-Workout', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Home Gym', exact: true })).toBeVisible();
 });
 
 test('Ort löschen führt zurück zur Liste (P-13)', async ({ page }) => {
-  await page.goto('./#/profil/orte');
-  await page.getByRole('button', { name: 'Ort anlegen' }).click();
-  await page.getByRole('dialog').getByRole('textbox').fill('Hotel');
-  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await createPlace(page, 'Hotel');
   await page.getByRole('button', { name: 'Ort löschen' }).click();
   await page.getByRole('dialog', { name: 'Ort löschen' }).getByRole('button', { name: 'Ort löschen' }).click();
-  await expect(page.getByRole('heading', { name: 'Orte', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Orte und Equipment', level: 1 })).toBeVisible();
   await expect(page.getByText('Noch kein Ort.')).toBeVisible();
 });
 
-test('Ort-Chip zeigt nur, was am Ort machbar ist (E-151)', async ({ page }) => {
-  await page.goto('./#/profil/orte');
-  await page.getByRole('button', { name: 'Ort anlegen' }).click();
-  await page.getByRole('dialog').getByRole('textbox').fill('Home Gym');
-  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
-  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
-  await page.getByRole('dialog').getByRole('checkbox', { name: 'Kettlebell' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+test('Ort-Chip zeigt nur, was am Ort machbar ist; Standard „Alle Orte“ (E-151, E-154)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
 
-  // Ohne eigene Wahl gilt der aktive Ort; Fran braucht Langhantel und Klimmzugstange.
   await page.goto('./#/bibliothek/workouts');
-  const chip = page.getByRole('button', { name: /^Home Gym/ });
-  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  const chip = page.getByRole('button', { name: /^Ort/ });
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('searchbox').fill('fran');
-  await expect(page.getByText('Fran', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Fran', { exact: true })).toBeVisible();
   await chip.click();
   await page
     .getByRole('dialog', { name: 'Machbar an welchem Ort?' })
-    .getByRole('radio', { name: /Alle Orte/ })
-    .click();
-  await expect(page.getByText('Fran', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Ort/ })).toHaveAttribute('aria-pressed', 'false');
-
-  // Bei den Übungen dieselbe Wahl; Neuladen behält sie.
-  await page.getByRole('button', { name: /^Ort/ }).click();
-  await page
-    .getByRole('dialog')
     .getByRole('radio', { name: /Home Gym/ })
     .click();
   // Das Blatt schließt erst, wenn die Wahl gespeichert ist.
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Fran', { exact: true })).toHaveCount(0);
+
+  // Bei den Übungen dieselbe Wahl; Neuladen behält sie.
   await page.goto('./#/bibliothek/uebungen');
   await page.reload();
   await expect(page.getByRole('button', { name: /^Home Gym/ })).toHaveAttribute('aria-pressed', 'true');
@@ -150,11 +157,20 @@ test('Ort-Chip zeigt nur, was am Ort machbar ist (E-151)', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Ort/ })).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('Equipment-Seite: Scheitert das Speichern im Blatt, steht der Fehler im Blatt (P-19, B-044)', async ({ page }) => {
-  await page.goto('./#/profil/equipment');
-  await page.getByRole('button', { name: /^Kettlebell/ }).click();
-  await expect(page.getByRole('heading', { name: 'Kettlebell', level: 1 })).toBeVisible();
-  // Jedes weitere Schreiben in die Datenbank scheitert.
+test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152, B-044, P-13)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  await page.getByRole('button', { name: 'Eigenes Equipment anlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Eigenes Equipment anlegen' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Rig');
+  await sheet.getByRole('button', { name: 'Pull-up Bar' }).click();
+  await sheet.getByRole('button', { name: 'Rings' }).click();
+  await expect(sheet.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByRole('heading', { name: 'Rig', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Passt zu/ })).toContainText('Pull-up Bar · Rings');
+
+  // Scheitert das Speichern im Blatt, steht der Fehler im Blatt.
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => {
       throw new Error('kaputt');
@@ -166,25 +182,51 @@ test('Equipment-Seite: Scheitert das Speichern im Blatt, steht der Fehler im Bla
   await expect(icon.getByRole('alert')).toContainText('kaputt');
 });
 
-test('Equipment erfüllt mehrere Arten: anlegen und eingebautes erweitern (E-152)', async ({ page }) => {
-  await page.goto('./#/profil/equipment');
-  await page.getByRole('button', { name: 'Equipment anlegen' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Equipment anlegen' });
-  await sheet.getByRole('textbox', { name: 'Name' }).fill('Rig');
-  await sheet.getByRole('button', { name: 'Klimmzugstange' }).click();
-  await sheet.getByRole('button', { name: 'Ringe' }).click();
-  await expect(sheet.getByRole('button', { name: 'Ringe' })).toHaveAttribute('aria-pressed', 'true');
-  await sheet.getByRole('button', { name: 'Anlegen' }).click();
-  await expect(page.getByText('eigenes · passt zu: Klimmzugstange · Ringe')).toBeVisible();
-
-  // Eingebautes: eigene Art bleibt gewählt, weitere kommen dazu.
-  await page.goto('./#/profil/equipment');
-  await page.getByRole('button', { name: /^Medizinball/ }).click();
-  await page.getByRole('button', { name: /^Passt zu Übungen mit/ }).click();
+test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Passt zu“, entfernen führt zum Ort (E-152, E-154)', async ({
+  page,
+}) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Medicine Ball', 'Weight Vest']);
+  await page.getByRole('button', { name: /^Medicine Ball/ }).click();
+  await page.getByRole('button', { name: /^Passt zu/ }).click();
   const fits = page.getByRole('dialog', { name: 'Passt zu Übungen mit' });
-  await expect(fits.getByRole('button', { name: 'Medizinball' })).toBeDisabled();
+  await expect(fits.getByRole('button', { name: 'Medicine Ball' })).toBeDisabled();
   await fits.getByRole('button', { name: 'Wall Ball' }).click();
-  await expect(fits.getByRole('button', { name: 'Wall Ball' })).toHaveAttribute('aria-pressed', 'true');
   await fits.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByText('eingebaut · passt zu: Medizinball · Wall Ball')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Passt zu/ })).toContainText('Medicine Ball · Wall Ball');
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: /^Weight Vest/ }).click();
+  await expect(page.getByRole('button', { name: /^Passt zu/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Vom Ort entfernen' }).click();
+  await page.getByRole('dialog', { name: 'Vom Ort entfernen' }).getByRole('button', { name: 'Vom Ort entfernen' }).click();
+  await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Weight Vest/ })).toHaveCount(0);
+});
+
+test('Beispiel-Workout im Briefing: Lasten runden auf den Ort (B-047)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('16');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.goto('./#/start/sample-kb-hinge-push');
+  await expect(page.getByText('KB Swing · 20 kg')).toBeVisible();
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für diesen Start' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  await expect(page.getByText('KB Swing · 16 kg')).toBeVisible();
+});
+
+test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async ({ page }) => {
+  await createPlace(page, 'Hotel');
+  await selectGear(page, ['Barbell']);
+  await page.getByRole('button', { name: /^Barbell/ }).click();
+  await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('10');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Barbell/ })).toContainText('20 kg + eigene Scheiben');
 });

@@ -6,7 +6,7 @@ import BackBar from './ui/BackBar.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Orte (Entwurf O-Orte, Doku 14, E-151): Liste mit aktivem Ort, neuen Ort anlegen.
+// Orte und Equipment (E-154, Entwurf OE-Orte): Liste der Orte, neuen (leeren) Ort anlegen.
 let creating = $state(false);
 
 const readName = (t: string) =>
@@ -25,18 +25,16 @@ async function create(name: string) {
   <p class="page-sub">{PLACES.sub}</p>
   {#if equipment.status === 'loading'}
     <p class="card note">…</p>
-  {:else if equipment.data.places.length}
+  {:else if equipment.data.locations.length}
     <section class="card list">
-      {#each equipment.data.places as l (l.id)}
+      {#each equipment.data.locations as l (l.id)}
         <LinkRow
           title={l.name}
-          badge={l.id === equipment.data.activeId ? PLACES.active : undefined}
-          sub={placeSummary(l.gear, l.rules.length)}
+          sub={placeSummary(l)}
           onclick={() => router.go({ tab: 'profil', view: 'ort', id: l.id })}
         />
       {/each}
     </section>
-    <p class="hint">{PLACES.hint}</p>
   {:else}
     <p class="card note">{PLACES.empty}</p>
   {/if}
@@ -77,12 +75,6 @@ async function create(name: string) {
   .note {
     margin: 0;
     font-size: 14px;
-    color: var(--ink2);
-    line-height: 1.4;
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
     color: var(--ink2);
     line-height: 1.4;
   }

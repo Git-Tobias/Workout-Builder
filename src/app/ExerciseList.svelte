@@ -1,6 +1,7 @@
 <script lang="ts">
 import { type Exercise, familyOf, PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises } from '../core/library/filter';
+import { sameName } from '../core/library/match';
 import { EX, exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
@@ -36,7 +37,7 @@ function toggleFamily(f: PatternFamily) {
 /** Gerät hinter den Mustern; steckt es schon im Namen (Airbike), steht „ohne Muster“ (E-027, E-127). */
 function meta(e: Exercise): string {
   const equip = exerciseEquipLabel(e);
-  if (!e.primary) return equip.toLowerCase() === e.name.toLowerCase() ? LIB.noPattern : equip;
+  if (!e.primary) return sameName(equip, e.name) ? LIB.noPattern : equip;
   return ` · ${equip}`;
 }
 

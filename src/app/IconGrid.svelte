@@ -1,9 +1,9 @@
 <script lang="ts">
-import { ICONS, type Icon } from '../core/equipment/catalog';
-import { BUILTIN_LABEL, EQ } from '../i18n/de';
+import { ICONS, type Icon } from '../core/equipment/location';
+import { BUILTIN_LABEL, EQ, GEAR_LABEL } from '../i18n/de';
 import GearIcon from './ui/GearIcon.svelte';
 
-// Symbol-Auswahl beim Anlegen und Ändern von Equipment (E-151): Raster runder Tasten, 48 px.
+// Symbol-Auswahl beim Anlegen und Ändern von Equipment (E-151, E-154): Raster runder Tasten, 48 px.
 interface Props {
   value: Icon;
   onchange: (icon: Icon) => void;
@@ -13,7 +13,7 @@ let { value, onchange }: Props = $props();
 
 <div class="grid" role="radiogroup" aria-label={EQ.icon}>
   {#each ICONS as icon (icon)}
-    <button role="radio" aria-checked={icon === value} aria-label={icon === 'generic' ? EQ.iconGeneric : BUILTIN_LABEL[icon]} class:on={icon === value} onclick={() => onchange(icon)}>
+    <button role="radio" aria-checked={icon === value} aria-label={icon === 'generic' ? EQ.iconGeneric : icon === 'plates' ? GEAR_LABEL.plates : BUILTIN_LABEL[icon]} class:on={icon === value} onclick={() => onchange(icon)}>
       <GearIcon {icon} />
     </button>
   {/each}

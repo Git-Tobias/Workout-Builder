@@ -7,14 +7,14 @@ import {
   loadEquipment,
   loadExercises,
   saveBodyweight,
-  saveEquipment,
   saveExercise,
   savePlace,
-  setActiveLocation,
+  setFilterPlace,
+  updatePlace,
   WorkoutDb,
 } from '../../src/adapters/db';
-import { builtinDef, newPlace } from '../../src/core/equipment/catalog';
-import { BUILTIN, newGear } from '../../src/core/equipment/location';
+import { newPlace, toggleBuiltin } from '../../src/core/equipment/catalog';
+import { newGear } from '../../src/core/equipment/location';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 let n = 0;
@@ -41,58 +41,91 @@ describe('Lokale Datenbank', () => {
   });
 });
 
-describe('Ausstattung in der Datenbank (M2.3b)', () => {
-  it('speichert Orte geprüft, liest Ungültiges nicht ein und hält den aktiven Ort gültig', async () => {
+describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
+  const V6 = {
+    exercises: 'id, name',
+    locations: 'id',
+    bodyweights: 'date',
+    settings: 'key',
+    workouts: 'id, updatedAt',
+    history: 'id, workoutId, endedAt',
+    plans: 'id, date',
+    goals: 'week',
+  };
+
+  it('speichert Orte geprüft, liest Ungültiges nicht ein; der Ort-Chip vergisst gelöschte Orte', async () => {
     const db = fresh();
     await savePlace(db, newPlace('a', 'Home Gym'));
     await savePlace(db, newPlace('b', 'Box'));
-    await setActiveLocation(db, 'a');
     await db.locations.put({ id: 'kaputt' } as never);
-    let data = await loadEquipment(db);
-    expect(data.locations.map((l) => l.name)).toEqual(['Box', 'Home Gym']);
-    expect(data.activeId).toBe('a');
+    expect((await loadEquipment(db)).locations.map((l) => l.name)).toEqual(['Box', 'Home Gym']);
     await expect(savePlace(db, { ...newPlace('c', 'X'), name: '' })).rejects.toThrow(/ungültig/);
     await expect(savePlace(db, { ...newPlace('c', 'X'), rules: [['nur-eins']] })).rejects.toThrow(/ungültig/);
-    // Wird der aktive Ort gelöscht, rückt ein anderer nach; ohne Orte gibt es keinen aktiven.
+    expect((await loadEquipment(db)).filterId).toBeUndefined();
+    await setFilterPlace(db, 'a');
+    expect((await loadEquipment(db)).filterId).toBe('a');
     await deleteLocation(db, 'a');
-    data = await loadEquipment(db);
-    expect(data.activeId).toBeDefined();
-    expect(data.activeId).not.toBe('a');
-    await db.locations.clear();
-    await deleteLocation(db, data.activeId ?? '');
-    expect((await loadEquipment(db)).activeId).toBeUndefined();
+    expect((await loadEquipment(db)).filterId).toBeUndefined();
   });
-  it('übernimmt alte Orte beim Update in Katalog und Orte (E-151)', async () => {
+
+  it('schnelle Änderungen hintereinander gehen nicht verloren (B-050)', async () => {
+    const db = fresh();
+    await savePlace(db, newPlace('a', 'Home Gym'));
+    await Promise.all(['kettlebell', 'rower', 'airbike'].map((b) => updatePlace(db, 'a', (p) => toggleBuiltin(p, b as 'rower'))));
+    expect((await loadEquipment(db)).locations[0]?.gear.map((g) => g.builtin).sort()).toEqual(['airbike', 'kettlebell', 'rower']);
+    await expect(updatePlace(db, 'weg', (p) => p)).rejects.toThrow(/nicht gefunden/);
+    await expect(updatePlace(db, 'a', (p) => ({ ...p, name: '' }))).rejects.toThrow(/ungültig/);
+  });
+
+  it('Update von v1: Orte bekommen eigenes Equipment, der aktive Ort wird Ort der Workouts und Pläne', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);
-    old.version(6).stores({
-      exercises: 'id, name',
-      locations: 'id',
-      bodyweights: 'date',
-      settings: 'key',
-      workouts: 'id, updatedAt',
-      history: 'id, workoutId, endedAt',
-      plans: 'id, date',
-      goals: 'week',
-    });
+    old.version(6).stores(V6);
     const run = START_EXERCISES.find((e) => e.id === 'run');
     if (!run) throw new Error('Run fehlt');
     const { equipment: _, ...oldRun } = run;
     await old.table('exercises').put(oldRun);
-    const kb = { ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 2 }] } };
+    const { icon: __, ...kb } = { ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 2 }] } };
     await old.table('locations').put({ id: 'h', name: 'Home Gym', plates: [{ kg: 5, count: 2 }], gear: [kb], v: 1 });
+    await old.table('settings').put({ key: 'activeLocation', value: 'h' });
+    const w = { id: 'w1', name: 'Fran', modules: [], status: 'saved', updatedAt: 1 };
+    await old.table('workouts').put(w);
+    await old.table('plans').put({ id: 'p1', date: '2026-12-20', workout: { id: 'w1', name: 'Fran', modules: [] } });
     old.close();
-    const data = await loadEquipment(new WorkoutDb(name));
-    expect(data.defs).toHaveLength(BUILTIN.length);
-    expect(data.places[0]?.gear.map((g) => g.gear)).toEqual(['eq-kettlebell', 'eq-plates']);
-    expect(data.locations[0]?.plates).toEqual([{ kg: 5, count: 2 }]);
-    expect(data.locations[0]?.gear[0]?.load).toEqual(kb.load);
-    expect((await loadExercises(new WorkoutDb(name))).find((e) => e.id === 'run')?.equipment).toBe('run');
-    // Geändertes Eingebautes wird gespeichert und gewinnt über die Vorgabe.
     const db = new WorkoutDb(name);
-    await saveEquipment(db, { defs: [{ ...builtinDef('rower'), hidden: true }] });
-    expect((await loadEquipment(db)).defs.find((d) => d.id === 'eq-rower')?.hidden).toBe(true);
+    const data = await loadEquipment(db);
+    expect(data.locations[0]?.sets.map((x) => [x.name, x.items])).toEqual([['50 mm', [{ kg: 5, count: 2 }]]]);
+    expect(data.locations[0]?.gear[0]).toMatchObject({ id: 'g', builtin: 'kettlebell', load: kb.load });
+    expect((await db.workouts.get('w1'))?.place).toBe('h');
+    expect((await db.plans.get('p1'))?.workout.place).toBe('h');
+    expect(await db.settings.get('activeLocation')).toBeUndefined();
+    expect((await loadExercises(db)).find((e) => e.id === 'run')?.equipment).toBe('run');
   });
+
+  it('Update von v2 (Katalog, E-151): Einstellungen des Katalogs kommen an jeden Ort', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(7).stores({ ...V6, gear: 'id' });
+    await old
+      .table('gear')
+      .put({ id: 'eq-kettlebell', builtin: 'kettlebell', type: 'kettlebell', kind: 'fixed', rounding: 'nearest', portable: false });
+    const entry = { gear: 'eq-kettlebell', count: 1, load: { kind: 'fixed', items: [{ kg: 16, count: 1 }] } };
+    await old.table('locations').bulkPut([
+      { id: 'a', name: 'Home Gym', gear: [entry, { gear: 'eq-rower', count: 1, load: { kind: 'none' } }], rules: [], v: 2 },
+      { id: 'b', name: 'Box', gear: [entry], rules: [], v: 2 },
+    ]);
+    old.close();
+    const db = new WorkoutDb(name);
+    const [box, home] = (await loadEquipment(db)).locations;
+    expect(home?.gear.map((g) => [g.id, g.rounding])).toEqual([
+      ['eq-kettlebell', 'nearest'],
+      ['eq-rower', 'down'],
+    ]);
+    expect(box?.gear[0]?.rounding).toBe('nearest');
+    expect(await db.table('gear').count()).toBe(0);
+    expect((await db.workouts.toArray()).length).toBe(0);
+  });
+
   it('Körpergewicht: ein Wert je Tag, späterer Eintrag am selben Tag ersetzt', async () => {
     const db = fresh();
     await saveBodyweight(db, { date: '2026-12-16', kg: 80.2 });

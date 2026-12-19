@@ -1,7 +1,7 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { loadsOf, roundTo } from '../equipment/loads';
-import { gearFor, type Location } from '../equipment/location';
-import type { Exercise } from '../library/exercise';
+import { roundAt } from '../equipment/loads';
+import { hasGear, type Location } from '../equipment/location';
+import type { Equipment, Exercise } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -81,10 +81,48 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined): Load {
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
   const target = ex.weights?.[key];
-  let kg = target;
-  const g = loc && ex.equipment ? gearFor(loc, ex.equipment) : undefined;
-  if (target !== undefined && g && loc) kg = roundTo(target, loadsOf(g, loc, ex.equipmentCount), g.rounding) ?? target;
+  const kg = target !== undefined && loc ? (roundAt(loc, ex, ex.equipmentCount, target) ?? target) : target;
   return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+}
+
+/** Geräte-Beschriftung eines Eintrags an einem Ort (i18n liefert sie); undefined = ohne Gerät. */
+export type EquipLabel = (ex: Exercise, loc: Location | undefined) => string | undefined;
+
+/**
+ * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
+ * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
+ * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt.
+ */
+export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined, label: EquipLabel): W {
+  const modules = w.modules.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => {
+      const ex = lib.get(e.exerciseId ?? '');
+      if (!ex) return e;
+      const { equipment: _, ...rest } = e;
+      const name = label(ex, loc);
+      const out: Entry = name ? { ...rest, equipment: name } : rest;
+      const kg = e.load?.kg;
+      const r = loc && kg !== undefined ? roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg) : undefined;
+      return r === undefined || r === kg ? out : { ...out, load: { ...e.load, kg: r } };
+    }),
+  }));
+  const out: { -readonly [K in keyof W]: W[K] } = { ...w, modules };
+  if (loc) out.place = loc.id;
+  else delete out.place;
+  return out;
+}
+
+/** Arten, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154); nur ein Hinweis, Starten bleibt möglich. */
+export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Equipment[] {
+  if (!loc) return [];
+  const out = new Set<Equipment>();
+  for (const m of w.modules)
+    for (const e of m.entries) {
+      const ex = lib.get(e.exerciseId ?? '');
+      if (ex?.equipment && !hasGear(loc, ex)) out.add(ex.equipment);
+    }
+  return [...out];
 }
 
 /** Neuer Eintrag aus einer Übung der Bibliothek, mit Dosis, Gerät, Seite und Last vorbelegt. */

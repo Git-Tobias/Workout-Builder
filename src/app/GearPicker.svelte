@@ -1,23 +1,29 @@
 <script lang="ts">
-import type { GearDef } from '../core/equipment/catalog';
-import { gearName } from '../i18n/de';
+import type { Icon } from '../core/equipment/location';
 import GearIcon from './ui/GearIcon.svelte';
 
-// Mehrfachauswahl aus Equipment (Equipment am Ort auswählen, Bedingung anlegen; Entwurf E-151). Zeilen 56 px, Haken nicht nur über Farbe.
+// Mehrfachauswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154). Zeilen 56 px, Haken nicht nur über Farbe.
+export interface PickItem {
+  readonly id: string;
+  readonly icon: Icon;
+  readonly name: string;
+  /** Klein darunter, z. B. der deutsche Begriff. */
+  readonly sub?: string | undefined;
+}
 interface Props {
-  defs: readonly GearDef[];
+  items: readonly PickItem[];
   selected: ReadonlySet<string>;
   ontoggle: (id: string) => void;
 }
-let { defs, selected, ontoggle }: Props = $props();
+let { items, selected, ontoggle }: Props = $props();
 </script>
 
 <div class="list">
-  {#each defs as d (d.id)}
+  {#each items as d (d.id)}
     {@const on = selected.has(d.id)}
-    <button class="row" role="checkbox" aria-checked={on} onclick={() => ontoggle(d.id)}>
+    <button class="row" role="checkbox" aria-checked={on} aria-label={d.name} onclick={() => ontoggle(d.id)}>
       <span class="sym"><GearIcon icon={d.icon} /></span>
-      <span class="name">{gearName(d)}</span>
+      <span class="txt"><span class="name">{d.name}</span>{#if d.sub}<span class="sub">{d.sub}</span>{/if}</span>
       <span class="box" class:on aria-hidden="true">
         {#if on}<svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
       </span>
@@ -54,9 +60,18 @@ let { defs, selected, ontoggle }: Props = $props();
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
-  .name {
+  .txt {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  .name {
     font-size: 16px;
     font-weight: 700;
     overflow: hidden;

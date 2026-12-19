@@ -1,39 +1,28 @@
-// Equipment-Katalog, Orte und Körpergewicht für die Oberfläche (Doku 14, E-151). Liest live aus der Datenbank.
+// Orte mit eigenem Equipment und Körpergewicht für die Oberfläche (Doku 14, E-154). Liest live aus der Datenbank.
 import { liveQuery, type Subscription } from 'dexie';
 import {
   deleteLocation,
   type EquipmentData,
   loadEquipment,
   saveBodyweight,
-  saveEquipment,
-  setActiveLocation,
+  savePlace,
   setFilterPlace,
+  updatePlace,
   type WorkoutDb,
 } from '../adapters/db';
 import { newId } from '../adapters/ids';
-import {
-  copyPlace,
-  type GearDef,
-  loadAt,
-  newPlace,
-  type Place,
-  type PlaceGear,
-  placeGearFor,
-  withoutGear,
-} from '../core/equipment/catalog';
-import { type Bodyweight, type Location, latestBodyweight } from '../core/equipment/location';
+import { copyPlace, newPlace, withGear, withoutGear } from '../core/equipment/catalog';
+import { type Bodyweight, type Gear, type Location, latestBodyweight } from '../core/equipment/location';
 
 class EquipmentStore {
-  data = $state.raw<EquipmentData>({ defs: [], places: [], locations: [], activeId: undefined, filterId: undefined, bodyweights: [] });
+  data = $state.raw<EquipmentData>({ locations: [], filterId: undefined, bodyweights: [] });
   status = $state<'loading' | 'ready' | 'error'>('loading');
   #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
 
-  readonly active = $derived(this.data.locations.find((l) => l.id === this.data.activeId));
   /** Ort des Ort-Chips in Workouts und Übungen (E-151). */
   readonly filterPlace = $derived(this.data.locations.find((l) => l.id === this.data.filterId));
   readonly bodyweight = $derived(latestBodyweight(this.data.bodyweights));
-  readonly defById = $derived(new Map(this.data.defs.map((d) => [d.id, d])));
 
   init(db: WorkoutDb): void {
     this.#db = db;
@@ -50,25 +39,9 @@ class EquipmentStore {
     });
   }
 
-  /** Aufgelöste Ansicht eines Ortes (für Rechnen und Anzeige). */
-  location(id: string): Location | undefined {
-    return this.data.locations.find((l) => l.id === id);
-  }
-
-  place(id: string): Place | undefined {
-    return this.data.places.find((p) => p.id === id);
-  }
-
-  def(id: string): GearDef | undefined {
-    return this.defById.get(id);
-  }
-
-  /** Orte, an denen das Equipment ausgewählt ist, mit seinem Eintrag dort. */
-  placesWith(defId: string): { place: Place; entry: PlaceGear }[] {
-    return this.data.places.flatMap((place) => {
-      const entry = place.gear.find((g) => g.gear === defId);
-      return entry ? [{ place, entry }] : [];
-    });
+  /** Ort nach Kennung; ein gelöschter Ort gilt als „kein Ort“ (E-154). */
+  location(id: string | undefined): Location | undefined {
+    return id === undefined ? undefined : this.data.locations.find((l) => l.id === id);
   }
 
   get #store(): WorkoutDb {
@@ -76,35 +49,14 @@ class EquipmentStore {
     return this.#db;
   }
 
-  async savePlace(place: Place): Promise<void> {
-    await saveEquipment(this.#store, { places: [place] });
+  /** Ort ändern, immer auf dem gespeicherten Stand (B-050). */
+  async update(id: string, change: (place: Location) => Location): Promise<void> {
+    await updatePlace(this.#store, id, change);
   }
 
-  async saveDef(def: GearDef): Promise<void> {
-    await saveEquipment(this.#store, { defs: [def] });
-  }
-
-  /** Neue Gewichtsart: Gewichte der alten Art an allen Orten verwerfen (die Seite fragt vorher nach). */
-  async setKind(def: GearDef, kind: GearDef['kind']): Promise<void> {
-    const next = { ...def, kind };
-    const places = this.placesWith(def.id).map(({ place }) => ({
-      ...place,
-      gear: place.gear.map((g) => (g.gear === def.id ? { ...g, load: loadAt(g, next) } : g)),
-    }));
-    await saveEquipment(this.#store, { defs: [next], places });
-  }
-
-  /** Eigenes Equipment löschen: auch an allen Orten und aus allen Bedingungen. */
-  async removeDef(defId: string): Promise<void> {
-    const places = this.placesWith(defId).map(({ place }) => withoutGear(place, defId));
-    await saveEquipment(this.#store, { places, removeDef: defId });
-  }
-
-  /** Neuer Ort; der erste wird gleich aktiv, damit Runden und Filter sofort greifen. */
-  async create(name: string, from?: Place): Promise<Place> {
+  async create(name: string, from?: Location): Promise<Location> {
     const place = from ? copyPlace(from, newId(), name) : newPlace(newId(), name);
-    await this.savePlace(place);
-    if (!this.data.activeId) await this.setActive(place.id);
+    await savePlace(this.#store, place);
     return place;
   }
 
@@ -116,26 +68,13 @@ class EquipmentStore {
     await setFilterPlace(this.#store, id);
   }
 
-  async setActive(id: string): Promise<void> {
-    await setActiveLocation(this.#store, id);
+  /** Equipment am Ort ändern oder anlegen. */
+  async saveGear(placeId: string, g: Gear): Promise<void> {
+    await this.update(placeId, (p) => withGear(p, g));
   }
 
-  /** Eintrag am Ort ändern oder anlegen. */
-  async savePlaceGear(placeId: string, entry: PlaceGear): Promise<void> {
-    const place = this.place(placeId);
-    if (!place) throw new Error('Ort nicht gefunden');
-    const has = place.gear.some((g) => g.gear === entry.gear);
-    await this.savePlace({ ...place, gear: has ? place.gear.map((g) => (g.gear === entry.gear ? entry : g)) : [...place.gear, entry] });
-  }
-
-  /** Hantelscheiben am Ort auswählen (Hinweis bei Scheiben/Stapel ohne Scheiben). */
-  async addToPlace(placeId: string, def: GearDef): Promise<void> {
-    await this.savePlaceGear(placeId, placeGearFor(def));
-  }
-
-  async removeFromPlace(placeId: string, defId: string): Promise<void> {
-    const place = this.place(placeId);
-    if (place) await this.savePlace(withoutGear(place, defId));
+  async removeGear(placeId: string, gearId: string): Promise<void> {
+    await this.update(placeId, (p) => withoutGear(p, gearId));
   }
 
   async saveBodyweight(b: Bodyweight): Promise<void> {

@@ -74,11 +74,11 @@ let note = $state('');
 // —— Abgeleitet ——
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 const items = $derived(rateItems(workout, lib));
-const loc = $derived(equipment.active);
+const loc = $derived(equipment.location(workout.place));
 
 function loadsFor(it: RateItem): number[] | undefined {
   const ex = lib.get(it.exerciseId);
-  const g = loc && ex?.equipment ? gearFor(loc, ex.equipment) : undefined;
+  const g = loc && ex ? gearFor(loc, ex) : undefined;
   return g && loc ? loadsOf(g, loc, ex?.equipmentCount ?? 1) : undefined;
 }
 // Ohne Ausstattung am Ort nur bei der Langhantel ein fester Schritt (B-027).

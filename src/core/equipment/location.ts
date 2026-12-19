@@ -7,12 +7,11 @@ export const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack'
 export const GEAR_TYPES = [...EQUIPMENT, ...EXTRA_GEAR, 'custom'] as const;
 export type GearType = (typeof GEAR_TYPES)[number];
 
-/** Eingebautes Equipment im Katalog (E-151). Lauffläche und Laufband erfüllen beide „Laufen“. */
+/** Standard-Equipment, fest in der App (E-154); Hantelscheiben sind Scheiben-Sätze des Ortes. Lauffläche und Laufband erfüllen beide „Laufen“. */
 export const BUILTIN = [
   'kettlebell',
   'dumbbell',
   'barbell',
-  'plates',
   'pullupBar',
   'rings',
   'jumpRope',
@@ -37,6 +36,10 @@ export const BUILTIN = [
 ] as const;
 export type Builtin = (typeof BUILTIN)[number];
 
+/** Symbole: je Standard-Equipment eins, dazu Hantelscheiben und ein allgemeines für eigenes Equipment. */
+export const ICONS = [...BUILTIN, 'plates', 'generic'] as const;
+export type Icon = (typeof ICONS)[number];
+
 /** Gewichtsarten (E-101) plus „ohne Gewicht“ für Geräte, die nur vorhanden sind (Rower, Klimmzugstange …). */
 export const LOAD_KINDS = ['none', 'fixed', 'plates', 'stack', 'bands'] as const;
 export type LoadKind = (typeof LOAD_KINDS)[number];
@@ -47,12 +50,13 @@ const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count 
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 
-/** Scheiben und Stapel nutzen ohne eigene Liste die Scheiben des Ortes (E-101 „einmal je Ort“). */
+/** Scheiben und Stapel nutzen ohne eigene Liste einen Scheiben-Satz des Ortes (E-101, E-154). */
 export const LoadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
   z.object({ kind: z.literal('fixed'), items: weightList }),
-  z.object({ kind: z.literal('plates'), base: kg, own: z.optional(weightList) }),
-  z.object({ kind: z.literal('stack'), base: kg, own: z.optional(weightList) }),
+  /** Quelle: eigene Scheiben, sonst der Scheiben-Satz `set` des Ortes, sonst sein Standard-Satz (E-154). */
+  z.object({ kind: z.literal('plates'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
+  z.object({ kind: z.literal('stack'), base: kg, own: z.optional(weightList), set: z.optional(z.string()) }),
   z.object({ kind: z.literal('bands'), items: weightList }),
 ]);
 export type Load = z.infer<typeof LoadSchema>;
@@ -67,9 +71,10 @@ export const GearSchema = z.object({
   type: z.enum(GEAR_TYPES),
   /** Weitere Arten, die es erfüllt (E-152), z. B. Rig → Klimmzugstange und Ringe. */
   also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
-  /** Eingebautes Equipment aus dem Katalog (E-151): Name und Symbol kommen von dort. */
+  /** Standard-Equipment (E-154): ohne eigenen Namen heißt es wie eingebaut (i18n). */
   builtin: z.optional(z.enum(BUILTIN)),
-  /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei „eigenes Gerät“ Pflicht. */
+  icon: z.enum(ICONS),
+  /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei eigenem Equipment Pflicht. */
   name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
   /** Anzahl gleicher Geräte, nur bei „ohne Gewicht“ (z. B. 2 Rower). */
   count,
@@ -83,15 +88,24 @@ export const GearSchema = z.object({
 });
 export type Gear = z.infer<typeof GearSchema>;
 
+/** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-154); Anzahl = Stück insgesamt (nicht je Seite). */
+export const PlateSetSchema = z.object({
+  id: z.string().check(z.minLength(1)),
+  name: z.string().check(z.minLength(1), z.maxLength(40)),
+  items: weightList,
+});
+export type PlateSet = z.infer<typeof PlateSetSchema>;
+
+/** Ein Ort mit seinem Equipment; alle Einstellungen gelten nur hier (E-154, Vorbild Liftosaur). */
 export const LocationSchema = z.object({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1), z.maxLength(40)),
-  /** Scheiben des Ortes, Anzahl = Stück insgesamt (nicht je Seite). */
-  plates: weightList,
-  gear: z.array(GearSchema).check(z.maxLength(80)),
-  /** Bedingungen „nur eins gleichzeitig“ als Gruppen von Equipment-Kennungen (E-151); nur in der aufgelösten Ansicht. */
-  rules: z.optional(z.array(z.array(z.string()))),
-  v: z.literal(1),
+  sets: z.array(PlateSetSchema).check(z.maxLength(10)),
+  /** Bis 80 alte Geräte plus Spielraum (B-042). */
+  gear: z.array(GearSchema).check(z.maxLength(100)),
+  /** Bedingungen „nur eins gleichzeitig“ als Gruppen von Equipment-Kennungen (E-151), je mindestens 2. */
+  rules: z.array(z.array(z.string().check(z.minLength(1))).check(z.minLength(2), z.maxLength(20))).check(z.maxLength(20)),
+  v: z.literal(3),
 });
 export type Location = z.infer<typeof LocationSchema>;
 
@@ -139,10 +153,11 @@ export function loadFor(kind: LoadKind, type: GearType): Load {
   }
 }
 
-export function newGear(id: string, type: GearType, name?: string): Gear {
+export function newGear(id: string, type: GearType, name?: string, icon: Icon = 'generic'): Gear {
   return {
     id,
     type,
+    icon,
     ...(name ? { name } : {}),
     count: 1,
     load: loadFor(DEFAULT_KIND[type] ?? 'none', type),
@@ -155,33 +170,69 @@ export function newGear(id: string, type: GearType, name?: string): Gear {
 /** Erfüllt das Equipment diese Art, als eigene oder weitere (E-152)? */
 export const fits = (g: Pick<Gear, 'type' | 'also'>, need: Equipment): boolean => g.type === need || !!g.also?.includes(need);
 
-/** Das Gerät, das eine Übung am Ort nutzt: zuerst eines mit genau dieser Art, sonst das erste passende (E-152). */
-export function gearFor(loc: Location, equipment: Equipment): Gear | undefined {
+/** Wahl im Steckbrief „Je Ort“ (E-154): Kennung eines Equipments des Ortes oder „keins“. */
+export const NO_GEAR = 'none';
+
+/** Was eine Übung braucht: ihre Art und ihre Wahl je Ort (Ort-Kennung → Equipment-Kennung bzw. „none“). */
+export interface Need {
+  readonly equipment?: Equipment | undefined;
+  readonly gearAt?: Readonly<Record<string, string>> | undefined;
+}
+
+/** Equipment, das die Automatik nimmt: zuerst eines mit genau dieser Art, sonst das erste passende (E-152). */
+export function autoGear(loc: Location, equipment: Equipment): Gear | undefined {
   return loc.gear.find((g) => g.type === equipment) ?? loc.gear.find((g) => fits(g, equipment));
 }
 
-export const hasWeights = (g: Gear): boolean => g.load.kind !== 'none';
+/** Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154). */
+export function gearFor(loc: Location, ex: Need): Gear | undefined {
+  const choice = ex.gearAt?.[loc.id];
+  if (choice === NO_GEAR) return undefined;
+  const chosen = choice ? loc.gear.find((g) => g.id === choice) : undefined;
+  return chosen ?? (ex.equipment ? autoGear(loc, ex.equipment) : undefined);
+}
 
-/** Hat der Ort Equipment dieser Art? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
-export const hasGear = (loc: Location, need: Equipment | undefined): boolean => !need || loc.gear.some((g) => fits(g, need));
+/** Equipment, das diese Übung am Ort nutzen kann; undefined = braucht keins (ohne Art oder „keins“ gewählt). */
+function providers(loc: Location, ex: Need): string[] | undefined {
+  const choice = ex.gearAt?.[loc.id];
+  if (choice === NO_GEAR || !ex.equipment) return undefined;
+  if (choice && loc.gear.some((g) => g.id === choice)) return [choice];
+  const need = ex.equipment;
+  return loc.gear.filter((g) => fits(g, need)).map((g) => g.id);
+}
+
+/** Ist die Übung am Ort machbar? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
+export const hasGear = (loc: Location, ex: Need): boolean => providers(loc, ex)?.length !== 0;
 
 /**
- * Machbar an einem Ort (E-151, E-152): Jede Art hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
- * wird verletzt. Gebunden an eine Bedingung sind die Arten, die am Ort nur Equipment dieser Bedingung erfüllt; verletzt
- * ist sie, wenn kein einzelnes ihrer Equipments alle gebundenen Arten erfüllt. Gilt fürs ganze Workout, auch über
+ * Machbar an einem Ort (E-151..E-154): Jede Übung hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
+ * wird verletzt. Gebunden an eine Bedingung sind die Übungen, die am Ort nur Equipment dieser Bedingung nutzen können;
+ * verletzt ist sie, wenn kein einzelnes ihrer Equipments alle gebundenen erfüllt. Gilt fürs ganze Workout, auch über
  * Module hinweg; Gewichte und Anzahl zählen (noch) nicht.
  */
-export function feasibleAt(needs: Iterable<Equipment>, loc: Location): boolean {
-  const providers: string[][] = [];
-  for (const need of new Set(needs)) {
-    const ids = loc.gear.filter((g) => fits(g, need)).map((g) => g.id);
+export function feasibleAt(needs: Iterable<Need>, loc: Location): boolean {
+  const all: string[][] = [];
+  for (const n of needs) {
+    const ids = providers(loc, n);
+    if (!ids) continue;
     if (!ids.length) return false;
-    providers.push(ids);
+    all.push(ids);
   }
-  return (loc.rules ?? []).every((rule) => {
-    const bound = providers.filter((ids) => ids.every((id) => rule.includes(id)));
+  return loc.rules.every((rule) => {
+    const bound = all.filter((ids) => ids.every((id) => rule.includes(id)));
     return rule.some((id) => bound.every((ids) => ids.includes(id)));
   });
+}
+
+/** Standard-Satz eines Ortes: „50 mm“, sonst der erste (E-154). */
+export const defaultSet = (loc: Location): PlateSet | undefined => loc.sets.find((x) => x.name === STANDARD_SET) ?? loc.sets[0];
+export const STANDARD_SET = '50 mm';
+
+/** Der Scheiben-Satz, den Scheiben/Stapel ohne eigene Scheiben nutzen; fehlt der gewählte, gilt der Standard-Satz. */
+export function setFor(loc: Location, g: Gear): PlateSet | undefined {
+  if (g.load.kind !== 'plates' && g.load.kind !== 'stack') return undefined;
+  const id = g.load.set;
+  return (id ? loc.sets.find((x) => x.id === id) : undefined) ?? defaultSet(loc);
 }
 
 /** Neuester Eintrag zählt (Doku 14). */

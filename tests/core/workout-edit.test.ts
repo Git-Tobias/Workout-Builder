@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { type Location, newGear } from '../../src/core/equipment/location';
+import { gearFor, type Location, newGear } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
 import type { Module } from '../../src/core/timer/model';
 import {
+  atPlace,
   canShareCap,
+  type EquipLabel,
   entryFrom,
   insertEntry,
   linkExercises,
   mapModule,
+  missingAt,
   move,
   moveEntry,
   newModule,
@@ -38,8 +41,9 @@ const ex = (over: Partial<Exercise> = {}): Exercise => ({
 const home: Location = {
   id: 'l',
   name: 'Home',
-  plates: [],
-  v: 1,
+  sets: [],
+  rules: [],
+  v: 3,
   gear: [{ ...newGear('g', 'kettlebell'), load: { kind: 'fixed' as const, items: [16, 20, 24].map((kg) => ({ kg, count: 1 })) } }],
 };
 
@@ -151,5 +155,62 @@ describe('Editor: Ziehen und Einfügen an eine Stelle', () => {
     expect(moveEntry(w, 'a', 'x', { moduleId: 'p', index: 0 })).toBe(w);
     expect(names(insertEntry(w, e('n'), { moduleId: 'b', index: 9 }), 'b')).toEqual(['q', 'n']);
     expect(names(insertEntry(w, e('n'), { moduleId: 'p', index: 0 }), 'p')).toEqual([]);
+  });
+});
+
+describe('Ort je Workout (E-154)', () => {
+  // Beschriftung wie in i18n, nur kürzer: Gerät am Ort, sonst die Art, „Keins“ ohne.
+  const label: EquipLabel = (e, loc) =>
+    loc && e.gearAt?.[loc.id] === 'none' ? undefined : loc && gearFor(loc, e) ? 'KB am Ort' : e.equipment;
+  const lib = new Map([
+    ['kb-swing', ex()],
+    ['thruster', ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' })],
+  ]);
+  const w = (): StoredWorkout => {
+    const base = newWorkout('w', 'Test', 1);
+    const m = newModule('m');
+    const swing = { ...entryFrom(ex(), 'e1', m, undefined, undefined), load: { range: 'Moderate' as const, kg: 22 } };
+    const thr = entryFrom(ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' }), 'e2', m, undefined, undefined);
+    return { ...base, modules: [{ ...m, entries: [swing, thr] }] };
+  };
+
+  it('Ort setzen rundet Lasten auf die Gewichte dort, ohne Ort bleibt alles und der Ort fällt weg', () => {
+    const at = atPlace(w(), lib, home, label);
+    expect(at.place).toBe('l');
+    expect(at.modules[0]?.entries[0]?.load?.kg).toBe(20);
+    // Ohne Equipment am Ort (Barbell) bleibt die Last.
+    expect(at.modules[0]?.entries[1]?.load).toEqual(w().modules[0]?.entries[1]?.load);
+    const none = atPlace(at, lib, undefined, label);
+    expect('place' in none).toBe(false);
+    expect(none.modules[0]?.entries[0]?.load?.kg).toBe(20);
+    expect(StoredWorkoutSchema.safeParse(at).success).toBe(true);
+    expect(StoredWorkoutSchema.safeParse(none).success).toBe(true);
+  });
+
+  it('Bereitlegen: Gerät so beschriftet, wie es am Ort genutzt wird; „Keins“ ohne Gerät (B-049)', () => {
+    const none = new Map([...lib, ['kb-swing', ex({ gearAt: { l: 'none' } })]]);
+    const at = atPlace(w(), none, home, label);
+    expect(at.modules[0]?.entries[0]?.equipment).toBeUndefined();
+    expect(at.modules[0]?.entries[0]?.load?.kg).toBe(22);
+    expect(atPlace(w(), lib, home, label).modules[0]?.entries[0]?.equipment).toBe('KB am Ort');
+    expect(atPlace(w(), lib, undefined, label).modules[0]?.entries[1]?.equipment).toBe('barbell');
+  });
+
+  it('Double aus dem Eintrag zählt beim Runden, nicht der Steckbrief (B-051)', () => {
+    const double = w();
+    const m = double.modules[0];
+    const first = m?.entries[0];
+    if (!m || !first) throw new Error('leer');
+    const two = { ...double, modules: [{ ...m, entries: [{ ...first, load: { range: 'Moderate' as const, kg: 22, count: 2 } }] }] };
+    // Am Ort gibt es 16, 20, 24 je einmal: kein Paar möglich, also bleibt 2 × 22 stehen statt 2 × 20.
+    expect(atPlace(two, lib, home, label).modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 22, count: 2 });
+    expect(atPlace(w(), lib, home, label).modules[0]?.entries[0]?.load?.kg).toBe(20);
+  });
+
+  it('„Am Ort fehlt“ nennt jede Art einmal; ohne Ort fehlt nichts', () => {
+    expect(missingAt(w(), lib, home)).toEqual(['barbell']);
+    expect(missingAt(w(), lib, undefined)).toEqual([]);
+    const lib2 = new Map([...lib, ['thruster', ex({ id: 'thruster', equipment: 'barbell', gearAt: { l: 'none' } })]]);
+    expect(missingAt(w(), lib2, home)).toEqual([]);
   });
 });

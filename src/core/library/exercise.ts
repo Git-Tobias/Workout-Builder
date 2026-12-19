@@ -66,6 +66,8 @@ export const ExerciseSchema = z.object({
   /** Erlaubte Messarten, die erste ist der Standard (E-125). */
   measures: z.array(z.enum(MEASURES)).check(z.minLength(1)),
   equipment: z.optional(z.enum(EQUIPMENT)),
+  /** Wahl im Steckbrief „Je Ort“ (E-154): Ort-Kennung → Equipment-Kennung oder „none“; fehlt = automatisch. */
+  gearAt: z.exactOptional(z.record(z.string(), z.string().check(z.minLength(1)))),
   /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
   equipmentCount: z.number().check(z.int(), z.gte(1), z.lte(4)),
   /** Schalter „Mit Arbeitsgewichten“ (E-125). */
