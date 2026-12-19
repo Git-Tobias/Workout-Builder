@@ -5,13 +5,14 @@ import type { Location } from '../equipment/location';
 import type { Exercise } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
-import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, workRangeFor } from './edit';
+import { defaultFormat, entryFrom, entryLoad, extraOf, newModule, typicalReps, workRangeFor } from './edit';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
   readonly location?: Location | undefined;
   /** Gerät unter dem Namen, wie im Editor (kommt aus der Oberfläche, damit der Kern ohne Texte bleibt). */
-  readonly equipLabel: (e: Exercise) => string | undefined;
+  /** Beschriftung des Geräts am Ort, mit Last samt Zusatz (E-156). */
+  readonly equipLabel: (e: Exercise, load?: Load) => string | undefined;
   readonly newId: () => string;
 }
 
@@ -232,8 +233,10 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
     const kind = p.load.kind ?? (ex && !ex.withWeights ? 'added' : undefined);
     load = { ...(ex?.withWeights ? { range: workRangeFor(reps) } : {}), ...p.load, ...(kind ? { kind } : {}) };
   } else if (ex?.withWeights) load = entryLoad(ex, workRangeFor(reps), o.location);
-  const { load: _, ...rest } = draft;
-  return { entry: load ? { ...rest, load } : rest, module, known: !!ex };
+  const { load: _, equipment: equip, ...rest } = draft;
+  // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
+  const label = ex && extraOf(load) ? o.equipLabel(ex, load) : equip;
+  return { entry: { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) }, module, known: !!ex };
 }
 
 /** Text → Module. Name aus „# …“ oder aus der ersten Zeile ohne Zahl und ohne Kopf. Nie direkt starten: immer erst in den Editor. */

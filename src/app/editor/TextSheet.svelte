@@ -28,7 +28,7 @@ const parsed = $derived(
   parseWorkoutText(text, {
     exercises: library.exercises,
     location: place,
-    equipLabel: (ex) => equipLabelAt(ex, place),
+    equipLabel: (ex, load) => equipLabelAt(ex, place, load),
     newId,
   }),
 );

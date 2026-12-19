@@ -78,8 +78,6 @@ export type Load = z.infer<typeof LoadSchema>;
 /** Abrunden: schwerstes Gewicht ≤ Ziel; Aufrunden: leichtestes ≥ Ziel (E-155). */
 export const ROUNDINGS = ['down', 'up'] as const;
 export type Rounding = (typeof ROUNDINGS)[number];
-export const DIRECTIONS = ['adds', 'assists'] as const;
-export type Direction = (typeof DIRECTIONS)[number];
 
 export const GearSchema = z.object({
   id: z.string().check(z.minLength(1)),
@@ -96,10 +94,8 @@ export const GearSchema = z.object({
   load: LoadSchema,
   /** Abrunden ist Standard: im MetCon lieber leichter (Doku 14). */
   rounding: z.enum(ROUNDINGS),
-  /** Weste, Rucksack, Dip-Gürtel: zu jeder Übung, jedem Modul oder Workout dazunehmbar (E-101). */
-  portable: z.boolean(),
-  /** Körpergewicht einrechnen: Anteil in % und Richtung (E-099). */
-  bodyweight: z.optional(z.object({ share: z.number().check(z.int(), z.gte(5), z.lte(100)), direction: z.enum(DIRECTIONS) })),
+  // „tragbar“ und „Körpergewicht einrechnen“ gibt es nicht mehr (E-156): Zusatz wählt der Eintrag im Editor.
+  // Ältere Daten mit diesen Feldern lesen sich weiter, die Felder fallen beim Lesen weg.
 });
 export type Gear = z.infer<typeof GearSchema>;
 
@@ -149,10 +145,6 @@ const DEFAULT_KIND: Partial<Record<GearType, LoadKind>> = {
 
 /** Leergewichte als Vorschlag (Doku 14: Leergewicht zählt), änderbar. */
 const DEFAULT_BASE: Partial<Record<GearType, number>> = { barbell: 20, loadingPin: 2, vest: 5, dipBelt: 1, backpack: 1 };
-const PORTABLE: ReadonlySet<GearType> = new Set(['vest', 'dipBelt', 'backpack']);
-
-/** Liegt das Gewicht am Körper, rechnet die App das Körpergewicht standardmäßig ein (Pull-up mit Weste). */
-const WITH_BODYWEIGHT: ReadonlySet<GearType> = new Set(['vest', 'dipBelt', 'backpack', 'pullupBar', 'rings', 'parallettes', 'dipBar']);
 
 export function loadFor(kind: LoadKind, type: GearType): Load {
   switch (kind) {
@@ -177,8 +169,6 @@ export function newGear(id: string, type: GearType, name?: string, icon: Icon = 
     count: 1,
     load: loadFor(DEFAULT_KIND[type] ?? 'none', type),
     rounding: 'down',
-    portable: PORTABLE.has(type),
-    ...(WITH_BODYWEIGHT.has(type) ? { bodyweight: { share: 100, direction: 'adds' as const } } : {}),
   };
 }
 

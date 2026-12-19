@@ -19,6 +19,7 @@ const LoadSchema = z.object({
   kg: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
   kind: z.exactOptional(z.enum(['external', 'added', 'assist'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
+  via: z.exactOptional(z.enum(['dipBelt', 'vest', 'backpack', 'band'])),
 });
 
 const EntrySchema = z.object({

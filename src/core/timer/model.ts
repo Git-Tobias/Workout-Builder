@@ -18,6 +18,9 @@ export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
  * - assist: Entlastung, z. B. Band bei Pull-ups („−10 kg“)
  * Reines Körpergewicht hat keine Last; dann steht nichts da.
  */
+/** Equipment, das bei Körpergewichtsübungen Zusatz gibt (E-156): Gewicht am Körper oder Bänder als Hilfe. */
+export type ExtraType = 'dipBelt' | 'vest' | 'backpack' | 'band';
+
 export interface Load {
   readonly range?: WorkRange;
   /** Gewicht je Gerät bzw. Hand. */
@@ -25,6 +28,8 @@ export interface Load {
   readonly kind?: 'external' | 'added' | 'assist';
   /** Anzahl gleicher Geräte, z. B. 2 bei Double KB („2 × 16 kg“, E-127). Fehlt = 1. */
   readonly count?: number;
+  /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */
+  readonly via?: ExtraType;
 }
 
 /**

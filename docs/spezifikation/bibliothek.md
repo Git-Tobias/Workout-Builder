@@ -84,7 +84,13 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 **Blatt Modul:** Rolle (Chips), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden, Cap, Dauer, Intervall, Arbeit/Pause, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, „Modul entfernen“, Fertig.
 
-**Blatt Eintrag:** Messart, Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Arbeitsgewichten) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
+**Blatt Eintrag:** Messart, Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Arbeitsgewichten) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Übungen ohne Arbeitsgewichte, E-156, siehe unten), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
+
+**Zusatz** (E-156, Tobi per Karte „Zusatz im Editor wählbar“): Körpergewichtsübungen (Pull-up, Dip, Push-up, Lunge, Run …) bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, ohne Einstellung am Equipment oder im Steckbrief.
+- Zeile **„Zusatz“** mit Chips: **„Ohne“** (Standard) und, wenn das Workout einen Ort hat, je passendem Equipment dort ein Chip mit seinem Namen: Dip Belt, Weight Vest, Backpack (mit Gewichten) = **Zusatzgewicht**, Bänder = **Hilfe**. Ohne Ort: „+ Gewicht“ und „Hilfe“.
+- Gewählt: darunter **Gewicht ±** wie beim Arbeitsgewicht, mit Vorzeichen („+10 kg“, Hilfe „−25 kg“). Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg.
+- Gerät und Last folgen dem Eintrag: in der Zeile, in Bilanz/Bereitlegen („Pull-up Bar + Dip Belt · +10 kg“, bei Bändern deren Namen: „Pull-up Bar + Rot · −25 kg“) und im Timer.
+- Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 
 **Blatt Als Text:** Text eintippen/einfügen, Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 

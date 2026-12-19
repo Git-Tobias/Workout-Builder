@@ -1,5 +1,5 @@
 // Welche Lasten ein Gerät am Ort möglich macht, und Runden auf Vorhandenes (Doku 14 „Wie die App die Ausstattung nutzt“).
-import { type Direction, type Gear, gearFor, type Location, type Need, type Rounding, setFor, type WeightCount } from './location';
+import { type Gear, gearFor, type Location, type Need, type Rounding, setFor, type WeightCount } from './location';
 
 /** Rechnen in 10-g-Schritten, damit 1,25 + 2,5 ohne Gleitkomma-Reste aufgeht. */
 const UNIT = 100;
@@ -82,13 +82,6 @@ export function range(loads: readonly number[]): { min: number; max: number; ste
     if (step === undefined || d < step) step = d;
   }
   return { min: first, max: loads[loads.length - 1] as number, ...(step === undefined ? {} : { step: toKg(step) }) };
-}
-
-/** Gesamtlast mit Körpergewicht: addiert (Weste) oder unterstützt (Hilfsband), Anteil in % (E-099). */
-export function totalLoad(gearKg: number, bodyKg: number, bw: { share: number; direction: Direction }): number {
-  const body = (bodyKg * bw.share) / 100;
-  const total = bw.direction === 'adds' ? body + gearKg : body - gearKg;
-  return Math.max(0, Math.round(total * 10) / 10);
 }
 
 /** Gewichte von–bis in Schritten (Blatt „Gewichte hinzufügen“, E-155); undefined bei Unsinn oder mehr als 60 Werten. */
