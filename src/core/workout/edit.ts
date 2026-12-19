@@ -103,7 +103,7 @@ export function atPlace<W extends Workout>(w: W, lib: ReadonlyMap<string, Exerci
       const name = label(ex, loc);
       const out: Entry = name ? { ...rest, equipment: name } : rest;
       const kg = e.load?.kg;
-      const r = loc && kg !== undefined ? roundAt(loc, ex, ex.equipmentCount, kg) : undefined;
+      const r = loc && kg !== undefined ? roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg) : undefined;
       return r === undefined || r === kg ? out : { ...out, load: { ...e.load, kg: r } };
     }),
   }));

@@ -196,6 +196,17 @@ describe('Ort je Workout (E-154)', () => {
     expect(atPlace(w(), lib, undefined, label).modules[0]?.entries[1]?.equipment).toBe('barbell');
   });
 
+  it('Double aus dem Eintrag zählt beim Runden, nicht der Steckbrief (B-051)', () => {
+    const double = w();
+    const m = double.modules[0];
+    const first = m?.entries[0];
+    if (!m || !first) throw new Error('leer');
+    const two = { ...double, modules: [{ ...m, entries: [{ ...first, load: { range: 'Moderate' as const, kg: 22, count: 2 } }] }] };
+    // Am Ort gibt es 16, 20, 24 je einmal: kein Paar möglich, also bleibt 2 × 22 stehen statt 2 × 20.
+    expect(atPlace(two, lib, home, label).modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 22, count: 2 });
+    expect(atPlace(w(), lib, home, label).modules[0]?.entries[0]?.load?.kg).toBe(20);
+  });
+
   it('„Am Ort fehlt“ nennt jede Art einmal; ohne Ort fehlt nichts', () => {
     expect(missingAt(w(), lib, home)).toEqual(['barbell']);
     expect(missingAt(w(), lib, undefined)).toEqual([]);
