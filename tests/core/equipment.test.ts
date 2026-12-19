@@ -244,9 +244,13 @@ describe('Equipment-Katalog und Orte (E-151)', () => {
     expect(next.gear[0]?.load).toEqual({ kind: 'fixed', items: kgs(16) });
     expect(next.rules).toEqual([[bike.id, kbDef.id]]);
     expect(PlaceSchema.safeParse(next).success).toBe(true);
-    expect(hasEntries(place.gear[0] as Place['gear'][number])).toBe(true);
-    expect(hasEntries({ gear: row.id, count: 1, load: { kind: 'none' } })).toBe(false);
-    expect(hasEntries({ gear: row.id, count: 2, load: { kind: 'none' } })).toBe(true);
+    expect(hasEntries(place.gear[0] as Place['gear'][number], kbDef)).toBe(true);
+    expect(hasEntries({ gear: row.id, count: 1, load: { kind: 'none' } }, row)).toBe(false);
+    expect(hasEntries({ gear: row.id, count: 2, load: { kind: 'none' } }, row)).toBe(true);
+    // B-038: ein geändertes Grundgewicht zählt als Eintrag, das vorgegebene nicht.
+    const bar = builtinDef('barbell');
+    expect(hasEntries({ gear: bar.id, count: 1, load: { kind: 'plates', base: 20 } }, bar)).toBe(false);
+    expect(hasEntries({ gear: bar.id, count: 1, load: { kind: 'plates', base: 15 } }, bar)).toBe(true);
   });
 
   it('Übernahme alter Orte: je Art ein Eintrag, Gewichte bleiben je Ort, nichts geht verloren', () => {
@@ -259,11 +263,13 @@ describe('Equipment-Katalog und Orte (E-151)', () => {
     const old: Location[] = [
       { ...newLocation('h', 'Home Gym'), plates: kgs(5), gear: [homeKb, homeRow, sled] },
       { ...newLocation('b', 'Box'), gear: [boxKb, boxKb2, boxDb, { ...sled, id: 'b4' }] },
+      // B-039: gleichnamiges eigenes Gerät mit anderer Gewichtsart wird ein eigener Eintrag.
+      { ...newLocation('c', 'Garage'), gear: [{ ...sled, id: 'c1', load: { kind: 'fixed', items: kgs(20) } }] },
     ];
     let n = 0;
     const { defs, places } = migrateLocations(old, () => `n${++n}`);
     const ids = defs.map((d) => d.id);
-    expect(ids).toEqual([builtinId('kettlebell'), builtinId('rower'), 'n1', builtinId('plates'), 'n2', builtinId('dumbbell')]);
+    expect(ids).toEqual([builtinId('kettlebell'), builtinId('rower'), 'n1', builtinId('plates'), 'n2', builtinId('dumbbell'), 'n3']);
     expect(defs[0]?.rounding).toBe('nearest');
     expect(defs.find((d) => d.id === 'n1')).toMatchObject({ name: 'Schlitten', type: 'custom', icon: 'generic' });
     for (const p of places) expect(PlaceSchema.safeParse(p).success).toBe(true);
@@ -278,6 +284,7 @@ describe('Equipment-Katalog und Orte (E-151)', () => {
     // Zwei Kettlebell-Sätze am selben Ort: der zweite wird ein eigener Eintrag; Schlitten an beiden Orten derselbe.
     expect(box?.gear.map((g) => g.id)).toEqual([builtinId('kettlebell'), 'n2', builtinId('dumbbell'), 'n1']);
     expect(box?.gear.map((g) => g.load)).toEqual([boxKb.load, boxKb2.load, boxDb.load, { kind: 'none' }]);
+    expect(resolvePlace(places[2] as Place, byId(all)).gear[0]?.load).toEqual({ kind: 'fixed', items: kgs(20) });
   });
 });
 

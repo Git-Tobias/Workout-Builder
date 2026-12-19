@@ -71,7 +71,7 @@ function startSelect() {
 }
 
 /** Abgewählt, obwohl schon Gewichte eingetragen sind (Spezifikation: nachfragen). */
-const dropped = $derived(here.filter((x) => !picked.has(x.def.id) && hasEntries(x.entry)));
+const dropped = $derived(here.filter((x) => !picked.has(x.def.id) && hasEntries(x.entry, x.def)));
 
 function applySelect(confirmed = false) {
   if (!place) return;

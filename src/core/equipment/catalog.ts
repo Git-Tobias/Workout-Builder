@@ -148,18 +148,19 @@ export function withSelection(place: Place, ids: readonly string[], defs: Readon
   return { ...next, gear: [...next.gear, ...added] };
 }
 
-/** Hat das Equipment am Ort schon Gewichte bzw. mehr als ein Stück? Dann fragt die App vor dem Verwerfen nach. */
-export function hasEntries(pg: PlaceGear): boolean {
+/** Weicht der Eintrag am Ort vom leeren ab (Gewichte, Grundgewicht, mehr als ein Stück)? Dann fragt die App vor dem Verwerfen nach (B-038). */
+export function hasEntries(pg: PlaceGear, def: GearDef): boolean {
   const l = pg.load;
   if (l.kind === 'none') return pg.count > 1;
   if (l.kind === 'fixed' || l.kind === 'bands') return l.items.length > 0;
-  return !!l.own?.length;
+  const empty = loadFor(l.kind, def.type);
+  return !!l.own?.length || (empty.kind === l.kind && l.base !== empty.base);
 }
 
 /**
  * Übernahme der alten Orte (je Ort eigene Geräte) in Katalog und Orte (E-151).
- * Je Art ein Eintrag mit den Einstellungen vom ersten Ort; weicht ein späteres Gerät in der Gewichtsart ab oder gibt es
- * die Art am selben Ort zweimal, wird es ein eigener Eintrag, damit keine Gewichte verloren gehen.
+ * Je Art (eigene: je Name) ein Eintrag mit den Einstellungen vom ersten Ort; weicht ein späteres Gerät in der Gewichtsart ab
+ * oder gibt es es am selben Ort zweimal, wird es ein eigener Eintrag, damit keine Gewichte verloren gehen (B-039).
  */
 export function migrateLocations(old: readonly Location[], newId: () => string): { defs: GearDef[]; places: Place[] } {
   const defs: GearDef[] = [];
@@ -170,8 +171,8 @@ export function migrateLocations(old: readonly Location[], newId: () => string):
     const gear: PlaceGear[] = [];
     for (const g of loc.gear) {
       const key = g.type === 'custom' ? undefined : (g.type as Builtin);
-      let def = defs.find((d) =>
-        key ? d.builtin === key && d.kind === g.load.kind && !used.has(d.id) : d.type === 'custom' && d.name === g.name && !used.has(d.id),
+      let def = defs.find(
+        (d) => d.kind === g.load.kind && !used.has(d.id) && (key ? d.builtin === key : d.type === 'custom' && d.name === g.name),
       );
       if (!def) {
         const fresh = key && !defs.some((d) => d.id === builtinId(key)) ? builtinId(key) : newId();

@@ -46,7 +46,7 @@ const put = (next: GearDef) => run(() => equipment.saveDef(next));
 /** Wechsel der Gewichtsart verwirft eingetragene Gewichte: dann erst nachfragen. */
 function askKind(kind: GearDef['kind']) {
   if (!def || kind === def.kind) return;
-  if (at.some((p) => hasEntries(p.entry))) pendingKind = kind;
+  if (at.some((p) => hasEntries(p.entry, def))) pendingKind = kind;
   else run(() => equipment.setKind(def, kind));
 }
 
@@ -198,7 +198,8 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
     onconfirm={() => run(async () => {
       await equipment.removeDef(def.id);
       sheet = undefined;
-      back();
+      // Nicht „zurück“: Der Weg kann über das gelöschte Equipment am Ort führen (P-13, B-040).
+      router.replace({ tab: 'profil', view: 'equipment' });
     })}
     onclose={() => (sheet = undefined)}
   />
@@ -206,7 +207,7 @@ const fitsLabel = (d: GearDef) => (d.type === 'custom' ? EQ.fitsNone : (FITS.fin
   {@const kind = pendingKind}
   <ConfirmSheet
     title={EQ.kindChange}
-    text={EQ.kindAsk(at.filter((p) => hasEntries(p.entry)).map((p) => p.place.name).join(', '))}
+    text={EQ.kindAsk(at.filter((p) => hasEntries(p.entry, def)).map((p) => p.place.name).join(', '))}
     confirmLabel={EQ.kindChange}
     onconfirm={() => run(async () => {
       await equipment.setKind(def, kind);

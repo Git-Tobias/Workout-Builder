@@ -83,6 +83,16 @@ test('Eigenes Equipment anlegen und löschen (E-151, P-20)', async ({ page }) =>
   await sheet.getByRole('button', { name: 'Anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Schlitten', level: 1 })).toBeVisible();
   await expect(page.getByText('eigenes · passt zu: keiner')).toBeVisible();
+  // Über einen Ort öffnen und dort löschen: danach die Liste, nicht die gelöschte Seite am Ort (P-13, B-040).
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: 'Ort anlegen' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Hotel');
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  await page.getByRole('dialog').getByRole('checkbox', { name: 'Schlitten' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: /^Schlitten/ }).click();
+  await page.getByRole('button', { name: /Einstellungen für alle Orte/ }).click();
   await page.getByRole('button', { name: 'Equipment löschen' }).click();
   await page.getByRole('dialog', { name: 'Equipment löschen' }).getByRole('button', { name: 'Equipment löschen' }).click();
   await expect(page.getByRole('heading', { name: 'Equipment', level: 1 })).toBeVisible();
@@ -129,6 +139,8 @@ test('Ort-Chip zeigt nur, was am Ort machbar ist (E-151)', async ({ page }) => {
     .getByRole('dialog')
     .getByRole('radio', { name: /Home Gym/ })
     .click();
+  // Das Blatt schließt erst, wenn die Wahl gespeichert ist.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('./#/bibliothek/uebungen');
   await page.reload();
   await expect(page.getByRole('button', { name: /^Home Gym/ })).toHaveAttribute('aria-pressed', 'true');
