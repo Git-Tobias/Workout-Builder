@@ -2,7 +2,7 @@
 import { type ExtraType, extraGear, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
-import { type Exercise, extrasOf, hasWeights, measureOfKind, measuresOf } from '../../core/library/exercise';
+import { type Exercise, extrasOf, hasWeights, measureOfKind, measuresOf, targetKindsOf } from '../../core/library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
@@ -92,7 +92,7 @@ const measures = $derived.by(() => {
 });
 
 /** Ziel-Tempo (E-160): genau eins der Tempi der Übung, die nicht Wdh sind; vorbelegt aus dem Steckbrief. */
-const targets = $derived(ex ? ex.tempi.filter((k) => k !== 'reps') : []);
+const targets = $derived(targetKindsOf(ex, e.target?.kind));
 function setTarget(k: TempoKind | 'none') {
   const { target: _, ...rest } = e;
   if (k === 'none' || !ex) return onchange(rest);

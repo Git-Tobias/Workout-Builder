@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Exercise, ExerciseSchema, extrasOf, loadKindOf, parseExercise } from '../../src/core/library/exercise';
+import { type Exercise, ExerciseSchema, extrasOf, loadKindOf, parseExercise, targetKindsOf } from '../../src/core/library/exercise';
 import { filterExercises, NO_FILTER } from '../../src/core/library/filter';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
@@ -57,6 +57,17 @@ describe('Das Gerät entscheidet über Last und Zusatz (E-159)', () => {
     expect(byId('row').tempo).toEqual({ calories: 3, meters: 35 });
     expect(byId('plank').tempo).toEqual({});
     expect(byId('kb-swing').tempo).toEqual({ reps: 4 });
+  });
+});
+
+describe('Ziel-Tempo im Eintrag (E-160)', () => {
+  it('bietet die Tempi außer Wdh an', () => {
+    expect(targetKindsOf(ex({ tempi: ['reps', 'calories', 'split500'] }))).toEqual(['calories', 'split500']);
+  });
+  it('B-066: ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung das Tempo nicht mehr hat oder fehlt', () => {
+    expect(targetKindsOf(ex({ tempi: ['reps'] }), 'split500')).toEqual(['split500']);
+    expect(targetKindsOf(undefined, 'pace')).toEqual(['pace']);
+    expect(targetKindsOf(undefined)).toEqual([]);
   });
 });
 

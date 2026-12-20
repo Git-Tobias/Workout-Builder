@@ -141,6 +141,12 @@ export const measuresOf = (e: Pick<Exercise, 'tempi'>): Measure[] => [...tempoMe
 /** Messart neuer Einträge: die Einheit des Standard-Tempos, ohne Tempo Zeit. */
 export const standardMeasureOf = (e: Pick<Exercise, 'tempi'>): Measure => tempoMeasuresOf(e)[0] ?? 'seconds';
 
+/** Wählbare Ziel-Tempi eines Eintrags: die Tempi außer Wdh; ein gespeichertes bleibt wählbar (B-066). */
+export function targetKindsOf(e: Pick<Exercise, 'tempi'> | undefined, current?: TempoKind): TempoKind[] {
+  const list: TempoKind[] = (e?.tempi ?? []).filter((k) => k !== 'reps');
+  return current && !list.includes(current) ? [current, ...list] : list;
+}
+
 /** Das gewählte Tempo einer Einheit, z. B. „split500“ für Meter beim Rudern. */
 export const kindOf = (e: Pick<Exercise, 'tempi'>, m: Measure): TempoKind | undefined => e.tempi.find((k) => measureOfKind(k) === m);
 
