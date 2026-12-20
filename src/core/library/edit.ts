@@ -1,9 +1,9 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
-import type { Measure } from '../timer/model';
-import { type Exercise, type Pattern, parseExercise } from './exercise';
+import type { TempoKind } from '../timer/model';
+import { type Exercise, isDistance, type Pattern, parseExercise } from './exercise';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
-export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'noMeasure' | 'invalid';
+export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'invalid';
 
 /** Leere eigene Übung als Startpunkt für „Neue Übung“. */
 export function blankExercise(id: string): Exercise {
@@ -11,7 +11,7 @@ export function blankExercise(id: string): Exercise {
     id,
     name: '',
     secondary: [],
-    measures: ['reps'],
+    tempi: ['reps'],
     equipmentCount: 1,
     unilateral: false,
     tempo: {},
@@ -31,13 +31,18 @@ export function editProblems(draft: Exercise, others: readonly Exercise[]): Edit
   const sec = draft.secondary.map((s) => s.pattern);
   if (draft.primary && sec.includes(draft.primary)) out.push('secondaryIsPrimary');
   if (new Set(sec).size !== sec.length) out.push('secondaryTwice');
-  if (draft.measures.length === 0) out.push('noMeasure');
   if (out.length === 0 && !parseExercise(finish(draft)).ok) out.push('invalid');
   return out;
 }
 
-/** Messart wird Standard (E-159): sie rückt nach vorn, die anderen behalten ihre Reihenfolge. */
-export const withStandardMeasure = (measures: readonly Measure[], m: Measure): Measure[] => [m, ...measures.filter((x) => x !== m)];
+/** Tempo wird Standard (E-159, E-160): es rückt nach vorn, die anderen behalten ihre Reihenfolge. */
+export const withStandard = (tempi: readonly TempoKind[], k: TempoKind): TempoKind[] => [k, ...tempi.filter((x) => x !== k)];
+
+/** Tempo an- oder abwählen; ein Strecken-Tempo ersetzt ein anderes (E-160). */
+export function toggleTempo(tempi: readonly TempoKind[], k: TempoKind): TempoKind[] {
+  if (tempi.includes(k)) return tempi.filter((x) => x !== k);
+  return [...tempi.filter((x) => !(isDistance(k) && isDistance(x))), k];
+}
 
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, leere Felder weg. */
 export function finish(draft: Exercise): Exercise {

@@ -20,7 +20,7 @@ const base: Exercise = {
   name: 'X',
   primary: 'squat',
   secondary: [],
-  measures: ['reps'],
+  tempi: ['reps'],
   equipment: 'barbell',
   equipmentCount: 1,
   unilateral: false,

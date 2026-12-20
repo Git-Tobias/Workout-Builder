@@ -6,7 +6,8 @@ import {
   freeSecondary,
   isChanged,
   resetToStandard,
-  withStandardMeasure,
+  toggleTempo,
+  withStandard,
 } from '../../src/core/library/edit';
 import { PATTERNS } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
@@ -28,9 +29,10 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
         { pattern: 'hinge' as const, factor: 0.5 },
         { pattern: 'hinge' as const, factor: 1 },
       ],
-      measures: [],
+      tempi: [],
     };
-    expect(editProblems(bad, START_EXERCISES)).toEqual(['secondaryIsPrimary', 'secondaryTwice', 'noMeasure']);
+    // Ohne Tempo geht die Übung nur nach Zeit, das ist erlaubt (E-160).
+    expect(editProblems(bad, START_EXERCISES)).toEqual(['secondaryIsPrimary', 'secondaryTwice']);
   });
   it('räumt beim Speichern auf: Ränder, leere Hinweise, Seitenablauf nur bei einseitig', () => {
     const out = finish({ ...swing, name: '  KB Swing ', cue: '  ', sides: 'alternating', unilateral: false, aliases: [' a ', ''] });
@@ -61,9 +63,14 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
       tempoByRange: own.tempoByRange,
     });
   });
-  it('Standard-Messart rückt nach vorn, die anderen behalten ihre Reihenfolge (E-159)', () => {
-    expect(withStandardMeasure(['calories', 'meters', 'seconds'], 'meters')).toEqual(['meters', 'calories', 'seconds']);
-    expect(withStandardMeasure(['reps'], 'reps')).toEqual(['reps']);
+  it('Standard-Tempo rückt nach vorn, die anderen behalten ihre Reihenfolge (E-159, E-160)', () => {
+    expect(withStandard(['calories', 'split500', 'reps'], 'split500')).toEqual(['split500', 'calories', 'reps']);
+    expect(withStandard(['reps'], 'reps')).toEqual(['reps']);
+  });
+  it('ein Strecken-Tempo ersetzt ein anderes, sonst an- und abwählen (E-160)', () => {
+    expect(toggleTempo(['calories', 'split500'], 'pace')).toEqual(['calories', 'pace']);
+    expect(toggleTempo(['calories'], 'reps')).toEqual(['calories', 'reps']);
+    expect(toggleTempo(['calories', 'reps'], 'calories')).toEqual(['reps']);
   });
   it('bietet nur freie Nebenmuster an', () => {
     expect(freeSecondary(swing, PATTERNS)).not.toContain('hinge');

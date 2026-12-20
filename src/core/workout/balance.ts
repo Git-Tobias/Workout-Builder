@@ -1,6 +1,6 @@
 // Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
-import { type Exercise, familyOf, type PatternFamily } from '../library/exercise';
+import { type Exercise, familyOf, measureOfKind, type PatternFamily } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import { resolveDose, roundCount } from '../timer/dose';
@@ -20,6 +20,8 @@ const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
   if (e.measure === 'seconds') return 1;
+  // Ein Ziel-Tempo aus dem Editor gilt vor dem Steckbrief (E-160).
+  if (e.target && measureOfKind(e.target.kind) === e.measure) return e.target.per10;
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
   // Jede Messart hat ihr eigenes Tempo; Rudern in Metern ist nicht 3 Cal je 10 s (B-024, E-159).
   return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];

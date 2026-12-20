@@ -25,7 +25,7 @@ const ex = (over: Partial<Exercise> = {}): Exercise => ({
   name: 'KB Swing',
   primary: 'hinge',
   secondary: [{ pattern: 'core', factor: 0.5 }],
-  measures: ['reps'],
+  tempi: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,
   unilateral: false,
@@ -63,7 +63,7 @@ describe('Editor: Einträge vorbelegen', () => {
   });
   it('ohne Arbeitsgewichte keine Last; einseitig mit Seitenablauf; Zeit-Übung 30 s', () => {
     const plank = entryFrom(
-      withoutGear(ex({ measures: ['seconds'], unilateral: true, sides: 'sequential' })),
+      withoutGear(ex({ tempi: [], unilateral: true, sides: 'sequential' })),
       'e',
       newModule('m'),
       home,

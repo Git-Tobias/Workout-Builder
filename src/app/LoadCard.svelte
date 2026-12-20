@@ -3,7 +3,7 @@ import { todayIso } from '../adapters/clock';
 import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra';
 import { type Exercise, extrasOf, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
-import { fromPace, paceStepper, paceUnit, toPace } from '../core/rules/pace';
+import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
 import type { Load } from '../core/timer/model';
@@ -169,8 +169,8 @@ async function takeProposal() {
   if (p) await store((x) => ({ ...x, weights: p }));
 }
 
-/** Einheit je Messart: Pace und Split bei Lauf und Ergometern, Cal/min, sonst je 10 s (E-159). */
-const unitOf = (m: TempoMeasure) => paceUnit(e.equipment, m);
+/** Einheit je Messart aus dem gewählten Tempo: Pace, Split, Cal/min oder je 10 s (E-159, E-160). */
+const unitOf = (m: TempoMeasure) => paceUnitOf(e, m);
 const shown = (m: TempoMeasure, per10: number) => PACE.value(unitOf(m), toPace(unitOf(m), per10));
 const spoken = (m: TempoMeasure, per10: number) => PACE.text(unitOf(m), m, per10);
 const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;

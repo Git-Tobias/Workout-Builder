@@ -69,7 +69,7 @@ Beispiel durchgehend: **KB Swing**.
 
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
-| Messart(en) [E-125] | Wdh (sonst: Zeit · Distanz · Kalorien); **eine Standard-Messart, weitere erlaubt** (Row: Cal oder m; Plank: nur Zeit) | Dosierung, Ergebnis; der Editor bietet nur die erlaubten Einheiten an | ja |
+| **Tempi** [E-125, E-160] | Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; keins, eins oder mehrere, **ein Standard**, höchstens ein Strecken-Tempo (Row: Cal/min und Split /500 m; Run: Pace; Plank: keins = nur Zeit) | Jedes Tempo bringt seine Einheit (Wdh, Cal, Meter) für Dosierung und Ergebnis; Zeit geht immer; im Editor optional ein Ziel-Tempo | ja |
 | Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
 | **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |

@@ -9,7 +9,7 @@ const swing: Exercise = {
   name: 'KB Swing',
   primary: 'hinge',
   secondary: [{ pattern: 'core', factor: 0.5 }],
-  measures: ['reps'],
+  tempi: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,
   unilateral: false,
@@ -50,7 +50,7 @@ describe('Bilanz: Dauer', () => {
       name: 'Row',
       primary: undefined,
       secondary: [],
-      measures: ['calories', 'meters'],
+      tempi: ['calories', 'split500'],
       tempo: { calories: 3 },
     };
     const rows: Entry = { id: 'r', exerciseId: 'row', name: 'Row', measure: 'meters', dose: { mode: 'fixed', value: 1000 } };
@@ -61,6 +61,19 @@ describe('Bilanz: Dauer', () => {
     expect(moduleSec({ ...ft, entries: [{ ...rows, measure: 'calories', dose: { mode: 'fixed', value: 30 } }] }, both)).toBeCloseTo(
       100 / 0.6,
     );
+  });
+  it('Ziel-Tempo aus dem Editor geht vor dem Steckbrief (E-160): 1000 m bei 2:00 /500 m = 4 min Arbeit', () => {
+    const row: Exercise = { ...swing, id: 'row', name: 'Row', tempi: ['calories', 'split500'], tempo: { calories: 3, meters: 35 } };
+    const rows: Entry = {
+      id: 'r',
+      exerciseId: 'row',
+      name: 'Row',
+      measure: 'meters',
+      dose: { mode: 'fixed', value: 1000 },
+      target: { kind: 'split500', per10: 5000 / 120 },
+    };
+    const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [rows] };
+    expect(moduleSec(ft, new Map([['row', row]]))).toBeCloseTo(240 / 0.6);
   });
   it('Restzeit-AMRAP füllt das Cap, Übergänge zählen', () => {
     const ft: Module = {

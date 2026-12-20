@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Exercise, ExerciseSchema, extrasOf, loadKindOf, parseExercise } from '../../src/core/library/exercise';
+import { type Exercise, ExerciseSchema, extrasOf, loadKindOf, parseExercise, targetKindsOf } from '../../src/core/library/exercise';
 import { filterExercises, NO_FILTER } from '../../src/core/library/filter';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
@@ -7,7 +7,7 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   id: 'x',
   name: 'X',
   secondary: [],
-  measures: ['reps'],
+  tempi: ['reps'],
   equipmentCount: 1,
   unilateral: false,
   tempo: { reps: 3 },
@@ -60,11 +60,22 @@ describe('Das Gerät entscheidet über Last und Zusatz (E-159)', () => {
   });
 });
 
+describe('Ziel-Tempo im Eintrag (E-160)', () => {
+  it('bietet die Tempi außer Wdh an', () => {
+    expect(targetKindsOf(ex({ tempi: ['reps', 'calories', 'split500'] }))).toEqual(['calories', 'split500']);
+  });
+  it('B-066: ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung das Tempo nicht mehr hat oder fehlt', () => {
+    expect(targetKindsOf(ex({ tempi: ['reps'] }), 'split500')).toEqual(['split500']);
+    expect(targetKindsOf(undefined, 'pace')).toEqual(['pace']);
+    expect(targetKindsOf(undefined)).toEqual([]);
+  });
+});
+
 describe('Prüfung beim Einlesen', () => {
   it('weist Unsinn mit lesbarer Meldung zurück', () => {
-    const r = parseExercise({ ...ex({}), tempo: { reps: -1 }, measures: [] });
+    const r = parseExercise({ ...ex({}), tempo: { reps: -1 }, tempi: ['pace', 'split500'] });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/tempo|measures/);
+    if (!r.ok) expect(r.error).toMatch(/tempo|tempi/);
   });
 });
 
@@ -72,7 +83,7 @@ describe('Suche und Filter', () => {
   const all = [
     ex({ id: 'a', name: 'Pull-up', primary: 'pullV', mine: true }),
     ex({ id: 'b', name: 'KB Swing', primary: 'hinge', secondary: [{ pattern: 'core', factor: 0.5 }], aliases: ['Kettlebell Swing'] }),
-    ex({ id: 'c', name: 'Row', measures: ['calories'] }),
+    ex({ id: 'c', name: 'Row', tempi: ['calories'] }),
     ex({ id: 'd', name: 'American KB Swing', primary: 'hinge' }),
   ];
   const names = (f: Partial<typeof NO_FILTER>) => filterExercises(all, { ...NO_FILTER, ...f }).map((e) => e.name);

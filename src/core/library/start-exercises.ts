@@ -1,15 +1,16 @@
 // Startbibliothek (Doku 12 „Startumfang“, Doku 17 M2.1): Übungen, die in MetCons wirklich vorkommen, mit den Pflichtfeldern.
 // Claude befüllt, Tobi prüft (E-048). Namen englisch wie in Liftosaur (E-023). Neue Einträge kommen beim nächsten Start dazu,
 // eigene Änderungen an bestehenden bleiben erhalten (siehe adapters/db.ts).
-import type { ExtraType, Measure, SideFlow } from '../timer/model';
-import { type Equipment, type Exercise, hasTempo, type Pattern } from './exercise';
+import type { ExtraType, SideFlow, TempoKind } from '../timer/model';
+import { type Equipment, type Exercise, measureOfKind, type Pattern } from './exercise';
 
 interface Spec {
   readonly name: string;
   readonly primary?: Pattern;
   /** Nebenmuster mit Faktor, z. B. { core: 0.5 }. */
   readonly sec?: Partial<Record<Pattern, number>>;
-  readonly measures?: readonly Measure[];
+  /** Tempi, das erste ist der Standard (E-160); Standard: Wdh je 10 s. Leer = nur nach Zeit. */
+  readonly tempi?: readonly TempoKind[];
   readonly eq?: Equipment;
   readonly count?: number;
   readonly sides?: SideFlow;
@@ -35,20 +36,20 @@ const slug = (name: string) =>
     .replace(/^-|-$/g, '');
 
 function make(s: Spec): Exercise {
-  const measures = [...(s.measures ?? ['reps'])];
-  const first = measures[0] ?? 'reps';
+  const tempi = [...(s.tempi ?? ['reps'])];
+  const first = tempi[0] && measureOfKind(tempi[0]);
   return {
     id: slug(s.name),
     name: s.name,
     ...(s.aliases ? { aliases: [...s.aliases] } : {}),
     ...(s.primary ? { primary: s.primary } : {}),
     secondary: Object.entries(s.sec ?? {}).map(([pattern, factor]) => ({ pattern: pattern as Pattern, factor: factor as number })),
-    measures,
+    tempi,
     ...(s.eq ? { equipment: s.eq } : {}),
     equipmentCount: s.count ?? 1,
     unilateral: s.sides !== undefined,
     ...(s.sides ? { sides: s.sides } : {}),
-    tempo: { ...(s.tempo && hasTempo(first) ? { [first]: s.tempo } : {}), ...(s.m ? { meters: s.m } : {}) },
+    tempo: { ...(s.tempo && first ? { [first]: s.tempo } : {}), ...(s.m ? { meters: s.m } : {}) },
     ...(s.cue ? { cue: s.cue } : {}),
     ...(s.extras ? { extras: [...s.extras] } : {}),
     ...(s.pct ? { bodyPct: s.pct } : {}),
@@ -58,13 +59,15 @@ function make(s: Spec): Exercise {
   };
 }
 
-const SECONDS: readonly Measure[] = ['seconds'];
+const SECONDS: readonly TempoKind[] = [];
 // Vorschläge für „Zusatz“ (E-157): Ziehen und Dips mit Gürtel, Weste oder Band; Laufen mit Weste oder Rucksack; sonst Weste.
 const HANG: readonly ExtraType[] = ['dipBelt', 'vest', 'band'];
 const VEST: readonly ExtraType[] = ['vest'];
 const RUN: readonly ExtraType[] = ['vest', 'backpack'];
-const DIST: readonly Measure[] = ['meters'];
-const ERG: readonly Measure[] = ['calories', 'meters'];
+const DIST: readonly TempoKind[] = ['meters'];
+const PACE: readonly TempoKind[] = ['pace'];
+const ERG500: readonly TempoKind[] = ['calories', 'split500'];
+const ERG1000: readonly TempoKind[] = ['calories', 'split1000'];
 
 const SPECS: readonly Spec[] = [
   // Squat
@@ -77,7 +80,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'barbell', tempo: 3 },
   { name: 'KB Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'kettlebell', count: 2, tempo: 3 },
   { name: 'Wall Ball', primary: 'squat', sec: { pushV: 0.5 }, eq: 'wallBall', tempo: 3, aliases: ['Wall Ball Shot'] },
-  { name: 'Wall Sit', primary: 'squat', measures: SECONDS, mine: true },
+  { name: 'Wall Sit', primary: 'squat', tempi: SECONDS, mine: true },
   // Lunge
   { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
   { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
@@ -157,24 +160,24 @@ const SPECS: readonly Spec[] = [
   { name: 'Toes-to-Bar', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['T2B'], mine: true },
   { name: 'Knees to Elbows', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['K2E'] },
   { name: 'V-up', primary: 'core', tempo: 3 },
-  { name: 'Hollow Hold', primary: 'core', measures: SECONDS, mine: true },
+  { name: 'Hollow Hold', primary: 'core', tempi: SECONDS, mine: true },
   { name: 'Hollow Rock', primary: 'core', tempo: 5 },
-  { name: 'Plank', primary: 'core', measures: SECONDS, mine: true },
-  { name: 'Side Plank', primary: 'core', measures: SECONDS, sides: 'sequential', mine: true },
-  { name: 'L-Sit', primary: 'core', measures: SECONDS, eq: 'parallettes' },
+  { name: 'Plank', primary: 'core', tempi: SECONDS, mine: true },
+  { name: 'Side Plank', primary: 'core', tempi: SECONDS, sides: 'sequential', mine: true },
+  { name: 'L-Sit', primary: 'core', tempi: SECONDS, eq: 'parallettes' },
   { name: 'Russian Twist', primary: 'core', eq: 'medBall', tempo: 5 },
   { name: 'Med Ball Slam', primary: 'core', sec: { hinge: 0.5 }, eq: 'medBall', tempo: 3, aliases: ['Slam Ball'] },
   // Carry
-  { name: 'Farmer Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
-  { name: 'Suitcase Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 12 },
-  { name: 'Front Rack Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
-  { name: 'Overhead Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 10 },
-  { name: 'Sandbag Bear Hug Carry', primary: 'carry', sec: { core: 0.5 }, measures: DIST, eq: 'sandbag', tempo: 10 },
+  { name: 'Farmer Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
+  { name: 'Suitcase Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 12 },
+  { name: 'Front Rack Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
+  { name: 'Overhead Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 10 },
+  { name: 'Sandbag Bear Hug Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'sandbag', tempo: 10 },
   // Gait
-  { name: 'Run', primary: 'gait', measures: DIST, eq: 'run', tempo: 35, mine: true, extras: RUN },
-  { name: 'Shuttle Run', primary: 'gait', measures: DIST, eq: 'run', tempo: 30, extras: RUN },
-  { name: 'Bear Crawl', primary: 'gait', sec: { core: 0.5 }, measures: DIST, tempo: 8, extras: VEST },
-  { name: 'Handstand Walk', primary: 'gait', sec: { pushV: 0.5 }, measures: DIST, tempo: 5 },
+  { name: 'Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 35, mine: true, extras: RUN },
+  { name: 'Shuttle Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 30, extras: RUN },
+  { name: 'Bear Crawl', primary: 'gait', sec: { core: 0.5 }, tempi: DIST, tempo: 8, extras: VEST },
+  { name: 'Handstand Walk', primary: 'gait', sec: { pushV: 0.5 }, tempi: DIST, tempo: 5 },
   // Jump
   { name: 'Double Under', primary: 'jump', eq: 'jumpRope', tempo: 20, mine: true, aliases: ['DU'] },
   { name: 'Single Under', primary: 'jump', eq: 'jumpRope', tempo: 25 },
@@ -183,10 +186,10 @@ const SPECS: readonly Spec[] = [
   { name: 'Broad Jump', primary: 'jump', tempo: 2 },
   { name: 'Tuck Jump', primary: 'jump', tempo: 3 },
   // Ergometer ohne Muster (E-027)
-  { name: 'Row', measures: ERG, eq: 'rower', tempo: 3, m: 35, aliases: ['Rudern'] },
-  { name: 'Airbike', measures: ERG, eq: 'airbike', tempo: 3, m: 55, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
-  { name: 'SkiErg', measures: ERG, eq: 'skiErg', tempo: 3, m: 30 },
-  { name: 'BikeErg', measures: ERG, eq: 'bikeErg', tempo: 3.5, m: 75 },
+  { name: 'Row', tempi: ERG500, eq: 'rower', tempo: 3, m: 35, aliases: ['Rudern'] },
+  { name: 'Airbike', tempi: ERG1000, eq: 'airbike', tempo: 3, m: 55, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
+  { name: 'SkiErg', tempi: ERG500, eq: 'skiErg', tempo: 3, m: 30 },
+  { name: 'BikeErg', tempi: ERG1000, eq: 'bikeErg', tempo: 3.5, m: 75 },
 ];
 
 export const START_EXERCISES: readonly Exercise[] = SPECS.map(make);

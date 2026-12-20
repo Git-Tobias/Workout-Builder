@@ -148,14 +148,36 @@ export class WorkoutDb extends Dexie {
         await tx
           .table('exercises')
           .toCollection()
-          .modify((e: { id: string; measures: string[]; tempo: unknown; tempoByRange?: unknown; withWeights?: boolean }) => {
+          .modify((e: { id: string; measures?: string[]; tempo: unknown; tempoByRange?: unknown; withWeights?: boolean }) => {
             delete e.withWeights;
             if (typeof e.tempo !== 'number') return;
-            const first = e.measures[0];
+            const first = e.measures?.[0];
             const own = first && first !== 'seconds' ? first : undefined;
             e.tempo = { ...start.get(e.id), ...(own ? { [own]: e.tempo } : {}) };
             if (e.tempoByRange && own) e.tempoByRange = { [own]: e.tempoByRange };
             else delete e.tempoByRange;
+          });
+      });
+    // E-160: Tempi statt Messarten. Meter werden je nach Gerät Pace, Split oder Meter je 10 s; Zeit geht immer und fällt weg.
+    this.version(13)
+      .stores({})
+      .upgrade(async (tx) => {
+        const distance: Record<string, string> = {
+          run: 'pace',
+          rower: 'split500',
+          skiErg: 'split500',
+          bikeErg: 'split1000',
+          airbike: 'split1000',
+        };
+        await tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { measures?: string[]; tempi?: string[]; equipment?: string }) => {
+            if (!e.measures) return;
+            e.tempi = e.measures
+              .filter((m) => m !== 'seconds')
+              .map((m) => (m === 'meters' ? (distance[e.equipment ?? ''] ?? 'meters') : m));
+            delete e.measures;
           });
       });
   }
