@@ -2,9 +2,12 @@
 // Lesen ist bewusst nachsichtig (Deutsch und Englisch, Mehrzahl, Groß/klein); was unklar bleibt, zeigt der
 // Editor zur Kontrolle. Die Schlüsselwörter sind Teil der Schreibweise, keine Oberflächentexte.
 import type { Location } from '../equipment/location';
-import { type Exercise, hasWeights } from '../library/exercise';
+import { type Exercise, hasWeights, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
-import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
+import { fromPace, paceUnit, toPace } from '../rules/pace';
+import { MAX_TEMPO } from '../rules/tempo';
+import { formatClock } from '../timer/format';
+import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
 import { withTotal } from './body';
 import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, usesLoad, workRangeFor } from './edit';
 
@@ -155,6 +158,26 @@ const UNITS: Record<string, Measure> = {
 const DOSE = /^(max|\d+(?:[.,]\d+)?(?:-\d+)*)\s*[x×]?\s*(kcal|cal|kal|meter|m|sek|sec|s|min|wdh|reps?)?(?![a-zäöü])\s*/i;
 const LOAD =
   /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|bands?))?/i;
+/** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 12m/10s“, „@ 3/10s“. */
+const TARGET = /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*(\/\s*km|\/\s*500\s*m|\/\s*1\.?000\s*m|cal\s*\/\s*min|m\s*\/\s*10\s*s|\/\s*10\s*s)/i;
+const TARGET_TEXT: Readonly<Record<TempoKind, string>> = {
+  pace: '/km',
+  split500: '/500m',
+  split1000: '/1000m',
+  calories: 'cal/min',
+  meters: 'm/10s',
+  reps: '/10s',
+};
+function targetKind(unit: string): TempoKind {
+  const u = unit.toLowerCase().replace(/[\s.]/g, '');
+  if (u === '/km') return 'pace';
+  if (u === '/500m') return 'split500';
+  if (u === '/1000m') return 'split1000';
+  if (u.startsWith('cal')) return 'calories';
+  return u.startsWith('m') ? 'meters' : 'reps';
+}
+const shownOf = (v: string) => (v.includes(':') ? Number(v.split(':')[0]) * 60 + Number(v.split(':')[1]) : num(v));
+
 /** Zusatz-Equipment hinter der Last (E-156, B-058): „+10kg Weight Vest“, „-25kg Band“. */
 const VIA_TEXT: Readonly<Record<ExtraType, string>> = { dipBelt: 'Dip Belt', vest: 'Weight Vest', backpack: 'Backpack', band: 'Band' };
 function viaOf(word: string | undefined): ExtraType | undefined {
@@ -180,6 +203,7 @@ interface EntryText {
   readonly minutes: boolean;
   readonly load?: Load;
   readonly sides?: SideFlow;
+  readonly target?: { readonly kind: TempoKind; readonly shown: number };
 }
 
 function parseEntryText(text: string): EntryText | undefined {
@@ -191,6 +215,9 @@ function parseEntryText(text: string): EntryText | undefined {
       t = t.replace(re, ' ');
       break;
     }
+  const tg = t.match(TARGET);
+  const target = tg?.[1] && tg[2] ? { kind: targetKind(tg[2]), shown: shownOf(tg[1]) } : undefined;
+  if (tg) t = t.replace(tg[0], ' ');
   // „w/ BW“ = nur Körpergewicht mit Bereich (E-157); der Bereich kommt wie bei Gewichten aus den Wdh.
   let load: Load | undefined = BODYWEIGHT.test(t) ? { kind: 'bodyweight' } : undefined;
   t = t.replace(BODYWEIGHT, ' ');
@@ -217,6 +244,7 @@ function parseEntryText(text: string): EntryText | undefined {
     minutes: unit === 'min',
     ...(load ? { load } : {}),
     ...(sides ? { sides } : {}),
+    ...(target ? { target } : {}),
   };
 }
 
@@ -235,14 +263,17 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
         measure: 'reps',
         dose: module.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: 10 },
       };
-  const measure: Measure = p.measure ?? (ex && !ex.measures.includes('reps') ? (ex.measures[0] ?? 'reps') : 'reps');
+  const measure: Measure = p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
   const first = p.values[0];
   let dose: DoseSpec = base.dose;
   if (p.max || (first === undefined && module.format.kind === 'intervals')) dose = { mode: 'max' };
   else if (p.values.length > 1 && module.schema?.[0])
     dose = { mode: 'schema', factor: Math.round(((first ?? 0) / module.schema[0]) * 100) / 100 };
   else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? first * 60 : first };
-  const draft: Entry = { ...base, measure, dose, ...(p.sides ? { sides: p.sides } : {}) };
+  // Ziel-Tempo nur, wenn die Übung dieses Tempo hat (E-160).
+  const per10 = p.target && ex?.tempi.includes(p.target.kind) ? fromPace(paceUnit(p.target.kind), p.target.shown) : undefined;
+  const target = p.target && per10 && per10 > 0 && per10 <= MAX_TEMPO ? { kind: p.target.kind, per10 } : undefined;
+  const draft: Entry = { ...base, measure, dose, ...(p.sides ? { sides: p.sides } : {}), ...(target ? { target } : {}) };
   const reps = typicalReps(draft, module) ?? 10;
   let load = base.load;
   if (p.load) {
@@ -335,6 +366,12 @@ function formatText(m: Module): string {
 const UNIT_TEXT: Record<Measure, string> = { reps: '', seconds: ' s', calories: ' cal', meters: ' m' };
 const SIDE_TEXT: Record<SideFlow, string> = { alternating: ' alternating', sequential: ' je Seite', perRound: ' Seite je Runde' };
 
+function targetValue(t: Target): string {
+  const u = paceUnit(t.kind);
+  const shown = toPace(u, t.per10);
+  return u.kind === 'split' ? formatClock(shown * 1000, false) : de(shown);
+}
+
 function entryText(e: Entry, m: Module): string {
   const d = e.dose;
   const unit = UNIT_TEXT[e.measure];
@@ -351,7 +388,9 @@ function entryText(e: Entry, m: Module): string {
       : l?.kg !== undefined
         ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg${via}`
         : '';
-  return `- ${dose}${e.name}${load}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
+  const t = e.target;
+  const target = t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '';
+  return `- ${dose}${e.name}${load}${target}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
 }
 
 /** Workout → Text in derselben Schreibweise, z. B. zum Kopieren in Notizen. Übergänge und eigene Titel fehlen. */

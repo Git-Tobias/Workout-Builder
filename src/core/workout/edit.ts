@@ -2,7 +2,7 @@
 import { roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
-import { type Equipment, type Exercise, extrasOf, hasWeights } from '../library/exercise';
+import { type Equipment, type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -171,7 +171,7 @@ export function entryFrom(
   equipLabel: (load?: Load) => string | undefined,
   bw?: number,
 ): Entry {
-  const measure = ex.measures[0] ?? 'reps';
+  const measure = standardMeasureOf(ex);
   const dose: DoseSpec = m.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
   const base: Entry = {
     id,

@@ -3,7 +3,7 @@ import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import { MAX_TEMPO } from '../rules/tempo';
-import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow } from '../timer/model';
+import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
@@ -48,6 +48,13 @@ export const MEASURES = ['reps', 'seconds', 'calories', 'meters'] as const satis
 export const TEMPO_MEASURES = ['reps', 'calories', 'meters'] as const satisfies readonly Measure[];
 export type TempoMeasure = (typeof TEMPO_MEASURES)[number];
 export const hasTempo = (m: Measure): m is TempoMeasure => m !== 'seconds';
+
+/** Einheit, in der ein Tempo im Workout zählt (E-160). */
+export const measureOfKind = (k: TempoKind): TempoMeasure => (k === 'reps' || k === 'calories' ? k : 'meters');
+export const isDistance = (k: TempoKind): boolean => measureOfKind(k) === 'meters';
+function validTempi(t: readonly TempoKind[]): boolean {
+  return new Set(t).size === t.length && t.filter(isDistance).length <= 1;
+}
 export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
 
 /** Standard-Faktor für Nebenmuster, wenn die Übung keinen eigenen hat (Doku 13, wie im ATP). */
@@ -70,8 +77,8 @@ export const ExerciseSchema = z.object({
   primary: z.optional(pattern),
   /** Nebenmuster mit Faktor (E-025). */
   secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
-  /** Erlaubte Messarten, die erste ist der Standard (E-125). */
-  measures: z.array(z.enum(MEASURES)).check(z.minLength(1)),
+  /** Gewählte Tempi, das erste ist der Standard (E-160); höchstens ein Strecken-Tempo. Leer = nur nach Zeit. */
+  tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Jedes Tempo höchstens einmal, höchstens ein Strecken-Tempo.')),
   equipment: z.optional(z.enum(EQUIPMENT)),
   /** Wahl im Steckbrief „Je Ort“ (E-154): Ort-Kennung → Equipment-Kennung oder „none“; fehlt = automatisch. */
   gearAt: z.exactOptional(z.record(z.string(), z.string().check(z.minLength(1)))),
@@ -125,8 +132,17 @@ export const hasWeights = (e: Pick<Exercise, 'equipment'>): boolean => loadKindO
 export const extrasOf = (e: Pick<Exercise, 'equipment' | 'extras'>): readonly ExtraType[] =>
   loadKindOf(e) === 'body' ? (e.extras ?? []) : [];
 
-/** Messarten mit Tempo, Standard zuerst. */
-export const tempoMeasuresOf = (e: Pick<Exercise, 'measures'>): TempoMeasure[] => e.measures.filter(hasTempo);
+/** Einheiten der gewählten Tempi, Standard zuerst (E-160). */
+export const tempoMeasuresOf = (e: Pick<Exercise, 'tempi'>): TempoMeasure[] => e.tempi.map(measureOfKind);
+
+/** Messarten im Editor: die Einheiten der Tempi und immer Zeit (E-160). */
+export const measuresOf = (e: Pick<Exercise, 'tempi'>): Measure[] => [...tempoMeasuresOf(e), 'seconds'];
+
+/** Messart neuer Einträge: die Einheit des Standard-Tempos, ohne Tempo Zeit. */
+export const standardMeasureOf = (e: Pick<Exercise, 'tempi'>): Measure => tempoMeasuresOf(e)[0] ?? 'seconds';
+
+/** Das gewählte Tempo einer Einheit, z. B. „split500“ für Meter beim Rudern. */
+export const kindOf = (e: Pick<Exercise, 'tempi'>, m: Measure): TempoKind | undefined => e.tempi.find((k) => measureOfKind(k) === m);
 
 /** Alle Muster einer Übung, Hauptmuster zuerst. */
 export function patternsOf(e: Exercise): Pattern[] {

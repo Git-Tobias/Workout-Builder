@@ -168,20 +168,23 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
   });
 
-  it('Update auf v12 (E-159): Tempo gilt für die Standard-Messart, Ergometer bekommen Meter dazu, der Schalter fällt weg', async () => {
+  it('Update auf v12/v13 (E-159, E-160): Tempo je Messart, Messarten werden Tempi, der Schalter fällt weg', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);
     old.version(11).stores({ ...V6, gear: 'id' });
-    const std = (id: string) => {
+    // Alte Form: Messarten statt Tempi (bis v12).
+    const std = (id: string, measures: string[]) => {
       const e = START_EXERCISES.find((x) => x.id === id);
       if (!e) throw new Error(`${id} fehlt`);
-      return e;
+      const { tempi: _, ...rest } = e;
+      return { ...rest, measures };
     };
     await old.table('exercises').bulkPut([
-      { ...std('kb-swing'), withWeights: true, tempo: 4, tempoByRange: { heavy: 2.5 } },
-      { ...std('row'), withWeights: false, tempo: 3.5 },
-      { ...std('plank'), withWeights: false, tempo: 10 },
-      { ...std('pull-up'), id: 'own', name: 'Own', source: 'own', withWeights: true, measures: ['meters', 'reps'], tempo: 20 },
+      { ...std('kb-swing', ['reps']), withWeights: true, tempo: 4, tempoByRange: { heavy: 2.5 } },
+      { ...std('row', ['calories', 'meters']), withWeights: false, tempo: 3.5 },
+      { ...std('plank', ['seconds']), withWeights: false, tempo: 10 },
+      { ...std('pull-up', ['meters', 'reps']), id: 'own', name: 'Own', source: 'own', withWeights: true, tempo: 20 },
+      { ...std('run', ['meters']), tempo: 30 },
     ]);
     old.close();
     const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
@@ -190,6 +193,12 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('plank')?.tempo).toEqual({});
     expect(byId.get('own')?.tempo).toEqual({ meters: 20 });
     expect(byId.get('kb-swing')).not.toHaveProperty('withWeights');
+    // v13 (E-160): Messarten werden Tempi, Meter je nach Gerät, Zeit fällt weg.
+    expect(byId.get('kb-swing')?.tempi).toEqual(['reps']);
+    expect(byId.get('row')?.tempi).toEqual(['calories', 'split500']);
+    expect(byId.get('plank')?.tempi).toEqual([]);
+    expect(byId.get('own')?.tempi).toEqual(['meters', 'reps']);
+    expect(byId.get('run')).toMatchObject({ tempi: ['pace'], tempo: { meters: 30 } });
   });
 
   it('B-062: v11 ergänzt die Gesamtlast in Workouts und Plänen, der Verlauf bleibt', async () => {

@@ -18,6 +18,19 @@ export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
  * - assist: Entlastung, z. B. Band bei Pull-ups („−10 kg“)
  * Reines Körpergewicht hat keine Last; dann steht nichts da.
  */
+/**
+ * Tempi einer Übung (E-160): jedes bringt seine Einheit mit. Wdh je 10 s → Wdh, Cal/min → Cal, Pace /km,
+ * Split /500 m, Split /1.000 m und Meter je 10 s → Meter. Zeit ist kein Tempo, sie geht immer.
+ */
+export const TEMPO_KINDS = ['reps', 'calories', 'pace', 'split500', 'split1000', 'meters'] as const;
+export type TempoKind = (typeof TEMPO_KINDS)[number];
+
+/** Ziel-Tempo eines Eintrags (E-160), gespeichert als Menge je 10 s in der Einheit des Tempos. */
+export interface Target {
+  readonly kind: TempoKind;
+  readonly per10: number;
+}
+
 /** Equipment, das bei Körpergewichtsübungen Zusatz gibt (E-156): Gewicht am Körper oder Bänder als Hilfe. */
 export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'band'] as const;
 export type ExtraType = (typeof EXTRA_TYPES)[number];
@@ -64,6 +77,8 @@ export interface Entry {
   readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */
   readonly cue?: string;
+  /** Ziel-Tempo aus dem Editor (E-160); nur dann zeigt der Timer eins. */
+  readonly target?: Target;
 }
 
 /**

@@ -2,12 +2,26 @@
 import { type ExtraType, extraGear, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
-import { type Exercise, extrasOf, hasWeights } from '../../core/library/exercise';
-import { rangeForReps } from '../../core/rules/ranges';
-import type { Entry, Measure, Module, WorkRange } from '../../core/timer/model';
+import { type Exercise, extrasOf, hasWeights, measureOfKind, measuresOf } from '../../core/library/exercise';
+import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
+import { type Range, rangeForReps } from '../../core/rules/ranges';
+import { tempoAt } from '../../core/rules/tempo';
+import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { withTotal } from '../../core/workout/body';
 import { entryLoad, extraOf, typicalReps } from '../../core/workout/edit';
-import { ED, entryDoseLabel, equipLabelAt, gearName, kg, kgLabel, MEASURE_LABEL, num, SIDE_FLOW_LABEL } from '../../i18n/de';
+import {
+  ED,
+  entryDoseLabel,
+  equipLabelAt,
+  gearName,
+  kg,
+  kgLabel,
+  MEASURE_LABEL,
+  num,
+  PACE,
+  SIDE_FLOW_LABEL,
+  TEMPO_KIND_LABEL,
+} from '../../i18n/de';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
@@ -69,7 +83,22 @@ function setMode(k: Mode) {
   onchange({ ...e, dose });
 }
 
-const measures = $derived(ex && ex.measures.length > 1 ? ex.measures.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : []);
+/** Einheiten der Tempi der Übung und immer Zeit (E-160); eine ältere Wahl bleibt sichtbar. */
+const measures = $derived.by(() => {
+  if (!ex) return [];
+  const list = measuresOf(ex);
+  const all = list.includes(e.measure) ? list : [e.measure, ...list];
+  return all.length > 1 ? all.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : [];
+});
+
+/** Ziel-Tempo (E-160): genau eins der Tempi der Übung, die nicht Wdh sind; vorbelegt aus dem Steckbrief. */
+const targets = $derived(ex ? ex.tempi.filter((k) => k !== 'reps') : []);
+function setTarget(k: TempoKind | 'none') {
+  const { target: _, ...rest } = e;
+  if (k === 'none' || !ex) return onchange(rest);
+  const range = e.load?.range?.toLowerCase() as Range | undefined;
+  onchange({ ...rest, target: { kind: k, per10: tempoAt(ex, measureOfKind(k), range) } });
+}
 
 /** Gewichte am Ort für das Gerät der Übung bzw. den Zusatz (E-156); ohne Ort in 2,5-kg-Schritten. */
 const gear = $derived(location && ex ? gearFor(location, ex) : undefined);
@@ -190,6 +219,30 @@ const mismatch = $derived.by(() => {
     <Stepper label={ED.factor} value={e.dose.factor} step={0.5} min={0.5} max={10} onchange={(factor) => onchange({ ...e, dose: { mode: 'schema', factor } })} />
   {/if}
   {#if e.dose.mode !== 'max'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
+
+  {#if targets.length}
+    <div class="group" role="group" aria-label={ED.target}>
+      <span class="label">{ED.target}</span>
+      <div class="chips">
+        <button class="chip" aria-pressed={!e.target} onclick={() => setTarget('none')}>{ED.targetNone}</button>
+        {#each targets as k (k)}
+          <button class="chip" aria-pressed={e.target?.kind === k} onclick={() => setTarget(k)}>{TEMPO_KIND_LABEL[k]}</button>
+        {/each}
+      </div>
+    </div>
+    {#if e.target}
+      {@const t = e.target}
+      {@const u = paceUnit(t.kind)}
+      <Stepper
+        label={ED.targetValue}
+        unit={PACE.unit(u, measureOfKind(t.kind))}
+        value={toPace(u, t.per10)}
+        {...paceStepper(u, measureOfKind(t.kind))}
+        format={(v) => PACE.value(u, v)}
+        onchange={(v) => onchange({ ...e, target: { kind: t.kind, per10: fromPace(u, v) } })}
+      />
+    {/if}
+  {/if}
 
   {#if (ex && hasWeights(ex)) || allowed.length}
     <div class="group" role="group" aria-label={ED.load}>

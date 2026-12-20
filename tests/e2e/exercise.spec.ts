@@ -28,15 +28,21 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await expect(page.getByText(/geändert/)).toHaveCount(0);
 });
 
-test('Messarten: Standard eigens wählbar, Details zeigen ihn (E-159)', async ({ page }) => {
+test('Tempi: Standard eigens wählbar, Details zeigen ihn, ein Strecken-Tempo ersetzt das andere (E-159, E-160)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/row');
-  await expect(page.getByText('Kalorien · Standard, Meter')).toBeVisible();
+  await expect(page.getByText('Cal/min · Standard, Split /500 m')).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
-  await page.getByRole('radio', { name: 'Meter' }).click();
+  await page.getByRole('radio', { name: 'Split /500 m' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByText('Meter · Standard, Kalorien')).toBeVisible();
-  // Tempo bleibt je Messart erhalten.
+  await expect(page.getByText('Split /500 m · Standard, Cal/min')).toBeVisible();
+  // Tempo bleibt je Einheit erhalten.
   await expect(page.getByRole('button', { name: 'Meter 2:23 /500 m' })).toBeVisible();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Pace /km' }).click();
+  await expect(page.getByRole('button', { name: 'Split /500 m' })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Cal/min' }).click();
+  await page.getByRole('button', { name: 'Pace /km' }).click();
+  await expect(page.getByText('Nur Zeit')).toBeVisible();
 });
 
 test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', async ({ page }) => {

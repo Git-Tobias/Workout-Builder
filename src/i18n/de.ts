@@ -21,7 +21,7 @@ import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Load, Measure, Module, Side, SideFlow, Transition } from '../core/timer/model';
+import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import type { Need } from '../core/workout/balance';
 import { extraOf, type FormatKind } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
@@ -478,8 +478,9 @@ export const EX = {
   addSecondary: 'Nebenmuster',
   remove: 'Entfernen',
   factor: 'Faktor',
-  measures: 'Messarten',
-  measuresHint: 'Alle, die passen. Im Editor wählbar, Standard vorgewählt.',
+  tempi: 'Tempi',
+  tempiHint: 'Was zur Übung passt. Im Editor wählbar, Zeit geht immer.',
+  onlyTime: 'Nur Zeit',
   standardMeasure: 'Standard',
   equipment: 'Gerät',
   noEquipment: 'keins (Körpergewicht)',
@@ -505,7 +506,6 @@ export const EDIT_PROBLEM: Record<EditProblem, string> = {
   nameTaken: 'Diesen Namen gibt es schon.',
   secondaryIsPrimary: 'Ein Nebenmuster ist gleich dem Hauptmuster.',
   secondaryTwice: 'Ein Nebenmuster ist doppelt.',
-  noMeasure: 'Mindestens eine Messart wählen.',
   invalid: 'Eine Angabe ist ungültig.',
 };
 
@@ -550,6 +550,16 @@ export const LT = {
   column: { reps: 'Wdh /10 s', calories: 'Cal /10 s', meters: 'm /10 s' } satisfies Record<Exclude<Measure, 'seconds'>, string>,
   tempoOf: (measure: string) => `Tempo ${measure}`,
 } as const;
+
+/** Tempi zur Auswahl an der Übung (E-160). */
+export const TEMPO_KIND_LABEL: Record<TempoKind, string> = {
+  reps: 'Wdh je 10 s',
+  calories: 'Cal/min',
+  pace: 'Pace /km',
+  split500: 'Split /500 m',
+  split1000: 'Split /1.000 m',
+  meters: 'Meter je 10 s',
+};
 
 /** Tempo in der Einheit des Geräts (E-159): „2:00 /500 m“, „4:45 /km“, „18 Cal/min“, sonst „3 Wdh je 10 s“. */
 export const PACE = {
@@ -913,6 +923,9 @@ export function entryDoseLabel(e: Entry, m: Module): string {
 export const minutes = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 
 export const ED = {
+  target: 'Ziel-Tempo',
+  targetNone: 'Ohne',
+  targetValue: 'Ziel',
   title: 'Workout bauen',
   save: 'Speichern',
   undo: 'Rückgängig',

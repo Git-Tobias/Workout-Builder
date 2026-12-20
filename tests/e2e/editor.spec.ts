@@ -189,3 +189,31 @@ test('Leerer Entwurf verschwindet beim Verlassen, eigenes Workout lässt sich l�
   await page.goBack();
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveCount(0);
 });
+
+test('Ziel-Tempo: im Eintrag wählbar, im Editor sichtbar, sonst ohne (E-160)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: 'Als Text' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workout als Text' });
+  await sheet.getByRole('textbox').fill(['# Ruder', 'For Time:', '- 500m Row', '- 10 Push Ups'].join('\n'));
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  const row = page.locator('[data-entry]').first();
+  await expect(row).toContainText('≈ 2:23');
+  await expect(row).not.toContainText('Ziel');
+
+  await row.click();
+  const entry = page.getByRole('dialog', { name: 'Row' });
+  // Menge in Cal, Meter oder Zeit; Ziel-Tempo nur aus den Tempi der Übung.
+  await expect(entry.getByRole('radio', { name: 'Zeit' })).toBeVisible();
+  const target = entry.getByRole('group', { name: 'Ziel-Tempo' });
+  await expect(target.getByRole('button')).toHaveText(['Ohne', 'Cal/min', 'Split /500 m']);
+  await target.getByRole('button', { name: 'Split /500 m' }).click();
+  await entry.getByRole('button', { name: 'Ziel weniger' }).click();
+  await entry.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('Ziel 2:20 /500 m');
+  await expect(row).toContainText('≈ 2:20');
+  // Push-ups gehen nach Wdh: kein Ziel-Tempo.
+  await page.locator('[data-entry]').nth(1).click();
+  await expect(page.getByRole('dialog', { name: 'Push-up' }).getByRole('group', { name: 'Ziel-Tempo' })).toHaveCount(0);
+});

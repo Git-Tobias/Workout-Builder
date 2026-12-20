@@ -162,3 +162,24 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     expect(parseWorkoutText(text, opts).modules[0]?.entries[0]?.load).toEqual({ range: 'Heavy', kind: 'bodyweight' });
   });
 });
+
+describe('Ziel-Tempo im Text (E-160)', () => {
+  it('liest und schreibt „@ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“; nur, wenn die Übung dieses Tempo hat', () => {
+    const r = parseWorkoutText(
+      'For Time\n- 500m Row @ 2:00/500m\n- 1000m Run @ 5:00/km\n- 20 cal Airbike @ 18cal/min\n- 400m Run @ 2:00/500m',
+      opts,
+    );
+    const targets = r.modules[0]?.entries.map((e) => e.target);
+    expect(targets?.[0]).toEqual({ kind: 'split500', per10: 5000 / 120 });
+    expect(targets?.[1]).toEqual({ kind: 'pace', per10: 10000 / 300 });
+    expect(targets?.[2]).toEqual({ kind: 'calories', per10: 3 });
+    // Run hat kein Split /500 m: kein Ziel.
+    expect(targets?.[3]).toBeUndefined();
+    expect(r.modules[0]?.entries.map((e) => e.name)).toEqual(['Row', 'Run', 'Airbike', 'Run']);
+    const text = workoutToText({ id: 'w', name: 'Test', modules: r.modules });
+    expect(text).toContain('500 m Row @ 2:00/500m');
+    expect(text).toContain('Run @ 5:00/km');
+    expect(text).toContain('Airbike @ 18cal/min');
+    expect(parseWorkoutText(text, opts).modules[0]?.entries.map((e) => e.target)).toEqual(targets);
+  });
+});

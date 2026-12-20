@@ -1,20 +1,23 @@
-// Tempo in der Einheit des Geräts (E-159, Tobi per Karte „Ja, Pace und Split“): Lauf als Pace /km, Rower und SkiErg als
-// Split /500 m, BikeErg und Airbike /1000 m, Kalorien als Cal/min. Gespeichert bleibt immer die Menge je 10 s.
-import { type Equipment, type Exercise, hasTempo, type TempoMeasure } from '../library/exercise';
-import type { Entry } from '../timer/model';
+// Tempo in seiner Einheit (E-159, E-160): Pace /km, Split /500 m bzw. /1.000 m, Cal/min, sonst je 10 s.
+// Gespeichert bleibt immer die Menge je 10 s.
+import { type Exercise, hasTempo, kindOf, measureOfKind, type TempoMeasure } from '../library/exercise';
+import type { Entry, Target, TempoKind } from '../timer/model';
 import type { Range } from './ranges';
 import { MAX_TEMPO, tempoAt } from './tempo';
 
 /** Wie das Tempo angezeigt und eingegeben wird. */
 export type PaceUnit = { kind: 'per10' } | { kind: 'perMin' } | { kind: 'split'; per: 500 | 1000; km: boolean };
 
-const SPLIT: Partial<Record<Equipment, 500 | 1000>> = { run: 1000, rower: 500, skiErg: 500, bikeErg: 1000, airbike: 1000 };
-
-export function paceUnit(equipment: Equipment | undefined, m: TempoMeasure): PaceUnit {
-  if (m === 'calories') return { kind: 'perMin' };
-  const per = m === 'meters' && equipment ? SPLIT[equipment] : undefined;
-  return per ? { kind: 'split', per, km: equipment === 'run' } : { kind: 'per10' };
+export function paceUnit(k: TempoKind): PaceUnit {
+  if (k === 'calories') return { kind: 'perMin' };
+  if (k === 'pace') return { kind: 'split', per: 1000, km: true };
+  if (k === 'split500') return { kind: 'split', per: 500, km: false };
+  if (k === 'split1000') return { kind: 'split', per: 1000, km: false };
+  return { kind: 'per10' };
 }
+
+/** Einheit für eine Messart der Übung; ohne gewähltes Tempo je 10 s (Meter) bzw. Cal/min. */
+export const paceUnitOf = (e: Pick<Exercise, 'tempi'>, m: TempoMeasure): PaceUnit => paceUnit(kindOf(e, m) ?? m);
 
 /** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit. */
 export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: number; max: number } {
@@ -41,14 +44,24 @@ export function fromPace(u: PaceUnit, shown: number): number {
 /** Geschätzte Sekunden für eine Menge in einer Messart mit Tempo je 10 s. */
 export const secondsFor = (amount: number, per10: number): number => (amount / per10) * 10;
 
-/** Pace eines Eintrags für Editor und Timer, nur wo das Gerät eine eigene Einheit hat (Lauf, Ergometer, Cal). */
+/**
+ * Tempo eines Eintrags für Editor und Bilanz: das Ziel-Tempo, wenn es in der Einheit des Eintrags zählt, sonst das
+ * Tempo aus dem Steckbrief. Nur bei Meter und Cal (bei Wdh rechnet die Bilanz wie bisher).
+ */
 export function entryPace(
   ex: Exercise | undefined,
-  e: Pick<Entry, 'measure' | 'load'>,
+  e: Pick<Entry, 'measure' | 'load' | 'target'>,
 ): { unit: PaceUnit; measure: TempoMeasure; per10: number } | undefined {
-  if (!ex || !hasTempo(e.measure)) return undefined;
-  const unit = paceUnit(ex.equipment, e.measure);
-  if (unit.kind === 'per10') return undefined;
+  if (!hasTempo(e.measure) || e.measure === 'reps') return undefined;
+  const m = e.measure;
+  if (e.target && measureOfKind(e.target.kind) === m) return { unit: paceUnit(e.target.kind), measure: m, per10: e.target.per10 };
+  if (!ex) return undefined;
   const range = e.load?.range?.toLowerCase() as Range | undefined;
-  return { unit, measure: e.measure, per10: tempoAt(ex, e.measure, range) };
+  return { unit: paceUnitOf(ex, m), measure: m, per10: tempoAt(ex, m, range) };
 }
+
+/** Ziel-Tempo für den Timer: Einheit und Wert (E-160). */
+export const targetUnit = (t: Target): { unit: PaceUnit; measure: TempoMeasure } => ({
+  unit: paceUnit(t.kind),
+  measure: measureOfKind(t.kind),
+});

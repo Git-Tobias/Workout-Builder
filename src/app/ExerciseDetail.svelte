@@ -2,7 +2,18 @@
 import { autoGear, fits, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import { EQUIPMENT_LABEL, EX, GEAR, gearName, LIB, MEASURE_LABEL, num, PATTERN_LABEL, placeGearSummary, SIDE_FLOW_LABEL } from '../i18n/de';
+import {
+  EQUIPMENT_LABEL,
+  EX,
+  GEAR,
+  gearName,
+  LIB,
+  num,
+  PATTERN_LABEL,
+  placeGearSummary,
+  SIDE_FLOW_LABEL,
+  TEMPO_KIND_LABEL,
+} from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
@@ -143,7 +154,10 @@ async function toggleMine() {
     <section class="card">
       <h2>{EX.details}</h2>
       <dl>
-        <div><dt>{EX.measures}</dt><dd>{e.measures.map((m, i) => (i === 0 ? `${MEASURE_LABEL[m]} · ${EX.standardMeasure}` : MEASURE_LABEL[m])).join(', ')}</dd></div>
+        <div>
+          <dt>{EX.tempi}</dt>
+          <dd>{e.tempi.length ? e.tempi.map((k, i) => (i === 0 ? `${TEMPO_KIND_LABEL[k]} · ${EX.standardMeasure}` : TEMPO_KIND_LABEL[k])).join(', ') : EX.onlyTime}</dd>
+        </div>
         <div>
           <dt>{EX.equipment}</dt>
           <dd>{e.equipment ? `${e.equipmentCount > 1 ? `${e.equipmentCount} × ` : ''}${EQUIPMENT_LABEL[e.equipment]}` : '–'}</dd>

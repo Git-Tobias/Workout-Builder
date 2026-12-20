@@ -1,10 +1,19 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { blankExercise, editProblems, finish, freeSecondary, isChanged, resetToStandard, withStandardMeasure } from '../core/library/edit';
-import { DEFAULT_SECONDARY_FACTOR, EQUIPMENT, type Exercise, MEASURES, PATTERNS, type Pattern, SIDE_FLOWS } from '../core/library/exercise';
+import {
+  blankExercise,
+  editProblems,
+  finish,
+  freeSecondary,
+  isChanged,
+  resetToStandard,
+  toggleTempo,
+  withStandard,
+} from '../core/library/edit';
+import { DEFAULT_SECONDARY_FACTOR, EQUIPMENT, type Exercise, PATTERNS, type Pattern, SIDE_FLOWS } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import type { Measure, SideFlow } from '../core/timer/model';
-import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, MEASURE_LABEL, PATTERN_LABEL, SIDE_FLOW_LABEL } from '../i18n/de';
+import { type SideFlow, TEMPO_KINDS, type TempoKind } from '../core/timer/model';
+import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -47,10 +56,8 @@ function setPrimary(v: string) {
   draft = { ...rest, ...(p ? { primary: p } : {}), secondary: draft.secondary.filter((s) => s.pattern !== p) };
 }
 
-function toggleMeasure(m: Measure) {
-  if (!draft) return;
-  const has = draft.measures.includes(m);
-  update({ measures: has ? draft.measures.filter((x) => x !== m) : [...draft.measures, m] });
+function toggle(k: TempoKind) {
+  if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
 function setEquipment(v: string) {
@@ -159,20 +166,22 @@ function cancel() {
 
     <section class="card">
       <div class="field">
-        <span>{EX.measures} <small>{EX.measuresHint}</small></span>
-        <div class="chips" role="group" aria-label={EX.measures}>
-          {#each MEASURES as m (m)}
-            <button class="chip" aria-pressed={draft.measures.includes(m)} onclick={() => toggleMeasure(m)}>{MEASURE_LABEL[m]}</button>
+        <span>{EX.tempi} <small>{EX.tempiHint}</small></span>
+        <div class="chips" role="group" aria-label={EX.tempi}>
+          {#each TEMPO_KINDS as k (k)}
+            <button class="chip" aria-pressed={draft.tempi.includes(k)} onclick={() => toggle(k)}>{TEMPO_KIND_LABEL[k]}</button>
           {/each}
         </div>
       </div>
-      {#if draft.measures.length > 1}
+      {#if !draft.tempi.length}
+        <span class="sub">{EX.onlyTime}</span>
+      {:else if draft.tempi.length > 1}
         <span class="sub">{EX.standardMeasure}</span>
         <RadioList
           label={EX.standardMeasure}
-          choices={draft.measures.map((m) => ({ id: m, name: MEASURE_LABEL[m] }))}
-          value={draft.measures[0] ?? ''}
-          onchoose={(m) => draft && update({ measures: withStandardMeasure(draft.measures, m as Measure) })}
+          choices={draft.tempi.map((k) => ({ id: k, name: TEMPO_KIND_LABEL[k] }))}
+          value={draft.tempi[0] ?? ''}
+          onchoose={(k) => draft && update({ tempi: withStandard(draft.tempi, k as TempoKind) })}
         />
       {/if}
     </section>

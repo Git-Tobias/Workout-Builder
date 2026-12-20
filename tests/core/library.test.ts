@@ -7,7 +7,7 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   id: 'x',
   name: 'X',
   secondary: [],
-  measures: ['reps'],
+  tempi: ['reps'],
   equipmentCount: 1,
   unilateral: false,
   tempo: { reps: 3 },
@@ -62,9 +62,9 @@ describe('Das Gerät entscheidet über Last und Zusatz (E-159)', () => {
 
 describe('Prüfung beim Einlesen', () => {
   it('weist Unsinn mit lesbarer Meldung zurück', () => {
-    const r = parseExercise({ ...ex({}), tempo: { reps: -1 }, measures: [] });
+    const r = parseExercise({ ...ex({}), tempo: { reps: -1 }, tempi: ['pace', 'split500'] });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/tempo|measures/);
+    if (!r.ok) expect(r.error).toMatch(/tempo|tempi/);
   });
 });
 
@@ -72,7 +72,7 @@ describe('Suche und Filter', () => {
   const all = [
     ex({ id: 'a', name: 'Pull-up', primary: 'pullV', mine: true }),
     ex({ id: 'b', name: 'KB Swing', primary: 'hinge', secondary: [{ pattern: 'core', factor: 0.5 }], aliases: ['Kettlebell Swing'] }),
-    ex({ id: 'c', name: 'Row', measures: ['calories'] }),
+    ex({ id: 'c', name: 'Row', tempi: ['calories'] }),
     ex({ id: 'd', name: 'American KB Swing', primary: 'hinge' }),
   ];
   const names = (f: Partial<typeof NO_FILTER>) => filterExercises(all, { ...NO_FILTER, ...f }).map((e) => e.name);

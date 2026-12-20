@@ -2,7 +2,7 @@
 import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
 import type { Exercise } from '../../core/library/exercise';
-import { entryPace, secondsFor } from '../../core/rules/pace';
+import { entryPace, secondsFor, targetUnit } from '../../core/rules/pace';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
 import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
@@ -390,9 +390,13 @@ function chips(e: Entry, m: Module): string[] {
   const load = e.load && kgLabel(e.load);
   if (load) out.push(load);
   if (e.load?.range) out.push(e.load.range);
-  // Bei Lauf, Ergometern und Cal die geschätzte Zeit aus der Pace im Steckbrief (E-159): „500 m ≈ 1:50“.
+  // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
+  if (e.target) {
+    const t = targetUnit(e.target);
+    out.push(PACE.target(PACE.text(t.unit, t.measure, e.target.per10)));
+  }
   const pace = e.dose.mode === 'fixed' ? entryPace(byId.get(e.exerciseId ?? ''), e) : undefined;
-  if (pace && e.dose.mode === 'fixed') out.push(PACE.estimate(formatClock(secondsFor(e.dose.value, pace.per10) * 1000, false)));
+  if (pace && e.dose.mode === 'fixed') out.push(PACE.estimate(formatClock(Math.round(secondsFor(e.dose.value, pace.per10)) * 1000, false)));
   return out;
 }
 
