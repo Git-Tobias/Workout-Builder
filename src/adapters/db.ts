@@ -139,6 +139,25 @@ export class WorkoutDb extends Dexie {
             ref.value = { ...p, workout: withTotals(p.workout, lib, bw) };
           });
       });
+    // E-159: Tempo je Messart; der Schalter „Mit Arbeitsgewichten“ entfällt (das Gerät entscheidet). Das bisherige Tempo
+    // gilt für die Standard-Messart, Startübungen bekommen fehlende Tempos (Meter bei Ergometern) dazu.
+    this.version(12)
+      .stores({})
+      .upgrade(async (tx) => {
+        const start = new Map(START_EXERCISES.map((e) => [e.id, e.tempo]));
+        await tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { id: string; measures: string[]; tempo: unknown; tempoByRange?: unknown; withWeights?: boolean }) => {
+            delete e.withWeights;
+            if (typeof e.tempo !== 'number') return;
+            const first = e.measures[0];
+            const own = first && first !== 'seconds' ? first : undefined;
+            e.tempo = { ...start.get(e.id), ...(own ? { [own]: e.tempo } : {}) };
+            if (e.tempoByRange && own) e.tempoByRange = { [own]: e.tempoByRange };
+            else delete e.tempoByRange;
+          });
+      });
   }
 }
 

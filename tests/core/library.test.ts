@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Exercise, ExerciseSchema, parseExercise } from '../../src/core/library/exercise';
+import { type Exercise, ExerciseSchema, extrasOf, loadKindOf, parseExercise } from '../../src/core/library/exercise';
 import { filterExercises, NO_FILTER } from '../../src/core/library/filter';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
@@ -9,9 +9,8 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   secondary: [],
   measures: ['reps'],
   equipmentCount: 1,
-  withWeights: false,
   unilateral: false,
-  tempo: 3,
+  tempo: { reps: 3 },
   mine: false,
   source: 'standard',
   v: 1,
@@ -38,9 +37,32 @@ describe('Startbibliothek (M2.1)', () => {
   });
 });
 
+describe('Das Gerät entscheidet über Last und Zusatz (E-159)', () => {
+  const byId = (id: string) => {
+    const e = START_EXERCISES.find((x) => x.id === id);
+    if (!e) throw new Error(`${id} fehlt`);
+    return e;
+  };
+  it('Gewicht → Arbeitsgewichte, Körpergewicht → Zusatz, Ergometer → nur Tempo', () => {
+    expect(['kb-swing', 'wall-ball', 'deadlift'].map((id) => loadKindOf(byId(id)))).toEqual(['weights', 'weights', 'weights']);
+    expect(['pull-up', 'push-up', 'run', 'double-under'].map((id) => loadKindOf(byId(id)))).toEqual(['body', 'body', 'body', 'body']);
+    expect(['airbike', 'row', 'skierg', 'bikeerg'].map((id) => loadKindOf(byId(id)))).toEqual(['none', 'none', 'none', 'none']);
+  });
+  it('Zusatz nur bei Körpergewicht, auch wenn am Ergometer einer gespeichert ist', () => {
+    expect(extrasOf({ ...byId('airbike'), extras: ['vest'] })).toEqual([]);
+    expect(extrasOf({ ...byId('kb-swing'), extras: ['vest'] })).toEqual([]);
+    expect(extrasOf(byId('pull-up'))).toEqual(['dipBelt', 'vest', 'band']);
+  });
+  it('Startübungen: Tempo je Messart, Sekunden ohne Tempo', () => {
+    expect(byId('row').tempo).toEqual({ calories: 3, meters: 35 });
+    expect(byId('plank').tempo).toEqual({});
+    expect(byId('kb-swing').tempo).toEqual({ reps: 4 });
+  });
+});
+
 describe('Prüfung beim Einlesen', () => {
   it('weist Unsinn mit lesbarer Meldung zurück', () => {
-    const r = parseExercise({ ...ex({}), tempo: -1, measures: [] });
+    const r = parseExercise({ ...ex({}), tempo: { reps: -1 }, measures: [] });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/tempo|measures/);
   });

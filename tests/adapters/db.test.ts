@@ -28,9 +28,9 @@ describe('Lokale Datenbank', () => {
     const swing = (await loadExercises(db)).find((e) => e.id === 'kb-swing');
     if (!swing) throw new Error('KB Swing fehlt');
     // Eigene Änderung bleibt nach einem Update der Startbibliothek erhalten.
-    await saveExercise(db, { ...swing, tempo: 5, cue: 'eigener Hinweis' });
+    await saveExercise(db, { ...swing, tempo: { reps: 5 }, cue: 'eigener Hinweis' });
     expect(await addMissingStandard(db)).toBe(0);
-    expect((await loadExercises(db)).find((e) => e.id === 'kb-swing')).toMatchObject({ tempo: 5, cue: 'eigener Hinweis' });
+    expect((await loadExercises(db)).find((e) => e.id === 'kb-swing')).toMatchObject({ tempo: { reps: 5 }, cue: 'eigener Hinweis' });
   });
   it('lässt ungültige Einträge beim Lesen aus und speichert nichts Ungültiges', async () => {
     const db = fresh();
@@ -166,6 +166,30 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100, moderate: 80, volume: 55 });
     expect(byId.get('push-up')?.bwTotals).toEqual({ heavy: 62 });
     expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
+  });
+
+  it('Update auf v12 (E-159): Tempo gilt für die Standard-Messart, Ergometer bekommen Meter dazu, der Schalter fällt weg', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(11).stores({ ...V6, gear: 'id' });
+    const std = (id: string) => {
+      const e = START_EXERCISES.find((x) => x.id === id);
+      if (!e) throw new Error(`${id} fehlt`);
+      return e;
+    };
+    await old.table('exercises').bulkPut([
+      { ...std('kb-swing'), withWeights: true, tempo: 4, tempoByRange: { heavy: 2.5 } },
+      { ...std('row'), withWeights: false, tempo: 3.5 },
+      { ...std('plank'), withWeights: false, tempo: 10 },
+      { ...std('pull-up'), id: 'own', name: 'Own', source: 'own', withWeights: true, measures: ['meters', 'reps'], tempo: 20 },
+    ]);
+    old.close();
+    const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
+    expect(byId.get('kb-swing')).toMatchObject({ tempo: { reps: 4 }, tempoByRange: { reps: { heavy: 2.5 } } });
+    expect(byId.get('row')?.tempo).toEqual({ calories: 3.5, meters: 35 });
+    expect(byId.get('plank')?.tempo).toEqual({});
+    expect(byId.get('own')?.tempo).toEqual({ meters: 20 });
+    expect(byId.get('kb-swing')).not.toHaveProperty('withWeights');
   });
 
   it('B-062: v11 ergänzt die Gesamtlast in Workouts und Plänen, der Verlauf bleibt', async () => {

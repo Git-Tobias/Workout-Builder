@@ -2,9 +2,9 @@
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
 import { type Exercise, familyOf, type PatternFamily } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
-import { tempoFor } from '../rules/tempo';
+import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import { resolveDose, roundCount } from '../timer/dose';
-import type { Entry, Load, Measure, Module, Workout } from '../timer/model';
+import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 
 type Lib = ReadonlyMap<string, Exercise>;
@@ -12,8 +12,6 @@ type Lib = ReadonlyMap<string, Exercise>;
 /** Gelernter Pausenanteil im For Time, Startwert 40 % (E-099). */
 export const REST_SHARE = 0.4;
 
-/** Tempo ohne Steckbrief (z. B. Text ohne Treffer) je 10 s in der Messart: Wdh, Meter (Lauf), Cal (Erg). */
-const FALLBACK_TEMPO: Record<Exclude<Measure, 'seconds'>, number> = { reps: 3, meters: 35, calories: 3 };
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
 
@@ -21,11 +19,10 @@ const sidesOf = (e: Entry) => (e.sides === 'sequential' || e.sides === 'alternat
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
+  if (e.measure === 'seconds') return 1;
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  // Das Tempo im Steckbrief gilt in der Standard-Messart (erste); Rudern in Metern ist nicht 3 Cal je 10 s (B-024).
-  if (!ex || e.measure !== ex.measures[0]) return e.measure === 'seconds' ? 1 : FALLBACK_TEMPO[e.measure];
-  const r = rangeOf(e);
-  return r ? tempoFor(ex.tempo, ex.tempoByRange, r) : ex.tempo;
+  // Jede Messart hat ihr eigenes Tempo; Rudern in Metern ist nicht 3 Cal je 10 s (B-024, E-159).
+  return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];
 }
 
 /** Intervalle machen je Runde eine Übung (reihum, wie der Timer); alle anderen Formate die ganze Runde. */

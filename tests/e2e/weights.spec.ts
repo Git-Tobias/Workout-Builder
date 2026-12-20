@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/front-squat');
-  await expect(page.getByRole('heading', { name: 'Arbeitsgewichte' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Last und Tempo' })).toBeVisible();
 
   await page.getByRole('button', { name: /^1RM/ }).click();
   const dialog = page.getByRole('dialog', { name: '1RM' });
@@ -23,7 +23,8 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   await m.getByRole('textbox').fill('77,5');
   await m.getByRole('button', { name: 'Tempo mehr' }).click();
   await m.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Moderate 77,5 kg' })).toContainText('3/10 s');
+  // Grundtempo 3, Moderate-Vorschlag 2,5; eins mehr = 3 (E-159).
+  await expect(page.getByRole('button', { name: 'Moderate 77,5 kg, 3 Wdh je 10 s' })).toBeVisible();
 
   // Ein neues 1RM ändert die Arbeitsgewichte nicht (E-077), und nichts zählt als „geändert“.
   await page.getByRole('button', { name: /^1RM/ }).click();
@@ -33,10 +34,31 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   await expect(page.getByText(/geändert/)).toHaveCount(0);
 });
 
-test('Übungen ohne Arbeitsgewichte zeigen keine Gewichtskarte (E-125)', async ({ page }) => {
+test('Körpergewicht: Zusatz, ohne Zusatz nur Tempo, ohne 1RM (E-157, E-159)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/push-up');
   await expect(page.getByRole('heading', { name: 'Push-up', level: 1 })).toBeVisible();
-  // Statt Gewichtskarte: Zusatz und BW-Arbeitsgewichte (E-157), ohne 1RM.
-  await expect(page.getByRole('heading', { name: 'Zusatz' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Last und Tempo' })).toBeVisible();
+  const extras = page.getByRole('group', { name: 'Zusatz' });
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^1RM/ })).toHaveCount(0);
+  // Ohne Zusatz keine Tabelle, nur ein Tempo je Messart.
+  await extras.getByRole('button', { name: 'Weight Vest' }).click();
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Wdh 4 Wdh je 10 s' })).toBeVisible();
+  await expect(page.getByText('Mit Arbeitsgewichten')).toHaveCount(0);
+});
+
+test('Ergometer: kein Zusatz, ein Tempo je Messart, einzeln änderbar (E-159)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/airbike');
+  await expect(page.getByRole('heading', { name: 'Tempo', exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Zusatz' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
+  // Pace in der Einheit des Geräts: Cal/min und Split je 1.000 m (55 m je 10 s ≈ 3:02).
+  await expect(page.getByRole('button', { name: 'Kalorien 18 Cal/min' })).toBeVisible();
+  await page.getByRole('button', { name: 'Meter 3:02 /1.000 m' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Tempo' });
+  await sheet.getByRole('button', { name: 'Tempo Meter mehr' }).click();
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('button', { name: 'Meter 3:05 /1.000 m' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kalorien 18 Cal/min' })).toBeVisible();
 });

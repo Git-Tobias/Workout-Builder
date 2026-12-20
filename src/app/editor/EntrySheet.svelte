@@ -2,7 +2,7 @@
 import { type ExtraType, extraGear, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
-import type { Exercise } from '../../core/library/exercise';
+import { type Exercise, extrasOf, hasWeights } from '../../core/library/exercise';
 import { rangeForReps } from '../../core/rules/ranges';
 import type { Entry, Measure, Module, WorkRange } from '../../core/timer/model';
 import { withTotal } from '../../core/workout/body';
@@ -75,7 +75,7 @@ const measures = $derived(ex && ex.measures.length > 1 ? ex.measures.map((x) => 
 const gear = $derived(location && ex ? gearFor(location, ex) : undefined);
 const extra = $derived(extraOf(e.load));
 /** Zusatz, der laut Steckbrief zur Übung passt (E-157); leer = kein Zusatz und keine BW-Arbeitsgewichte im Blatt. */
-const allowed = $derived(ex && !ex.withWeights ? (ex.extras ?? []) : []);
+const allowed = $derived(ex ? extrasOf(ex) : []);
 const loads = $derived(
   location && extra
     ? extraLoads(location, extra, e.load?.via, allowed)
@@ -139,11 +139,11 @@ function stepKg(by: -1 | 1) {
 function setRange(r: WorkRange | 'none') {
   if (r === 'none') {
     const { load: _, ...rest } = e;
-    onchange(ex && !ex.withWeights ? withLabel(rest) : rest);
+    onchange(ex && !hasWeights(ex) ? withLabel(rest) : rest);
   } else if (ex) {
     const next = { ...e, load: entryLoad(ex, r, location, bodyweight) };
     // Die Gesamtlast kommt hier aus dem Steckbrief und bleibt, auch wenn der Zusatz am Ort gerundet ist.
-    onchange(ex.withWeights ? next : withLabel(next, false));
+    onchange(hasWeights(ex) ? next : withLabel(next, false));
   }
 }
 
@@ -191,7 +191,7 @@ const mismatch = $derived.by(() => {
   {/if}
   {#if e.dose.mode !== 'max'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
 
-  {#if ex?.withWeights || allowed.length}
+  {#if (ex && hasWeights(ex)) || allowed.length}
     <div class="group" role="group" aria-label={ED.load}>
       <span class="label">{ED.load}</span>
       <div class="chips">
@@ -201,7 +201,7 @@ const mismatch = $derived.by(() => {
         <button class="chip" aria-pressed={!e.load} onclick={() => setRange('none')}>{ED.loadNone}</button>
       </div>
     </div>
-    {#if e.load && ex?.withWeights}
+    {#if e.load && ex && hasWeights(ex)}
       <div class="line" role="group" aria-label={ED.kg}>
         <span class="label">{ED.kg}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
         <span class="ctl">

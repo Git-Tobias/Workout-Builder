@@ -9,13 +9,12 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Tempo mehr' }).click();
+  await expect(page.getByText('Mit Arbeitsgewichten')).toHaveCount(0);
   await page.getByLabel(/^Hinweis/).fill('Glocke auf Brusthöhe');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
 
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
   await expect(page.getByText('Glocke auf Brusthöhe')).toBeVisible();
-  await expect(page.getByText('4,5 Wdh je 10 s')).toBeVisible();
   await expect(page.getByText(/geändert/)).toBeVisible();
 
   // Bleibt nach Neuladen, lässt sich auf Standard zurücksetzen.
@@ -25,8 +24,19 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await page.getByRole('button', { name: 'Auf Standard zurücksetzen' }).click();
   await page.getByRole('button', { name: 'Ja' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByText('4 Wdh je 10 s')).toBeVisible();
+  await expect(page.getByText('Glocke auf Brusthöhe')).toHaveCount(0);
   await expect(page.getByText(/geändert/)).toHaveCount(0);
+});
+
+test('Messarten: Standard eigens wählbar, Details zeigen ihn (E-159)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/row');
+  await expect(page.getByText('Kalorien · Standard, Meter')).toBeVisible();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('radio', { name: 'Meter' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(page.getByText('Meter · Standard, Kalorien')).toBeVisible();
+  // Tempo bleibt je Messart erhalten.
+  await expect(page.getByRole('button', { name: 'Meter 2:23 /500 m' })).toBeVisible();
 });
 
 test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', async ({ page }) => {

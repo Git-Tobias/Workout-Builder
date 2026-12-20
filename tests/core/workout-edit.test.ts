@@ -28,15 +28,15 @@ const ex = (over: Partial<Exercise> = {}): Exercise => ({
   measures: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,
-  withWeights: true,
   unilateral: false,
-  tempo: 5,
+  tempo: { reps: 5 },
   weights: { heavy: 32, moderate: 22, light: 16 },
   mine: true,
   source: 'standard',
   v: 1,
   ...over,
 });
+const withoutGear = ({ equipment: _, ...rest }: Exercise): Exercise => rest;
 
 const home: Location = {
   id: 'l',
@@ -63,7 +63,7 @@ describe('Editor: Einträge vorbelegen', () => {
   });
   it('ohne Arbeitsgewichte keine Last; einseitig mit Seitenablauf; Zeit-Übung 30 s', () => {
     const plank = entryFrom(
-      ex({ withWeights: false, measures: ['seconds'], unilateral: true, sides: 'sequential' }),
+      withoutGear(ex({ measures: ['seconds'], unilateral: true, sides: 'sequential' })),
       'e',
       newModule('m'),
       home,

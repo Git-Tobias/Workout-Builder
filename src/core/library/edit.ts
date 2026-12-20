@@ -1,8 +1,9 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
+import type { Measure } from '../timer/model';
 import { type Exercise, type Pattern, parseExercise } from './exercise';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
-export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'noMeasure' | 'tempo' | 'invalid';
+export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'noMeasure' | 'invalid';
 
 /** Leere eigene Übung als Startpunkt für „Neue Übung“. */
 export function blankExercise(id: string): Exercise {
@@ -12,9 +13,8 @@ export function blankExercise(id: string): Exercise {
     secondary: [],
     measures: ['reps'],
     equipmentCount: 1,
-    withWeights: false,
     unilateral: false,
-    tempo: 3,
+    tempo: {},
     mine: true,
     source: 'own',
     v: 1,
@@ -32,10 +32,12 @@ export function editProblems(draft: Exercise, others: readonly Exercise[]): Edit
   if (draft.primary && sec.includes(draft.primary)) out.push('secondaryIsPrimary');
   if (new Set(sec).size !== sec.length) out.push('secondaryTwice');
   if (draft.measures.length === 0) out.push('noMeasure');
-  if (!(draft.tempo > 0)) out.push('tempo');
   if (out.length === 0 && !parseExercise(finish(draft)).ok) out.push('invalid');
   return out;
 }
+
+/** Messart wird Standard (E-159): sie rückt nach vorn, die anderen behalten ihre Reihenfolge. */
+export const withStandardMeasure = (measures: readonly Measure[], m: Measure): Measure[] => [m, ...measures.filter((x) => x !== m)];
 
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, leere Felder weg. */
 export function finish(draft: Exercise): Exercise {
@@ -51,10 +53,11 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, 1RM, Arbeitsgewichte (auch BW), eigenes Tempo je Bereich. */
+/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich. */
 function personal(e: Exercise): Partial<Exercise> {
   return {
     mine: e.mine,
+    tempo: e.tempo,
     ...(e.oneRm ? { oneRm: e.oneRm } : {}),
     ...(e.weights ? { weights: e.weights } : {}),
     ...(e.tempoByRange ? { tempoByRange: e.tempoByRange } : {}),
@@ -63,11 +66,11 @@ function personal(e: Exercise): Partial<Exercise> {
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { mine: _m, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, ...rest } = e;
+  const { mine: _m, tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, ...rest } = e;
   return rest;
 };
 
-/** Standardwerte zurückholen; persönliche Werte (Meine Übungen, 1RM, Arbeitsgewichte) bleiben (E-058, E-075). */
+/** Standardwerte zurückholen; persönliche Werte (Meine Übungen, Tempo, 1RM, Arbeitsgewichte) bleiben (E-058, E-075, E-159). */
 export function resetToStandard(current: Exercise, standard: Exercise): Exercise {
   return { ...standard, ...personal(current) };
 }

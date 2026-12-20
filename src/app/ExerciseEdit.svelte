@@ -1,12 +1,13 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { blankExercise, editProblems, finish, freeSecondary, isChanged, resetToStandard } from '../core/library/edit';
+import { blankExercise, editProblems, finish, freeSecondary, isChanged, resetToStandard, withStandardMeasure } from '../core/library/edit';
 import { DEFAULT_SECONDARY_FACTOR, EQUIPMENT, type Exercise, MEASURES, PATTERNS, type Pattern, SIDE_FLOWS } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import type { Measure, SideFlow } from '../core/timer/model';
-import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, MEASURE_LABEL, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_UNIT } from '../i18n/de';
+import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, MEASURE_LABEL, PATTERN_LABEL, SIDE_FLOW_LABEL } from '../i18n/de';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
+import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 
@@ -161,14 +162,18 @@ function cancel() {
         <span>{EX.measures} <small>{EX.measuresHint}</small></span>
         <div class="chips" role="group" aria-label={EX.measures}>
           {#each MEASURES as m (m)}
-            <button class="chip" aria-pressed={draft.measures.includes(m)} onclick={() => toggleMeasure(m)}>
-              {MEASURE_LABEL[m]}{#if draft.measures[0] === m}{' · '}{EX.standardMeasure}{/if}
-            </button>
+            <button class="chip" aria-pressed={draft.measures.includes(m)} onclick={() => toggleMeasure(m)}>{MEASURE_LABEL[m]}</button>
           {/each}
         </div>
       </div>
-      {#if draft.measures[0] && draft.measures[0] !== 'seconds'}
-        <Stepper label={EX.tempo} value={draft.tempo} step={0.5} min={0.5} max={60} unit={TEMPO_UNIT[draft.measures[0]]} onchange={(v) => update({ tempo: v })} />
+      {#if draft.measures.length > 1}
+        <span class="sub">{EX.standardMeasure}</span>
+        <RadioList
+          label={EX.standardMeasure}
+          choices={draft.measures.map((m) => ({ id: m, name: MEASURE_LABEL[m] }))}
+          value={draft.measures[0] ?? ''}
+          onchoose={(m) => draft && update({ measures: withStandardMeasure(draft.measures, m as Measure) })}
+        />
       {/if}
     </section>
 
@@ -183,7 +188,7 @@ function cancel() {
       {#if draft.equipment}
         <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
       {/if}
-      <Switch label={EX.withWeights} hint={EX.withWeightsHint} checked={draft.withWeights} onchange={(v) => update({ withWeights: v })} />
+      <p class="hint">{EX.equipmentHint}</p>
       <Switch label={EX.sides} checked={draft.unilateral} onchange={(v) => update({ unilateral: v, ...(v && !draft?.sides ? { sides: 'sequential' } : {}) })} />
       {#if draft.unilateral}
         <label class="row">
@@ -284,6 +289,12 @@ function cancel() {
   }
   small {
     font-size: 12px;
+  }
+  .sub,
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
   }
   input,
   textarea,

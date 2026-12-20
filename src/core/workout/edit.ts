@@ -2,7 +2,7 @@
 import { roundExtra } from '../equipment/extra';
 import { roundAt } from '../equipment/loads';
 import { hasGear, type Location } from '../equipment/location';
-import type { Equipment, Exercise } from '../library/exercise';
+import { type Equipment, type Exercise, extrasOf, hasWeights } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -80,7 +80,7 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
-export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extras?.length && Object.keys(ex.bwTotals ?? {}).length > 0);
+export const usesLoad = (ex: Exercise): boolean => hasWeights(ex) || (extrasOf(ex).length > 0 && Object.keys(ex.bwTotals ?? {}).length > 0);
 
 /**
  * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
@@ -88,7 +88,7 @@ export const usesLoad = (ex: Exercise): boolean => ex.withWeights || (!!ex.extra
  */
 export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined, bw?: number): Load {
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
-  if (!ex.withWeights) {
+  if (!hasWeights(ex)) {
     const total = ex.bwTotals?.[key];
     // Ohne Steckbrief-Wert nur BW, aber mit der Gesamtlast von heute, damit auch dieser Eintrag dem Körpergewicht folgt (B-061).
     if (total === undefined) return withTotal(ex, { range, kind: 'bodyweight' }, bw);
@@ -125,7 +125,7 @@ export function atPlace<W extends Workout>(
       if (!ex) return e;
       const { equipment: _, load: __, ...rest } = e;
       const total = e.load?.total;
-      if (!ex.withWeights && total !== undefined && bw !== undefined) {
+      if (!hasWeights(ex) && total !== undefined && bw !== undefined) {
         const range = e.load?.range;
         const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load?.via) };
         const name = label(ex, loc, load);

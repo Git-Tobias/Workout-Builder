@@ -2,7 +2,7 @@
 // Lesen ist bewusst nachsichtig (Deutsch und Englisch, Mehrzahl, Groß/klein); was unklar bleibt, zeigt der
 // Editor zur Kontrolle. Die Schlüsselwörter sind Teil der Schreibweise, keine Oberflächentexte.
 import type { Location } from '../equipment/location';
-import type { Exercise } from '../library/exercise';
+import { type Exercise, hasWeights } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Workout } from '../timer/model';
 import { withTotal } from './body';
@@ -246,7 +246,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   const reps = typicalReps(draft, module) ?? 10;
   let load = base.load;
   if (p.load) {
-    const kind = p.load.kind ?? (ex && !ex.withWeights ? 'added' : undefined);
+    const kind = p.load.kind ?? (ex && !hasWeights(ex) ? 'added' : undefined);
     load = {
       ...(ex && (usesLoad(ex) || kind === 'bodyweight') ? { range: workRangeFor(reps) } : {}),
       ...p.load,

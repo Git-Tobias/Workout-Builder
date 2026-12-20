@@ -25,7 +25,6 @@ describe('Zusatz-Beschriftung (E-156, B-057)', () => {
     name: 'Pull-up',
     equipment: 'pullupBar',
     equipmentCount: 1,
-    withWeights: false,
     extras: ['dipBelt', 'vest', 'band'],
   } as Exercise;
 
