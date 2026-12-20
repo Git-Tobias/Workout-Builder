@@ -256,11 +256,15 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
 {/if}
 
 {#if editing?.kind === 'oneRm'}
-  <InputSheet title={W.oneRm} label={W.oneRm} hint={W.oneRmHint} value={editing.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)} />
+  <InputSheet title={W.oneRm} label={W.oneRm} hint={W.oneRmHint} value={editing.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </InputSheet>
 {:else if editing?.kind === 'range' && kind === 'weights'}
   {@const ed = editing}
   <InputSheet title={sheetTitle(ed.range)} label={W.weight} hint={W.weightHint} value={ed.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
+    <!-- Speicherfehler stehen im offenen Blatt, sonst bliebe „Übernehmen“ ohne sichtbare Wirkung (B-065, P-19). -->
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range'}
   {@const ed = editing}
