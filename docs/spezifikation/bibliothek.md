@@ -136,7 +136,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 - Gerundet wird **immer vom Ziel aus**: Ein anderer Ort rechnet neu vom Ziel, „Kein Ort“ nutzt wieder das Ziel selbst. Ohne passendes Equipment am Ort gilt das Ziel.
 - **±** wählt direkt ein vorhandenes Gewicht (am Ort) bzw. springt im Schritt (ohne Ort); das gewählte ist das neue Ziel, es gibt dann nichts zu kennzeichnen.
 - **Kennzeichnung:** Zeile im Editor und Ablauf im Briefing zeigen das genutzte Gewicht mit Pfeil und Ziel: „24 kg ↓25“ (abgerundet) bzw. „28 kg ↑25“ (aufgerundet), für Vorleser „24 kg, abgerundet von 25 kg“. Im Blatt Eintrag unter dem Gewicht die Begründung: „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“; liegt das Ziel außerhalb: „… Kettlebell höchstens 28 kg“ bzw. „mindestens 8 kg“. Timer, Bereitlegen und Danach zeigen nur das genutzte Gewicht.
-- „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts.
+- „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts. Der Text nennt beim Zusatz nur die Art („Dip Belt“), nicht das einzelne Equipment des Ortes, damit er an jedem Ort gilt; beim Übernehmen gilt deshalb das erste Equipment dieser Art.
 
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 
