@@ -259,6 +259,17 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     expect(withTotal(pullUp, { kind: 'added', kg: 10, total: 90 }, undefined)).toEqual({ kind: 'added', kg: 10 });
   });
 
+  it('B-068: Zusatz-Chip mit gerundetem Ziel: Gesamtlast aus dem Ziel, Ortswechsel und „Kein Ort“ rechnen vom Ziel', () => {
+    // Weste am Ort: 5 kg plus 4 × 2,5 kg; Ziel 16 kg → 15 kg.
+    const chip = extraLoad(place(), 'vest', 16);
+    const load = withTotal(pullUp, chip, 80);
+    expect(load).toMatchObject({ kg: 15, want: 16, total: 96 });
+    const m = { ...newModule('m'), entries: [{ ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined), load }] };
+    const w = { ...newWorkout('w', 'T', 1), modules: [m] };
+    const lib = new Map([[pullUp.id, pullUp]]);
+    expect(atPlace(w, lib, undefined, () => undefined, 80).modules[0]?.entries[0]?.load).toMatchObject({ kind: 'added', kg: 16 });
+  });
+
   it('B-059: ohne passenden Zusatz nur BW, auch wenn noch ein Wert gespeichert ist', () => {
     const noBand: Exercise = { ...pullUp, extras: ['dipBelt'] };
     expect(entryLoad(noBand, 'Volume', place(), 80)).toEqual({ range: 'Volume', kind: 'bodyweight', total: 50 });
