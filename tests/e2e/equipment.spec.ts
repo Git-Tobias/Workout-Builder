@@ -559,3 +559,34 @@ test('Zusatz je Art: zweite Zeile bei mehreren Dip Belts, ohne Zusatz am Ort nur
   await row.click();
   await expect(sheet.getByText('Ziel BW + 11 kg · Park hat keinen passenden Zusatz: nur BW')).toBeVisible();
 });
+
+test('Eigenes Equipment als Gerät einer Übung, weiteres Equipment, Umbenennen zieht mit (E-165)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await page.getByRole('button', { name: 'Equipment auswählen' }).click();
+  await page.getByRole('button', { name: 'Eigenes Equipment anlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Eigenes Equipment anlegen' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Sled');
+  // Unter seinem eigenen Namen immer nutzbar: gesperrter Chip.
+  await expect(sheet.getByRole('group', { name: 'Nutzbar als' }).getByRole('button', { name: 'Sled' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Anlegen' }).click();
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Sled');
+
+  await page.goto('./#/bibliothek/uebungen');
+  await page.getByRole('button', { name: 'Neue Übung' }).click();
+  await page.getByLabel(/^Name/).fill('Sled Push');
+  await page.getByLabel('Gerät').selectOption('own:Sled');
+  await page.getByLabel('Weiteres Equipment').selectOption('box');
+  await page.getByRole('button', { name: 'Übung anlegen' }).click();
+  await expect(page.getByText('Sled + Plyo Box · beidseitig · eigene Übung')).toBeVisible();
+
+  // Umbenennen nimmt die Übung mit.
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: /^Home Gym/ }).click();
+  await page.getByRole('button', { name: /^Sled/ }).click();
+  await page.getByRole('button', { name: /^Name/ }).click();
+  await page.getByRole('dialog', { name: 'Name' }).getByRole('textbox').fill('Prowler');
+  await page.getByRole('dialog', { name: 'Name' }).getByRole('textbox').press('Enter');
+  await expect(page.getByRole('heading', { name: 'Prowler', level: 1 })).toBeVisible();
+  await page.goto('./#/bibliothek/uebungen');
+  await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Prowler + Plyo Box');
+});

@@ -1,33 +1,45 @@
 <script lang="ts">
-import type { Equipment } from '../core/library/exercise';
-import { EQ, EQUIPMENT_LABEL } from '../i18n/de';
+import { isOwnKind, type Kind, type OwnKind } from '../core/library/exercise';
+import { EQ, kindLabel } from '../i18n/de';
 import { EQUIPMENT_GROUPS } from './gear-kinds';
 
-// „Nutzbar als“ als Mehrfachauswahl (E-152, E-164): Übungsarten in drei Gruppen. Gewählt = Fläche + Haken.
+// „Nutzbar als“ als Mehrfachauswahl (E-152, E-164, E-165): Übungsarten in drei Gruppen, dazu eigenes Equipment aller
+// Orte unter seinem Namen. Gewählt = Fläche + Haken.
 interface Props {
-  selected: readonly Equipment[];
-  /** Eigene Art von eingebautem Equipment: immer gewählt, nicht abwählbar. */
-  locked?: Equipment | undefined;
-  ontoggle: (e: Equipment) => void;
+  selected: readonly Kind[];
+  /** Eigene Art von Standard-Equipment bzw. der eigene Name: immer gewählt, nicht abwählbar. */
+  locked?: Kind | undefined;
+  /** Eigenes Equipment aller Orte (E-165). */
+  own: readonly OwnKind[];
+  ontoggle: (e: Kind) => void;
 }
-let { selected, locked, ontoggle }: Props = $props();
+let { selected, locked, own, ontoggle }: Props = $props();
+
+const groups = $derived([
+  ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
+  // Eigenes: alle Namen, dazu gewählte, deren Equipment es nicht mehr gibt.
+  ...(() => {
+    const items = [...new Set<Kind>([...(locked && isOwnKind(locked) ? [locked] : []), ...own, ...selected.filter(isOwnKind)])];
+    return items.length ? [{ label: EQ.fitsGroup.own, items }] : [];
+  })(),
+]);
 </script>
 
 <p class="hint">{EQ.fitsIntro}</p>
 <div role="group" aria-label={EQ.fits}>
-  {#each EQUIPMENT_GROUPS as g (g.id)}
-    <span class="lbl">{EQ.fitsGroup[g.id]}</span>
+  {#each groups as g (g.label)}
+    <span class="lbl">{g.label}</span>
     <div class="choices">
       {#each g.items as e (e)}
         {@const on = e === locked || selected.includes(e)}
         <button class="chip" aria-pressed={on} disabled={e === locked} onclick={() => ontoggle(e)}>
-          {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{EQUIPMENT_LABEL[e]}
+          {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{kindLabel(e)}
         </button>
       {/each}
     </div>
   {/each}
 </div>
-{#if locked}<p class="hint">{EQ.fitsLocked(EQUIPMENT_LABEL[locked])}</p>{/if}
+{#if locked}<p class="hint">{isOwnKind(locked) ? EQ.fitsLockedOwn : EQ.fitsLocked(kindLabel(locked))}</p>{/if}
 
 <style>
   .choices {
@@ -43,7 +55,6 @@ let { selected, locked, ontoggle }: Props = $props();
     opacity: 1;
     cursor: default;
   }
-  /* Wie die Feld-Beschriftung im Anlegen-Blatt. */
   /* Gruppen deutlich weiter voneinander als Chip-Zeilen (Nähe, Gestalt). */
   .lbl {
     display: block;

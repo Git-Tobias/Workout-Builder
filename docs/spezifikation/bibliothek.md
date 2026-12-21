@@ -54,6 +54,7 @@ Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur List
 | mit Gewicht: Kettlebell, Dumbbell, Barbell, Wall Ball, Med Ball, Sandbag | **Tabelle** mit Arbeitsgewichten |
 | Körpergewicht: kein Gerät, Pull-up Bar, Rings, Dip Bar, Parallettes, Box, GHD, Climbing Rope, Jump Rope, Laufen | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Messart** |
 | Ergometer: Rower, Airbike, SkiErg, BikeErg | nur **Tempo je Tempi-Wahl** (kein Zusatz) |
+| eigenes Equipment (E-165) | mit Gewichten wie „mit Gewicht“, ohne wie „Körpergewicht“ (folgt dem Schalter „Mit Gewichten“ des Equipments) |
 
 Titel „Last und Tempo“, bei Ergometern „Tempo“. Gezeigt werden nur die **Tempi**, die beim Bearbeiten für die Übung gewählt sind (E-160). Sie dienen nur der Schätzung, wie lange ein Workout dauert; das Ziel im Workout setzt der Editor.
 
@@ -92,7 +93,7 @@ Fehler beim Speichern stehen in der Karte. Tempo, Arbeitsgewichte, 1RM und Gesam
 
 Kopfzeile: **Abbrechen** · Titel · **Speichern**. Änderungen gelten erst mit Speichern (Arbeitskopie).
 
-Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Was zur Übung passt. Im Editor wählbar, Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), Gerät mit Anzahl 1–4 und der Hinweis „Mit Gewicht (Kettlebell, Langhantel …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
+Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Was zur Übung passt. Im Editor wählbar, Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Gerät** (E-165) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Gewichte · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal; z. B. „Sled“ für Sled Push), mit Anzahl 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen) und der Hinweis „Mit Gewicht (Kettlebell, Langhantel …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
 
 | Element | Wirkung |
 |---|---|

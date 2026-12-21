@@ -1,12 +1,12 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { canFit, fitsOf, hasEntries, newSet, ownFit, withExtra, withFits, withSet } from '../core/equipment/catalog';
+import { canFit, fitsOf, hasEntries, newSet, ownFit, ownKindsIn, withExtra, withFits, withSet } from '../core/equipment/catalog';
 import type { ExtraType } from '../core/equipment/extra';
 import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
-import type { Equipment } from '../core/library/exercise';
+import { type Kind, ownKind } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EQ, EQUIPMENT_LABEL, EX, EXTRA_LABEL, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
+import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
 import BandList from './BandList.svelte';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
@@ -122,20 +122,19 @@ const readKg = (t: string) => {
 const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: EQ.nameInvalid });
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
-const lockedFit = $derived(gear?.builtin ? ownFit(gear) : undefined);
+// Eigenes Equipment ist immer unter seinem Namen nutzbar (E-165).
+const lockedFit = $derived(gear?.builtin ? ownFit(gear) : gear?.name ? ownKind(gear.name) : undefined);
+const ownKinds = $derived(ownKindsIn(equipment.data.locations));
 // Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
 const change = (f: (g: Gear) => Gear) => gear && run(() => equipment.changeGear(locId, gearId, f));
-function toggleFit(e: Equipment) {
+function toggleFit(e: Kind) {
   change((g) => {
     const now = fitsOf(g);
     return withFits(g, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]);
   });
 }
 const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
-const fitsValue = (g: Gear) =>
-  fitsOf(g)
-    .map((e) => EQUIPMENT_LABEL[e])
-    .join(' · ') || EQ.fitsNone;
+const fitsValue = (g: Gear) => [...new Set([...(lockedFit ? [lockedFit] : []), ...fitsOf(g)])].map(kindLabel).join(' · ') || EQ.fitsNone;
 const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).join(' · ') || EQ.asExtraNone;
 </script>
 
@@ -295,14 +294,14 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     value={gearName(gear)}
     read={readName}
     onsave={async (t) => {
-      await equipment.saveGear(locId, { ...gear, name: t.trim() });
+      await equipment.rename(locId, gear.id, t.trim());
       sheet = undefined;
     }}
     onclose={close}
   />
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} />
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} own={ownKinds} ontoggle={toggleFit} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>

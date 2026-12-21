@@ -1,6 +1,7 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
 import Dexie, { type EntityTable } from 'dexie';
 import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
+import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
@@ -274,6 +275,18 @@ export async function updatePlace(db: WorkoutDb, id: string, change: (place: Loc
     const r = parsePlace(await db.locations.get(id));
     if (!r.ok) throw new Error('Ort nicht gefunden');
     await db.locations.put(checked(change(r.value), parsePlace, 'Ort'));
+  });
+}
+
+/** Eigenes Equipment umbenennen samt Verweisen an allen Orten und in Übungen, in einer Transaktion (E-165, B-074). */
+export async function renameOwnGear(db: WorkoutDb, placeId: string, gearId: string, name: string): Promise<void> {
+  await db.transaction('rw', db.locations, db.exercises, async () => {
+    const locs = validRows(await db.locations.toArray(), parsePlace, 'Ort');
+    const exs = validRows(await db.exercises.toArray(), parseExercise, 'Übung');
+    const out = renameOwnEverywhere(locs, exs, placeId, gearId, name);
+    if (!out.locations.length) throw new Error('Equipment nicht gefunden');
+    await db.locations.bulkPut(out.locations.map((l) => checked(l, parsePlace, 'Ort')));
+    await db.exercises.bulkPut(out.exercises.map((e) => checked(e, parseExercise, 'Übung')));
   });
 }
 

@@ -1,9 +1,10 @@
 // Standard-Equipment und Änderungen an einem Ort (E-154, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
 // allen Einstellungen; das Standard-Equipment ist nur die Vorlage, aus der man auswählt.
-import { EQUIPMENT, type Equipment } from '../library/exercise';
+import { EQUIPMENT, type Equipment, type Exercise, isOwnKind, type Kind, type OwnKind, ownKind } from '../library/exercise';
 import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import {
   type Builtin,
+  fits,
   type Gear,
   type GearType,
   type Icon,
@@ -30,7 +31,7 @@ export function ownGear(
   gearId: string,
   gearName: string,
   icon: Icon,
-  fitsTo: readonly Equipment[],
+  fitsTo: readonly Kind[],
   kind: LoadKind,
   asExtra: readonly ExtraType[] = [],
 ): Gear {
@@ -53,8 +54,8 @@ const isEquipment = (t: GearType): t is Equipment => (EQUIPMENT as readonly Gear
 /** Eigene Art, wenn sie eine Übungsart ist (Weste, Loading Pin … haben keine). */
 export const ownFit = (g: Pick<Gear, 'type'>): Equipment | undefined => (isEquipment(g.type) ? g.type : undefined);
 
-/** Alle Arten, die das Equipment erfüllt („passt zu“, E-152), eigene zuerst. */
-export const fitsOf = (g: Pick<Gear, 'type' | 'also'>): Equipment[] => {
+/** Alle Arten, die das Equipment erfüllt („passt zu“, E-152), eigene zuerst; der eigene Name zählt still mit (E-165). */
+export const fitsOf = (g: Pick<Gear, 'type' | 'also'>): Kind[] => {
   const own = ownFit(g);
   return [...(own ? [own] : []), ...(g.also ?? [])];
 };
@@ -66,8 +67,9 @@ export const canFit = (g: Gear): boolean => !g.builtin || !!ownFit(g);
  * Setzt „passt zu“ (E-152) in fester Reihenfolge. Standard-Equipment behält seine Art; eigenes behält sie, solange sie
  * gewählt ist, sonst wird es „custom“ und alle gewählten sind weitere Arten.
  */
-export function withFits<T extends Pick<Gear, 'type' | 'also' | 'builtin'>>(g: T, chosen: readonly Equipment[]): T {
-  const set = EQUIPMENT.filter((e) => chosen.includes(e));
+export function withFits<T extends Pick<Gear, 'type' | 'also' | 'builtin'>>(g: T, chosen: readonly Kind[]): T {
+  // Standard-Arten in fester Reihenfolge, eigene (E-165) in der gewählten dahinter.
+  const set: Kind[] = [...EQUIPMENT.filter((e) => chosen.includes(e)), ...chosen.filter(isOwnKind)];
   const keep = !!g.builtin || !isEquipment(g.type) || set.includes(g.type);
   const type: GearType = keep ? g.type : 'custom';
   const also = set.filter((e) => e !== type);
@@ -144,3 +146,66 @@ export function withoutSet(loc: Location, setId: string): Location {
 
 /** Kopie eines Ortes mit Equipment, Scheiben-Sätzen und Bedingungen (Spezifikation Profil). */
 export const copyPlace = (src: Location, placeId: string, placeName: string): Location => ({ ...src, id: placeId, name: placeName });
+
+/** Eigenes Equipment aller Orte als Geräte für Übungen (E-165): jeder Name einmal, nach Namen sortiert. */
+export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
+  const all = locs.flatMap((l) => l.gear.flatMap((g) => (!g.builtin && g.name ? [ownKind(g.name)] : [])));
+  return [...new Set(all)].sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+/** Equipment, das dieses Gerät ist oder ersetzt, hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165, B-073). */
+const ownHasWeights = (locs: readonly Location[], k: OwnKind): boolean =>
+  locs.some((l) => l.gear.some((g) => fits(g, k) && g.load.kind !== 'none'));
+
+/** Übungen mit eigenem Equipment als Gerät bekommen „mit Gewichten“ aus dem Equipment (E-165); andere bleiben gleich. */
+export function withOwnWeights(list: readonly Exercise[], locs: readonly Location[]): readonly Exercise[] {
+  return list.map((e) => {
+    if (!e.equipment || !isOwnKind(e.equipment)) return e;
+    const w = ownHasWeights(locs, e.equipment);
+    return e.ownWeights === w ? e : { ...e, ownWeights: w };
+  });
+}
+
+/** Trägt außer diesem Equipment noch eigenes Equipment diesen Namen (an irgendeinem Ort)? */
+export const ownKindElsewhere = (locs: readonly Location[], k: OwnKind, placeId: string, gearId: string): boolean =>
+  locs.some((l) => l.gear.some((g) => !(l.id === placeId && g.id === gearId) && !g.builtin && !!g.name && ownKind(g.name) === k));
+
+/** Umbenennen nimmt „Nutzbar als“ anderer Equipments mit (E-165). */
+export function renameKindAt(loc: Location, from: Kind, to: Kind): Location {
+  if (!loc.gear.some((g) => g.also?.includes(from))) return loc;
+  return {
+    ...loc,
+    gear: loc.gear.map((g) => (g.also?.includes(from) ? { ...g, also: [...new Set(g.also.map((k) => (k === from ? to : k)))] } : g)),
+  };
+}
+
+/** Umbenennen nimmt Gerät und weiteres Equipment einer Übung mit (E-165); undefined = betrifft sie nicht. */
+export function renameKindIn(e: Exercise, from: Kind, to: Kind): Exercise | undefined {
+  if (e.equipment !== from && e.second !== from) return undefined;
+  return { ...e, ...(e.equipment === from ? { equipment: to } : {}), ...(e.second === from ? { second: to } : {}) };
+}
+
+/**
+ * Eigenes Equipment umbenennen (E-165): das Equipment selbst und, solange kein anderes eigenes Equipment den alten Namen
+ * trägt, „Nutzbar als“ an allen Orten und die Übungen. Liefert nur, was sich ändert; gespeichert wird alles in einem
+ * Schritt (B-074, P-19).
+ */
+export function renameOwnEverywhere(
+  locs: readonly Location[],
+  exercises: readonly Exercise[],
+  placeId: string,
+  gearId: string,
+  name: string,
+): { locations: Location[]; exercises: Exercise[] } {
+  const g = locs.find((l) => l.id === placeId)?.gear.find((x) => x.id === gearId);
+  if (!g) return { locations: [], exercises: [] };
+  const renamed = locs.map((l) => (l.id === placeId ? mapGear(l, gearId, (x) => ({ ...x, name })) : l));
+  const from = g.name ? ownKind(g.name) : undefined;
+  const to = ownKind(name);
+  const follow = !g.builtin && from !== undefined && from !== to && !ownKindElsewhere(locs, from, placeId, gearId);
+  const out = follow ? renamed.map((l) => renameKindAt(l, from, to)) : renamed;
+  return {
+    locations: out.filter((l, i) => l !== locs[i]),
+    exercises: follow ? exercises.flatMap((e) => renameKindIn(e, from, to) ?? []) : [],
+  };
+}

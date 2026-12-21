@@ -1,10 +1,14 @@
 // Übungen für die Oberfläche: einmal laden, bei Änderungen in der Datenbank neu (Dexie liveQuery).
 import { liveQuery, type Subscription } from 'dexie';
 import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, WorkoutDb } from '../adapters/db';
+import { withOwnWeights } from '../core/equipment/catalog';
 import type { Exercise } from '../core/library/exercise';
+import { equipment } from './equipment.svelte';
 
 class Library {
-  exercises = $state.raw<readonly Exercise[]>([]);
+  #raw = $state.raw<readonly Exercise[]>([]);
+  /** Übungen mit eigenem Equipment als Gerät folgen dessen Schalter „Mit Gewichten“ (E-165). */
+  readonly exercises = $derived(withOwnWeights(this.#raw, equipment.data.locations));
   status = $state<'loading' | 'ready' | 'error'>('loading');
   #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
@@ -16,7 +20,7 @@ class Library {
       this.#sub?.unsubscribe();
       this.#sub = liveQuery(() => loadExercises(db)).subscribe({
         next: (list) => {
-          this.exercises = list;
+          this.#raw = list;
           this.status = 'ready';
         },
         error: (e: unknown) => this.#fail(e),

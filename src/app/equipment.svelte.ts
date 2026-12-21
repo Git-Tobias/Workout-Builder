@@ -4,6 +4,7 @@ import {
   deleteLocation,
   type EquipmentData,
   loadEquipment,
+  renameOwnGear,
   saveBodyweight,
   savePlace,
   setFilterPlace,
@@ -71,6 +72,11 @@ class EquipmentStore {
   /** Equipment am Ort ändern oder anlegen. */
   async saveGear(placeId: string, g: Gear): Promise<void> {
     await this.update(placeId, (p) => withGear(p, g));
+  }
+
+  /** Eigenes Equipment umbenennen; Übungen und „Nutzbar als“ ziehen mit, in einer Transaktion (E-165, B-074). */
+  async rename(placeId: string, gearId: string, name: string): Promise<void> {
+    await renameOwnGear(this.#store, placeId, gearId, name);
   }
 
   /** Equipment auf dem gespeicherten Stand ändern (B-067), z. B. Chips einer Mehrfachauswahl. */

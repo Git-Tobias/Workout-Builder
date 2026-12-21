@@ -26,7 +26,6 @@ import {
   BR,
   capLabel,
   ED,
-  EQUIPMENT_LABEL,
   EX,
   entryDoseLabel,
   equipLabelAt,
@@ -34,6 +33,7 @@ import {
   FORMAT_KIND_LABEL,
   formatLabel,
   kgLabel,
+  kindLabel,
   minutes,
   num,
   PACE,
@@ -461,7 +461,7 @@ function moduleMeta(m: Module, i: number): string {
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
-    {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => EQUIPMENT_LABEL[x]).join(' · '))}</p>{/if}
+    {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => kindLabel(x)).join(' · '))}</p>{/if}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
         <span class="time">{ED.estimate(total)}</span>

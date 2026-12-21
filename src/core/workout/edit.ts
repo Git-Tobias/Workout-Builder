@@ -1,8 +1,8 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
-import { type Gear, gearFor, hasGear, type Location } from '../equipment/location';
-import { type Equipment, type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
+import { type Gear, gearFor, type Location, missingKinds } from '../equipment/location';
+import { type Exercise, extrasOf, hasWeights, type Kind, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -195,14 +195,14 @@ export function atPlace<W extends Workout>(
   return out;
 }
 
-/** Arten, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154); nur ein Hinweis, Starten bleibt möglich. */
-export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Equipment[] {
+/** Geräte, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154, E-165); nur ein Hinweis, Starten bleibt möglich. */
+export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Kind[] {
   if (!loc) return [];
-  const out = new Set<Equipment>();
+  const out = new Set<Kind>();
   for (const m of w.modules)
     for (const e of m.entries) {
       const ex = lib.get(e.exerciseId ?? '');
-      if (ex?.equipment && !hasGear(loc, ex)) out.add(ex.equipment);
+      for (const k of ex ? missingKinds(loc, ex) : []) out.add(k);
     }
   return [...out];
 }
