@@ -9,20 +9,25 @@ import {
   isChanged,
   resetToStandard,
   toggleTempo,
+  withFocus,
   withStandard,
 } from '../core/library/edit';
 import {
+  BODY_FOCUS,
   DEFAULT_SECONDARY_FACTOR,
   type Exercise,
   isOwnKind,
   type Kind,
+  kindsOfMeasure,
+  measureOfKind,
   PATTERNS,
   type Pattern,
-  SIDE_FLOWS,
+  TEMPO_MEASURES,
 } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import { type SideFlow, TEMPO_KINDS, type TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EQ, EX, kindLabel, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { focusOf } from '../core/library/tags';
+import type { TempoKind } from '../core/timer/model';
+import { EDIT_PROBLEM, EQ, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, PATTERN_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 import { library } from './library.svelte';
@@ -194,24 +199,37 @@ function cancel() {
       {#if freeSecondary(draft, PATTERNS).length}
         <button class="add" onclick={addSecondary}>+ {EX.addSecondary}</button>
       {/if}
-    </section>
-
-    <section class="card">
-      <div class="field">
-        <span>{EX.tempi} <small>{EX.tempiHint}</small></span>
-        <div class="chips" role="group" aria-label={EX.tempi}>
-          {#each TEMPO_KINDS as k (k)}
-            <button class="chip" aria-pressed={draft.tempi.includes(k)} onclick={() => toggle(k)}>{TEMPO_KIND_LABEL[k]}</button>
+      <div role="group" aria-label={LIB.focus}>
+        <span class="sub">{LIB.focus}</span>
+        <div class="chips">
+          {#each BODY_FOCUS as f (f)}
+            <button class="chip" aria-pressed={focusOf(draft) === f} onclick={() => draft && (draft = withFocus(draft, f))}>{FOCUS_LABEL[f]}</button>
           {/each}
         </div>
       </div>
-      {#if !draft.tempi.length}
-        <span class="sub">{EX.onlyTime}</span>
-      {:else if draft.tempi.length > 1}
-        <span class="sub">{EX.standardMeasure}</span>
+    </section>
+
+    <section class="card">
+      <div>
+        <h2>{EX.tempi}</h2>
+        <p class="sub">{EX.tempiHint}</p>
+      </div>
+      <!-- Zusammengehörige Tempi stehen in einer Zeile, je Zeile höchstens eins (E-169). -->
+      {#each TEMPO_MEASURES as m (m)}
+        <div class="unit" role="group" aria-label={MEASURE_LABEL[m]}>
+          <span class="sub">{MEASURE_LABEL[m]}</span>
+          <div class="chips">
+            {#each kindsOfMeasure(m) as k (k)}
+              <button class="chip" aria-pressed={draft.tempi.includes(k)} onclick={() => toggle(k)}>{TEMPO_KIND_LABEL[k]}</button>
+            {/each}
+          </div>
+        </div>
+      {/each}
+      {#if draft.tempi.length > 1}
+        <span class="sub">{EX.preselected}</span>
         <RadioList
-          label={EX.standardMeasure}
-          choices={draft.tempi.map((k) => ({ id: k, name: TEMPO_KIND_LABEL[k] }))}
+          label={EX.preselected}
+          choices={draft.tempi.map((k) => ({ id: k, name: MEASURE_LABEL[measureOfKind(k)] }))}
           value={draft.tempi[0] ?? ''}
           onchoose={(k) => draft && update({ tempi: withStandard(draft.tempi, k as TempoKind) })}
         />
@@ -243,15 +261,7 @@ function cancel() {
           </select>
         </label>
       {/if}
-      <Switch label={EX.sides} checked={draft.unilateral} onchange={(v) => update({ unilateral: v, ...(v && !draft?.sides ? { sides: 'sequential' } : {}) })} />
-      {#if draft.unilateral}
-        <label class="row">
-          <span>{EX.sideFlow}</span>
-          <select value={draft.sides ?? 'sequential'} onchange={(e) => update({ sides: e.currentTarget.value as SideFlow })}>
-            {#each SIDE_FLOWS as f (f)}<option value={f}>{SIDE_FLOW_LABEL[f]}</option>{/each}
-          </select>
-        </label>
-      {/if}
+      <Switch label={EX.sides} hint={EX.sidesHint} checked={draft.unilateral} onchange={(v) => update({ unilateral: v })} />
     </section>
 
     <section class="card">
@@ -259,7 +269,6 @@ function cancel() {
         <span>{EX.cue} <small>{EX.cueHint}</small></span>
         <textarea rows="2" maxlength="140" value={draft.cue ?? ''} oninput={(e) => update({ cue: e.currentTarget.value })}></textarea>
       </label>
-      <Switch label={EX.mine} checked={draft.mine} onchange={(v) => update({ mine: v })} />
     </section>
 
     {#if tried && problems.length}
@@ -407,10 +416,21 @@ function cancel() {
     font-weight: 750;
     color: var(--acc-ink);
   }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+  }
+  .unit {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: baseline;
+    gap: 8px;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 16px 8px;
     padding: 8px 0;
   }
   .problems {

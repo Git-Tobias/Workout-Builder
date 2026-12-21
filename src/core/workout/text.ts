@@ -158,22 +158,27 @@ const UNITS: Record<string, Measure> = {
 const DOSE = /^(max|\d+(?:[.,]\d+)?(?:-\d+)*)\s*[x×]?\s*(kcal|cal|kal|meter|m|sek|sec|s|min|wdh|reps?)?(?![a-zäöü])\s*/i;
 const LOAD =
   /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|carry|tragen|bands?))?/i;
-/** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 12m/10s“, „@ 3/10s“. */
-const TARGET = /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*(\/\s*km|\/\s*500\s*m|\/\s*1\.?000\s*m|cal\s*\/\s*min|m\s*\/\s*10\s*s|\/\s*10\s*s)/i;
+/** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“, „@ 3/10s“; auch „min/500 m“, „Wdh/10 s“. */
+const TARGET =
+  /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*((?:min\s*)?\/\s*(?:km|500\s*m|1\.?000\s*m)|cal\s*\/\s*(?:min|h)|m\s*\/\s*10\s*s|(?:wdh\s*)?\/\s*10\s*s)/i;
 const TARGET_TEXT: Readonly<Record<TempoKind, string>> = {
   pace: '/km',
   split500: '/500m',
   split1000: '/1000m',
   calories: 'cal/min',
+  calHour: 'cal/h',
   meters: 'm/10s',
   reps: '/10s',
 };
 function targetKind(unit: string): TempoKind {
-  const u = unit.toLowerCase().replace(/[\s.]/g, '');
+  const u = unit
+    .toLowerCase()
+    .replace(/[\s.]/g, '')
+    .replace(/^(?:min|wdh)(?=\/)/, '');
   if (u === '/km') return 'pace';
   if (u === '/500m') return 'split500';
   if (u === '/1000m') return 'split1000';
-  if (u.startsWith('cal')) return 'calories';
+  if (u.startsWith('cal')) return u.endsWith('/h') ? 'calHour' : 'calories';
   return u.startsWith('m') ? 'meters' : 'reps';
 }
 const shownOf = (v: string) => (v.includes(':') ? Number(v.split(':')[0]) * 60 + Number(v.split(':')[1]) : num(v));

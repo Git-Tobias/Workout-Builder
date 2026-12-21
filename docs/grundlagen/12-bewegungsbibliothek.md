@@ -23,7 +23,7 @@ Beispiel durchgehend: **KB Swing**.
 | Name (wie in Liftosaur, E-023) und Aliase | KB Swing · „Kettlebell Swing“, „Russian KB Swing“ | Anzeige, Suche, Import | ja |
 | Modalität | W (Gewicht) | Mix M/G/W im Generator | ja |
 | Abgeleitet von (Basisübung) | – (bei „Single Arm KB Swing“: KB Swing) | Vererbung der Felder, siehe Kritik | – |
-| Unilateral / bilateral, Standard-Seitenablauf | bilateral | Seitenlogik, Zählung (E-028, E-031, E-037) | ja |
+| Unilateral / bilateral | bilateral | Seitenlogik, Zählung (E-028, E-031, E-037) | ja |
 | Bewegungsstandard (Rx) | Hüfte und Knie voll gestreckt, KB auf Augenhöhe | Anzeige im Timer, Briefing | – |
 | Leichter / schwerer (verknüpfte Übungen) | leichter: KB Deadlift · schwerer: American KB Swing | Scaling und Ersetzen | – |
 | Beschreibung, Videolink | kurzer Text, Link | Bibliothek, Briefing (FA-35) | – |
@@ -57,7 +57,7 @@ Beispiel durchgehend: **KB Swing**.
 
 **Double und einarmig [E-127]:** Jede Variante bleibt eine eigene Übung (E-028), z. B. „Single Arm KB Swing“ und „Double KB Swing“, mit eigenen Arbeitsgewichten. Das Gerät ist bei beiden **„Kettlebell“**, bei Double mit **Anzahl 2**; ein eigenes Gerät „Double Kettlebell“ gibt es nicht. So bleibt die Ausstattung eine Liste echter Geräte, „Was passt heute?“ prüft, ob zwei gleiche Kettlebells da sind, und das Arbeitsgewicht gilt je Gerät. Anzeige: **„2 × 16 kg“** (Tobi per Karte); Tonnage rechnet 2 × 16 kg. Unterschiedliche Gewichte (Offset, 16 + 20 kg) später als „16 + 20 kg“.
 
-**Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite), vorbelegt mit dem Standard-Seitenablauf der Übung.
+**Einseitig [E-127]:** Der Regler „unilateral“ im Steckbrief schaltet im Editor je Eintrag den **Seitenablauf** frei (nacheinander · abwechselnd · Seite je Runde · später nur eine Seite). Im Steckbrief steht nur der Regler [E-169]; vorbelegt ist im Editor das Übliche der Startübung, sonst „nacheinander“.
 
 **Arbeitsgewichte ja/nein [E-125, E-159]:** Das **Gerät** entscheidet, einen Schalter gibt es nicht. Gerät mit Gewicht (Kettlebell, Dumbbell, Barbell, Wall Ball, Med Ball, Sandbag) = vier Arbeitsgewichte (E-071). Ergometer (Rower, Airbike, SkiErg, BikeErg) = nur Tempo je Messart. Alles andere ist Körpergewicht (auch ohne Gerät, Double Under, Burpee); dann gibt es keine Gewichtsfelder und der Bereich ergibt sich aus den Wdh (siehe [11](11-belastung-und-kalender.md#wdh-je-muster-und-bereich-e-125)). Bei Körpergewichtsübungen legt der Steckbrief fest, welcher **Zusatz** passt (Dip Belt, Weste, Rucksack = „KG + Zusatz“, Band = „unterstützt“), und hat dann vier **BW-Arbeitsgewichte** als Gesamtlast (Körpergewicht × Anteil ± Zusatz), angezeigt mit dem Zusatz von heute („BW + 20 kg“ … „BW − 25 kg“); ändert sich das Körpergewicht, passt die App den Zusatz an [E-157, E-158]. So gilt für jede Übung dieselbe Bereichslogik in Steckbrief, Editor, Timer und Auswertung, und beide Arten zeigen im Steckbrief dieselbe Tabelle „Last und Tempo“.
 
@@ -69,7 +69,8 @@ Beispiel durchgehend: **KB Swing**.
 
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
-| **Tempi** [E-125, E-160] | Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; keins, eins oder mehrere, **ein Standard**, höchstens ein Strecken-Tempo (Row: Cal/min und Split /500 m; Run: Pace; Plank: keins = nur Zeit) | Jedes Tempo bringt seine Einheit (Wdh, Cal, Meter) für Dosierung und Ergebnis; Zeit geht immer; im Editor optional ein Ziel-Tempo | ja |
+| **Einheiten und Tempo** [E-125, E-160, E-169] | Wdh: Wdh/10 s · Kalorien: cal/min oder cal/h · Meter: m/10 s, min/500 m, min/1000 m oder min/km; je Einheit höchstens ein Tempo, eine Einheit ist im Editor vorgewählt (Row: cal/min und min/500 m; Run: min/km; Plank: keine = nur Zeit) | legt fest, welche Einheiten der Editor anbietet, und schätzt aus der Menge die Zeit; Zeit geht immer; im Editor optional ein Ziel-Tempo | ja |
+| **Body Focus** [E-169] | Upper · Lower · Full · Core, Vorschlag aus den Mustern | Tag zum Filtern von Übungen und Workouts | nein |
 | Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
 | **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |

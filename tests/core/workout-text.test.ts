@@ -164,6 +164,16 @@ describe('Zusatz im Text (E-156, B-058)', () => {
 });
 
 describe('Ziel-Tempo im Text (E-160)', () => {
+  it('liest cal/h und die Schreibweise der Oberfläche „min/500 m“ (E-169)', () => {
+    const exercises = opts.exercises.map((e) => (e.name === 'Airbike' ? { ...e, tempi: ['calHour' as const] } : e));
+    const r = parseWorkoutText('For Time\n- 20 cal Airbike @ 900 cal/h\n- 500m Row @ 2:00 min/500 m', { ...opts, exercises });
+    expect(r.modules[0]?.entries.map((e) => e.name)).toEqual(['Airbike', 'Row']);
+    expect(r.modules[0]?.entries.map((e) => e.target)).toEqual([
+      { kind: 'calHour', per10: 2.5 },
+      { kind: 'split500', per10: 5000 / 120 },
+    ]);
+    expect(workoutToText({ id: 'w', name: 'Test', modules: r.modules })).toContain('Airbike @ 900cal/h');
+  });
   it('liest und schreibt „@ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“; nur, wenn die Übung dieses Tempo hat', () => {
     const r = parseWorkoutText(
       'For Time\n- 500m Row @ 2:00/500m\n- 1000m Run @ 5:00/km\n- 20 cal Airbike @ 18cal/min\n- 400m Run @ 2:00/500m',
@@ -173,7 +183,7 @@ describe('Ziel-Tempo im Text (E-160)', () => {
     expect(targets?.[0]).toEqual({ kind: 'split500', per10: 5000 / 120 });
     expect(targets?.[1]).toEqual({ kind: 'pace', per10: 10000 / 300 });
     expect(targets?.[2]).toEqual({ kind: 'calories', per10: 3 });
-    // Run hat kein Split /500 m: kein Ziel.
+    // Run hat kein min/500 m: kein Ziel.
     expect(targets?.[3]).toBeUndefined();
     expect(r.modules[0]?.entries.map((e) => e.name)).toEqual(['Row', 'Run', 'Airbike', 'Run']);
     const text = workoutToText({ id: 'w', name: 'Test', modules: r.modules });

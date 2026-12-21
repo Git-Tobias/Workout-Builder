@@ -23,7 +23,7 @@ Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Mu
 ## Übungen
 
 1. Suchfeld „Übung suchen“ (Name und weitere Namen).
-2. Chips: **„Meine Übungen“** (beim Öffnen an, E-058), dann der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit Equipment am Ort, Regel in [profil.md](profil.md#regeln)), dann je Musterfamilie ein Chip. Mehrere Muster = alle gewählten müssen passen.
+2. Zwei Chip-Bänder. Oben: **„Meine Übungen“** (beim Öffnen an, E-058), der **Ort-Chip** wie bei Workouts (gleiche Wahl, E-151; zeigt nur Übungen ohne Equipment oder mit Equipment am Ort, Regel in [profil.md](profil.md#regeln)), dann **„Body Focus ▾“** und **„Equipment ▾“** (Tags, E-169): Antippen öffnet ein Blatt mit den Tags der Kategorie, mehrere wählbar, wirkt sofort, „Fertig“ schließt; mit Wahl zeigt der Chip sie („Upper, Full ▾“, Akzent). Darunter je Musterfamilie ein Chip. Innerhalb einer Kategorie reicht ein gewählter Tag, über Kategorien hinweg müssen alle passen (Upper oder Full, und Kettlebell). Test: `tests/core/tags.test.ts`.
 3. Zeile „18 von 120 Übungen“, mit Ort-Chip dahinter „· machbar in Home Gym“.
 4. Liste: Name; darunter Musterfamilien (Hauptmuster zuerst) · Gerät. Ergometer ohne Muster: nur Gerät bzw. „ohne Muster“, wenn das Gerät schon im Namen steckt.
 5. Nichts gefunden: „Keine Übung passt …“ und, wenn ein Filter aktiv ist, **„Filter zurücksetzen“** (setzt auch „Meine Übungen“ aus).
@@ -35,15 +35,21 @@ Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px), darunter Gerät bzw. „Körpergewicht“ · „beidseitig“ oder „einseitig, nacheinander“ · „eigene“ bzw. „geändert“ (weicht vom Startbestand ab).
-2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
-3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
-4. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
-5. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
-6. Hinweis (Cue), wenn eingetragen.
-7. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
+1. Name (30 px), rechts daneben das **Merken-Symbol** „Meine Übungen“ (Lesezeichen, gefüllt = gemerkt; Antippen speichert sofort; ersetzt die Schalter hier und beim Bearbeiten, E-169); darunter Gerät bzw. „Körpergewicht“ · „beidseitig“ oder „einseitig“ · „eigene“ bzw. „geändert“ (weicht vom Startbestand ab).
+2. **Tags** (E-169): Hauptmuster gefüllt, Nebenmuster getönt mit Faktor („Core × 0,5“), dahinter nur mit Rand Body Focus („Lower“) und Equipment-Tag („Kettlebell“). Regeln unter [Tags](#tags-e-169).
+3. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
+4. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
+5. Hinweis (Cue), wenn eingetragen.
+6. **Details:** Einheiten, wie der Editor sie anbietet („Kalorien · Meter · Zeit“, vorgewählte zuerst), Equipment („2 × Dumbbell + Plyo Box“), weitere Namen.
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur Liste.
+
+### Tags (E-169)
+
+Tags sind zum Filtern da und werden nicht doppelt gepflegt: Beide Kategorien folgen aus dem Steckbrief.
+
+- **Body Focus**, genau einer je Übung: **Upper · Lower · Full · Core**. Ohne eigene Wahl gilt der Vorschlag aus den Mustern: Squat, Lunge, Hinge, Gait, Jump = Lower; Push, Pull = Upper; Core = Core; Carry = Full; kommt zum Hauptmuster ein Nebenmuster der anderen Körperhälfte, Full (Thruster). Ohne Muster kein Vorschlag. Beim Bearbeiten änderbar; gemerkt wird nur eine Abweichung, sonst folgt er weiter den Mustern. Startübungen, bei denen der Vorschlag nicht passt, bringen ihren mit (Power Clean Full, Push Press Upper, Row Full, BikeErg Lower).
+- **Equipment**, folgt immer aus dem Equipment der Übung: **Bodyweight** (keins und alles ohne Gewicht: Pull-up Bar, Plyo Box, Jump Rope, Running …) · **Kettlebell** · **Dumbbell** · **Barbell** · **Ball** (Wall, Medicine, Slam Ball) · **Odd Object** (Sandbag, Sled, eigenes mit Gewichten) · **Erg** (Rower, Air Bike, SkiErg, BikeErg).
 
 ### Last und Tempo (E-071, E-073..E-075, E-099, E-126, E-157..E-159)
 
@@ -53,27 +59,24 @@ Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur List
 |---|---|
 | mit Gewicht: Kettlebell, Dumbbell, Barbell, Wall Ball, Medicine Ball, Slam Ball, Sandbag, Sled (E-166); eigenes mit Gewichten | **Tabelle** mit Arbeitsgewichten |
 | Körpergewicht: keins, Pull-up Bar, Rings, Dip Bar, Parallettes, Plyo Box, Bench, Squat Rack, GHD, Climbing Rope, Jump Rope, Running; eigenes ohne Gewichte | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Messart** |
-| Ergometer: Rower, Airbike, SkiErg, BikeErg | nur **Tempo je Tempi-Wahl** (kein Zusatz) |
+| Ergometer: Rower, Airbike, SkiErg, BikeErg | nur **Tempo je Einheit** (kein Zusatz) |
 | eigenes Equipment (E-165) | mit Gewichten wie „mit Gewicht“, ohne wie „Körpergewicht“ (folgt dem Schalter „Mit Gewichten“ des Equipments) |
 
-Titel „Last und Tempo“, bei Ergometern „Tempo“. Gezeigt werden nur die **Tempi**, die beim Bearbeiten für die Übung gewählt sind (E-160). Sie dienen nur der Schätzung, wie lange ein Workout dauert; das Ziel im Workout setzt der Editor.
+Titel „Last und Tempo“, bei Ergometern „Tempo“. Gezeigt werden nur die Tempo-Einheiten, die beim Bearbeiten unter „Einheiten und Tempo“ gewählt sind (E-160, E-169). Das Tempo dient der Schätzung, wie lange eine Menge und damit das Workout dauert; das Ziel im Workout setzt der Editor.
 
-**Tempi** (E-160, Tobi im Thread; ersetzt die Messarten): Jedes Tempo bringt seine Einheit mit; gespeichert bleibt die Menge je 10 s.
+**Einheiten und Tempo** (E-160, E-169): Jede Tempo-Einheit legt fest, womit die Übung im Editor gezählt wird. Zeit geht immer und ist keine Wahl. Gespeichert bleibt die Menge je 10 s, damit ein Wechsel der Schreibweise den Wert behält.
 
-| Tempo | Einheit im Workout | Anzeige und Zähler |
+| Einheit im Editor | Tempo, höchstens eins je Zeile | Anzeige und Zähler |
 |---|---|---|
-| Wdh je 10 s | Wdh | „3 Wdh je 10 s“, Schritt 0,5 |
-| Cal/min | Cal | „18 Cal/min“, Schritt 1 |
-| Pace /km | Meter | „4:45 /km“, Schritt 5 s |
-| Split /500 m | Meter | „2:00 /500 m“, Schritt 5 s |
-| Split /1.000 m | Meter | „2:13 /1.000 m“, Schritt 5 s |
-| Meter je 10 s (Tragen, Bear Crawl …) | Meter | „12 m je 10 s“, Schritt 0,5 |
+| **Wdh** | Wdh/10 s | „3 Wdh/10 s“, Schritt 0,5 |
+| **Kalorien** | cal/min · cal/h | „18 cal/min“, Schritt 1 · „900 cal/h“, Schritt 10 |
+| **Meter** | m/10 s (Tragen, Bear Crawl) · min/500 m · min/1000 m · min/km | „12 m/10 s“, Schritt 0,5 · „2:00 min/500 m“, „5:30 min/km“, Schritt 5 s |
 
-Je Übung höchstens ein Strecken-Tempo (Pace, ein Split oder Meter je 10 s). **Zeit** ist kein Tempo: sie geht im Workout immer. Übungen ohne Tempo (Plank, Wall Sit, Hollow Hold) gehen nur nach Zeit und zeigen keine Tempo-Zeilen.
+Geschätzte Zeit einer Menge = Menge ÷ Tempo: 1000 m bei 2:00 min/500 m = 4:00. Sie steckt in der Dauer jedes Moduls und Workouts. min/1000 m und min/km messen dasselbe; getrennt sind sie nur, weil man beim Ergometer in Metern und beim Laufen in Kilometern denkt. Übungen ohne Tempo (Plank, Wall Sit, Hollow Hold) gehen nur nach Zeit und zeigen keine Tempo-Zeilen.
 
 **Zusatz** (nur Körpergewicht, E-157): Hinweis „Der Editor bietet gewählten Zusatz an, wenn er am Ort da ist.“, Chips Dip Belt · Weight Vest · Backpack · Resistance Band · Carry (E-163), mehrere wählbar, Antippen speichert. Gewählt heißt: passt zu dieser Übung. Nur diese bietet der Editor als Zusatz an (wenn am Ort vorhanden). Startübungen bringen Vorschläge mit: Pull-ups, Muscle-ups, Dips: Dip Belt, Weight Vest, Band; Push-ups, Burpee, Squats, Lunges, Step-up, Pistol, Bear Crawl: Weight Vest; Run, Shuttle Run: Weight Vest, Backpack. Mit Zusatz darunter **Körperanteil** in % (Zähler, Schritt 5, 5–100): so viel des Körpergewichts bewegt die Übung. Standard 100 %, Push-ups 65 %.
 
-**Tabelle** (eine für beide Arten): Kopf „Bereich · Last · je gewähltem Tempo eine Spalte“ in seiner Einheit (z. B. „Wdh /10 s“, bei Run mit Weste „/km“). Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+:
+**Tabelle** (eine für beide Arten): Kopf „Bereich · Last · je gewähltem Tempo eine Spalte“ in seiner Einheit (z. B. „Wdh/10 s“, bei Run mit Weste „min/km“). Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+:
 - **Last** bei Gewicht: das Arbeitsgewicht („32 kg“) oder „–“.
 - **Last** bei Körpergewicht: die **Gesamtlast** (E-158, „100 kg“) oder „–“, darunter klein, was sie mit dem heutigen Körpergewicht heißt („BW + 20 kg“, „BW“, „BW − 25 kg“; Körpergewicht aus dem Profil × Körperanteil). Gespeichert ist die Gesamtlast; nimmt man ab, wächst der Zusatz von selbst, ändert man den Körperanteil, ebenso.
 - **Tempo** je gewähltem Tempo für diesen Bereich. Ohne eigenen Wert gilt ein Vorschlag aus dem Grundtempo der Messart (Light = Grundtempo, Heavy × 0,8, Moderate × 0,9, Volume × 1,05, auf 0,5 gerundet).
@@ -85,7 +88,7 @@ Je Übung höchstens ein Strecken-Tempo (Pace, ein Split oder Meter je 10 s). **
 - **1RM-Zeile** (nur Gewicht): Gewicht und Datum; Antippen → Blatt. Das Datum ändert sich nur, wenn sich der Wert ändert. Das 1RM ändert die Arbeitsgewichte nie (E-077).
 - **Startwerte** (nur Gewicht): Gibt es ein 1RM, aber noch keine Arbeitsgewichte, erscheint einmal der Vorschlag aus der Nuzzo-Tabelle (auf 2,5 kg abgerundet) mit „Übernehmen“.
 
-**Tempo je Tempo-Wahl** (ohne Tabelle): eine Zeile je gewähltem Tempo, Standard zuerst mit „Standard“ klein darunter, rechts „3“ und klein die Einheit („Cal /10 s“). Antippen → Blatt mit Tempo-Zähler (Schritt 0,5) und **Übernehmen**. Ohne eigenen Wert gilt der Vorschlag der Messart (Wdh 3 je 10 s, 18 Cal/min, Meter 35 je 10 s). Startwerte Ergometer: Row 18 Cal/min · 2:23 /500 m, Airbike 18 Cal/min · 3:02 /1.000 m, SkiErg 18 Cal/min · 2:47 /500 m, BikeErg 21 Cal/min · 2:13 /1.000 m; Run 4:46 /km.
+**Tempo je Einheit** (ohne Tabelle): eine Zeile je gewählter Einheit, die vorgewählte zuerst mit „im Editor vorgewählt“ klein darunter (nur bei mehreren), rechts „18“ und klein „cal/min“. Antippen → Blatt mit Tempo-Zähler und **Übernehmen**. Ohne eigenen Wert gilt der Vorschlag der Einheit (3 Wdh/10 s, 18 cal/min, 35 m je 10 s). Startwerte: Row 18 cal/min · 2:23 min/500 m, Airbike 18 cal/min · 3:02 min/1000 m, SkiErg 18 cal/min · 2:47 min/500 m, BikeErg 21 cal/min · 2:13 min/1000 m; Run 4:46 min/km.
 
 Fehler beim Speichern stehen in der Karte. Tempo, Arbeitsgewichte, 1RM und Gesamtlasten sind persönliche Werte: „Auf Standard zurücksetzen“ lässt sie stehen.
 
@@ -93,7 +96,7 @@ Fehler beim Speichern stehen in der Karte. Tempo, Arbeitsgewichte, 1RM und Gesam
 
 Kopfzeile: **Abbrechen** · Titel · **Speichern**. Änderungen gelten erst mit Speichern (Arbeitskopie).
 
-Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Equipment** (E-165, Name E-166) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Freie Gewichte · Bank, Box, Rack · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal, Groß- und Kleinschreibung egal), mit **Anzahl gleichzeitig** 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen), Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
+Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Body Focus** als vier Chips (genau einer, vorbelegt mit dem Vorschlag, [Tags](#tags-e-169)), **Einheiten und Tempo** (E-169, Hinweis „Damit zählt der Editor die Übung. Zeit geht immer.“): je Einheit (Wdh, Kalorien, Meter) eine Zeile mit ihren Tempo-Chips; je Zeile höchstens eins, ein anderes ersetzt es an seiner Stelle, nochmal tippen wählt ab; darunter bei mehr als einer Einheit die Wahl **„Im Editor vorgewählt“** als Liste mit Auswahlpunkt (fällt sie weg, wird die nächste vorgewählt), **Equipment** (E-165, Name E-166) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Freie Gewichte · Bank, Box, Rack · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal, Groß- und Kleinschreibung egal), mit **Anzahl gleichzeitig** 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen), Schalter **„Einseitig“** (E-169, „Den Ablauf der Seiten wählst du im Editor.“; er schaltet nur diese Wahl frei), Hinweis (≤ 140). Neue Übungen sind in „Meine Übungen“.
 
 | Element | Wirkung |
 |---|---|
@@ -108,7 +111,7 @@ Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Sp
 
 Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ als Standard bzw. „Home Gym“; Antippen → Blatt „Ort für dieses Workout“: „Kein Ort“ und je Ort eine Zeile, gespeichert im Workout; ohne Orte nur „Kein Ort“ und ein Verweis auf Profil › Orte und Equipment) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Leiste** (≈ Dauer, bis 4 Muster mit Wdh; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen Übergänge („dann Pause 1:00“), Notiz „So läuft es gut“, **„Als Text“**, **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
 
-Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/≈ Dauer) → Blatt Modul. Schema-Zeile „21-15-9“. Je Übung eine Zeile mit Dosis-, Gewicht- und Bereich-Chips, bei Meter und Cal mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 /500 m“, E-160) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste.
+Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/≈ Dauer) → Blatt Modul. Schema-Zeile „21-15-9“. Je Übung eine Zeile mit Dosis-, Gewicht- und Bereich-Chips, bei Meter und Kalorien mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 min/500 m“, E-160) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste.
 
 | Element | Wirkung |
 |---|---|
@@ -120,7 +123,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 **Blatt Modul:** Rolle (Chips), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden, Cap, Dauer, Intervall, Arbeit/Pause, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, „Modul entfernen“, Fertig.
 
-**Blatt Eintrag:** Messart (die Einheiten der Tempi der Übung und immer Zeit; neue Einträge starten mit der Einheit des Standard-Tempos, ohne Tempo mit Zeit), **Ziel-Tempo** (E-160, nur bei Übungen mit einem Tempo, das nicht Wdh ist: „Ohne“ und je solchem Tempo ein Chip, genau eins; ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung dieses Tempo nicht mehr hat oder gelöscht ist; gewählt → Zähler in seiner Einheit, vorbelegt mit dem Wert aus dem Steckbrief; der Timer zeigt es, die Dauer-Schätzung rechnet damit), Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Gewicht-Gerät) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Körpergewichtsübungen mit passendem Zusatz, nie Ergometer, E-156, E-157, E-159, siehe unten), Seiten, ↑ ↓, Duplizieren, Entfernen, Fertig.
+**Blatt Eintrag:** **Einheit** (die im Steckbrief gewählten Einheiten und immer Zeit; neue Einträge starten mit der vorgewählten, ohne Tempo mit Zeit), **Ziel-Tempo** (E-160, nur bei Übungen mit einem Tempo, das nicht Wdh ist: „Ohne“ und je solchem Tempo ein Chip, genau eins; ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung dieses Tempo nicht mehr hat oder gelöscht ist; gewählt → Zähler in seiner Einheit, vorbelegt mit dem Wert aus dem Steckbrief; der Timer zeigt es, die Dauer-Schätzung rechnet damit), Dosis (Schema · × Faktor · Eigene · Max), Wert, Vorschau, Arbeitsgewicht-Bereich (nur Übungen mit Gewicht-Gerät) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Körpergewichtsübungen mit passendem Zusatz, nie Ergometer, E-156, E-157, E-159, siehe unten), **Seiten** (E-169, nur bei Übungen mit „Einseitig“: nacheinander · abwechselnd · Seite je Runde; je Eintrag frei, vorbelegt mit dem Üblichen der Startübung, Lunge abwechselnd, Row nacheinander, sonst nacheinander; ist die Übung nicht mehr einseitig, bleibt ein gespeicherter Ablauf änderbar und mit „beidseitig“ entfernbar), ↑ ↓, Duplizieren, Entfernen, Fertig.
 
 **Zusatz** (E-156, E-157): Körpergewichtsübungen bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, aber nur, was im Steckbrief unter „Zusatz“ zur Übung passt. Zusatz-Arten (E-163): Dip Belt, Weight Vest, Backpack, Carry (getragene Last, z. B. Sandbag) geben Gewicht dazu, Band hilft. Zusatz ist immer optional: Die Übung braucht nur ihr eigenes Gerät. Ohne gewählten Zusatz zeigt das Blatt nichts davon.
 - **Arbeitsgewicht-Bereich** Heavy · Moderate · Light · Volume · Ohne wie bei Gewichten: der Bereich nimmt die Gesamtlast aus dem Steckbrief, der Zusatz ist Gesamtlast − Körpergewicht × Körperanteil (über null: Zusatzgewicht, unter null: Hilfe, sonst nur BW; ohne passenden Zusatz dieser Wirkung nur BW, B-059), am Ort gerundet; „–“ im Steckbrief = nur BW. Neue Einträge bekommen den Bereich aus den Wdh automatisch, sobald die Übung eine BW-Gesamtlast hat; der Hinweis bei Wdh ↔ Bereich-Widerspruch gilt auch hier.
@@ -139,7 +142,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 - **Kennzeichnung:** Zeile im Editor und Ablauf im Briefing zeigen das genutzte Gewicht mit Pfeil und Ziel: „24 kg ↓25“ (abgerundet) bzw. „28 kg ↑25“ (aufgerundet), für Vorleser „24 kg, abgerundet von 25 kg“. Im Blatt Eintrag unter dem Gewicht die Begründung: „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“; liegt das Ziel außerhalb: „… Kettlebell höchstens 28 kg“ bzw. „mindestens 8 kg“. Timer, Bereitlegen und Danach zeigen nur das genutzte Gewicht.
 - „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts. Der Text nennt beim Zusatz nur die Art („Dip Belt“), nicht das einzelne Equipment des Ortes, damit er an jedem Ort gilt; beim Übernehmen gilt deshalb das erste Equipment dieser Art.
 
-**Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
+**Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
 

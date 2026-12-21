@@ -1,8 +1,9 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
 import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
-import type { Exercise, PatternFamily } from '../library/exercise';
+import type { BodyFocus, Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
+import { allTags, type EquipTag, equipTagOf, focusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
 import { entryNeeds, linkExercises } from './edit';
@@ -24,35 +25,40 @@ export interface LibraryWorkout {
   readonly sec: number;
   /** Muster nach Menge sortiert, das häufigste zuerst. */
   readonly families: readonly PatternFamily[];
+  /** Body Focus und Equipment seiner Übungen (E-169). */
+  readonly focus: readonly BodyFocus[];
+  readonly equip: readonly EquipTag[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
   readonly words: readonly string[];
   /** Übungen mit Equipment: Art und Wahl je Ort (Ort-Chip, E-151, E-154). */
   readonly needs: readonly Need[];
 }
 
-export interface WorkoutFilter {
+/** Tags: ALLE gewählten müssen in Übungen des Workouts vorkommen (z. B. Hinge + Push, E-058, E-169). */
+export interface WorkoutFilter extends TagFilter {
   readonly query: string;
   /** Nur eine Herkunft; fehlt = alle. */
   readonly source?: WorkoutSource | undefined;
-  /** ALLE gewählten Muster müssen vorkommen (z. B. Hinge + Push, E-058); leer = alle. */
-  readonly families: readonly PatternFamily[];
   /** Nur am Ort machbare Workouts (E-151); fehlt = alle Orte. */
   readonly place?: Location | undefined;
 }
 
-export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', families: [] };
+export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', ...NO_TAGS };
 
 /** Dauer und Muster wie im Briefing, mit dem Tempo aus den Steckbriefen; einmal je Liste gerechnet. */
 export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[]): LibraryWorkout[] {
   const lib = new Map(exercises.map((e) => [e.id, e]));
   return list.map(({ workout, source }) => {
     const linked = linkExercises(workout, exercises);
+    const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
     const names = [workout.name, ...workout.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)])];
     return {
       workout,
       source,
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
+      focus: [...new Set(used.flatMap((e) => focusOf(e) ?? []))],
+      equip: [...new Set(used.map(equipTagOf))],
       words: names.map(norm).filter(Boolean),
       needs: entryNeeds(linked, lib),
     };
@@ -62,7 +68,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
 /** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“. */
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
   if (f.source && w.source !== f.source) return false;
-  if (!f.families.every((x) => w.families.includes(x))) return false;
+  if (!allTags(f.families, w.families) || !allTags(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
   if (f.place && !feasibleAt(w.needs, f.place)) return false;
   const parts = f.query.split(/\s+/).map(norm).filter(Boolean);
   return parts.every((p) => w.words.some((word) => word.includes(p)));

@@ -11,6 +11,7 @@ import { withTotal } from '../../core/workout/body';
 import { entryLoad, extraOf, targetKg, typicalReps } from '../../core/workout/edit';
 import {
   ED,
+  EX,
   EXTRA_LABEL,
   entryDoseLabel,
   equipLabelAt,
@@ -183,6 +184,11 @@ function setRange(r: WorkRange | 'none') {
   }
 }
 
+function bilateral() {
+  const { sides: _, ...rest } = e;
+  onchange(rest);
+}
+
 // Hinweis, wenn Wdh und Bereich nicht zusammenpassen (E-103): nie eine Sperre, nur ein Vorschlag.
 const mismatch = $derived.by(() => {
   const reps = typicalReps(e, m);
@@ -317,13 +323,17 @@ const mismatch = $derived.by(() => {
     {/if}
   {/if}
 
-  {#if e.sides}
+  <!-- Der Regler „Einseitig“ der Übung schaltet die Wahl frei (E-169); ein gespeicherter Ablauf bleibt änderbar und entfernbar. -->
+  {#if ex?.unilateral || e.sides}
     <div class="group" role="group" aria-label={ED.sides}>
       <span class="label">{ED.sides}</span>
       <div class="chips">
         {#each ['sequential', 'alternating', 'perRound'] as const as s (s)}
           <button class="chip" aria-pressed={e.sides === s} onclick={() => onchange({ ...e, sides: s })}>{SIDE_FLOW_LABEL[s]}</button>
         {/each}
+        {#if !ex?.unilateral}
+          <button class="chip" aria-pressed={!e.sides} onclick={bilateral}>{EX.bilateral}</button>
+        {/if}
       </div>
     </div>
   {/if}

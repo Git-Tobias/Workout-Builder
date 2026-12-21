@@ -18,6 +18,7 @@ import {
 } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import {
+  type BodyFocus,
   EQUIPMENT_NAME,
   type Equipment,
   type Exercise,
@@ -28,6 +29,7 @@ import {
   type PatternFamily,
   type TempoMeasure,
 } from '../core/library/exercise';
+import type { EquipTag } from '../core/library/tags';
 import { type PaceUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
@@ -42,9 +44,9 @@ import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
-const UNIT: Record<ResolvedDose['measure'], string> = { reps: '', seconds: ' s', calories: ' Cal', meters: ' m' };
+const UNIT: Record<ResolvedDose['measure'], string> = { reps: '', seconds: ' s', calories: ' cal', meters: ' m' };
 
-/** Zahl vor dem Übungsnamen, z. B. „21“, „200 m“, „Max Cal“. */
+/** Zahl vor dem Übungsnamen, z. B. „21“, „200 m“, „Max cal“. */
 export function doseLabel(d: ResolvedDose): string {
   if (d.value === undefined) return d.measure === 'reps' ? 'Max' : `Max${UNIT[d.measure]}`;
   return `${d.value}${UNIT[d.measure]}`;
@@ -278,6 +280,18 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
   jump: 'Jump',
 };
 
+/** Tags zum Filtern (E-169), englisch wie die Muster. */
+export const FOCUS_LABEL: Record<BodyFocus, string> = { upper: 'Upper', lower: 'Lower', full: 'Full', core: 'Core' };
+export const EQUIP_TAG_LABEL: Record<EquipTag, string> = {
+  bodyweight: 'Bodyweight',
+  kettlebell: 'Kettlebell',
+  dumbbell: 'Dumbbell',
+  barbell: 'Barbell',
+  ball: 'Ball',
+  oddObject: 'Odd Object',
+  erg: 'Erg',
+};
+
 /** Arten der Übungen, englisch wie die Übungsnamen (E-154). */
 export const EQUIPMENT_LABEL: Record<Equipment, string> = EQUIPMENT_NAME;
 
@@ -360,6 +374,10 @@ export const LIB = {
   loading: 'Bibliothek wird geladen …',
   loadError: 'Die Bibliothek ließ sich nicht laden.',
   patterns: 'Muster',
+  focus: 'Body Focus',
+  equip: 'Equipment',
+  filters: 'Filter',
+  done: 'Fertig',
   place: 'Ort',
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
@@ -490,7 +508,6 @@ export const GOALS = {
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
-export const TEMPO_UNIT: Record<Measure, string> = { reps: 'Wdh je 10 s', seconds: '', calories: 'Cal je 10 s', meters: 'm je 10 s' };
 export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
   sequential: 'nacheinander',
   alternating: 'abwechselnd',
@@ -510,8 +527,6 @@ export const EX = {
   add: 'Übung anlegen',
   notFound: 'Diese Übung gibt es nicht (mehr).',
   toList: 'Zur Übungsliste',
-  mine: 'In Meine Übungen',
-  inMine: 'in Meine Übungen',
   bilateral: 'beidseitig',
   unilateral: 'einseitig',
   own: 'eigene Übung',
@@ -531,18 +546,18 @@ export const EX = {
   addSecondary: 'Nebenmuster',
   remove: 'Entfernen',
   factor: 'Faktor',
-  tempi: 'Tempi',
-  tempiHint: 'Zeit geht immer.',
-  onlyTime: 'Nur Zeit',
-  standardMeasure: 'Standard',
+  tempi: 'Einheiten und Tempo',
+  tempiHint: 'Damit zählt der Editor die Übung. Zeit geht immer.',
+  units: 'Einheiten',
+  tags: 'Tags',
+  preselected: 'Im Editor vorgewählt',
   equipment: 'Equipment',
   noEquipment: 'keins (Körpergewicht)',
   count: 'Anzahl gleichzeitig',
   second: 'Weiteres Equipment',
   noSecond: 'keins',
   sides: 'Einseitig',
-  sideFlow: 'Seitenablauf',
-  tempo: 'Tempo',
+  sidesHint: 'Den Ablauf der Seiten wählst du im Editor.',
   cueHint: 'steht im Workout klein bei der Übung',
   reset: 'Auf Standard zurücksetzen',
   resetConfirm: 'Wirklich zurücksetzen? Eigene Änderungen gehen verloren.',
@@ -596,27 +611,37 @@ export const LT = {
   range: 'Bereich',
   load: 'Last',
   weight: 'Gewicht',
-  standard: 'Standard',
-  /** Spaltenkopf je Messart: „Wdh /10 s“. */
-  column: { reps: 'Wdh /10 s', calories: 'Cal /10 s', meters: 'm /10 s' } satisfies Record<Exclude<Measure, 'seconds'>, string>,
+  standard: 'im Editor vorgewählt',
   tempoOf: (measure: string) => `Tempo ${measure}`,
 } as const;
 
-/** Tempi zur Auswahl an der Übung (E-160). */
+/** Tempo-Einheiten, überall gleich geschrieben (E-160, E-169). */
 export const TEMPO_KIND_LABEL: Record<TempoKind, string> = {
-  reps: 'Wdh je 10 s',
-  calories: 'Cal/min',
-  pace: 'Pace /km',
-  split500: 'Split /500 m',
-  split1000: 'Split /1.000 m',
-  meters: 'Meter je 10 s',
+  reps: 'Wdh/10 s',
+  calories: 'cal/min',
+  calHour: 'cal/h',
+  meters: 'm/10 s',
+  split500: 'min/500 m',
+  split1000: 'min/1000 m',
+  pace: 'min/km',
 };
 
-/** Tempo in der Einheit des Geräts (E-159): „2:00 /500 m“, „4:45 /km“, „18 Cal/min“, sonst „3 Wdh je 10 s“. */
+/** Tempo mit Einheit (E-159, E-169): „2:00 min/500 m“, „4:45 min/km“, „18 cal/min“, „3 Wdh/10 s“. */
 export const PACE = {
   unit: (u: PaceUnit, m: TempoMeasure): string =>
-    u.kind === 'split' ? (u.km ? '/km' : `/${num(u.per)} m`) : u.kind === 'perMin' ? 'Cal/min' : TEMPO_UNIT[m],
-  column: (u: PaceUnit, m: TempoMeasure): string => (u.kind === 'per10' ? LT.column[m] : PACE.unit(u, m)),
+    TEMPO_KIND_LABEL[
+      u.kind === 'split'
+        ? u.km
+          ? 'pace'
+          : u.per === 500
+            ? 'split500'
+            : 'split1000'
+        : u.kind === 'perMin'
+          ? 'calories'
+          : u.kind === 'perHour'
+            ? 'calHour'
+            : m
+    ],
   /** Wert in der Anzeige-Einheit; Split als m:ss. */
   value: (u: PaceUnit, shown: number): string => (u.kind === 'split' ? formatClock(shown * 1000, false) : num(shown)),
   text: (u: PaceUnit, m: TempoMeasure, per10: number): string => `${PACE.value(u, toPace(u, per10))} ${PACE.unit(u, m)}`,
@@ -975,7 +1000,7 @@ export function shortTitle(f: Format): string {
   return FORMAT_KIND_LABEL[f.kind];
 }
 
-const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calories: 'Cal', meters: 'm' };
+const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calories: 'cal', meters: 'm' };
 
 /** Dosis eines Eintrags im Editor: „21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“, „Max Wdh“ (Entwurf S-Editor). */
 export function entryDoseLabel(e: Entry, m: Module): string {
@@ -1049,7 +1074,7 @@ export const ED = {
   value: 'Je Runde',
   factor: 'Faktor',
   perRound: 'je Runde',
-  measure: 'Messart',
+  measure: 'Einheit',
   load: 'Arbeitsgewicht',
   loadNone: 'ohne',
   extra: 'Zusatz',

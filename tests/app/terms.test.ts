@@ -17,6 +17,13 @@ const BANNED: readonly RegExp[] = [
   /'Fest'/,
   /'Je Ort'/,
   /Zusatzgerät/,
+  /'Tempi'/,
+  /'Messart'/,
+  /Seitenablauf/,
+  /Split \//,
+  /Pace \//,
+  /je 10 s/,
+  /\bCal\b/,
 ];
 
 function files(dir: string): string[] {

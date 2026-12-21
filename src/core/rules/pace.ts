@@ -1,4 +1,4 @@
-// Tempo in seiner Einheit (E-159, E-160): Pace /km, Split /500 m bzw. /1.000 m, Cal/min, sonst je 10 s.
+// Tempo in seiner Einheit (E-159, E-160, E-169): min/km, min/500 m, min/1000 m, cal/min, cal/h, sonst je 10 s.
 // Gespeichert bleibt immer die Menge je 10 s.
 import { type Exercise, hasTempo, kindOf, measureOfKind, type TempoMeasure } from '../library/exercise';
 import type { Entry, Target, TempoKind } from '../timer/model';
@@ -6,17 +6,18 @@ import type { Range } from './ranges';
 import { MAX_TEMPO, tempoAt } from './tempo';
 
 /** Wie das Tempo angezeigt und eingegeben wird. */
-export type PaceUnit = { kind: 'per10' } | { kind: 'perMin' } | { kind: 'split'; per: 500 | 1000; km: boolean };
+export type PaceUnit = { kind: 'per10' } | { kind: 'perMin' } | { kind: 'perHour' } | { kind: 'split'; per: 500 | 1000; km: boolean };
 
 export function paceUnit(k: TempoKind): PaceUnit {
   if (k === 'calories') return { kind: 'perMin' };
+  if (k === 'calHour') return { kind: 'perHour' };
   if (k === 'pace') return { kind: 'split', per: 1000, km: true };
   if (k === 'split500') return { kind: 'split', per: 500, km: false };
   if (k === 'split1000') return { kind: 'split', per: 1000, km: false };
   return { kind: 'per10' };
 }
 
-/** Einheit für eine Messart der Übung; ohne gewähltes Tempo je 10 s (Meter) bzw. Cal/min. */
+/** Einheit für eine Messart der Übung; ohne gewähltes Tempo je 10 s (Meter) bzw. cal/min. */
 export const paceUnitOf = (e: Pick<Exercise, 'tempi'>, m: TempoMeasure): PaceUnit => paceUnit(kindOf(e, m) ?? m);
 
 /** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit. */
@@ -24,13 +25,15 @@ export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: 
   // Der schnellste Split darf nicht über dem speicherbaren Tempo liegen (B-064): 1.000 m ab 0:50, 500 m ab 0:30.
   if (u.kind === 'split') return { step: 5, min: Math.max(30, Math.ceil((u.per * 10) / MAX_TEMPO / 5) * 5), max: 1200 };
   if (u.kind === 'perMin') return { step: 1, min: 1, max: 120 };
+  if (u.kind === 'perHour') return { step: 10, min: 10, max: 7200 };
   return { step: 0.5, min: 0.5, max: m === 'meters' ? 200 : 60 };
 }
 
-/** Menge je 10 s → Anzeige (Sekunden je Strecke, Cal je Minute oder unverändert). */
+/** Menge je 10 s → Anzeige (Sekunden je Strecke, cal je Minute bzw. Stunde oder unverändert). */
 export function toPace(u: PaceUnit, per10: number): number {
   if (u.kind === 'split') return Math.round((u.per * 10) / per10);
   if (u.kind === 'perMin') return Math.round(per10 * 6 * 10) / 10;
+  if (u.kind === 'perHour') return Math.round(per10 * 360);
   return per10;
 }
 
@@ -38,6 +41,7 @@ export function toPace(u: PaceUnit, per10: number): number {
 export function fromPace(u: PaceUnit, shown: number): number {
   if (u.kind === 'split') return (u.per * 10) / shown;
   if (u.kind === 'perMin') return shown / 6;
+  if (u.kind === 'perHour') return shown / 360;
   return shown;
 }
 

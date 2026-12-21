@@ -216,6 +216,20 @@ export class WorkoutDb extends Dexie {
             delete e.gearAt;
           }),
       );
+    // E-169: Startübungen, deren Body Focus nicht aus den Mustern folgt, bekommen ihn; vorher gab es das Feld nicht.
+    this.version(16)
+      .stores({})
+      .upgrade((tx) => {
+        const start = new Map(START_EXERCISES.flatMap((e) => (e.focus ? [[e.id, e.focus] as const] : [])));
+        return tx
+          .table('exercises')
+          .where('id')
+          .anyOf([...start.keys()])
+          .modify((e: { id: string; focus?: string }) => {
+            const f = start.get(e.id);
+            if (f) e.focus ??= f;
+          });
+      });
   }
 }
 

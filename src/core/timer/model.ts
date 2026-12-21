@@ -19,10 +19,10 @@ export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
  * Reines Körpergewicht hat keine Last; dann steht nichts da.
  */
 /**
- * Tempi einer Übung (E-160): jedes bringt seine Einheit mit. Wdh je 10 s → Wdh, Cal/min → Cal, Pace /km,
- * Split /500 m, Split /1.000 m und Meter je 10 s → Meter. Zeit ist kein Tempo, sie geht immer.
+ * Tempo einer Übung (E-160, E-169): jedes bringt seine Einheit mit. Wdh/10 s → Wdh; cal/min, cal/h → Kalorien;
+ * m/10 s, min/500 m, min/1000 m, min/km → Meter. Zeit ist kein Tempo, sie geht immer.
  */
-export const TEMPO_KINDS = ['reps', 'calories', 'pace', 'split500', 'split1000', 'meters'] as const;
+export const TEMPO_KINDS = ['reps', 'calories', 'calHour', 'meters', 'split500', 'split1000', 'pace'] as const;
 export type TempoKind = (typeof TEMPO_KINDS)[number];
 
 /** Ziel-Tempo eines Eintrags (E-160), gespeichert als Menge je 10 s in der Einheit des Tempos. */

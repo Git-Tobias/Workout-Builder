@@ -16,6 +16,7 @@ import {
 } from '../../src/adapters/db';
 import { newPlace, toggleBuiltin } from '../../src/core/equipment/catalog';
 import { newGear } from '../../src/core/equipment/location';
+import { isChanged } from '../../src/core/library/edit';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 let n = 0;
@@ -239,6 +240,20 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const db = new WorkoutDb(name);
     await loadExercises(db);
     expect(await db.table('exercises').get('kb-swing')).not.toHaveProperty('gearAt');
+  });
+
+  it('Update auf v16 (E-169): Startübungen bekommen ihren Body Focus und gelten nicht als geändert', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(15).stores({ ...V6, gear: 'id' });
+    const clean = START_EXERCISES.find((x) => x.id === 'power-clean');
+    if (!clean) throw new Error('power-clean fehlt');
+    const { focus: _, ...before } = clean;
+    await old.table('exercises').put(before);
+    old.close();
+    const [e] = await loadExercises(new WorkoutDb(name));
+    expect(e?.focus).toBe('full');
+    expect(e && isChanged(e, clean)).toBe(false);
   });
 
   it('eine eigene Übung mit dem Namen einer neuen Standardübung bleibt allein (E-166)', async () => {
