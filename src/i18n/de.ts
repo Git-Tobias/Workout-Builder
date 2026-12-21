@@ -19,6 +19,7 @@ import {
 } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
 import {
+  EQUIPMENT_NAME,
   type Equipment,
   type Exercise,
   isOwnKind,
@@ -279,31 +280,7 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
 };
 
 /** Arten der Übungen, englisch wie die Übungsnamen (E-154). */
-export const EQUIPMENT_LABEL: Record<Equipment, string> = {
-  kettlebell: 'Kettlebell',
-  dumbbell: 'Dumbbell',
-  barbell: 'Barbell',
-  pullupBar: 'Pull-up Bar',
-  rings: 'Rings',
-  jumpRope: 'Jump Rope',
-  box: 'Plyo Box',
-  wallBall: 'Wall Ball',
-  medBall: 'Medicine Ball',
-  slamBall: 'Slam Ball',
-  sandbag: 'Sandbag',
-  climbingRope: 'Climbing Rope',
-  ghd: 'GHD',
-  parallettes: 'Parallettes',
-  dipBar: 'Dip Bar',
-  rower: 'Rower',
-  airbike: 'Air Bike',
-  skiErg: 'SkiErg',
-  bikeErg: 'BikeErg',
-  sled: 'Sled',
-  bench: 'Bench',
-  rack: 'Squat Rack',
-  run: 'Running',
-};
+export const EQUIPMENT_LABEL: Record<Equipment, string> = EQUIPMENT_NAME;
 
 /** Name eines Geräts: Standard-Equipment englisch, eigenes unter seinem Namen (E-165). */
 export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIPMENT_LABEL[k]);

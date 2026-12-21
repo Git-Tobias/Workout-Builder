@@ -4,14 +4,14 @@ import { canFit, fitsOf, hasEntries, newSet, ownFit, ownKindsIn, withExtra, with
 import type { ExtraType } from '../core/equipment/extra';
 import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
-import { type Kind, ownKind } from '../core/library/exercise';
+import { type Kind, ownKind, standardFor } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
 import BandList from './BandList.svelte';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
-import { isKind, KINDS, standardFor } from './gear-kinds';
+import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -122,13 +122,11 @@ const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true 
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
 // Eigenes Equipment ist immer unter seinem Namen nutzbar (E-165).
-// Heißt es wie Standard-Equipment und ist es nutzbar als dieses, ist der Standard-Chip gesperrt (E-166).
+// Heißt es wie Standard-Equipment, ist der Standard-Chip gesperrt (E-166, B-075).
 const lockedFit = $derived.by(() => {
   if (!gear) return undefined;
   if (gear.builtin) return ownFit(gear);
-  if (!gear.name) return undefined;
-  const std = standardFor(gear.name);
-  return std && fitsOf(gear).includes(std) ? std : ownKind(gear.name);
+  return gear.name ? (standardFor(gear.name) ?? ownKind(gear.name)) : undefined;
 });
 const ownKinds = $derived(ownKindsIn(equipment.data.locations));
 // Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
@@ -292,11 +290,8 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     value={gearName(gear)}
     read={readName}
     onsave={async (t) => {
-      const name = t.trim();
-      await equipment.rename(locId, gear.id, name);
-      // Neuer Name wie Standard-Equipment: gleich nutzbar als dieses (E-166).
-      const std = standardFor(name);
-      if (std) await equipment.changeGear(locId, gear.id, (g) => (fitsOf(g).includes(std) ? g : withFits(g, [...fitsOf(g), std])));
+      // Ein Standardname gilt von selbst als dieses Equipment (B-076): ein Speicherschritt.
+      await equipment.rename(locId, gear.id, t.trim());
       sheet = undefined;
     }}
     onclose={close}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { builtinGear, newPlace, ownGear, ownKindsIn, withGear } from '../../src/core/equipment/catalog';
+import { builtinGear, newPlace, ownGear, ownKindsIn, renameOwnEverywhere, withGear } from '../../src/core/equipment/catalog';
 import { loadsOf } from '../../src/core/equipment/loads';
 import { enough, feasibleAt, fits, gapsAt, gearFor, hasGear, type Location, missingKinds } from '../../src/core/equipment/location';
-import { type Exercise, ownKind, sameKind } from '../../src/core/library/exercise';
+import { type Exercise, ownKind, sameKind, standardFor } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 const ex = (name: string) => START_EXERCISES.find((e) => e.name === name) as Exercise;
@@ -99,5 +99,24 @@ describe('Standard-Equipment für den Startbestand (E-166)', () => {
     expect(ex('Med Ball Slam').equipment).toBe('slamBall');
     expect(ex('Sled Push').equipment).toBe('sled');
     expect(ex('Sled Pull').equipment).toBe('sled');
+  });
+});
+
+describe('Codex-Befunde PR 121', () => {
+  it('B-075: vorhandenes eigenes Equipment „Sled“ ohne „Nutzbar als“ dient Sled Push', () => {
+    const g = ownGear('g1', 'Sled', 'generic', [], 'stack');
+    expect(g.also).toBeUndefined();
+    expect(fits(g, 'sled')).toBe(true);
+    expect(hasGear(withGear(newPlace('a', 'A'), g), ex('Sled Push'))).toBe(true);
+    expect(standardFor(' slam ball ')).toBe('slamBall');
+    expect(standardFor('Schlitten')).toBeUndefined();
+  });
+
+  it('B-076: Umbenennen auf einen Standardnamen braucht keinen zweiten Speicherschritt', () => {
+    const loc = withGear(newPlace('a', 'A'), ownGear('g1', 'Schlitten', 'generic', [], 'stack'));
+    const out = renameOwnEverywhere([loc], [], 'a', 'g1', 'Sled').locations[0];
+    const g = out?.gear[0];
+    if (!g) throw new Error('leer');
+    expect(fits(g, 'sled')).toBe(true);
   });
 });

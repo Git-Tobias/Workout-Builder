@@ -3,13 +3,13 @@ import { newId } from '../adapters/ids';
 import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
 import type { ExtraType } from '../core/equipment/extra';
 import type { Builtin, Gear, Icon } from '../core/equipment/location';
-import { type Kind, ownKind } from '../core/library/exercise';
+import { type Kind, ownKind, standardFor } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import GearPicker from './GearPicker.svelte';
-import { BUILTIN_GROUPS, isKind, KINDS, standardFor } from './gear-kinds';
+import { BUILTIN_GROUPS, isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -87,9 +87,8 @@ function create() {
     sheetError = EQ.nameInvalid;
     return;
   }
-  // Heißt es wie Standard-Equipment, ist es nutzbar als dieses (E-166).
-  const std = standardFor(n);
-  const g = ownGear(newId(), n, icon, std && !fits.includes(std) ? [std, ...fits] : fits, kind, extras);
+  // Heißt es wie Standard-Equipment, ist es dieses von selbst (E-166, B-075).
+  const g = ownGear(newId(), n, icon, fits, kind, extras);
   save(async () => {
     await equipment.saveGear(id, g);
     creating = false;

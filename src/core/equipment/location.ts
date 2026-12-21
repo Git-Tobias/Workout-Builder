@@ -1,6 +1,6 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
 import * as z from 'zod/mini';
-import { EQUIPMENT, type Kind, KindSchema, ownKind, sameKind } from '../library/exercise';
+import { EQUIPMENT, type Kind, KindSchema, ownKind, sameKind, standardFor } from '../library/exercise';
 import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
@@ -181,9 +181,12 @@ export function newGear(id: string, type: GearType, name?: string, icon: Icon = 
   };
 }
 
-/** Ist es genau dieses Gerät: Standard-Art oder eigenes Equipment unter seinem Namen (E-165, Groß/Klein egal E-166)? */
+/**
+ * Ist es genau dieses Gerät: Standard-Art oder eigenes Equipment unter seinem Namen (E-165, Groß/Klein egal E-166);
+ * heißt es wie Standard-Equipment, ist es auch dieses (B-075).
+ */
 const isExactly = (g: Pick<Gear, 'type' | 'builtin' | 'name'>, need: Kind): boolean =>
-  g.type === need || (!g.builtin && !!g.name && sameKind(ownKind(g.name), need));
+  g.type === need || (!g.builtin && !!g.name && (sameKind(ownKind(g.name), need) || standardFor(g.name) === need));
 
 /** Erfüllt das Equipment diese Art, als eigene, weitere oder unter seinem Namen (E-152, E-165)? */
 export const fits = (g: Pick<Gear, 'type' | 'also' | 'builtin' | 'name'>, need: Kind): boolean =>
