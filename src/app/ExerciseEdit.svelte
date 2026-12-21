@@ -1,5 +1,6 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
+import { ownKindsIn } from '../core/equipment/catalog';
 import {
   blankExercise,
   editProblems,
@@ -10,10 +11,20 @@ import {
   toggleTempo,
   withStandard,
 } from '../core/library/edit';
-import { DEFAULT_SECONDARY_FACTOR, EQUIPMENT, type Exercise, PATTERNS, type Pattern, SIDE_FLOWS } from '../core/library/exercise';
+import {
+  DEFAULT_SECONDARY_FACTOR,
+  type Exercise,
+  isOwnKind,
+  type Kind,
+  PATTERNS,
+  type Pattern,
+  SIDE_FLOWS,
+} from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type SideFlow, TEMPO_KINDS, type TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EQUIPMENT_LABEL, EX, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { EDIT_PROBLEM, EQ, EX, kindLabel, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { equipment } from './equipment.svelte';
+import { EQUIPMENT_GROUPS } from './gear-kinds';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -60,10 +71,30 @@ function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
+// Gerät aus Standard-Equipment und eigenem Equipment aller Orte (E-165); ein gespeichertes eigenes bleibt wählbar.
+const ownKinds = $derived([
+  ...new Set([
+    ...ownKindsIn(equipment.data.locations),
+    ...[draft?.equipment, draft?.second].filter((k) => k !== undefined).filter(isOwnKind),
+  ]),
+]);
+const kindGroups = $derived([
+  ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
+  ...(ownKinds.length ? [{ label: EQ.fitsGroup.own, items: ownKinds }] : []),
+]);
+
 function setEquipment(v: string) {
   if (!draft) return;
-  const { equipment: _, ...rest } = draft;
-  draft = v ? { ...rest, equipment: v as Exercise['equipment'] & string } : { ...rest, equipmentCount: 1 };
+  const { equipment: _, second: __, ownWeights: ___, ...rest } = draft;
+  // Ohne Gerät kein weiteres Equipment; das weitere ist nie das Gerät selbst.
+  const keep = v && draft.second && draft.second !== v ? { second: draft.second } : {};
+  draft = v ? { ...rest, equipment: v as Kind, ...keep } : { ...rest, equipmentCount: 1 };
+}
+
+function setSecond(v: string) {
+  if (!draft) return;
+  const { second: _, ...rest } = draft;
+  draft = v ? { ...rest, second: v as Kind } : rest;
 }
 
 function addSecondary() {
@@ -191,13 +222,27 @@ function cancel() {
         <span>{EX.equipment}</span>
         <select value={draft.equipment ?? ''} onchange={(e) => setEquipment(e.currentTarget.value)}>
           <option value="">{EX.noEquipment}</option>
-          {#each EQUIPMENT as q (q)}<option value={q}>{EQUIPMENT_LABEL[q]}</option>{/each}
+          {#each kindGroups as g (g.label)}
+            <optgroup label={g.label}>{#each g.items as q (q)}<option value={q}>{kindLabel(q)}</option>{/each}</optgroup>
+          {/each}
         </select>
       </label>
-      {#if draft.equipment}
-        <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
-      {/if}
       <p class="hint">{EX.equipmentHint}</p>
+      {#if draft.equipment}
+        {@const main = draft.equipment}
+        <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
+        <label class="row">
+          <span>{EX.second}</span>
+          <select value={draft.second ?? ''} onchange={(e) => setSecond(e.currentTarget.value)}>
+            <option value="">{EX.noSecond}</option>
+            {#each kindGroups as g (g.label)}
+              <optgroup label={g.label}>
+                {#each g.items.filter((q) => q !== main) as q (q)}<option value={q}>{kindLabel(q)}</option>{/each}
+              </optgroup>
+            {/each}
+          </select>
+        </label>
+      {/if}
       <Switch label={EX.sides} checked={draft.unilateral} onchange={(v) => update({ unilateral: v, ...(v && !draft?.sides ? { sides: 'sequential' } : {}) })} />
       {#if draft.unilateral}
         <label class="row">

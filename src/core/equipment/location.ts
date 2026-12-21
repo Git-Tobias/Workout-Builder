@@ -1,6 +1,6 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
 import * as z from 'zod/mini';
-import { EQUIPMENT, type Equipment } from '../library/exercise';
+import { EQUIPMENT, type Kind, KindSchema, ownKind } from '../library/exercise';
 import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
@@ -84,7 +84,7 @@ export const GearSchema = z.object({
   id: z.string().check(z.minLength(1)),
   type: z.enum(GEAR_TYPES),
   /** Weitere Arten, die es erfüllt (E-152), z. B. Rig → Klimmzugstange und Ringe. */
-  also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
+  also: z.optional(z.array(KindSchema).check(z.maxLength(60))),
   /** Dient zusätzlich als dieser Zusatz (E-161), z. B. Sandbag als Backpack; bleibt Equipment seiner Arten. */
   asExtra: z.optional(z.array(z.enum(EXTRA_TYPES)).check(z.maxLength(EXTRA_TYPES.length))),
   /** Standard-Equipment (E-154): ohne eigenen Namen heißt es wie eingebaut (i18n). */
@@ -175,22 +175,32 @@ export function newGear(id: string, type: GearType, name?: string, icon: Icon = 
   };
 }
 
-/** Erfüllt das Equipment diese Art, als eigene oder weitere (E-152)? */
-export const fits = (g: Pick<Gear, 'type' | 'also'>, need: Equipment): boolean => g.type === need || !!g.also?.includes(need);
+/** Ist es genau dieses Gerät: Standard-Art oder eigenes Equipment unter seinem Namen (E-165)? */
+const isExactly = (g: Pick<Gear, 'type' | 'builtin' | 'name'>, need: Kind): boolean =>
+  g.type === need || (!g.builtin && !!g.name && ownKind(g.name) === need);
+
+/** Erfüllt das Equipment diese Art, als eigene, weitere oder unter seinem Namen (E-152, E-165)? */
+export const fits = (g: Pick<Gear, 'type' | 'also' | 'builtin' | 'name'>, need: Kind): boolean =>
+  isExactly(g, need) || !!g.also?.includes(need);
 
 /** Wahl im Steckbrief „Je Ort“ (E-154): Kennung eines Equipments des Ortes oder „keins“. */
 export const NO_GEAR = 'none';
 
 /** Was eine Übung braucht: ihre Art und ihre Wahl je Ort (Ort-Kennung → Equipment-Kennung bzw. „none“). */
 export interface Need {
-  readonly equipment?: Equipment | undefined;
+  readonly equipment?: Kind | undefined;
+  /** Weiteres Equipment ohne Gewicht (E-165). */
+  readonly second?: Kind | undefined;
   readonly gearAt?: Readonly<Record<string, string>> | undefined;
 }
 
-/** Equipment, das die Automatik nimmt: zuerst eines mit genau dieser Art, sonst das erste passende (E-152). */
-export function autoGear(loc: Location, equipment: Equipment): Gear | undefined {
-  return loc.gear.find((g) => g.type === equipment) ?? loc.gear.find((g) => fits(g, equipment));
+/** Equipment, das die Automatik nimmt: zuerst eines, das genau dieses Gerät ist, sonst das erste passende (E-152). */
+export function autoGear(loc: Location, equipment: Kind): Gear | undefined {
+  return loc.gear.find((g) => isExactly(g, equipment)) ?? loc.gear.find((g) => fits(g, equipment));
 }
+
+/** Das Gerät und das weitere Equipment je als eigener Bedarf; das weitere ohne Wahl je Ort (E-165). */
+const partsOf = (ex: Need): Need[] => [ex, ...(ex.second ? [{ equipment: ex.second }] : [])];
 
 /** Eigene Wahl im Steckbrief, solange sie als Art der Übung nutzbar ist (E-157); eine unpassende gilt nicht. */
 function chosenGear(loc: Location, ex: Need): Gear | undefined {
@@ -215,8 +225,12 @@ function providers(loc: Location, ex: Need): string[] | undefined {
   return loc.gear.filter((g) => fits(g, need)).map((g) => g.id);
 }
 
-/** Ist die Übung am Ort machbar? Übungen ohne Equipment gehen überall (Ort-Chip, E-151). */
-export const hasGear = (loc: Location, ex: Need): boolean => providers(loc, ex)?.length !== 0;
+/** Ist die Übung am Ort machbar? Übungen ohne Equipment gehen überall (Ort-Chip, E-151); weiteres zählt mit (E-165). */
+export const hasGear = (loc: Location, ex: Need): boolean => partsOf(ex).every((n) => providers(loc, n)?.length !== 0);
+
+/** Geräte der Übung, die am Ort fehlen („Am Ort fehlt“, E-154, E-165). */
+export const missingKinds = (loc: Location, ex: Need): Kind[] =>
+  partsOf(ex).flatMap((n) => (n.equipment && providers(loc, n)?.length === 0 ? [n.equipment] : []));
 
 /**
  * Machbar an einem Ort (E-151..E-154): Jede Übung hat am Ort ein Equipment, und keine Bedingung „nur eins gleichzeitig“
@@ -226,7 +240,7 @@ export const hasGear = (loc: Location, ex: Need): boolean => providers(loc, ex)?
  */
 export function feasibleAt(needs: Iterable<Need>, loc: Location): boolean {
   const all: string[][] = [];
-  for (const n of needs) {
+  for (const n of [...needs].flatMap(partsOf)) {
     const ids = providers(loc, n);
     if (!ids) continue;
     if (!ids.length) return false;

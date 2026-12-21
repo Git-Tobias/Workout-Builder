@@ -43,6 +43,21 @@ export const EQUIPMENT = [
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
+/**
+ * Gerät einer Übung (E-165): Standard-Equipment oder eigenes Equipment unter seinem Namen („own:Sled“). Gleicher Name =
+ * dasselbe Gerät, an jedem Ort; es gibt keine eigene Liste dafür.
+ */
+export type OwnKind = `own:${string}`;
+export type Kind = Equipment | OwnKind;
+const OWN = 'own:';
+export const ownKind = (name: string): OwnKind => `${OWN}${name.trim()}`;
+export const isOwnKind = (k: string): k is OwnKind => k.startsWith(OWN);
+export const ownName = (k: OwnKind): string => k.slice(OWN.length);
+const isKind = (v: unknown): v is Kind =>
+  typeof v === 'string' &&
+  ((EQUIPMENT as readonly string[]).includes(v) || (isOwnKind(v) && v.length > OWN.length && v.length <= OWN.length + 40));
+export const KindSchema = z.custom<Kind>(isKind);
+
 export const MEASURES = ['reps', 'seconds', 'calories', 'meters'] as const satisfies readonly Measure[];
 /** Messarten mit Tempo; Sekunden haben keins (E-159). */
 export const TEMPO_MEASURES = ['reps', 'calories', 'meters'] as const satisfies readonly Measure[];
@@ -79,7 +94,11 @@ export const ExerciseSchema = z.object({
   secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
   /** Gewählte Tempi, das erste ist der Standard (E-160); höchstens ein Strecken-Tempo. Leer = nur nach Zeit. */
   tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Jedes Tempo höchstens einmal, höchstens ein Strecken-Tempo.')),
-  equipment: z.optional(z.enum(EQUIPMENT)),
+  equipment: z.optional(KindSchema),
+  /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165). */
+  second: z.exactOptional(KindSchema),
+  /** Nur bei eigenem Equipment als Gerät: hat es Gewichte? Folgt dem Schalter „Mit Gewichten“ (E-165). */
+  ownWeights: z.exactOptional(z.boolean()),
   /** Wahl im Steckbrief „Je Ort“ (E-154): Ort-Kennung → Equipment-Kennung oder „none“; fehlt = automatisch. */
   gearAt: z.exactOptional(z.record(z.string(), z.string().check(z.minLength(1)))),
   /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
@@ -120,17 +139,20 @@ const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg'
 /** Was die Last einer Übung ausmacht; folgt allein aus dem Gerät (E-159). */
 export type LoadKind = 'weights' | 'body' | 'none';
 
-export function loadKindOf(e: Pick<Exercise, 'equipment'>): LoadKind {
-  if (e.equipment && WEIGHTED.has(e.equipment)) return 'weights';
-  if (e.equipment && ERGOMETERS.has(e.equipment)) return 'none';
+type LoadOf = Pick<Exercise, 'equipment' | 'ownWeights'>;
+
+export function loadKindOf(e: LoadOf): LoadKind {
+  const q = e.equipment;
+  if (q && isOwnKind(q)) return e.ownWeights ? 'weights' : 'body';
+  if (q && WEIGHTED.has(q)) return 'weights';
+  if (q && ERGOMETERS.has(q)) return 'none';
   return 'body';
 }
 
-export const hasWeights = (e: Pick<Exercise, 'equipment'>): boolean => loadKindOf(e) === 'weights';
+export const hasWeights = (e: LoadOf): boolean => loadKindOf(e) === 'weights';
 
 /** Zusatz, der zur Übung passt; nur Körpergewichtsübungen haben einen (E-157, E-159). */
-export const extrasOf = (e: Pick<Exercise, 'equipment' | 'extras'>): readonly ExtraType[] =>
-  loadKindOf(e) === 'body' ? (e.extras ?? []) : [];
+export const extrasOf = (e: LoadOf & Pick<Exercise, 'extras'>): readonly ExtraType[] => (loadKindOf(e) === 'body' ? (e.extras ?? []) : []);
 
 /** Einheiten der gewählten Tempi, Standard zuerst (E-160). */
 export const tempoMeasuresOf = (e: Pick<Exercise, 'tempi'>): TempoMeasure[] => e.tempi.map(measureOfKind);

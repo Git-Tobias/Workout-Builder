@@ -3,8 +3,8 @@ import { autoGear, fits, gearFor, type Location, NO_GEAR } from '../core/equipme
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import {
-  EQUIPMENT_LABEL,
   EX,
+  exerciseEquipLabel,
   GEAR,
   gearName,
   LIB,
@@ -79,7 +79,7 @@ async function pickGear(choice: string) {
 
 const sub = $derived.by(() => {
   if (!e) return '';
-  const parts = [e.equipment ? EQUIPMENT_LABEL[e.equipment] : LIB.bodyweight];
+  const parts = [exerciseEquipLabel(e)];
   parts.push(e.unilateral && e.sides ? `${EX.unilateral}, ${SIDE_FLOW_LABEL[e.sides]}` : EX.bilateral);
   if (e.source === 'own') parts.push(EX.own);
   else if (changed) parts.push(EX.changed);
@@ -160,7 +160,7 @@ async function toggleMine() {
         </div>
         <div>
           <dt>{EX.equipment}</dt>
-          <dd>{e.equipment ? `${e.equipmentCount > 1 ? `${e.equipmentCount} × ` : ''}${EQUIPMENT_LABEL[e.equipment]}` : '–'}</dd>
+          <dd>{e.equipment ? exerciseEquipLabel(e) : '–'}</dd>
         </div>
         {#if e.unilateral && e.sides}<div><dt>{EX.sideFlow}</dt><dd>{SIDE_FLOW_LABEL[e.sides]}</dd></div>{/if}
         {#if e.aliases?.length}<div><dt>{EX.aliases}</dt><dd>{e.aliases.join(', ')}</dd></div>{/if}

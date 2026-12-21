@@ -1,9 +1,9 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { hasEntries, ownGear, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
+import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
 import type { ExtraType } from '../core/equipment/extra';
 import { BUILTIN, type Builtin, type Gear, type Icon } from '../core/equipment/location';
-import type { Equipment } from '../core/library/exercise';
+import { type Kind, ownKind } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
@@ -37,7 +37,8 @@ let drop = $state<{ name: string; apply: () => Promise<void> } | undefined>();
 let creating = $state(false);
 let icon = $state<Icon>('generic');
 let name = $state('');
-let fits = $state<Equipment[]>([]);
+let fits = $state<Kind[]>([]);
+const ownKinds = $derived(ownKindsIn(equipment.data.locations));
 let extras = $state<ExtraType[]>([]);
 let kind = $state<Gear['load']['kind']>('none');
 let error = $state('');
@@ -148,7 +149,12 @@ function create() {
     </label>
     <div class="field">
       <span class="lbl">{EQ.fits}</span>
-      <FitsPicker selected={fits} ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])} />
+      <FitsPicker
+        selected={fits}
+        locked={name.trim() ? ownKind(name) : undefined}
+        own={ownKinds}
+        ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])}
+      />
     </div>
     <div class="field">
       <span class="lbl">{EQ.asExtra}</span>

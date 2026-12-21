@@ -2,20 +2,7 @@
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { atPlace, linkExercises, missingAt, problems } from '../core/workout/edit';
-import {
-  BR,
-  boardDose,
-  ED,
-  EQUIPMENT_LABEL,
-  EX,
-  equipLabelAt,
-  FAMILY_LABEL,
-  formatLabel,
-  kgLabel,
-  minutes,
-  placeSummary,
-  WL,
-} from '../i18n/de';
+import { BR, boardDose, ED, EX, equipLabelAt, FAMILY_LABEL, formatLabel, kgLabel, kindLabel, minutes, placeSummary, WL } from '../i18n/de';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -132,7 +119,7 @@ function timing(i: number): string | undefined {
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
-      {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => EQUIPMENT_LABEL[x]).join(' · '))}</p>{/if}
+      {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => kindLabel(x)).join(' · '))}</p>{/if}
       <p class="usage">{usage ? WL.usageLong(usage, currentDay.iso) : WL.never}</p>
     </div>
 

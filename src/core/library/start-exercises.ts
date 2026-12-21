@@ -13,6 +13,8 @@ interface Spec {
   readonly tempi?: readonly TempoKind[];
   readonly eq?: Equipment;
   readonly count?: number;
+  /** Weiteres Equipment ohne Gewicht (E-165). */
+  readonly second?: Equipment;
   readonly sides?: SideFlow;
   /** Grundtempo in der Standard-Messart je 10 s; Sekunden haben keins. */
   readonly tempo?: number;
@@ -47,6 +49,7 @@ function make(s: Spec): Exercise {
     tempi,
     ...(s.eq ? { equipment: s.eq } : {}),
     equipmentCount: s.count ?? 1,
+    ...(s.second ? { second: s.second } : {}),
     unilateral: s.sides !== undefined,
     ...(s.sides ? { sides: s.sides } : {}),
     tempo: { ...(s.tempo && first ? { [first]: s.tempo } : {}), ...(s.m ? { meters: s.m } : {}) },
@@ -88,6 +91,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: LEG },
   { name: 'KB Front Rack Lunge', primary: 'lunge', eq: 'kettlebell', sides: 'alternating', tempo: 3 },
   { name: 'DB Walking Lunge', primary: 'lunge', eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 3.5 },
+  { name: 'DB Step-up', primary: 'lunge', eq: 'dumbbell', count: 2, second: 'box', sides: 'alternating', tempo: 3 },
   { name: 'Bulgarian Split Squat', primary: 'lunge', sides: 'sequential', tempo: 3 },
   { name: 'Step-up', primary: 'lunge', eq: 'box', sides: 'alternating', tempo: 3.5, aliases: ['Box Step-up'], extras: LEG },
   { name: 'Pistol', primary: 'lunge', sides: 'alternating', tempo: 2, aliases: ['Pistol Squat'], extras: VEST },

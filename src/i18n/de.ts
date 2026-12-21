@@ -2,6 +2,7 @@ import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear } from '../core/equipment/extra';
 import {
+  autoGear,
   type Band,
   type BandColor,
   type Builtin,
@@ -15,7 +16,16 @@ import {
   type WeightCount,
 } from '../core/equipment/location';
 import type { EditProblem } from '../core/library/edit';
-import type { Equipment, Exercise, Pattern, PatternFamily, TempoMeasure } from '../core/library/exercise';
+import {
+  type Equipment,
+  type Exercise,
+  isOwnKind,
+  type Kind,
+  ownName,
+  type Pattern,
+  type PatternFamily,
+  type TempoMeasure,
+} from '../core/library/exercise';
 import { type PaceUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
@@ -289,11 +299,18 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   run: 'Running',
 };
 
-/** Gerät in Listen: „Kettlebell“, bei Double „2 × Kettlebell“, ohne Gerät „Körpergewicht“ (E-127). */
+/** Name eines Geräts: Standard-Equipment englisch, eigenes unter seinem Namen (E-165). */
+export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIPMENT_LABEL[k]);
+
+/** „Kettlebell“, bei Double „2 × Kettlebell“ (E-127). */
+const counted = (e: Pick<Exercise, 'equipmentCount'>, name: string) => (e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name);
+/** Weiteres Equipment hinten an: „Dumbbell + Plyo Box“ (E-165). */
+const withSecond = (base: string, second: string | undefined) => (second ? `${base} + ${second}` : base);
+
+/** Gerät in Listen: „Kettlebell“, „2 × Kettlebell“, „Dumbbell + Plyo Box“, ohne Gerät „Körpergewicht“ (E-127, E-165). */
 export function exerciseEquipLabel(e: Exercise): string {
   if (!e.equipment) return LIB.bodyweight;
-  const name = EQUIPMENT_LABEL[e.equipment];
-  return e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name;
+  return withSecond(counted(e, kindLabel(e.equipment)), e.second && kindLabel(e.second));
 }
 
 /** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
@@ -306,10 +323,14 @@ export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Loa
 }
 
 function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {
-  if (loc && ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
-  const g = loc ? gearFor(loc, ex) : undefined;
-  if (!g) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
-  return ex.equipmentCount > 1 ? `${ex.equipmentCount} × ${gearName(g)}` : gearName(g);
+  if (!loc) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
+  // Das weitere Equipment heißt wie am Ort, sonst wie das Gerät (E-165).
+  const g2 = ex.second ? autoGear(loc, ex.second) : undefined;
+  const second = ex.second && (g2 ? gearName(g2) : kindLabel(ex.second));
+  if (ex.gearAt?.[loc.id] === NO_GEAR) return second;
+  const g = gearFor(loc, ex);
+  const base = g ? gearName(g) : ex.equipment && kindLabel(ex.equipment);
+  return base ? withSecond(counted(ex, base), second) : second;
 }
 
 /** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
@@ -517,7 +538,9 @@ export const EX = {
   noEquipment: 'keins (Körpergewicht)',
   count: 'Anzahl',
   equipmentHint:
-    'Mit Gewicht (Kettlebell, Langhantel …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
+    'Mit Gewicht (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
+  second: 'Weiteres Equipment',
+  noSecond: 'keins',
   sides: 'Einseitig',
   sideFlow: 'Seitenablauf',
   tempo: 'Tempo',
@@ -741,8 +764,7 @@ export function placeGearSummary(g: Gear, loc: Location): string {
 
 /** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
 export const fitsLabel = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string =>
-  [...fitsOf(g).map((e) => EQUIPMENT_LABEL[e]), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(EXTRA_LABEL[t]))].join(' · ') ||
-  EQ.fitsNone;
+  [...fitsOf(g).map(kindLabel), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(EXTRA_LABEL[t]))].join(' · ') || EQ.fitsNone;
 export const fitsText = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string => EQ.fitsSub(fitsLabel(g));
 
 /** „12 Equipment · 1 Bedingung“. */
@@ -765,8 +787,9 @@ export const EQ = {
   fitsNone: 'keiner',
   fitsSub: (x: string) => `nutzbar als: ${x}`,
   fitsIntro: 'Übungen mit diesen Geräten können es nutzen.',
-  fitsGroup: { weights: 'Gewichte', body: 'Körpergewicht', cardio: 'Ausdauer' },
+  fitsGroup: { weights: 'Gewichte', body: 'Körpergewicht', cardio: 'Ausdauer', own: 'Eigenes' },
   fitsLocked: (x: string) => `${x} bleibt als Standard-Equipment immer gewählt.`,
+  fitsLockedOwn: 'Unter seinem eigenen Namen immer nutzbar.',
   asExtra: 'Als Zusatz',
   asExtraIntro: 'Im Editor bei Körpergewichtsübungen als Zusatz wählbar.',
   asExtraNoWeights: 'Wirkt erst mit Gewichten.',
