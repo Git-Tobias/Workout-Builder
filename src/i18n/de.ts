@@ -640,6 +640,15 @@ export const EXTRA_LABEL: Record<ExtraType, string> = {
   band: 'Resistance Band',
 };
 
+/** Was die Zusatz-Art unterscheidet, mit Beispiel (E-164). */
+export const EXTRA_HINT: Record<ExtraType, string> = {
+  dipBelt: 'Hängt am Gürtel, z. B. Pull-up, Dip',
+  vest: 'Am Oberkörper, z. B. Push-up, Run',
+  backpack: 'Auf dem Rücken, z. B. Step-up, Run',
+  carry: 'In der Hand oder auf der Schulter, z. B. Lunge',
+  band: 'Hilft, macht leichter, z. B. Pull-up',
+};
+
 /** Standard-Equipment (E-154), englisch. */
 export const BUILTIN_LABEL: Record<Builtin, string> = { ...GEAR_LABEL, runSurface: 'Outdoor Run', treadmill: 'Treadmill' };
 
@@ -673,7 +682,7 @@ export const BUILTIN_DE: Record<Builtin, string> = {
 };
 
 export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
-  none: 'Ohne',
+  none: 'Ohne Gewichte',
   fixed: 'Fest',
   plates: 'Scheiben · 2 Seiten',
   stack: 'Scheiben · 1 Seite',
@@ -683,10 +692,10 @@ export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
 /** Was die Gewichtsart meint (E-155: „Stapel“ war unklar). */
 export const LOAD_KIND_HINT: Record<LoadKind, string> = {
   none: 'Nur vorhanden, z. B. Rower, Pull-up Bar',
-  fixed: 'Einzelne Gewichte, z. B. Kettlebell, Dumbbell',
-  plates: 'Stange mit Scheiben auf beiden Seiten, z. B. Barbell',
-  stack: 'Scheiben an einer Stelle, z. B. Dip Belt, Weste, Loading Pin',
-  bands: 'Jedes Band zählt als ein Gewicht',
+  fixed: 'Jedes Stück ein Gewicht, z. B. Kettlebell',
+  plates: 'Stange plus Scheiben je Seite, z. B. Barbell',
+  stack: 'Scheiben an einer Stelle, z. B. Loading Pin',
+  bands: 'Bänder mit Wert in kg, kombinierbar',
 };
 
 /** Etablierte Bandfarben (E-155). */
@@ -755,13 +764,17 @@ export const EQ = {
   fits: 'Nutzbar als',
   fitsNone: 'keiner',
   fitsSub: (x: string) => `nutzbar als: ${x}`,
-  fitsLocked: (x: string) => `${x} gehört zum Standard-Equipment und bleibt gewählt.`,
+  fitsIntro: 'Übungen mit diesen Geräten können es nutzen.',
+  fitsGroup: { weights: 'Gewichte', body: 'Körpergewicht', cardio: 'Ausdauer' },
+  fitsLocked: (x: string) => `${x} bleibt als Standard-Equipment immer gewählt.`,
   asExtra: 'Als Zusatz',
-  asExtraHint: 'Im Editor bei Körpergewichtsübungen als Zusatz wählbar, wenn das Equipment Gewichte hat.',
+  asExtraIntro: 'Im Editor bei Körpergewichtsübungen als Zusatz wählbar.',
+  asExtraNoWeights: 'Wirkt erst mit Gewichten.',
+  asExtraNone: 'nein',
   asExtraValue: (x: string) => `Zusatz ${x}`,
   kind: 'Gewichtsart',
   withWeightsSwitch: 'Mit Gewichten',
-  withWeightsOff: 'wird am Ort nur ausgewählt',
+  withWeightsOff: 'ohne Last, z. B. Rower',
   settings: (place: string) => `Einstellungen · nur ${place}`,
   kindChange: 'Gewichtsart ändern',
   kindAsk: 'Die eingetragenen Gewichte passen nicht zur neuen Gewichtsart und werden verworfen.',

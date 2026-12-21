@@ -6,8 +6,9 @@ import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EQ, EX, fitsLabel, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
+import { EQ, EQUIPMENT_LABEL, EX, EXTRA_LABEL, GEAR, gearName, kg, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
 import BandList from './BandList.svelte';
+import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import { isKind, KINDS } from './gear-kinds';
@@ -25,7 +26,8 @@ import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 import WeightList from './WeightList.svelte';
 
-// Equipment am Ort (E-154, E-155): „Mit Gewichten“ und Gewichtsart → Gewichte → Was geht → Rechnen, alles nur für diesen Ort.
+// Equipment am Ort (E-154, E-155, E-164): Wofür (Name, Symbol, Nutzbar als, Als Zusatz) → „Mit Gewichten“ und
+// Gewichtsart → Gewichte → Was geht → Rechnen, alles nur für diesen Ort.
 // Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
 interface Props {
   locId: string;
@@ -39,7 +41,7 @@ const loads = $derived(loc && gear ? loadsOf(gear, loc) : []);
 const span = $derived(range(loads));
 const isOwn = $derived(!!gear && !gear.builtin);
 
-let sheet = $state<'kind' | 'base' | 'remove' | 'icon' | 'name' | 'fits' | undefined>();
+let sheet = $state<'kind' | 'base' | 'remove' | 'icon' | 'name' | 'fits' | 'extra' | undefined>();
 let pendingKind = $state<Gear['load']['kind'] | undefined>();
 let error = $state('');
 const back = () => router.back({ tab: 'profil', view: 'ort', id: locId });
@@ -130,6 +132,11 @@ function toggleFit(e: Equipment) {
   });
 }
 const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
+const fitsValue = (g: Gear) =>
+  fitsOf(g)
+    .map((e) => EQUIPMENT_LABEL[e])
+    .join(' · ') || EQ.fitsNone;
+const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).join(' · ') || EQ.asExtraNone;
 </script>
 
 <main class="page">
@@ -149,6 +156,20 @@ const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
     </div>
 
     <h2 class="label">{EQ.settings(loc.name)}</h2>
+    {#if canFit(gear) || isOwn}
+      <section class="card list">
+        {#if isOwn}
+          <LinkRow title={EQ.name} value={gearName(gear)} onclick={() => (sheet = 'name')} />
+          <LinkRow title={EQ.icon} onclick={() => (sheet = 'icon')}>
+            {#snippet lead()}<GearIcon icon={gear.icon} />{/snippet}
+          </LinkRow>
+        {/if}
+        {#if canFit(gear)}
+          <LinkRow title={EQ.fits} value={fitsValue(gear)} onclick={() => (sheet = 'fits')} />
+          <LinkRow title={EQ.asExtra} value={extraValue(gear)} onclick={() => (sheet = 'extra')} />
+        {/if}
+      </section>
+    {/if}
     <section class="card list">
       <Switch label={EQ.withWeightsSwitch} hint={l.kind === 'none' ? EQ.withWeightsOff : undefined} checked={l.kind !== 'none'} onchange={(on) => askKind(on ? 'fixed' : 'none')} />
       {#if l.kind !== 'none'}
@@ -224,17 +245,6 @@ const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
         <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
       </section>
     {/if}
-    {#if canFit(gear) || isOwn}
-      <section class="card list">
-        {#if canFit(gear)}<LinkRow title={EQ.fits} value={fitsLabel(gear)} onclick={() => (sheet = 'fits')} />{/if}
-        {#if isOwn}
-          <LinkRow title={EQ.icon} onclick={() => (sheet = 'icon')}>
-            {#snippet lead()}<GearIcon icon={gear.icon} />{/snippet}
-          </LinkRow>
-          <LinkRow title={EQ.name} value={gearName(gear)} onclick={() => (sheet = 'name')} />
-        {/if}
-      </section>
-    {/if}
     {#if error && !inSheet}<p class="error" role="alert">{error}</p>{/if}
     <button class="remove" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
   {/if}
@@ -292,7 +302,13 @@ const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
   />
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} extras={gear.asExtra ?? []} onextra={toggleExtra} />
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} />
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <button class="pill solid" onclick={close}>{GEAR.done}</button>
+  </Sheet>
+{:else if gear && sheet === 'extra'}
+  <Sheet title={EQ.asExtra} onclose={close}>
+    <ExtraPicker selected={gear.asExtra ?? []} noWeights={gear.load.kind === 'none'} ontoggle={toggleExtra} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>

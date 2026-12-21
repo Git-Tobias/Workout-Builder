@@ -172,6 +172,7 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 | **Nielsens 10 Heuristiken** | vor allem Einheitlichkeit, Wiedererkennen statt Erinnern (Bereichsnamen statt Kürzel), sichtbarer Systemstatus, Fehler vermeiden, Rückgängig statt Nachfrage |
 | **Gestaltgesetze** | Gleiches sieht gleich aus (Ähnlichkeit), Zusammengehöriges steht zusammen (Nähe); eine Information je Bildschirm nur einmal |
 | **Fitts und Hick** | Trainingsaktionen groß und unten in Daumennähe; wenige Optionen je Schritt |
+| **Texte [E-164]** | Erklärungen und Hinweise nur, wo man sie wissen muss: Sie beantworten eine Frage, die beim Inhalt logisch aufkommt (Was bewirkt die Wahl? Worin unterscheiden sich die Optionen? Warum ist etwas gesperrt?). Präzise und klar, so kurz wie möglich, so lang wie nötig; ein konkretes Beispiel statt einer Umschreibung. Was die Beschriftung schon sagt, wird nicht wiederholt. |
 | **Eigene Regeln** | Gestaltungsregeln oben: Schriftgrößen-Skala, Raster, Tasten, Seitenarten, Status-Farben, Standard ohne Bild |
 
 **Vor und nach jeder Änderung [E-124]:** Nicht nur neue Entwürfe, auch jede Änderung am gebauten Produkt wird vorher (passt der Plan zu den Grundlagen?) und nachher (Messung und Sichtprüfung) geprüft: Grundlagen und Prinzipien eingehalten, Abstände im Raster, Gleiches sieht gleich aus, alles wirkt als ein Produkt.

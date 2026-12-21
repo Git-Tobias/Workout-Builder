@@ -1,41 +1,33 @@
 <script lang="ts">
-import { EXTRA_TYPES, type ExtraType } from '../core/equipment/extra';
-import { EQUIPMENT, type Equipment } from '../core/library/exercise';
-import { EQ, EQUIPMENT_LABEL, EXTRA_LABEL } from '../i18n/de';
+import type { Equipment } from '../core/library/exercise';
+import { EQ, EQUIPMENT_LABEL } from '../i18n/de';
+import { EQUIPMENT_GROUPS } from './gear-kinds';
 
-// „Nutzbar als“ als Mehrfachauswahl (E-152): Anlegen-Blatt und Equipment-Seite. Gewählt = Fläche + Haken.
-// Darunter „Als Zusatz“ (E-161): dient bei Körpergewichtsübungen zusätzlich als dieser Zusatz.
+// „Nutzbar als“ als Mehrfachauswahl (E-152, E-164): Übungsarten in drei Gruppen. Gewählt = Fläche + Haken.
 interface Props {
   selected: readonly Equipment[];
   /** Eigene Art von eingebautem Equipment: immer gewählt, nicht abwählbar. */
   locked?: Equipment | undefined;
   ontoggle: (e: Equipment) => void;
-  extras: readonly ExtraType[];
-  onextra: (t: ExtraType) => void;
 }
-let { selected, locked, ontoggle, extras, onextra }: Props = $props();
+let { selected, locked, ontoggle }: Props = $props();
 </script>
 
-<div class="choices" role="group" aria-label={EQ.fits}>
-  {#each EQUIPMENT as e (e)}
-    {@const on = e === locked || selected.includes(e)}
-    <button class="chip" aria-pressed={on} disabled={e === locked} onclick={() => ontoggle(e)}>
-      {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{EQUIPMENT_LABEL[e]}
-    </button>
+<p class="hint">{EQ.fitsIntro}</p>
+<div role="group" aria-label={EQ.fits}>
+  {#each EQUIPMENT_GROUPS as g (g.id)}
+    <span class="lbl">{EQ.fitsGroup[g.id]}</span>
+    <div class="choices">
+      {#each g.items as e (e)}
+        {@const on = e === locked || selected.includes(e)}
+        <button class="chip" aria-pressed={on} disabled={e === locked} onclick={() => ontoggle(e)}>
+          {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{EQUIPMENT_LABEL[e]}
+        </button>
+      {/each}
+    </div>
   {/each}
 </div>
 {#if locked}<p class="hint">{EQ.fitsLocked(EQUIPMENT_LABEL[locked])}</p>{/if}
-
-<span class="lbl">{EQ.asExtra}</span>
-<div class="choices" role="group" aria-label={EQ.asExtra}>
-  {#each EXTRA_TYPES as t (t)}
-    {@const on = extras.includes(t)}
-    <button class="chip" aria-pressed={on} onclick={() => onextra(t)}>
-      {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{EXTRA_LABEL[t]}
-    </button>
-  {/each}
-</div>
-<p class="hint">{EQ.asExtraHint}</p>
 
 <style>
   .choices {
@@ -52,6 +44,7 @@ let { selected, locked, ontoggle, extras, onextra }: Props = $props();
     cursor: default;
   }
   /* Wie die Feld-Beschriftung im Anlegen-Blatt. */
+  /* Gruppen deutlich weiter voneinander als Chip-Zeilen (Nähe, Gestalt). */
   .lbl {
     display: block;
     margin-top: 16px;

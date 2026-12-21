@@ -5,6 +5,7 @@ import type { ExtraType } from '../core/equipment/extra';
 import { BUILTIN, type Builtin, type Gear, type Icon } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
+import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import GearPicker from './GearPicker.svelte';
@@ -147,11 +148,14 @@ function create() {
     </label>
     <div class="field">
       <span class="lbl">{EQ.fits}</span>
-      <FitsPicker
-        selected={fits}
-        ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])}
-        {extras}
-        onextra={(t) => (extras = extras.includes(t) ? extras.filter((x) => x !== t) : [...extras, t])}
+      <FitsPicker selected={fits} ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])} />
+    </div>
+    <div class="field">
+      <span class="lbl">{EQ.asExtra}</span>
+      <ExtraPicker
+        selected={extras}
+        noWeights={kind === 'none'}
+        ontoggle={(t) => (extras = extras.includes(t) ? extras.filter((x) => x !== t) : [...extras, t])}
       />
     </div>
     <Switch label={EQ.withWeightsSwitch} hint={kind === 'none' ? EQ.withWeightsOff : undefined} checked={kind !== 'none'} onchange={(on) => (kind = on ? 'fixed' : 'none')} />

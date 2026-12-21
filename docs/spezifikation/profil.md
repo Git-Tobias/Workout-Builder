@@ -34,7 +34,7 @@ Kopfzeile Zurück · **„Fertig“**; Titel „Equipment“, Untertitel = Ortsn
 
 1. **Standard-Equipment** (fest in der App): alle 25 als Liste (darunter **Dip Bar** „Dip-Barren“, E-155) (Hantelscheiben stehen als Scheiben-Sätze auf der Ortsseite), je Zeile Symbol · englischer Name · darunter klein der deutsche Begriff · Haken rechts. Antippen schaltet um und speichert sofort. Abwählen von Equipment mit eingetragenen Gewichten fragt nach („Die Gewichte hier gehen verloren.“); es fällt auch aus den Bedingungen des Ortes.
 2. **Eigenes Equipment** dieses Ortes (falls vorhanden) mit Haken an, Abwählen = vom Ort löschen (Rückfrage).
-3. Taste **„Eigenes Equipment anlegen“** → Blatt: **Symbol** (Raster), **Name** (1–40 Zeichen), **Nutzbar als** (welche Übungsarten das Equipment erfüllt, E-155; Mehrfachauswahl der Arten, keine = „keiner“, E-152; darunter **„Als Zusatz“** mit Dip Belt · Weight Vest · Backpack · Resistance Band · Carry, E-161), Schalter **„Mit Gewichten“** und darunter die Gewichtsart als Liste mit Erklärung (wie das Blatt „Gewichtsart“ unten). „Anlegen“ fügt es dem Ort hinzu und öffnet es.
+3. Taste **„Eigenes Equipment anlegen“** → Blatt: **Symbol** (Raster), **Name** (1–40 Zeichen), **Nutzbar als** und **Als Zusatz** wie in den Blättern der Equipment-Seite unten (gleiche Gruppen, Zeilen und Erklärungen), Schalter **„Mit Gewichten“** und darunter die Gewichtsart als Liste mit Erklärung (wie das Blatt „Gewichtsart“ unten). „Anlegen“ fügt es dem Ort hinzu und öffnet es.
 
 Neue Auswahl startet mit den Vorgaben aus Doku 14 (Gewichtsart, Eigengewicht), aber ohne Gewichte.
 
@@ -42,13 +42,17 @@ Neue Auswahl startet mit den Vorgaben aus Doku 14 (Gewichtsart, Eigengewicht), a
 
 Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home Gym · Fest“. **Alles gilt nur für diesen Ort** (E-154: der Dip-Gürtel im Home Gym kann anders sein als in der Box).
 
-Reihenfolge (E-155, Tobi: was zusammenhängt, steht zusammen): Abschnittstitel „Einstellungen · nur Home Gym“, dann
+Reihenfolge (E-155, E-164: erst, was das Equipment ist, dann womit es wiegt, was geht und wie gerechnet wird): Abschnittstitel „Einstellungen · nur Home Gym“, dann
 
+0. **Wofür** (eine Karte ohne Titel): bei eigenem Equipment **Name** und **Symbol**; dann, bei eigenem Equipment und Standard-Equipment mit einer Übungsart (also nicht bei Plates und Zusatz-Equipment wie Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band), zwei Zeilen mit Wert:
+   - **Nutzbar als** („Sandbag · Kettlebell“, sonst „keiner“) → Blatt **„Nutzbar als“**: ein Satz „Übungen mit diesen Geräten können Sandbag nutzen.“, darunter die Übungsarten als Chips in drei Gruppen **Gewichte** (Kettlebell, Dumbbell, Barbell, Sandbag, Wall Ball, Medicine Ball) · **Körpergewicht** (Pull-up Bar, Rings, Dip Bar, Parallettes, GHD, Climbing Rope, Plyo Box, Jump Rope) · **Ausdauer** (Rower, Air Bike, SkiErg, BikeErg, Running); mehrere wählbar (E-155, E-152). Die eigene Art von Standard-Equipment ist gesperrt, darunter „Sandbag bleibt als Standard-Equipment immer gewählt.“
+   - **Als Zusatz** („Carry“, sonst „nein“) → Blatt **„Als Zusatz“** (E-161, E-163): ein Satz „Im Editor bei Körpergewichtsübungen als Zusatz wählbar.“, darunter je Zusatz-Art eine Zeile mit Haken, Name und Beispiel: **Dip Belt** „Hängt am Gürtel, z. B. Pull-up, Dip“ · **Weight Vest** „Am Oberkörper, z. B. Push-up, Run“ · **Backpack** „Auf dem Rücken, z. B. Step-up, Run“ · **Carry** „In der Hand oder auf der Schulter, z. B. Lunge“ · **Resistance Band** „Hilft, macht leichter, z. B. Pull-up“; mehrere wählbar. Ist „Mit Gewichten“ aus und eine Art gewählt, steht im Hinweis-Ton darüber „Wirkt erst mit Gewichten.“ Gewählt heißt: Das Equipment dient bei Körpergewichtsübungen als dieser Zusatz (z. B. Sandbag als Carry bei Lunges), bleibt aber normales Equipment seiner Übungsarten. Übungen mit diesem Equipment als Gerät haben ohnehin keinen Zusatz (Gewicht-Gerät, E-159).
 1. **„Mit Gewichten“** (Schalter) und darunter, nur wenn an, die Zeile **Gewichtsart** mit Wert → Blatt „Gewichtsart“ (Liste mit Punkt, je Art eine kurze Erklärung):
-   - **Fest** – einzelne Gewichte, z. B. Kettlebell, Dumbbell.
-   - **Scheiben · 2 Seiten** – Stange mit Scheiben auf beiden Seiten, z. B. Barbell.
-   - **Scheiben · 1 Seite** – Scheiben an einer Stelle, z. B. Dip Belt, Weste, Loading Pin.
-   - **Bänder** – jedes Band zählt als ein Gewicht.
+   - **Fest** – „Jedes Stück ein Gewicht, z. B. Kettlebell“.
+   - **Scheiben · 2 Seiten** – „Stange plus Scheiben je Seite, z. B. Barbell“.
+   - **Scheiben · 1 Seite** – „Scheiben an einer Stelle, z. B. Loading Pin“.
+   - **Bänder** – „Bänder mit Wert in kg, kombinierbar“.
+   Ist der Schalter aus, steht darunter „ohne Last, z. B. Rower“.
    Wechsel fragt nach, wenn Gewichte eingetragen sind, und verwirft sie dann.
 2. **Gewichte** direkt darunter:
    - **Ohne Gewichte:** Anzahl Stück 1–20.
@@ -57,7 +61,7 @@ Reihenfolge (E-155, Tobi: was zusammenhängt, steht zusammen): Abschnittstitel �
    - **Bänder** (wie Liftosaur): je Zeile Farbpunkt · Name (leer = Farbe) · „zählt als 15 kg“ · − Anzahl + · X. Zeile antippen → Blatt **„Band ändern“**, Taste **„+ Band“** → Blatt **„Band hinzufügen“**: Farbe aus Gelb · Orange · Rot · Schwarz · Lila · Grün · Blau · Grau (vorgewählt die erste noch freie), Name (höchstens 40 Zeichen, leer = Farbe), **„Zählt als kg“** (über 0 bis 500), Anzahl; „Übernehmen“. Darunter Schalter **„Bänder kombinierbar“** (Standard an: mehrere Bänder zugleich, ihre Werte zählen zusammen; aus: immer nur ein Band).
 3. **Was geht:** leichteste Last · kleinster Schritt · schwerste Last, sonst „Noch keine Last möglich“. Bei „Scheiben · 2 Seiten“ darunter: „Je Seite eine Scheibe: der Schritt ist zwei kleinste Scheiben.“ (Barbell mit 2 × 20 kg: Schritt 40; Dip Belt mit „1 Seite“: Schritt 20.)
 4. **Rechnen:** **Rundung** „Abrunden“ | „Aufrunden“ mit Erklärung darunter: Abrunden nimmt das schwerste vorhandene Gewicht, das nicht über dem Ziel liegt (lieber etwas leichter); Aufrunden das leichteste, das nicht unter dem Ziel liegt (lieber etwas schwerer). Kein „Körpergewicht einrechnen“ und kein „tragbar“ am Equipment (E-156): Zusatzgewicht und Hilfe wählt der Eintrag im Editor.
-5. **Nutzbar als** (welche Übungsarten das Equipment erfüllt, E-155; Chips, eigene Art von Standard-Equipment gesperrt, E-152; nur bei eigenem Equipment und Standard-Equipment mit einer Übungsart, also nicht bei Plates und Zusatz-Equipment wie Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band). Darunter **„Als Zusatz“** (E-161): Chips Dip Belt · Weight Vest · Backpack · Resistance Band · Carry, mehrere wählbar, Hinweis „Im Editor als Zusatz wählbar, wenn das Equipment Gewichte hat.“ Gewählt heißt: Das Equipment dient bei Körpergewichtsübungen als dieser Zusatz (z. B. Sandbag als Carry bei Lunges), bleibt aber normales Equipment seiner Übungsarten. Übungen mit diesem Equipment als Gerät haben ohnehin keinen Zusatz (Gewicht-Gerät, E-159). Der Wert der Zeile nennt beides („Sandbag · Zusatz Backpack“); bei eigenem Equipment **Symbol** und **Name**.
+Symbol und Name, Nutzbar als und Als Zusatz stehen oben unter „Wofür“ (E-164).
 
 **Blatt „Gewichte hinzufügen“** (E-155; die Zifferntastatur am Handy hat kein „/“, kein Leerzeichen, kein Minus): oben Umschalter **Einzeln** | **Von–bis**.
 - **Einzeln:** ein Feld „Gewicht in kg“, Taste **„Hinzufügen“** fügt hinzu, leert das Feld und zeigt „Hinzugefügt: 12 kg“; so geht das nächste sofort. **„Fertig“** schließt.
