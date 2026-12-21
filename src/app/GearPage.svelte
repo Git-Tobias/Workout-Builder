@@ -1,6 +1,7 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { canFit, fitsOf, hasEntries, newSet, ownFit, withFits, withSet } from '../core/equipment/catalog';
+import { canFit, fitsOf, hasEntries, newSet, ownFit, withExtra, withFits, withSet } from '../core/equipment/catalog';
+import type { ExtraType } from '../core/equipment/extra';
 import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
@@ -125,6 +126,7 @@ function toggleFit(e: Equipment) {
   const now = fitsOf(gear);
   put(withFits(gear, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
 }
+const toggleExtra = (t: ExtraType) => gear && put(withExtra(gear, t));
 </script>
 
 <main class="page">
@@ -287,7 +289,7 @@ function toggleFit(e: Equipment) {
   />
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} />
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} extras={gear.asExtra ?? []} onextra={toggleExtra} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>

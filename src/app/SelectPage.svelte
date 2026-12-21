@@ -1,6 +1,7 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
 import { hasEntries, ownGear, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
+import type { ExtraType } from '../core/equipment/extra';
 import { BUILTIN, type Builtin, type Gear, type Icon } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
@@ -36,6 +37,7 @@ let creating = $state(false);
 let icon = $state<Icon>('generic');
 let name = $state('');
 let fits = $state<Equipment[]>([]);
+let extras = $state<ExtraType[]>([]);
 let kind = $state<Gear['load']['kind']>('none');
 let error = $state('');
 let sheetError = $state('');
@@ -69,6 +71,7 @@ function startCreate() {
   icon = 'generic';
   name = '';
   fits = [];
+  extras = [];
   kind = 'none';
   sheetError = '';
   creating = true;
@@ -80,7 +83,7 @@ function create() {
     sheetError = EQ.nameInvalid;
     return;
   }
-  const g = ownGear(newId(), n, icon, fits, kind);
+  const g = ownGear(newId(), n, icon, fits, kind, extras);
   save(async () => {
     await equipment.saveGear(id, g);
     creating = false;
@@ -144,7 +147,12 @@ function create() {
     </label>
     <div class="field">
       <span class="lbl">{EQ.fits}</span>
-      <FitsPicker selected={fits} ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])} />
+      <FitsPicker
+        selected={fits}
+        ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])}
+        {extras}
+        onextra={(t) => (extras = extras.includes(t) ? extras.filter((x) => x !== t) : [...extras, t])}
+      />
     </div>
     <Switch label={EQ.withWeightsSwitch} hint={kind === 'none' ? EQ.withWeightsOff : undefined} checked={kind !== 'none'} onchange={(on) => (kind = on ? 'fixed' : 'none')} />
     {#if kind !== 'none'}

@@ -1,6 +1,7 @@
 // Standard-Equipment und Änderungen an einem Ort (E-154, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
 // allen Einstellungen; das Standard-Equipment ist nur die Vorlage, aus der man auswählt.
 import { EQUIPMENT, type Equipment } from '../library/exercise';
+import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import {
   type Builtin,
   type Gear,
@@ -25,9 +26,26 @@ export function builtinGear(b: Builtin): Gear {
 }
 
 /** Eigenes Equipment eines Ortes; ohne Gewichtsart nur vorhanden. */
-export function ownGear(gearId: string, gearName: string, icon: Icon, fitsTo: readonly Equipment[], kind: LoadKind): Gear {
+export function ownGear(
+  gearId: string,
+  gearName: string,
+  icon: Icon,
+  fitsTo: readonly Equipment[],
+  kind: LoadKind,
+  asExtra: readonly ExtraType[] = [],
+): Gear {
   const g = newGear(gearId, 'custom', gearName, icon);
-  return withFits({ ...g, load: loadFor(kind, 'custom') }, fitsTo);
+  const base = withFits({ ...g, load: loadFor(kind, 'custom') }, fitsTo);
+  const set = EXTRA_TYPES.filter((t) => asExtra.includes(t));
+  return set.length ? { ...base, asExtra: set } : base;
+}
+
+/** „Als Zusatz“ (E-161) an- oder abwählen, in der Reihenfolge von EXTRA_TYPES; leer fällt weg. */
+export function withExtra<T extends Pick<Gear, 'asExtra'>>(g: T, t: ExtraType): T {
+  const now = g.asExtra ?? [];
+  const next = EXTRA_TYPES.filter((x) => (x === t ? !now.includes(t) : now.includes(x)));
+  const { asExtra: _, ...rest } = g;
+  return (next.length ? { ...rest, asExtra: next } : rest) as T;
 }
 
 const isEquipment = (t: GearType): t is Equipment => (EQUIPMENT as readonly GearType[]).includes(t);

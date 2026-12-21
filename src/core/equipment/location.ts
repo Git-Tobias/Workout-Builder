@@ -1,6 +1,7 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
 import * as z from 'zod/mini';
 import { EQUIPMENT, type Equipment } from '../library/exercise';
+import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
 export const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack', 'band'] as const;
@@ -84,6 +85,8 @@ export const GearSchema = z.object({
   type: z.enum(GEAR_TYPES),
   /** Weitere Arten, die es erfüllt (E-152), z. B. Rig → Klimmzugstange und Ringe. */
   also: z.optional(z.array(z.enum(EQUIPMENT)).check(z.maxLength(EQUIPMENT.length))),
+  /** Dient zusätzlich als dieser Zusatz (E-161), z. B. Sandbag als Backpack; bleibt Equipment seiner Arten. */
+  asExtra: z.optional(z.array(z.enum(EXTRA_TYPES)).check(z.maxLength(EXTRA_TYPES.length))),
   /** Standard-Equipment (E-154): ohne eigenen Namen heißt es wie eingebaut (i18n). */
   builtin: z.optional(z.enum(BUILTIN)),
   icon: z.enum(ICONS),

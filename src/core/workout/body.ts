@@ -31,8 +31,8 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   if (diff === 0 || !allowed.some((t) => extraKind(t) === kind)) return { kind: 'bodyweight', total };
   const g = loc ? extraGear(loc, kind, via, allowed) : undefined;
   const target = Math.abs(diff);
-  const r = loc && g ? roundExtra(loc, kind, g.type as ExtraType, target, allowed) : undefined;
-  const keep = g ? (g.type as ExtraType) : via && extraKind(via) === kind ? via : undefined;
+  const r = loc && g ? roundExtra(loc, kind, g.type, target, allowed) : undefined;
+  const keep = g ? g.type : via && extraKind(via) === kind ? via : undefined;
   return { kind, kg: r && r > 0 ? r : target, ...(keep ? { via: keep } : {}), total };
 }
 

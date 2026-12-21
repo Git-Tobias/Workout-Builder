@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { builtinGear, newPlace, withGear, withSet } from '../../src/core/equipment/catalog';
-import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, roundExtra } from '../../src/core/equipment/extra';
-import type { Gear, Location } from '../../src/core/equipment/location';
+import { builtinGear, newPlace, ownGear, withExtra, withGear, withSet } from '../../src/core/equipment/catalog';
+import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, extraTypesOf, roundExtra } from '../../src/core/equipment/extra';
+import { type Gear, GearSchema, type Location } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
@@ -99,6 +99,41 @@ describe('Zusatz am Ort (E-156)', () => {
     expect(StoredWorkoutSchema.safeParse(at).success).toBe(true);
     // Ohne Ort bleibt der Wert und die Beschriftung ohne Zusatz.
     expect(atPlace(w, new Map([['pull-up', pullUp]]), undefined, label).modules[0]?.entries[0]?.load?.kg).toBe(13);
+  });
+});
+
+describe('Equipment als Zusatz (E-161)', () => {
+  const sandbag: Gear = { ...builtinGear('sandbag'), asExtra: ['backpack'], load: { kind: 'fixed', items: kgs(10, 20) } };
+  const carrier: Gear = { ...ownGear('pc', 'Plate Carrier', 'generic', [], 'stack'), asExtra: ['vest'] };
+
+  it('eigenes Equipment wird Zusatz seiner Art, das eigentliche geht vor', () => {
+    const p = withGear(newPlace('l', 'Garage'), carrier);
+    expect(extrasAt(p).map((s) => [s.type, s.gear.id])).toEqual([['vest', 'pc']]);
+    expect(extrasAt(withGear(place(), carrier)).find((s) => s.type === 'vest')?.gear.type).toBe('vest');
+  });
+
+  it('Sandbag bleibt Equipment und dient als Backpack: Lasten aus seinen Gewichten', () => {
+    const p = withGear(newPlace('l', 'Garage'), sandbag);
+    expect(extraGear(p, 'added', undefined, ['vest', 'backpack'])?.gear.id).toBe(sandbag.id);
+    expect(extraLoads(p, 'added', 'backpack', ['backpack'])).toEqual([10, 20]);
+    expect(extraGear(p, 'added', undefined, ['dipBelt'])).toBeUndefined();
+  });
+
+  it('ohne Gewichte kein Zusatz; Arten eigene zuerst, ohne Doppel; Schema', () => {
+    const bare: Gear = { ...ownGear('x', 'Box', 'generic', [], 'none'), asExtra: ['vest'] };
+    expect(extrasAt(withGear(newPlace('l', 'Garage'), bare))).toEqual([]);
+    expect(extraTypesOf({ type: 'vest', asExtra: ['vest', 'backpack'] })).toEqual(['vest', 'backpack']);
+    expect(extraTypesOf({ type: 'sandbag' })).toEqual([]);
+    expect(GearSchema.safeParse(sandbag).success).toBe(true);
+    expect(GearSchema.safeParse({ ...sandbag, asExtra: ['plates'] }).success).toBe(false);
+  });
+
+  it('Als Zusatz an- und abwählen, feste Reihenfolge, leer fällt weg; beim Anlegen gleich mit', () => {
+    const g = withExtra(withExtra(builtinGear('sandbag'), 'backpack'), 'vest');
+    expect(g.asExtra).toEqual(['vest', 'backpack']);
+    expect('asExtra' in withExtra(withExtra(g, 'vest'), 'backpack')).toBe(false);
+    expect(ownGear('o', 'Plate Carrier', 'generic', [], 'stack', ['band', 'vest']).asExtra).toEqual(['vest', 'band']);
+    expect('asExtra' in ownGear('o', 'Box', 'generic', [], 'none')).toBe(false);
   });
 });
 
