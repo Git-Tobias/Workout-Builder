@@ -1,7 +1,7 @@
 <script lang="ts">
 import { EXTRA_TYPES, type ExtraType } from '../core/equipment/extra';
 import { EQUIPMENT, type Equipment } from '../core/library/exercise';
-import { EQ, EQUIPMENT_LABEL, GEAR_LABEL } from '../i18n/de';
+import { EQ, EQUIPMENT_LABEL, EXTRA_LABEL } from '../i18n/de';
 
 // „Nutzbar als“ als Mehrfachauswahl (E-152): Anlegen-Blatt und Equipment-Seite. Gewählt = Fläche + Haken.
 // Darunter „Als Zusatz“ (E-161): dient bei Körpergewichtsübungen zusätzlich als dieser Zusatz.
@@ -31,7 +31,7 @@ let { selected, locked, ontoggle, extras, onextra }: Props = $props();
   {#each EXTRA_TYPES as t (t)}
     {@const on = extras.includes(t)}
     <button class="chip" aria-pressed={on} onclick={() => onextra(t)}>
-      {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{GEAR_LABEL[t]}
+      {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{EXTRA_LABEL[t]}
     </button>
   {/each}
 </div>

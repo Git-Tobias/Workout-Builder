@@ -1,6 +1,6 @@
-// Zusatz bei Körpergewichtsübungen (E-156): Gewicht am Körper (Dip Belt, Weste, Rucksack) oder Hilfe durch Bänder.
-// Gewählt wird er im Eintrag des Editors, nicht am Equipment; der Ort liefert nur, was es dort gibt.
-import { EXTRA_TYPES, type ExtraType } from '../timer/model';
+// Zusatz bei Körpergewichtsübungen (E-156, E-163): Gewicht dazu (Dip Belt, Weste, Rucksack, Carry) oder Hilfe (Band).
+// Immer optional; gewählt im Eintrag des Editors, nicht am Equipment; der Ort liefert nur, was es dort gibt.
+import { EXTRA_TYPES, type ExtraType, type Load } from '../timer/model';
 import { loadsOf, roundTo } from './loads';
 import type { Band, Gear, Location } from './location';
 
@@ -19,6 +19,9 @@ export interface ExtraSlot {
   readonly gear: Gear;
 }
 
+/** Was ein Eintrag gewählt hat: die Art und, wenn es mehrere gibt, das Equipment (E-163). */
+export type ExtraPick = Pick<Load, 'via' | 'gearId'> | undefined;
+
 /** Zusatz-Arten eines Equipments: seine eigene (Weste …) und die unter „Als Zusatz“ (E-161). */
 export const extraTypesOf = (g: Pick<Gear, 'type' | 'asExtra'>): ExtraType[] => [
   ...(isExtra(g.type) ? [g.type] : []),
@@ -26,29 +29,36 @@ export const extraTypesOf = (g: Pick<Gear, 'type' | 'asExtra'>): ExtraType[] => 
 ];
 
 /**
- * Zusatz am Ort, je Art ein Equipment mit Gewichten in der Reihenfolge von EXTRA_TYPES, nur passende Arten: zuerst das
- * eigentliche (Weight Vest für Weste), sonst das erste mit dieser Art „Als Zusatz“ (E-161).
+ * Alle Equipments einer Zusatz-Art am Ort mit möglichen Gewichten, das eigentliche zuerst, sonst in der Reihenfolge des
+ * Ortes (E-163). Ohne mögliche Gewichte zählt Equipment wie fehlendes (B-071, B-072).
  */
+export function extraGearsAt(loc: Location, t: ExtraType): Gear[] {
+  const list = loc.gear.filter((g) => (g.type === t || !!g.asExtra?.includes(t)) && loadsOf(g, loc).length > 0);
+  return [...list.filter((g) => g.type === t), ...list.filter((g) => g.type !== t)];
+}
+
+/** Zusatz-Arten am Ort, je Art das erste Equipment, in der Reihenfolge von EXTRA_TYPES; nur passende Arten. */
 export function extrasAt(loc: Location, allowed: Allowed = EXTRA_TYPES): ExtraSlot[] {
-  const usable = loc.gear.filter((g) => g.load.kind !== 'none');
   return EXTRA_TYPES.filter((t) => allowed.includes(t)).flatMap((t) => {
-    const gear = usable.find((g) => g.type === t) ?? usable.find((g) => g.asExtra?.includes(t));
+    const [gear] = extraGearsAt(loc, t);
     return gear ? [{ type: t, gear }] : [];
   });
 }
 
 /**
- * Zusatz am Ort: der gewählte (`via`, auch wenn er inzwischen nicht mehr passt, damit ein gespeicherter Eintrag stimmt),
- * sonst der erste passende dieser Wirkung.
+ * Zusatz am Ort: die gewählte Art (`via`, auch wenn sie inzwischen nicht mehr passt, damit ein gespeicherter Eintrag
+ * stimmt), sonst die erste passende dieser Wirkung; darin das gewählte Equipment (`gearId`), sonst das erste der Art.
  */
-export function extraGear(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): ExtraSlot | undefined {
+export function extraGear(loc: Location, kind: ExtraKind, pick?: ExtraPick, allowed: Allowed = EXTRA_TYPES): ExtraSlot | undefined {
   const list = extrasAt(loc).filter((s) => extraKind(s.type) === kind);
-  return list.find((s) => s.type === via) ?? list.find((s) => allowed.includes(s.type));
+  const slot = list.find((s) => s.type === pick?.via) ?? list.find((s) => allowed.includes(s.type));
+  const chosen = slot && pick?.gearId ? extraGearsAt(loc, slot.type).find((g) => g.id === pick.gearId) : undefined;
+  return chosen && slot ? { type: slot.type, gear: chosen } : slot;
 }
 
 /** Mögliche Zusatzlasten am Ort, aufsteigend; leer, wenn es dort nichts Passendes gibt. */
-export function extraLoads(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): number[] {
-  const g = extraGear(loc, kind, via, allowed)?.gear;
+export function extraLoads(loc: Location, kind: ExtraKind, pick?: ExtraPick, allowed: Allowed = EXTRA_TYPES): number[] {
+  const g = extraGear(loc, kind, pick, allowed)?.gear;
   return g ? loadsOf(g, loc) : [];
 }
 
@@ -56,11 +66,11 @@ export function extraLoads(loc: Location, kind: ExtraKind, via?: ExtraType, allo
 export function roundExtra(
   loc: Location,
   kind: ExtraKind,
-  via: ExtraType | undefined,
+  pick: ExtraPick,
   kg: number,
   allowed: Allowed = EXTRA_TYPES,
 ): number | undefined {
-  const g = extraGear(loc, kind, via, allowed)?.gear;
+  const g = extraGear(loc, kind, pick, allowed)?.gear;
   return g ? roundTo(kg, loadsOf(g, loc), g.rounding) : undefined;
 }
 
@@ -69,20 +79,22 @@ const START_KG = 10;
 
 /**
  * Last für einen gewählten Zusatz-Chip: am Ort über dieses Equipment gerundet (bisheriger Wert) bzw. seine leichteste
- * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert, ohne `via`. `kgNow` ist das Ziel; weicht die
- * gerundete Last ab, bleibt es als `want` (E-162).
+ * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert. `gearId` = gewähltes Equipment der Art (E-163).
+ * `kgNow` ist das Ziel; weicht die gerundete Last ab, bleibt es als `want` (E-162).
  */
 export function extraLoad(
   loc: Location | undefined,
   t: ExtraType,
   kgNow: number | undefined,
-): { kind: ExtraKind; kg: number; via?: ExtraType; want?: number } {
+  gearId?: string,
+): { kind: ExtraKind; kg: number; via: ExtraType; gearId?: string; want?: number } {
   const kind = extraKind(t);
-  if (!loc) return { kind, kg: kgNow ?? START_KG };
-  const kg = kgNow === undefined ? extraLoads(loc, kind, t)[0] : roundExtra(loc, kind, t, kgNow);
+  if (!loc) return { kind, kg: kgNow ?? START_KG, via: t };
+  const pick = { via: t, ...(gearId ? { gearId } : {}) };
+  const kg = kgNow === undefined ? extraLoads(loc, kind, pick)[0] : roundExtra(loc, kind, pick, kgNow);
   const used = kg ?? kgNow ?? START_KG;
   const keep = kgNow !== undefined && Math.abs(used - kgNow) > 1e-6;
-  return { kind, kg: used, via: t, ...(keep ? { want: kgNow } : {}) };
+  return { kind, kg: used, ...pick, ...(keep ? { want: kgNow } : {}) };
 }
 
 const U = 100;

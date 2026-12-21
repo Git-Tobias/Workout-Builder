@@ -24,6 +24,7 @@ const LoadSchema = z.object({
   kind: z.exactOptional(z.enum(['external', 'added', 'assist', 'bodyweight'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
   via: z.exactOptional(z.enum(EXTRA_TYPES)),
+  gearId: z.exactOptional(z.string().check(z.minLength(1), z.maxLength(80))),
   total: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
   want: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
 });

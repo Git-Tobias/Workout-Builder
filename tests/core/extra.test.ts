@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { builtinGear, mapGear, newPlace, ownGear, withExtra, withGear, withSet } from '../../src/core/equipment/catalog';
-import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, extraTypesOf, roundExtra } from '../../src/core/equipment/extra';
+import {
+  bandsFor,
+  extraGear,
+  extraGearsAt,
+  extraLoad,
+  extraLoads,
+  extrasAt,
+  extraTypesOf,
+  roundExtra,
+} from '../../src/core/equipment/extra';
 import { type Gear, GearSchema, type Location } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { withTotal, withTotals } from '../../src/core/workout/body';
+import { loadFromTotal, withTotal, withTotals } from '../../src/core/workout/body';
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
+import { workoutToText } from '../../src/core/workout/text';
 
 // Zusatz bei Körpergewichtsübungen (E-156): Dip Belt, Weste, Rucksack geben Gewicht dazu, Bänder helfen.
 const kgs = (...xs: number[]) => xs.map((kg) => ({ kg, count: 2 }));
@@ -38,10 +48,10 @@ describe('Zusatz am Ort (E-156)', () => {
   it('nur Zusatz-Equipment mit Gewichten, in fester Reihenfolge; Wirkung nach Art', () => {
     expect(extrasAt(place()).map((g) => g.type)).toEqual(['dipBelt', 'vest', 'band']);
     expect(extraGear(place(), 'added')?.type).toBe('dipBelt');
-    expect(extraGear(place(), 'added', 'vest')?.type).toBe('vest');
+    expect(extraGear(place(), 'added', { via: 'vest' })?.type).toBe('vest');
     expect(extraGear(place(), 'assist')?.type).toBe('band');
     // Ein gewähltes Equipment, das es am Ort nicht gibt: das erste passende.
-    expect(extraGear(place(), 'added', 'backpack')?.type).toBe('dipBelt');
+    expect(extraGear(place(), 'added', { via: 'backpack' })?.type).toBe('dipBelt');
     expect(extraGear(newPlace('x', 'Leer'), 'added')).toBeUndefined();
   });
 
@@ -104,7 +114,11 @@ describe('Zusatz am Ort (E-156)', () => {
 
 describe('Equipment als Zusatz (E-161)', () => {
   const sandbag: Gear = { ...builtinGear('sandbag'), asExtra: ['backpack'], load: { kind: 'fixed', items: kgs(10, 20) } };
-  const carrier: Gear = { ...ownGear('pc', 'Plate Carrier', 'generic', [], 'stack'), asExtra: ['vest'] };
+  const carrier: Gear = {
+    ...ownGear('pc', 'Plate Carrier', 'generic', [], 'stack'),
+    asExtra: ['vest'],
+    load: { kind: 'stack', base: 2, own: [{ kg: 5, count: 2 }] },
+  };
 
   it('eigenes Equipment wird Zusatz seiner Art, das eigentliche geht vor', () => {
     const p = withGear(newPlace('l', 'Garage'), carrier);
@@ -115,7 +129,7 @@ describe('Equipment als Zusatz (E-161)', () => {
   it('Sandbag bleibt Equipment und dient als Backpack: Lasten aus seinen Gewichten', () => {
     const p = withGear(newPlace('l', 'Garage'), sandbag);
     expect(extraGear(p, 'added', undefined, ['vest', 'backpack'])?.gear.id).toBe(sandbag.id);
-    expect(extraLoads(p, 'added', 'backpack', ['backpack'])).toEqual([10, 20]);
+    expect(extraLoads(p, 'added', { via: 'backpack' }, ['backpack'])).toEqual([10, 20]);
     expect(extraGear(p, 'added', undefined, ['dipBelt'])).toBeUndefined();
   });
 
@@ -145,13 +159,114 @@ describe('Equipment als Zusatz (E-161)', () => {
   });
 });
 
+describe('Zusatz je Art mit Equipment-Wahl, Carry, ohne Zusatz nur BW (E-163)', () => {
+  const belt2: Gear = { ...ownGear('belt2', 'Heavy Belt', 'generic', [], 'stack'), asExtra: ['dipBelt'] };
+  const sandbag: Gear = { ...builtinGear('sandbag'), asExtra: ['carry'], load: { kind: 'fixed', items: kgs(10, 20) } };
+
+  it('mehrere Equipments einer Art: das eigentliche zuerst, gewähltes über gearId', () => {
+    const p = withGear(place(), belt2);
+    expect(extraGearsAt(p, 'dipBelt').map((g) => g.id)).toEqual([builtinGear('dipBelt').id, 'belt2']);
+    expect(extrasAt(p).map((s) => s.type)).toEqual(['dipBelt', 'vest', 'band']);
+    expect(extraGear(p, 'added', { via: 'dipBelt' })?.gear.id).toBe(builtinGear('dipBelt').id);
+    expect(extraGear(p, 'added', { via: 'dipBelt', gearId: 'belt2' })?.gear.id).toBe('belt2');
+    // Gewähltes Equipment fehlt am Ort: das erste der Art.
+    expect(extraGear(place(), 'added', { via: 'dipBelt', gearId: 'belt2' })?.gear.id).toBe(builtinGear('dipBelt').id);
+    expect(extraLoad(p, 'dipBelt', undefined, 'belt2')).toMatchObject({ via: 'dipBelt', gearId: 'belt2' });
+  });
+
+  it('Carry: getragene Last als Zusatz, Gewicht dazu', () => {
+    const p = withGear(newPlace('l', 'Garage'), sandbag);
+    expect(extrasAt(p, ['vest', 'carry']).map((s) => s.type)).toEqual(['carry']);
+    expect(extraLoad(p, 'carry', 15)).toEqual({ kind: 'added', kg: 10, via: 'carry', want: 15 });
+  });
+
+  it('kein passender Zusatz am Ort: nur BW, das Ziel bleibt; ohne Ort wieder das Ziel', () => {
+    const pullUp: Exercise = {
+      id: 'pull-up',
+      name: 'Pull-up',
+      secondary: [],
+      tempi: ['reps'],
+      equipment: 'pullupBar',
+      equipmentCount: 1,
+      extras: ['dipBelt', 'vest', 'band'],
+      bwTotals: { heavy: 93 },
+      unilateral: false,
+      tempo: { reps: 3 },
+      mine: false,
+      source: 'standard',
+      v: 1,
+    };
+    const e = {
+      ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined),
+      load: { kind: 'added' as const, kg: 13, via: 'vest' as const },
+    };
+    const w = { ...newWorkout('w', 'T', 1), modules: [{ ...newModule('m'), entries: [e] }] };
+    const lib = new Map([[pullUp.id, pullUp]]);
+    const empty = newPlace('x', 'Leer');
+    const at = atPlace(w, lib, empty, () => undefined);
+    expect(at.modules[0]?.entries[0]?.load).toEqual({ kind: 'added', via: 'vest', want: 13 });
+    expect(atPlace(at, lib, undefined, () => undefined).modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 13, via: 'vest' });
+    // Mit Gesamtlast genauso.
+    expect(entryLoad(pullUp, 'Heavy', empty, 80)).toEqual({ range: 'Heavy', kind: 'added', want: 13, total: 93 });
+  });
+});
+
+describe('Codex-Befunde PR 118', () => {
+  const pullUp: Exercise = {
+    id: 'pull-up',
+    name: 'Pull-up',
+    secondary: [],
+    tempi: ['reps'],
+    equipment: 'pullupBar',
+    equipmentCount: 1,
+    extras: ['dipBelt', 'vest', 'band'],
+    unilateral: false,
+    tempo: { reps: 3 },
+    mine: false,
+    source: 'standard',
+    v: 1,
+  };
+  const belt2: Gear = { ...ownGear('belt2', 'Heavy Belt', 'generic', [], 'stack'), asExtra: ['dipBelt'] };
+
+  it('B-069: gewähltes Equipment bleibt beim Ortswechsel, auch wenn der Ort es nicht hat', () => {
+    const pick = { via: 'dipBelt' as const, gearId: 'belt2' };
+    const other = loadFromTotal(pullUp, 95, 80, place(), pick);
+    expect(other).toMatchObject({ via: 'dipBelt', gearId: 'belt2' });
+    expect(extraGear(withGear(place(), belt2), 'added', other)?.gear.id).toBe('belt2');
+    expect(loadFromTotal(pullUp, 95, 80, newPlace('x', 'Leer'), pick)).toMatchObject({ gearId: 'belt2' });
+    expect(loadFromTotal(pullUp, 95, 80, undefined, pick)).toMatchObject({ gearId: 'belt2' });
+  });
+
+  it('B-070: Zusatz ohne passendes Equipment bleibt im Text mit seinem Ziel', () => {
+    const e = {
+      ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined),
+      load: { kind: 'added' as const, via: 'vest' as const, want: 13 },
+    };
+    const w = { ...newWorkout('w', 'T', 1), modules: [{ ...newModule('m'), entries: [e] }] };
+    expect(workoutToText(w)).toContain('Pull-up w/ +13kg Weight Vest');
+  });
+
+  it('B-071: Equipment ohne mögliche Gewichte zählt als fehlend, nur BW mit Ziel', () => {
+    const noBands = withGear(newPlace('b', 'Park'), { ...builtinGear('band'), load: { kind: 'bands', items: [] } });
+    expect(loadFromTotal(pullUp, 60, 80, noBands)).toEqual({ kind: 'assist', want: 20, total: 60 });
+  });
+
+  it('B-072: Equipment ohne mögliche Gewichte ist nicht wählbar, auch nicht als zweites der Art', () => {
+    const emptyBand: Gear = { ...ownGear('band2', 'Loop', 'generic', [], 'bands'), asExtra: ['band'] };
+    const p = withGear(place(), emptyBand);
+    expect(extraGearsAt(p, 'band').map((g) => g.id)).toEqual([builtinGear('band').id]);
+    expect(extraLoad(p, 'band', 20, 'band2')).toMatchObject({ gearId: 'band2' });
+    expect(extraGear(p, 'assist', { via: 'band', gearId: 'band2' })?.gear.id).toBe(builtinGear('band').id);
+  });
+});
+
 describe('Codex-Befunde PR 111', () => {
   it('B-055: Wechsel des Zusatz-Equipments rundet die Last auf das neue Equipment', () => {
     // Weste: 5 kg leer plus 4 × 2,5 kg; 16 kg vom Dip Belt gibt es dort nicht.
     expect(extraLoad(place(), 'vest', 16)).toEqual({ kind: 'added', kg: 15, via: 'vest', want: 16 });
     expect(extraLoad(place(), 'dipBelt', undefined)).toEqual({ kind: 'added', kg: 1, via: 'dipBelt' });
-    expect(extraLoad(undefined, 'band', undefined)).toEqual({ kind: 'assist', kg: 10 });
-    expect(extraLoad(undefined, 'vest', 12.5)).toEqual({ kind: 'added', kg: 12.5 });
+    expect(extraLoad(undefined, 'band', undefined)).toEqual({ kind: 'assist', kg: 10, via: 'band' });
+    expect(extraLoad(undefined, 'vest', 12.5)).toEqual({ kind: 'added', kg: 12.5, via: 'vest' });
   });
   it('B-056: jede angebotene Bandlast hat ihre Bänder, auch mit mehr als vier gleichen', () => {
     const many: Gear = { ...builtinGear('band'), load: { kind: 'bands', items: [{ kg: 5, count: 6, color: 'green' }] } };
@@ -184,7 +299,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     expect(extraGear(place(), 'added', undefined, run.extras)?.type).toBe('vest');
     expect(extraGear(place(), 'assist', undefined, run.extras)).toBeUndefined();
     // Ein gespeichertes Equipment zählt weiter, damit alte Einträge stimmen.
-    expect(extraGear(place(), 'added', 'dipBelt', run.extras)?.type).toBe('dipBelt');
+    expect(extraGear(place(), 'added', { via: 'dipBelt' }, run.extras)?.type).toBe('dipBelt');
   });
 
   it('Bereich → Gesamtlast → BW ± Zusatz mit dem Körpergewicht, am Ort gerundet (E-158)', () => {
@@ -300,7 +415,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   it('Startübungen bringen Vorschläge mit; BW-Arbeitsgewichte sind persönlich', () => {
     const byId = new Map(START_EXERCISES.map((e) => [e.id, e]));
     expect(byId.get('pull-up')?.extras).toEqual(['dipBelt', 'vest', 'band']);
-    expect(byId.get('run')?.extras).toEqual(['vest', 'backpack']);
+    expect(byId.get('run')?.extras).toEqual(['vest', 'backpack', 'carry']);
     expect(byId.get('push-up')).toMatchObject({ extras: ['vest'], bodyPct: 65 });
     const std = byId.get('pull-up') as Exercise;
     expect(isChanged({ ...std, bwTotals: { heavy: 100 } }, std)).toBe(false);

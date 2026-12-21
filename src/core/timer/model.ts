@@ -32,7 +32,7 @@ export interface Target {
 }
 
 /** Equipment, das bei Körpergewichtsübungen Zusatz gibt (E-156): Gewicht am Körper oder Bänder als Hilfe. */
-export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'band'] as const;
+export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'carry', 'band'] as const;
 export type ExtraType = (typeof EXTRA_TYPES)[number];
 
 export interface Load {
@@ -47,6 +47,8 @@ export interface Load {
   readonly total?: number;
   /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */
   readonly via?: ExtraType;
+  /** Gewähltes Equipment dieser Art am Ort, wenn es dort mehrere gibt (E-163); fehlt es am Ort, gilt das erste der Art. */
+  readonly gearId?: string;
   /** Ziel-Gewicht (eingegeben oder ausgewählt), wenn `kg` am Ort gerundet davon abweicht (E-162); gerundet wird immer von hier. */
   readonly want?: number;
 }

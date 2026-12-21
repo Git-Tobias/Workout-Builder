@@ -8,7 +8,7 @@ import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
 import type { Load } from '../core/timer/model';
 import { bodyKg, totalOf } from '../core/workout/body';
-import { BWT, EX, GEAR_LABEL, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
+import { BWT, EX, EXTRA_LABEL, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import InputSheet from './ui/InputSheet.svelte';
@@ -198,7 +198,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
       <p class="hint">{BWT.hint}</p>
       <div class="chips" role="group" aria-label={BWT.title}>
         {#each EXTRA_TYPES as t (t)}
-          <button class="chip" aria-pressed={extras.includes(t)} onclick={() => toggle(t)}>{GEAR_LABEL[t]}</button>
+          <button class="chip" aria-pressed={extras.includes(t)} onclick={() => toggle(t)}>{EXTRA_LABEL[t]}</button>
         {/each}
       </div>
       {#if extras.length}

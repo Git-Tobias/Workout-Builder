@@ -63,7 +63,9 @@ const SECONDS: readonly TempoKind[] = [];
 // Vorschläge für „Zusatz“ (E-157): Ziehen und Dips mit Gürtel, Weste oder Band; Laufen mit Weste oder Rucksack; sonst Weste.
 const HANG: readonly ExtraType[] = ['dipBelt', 'vest', 'band'];
 const VEST: readonly ExtraType[] = ['vest'];
-const RUN: readonly ExtraType[] = ['vest', 'backpack'];
+const RUN: readonly ExtraType[] = ['vest', 'backpack', 'carry'];
+/** Ausfallschritte und Step-ups: Weste oder getragene Last (E-163). */
+const LEG: readonly ExtraType[] = ['vest', 'carry'];
 const DIST: readonly TempoKind[] = ['meters'];
 const PACE: readonly TempoKind[] = ['pace'];
 const ERG500: readonly TempoKind[] = ['calories', 'split500'];
@@ -82,12 +84,12 @@ const SPECS: readonly Spec[] = [
   { name: 'Wall Ball', primary: 'squat', sec: { pushV: 0.5 }, eq: 'wallBall', tempo: 3, aliases: ['Wall Ball Shot'] },
   { name: 'Wall Sit', primary: 'squat', tempi: SECONDS, mine: true },
   // Lunge
-  { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
-  { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: VEST },
+  { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: LEG },
+  { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: LEG },
   { name: 'KB Front Rack Lunge', primary: 'lunge', eq: 'kettlebell', sides: 'alternating', tempo: 3 },
   { name: 'DB Walking Lunge', primary: 'lunge', eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 3.5 },
   { name: 'Bulgarian Split Squat', primary: 'lunge', sides: 'sequential', tempo: 3 },
-  { name: 'Step-up', primary: 'lunge', eq: 'box', sides: 'alternating', tempo: 3.5, aliases: ['Box Step-up'], extras: VEST },
+  { name: 'Step-up', primary: 'lunge', eq: 'box', sides: 'alternating', tempo: 3.5, aliases: ['Box Step-up'], extras: LEG },
   { name: 'Pistol', primary: 'lunge', sides: 'alternating', tempo: 2, aliases: ['Pistol Squat'], extras: VEST },
   { name: 'Jumping Lunge', primary: 'jump', sec: { lunge: 0.5 }, sides: 'alternating', tempo: 4 },
   // Hinge

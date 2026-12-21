@@ -129,10 +129,16 @@ export function roundingAt(ex: Exercise, loc: Location | undefined, load: Load |
   const used = load?.kg;
   if (!loc || target === undefined || used === undefined) return undefined;
   const extra = extraOf(load);
-  const gear = extra ? extraGear(loc, extra, load?.via, ex.extras ?? [])?.gear : gearFor(loc, ex);
+  const gear = extra ? extraGear(loc, extra, load, ex.extras ?? [])?.gear : gearFor(loc, ex);
   if (!gear) return undefined;
   const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, load?.count ?? ex.equipmentCount);
   return { gear, target, used, ...around(loads, target) };
+}
+
+/** Zusatz fehlt am Ort (E-163): nur BW, das Ziel bleibt als `want`. */
+export function bodyOnly(load: Load, target: number): Load {
+  const { kg: _, ...rest } = load;
+  return { ...rest, want: target };
 }
 
 /** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
@@ -163,7 +169,7 @@ export function atPlace<W extends Workout>(
       const total = e.load?.total;
       if (!hasWeights(ex) && total !== undefined && bw !== undefined) {
         const range = e.load?.range;
-        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load?.via) };
+        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load) };
         const name = label(ex, loc, load);
         return { ...rest, ...(name ? { equipment: name } : {}), load };
       }
@@ -173,10 +179,12 @@ export function atPlace<W extends Workout>(
       const r =
         loc && kg !== undefined
           ? extra
-            ? roundExtra(loc, extra, e.load?.via, kg, ex.extras ?? [])
+            ? roundExtra(loc, extra, e.load, kg, ex.extras ?? [])
             : roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg)
           : undefined;
-      const load = e.load && kg !== undefined ? withTarget(e.load, kg, r) : e.load;
+      // Zusatz ist optional: fehlt er am Ort, gilt nur BW und das Ziel bleibt (E-163).
+      const load =
+        e.load && kg !== undefined ? (loc && extra && r === undefined ? bodyOnly(e.load, kg) : withTarget(e.load, kg, r)) : e.load;
       const name = label(ex, loc, load);
       return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
     }),

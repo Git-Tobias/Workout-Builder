@@ -1,6 +1,6 @@
 // Körpergewichtsübungen (E-157, E-158): Gesamtlast = Körpergewicht × Körperanteil ± Zusatz. Gespeichert wird die
 // Gesamtlast; der Zusatz folgt dem aktuellen Körpergewicht und wird am Ort über passendes Zusatz-Equipment gerundet.
-import { type ExtraType, extraGear, extraKind, roundExtra } from '../equipment/extra';
+import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
 import { type Exercise, hasWeights } from '../library/exercise';
 import type { Load, Workout } from '../timer/model';
@@ -25,20 +25,27 @@ export function totalOf(ex: Exercise, extra: number, bw: number | undefined): nu
 
 /**
  * Last aus der Gesamtlast (E-158): Zusatz = Gesamtlast − Körpergewicht × Anteil, als Gewicht dazu oder Hilfe, am Ort
- * über passendes Zusatz-Equipment gerundet (`via` zuerst). Ohne passenden Zusatz dieser Wirkung nur BW (B-059).
+ * über passendes Zusatz-Equipment gerundet (gewählte Art und Equipment zuerst). Passt kein Zusatz dieser Wirkung zur
+ * Übung, nur BW (B-059); gibt es am Ort keinen, nur BW mit dem Ziel als `want` (E-163).
  */
-export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Location | undefined, via?: ExtraType): Load {
+export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Location | undefined, pick?: ExtraPick): Load {
   const diff = round1(total - bodyKg(ex, bw));
   const kind = diff > 0 ? 'added' : 'assist';
   const allowed = ex.extras ?? [];
   if (diff === 0 || !allowed.some((t) => extraKind(t) === kind)) return { kind: 'bodyweight', total };
-  const g = loc ? extraGear(loc, kind, via, allowed) : undefined;
   const target = Math.abs(diff);
-  const r = loc && g ? roundExtra(loc, kind, g.type, target, allowed) : undefined;
-  const keep = g ? g.type : via && extraKind(via) === kind ? via : undefined;
-  const used = r && r > 0 ? r : target;
+  // Die Wahl bleibt gespeichert, auch wenn der Ort sie nicht hat; gerundet wird mit dem Rückfall (B-069).
+  const choice: ExtraPick =
+    pick?.via && extraKind(pick.via) === kind ? { via: pick.via, ...(pick.gearId ? { gearId: pick.gearId } : {}) } : {};
+  if (!loc) return { kind, kg: target, ...choice, total };
+  const s = extraGear(loc, kind, pick, allowed);
+  const r = s && roundExtra(loc, kind, { via: s.type, gearId: s.gear.id }, target, allowed);
+  // Kein Zusatz am Ort oder keine möglichen Gewichte: nur BW, das Ziel bleibt (E-163, B-071).
+  if (!s || r === undefined) return { kind, want: target, ...choice, total };
+  const used = r > 0 ? r : target;
+  const gearId = choice?.via === s.type && choice.gearId ? { gearId: choice.gearId } : {};
   // Das Ziel bleibt, wenn der Zusatz am Ort gerundet ist (E-162).
-  return { kind, kg: used, ...(keep ? { via: keep } : {}), ...(used !== target ? { want: target } : {}), total };
+  return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
 }
 
 /** Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. */
