@@ -11,10 +11,10 @@ import {
   atPlace,
   canShareCap,
   entryFrom,
+  gapsOf,
   insertEntry,
   mapEntry,
   mapModule,
-  missingAt,
   move,
   moveEntry,
   newModule,
@@ -32,8 +32,8 @@ import {
   FAMILY_LABEL,
   FORMAT_KIND_LABEL,
   formatLabel,
+  gapLines,
   kgLabel,
-  kindLabel,
   minutes,
   num,
   PACE,
@@ -91,7 +91,7 @@ $effect(() => {
 
 const byId = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 const place = $derived(equipment.location(doc?.place));
-const lacking = $derived(doc ? missingAt(doc, byId, place) : []);
+const gaps = $derived(doc && place ? gapLines(gapsOf(doc, byId, place), place) : []);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
@@ -461,7 +461,7 @@ function moduleMeta(m: Module, i: number): string {
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
-    {#if lacking.length}<p class="warn" role="note">{ED.missingAt(lacking.map((x) => kindLabel(x)).join(' · '))}</p>{/if}
+    {#each gaps as line (line)}<p class="warn" role="note">{line}</p>{/each}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
         <span class="time">{ED.estimate(total)}</span>

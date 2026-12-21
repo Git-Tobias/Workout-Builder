@@ -1,8 +1,8 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
-import { type Gear, gearFor, type Location, missingKinds } from '../equipment/location';
-import { type Exercise, extrasOf, hasWeights, type Kind, standardMeasureOf } from '../library/exercise';
+import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
+import { type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -195,16 +195,19 @@ export function atPlace<W extends Workout>(
   return out;
 }
 
-/** Geräte, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154, E-165); nur ein Hinweis, Starten bleibt möglich. */
-export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Kind[] {
-  if (!loc) return [];
-  const out = new Set<Kind>();
-  for (const m of w.modules)
-    for (const e of m.entries) {
-      const ex = lib.get(e.exerciseId ?? '');
-      for (const k of ex ? missingKinds(loc, ex) : []) out.add(k);
-    }
-  return [...out];
+/** Keine Gründe: ohne Ort oder alles machbar. */
+export const NO_GAPS: Gaps = { missing: [], rules: [] };
+
+/**
+ * Warum das Workout am Ort nicht geht („Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig“; E-154, E-165,
+ * E-166); nur ein Hinweis, Starten bleibt möglich.
+ */
+export function gapsOf(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Gaps {
+  if (!loc) return NO_GAPS;
+  return gapsAt(
+    w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])),
+    loc,
+  );
 }
 
 /** Neuer Eintrag aus einer Übung der Bibliothek, mit Dosis, Gerät, Seite und Last vorbelegt. */

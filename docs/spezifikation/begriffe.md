@@ -1,0 +1,38 @@
+# Begriffe der Oberfläche
+
+Ein Ding hat in der ganzen App **genau ein Wort**, und jedes Wort meint **genau ein Ding** (E-166, Prüfregel P-21). Das Wort sagt ohne Erklärung, was es ist: Alltagssprache oder etablierter Trainingsbegriff, kein Hilfswort wie „Art“ oder „Typ“. Übungs- und Equipment-Namen bleiben englisch (E-154), alles andere deutsch. Neue Begriffe kommen zuerst hierher, dann in `src/i18n/de.ts`.
+
+Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle und in derselben Reihenfolge, zuerst was etwas ist, dann womit es wiegt, dann was damit möglich ist (E-164).
+
+## Equipment und Orte
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Ort** | wo man trainiert, mit eigenem Equipment (Home Gym, Box) | – |
+| **Equipment** | ein Ding an einem Ort (Kettlebell im Home Gym) und das, was eine Übung braucht (Kettlebell bei KB Swing). **Standard-Equipment** liefert die App, **eigenes Equipment** legt man an | Gerät, Ausstattung, Art, Übungsart |
+| **Weiteres Equipment** | zweites Equipment einer Übung, ohne Gewicht (Plyo Box beim DB Step-up) | – |
+| **Anzahl gleichzeitig** | wie viele Stück eine Übung zugleich braucht (2 bei Double KB) | Anzahl (allein) |
+| **Anzahl Stück** | wie viele Stück es am Ort gibt (Equipment ohne Gewichte, mit Scheiben) | – |
+| **Gewichte** | womit ein Equipment wiegt: **Keine · Einzeln · Scheiben je Seite · Scheiben an einer Stelle · Bänder** | Gewichtsart, Mit Gewichten, Fest, Stapel |
+| **Hantelscheiben**, **Scheiben-Satz** | Scheiben eines Ortes, die alles Equipment mit Scheiben teilt („50 mm“) | Plates |
+| **Leergewicht** | Gewicht ohne Scheiben (Stange, Loading Pin, Weste) | Eigengewicht |
+| **Mögliche Last** | leichteste Last, kleinster Schritt, schwerste Last und die **Rundung** | Was geht, Rechnen |
+| **Nutzbar als** | für welches Equipment, das Übungen brauchen, dieses Equipment einspringt (Sandbag nutzbar als Kettlebell) | Passt zu |
+| **Freie Gewichte · Körpergewicht · Ausdauer · Eigenes** | Gruppen in den Listen des Equipments | Gewichte (als Gruppe) |
+| **Zusatz** | Gewicht oder Hilfe bei Körpergewichtsübungen: Dip Belt, Weight Vest, Backpack, Carry, Resistance Band. **Als Zusatz** = Equipment dient als solcher | Zusatzgerät |
+| **Equipment je Ort** | welches Equipment eine Übung an jedem Ort nutzt (Steckbrief) | Je Ort |
+| **Bedingung** „Nur eins gleichzeitig“ | Equipment eines Ortes, das sich nicht zugleich nutzen lässt | – |
+| **Am Ort fehlt** | Hinweis, was für das Workout am Ort fehlt; sperrt nichts | – |
+| **Hier nicht machbar** | Workouts, die mit dem Ort-Chip am Ort nicht gehen, mit Grund | – |
+| **Bereitlegen** | was vor dem Start hingelegt wird | – |
+
+## Last
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Last** | was bewegt wird, mit Gerät gerundet („24 kg“, „BW + 10 kg“) | – |
+| **Arbeitsgewicht** | Last je Bereich einer Übung (Heavy · Moderate · Light · Volume) | – |
+| **BW** | Körpergewicht in einer Last („BW − 25 kg“); ausgeschrieben **Körpergewicht** in Titeln und im Profil | – |
+| **Ziel** | eingegebene Last vor dem Runden („24 kg ↓25“) | – |
+
+Wörter, die in der Oberfläche nicht vorkommen dürfen, prüft `tests/app/terms.test.ts`.

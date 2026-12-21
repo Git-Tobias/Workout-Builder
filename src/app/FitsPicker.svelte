@@ -1,7 +1,7 @@
 <script lang="ts">
 import { isOwnKind, type Kind, type OwnKind } from '../core/library/exercise';
 import { EQ, kindLabel } from '../i18n/de';
-import { EQUIPMENT_GROUPS } from './gear-kinds';
+import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 
 // „Nutzbar als“ als Mehrfachauswahl (E-152, E-164, E-165): Übungsarten in drei Gruppen, dazu eigenes Equipment aller
 // Orte unter seinem Namen. Gewählt = Fläche + Haken.
@@ -19,7 +19,9 @@ const groups = $derived([
   ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
   // Eigenes: alle Namen, dazu gewählte, deren Equipment es nicht mehr gibt.
   ...(() => {
-    const items = [...new Set<Kind>([...(locked && isOwnKind(locked) ? [locked] : []), ...own, ...selected.filter(isOwnKind)])];
+    const items = withoutStandardNames([
+      ...new Set<Kind>([...(locked && isOwnKind(locked) ? [locked] : []), ...own, ...selected.filter(isOwnKind)]),
+    ]);
     return items.length ? [{ label: EQ.fitsGroup.own, items }] : [];
   })(),
 ]);

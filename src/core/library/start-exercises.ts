@@ -80,7 +80,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Goblet Squat', primary: 'squat', eq: 'kettlebell', tempo: 3.5, mine: true },
   { name: 'Double KB Front Squat', primary: 'squat', eq: 'kettlebell', count: 2, tempo: 3, mine: true },
   { name: 'Front Squat', primary: 'squat', eq: 'barbell', tempo: 3 },
-  { name: 'Back Squat', primary: 'squat', eq: 'barbell', tempo: 3 },
+  { name: 'Back Squat', primary: 'squat', eq: 'barbell', second: 'rack', tempo: 3 },
   { name: 'Overhead Squat', primary: 'squat', sec: { core: 0.5 }, eq: 'barbell', tempo: 2.5 },
   { name: 'Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'barbell', tempo: 3 },
   { name: 'KB Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'kettlebell', count: 2, tempo: 3 },
@@ -92,7 +92,7 @@ const SPECS: readonly Spec[] = [
   { name: 'KB Front Rack Lunge', primary: 'lunge', eq: 'kettlebell', sides: 'alternating', tempo: 3 },
   { name: 'DB Walking Lunge', primary: 'lunge', eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 3.5 },
   { name: 'DB Step-up', primary: 'lunge', eq: 'dumbbell', count: 2, second: 'box', sides: 'alternating', tempo: 3 },
-  { name: 'Bulgarian Split Squat', primary: 'lunge', sides: 'sequential', tempo: 3 },
+  { name: 'Bulgarian Split Squat', primary: 'lunge', eq: 'bench', sides: 'sequential', tempo: 3, extras: LEG },
   { name: 'Step-up', primary: 'lunge', eq: 'box', sides: 'alternating', tempo: 3.5, aliases: ['Box Step-up'], extras: LEG },
   { name: 'Pistol', primary: 'lunge', sides: 'alternating', tempo: 2, aliases: ['Pistol Squat'], extras: VEST },
   { name: 'Jumping Lunge', primary: 'jump', sec: { lunge: 0.5 }, sides: 'alternating', tempo: 4 },
@@ -132,8 +132,8 @@ const SPECS: readonly Spec[] = [
   { name: 'Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 2, extras: VEST },
   { name: 'Bar Facing Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 1.5, extras: VEST },
   { name: 'Burpee Box Jump Over', primary: 'jump', sec: { pushH: 1, squat: 0.5 }, eq: 'box', tempo: 1.2 },
-  { name: 'Bench Press', primary: 'pushH', eq: 'barbell', tempo: 3 },
-  { name: 'DB Bench Press', primary: 'pushH', eq: 'dumbbell', count: 2, tempo: 3 },
+  { name: 'Bench Press', primary: 'pushH', eq: 'barbell', second: 'bench', tempo: 3 },
+  { name: 'DB Bench Press', primary: 'pushH', eq: 'dumbbell', count: 2, second: 'bench', tempo: 3 },
   // Push vertikal
   { name: 'Strict Press', primary: 'pushV', eq: 'barbell', tempo: 3, aliases: ['Shoulder Press'] },
   { name: 'Push Press', primary: 'pushV', sec: { squat: 0.5 }, eq: 'barbell', tempo: 3 },
@@ -172,7 +172,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Side Plank', primary: 'core', tempi: SECONDS, sides: 'sequential', mine: true },
   { name: 'L-Sit', primary: 'core', tempi: SECONDS, eq: 'parallettes' },
   { name: 'Russian Twist', primary: 'core', eq: 'medBall', tempo: 5 },
-  { name: 'Med Ball Slam', primary: 'core', sec: { hinge: 0.5 }, eq: 'medBall', tempo: 3, aliases: ['Slam Ball'] },
+  { name: 'Med Ball Slam', primary: 'core', sec: { hinge: 0.5 }, eq: 'slamBall', tempo: 3, aliases: ['Slam Ball'] },
   // Carry
   { name: 'Farmer Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', count: 2, tempo: 12 },
   { name: 'Suitcase Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 12 },
@@ -183,6 +183,9 @@ const SPECS: readonly Spec[] = [
   { name: 'Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 35, mine: true, extras: RUN },
   { name: 'Shuttle Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 30, extras: RUN },
   { name: 'Bear Crawl', primary: 'gait', sec: { core: 0.5 }, tempi: DIST, tempo: 8, extras: VEST },
+  // Sled (E-166): Strecke, Gewicht auf dem Schlitten.
+  { name: 'Sled Push', primary: 'gait', sec: { pushH: 0.5 }, tempi: DIST, eq: 'sled', tempo: 8, aliases: ['Prowler Push'] },
+  { name: 'Sled Pull', primary: 'gait', sec: { pullH: 0.5 }, tempi: DIST, eq: 'sled', tempo: 8, aliases: ['Sled Drag'] },
   { name: 'Handstand Walk', primary: 'gait', sec: { pushV: 0.5 }, tempi: DIST, tempo: 5 },
   // Jump
   { name: 'Double Under', primary: 'jump', eq: 'jumpRope', tempo: 20, mine: true, aliases: ['DU'] },

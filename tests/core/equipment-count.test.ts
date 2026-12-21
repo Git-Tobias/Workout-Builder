@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { builtinGear, newPlace, ownGear, ownKindsIn, withGear } from '../../src/core/equipment/catalog';
+import { loadsOf } from '../../src/core/equipment/loads';
+import { enough, feasibleAt, fits, gapsAt, gearFor, hasGear, type Location, missingKinds } from '../../src/core/equipment/location';
+import { type Exercise, ownKind, sameKind } from '../../src/core/library/exercise';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
+
+const ex = (name: string) => START_EXERCISES.find((e) => e.name === name) as Exercise;
+const doubleKb = ex('Double KB Swing');
+const kbSwing = ex('KB Swing');
+
+/** Kettlebells mit den angegebenen Gewichten und Stückzahlen. */
+function kbs(items: { kg: number; count: number }[], id = 'eq-kettlebell'): Location {
+  const g = builtinGear('kettlebell');
+  return withGear(newPlace('a', 'Home Gym'), { ...g, id, load: { kind: 'fixed', items } });
+}
+
+describe('Anzahl gleichzeitig zählt (E-166)', () => {
+  it('Einzeln: ein Gewicht in genug Stück; ohne eingetragene Gewichte genug', () => {
+    const pair = kbs([{ kg: 16, count: 2 }]);
+    const single = kbs([
+      { kg: 16, count: 1 },
+      { kg: 24, count: 1 },
+    ]);
+    expect(hasGear(pair, doubleKb)).toBe(true);
+    expect(hasGear(single, doubleKb)).toBe(false);
+    expect(hasGear(single, kbSwing)).toBe(true);
+    expect(hasGear(kbs([]), doubleKb)).toBe(true);
+    expect(missingKinds(single, doubleKb)).toEqual([{ kind: 'kettlebell', count: 2 }]);
+    expect(feasibleAt([doubleKb], single)).toBe(false);
+    expect(feasibleAt([doubleKb], pair)).toBe(true);
+  });
+
+  it('Keine Gewichte und Scheiben: Anzahl Stück', () => {
+    const box = builtinGear('box');
+    expect(enough(box, 1)).toBe(true);
+    expect(enough(box, 2)).toBe(false);
+    expect(enough({ ...box, count: 2 }, 2)).toBe(true);
+    const db = { ...builtinGear('dumbbell'), load: { kind: 'plates' as const, base: 2, own: [{ kg: 5, count: 4 }] } };
+    expect(enough(db, 2)).toBe(false);
+    expect(enough({ ...db, count: 2 }, 2)).toBe(true);
+    expect(enough(builtinGear('band'), 3)).toBe(true);
+  });
+
+  it('Scheiben teilen sich auf die Stücke auf', () => {
+    const db = { ...builtinGear('dumbbell'), count: 2, load: { kind: 'plates' as const, base: 2, own: [{ kg: 5, count: 4 }] } };
+    const loc = withGear(newPlace('a', 'A'), db);
+    expect(loadsOf(db, loc, 1)).toEqual([2, 12, 22]);
+    expect(loadsOf(db, loc, 2)).toEqual([2, 12]);
+  });
+
+  it('die Automatik nimmt zuerst Equipment, von dem es genug gibt', () => {
+    const one = { ...builtinGear('kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 1 }] } };
+    const two = {
+      ...ownGear('g2', 'Competition KB', 'kettlebell', ['kettlebell'], 'fixed'),
+      load: { kind: 'fixed' as const, items: [{ kg: 16, count: 2 }] },
+    };
+    const loc = withGear(withGear(newPlace('a', 'A'), one), two);
+    expect(gearFor(loc, doubleKb)?.id).toBe('g2');
+    expect(gearFor(loc, kbSwing)?.id).toBe(one.id);
+  });
+});
+
+describe('Gründe, warum ein Workout am Ort nicht geht (E-166)', () => {
+  it('nennt Fehlendes und verletzte Bedingungen', () => {
+    const row = ex('Row');
+    const bike = ex('Airbike');
+    const base = withGear(withGear(newPlace('a', 'A'), builtinGear('rower')), builtinGear('airbike'));
+    const loc = { ...base, rules: [['eq-rower', 'eq-airbike']] };
+    expect(gapsAt([row, bike, ex('Deadlift')], loc)).toEqual({
+      missing: [{ kind: 'barbell', count: 1 }],
+      rules: [['eq-rower', 'eq-airbike']],
+    });
+    expect(gapsAt([row], loc)).toEqual({ missing: [], rules: [] });
+  });
+});
+
+describe('Eigene Namen ohne Groß- und Kleinschreibung (E-166)', () => {
+  it('„sled“ ist dasselbe Gerät wie „Sled“', () => {
+    expect(sameKind(ownKind('Sled'), ownKind('sled '))).toBe(true);
+    expect(sameKind(ownKind('Sled'), ownKind('Prowler'))).toBe(false);
+    expect(sameKind('kettlebell', 'kettlebell')).toBe(true);
+    const g = ownGear('g1', 'sled', 'generic', [], 'none');
+    expect(fits(g, ownKind('Sled'))).toBe(true);
+    const other = ownGear('g2', 'Schlitten', 'generic', [ownKind('SLED')], 'none');
+    expect(fits(other, ownKind('Sled'))).toBe(true);
+    const a = withGear(newPlace('a', 'A'), ownGear('g3', 'Sled', 'generic', [], 'none'));
+    const b = withGear(newPlace('b', 'B'), g);
+    expect(ownKindsIn([a, b])).toEqual([ownKind('Sled')]);
+  });
+});
+
+describe('Standard-Equipment für den Startbestand (E-166)', () => {
+  it('Bench, Squat Rack, Sled und Slam Ball gehören zu ihren Übungen', () => {
+    expect(ex('Bench Press').second).toBe('bench');
+    expect(ex('DB Bench Press').second).toBe('bench');
+    expect(ex('Back Squat').second).toBe('rack');
+    expect(ex('Bulgarian Split Squat').equipment).toBe('bench');
+    expect(ex('Med Ball Slam').equipment).toBe('slamBall');
+    expect(ex('Sled Push').equipment).toBe('sled');
+    expect(ex('Sled Pull').equipment).toBe('sled');
+  });
+});

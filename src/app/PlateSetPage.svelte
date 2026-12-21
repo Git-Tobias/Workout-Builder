@@ -55,7 +55,7 @@ const readName = (t: string) => {
       <h1>{set.name}</h1>
       <p class="page-sub">{loc.name} · {GEAR.setTitle}</p>
     </header>
-    <WeightList title={GEAR.weights} items={set.items} defaultCount={2} hint={GEAR.setHint} onchange={setItems} />
+    <WeightList title={GEAR.weight} items={set.items} defaultCount={2} hint={GEAR.setHint} onchange={setItems} />
     {#if error && !sheet}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill outline" onclick={() => (sheet = 'rename')}>{PLACES.rename}</button>
     <button class="remove" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.setRemove}</button>

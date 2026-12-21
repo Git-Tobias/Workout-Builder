@@ -6,12 +6,12 @@ import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import { type Kind, ownKind } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, W } from '../i18n/de';
+import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
 import BandList from './BandList.svelte';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
-import { isKind, KINDS } from './gear-kinds';
+import { isKind, KINDS, standardFor } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -23,11 +23,10 @@ import LinkRow from './ui/LinkRow.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
-import Switch from './ui/Switch.svelte';
 import WeightList from './WeightList.svelte';
 
-// Equipment am Ort (E-154, E-155, E-164): Wofür (Name, Symbol, Nutzbar als, Als Zusatz) → „Mit Gewichten“ und
-// Gewichtsart → Gewichte → Was geht → Rechnen, alles nur für diesen Ort.
+// Equipment am Ort (E-154, E-155, E-164, E-166): Wofür (Name, Symbol, Nutzbar als, Als Zusatz) → Gewichte (Wahl, Anzahl,
+// Leergewicht, Scheiben) → Liste → Mögliche Last mit Rundung, alles nur für diesen Ort.
 // Jede Änderung wird sofort gespeichert; „Fertig“ führt nur zurück.
 interface Props {
   locId: string;
@@ -123,7 +122,14 @@ const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true 
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
 // Eigenes Equipment ist immer unter seinem Namen nutzbar (E-165).
-const lockedFit = $derived(gear?.builtin ? ownFit(gear) : gear?.name ? ownKind(gear.name) : undefined);
+// Heißt es wie Standard-Equipment und ist es nutzbar als dieses, ist der Standard-Chip gesperrt (E-166).
+const lockedFit = $derived.by(() => {
+  if (!gear) return undefined;
+  if (gear.builtin) return ownFit(gear);
+  if (!gear.name) return undefined;
+  const std = standardFor(gear.name);
+  return std && fitsOf(gear).includes(std) ? std : ownKind(gear.name);
+});
 const ownKinds = $derived(ownKindsIn(equipment.data.locations));
 // Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
 const change = (f: (g: Gear) => Gear) => gear && run(() => equipment.changeGear(locId, gearId, f));
@@ -150,7 +156,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       <span class="sym"><GearIcon icon={gear.icon} size={28} /></span>
       <div>
         <h1>{gearName(gear)}</h1>
-        <p class="page-sub">{loc.name} · {LOAD_KIND_LABEL[l.kind]}</p>
+        <p class="page-sub">{loc.name} · {placeGearSummary(gear, loc)}</p>
       </div>
     </div>
 
@@ -170,22 +176,13 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       </section>
     {/if}
     <section class="card list">
-      <Switch label={EQ.withWeightsSwitch} hint={l.kind === 'none' ? EQ.withWeightsOff : undefined} checked={l.kind !== 'none'} onchange={(on) => askKind(on ? 'fixed' : 'none')} />
-      {#if l.kind !== 'none'}
-        <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((error = ''), (sheet = 'kind'))} />
+      <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((error = ''), (sheet = 'kind'))} />
+      {#if l.kind === 'none' || l.kind === 'plates' || l.kind === 'stack'}
+        <div class="field">
+          <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => put({ ...gear, count })} />
+        </div>
       {/if}
-    </section>
-
-    {#if l.kind === 'none'}
-      <section class="card">
-        <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => put({ ...gear, count })} />
-      </section>
-    {:else if l.kind === 'fixed'}
-      <WeightList title={GEAR.weights} items={l.items} defaultCount={1} onchange={setItems} />
-    {:else if l.kind === 'bands'}
-      <BandList items={l.items} combine={l.combine !== false} onchange={setBands} oncombine={setCombine} />
-    {:else}
-      <section class="card">
+      {#if l.kind === 'plates' || l.kind === 'stack'}
         <button class="line" onclick={() => (sheet = 'base')}>
           <span class="name"><b>{GEAR.base}</b><small>{GEAR.baseHint}</small></span>
           <b>{kg(l.base)}</b>
@@ -197,10 +194,17 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
             <Segmented label={GEAR.source} options={sources} value={sourceValue(l)} onchange={setSource} />
           </div>
         {/if}
-      </section>
+      {/if}
+    </section>
+
+    {#if l.kind === 'fixed'}
+      <WeightList title={GEAR.weight} items={l.items} defaultCount={1} onchange={setItems} />
+    {:else if l.kind === 'bands'}
+      <BandList items={l.items} combine={l.combine !== false} onchange={setBands} oncombine={setCombine} />
+    {:else if l.kind === 'plates' || l.kind === 'stack'}
       <!-- Ohne Satz am Ort gelten eigene Scheiben sofort, auch ohne Liste (B-048). -->
       {#if l.own || !loc.sets.length}
-        <WeightList title={GEAR.source} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
+        <WeightList title={GEAR.ownPlatesTitle} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
       {/if}
       {#if !l.own && !loc.sets.length}
         <div class="card warn">
@@ -223,12 +227,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
           <p class="muted">{GEAR.nothingYet}</p>
         {/if}
         {#if l.kind === 'plates'}<p class="muted">{GEAR.stepPlates}</p>{/if}
-      </section>
-    {/if}
-
-    {#if l.kind !== 'none'}
-      <section class="card">
-        <h3>{GEAR.calc}</h3>
         <div class="line">
           <b>{GEAR.rounding}</b>
           <Segmented
@@ -294,7 +292,11 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     value={gearName(gear)}
     read={readName}
     onsave={async (t) => {
-      await equipment.rename(locId, gear.id, t.trim());
+      const name = t.trim();
+      await equipment.rename(locId, gear.id, name);
+      // Neuer Name wie Standard-Equipment: gleich nutzbar als dieses (E-166).
+      const std = standardFor(name);
+      if (std) await equipment.changeGear(locId, gear.id, (g) => (fitsOf(g).includes(std) ? g : withFits(g, [...fitsOf(g), std])));
       sheet = undefined;
     }}
     onclose={close}
@@ -384,8 +386,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     flex-direction: column;
     gap: 8px;
   }
-  h2,
-  h3 {
+  h2 {
     margin: 0;
     font-size: 18px;
     font-weight: 750;

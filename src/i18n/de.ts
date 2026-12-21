@@ -6,11 +6,13 @@ import {
   type Band,
   type BandColor,
   type Builtin,
+  type Gaps,
   type Gear,
   type GearType,
   gearFor,
   type LoadKind,
   type Location,
+  type Missing,
   NO_GEAR,
   setFor,
   type WeightCount,
@@ -287,6 +289,7 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   box: 'Plyo Box',
   wallBall: 'Wall Ball',
   medBall: 'Medicine Ball',
+  slamBall: 'Slam Ball',
   sandbag: 'Sandbag',
   climbingRope: 'Climbing Rope',
   ghd: 'GHD',
@@ -296,11 +299,32 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   airbike: 'Air Bike',
   skiErg: 'SkiErg',
   bikeErg: 'BikeErg',
+  sled: 'Sled',
+  bench: 'Bench',
+  rack: 'Squat Rack',
   run: 'Running',
 };
 
 /** Name eines Geräts: Standard-Equipment englisch, eigenes unter seinem Namen (E-165). */
 export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIPMENT_LABEL[k]);
+
+/** Was am Ort fehlt: „Barbell“, „2 × Kettlebell“ (E-166). */
+export const missingLabel = (m: Missing): string => (m.count > 1 ? `${num(m.count)} × ${kindLabel(m.kind)}` : kindLabel(m.kind));
+
+/** Equipment einer Bedingung mit seinen Namen am Ort: „Rower · Air Bike“. */
+export const ruleLabel = (loc: Location, rule: readonly string[]): string =>
+  rule
+    .flatMap((id) => loc.gear.find((g) => g.id === id) ?? [])
+    .map(gearName)
+    .join(' · ');
+
+/** Gründe, warum ein Workout am Ort nicht geht, je ein Satz (Briefing, Editor, Liste; E-166). */
+export function gapLines(g: Gaps, loc: Location): string[] {
+  return [
+    ...(g.missing.length ? [ED.missingAt(g.missing.map(missingLabel).join(' · '))] : []),
+    ...g.rules.map((r) => ED.ruleAt(ruleLabel(loc, r))),
+  ];
+}
 
 /** „Kettlebell“, bei Double „2 × Kettlebell“ (E-127). */
 const counted = (e: Pick<Exercise, 'equipmentCount'>, name: string) => (e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name);
@@ -375,6 +399,7 @@ export const WL = {
     string
   >,
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
+  notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,
   none: 'Kein Workout passt. Filter lockern oder anders suchen.',
   never: 'noch nie gemacht',
   /** „3× · vor 2 Tagen“ in der Liste. */
@@ -534,11 +559,11 @@ export const EX = {
   tempiHint: 'Was zur Übung passt. Im Editor wählbar, Zeit geht immer.',
   onlyTime: 'Nur Zeit',
   standardMeasure: 'Standard',
-  equipment: 'Gerät',
+  equipment: 'Equipment',
   noEquipment: 'keins (Körpergewicht)',
-  count: 'Anzahl',
+  count: 'Anzahl gleichzeitig',
   equipmentHint:
-    'Mit Gewicht (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
+    'Mit Gewichten (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
   second: 'Weiteres Equipment',
   noSecond: 'keins',
   sides: 'Einseitig',
@@ -579,9 +604,9 @@ export const W = {
   empty: '–',
   oneRm: '1RM',
   oneRmNone: 'nicht eingetragen',
-  oneRmHint: 'je Hand bzw. Gerät; ändert die Arbeitsgewichte nicht',
+  oneRmHint: 'je Hand bzw. Stück; ändert die Arbeitsgewichte nicht',
   weight: 'Gewicht',
-  weightHint: 'kg je Hand bzw. Gerät',
+  weightHint: 'kg je Hand bzw. Stück',
   tempo: 'Tempo',
   clear: 'Leeren',
   apply: 'Übernehmen',
@@ -636,7 +661,7 @@ export const BWT = {
   noBodyweight: 'Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.',
   preview: (kg: string) => `= ${kg} gesamt mit deinem Körpergewicht von heute`,
   invalid: 'So bleibt keine Last übrig: weniger Hilfe wählen.',
-  mode: 'Art',
+  mode: 'Zusatz',
   modes: { bw: 'Nur BW', added: '+ Gewicht', assist: 'Hilfe' },
   kg: 'Zusatz',
   kgUnit: 'kg',
@@ -686,6 +711,7 @@ export const BUILTIN_DE: Record<Builtin, string> = {
   box: 'Box',
   wallBall: 'Wall Ball',
   medBall: 'Medizinball',
+  slamBall: 'Slamball',
   sandbag: 'Sandsack',
   climbingRope: 'Kletterseil',
   ghd: 'Glute-Ham-Bank',
@@ -695,6 +721,9 @@ export const BUILTIN_DE: Record<Builtin, string> = {
   airbike: 'Airbike',
   skiErg: 'Ski-Ergometer',
   bikeErg: 'Rad-Ergometer',
+  sled: 'Schlitten',
+  bench: 'Hantelbank',
+  rack: 'Kniebeugenständer',
   runSurface: 'Lauffläche',
   treadmill: 'Laufband',
   loadingPin: 'Ladestange',
@@ -704,21 +733,21 @@ export const BUILTIN_DE: Record<Builtin, string> = {
   band: 'Widerstandsband',
 };
 
+/** Die Wahl „Gewichte“ (E-166, ersetzt Schalter „Mit Gewichten“ und „Gewichtsart“). */
 export const LOAD_KIND_LABEL: Record<LoadKind, string> = {
-  none: 'Ohne Gewichte',
-  fixed: 'Fest',
-  plates: 'Scheiben · 2 Seiten',
-  stack: 'Scheiben · 1 Seite',
+  none: 'Keine',
+  fixed: 'Einzeln',
+  plates: 'Scheiben je Seite',
+  stack: 'Scheiben an einer Stelle',
   bands: 'Bänder',
 };
 
-/** Was die Gewichtsart meint (E-155: „Stapel“ war unklar). */
-export const LOAD_KIND_HINT: Record<LoadKind, string> = {
-  none: 'Nur vorhanden, z. B. Rower, Pull-up Bar',
+/** Nur, wo der Name allein nicht reicht (E-164); „Keine“ braucht nichts. */
+export const LOAD_KIND_HINT: Partial<Record<LoadKind, string>> = {
   fixed: 'Jedes Stück ein Gewicht, z. B. Kettlebell',
-  plates: 'Stange plus Scheiben je Seite, z. B. Barbell',
-  stack: 'Scheiben an einer Stelle, z. B. Loading Pin',
-  bands: 'Bänder mit Wert in kg, kombinierbar',
+  plates: 'Stange mit Scheiben links und rechts, z. B. Barbell',
+  stack: 'z. B. Loading Pin, Dip Belt',
+  bands: 'Jedes Band zählt als kg-Wert',
 };
 
 /** Etablierte Bandfarben (E-155). */
@@ -776,7 +805,6 @@ export function placeSummary(loc: Location): string {
 
 export const EQ = {
   title: 'Equipment',
-  standard: (n: number) => `Standard-Equipment · ${num(n)}`,
   ownList: (n: number) => `Eigenes Equipment · ${num(n)}`,
   create: 'Eigenes Equipment anlegen',
   createShort: 'Anlegen',
@@ -786,8 +814,16 @@ export const EQ = {
   fits: 'Nutzbar als',
   fitsNone: 'keiner',
   fitsSub: (x: string) => `nutzbar als: ${x}`,
-  fitsIntro: 'Übungen mit diesen Geräten können es nutzen.',
-  fitsGroup: { weights: 'Gewichte', body: 'Körpergewicht', cardio: 'Ausdauer', own: 'Eigenes' },
+  fitsIntro: 'Übungen, die eines davon brauchen, können es nutzen.',
+  fitsGroup: {
+    weights: 'Freie Gewichte',
+    support: 'Bank, Box, Rack',
+    body: 'Körpergewicht',
+    cardio: 'Ausdauer',
+    extra: 'Zusatz',
+    own: 'Eigenes',
+  },
+  extraGroupHint: 'Gewicht oder Hilfe bei Körpergewichtsübungen.',
   fitsLocked: (x: string) => `${x} bleibt als Standard-Equipment immer gewählt.`,
   fitsLockedOwn: 'Unter seinem eigenen Namen immer nutzbar.',
   asExtra: 'Als Zusatz',
@@ -795,12 +831,10 @@ export const EQ = {
   asExtraNoWeights: 'Wirkt erst mit Gewichten.',
   asExtraNone: 'nein',
   asExtraValue: (x: string) => `Zusatz ${x}`,
-  kind: 'Gewichtsart',
-  withWeightsSwitch: 'Mit Gewichten',
-  withWeightsOff: 'ohne Last, z. B. Rower',
+  kind: 'Gewichte',
   settings: (place: string) => `Einstellungen · nur ${place}`,
-  kindChange: 'Gewichtsart ändern',
-  kindAsk: 'Die eingetragenen Gewichte passen nicht zur neuen Gewichtsart und werden verworfen.',
+  kindChange: 'Gewichte ändern',
+  kindAsk: 'Die eingetragenen Gewichte passen nicht zur neuen Wahl und werden verworfen.',
   dropAsk: (name: string) => `Bei „${name}“ sind schon Gewichte eingetragen. Abwählen verwirft sie.`,
   removeOwnAsk: (name: string) => `„${name}“ an diesem Ort löschen? Es fällt auch aus den Bedingungen.`,
   drop: 'Abwählen',
@@ -858,7 +892,7 @@ export const PLACES = {
   noGear: 'Noch kein Equipment. Wähle aus, was es hier gibt.',
   select: 'Equipment auswählen',
   sets: 'Hantelscheiben',
-  setsNone: 'Keine Hantelscheiben. Barbell und Co. rechnen dann nur mit eigenen Scheiben.',
+  setsNone: 'Noch keine Hantelscheiben. Equipment mit Scheiben nutzt dann nur eigene.',
   setCreate: 'Scheiben-Satz anlegen',
   setName: 'Name oder Durchmesser',
   setDiameters: ['50 mm', '30 mm', '25 mm'] as readonly string[],
@@ -886,11 +920,8 @@ export const GEAR = {
   platesShort: 'Scheiben',
   noPlates: 'keine Scheiben',
   ownPlates: 'eigene Scheiben',
-  builtin: 'eingebaut',
-  own: 'eigenes',
-  kind: 'Gewichtsart',
-  withWeights: 'Mit Gewichten',
-  weights: 'Gewichte',
+  weight: 'Gewicht',
+  ownPlatesTitle: 'Eigene Scheiben',
   bands: 'Bänder',
   count: 'Anzahl',
   pieces: 'Anzahl Stück',
@@ -913,8 +944,8 @@ export const GEAR = {
   less: (w: string) => `${w} weniger`,
   more: (w: string) => `${w} mehr`,
   removeItem: (w: string) => `${w} entfernen`,
-  base: 'Eigengewicht',
-  baseHint: 'Gewicht ohne Scheiben, zählt zur Last',
+  base: 'Leergewicht',
+  baseHint: 'zählt zur Last',
   stepPlates: 'Je Seite eine Scheibe: der Schritt ist zwei kleinste Scheiben.',
   band: 'Band',
   addBand: 'Band',
@@ -933,12 +964,11 @@ export const GEAR = {
   source: 'Scheiben',
   sourceOwn: 'eigene',
   noSetsHint: 'Dieser Ort hat noch keine Hantelscheiben.',
-  possible: 'Was geht',
+  possible: 'Mögliche Last',
   lightest: 'Leichteste Last',
   step: 'Kleinster Schritt',
   heaviest: 'Schwerste Last',
   nothingYet: 'Noch keine Last möglich: Gewichte oder Scheiben eintragen.',
-  calc: 'Rechnen',
   rounding: 'Rundung',
   roundingDown: 'Abrunden',
   roundingUp: 'Aufrunden',
@@ -956,7 +986,9 @@ export const GEAR = {
   setRemoveAsk: (name: string) => `„${name}“ löschen? Equipment, das ihn nutzt, nimmt dann den Standard-Satz.`,
   setNotFound: 'Diesen Scheiben-Satz gibt es nicht mehr.',
   done: 'Fertig',
-  perPlace: 'Je Ort',
+  perPlace: 'Equipment je Ort',
+  onlyPieces: (n: number) => `nur ${num(n)} Stück`,
+  noSame: (n: number) => `keine ${num(n)} gleichen`,
   auto: 'automatisch',
   autoTitle: 'Automatisch',
   autoPick: (name: string) => `nimmt ${name}`,
@@ -1020,6 +1052,7 @@ export const ED = {
   placeHint: 'Mit Ort rechnen Lasten mit den Gewichten dort.',
   placeSetup: 'Orte legst du unter Profil › Orte und Equipment an.',
   missingAt: (list: string) => `Am Ort fehlt: ${list}`,
+  ruleAt: (list: string) => `Nur eins gleichzeitig: ${list}`,
   addModule: 'Modul',
   addEntry: 'Übung',
   start: 'Starten',

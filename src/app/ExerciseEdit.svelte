@@ -24,7 +24,7 @@ import { START_EXERCISES } from '../core/library/start-exercises';
 import { type SideFlow, TEMPO_KINDS, type TempoKind } from '../core/timer/model';
 import { EDIT_PROBLEM, EQ, EX, kindLabel, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
-import { EQUIPMENT_GROUPS } from './gear-kinds';
+import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -71,16 +71,17 @@ function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
-// Gerät aus Standard-Equipment und eigenem Equipment aller Orte (E-165); ein gespeichertes eigenes bleibt wählbar.
-const ownKinds = $derived([
+// Equipment aus Standard-Equipment und eigenem Equipment aller Orte (E-165); ein gespeichertes eigenes bleibt wählbar.
+// Eigene Namen wie Standard-Equipment stehen nur als Standard da (E-166).
+const ownOnly = $derived([
   ...new Set([
-    ...ownKindsIn(equipment.data.locations),
+    ...withoutStandardNames(ownKindsIn(equipment.data.locations)),
     ...[draft?.equipment, draft?.second].filter((k) => k !== undefined).filter(isOwnKind),
   ]),
 ]);
 const kindGroups = $derived([
   ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
-  ...(ownKinds.length ? [{ label: EQ.fitsGroup.own, items: ownKinds }] : []),
+  ...(ownOnly.length ? [{ label: EQ.fitsGroup.own, items: ownOnly }] : []),
 ]);
 
 function setEquipment(v: string) {

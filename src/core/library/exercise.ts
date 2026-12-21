@@ -30,6 +30,7 @@ export const EQUIPMENT = [
   'box',
   'wallBall',
   'medBall',
+  'slamBall',
   'sandbag',
   'climbingRope',
   'ghd',
@@ -39,6 +40,9 @@ export const EQUIPMENT = [
   'airbike',
   'skiErg',
   'bikeErg',
+  'sled',
+  'bench',
+  'rack',
   'run',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
@@ -53,6 +57,9 @@ const OWN = 'own:';
 export const ownKind = (name: string): OwnKind => `${OWN}${name.trim()}`;
 export const isOwnKind = (k: string): k is OwnKind => k.startsWith(OWN);
 export const ownName = (k: OwnKind): string => k.slice(OWN.length);
+/** Dasselbe Gerät? Eigene Namen ohne Groß- und Kleinschreibung („sled“ = „Sled“, E-166). */
+export const sameKind = (a: Kind, b: Kind): boolean =>
+  a === b || (isOwnKind(a) && isOwnKind(b) && ownName(a).trim().toLowerCase() === ownName(b).trim().toLowerCase());
 const isKind = (v: unknown): v is Kind =>
   typeof v === 'string' &&
   ((EQUIPMENT as readonly string[]).includes(v) || (isOwnKind(v) && v.length > OWN.length && v.length <= OWN.length + 40));
@@ -132,7 +139,16 @@ export const ExerciseSchema = z.object({
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 /** Geräte mit Gewicht: die Übung hat Arbeitsgewichte (E-159). */
-const WEIGHTED: ReadonlySet<Equipment> = new Set(['kettlebell', 'dumbbell', 'barbell', 'wallBall', 'medBall', 'sandbag']);
+const WEIGHTED: ReadonlySet<Equipment> = new Set([
+  'kettlebell',
+  'dumbbell',
+  'barbell',
+  'wallBall',
+  'medBall',
+  'slamBall',
+  'sandbag',
+  'sled',
+]);
 /** Ergometer: weder Gewicht noch Zusatz, nur Tempo (E-159). */
 const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg', 'bikeErg']);
 

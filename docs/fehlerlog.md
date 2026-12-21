@@ -32,6 +32,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-18 | **Nur Größen der Skala** (12·13·14·16·18·22·30·40, Timer 156/300, E-097). | `tests/app/type-scale.test.ts` liest alle `.svelte`- und `.css`-Dateien. |
 | P-19 | **Kein Speicherfehler nur in der Konsole.** Jeder Fehler beim Speichern steht sichtbar dort, wo er entstand, und nichts geht halb gespeichert weiter. | Bei jedem `.catch` fragen: Wo sieht Tobi das? |
 | P-20 | **Was man anlegen kann, kann man auch löschen**, und nichts Leeres bleibt liegen. | Endtest je Art: anlegen, verlassen, löschen. |
+| P-21 | **Ein Ding, ein Wort** (E-166): Jeder Begriff der Oberfläche steht in `docs/spezifikation/begriffe.md` und meint genau ein Ding; ersetzte Wörter (Gerät, Gewichtsart, Eigengewicht …) kommen nicht mehr vor. | `tests/app/terms.test.ts` liest `de.ts` und alle `.svelte`-Dateien ohne Kommentare. |
 
 ## Einträge
 
