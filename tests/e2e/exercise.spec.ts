@@ -103,7 +103,7 @@ test('Einseitig: im Steckbrief ohne Ablauf, im Editor je Eintrag wählbar (E-169
   await expect(entry.getByRole('button', { name: 'abwechselnd' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', async ({ page }) => {
+test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: 'Neue Übung' }).click();
   // Ohne Namen speichert nichts, und es steht da, warum.
@@ -128,19 +128,6 @@ test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', asyn
   await page.getByRole('button', { name: 'Übung löschen' }).click();
   await page.getByRole('button', { name: 'Ja' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
-});
-
-test('„Meine Übungen“ im Steckbrief an- und abwählen (E-058)', async ({ page }) => {
-  await page.goto('./#/bibliothek/uebungen');
-  await page.getByRole('button', { name: 'Meine Übungen' }).click();
-  await page.getByRole('button', { name: /^Thruster/ }).click();
-  const mark = page.getByRole('button', { name: 'Meine Übungen' });
-  await expect(mark).toHaveAttribute('aria-pressed', 'false');
-  await mark.click();
-  await expect(mark).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Zurück' }).click();
-  await page.getByRole('button', { name: 'Meine Übungen' }).click();
-  await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Thruster');
 });
 
 test('Muster: Balken stellt den Faktor, Nebenmuster wählen und entfernen (E-170)', async ({ page }) => {

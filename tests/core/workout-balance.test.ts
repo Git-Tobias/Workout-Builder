@@ -14,7 +14,6 @@ const swing: Exercise = {
   equipmentCount: 1,
   unilateral: false,
   tempo: { reps: 5 },
-  mine: true,
   source: 'standard',
   v: 1,
 };

@@ -256,6 +256,20 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(e && isChanged(e, clean)).toBe(false);
   });
 
+  it('Update auf v17 (E-171): „Meine Übungen“ fällt weg', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(16).stores({ ...V6, gear: 'id' });
+    const swing = START_EXERCISES.find((x) => x.id === 'kb-swing');
+    if (!swing) throw new Error('kb-swing fehlt');
+    await old.table('exercises').put({ ...swing, mine: true, cue: 'eigener Hinweis' });
+    old.close();
+    const db = new WorkoutDb(name);
+    const [e] = await loadExercises(db);
+    expect(e?.cue).toBe('eigener Hinweis');
+    expect(await db.table('exercises').get('kb-swing')).not.toHaveProperty('mine');
+  });
+
   it('eine eigene Übung mit dem Namen einer neuen Standardübung bleibt allein (E-166)', async () => {
     const db = fresh();
     const push = START_EXERCISES.find((e) => e.name === 'Sled Push');

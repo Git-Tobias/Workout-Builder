@@ -37,7 +37,6 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Tags** | Merkmale zum Filtern: Muster, Body Focus, Equipment | – |
 | **Body Focus** | Upper · Lower · Full · Core | – |
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
-| **Meine Übungen** | eigene Auswahl aus der Bibliothek, mit dem Lesezeichen gemerkt | – |
 
 ## Last
 

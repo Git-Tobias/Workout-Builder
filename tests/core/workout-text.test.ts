@@ -21,6 +21,8 @@ describe('Übungen beim Namen finden', () => {
   it('rät nicht: andere Wörter bleiben unbekannt, mit ähnlichen Vorschlägen', () => {
     expect(findExercise('KB Side-Swing Halo', exercises)).toBeUndefined();
     expect(similarExercises('KB Side-Swing Halo', exercises).map((e) => e.name)).toContain('KB Swing');
+    // Viele Übungen teilen nur „Squat“: dann entscheidet die Schreibweise.
+    expect(similarExercises('Gobblet Squat', exercises)[0]?.name).toBe('Goblet Squat');
   });
 });
 

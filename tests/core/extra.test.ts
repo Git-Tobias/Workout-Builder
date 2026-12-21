@@ -83,7 +83,6 @@ describe('Zusatz am Ort (E-156)', () => {
       extras: ['dipBelt', 'vest', 'band'],
       unilateral: false,
       tempo: { reps: 3 },
-      mine: true,
       source: 'standard',
       v: 1,
     };
@@ -192,7 +191,6 @@ describe('Zusatz je Art mit Equipment-Wahl, Carry, ohne Zusatz nur BW (E-163)', 
       bwTotals: { heavy: 93 },
       unilateral: false,
       tempo: { reps: 3 },
-      mine: false,
       source: 'standard',
       v: 1,
     };
@@ -222,7 +220,6 @@ describe('Codex-Befunde PR 118', () => {
     extras: ['dipBelt', 'vest', 'band'],
     unilateral: false,
     tempo: { reps: 3 },
-    mine: false,
     source: 'standard',
     v: 1,
   };
@@ -288,7 +285,6 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     bwTotals: { heavy: 93, moderate: 80, volume: 50 },
     unilateral: false,
     tempo: { reps: 3 },
-    mine: true,
     source: 'standard',
     v: 1,
   };

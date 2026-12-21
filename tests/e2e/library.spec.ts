@@ -8,10 +8,8 @@ test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page
   await expect(page).toHaveURL(/#\/bibliothek\/uebungen$/);
 
   const list = page.getByRole('list', { name: 'Übungen' });
-  // Start mit „Meine Übungen“ (E-058).
+  // Die Liste zeigt gleich die ganze Bibliothek (E-171).
   await expect(list).toContainText('KB Swing');
-  await expect(list).not.toContainText('Thruster');
-  await page.getByRole('button', { name: 'Meine Übungen' }).click();
   await expect(list).toContainText('Thruster');
 
   await page.getByRole('searchbox', { name: 'Übung suchen' }).fill('pullup');

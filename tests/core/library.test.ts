@@ -11,7 +11,6 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   equipmentCount: 1,
   unilateral: false,
   tempo: { reps: 3 },
-  mine: false,
   source: 'standard',
   v: 1,
   ...over,
@@ -81,7 +80,7 @@ describe('Prüfung beim Einlesen', () => {
 
 describe('Suche und Filter', () => {
   const all = [
-    ex({ id: 'a', name: 'Pull-up', primary: 'pullV', mine: true }),
+    ex({ id: 'a', name: 'Pull-up', primary: 'pullV' }),
     ex({ id: 'b', name: 'KB Swing', primary: 'hinge', secondary: [{ pattern: 'core', factor: 0.5 }], aliases: ['Kettlebell Swing'] }),
     ex({ id: 'c', name: 'Row', tempi: ['calories'] }),
     ex({ id: 'd', name: 'American KB Swing', primary: 'hinge' }),
@@ -94,9 +93,8 @@ describe('Suche und Filter', () => {
   it('setzt Treffer am Namensanfang nach vorn', () => {
     expect(names({ query: 'kb' })).toEqual(['KB Swing', 'American KB Swing']);
   });
-  it('filtert nach Haupt- und Nebenmuster und nach „Meine Übungen“', () => {
+  it('filtert nach Haupt- und Nebenmuster', () => {
     expect(names({ families: ['core'] })).toEqual(['KB Swing']);
     expect(names({ families: ['pull'] })).toEqual(['Pull-up']);
-    expect(names({ mine: true })).toEqual(['Pull-up']);
   });
 });

@@ -56,7 +56,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Bereich | Inhalt | Wichtigste Aktion |
 |---|---|---|
 | **Heute** | Heute geplantes Workout, Wochenstand je Muster (Soll/Ist, zuletzt vor X Tagen, E-083) mit ATP-Wochenname; ein Tipp auf den Wochenblock öffnet die Woche im Kalender [E-096], zuletzt gemachte Workouts | **Starten** |
-| **Bibliothek** [E-098] | Ein Ort mit Umschalter **Workouts \| Übungen** (merkt sich die letzte Wahl), gleiche Suche, Filter-Chips und Sortierung in beiden. Workouts: Detail mit Verlauf und Bestergebnis. Übungen: Meine Übungen als Standard-Filter, „Alle“ für die große Bibliothek; Steckbrief mit „Zuletzt in Workout am Datum“, Verlauf, 1RM und vier Arbeitsgewichten | **Neu** (Workout bzw. Übung) / Bearbeiten / Kopieren / Planen |
+| **Bibliothek** [E-098] | Ein Ort mit Umschalter **Workouts \| Übungen** (merkt sich die letzte Wahl), gleiche Suche, Filter-Chips und Sortierung in beiden. Workouts: Detail mit Verlauf und Bestergebnis. Übungen: ganze Bibliothek mit Filtern; Steckbrief mit „Zuletzt in Workout am Datum“, Verlauf, 1RM und vier Arbeitsgewichten | **Neu** (Workout bzw. Übung) / Bearbeiten / Kopieren / Planen |
 | **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen-Modus [E-095]; Wochenziele eingeben (Vorwoche kopieren) | Planen / Wochenziele eintragen |
 | **Profil** [E-098] | Einrichtung und Einstellungen an einem Ort: Wochenziele, Orte und Ausstattung, Timer-Standards, Klänge, Bildschirm an, Darstellung, Kalender-Startansicht, Übungsbilder, Sync, Export. Ersetzt das Zahnrad auf Heute | – |
 
@@ -70,7 +70,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Bibliothek · Workouts | finden | Liste mit Dauer, Mustern, Sternen; Suche, Filter; offene Muster mit Punkt **und** Farbe markiert |
 | Workout-Detail | entscheiden | Module kompakt, Verlauf, Bestergebnis, Planen/Starten/Kopieren |
 | **Editor** | bauen | Modulbaum, Gesamtbilanz-Leiste, Bibliothek (PC daneben, Handy als Sheet) |
-| Bibliothek · Übungen | Übungen und Gewichte pflegen | Liste mit Muster, Gerät, „vor X Tagen“ und Arbeitsgewicht samt Bereichsname; Meine Übungen, Suche, Sortierung „Zuletzt“ |
+| Bibliothek · Übungen | Übungen und Gewichte pflegen | Liste mit Muster, Gerät, „vor X Tagen“ und Arbeitsgewicht samt Bereichsname; Suche, Sortierung „Zuletzt“ |
 | Steckbrief | eine Übung | Muster (Haupt gefüllt, Neben mit Faktor), Hinweis, **Zuletzt** (Workout, Datum, vor X Tagen, Ergebnis, Last, Ist-RPE) mit Kennzahlen (wie oft, in wie vielen Workouts, Ø Ist-RPE, Wdh max.), Arbeitsgewichte je Ort mit 1RM und e1RM-Hinweis; bei ballistischen Übungen wie KB Swing steht dort „Kein 1RM“ (Vorschlag aus 12), Verlauf, „In Workouts“, Details (Messart, Rundung, Ausstattung je Ort). Ohne Bild (E-092) |
 | Kalender + Wochenziele | Woche planen | Wochenleiste, Soll je Muster [F-96, E-088] |
 | Briefing | vorbereiten | Ablauf wie am Whiteboard (Zahl vor Übung), „So läuft es gut“ (Stimulus + geschätzte Zeiten), „Bereitlegen“ zum Abhaken mit „erst im Finisher“; Anpassen · Starten [E-103] |

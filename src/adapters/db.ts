@@ -230,6 +230,17 @@ export class WorkoutDb extends Dexie {
             if (f) e.focus ??= f;
           });
       });
+    // E-171: „Meine Übungen“ entfällt.
+    this.version(17)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { mine?: unknown }) => {
+            delete e.mine;
+          }),
+      );
   }
 }
 
@@ -252,7 +263,7 @@ function checked<T>(x: T, parse: (x: unknown) => Parsed<T>, what: string): T {
 
 /**
  * Ergänzt fehlende Standardübungen (nicht bei gleichem Namen). Vorhandene bleiben unangetastet, damit eigene Änderungen
- * (Hinweis, Tempo, „Meine Übungen“ …) nie von einem Update überschrieben werden.
+ * (Hinweis, Tempo …) nie von einem Update überschrieben werden.
  */
 export async function addMissingStandard(db: WorkoutDb, start: readonly Exercise[] = START_EXERCISES): Promise<number> {
   return db.transaction('rw', db.exercises, async () => {

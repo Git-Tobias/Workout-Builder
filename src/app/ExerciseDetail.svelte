@@ -2,7 +2,7 @@
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { equipTagOf, focusOf } from '../core/library/tags';
-import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, LIB, num, PATTERN_LABEL } from '../i18n/de';
+import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, num, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
@@ -22,16 +22,6 @@ const changed = $derived(e ? isChanged(e, standard) : false);
 
 const origin = $derived(e?.source === 'own' ? EX.own : changed ? EX.changed : undefined);
 const focus = $derived(e && focusOf(e));
-
-let error = $state('');
-async function toggleMine() {
-  try {
-    error = '';
-    await library.toggleMine(id);
-  } catch (err) {
-    error = `${EX.saveError} ${String(err)}`;
-  }
-}
 </script>
 
 <main class="page">
@@ -49,15 +39,7 @@ async function toggleMine() {
       <button class="pill outline" onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>{EX.toList}</button>
     </div>
   {:else}
-    <div class="title">
-      <h1>{e.name}</h1>
-      <button class="mark" aria-label={LIB.mine} aria-pressed={e.mine} onclick={toggleMine}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-          ><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.5L6 20V5a1 1 0 0 1 1-1Z" fill={e.mine ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /></svg
-        >
-      </button>
-    </div>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <h1>{e.name}</h1>
     {#if origin}<p class="sub">{origin}</p>{/if}
     <!-- Hauptmuster gefüllt, Nebenmuster getönt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169). -->
     <ul class="tags" aria-label={EX.tags}>
@@ -82,26 +64,6 @@ async function toggleMine() {
 </main>
 
 <style>
-  .title {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  /* Tippfläche 48 px, optisch auf einer Linie mit „Bearbeiten“ (E-097). */
-  .mark {
-    flex: none;
-    width: 48px;
-    height: 48px;
-    margin: -8px -12px -8px 0;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--ink2);
-  }
-  .mark[aria-pressed="true"] {
-    color: var(--acc-ink);
-  }
   h1 {
     margin: 0;
     font-size: 30px;

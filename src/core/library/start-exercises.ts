@@ -28,8 +28,6 @@ interface Spec {
   readonly extras?: readonly ExtraType[];
   /** Körperanteil in %, nur wenn nicht 100 (E-157). */
   readonly pct?: number;
-  /** Kommt in Tobis Beispiel-Workouts vor: von Anfang an in „Meine Übungen“ (E-058). */
-  readonly mine?: boolean;
 }
 
 const slug = (name: string) =>
@@ -59,7 +57,6 @@ function make(s: Spec): Exercise {
     ...(s.cue ? { cue: s.cue } : {}),
     ...(s.extras ? { extras: [...s.extras] } : {}),
     ...(s.pct ? { bodyPct: s.pct } : {}),
-    mine: s.mine ?? false,
     source: 'standard',
     v: 1,
   };
@@ -79,16 +76,16 @@ const ERG1000: readonly TempoKind[] = ['calories', 'split1000'];
 
 const SPECS: readonly Spec[] = [
   // Squat
-  { name: 'Air Squat', primary: 'squat', tempo: 5, mine: true, extras: VEST },
-  { name: 'Goblet Squat', primary: 'squat', eq: 'kettlebell', tempo: 3.5, mine: true },
-  { name: 'Double KB Front Squat', primary: 'squat', eq: 'kettlebell', count: 2, tempo: 3, mine: true },
+  { name: 'Air Squat', primary: 'squat', tempo: 5, extras: VEST },
+  { name: 'Goblet Squat', primary: 'squat', eq: 'kettlebell', tempo: 3.5 },
+  { name: 'Double KB Front Squat', primary: 'squat', eq: 'kettlebell', count: 2, tempo: 3 },
   { name: 'Front Squat', primary: 'squat', eq: 'barbell', tempo: 3 },
   { name: 'Back Squat', primary: 'squat', eq: 'barbell', second: 'rack', tempo: 3 },
   { name: 'Overhead Squat', primary: 'squat', sec: { core: 0.5 }, eq: 'barbell', tempo: 2.5 },
   { name: 'Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'barbell', tempo: 3 },
   { name: 'KB Thruster', primary: 'squat', sec: { pushV: 1 }, eq: 'kettlebell', count: 2, tempo: 3 },
   { name: 'Wall Ball', primary: 'squat', sec: { pushV: 0.5 }, eq: 'wallBall', tempo: 3, aliases: ['Wall Ball Shot'] },
-  { name: 'Wall Sit', primary: 'squat', tempi: SECONDS, mine: true },
+  { name: 'Wall Sit', primary: 'squat', tempi: SECONDS },
   // Lunge
   { name: 'Walking Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: LEG },
   { name: 'Reverse Lunge', primary: 'lunge', sides: 'alternating', tempo: 4, extras: LEG },
@@ -108,10 +105,9 @@ const SPECS: readonly Spec[] = [
     tempo: 4,
     aliases: ['Kettlebell Swing', 'Russian KB Swing'],
     cue: 'Hüfte explosiv strecken, Rücken neutral',
-    mine: true,
   },
   { name: 'American KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', tempo: 3.5 },
-  { name: 'Single Arm KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 4, mine: true },
+  { name: 'Single Arm KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 4 },
   { name: 'Double KB Swing', primary: 'hinge', sec: { core: 0.5 }, eq: 'kettlebell', count: 2, tempo: 3.5 },
   { name: 'KB Deadlift', primary: 'hinge', eq: 'kettlebell', tempo: 4 },
   { name: 'Deadlift', primary: 'hinge', eq: 'barbell', tempo: 3 },
@@ -130,7 +126,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Good Morning', primary: 'hinge', eq: 'barbell', tempo: 3 },
   { name: 'Sandbag Over Shoulder', focus: 'full', primary: 'hinge', sec: { squat: 0.5 }, eq: 'sandbag', tempo: 1.5 },
   // Push horizontal
-  { name: 'Push-up', primary: 'pushH', sec: { core: 0.5 }, tempo: 4, mine: true, extras: VEST, pct: 65 },
+  { name: 'Push-up', primary: 'pushH', sec: { core: 0.5 }, tempo: 4, extras: VEST, pct: 65 },
   { name: 'Hand Release Push-up', primary: 'pushH', sec: { core: 0.5 }, tempo: 3, extras: VEST, pct: 65 },
   { name: 'Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 2, extras: VEST },
   { name: 'Bar Facing Burpee', primary: 'pushH', sec: { jump: 1, squat: 0.5 }, tempo: 1.5, extras: VEST },
@@ -142,7 +138,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Push Press', focus: 'upper', primary: 'pushV', sec: { squat: 0.5 }, eq: 'barbell', tempo: 3 },
   { name: 'Push Jerk', primary: 'pushV', sec: { squat: 0.5 }, eq: 'barbell', tempo: 2.5 },
   { name: 'KB Clean & Press', primary: 'pushV', sec: { hinge: 0.5 }, eq: 'kettlebell', count: 2, tempo: 2 },
-  { name: 'Single Arm KB Clean & Press', primary: 'pushV', sec: { hinge: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 2, mine: true },
+  { name: 'Single Arm KB Clean & Press', primary: 'pushV', sec: { hinge: 0.5 }, eq: 'kettlebell', sides: 'perRound', tempo: 2 },
   { name: 'KB Push Press', focus: 'upper', primary: 'pushV', sec: { squat: 0.5 }, eq: 'kettlebell', count: 2, tempo: 3 },
   { name: 'DB Push Press', focus: 'upper', primary: 'pushV', sec: { squat: 0.5 }, eq: 'dumbbell', count: 2, tempo: 3 },
   { name: 'Handstand Push-up', primary: 'pushV', tempo: 2, aliases: ['HSPU'] },
@@ -152,12 +148,12 @@ const SPECS: readonly Spec[] = [
   // Pull horizontal
   { name: 'Ring Row', primary: 'pullH', eq: 'rings', tempo: 3.5 },
   { name: 'Bent Over Row', focus: 'upper', primary: 'pullH', sec: { hinge: 0.5 }, eq: 'barbell', tempo: 3 },
-  { name: 'Single Arm KB Row', primary: 'pullH', eq: 'kettlebell', sides: 'sequential', tempo: 3.5, mine: true },
-  { name: 'KB Gorilla Row', primary: 'pullH', sec: { core: 0.5 }, eq: 'kettlebell', count: 2, sides: 'alternating', tempo: 3, mine: true },
+  { name: 'Single Arm KB Row', primary: 'pullH', eq: 'kettlebell', sides: 'sequential', tempo: 3.5 },
+  { name: 'KB Gorilla Row', primary: 'pullH', sec: { core: 0.5 }, eq: 'kettlebell', count: 2, sides: 'alternating', tempo: 3 },
   { name: 'Renegade Row', primary: 'pullH', sec: { core: 0.5, pushH: 0.5 }, eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 2 },
   { name: 'DB Row', primary: 'pullH', eq: 'dumbbell', sides: 'sequential', tempo: 3.5 },
   // Pull vertikal
-  { name: 'Pull-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, mine: true, extras: HANG },
+  { name: 'Pull-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, extras: HANG },
   { name: 'Chin-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, extras: HANG },
   { name: 'Chest to Bar Pull-up', primary: 'pullV', eq: 'pullupBar', tempo: 3, aliases: ['C2B'], extras: HANG },
   { name: 'Bar Muscle-up', primary: 'pullV', sec: { pushV: 0.5 }, eq: 'pullupBar', tempo: 1.5, extras: HANG },
@@ -166,13 +162,13 @@ const SPECS: readonly Spec[] = [
   // Core
   { name: 'Sit-up', primary: 'core', tempo: 4, aliases: ['AbMat Sit-up'] },
   { name: 'GHD Sit-up', primary: 'core', eq: 'ghd', tempo: 3 },
-  { name: 'Toes-to-Bar', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['T2B'], mine: true },
+  { name: 'Toes-to-Bar', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['T2B'] },
   { name: 'Knees to Elbows', primary: 'core', sec: { pullV: 0.5 }, eq: 'pullupBar', tempo: 3, aliases: ['K2E'] },
   { name: 'V-up', primary: 'core', tempo: 3 },
-  { name: 'Hollow Hold', primary: 'core', tempi: SECONDS, mine: true },
+  { name: 'Hollow Hold', primary: 'core', tempi: SECONDS },
   { name: 'Hollow Rock', primary: 'core', tempo: 5 },
-  { name: 'Plank', primary: 'core', tempi: SECONDS, mine: true },
-  { name: 'Side Plank', primary: 'core', tempi: SECONDS, sides: 'sequential', mine: true },
+  { name: 'Plank', primary: 'core', tempi: SECONDS },
+  { name: 'Side Plank', primary: 'core', tempi: SECONDS, sides: 'sequential' },
   { name: 'L-Sit', primary: 'core', tempi: SECONDS, eq: 'parallettes' },
   { name: 'Russian Twist', primary: 'core', eq: 'medBall', tempo: 5 },
   { name: 'Med Ball Slam', focus: 'full', primary: 'core', sec: { hinge: 0.5 }, eq: 'slamBall', tempo: 3, aliases: ['Slam Ball'] },
@@ -183,7 +179,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Overhead Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'kettlebell', sides: 'sequential', tempo: 10 },
   { name: 'Sandbag Bear Hug Carry', primary: 'carry', sec: { core: 0.5 }, tempi: DIST, eq: 'sandbag', tempo: 10 },
   // Gait
-  { name: 'Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 35, mine: true, extras: RUN },
+  { name: 'Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 35, extras: RUN },
   { name: 'Shuttle Run', primary: 'gait', tempi: PACE, eq: 'run', tempo: 30, extras: RUN },
   { name: 'Bear Crawl', focus: 'full', primary: 'gait', sec: { core: 0.5 }, tempi: DIST, tempo: 8, extras: VEST },
   // Sled (E-166): Strecke, Gewicht auf dem Schlitten.
@@ -191,7 +187,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Sled Pull', primary: 'gait', sec: { pullH: 0.5 }, tempi: DIST, eq: 'sled', tempo: 8, aliases: ['Sled Drag'] },
   { name: 'Handstand Walk', focus: 'upper', primary: 'gait', sec: { pushV: 0.5 }, tempi: DIST, tempo: 5 },
   // Jump
-  { name: 'Double Under', primary: 'jump', eq: 'jumpRope', tempo: 20, mine: true, aliases: ['DU'] },
+  { name: 'Double Under', primary: 'jump', eq: 'jumpRope', tempo: 20, aliases: ['DU'] },
   { name: 'Single Under', primary: 'jump', eq: 'jumpRope', tempo: 25 },
   { name: 'Box Jump', primary: 'jump', eq: 'box', tempo: 2.5 },
   { name: 'Box Jump Over', primary: 'jump', eq: 'box', tempo: 2 },
@@ -199,7 +195,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Tuck Jump', primary: 'jump', tempo: 3 },
   // Ergometer ohne Muster (E-027)
   { name: 'Row', focus: 'full', tempi: ERG500, eq: 'rower', tempo: 3, m: 35, aliases: ['Rudern'] },
-  { name: 'Airbike', focus: 'full', tempi: ERG1000, eq: 'airbike', tempo: 3, m: 55, mine: true, aliases: ['Assault Bike', 'Echo Bike'] },
+  { name: 'Airbike', focus: 'full', tempi: ERG1000, eq: 'airbike', tempo: 3, m: 55, aliases: ['Assault Bike', 'Echo Bike'] },
   { name: 'SkiErg', focus: 'full', tempi: ERG500, eq: 'skiErg', tempo: 3, m: 30 },
   { name: 'BikeErg', focus: 'lower', tempi: ERG1000, eq: 'bikeErg', tempo: 3.5, m: 75 },
 ];

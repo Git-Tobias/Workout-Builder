@@ -31,7 +31,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 |---|---|---|
 | FA-93 | Workout aus **Modulen** bauen: Modul = Rolle (Warm-up, Buy-in, Hauptteil, Buy-out, Cool-down, Pause) + eigener Timer aus dem Katalog + Übungen mit Dosierung; Module verschieben, duplizieren, löschen | M |
 | FA-94 | **Runden je Modul** mit optionaler Pause zwischen den Runden; mehrere Module mit eigenem Titel untereinander, von oben nach unten abgespielt; Ergebnis je Modul und Runde; nur eine Verschachtelungsebene (keine Gruppe um Module) | M [E-062] |
-| FA-95 | Übungen nach Muster aus **Meine Übungen** wählen (ganze Bibliothek per Umschalter); Ersetzen nach gleichem Muster, am Ort machbar; Mehrfachfilter nach Mustern (z. B. Hinge + Push), Filter bleibt stehen | M [E-058] |
+| FA-95 | Übungen nach Muster aus der Bibliothek wählen; Ersetzen nach gleichem Muster, am Ort machbar; Mehrfachfilter nach Mustern (z. B. Hinge + Push), Filter bleibt stehen | M [E-058, E-171] |
 | FA-96 | **Live-Bilanz** im Editor: Wdh/Sätze je Muster, Dauer und Brutto-Zeit, geschätzter Session-Load, Ausstattungs-Check je Ort, Lastrundung, Hinweise aus Trainingsregeln (nie blockierend), Abgleich mit dem Belastungsprotokoll der Woche (ATP-Wochenziele vorerst nicht) | M [E-060] |
 | FA-97 | **Workout-Bibliothek:** Vorlagen mit Name, Beschreibung, Tags, Status (Entwurf/bereit/Archiv), Favorit; berechnetes Profil (Dauer, Muster, Equipment, machbare Orte); Suche, Filter, Sortierung | M |
 | FA-98 | Verlauf je Vorlage: Durchführungen, Ergebnisse, Bestergebnis, Bewertungen, Notizen | M |
@@ -47,13 +47,13 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] |
 | FA-109 | In selbstgesteuerten Modulen (AMRAP, For Time, EXMOM-Runde) Fokus per Tippen/Taste freiwillig zur nächsten Übung weiterschalten bzw. jede Übung direkt antippen; ganze Runde bleibt sichtbar, lange Listen scrollen; nach einer selbst gewählten Zeit-Übung geht es von selbst weiter (nächste Übung bzw. Runde) | M [E-055, E-127] |
 | FA-110 | Editor als **Baum von oben nach unten**: Module (Kopf mit Rolle, Timer, Runden/Zeit/Cap in einer Zeile, einklappbar) und darunter verschachtelt die Übungen; Felder je nach Timer-Art | M [E-056] |
-| FA-111 | **Bibliothek neben dem Workout** mit Filtern (Muster, Meine Übungen, Favoriten, Equipment am Ort, unilateral, Suche); Übungen per **Drag & Drop** (PC) oder **Antippen/Auswahl** (Handy) ins aktive Modul; Übungen und Module am Griff umsortieren, auch zwischen Modulen | M [E-056] |
+| FA-111 | **Bibliothek neben dem Workout** mit Filtern (Muster, Favoriten, Equipment am Ort, unilateral, Suche); Übungen per **Drag & Drop** (PC) oder **Antippen/Auswahl** (Handy) ins aktive Modul; Übungen und Module am Griff umsortieren, auch zwischen Modulen | M [E-056] |
 | FA-112 | Module aus der Modul-Bibliothek und Vorlagen aus der Workout-Bibliothek als Startpunkt hineinziehen | S [E-056] |
 | FA-113 | Vorbelegung neu eingefügter Übungen (Standard-Dosierung aus dem Steckbrief oder letzte Werte; Last auf Ausstattung gerundet) | S [E-056] |
 | FA-114 | Rückgängig/Wiederholen; automatisches Speichern als Entwurf; Speichern als Vorlage | M [E-056] |
 | FA-115 | Speichern auch unvollständig (Entwurf); vor dem Start Vollständigkeits-Check mit Sprung zu fehlenden Werten | M [E-056] |
 | FA-116 | Editor auf **Handy und PC gleichwertig**: alle Funktionen auf beiden Geräten, Anordnung und Bedienung passen sich an | M [E-057] |
-| FA-117 | **Meine Übungen zusammenstellen:** Vorschläge aus der großen Bibliothek, die mit der eingetragenen Ausstattung machbar sind; bei neuem Equipment neu mögliche Übungen zeigen | S [E-058] |
+| FA-117 | entfällt: „Meine Übungen“ gibt es nicht mehr, was machbar ist, zeigt der Ort-Chip | – [E-171] |
 | FA-118 | **Filter frei kombinieren und als Filterprofile speichern** (Name; Muster, Ort/Equipment, Dauer/Zeitfenster, Timer-Art, Bewertung, Tags …); wirken auf Übungen und gespeicherte Workouts, jedes Feld dort, wo es Sinn ergibt; verwalten (umbenennen, duplizieren, löschen, Standard wählen) | M [E-064] |
 | FA-119 | Neues Workout aus einem Filterprofil starten: Bibliothek vorgefiltert, Profilwerte als Zielwerte in der Live-Bilanz | S [E-064] |
 | FA-120 | **Wertungsart je Modul** mit Standard nach Timer (AMRAP Runden+Wdh, For Time Zeit/Wdh beim Cap, EMOM geschafft je Runde, Intervalle Wdh je Intervall, Last, keine Wertung); Ergebnis, Bestergebnis und Verlauf je Modul | M [Annahme, Vergleich] |

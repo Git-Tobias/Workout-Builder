@@ -1,13 +1,13 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Meine Übungen, Bewertung, Kopie [E-057 bis E-061]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]; Wiederholungsschema, Übungen mehrfach, Restzeit-AMRAP [E-102]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Bewertung, Kopie [E-057, E-059 bis E-061]; „Meine Übungen“ entfällt [E-171]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]; Wiederholungsschema, Übungen mehrfach, Restzeit-AMRAP [E-102]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
 Tobi baut seine MetCon-Workouts **selbst**: Er wählt Übungen aus seiner Auswahl und richtet sich dabei nach den Bewegungsmustern ([13](13-bewegungsmuster.md)). Ein Workout besteht aus **Modulen**, und jedes Modul hat seinen eigenen Timer. Fertige Workouts landen in der **Workout-Bibliothek**. Von dort plant oder startet er sie, wann er will, und bewertet sie nach jeder Durchführung. **Zufallsworkouts oder automatisch erzeugte Workouts gibt es vorerst nicht** [E-053]. Der Generator aus [05](05-wod-generierung.md) ist zurückgestellt.
 
 ```
-Meine Übungen ──► Workout-Editor ──► Workout-Bibliothek ──► Planen (Tag) / Sofort starten ──► Timer ──► Ergebnis + Bewertung
+Bibliothek ──► Workout-Editor ──► Workout-Bibliothek ──► Planen (Tag) / Sofort starten ──► Timer ──► Ergebnis + Bewertung
  (nach Muster)    (Module bauen,      (Vorlagen mit            (App-Kalender,                                   │
                    Live-Bilanz)        Beschreibung,            Intervals.icu)                                  │
                                        Bewertung, Verlauf) ◄────────────────────────────────────────────────────┘
@@ -36,7 +36,7 @@ Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Time
 | Timer | For Time, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause … mit allen Einstellungen, Time Cap und Presets (E-012, E-045) |
 | Wertung | was als Ergebnis zählt, mit Standard nach Timer: AMRAP → Runden + Wdh · For Time → Zeit (beim Cap: geschaffte Wdh) · EMOM/EXMOM → geschafft je Runde · Tabata/Intervalle → Wdh je Intervall (Summe, niedrigster Wert) · Last → schwerste Last · Warm-up/Buy-in → keine Wertung; änderbar (etabliert z. B. bei Wodify) [Annahme] |
 | **Schema** | optional eine Zahlenfolge für alle Übungen, z. B. 21-15-9; Runden folgen daraus, siehe [Wiederholungsschema](#wiederholungsschema-je-modul-e-102) [E-102] |
-| Übungen | aus „Meine Übungen“, **dieselbe Übung auch mehrfach** [E-102], je Eintrag Dosierung (Schema, Schema × Faktor oder eigene) (Wdh, Sekunden, Cal/m, Max Reps), Last (Arbeitsgewicht passend zur Wdh, E-070), Stufe Scaled/Rx/Rx+ (E-066), Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
+| Übungen | aus der Bibliothek, **dieselbe Übung auch mehrfach** [E-102], je Eintrag Dosierung (Schema, Schema × Faktor oder eigene) (Wdh, Sekunden, Cal/m, Max Reps), Last (Arbeitsgewicht passend zur Wdh, E-070), Stufe Scaled/Rx/Rx+ (E-066), Ziel-RPE, Seite, Notiz nur für dieses Workout (E-049) |
 | Einschub | optional „alle X min Übung mit festen Wdh“ (E-042) |
 | Beschreibung | optional, z. B. Pacing-Tipp für dieses Modul |
 | Übergang | direkt weiter oder Übergangs-Countdown, Pause davor/danach (FA-83) |
@@ -184,7 +184,7 @@ Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich
 | Anordnung | links Bibliothek, Mitte Workout-Baum, rechts Live-Bilanz | Workout-Baum bildschirmfüllend; Bibliothek als Blatt von unten |
 | Hinzufügen | Übung per **Drag & Drop** an die gewünschte Stelle; Doppelklick fügt ins aktive Modul ein | **Antippen** fügt ins aktive Modul ein; „＋ Übung“ im Modul öffnet die Bibliothek gleich für dieses Modul; Ziehen am Griff ⠿ nach langem Drücken |
 | Umsortieren | Übungen und Module am Griff ⠿ ziehen, auch zwischen Modulen | dasselbe am Griff, plus „Verschieben nach …“ im Menü |
-| Filter | Muster, Meine Übungen/alle, Favoriten, Equipment am Ort, Unilateral, Suche (fehlertolerant) | dieselben Filter als Chips über der Liste |
+| Filter | Muster, Favoriten, Equipment am Ort, Unilateral, Suche (fehlertolerant) | dieselben Filter als Chips über der Liste |
 
 - **Klare Drop-Ziele:** Beim Ziehen leuchtet die Stelle auf, an der die Übung landet. Unpassende Ziele (z. B. Übung in ein Pause-Modul) nehmen nichts an.
 - **Auch ganze Module** lassen sich aus der Modul-Bibliothek (z. B. „Tabata Airbike“) hineinziehen, und eine Vorlage aus der Workout-Bibliothek kann der Startpunkt sein.
@@ -225,19 +225,17 @@ AMRAP 20:
 Buy-out: 20 cal Airbike
 ```
 
-- Unbekannte Übungen markiert die App und schlägt ähnliche aus „Meine Übungen“ vor (fehlertolerante Suche).
+- Unbekannte Übungen markiert die App und schlägt ähnliche aus der Bibliothek vor (fehlertolerante Suche).
 - Fehlt die Last, nimmt sie das passende Arbeitsgewicht (E-070).
 - Umgekehrt lässt sich jedes Workout als Text kopieren, z. B. für Notizen oder Nachrichten.
 - Kritik: Freitext ist mehrdeutig („3 Runden“ vor oder nach der Übungsliste). Deshalb immer mit Vorschau und Korrektur im Editor, nie direkt starten.
 
-## Meine Übungen [E-058]
+## Übungen filtern [E-058, E-171]
 
-Tobi stellt sich aus der großen Bibliothek ([12](12-bewegungsbibliothek.md)) eine **eigene Auswahl** zusammen: die Übungen, die zu seinem Equipment passen (**Meine Übungen**). Aus dieser Auswahl baut er seine Workouts über **Filter**. Beispiel: Diese Woche sollen Hinge und Push dran sein, also filtert er nach diesen Mustern und befüllt die Module mit den passenden Übungen.
+Tobi baut seine Workouts aus der ganzen Bibliothek ([12](12-bewegungsbibliothek.md)) über **Filter**. Was zu seinem Equipment passt, zeigt der Ort-Chip; eine von Hand gepflegte Auswahl gibt es nicht. Beispiel: Diese Woche sollen Hinge und Push dran sein, also filtert er nach diesen Mustern und befüllt die Module mit den passenden Übungen.
 
 - **Mehrfachfilter:** Muster lassen sich kombinieren (Hinge **und** Push zeigt beide Gruppen, nach Muster gegliedert). Dazu Equipment am Ort, Favoriten, unilateral, Suche.
 - **Filter merken [Annahme]:** Der zuletzt genutzte Filter bleibt stehen, bis man ihn ändert, damit man für eine ganze Woche „Hinge + Push“ nicht jedes Mal neu wählen muss.
-- **Auswahl zusammenstellen [Annahme]:** Beim Zusammenstellen schlägt die App vor, welche Übungen der großen Bibliothek mit der eingetragenen Ausstattung (E-035, [14](14-ausstattung.md)) machbar sind; Tobi hakt an, was in seine Auswahl soll. Kommt neues Equipment dazu, zeigt die App, welche Übungen dadurch möglich werden.
-- Die ganze Bibliothek bleibt per Umschalter erreichbar, z. B. für eine Übung, die noch nicht in der Auswahl ist (mit „zu Meine Übungen hinzufügen“).
 
 ## Filter und Filterprofile [E-064]
 
@@ -245,7 +243,7 @@ Tobi will Filter **frei kombinieren** und sich daraus **eigene Profile** speiche
 
 **Ein Filterprofil** ist eine gespeicherte Kombination aus Filtern mit eigenem Namen. Es wirkt überall, wo gefiltert wird, und jedes Feld greift dort, wo es Sinn ergibt:
 
-| Variable | Wirkt auf Übungen (Editor, Meine Übungen) | Wirkt auf gespeicherte Workouts (Bibliothek, „Was passt heute?“) |
+| Variable | Wirkt auf Übungen (Editor, Bibliothek) | Wirkt auf gespeicherte Workouts (Bibliothek, „Was passt heute?“) |
 |---|---|---|
 | Muster (mehrere, Haupt-/Nebenmuster) | ja | ja (Muster-Profil des Workouts) |
 | Ort / Equipment | ja (am Ort machbar) | ja (machbar, sonst ausgegraut) |
@@ -312,7 +310,7 @@ Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. De
 ## Kritik und Risiken (ehrlich)
 
 - **Richtige Entscheidung für den Start.** Der Generator war das größte Risiko des Projekts ([01](01-vision-und-ziele.md#kritik-und-risiken-ehrlich)). Selbst bauen plus guter Timer ist sofort nützlich, und die Bibliothek sammelt nebenbei genau die Goldstandard-Workouts, die ein späterer Generator bräuchte.
-- **Neues Hauptrisiko ist der Editor.** Ein Workout mit drei Modulen und zwölf Übungen am Handy zu bauen, darf nicht mühsam sein. Tobi will **am Handy und am PC vollwertig bauen** [E-057]; das Design muss beides gleich gut können. Module, Duplikate, Vorbelegung und „Meine Übungen“ sparen Tipparbeit.
+- **Neues Hauptrisiko ist der Editor.** Ein Workout mit drei Modulen und zwölf Übungen am Handy zu bauen, darf nicht mühsam sein. Tobi will **am Handy und am PC vollwertig bauen** [E-057]; das Design muss beides gleich gut können. Module, Duplikate, Vorbelegung und Filter sparen Tipparbeit.
 - **Bewertungen sind tagesformabhängig.** Ein gutes Workout an einem schlechten Tag bekommt schlechte Noten. Deshalb je Durchführung bewerten und Schnitt plus Verlauf zeigen, nicht eine einzige Note.
 - **Bibliothek kann verwildern.** Ohne Tags, Status und Archiv wird sie nach 100 Workouts unübersichtlich. Archiv statt Löschen hält den Verlauf.
 - **Begriffe vereinheitlichen.** Bisher stehen „Segment“, „Teil“ und „Abschnitt“ nebeneinander. Vorschlag: **Modul** in Oberfläche und Doku, „Segment“ nur noch intern für einzelne Timer-Schritte.

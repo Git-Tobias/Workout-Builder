@@ -127,5 +127,4 @@ Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon
 | **Modul** (App) | Baustein eines Workouts mit Titel, Rolle, eigenem Timer, Runden, Wertung und Übungen; Tobi sagt auch „Block“ (E-053, E-062) |
 | **Segment** (App, intern) | Einzelner Timer-Schritt innerhalb eines Moduls (z. B. ein Tabata-Intervall); erscheint nicht in der Oberfläche |
 | **Durchführung** (App) | Ein absolviertes Workout an einem Tag, als Kopie des gespeicherten Workouts, mit Ergebnis und Bewertung (E-061) |
-| **Meine Übungen** (App) | Tobis Auswahl aus der großen Bibliothek, passend zu seinem Equipment (E-058) |
 | **Filterprofil** (App) | Gespeicherte Kombination von Filtern, z. B. „30 min, Hinge + Push, zu Hause“ (E-064) |

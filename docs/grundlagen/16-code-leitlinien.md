@@ -169,7 +169,7 @@ Nur die Hauptobjekte und ihre Beziehungen; Felder im Detail folgen in Phase 2.
   │                         ├── 4 Arbeitsgewichte Heavy/Moderate/Light/Volume (E-071, E-074) + Verlauf
   │                         └── Referenzwerte: 1RM, e1RM, xRM, Max-Wdh … mit Datum und Herkunft (E-022, E-075)
   │
-Ort ── Geräte mit Last-Setup (E-035)       Meine Übungen = Markierung an der Übung (E-058)
+Ort ── Geräte mit Last-Setup (E-035)
   │
 Workout (gespeichert, „Vorlage“) ── Module[] (Titel, Rolle, Timer, Runden, Wertung) ── Übungseinträge[]
   │                                                                     (Übung, Dosierung, Last/Bereich, Stufe, Notiz)
@@ -199,7 +199,6 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Doku | Code |
 |---|---|
 | Übung | `Exercise` |
-| Meine Übungen | `myExercise` (Markierung) |
 | Workout (gespeichert) | `Workout` |
 | Modul | `Module` |
 | Übungseintrag im Modul | `Entry` |

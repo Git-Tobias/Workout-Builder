@@ -28,7 +28,7 @@ _Status: Entwurf v0.2 – Persona jetzt auf Basis des ATP-Kontexts; Zielgruppe �
 ### S1 – Workout bauen [E-053, E-056]
 1. Neues Workout (leer, aus einem Filterprofil oder als Kopie eines gespeicherten Workouts).
 2. Module von oben nach unten anlegen (z. B. Buy-in, AMRAP, Buy-out), je Modul Timer und Runden.
-3. Übungen aus „Meine Übungen“ nach Filtern hineinziehen oder antippen; Dosierung, Last, Ziel-RPE anpassen.
+3. Übungen aus der Bibliothek nach Filtern hineinziehen oder antippen; Dosierung, Last, Ziel-RPE anpassen.
 4. Gesamtbilanz prüfen (Dauer, Muster, Session-Load, Ausstattung) → speichern.
 
 ### S2 – „Was passt heute?“ [E-063]

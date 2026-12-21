@@ -13,7 +13,6 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   equipmentCount: 1,
   unilateral: false,
   tempo: {},
-  mine: false,
   source: 'own',
   v: 1,
   ...over,

@@ -25,7 +25,6 @@ const base: Exercise = {
   equipmentCount: 1,
   unilateral: false,
   tempo: { reps: 3 },
-  mine: true,
   source: 'standard',
   v: 1,
 };
