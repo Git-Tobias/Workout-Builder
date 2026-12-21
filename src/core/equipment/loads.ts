@@ -72,6 +72,14 @@ export function roundAt(loc: Location, ex: Need, need: number, kg: number): numb
   return g ? roundTo(kg, loadsOf(g, loc, need), g.rounding) : undefined;
 }
 
+/** Vorhandene Lasten direkt unter und über dem Ziel (E-162, Begründung einer Rundung). */
+export function around(loads: readonly number[], target: number): { below?: number; above?: number } {
+  const eps = 1e-6;
+  const below = [...loads].reverse().find((x) => x < target - eps);
+  const above = loads.find((x) => x > target + eps);
+  return { ...(below !== undefined ? { below } : {}), ...(above !== undefined ? { above } : {}) };
+}
+
 /** „Was geht“: leichteste und schwerste Last und kleinster Schritt dazwischen. */
 export function range(loads: readonly number[]): { min: number; max: number; step?: number } | undefined {
   const [first] = loads;

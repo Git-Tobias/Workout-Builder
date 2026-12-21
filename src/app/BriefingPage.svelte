@@ -25,6 +25,7 @@ import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import LoadText from './ui/LoadText.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Briefing vor dem Start und Skizze wie am Whiteboard (E-103, E-125, Entwurf P-Briefing): Ablauf, Zeiten,
@@ -101,11 +102,12 @@ function head(m: Module): string {
   return [m.role, ...name, m.schema?.join('-') ?? ''].filter(Boolean).join(' · ');
 }
 
-function line(m: Module, e: Module['entries'][number]): string {
-  const load = e.load && kgLabel(e.load);
-  return [e.name, load ?? '', e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : '']
+/** Was nach der Last kommt; die Last selbst zeigt LoadText samt Rundung (E-162). */
+function after(m: Module, e: Module['entries'][number]): string {
+  return [e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : '']
     .filter(Boolean)
-    .join(' · ');
+    .map((x) => ` · ${x}`)
+    .join('');
 }
 
 /** „Hauptteil ≈ 9 min“, beim AMRAP mit geschätzten Runden. */
@@ -144,7 +146,7 @@ function timing(i: number): string | undefined {
         <div class="block">
           <h3>{head(m)}</h3>
           {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{line(m, e)}</span></p>
+            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<LoadText load={e.load} />{/if}{after(m, e)}</span></p>
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}

@@ -47,6 +47,8 @@ export interface Load {
   readonly total?: number;
   /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */
   readonly via?: ExtraType;
+  /** Ziel-Gewicht (eingegeben oder ausgewählt), wenn `kg` am Ort gerundet davon abweicht (E-162); gerundet wird immer von hier. */
+  readonly want?: number;
 }
 
 /**

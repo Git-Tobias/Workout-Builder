@@ -7,7 +7,7 @@ _Status: Entwurf v0.3. Grundlage: Entscheidungen E-035 (Tobi, 15.12.2026), E-099
 Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden sind, und jede Übung ist mit dem Gerät verbunden, das sie nutzt. Damit kann die App beim Bauen (Editor, „Was passt heute?“, später auch ein Generator)
 
 1. nur Übungen vorschlagen, deren Gerät am gewählten Ort vorhanden ist, und
-2. eine Last (seit E-077 das Arbeitsgewicht der Übung, siehe [12](12-bewegungsbibliothek.md#arbeitsgewichte-je-übung-e-070-e-071)) auf ein **tatsächlich vorhandenes Gewicht** runden (z. B. 22 kg → KB 20 oder 24 kg).
+2. eine Last (seit E-077 das Arbeitsgewicht der Übung, siehe [12](12-bewegungsbibliothek.md#arbeitsgewichte-je-übung-e-070-e-071)) auf ein **tatsächlich vorhandenes Gewicht** runden (z. B. 22 kg → KB 20 oder 24 kg). Das Ziel bleibt dabei erhalten und das gerundete Gewicht wird mit Begründung gekennzeichnet (E-162).
 
 **Entschieden [E-035]:** Die Ausstattung wird wie in Liftosaur modelliert. Tobi trägt seine reale Ausstattung später in der App ein; eine feste Liste in diesen Dokumenten braucht es nicht (beantwortet F-13).
 

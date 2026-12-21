@@ -23,7 +23,7 @@ import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import type { Need } from '../core/workout/balance';
-import { extraOf, type FormatKind } from '../core/workout/edit';
+import { extraOf, type FormatKind, roundingAt } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import type { Usage } from '../core/workout/history';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
@@ -50,6 +50,26 @@ export function kgLabel(load: Load): string | undefined {
   if (load.kind === 'added') return `${BW} + ${kgText}`;
   if (load.kind === 'assist') return `${BW} − ${kgText}`;
   return load.count && load.count > 1 ? `${load.count} × ${kgText}` : kgText;
+}
+
+/** Kennzeichnung einer am Ort gerundeten Last (E-162): „↓25“, für Vorleser „abgerundet von 25 kg“. */
+export function roundMark(load: Load): { short: string; spoken: string } | undefined {
+  if (load.want === undefined || load.kg === undefined) return undefined;
+  const down = load.kg < load.want;
+  return { short: `${down ? '↓' : '↑'}${num(load.want)}`, spoken: `${down ? 'abgerundet' : 'aufgerundet'} von ${num(load.want)} kg` };
+}
+
+/** Begründung im Blatt Eintrag (E-162): „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“. */
+export function roundReason(ex: Exercise, loc: Location | undefined, load: Load | undefined): string | undefined {
+  const r = roundingAt(ex, loc, load);
+  if (!r || !loc) return undefined;
+  const have =
+    r.below !== undefined && r.above !== undefined
+      ? `${num(r.below)} oder ${num(r.above)} kg`
+      : r.above === undefined
+        ? `höchstens ${num(r.below ?? r.used)} kg`
+        : `mindestens ${num(r.above)} kg`;
+  return `Ziel ${num(r.target)} kg · ${loc.name}: ${gearName(r.gear)} ${have}, ${r.used < r.target ? 'abgerundet' : 'aufgerundet'}`;
 }
 
 /** Gerät unter dem Namen (E-127); entfällt nur, wenn der Name schon das Gerät ist (Airbike). */

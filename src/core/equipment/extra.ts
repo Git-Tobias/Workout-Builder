@@ -69,17 +69,20 @@ const START_KG = 10;
 
 /**
  * Last für einen gewählten Zusatz-Chip: am Ort über dieses Equipment gerundet (bisheriger Wert) bzw. seine leichteste
- * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert, ohne `via`.
+ * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert, ohne `via`. `kgNow` ist das Ziel; weicht die
+ * gerundete Last ab, bleibt es als `want` (E-162).
  */
 export function extraLoad(
   loc: Location | undefined,
   t: ExtraType,
   kgNow: number | undefined,
-): { kind: ExtraKind; kg: number; via?: ExtraType } {
+): { kind: ExtraKind; kg: number; via?: ExtraType; want?: number } {
   const kind = extraKind(t);
   if (!loc) return { kind, kg: kgNow ?? START_KG };
   const kg = kgNow === undefined ? extraLoads(loc, kind, t)[0] : roundExtra(loc, kind, t, kgNow);
-  return { kind, kg: kg ?? kgNow ?? START_KG, via: t };
+  const used = kg ?? kgNow ?? START_KG;
+  const keep = kgNow !== undefined && Math.abs(used - kgNow) > 1e-6;
+  return { kind, kg: used, via: t, ...(keep ? { want: kgNow } : {}) };
 }
 
 const U = 100;

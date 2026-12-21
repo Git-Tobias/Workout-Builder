@@ -16,9 +16,14 @@ import {
   newModule,
   newWorkout,
   problems,
+  roundingAt,
+  targetKg,
   withFormat,
+  withTarget,
 } from '../../src/core/workout/edit';
 import { type StoredWorkout, StoredWorkoutSchema } from '../../src/core/workout/schema';
+import { workoutToText } from '../../src/core/workout/text';
+import { roundMark, roundReason } from '../../src/i18n/de';
 
 const ex = (over: Partial<Exercise> = {}): Exercise => ({
   id: 'kb-swing',
@@ -51,8 +56,8 @@ describe('Editor: Einträge vorbelegen', () => {
   it('Dosis aus der Messart, Last aus dem Bereich der Wdh, gerundet auf den Ort', () => {
     const e = entryFrom(ex(), 'e1', newModule('m'), home, () => 'Kettlebell');
     expect(e).toMatchObject({ exerciseId: 'kb-swing', measure: 'reps', dose: { mode: 'fixed', value: 10 }, equipment: 'Kettlebell' });
-    // 10 Wdh → Moderate 22 kg → am Ort abgerundet 20 kg.
-    expect(e.load).toEqual({ range: 'Moderate', kg: 20 });
+    // 10 Wdh → Moderate 22 kg → am Ort abgerundet 20 kg; das Ziel bleibt (E-162).
+    expect(e.load).toEqual({ range: 'Moderate', kg: 20, want: 22 });
     expect(entryFrom(ex(), 'e1', newModule('m'), undefined, () => undefined).load).toEqual({ range: 'Moderate', kg: 22 });
   });
   it('mit Schema folgt der Eintrag dem Schema, Bereich nach Ø Wdh (21-15-9 → 15 → Light)', () => {
@@ -174,7 +179,7 @@ describe('Ort je Workout (E-154)', () => {
     return { ...base, modules: [{ ...m, entries: [swing, thr] }] };
   };
 
-  it('Ort setzen rundet Lasten auf die Gewichte dort, ohne Ort bleibt alles und der Ort fällt weg', () => {
+  it('Ort setzen rundet Lasten auf die Gewichte dort, ohne Ort gilt wieder das Ziel und der Ort fällt weg (E-162)', () => {
     const at = atPlace(w(), lib, home, label);
     expect(at.place).toBe('l');
     expect(at.modules[0]?.entries[0]?.load?.kg).toBe(20);
@@ -182,9 +187,34 @@ describe('Ort je Workout (E-154)', () => {
     expect(at.modules[0]?.entries[1]?.load).toEqual(w().modules[0]?.entries[1]?.load);
     const none = atPlace(at, lib, undefined, label);
     expect('place' in none).toBe(false);
-    expect(none.modules[0]?.entries[0]?.load?.kg).toBe(20);
+    expect(none.modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 22 });
     expect(StoredWorkoutSchema.safeParse(at).success).toBe(true);
     expect(StoredWorkoutSchema.safeParse(none).success).toBe(true);
+  });
+
+  it('Runden vom Ziel aus: anderer Ort mit Aufrunden rechnet vom Ziel, nicht vom gerundeten Wert (E-162)', () => {
+    const at = atPlace(w(), lib, home, label);
+    expect(at.modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 20, want: 22 });
+    const up: Location = { ...home, id: 'u', gear: home.gear.map((g) => ({ ...g, rounding: 'up' as const })) };
+    expect(atPlace(at, lib, up, label).modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 24, want: 22 });
+    // Ziel genau vorhanden: kein Ziel gespeichert.
+    expect(withTarget({ range: 'Heavy' }, 24, 24)).toEqual({ range: 'Heavy', kg: 24 });
+    expect(targetKg({ kg: 20, want: 22 })).toBe(22);
+    // „Als Text“ schreibt das Ziel.
+    expect(workoutToText(at)).toContain('22kg');
+    expect(StoredWorkoutSchema.safeParse(at).success).toBe(true);
+  });
+
+  it('Kennzeichnung und Begründung einer Rundung (E-162)', () => {
+    const swing = ex();
+    expect(roundingAt(swing, home, { kg: 20, want: 22 })).toMatchObject({ target: 22, used: 20, below: 20, above: 24 });
+    expect(roundingAt(swing, home, { kg: 20 })).toBeUndefined();
+    expect(roundMark({ kg: 20, want: 22 })).toEqual({ short: '↓22', spoken: 'abgerundet von 22 kg' });
+    expect(roundMark({ kg: 24, want: 22 })?.short).toBe('↑22');
+    expect(roundReason(swing, home, { kg: 20, want: 22 })).toBe('Ziel 22 kg · Home: Kettlebell 20 oder 24 kg, abgerundet');
+    expect(roundReason(swing, home, { kg: 24, want: 30 })).toBe('Ziel 30 kg · Home: Kettlebell höchstens 24 kg, abgerundet');
+    expect(roundReason(swing, home, { kg: 16, want: 12 })).toBe('Ziel 12 kg · Home: Kettlebell mindestens 16 kg, aufgerundet');
+    expect(roundReason(swing, undefined, { kg: 20, want: 22 })).toBeUndefined();
   });
 
   it('Bereitlegen: Gerät so beschriftet, wie es am Ort genutzt wird; „Keins“ ohne Gerät (B-049)', () => {

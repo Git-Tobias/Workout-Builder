@@ -129,6 +129,13 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 - **Beschriftung der Last** überall (Zeile, Bilanz, Bereitlegen, Timer, Danach): „BW + 10 kg“, „BW − 25 kg“, mit Bereich ohne Zusatz „BW“. Gerät dazu: „Pull-up Bar + Dip Belt“, bei Bändern deren Namen („Pull-up Bar + Rot“).
 - Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 
+**Runden am Ort mit Ziel-Gewicht** (E-162, Tobi; Kennzeichnung nach dem Vorbild Liftosaur): Gilt für Gewichte und Zusatz.
+- **Ziel** ist das eingegebene oder ausgewählte Gewicht: aus dem Steckbrief über den Bereich, aus „Als Text“ oder aus der Gesamtlast bei Körpergewicht (Zusatz = Gesamtlast − Körpergewicht × Anteil). **Genutzt** wird das, was das Equipment am Ort hergibt, gerundet nach seiner Einstellung (Abrunden/Aufrunden). Weicht beides ab, bleibt das Ziel im Eintrag gespeichert.
+- Gerundet wird **immer vom Ziel aus**: Ein anderer Ort rechnet neu vom Ziel, „Kein Ort“ nutzt wieder das Ziel selbst. Ohne passendes Equipment am Ort gilt das Ziel.
+- **±** wählt direkt ein vorhandenes Gewicht (am Ort) bzw. springt im Schritt (ohne Ort); das gewählte ist das neue Ziel, es gibt dann nichts zu kennzeichnen.
+- **Kennzeichnung:** Zeile im Editor und Ablauf im Briefing zeigen das genutzte Gewicht mit Pfeil und Ziel: „24 kg ↓25“ (abgerundet) bzw. „28 kg ↑25“ (aufgerundet), für Vorleser „24 kg, abgerundet von 25 kg“. Im Blatt Eintrag unter dem Gewicht die Begründung: „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“; liegt das Ziel außerhalb: „… Kettlebell höchstens 28 kg“ bzw. „mindestens 8 kg“. Timer, Bereitlegen und Danach zeigen nur das genutzte Gewicht.
+- „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts.
+
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen, Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.

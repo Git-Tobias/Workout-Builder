@@ -386,7 +386,7 @@ function entryText(e: Entry, m: Module): string {
     l?.kind === 'bodyweight'
       ? ' w/ BW'
       : l?.kg !== undefined
-        ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.kg)}kg${via}`
+        ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.want ?? l.kg)}kg${via}`
         : '';
   const t = e.target;
   const target = t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '';

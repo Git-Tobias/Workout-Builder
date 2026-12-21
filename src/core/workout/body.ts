@@ -10,8 +10,11 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 /** Körpergewicht, das die Übung bewegt (Körperanteil, E-157). */
 export const bodyKg = (ex: Exercise, bw: number): number => round1((bw * (ex.bodyPct ?? 100)) / 100);
 
-/** Zusatz mit Vorzeichen: + Gewicht dazu, − Hilfe, 0 = nur BW. */
-export const signedExtra = (load: Load): number => (load.kind === 'added' ? (load.kg ?? 0) : load.kind === 'assist' ? -(load.kg ?? 0) : 0);
+/** Zusatz mit Vorzeichen: + Gewicht dazu, − Hilfe, 0 = nur BW; vom Ziel aus, nicht vom gerundeten Wert (E-162, B-068). */
+export const signedExtra = (load: Load): number => {
+  const kg = load.want ?? load.kg ?? 0;
+  return load.kind === 'added' ? kg : load.kind === 'assist' ? -kg : 0;
+};
 
 /** Gesamtlast aus Körpergewicht und Zusatz; undefined ohne Körpergewicht oder wenn nichts Sinnvolles übrig bleibt. */
 export function totalOf(ex: Exercise, extra: number, bw: number | undefined): number | undefined {
@@ -33,7 +36,9 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   const target = Math.abs(diff);
   const r = loc && g ? roundExtra(loc, kind, g.type, target, allowed) : undefined;
   const keep = g ? g.type : via && extraKind(via) === kind ? via : undefined;
-  return { kind, kg: r && r > 0 ? r : target, ...(keep ? { via: keep } : {}), total };
+  const used = r && r > 0 ? r : target;
+  // Das Ziel bleibt, wenn der Zusatz am Ort gerundet ist (E-162).
+  return { kind, kg: used, ...(keep ? { via: keep } : {}), ...(used !== target ? { want: target } : {}), total };
 }
 
 /** Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. */

@@ -236,6 +236,8 @@ test('Beispiel-Workout im Briefing: Lasten runden auf den Ort (B-047)', async ({
     .getByRole('radio', { name: /Home Gym/ })
     .click();
   await expect(page.getByText('KB Swing · 16 kg')).toBeVisible();
+  // Das Ziel bleibt und die Rundung ist gekennzeichnet (E-162).
+  await expect(page.getByText(/KB Swing · 16 kg\s↓20, abgerundet von 20 kg/)).toBeVisible();
 });
 
 test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async ({ page }) => {
@@ -409,4 +411,70 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   await expect(pull.getByRole('button', { name: 'Heavy' })).toHaveAttribute('aria-pressed', 'true');
   await pull.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /^Pull-up/ }).first()).toContainText('BW');
+});
+
+test('Editor: Runden vom Ziel aus, gekennzeichnet mit Begründung, ± wählt ein neues Ziel (E-162)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Kettlebell']);
+  await page.getByRole('button', { name: /^Kettlebell/ }).click();
+  for (const w of ['16', '24']) {
+    await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill(w);
+    await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
+    await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
+  }
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['workouts'], 'readwrite');
+          const entry = { id: 'c', exerciseId: 'kb-swing', name: 'KB Swing', measure: 'reps', dose: { mode: 'fixed', value: 10 } };
+          tx.objectStore('workouts').put({
+            id: 'e2e-runden',
+            name: 'Runden',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: 'AMRAP',
+                format: { kind: 'amrap', durationSec: 60 },
+                entries: [{ ...entry, load: { range: 'Moderate', kg: 20 } }],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/bibliothek/workout/e2e-runden');
+  await page.reload();
+  await page.getByRole('button', { name: 'kein Ort' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für dieses Workout' })
+    .getByRole('radio', { name: /Home Gym/ })
+    .click();
+  const row = page.locator('[data-entry="c"]');
+  await expect(row).toContainText(/16 kg\s↓20/);
+  await row.click();
+  const sheet = page.getByRole('dialog', { name: 'KB Swing' });
+  await expect(sheet.getByText('Ziel 20 kg · Home Gym: Kettlebell 16 oder 24 kg, abgerundet')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Gewicht mehr' }).click();
+  await expect(sheet.getByText(/^Ziel 20 kg/)).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('24 kg');
+  await expect(row).not.toContainText('↓');
+  // Kein Ort: wieder das Ziel (hier das neu gewählte).
+  await page.getByRole('button', { name: 'Home Gym' }).click();
+  await page
+    .getByRole('dialog', { name: 'Ort für dieses Workout' })
+    .getByRole('radio', { name: /Kein Ort/ })
+    .click();
+  await expect(row).toContainText('24 kg');
 });
