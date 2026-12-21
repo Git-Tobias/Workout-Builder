@@ -38,7 +38,7 @@ describe('Eigenes Equipment als Gerät einer Übung (E-165)', () => {
     expect(hasGear(withGear(newPlace('b', 'Box'), schlitten), sledPush)).toBe(true);
     const empty = newPlace('c', 'Park');
     expect(hasGear(empty, sledPush)).toBe(false);
-    expect(missingKinds(empty, sledPush)).toEqual([ownKind('Sled')]);
+    expect(missingKinds(empty, sledPush)).toEqual([{ kind: ownKind('Sled'), count: 1 }]);
   });
 
   it('Gewichte folgen dem Schalter „Mit Gewichten“ des Equipments', () => {
@@ -65,7 +65,7 @@ describe('Eigenes Equipment als Gerät einer Übung (E-165)', () => {
   it('Schema: Standard-Art oder eigener Name bis 40 Zeichen', () => {
     expect(ExerciseSchema.safeParse(sledPush).success).toBe(true);
     expect(ExerciseSchema.safeParse({ ...sledPush, equipment: 'own:' }).success).toBe(false);
-    expect(ExerciseSchema.safeParse({ ...sledPush, equipment: 'sled' }).success).toBe(false);
+    expect(ExerciseSchema.safeParse({ ...sledPush, equipment: 'trapBar' }).success).toBe(false);
     expect(ExerciseSchema.safeParse({ ...sledPush, second: 'box' }).success).toBe(true);
   });
 });
@@ -77,7 +77,7 @@ describe('Weiteres Equipment je Übung (E-165)', () => {
     const db = withGear(newPlace('a', 'A'), builtinGear('dumbbell'));
     expect(stepUp.second).toBe('box');
     expect(hasGear(db, stepUp)).toBe(false);
-    expect(missingKinds(db, stepUp)).toEqual(['box']);
+    expect(missingKinds(db, stepUp)).toEqual([{ kind: 'box', count: 1 }]);
     expect(feasibleAt([stepUp], db)).toBe(false);
     const both = withGear(db, builtinGear('box'));
     expect(hasGear(both, stepUp)).toBe(true);

@@ -39,20 +39,20 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
 3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
 4. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
-5. **Je Ort** (nur mit Gerät und wenn es Orte gibt, E-154): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“ (Hinweis-Ton, keine Sperre). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, das als Art der Übung nutzbar ist (eigene Art oder „Nutzbar als“, E-157; nie Zusatz-Equipment wie Dip Belt), **Keins** (ohne Gerät); eine frühere Wahl, die nicht mehr passt, gilt nicht (Automatik); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
+5. **Equipment je Ort** (nur mit Equipment und wenn es Orte gibt, E-154, Name E-166): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“, reicht die Anzahl gleichzeitig nicht, steht hinter dem Equipment „nur 1 Stück“ bzw. bei Einzeln „keine 2 gleichen“ (Hinweis-Ton, keine Sperre, E-166). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, das als Art der Übung nutzbar ist (eigene Art oder „Nutzbar als“, E-157; nie Zusatz-Equipment wie Dip Belt), **Keins** (ohne Gerät); eine frühere Wahl, die nicht mehr passt, gilt nicht (Automatik); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
 6. Hinweis (Cue), wenn eingetragen.
-7. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Gerät mit Anzahl, Seiten-Ablauf, weitere Namen.
+7. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur Liste.
 
 ### Last und Tempo (E-071, E-073..E-075, E-099, E-126, E-157..E-159)
 
-**Was die Übung bekommt, folgt aus dem Gerät** (E-159):
+**Was die Übung bekommt, folgt aus dem Equipment** (E-159):
 
-| Gerät | Karte |
+| Equipment | Karte |
 |---|---|
-| mit Gewicht: Kettlebell, Dumbbell, Barbell, Wall Ball, Med Ball, Sandbag | **Tabelle** mit Arbeitsgewichten |
-| Körpergewicht: kein Gerät, Pull-up Bar, Rings, Dip Bar, Parallettes, Box, GHD, Climbing Rope, Jump Rope, Laufen | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Messart** |
+| mit Gewicht: Kettlebell, Dumbbell, Barbell, Wall Ball, Medicine Ball, Slam Ball, Sandbag, Sled (E-166); eigenes mit Gewichten | **Tabelle** mit Arbeitsgewichten |
+| Körpergewicht: keins, Pull-up Bar, Rings, Dip Bar, Parallettes, Plyo Box, Bench, Squat Rack, GHD, Climbing Rope, Jump Rope, Running; eigenes ohne Gewichte | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Messart** |
 | Ergometer: Rower, Airbike, SkiErg, BikeErg | nur **Tempo je Tempi-Wahl** (kein Zusatz) |
 | eigenes Equipment (E-165) | mit Gewichten wie „mit Gewicht“, ohne wie „Körpergewicht“ (folgt dem Schalter „Mit Gewichten“ des Equipments) |
 
@@ -93,7 +93,7 @@ Fehler beim Speichern stehen in der Karte. Tempo, Arbeitsgewichte, 1RM und Gesam
 
 Kopfzeile: **Abbrechen** · Titel · **Speichern**. Änderungen gelten erst mit Speichern (Arbeitskopie).
 
-Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Was zur Übung passt. Im Editor wählbar, Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Gerät** (E-165) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Gewichte · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal; z. B. „Sled“ für Sled Push), mit Anzahl 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen) und der Hinweis „Mit Gewicht (Kettlebell, Langhantel …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
+Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Was zur Übung passt. Im Editor wählbar, Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Equipment** (E-165, Name E-166) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Freie Gewichte · Bank, Box, Rack · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal, Groß- und Kleinschreibung egal), mit **Anzahl gleichzeitig** 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen) und der Hinweis „Mit Gewichten (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
 
 | Element | Wirkung |
 |---|---|

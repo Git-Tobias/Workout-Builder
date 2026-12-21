@@ -7,10 +7,10 @@ import {
   canShareCap,
   type EquipLabel,
   entryFrom,
+  gapsOf,
   insertEntry,
   linkExercises,
   mapModule,
-  missingAt,
   move,
   moveEntry,
   newModule,
@@ -238,9 +238,9 @@ describe('Ort je Workout (E-154)', () => {
   });
 
   it('„Am Ort fehlt“ nennt jede Art einmal; ohne Ort fehlt nichts', () => {
-    expect(missingAt(w(), lib, home)).toEqual(['barbell']);
-    expect(missingAt(w(), lib, undefined)).toEqual([]);
+    expect(gapsOf(w(), lib, home).missing).toEqual([{ kind: 'barbell', count: 1 }]);
+    expect(gapsOf(w(), lib, undefined)).toEqual({ missing: [], rules: [] });
     const lib2 = new Map([...lib, ['thruster', ex({ id: 'thruster', equipment: 'barbell', gearAt: { l: 'none' } })]]);
-    expect(missingAt(w(), lib2, home)).toEqual([]);
+    expect(gapsOf(w(), lib2, home).missing).toEqual([]);
   });
 });

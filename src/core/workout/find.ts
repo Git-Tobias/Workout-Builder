@@ -1,11 +1,11 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
-import { feasibleAt, type Location, type Need } from '../equipment/location';
+import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
 import type { Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
-import { linkExercises } from './edit';
+import { entryNeeds, linkExercises } from './edit';
 import { START_GROUPS } from './start-workouts';
 
 /** Herkunft, zugleich die Abschnitte der Liste in dieser Reihenfolge. */
@@ -54,9 +54,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
       words: names.map(norm).filter(Boolean),
-      needs: [...new Set(linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])))].filter(
-        (x) => x.equipment,
-      ),
+      needs: entryNeeds(linked, lib),
     };
   });
 }
@@ -68,6 +66,24 @@ export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
   if (f.place && !feasibleAt(w.needs, f.place)) return false;
   const parts = f.query.split(/\s+/).map(norm).filter(Boolean);
   return parts.every((p) => w.words.some((word) => word.includes(p)));
+}
+
+/**
+ * Mit Ort-Chip (E-063, E-166): Treffer ohne Ort gefiltert, dann geteilt in machbare und nicht machbare mit Grund; die
+ * Reihenfolge bleibt in beiden Teilen.
+ */
+export function splitAtPlace(
+  list: readonly LibraryWorkout[],
+  loc: Location,
+): { ok: LibraryWorkout[]; not: { item: LibraryWorkout; gaps: Gaps }[] } {
+  const ok: LibraryWorkout[] = [];
+  const not: { item: LibraryWorkout; gaps: Gaps }[] = [];
+  for (const item of list) {
+    const gaps = gapsAt(item.needs, loc);
+    if (gaps.missing.length || gaps.rules.length) not.push({ item, gaps });
+    else ok.push(item);
+  }
+  return { ok, not };
 }
 
 /** Reihenfolge bleibt (eigene zuerst, dann Beispiele und Startbestand), damit die Liste nicht springt. */

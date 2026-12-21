@@ -1,6 +1,6 @@
 // Standard-Equipment und Änderungen an einem Ort (E-154, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
 // allen Einstellungen; das Standard-Equipment ist nur die Vorlage, aus der man auswählt.
-import { EQUIPMENT, type Equipment, type Exercise, isOwnKind, type Kind, type OwnKind, ownKind } from '../library/exercise';
+import { EQUIPMENT, type Equipment, type Exercise, isOwnKind, type Kind, type OwnKind, ownKind, sameKind } from '../library/exercise';
 import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import {
   type Builtin,
@@ -147,10 +147,15 @@ export function withoutSet(loc: Location, setId: string): Location {
 /** Kopie eines Ortes mit Equipment, Scheiben-Sätzen und Bedingungen (Spezifikation Profil). */
 export const copyPlace = (src: Location, placeId: string, placeName: string): Location => ({ ...src, id: placeId, name: placeName });
 
-/** Eigenes Equipment aller Orte als Geräte für Übungen (E-165): jeder Name einmal, nach Namen sortiert. */
+/** Eigenes Equipment aller Orte als Geräte für Übungen (E-165): jeder Name einmal (Groß/Klein egal, E-166), nach Namen sortiert. */
 export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
-  const all = locs.flatMap((l) => l.gear.flatMap((g) => (!g.builtin && g.name ? [ownKind(g.name)] : [])));
-  return [...new Set(all)].sort((a, b) => a.localeCompare(b, 'en'));
+  const out: OwnKind[] = [];
+  for (const l of locs)
+    for (const g of l.gear) {
+      const k = !g.builtin && g.name ? ownKind(g.name) : undefined;
+      if (k && !out.some((x) => sameKind(x, k))) out.push(k);
+    }
+  return out.sort((a, b) => a.localeCompare(b, 'en'));
 }
 
 /** Equipment, das dieses Gerät ist oder ersetzt, hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165, B-073). */
@@ -168,21 +173,27 @@ export function withOwnWeights(list: readonly Exercise[], locs: readonly Locatio
 
 /** Trägt außer diesem Equipment noch eigenes Equipment diesen Namen (an irgendeinem Ort)? */
 export const ownKindElsewhere = (locs: readonly Location[], k: OwnKind, placeId: string, gearId: string): boolean =>
-  locs.some((l) => l.gear.some((g) => !(l.id === placeId && g.id === gearId) && !g.builtin && !!g.name && ownKind(g.name) === k));
+  locs.some((l) => l.gear.some((g) => !(l.id === placeId && g.id === gearId) && !g.builtin && !!g.name && sameKind(ownKind(g.name), k)));
+
+/** Verweis auf den eigenen Namen `from`; Standard-Verweise behalten ihre Bedeutung beim Umbenennen (B-080). */
+const ownRef = (k: Kind, from: Kind): boolean => isOwnKind(k) && sameKind(k, from);
 
 /** Umbenennen nimmt „Nutzbar als“ anderer Equipments mit (E-165). */
 export function renameKindAt(loc: Location, from: Kind, to: Kind): Location {
-  if (!loc.gear.some((g) => g.also?.includes(from))) return loc;
+  const hit = (g: Gear) => !!g.also?.some((k) => ownRef(k, from));
+  if (!loc.gear.some(hit)) return loc;
   return {
     ...loc,
-    gear: loc.gear.map((g) => (g.also?.includes(from) ? { ...g, also: [...new Set(g.also.map((k) => (k === from ? to : k)))] } : g)),
+    gear: loc.gear.map((g) => (hit(g) ? { ...g, also: [...new Set((g.also ?? []).map((k) => (ownRef(k, from) ? to : k)))] } : g)),
   };
 }
 
 /** Umbenennen nimmt Gerät und weiteres Equipment einer Übung mit (E-165); undefined = betrifft sie nicht. */
 export function renameKindIn(e: Exercise, from: Kind, to: Kind): Exercise | undefined {
-  if (e.equipment !== from && e.second !== from) return undefined;
-  return { ...e, ...(e.equipment === from ? { equipment: to } : {}), ...(e.second === from ? { second: to } : {}) };
+  const main = !!e.equipment && ownRef(e.equipment, from);
+  const second = !!e.second && ownRef(e.second, from);
+  if (!main && !second) return undefined;
+  return { ...e, ...(main ? { equipment: to } : {}), ...(second ? { second: to } : {}) };
 }
 
 /**

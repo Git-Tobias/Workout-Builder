@@ -1,0 +1,44 @@
+// P-21 (E-166): Ein Ding, ein Wort. Ersetzte Wörter aus docs/spezifikation/begriffe.md dürfen in der Oberfläche
+// nicht mehr vorkommen. Gelesen werden de.ts und alle .svelte-Dateien ohne Kommentare.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const BANNED: readonly RegExp[] = [
+  /Gerät/,
+  /Gewichtsart/,
+  /Eigengewicht/,
+  /Übungsart/,
+  /Ausstattung/,
+  /Was geht/,
+  /Stapel/,
+  /Passt zu/,
+  /'Rechnen'/,
+  /'Fest'/,
+  /'Je Ort'/,
+  /Zusatzgerät/,
+];
+
+function files(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = join(dir, d.name);
+    return d.isDirectory() ? files(p) : p.endsWith('.svelte') ? [p] : [];
+  });
+}
+
+/** Ohne Kommentare: dort darf das alte Wort zur Erklärung stehen. */
+const withoutComments = (s: string) =>
+  s
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\s\/\/ .*$/gm, '');
+
+describe('P-21: Begriffe der Oberfläche', () => {
+  const sources = ['src/i18n/de.ts', ...files('src/app')];
+  it.each(sources)('%s nutzt keine ersetzten Wörter', (p) => {
+    const text = withoutComments(readFileSync(p, 'utf8'));
+    const hits = BANNED.filter((r) => r.test(text)).map(String);
+    expect(hits).toEqual([]);
+  });
+});

@@ -1,8 +1,8 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
-import { type Gear, gearFor, type Location, missingKinds } from '../equipment/location';
-import { type Exercise, extrasOf, hasWeights, type Kind, standardMeasureOf } from '../library/exercise';
+import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
+import { type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -129,9 +129,10 @@ export function roundingAt(ex: Exercise, loc: Location | undefined, load: Load |
   const used = load?.kg;
   if (!loc || target === undefined || used === undefined) return undefined;
   const extra = extraOf(load);
-  const gear = extra ? extraGear(loc, extra, load, ex.extras ?? [])?.gear : gearFor(loc, ex);
+  const count = load?.count ?? ex.equipmentCount;
+  const gear = extra ? extraGear(loc, extra, load, ex.extras ?? [])?.gear : gearFor(loc, ex, count);
   if (!gear) return undefined;
-  const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, load?.count ?? ex.equipmentCount);
+  const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, count);
   return { gear, target, used, ...around(loads, target) };
 }
 
@@ -195,16 +196,31 @@ export function atPlace<W extends Workout>(
   return out;
 }
 
-/** Geräte, für die am Ort kein Equipment da ist („Am Ort fehlt: Barbell“, E-154, E-165); nur ein Hinweis, Starten bleibt möglich. */
-export function missingAt(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Kind[] {
-  if (!loc) return [];
-  const out = new Set<Kind>();
+/** Keine Gründe: ohne Ort oder alles machbar. */
+export const NO_GAPS: Gaps = { missing: [], rules: [] };
+
+/**
+ * Warum das Workout am Ort nicht geht („Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig“; E-154, E-165,
+ * E-166); nur ein Hinweis, Starten bleibt möglich.
+ */
+export function gapsOf(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Gaps {
+  return loc ? gapsAt(entryNeeds(w, lib), loc) : NO_GAPS;
+}
+
+/**
+ * Was die Einträge eines Workouts am Ort brauchen: die Übung mit der Anzahl des Eintrags vor der des Steckbriefs
+ * (Double aus „Als Text“, wie `atPlace`, B-051, B-077); gleiche Übung und Anzahl nur einmal.
+ */
+export function entryNeeds(w: Workout, lib: ReadonlyMap<string, Exercise>): Exercise[] {
+  const out = new Map<string, Exercise>();
   for (const m of w.modules)
     for (const e of m.entries) {
       const ex = lib.get(e.exerciseId ?? '');
-      for (const k of ex ? missingKinds(loc, ex) : []) out.add(k);
+      if (!ex?.equipment) continue;
+      const n = e.load?.count ?? ex.equipmentCount;
+      out.set(`${ex.id}:${n}`, n === ex.equipmentCount ? ex : { ...ex, equipmentCount: n });
     }
-  return [...out];
+  return [...out.values()];
 }
 
 /** Neuer Eintrag aus einer Übung der Bibliothek, mit Dosis, Gerät, Seite und Last vorbelegt. */

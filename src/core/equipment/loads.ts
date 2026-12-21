@@ -31,7 +31,8 @@ export const platesOf = (g: Gear, loc: Location): readonly WeightCount[] =>
 
 /**
  * Mögliche Gerätelasten in kg, aufsteigend, ohne Körpergewicht.
- * `need` = gleichzeitig benötigte Stücke bei festen Gewichten (Double KB braucht 2 × dasselbe Gewicht, E-127).
+ * `need` = gleichzeitig benötigte Stücke: bei Einzeln je Gewicht so viele (Double KB, E-127), bei Scheiben je Stück ein
+ * eigener Teil der Scheiben (E-166).
  */
 export function loadsOf(g: Gear, loc: Location, need = 1): number[] {
   const l = g.load;
@@ -42,8 +43,10 @@ export function loadsOf(g: Gear, loc: Location, need = 1): number[] {
       return sorted(l.items.filter((w) => w.count >= need).map((w) => toU(w.kg)));
     case 'plates':
     case 'stack': {
+      // Mehrere Stück gleichzeitig (2 verstellbare Dumbbells) teilen sich die Scheiben (E-166).
       const base = toU(l.base);
-      const extra = sums(platesOf(g, loc), l.kind === 'plates' ? 2 : 1);
+      const plates = platesOf(g, loc).map((w) => ({ kg: w.kg, count: Math.floor(w.count / need) }));
+      const extra = sums(plates, l.kind === 'plates' ? 2 : 1);
       return sorted([...(base > 0 ? [base] : []), ...extra.map((s) => base + s)]);
     }
     case 'bands':
@@ -68,7 +71,7 @@ export function roundTo(target: number, loads: readonly number[], mode: Rounding
  * undefined, wenn das Gerät fehlt oder keine Last möglich ist; dann bleibt der eingetragene Wert stehen.
  */
 export function roundAt(loc: Location, ex: Need, need: number, kg: number): number | undefined {
-  const g = gearFor(loc, ex);
+  const g = gearFor(loc, ex, need);
   return g ? roundTo(kg, loadsOf(g, loc, need), g.rounding) : undefined;
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { autoGear, fits, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
+import { autoGear, enough, fits, type Gear, gearFor, type Location, NO_GEAR } from '../core/equipment/location';
 import { isChanged } from '../core/library/edit';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import {
@@ -44,7 +44,15 @@ function placeRow(loc: Location) {
   if (!g) return { sub: GEAR.nothing, warn: true };
   const text = `${gearName(g)} · ${placeGearSummary(g, loc)}`;
   const own = choice !== undefined && g.id === choice;
+  const short = shortage(g, e.equipmentCount);
+  if (short) return { sub: `${text} · ${short}`, warn: true, icon: g.icon };
   return { sub: own ? text : `${text} · ${GEAR.auto}`, warn: false, icon: g.icon };
+}
+
+/** Reicht die Anzahl gleichzeitig nicht: „nur 1 Stück“ bzw. bei Einzeln „keine 2 gleichen“ (E-166). */
+function shortage(g: Gear, n: number): string | undefined {
+  if (enough(g, n)) return undefined;
+  return g.load.kind === 'fixed' ? GEAR.noSame(n) : GEAR.onlyPieces(g.count);
 }
 
 let picking = $state<Location | undefined>();
@@ -53,7 +61,7 @@ const pickChoices = $derived.by(() => {
   const loc = picking;
   const need = e?.equipment;
   if (!loc || !need) return [];
-  const auto = autoGear(loc, need);
+  const auto = autoGear(loc, need, e?.equipmentCount ?? 1);
   return [
     { id: '', name: GEAR.autoTitle, sub: auto ? GEAR.autoPick(gearName(auto)) : GEAR.autoNone, warn: !auto },
     // Nur, was als Art der Übung nutzbar ist, nie Zusatz-Equipment (E-157).

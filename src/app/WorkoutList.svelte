@@ -7,11 +7,12 @@ import {
   type LibraryWorkout,
   NO_WORKOUT_FILTER,
   type SourcedWorkout,
+  splitAtPlace,
   WORKOUT_SOURCES,
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { ED, EX, FAMILY_LABEL, formatLabel, LIB, WL } from '../i18n/de';
+import { ED, EX, FAMILY_LABEL, formatLabel, gapLines, LIB, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -34,7 +35,12 @@ const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, sou
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let filter = $state<WorkoutFilter>(NO_WORKOUT_FILTER);
 const place = $derived(equipment.filterPlace);
-const shown = $derived(filterWorkouts(items, { ...filter, place }));
+const matched = $derived(filterWorkouts(items, filter));
+// Mit Ort-Chip: machbare oben, die übrigen ausgegraut mit Grund darunter (E-063, E-166).
+const split = $derived(place ? splitAtPlace(matched, place) : undefined);
+const shown = $derived(split ? split.ok : matched);
+const blocked = $derived(split?.not.map((x) => x.item) ?? []);
+const why = $derived(new Map(place ? (split?.not ?? []).map((x) => [x.item.workout.id, gapLines(x.gaps, place)] as const) : []));
 const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0 || !!place);
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
@@ -91,14 +97,15 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   {/each}
 </div>
 
-<p class="count">{WL.count(shown.length, items.length)}{#if place} · {LIB.placeAt(place.name)}{/if}</p>
+<p class="count">{WL.count(shown.length, items.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
 
-{#snippet list(ws: readonly LibraryWorkout[], label: string)}
+{#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
     {#each ws as w (w.workout.id)}
       {@const m = meta(w)}
       {@const u = historyLog.usage.get(w.workout.id)}
-      <li>
+      {@const r = reasons?.get(w.workout.id)}
+      <li class:dim={!!r}>
         <button class="rowbtn" onclick={() => open(w)}>
           <span class="text">
             <span class="top">
@@ -106,9 +113,13 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
               {#if drafts.has(w.workout.id)}<span class="badge">{ED.draft}</span>
               {:else if u}<span class="usage">{WL.usage(u, today)}</span>{/if}
             </span>
-            <span class="meta"
-              >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
-            >
+            {#if r}
+              {#each r as line (line)}<span class="meta">{line}</span>{/each}
+            {:else}
+              <span class="meta"
+                >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
+              >
+            {/if}
           </span>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
             ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
@@ -119,14 +130,18 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   </ul>
 {/snippet}
 
-{#if !shown.length}
+{#if !shown.length && !blocked.length}
   <div class="card empty">
     <p>{WL.none}</p>
     <button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>
     {#if resetError}<p class="error" role="alert">{resetError}</p>{/if}
   </div>
 {:else if filtered}
-  {@render list(shown, WL.search)}
+  {#if shown.length}{@render list(shown, WL.search)}{/if}
+  {#if blocked.length}
+    <h2 class="section">{WL.notHere(blocked.length)}</h2>
+    {@render list(blocked, WL.notHere(blocked.length), why)}
+  {/if}
 {:else}
   {#each sections as s (s.source)}
     {#if s.list.length}
@@ -168,6 +183,10 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   }
   li:last-child {
     border-bottom: 0;
+  }
+  /* Nicht machbar am Ort: Name wie Nebentext, weiter antippbar (E-166). */
+  .dim .name {
+    color: var(--ink2);
   }
   .rowbtn {
     width: 100%;

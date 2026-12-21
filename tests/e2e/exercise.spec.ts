@@ -57,7 +57,7 @@ test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', asyn
 
   await page.getByLabel(/^Name/).fill('Sandbag Clean');
   await page.getByLabel('Hauptmuster').selectOption('hinge');
-  await page.getByLabel('Gerät').selectOption('sandbag');
+  await page.getByLabel(/^Equipment/).selectOption('sandbag');
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Sandbag Clean', level: 1 })).toBeVisible();
   await expect(page.getByText('Sandbag · beidseitig · eigene Übung')).toBeVisible();

@@ -181,6 +181,30 @@ export class WorkoutDb extends Dexie {
             delete e.measures;
           });
       });
+    // E-166: Startübungen bekommen ihr etabliertes Equipment (Bench, Squat Rack, Slam Ball), solange es nicht geändert ist.
+    this.version(14)
+      .stores({})
+      .upgrade(async (tx) => {
+        const was: Record<string, string | undefined> = {
+          'back-squat': 'barbell',
+          'bench-press': 'barbell',
+          'db-bench-press': 'dumbbell',
+          'bulgarian-split-squat': undefined,
+          'med-ball-slam': 'medBall',
+        };
+        const start = new Map(START_EXERCISES.filter((e) => e.id in was).map((e) => [e.id, e]));
+        await tx
+          .table('exercises')
+          .where('id')
+          .anyOf([...start.keys()])
+          .modify((e: { id: string; equipment?: string; second?: string; extras?: unknown }) => {
+            const s = start.get(e.id);
+            if (!s || e.equipment !== was[e.id] || e.second !== undefined) return;
+            if (s.equipment) e.equipment = s.equipment;
+            if (s.second) e.second = s.second;
+            if (s.extras) e.extras ??= s.extras;
+          });
+      });
   }
 }
 
@@ -202,13 +226,16 @@ function checked<T>(x: T, parse: (x: unknown) => Parsed<T>, what: string): T {
 }
 
 /**
- * Ergänzt fehlende Standardübungen. Vorhandene bleiben unangetastet, damit eigene Änderungen
+ * Ergänzt fehlende Standardübungen (nicht bei gleichem Namen). Vorhandene bleiben unangetastet, damit eigene Änderungen
  * (Hinweis, Tempo, „Meine Übungen“ …) nie von einem Update überschrieben werden.
  */
 export async function addMissingStandard(db: WorkoutDb, start: readonly Exercise[] = START_EXERCISES): Promise<number> {
   return db.transaction('rw', db.exercises, async () => {
-    const have = new Set(await db.exercises.toCollection().primaryKeys());
-    const missing = start.filter((e) => !have.has(e.id));
+    const rows = await db.exercises.toArray();
+    const have = new Set(rows.map((e: { id: string }) => e.id));
+    // Gibt es schon eine Übung mit diesem Namen (eigene „Sled Push“), kommt die Standardübung nicht dazu (E-166).
+    const names = new Set(rows.map((e: { name?: string }) => (e.name ?? '').trim().toLowerCase()));
+    const missing = start.filter((e) => !have.has(e.id) && !names.has(e.name.toLowerCase()));
     if (missing.length) await db.exercises.bulkAdd(missing);
     return missing.length;
   });

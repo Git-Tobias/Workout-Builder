@@ -201,6 +201,42 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('run')).toMatchObject({ tempi: ['pace'], tempo: { meters: 30 } });
   });
 
+  it('Update auf v14 (E-166): Startübungen bekommen ihr Equipment, geänderte bleiben', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(13).stores({ ...V6, gear: 'id' });
+    const std = (id: string) => {
+      const e = START_EXERCISES.find((x) => x.id === id);
+      if (!e) throw new Error(`${id} fehlt`);
+      const { second: _, equipment: __, extras: ___, ...rest } = e;
+      return rest;
+    };
+    await old
+      .table('exercises')
+      .bulkPut([
+        { ...std('bench-press'), equipment: 'barbell' },
+        { ...std('back-squat'), equipment: 'dumbbell' },
+        std('bulgarian-split-squat'),
+        { ...std('med-ball-slam'), equipment: 'medBall' },
+      ]);
+    old.close();
+    const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
+    expect(byId.get('bench-press')).toMatchObject({ equipment: 'barbell', second: 'bench' });
+    expect(byId.get('back-squat')).toMatchObject({ equipment: 'dumbbell' });
+    expect(byId.get('back-squat')?.second).toBeUndefined();
+    expect(byId.get('bulgarian-split-squat')).toMatchObject({ equipment: 'bench', extras: ['vest', 'carry'] });
+    expect(byId.get('med-ball-slam')?.equipment).toBe('slamBall');
+  });
+
+  it('eine eigene Übung mit dem Namen einer neuen Standardübung bleibt allein (E-166)', async () => {
+    const db = fresh();
+    const push = START_EXERCISES.find((e) => e.name === 'Sled Push');
+    if (!push) throw new Error('Sled Push fehlt');
+    await saveExercise(db, { ...push, id: 'mine', source: 'own', name: 'sled push' });
+    expect(await addMissingStandard(db)).toBe(START_EXERCISES.length - 1);
+    expect((await loadExercises(db)).filter((e) => e.name.toLowerCase() === 'sled push').map((e) => e.id)).toEqual(['mine']);
+  });
+
   it('B-062: v11 ergänzt die Gesamtlast in Workouts und Plänen, der Verlauf bleibt', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);

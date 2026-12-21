@@ -2,23 +2,22 @@
 import { newId } from '../adapters/ids';
 import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
 import type { ExtraType } from '../core/equipment/extra';
-import { BUILTIN, type Builtin, type Gear, type Icon } from '../core/equipment/location';
-import { type Kind, ownKind } from '../core/library/exercise';
+import type { Builtin, Gear, Icon } from '../core/equipment/location';
+import { type Kind, ownKind, standardFor } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import GearPicker from './GearPicker.svelte';
-import { isKind, KINDS } from './gear-kinds';
+import { BUILTIN_GROUPS, isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Sheet from './ui/Sheet.svelte';
-import Switch from './ui/Switch.svelte';
 
-// Equipment eines Ortes auswählen (E-154, Entwurf OE-Auswahl): alles Standard-Equipment zum An- und Abhaken,
+// Equipment eines Ortes auswählen (E-154, E-166): Standard-Equipment in Gruppen zum An- und Abhaken, Zusatz zuletzt,
 // darunter das eigene Equipment des Ortes und „Eigenes Equipment anlegen“. Jede Änderung speichert sofort.
 interface Props {
   id: string;
@@ -26,7 +25,10 @@ interface Props {
 let { id }: Props = $props();
 
 const place = $derived(equipment.location(id));
-const builtins = BUILTIN.map((b) => ({ id: b, icon: b as Icon, name: BUILTIN_LABEL[b], sub: BUILTIN_DE[b] }));
+const groups = BUILTIN_GROUPS.map((g) => ({
+  id: g.id,
+  items: g.items.map((b) => ({ id: b, icon: b as Icon, name: BUILTIN_LABEL[b], sub: BUILTIN_DE[b] })),
+}));
 const chosen = $derived(new Set<string>((place?.gear ?? []).flatMap((g) => (g.builtin ? [g.builtin] : []))));
 const own = $derived((place?.gear ?? []).filter((g) => !g.builtin));
 const ownItems = $derived(own.map((g) => ({ id: g.id, icon: g.icon, name: gearName(g), sub: fitsText(g) })));
@@ -85,6 +87,7 @@ function create() {
     sheetError = EQ.nameInvalid;
     return;
   }
+  // Heißt es wie Standard-Equipment, ist es dieses von selbst (E-166, B-075).
   const g = ownGear(newId(), n, icon, fits, kind, extras);
   save(async () => {
     await equipment.saveGear(id, g);
@@ -106,8 +109,11 @@ function create() {
       <h1>{EQ.title}</h1>
       <p class="page-sub">{place.name}</p>
     </header>
-    <h2>{EQ.standard(builtins.length)}</h2>
-    <GearPicker items={builtins} selected={chosen} ontoggle={toggleStd} />
+    {#each groups as g (g.id)}
+      <h2>{EQ.fitsGroup[g.id]}</h2>
+      {#if g.id === 'extra'}<p class="hint">{EQ.extraGroupHint}</p>{/if}
+      <GearPicker items={g.items} selected={chosen} ontoggle={toggleStd} />
+    {/each}
     {#if own.length}
       <h2>{EQ.ownList(own.length)}</h2>
       <GearPicker items={ownItems} selected={new Set(own.map((g) => g.id))} ontoggle={toggleOwn} />
@@ -151,9 +157,10 @@ function create() {
       <span class="lbl">{EQ.fits}</span>
       <FitsPicker
         selected={fits}
-        locked={name.trim() ? ownKind(name) : undefined}
+        locked={name.trim() ? (standardFor(name) ?? ownKind(name)) : undefined}
         own={ownKinds}
         ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])}
+        ownGear
       />
     </div>
     <div class="field">
@@ -164,10 +171,10 @@ function create() {
         ontoggle={(t) => (extras = extras.includes(t) ? extras.filter((x) => x !== t) : [...extras, t])}
       />
     </div>
-    <Switch label={EQ.withWeightsSwitch} hint={kind === 'none' ? EQ.withWeightsOff : undefined} checked={kind !== 'none'} onchange={(on) => (kind = on ? 'fixed' : 'none')} />
-    {#if kind !== 'none'}
+    <div class="field">
+      <span class="lbl">{EQ.kind}</span>
       <RadioList label={EQ.kind} choices={KINDS} value={kind} onchoose={(k) => isKind(k) && (kind = k)} />
-    {/if}
+    </div>
     {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (creating = false)}>{EX.cancel}</button>
@@ -201,6 +208,11 @@ function create() {
   }
   .note p {
     margin: 0;
+  }
+  .hint {
+    margin: 0 0 -4px 4px;
+    font-size: 13px;
+    color: var(--ink2);
   }
   .lbl {
     margin: 0;

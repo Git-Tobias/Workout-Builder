@@ -30,6 +30,7 @@ export const EQUIPMENT = [
   'box',
   'wallBall',
   'medBall',
+  'slamBall',
   'sandbag',
   'climbingRope',
   'ghd',
@@ -39,9 +40,43 @@ export const EQUIPMENT = [
   'airbike',
   'skiErg',
   'bikeErg',
+  'sled',
+  'bench',
+  'rack',
   'run',
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
+
+/** Namen des Standard-Equipments, englisch wie die Übungen (E-154); keine Übersetzung, darum hier im Kern. */
+export const EQUIPMENT_NAME: Record<Equipment, string> = {
+  kettlebell: 'Kettlebell',
+  dumbbell: 'Dumbbell',
+  barbell: 'Barbell',
+  pullupBar: 'Pull-up Bar',
+  rings: 'Rings',
+  jumpRope: 'Jump Rope',
+  box: 'Plyo Box',
+  wallBall: 'Wall Ball',
+  medBall: 'Medicine Ball',
+  slamBall: 'Slam Ball',
+  sandbag: 'Sandbag',
+  climbingRope: 'Climbing Rope',
+  ghd: 'GHD',
+  parallettes: 'Parallettes',
+  dipBar: 'Dip Bar',
+  rower: 'Rower',
+  airbike: 'Air Bike',
+  skiErg: 'SkiErg',
+  bikeErg: 'BikeErg',
+  sled: 'Sled',
+  bench: 'Bench',
+  rack: 'Squat Rack',
+  run: 'Running',
+};
+
+/** Heißt eigenes Equipment wie Standard-Equipment („sled“), ist es dieses Gerät (E-166, B-075). */
+export const standardFor = (name: string): Equipment | undefined =>
+  EQUIPMENT.find((e) => EQUIPMENT_NAME[e].toLowerCase() === name.trim().toLowerCase());
 
 /**
  * Gerät einer Übung (E-165): Standard-Equipment oder eigenes Equipment unter seinem Namen („own:Sled“). Gleicher Name =
@@ -53,6 +88,18 @@ const OWN = 'own:';
 export const ownKind = (name: string): OwnKind => `${OWN}${name.trim()}`;
 export const isOwnKind = (k: string): k is OwnKind => k.startsWith(OWN);
 export const ownName = (k: OwnKind): string => k.slice(OWN.length);
+/**
+ * Schlüssel eines Geräts: eigene Namen ohne Groß- und Kleinschreibung, ein eigener Name wie Standard-Equipment ist
+ * dieses („own:sled“ = „sled“, E-166, B-079). Nimmt auch Arten von Equipment ohne Übungsart („vest“) unverändert.
+ */
+export const kindKey = (k: string): string => {
+  if (!isOwnKind(k)) return k;
+  const name = ownName(k);
+  return standardFor(name) ?? `${OWN}${name.trim().toLowerCase()}`;
+};
+
+/** Dasselbe Gerät? Über `kindKey`, in beide Richtungen. */
+export const sameKind = (a: Kind, b: Kind): boolean => a === b || kindKey(a) === kindKey(b);
 const isKind = (v: unknown): v is Kind =>
   typeof v === 'string' &&
   ((EQUIPMENT as readonly string[]).includes(v) || (isOwnKind(v) && v.length > OWN.length && v.length <= OWN.length + 40));
@@ -132,7 +179,16 @@ export const ExerciseSchema = z.object({
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
 /** Geräte mit Gewicht: die Übung hat Arbeitsgewichte (E-159). */
-const WEIGHTED: ReadonlySet<Equipment> = new Set(['kettlebell', 'dumbbell', 'barbell', 'wallBall', 'medBall', 'sandbag']);
+const WEIGHTED: ReadonlySet<Equipment> = new Set([
+  'kettlebell',
+  'dumbbell',
+  'barbell',
+  'wallBall',
+  'medBall',
+  'slamBall',
+  'sandbag',
+  'sled',
+]);
 /** Ergometer: weder Gewicht noch Zusatz, nur Tempo (E-159). */
 const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg', 'bikeErg']);
 

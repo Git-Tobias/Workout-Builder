@@ -103,16 +103,14 @@ function setTarget(k: TempoKind | 'none') {
 }
 
 /** Gewichte am Ort für das Gerät der Übung bzw. den Zusatz (E-156); ohne Ort in 2,5-kg-Schritten. */
-const gear = $derived(location && ex ? gearFor(location, ex) : undefined);
+/** Stück gleichzeitig: Anzahl des Eintrags vor dem Steckbrief (B-081). */
+const count = $derived(e.load?.count ?? ex?.equipmentCount ?? 1);
+const gear = $derived(location && ex ? gearFor(location, ex, count) : undefined);
 const extra = $derived(extraOf(e.load));
 /** Zusatz, der laut Steckbrief zur Übung passt (E-157); leer = kein Zusatz und keine BW-Arbeitsgewichte im Blatt. */
 const allowed = $derived(ex ? extrasOf(ex) : []);
 const loads = $derived(
-  location && extra
-    ? extraLoads(location, extra, e.load, allowed)
-    : location && gear
-      ? loadsOf(gear, location, ex?.equipmentCount ?? 1)
-      : [],
+  location && extra ? extraLoads(location, extra, e.load, allowed) : location && gear ? loadsOf(gear, location, count) : [],
 );
 
 // Zusatz bei Körpergewichtsübungen (E-163): ein Chip je passender Art, am Ort nur die vorhandenen.
