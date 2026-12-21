@@ -295,11 +295,13 @@ export const ruleLabel = (loc: Location, rule: readonly string[]): string =>
     .map(gearName)
     .join(' · ');
 
-/** Gründe, warum ein Workout am Ort nicht geht, je ein Satz (Briefing, Editor, Liste; E-166). */
+/** Gründe, warum ein Workout am Ort nicht geht, je ein Satz und jeder einmal (Text = Schlüssel in Listen; E-166, B-082). */
 export function gapLines(g: Gaps, loc: Location): string[] {
   return [
-    ...(g.missing.length ? [ED.missingAt(g.missing.map(missingLabel).join(' · '))] : []),
-    ...g.rules.map((r) => ED.ruleAt(ruleLabel(loc, r))),
+    ...new Set([
+      ...(g.missing.length ? [ED.missingAt(g.missing.map(missingLabel).join(' · '))] : []),
+      ...g.rules.map((r) => ED.ruleAt(ruleLabel(loc, r))),
+    ]),
   ];
 }
 
