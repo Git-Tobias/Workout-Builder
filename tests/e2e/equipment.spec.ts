@@ -478,3 +478,74 @@ test('Editor: Runden vom Ziel aus, gekennzeichnet mit Begründung, ± wählt ein
     .click();
   await expect(row).toContainText('24 kg');
 });
+
+test('Zusatz je Art: zweite Zeile bei mehreren Dip Belts, ohne Zusatz am Ort nur BW mit Ziel (E-163)', async ({ page }) => {
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['locations', 'workouts'], 'readwrite');
+          const stack = (base: number) => ({ kind: 'stack', base, own: [{ kg: 5, count: 4 }] });
+          const gear = (id: string, type: string, extra: object) => ({ id, type, icon: 'generic', count: 1, rounding: 'down', ...extra });
+          tx.objectStore('locations').put({
+            id: 'gym',
+            name: 'Home Gym',
+            sets: [],
+            rules: [],
+            v: 3,
+            gear: [
+              gear('bar', 'pullupBar', { builtin: 'pullupBar', icon: 'pullupBar', load: { kind: 'none' } }),
+              gear('belt', 'dipBelt', { builtin: 'dipBelt', icon: 'dipBelt', load: stack(1) }),
+              gear('belt2', 'custom', { name: 'Heavy Belt', asExtra: ['dipBelt'], load: stack(2) }),
+            ],
+          });
+          tx.objectStore('locations').put({ id: 'leer', name: 'Park', sets: [], rules: [], v: 3, gear: [] });
+          const entry = { id: 'c', exerciseId: 'pull-up', name: 'Pull-up', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
+          tx.objectStore('workouts').put({
+            id: 'e2e-zusatz',
+            name: 'Zusatz',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            place: 'gym',
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: 'AMRAP',
+                format: { kind: 'amrap', durationSec: 60 },
+                entries: [{ ...entry, load: { kind: 'added', kg: 11, via: 'dipBelt' } }],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/bibliothek/workout/e2e-zusatz');
+  await page.reload();
+  const row = page.locator('[data-entry="c"]');
+  await row.click();
+  const sheet = page.getByRole('dialog', { name: 'Pull-up' });
+  const which = sheet.getByRole('group', { name: 'Equipment', exact: true });
+  await expect(which.getByRole('button', { name: 'Dip Belt' })).toHaveAttribute('aria-pressed', 'true');
+  await which.getByRole('button', { name: 'Heavy Belt' }).click();
+  await expect(which.getByRole('button', { name: 'Heavy Belt' })).toHaveAttribute('aria-pressed', 'true');
+  // Heavy Belt: 2 kg plus 5er-Scheiben → 11 wird auf 7 abgerundet, das Ziel bleibt.
+  await expect(sheet.getByText('Ziel 11 kg · Home Gym: Heavy Belt 7 oder 12 kg, abgerundet')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('Heavy Belt');
+
+  // Ort ohne Zusatz: nur BW, Ziel bleibt mit Begründung.
+  await page.getByRole('button', { name: 'Home Gym' }).click();
+  await page.getByRole('dialog', { name: 'Ort für dieses Workout' }).getByRole('radio', { name: /Park/ }).click();
+  await expect(row).toContainText(/BW\s↓\+11/);
+  await row.click();
+  await expect(sheet.getByText('Ziel BW + 11 kg · Park hat keinen passenden Zusatz: nur BW')).toBeVisible();
+});

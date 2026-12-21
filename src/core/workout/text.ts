@@ -157,7 +157,7 @@ const UNITS: Record<string, Measure> = {
 };
 const DOSE = /^(max|\d+(?:[.,]\d+)?(?:-\d+)*)\s*[x×]?\s*(kcal|cal|kal|meter|m|sek|sec|s|min|wdh|reps?)?(?![a-zäöü])\s*/i;
 const LOAD =
-  /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|bands?))?/i;
+  /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|carry|tragen|bands?))?/i;
 /** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 12m/10s“, „@ 3/10s“. */
 const TARGET = /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*(\/\s*km|\/\s*500\s*m|\/\s*1\.?000\s*m|cal\s*\/\s*min|m\s*\/\s*10\s*s|\/\s*10\s*s)/i;
 const TARGET_TEXT: Readonly<Record<TempoKind, string>> = {
@@ -179,13 +179,20 @@ function targetKind(unit: string): TempoKind {
 const shownOf = (v: string) => (v.includes(':') ? Number(v.split(':')[0]) * 60 + Number(v.split(':')[1]) : num(v));
 
 /** Zusatz-Equipment hinter der Last (E-156, B-058): „+10kg Weight Vest“, „-25kg Band“. */
-const VIA_TEXT: Readonly<Record<ExtraType, string>> = { dipBelt: 'Dip Belt', vest: 'Weight Vest', backpack: 'Backpack', band: 'Band' };
+const VIA_TEXT: Readonly<Record<ExtraType, string>> = {
+  dipBelt: 'Dip Belt',
+  vest: 'Weight Vest',
+  backpack: 'Backpack',
+  carry: 'Carry',
+  band: 'Band',
+};
 function viaOf(word: string | undefined): ExtraType | undefined {
   const w = word?.toLowerCase().replace(/[\s-]+/g, '');
   if (!w) return undefined;
   if (w.startsWith('dip')) return 'dipBelt';
   if (w.includes('vest') || w === 'weste') return 'vest';
   if (w === 'backpack' || w === 'rucksack') return 'backpack';
+  if (w === 'carry' || w === 'tragen') return 'carry';
   return 'band';
 }
 const BODYWEIGHT = /\s*(?:w\/|with|mit|@)\s*(?:bw|körpergewicht|bodyweight)\b/i;

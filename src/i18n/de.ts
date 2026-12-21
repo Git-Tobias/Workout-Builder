@@ -1,6 +1,6 @@
 import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
-import { bandsFor, extraGear } from '../core/equipment/extra';
+import { bandsFor, type ExtraType, extraGear } from '../core/equipment/extra';
 import {
   type Band,
   type BandColor,
@@ -45,7 +45,8 @@ const BW = 'BW';
 /** Last kurz: „24 kg“, Double „2 × 16 kg“ (E-127), bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“ (E-157). */
 export function kgLabel(load: Load): string | undefined {
   if (load.kind === 'bodyweight') return BW;
-  if (load.kg === undefined) return undefined;
+  // Zusatz fehlt am Ort: nur BW (E-163).
+  if (load.kg === undefined) return extraOf(load) && load.want !== undefined ? BW : undefined;
   const kgText = `${num(load.kg)} kg`;
   if (load.kind === 'added') return `${BW} + ${kgText}`;
   if (load.kind === 'assist') return `${BW} − ${kgText}`;
@@ -54,13 +55,23 @@ export function kgLabel(load: Load): string | undefined {
 
 /** Kennzeichnung einer am Ort gerundeten Last (E-162): „↓25“, für Vorleser „abgerundet von 25 kg“. */
 export function roundMark(load: Load): { short: string; spoken: string } | undefined {
-  if (load.want === undefined || load.kg === undefined) return undefined;
+  if (load.want === undefined) return undefined;
+  if (load.kg === undefined) {
+    // Zusatz fehlt am Ort (E-163): „BW ↓+13“ bzw. „BW ↑−25“.
+    const sign = load.kind === 'assist' ? '−' : '+';
+    return {
+      short: `${load.kind === 'assist' ? '↑' : '↓'}${sign}${num(load.want)}`,
+      spoken: `ohne Zusatz, Ziel ${BW} ${sign} ${num(load.want)} kg`,
+    };
+  }
   const down = load.kg < load.want;
   return { short: `${down ? '↓' : '↑'}${num(load.want)}`, spoken: `${down ? 'abgerundet' : 'aufgerundet'} von ${num(load.want)} kg` };
 }
 
 /** Begründung im Blatt Eintrag (E-162): „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“. */
 export function roundReason(ex: Exercise, loc: Location | undefined, load: Load | undefined): string | undefined {
+  if (loc && load?.kg === undefined && load?.want !== undefined && extraOf(load))
+    return `Ziel ${BW} ${load.kind === 'assist' ? '−' : '+'} ${num(load.want)} kg · ${loc.name} hat keinen passenden Zusatz: nur ${BW}`;
   const r = roundingAt(ex, loc, load);
   if (!r || !loc) return undefined;
   const have =
@@ -304,7 +315,7 @@ function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefine
 /** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
 function extraLabel(loc: Location, ex: Exercise, load: Load | undefined): string | undefined {
   const kind = extraOf(load);
-  const g = kind ? extraGear(loc, kind, load?.via, ex.extras ?? [])?.gear : undefined;
+  const g = kind ? extraGear(loc, kind, load, ex.extras ?? [])?.gear : undefined;
   if (!g) return undefined;
   const bands = g.load.kind === 'bands' && load?.kg !== undefined ? bandsFor(g, load.kg) : undefined;
   if (!bands) return gearName(g);
@@ -620,6 +631,15 @@ export const GEAR_LABEL: Record<GearType, string> = {
   custom: 'Eigenes Equipment',
 };
 
+/** Zusatz-Arten (E-163), englisch wie Equipment. */
+export const EXTRA_LABEL: Record<ExtraType, string> = {
+  dipBelt: 'Dip Belt',
+  vest: 'Weight Vest',
+  backpack: 'Backpack',
+  carry: 'Carry',
+  band: 'Resistance Band',
+};
+
 /** Standard-Equipment (E-154), englisch. */
 export const BUILTIN_LABEL: Record<Builtin, string> = { ...GEAR_LABEL, runSurface: 'Outdoor Run', treadmill: 'Treadmill' };
 
@@ -712,7 +732,8 @@ export function placeGearSummary(g: Gear, loc: Location): string {
 
 /** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
 export const fitsLabel = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string =>
-  [...fitsOf(g).map((e) => EQUIPMENT_LABEL[e]), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(GEAR_LABEL[t]))].join(' · ') || EQ.fitsNone;
+  [...fitsOf(g).map((e) => EQUIPMENT_LABEL[e]), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(EXTRA_LABEL[t]))].join(' · ') ||
+  EQ.fitsNone;
 export const fitsText = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string => EQ.fitsSub(fitsLabel(g));
 
 /** „12 Equipment · 1 Bedingung“. */
@@ -1006,10 +1027,8 @@ export const ED = {
   loadNone: 'ohne',
   extra: 'Zusatz',
   extraNone: 'Ohne',
-  extraAdded: '+ Gewicht',
-  extraAssist: 'Hilfe',
+  extraGear: 'Equipment',
   extraKg: (kind: 'added' | 'assist') => (kind === 'added' ? 'Zusatzgewicht' : 'Hilfe'),
-  extraMissing: 'Am Ort nicht vorhanden: der Wert bleibt, wie er ist.',
   kg: 'Gewicht',
   sides: 'Seiten',
   rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
