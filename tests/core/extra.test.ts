@@ -148,7 +148,7 @@ describe('Equipment als Zusatz (E-161)', () => {
 describe('Codex-Befunde PR 111', () => {
   it('B-055: Wechsel des Zusatz-Equipments rundet die Last auf das neue Equipment', () => {
     // Weste: 5 kg leer plus 4 × 2,5 kg; 16 kg vom Dip Belt gibt es dort nicht.
-    expect(extraLoad(place(), 'vest', 16)).toEqual({ kind: 'added', kg: 15, via: 'vest' });
+    expect(extraLoad(place(), 'vest', 16)).toEqual({ kind: 'added', kg: 15, via: 'vest', want: 16 });
     expect(extraLoad(place(), 'dipBelt', undefined)).toEqual({ kind: 'added', kg: 1, via: 'dipBelt' });
     expect(extraLoad(undefined, 'band', undefined)).toEqual({ kind: 'assist', kg: 10 });
     expect(extraLoad(undefined, 'vest', 12.5)).toEqual({ kind: 'added', kg: 12.5 });
@@ -188,12 +188,12 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   });
 
   it('Bereich → Gesamtlast → BW ± Zusatz mit dem Körpergewicht, am Ort gerundet (E-158)', () => {
-    expect(entryLoad(pullUp, 'Heavy', place(), 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 11, via: 'dipBelt', total: 93 });
+    expect(entryLoad(pullUp, 'Heavy', place(), 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 11, via: 'dipBelt', want: 13, total: 93 });
     expect(entryLoad(pullUp, 'Moderate', place(), 80)).toEqual({ range: 'Moderate', kind: 'bodyweight', total: 80 });
     // B-061: auch ohne Steckbrief-Wert merkt sich der Eintrag die Gesamtlast von heute.
     expect(entryLoad(pullUp, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'bodyweight', total: 80 });
     expect(entryLoad(pullUp, 'Light', place())).toEqual({ range: 'Light', kind: 'bodyweight' });
-    expect(entryLoad(pullUp, 'Volume', place(), 80)).toEqual({ range: 'Volume', kind: 'assist', kg: 25, via: 'band', total: 50 });
+    expect(entryLoad(pullUp, 'Volume', place(), 80)).toEqual({ range: 'Volume', kind: 'assist', kg: 25, via: 'band', want: 30, total: 50 });
     expect(entryLoad(pullUp, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 13, total: 93 });
     expect(entryLoad(run, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'added', kg: 10, via: 'vest', total: 90 });
     // 5 kg weniger Körpergewicht: 5 kg mehr Zusatz; Moderate wird Zusatz statt nur BW.
@@ -271,7 +271,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     const m = newModule('m');
     const label = (load?: Load) => (extraOf(load) ? `Bar + ${load?.via}` : 'Bar');
     const e = entryFrom({ ...pullUp, bwTotals: { moderate: 93 } }, 'e', m, place(), label, 80);
-    expect(e.load).toEqual({ range: 'Moderate', kind: 'added', kg: 11, via: 'dipBelt', total: 93 });
+    expect(e.load).toEqual({ range: 'Moderate', kind: 'added', kg: 11, via: 'dipBelt', want: 13, total: 93 });
     expect(e.equipment).toBe('Bar + dipBelt');
     const { bwTotals: _, ...plain } = pullUp;
     expect(entryFrom(plain, 'e', m, place(), label, 80).load).toBeUndefined();

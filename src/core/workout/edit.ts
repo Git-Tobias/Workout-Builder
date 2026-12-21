@@ -1,7 +1,7 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { roundExtra } from '../equipment/extra';
-import { roundAt } from '../equipment/loads';
-import { hasGear, type Location } from '../equipment/location';
+import { extraGear, roundExtra } from '../equipment/extra';
+import { around, loadsOf, roundAt } from '../equipment/loads';
+import { type Gear, gearFor, hasGear, type Location } from '../equipment/location';
 import { type Equipment, type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
@@ -95,8 +95,44 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
     return { range, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc)) };
   }
   const target = ex.weights?.[key];
-  const kg = target !== undefined && loc ? (roundAt(loc, ex, ex.equipmentCount, target) ?? target) : target;
-  return { range, ...(kg !== undefined ? { kg } : {}), ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+  const base: Load = { range, ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+  if (target === undefined) return base;
+  return withTarget(base, target, loc ? roundAt(loc, ex, ex.equipmentCount, target) : undefined);
+}
+
+/** Ziel-Gewicht einer Last (E-162): das gespeicherte Ziel, sonst das genutzte Gewicht. */
+export const targetKg = (load: Load | undefined): number | undefined => load?.want ?? load?.kg;
+
+/**
+ * Last mit Ziel `target` und am Ort gerundetem `rounded` (E-162): genutzt wird das gerundete, das Ziel bleibt, wenn es
+ * abweicht; ohne Rundung (kein Ort, kein Equipment) gilt das Ziel.
+ */
+export function withTarget(load: Load, target: number, rounded: number | undefined): Load {
+  const { want: _, ...rest } = load;
+  const same = rounded === undefined || Math.abs(rounded - target) < 1e-6;
+  return same ? { ...rest, kg: target } : { ...rest, kg: rounded, want: target };
+}
+
+/** Woher eine gerundete Last kommt (E-162). */
+export interface Rounding {
+  readonly gear: Gear;
+  readonly target: number;
+  readonly used: number;
+  /** Vorhandene Lasten direkt unter und über dem Ziel. */
+  readonly below?: number;
+  readonly above?: number;
+}
+
+/** Equipment am Ort und vorhandene Lasten um das Ziel, wenn die Last gerundet ist; sonst undefined. */
+export function roundingAt(ex: Exercise, loc: Location | undefined, load: Load | undefined): Rounding | undefined {
+  const target = load?.want;
+  const used = load?.kg;
+  if (!loc || target === undefined || used === undefined) return undefined;
+  const extra = extraOf(load);
+  const gear = extra ? extraGear(loc, extra, load?.via, ex.extras ?? [])?.gear : gearFor(loc, ex);
+  if (!gear) return undefined;
+  const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, load?.count ?? ex.equipmentCount);
+  return { gear, target, used, ...around(loads, target) };
 }
 
 /** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
@@ -131,7 +167,8 @@ export function atPlace<W extends Workout>(
         const name = label(ex, loc, load);
         return { ...rest, ...(name ? { equipment: name } : {}), load };
       }
-      const kg = e.load?.kg;
+      // Immer vom Ziel aus runden (E-162); ohne Ort gilt wieder das Ziel.
+      const kg = targetKg(e.load);
       const extra = extraOf(e.load);
       const r =
         loc && kg !== undefined
@@ -139,7 +176,7 @@ export function atPlace<W extends Workout>(
             ? roundExtra(loc, extra, e.load?.via, kg, ex.extras ?? [])
             : roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg)
           : undefined;
-      const load = e.load && r !== undefined && r !== kg ? { ...e.load, kg: r } : e.load;
+      const load = e.load && kg !== undefined ? withTarget(e.load, kg, r) : e.load;
       const name = label(ex, loc, load);
       return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
     }),

@@ -47,6 +47,7 @@ import { notice } from '../notice.svelte';
 import { router } from '../router.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
+import LoadText from '../ui/LoadText.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
@@ -385,10 +386,9 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
   });
 };
 
-function chips(e: Entry, m: Module): string[] {
-  const out = [entryDoseLabel(e, m)];
-  const load = e.load && kgLabel(e.load);
-  if (load) out.push(load);
+/** Chips nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
+function chips(e: Entry): string[] {
+  const out: string[] = [];
   if (e.load?.range) out.push(e.load.range);
   // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
   if (e.target) {
@@ -512,7 +512,9 @@ function moduleMeta(m: Module, i: number): string {
               onclick={() => (open = { kind: 'entry', module: m.id, id: e.id })}
             >
               <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
-              <span class="echips">{#each chips(e, m) as c, ci (ci)}<span class="echip">{c}</span>{/each}</span>
+              <span class="echips"
+                ><span class="echip">{entryDoseLabel(e, m)}</span>{#if e.load && kgLabel(e.load)}<span class="echip"><LoadText load={e.load} /></span>{/if}{#each chips(e) as c, ci (ci)}<span class="echip">{c}</span>{/each}</span
+              >
             </button>
           {:else}
             <p class="empty">{ED.empty}</p>
@@ -625,7 +627,10 @@ function moduleMeta(m: Module, i: number): string {
   <TextSheet
     workout={doc}
     onapply={(t) => {
-      if (doc) change({ ...doc, ...(t.name ? { name: t.name } : {}), modules: t.modules });
+      if (!doc) return;
+      const next = { ...doc, ...(t.name ? { name: t.name } : {}), modules: t.modules };
+      // Der Text trägt Ziele; mit Ort rundet der Editor sie gleich auf das Equipment dort (E-162).
+      change(place ? atPlace(next, byId, place, equipLabelAt, equipment.bodyweight?.kg) : next);
       open = undefined;
     }}
     onclose={() => (open = undefined)}

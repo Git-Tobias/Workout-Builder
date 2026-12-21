@@ -8,7 +8,7 @@ import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { withTotal } from '../../core/workout/body';
-import { entryLoad, extraOf, typicalReps } from '../../core/workout/edit';
+import { entryLoad, extraOf, targetKg, typicalReps } from '../../core/workout/edit';
 import {
   ED,
   entryDoseLabel,
@@ -19,6 +19,7 @@ import {
   MEASURE_LABEL,
   num,
   PACE,
+  roundReason,
   SIDE_FLOW_LABEL,
   TEMPO_KIND_LABEL,
 } from '../../i18n/de';
@@ -129,6 +130,8 @@ const extraChosen = $derived.by(() => {
   if (!location) return extra === 'added' ? addedType : 'band';
   return extraGear(location, extra, e.load?.via, allowed)?.type;
 });
+/** Begründung, wenn die Last am Ort vom Ziel abweicht (E-162). */
+const reason = $derived(ex ? roundReason(ex, location, e.load) : undefined);
 const extraMissing = $derived(!!location && !!extra && !extraChosen);
 
 /**
@@ -151,7 +154,7 @@ function setExtra(t: ExtraType | 'none') {
     onchange(withLabel(range ? { ...rest, load: { range, kind: 'bodyweight' } } : rest));
     return;
   }
-  const kgNow = e.load?.kind === extraKind(t) ? e.load.kg : undefined;
+  const kgNow = e.load?.kind === extraKind(t) ? targetKg(e.load) : undefined;
   onchange(withLabel({ ...rest, load: { ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) } }));
 }
 
@@ -161,7 +164,9 @@ function stepKg(by: -1 | 1) {
   if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
   else next = Math.max(0, cur + by * 2.5) || undefined;
   if (next === undefined) return;
-  const changed = { ...e, load: { ...e.load, kg: next } };
+  // Ein gewähltes Gewicht ist das neue Ziel (E-162).
+  const { want: _, ...load } = e.load ?? {};
+  const changed = { ...e, load: { ...load, kg: next } };
   onchange(extra ? withLabel(changed) : changed);
 }
 
@@ -263,6 +268,7 @@ const mismatch = $derived.by(() => {
           <button class="pm" aria-label="{ED.kg} mehr" onclick={() => stepKg(1)}>+</button>
         </span>
       </div>
+      {#if reason}<p class="hint">{reason}</p>{/if}
     {/if}
     {#if mismatch}
       <div class="warn" role="status">
@@ -294,6 +300,7 @@ const mismatch = $derived.by(() => {
         </span>
       </div>
       {#if extraMissing}<p class="hint">{ED.extraMissing}</p>{/if}
+      {#if reason}<p class="hint">{reason}</p>{/if}
     {/if}
   {/if}
 

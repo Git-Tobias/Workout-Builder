@@ -33,7 +33,9 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   const target = Math.abs(diff);
   const r = loc && g ? roundExtra(loc, kind, g.type, target, allowed) : undefined;
   const keep = g ? g.type : via && extraKind(via) === kind ? via : undefined;
-  return { kind, kg: r && r > 0 ? r : target, ...(keep ? { via: keep } : {}), total };
+  const used = r && r > 0 ? r : target;
+  // Das Ziel bleibt, wenn der Zusatz am Ort gerundet ist (E-162).
+  return { kind, kg: used, ...(keep ? { via: keep } : {}), ...(used !== target ? { want: target } : {}), total };
 }
 
 /** Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. */
