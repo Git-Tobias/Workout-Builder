@@ -203,11 +203,23 @@ export const NO_GAPS: Gaps = { missing: [], rules: [] };
  * E-166); nur ein Hinweis, Starten bleibt möglich.
  */
 export function gapsOf(w: Workout, lib: ReadonlyMap<string, Exercise>, loc: Location | undefined): Gaps {
-  if (!loc) return NO_GAPS;
-  return gapsAt(
-    w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])),
-    loc,
-  );
+  return loc ? gapsAt(entryNeeds(w, lib), loc) : NO_GAPS;
+}
+
+/**
+ * Was die Einträge eines Workouts am Ort brauchen: die Übung mit der Anzahl des Eintrags vor der des Steckbriefs
+ * (Double aus „Als Text“, wie `atPlace`, B-051, B-077); gleiche Übung und Anzahl nur einmal.
+ */
+export function entryNeeds(w: Workout, lib: ReadonlyMap<string, Exercise>): Exercise[] {
+  const out = new Map<string, Exercise>();
+  for (const m of w.modules)
+    for (const e of m.entries) {
+      const ex = lib.get(e.exerciseId ?? '');
+      if (!ex?.equipment) continue;
+      const n = e.load?.count ?? ex.equipmentCount;
+      out.set(`${ex.id}:${n}`, n === ex.equipmentCount ? ex : { ...ex, equipmentCount: n });
+    }
+  return [...out.values()];
 }
 
 /** Neuer Eintrag aus einer Übung der Bibliothek, mit Dosis, Gerät, Seite und Last vorbelegt. */

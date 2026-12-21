@@ -298,7 +298,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
   />
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} own={ownKinds} ontoggle={toggleFit} />
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} own={ownKinds} ontoggle={toggleFit} ownGear={isOwn} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>

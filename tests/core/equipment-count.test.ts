@@ -4,6 +4,8 @@ import { loadsOf } from '../../src/core/equipment/loads';
 import { enough, feasibleAt, fits, gapsAt, gearFor, hasGear, type Location, missingKinds } from '../../src/core/equipment/location';
 import { type Exercise, ownKind, sameKind, standardFor } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { gapsOf } from '../../src/core/workout/edit';
+import { describeWorkouts } from '../../src/core/workout/find';
 
 const ex = (name: string) => START_EXERCISES.find((e) => e.name === name) as Exercise;
 const doubleKb = ex('Double KB Swing');
@@ -118,5 +120,24 @@ describe('Codex-Befunde PR 121', () => {
     const g = out?.gear[0];
     if (!g) throw new Error('leer');
     expect(fits(g, 'sled')).toBe(true);
+  });
+});
+
+describe('Codex-Befunde PR 121, zweite Runde', () => {
+  it('B-077: die Anzahl des Eintrags (Double aus „Als Text“) zählt vor dem Steckbrief', () => {
+    const one = kbs([{ kg: 16, count: 1 }]);
+    const entry = {
+      id: 'e1',
+      name: 'KB Swing',
+      exerciseId: kbSwing.id,
+      measure: 'reps' as const,
+      dose: { mode: 'fixed' as const, value: 10 },
+      load: { kg: 16, count: 2 },
+    };
+    const w = { id: 'w', name: 'W', modules: [{ id: 'm', format: { kind: 'amrap' as const, durationSec: 600 }, entries: [entry] }] };
+    const lib = new Map([[kbSwing.id, kbSwing]]);
+    expect(gapsOf(w as never, lib, one).missing).toEqual([{ kind: 'kettlebell', count: 2 }]);
+    const [item] = describeWorkouts([{ workout: w as never, source: 'own' }], [kbSwing]);
+    expect(item && feasibleAt(item.needs, one)).toBe(false);
   });
 });

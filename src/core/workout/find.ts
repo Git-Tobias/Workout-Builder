@@ -5,7 +5,7 @@ import type { Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
-import { linkExercises } from './edit';
+import { entryNeeds, linkExercises } from './edit';
 import { START_GROUPS } from './start-workouts';
 
 /** Herkunft, zugleich die Abschnitte der Liste in dieser Reihenfolge. */
@@ -54,9 +54,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
       words: names.map(norm).filter(Boolean),
-      needs: [...new Set(linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])))].filter(
-        (x) => x.equipment,
-      ),
+      needs: entryNeeds(linked, lib),
     };
   });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_GROUPS, EQUIPMENT_GROUPS, KINDS } from '../../src/app/gear-kinds';
+import { BUILTIN_GROUPS, EQUIPMENT_GROUPS, KINDS, ownChips } from '../../src/app/gear-kinds';
 import { BUILTIN } from '../../src/core/equipment/location';
-import { EQUIPMENT } from '../../src/core/library/exercise';
+import { EQUIPMENT, ownKind } from '../../src/core/library/exercise';
 
 describe('Equipment in Gruppen (E-164, E-166)', () => {
   it('jedes Equipment, das Übungen brauchen, steht in genau einer Gruppe', () => {
@@ -18,5 +18,12 @@ describe('Equipment in Gruppen (E-164, E-166)', () => {
   it('die Wahl „Gewichte“ beginnt mit „Keine“, die keine Erklärung braucht', () => {
     expect(KINDS.map((k) => k.name)).toEqual(['Keine', 'Einzeln', 'Scheiben je Seite', 'Scheiben an einer Stelle', 'Bänder']);
     expect(KINDS[0]?.sub).toBeUndefined();
+  });
+});
+
+describe('Codex-Befunde PR 121', () => {
+  it('B-078: gespeicherte eigene Wahl bleibt als Chip sichtbar, auch mit Standardnamen', () => {
+    expect(ownChips(undefined, [ownKind('Sled'), ownKind('Prowler')], [ownKind('Sled')])).toEqual([ownKind('Prowler'), ownKind('Sled')]);
+    expect(ownChips(undefined, [ownKind('Sled')], [])).toEqual([]);
   });
 });

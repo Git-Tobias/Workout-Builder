@@ -1,7 +1,7 @@
 <script lang="ts">
 import { isOwnKind, type Kind, type OwnKind } from '../core/library/exercise';
 import { EQ, kindLabel } from '../i18n/de';
-import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
+import { EQUIPMENT_GROUPS, ownChips } from './gear-kinds';
 
 // „Nutzbar als“ als Mehrfachauswahl (E-152, E-164, E-165): Übungsarten in drei Gruppen, dazu eigenes Equipment aller
 // Orte unter seinem Namen. Gewählt = Fläche + Haken.
@@ -12,16 +12,16 @@ interface Props {
   /** Eigenes Equipment aller Orte (E-165). */
   own: readonly OwnKind[];
   ontoggle: (e: Kind) => void;
+  /** Eigenes Equipment: gesperrt ist sein Name, auch wenn er Standard-Equipment ist (E-166). */
+  ownGear?: boolean;
 }
-let { selected, locked, own, ontoggle }: Props = $props();
+let { selected, locked, own, ontoggle, ownGear = false }: Props = $props();
 
 const groups = $derived([
   ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
-  // Eigenes: alle Namen, dazu gewählte, deren Equipment es nicht mehr gibt.
+  // Eigenes: alle Namen, dazu jede gespeicherte Wahl, damit sie abwählbar bleibt (B-078).
   ...(() => {
-    const items = withoutStandardNames([
-      ...new Set<Kind>([...(locked && isOwnKind(locked) ? [locked] : []), ...own, ...selected.filter(isOwnKind)]),
-    ]);
+    const items = ownChips(locked, own, selected);
     return items.length ? [{ label: EQ.fitsGroup.own, items }] : [];
   })(),
 ]);
@@ -41,7 +41,7 @@ const groups = $derived([
     </div>
   {/each}
 </div>
-{#if locked}<p class="hint">{isOwnKind(locked) ? EQ.fitsLockedOwn : EQ.fitsLocked(kindLabel(locked))}</p>{/if}
+{#if locked}<p class="hint">{ownGear || isOwnKind(locked) ? EQ.fitsLockedOwn : EQ.fitsLocked(kindLabel(locked))}</p>{/if}
 
 <style>
   .choices {

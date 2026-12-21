@@ -160,6 +160,7 @@ function create() {
         locked={name.trim() ? (standardFor(name) ?? ownKind(name)) : undefined}
         own={ownKinds}
         ontoggle={(e) => (fits = fits.includes(e) ? fits.filter((x) => x !== e) : [...fits, e])}
+        ownGear
       />
     </div>
     <div class="field">
