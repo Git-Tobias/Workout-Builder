@@ -88,9 +88,18 @@ const OWN = 'own:';
 export const ownKind = (name: string): OwnKind => `${OWN}${name.trim()}`;
 export const isOwnKind = (k: string): k is OwnKind => k.startsWith(OWN);
 export const ownName = (k: OwnKind): string => k.slice(OWN.length);
-/** Dasselbe Gerät? Eigene Namen ohne Groß- und Kleinschreibung („sled“ = „Sled“, E-166). */
-export const sameKind = (a: Kind, b: Kind): boolean =>
-  a === b || (isOwnKind(a) && isOwnKind(b) && ownName(a).trim().toLowerCase() === ownName(b).trim().toLowerCase());
+/**
+ * Schlüssel eines Geräts: eigene Namen ohne Groß- und Kleinschreibung, ein eigener Name wie Standard-Equipment ist
+ * dieses („own:sled“ = „sled“, E-166, B-079). Nimmt auch Arten von Equipment ohne Übungsart („vest“) unverändert.
+ */
+export const kindKey = (k: string): string => {
+  if (!isOwnKind(k)) return k;
+  const name = ownName(k);
+  return standardFor(name) ?? `${OWN}${name.trim().toLowerCase()}`;
+};
+
+/** Dasselbe Gerät? Über `kindKey`, in beide Richtungen. */
+export const sameKind = (a: Kind, b: Kind): boolean => a === b || kindKey(a) === kindKey(b);
 const isKind = (v: unknown): v is Kind =>
   typeof v === 'string' &&
   ((EQUIPMENT as readonly string[]).includes(v) || (isOwnKind(v) && v.length > OWN.length && v.length <= OWN.length + 40));

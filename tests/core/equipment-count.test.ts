@@ -141,3 +141,13 @@ describe('Codex-Befunde PR 121, zweite Runde', () => {
     expect(item && feasibleAt(item.needs, one)).toBe(false);
   });
 });
+
+describe('Codex-Befunde PR 121, dritte Runde', () => {
+  it('B-079: eine Übung mit eigenem Bedarf „Sled“ nimmt Standard-Sled', () => {
+    expect(fits(builtinGear('sled'), ownKind('Sled'))).toBe(true);
+    expect(fits(builtinGear('sled'), ownKind('Prowler'))).toBe(false);
+    expect(sameKind(ownKind('slam ball'), 'slamBall')).toBe(true);
+    const own = { ...ex('Sled Push'), id: 'mine', equipment: ownKind('Sled') };
+    expect(hasGear(withGear(newPlace('a', 'A'), builtinGear('sled')), own)).toBe(true);
+  });
+});
