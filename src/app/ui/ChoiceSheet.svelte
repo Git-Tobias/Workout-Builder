@@ -2,7 +2,7 @@
 import RadioList, { type Choice } from './RadioList.svelte';
 import Sheet from './Sheet.svelte';
 
-// Blatt mit einer Wahl aus wenigen Zeilen (Ort-Chip, Ort des Workouts, Equipment je Ort, Gewichtsart). Antippen wählt;
+// Blatt mit einer Wahl aus wenigen Zeilen (Ort-Chip, Ort des Workouts, Gewichte). Antippen wählt;
 // das Schließen entscheidet der Aufrufer, damit ein Fehler im Blatt stehen bleibt (B-044).
 export type { Choice };
 

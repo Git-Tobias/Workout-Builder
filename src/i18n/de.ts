@@ -13,7 +13,6 @@ import {
   type LoadKind,
   type Location,
   type Missing,
-  NO_GEAR,
   setFor,
   type WeightCount,
 } from '../core/equipment/location';
@@ -316,7 +315,7 @@ export function exerciseEquipLabel(e: Exercise): string {
   return withSecond(counted(e, kindLabel(e.equipment)), e.second && kindLabel(e.second));
 }
 
-/** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
+/** Gerät einer Übung an einem Ort (E-154): das automatisch genutzte, sonst die Art. */
 export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
   const base = baseLabelAt(ex, loc, load?.count ?? ex.equipmentCount);
   const extra = loc ? extraLabel(loc, ex, load) : undefined;
@@ -330,7 +329,6 @@ function baseLabelAt(ex: Exercise, loc: Location | undefined, count?: number): s
   // Das weitere Equipment heißt wie am Ort, sonst wie das Gerät (E-165).
   const g2 = ex.second ? autoGear(loc, ex.second) : undefined;
   const second = ex.second && (g2 ? gearName(g2) : kindLabel(ex.second));
-  if (ex.gearAt?.[loc.id] === NO_GEAR) return second;
   const g = gearFor(loc, ex, count);
   const base = g ? gearName(g) : ex.equipment && kindLabel(ex.equipment);
   return base ? withSecond(counted(ex, base), second) : second;
@@ -955,19 +953,6 @@ export const GEAR = {
   setRemoveAsk: (name: string) => `„${name}“ löschen? Equipment, das ihn nutzt, nimmt dann den Standard-Satz.`,
   setNotFound: 'Diesen Scheiben-Satz gibt es nicht mehr.',
   done: 'Fertig',
-  perPlace: 'Equipment je Ort',
-  onlyPieces: (n: number) => `nur ${num(n)} Stück`,
-  noSame: (n: number) => `keine ${num(n)} gleichen`,
-  auto: 'automatisch',
-  autoTitle: 'Automatisch',
-  autoPick: (name: string) => `nimmt ${name}`,
-  autoNone: 'nichts Passendes am Ort',
-  nothing: 'nichts Passendes',
-  none: 'Keins',
-  noneHint: 'ohne Equipment',
-  pickTitle: (place: string) => `Equipment in ${place}`,
-  pickHint: (ex: string) => `Gilt für ${ex} an diesem Ort.`,
-  noPlaces: 'Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.',
 } as const;
 
 export const FORMAT_KIND_LABEL: Record<FormatKind, string> = {

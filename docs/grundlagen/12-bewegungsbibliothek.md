@@ -46,7 +46,7 @@ Beispiel durchgehend: **KB Swing**.
 
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
-| **Standard-Equipment** und **wählbares Equipment je Ort** | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
+| **Standard-Equipment** (je Ort wählt die Automatik, E-168) | Kettlebell; zu Hause auch Dumbbell | Filter, Lasten aus dem Setup ([14](14-ausstattung.md), E-035) | ja |
 | Benötigte Anzahl | 1 (Double KB: 2) | Gleichzeitiger Bedarf im MC; Anzeige „2 × 16 kg“ (E-127) | ja |
 | Lastart | externe Last (sonst: Körpergewicht · KG + Zusatz · unterstützt) | Ziel-RPE, Tonnage | ja |
 | Anteil Körpergewicht [E-157] | **Körperanteil** in % je Übung im Steckbrief (Standard 100 %, Push-up 65 %), nur zum Rechnen | Gesamtlast, e1RM und Ziel-RPE bei Übungen mit Körpergewicht, Tonnage | – |

@@ -205,6 +205,17 @@ export class WorkoutDb extends Dexie {
             if (s.extras) e.extras ??= s.extras;
           });
       });
+    // E-168: Keine Wahl je Ort mehr; die Automatik entscheidet immer.
+    this.version(15)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { gearAt?: unknown }) => {
+            delete e.gearAt;
+          }),
+      );
   }
 }
 

@@ -39,9 +39,10 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
 3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
 4. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
-5. **Equipment je Ort** (nur mit Equipment und wenn es Orte gibt, E-154, Name E-166): eine Zeile je Ort mit Name · Equipment, das die Übung dort nutzt, und was es dort gibt („Home Gym · Kettlebell · 8–24 kg“); „automatisch“ klein, solange keine eigene Wahl gilt; fehlt passendes Equipment: „Home Gym · nichts Passendes“, reicht die Anzahl gleichzeitig nicht, steht hinter dem Equipment „nur 1 Stück“ bzw. bei Einzeln „keine 2 gleichen“ (Hinweis-Ton, keine Sperre, E-166). Antippen → Blatt „Equipment in Home Gym“: **Automatisch** (mit dem Namen, den die Automatik nimmt), jedes Equipment des Ortes, das als Art der Übung nutzbar ist (eigene Art oder „Nutzbar als“, E-157; nie Zusatz-Equipment wie Dip Belt), **Keins** (ohne Gerät); eine frühere Wahl, die nicht mehr passt, gilt nicht (Automatik); Antippen speichert und schließt. Ohne Orte: „Lege unter Profil › Orte und Equipment Orte an, dann steht hier, was die Übung dort nutzt.“
-6. Hinweis (Cue), wenn eingetragen.
-7. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
+
+Eine Wahl, welches Equipment die Übung je Ort nutzt, gibt es nicht (E-168): Das entscheidet immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“). Was am Ort fehlt oder nicht reicht, zeigen Editor, Briefing („Am Ort fehlt“) und der Ortsfilter.
+5. Hinweis (Cue), wenn eingetragen.
+6. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur Liste.
 

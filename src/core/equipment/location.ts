@@ -204,17 +204,13 @@ export function enough(g: Pick<Gear, 'count' | 'load'>, need: number): boolean {
   return g.count >= need;
 }
 
-/** Wahl im Steckbrief „Equipment je Ort“ (E-154): Kennung eines Equipments des Ortes oder „keins“. */
-export const NO_GEAR = 'none';
-
-/** Was eine Übung braucht: ihre Art, die Anzahl gleichzeitig und ihre Wahl je Ort (Ort-Kennung → Equipment-Kennung bzw. „none“). */
+/** Was eine Übung braucht: ihre Art und die Anzahl gleichzeitig; welches Equipment am Ort, wählt die Automatik (E-168). */
 export interface Need {
   readonly equipment?: Kind | undefined;
   /** Stück gleichzeitig (E-166); fehlt = 1. */
   readonly equipmentCount?: number | undefined;
   /** Weiteres Equipment ohne Gewicht (E-165), immer ein Stück. */
   readonly second?: Kind | undefined;
-  readonly gearAt?: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -231,33 +227,22 @@ export function autoGear(loc: Location, equipment: Kind, need = 1): Gear | undef
   );
 }
 
-/** Das Gerät und das weitere Equipment je als eigener Bedarf; das weitere ohne Wahl je Ort und mit einem Stück (E-165). */
+/** Das Gerät und das weitere Equipment je als eigener Bedarf; das weitere mit einem Stück (E-165). */
 const partsOf = (ex: Need): Need[] => [ex, ...(ex.second ? [{ equipment: ex.second }] : [])];
 const countOf = (ex: Need): number => ex.equipmentCount ?? 1;
 
-/** Eigene Wahl im Steckbrief, solange sie als Art der Übung nutzbar ist (E-157); eine unpassende gilt nicht. */
-function chosenGear(loc: Location, ex: Need): Gear | undefined {
-  const choice = ex.gearAt?.[loc.id];
-  const need = ex.equipment;
-  return choice ? loc.gear.find((g) => g.id === choice && (!need || fits(g, need))) : undefined;
-}
-
 /**
- * Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154).
+ * Das Equipment, das eine Übung am Ort nutzt: immer die Automatik (E-168).
  * `count` = Stück gleichzeitig, beim Eintrag dessen Anzahl vor dem Steckbrief (B-081).
  */
 export function gearFor(loc: Location, ex: Need, count = countOf(ex)): Gear | undefined {
-  if (ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
-  return chosenGear(loc, ex) ?? (ex.equipment ? autoGear(loc, ex.equipment, count) : undefined);
+  return ex.equipment ? autoGear(loc, ex.equipment, count) : undefined;
 }
 
-/** Equipment, das diese Übung am Ort in genug Stück nutzen kann; undefined = braucht keins (ohne Art oder „keins“ gewählt). */
+/** Equipment, das diese Übung am Ort in genug Stück nutzen kann; undefined = braucht keins (ohne Art). */
 function providers(loc: Location, ex: Need): string[] | undefined {
-  const choice = ex.gearAt?.[loc.id];
-  if (choice === NO_GEAR || !ex.equipment) return undefined;
+  if (!ex.equipment) return undefined;
   const n = countOf(ex);
-  const chosen = chosenGear(loc, ex);
-  if (chosen) return enough(chosen, n) ? [chosen.id] : [];
   const need = ex.equipment;
   return loc.gear.filter((g) => fits(g, need) && enough(g, n)).map((g) => g.id);
 }

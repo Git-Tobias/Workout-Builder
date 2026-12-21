@@ -164,9 +164,8 @@ describe('Editor: Ziehen und Einfügen an eine Stelle', () => {
 });
 
 describe('Ort je Workout (E-154)', () => {
-  // Beschriftung wie in i18n, nur kürzer: Gerät am Ort, sonst die Art, „Keins“ ohne.
-  const label: EquipLabel = (e, loc) =>
-    loc && e.gearAt?.[loc.id] === 'none' ? undefined : loc && gearFor(loc, e) ? 'KB am Ort' : e.equipment;
+  // Beschriftung wie in i18n, nur kürzer: Gerät am Ort, sonst die Art.
+  const label: EquipLabel = (e, loc) => (loc && gearFor(loc, e) ? 'KB am Ort' : e.equipment);
   const lib = new Map([
     ['kb-swing', ex()],
     ['thruster', ex({ id: 'thruster', name: 'Thruster', equipment: 'barbell' })],
@@ -217,11 +216,7 @@ describe('Ort je Workout (E-154)', () => {
     expect(roundReason(swing, undefined, { kg: 20, want: 22 })).toBeUndefined();
   });
 
-  it('Bereitlegen: Gerät so beschriftet, wie es am Ort genutzt wird; „Keins“ ohne Gerät (B-049)', () => {
-    const none = new Map([...lib, ['kb-swing', ex({ gearAt: { l: 'none' } })]]);
-    const at = atPlace(w(), none, home, label);
-    expect(at.modules[0]?.entries[0]?.equipment).toBeUndefined();
-    expect(at.modules[0]?.entries[0]?.load?.kg).toBe(22);
+  it('Bereitlegen: Gerät so beschriftet, wie es am Ort genutzt wird (B-049)', () => {
     expect(atPlace(w(), lib, home, label).modules[0]?.entries[0]?.equipment).toBe('KB am Ort');
     expect(atPlace(w(), lib, undefined, label).modules[0]?.entries[1]?.equipment).toBe('barbell');
   });
@@ -240,7 +235,5 @@ describe('Ort je Workout (E-154)', () => {
   it('„Am Ort fehlt“ nennt jede Art einmal; ohne Ort fehlt nichts', () => {
     expect(gapsOf(w(), lib, home).missing).toEqual([{ kind: 'barbell', count: 1 }]);
     expect(gapsOf(w(), lib, undefined)).toEqual({ missing: [], rules: [] });
-    const lib2 = new Map([...lib, ['thruster', ex({ id: 'thruster', equipment: 'barbell', gearAt: { l: 'none' } })]]);
-    expect(gapsOf(w(), lib2, home).missing).toEqual([]);
   });
 });

@@ -34,7 +34,7 @@ Aufbau:
 3. **Ablauf** wie am Whiteboard: je Modul Kopfzeile „Rolle · Titel/Timer · Schema“, je Übung „Dosis Name · Last · je Seite · je Runde“; zwischen Modulen „dann Pause 1:00“ / „dann Countdown 0:10“ (bei „direkt“ nichts). Modul ohne Übungen: „nur Timer, ohne Übungen“ (nicht bei Pause-Modulen).
    Lasten im Briefing: mit dem Ort gerundet, vom Ziel aus und gekennzeichnet wie im Editor („24 kg ↓25“, E-162); bei Körpergewichtsübungen mit Gesamtlast rechnet das Briefing den Zusatz aus dem aktuellen Körpergewicht im Profil neu (E-158, siehe Bibliothek „Gesamtlast im Eintrag“).
 4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“ (AMRAP zusätzlich „≈ 4 Runden“), Hinweis „Geschätzt aus deinem Tempo je Übung und Gewicht.“ (Tempo je Messart und Bereich aus dem Steckbrief, E-159; ohne Übung oder Wert der Vorschlag der Messart)
-5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken (mit Ort: das Equipment, das die Übung dort nutzt, laut Steckbrief „Je Ort“; „Keins“ = nichts bereitlegen, E-154; Zusatz aus dem Eintrag kommt dazu: „Pull-up Bar + Dip Belt · BW + 10 kg“, bei Bändern deren Namen, E-156, E-157), Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
+5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken (mit Ort: das Equipment, das die Übung dort automatisch nutzt, E-154, E-168; Zusatz aus dem Eintrag kommt dazu: „Pull-up Bar + Dip Belt · BW + 10 kg“, bei Bändern deren Namen, E-156, E-157), Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
 6. Aktionsleiste: links **„Anpassen“** bzw. bei Plänen **„Umplanen“**, rechts **„Starten“**.
 
 | Taste | Wirkung |
