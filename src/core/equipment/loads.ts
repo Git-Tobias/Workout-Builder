@@ -71,7 +71,7 @@ export function roundTo(target: number, loads: readonly number[], mode: Rounding
  * undefined, wenn das Gerät fehlt oder keine Last möglich ist; dann bleibt der eingetragene Wert stehen.
  */
 export function roundAt(loc: Location, ex: Need, need: number, kg: number): number | undefined {
-  const g = gearFor(loc, ex);
+  const g = gearFor(loc, ex, need);
   return g ? roundTo(kg, loadsOf(g, loc, need), g.rounding) : undefined;
 }
 

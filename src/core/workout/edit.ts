@@ -129,9 +129,10 @@ export function roundingAt(ex: Exercise, loc: Location | undefined, load: Load |
   const used = load?.kg;
   if (!loc || target === undefined || used === undefined) return undefined;
   const extra = extraOf(load);
-  const gear = extra ? extraGear(loc, extra, load, ex.extras ?? [])?.gear : gearFor(loc, ex);
+  const count = load?.count ?? ex.equipmentCount;
+  const gear = extra ? extraGear(loc, extra, load, ex.extras ?? [])?.gear : gearFor(loc, ex, count);
   if (!gear) return undefined;
-  const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, load?.count ?? ex.equipmentCount);
+  const loads = extra ? loadsOf(gear, loc) : loadsOf(gear, loc, count);
   return { gear, target, used, ...around(loads, target) };
 }
 

@@ -242,10 +242,13 @@ function chosenGear(loc: Location, ex: Need): Gear | undefined {
   return choice ? loc.gear.find((g) => g.id === choice && (!need || fits(g, need))) : undefined;
 }
 
-/** Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154). */
-export function gearFor(loc: Location, ex: Need): Gear | undefined {
+/**
+ * Das Equipment, das eine Übung am Ort nutzt: eigene Wahl im Steckbrief vor der Automatik; „keins“ = ohne (E-154).
+ * `count` = Stück gleichzeitig, beim Eintrag dessen Anzahl vor dem Steckbrief (B-081).
+ */
+export function gearFor(loc: Location, ex: Need, count = countOf(ex)): Gear | undefined {
   if (ex.gearAt?.[loc.id] === NO_GEAR) return undefined;
-  return chosenGear(loc, ex) ?? (ex.equipment ? autoGear(loc, ex.equipment, countOf(ex)) : undefined);
+  return chosenGear(loc, ex) ?? (ex.equipment ? autoGear(loc, ex.equipment, count) : undefined);
 }
 
 /** Equipment, das diese Übung am Ort in genug Stück nutzen kann; undefined = braucht keins (ohne Art oder „keins“ gewählt). */

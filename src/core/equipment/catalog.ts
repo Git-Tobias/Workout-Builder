@@ -175,20 +175,23 @@ export function withOwnWeights(list: readonly Exercise[], locs: readonly Locatio
 export const ownKindElsewhere = (locs: readonly Location[], k: OwnKind, placeId: string, gearId: string): boolean =>
   locs.some((l) => l.gear.some((g) => !(l.id === placeId && g.id === gearId) && !g.builtin && !!g.name && sameKind(ownKind(g.name), k)));
 
+/** Verweis auf den eigenen Namen `from`; Standard-Verweise behalten ihre Bedeutung beim Umbenennen (B-080). */
+const ownRef = (k: Kind, from: Kind): boolean => isOwnKind(k) && sameKind(k, from);
+
 /** Umbenennen nimmt „Nutzbar als“ anderer Equipments mit (E-165). */
 export function renameKindAt(loc: Location, from: Kind, to: Kind): Location {
-  const hit = (g: Gear) => !!g.also?.some((k) => sameKind(k, from));
+  const hit = (g: Gear) => !!g.also?.some((k) => ownRef(k, from));
   if (!loc.gear.some(hit)) return loc;
   return {
     ...loc,
-    gear: loc.gear.map((g) => (hit(g) ? { ...g, also: [...new Set((g.also ?? []).map((k) => (sameKind(k, from) ? to : k)))] } : g)),
+    gear: loc.gear.map((g) => (hit(g) ? { ...g, also: [...new Set((g.also ?? []).map((k) => (ownRef(k, from) ? to : k)))] } : g)),
   };
 }
 
 /** Umbenennen nimmt Gerät und weiteres Equipment einer Übung mit (E-165); undefined = betrifft sie nicht. */
 export function renameKindIn(e: Exercise, from: Kind, to: Kind): Exercise | undefined {
-  const main = !!e.equipment && sameKind(e.equipment, from);
-  const second = !!e.second && sameKind(e.second, from);
+  const main = !!e.equipment && ownRef(e.equipment, from);
+  const second = !!e.second && ownRef(e.second, from);
   if (!main && !second) return undefined;
   return { ...e, ...(main ? { equipment: to } : {}), ...(second ? { second: to } : {}) };
 }

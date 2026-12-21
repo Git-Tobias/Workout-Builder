@@ -316,20 +316,20 @@ export function exerciseEquipLabel(e: Exercise): string {
 
 /** Gerät einer Übung an einem Ort (E-154): das dort gewählte bzw. automatische, „Keins“ = ohne; sonst die Art. */
 export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
-  const base = baseLabelAt(ex, loc);
+  const base = baseLabelAt(ex, loc, load?.count ?? ex.equipmentCount);
   const extra = loc ? extraLabel(loc, ex, load) : undefined;
   const label = extra ? (base ? `${base} + ${extra}` : extra) : base;
   // Viele lange Bandnamen: kürzen, damit das Workout speicherbar bleibt (B-057).
   return label && label.length > EQUIP_LABEL_MAX ? `${label.slice(0, EQUIP_LABEL_MAX - 1)}…` : label;
 }
 
-function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefined {
+function baseLabelAt(ex: Exercise, loc: Location | undefined, count?: number): string | undefined {
   if (!loc) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
   // Das weitere Equipment heißt wie am Ort, sonst wie das Gerät (E-165).
   const g2 = ex.second ? autoGear(loc, ex.second) : undefined;
   const second = ex.second && (g2 ? gearName(g2) : kindLabel(ex.second));
   if (ex.gearAt?.[loc.id] === NO_GEAR) return second;
-  const g = gearFor(loc, ex);
+  const g = gearFor(loc, ex, count);
   const base = g ? gearName(g) : ex.equipment && kindLabel(ex.equipment);
   return base ? withSecond(counted(ex, base), second) : second;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { builtinGear, newPlace, ownGear, ownKindsIn, renameOwnEverywhere, withGear } from '../../src/core/equipment/catalog';
-import { loadsOf } from '../../src/core/equipment/loads';
+import { loadsOf, roundAt } from '../../src/core/equipment/loads';
 import { enough, feasibleAt, fits, gapsAt, gearFor, hasGear, type Location, missingKinds } from '../../src/core/equipment/location';
 import { type Exercise, ownKind, sameKind, standardFor } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
@@ -149,5 +149,27 @@ describe('Codex-Befunde PR 121, dritte Runde', () => {
     expect(sameKind(ownKind('slam ball'), 'slamBall')).toBe(true);
     const own = { ...ex('Sled Push'), id: 'mine', equipment: ownKind('Sled') };
     expect(hasGear(withGear(newPlace('a', 'A'), builtinGear('sled')), own)).toBe(true);
+  });
+});
+
+describe('Codex-Befunde PR 121, vierte Runde', () => {
+  it('B-080: Umbenennen eigenen Equipments „Sled“ lässt Standard-Verweise stehen', () => {
+    const loc = withGear(newPlace('a', 'A'), ownGear('g1', 'Sled', 'generic', [], 'stack'));
+    const sledPush = ex('Sled Push');
+    const mine = { ...sledPush, id: 'mine', equipment: ownKind('Sled') };
+    const out = renameOwnEverywhere([loc], [sledPush, mine], 'a', 'g1', 'Prowler');
+    expect(out.exercises.map((e) => [e.id, e.equipment])).toEqual([['mine', ownKind('Prowler')]]);
+  });
+
+  it('B-081: die Anzahl des Eintrags wählt auch das Equipment für Rundung und Beschriftung', () => {
+    const one = { ...builtinGear('kettlebell'), load: { kind: 'fixed' as const, items: [{ kg: 16, count: 1 }] } };
+    const pair = {
+      ...ownGear('g2', 'Competition KB', 'kettlebell', ['kettlebell'], 'fixed'),
+      load: { kind: 'fixed' as const, items: [{ kg: 24, count: 2 }] },
+    };
+    const loc = withGear(withGear(newPlace('a', 'A'), one), pair);
+    expect(gearFor(loc, kbSwing)?.id).toBe(one.id);
+    expect(gearFor(loc, kbSwing, 2)?.id).toBe('g2');
+    expect(roundAt(loc, kbSwing, 2, 20)).toBe(24);
   });
 });
