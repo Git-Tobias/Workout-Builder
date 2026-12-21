@@ -228,7 +228,6 @@ function cancel() {
           {/each}
         </select>
       </label>
-      <p class="hint">{EX.equipmentHint}</p>
       {#if draft.equipment}
         {@const main = draft.equipment}
         <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
@@ -345,8 +344,7 @@ function cancel() {
   small {
     font-size: 12px;
   }
-  .sub,
-  .hint {
+  .sub {
     margin: 0;
     font-size: 13px;
     color: var(--ink2);

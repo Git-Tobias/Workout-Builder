@@ -174,7 +174,6 @@ async function toggleMine() {
         {#if e.aliases?.length}<div><dt>{EX.aliases}</dt><dd>{e.aliases.join(', ')}</dd></div>{/if}
       </dl>
     </section>
-    <p class="more">{EX.more}</p>
   {/if}
 </main>
 
@@ -276,11 +275,6 @@ async function toggleMine() {
   }
   .muted {
     font-size: 14px;
-    color: var(--ink2);
-  }
-  .more {
-    margin: 0;
-    font-size: 13px;
     color: var(--ink2);
   }
 </style>

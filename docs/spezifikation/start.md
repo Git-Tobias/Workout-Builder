@@ -6,7 +6,7 @@ Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-
 
 Tab-Seite mit Leiste. Aufbau:
 
-1. Titel „Start“, Untertitel „Eigene Workouts, Beispiele und Klassiker; vor dem Start kommt das Briefing.“
+1. Titel „Start“ (ohne Untertitel: Antippen öffnet das Briefing, das erklärt sich selbst, E-167).
 2. Weiter-Karte „Workout läuft noch“ wie auf [Heute](heute.md).
 3. **Workout-Liste** – dieselbe Liste wie Bibliothek › Workouts, mit einem Unterschied: **Entwürfe fehlen hier**, weil sie nicht startbar sind.
 

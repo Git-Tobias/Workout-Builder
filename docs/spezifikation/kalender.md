@@ -31,7 +31,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 ## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
 
-Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis.
+Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, die Vorlage bleibt.“
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“, nicht antippbar; geplant: antippbar), rechts **+**.
 

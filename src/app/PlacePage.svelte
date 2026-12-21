@@ -251,7 +251,7 @@ function saveSet() {
   </Sheet>
 {:else if place && sheet === 'rule'}
   <Sheet title={ruleIndex === undefined ? PLACES.ruleCreate : PLACES.ruleEdit} onclose={() => (sheet = undefined)}>
-    <p class="hint">{PLACES.ruleHint(place.name)}</p>
+    <p class="hint">{PLACES.ruleHint}</p>
     <GearPicker items={hereItems} selected={picked} ontoggle={toggle} />
     {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
     <div class="pair">

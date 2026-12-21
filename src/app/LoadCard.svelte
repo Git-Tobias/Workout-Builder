@@ -204,8 +204,6 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
       {#if extras.length}
         <Stepper label={BWT.share} unit={BWT.shareUnit} value={e.bodyPct ?? 100} step={5} min={5} max={100} onchange={setPct} />
       {/if}
-    {:else if !table}
-      <p class="hint">{LT.tempoHint}</p>
     {/if}
 
     {#if table}
