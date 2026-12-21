@@ -34,13 +34,16 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   const allowed = ex.extras ?? [];
   if (diff === 0 || !allowed.some((t) => extraKind(t) === kind)) return { kind: 'bodyweight', total };
   const target = Math.abs(diff);
-  const via = pick?.via && extraKind(pick.via) === kind ? { via: pick.via } : {};
-  if (!loc) return { kind, kg: target, ...via, total };
+  // Die Wahl bleibt gespeichert, auch wenn der Ort sie nicht hat; gerundet wird mit dem Rückfall (B-069).
+  const choice: ExtraPick =
+    pick?.via && extraKind(pick.via) === kind ? { via: pick.via, ...(pick.gearId ? { gearId: pick.gearId } : {}) } : {};
+  if (!loc) return { kind, kg: target, ...choice, total };
   const s = extraGear(loc, kind, pick, allowed);
-  if (!s) return { kind, want: target, ...via, total };
-  const r = roundExtra(loc, kind, { via: s.type, gearId: s.gear.id }, target, allowed);
-  const used = r && r > 0 ? r : target;
-  const gearId = pick?.gearId === s.gear.id ? { gearId: s.gear.id } : {};
+  const r = s && roundExtra(loc, kind, { via: s.type, gearId: s.gear.id }, target, allowed);
+  // Kein Zusatz am Ort oder keine möglichen Gewichte: nur BW, das Ziel bleibt (E-163, B-071).
+  if (!s || r === undefined) return { kind, want: target, ...choice, total };
+  const used = r > 0 ? r : target;
+  const gearId = choice?.via === s.type && choice.gearId ? { gearId: choice.gearId } : {};
   // Das Ziel bleibt, wenn der Zusatz am Ort gerundet ist (E-162).
   return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
 }

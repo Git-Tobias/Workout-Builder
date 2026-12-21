@@ -389,11 +389,12 @@ function entryText(e: Entry, m: Module): string {
   const l = e.load;
   const sign = l?.kind === 'added' ? '+' : l?.kind === 'assist' ? '-' : '';
   const via = l?.via ? ` ${VIA_TEXT[l.via]}` : '';
+  const kg = l?.want ?? l?.kg;
   const load =
     l?.kind === 'bodyweight'
       ? ' w/ BW'
-      : l?.kg !== undefined
-        ? ` w/ ${l.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(l.want ?? l.kg)}kg${via}`
+      : kg !== undefined
+        ? ` w/ ${l?.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(kg)}kg${via}`
         : '';
   const t = e.target;
   const target = t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '';

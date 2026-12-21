@@ -16,9 +16,10 @@ import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { withTotal, withTotals } from '../../src/core/workout/body';
+import { loadFromTotal, withTotal, withTotals } from '../../src/core/workout/body';
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
+import { workoutToText } from '../../src/core/workout/text';
 
 // Zusatz bei Körpergewichtsübungen (E-156): Dip Belt, Weste, Rucksack geben Gewicht dazu, Bänder helfen.
 const kgs = (...xs: number[]) => xs.map((kg) => ({ kg, count: 2 }));
@@ -203,6 +204,47 @@ describe('Zusatz je Art mit Equipment-Wahl, Carry, ohne Zusatz nur BW (E-163)', 
     expect(atPlace(at, lib, undefined, () => undefined).modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 13, via: 'vest' });
     // Mit Gesamtlast genauso.
     expect(entryLoad(pullUp, 'Heavy', empty, 80)).toEqual({ range: 'Heavy', kind: 'added', want: 13, total: 93 });
+  });
+});
+
+describe('Codex-Befunde PR 118', () => {
+  const pullUp: Exercise = {
+    id: 'pull-up',
+    name: 'Pull-up',
+    secondary: [],
+    tempi: ['reps'],
+    equipment: 'pullupBar',
+    equipmentCount: 1,
+    extras: ['dipBelt', 'vest', 'band'],
+    unilateral: false,
+    tempo: { reps: 3 },
+    mine: false,
+    source: 'standard',
+    v: 1,
+  };
+  const belt2: Gear = { ...ownGear('belt2', 'Heavy Belt', 'generic', [], 'stack'), asExtra: ['dipBelt'] };
+
+  it('B-069: gewähltes Equipment bleibt beim Ortswechsel, auch wenn der Ort es nicht hat', () => {
+    const pick = { via: 'dipBelt' as const, gearId: 'belt2' };
+    const other = loadFromTotal(pullUp, 95, 80, place(), pick);
+    expect(other).toMatchObject({ via: 'dipBelt', gearId: 'belt2' });
+    expect(extraGear(withGear(place(), belt2), 'added', other)?.gear.id).toBe('belt2');
+    expect(loadFromTotal(pullUp, 95, 80, newPlace('x', 'Leer'), pick)).toMatchObject({ gearId: 'belt2' });
+    expect(loadFromTotal(pullUp, 95, 80, undefined, pick)).toMatchObject({ gearId: 'belt2' });
+  });
+
+  it('B-070: Zusatz ohne passendes Equipment bleibt im Text mit seinem Ziel', () => {
+    const e = {
+      ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined),
+      load: { kind: 'added' as const, via: 'vest' as const, want: 13 },
+    };
+    const w = { ...newWorkout('w', 'T', 1), modules: [{ ...newModule('m'), entries: [e] }] };
+    expect(workoutToText(w)).toContain('Pull-up w/ +13kg Weight Vest');
+  });
+
+  it('B-071: Equipment ohne mögliche Gewichte zählt als fehlend, nur BW mit Ziel', () => {
+    const noBands = withGear(newPlace('b', 'Park'), { ...builtinGear('band'), load: { kind: 'bands', items: [] } });
+    expect(loadFromTotal(pullUp, 60, 80, noBands)).toEqual({ kind: 'assist', want: 20, total: 60 });
   });
 });
 
