@@ -16,7 +16,6 @@ export function blankExercise(id: string): Exercise {
     equipmentCount: 1,
     unilateral: false,
     tempo: {},
-    mine: true,
     source: 'own',
     v: 1,
   };
@@ -66,10 +65,9 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: „Meine Übungen“, Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich. */
+/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich. */
 function personal(e: Exercise): Partial<Exercise> {
   return {
-    mine: e.mine,
     tempo: e.tempo,
     ...(e.oneRm ? { oneRm: e.oneRm } : {}),
     ...(e.weights ? { weights: e.weights } : {}),
@@ -79,11 +77,11 @@ function personal(e: Exercise): Partial<Exercise> {
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { mine: _m, tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, ...rest } = e;
+  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, ...rest } = e;
   return rest;
 };
 
-/** Standardwerte zurückholen; persönliche Werte (Meine Übungen, Tempo, 1RM, Arbeitsgewichte) bleiben (E-058, E-075, E-159). */
+/** Standardwerte zurückholen; persönliche Werte (Tempo, 1RM, Arbeitsgewichte) bleiben (E-075, E-159). */
 export function resetToStandard(current: Exercise, standard: Exercise): Exercise {
   return { ...standard, ...personal(current) };
 }

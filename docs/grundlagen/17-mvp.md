@@ -37,7 +37,7 @@ Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minu
 
 | Bereich | Was | Anforderungen |
 |---|---|---|
-| **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, Hauptmuster, Nebenmuster mit Faktor, Messart, Gerät, uni-/bilateral, Tempo je Arbeitsgewicht-Bereich als Standardwert [E-099]), dauerhafter Hinweis; eigene Übungen anlegen; **Meine Übungen** | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88, FA-117 (ohne Vorschläge) |
+| **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, Hauptmuster, Nebenmuster mit Faktor, Messart, Gerät, uni-/bilateral, Tempo je Arbeitsgewicht-Bereich als Standardwert [E-099]), dauerhafter Hinweis; eigene Übungen anlegen | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88 |
 | **Gewichte** | 1RM je Übung eingeben; **vier Arbeitsgewichte** Heavy/Moderate/Light/Volume direkt einstellbar; einmalige Startwerte aus dem 1RM | FA-124, FA-126 |
 | **Ausstattung** | Eigene Orte mit vorhandenen Gewichten und Anzahl (KB, DB, Scheiben, feste Gewichte), Übung ↔ Gerät je Ort; Lasten auf Vorhandenes runden; Körpergewicht im Profil und „Körpergewicht einrechnen“ am Gerät [E-099] | FA-32, FA-70 (ohne Anzahl-Prüfung) |
 | **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: MC-Einheiten und -Minuten, Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
@@ -88,8 +88,8 @@ Jeder Schritt ist ein eigener PR, danach sofort auf Pages zum Testen. Gebaut wir
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| **M2.1 Grundgerüst und Übungsliste** | Navigation Heute · Bibliothek · Start · Kalender · Profil (E-098), Adressen je Seite (Zurück-Taste am Handy), lokale Datenbank (Dexie) mit Prüfung beim Einlesen (Zod), Startbibliothek mit Pflichtfeldern, Liste „Übungen“ mit Suche, Muster-Filter und „Meine Übungen“ | Bibliothek öffnet, sucht und filtert; Daten bleiben nach Neuladen |
-| M2.2 Steckbrief | Steckbrief ansehen und bearbeiten, eigene Übung anlegen, „Meine Übungen“ an- und abwählen | jede Pflichtangabe änderbar, Zurücksetzen auf Standard |
+| **M2.1 Grundgerüst und Übungsliste** | Navigation Heute · Bibliothek · Start · Kalender · Profil (E-098), Adressen je Seite (Zurück-Taste am Handy), lokale Datenbank (Dexie) mit Prüfung beim Einlesen (Zod), Startbibliothek mit Pflichtfeldern, Liste „Übungen“ mit Suche und Muster-Filter | Bibliothek öffnet, sucht und filtert; Daten bleiben nach Neuladen |
+| M2.2 Steckbrief | Steckbrief ansehen und bearbeiten, eigene Übung anlegen | jede Pflichtangabe änderbar, Zurücksetzen auf Standard |
 | M2.3a Gewichte | 1RM, vier Arbeitsgewichte, Startwerte aus dem 1RM, Tempo je Bereich (E-135) | im Steckbrief einstellbar |
 | M2.3b Ausstattung | Orte mit Geräten und Gewichten, Körpergewicht im Profil, Runden auf Vorhandenes (E-136) | Lasten im Editor kommen aus Arbeitsgewicht und Ort |
 | M2.4a Editor | Module mit Format, Runden, Schema, Übergang; Einträge mit Dosis, Last, Seite; Bibliothek als Blatt; Rückgängig, Autosave, Vollständigkeits-Check; Dauer und Wdh je Muster; Starten im Timer (E-137) | ein AMRAP mit Buy-out am Handy gebaut und gestartet |

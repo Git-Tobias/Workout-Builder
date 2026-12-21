@@ -96,7 +96,7 @@ Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere j
 
 ### Anpassen
 
-**Umgesetzt in M2.2 [E-134]:** Steckbrief ansehen und bearbeiten, eigene Übungen anlegen und löschen, „Meine Übungen“ an- und abwählen, Standardübung auf Standard zurücksetzen.
+**Umgesetzt in M2.2 [E-134]:** Steckbrief ansehen und bearbeiten, eigene Übungen anlegen und löschen, Standardübung auf Standard zurücksetzen.
 
 - **Jedes Feld ist anpassbar.** Geänderte Felder sind markiert und lassen sich auf den Standard zurücksetzen [Annahme].
 - **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster, Faktoren). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
@@ -219,7 +219,7 @@ _Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist
 
 - **Vorschlag:** Start mit ca. 80–120 Übungen, die in MetCons wirklich vorkommen (Langhantel, KB, DB, Medizinball/Wall Ball, Körpergewicht, Gymnastik, Monostrukturell, Sandbag/Carry), vollständig attribuiert. Danach eigene Übungen ergänzbar.
 - Bibliothek als **versionierte Daten** (nicht im Code), damit sie ohne Programmierung erweitert werden kann.
-- **Umgesetzt in M2.1 [E-133]:** 98 Übungen mit den Pflichtfeldern als eigene Datendatei (`src/core/library/start-exercises.ts`), in der App in der lokalen Datenbank. Neue Standardübungen kommen bei einem Update dazu, eigene Änderungen bleiben. Die 18 Übungen aus Tobis Beispiel-Workouts stehen von Anfang an in „Meine Übungen“. Weitere Felder (Rundung, Referenzwerte, Varianten …) folgen mit dem Steckbrief (M2.2, M2.3).
+- **Umgesetzt in M2.1 [E-133]:** 98 Übungen mit den Pflichtfeldern als eigene Datendatei (`src/core/library/start-exercises.ts`), in der App in der lokalen Datenbank. Neue Standardübungen kommen bei einem Update dazu, eigene Änderungen bleiben. Weitere Felder (Rundung, Referenzwerte, Varianten …) folgen mit dem Steckbrief (M2.2, M2.3).
 - **Import aus Liftosaur [E-023, E-073]:** Die App übernimmt die 1RM-Werte der Übungen aus Liftosaur **höchstens einmal** zum Start (REST-API); danach pflegt sie ihre Werte selbst.
 - **Namen wie in Liftosaur [E-023]:** Die Bibliothek orientiert sich an den Übungsnamen in Liftosaur – etablierte englische Bezeichnungen, einschließlich Tobis eigener Liftosaur-Übungen (vor allem die vielen Kettlebell-Varianten). So lassen sich Werte eindeutig zuordnen.
 - Vorschlag: je Übung zusätzlich **Aliase** (z. B. „KB Swing“ = „Kettlebell Swing“ = „Russian KB Swing“?), damit Import und Suche robust sind [Annahme].

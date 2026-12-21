@@ -51,10 +51,6 @@ class Library {
     await deleteExercise(this.#db, id);
   }
 
-  async toggleMine(id: string): Promise<void> {
-    await this.update(id, (e) => ({ ...e, mine: !e.mine }));
-  }
-
   #fail(e: unknown): void {
     console.error('Bibliothek ließ sich nicht laden:', e);
     this.status = 'error';

@@ -42,12 +42,12 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(out.aliases).toEqual(['a']);
     expect(finish({ ...swing, unilateral: true }).sides).toBe('sequential');
   });
-  it('setzt auf Standard zurück und behält „Meine Übungen“ und das Tempo (E-058, E-159)', () => {
-    const mine = { ...swing, tempo: { reps: 9 }, cue: 'x', mine: false };
-    expect(isChanged(mine, swing)).toBe(true);
+  it('setzt auf Standard zurück und behält das Tempo (E-159)', () => {
+    const own = { ...swing, tempo: { reps: 9 }, cue: 'x' };
+    expect(isChanged(own, swing)).toBe(true);
     expect(isChanged({ ...swing, tempo: { reps: 9 } }, swing)).toBe(false);
-    const back = resetToStandard(mine, swing);
-    expect(back).toMatchObject({ tempo: { reps: 9 }, cue: swing.cue, mine: false });
+    const back = resetToStandard(own, swing);
+    expect(back).toMatchObject({ tempo: { reps: 9 }, cue: swing.cue });
     expect(isChanged(back, swing)).toBe(false);
     // Reihenfolge der Felder spielt keine Rolle.
     const { name, ...rest } = swing;

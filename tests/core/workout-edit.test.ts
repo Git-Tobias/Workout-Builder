@@ -36,7 +36,6 @@ const ex = (over: Partial<Exercise> = {}): Exercise => ({
   unilateral: false,
   tempo: { reps: 5 },
   weights: { heavy: 32, moderate: 22, light: 16 },
-  mine: true,
   source: 'standard',
   v: 1,
   ...over,

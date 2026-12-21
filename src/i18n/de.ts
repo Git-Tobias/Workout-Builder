@@ -365,7 +365,6 @@ export const LIB = {
   workouts: 'Workouts',
   exercises: 'Übungen',
   search: 'Übung suchen',
-  mine: 'Meine Übungen',
   bodyweight: 'Körpergewicht',
   noPattern: 'ohne Muster',
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Übungen`,

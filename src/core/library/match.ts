@@ -44,22 +44,28 @@ export function findExercise(name: string, all: readonly Exercise[]): Exercise |
   return best?.e;
 }
 
-/** Ähnliche Übungen nach gemeinsamen Wörtern (für „meintest du …?“), beste zuerst. */
+/** Anteil gemeinsamer Elemente, 0 bis 1. */
+function overlap(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  const common = [...a].filter((x) => b.has(x)).length;
+  return common ? common / (a.size + b.size - common) : 0;
+}
+
+/** Buchstabenpaare: „gobblet“ und „goblet“ teilen fast alle. */
+const pairs = (s: string) => new Set([...key(s)].slice(1).map((c, i) => `${key(s)[i]}${c}`));
+
+/** Ähnliche Übungen nach gemeinsamen Wörtern (für „meintest du …?“), beste zuerst; bei Gleichstand die ähnlichere Schreibweise (E-171). */
 export function similarExercises(name: string, all: readonly Exercise[], n = 3): Exercise[] {
   const words = new Set(tokens(name));
   if (!words.size) return [];
-  const score = (e: Exercise) =>
-    Math.max(
-      ...namesOf(e).map((x) => {
-        const own = new Set(tokens(x));
-        const common = [...own].filter((w) => words.has(w)).length;
-        return common / (own.size + words.size - common);
-      }),
-    );
+  const letters = pairs(name);
   return all
-    .map((e) => ({ e, s: score(e) }))
+    .map((e) => ({
+      e,
+      s: Math.max(...namesOf(e).map((x) => overlap(new Set(tokens(x)), words))),
+      l: Math.max(...namesOf(e).map((x) => overlap(pairs(x), letters))),
+    }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || Number(b.e.mine) - Number(a.e.mine))
+    .sort((a, b) => b.s - a.s || b.l - a.l)
     .slice(0, n)
     .map((x) => x.e);
 }
