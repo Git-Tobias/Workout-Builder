@@ -117,7 +117,7 @@ const loads = $derived(
 const addedType = $derived(allowed.find((t) => extraKind(t) === 'added'));
 const extraChips = $derived(
   location
-    ? extrasAt(location, allowed).map((g) => ({ id: g.type as ExtraType, label: gearName(g) }))
+    ? extrasAt(location, allowed).map((s) => ({ id: s.type, label: gearName(s.gear) }))
     : [
         ...(addedType ? [{ id: addedType, label: ED.extraAdded }] : []),
         ...(allowed.includes('band') ? [{ id: 'band' as ExtraType, label: ED.extraAssist }] : []),
@@ -127,7 +127,7 @@ const extraChips = $derived(
 const extraChosen = $derived.by(() => {
   if (!extra) return undefined;
   if (!location) return extra === 'added' ? addedType : 'band';
-  return extraGear(location, extra, e.load?.via, allowed)?.type as ExtraType | undefined;
+  return extraGear(location, extra, e.load?.via, allowed)?.type;
 });
 const extraMissing = $derived(!!location && !!extra && !extraChosen);
 

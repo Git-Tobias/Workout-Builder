@@ -180,9 +180,11 @@ test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152
   await sheet.getByRole('button', { name: 'Pull-up Bar' }).click();
   await sheet.getByRole('button', { name: 'Rings' }).click();
   await expect(sheet.getByRole('button', { name: 'Rings' })).toHaveAttribute('aria-pressed', 'true');
+  // Als Zusatz (E-161) gleich beim Anlegen.
+  await sheet.getByRole('group', { name: 'Als Zusatz' }).getByRole('button', { name: 'Resistance Band' }).click();
   await sheet.getByRole('button', { name: 'Anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Rig', level: 1 })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Pull-up Bar · Rings');
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Pull-up Bar · Rings · Zusatz Resistance Band');
 
   // Scheitert das Speichern im Blatt, steht der Fehler im Blatt.
   await page.evaluate(() => {
@@ -206,8 +208,9 @@ test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Nutzbar al
   const fits = page.getByRole('dialog', { name: 'Nutzbar als' });
   await expect(fits.getByRole('button', { name: 'Medicine Ball' })).toBeDisabled();
   await fits.getByRole('button', { name: 'Wall Ball' }).click();
+  await fits.getByRole('group', { name: 'Als Zusatz' }).getByRole('button', { name: 'Backpack' }).click();
   await fits.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Medicine Ball · Wall Ball');
+  await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toContainText('Medicine Ball · Wall Ball · Zusatz Backpack');
   await page.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: /^Weight Vest/ }).click();
   await expect(page.getByRole('button', { name: /^Nutzbar als/ })).toHaveCount(0);

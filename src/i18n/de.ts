@@ -284,7 +284,7 @@ function baseLabelAt(ex: Exercise, loc: Location | undefined): string | undefine
 /** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
 function extraLabel(loc: Location, ex: Exercise, load: Load | undefined): string | undefined {
   const kind = extraOf(load);
-  const g = kind ? extraGear(loc, kind, load?.via, ex.extras ?? []) : undefined;
+  const g = kind ? extraGear(loc, kind, load?.via, ex.extras ?? [])?.gear : undefined;
   if (!g) return undefined;
   const bands = g.load.kind === 'bands' && load?.kg !== undefined ? bandsFor(g, load.kg) : undefined;
   if (!bands) return gearName(g);
@@ -691,11 +691,9 @@ export function placeGearSummary(g: Gear, loc: Location): string {
 }
 
 /** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
-export const fitsLabel = (g: Pick<Gear, 'type' | 'also'>): string =>
-  fitsOf(g)
-    .map((e) => EQUIPMENT_LABEL[e])
-    .join(' · ') || EQ.fitsNone;
-export const fitsText = (g: Pick<Gear, 'type' | 'also'>): string => EQ.fitsSub(fitsLabel(g));
+export const fitsLabel = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string =>
+  [...fitsOf(g).map((e) => EQUIPMENT_LABEL[e]), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(GEAR_LABEL[t]))].join(' · ') || EQ.fitsNone;
+export const fitsText = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string => EQ.fitsSub(fitsLabel(g));
 
 /** „12 Equipment · 1 Bedingung“. */
 export function placeSummary(loc: Location): string {
@@ -717,6 +715,9 @@ export const EQ = {
   fitsNone: 'keiner',
   fitsSub: (x: string) => `nutzbar als: ${x}`,
   fitsLocked: (x: string) => `${x} gehört zum Standard-Equipment und bleibt gewählt.`,
+  asExtra: 'Als Zusatz',
+  asExtraHint: 'Im Editor bei Körpergewichtsübungen als Zusatz wählbar, wenn das Equipment Gewichte hat.',
+  asExtraValue: (x: string) => `Zusatz ${x}`,
   kind: 'Gewichtsart',
   withWeightsSwitch: 'Mit Gewichten',
   withWeightsOff: 'wird am Ort nur ausgewählt',

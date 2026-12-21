@@ -1,6 +1,7 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { canFit, fitsOf, hasEntries, newSet, ownFit, withFits, withSet } from '../core/equipment/catalog';
+import { canFit, fitsOf, hasEntries, newSet, ownFit, withExtra, withFits, withSet } from '../core/equipment/catalog';
+import type { ExtraType } from '../core/equipment/extra';
 import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import type { Equipment } from '../core/library/exercise';
@@ -120,11 +121,15 @@ const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true 
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
 const lockedFit = $derived(gear?.builtin ? ownFit(gear) : undefined);
+// Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
+const change = (f: (g: Gear) => Gear) => gear && run(() => equipment.changeGear(locId, gearId, f));
 function toggleFit(e: Equipment) {
-  if (!gear) return;
-  const now = fitsOf(gear);
-  put(withFits(gear, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
+  change((g) => {
+    const now = fitsOf(g);
+    return withFits(g, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]);
+  });
 }
+const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
 </script>
 
 <main class="page">
@@ -287,7 +292,7 @@ function toggleFit(e: Equipment) {
   />
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
-    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} />
+    <FitsPicker selected={fitsOf(gear)} locked={lockedFit} ontoggle={toggleFit} extras={gear.asExtra ?? []} onextra={toggleExtra} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>

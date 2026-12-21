@@ -11,7 +11,7 @@ import {
   type WorkoutDb,
 } from '../adapters/db';
 import { newId } from '../adapters/ids';
-import { copyPlace, newPlace, withGear, withoutGear } from '../core/equipment/catalog';
+import { copyPlace, mapGear, newPlace, withGear, withoutGear } from '../core/equipment/catalog';
 import { type Bodyweight, type Gear, type Location, latestBodyweight } from '../core/equipment/location';
 
 class EquipmentStore {
@@ -71,6 +71,11 @@ class EquipmentStore {
   /** Equipment am Ort ändern oder anlegen. */
   async saveGear(placeId: string, g: Gear): Promise<void> {
     await this.update(placeId, (p) => withGear(p, g));
+  }
+
+  /** Equipment auf dem gespeicherten Stand ändern (B-067), z. B. Chips einer Mehrfachauswahl. */
+  async changeGear(placeId: string, gearId: string, f: (g: Gear) => Gear): Promise<void> {
+    await this.update(placeId, (p) => mapGear(p, gearId, f));
   }
 
   async removeGear(placeId: string, gearId: string): Promise<void> {

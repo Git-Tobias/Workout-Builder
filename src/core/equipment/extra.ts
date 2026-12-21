@@ -13,23 +13,42 @@ const isExtra = (t: string): t is ExtraType => (EXTRA_TYPES as readonly string[]
 /** Zusätze, die zu einer Übung passen (Steckbrief „Zusatz“, E-157); ohne Angabe alle. */
 type Allowed = readonly ExtraType[];
 
-/** Zusatz-Equipment am Ort mit Gewichten, je Art das erste, in der Reihenfolge von EXTRA_TYPES; nur passende Arten. */
-export function extrasAt(loc: Location, allowed: Allowed = EXTRA_TYPES): Gear[] {
-  return EXTRA_TYPES.filter((t) => allowed.includes(t)).flatMap((t) => loc.gear.find((g) => g.type === t && g.load.kind !== 'none') ?? []);
+/** Ein Zusatz am Ort: die Art und das Equipment, das sie dort stellt. */
+export interface ExtraSlot {
+  readonly type: ExtraType;
+  readonly gear: Gear;
+}
+
+/** Zusatz-Arten eines Equipments: seine eigene (Weste …) und die unter „Als Zusatz“ (E-161). */
+export const extraTypesOf = (g: Pick<Gear, 'type' | 'asExtra'>): ExtraType[] => [
+  ...(isExtra(g.type) ? [g.type] : []),
+  ...(g.asExtra ?? []).filter((t) => t !== g.type),
+];
+
+/**
+ * Zusatz am Ort, je Art ein Equipment mit Gewichten in der Reihenfolge von EXTRA_TYPES, nur passende Arten: zuerst das
+ * eigentliche (Weight Vest für Weste), sonst das erste mit dieser Art „Als Zusatz“ (E-161).
+ */
+export function extrasAt(loc: Location, allowed: Allowed = EXTRA_TYPES): ExtraSlot[] {
+  const usable = loc.gear.filter((g) => g.load.kind !== 'none');
+  return EXTRA_TYPES.filter((t) => allowed.includes(t)).flatMap((t) => {
+    const gear = usable.find((g) => g.type === t) ?? usable.find((g) => g.asExtra?.includes(t));
+    return gear ? [{ type: t, gear }] : [];
+  });
 }
 
 /**
- * Equipment für einen Zusatz am Ort: das gewählte (`via`, auch wenn es inzwischen nicht mehr passt, damit ein gespeicherter
- * Eintrag stimmt), sonst das erste passende dieser Wirkung.
+ * Zusatz am Ort: der gewählte (`via`, auch wenn er inzwischen nicht mehr passt, damit ein gespeicherter Eintrag stimmt),
+ * sonst der erste passende dieser Wirkung.
  */
-export function extraGear(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): Gear | undefined {
-  const list = extrasAt(loc).filter((g) => isExtra(g.type) && extraKind(g.type) === kind);
-  return list.find((g) => g.type === via) ?? list.find((g) => allowed.includes(g.type as ExtraType));
+export function extraGear(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): ExtraSlot | undefined {
+  const list = extrasAt(loc).filter((s) => extraKind(s.type) === kind);
+  return list.find((s) => s.type === via) ?? list.find((s) => allowed.includes(s.type));
 }
 
 /** Mögliche Zusatzlasten am Ort, aufsteigend; leer, wenn es dort nichts Passendes gibt. */
 export function extraLoads(loc: Location, kind: ExtraKind, via?: ExtraType, allowed: Allowed = EXTRA_TYPES): number[] {
-  const g = extraGear(loc, kind, via, allowed);
+  const g = extraGear(loc, kind, via, allowed)?.gear;
   return g ? loadsOf(g, loc) : [];
 }
 
@@ -41,7 +60,7 @@ export function roundExtra(
   kg: number,
   allowed: Allowed = EXTRA_TYPES,
 ): number | undefined {
-  const g = extraGear(loc, kind, via, allowed);
+  const g = extraGear(loc, kind, via, allowed)?.gear;
   return g ? roundTo(kg, loadsOf(g, loc), g.rounding) : undefined;
 }
 
