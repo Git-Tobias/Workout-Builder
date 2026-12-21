@@ -7,6 +7,7 @@ import {
   ownKindsIn,
   renameKindAt,
   renameKindIn,
+  renameOwnEverywhere,
   withGear,
   withOwnWeights,
 } from '../../src/core/equipment/catalog';
@@ -81,5 +82,27 @@ describe('Weiteres Equipment je Übung (E-165)', () => {
     const both = withGear(db, builtinGear('box'));
     expect(hasGear(both, stepUp)).toBe(true);
     expect(feasibleAt([stepUp], both)).toBe(true);
+  });
+});
+
+describe('Codex-Befunde PR 120', () => {
+  it('B-073: gewichtetes Equipment, das „Nutzbar als“ den Namen hat, gibt der Übung Gewichte', () => {
+    const prowler = ownGear('g5', 'Prowler', 'generic', [ownKind('Sled')], 'stack');
+    const [e] = withOwnWeights([sledPush], [withGear(newPlace('a', 'A'), prowler)]);
+    expect(hasWeights(e as Exercise)).toBe(true);
+  });
+
+  it('B-074: Umbenennen ändert Equipment, „Nutzbar als“ und Übungen in einem Schritt', () => {
+    const a = withGear(newPlace('a', 'A'), sled);
+    const b = withGear(newPlace('b', 'B'), schlitten);
+    const out = renameOwnEverywhere([a, b], [sledPush], 'a', 'g1', 'Prowler');
+    expect(out.locations.map((l) => l.id).sort()).toEqual(['a', 'b']);
+    expect(out.locations.find((l) => l.id === 'a')?.gear[0]?.name).toBe('Prowler');
+    expect(out.locations.find((l) => l.id === 'b')?.gear[0]?.also).toEqual([ownKind('Prowler')]);
+    expect(out.exercises.map((e) => e.equipment)).toEqual([ownKind('Prowler')]);
+    // Trägt noch anderes Equipment den alten Namen, bleiben Verweise.
+    const twice = renameOwnEverywhere([a, withGear(b, { ...bare, id: 'g4' })], [sledPush], 'a', 'g1', 'Prowler');
+    expect(twice.locations.map((l) => l.id)).toEqual(['a']);
+    expect(twice.exercises).toEqual([]);
   });
 });

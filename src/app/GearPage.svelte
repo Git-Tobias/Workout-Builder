@@ -13,7 +13,6 @@ import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
-import { renameGear } from './own-kinds';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -295,7 +294,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     value={gearName(gear)}
     read={readName}
     onsave={async (t) => {
-      await renameGear(locId, gear, t.trim());
+      await equipment.rename(locId, gear.id, t.trim());
       sheet = undefined;
     }}
     onclose={close}

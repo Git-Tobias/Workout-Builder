@@ -4,6 +4,7 @@ import { EQUIPMENT, type Equipment, type Exercise, isOwnKind, type Kind, type Ow
 import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import {
   type Builtin,
+  fits,
   type Gear,
   type GearType,
   type Icon,
@@ -152,9 +153,9 @@ export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
   return [...new Set(all)].sort((a, b) => a.localeCompare(b, 'en'));
 }
 
-/** Eigenes Equipment dieses Namens hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165). */
+/** Equipment, das dieses Gerät ist oder ersetzt, hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165, B-073). */
 const ownHasWeights = (locs: readonly Location[], k: OwnKind): boolean =>
-  locs.some((l) => l.gear.some((g) => !g.builtin && !!g.name && ownKind(g.name) === k && g.load.kind !== 'none'));
+  locs.some((l) => l.gear.some((g) => fits(g, k) && g.load.kind !== 'none'));
 
 /** Übungen mit eigenem Equipment als Gerät bekommen „mit Gewichten“ aus dem Equipment (E-165); andere bleiben gleich. */
 export function withOwnWeights(list: readonly Exercise[], locs: readonly Location[]): readonly Exercise[] {
@@ -182,4 +183,29 @@ export function renameKindAt(loc: Location, from: Kind, to: Kind): Location {
 export function renameKindIn(e: Exercise, from: Kind, to: Kind): Exercise | undefined {
   if (e.equipment !== from && e.second !== from) return undefined;
   return { ...e, ...(e.equipment === from ? { equipment: to } : {}), ...(e.second === from ? { second: to } : {}) };
+}
+
+/**
+ * Eigenes Equipment umbenennen (E-165): das Equipment selbst und, solange kein anderes eigenes Equipment den alten Namen
+ * trägt, „Nutzbar als“ an allen Orten und die Übungen. Liefert nur, was sich ändert; gespeichert wird alles in einem
+ * Schritt (B-074, P-19).
+ */
+export function renameOwnEverywhere(
+  locs: readonly Location[],
+  exercises: readonly Exercise[],
+  placeId: string,
+  gearId: string,
+  name: string,
+): { locations: Location[]; exercises: Exercise[] } {
+  const g = locs.find((l) => l.id === placeId)?.gear.find((x) => x.id === gearId);
+  if (!g) return { locations: [], exercises: [] };
+  const renamed = locs.map((l) => (l.id === placeId ? mapGear(l, gearId, (x) => ({ ...x, name })) : l));
+  const from = g.name ? ownKind(g.name) : undefined;
+  const to = ownKind(name);
+  const follow = !g.builtin && from !== undefined && from !== to && !ownKindElsewhere(locs, from, placeId, gearId);
+  const out = follow ? renamed.map((l) => renameKindAt(l, from, to)) : renamed;
+  return {
+    locations: out.filter((l, i) => l !== locs[i]),
+    exercises: follow ? exercises.flatMap((e) => renameKindIn(e, from, to) ?? []) : [],
+  };
 }
