@@ -28,9 +28,12 @@ export const extraTypesOf = (g: Pick<Gear, 'type' | 'asExtra'>): ExtraType[] => 
   ...(g.asExtra ?? []).filter((t) => t !== g.type),
 ];
 
-/** Alle Equipments einer Zusatz-Art am Ort mit Gewichten, das eigentliche zuerst, sonst in der Reihenfolge des Ortes (E-163). */
+/**
+ * Alle Equipments einer Zusatz-Art am Ort mit möglichen Gewichten, das eigentliche zuerst, sonst in der Reihenfolge des
+ * Ortes (E-163). Ohne mögliche Gewichte zählt Equipment wie fehlendes (B-071, B-072).
+ */
 export function extraGearsAt(loc: Location, t: ExtraType): Gear[] {
-  const list = loc.gear.filter((g) => g.load.kind !== 'none' && (g.type === t || !!g.asExtra?.includes(t)));
+  const list = loc.gear.filter((g) => (g.type === t || !!g.asExtra?.includes(t)) && loadsOf(g, loc).length > 0);
   return [...list.filter((g) => g.type === t), ...list.filter((g) => g.type !== t)];
 }
 

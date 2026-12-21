@@ -114,7 +114,11 @@ describe('Zusatz am Ort (E-156)', () => {
 
 describe('Equipment als Zusatz (E-161)', () => {
   const sandbag: Gear = { ...builtinGear('sandbag'), asExtra: ['backpack'], load: { kind: 'fixed', items: kgs(10, 20) } };
-  const carrier: Gear = { ...ownGear('pc', 'Plate Carrier', 'generic', [], 'stack'), asExtra: ['vest'] };
+  const carrier: Gear = {
+    ...ownGear('pc', 'Plate Carrier', 'generic', [], 'stack'),
+    asExtra: ['vest'],
+    load: { kind: 'stack', base: 2, own: [{ kg: 5, count: 2 }] },
+  };
 
   it('eigenes Equipment wird Zusatz seiner Art, das eigentliche geht vor', () => {
     const p = withGear(newPlace('l', 'Garage'), carrier);
@@ -245,6 +249,14 @@ describe('Codex-Befunde PR 118', () => {
   it('B-071: Equipment ohne mögliche Gewichte zählt als fehlend, nur BW mit Ziel', () => {
     const noBands = withGear(newPlace('b', 'Park'), { ...builtinGear('band'), load: { kind: 'bands', items: [] } });
     expect(loadFromTotal(pullUp, 60, 80, noBands)).toEqual({ kind: 'assist', want: 20, total: 60 });
+  });
+
+  it('B-072: Equipment ohne mögliche Gewichte ist nicht wählbar, auch nicht als zweites der Art', () => {
+    const emptyBand: Gear = { ...ownGear('band2', 'Loop', 'generic', [], 'bands'), asExtra: ['band'] };
+    const p = withGear(place(), emptyBand);
+    expect(extraGearsAt(p, 'band').map((g) => g.id)).toEqual([builtinGear('band').id]);
+    expect(extraLoad(p, 'band', 20, 'band2')).toMatchObject({ gearId: 'band2' });
+    expect(extraGear(p, 'assist', { via: 'band', gearId: 'band2' })?.gear.id).toBe(builtinGear('band').id);
   });
 });
 
