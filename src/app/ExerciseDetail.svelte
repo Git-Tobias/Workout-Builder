@@ -4,11 +4,12 @@ import { START_EXERCISES } from '../core/library/start-exercises';
 import { EX, exerciseEquipLabel, LIB, num, PATTERN_LABEL, SIDE_FLOW_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
+import PlaceGear from './PlaceGear.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Switch from './ui/Switch.svelte';
 
-// Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Welches Equipment die Übung je Ort nutzt, wählt die Automatik (E-168).
+// Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Welches Equipment die Übung je Ort nutzt, wählt die Automatik; die Karte zeigt es nur an (E-168).
 interface Props {
   id: string;
 }
@@ -68,6 +69,7 @@ async function toggleMine() {
     </section>
 
     <LoadCard exercise={e} />
+    <PlaceGear exercise={e} />
 
     {#if e.cue}
       <section class="card">

@@ -39,10 +39,9 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 2. Muster als Chips: Hauptmuster hervorgehoben, Nebenmuster mit Faktor („Core × 0,5“).
 3. Karte mit Schalter **„Meine Übungen“** (speichert sofort).
 4. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
-
-Eine Wahl, welches Equipment die Übung je Ort nutzt, gibt es nicht (E-168): Das entscheidet immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“). Was am Ort fehlt oder nicht reicht, zeigen Editor, Briefing („Am Ort fehlt“) und der Ortsfilter.
-5. Hinweis (Cue), wenn eingetragen.
-6. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
+5. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
+6. Hinweis (Cue), wenn eingetragen.
+7. **Details:** Tempi („Cal/min · Standard, Split /500 m“; ohne Tempo „nur Zeit“), Equipment („2 × Dumbbell + Plyo Box“), Seiten-Ablauf, weitere Namen.
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht.“ mit Taste zur Liste.
 
