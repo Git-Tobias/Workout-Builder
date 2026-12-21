@@ -18,7 +18,7 @@ const BANNED: readonly RegExp[] = [
   /'Je Ort'/,
   /Zusatzgerät/,
   /'Tempi'/,
-  /'Messart'/,
+  /Messart/,
   /Seitenablauf/,
   /Split \//,
   /Pace \//,

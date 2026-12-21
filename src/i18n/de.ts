@@ -1055,7 +1055,7 @@ export const ED = {
   restSec: 'Pause in Sekunden',
   skipLastRest: 'Letzte Pause weglassen',
   schema: 'Schema für alle Übungen',
-  schemaHint: 'z. B. 21-15-9; jede Übung liest es in ihrer Messart',
+  schemaHint: 'z. B. 21-15-9; jede Übung liest es in ihrer Einheit',
   schemaNone: 'kein Schema',
   schemaInvalid: 'Zahlen mit Bindestrich, z. B. 21-15-9 (höchstens 50 Stufen).',
   ownTitle: 'Eigener Titel',
