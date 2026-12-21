@@ -1,12 +1,14 @@
 <script lang="ts">
-import { type Exercise, familyOf, PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
-import { type ExerciseFilter, filterExercises } from '../core/library/filter';
+import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES, patternsOf } from '../core/library/exercise';
+import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
-import { EX, exerciseEquipLabel, FAMILY_LABEL, LIB } from '../i18n/de';
+import { EQUIP_TAGS, hasTags, NO_TAGS, toggled } from '../core/library/tags';
+import { EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
+import TagChip from './TagChip.svelte';
 import SearchField from './ui/SearchField.svelte';
 
 interface Props {
@@ -24,15 +26,10 @@ function dragStart(ev: DragEvent, e: Exercise) {
 }
 
 // Startet wie im Entwurf mit „Meine Übungen“ (E-058); die Zeile darunter sagt, wie viele es insgesamt gibt.
-let filter = $state<ExerciseFilter>({ query: '', mine: true, families: [] });
+let filter = $state<ExerciseFilter>({ query: '', mine: true, ...NO_TAGS });
 const place = $derived(equipment.filterPlace);
 const shown = $derived(filterExercises(exercises, { ...filter, place }));
-const filtered = $derived(filter.query !== '' || filter.mine || filter.families.length > 0 || !!place);
-
-function toggleFamily(f: PatternFamily) {
-  const has = filter.families.includes(f);
-  filter = { ...filter, families: has ? filter.families.filter((x) => x !== f) : [...filter.families, f] };
-}
+const filtered = $derived(filter.query !== '' || filter.mine || hasTags(filter) || !!place);
 
 /** Gerät hinter den Mustern; steckt es schon im Namen (Airbike), steht „ohne Muster“ (E-027, E-127). */
 function meta(e: Exercise): string {
@@ -45,7 +42,7 @@ function meta(e: Exercise): string {
 let resetError = $state('');
 
 function reset() {
-  filter = { query: '', mine: false, families: [] };
+  filter = NO_FILTER;
   resetError = '';
   if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
 }
@@ -59,11 +56,15 @@ function families(e: Exercise): string {
 
 <SearchField value={filter.query} label={LIB.search} oninput={(query) => (filter = { ...filter, query })} />
 
-<div class="chips" role="group" aria-label={LIB.patterns}>
+<div class="chips" role="group" aria-label={LIB.filters}>
   <button class="chip" aria-pressed={filter.mine} onclick={() => (filter = { ...filter, mine: !filter.mine })}>{LIB.mine}</button>
   <PlaceChip />
+  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} onchange={(focus) => (filter = { ...filter, focus })} />
+  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} onchange={(equip) => (filter = { ...filter, equip })} />
+</div>
+<div class="chips" role="group" aria-label={LIB.patterns}>
   {#each PATTERN_FAMILIES as f (f)}
-    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => toggleFamily(f)}>{FAMILY_LABEL[f]}</button>
+    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}>{FAMILY_LABEL[f]}</button>
   {/each}
 </div>
 

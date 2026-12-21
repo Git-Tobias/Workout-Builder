@@ -5,13 +5,14 @@ import { entryPace, fromPace, paceStepper, paceUnit, secondsFor, toPace } from '
 import { PACE } from '../../src/i18n/de';
 
 describe('Tempo in seiner Einheit (E-159, E-160)', () => {
-  it('Pace /km, Split /500 m und /1.000 m, Cal/min, sonst je 10 s', () => {
-    expect(PACE.text(paceUnit('pace'), 'meters', 35)).toBe('4:46 /km');
-    expect(PACE.text(paceUnit('split500'), 'meters', 35)).toBe('2:23 /500 m');
-    expect(PACE.text(paceUnit('split1000'), 'meters', 75)).toBe('2:13 /1.000 m');
-    expect(PACE.text(paceUnit('calories'), 'calories', 3)).toBe('18 Cal/min');
-    expect(PACE.text(paceUnit('meters'), 'meters', 12)).toBe('12 m je 10 s');
-    expect(PACE.text(paceUnit('reps'), 'reps', 4)).toBe('4 Wdh je 10 s');
+  it('min/km, min/500 m, min/1000 m, cal/min, cal/h, sonst je 10 s (E-169)', () => {
+    expect(PACE.text(paceUnit('pace'), 'meters', 35)).toBe('4:46 min/km');
+    expect(PACE.text(paceUnit('split500'), 'meters', 35)).toBe('2:23 min/500 m');
+    expect(PACE.text(paceUnit('split1000'), 'meters', 75)).toBe('2:13 min/1000 m');
+    expect(PACE.text(paceUnit('calories'), 'calories', 3)).toBe('18 cal/min');
+    expect(PACE.text(paceUnit('calHour'), 'calories', 2.5)).toBe('900 cal/h');
+    expect(PACE.text(paceUnit('meters'), 'meters', 12)).toBe('12 m/10 s');
+    expect(PACE.text(paceUnit('reps'), 'reps', 4)).toBe('4 Wdh/10 s');
   });
   it('rechnet hin und zurück auf die gespeicherte Menge je 10 s', () => {
     const split = paceUnit('split500');
@@ -19,6 +20,7 @@ describe('Tempo in seiner Einheit (E-159, E-160)', () => {
     expect(toPace(split, fromPace(split, 120))).toBe(120);
     const cal = paceUnit('calories');
     expect(fromPace(cal, 24)).toBe(4);
+    expect(fromPace(paceUnit('calHour'), 900)).toBe(2.5);
     expect(secondsFor(500, fromPace(split, 120))).toBeCloseTo(120);
   });
   it('Editor rechnet bei Meter und Cal, das Ziel-Tempo geht vor dem Steckbrief (E-160)', () => {
@@ -40,7 +42,7 @@ describe('Tempo in seiner Einheit (E-159, E-160)', () => {
         expect(ExerciseSchema.shape.tempo.safeParse(tempo).success, `${eq} ${shown}`).toBe(true);
       }
     }
-    const cal = paceUnit('calories');
-    expect(ExerciseSchema.shape.tempo.safeParse({ calories: fromPace(cal, paceStepper(cal, 'calories').max) }).success).toBe(true);
+    for (const cal of [paceUnit('calories'), paceUnit('calHour')])
+      expect(ExerciseSchema.shape.tempo.safeParse({ calories: fromPace(cal, paceStepper(cal, 'calories').max) }).success).toBe(true);
   });
 });

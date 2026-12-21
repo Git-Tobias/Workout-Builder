@@ -240,7 +240,7 @@ export function entryFrom(
     name: ex.name,
     measure,
     dose,
-    ...(ex.unilateral && ex.sides ? { sides: ex.sides } : {}),
+    ...(ex.unilateral ? { sides: ex.sides ?? 'sequential' } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
   const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc, bw) : undefined;

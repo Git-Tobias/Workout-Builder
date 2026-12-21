@@ -37,6 +37,13 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     expect(pullSquat).toContain('Cindy');
     expect(pullSquat).not.toContain('Annie');
   });
+  it('Body Focus und Equipment: jeder gewählte Tag kommt in einer Übung vor (E-169)', () => {
+    expect(names({ equip: ['barbell', 'erg'] })).toEqual(['Jackie']);
+    expect(names({ equip: ['kettlebell'] })).toContain('Helen');
+    const upperBodyweight = names({ focus: ['upper'], equip: ['bodyweight'] });
+    expect(upperBodyweight).toContain('Cindy');
+    expect(upperBodyweight).not.toContain('DT');
+  });
   it('Muster auch aus Zeit- und Strecken-Übungen (B-025): Murph hat Gait, Planks sind Core', () => {
     expect(all.find((w) => w.workout.name === 'Murph')?.families).toContain('gait');
     expect(all.find((w) => w.workout.name === 'E2MOM Core auf Zeit')?.families).toEqual(['core']);

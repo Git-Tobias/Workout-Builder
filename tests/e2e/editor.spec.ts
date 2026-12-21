@@ -207,11 +207,11 @@ test('Ziel-Tempo: im Eintrag wählbar, im Editor sichtbar, sonst ohne (E-160)', 
   // Menge in Cal, Meter oder Zeit; Ziel-Tempo nur aus den Tempi der Übung.
   await expect(entry.getByRole('radio', { name: 'Zeit' })).toBeVisible();
   const target = entry.getByRole('group', { name: 'Ziel-Tempo' });
-  await expect(target.getByRole('button')).toHaveText(['Ohne', 'Cal/min', 'Split /500 m']);
-  await target.getByRole('button', { name: 'Split /500 m' }).click();
+  await expect(target.getByRole('button')).toHaveText(['Ohne', 'cal/min', 'min/500 m']);
+  await target.getByRole('button', { name: 'min/500 m' }).click();
   await entry.getByRole('button', { name: 'Ziel weniger' }).click();
   await entry.getByRole('button', { name: 'Fertig' }).click();
-  await expect(row).toContainText('Ziel 2:20 /500 m');
+  await expect(row).toContainText('Ziel 2:20 min/500 m');
   await expect(row).toContainText('≈ 2:20');
   // Push-ups gehen nach Wdh: kein Ziel-Tempo.
   await page.locator('[data-entry]').nth(1).click();

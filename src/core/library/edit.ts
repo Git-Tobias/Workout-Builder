@@ -1,6 +1,7 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import type { TempoKind } from '../timer/model';
-import { type Exercise, isDistance, type Pattern, parseExercise } from './exercise';
+import { type BodyFocus, type Exercise, measureOfKind, type Pattern, parseExercise } from './exercise';
+import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
 export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'invalid';
@@ -38,10 +39,17 @@ export function editProblems(draft: Exercise, others: readonly Exercise[]): Edit
 /** Tempo wird Standard (E-159, E-160): es rückt nach vorn, die anderen behalten ihre Reihenfolge. */
 export const withStandard = (tempi: readonly TempoKind[], k: TempoKind): TempoKind[] => [k, ...tempi.filter((x) => x !== k)];
 
-/** Tempo an- oder abwählen; ein Strecken-Tempo ersetzt ein anderes (E-160). */
+/** Tempo an- oder abwählen; es ersetzt ein anderes derselben Einheit an dessen Stelle (E-169). */
 export function toggleTempo(tempi: readonly TempoKind[], k: TempoKind): TempoKind[] {
   if (tempi.includes(k)) return tempi.filter((x) => x !== k);
-  return [...tempi.filter((x) => !(isDistance(k) && isDistance(x))), k];
+  const same = tempi.findIndex((x) => measureOfKind(x) === measureOfKind(k));
+  return same < 0 ? [...tempi, k] : tempi.map((x, i) => (i === same ? k : x));
+}
+
+/** Body Focus wählen; gemerkt wird nur, was vom Vorschlag aus den Mustern abweicht (E-169). */
+export function withFocus(e: Exercise, f: BodyFocus): Exercise {
+  const { focus: _, ...rest } = e;
+  return f === suggestedFocus(rest) ? rest : { ...rest, focus: f };
 }
 
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, leere Felder weg. */

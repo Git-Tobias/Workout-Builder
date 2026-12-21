@@ -67,8 +67,10 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(withStandard(['calories', 'split500', 'reps'], 'split500')).toEqual(['split500', 'calories', 'reps']);
     expect(withStandard(['reps'], 'reps')).toEqual(['reps']);
   });
-  it('ein Strecken-Tempo ersetzt ein anderes, sonst an- und abwählen (E-160)', () => {
+  it('ein Tempo ersetzt ein anderes derselben Einheit, sonst an- und abwählen (E-160, E-169)', () => {
     expect(toggleTempo(['calories', 'split500'], 'pace')).toEqual(['calories', 'pace']);
+    // Je Einheit höchstens eins; das neue übernimmt die Stelle, also auch die Vorwahl (E-169).
+    expect(toggleTempo(['calories', 'split500'], 'calHour')).toEqual(['calHour', 'split500']);
     expect(toggleTempo(['calories'], 'reps')).toEqual(['calories', 'reps']);
     expect(toggleTempo(['calories', 'reps'], 'calories')).toEqual(['reps']);
   });

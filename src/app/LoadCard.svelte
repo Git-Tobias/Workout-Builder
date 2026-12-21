@@ -169,7 +169,7 @@ async function takeProposal() {
   if (p) await store((x) => ({ ...x, weights: p }));
 }
 
-/** Einheit je Messart aus dem gewählten Tempo: Pace, Split, Cal/min oder je 10 s (E-159, E-160). */
+/** Einheit je Messart aus dem gewählten Tempo: min/km, cal/min … (E-159, E-160, E-169). */
 const unitOf = (m: TempoMeasure) => paceUnitOf(e, m);
 const shown = (m: TempoMeasure, per10: number) => PACE.value(unitOf(m), toPace(unitOf(m), per10));
 const spoken = (m: TempoMeasure, per10: number) => PACE.text(unitOf(m), m, per10);
@@ -210,7 +210,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
       <div class="row head" style:--cols={measures.length}>
         <span>{LT.range}</span>
         <span class="num">{kind === 'weights' ? LT.weight : LT.load}</span>
-        {#each measures as m (m)}<span class="num">{PACE.column(unitOf(m), m)}</span>{/each}
+        {#each measures as m (m)}<span class="num">{PACE.unit(unitOf(m), m)}</span>{/each}
       </div>
       {#each RANGES as r (r)}
         {@const last = lastOf(r)}

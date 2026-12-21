@@ -77,6 +77,8 @@ describe('Editor: Einträge vorbelegen', () => {
     expect(plank.load).toBeUndefined();
     expect(plank.sides).toBe('sequential');
     expect(plank.dose).toEqual({ mode: 'fixed', value: 30 });
+    // „Einseitig“ allein reicht: ohne Vorwahl startet der Eintrag mit „nacheinander“ (E-169).
+    expect(entryFrom(ex({ unilateral: true }), 'e', newModule('m'), undefined, () => undefined).sides).toBe('sequential');
   });
 });
 

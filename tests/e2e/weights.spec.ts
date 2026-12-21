@@ -24,7 +24,7 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   await m.getByRole('button', { name: 'Tempo mehr' }).click();
   await m.getByRole('button', { name: 'Übernehmen' }).click();
   // Grundtempo 3, Moderate-Vorschlag 2,5; eins mehr = 3 (E-159).
-  await expect(page.getByRole('button', { name: 'Moderate 77,5 kg, 3 Wdh je 10 s' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Moderate 77,5 kg, 3 Wdh/10 s' })).toBeVisible();
 
   // Ein neues 1RM ändert die Arbeitsgewichte nicht (E-077), und nichts zählt als „geändert“.
   await page.getByRole('button', { name: /^1RM/ }).click();
@@ -44,7 +44,7 @@ test('Körpergewicht: Zusatz, ohne Zusatz nur Tempo, ohne 1RM (E-157, E-159)', a
   // Ohne Zusatz keine Tabelle, nur ein Tempo je Messart.
   await extras.getByRole('button', { name: 'Weight Vest' }).click();
   await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Wdh 4 Wdh je 10 s' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Wdh 4 Wdh/10 s' })).toBeVisible();
   await expect(page.getByText('Mit Arbeitsgewichten')).toHaveCount(0);
 });
 
@@ -53,12 +53,12 @@ test('Ergometer: kein Zusatz, ein Tempo je Messart, einzeln änderbar (E-159)', 
   await expect(page.getByRole('heading', { name: 'Tempo', exact: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Zusatz' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
-  // Pace in der Einheit des Geräts: Cal/min und Split je 1.000 m (55 m je 10 s ≈ 3:02).
-  await expect(page.getByRole('button', { name: 'Kalorien 18 Cal/min' })).toBeVisible();
-  await page.getByRole('button', { name: 'Meter 3:02 /1.000 m' }).click();
+  // Pace in der Einheit des Geräts: cal/min und min/1000 m (55 m je 10 s ≈ 3:02).
+  await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
+  await page.getByRole('button', { name: 'Meter 3:02 min/1000 m' }).click();
   const sheet = page.getByRole('dialog', { name: 'Tempo' });
   await sheet.getByRole('button', { name: 'Tempo Meter mehr' }).click();
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Meter 3:05 /1.000 m' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Kalorien 18 Cal/min' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Meter 3:05 min/1000 m' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
 });

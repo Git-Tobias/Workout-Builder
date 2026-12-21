@@ -13,6 +13,10 @@ export type Pattern = (typeof PATTERNS)[number];
 export const PATTERN_FAMILIES = ['squat', 'lunge', 'hinge', 'push', 'pull', 'core', 'carry', 'gait', 'jump'] as const;
 export type PatternFamily = (typeof PATTERN_FAMILIES)[number];
 
+/** Tag-Kategorie „Body Focus“ (E-169): welche Körperregion die Übung vor allem trainiert, genau eine je Übung. */
+export const BODY_FOCUS = ['upper', 'lower', 'full', 'core'] as const;
+export type BodyFocus = (typeof BODY_FOCUS)[number];
+
 export function familyOf(p: Pattern): PatternFamily {
   if (p === 'pushH' || p === 'pushV') return 'push';
   if (p === 'pullH' || p === 'pullV') return 'pull';
@@ -112,11 +116,13 @@ export type TempoMeasure = (typeof TEMPO_MEASURES)[number];
 export const hasTempo = (m: Measure): m is TempoMeasure => m !== 'seconds';
 
 /** Einheit, in der ein Tempo im Workout zählt (E-160). */
-export const measureOfKind = (k: TempoKind): TempoMeasure => (k === 'reps' || k === 'calories' ? k : 'meters');
-export const isDistance = (k: TempoKind): boolean => measureOfKind(k) === 'meters';
-function validTempi(t: readonly TempoKind[]): boolean {
-  return new Set(t).size === t.length && t.filter(isDistance).length <= 1;
-}
+export const measureOfKind = (k: TempoKind): TempoMeasure => {
+  if (k === 'reps') return 'reps';
+  return k === 'calories' || k === 'calHour' ? 'calories' : 'meters';
+};
+/** Zusammengehörige Tempi: je Einheit ist höchstens eins wählbar (E-169). */
+export const kindsOfMeasure = (m: TempoMeasure): TempoKind[] => TEMPO_KINDS.filter((k) => measureOfKind(k) === m);
+const validTempi = (t: readonly TempoKind[]): boolean => new Set(t.map(measureOfKind)).size === t.length;
 export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
 
 /** Standard-Faktor für Nebenmuster, wenn die Übung keinen eigenen hat (Doku 13, wie im ATP). */
@@ -139,8 +145,10 @@ export const ExerciseSchema = z.object({
   primary: z.optional(pattern),
   /** Nebenmuster mit Faktor (E-025). */
   secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
-  /** Gewählte Tempi, das erste ist der Standard (E-160); höchstens ein Strecken-Tempo. Leer = nur nach Zeit. */
-  tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Jedes Tempo höchstens einmal, höchstens ein Strecken-Tempo.')),
+  /** Gewählte Tempi, das erste ist der Standard (E-160); je Einheit höchstens eins (E-169). Leer = nur nach Zeit. */
+  tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Je Einheit höchstens ein Tempo.')),
+  /** Eigene Wahl des Body Focus (E-169); fehlt = Vorschlag aus den Mustern (`focusOf`). */
+  focus: z.exactOptional(z.enum(BODY_FOCUS)),
   equipment: z.optional(KindSchema),
   /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165). */
   second: z.exactOptional(KindSchema),
@@ -149,7 +157,7 @@ export const ExerciseSchema = z.object({
   /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
   equipmentCount: z.number().check(z.int(), z.gte(1), z.lte(4)),
   unilateral: z.boolean(),
-  /** Standard-Seitenablauf einseitiger Übungen (E-127). */
+  /** Vorwahl des Seitenablaufs neuer Einträge (E-127); gewählt wird er nur im Editor (E-169). */
   sides: z.optional(z.enum(SIDE_FLOWS)),
   /** Grundtempo je Messart in Wdh, Cal oder m je 10 s (E-099, E-100, E-159); fehlt eine Messart, gilt der Vorschlag. */
   tempo: z.partialRecord(z.enum(TEMPO_MEASURES), tempoValue),

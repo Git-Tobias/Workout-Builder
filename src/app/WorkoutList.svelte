@@ -1,5 +1,6 @@
 <script lang="ts">
-import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
+import { BODY_FOCUS, PATTERN_FAMILIES } from '../core/library/exercise';
+import { EQUIP_TAGS, hasTags, toggled } from '../core/library/tags';
 import type { Workout } from '../core/timer/model';
 import {
   describeWorkouts,
@@ -12,12 +13,13 @@ import {
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { ED, EX, FAMILY_LABEL, formatLabel, gapLines, LIB, WL } from '../i18n/de';
+import { ED, EQUIP_TAG_LABEL, EX, FAMILY_LABEL, FOCUS_LABEL, formatLabel, gapLines, LIB, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
+import TagChip from './TagChip.svelte';
 import { currentDay } from './today.svelte';
 import SearchField from './ui/SearchField.svelte';
 
@@ -41,7 +43,7 @@ const split = $derived(place ? splitAtPlace(matched, place) : undefined);
 const shown = $derived(split ? split.ok : matched);
 const blocked = $derived(split?.not.map((x) => x.item) ?? []);
 const why = $derived(new Map(place ? (split?.not ?? []).map((x) => [x.item.workout.id, gapLines(x.gaps, place)] as const) : []));
-const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || filter.families.length > 0 || !!place);
+const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || hasTags(filter) || !!place);
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
 const today = $derived(currentDay.iso);
@@ -53,11 +55,6 @@ function reset() {
   filter = NO_WORKOUT_FILTER;
   resetError = '';
   if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
-}
-
-function toggleFamily(f: PatternFamily) {
-  const has = filter.families.includes(f);
-  filter = { ...filter, families: has ? filter.families.filter((x) => x !== f) : [...filter.families, f] };
 }
 
 /** Entwürfe sind noch nicht fertig: der Editor zeigt, was fehlt (Doku 15). */
@@ -81,19 +78,22 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 
 <SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
 
-{#if sources.length > 1 || equipment.data.locations.length}
-  <div class="chips" role="group" aria-label={WL.sources}>
-    <PlaceChip />
+<div class="chips" role="group" aria-label={LIB.filters}>
+  <PlaceChip />
+  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} onchange={(focus) => (filter = { ...filter, focus })} />
+  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} onchange={(equip) => (filter = { ...filter, equip })} />
+  <!-- Herkunft im selben Band, für Vorleser als eigene Gruppe. -->
+  <div class="sources" role="group" aria-label={WL.sources}>
     {#each sources.length > 1 ? sources : [] as s (s)}
       <button class="chip" aria-pressed={filter.source === s} onclick={() => (filter = { ...filter, source: filter.source === s ? undefined : s })}>
         {WL.source[s]}
       </button>
     {/each}
   </div>
-{/if}
+</div>
 <div class="chips" role="group" aria-label={LIB.patterns}>
   {#each PATTERN_FAMILIES as f (f)}
-    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => toggleFamily(f)}>{FAMILY_LABEL[f]}</button>
+    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}>{FAMILY_LABEL[f]}</button>
   {/each}
 </div>
 
@@ -159,6 +159,10 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     padding: 8px 20px;
     margin: -8px -20px;
     scrollbar-width: none;
+  }
+  .sources {
+    display: flex;
+    gap: 8px;
   }
   .count {
     margin: 0;

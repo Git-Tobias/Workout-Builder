@@ -26,6 +26,19 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Hier nicht machbar** | Workouts, die mit dem Ort-Chip am Ort nicht gehen, mit Grund | – |
 | **Bereitlegen** | was vor dem Start hingelegt wird | – |
 
+## Übungen
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Einheiten und Tempo** | womit eine Übung im Editor gezählt wird (Wdh, Kalorien, Meter) und wie schnell sie geht; Zeit geht immer | Tempi, Messarten |
+| **Tempo** | wie schnell eine Übung geht: **Wdh/10 s · cal/min · cal/h · m/10 s · min/500 m · min/1000 m · min/km** | Pace, Split, „je 10 s“ |
+| **Im Editor vorgewählt** | Einheit, mit der neue Einträge starten | Standard |
+| **Einseitig** | Seiten einzeln; der Ablauf (nacheinander · abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
+| **Tags** | Merkmale zum Filtern: Muster, Body Focus, Equipment | – |
+| **Body Focus** | Upper · Lower · Full · Core | – |
+| **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
+| **Meine Übungen** | eigene Auswahl aus der Bibliothek, mit dem Lesezeichen gemerkt | – |
+
 ## Last
 
 | Wort | Meint | Statt |

@@ -52,8 +52,7 @@ class Library {
   }
 
   async toggleMine(id: string): Promise<void> {
-    const e = this.get(id);
-    if (e) await this.save({ ...e, mine: !e.mine });
+    await this.update(id, (e) => ({ ...e, mine: !e.mine }));
   }
 
   #fail(e: unknown): void {
