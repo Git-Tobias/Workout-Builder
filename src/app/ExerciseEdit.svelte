@@ -5,32 +5,21 @@ import {
   blankExercise,
   editProblems,
   finish,
-  freeSecondary,
   isChanged,
   resetToStandard,
   toggleTempo,
   withFocus,
   withStandard,
 } from '../core/library/edit';
-import {
-  BODY_FOCUS,
-  DEFAULT_SECONDARY_FACTOR,
-  type Exercise,
-  isOwnKind,
-  type Kind,
-  kindsOfMeasure,
-  measureOfKind,
-  PATTERNS,
-  type Pattern,
-  TEMPO_MEASURES,
-} from '../core/library/exercise';
+import { BODY_FOCUS, type Exercise, isOwnKind, type Kind, kindsOfMeasure, measureOfKind, TEMPO_MEASURES } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf } from '../core/library/tags';
 import type { TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EQ, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, PATTERN_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { EDIT_PROBLEM, EQ, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 import { library } from './library.svelte';
+import PatternCard from './PatternCard.svelte';
 import { router } from './router.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -64,14 +53,6 @@ function update(patch: Partial<Exercise>) {
   if (draft) draft = { ...draft, ...patch } as Exercise;
 }
 
-function setPrimary(v: string) {
-  if (!draft) return;
-  const { primary: _, ...rest } = draft;
-  const p = v ? (v as Pattern) : undefined;
-  // Wird ein Nebenmuster zum Hauptmuster, fällt es als Nebenmuster weg.
-  draft = { ...rest, ...(p ? { primary: p } : {}), secondary: draft.secondary.filter((s) => s.pattern !== p) };
-}
-
 function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
@@ -101,17 +82,6 @@ function setSecond(v: string) {
   if (!draft) return;
   const { second: _, ...rest } = draft;
   draft = v ? { ...rest, second: v as Kind } : rest;
-}
-
-function addSecondary() {
-  if (!draft) return;
-  const p = freeSecondary(draft, PATTERNS)[0];
-  if (p) update({ secondary: [...draft.secondary, { pattern: p, factor: DEFAULT_SECONDARY_FACTOR }] });
-}
-
-function setSecondary(i: number, patch: Partial<{ pattern: Pattern; factor: number }>) {
-  if (!draft) return;
-  update({ secondary: draft.secondary.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
 }
 
 function done(savedId: string) {
@@ -177,35 +147,14 @@ function cancel() {
       </label>
     </section>
 
+    <PatternCard exercise={draft} onchange={(e) => (draft = e)} />
+
     <section class="card">
-      <label class="row">
-        <span>{EX.primary}</span>
-        <select value={draft.primary ?? ''} onchange={(e) => setPrimary(e.currentTarget.value)}>
-          <option value="">{EX.noPrimary}</option>
-          {#each PATTERNS as p (p)}<option value={p}>{PATTERN_LABEL[p]}</option>{/each}
-        </select>
-      </label>
-      {#each draft.secondary as s, i (i)}
-        <div class="sec">
-          <select aria-label="{EX.secondary} {i + 1}" value={s.pattern} onchange={(e) => setSecondary(i, { pattern: e.currentTarget.value as Pattern })}>
-            {#each PATTERNS as p (p)}<option value={p} disabled={p === draft.primary}>{PATTERN_LABEL[p]}</option>{/each}
-          </select>
-          <Stepper label={EX.factor} value={s.factor} step={0.25} min={0.25} max={1} onchange={(v) => setSecondary(i, { factor: v })} />
-          <button class="icon" aria-label="{EX.remove}: {PATTERN_LABEL[s.pattern]}" onclick={() => update({ secondary: draft?.secondary.filter((_, k) => k !== i) ?? [] })}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
-          </button>
-        </div>
-      {/each}
-      {#if freeSecondary(draft, PATTERNS).length}
-        <button class="add" onclick={addSecondary}>+ {EX.addSecondary}</button>
-      {/if}
-      <div role="group" aria-label={LIB.focus}>
-        <span class="sub">{LIB.focus}</span>
-        <div class="chips">
-          {#each BODY_FOCUS as f (f)}
-            <button class="chip" aria-pressed={focusOf(draft) === f} onclick={() => draft && (draft = withFocus(draft, f))}>{FOCUS_LABEL[f]}</button>
-          {/each}
-        </div>
+      <h2>{LIB.focus}</h2>
+      <div class="chips" role="group" aria-label={LIB.focus}>
+        {#each BODY_FOCUS as f (f)}
+          <button class="chip" aria-pressed={focusOf(draft) === f} onclick={() => draft && (draft = withFocus(draft, f))}>{FOCUS_LABEL[f]}</button>
+        {/each}
       </div>
     </section>
 
@@ -389,32 +338,6 @@ function cancel() {
   }
   .row select {
     max-width: 60%;
-  }
-  .sec {
-    display: grid;
-    grid-template-columns: 1fr auto 48px;
-    align-items: center;
-    gap: 8px;
-  }
-  .sec :global(.row) {
-    gap: 8px;
-  }
-  .sec :global(.label) {
-    display: none;
-  }
-  .icon {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    color: var(--ink2);
-  }
-  .add {
-    align-self: flex-start;
-    min-height: 48px;
-    font-size: 16px;
-    font-weight: 750;
-    color: var(--acc-ink);
   }
   h2 {
     margin: 0;

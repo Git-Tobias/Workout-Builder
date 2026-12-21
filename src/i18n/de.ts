@@ -508,6 +508,8 @@ export const GOALS = {
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
+/** Auswahl als Satzteil: „Kalorien, Meter oder Zeit“. */
+export const oneOf = (list: string[]) => new Intl.ListFormat('de', { type: 'disjunction' }).format(list);
 export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
   sequential: 'nacheinander',
   alternating: 'abwechselnd',
@@ -528,7 +530,6 @@ export const EX = {
   notFound: 'Diese Übung gibt es nicht (mehr).',
   toList: 'Zur Übungsliste',
   bilateral: 'beidseitig',
-  unilateral: 'einseitig',
   own: 'eigene Übung',
   changed: 'geändert',
   cue: 'Hinweis',
@@ -540,10 +541,11 @@ export const EX = {
   name: 'Name',
   aliases: 'Weitere Namen',
   aliasesHint: 'mit Komma trennen, hilft bei der Suche',
+  patterns: 'Muster',
   primary: 'Hauptmuster',
   noPrimary: 'keins (Ergometer)',
   secondary: 'Nebenmuster',
-  addSecondary: 'Nebenmuster',
+  addSecondary: 'Nebenmuster hinzufügen',
   remove: 'Entfernen',
   factor: 'Faktor',
   tempi: 'Einheiten und Tempo',
@@ -556,7 +558,9 @@ export const EX = {
   count: 'Anzahl gleichzeitig',
   second: 'Weiteres Equipment',
   noSecond: 'keins',
+  sidesLabel: 'Seiten',
   sides: 'Einseitig',
+  bothSides: 'Beidseitig',
   sidesHint: 'Den Ablauf der Seiten wählst du im Editor.',
   cueHint: 'steht im Workout klein bei der Übung',
   reset: 'Auf Standard zurücksetzen',

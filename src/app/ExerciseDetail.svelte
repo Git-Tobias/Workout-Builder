@@ -1,9 +1,9 @@
 <script lang="ts">
 import { isChanged } from '../core/library/edit';
-import { measuresOf } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { equipTagOf, focusOf } from '../core/library/tags';
-import { EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FOCUS_LABEL, LIB, MEASURE_LABEL, num, PATTERN_LABEL } from '../i18n/de';
+import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, LIB, num, PATTERN_LABEL } from '../i18n/de';
+import DetailsCard from './DetailsCard.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import PlaceGear from './PlaceGear.svelte';
@@ -20,15 +20,7 @@ const e = $derived(library.get(id));
 const standard = $derived(START_EXERCISES.find((s) => s.id === id));
 const changed = $derived(e ? isChanged(e, standard) : false);
 
-const sub = $derived.by(() => {
-  if (!e) return '';
-  const parts = [exerciseEquipLabel(e)];
-  parts.push(e.unilateral ? EX.unilateral : EX.bilateral);
-  if (e.source === 'own') parts.push(EX.own);
-  else if (changed) parts.push(EX.changed);
-  return parts.join(' · ');
-});
-
+const origin = $derived(e?.source === 'own' ? EX.own : changed ? EX.changed : undefined);
 const focus = $derived(e && focusOf(e));
 
 let error = $state('');
@@ -66,7 +58,7 @@ async function toggleMine() {
       </button>
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <p class="sub">{sub}</p>
+    {#if origin}<p class="sub">{origin}</p>{/if}
     <!-- Hauptmuster gefüllt, Nebenmuster getönt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169). -->
     <ul class="tags" aria-label={EX.tags}>
       {#if e.primary}<li class="primary">{PATTERN_LABEL[e.primary]}</li>{/if}
@@ -80,25 +72,12 @@ async function toggleMine() {
 
     {#if e.cue}
       <section class="card">
-        <h2 class="small">{EX.cue}</h2>
+        <h2>{EX.cue}</h2>
         <p>{e.cue}</p>
       </section>
     {/if}
 
-    <section class="card">
-      <h2>{EX.details}</h2>
-      <dl>
-        <div>
-          <dt>{EX.units}</dt>
-          <dd>{measuresOf(e).map((m) => MEASURE_LABEL[m]).join(' · ')}</dd>
-        </div>
-        <div>
-          <dt>{EX.equipment}</dt>
-          <dd>{e.equipment ? exerciseEquipLabel(e) : '–'}</dd>
-        </div>
-        {#if e.aliases?.length}<div><dt>{EX.aliases}</dt><dd>{e.aliases.join(', ')}</dd></div>{/if}
-      </dl>
-    </section>
+    <DetailsCard exercise={e} />
   {/if}
 </main>
 
@@ -165,10 +144,6 @@ async function toggleMine() {
   }
   h2 {
     margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 750;
-  }
-  h2.small {
     font-size: 13px;
     font-weight: 650;
     color: var(--ink2);
@@ -177,30 +152,6 @@ async function toggleMine() {
     margin: 0;
     font-size: 16px;
     line-height: 1.4;
-  }
-  dl {
-    margin: 0;
-  }
-  dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 48px;
-    align-items: center;
-    border-bottom: 1px solid var(--line);
-  }
-  dl div:last-child {
-    border-bottom: 0;
-  }
-  dt {
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  dd {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    text-align: right;
   }
   .note {
     display: flex;

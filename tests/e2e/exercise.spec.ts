@@ -4,7 +4,12 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: /^KB Swing/ }).click();
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
-  await expect(page.getByText('Kettlebell · beidseitig')).toBeVisible();
+  // Details: je Angabe eine Zeile, oben nicht noch einmal (E-170).
+  const row = (text: string) => page.getByRole('listitem').filter({ hasText: text });
+  await expect(row('Equipment Kettlebell')).toBeVisible();
+  await expect(row('Einheiten Wdh oder Zeit')).toBeVisible();
+  await expect(row('Seiten Beidseitig')).toBeVisible();
+  await expect(page.getByText('beidseitig')).toHaveCount(1);
   await expect(page.getByText('Core × 0,5')).toBeVisible();
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -30,11 +35,11 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
 
 test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor vorgewählt (E-160, E-169)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/row');
-  await expect(page.getByText('Kalorien · Meter · Zeit')).toBeVisible();
+  await expect(page.getByText('Kalorien, Meter oder Zeit')).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('radio', { name: 'Meter' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByText('Meter · Kalorien · Zeit')).toBeVisible();
+  await expect(page.getByText('Meter, Kalorien oder Zeit')).toBeVisible();
   // Tempo bleibt je Einheit erhalten, auch wenn die Schreibweise wechselt: 18 cal/min = 1080 cal/h.
   await expect(page.getByRole('button', { name: 'Meter 2:23 min/500 m' })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -83,7 +88,7 @@ test('Einseitig: im Steckbrief ohne Ablauf, im Editor je Eintrag wählbar (E-169
   await page.getByRole('switch', { name: 'Einseitig' }).click();
   await expect(page.getByText('nacheinander')).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByText('Kettlebell · einseitig')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Seiten Einseitig' })).toBeVisible();
 
   await page.goto('./#/bibliothek/workouts');
   await page.getByRole('button', { name: 'Neues Workout' }).click();
@@ -113,7 +118,7 @@ test('Eigene Übung anlegen, in Meine Übungen finden und löschen (M2.2)', asyn
   await page.getByLabel(/^Equipment/).selectOption('sandbag');
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Sandbag Clean', level: 1 })).toBeVisible();
-  await expect(page.getByText('Sandbag · beidseitig · eigene Übung')).toBeVisible();
+  await expect(page.getByText('eigene Übung')).toBeVisible();
 
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Sandbag Clean');
@@ -136,4 +141,33 @@ test('„Meine Übungen“ im Steckbrief an- und abwählen (E-058)', async ({ pa
   await page.getByRole('button', { name: 'Zurück' }).click();
   await page.getByRole('button', { name: 'Meine Übungen' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Thruster');
+});
+
+test('Muster: Balken stellt den Faktor, Nebenmuster wählen und entfernen (E-170)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/kb-swing/bearbeiten');
+  const core = page.getByRole('slider', { name: 'Faktor Core' });
+  await expect(core).toHaveValue('0.5');
+  // Tippen trifft genau das Feld unter dem Finger, auch am Rand des Feldes.
+  const box = await core.boundingBox();
+  if (!box) throw new Error('Balken fehlt');
+  for (const [x, value] of [
+    [0.72, '0.75'],
+    [0.05, '0.25'],
+    [0.97, '1'],
+    [0.28, '0.5'],
+    [0.53, '0.75'],
+  ] as const) {
+    await page.mouse.click(box.x + box.width * x, box.y + box.height / 2);
+    await expect(core).toHaveValue(value);
+  }
+
+  // Ein neues Nebenmuster wird direkt gewählt; vergebene stehen nicht zur Wahl.
+  const add = page.getByLabel('Nebenmuster hinzufügen');
+  await expect(add.getByRole('option', { name: 'Core', includeHidden: true })).toHaveCount(0);
+  await add.selectOption('carry');
+  await expect(page.getByRole('slider', { name: 'Faktor Carry' })).toHaveValue('0.5');
+  await page.getByRole('button', { name: 'Entfernen: Core' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(page.getByText('Carry × 0,5')).toBeVisible();
+  await expect(page.getByText(/^Core ×/)).toHaveCount(0);
 });

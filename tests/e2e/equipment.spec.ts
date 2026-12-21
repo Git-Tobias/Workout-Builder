@@ -594,7 +594,7 @@ test('Eigenes Equipment als Gerät einer Übung, weiteres Equipment, Umbenennen 
   await page.getByLabel(/^Equipment/).selectOption('own:Schlitten');
   await page.getByLabel('Weiteres Equipment').selectOption('box');
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
-  await expect(page.getByText('Schlitten + Plyo Box · beidseitig · eigene Übung')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Schlitten + Plyo Box' })).toBeVisible();
 
   // Umbenennen nimmt die Übung mit.
   await page.goto('./#/profil/orte');
