@@ -101,6 +101,12 @@ export function toggleBuiltin(loc: Location, b: Builtin): Location {
   return here.reduce((l, g) => withoutGear(l, g.id), loc);
 }
 
+/** Ändert ein Equipment auf dem gespeicherten Stand des Ortes (B-067), damit schnelle Mehrfachauswahl nichts verliert. */
+export const mapGear = (loc: Location, gearId: string, f: (g: Gear) => Gear): Location => ({
+  ...loc,
+  gear: loc.gear.map((g) => (g.id === gearId ? f(g) : g)),
+});
+
 export const withGear = (loc: Location, g: Gear): Location => ({
   ...loc,
   gear: loc.gear.some((x) => x.id === g.id) ? loc.gear.map((x) => (x.id === g.id ? g : x)) : [...loc.gear, g],

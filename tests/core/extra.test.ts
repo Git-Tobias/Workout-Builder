@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtinGear, newPlace, ownGear, withExtra, withGear, withSet } from '../../src/core/equipment/catalog';
+import { builtinGear, mapGear, newPlace, ownGear, withExtra, withGear, withSet } from '../../src/core/equipment/catalog';
 import { bandsFor, extraGear, extraLoad, extraLoads, extrasAt, extraTypesOf, roundExtra } from '../../src/core/equipment/extra';
 import { type Gear, GearSchema, type Location } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
@@ -134,6 +134,14 @@ describe('Equipment als Zusatz (E-161)', () => {
     expect('asExtra' in withExtra(withExtra(g, 'vest'), 'backpack')).toBe(false);
     expect(ownGear('o', 'Plate Carrier', 'generic', [], 'stack', ['band', 'vest']).asExtra).toEqual(['vest', 'band']);
     expect('asExtra' in ownGear('o', 'Box', 'generic', [], 'none')).toBe(false);
+  });
+
+  it('B-067: zwei schnelle Zusatz-Chips rechnen auf dem gespeicherten Stand, beide bleiben', () => {
+    const sb = builtinGear('sandbag');
+    let p = withGear(newPlace('l', 'Garage'), sb);
+    p = mapGear(p, sb.id, (g) => withExtra(g, 'backpack'));
+    p = mapGear(p, sb.id, (g) => withExtra(g, 'vest'));
+    expect(p.gear[0]?.asExtra).toEqual(['vest', 'backpack']);
   });
 });
 

@@ -121,12 +121,15 @@ const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true 
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
 const lockedFit = $derived(gear?.builtin ? ownFit(gear) : undefined);
+// Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
+const change = (f: (g: Gear) => Gear) => gear && run(() => equipment.changeGear(locId, gearId, f));
 function toggleFit(e: Equipment) {
-  if (!gear) return;
-  const now = fitsOf(gear);
-  put(withFits(gear, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]));
+  change((g) => {
+    const now = fitsOf(g);
+    return withFits(g, now.includes(e) ? now.filter((x) => x !== e) : [...now, e]);
+  });
 }
-const toggleExtra = (t: ExtraType) => gear && put(withExtra(gear, t));
+const toggleExtra = (t: ExtraType) => change((g) => withExtra(g, t));
 </script>
 
 <main class="page">
