@@ -29,7 +29,6 @@ import {
   LocationSchema,
   latestBodyweight,
   type Need,
-  NO_GEAR,
   newGear,
   setFor,
 } from '../../src/core/equipment/location';
@@ -40,7 +39,7 @@ import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { matchesWorkout, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
 
 const kgs = (...xs: number[]) => xs.map((kg) => ({ kg, count: 1 }));
-const need = (equipment?: Equipment, gearAt?: Record<string, string>): Need => ({ equipment, gearAt });
+const need = (equipment?: Equipment): Need => ({ equipment });
 
 const home = (): Location => ({
   ...newPlace('l1', 'Home Gym'),
@@ -302,30 +301,20 @@ describe('Orte mit eigenem Equipment (E-154)', () => {
   });
 });
 
-describe('Equipment je Übung und Ort (E-154)', () => {
+describe('Equipment je Übung und Ort (E-154, E-168)', () => {
   const loc = (): Location => ({ ...newPlace('h', 'Home Gym'), gear: [kb(), { ...newGear('g2', 'kettlebell'), name: 'Competition KB' }] });
 
-  it('automatisch nach Art, eigene Wahl gewinnt, „keins“ braucht nichts', () => {
+  it('immer automatisch nach Art; ohne Art braucht die Übung nichts', () => {
     expect(gearFor(loc(), need('kettlebell'))?.id).toBe('g1');
-    expect(gearFor(loc(), need('kettlebell', { h: 'g2' }))?.id).toBe('g2');
-    expect(gearFor(loc(), need('kettlebell', { h: NO_GEAR }))).toBeUndefined();
-    expect(hasGear(loc(), need('barbell', { h: NO_GEAR }))).toBe(true);
-    // Wahl an einem anderen Ort zählt hier nicht; gelöschtes gewähltes Equipment → wieder automatisch.
-    expect(gearFor(loc(), need('kettlebell', { box: 'g2' }))?.id).toBe('g1');
-    expect(gearFor(loc(), need('kettlebell', { h: 'weg' }))?.id).toBe('g1');
-    // Gewählt werden darf jedes Equipment des Ortes, auch eins anderer Art (Push-up auf Parallettes).
-    const par = { ...loc(), gear: [...loc().gear, newGear('par', 'parallettes')] };
-    expect(gearFor(par, need(undefined, { h: 'par' }))?.id).toBe('par');
-    // Mit Art gilt nur eine passende Wahl (E-157): Parallettes für eine Kettlebell-Übung → wieder automatisch.
-    expect(gearFor(par, need('kettlebell', { h: 'par' }))?.id).toBe('g1');
-    expect(hasGear(par, need('kettlebell', { h: 'par' }))).toBe(true);
+    expect(gearFor(loc(), need())).toBeUndefined();
+    expect(hasGear(loc(), need())).toBe(true);
+    expect(hasGear(loc(), need('barbell'))).toBe(false);
   });
 
-  it('Bedingung: eigene Wahl bindet an genau dieses Equipment', () => {
+  it('Bedingung: verletzt nur, wenn kein einzelnes Equipment alle Arten erfüllt', () => {
     const l: Location = { ...loc(), gear: [...loc().gear, newGear('row', 'rower')], rules: [['g2', 'row']] };
     expect(feasibleAt([need('kettlebell'), need('rower')], l)).toBe(true);
-    expect(feasibleAt([need('kettlebell', { h: 'g2' }), need('rower')], l)).toBe(false);
-    expect(feasibleAt([need('kettlebell', { h: 'g2' }), need('rower', { h: NO_GEAR })], l)).toBe(true);
+    expect(feasibleAt([need('rower')], { ...l, rules: [['g1', 'row']] })).toBe(true);
   });
 });
 

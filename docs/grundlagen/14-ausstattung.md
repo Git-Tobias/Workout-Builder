@@ -32,7 +32,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
 | **Gewichtsarten** [E-101] | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Stapel** als eigene Art für einseitig beladene Geräte |
 | **Rundung** | ja: „Abrunden“ (Standard für MC, lieber leichter) oder „Aufrunden“ (lieber schwerer) [E-155] | – |
-| **Übung ↔ Gerät je Ort** | ja, 1:1 | Ist kein passendes Gerät am Ort, schlägt die App beim Bauen eine Alternative mit gleichem Muster vor |
+| **Übung ↔ Gerät je Ort** | nein [E-168] | Die Automatik wählt je Ort (gleiches Equipment zuerst, genug Stück, dann „Nutzbar als“); keine Wahl je Übung und Ort |
 | **Unterstützung / Körpergewicht** | nicht am Gerät [E-156] | **Zusatz im Eintrag**: Gewicht am Körper (Dip Belt, Weste, Rucksack) oder Hilfe durch Bänder, siehe Spezifikation Bibliothek „Zusatz“ |
 | **Körpergewicht** | ja: Eingabe im Profil mit Datum, Verlauf bleibt; die App rechnet mit dem neuesten Wert [E-099] | Wert liegt nur im privaten Daten-Repo (E-007) |
 
@@ -76,7 +76,7 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 1. **Orte:** Liste aller Orte mit Anzahl Geräte, einer ist aktiv; eigene Orte mit Namen anlegen, umbenennen, kopieren (z. B. „Box“ aus „Home Gym“), löschen. Alte Workouts behalten ihre Lasten.
 2. **Ort:** Geräte gruppiert nach „mit Gewichten“ und „ohne Gewicht“; „+ Gerät“ bietet die eingebauten Geräte und „eigenes Gerät“ mit Namen an.
 3. **Gerät:** Name, Gewichtsart (Fest · Scheiben · 2 Seiten · Scheiben · 1 Seite · Bänder), die Gewichte mit **Anzahl**, Rundung (Abrunden/Aufrunden), Notiz, „ähnlich wie“.
-4. **Übung:** Im Steckbrief steht je Ort, welches Gerät die Übung dort nutzt und welche Gewichte es gibt; fehlt es, zeigt die App eine Alternative mit gleichem Muster.
+4. **Übung:** Welches Equipment die Übung an einem Ort nutzt, wählt immer die Automatik (E-168); fehlt es, zeigen Editor, Briefing und Ortsfilter „Am Ort fehlt“.
 
 **Körpergewicht:** im Profil unter Training, mit Datum. Eintrag von Hand; ein Import (z. B. aus Intervals.icu) ist ein späterer Schritt [Annahme].
 

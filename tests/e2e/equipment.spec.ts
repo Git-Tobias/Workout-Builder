@@ -16,7 +16,7 @@ async function selectGear(page: Page, names: string[]) {
   await page.getByRole('button', { name: 'Fertig' }).click();
 }
 
-test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Steckbrief (E-154)', async ({ page }) => {
+test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', async ({ page }) => {
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
   const bw = page.getByRole('dialog', { name: 'Körpergewicht' });
@@ -112,20 +112,18 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung, Je Ort im Ste
   await rule.getByRole('button', { name: 'Anlegen' }).click();
   await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Air Bike · Rower');
 
-  // Steckbrief „Je Ort“: automatisch über die Art, änderbar; Arbeitsgewichte bleiben ungerundet.
+  // Steckbrief „Equipment am Ort“: nur Anzeige, die Automatik entscheidet (E-168).
   await page.goto('./#/bibliothek/uebung/kb-swing');
-  const row = page.getByRole('button', { name: /^Home Gym/ });
-  await expect(row).toContainText('Kettlebell · 12–24 kg · 4 Stück · automatisch');
-  await row.click();
-  const pick = page.getByRole('dialog', { name: 'Equipment in Home Gym' });
-  await expect(pick.getByRole('radio', { name: /Automatisch/ })).toHaveAttribute('aria-checked', 'true');
-  await pick.getByRole('radio', { name: /^Keins/ }).click();
-  await expect(pick).toHaveCount(0);
-  await expect(row).toContainText('Keins');
-  await page.goto('./#/bibliothek/uebung/front-squat');
-  await expect(page.getByRole('button', { name: /^Home Gym/ })).toContainText('Barbell · 20 kg + 50 mm · automatisch');
+  const card = page.locator('section', { has: page.getByRole('heading', { name: 'Equipment am Ort' }) });
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Kettlebell · 12–24 kg · 4 Stück\s*✓/]);
+  await expect(card.getByRole('img', { name: 'vorhanden' })).toBeVisible();
+  await expect(card.getByRole('button')).toHaveCount(0);
+  // 16 kg gibt es zweimal: Double geht.
+  await page.goto('./#/bibliothek/uebung/double-kb-swing');
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Kettlebell/]);
   await page.goto('./#/bibliothek/uebung/box-jump');
-  await expect(page.getByRole('button', { name: /^Home Gym/ })).toContainText('nichts Passendes');
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*fehlt: Plyo Box\s*✕/]);
+  await expect(card.getByRole('img', { name: 'fehlt' })).toBeVisible();
 });
 
 test('Ort je Workout: Editor speichert den Ort, Briefing wechselt nur für diesen Start (E-154)', async ({ page }) => {
@@ -380,7 +378,7 @@ test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort ge
   await expect(page.getByText('Pull-up Bar + Gelb')).toBeVisible();
 });
 
-test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusatz, Je Ort nur passend (E-157)', async ({ page }, info) => {
+test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusatz(E-157)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
@@ -410,13 +408,6 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   await page.goto('./#/bibliothek/uebung/pull-up');
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('92,5 kg');
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('BW + 17,5 kg');
-  // „Je Ort“ bietet nur, was als Klimmzugstange nutzbar ist, nie den Dip Belt.
-  await page.getByRole('button', { name: /^Home Gym/ }).click();
-  const pick = page.getByRole('dialog', { name: /Home Gym/ });
-  await expect(pick.getByRole('radio')).toHaveCount(3);
-  await expect(pick.getByRole('radio', { name: 'Pull-up Bar vorhanden' })).toBeVisible();
-  await expect(pick.getByRole('radio', { name: /Dip Belt/ })).toHaveCount(0);
-  await pick.getByRole('radio', { name: /Automatisch/ }).click();
 
   // Run: kein Dip Belt als Zusatz im Editor, nur die Weste.
   await page.goto('./#/bibliothek/workouts');

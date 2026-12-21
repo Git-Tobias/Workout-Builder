@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { builtinGear, newPlace, ownGear, ownKindsIn, renameOwnEverywhere, withGear } from '../../src/core/equipment/catalog';
 import { loadsOf, roundAt } from '../../src/core/equipment/loads';
-import { enough, feasibleAt, fits, gapsAt, gearFor, hasGear, type Location, missingKinds } from '../../src/core/equipment/location';
+import {
+  enough,
+  feasibleAt,
+  fits,
+  gapsAt,
+  gearFor,
+  hasGear,
+  kindIcon,
+  type Location,
+  missingKinds,
+} from '../../src/core/equipment/location';
 import { type Exercise, ownKind, sameKind, standardFor } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { gapsOf } from '../../src/core/workout/edit';
@@ -171,5 +181,12 @@ describe('Codex-Befunde PR 121, vierte Runde', () => {
     expect(gearFor(loc, kbSwing)?.id).toBe(one.id);
     expect(gearFor(loc, kbSwing, 2)?.id).toBe('g2');
     expect(roundAt(loc, kbSwing, 2, 20)).toBe(24);
+  });
+});
+
+describe('Equipment am Ort (E-168)', () => {
+  it('Symbol des gebrauchten Geräts: Standard-Equipment eigenes, sonst allgemein', () => {
+    expect(kindIcon('box')).toBe('box');
+    expect(kindIcon(ownKind('Schlitten'))).toBe('generic');
   });
 });

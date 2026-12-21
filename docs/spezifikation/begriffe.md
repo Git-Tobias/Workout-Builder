@@ -20,7 +20,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Nutzbar als** | für welches Equipment, das Übungen brauchen, dieses Equipment einspringt (Sandbag nutzbar als Kettlebell) | Passt zu |
 | **Freie Gewichte · Körpergewicht · Ausdauer · Eigenes** | Gruppen in den Listen des Equipments | Gewichte (als Gruppe) |
 | **Zusatz** | Gewicht oder Hilfe bei Körpergewichtsübungen: Dip Belt, Weight Vest, Backpack, Carry, Resistance Band. **Als Zusatz** = Equipment dient als solcher | Zusatzgerät |
-| **Equipment je Ort** | welches Equipment eine Übung an jedem Ort nutzt (Steckbrief) | Je Ort |
+| **Equipment am Ort** | Anzeige im Steckbrief: je Ort ✓ oder ✕ mit dem, was fehlt | Je Ort, Equipment je Ort |
 | **Bedingung** „Nur eins gleichzeitig“ | Equipment eines Ortes, das sich nicht zugleich nutzen lässt | – |
 | **Am Ort fehlt** | Hinweis, was für das Workout am Ort fehlt; sperrt nichts | – |
 | **Hier nicht machbar** | Workouts, die mit dem Ort-Chip am Ort nicht gehen, mit Grund | – |
