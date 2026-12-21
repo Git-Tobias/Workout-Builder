@@ -8,9 +8,8 @@ Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingab
 
 1. Titel „Profil“.
 2. Karte **Training**:
-   - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
+   - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
-3. Hinweis, was noch kommt (Timer-Standards, Klänge, Darstellung, Sync).
 
 ## Orte (`#/profil/orte`, Unterseite)
 
@@ -25,7 +24,7 @@ Kopfzeile Zurück · **„Umbenennen“**. Titel = Name, darunter „12 Equipmen
 1. **Hantelscheiben** (E-154, Tobi; ganz oben, E-155): Scheiben-Sätze dieses Ortes, je Zeile Symbol · Name („50 mm“) · „1,25–20 kg · 14 Stück“ bzw. „noch keine Scheiben“ → Scheiben-Satz. Taste **„Scheiben-Satz anlegen“** → Blatt: Durchmesser als Chips **50 mm** (Standard, Olympic) · **30 mm** · **25 mm** oder eigener Name (1–40 Zeichen); „Anlegen“ öffnet den Satz. Ohne Sätze: „Noch keine Hantelscheiben. Equipment mit Scheiben nutzt dann nur eigene.“
 2. **Equipment** an diesem Ort, zwei Gruppen „Mit Gewichten · n“ und „Ohne Gewichte · n“ (Entwurf B, E-151); je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei 1 „vorhanden“) · Pfeil → Equipment am Ort. Ohne Equipment: „Noch kein Equipment. Wähle aus, was es hier gibt.“
 3. Taste **„Equipment auswählen“** → Auswahl (Unterseite).
-4. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Air Bike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
+4. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Air Bike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt mit dem Satz „Nur eins gleichzeitig: Workouts, die zwei davon brauchen, sind hier nicht machbar.“: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
 5. **„Kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Equipment mit allen Einstellungen, Scheiben-Sätze und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13). Workouts mit diesem Ort haben danach „kein Ort“.
 
 ## Equipment auswählen (`#/profil/ort/<id>/auswahl`, Unterseite)
@@ -66,7 +65,7 @@ Reihenfolge (E-155, E-164, E-166: erst, was das Equipment ist, dann womit es wie
    - **Einzeln:** Karte mit Spaltenköpfen „Gewicht“ · „Anzahl“; je Zeile Gewicht · − Anzahl + · **X** (entfernt das Gewicht). „−“ geht bis 1. Taste **„+ Gewicht“** → Blatt **„Gewichte hinzufügen“**.
    - **Scheiben mit „eigene“:** dieselbe Liste mit Kopf „Eigene Scheiben“.
    - **Bänder** (wie Liftosaur): je Zeile Farbpunkt · Name (leer = Farbe) · „zählt als 15 kg“ · − Anzahl + · X. Zeile antippen → Blatt **„Band ändern“**, Taste **„+ Band“** → Blatt **„Band hinzufügen“**: Farbe aus Gelb · Orange · Rot · Schwarz · Lila · Grün · Blau · Grau (vorgewählt die erste noch freie), Name (höchstens 40 Zeichen, leer = Farbe), **„Zählt als kg“** (über 0 bis 500), Anzahl; „Übernehmen“. Darunter Schalter **„Bänder kombinierbar“** (Standard an: mehrere Bänder zugleich, ihre Werte zählen zusammen; aus: immer nur ein Band).
-3. **Mögliche Last** (nicht bei „Keine“): leichteste Last · kleinster Schritt · schwerste Last, sonst „Noch keine Last möglich: Gewichte oder Scheiben eintragen.“ Bei „Scheiben je Seite“ darunter: „Je Seite eine Scheibe: der Schritt ist zwei kleinste Scheiben.“ (Barbell mit 2 × 20 kg: Schritt 40; Dip Belt „an einer Stelle“: Schritt 20.) In derselben Karte **Rundung** „Abrunden“ | „Aufrunden“ mit Erklärung darunter: Abrunden nimmt das schwerste vorhandene Gewicht, das nicht über dem Ziel liegt (lieber etwas leichter); Aufrunden das leichteste, das nicht unter dem Ziel liegt (lieber etwas schwerer). Kein „Körpergewicht einrechnen“ und kein „tragbar“ am Equipment (E-156): Zusatzgewicht und Hilfe wählt der Eintrag im Editor.
+3. **Mögliche Last** (nicht bei „Keine“): leichteste Last · kleinster Schritt · schwerste Last, sonst „Noch keine Last möglich: Gewichte oder Scheiben eintragen.“ Bei „Scheiben je Seite“ darunter: „Je Seite eine Scheibe: der Schritt ist zwei kleinste Scheiben.“ (Barbell mit 2 × 20 kg: Schritt 40; Dip Belt „an einer Stelle“: Schritt 20.) In derselben Karte **Rundung** „Abrunden“ | „Aufrunden“ mit Erklärung darunter: „Schwerstes Gewicht bis zum Ziel.“ bzw. „Leichtestes Gewicht ab dem Ziel.“ Kein „Körpergewicht einrechnen“ und kein „tragbar“ am Equipment (E-156): Zusatzgewicht und Hilfe wählt der Eintrag im Editor.
 Symbol und Name, Nutzbar als und Als Zusatz stehen oben unter „Wofür“ (E-164).
 
 **Blatt „Gewichte hinzufügen“** (E-155; die Zifferntastatur am Handy hat kein „/“, kein Leerzeichen, kein Minus): oben Umschalter **Einzeln** | **Von–bis**.

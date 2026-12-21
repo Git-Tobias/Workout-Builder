@@ -46,7 +46,6 @@ async function save(t: string) {
     />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </section>
-  <p class="later">{PROFILE.later}</p>
 </main>
 
 {#if editing}
@@ -77,11 +76,6 @@ async function save(t: string) {
     margin: 0 0 4px;
     font-size: 18px;
     font-weight: 750;
-  }
-  .later {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
   ul {
     list-style: none;

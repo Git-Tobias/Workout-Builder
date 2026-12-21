@@ -398,10 +398,6 @@ export function ago(iso: string, today: string): string {
 
 export const NOTICE = { close: 'Meldung schließen' } as const;
 
-export const START = {
-  sub: 'Eigene Workouts, Beispiele und Klassiker; vor dem Start kommt das Briefing.',
-} as const;
-
 export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
   choose: 'Workout wählen',
@@ -432,13 +428,12 @@ export const CAL = {
   open: (name: string) => `${name} öffnen`,
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Muster der Woche',
-  patternsHint: 'Woche: gemacht/Soll je Muster, dahinter +geplant. ✓ = Ziel erreicht.',
+  patternsHint: 'Woche: gemacht/Soll, +geplant, ✓ = Ziel erreicht.',
   weekCol: 'Woche',
   lastCol: 'zuletzt',
   agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
   planTitle: (week: number) => `Woche ${num(week)} planen`,
-  planHint:
-    'Mit + legst du ein Workout auf den Tag; ein Tipp auf ein Workout verschiebt oder entfernt es. Geplant wird eine Kopie, die Vorlage bleibt, wie sie ist.',
+  planHint: 'Geplant wird eine Kopie, die Vorlage bleibt.',
   finish: 'Fertig',
   pickTitle: (day: string) => `Workout für ${day}`,
   remove: (name: string) => `${name} aus dem Plan nehmen`,
@@ -535,14 +530,12 @@ export const EX = {
   remove: 'Entfernen',
   factor: 'Faktor',
   tempi: 'Tempi',
-  tempiHint: 'Was zur Übung passt. Im Editor wählbar, Zeit geht immer.',
+  tempiHint: 'Zeit geht immer.',
   onlyTime: 'Nur Zeit',
   standardMeasure: 'Standard',
   equipment: 'Equipment',
   noEquipment: 'keins (Körpergewicht)',
   count: 'Anzahl gleichzeitig',
-  equipmentHint:
-    'Mit Gewichten (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.',
   second: 'Weiteres Equipment',
   noSecond: 'keins',
   sides: 'Einseitig',
@@ -556,7 +549,6 @@ export const EX = {
   yes: 'Ja',
   no: 'Nein',
   saveError: 'Speichern ging nicht:',
-  more: 'Verlauf und „In Workouts“ folgen.',
 } as const;
 
 export const EDIT_PROBLEM: Record<EditProblem, string> = {
@@ -591,7 +583,7 @@ export const W = {
   apply: 'Übernehmen',
   cancel: 'Abbrechen',
   startTitle: 'Startwerte aus dem 1RM',
-  startHint: 'Einmalig vorgeschlagen, abgerundet auf 2,5 kg. Danach änderst du sie hier oder nach dem Workout.',
+  startHint: 'Abgerundet auf 2,5 kg.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
 } as const;
 
@@ -599,7 +591,6 @@ export const W = {
 export const LT = {
   title: 'Last und Tempo',
   tempoTitle: 'Tempo',
-  tempoHint: 'Ohne Gewicht: ein Tempo je Messart.',
   range: 'Bereich',
   load: 'Last',
   weight: 'Gewicht',
@@ -634,7 +625,7 @@ export const PACE = {
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
 export const BWT = {
   title: 'Zusatz',
-  hint: 'Zusatz, der passt. Der Editor bietet nur das an, wenn es am Ort da ist.',
+  hint: 'Der Editor bietet gewählten Zusatz an, wenn er am Ort da ist.',
   share: 'Körperanteil',
   shareUnit: '% des Körpergewichts',
   noBodyweight: 'Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.',
@@ -842,11 +833,10 @@ export const PROFILE = {
   training: 'Training',
   bodyweight: 'Körpergewicht',
   bodyweightNone: 'nicht eingetragen',
-  bodyweightHint: 'kg, mit Datum von heute; die App rechnet mit dem neuesten Wert',
+  bodyweightHint: 'kg, gilt ab heute',
   places: 'Orte und Equipment',
   placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : n === 1 ? '1 Ort' : `${num(n)} Orte`),
   history: 'Verlauf',
-  later: 'Timer-Standards, Klänge, Darstellung und Sync kommen in den nächsten Schritten.',
 } as const;
 
 export const PLACES = {
@@ -881,7 +871,7 @@ export const PLACES = {
   ruleNone: 'Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.',
   ruleCreate: 'Bedingung anlegen',
   ruleEdit: 'Bedingung ändern',
-  ruleHint: (place: string) => `Nur eins gleichzeitig: Workouts, die zwei davon brauchen, zeigt der Ortsfilter für ${place} nicht an.`,
+  ruleHint: 'Nur eins gleichzeitig: Workouts, die zwei davon brauchen, sind hier nicht machbar.',
   ruleMin: 'Mindestens 2 wählen.',
   ruleRemove: 'Bedingung löschen',
   ruleSave: 'Anlegen',
@@ -952,8 +942,8 @@ export const GEAR = {
   roundingDown: 'Abrunden',
   roundingUp: 'Aufrunden',
   roundingHint: {
-    down: 'Nimmt das schwerste vorhandene Gewicht, das nicht über dem Ziel liegt: lieber etwas leichter.',
-    up: 'Nimmt das leichteste vorhandene Gewicht, das nicht unter dem Ziel liegt: lieber etwas schwerer.',
+    down: 'Schwerstes Gewicht bis zum Ziel.',
+    up: 'Leichtestes Gewicht ab dem Ziel.',
   },
   name: 'Name',
   remove: 'Vom Ort entfernen',
@@ -1027,7 +1017,7 @@ export const ED = {
   noPlace: 'kein Ort',
   placeTitle: 'Ort für dieses Workout',
   placeNone: 'Kein Ort',
-  placeNoneSub: 'Lasten ohne Ort, alles machbar',
+  placeNoneSub: 'ohne Rundung, alles machbar',
   placeHint: 'Mit Ort rechnen Lasten mit den Gewichten dort.',
   placeSetup: 'Orte legst du unter Profil › Orte und Equipment an.',
   missingAt: (list: string) => `Am Ort fehlt: ${list}`,
@@ -1117,8 +1107,7 @@ export const ED = {
   keys: 'Alt+↑/↓ verschiebt · Entf löscht · Strg+Z rückgängig, Strg+Umschalt+Z wiederholt · / sucht',
   text: 'Als Text',
   textTitle: 'Workout als Text',
-  textHint:
-    'Eintippen oder einfügen, z. B. „AMRAP 20“ und darunter „15x KB Swing w/ 24kg“. Übernehmen ersetzt die Module; Rückgängig holt sie zurück.',
+  textHint: 'Z. B. „AMRAP 20“, darunter „15x KB Swing w/ 24kg“. Übernehmen ersetzt die Module, Rückgängig holt sie zurück.',
   textPreview: (modules: number, entries: number, unknown: number) =>
     `${modules === 1 ? '1 Modul' : `${num(modules)} Module`} · ${entries === 1 ? '1 Übung' : `${num(entries)} Übungen`}${unknown ? ` · ${num(unknown)} unbekannt` : ''}`,
   textUnknown: (line: number, name: string) => `Zeile ${num(line)}: „${name}“ kenne ich nicht. Meintest du …`,

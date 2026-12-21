@@ -71,7 +71,7 @@ Titel „Last und Tempo“, bei Ergometern „Tempo“. Gezeigt werden nur die *
 
 Je Übung höchstens ein Strecken-Tempo (Pace, ein Split oder Meter je 10 s). **Zeit** ist kein Tempo: sie geht im Workout immer. Übungen ohne Tempo (Plank, Wall Sit, Hollow Hold) gehen nur nach Zeit und zeigen keine Tempo-Zeilen.
 
-**Zusatz** (nur Körpergewicht, E-157): Hinweis „Zusatz, der passt“, Chips Dip Belt · Weight Vest · Backpack · Resistance Band · Carry (E-163), mehrere wählbar, Antippen speichert. Gewählt heißt: passt zu dieser Übung. Nur diese bietet der Editor als Zusatz an (wenn am Ort vorhanden). Startübungen bringen Vorschläge mit: Pull-ups, Muscle-ups, Dips: Dip Belt, Weight Vest, Band; Push-ups, Burpee, Squats, Lunges, Step-up, Pistol, Bear Crawl: Weight Vest; Run, Shuttle Run: Weight Vest, Backpack. Mit Zusatz darunter **Körperanteil** in % (Zähler, Schritt 5, 5–100): so viel des Körpergewichts bewegt die Übung. Standard 100 %, Push-ups 65 %.
+**Zusatz** (nur Körpergewicht, E-157): Hinweis „Der Editor bietet gewählten Zusatz an, wenn er am Ort da ist.“, Chips Dip Belt · Weight Vest · Backpack · Resistance Band · Carry (E-163), mehrere wählbar, Antippen speichert. Gewählt heißt: passt zu dieser Übung. Nur diese bietet der Editor als Zusatz an (wenn am Ort vorhanden). Startübungen bringen Vorschläge mit: Pull-ups, Muscle-ups, Dips: Dip Belt, Weight Vest, Band; Push-ups, Burpee, Squats, Lunges, Step-up, Pistol, Bear Crawl: Weight Vest; Run, Shuttle Run: Weight Vest, Backpack. Mit Zusatz darunter **Körperanteil** in % (Zähler, Schritt 5, 5–100): so viel des Körpergewichts bewegt die Übung. Standard 100 %, Push-ups 65 %.
 
 **Tabelle** (eine für beide Arten): Kopf „Bereich · Last · je gewähltem Tempo eine Spalte“ in seiner Einheit (z. B. „Wdh /10 s“, bei Run mit Weste „/km“). Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+:
 - **Last** bei Gewicht: das Arbeitsgewicht („32 kg“) oder „–“.
@@ -93,7 +93,7 @@ Fehler beim Speichern stehen in der Karte. Tempo, Arbeitsgewichte, 1RM und Gesam
 
 Kopfzeile: **Abbrechen** · Titel · **Speichern**. Änderungen gelten erst mit Speichern (Arbeitskopie).
 
-Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Was zur Übung passt. Im Editor wählbar, Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Equipment** (E-165, Name E-166) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Freie Gewichte · Bank, Box, Rack · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal, Groß- und Kleinschreibung egal), mit **Anzahl gleichzeitig** 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen) und der Hinweis „Mit Gewichten (Kettlebell, eigenes mit Gewichten …) bekommt die Übung Arbeitsgewichte, mit Körpergewicht den Zusatz, Ergometer nur Tempo.“, Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
+Felder: Name (≤ 80), weitere Namen (Komma getrennt), Hauptmuster (oder keins), Nebenmuster mit Faktor 0,25–1 (+ hinzufügen, × entfernen; ein Nebenmuster kann nie das Hauptmuster sein), **Tempi** als Chips (Wdh je 10 s · Cal/min · Pace /km · Split /500 m · Split /1.000 m · Meter je 10 s; ein Strecken-Tempo ersetzt ein anderes; keins gewählt = „Nur Zeit“), Hinweis „Zeit geht immer.“, darunter bei mehr als einem die Wahl **Standard** als Liste mit Auswahlpunkt (fällt der Standard weg, wird das nächste gewählte Standard), **Equipment** (E-165, Name E-166) als Auswahl: „keins (Körpergewicht)“, das Standard-Equipment in den Gruppen Freie Gewichte · Bank, Box, Rack · Körpergewicht · Ausdauer und **Eigenes** (jedes eigene Equipment aller Orte unter seinem Namen, gleiche Namen einmal, Groß- und Kleinschreibung egal), mit **Anzahl gleichzeitig** 1–4; darunter, nur mit Gerät, **Weiteres Equipment** (optional, eine Auswahl aus derselben Liste ohne das Gerät selbst, z. B. Plyo Box beim DB Step-up; ohne Gewicht und Anzahl; zählt für „Am Ort fehlt“, den Ort-Filter und Bereitlegen), Schalter „Einseitig“ mit Ablauf, Hinweis (≤ 140), Schalter „Meine Übungen“.
 
 | Element | Wirkung |
 |---|---|
@@ -151,7 +151,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief sagt „kommen mit der Workout-Bibliothek“, die es inzwischen gibt. Wird mit der Bibliothek-Runde gebaut.
+- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief kündigt sie nicht an (Textregel, E-167). Wird mit der Bibliothek-Runde gebaut.
 
 ## Offen
 

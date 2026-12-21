@@ -42,3 +42,13 @@ describe('P-21: Begriffe der Oberfläche', () => {
     expect(hits).toEqual([]);
   });
 });
+
+// Textregel (E-164, E-167): Die Oberfläche kündigt nichts an, was es noch nicht gibt.
+const ANNOUNCE: readonly RegExp[] = [/folgen\./, /kommen in den nächsten/, /kommt (bald|später)/, /in einem späteren/];
+
+describe('Textregel: keine Ankündigungen', () => {
+  it('de.ts kündigt nichts an', () => {
+    const text = withoutComments(readFileSync('src/i18n/de.ts', 'utf8'));
+    expect(ANNOUNCE.filter((r) => r.test(text)).map(String)).toEqual([]);
+  });
+});
