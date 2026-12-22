@@ -205,7 +205,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
         <WeightList title={GEAR.ownPlatesTitle} items={l.own ?? []} defaultCount={l.kind === 'plates' ? 2 : 1} onchange={setItems} />
       {/if}
       {#if !l.own && !loc.sets.length}
-        <div class="card warn">
+        <div class="callout sets">
           <p>{GEAR.noSetsHint}</p>
           <button class="pill outline" onclick={addSet}>{PLACES.setCreate}</button>
         </div>
@@ -365,12 +365,12 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
-  .warn {
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    font-size: 14px;
+  .sets {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .warn p {
+  .sets p {
     margin: 0;
   }
   .card {

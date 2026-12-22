@@ -11,8 +11,8 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit Wochenzielen eine zweite Zeile: ATP-Name · „MC 2/4“ (gemacht/Soll-Einheiten). Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat** und Taste **„Planen“**.
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
-4. **Karte des Tages:** Kopf „Do 17. Dez · heute“; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit ✓ bzw. ▶. Leer: „Nichts geplant.“
-5. **Muster-Raster:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (grün nur mit erreicht). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Legende gemacht/geplant. Kein Wert ragt in die Nachbarspalte, auch nicht „2/1 ✓ +3“ (B-095).
+4. **Karte des Tages:** Kopf „Do 17. Dez · heute“; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
+5. **Muster-Raster:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (kräftig, wenn erreicht). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Legende gemacht/geplant. Kein Wert ragt in die Nachbarspalte, auch nicht „2/1 ✓ +3“ (B-095).
 
 | Element | Wirkung |
 |---|---|
@@ -33,7 +33,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, die Vorlage bleibt.“
 
-Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“, nicht antippbar; geplant: antippbar), rechts **+**.
+Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**.
 
 | Element | Wirkung |
 |---|---|
@@ -53,7 +53,7 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 ## Regeln
 
 - Gemacht und geplant nie in einer Zahl (P-16); „+geplant“ steht immer getrennt.
-- Grün nur für „Ziel erreicht“ und immer mit ✓ (Farbe nie allein).
+- Grün ist nur der Haken an einem erledigten Workout. Tagesleiste, Monat, Muster und Ziele bleiben Blau und Schwarz; „Ziel erreicht“ zeigt ein ✓ in Schriftfarbe (E-179).
 - Alle Zahlen über `num()` (P-14), auch Tageszahlen und Raster-Zähler.
 
 ## Offen (bekannt, noch nicht gebaut)

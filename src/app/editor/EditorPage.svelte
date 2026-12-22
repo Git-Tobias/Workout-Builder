@@ -461,7 +461,7 @@ function moduleMeta(m: Module, i: number): string {
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
       <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
     </p>
-    {#each gaps as line (line)}<p class="warn" role="note">{line}</p>{/each}
+    {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
         <span class="time">{ED.estimate(total)}</span>
@@ -470,7 +470,7 @@ function moduleMeta(m: Module, i: number): string {
     {/if}
 
     {#if showProblems && missing.length}
-      <div class="warn" role="alert">
+      <div class="error missing" role="alert">
         <b>{ED.problemsTitle}</b>
         <ul>{#each missing as p, i (i)}<li>{ED.problem[p.kind]}</li>{/each}</ul>
       </div>
@@ -871,7 +871,7 @@ function moduleMeta(m: Module, i: number): string {
     padding-bottom: 8px;
   }
   .module.bad {
-    outline: 2px solid var(--warn-fg);
+    outline: 2px solid var(--err);
   }
   .mhead {
     display: flex;
@@ -974,16 +974,10 @@ function moduleMeta(m: Module, i: number): string {
     font-weight: 650;
     color: var(--ink2);
   }
-  .warn {
-    padding: 12px 14px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    font-size: 14px;
-  }
-  .warn ul {
-    margin: 6px 0 0;
-    padding-left: 18px;
+  .missing ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
   }
   .note {
     margin: 0;

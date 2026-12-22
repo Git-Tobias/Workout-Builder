@@ -25,7 +25,7 @@ let { title, text, confirmLabel, onconfirm, onclose, error }: Props = $props();
 </Sheet>
 
 <style>
-  p {
+  p:not(.error) {
     margin: 0;
     font-size: 16px;
     line-height: 1.4;
@@ -38,7 +38,7 @@ let { title, text, confirmLabel, onconfirm, onclose, error }: Props = $props();
     flex: 1;
   }
   .danger {
-    background: var(--err);
-    color: var(--surf);
+    background: var(--err-fill);
+    color: #ffffff;
   }
 </style>

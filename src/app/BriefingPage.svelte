@@ -134,7 +134,7 @@ function timing(i: number): string | undefined {
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
-      {#each gaps as line (line)}<p class="warn" role="note">{line}</p>{/each}
+      {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
       {#if usage}<p class="usage">{WL.usageLong(usage, currentDay.iso)}</p>{/if}
     </div>
 
@@ -202,13 +202,8 @@ function timing(i: number): string | undefined {
 {/if}
 
 <style>
-  .warn {
-    margin: 8px 0 0;
-    padding: 10px 12px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    font-size: 14px;
+  .gap {
+    margin-top: 8px;
   }
   .name {
     margin: 0;

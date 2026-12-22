@@ -219,11 +219,11 @@ function cancel() {
     </section>
 
     {#if tried && problems.length}
-      <ul class="problems" role="alert">
+      <ul class="error problems" role="alert">
         {#each problems as p (p)}<li>{EDIT_PROBLEM[p]}</li>{/each}
       </ul>
     {/if}
-    {#if error && confirm !== 'delete'}<p class="problems" role="alert">{error}</p>{/if}
+    {#if error && confirm !== 'delete'}<p class="error" role="alert">{error}</p>{/if}
 
     {#if standard && isChanged(draft, standard)}
       <button class="pill outline" onclick={() => (confirm = 'reset')}>{EX.reset}</button>
@@ -336,15 +336,7 @@ function cancel() {
     padding: 8px 0;
   }
   .problems {
-    margin: 0;
-    padding: 12px 16px 12px 32px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    font-size: 14px;
-  }
-  p.problems {
-    padding-left: 16px;
+    list-style: none;
   }
   .note {
     margin: 0;

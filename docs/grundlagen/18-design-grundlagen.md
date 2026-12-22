@@ -123,7 +123,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Thema | Regel |
 |---|---|
 | Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Im Timer [E-122]: **Arbeit = Akzent-Fläche** (hell #3D3FF5, dunkel #2B2DB8), **Pause, Vorlauf, Übergang = dunkle Fläche** (hell #22242A, dunkel #0F1012), weich übergeblendet, immer mit Text in der Statuszeile |
-| Status-Farben | **Gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]; **Grün nur für „Ziel erreicht“**, immer mit ✓ (z. B. Pull 1/1 ✓; hell #1B7A3A, dunkel #7AD39A) [E-144]; **Bernstein nur für Hinweise auf Unstimmigkeiten** (hell #FFF1CC/#6B4800, dunkel #3A2F12/#FFD580), immer mit Text, der den Widerspruch nennt, nie als Sperre [E-103]; **Rot nur für Fehler und Löschen**: Taste mit Rand und roter Schrift, rote Fläche nur in der Rückfrage [E-178] |
+| Status-Farben | Im Kalender **gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]. **Grün, Bronze und Rot haben je eine feste Aufgabe**, siehe „Feste Aufgabe je Farbe“ [E-179] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
 | Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
@@ -154,11 +154,23 @@ Handy: Leiste unten                         PC: Leiste links
 | `--surf` | #FFFFFF | #1C1E22 | Karte, Blatt |
 | `--chip` | #EDEDE8 | #2A2D32 | Chip, Zähler, Umschalter |
 | `--ink` / `--ink2` | #0F1012 / #5E6070 | #F4F4F0 / #9A9CA6 | Schrift / Nebenschrift |
-| `--acc` | #3D3FF5 | #3D3FF5 | Akzent-Fläche: Hauptaktion, gewählt, geplant, gemacht |
+| `--acc` | #3D3FF5 | #3D3FF5 | Akzent-Fläche: Hauptaktion, gewählt, geplant; im Kalender auch gemacht |
 | `--acc-ink` / `--acc-soft` | #3D3FF5 / #E5E5FE | #A3A5FF / #2A2C5E | Akzent als Schrift / als zarte Fläche |
-| `--ok-ink` | #1B7A3A | #7AD39A | Ziel erreicht, immer mit ✓ |
-| `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Unstimmigkeit |
-| `--err` | #B3261E | #F2B8B5 | Fehler, Löschen |
+| `--done-ink` / `--done-soft` | #0B6B4C / #D9F3E7 | #6FE0B6 / #12382B | erledigt, nur als Haken |
+| `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Hinweis (Bronze) |
+| `--err` / `--err-soft` | #B3261E / #FBE5E2 | #F2B8B5 / #41201D | Fehler, Löschen, Verwerfen |
+| `--err-fill` | #B3261E | #B3261E | rote Taste in der Rückfrage |
+
+**Feste Aufgabe je Farbe [E-179].** Vor jeder neuen Fläche diese Frage stellen; passt keine Zeile, bleibt es Blau oder Grau:
+
+| Farbe | Frage | Form, immer dieselbe | Wo | Nie |
+|---|---|---|---|---|
+| **Blau** | Was kann ich tun, was ist gewählt, was steht an? | Taste, Auswahl, Akzent-Fläche, Punkte und Balken im Kalender | überall | – |
+| **Grün** | Was ist erledigt? | runder **Haken** (`ui/DoneMark`), in Chips nur das ✓ | gemachtes Workout (Heute, Tag im Kalender, Planen), Bereitgelegtes, „Geschafft“ | Karten, Tasten, Text, Balken, Punkte, Ziele, Auswahl |
+| **Bronze** | Was sollte ich wissen, obwohl ich weitermachen kann? | Kasten mit **Dreieck** (`.callout`), im Steckbrief das ✕ am Ort | „Am Ort fehlt …“, Wdh passen nicht zum Bereich, unbekannte Übung im Text | Entwurf, Erklärungen |
+| **Rot** | Wo geht es so nicht weiter, oder was geht verloren? | Kasten mit **Kreis und !** (`.error`), Feld mit rotem Rand, Taste mit roter Schrift, rote Fläche nur in der Rückfrage | „Zum Starten fehlt noch …“, ungültige Zahl, Speichern ging nicht, Löschen, Verwerfen | hohe RPE, „zu schwer“, verpasste Tage |
+
+Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheinen nur, wenn es etwas zu wissen gibt.
 
 **Bausteine:** Was es hier gibt, wird nicht neu gebaut. Sie machen den Wiedererkennungswert aus.
 
@@ -167,6 +179,8 @@ Handy: Leiste unten                         PC: Leiste links
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
+| Grüner Haken | erledigt | `ui/DoneMark` |
+| Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Zähler − / + | jede Zahl mit festen Schritten | `ui/Stepper`, `ui/StepButton` |
@@ -178,8 +192,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 | Punkt | Stand |
 |---|---|
-| Zweite Farbe für Gemachtes | Entwürfe liegen Tobi vor (22.12.2026) |
-| Verlauf und Ergebnis ansehen [F-111] | Entwurf fehlt |
+| Verlauf und Ergebnis ansehen [F-111] | Entwürfe liegen Tobi vor (22.12.2026) |
 | Geplantes Workout für einen Tag anpassen [F-112] | Entscheidung und Entwurf fehlen |
 | Einstellungen im Profil (hell/dunkel, Klänge, Startansicht) | Entwurf fehlt, Umfang steht |
 | Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |

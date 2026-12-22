@@ -121,7 +121,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 |---|---|
 | Speichern | Status „gespeichert“, zurück zur Liste |
 | Zurück | zurück; der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
-| Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module markiert; sonst sichern und Briefing |
+| Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); sonst sichern und Briefing |
 | Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout, Editor wird durch die Liste ersetzt (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
 | Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
 

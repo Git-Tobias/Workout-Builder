@@ -105,7 +105,7 @@ async function remove(id: string) {
         <div class="chips">
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
-              <span class="chip done">{it.workout.name || ED.untitled} ✓</span>
+              <span class="chip done">{it.workout.name || ED.untitled} <b>✓</b></span>
             {:else}
               <button class="chip planned" onclick={() => (moving = it.plan)}>{it.workout.name || ED.untitled}</button>
             {/if}
@@ -220,6 +220,9 @@ async function remove(id: string) {
   .chip.done {
     line-height: 32px;
     color: var(--ink2);
+  }
+  .chip.done b {
+    color: var(--done-ink);
   }
   /* Symbolknopf 40 px sichtbar, Tippfläche 48 px (E-097). */
   .add {
