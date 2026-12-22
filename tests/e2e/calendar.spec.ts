@@ -114,7 +114,7 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await page.goto('./#/kalender/2026-12-24/ziele');
   await page.getByRole('button', { name: 'Vorwoche kopieren' }).click();
   await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Base 2 · W3 · Build');
-  await expect(page.getByRole('group', { name: 'Pull' })).toContainText('2');
+  await expect(page.getByRole('textbox', { name: 'Pull', exact: true })).toHaveValue('2');
 });
 
 test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläge (B-084)', async ({ page }) => {

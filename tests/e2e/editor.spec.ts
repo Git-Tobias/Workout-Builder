@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetzen (M2.4)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Handy-Ablauf; am PC gilt der eigene Test mit Ziehen');
@@ -218,4 +218,96 @@ test('Ziel-Tempo: im Eintrag wählbar, im Editor sichtbar, sonst ohne (E-160)', 
   // Push-ups gehen nach Wdh: kein Ziel-Tempo.
   await page.locator('[data-entry]').nth(1).click();
   await expect(page.getByRole('dialog', { name: 'Push-up' }).getByRole('group', { name: 'Ziel-Tempo' })).toHaveCount(0);
+});
+
+/** Neues Workout aus Text; das Blatt ist danach zu. */
+async function fromText(page: Page, lines: readonly string[]) {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: 'Als Text' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workout als Text' });
+  await sheet.getByRole('textbox').fill(lines.join('\n'));
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+}
+
+test('Zahlen lassen sich eintippen; Unsinn springt zurück, Grenzen gelten, + geht zum vollen Schritt (E-184)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await fromText(page, ['# Zahlen', 'AMRAP 12:', '- 10 KB Swing', '- 400m Run']);
+  const row = page.locator('[data-entry]');
+  await row.first().click();
+  const swing = page.getByRole('dialog', { name: 'KB Swing' });
+  const reps = swing.getByRole('textbox', { name: 'Je Runde' });
+  await reps.fill('25');
+  await reps.press('Enter');
+  await expect(row.first()).toContainText('25 Wdh');
+  await reps.fill('abc');
+  await reps.press('Enter');
+  await expect(reps).toHaveValue('25');
+  await reps.fill('0');
+  await reps.press('Enter');
+  await expect(reps).toHaveValue('1');
+  // Mit Escape zu, der Finger noch im Feld: das Getippte gilt.
+  await reps.fill('18');
+  await page.keyboard.press('Escape');
+  await expect(row.first()).toContainText('18 Wdh');
+
+  await row.nth(1).click();
+  const run = page.getByRole('dialog', { name: 'Run' });
+  await run.getByRole('textbox', { name: 'Je Runde' }).fill('225');
+  await run.getByRole('button', { name: 'Je Runde mehr' }).click();
+  await expect(run.getByRole('textbox', { name: 'Je Runde' })).toHaveValue('230');
+});
+
+test('Schema gilt auch für vorhandene Übungen und geht wieder weg, ohne zu blockieren (B-108)', async ({ page }) => {
+  await fromText(page, ['# Schema', 'For Time 3 Runden:', '- 10 KB Swing', '- 400m Run']);
+  const row = page.locator('[data-entry]');
+  const head = page.getByRole('button', { name: /Hauptteil.*For Time/ });
+  await head.click();
+  const mod = page.getByRole('dialog', { name: 'Modul' });
+  await mod.getByRole('button', { name: '21-15-9', exact: true }).click();
+  await expect(row.first()).toContainText('21-15-9');
+  await expect(row.nth(1)).toContainText('400 m');
+  // Leeren und neu tippen verliert nichts; „Ohne“ nimmt es weg.
+  await mod.getByRole('textbox', { name: /^Schema/ }).fill('');
+  await expect(row.first()).toContainText('21-15-9');
+  await mod.getByRole('button', { name: 'Ohne', exact: true }).click();
+  await expect(row.first()).toContainText('15 Wdh');
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(row.first()).toContainText('21-15-9');
+});
+
+test('Speichern mit Lücke bleibt Entwurf; was fehlt, öffnet sich per Tipp (B-115, B-116)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Lücke');
+  await page.locator('section.module .head, section.module button').first().click();
+  const mod = page.getByRole('dialog', { name: 'Modul' });
+  await mod.getByRole('button', { name: 'For Time', exact: true }).click();
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('list', { name: 'Eigene' }).getByText('Entwurf', { exact: true })).toBeVisible();
+
+  await page.getByText('Lücke', { exact: true }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('');
+  await page.getByRole('button', { name: /^(Starten|Briefing und Start)$/ }).click();
+  await page.getByRole('button', { name: 'ein Name für das Workout' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toBeFocused();
+  await page.getByRole('button', { name: /^Übungen im For-Time-Modul/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Übung hinzufügen' }).or(page.getByRole('searchbox')).first()).toBeVisible();
+});
+
+test('Modul duplizieren; ein getipptes Wort ist ein Schritt für Rückgängig (B-114)', async ({ page }) => {
+  await fromText(page, ['# Kopie', 'AMRAP 12:', '- 10 KB Swing']);
+  await page.getByRole('button', { name: /Hauptteil.*AMRAP/ }).click();
+  await page.getByRole('dialog', { name: 'Modul' }).getByRole('button', { name: 'Duplizieren' }).click();
+  await page.getByRole('dialog', { name: 'Modul' }).getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('[data-entry]')).toHaveCount(2);
+  const name = page.getByRole('textbox', { name: 'Name des Workouts' });
+  await name.focus();
+  await name.press('End');
+  await name.pressSequentially(' von Montag');
+  await expect(name).toHaveValue('Kopie von Montag');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(name).toHaveValue('Kopie');
 });

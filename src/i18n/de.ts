@@ -50,7 +50,7 @@ const UNIT: Record<ResolvedDose['measure'], string> = { reps: '', seconds: ' s',
 
 /** Zahl vor dem Übungsnamen, z. B. „21“, „200 m“, „Max cal“. */
 export function doseLabel(d: ResolvedDose): string {
-  if (d.value === undefined) return d.measure === 'reps' ? 'Max' : `Max${UNIT[d.measure]}`;
+  if (d.value === undefined) return d.measure === 'reps' ? 'Max' : `Max${d.measure === 'seconds' ? ' Zeit' : UNIT[d.measure]}`;
   return `${d.value}${UNIT[d.measure]}`;
 }
 
@@ -1110,11 +1110,16 @@ export function shortTitle(f: Format): string {
 
 const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calories: 'cal', meters: 'm' };
 
+const MAX_TIME = 'Max Zeit';
+/** In Intervallen gibt der Timer die Haltezeit vor (B-107). */
+export const setsTime = (e: Entry, m: Module): boolean => e.measure === 'seconds' && m.format.kind === 'intervals';
+
 /** Dosis eines Eintrags im Editor: „21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“, „Max Wdh“ (Entwurf S-Editor). */
 export function entryDoseLabel(e: Entry, m: Module): string {
   const unit = MEASURE_UNIT[e.measure];
   const d = e.dose;
-  if (d.mode === 'max') return `Max ${unit}`;
+  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)} ${unit}`;
+  if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max ${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length ? ' je Runde' : ''}`;
   const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
   if (!seq) return `Schema ${unit}`;
@@ -1178,6 +1183,7 @@ export const ED = {
   schema: 'Schema für alle Übungen',
   schemaHint: 'z. B. 21-15-9; jede Übung liest es in ihrer Einheit',
   schemaNone: 'kein Schema',
+  schemaOff: 'Ohne',
   schemaInvalid: 'Zahlen mit Bindestrich, z. B. 21-15-9 (höchstens 50 Stufen).',
   ownTitle: 'Eigener Titel',
   ownTitleHint: 'leer = Name des Timers',
@@ -1188,7 +1194,6 @@ export const ED = {
   down: 'Nach unten',
   duplicate: 'Duplizieren',
   remove: 'Entfernen',
-  removeModule: 'Modul entfernen',
   done: 'Fertig',
   dose: 'Dosis',
   doseModes: { schema: 'Schema', factor: '× Faktor', fixed: 'Eigene', max: 'Max' },
@@ -1204,7 +1209,20 @@ export const ED = {
   extraGear: 'Equipment',
   extraKg: (kind: 'added' | 'assist') => (kind === 'added' ? 'Zusatzgewicht' : 'Hilfe'),
   kg: 'Gewicht',
+  kgUnit: 'Gewicht in kg',
   sides: 'Seiten',
+  /** „Seite je Runde“ mit ungerader Zahl (E-127). */
+  oddSides: (n: number) => (n === 1 ? 'Nur einmal dran: rechts fehlt.' : `${num(n)}-mal dran: links einmal öfter als rechts.`),
+  /** Zeit-Übung im Intervall (B-107): „20 s, so lange wie die Arbeit im Intervall“. */
+  setTime: (dose: string) => `${dose}, so lange wie die Arbeit im Intervall`,
+  /** Intervalle mit mehreren Übungen laufen reihum (E-184). */
+  takeTurns: (rounds: number, rows: number) => {
+    const each = Math.floor(rounds / rows);
+    const rest = rounds % rows;
+    if (!each) return `Reihum: nur die ersten ${num(rest)} von ${num(rows)} kommen dran.`;
+    if (!rest) return `Reihum: jede Übung ${num(each)}×.`;
+    return `Reihum: die ersten ${num(rest)} ${num(each + 1)}×, die anderen ${num(each)}×.`;
+  },
   rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
   takeRange: (r: string, kg?: string) => (kg ? `${r} nehmen · ${kg}` : `${r} nehmen`),
   keep: 'lassen',
@@ -1257,7 +1275,8 @@ export const ED = {
 export function boardDose(e: Entry, m: Module): string {
   const d = e.dose;
   const unit = e.measure === 'reps' ? '' : ` ${MEASURE_UNIT[e.measure]}`;
-  if (d.mode === 'max') return `Max${unit}`;
+  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)}${unit}`;
+  if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)}${unit}`;
   const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
   return seq ? `${seq}${unit}` : '–';

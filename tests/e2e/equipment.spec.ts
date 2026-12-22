@@ -50,7 +50,7 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
   const add = page.getByRole('dialog', { name: 'Gewichte hinzufügen' });
   // Einzeln: eintippen, hinzufügen, nächstes (E-155).
   for (const w of ['12', '16', '20', '24']) {
-    await add.getByRole('textbox').fill(w);
+    await add.getByRole('textbox', { name: 'Gewicht in kg' }).fill(w);
     await add.getByRole('button', { name: 'Hinzufügen' }).click();
     await expect(add.getByText(`Hinzugefügt: ${w} kg`)).toBeVisible();
   }
@@ -259,7 +259,7 @@ test('Beispiel-Workout im Briefing: Lasten runden auf den Ort (B-047)', async ({
   await selectGear(page, ['Kettlebell']);
   await page.getByRole('button', { name: /^Kettlebell/ }).click();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('16');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox', { name: 'Gewicht in kg' }).fill('16');
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await page.goto('./#/start/sample-kb-hinge-push');
@@ -279,7 +279,7 @@ test('Ort ohne Scheiben-Satz: eigene Scheiben gleich eintragbar (B-048)', async 
   await selectGear(page, ['Barbell']);
   await page.getByRole('button', { name: /^Barbell/ }).click();
   await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill('10');
+  await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox', { name: 'Gewicht in kg' }).fill('10');
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
   await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
@@ -297,11 +297,11 @@ test('Gewichte hinzufügen: scheitert das Speichern, steht der Fehler im Blatt, 
       throw new Error('kaputt');
     };
   });
-  await add.getByRole('textbox').fill('12');
+  await add.getByRole('textbox', { name: 'Gewicht in kg' }).fill('12');
   await add.getByRole('button', { name: 'Hinzufügen' }).click();
   await expect(add.getByRole('alert')).toContainText('kaputt');
   await expect(add.getByText('Hinzugefügt: 12 kg')).toHaveCount(0);
-  await expect(add.getByRole('textbox')).toHaveValue('12');
+  await expect(add.getByRole('textbox', { name: 'Gewicht in kg' })).toHaveValue('12');
 });
 
 test('Gewichte hinzufügen: während des Speicherns gesperrt, neue Eingabe bleibt stehen (B-054)', async ({ page }) => {
@@ -314,11 +314,11 @@ test('Gewichte hinzufügen: während des Speicherns gesperrt, neue Eingabe bleib
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => ({}) as IDBRequest;
   });
-  await add.getByRole('textbox').fill('12');
+  await add.getByRole('textbox', { name: 'Gewicht in kg' }).fill('12');
   await add.getByRole('button', { name: 'Hinzufügen' }).click();
   await expect(add.getByRole('button', { name: 'Hinzufügen' })).toBeDisabled();
-  await add.getByRole('textbox').fill('16');
-  await expect(add.getByRole('textbox')).toHaveValue('16');
+  await add.getByRole('textbox', { name: 'Gewicht in kg' }).fill('16');
+  await expect(add.getByRole('textbox', { name: 'Gewicht in kg' })).toHaveValue('16');
 });
 
 test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort gerundet und benannt (E-156)', async ({ page }, info) => {
@@ -398,7 +398,7 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   const sheet = page.getByRole('dialog', { name: /^Heavy/ });
   await sheet.getByRole('radio', { name: '+ Gewicht' }).click();
   await sheet.getByRole('button', { name: 'Zusatz mehr' }).click();
-  await expect(sheet.getByRole('group', { name: 'Zusatz' })).toContainText('12,5');
+  await expect(sheet.getByRole('textbox', { name: 'Zusatz' })).toHaveValue('12,5');
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('BW + 12,5 kg');
   await expect(page.getByRole('button', { name: /^Heavy/ })).toContainText('92,5 kg');
@@ -448,7 +448,7 @@ test('Editor: Runden vom Ziel aus, gekennzeichnet mit Begründung, ± wählt ein
   await page.getByRole('button', { name: /^Kettlebell/ }).click();
   for (const w of ['16', '24']) {
     await page.getByRole('button', { name: 'Gewicht', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox').fill(w);
+    await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('textbox', { name: 'Gewicht in kg' }).fill(w);
     await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Hinzufügen' }).click();
     await page.getByRole('dialog', { name: 'Gewichte hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   }

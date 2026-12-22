@@ -10,15 +10,19 @@ import {
   acceptsEntries,
   atPlace,
   canShareCap,
+  copyModule,
   entryFrom,
   gapsOf,
+  hasRoom,
   insertEntry,
   linkExercises,
+  MAX_MODULES,
   mapEntry,
   mapModule,
   move,
   moveEntry,
   newModule,
+  type Problem,
   problems,
   type Slot,
 } from '../../core/workout/edit';
@@ -189,9 +193,16 @@ async function takeOriginal() {
   }
 }
 
-function change(next: StoredWorkout) {
-  if (!doc) return;
-  past = [...past.slice(-49), doc];
+/** Zusammengehörige Eingaben (ein Wort tippen, + + +) sind ein Schritt für Rückgängig (B-114). */
+const SAME_STEP_MS = 1000;
+let lastStep: { key: string; at: number } | undefined;
+
+function change(next: StoredWorkout, key?: string) {
+  if (!doc || sameWorkout(doc, next)) return;
+  const at = Date.now();
+  const same = key !== undefined && lastStep?.key === key && at - lastStep.at < SAME_STEP_MS && past.length > 0;
+  lastStep = key === undefined ? undefined : { key, at };
+  if (!same) past = [...past.slice(-49), doc];
   future = [];
   doc = { ...next, updatedAt: Date.now() };
   persist(doc);
@@ -200,6 +211,7 @@ function change(next: StoredWorkout) {
 function undo() {
   const prev = past.at(-1);
   if (!prev || !doc) return;
+  lastStep = undefined;
   future = [doc, ...future];
   past = past.slice(0, -1);
   doc = prev;
@@ -209,14 +221,29 @@ function undo() {
 function redo() {
   const [next, ...rest] = future;
   if (!next || !doc) return;
+  lastStep = undefined;
   past = [...past, doc];
   future = rest;
   doc = next;
   persist(next);
 }
 
-const setModule = (m: Module) => doc && change(mapModule(doc, m.id, () => m));
-const setEntry = (moduleId: string, e: Entry) => doc && change(mapEntry(doc, moduleId, e.id, () => e));
+/** Gleich bis auf Zahlen und getippten Titel: zählt beim schnellen Ändern als derselbe Schritt, eine Auswahl nie. */
+const shape = (x: Module | Entry) => JSON.stringify(x, (k, v) => (typeof v === 'number' || k === 'title' ? 0 : v));
+
+function setModule(m: Module) {
+  const before = doc?.modules.find((x) => x.id === m.id);
+  if (!doc || !before) return;
+  const next = mapModule(doc, m.id, () => m);
+  change(next, shape(before) === shape(m) ? m.id : undefined);
+}
+
+function setEntry(moduleId: string, e: Entry) {
+  const before = doc?.modules.find((x) => x.id === moduleId)?.entries.find((x) => x.id === e.id);
+  if (!doc || !before) return;
+  const next = mapEntry(doc, moduleId, e.id, () => e);
+  change(next, shape(before) === shape(e) ? e.id : undefined);
+}
 
 function moveModule(i: number, by: -1 | 1) {
   if (doc) change({ ...doc, modules: move(doc.modules, i, by) });
@@ -228,8 +255,19 @@ function removeModule(mid: string) {
   change({ ...doc, modules: doc.modules.filter((m) => m.id !== mid) });
 }
 
+function duplicateModule(i: number) {
+  const m = doc?.modules[i];
+  if (!doc || !m) return;
+  const next = copyModule(doc, m.id, newId);
+  change(next);
+  const copy = next.modules[i + 1];
+  if (copy) open = { kind: 'module', id: copy.id };
+}
+
+const full = $derived(!!doc && doc.modules.length >= MAX_MODULES);
+
 function addModule() {
-  if (!doc) return;
+  if (!doc || full) return;
   const m = newModule(newId());
   change({ ...doc, modules: [...doc.modules, m] });
   open = { kind: 'module', id: m.id };
@@ -380,11 +418,12 @@ function entryOp(mid: string, eid: string, op: 'up' | 'down' | 'dup' | 'remove')
   if (op === 'remove') open = undefined;
 }
 
+/** Speichern geht immer; mit Lücken bleibt es ein Entwurf, damit niemand ihn plant oder startet (Doku 15, B-115). */
 async function save() {
   if (!doc) return;
   clearTimeout(timer);
   try {
-    doc = { ...doc, status: 'saved', updatedAt: Date.now() };
+    doc = { ...doc, status: missing.length ? 'draft' : 'saved', updatedAt: Date.now() };
     await store(doc);
     router.back(home);
   } catch (e) {
@@ -392,10 +431,19 @@ async function save() {
   }
 }
 
+/** Springt zu dem, was fehlt (Doku 15 „Vollständigkeits-Check“, B-116). */
+function fix(p: Problem) {
+  if (p.kind === 'noName') document.querySelector<HTMLElement>('textarea.name')?.focus();
+  else if (p.kind === 'noModules') addModule();
+  else if (p.kind === 'noEntries') open = { kind: 'pick', module: p.moduleId };
+  else open = { kind: 'module', id: p.moduleId };
+}
+
 async function start() {
   if (!doc) return;
   if (missing.length) {
     showProblems = true;
+    tick().then(() => document.querySelector('.missing')?.scrollIntoView({ block: 'center' }));
     return;
   }
   // Erst sichern, damit das Briefing den aktuellen Stand liest.
@@ -497,7 +545,7 @@ function moduleMeta(m: Module, i: number): string {
       maxlength="80"
       value={doc.name}
       {@attach grow(() => doc?.name)}
-      oninput={(e) => doc && change({ ...doc, name: e.currentTarget.value.replace(/\n/g, ' ') })}
+      oninput={(e) => doc && change({ ...doc, name: e.currentTarget.value.replace(/\n/g, ' ') }, 'name')}
       onkeydown={(e) => e.key === 'Enter' && e.preventDefault()}
     ></textarea>
     <p class="meta">
@@ -515,7 +563,7 @@ function moduleMeta(m: Module, i: number): string {
     {#if showProblems && missing.length}
       <div class="error missing" role="alert">
         <b>{ED.problemsTitle}</b>
-        <ul>{#each missing as p, i (i)}<li>{ED.problem[p.kind]}</li>{/each}</ul>
+        <ul>{#each missing as p, i (i)}<li><button class="fix" onclick={() => fix(p)}>{ED.problem[p.kind]}</button></li>{/each}</ul>
       </div>
     {/if}
 
@@ -563,10 +611,12 @@ function moduleMeta(m: Module, i: number): string {
             <p class="empty">{ED.empty}</p>
           {/each}
           {#if drop?.moduleId === m.id && drop.index === m.entries.length}<span class="dropline" aria-hidden="true"></span>{/if}
-          <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
-            <Icon name="plus" />
-            {ED.addEntry}
-          </button>
+          {#if hasRoom(m)}
+            <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
+              <Icon name="plus" />
+              {ED.addEntry}
+            </button>
+          {/if}
         {/if}
       </section>
     {/each}
@@ -582,7 +632,7 @@ function moduleMeta(m: Module, i: number): string {
           if (!doc) return;
           const { description: _, ...rest } = doc;
           const text = e.currentTarget.value;
-          change(text.trim() ? { ...rest, description: text } : rest);
+          change(text.trim() ? { ...rest, description: text } : rest, 'note');
         }}
       ></textarea>
     </label>
@@ -598,13 +648,13 @@ function moduleMeta(m: Module, i: number): string {
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
-      <button class="pill outline addmod" onclick={addModule}>
+      <button class="pill outline addmod" disabled={full} onclick={addModule}>
         <Icon name="plus" />
         {ED.addModule}
       </button>
     {:else}
       <div class="actionbar">
-        <button class="pill outline" onclick={addModule}>
+        <button class="pill outline" disabled={full} onclick={addModule}>
           <Icon name="plus" />
           {ED.addModule}
         </button>
@@ -648,7 +698,9 @@ function moduleMeta(m: Module, i: number): string {
     isFirst={moduleIndex === 0}
     isLast={moduleIndex === doc.modules.length - 1}
     onchange={setModule}
+    canCopy={!full}
     onmove={(by) => moveModule(moduleIndex, by)}
+    onduplicate={() => duplicateModule(moduleIndex)}
     onremove={() => openModule && removeModule(openModule.id)}
     onclose={() => (open = undefined)}
   />
@@ -1027,6 +1079,17 @@ function moduleMeta(m: Module, i: number): string {
     list-style: none;
     margin: 4px 0 0;
     padding: 0;
+  }
+  .fix {
+    min-height: 48px;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pill:disabled {
+    opacity: 0.35;
   }
   .note {
     margin: 0;

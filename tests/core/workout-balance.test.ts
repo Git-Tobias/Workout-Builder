@@ -74,14 +74,14 @@ describe('Bilanz: Dauer', () => {
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [rows] };
     expect(moduleSec(ft, new Map([['row', row]]))).toBeCloseTo(240 / 0.6);
   });
-  it('Restzeit-AMRAP füllt das Cap, Übergänge zählen', () => {
+  it('Restzeit-AMRAP füllt das Cap; der Übergang dorthin läuft in derselben Uhr (B-105)', () => {
     const ft: Module = {
       ...newModule('a', 'Hauptteil', 'forTime'),
       format: { kind: 'forTime', rounds: 1, capSec: 900 },
       transition: { kind: 'rest', sec: 60 },
       entries: [sw(60)],
     };
-    expect(workoutSec(wo(ft, newModule('b', 'Finisher', 'amrapUntilCap')), lib)).toBe(900 + 60);
+    expect(workoutSec(wo(ft, newModule('b', 'Finisher', 'amrapUntilCap')), lib)).toBe(900);
   });
 });
 

@@ -1,6 +1,6 @@
 # Tab Bibliothek
 
-Adressen `#/bibliothek` (Workouts) und `#/bibliothek/uebungen`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
+Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
 
 ## Tab-Seite
 
@@ -113,7 +113,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Muster** (E-173):
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)
 
-Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave), Rückgängig bis 50 Schritte.
+Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave), Rückgängig bis 50 Schritte; schnelles Tippen in einem Feld und mehrmals ± hintereinander sind ein Schritt, jede Auswahl ist ein eigener (E-184, B-114). „Fertig“ und Tippen ohne Änderung zählen nicht.
 
 Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ als Standard bzw. „Home Gym“; Antippen → Blatt „Ort für dieses Workout“: „Kein Ort“ und je Ort eine Zeile, gespeichert im Workout; ohne Orte nur „Kein Ort“ und ein Verweis auf Profil › Orte und Equipment) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Leiste** (≈ Dauer, bis 4 Muster mit Wdh; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen Übergänge („dann Pause 1:00“), Notiz „So läuft es gut“, **„Als Text“**, **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
 
@@ -121,15 +121,23 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 | Element | Wirkung |
 |---|---|
-| Speichern | Status „gespeichert“, zurück zur Liste |
+| Speichern | geht immer, zurück zur Liste. Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115) |
 | Zurück | zurück; der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
-| Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); sonst sichern und Briefing |
+| Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
+| Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
+| + Übung | öffnet die Übungsliste; ab 40 Übungen im Modul ausgeblendet |
 | Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout, Editor wird durch die Liste ersetzt (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
 | Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
 
-**Blatt Modul:** Rolle (Chips), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden, Cap, Dauer, Intervall, Arbeit/Pause, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, „Modul entfernen“, Fertig.
+**Zahlen eingeben** (E-184): Jede Zahl zwischen − und + lässt sich antippen und eintippen, mit Komma, wo Kommazahlen gehen. Übernommen wird beim Verlassen des Feldes, mit Enter und beim Schließen des Blattes. Keine Zahl: der alte Wert bleibt. Außerhalb der Grenzen gilt die Grenze. ± springt zum nächsten vollen Schritt (225 m wird 230 m). Nur eine Pace („2:00“) geht allein mit ±.
 
-**Blatt Eintrag:** **Einheit** (die im Steckbrief gewählten Einheiten und immer Zeit; neue Einträge starten mit der vorgewählten, ohne Tempo mit Zeit), **Ziel-Tempo** (E-160, nur bei Übungen mit einem Tempo, das nicht Wdh ist: „Ohne“ und je solchem Tempo ein Chip, genau eins; ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung dieses Tempo nicht mehr hat oder gelöscht ist; gewählt → Zähler in seiner Einheit, vorbelegt mit dem Wert aus dem Steckbrief; der Timer zeigt es, die Dauer-Schätzung rechnet damit), Dosis (Schema · × Faktor · Eigene · Max), Wert, beim Schema darunter die ausgerechneten Mengen, Arbeitsgewicht-Bereich (zuerst „Ohne“, bei Körpergewicht „BW“) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Körpergewichtsübungen mit passendem Zusatz, nie Ergometer, E-156, E-157, E-159, siehe unten), **Seiten** (E-169, nur bei Übungen mit „Einseitig“: nacheinander · abwechselnd · Seite je Runde; je Eintrag frei, vorbelegt mit dem Üblichen der Startübung, Lunge abwechselnd, Row nacheinander, sonst nacheinander; ist die Übung nicht mehr einseitig, bleibt ein gespeicherter Ablauf änderbar und mit „beidseitig“ entfernbar), ↑ ↓, Duplizieren, Entfernen, Fertig.
+**Blatt Modul:** Rolle (Chips; fehlt beim Timer Pause, der immer die Rolle „Pause“ hat), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden bis 200, Cap, Dauer, Intervall, Arbeit/Pause bis 3600 s, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“, „Ohne“; nicht bei Intervallen und Pause), eigener Titel, Übergang danach (direkt/Pause/Countdown + Sekunden; nicht beim letzten Modul), ↑ ↓, **Duplizieren** (Kopie direkt dahinter, ihr Blatt öffnet sich; für A, B, A, B), Entfernen, Fertig.
+- **Schema setzen** (B-108): gilt sofort für alle Übungen mit Wdh oder Kalorien und fester Menge; Meter und Zeit behalten ihre Menge je Runde (Run 200 m), lassen sich aber auf „Schema“ stellen. Wird ein vorhandenes Schema geändert, bleiben eigene Mengen eigene.
+- **Schema entfernen** über „Ohne“ oder leeres Feld (erst beim Verlassen): Jede Übung bekommt ihre mittlere Menge, For Time behält die Rundenzahl.
+- **Timer wechseln:** Zu Intervallen wird aus Schema und Zeit „Max“, zurück aus „Max“ wieder die Standardmenge. Zu Pause fallen Übungen und Schema weg.
+- **Intervalle mit mehreren Übungen** laufen reihum, je Runde eine. Darunter steht, wie oft jede drankommt („Reihum: jede Übung 4×.“).
+
+**Blatt Eintrag:** **Einheit** (die im Steckbrief gewählten Einheiten und immer Zeit; neue Einträge starten mit der vorgewählten, ohne Tempo mit Zeit), **Ziel-Tempo** (E-160, nur bei Übungen mit einem Tempo, das nicht Wdh ist: „Ohne“ und je solchem Tempo ein Chip, genau eins; ein gespeichertes Ziel bleibt wählbar, auch wenn die Übung dieses Tempo nicht mehr hat oder gelöscht ist; gewählt → Zähler in seiner Einheit, vorbelegt mit dem Wert aus dem Steckbrief; der Timer zeigt es, die Dauer-Schätzung rechnet damit), Dosis (Schema · × Faktor · Eigene · Max; in Intervallen starten neue Übungen mit Max, eine Zeit-Übung dauert dort so lange wie die Arbeit und zeigt nur „20 s, so lange wie die Arbeit im Intervall“, B-107), Wert, beim Schema darunter die ausgerechneten Mengen, Arbeitsgewicht-Bereich (zuerst „Ohne“, bei Körpergewicht „BW“) mit Gewicht ±, Hinweis bei Wdh ↔ Bereich-Widerspruch mit „Moderate nehmen · 40 kg“ (nie eine Sperre), **Zusatz** (nur Körpergewichtsübungen mit passendem Zusatz, nie Ergometer, E-156, E-157, E-159, siehe unten), **Seiten** (E-169, nur bei Übungen mit „Einseitig“: nacheinander · abwechselnd · Seite je Runde; je Eintrag frei, bei „Seite je Runde“ mit ungerader Zahl ein Hinweis „3-mal dran: links einmal öfter als rechts.“ (E-127); vorbelegt mit dem Üblichen der Startübung, Lunge abwechselnd, Row nacheinander, sonst nacheinander; ist die Übung nicht mehr einseitig, bleibt ein gespeicherter Ablauf änderbar und mit „beidseitig“ entfernbar), ↑ ↓, Duplizieren, Entfernen, Fertig.
 
 **Zusatz** (E-156, E-157): Körpergewichtsübungen bekommen Zusatzgewicht oder Hilfe direkt im Eintrag, aber nur, was im Steckbrief unter „Zusatz“ zur Übung passt. Zusatz-Arten (E-163): Dip Belt, Weight Vest, Backpack, Carry (getragene Last, z. B. Sandbag) geben Gewicht dazu, Band hilft. Zusatz ist immer optional: Die Übung braucht nur ihr eigenes Equipment. Ohne gewählten Zusatz zeigt das Blatt nichts davon.
 - **Arbeitsgewicht-Bereich** BW · Heavy · Moderate · Light · Volume wie bei Gewichten; „BW“ = Standard ohne Bereich und Zusatz: der Bereich nimmt die Gesamtlast aus dem Steckbrief, der Zusatz ist Gesamtlast − Körpergewicht × Körperanteil (über null: Zusatzgewicht, unter null: Hilfe, sonst nur BW; ohne passenden Zusatz dieser Wirkung nur BW, B-059), am Ort gerundet; „BW“ im Steckbrief = nur BW. Neue Einträge bekommen den Bereich aus den Wdh automatisch, sobald die Übung eine BW-Gesamtlast hat; zählt der Eintrag Meter oder Zeit, startet er mit BW (E-174); der Hinweis bei Wdh ↔ Bereich-Widerspruch gilt auch hier.
@@ -149,11 +157,16 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 - „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts. Der Text nennt beim Zusatz nur die Art („Dip Belt“), nicht das einzelne Equipment des Ortes, damit er an jedem Ort gilt; beim Übernehmen gilt deshalb das erste Equipment dieser Art.
 
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
+- **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
+- **Übliche Schreibweisen** (B-112): „EMOM 12 min“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „For Time 2 Runden“, „Tabata 6 Runden“.
+- **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
 
 ## Regeln
 
+- **Schätzung der Dauer und Wdh** (E-184): Jede Runde zählt mit ihrer eigenen Menge (Leiter „1 bis 10“, B-103); Zeit-Übungen und Intervalle haben keinen geschätzten Pausenanteil; im Intervall zählt eine einseitige Übung einfach (B-104). Beim „AMRAP in der Restzeit“ läuft der Übergang davor in der gemeinsamen Uhr (B-105).
+- „Seite je Runde“ wechselt in Intervallen jedes Mal, wenn die Übung drankommt, nicht nach der Rundennummer (B-106).
 - Kein Speicherfehler nur in der Konsole (P-19): Fehler beim Sichern stehen im Editor; schlägt das Sichern beim Verlassen fehl, steht die Meldung oben auf der nächsten Seite.
 - Zahlen und Daten nur über `num`, `kg`, `shortDate` (P-14), auch Zähler wie „Workouts · 42“ und das 1RM-Datum („17. Dez“).
 - Alle Texte in `de.ts` (P-23), auch „Cap“ und „Runde/Runden“ im Modulkopf.

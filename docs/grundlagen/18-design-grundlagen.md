@@ -183,7 +183,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
-| Zähler − / + | jede Zahl mit festen Schritten | `ui/Stepper`, `ui/StepButton` |
+| Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist ein Feld zum Eintippen (E-184) | `ui/Stepper`, `ui/StepButton`, `ui/NumberField` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite | `ui/LinkRow` |
 | Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |

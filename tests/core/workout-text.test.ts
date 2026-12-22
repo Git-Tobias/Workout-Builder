@@ -3,7 +3,7 @@ import { findExercise, similarExercises } from '../../src/core/library/match';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
-import { linkExercises } from '../../src/core/workout/edit';
+import { linkExercises, newModule } from '../../src/core/workout/edit';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 
@@ -159,7 +159,11 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     expect(typed.map((e) => e.load?.total)).toEqual([undefined, undefined, undefined]);
     // Der erste Eintrag kam aus „Heavy“ (100 kg): Bereich und Gesamtlast überstehen den Text, auch bei neuem Körpergewicht.
     const before = typed.map((e, i) => (i === 0 ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e));
-    const again = parseWorkoutText(text, { ...opts, bodyweight: 75, before }).modules[0]?.entries.map((e) => e.load);
+    const again = parseWorkoutText(text, {
+      ...opts,
+      bodyweight: 75,
+      before: [{ ...newModule('m'), entries: before }],
+    }).modules[0]?.entries.map((e) => e.load);
     expect(again?.[0]).toMatchObject({ range: 'Heavy', kg: 20, total: 100 });
     expect(again?.slice(1).map((l) => l?.total)).toEqual([undefined, undefined]);
   });
@@ -171,7 +175,9 @@ describe('Zusatz im Text (E-156, B-058)', () => {
         i === heavy ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e,
       );
     const totals = (old: Entry[], ...kg: number[]) =>
-      parseWorkoutText(wod(...kg), { ...opts, before: old }).modules[0]?.entries.map((e) => e.load?.total);
+      parseWorkoutText(wod(...kg), { ...opts, before: [{ ...newModule('m'), entries: old }] }).modules[0]?.entries.map(
+        (e) => e.load?.total,
+      );
     // Zwei gleiche Lasten: jede bleibt, was sie war.
     expect(totals(entriesOf(0, 20, 20), 20, 20)).toEqual([100, undefined]);
     expect(totals(entriesOf(1, 20, 20), 20, 20)).toEqual([undefined, 100]);

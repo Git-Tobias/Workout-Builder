@@ -1,6 +1,6 @@
 <script lang="ts">
 import { targetUnit } from '../core/rules/pace';
-import { isTimeDriven, resolveDose } from '../core/timer/dose';
+import { isTimeDriven, resolveDose, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
@@ -110,8 +110,9 @@ const meta = $derived.by(() => {
   return module.title.includes(label) ? '' : label;
 });
 
-// Im AMRAP zählen die getippten Runden (Schema-Stufe, „Seite je Runde“), sonst die Runde des Abschnitts.
-const doseRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : showRound);
+// Im AMRAP zählen die getippten Runden (Schema-Stufe, „Seite je Runde“), in Intervallen die Einsätze der Übung (B-106),
+// sonst die Runde des Abschnitts.
+const doseRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : module ? turnOf(module, showRound) : showRound);
 
 /** Ziel-Tempo nur, wenn es im Editor gewählt ist (E-160), zum Vergleich mit dem Display am Gerät. */
 function paceLabel(entry: Entry): string | undefined {

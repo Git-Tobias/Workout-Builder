@@ -5,13 +5,17 @@ import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipme
 import { type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
-import { resolveDose } from '../timer/dose';
+import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
 import { loadFromTotal } from './body';
-import type { StoredWorkout } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
 
-/** Rollen eines Moduls (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
-export const ROLES = ['Warm-up', 'Buy-in', 'Hauptteil', 'Finisher', 'Buy-out', 'Cool-down', 'Pause'] as const;
+export { MAX_ENTRIES, MAX_MODULES };
+
+/** Rollen eines Moduls zur Wahl (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
+export const ROLES = ['Warm-up', 'Buy-in', 'Hauptteil', 'Finisher', 'Buy-out', 'Cool-down'] as const;
+/** Rolle, die genau der Timer „Pause“ hat (B-109). */
+const REST_ROLE = 'Pause';
 
 export const FORMAT_KINDS = ['forTime', 'amrap', 'everyX', 'intervals', 'rest', 'amrapUntilCap'] as const;
 export type FormatKind = (typeof FORMAT_KINDS)[number];
@@ -37,18 +41,62 @@ export function defaultFormat(kind: FormatKind): Format {
 const DIRECT: Transition = { kind: 'direct' };
 
 export function newModule(id: string, role: string = 'Hauptteil', kind: FormatKind = 'amrap'): Module {
-  return { id, role: kind === 'rest' ? 'Pause' : role, title: '', format: defaultFormat(kind), entries: [], transition: DIRECT };
+  return { id, role: kind === 'rest' ? REST_ROLE : role, title: '', format: defaultFormat(kind), entries: [], transition: DIRECT };
 }
 
 export function newWorkout(id: string, moduleId: string, now: number): StoredWorkout {
   return { id, name: '', modules: [newModule(moduleId)], status: 'draft', updatedAt: now, v: 1 };
 }
 
-/** Format wechseln: Schema und Übungen bleiben, nur was das neue Format nicht kennt, fällt weg. */
+/** Schema gibt es bei For Time, AMRAP und EMOM; Intervalle geben die Zeit vor (Doku 15). */
+export const allowsSchema = (kind: FormatKind): boolean => kind !== 'rest' && kind !== 'intervals';
+
+/**
+ * Format wechseln: Schema und Übungen bleiben, nur was das neue Format nicht kennt, fällt weg. In Intervallen wird aus
+ * dem Schema Max, zurück aus Max wieder eine Menge (B-108).
+ */
 export function withFormat(m: Module, kind: FormatKind): Module {
+  if (kind === 'rest') {
+    const { schema: _, ...rest } = m;
+    return { ...rest, role: REST_ROLE, format: defaultFormat(kind), entries: [] };
+  }
+  const role = m.format.kind === 'rest' && m.role === REST_ROLE ? 'Hauptteil' : m.role;
+  const base: Module = { ...(allowsSchema(kind) ? m : withoutSchema(m)), role, format: defaultFormat(kind) };
+  const entries = m.entries.map((e, i): Entry => {
+    if (kind === 'intervals') return e.dose.mode === 'schema' || e.measure === 'seconds' ? { ...e, dose: { mode: 'max' } } : e;
+    if (m.format.kind === 'intervals' && e.dose.mode === 'max') return { ...e, dose: defaultDose(e.measure, base) };
+    return base.entries[i] ?? e;
+  });
+  return { ...base, entries };
+}
+
+/** Wdh und Kalorien folgen einem Schema; Strecke und Zeit haben eine eigene Menge (200 m je Runde, B-108). */
+const followsSchema = (measure: Measure): boolean => measure === 'reps' || measure === 'calories';
+
+/** Dosis, mit der ein Eintrag in diesem Modul startet (Doku 15 „Vorbelegung“). */
+export function defaultDose(measure: Measure, m: Module): DoseSpec {
+  if (m.format.kind === 'intervals') return { mode: 'max' };
+  return m.schema?.length && followsSchema(measure) ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
+}
+
+function withoutSchema(m: Module): Module {
   const { schema, ...rest } = m;
-  const keepSchema = schema && kind !== 'rest';
-  return { ...rest, format: defaultFormat(kind), ...(keepSchema ? { schema } : {}), ...(kind === 'rest' ? { entries: [] } : {}) };
+  // Die Rundenzahl kam aus dem Schema und bleibt.
+  const format = m.format.kind === 'forTime' && schema?.length ? { ...m.format, rounds: schema.length } : m.format;
+  return { ...rest, format, entries: m.entries.map((e) => fitDose(e, m, rest)) };
+}
+
+/**
+ * Schema des Moduls setzen oder entfernen (B-108): Ein neues gilt sofort für alle Übungen mit Wdh oder Kalorien und fester
+ * Menge; beim Ändern bleiben eigene Mengen stehen. Ohne Schema bekommt jede Übung ihre mittlere Menge.
+ */
+export function withSchema(m: Module, schema: readonly number[] | undefined): Module {
+  if (!schema?.length) return m.schema ? withoutSchema(m) : m;
+  if (m.schema?.length) return { ...m, schema };
+  const entries = m.entries.map(
+    (e): Entry => (e.dose.mode === 'fixed' && followsSchema(e.measure) ? { ...e, dose: { mode: 'schema', factor: 1 } } : e),
+  );
+  return { ...m, schema, entries };
 }
 
 /** „AMRAP in der Restzeit“ geht nur direkt nach einem For Time mit Cap (gemeinsame Uhr, E-102). */
@@ -242,13 +290,12 @@ export function entryFrom(
   bw?: number,
 ): Entry {
   const measure = standardMeasureOf(ex);
-  const dose: DoseSpec = m.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
   const base: Entry = {
     id,
     exerciseId: ex.id,
     name: ex.name,
     measure,
-    dose,
+    dose: defaultDose(measure, m),
     ...(isUnilateral(ex) ? { sides: ex.sides ?? 'sequential' } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
@@ -288,18 +335,22 @@ export interface Slot {
 /** Pausen nehmen keine Übungen an (Doku 15 „Klare Drop-Ziele“). */
 export const acceptsEntries = (m: Module): boolean => m.format.kind !== 'rest';
 
-/** Folgt der Eintrag einem Schema, das es im Ziel nicht gibt, wird daraus die Ø-Menge als feste Dosis. */
-function fitDose(e: Entry, from: Module, to: Module): Entry {
+/** Folgt der Eintrag einem Schema, das es im Ziel nicht gibt, wird daraus die Ø-Menge als feste Dosis, im Intervall Max. */
+export function fitDose(e: Entry, from: Module, to: Module): Entry {
   if (e.dose.mode !== 'schema' || to.schema?.length) return e;
+  if (to.format.kind === 'intervals') return { ...e, dose: { mode: 'max' } };
   const values = (from.schema ?? []).map((_, r) => resolveDose(e, from, r + 1).value ?? 0);
   const value = values.length ? Math.max(1, Math.round(values.reduce((a, b) => a + b, 0) / values.length)) : DEFAULT_VALUE[e.measure];
   return { ...e, dose: { mode: 'fixed', value } };
 }
 
+/** Passt noch eine Übung hinein? Mehr ließe sich nicht speichern (B-110). */
+export const hasRoom = (m: Module): boolean => acceptsEntries(m) && m.entries.length < MAX_ENTRIES;
+
 /** Eintrag an eine Stelle setzen (Einfügen aus der Bibliothek, Ziehen am PC). */
 export function insertEntry(w: StoredWorkout, e: Entry, to: Slot): StoredWorkout {
   return mapModule(w, to.moduleId, (m) => {
-    if (!acceptsEntries(m)) return m;
+    if (!hasRoom(m)) return m;
     const i = Math.max(0, Math.min(to.index, m.entries.length));
     return { ...m, entries: [...m.entries.slice(0, i), e, ...m.entries.slice(i)] };
   });
@@ -313,9 +364,32 @@ export function moveEntry(w: StoredWorkout, moduleId: string, entryId: string, t
   const e = from?.entries[index];
   if (!from || !target || !e || !acceptsEntries(target)) return w;
   const same = from.id === target.id;
+  if (!same && !hasRoom(target)) return w;
   if (same && (to.index === index || to.index === index + 1)) return w;
   const without = mapModule(w, from.id, (m) => ({ ...m, entries: m.entries.filter((x) => x.id !== entryId) }));
   return insertEntry(without, fitDose(e, from, target), { ...to, index: same && to.index > index ? to.index - 1 : to.index });
+}
+
+/** Modul mit neuen Kennungen direkt dahinter einfügen, für abwechselnd wiederholte Teile (Doku 15, eine Ebene). */
+export function copyModule(w: StoredWorkout, moduleId: string, newId: () => string): StoredWorkout {
+  const i = w.modules.findIndex((m) => m.id === moduleId);
+  const m = w.modules[i];
+  if (!m || w.modules.length >= MAX_MODULES) return w;
+  const copy: Module = { ...m, id: newId(), entries: m.entries.map((e) => ({ ...e, id: newId() })) };
+  return { ...w, modules: [...w.modules.slice(0, i + 1), copy, ...w.modules.slice(i + 1)] };
+}
+
+/**
+ * Wie oft eine Übung mit „Seite je Runde“ drankommt; bei ungerader Zahl ist links einmal öfter dran (E-127).
+ * Fehlt ohne feste Rundenzahl (AMRAP) und bei anderen Seitenabläufen.
+ */
+export function sideTurns(e: Entry, m: Module): number | undefined {
+  const rounds = roundCount(m);
+  if (e.sides !== 'perRound' || rounds === undefined) return undefined;
+  if (m.format.kind !== 'intervals') return rounds;
+  const rows = splitEntries(m);
+  const at = rows.findIndex((x) => x.id === e.id);
+  return rounds <= at ? 0 : turnOf({ ...m, entries: rows }, rounds - at);
 }
 
 // —— Prüfen (Vollständigkeits-Check, Doku 15) ——
@@ -325,7 +399,7 @@ export type Problem =
   | { readonly kind: 'noModules' }
   | { readonly kind: 'noEntries'; readonly moduleId: string }
   | { readonly kind: 'noCap'; readonly moduleId: string }
-  | { readonly kind: 'schemaWithoutSchema'; readonly moduleId: string; readonly entryId: string };
+  | { readonly kind: 'schemaWithoutSchema'; readonly moduleId: string };
 
 /** Was zum Starten fehlt. Speichern geht immer, auch mit Lücken (Entwurf). */
 export function problems(w: Workout): Problem[] {
@@ -336,8 +410,7 @@ export function problems(w: Workout): Problem[] {
     // For Time wird per Tippen beendet und braucht deshalb Übungen; Zeit-Formate laufen auch als reiner Timer (E-124).
     if (m.format.kind === 'forTime' && !m.entries.length) out.push({ kind: 'noEntries', moduleId: m.id });
     if (m.format.kind === 'amrapUntilCap' && !canShareCap(w, i)) out.push({ kind: 'noCap', moduleId: m.id });
-    for (const e of m.entries)
-      if (e.dose.mode === 'schema' && !m.schema?.length) out.push({ kind: 'schemaWithoutSchema', moduleId: m.id, entryId: e.id });
+    if (!m.schema?.length && m.entries.some((e) => e.dose.mode === 'schema')) out.push({ kind: 'schemaWithoutSchema', moduleId: m.id });
   });
   return out;
 }
