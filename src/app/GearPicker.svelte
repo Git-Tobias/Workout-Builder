@@ -1,31 +1,37 @@
-<script lang="ts">
-import type { Icon } from '../core/equipment/location';
-import GearIcon from './ui/GearIcon.svelte';
+<script lang="ts" module>
+import type { Glyph } from './ui/GearIcon.svelte';
 
-// Mehrfachauswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154). Zeilen 56 px, Haken nicht nur über Farbe.
+// Auswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154), mit `single` genau eins (E-173). Zeilen 56 px, Haken nicht nur über Farbe.
 export interface PickItem {
   readonly id: string;
-  readonly icon: Icon;
+  readonly icon: Glyph;
   readonly name: string;
   /** Klein darunter, z. B. der deutsche Begriff. */
   readonly sub?: string | undefined;
 }
+</script>
+
+<script lang="ts">
+import GearIcon from './ui/GearIcon.svelte';
+
 interface Props {
   items: readonly PickItem[];
   selected: ReadonlySet<string>;
+  /** Genau eins wählbar: Punkt statt Haken; die `radiogroup` setzt der Aufrufer. */
+  single?: boolean;
   ontoggle: (id: string) => void;
 }
-let { items, selected, ontoggle }: Props = $props();
+let { items, selected, single = false, ontoggle }: Props = $props();
 </script>
 
 <div class="list">
   {#each items as d (d.id)}
     {@const on = selected.has(d.id)}
-    <button class="row" role="checkbox" aria-checked={on} aria-label={d.name} onclick={() => ontoggle(d.id)}>
+    <button class="row" role={single ? 'radio' : 'checkbox'} aria-checked={on} aria-label={d.name} onclick={() => ontoggle(d.id)}>
       <span class="sym"><GearIcon icon={d.icon} /></span>
       <span class="txt"><span class="name">{d.name}</span>{#if d.sub}<span class="sub">{d.sub}</span>{/if}</span>
-      <span class="box" class:on aria-hidden="true">
-        {#if on}<svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
+      <span class="box" class:on class:single aria-hidden="true">
+        {#if on && !single}<svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
       </span>
     </button>
   {/each}
@@ -91,5 +97,14 @@ let { items, selected, ontoggle }: Props = $props();
     background: var(--acc);
     border-color: var(--acc);
     color: var(--on-acc);
+  }
+  /* Auswahlpunkt wie in RadioList. */
+  .box.single {
+    width: 24px;
+    height: 24px;
+  }
+  .box.single.on {
+    border-width: 7px;
+    background: none;
   }
 </style>

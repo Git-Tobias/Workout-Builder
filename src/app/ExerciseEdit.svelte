@@ -1,6 +1,6 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
-import { ownKindsIn } from '../core/equipment/catalog';
+import { iconOf } from '../core/equipment/catalog';
 import {
   blankExercise,
   editProblems,
@@ -11,16 +11,18 @@ import {
   withFocus,
   withStandard,
 } from '../core/library/edit';
-import { BODY_FOCUS, type Exercise, isOwnKind, type Kind, kindsOfMeasure, measureOfKind, TEMPO_MEASURES } from '../core/library/exercise';
+import { BODY_FOCUS, type Exercise, isEndurance, type Kind, kindsOfMeasure, measureOfKind, TEMPO_MEASURES } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf } from '../core/library/tags';
 import type { TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EQ, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
-import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router } from './router.svelte';
+import GearIcon from './ui/GearIcon.svelte';
+import PickField from './ui/PickField.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
@@ -57,31 +59,25 @@ function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
-// Equipment aus Standard-Equipment und eigenem Equipment aller Orte (E-165); ein gespeichertes eigenes bleibt wählbar.
-// Eigene Namen wie Standard-Equipment stehen nur als Standard da (E-166).
-const ownOnly = $derived([
-  ...new Set([
-    ...withoutStandardNames(ownKindsIn(equipment.data.locations)),
-    ...[draft?.equipment, draft?.second].filter((k) => k !== undefined).filter(isOwnKind),
-  ]),
-]);
-const kindGroups = $derived([
-  ...EQUIPMENT_GROUPS.map((g) => ({ label: EQ.fitsGroup[g.id], items: g.items as readonly Kind[] })),
-  ...(ownOnly.length ? [{ label: EQ.fitsGroup.own, items: ownOnly }] : []),
-]);
+/** Offenes Blatt „Equipment“ bzw. „Weiteres Equipment“ (E-173). */
+let picking = $state<'equipment' | 'second' | undefined>();
+const NONE = {
+  equipment: { icon: 'body', name: EX.noEquipment },
+  second: { icon: 'none', name: EX.noSecond },
+} as const;
 
-function setEquipment(v: string) {
+function setEquipment(v: Kind | undefined) {
   if (!draft) return;
   const { equipment: _, second: __, ownWeights: ___, ...rest } = draft;
   // Ohne Gerät kein weiteres Equipment; das weitere ist nie das Gerät selbst.
   const keep = v && draft.second && draft.second !== v ? { second: draft.second } : {};
-  draft = v ? { ...rest, equipment: v as Kind, ...keep } : { ...rest, equipmentCount: 1 };
+  draft = v ? { ...rest, equipment: v, ...keep } : { ...rest, equipmentCount: 1 };
 }
 
-function setSecond(v: string) {
+function setSecond(v: Kind | undefined) {
   if (!draft) return;
   const { second: _, ...rest } = draft;
-  draft = v ? { ...rest, second: v as Kind } : rest;
+  draft = v ? { ...rest, second: v } : rest;
 }
 
 function done(savedId: string) {
@@ -121,6 +117,12 @@ function cancel() {
   router.back(isNew ? { tab: 'bibliothek', view: 'uebungen' } : { tab: 'bibliothek', view: 'uebung', id });
 }
 </script>
+
+{#snippet gear(label: string, kind: Kind | undefined, open: 'equipment' | 'second')}
+  <PickField {label} hideLabel={open === 'equipment'} value={kind ? kindLabel(kind) : NONE[open].name} onclick={() => (picking = open)}>
+    {#snippet lead()}<GearIcon icon={kind ? iconOf(equipment.data.locations, kind) : NONE[open].icon} />{/snippet}
+  </PickField>
+{/snippet}
 
 <main class="page edit">
   <header class="bar">
@@ -186,31 +188,17 @@ function cancel() {
     </section>
 
     <section class="card">
-      <label class="row">
-        <span>{EX.equipment}</span>
-        <select value={draft.equipment ?? ''} onchange={(e) => setEquipment(e.currentTarget.value)}>
-          <option value="">{EX.noEquipment}</option>
-          {#each kindGroups as g (g.label)}
-            <optgroup label={g.label}>{#each g.items as q (q)}<option value={q}>{kindLabel(q)}</option>{/each}</optgroup>
-          {/each}
-        </select>
-      </label>
+      <h2>{EX.equipment}</h2>
+      {@render gear(EX.equipment, draft.equipment, 'equipment')}
       {#if draft.equipment}
-        {@const main = draft.equipment}
-        <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
-        <label class="row">
-          <span>{EX.second}</span>
-          <select value={draft.second ?? ''} onchange={(e) => setSecond(e.currentTarget.value)}>
-            <option value="">{EX.noSecond}</option>
-            {#each kindGroups as g (g.label)}
-              <optgroup label={g.label}>
-                {#each g.items.filter((q) => q !== main) as q (q)}<option value={q}>{kindLabel(q)}</option>{/each}
-              </optgroup>
-            {/each}
-          </select>
-        </label>
+        {#if !isEndurance(draft)}
+          <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
+        {/if}
+        {@render gear(EX.second, draft.second, 'second')}
       {/if}
-      <Switch label={EX.sides} hint={EX.sidesHint} checked={draft.unilateral} onchange={(v) => update({ unilateral: v })} />
+      {#if !isEndurance(draft)}
+        <Switch label={EX.sides} hint={EX.sidesHint} checked={draft.unilateral} onchange={(v) => update({ unilateral: v })} />
+      {/if}
     </section>
 
     <section class="card">
@@ -256,6 +244,19 @@ function cancel() {
     <button class="pill solid" onclick={save}>{isNew ? EX.add : EX.save}</button>
   {/if}
 </main>
+
+{#if draft && picking}
+  {@const main = picking === 'equipment'}
+  <EquipmentSheet
+    title={main ? EX.equipment : EX.second}
+    none={NONE[picking]}
+    value={main ? draft.equipment : draft.second}
+    saved={[draft.equipment, draft.second]}
+    except={main ? undefined : draft.equipment}
+    onchoose={main ? setEquipment : setSecond}
+    onclose={() => (picking = undefined)}
+  />
+{/if}
 
 <style>
   .edit {
@@ -308,8 +309,7 @@ function cancel() {
     color: var(--ink2);
   }
   input,
-  textarea,
-  select {
+  textarea {
     font: inherit;
     font-size: 16px;
     color: var(--ink);
@@ -323,21 +323,9 @@ function cancel() {
     resize: vertical;
   }
   input:focus,
-  textarea:focus,
-  select:focus {
+  textarea:focus {
     outline: 0;
     border-color: var(--acc-ink);
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 48px;
-    font-size: 16px;
-  }
-  .row select {
-    max-width: 60%;
   }
   h2 {
     margin: 0;

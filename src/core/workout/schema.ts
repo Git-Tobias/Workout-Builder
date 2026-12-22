@@ -1,7 +1,7 @@
 // Gespeicherte Workouts (Editor M2.4, Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
 import * as z from 'zod/mini';
+import { MAX_TEMPO } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
-import { MAX_TEMPO } from '../rules/tempo';
 import { EXTRA_TYPES, TEMPO_KINDS, type Workout } from '../timer/model';
 
 /** Längste Gerätebeschriftung eines Eintrags (B-057). */

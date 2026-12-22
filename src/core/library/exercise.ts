@@ -2,7 +2,6 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
-import { MAX_TEMPO } from '../rules/tempo';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
 
 /** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
@@ -132,6 +131,8 @@ const pattern = z.enum(PATTERNS);
 const kg = z.number().check(z.gt(0), z.lte(500));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
+/** Größtes speicherbares Tempo je 10 s. */
+export const MAX_TEMPO = 200;
 const tempoValue = z.number().check(z.gt(0), z.lte(MAX_TEMPO));
 
 /** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
@@ -195,6 +196,16 @@ const WEIGHTED: ReadonlySet<Equipment> = new Set([
 ]);
 /** Ergometer: weder Gewicht noch Zusatz, nur Tempo (E-159). */
 const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg', 'bikeErg']);
+const ENDURANCE: ReadonlySet<string> = new Set([...ERGOMETERS, 'run']);
+
+/**
+ * Ausdauer: Ergometer und Laufen (E-173). Man nimmt genau eins und arbeitet mit beiden Seiten, darum gibt es weder
+ * „Einseitig“ noch „Anzahl gleichzeitig“. Eigenes Equipment namens „Rower“ ist der Rower (E-166, B-087).
+ */
+export const isEndurance = (e: Pick<Exercise, 'equipment'>): boolean => !!e.equipment && ENDURANCE.has(kindKey(e.equipment));
+
+/** Bietet der Editor die Wahl des Seitenablaufs an (E-169)? Bei Ausdauer nie, auch wenn es gespeichert ist (E-173). */
+export const isUnilateral = (e: Pick<Exercise, 'equipment' | 'unilateral'>): boolean => e.unilateral && !isEndurance(e);
 
 /** Was die Last einer Übung ausmacht; folgt allein aus dem Gerät (E-159). */
 export type LoadKind = 'weights' | 'body' | 'none';
@@ -231,6 +242,15 @@ export function targetKindsOf(e: Pick<Exercise, 'tempi'> | undefined, current?: 
 
 /** Das gewählte Tempo einer Einheit, z. B. „split500“ für Meter beim Rudern. */
 export const kindOf = (e: Pick<Exercise, 'tempi'>, m: Measure): TempoKind | undefined => e.tempi.find((k) => measureOfKind(k) === m);
+
+/**
+ * Bereiche Heavy bis Volume (E-071, E-157): mit Gewichten oder mit Zusatz bei Körpergewicht. Ausdauer zählt keine Wdh je
+ * Satz, dort gibt es nur Tempo und Zusatz (E-173).
+ */
+export const hasRanges = (e: LoadOf & Pick<Exercise, 'extras'>): boolean => hasWeights(e) || (extrasOf(e).length > 0 && !isEndurance(e));
+
+/** Folgt der Zusatz dem Körpergewicht (Gesamtlast, E-158)? Bei Ausdauer nicht: Die Weste wiegt immer gleich viel (E-173). */
+export const followsBody = (e: LoadOf): boolean => !hasWeights(e) && !isEndurance(e);
 
 /** Alle Muster einer Übung, Hauptmuster zuerst. */
 export function patternsOf(e: Exercise): Pattern[] {

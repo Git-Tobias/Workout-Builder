@@ -2,7 +2,7 @@
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
+import { type Exercise, followsBody, hasRanges, hasWeights, isEndurance, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -80,7 +80,7 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
-export const usesLoad = (ex: Exercise): boolean => hasWeights(ex) || (extrasOf(ex).length > 0 && Object.keys(ex.bwTotals ?? {}).length > 0);
+export const usesLoad = (ex: Exercise): boolean => hasRanges(ex) && (hasWeights(ex) || Object.keys(ex.bwTotals ?? {}).length > 0);
 
 /**
  * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
@@ -148,6 +148,13 @@ export type EquipLabel = (ex: Exercise, loc: Location | undefined, load?: Load) 
 /** Zusatz bei Körpergewichtsübungen (E-156): „added“ oder „assist“, sonst undefined. */
 export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || load?.kind === 'assist' ? load.kind : undefined);
 
+/** Last ohne früher gespeicherten Bereich, wenn die Übung keine Bereiche hat (Ausdauer, E-173, B-088). */
+function withoutRange(ex: Exercise, load: Load | undefined): Load | undefined {
+  if (!load?.range || !isEndurance(ex)) return load;
+  const { range: _, ...rest } = load;
+  return Object.keys(rest).length ? rest : undefined;
+}
+
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
@@ -167,25 +174,26 @@ export function atPlace<W extends Workout>(
       const ex = lib.get(e.exerciseId ?? '');
       if (!ex) return e;
       const { equipment: _, load: __, ...rest } = e;
-      const total = e.load?.total;
-      if (!hasWeights(ex) && total !== undefined && bw !== undefined) {
-        const range = e.load?.range;
-        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load) };
+      const stored = withoutRange(ex, e.load);
+      const total = stored?.total;
+      if (followsBody(ex) && total !== undefined && bw !== undefined) {
+        const range = stored?.range;
+        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, stored) };
         const name = label(ex, loc, load);
         return { ...rest, ...(name ? { equipment: name } : {}), load };
       }
       // Immer vom Ziel aus runden (E-162); ohne Ort gilt wieder das Ziel.
-      const kg = targetKg(e.load);
-      const extra = extraOf(e.load);
+      const kg = targetKg(stored);
+      const extra = extraOf(stored);
       const r =
         loc && kg !== undefined
           ? extra
-            ? roundExtra(loc, extra, e.load, kg, ex.extras ?? [])
-            : roundAt(loc, ex, e.load?.count ?? ex.equipmentCount, kg)
+            ? roundExtra(loc, extra, stored, kg, ex.extras ?? [])
+            : roundAt(loc, ex, stored?.count ?? ex.equipmentCount, kg)
           : undefined;
       // Zusatz ist optional: fehlt er am Ort, gilt nur BW und das Ziel bleibt (E-163).
       const load =
-        e.load && kg !== undefined ? (loc && extra && r === undefined ? bodyOnly(e.load, kg) : withTarget(e.load, kg, r)) : e.load;
+        stored && kg !== undefined ? (loc && extra && r === undefined ? bodyOnly(stored, kg) : withTarget(stored, kg, r)) : stored;
       const name = label(ex, loc, load);
       return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
     }),
@@ -240,7 +248,7 @@ export function entryFrom(
     name: ex.name,
     measure,
     dose,
-    ...(ex.unilateral ? { sides: ex.sides ?? 'sequential' } : {}),
+    ...(isUnilateral(ex) ? { sides: ex.sides ?? 'sequential' } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
   const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc, bw) : undefined;

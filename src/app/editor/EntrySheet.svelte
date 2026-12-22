@@ -2,7 +2,16 @@
 import { type ExtraType, extraGear, extraGearsAt, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
-import { type Exercise, extrasOf, hasWeights, measureOfKind, measuresOf, targetKindsOf } from '../../core/library/exercise';
+import {
+  type Exercise,
+  extrasOf,
+  hasRanges,
+  hasWeights,
+  isUnilateral,
+  measureOfKind,
+  measuresOf,
+  targetKindsOf,
+} from '../../core/library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
@@ -99,7 +108,7 @@ const targets = $derived(targetKindsOf(ex, e.target?.kind));
 function setTarget(k: TempoKind | 'none') {
   const { target: _, ...rest } = e;
   if (k === 'none' || !ex) return onchange(rest);
-  const range = e.load?.range?.toLowerCase() as Range | undefined;
+  const range = entryRange?.toLowerCase() as Range | undefined;
   onchange({ ...rest, target: { kind: k, per10: tempoAt(ex, measureOfKind(k), range) } });
 }
 
@@ -110,6 +119,9 @@ const gear = $derived(location && ex ? gearFor(location, ex, count) : undefined)
 const extra = $derived(extraOf(e.load));
 /** Zusatz, der laut Steckbrief zur Übung passt (E-157); leer = kein Zusatz und keine BW-Arbeitsgewichte im Blatt. */
 const allowed = $derived(ex ? extrasOf(ex) : []);
+/** Bereich des Eintrags; bei Laufen keiner, auch wenn er gespeichert ist (E-173). */
+const ranged = $derived(!!ex && hasRanges(ex));
+const entryRange = $derived(ranged ? e.load?.range : undefined);
 const loads = $derived(
   location && extra ? extraLoads(location, extra, e.load, allowed) : location && gear ? loadsOf(gear, location, count) : [],
 );
@@ -146,13 +158,13 @@ function withLabel(entry: Entry, retotal = true): Entry {
 function setExtraGear(id: string) {
   if (!extraChosen) return;
   const { load: _, ...rest } = e;
-  const range = e.load?.range;
+  const range = entryRange;
   onchange(withLabel({ ...rest, load: { ...(range ? { range } : {}), ...extraLoad(location, extraChosen, targetKg(e.load), id) } }));
 }
 
 function setExtra(t: ExtraType | 'none') {
   const { load: _, ...rest } = e;
-  const range = e.load?.range;
+  const range = entryRange;
   if (t === 'none') {
     onchange(withLabel(range ? { ...rest, load: { range, kind: 'bodyweight' } } : rest));
     return;
@@ -257,7 +269,7 @@ const mismatch = $derived.by(() => {
     {/if}
   {/if}
 
-  {#if (ex && hasWeights(ex)) || allowed.length}
+  {#if ranged}
     <div class="group" role="group" aria-label={ED.load}>
       <span class="label">{ED.load}</span>
       <div class="chips">
@@ -324,14 +336,14 @@ const mismatch = $derived.by(() => {
   {/if}
 
   <!-- Der Regler „Einseitig“ der Übung schaltet die Wahl frei (E-169); ein gespeicherter Ablauf bleibt änderbar und entfernbar. -->
-  {#if ex?.unilateral || e.sides}
+  {#if (ex && isUnilateral(ex)) || e.sides}
     <div class="group" role="group" aria-label={ED.sides}>
       <span class="label">{ED.sides}</span>
       <div class="chips">
         {#each ['sequential', 'alternating', 'perRound'] as const as s (s)}
           <button class="chip" aria-pressed={e.sides === s} onclick={() => onchange({ ...e, sides: s })}>{SIDE_FLOW_LABEL[s]}</button>
         {/each}
-        {#if !ex?.unilateral}
+        {#if !ex || !isUnilateral(ex)}
           <button class="chip" aria-pressed={!e.sides} onclick={bilateral}>{EX.bilateral}</button>
         {/if}
       </div>

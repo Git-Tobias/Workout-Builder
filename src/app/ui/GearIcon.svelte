@@ -2,7 +2,11 @@
 import type { Icon } from '../../core/equipment/location';
 
 // Eigene Linien-Symbole je Equipment (E-151, überarbeitet E-154, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
-const PATHS: Record<Icon, string> = {
+/** Dazu zwei Zeichen, die für eigenes Equipment nicht wählbar sind: Körpergewicht und „Keins“ (E-170, E-173). */
+export type Glyph = Icon | 'body' | 'none';
+const PATHS: Record<Glyph, string> = {
+  none: 'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M6.5 6.5l11 11',
+  body: 'M14.5 5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M5 10.5h14M9 10.5V21M15 10.5V21M9 15.5h6',
   kettlebell: 'M9 9V7.2a3 3 0 0 1 6 0V9M17.5 14.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0',
   dumbbell: 'M2.5 10v4M21.5 10v4M6 7v10M18 7v10M6 12h12',
   barbell: 'M2 12h20M5 8.5v7M8 6v12M16 6v12M19 8.5v7',
@@ -39,7 +43,7 @@ const PATHS: Record<Icon, string> = {
 
 <script lang="ts">
 interface Props {
-  icon: Icon;
+  icon: Glyph;
   size?: number;
 }
 let { icon, size = 24 }: Props = $props();

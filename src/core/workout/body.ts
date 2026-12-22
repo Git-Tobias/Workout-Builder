@@ -2,7 +2,7 @@
 // Gesamtlast; der Zusatz folgt dem aktuellen Körpergewicht und wird am Ort über passendes Zusatz-Equipment gerundet.
 import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
-import { type Exercise, hasWeights } from '../library/exercise';
+import { type Exercise, followsBody } from '../library/exercise';
 import type { Load, Workout } from '../timer/model';
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -52,7 +52,7 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
 export function withTotal(ex: Exercise, load: Load, bw: number | undefined): Load {
   const { total: _, ...rest } = load;
   const body = load.kind === 'added' || load.kind === 'assist' || load.kind === 'bodyweight';
-  const total = !hasWeights(ex) && body ? totalOf(ex, signedExtra(load), bw) : undefined;
+  const total = followsBody(ex) && body ? totalOf(ex, signedExtra(load), bw) : undefined;
   return total === undefined ? rest : { ...rest, total };
 }
 
