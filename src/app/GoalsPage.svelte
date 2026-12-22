@@ -169,13 +169,13 @@ async function save() {
   .card {
     display: flex;
     flex-direction: column;
+    gap: 8px;
   }
   .chead {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 4px;
   }
   h2 {
     margin: 0;
@@ -188,8 +188,8 @@ async function save() {
   }
   .prow {
     display: grid;
-    grid-template-columns: 1fr 76px;
-    gap: 10px;
+    grid-template-columns: 1fr 64px;
+    gap: 12px;
     align-items: center;
   }
   .step {
@@ -197,8 +197,18 @@ async function save() {
   }
   .reps {
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 4px;
     text-align: center;
     font-size: 14px;
+  }
+  /* Symbol, Name, Zähler und Wdh-Ziel passen am Handy nur eng in eine Zeile (P-12). */
+  .step :global(.row) {
+    gap: 8px;
+  }
+  .step :global(.ctl) {
+    gap: 4px;
+  }
+  .step :global(.ctl input) {
+    width: 48px;
   }
 </style>
