@@ -234,8 +234,8 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     flex-shrink: 0;
     padding: 2px 10px;
     border-radius: 999px;
-    background: var(--warn-bg);
-    color: var(--warn-fg);
+    background: var(--chip);
+    color: var(--ink2);
     font-size: 13px;
     font-weight: 700;
   }

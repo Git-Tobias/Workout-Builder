@@ -4,7 +4,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 
 ## Aufbau (von oben)
 
-1. „Geschafft“, darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
+1. „Geschafft“ mit grünem Haken davor (E-179), darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
 2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf „Rolle · Titel“, rechts „aus dem Timer“:
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
    - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Splits darunter.
@@ -17,7 +17,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
 8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
 9. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
-10. Aktionsleiste: **Verwerfen** · **Speichern** (gesperrt ohne Sterne).
+10. Aktionsleiste: **Verwerfen** (rote Schrift, E-179) · **Speichern** (gesperrt ohne Sterne).
 
 ## Bedienung
 

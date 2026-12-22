@@ -293,7 +293,7 @@ const mismatch = $derived.by(() => {
       {#if reason}<p class="hint">{reason}</p>{/if}
     {/if}
     {#if mismatch}
-      <div class="warn" role="status">
+      <div class="callout mismatch" role="status">
         <p>{ED.rangeMismatch(mismatch.reps, mismatch.fits, mismatch.chosen)}</p>
         <button class="pill take" onclick={() => mismatch && setRange(mismatch.fits)}>
           {ED.takeRange(mismatch.fits, kgLabel(mismatch.load))}
@@ -419,16 +419,12 @@ const mismatch = $derived.by(() => {
     font-size: 13px;
     color: var(--ink2);
   }
-  .warn {
+  .mismatch {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px 14px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
   }
-  .warn p {
+  .mismatch p {
     margin: 0;
     font-size: 14px;
     font-weight: 650;

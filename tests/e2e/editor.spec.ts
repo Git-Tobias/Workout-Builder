@@ -37,6 +37,8 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
   await mod.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page.getByText('Zum Starten fehlt noch')).toBeVisible();
+  // Rot, weil es so nicht weitergeht (B-097).
+  await expect(page.locator('.error', { hasText: 'Zum Starten fehlt noch' })).toBeVisible();
   await expect(page.getByText('ein Name für das Workout')).toBeVisible();
   await expect(page.getByText(/Übungen im For-Time-Modul/)).toBeVisible();
 

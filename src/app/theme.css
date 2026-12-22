@@ -31,10 +31,14 @@
   --t-rest-fg2: #b4b5bc;
   --t-rest-main: #ffffff;
   --t-rest-main-fg: #22242a;
+  /* Grün nur für den Haken „erledigt“ (ui/DoneMark, E-179). */
+  --done-ink: #0b6b4c;
+  --done-soft: #d9f3e7;
+  /* Rot: So geht es nicht weiter, oder etwas geht verloren (E-179). */
   --err: #b3261e;
-  /* Grün nur für „Ziel erreicht“ (Doku 18), immer mit ✓. */
-  --ok-ink: #1b7a3a;
-  /* Hinweis-Ton Bernstein nur für Unstimmigkeiten (E-103). */
+  --err-soft: #fbe5e2;
+  --err-fill: #b3261e;
+  /* Bronze: gut zu wissen, man kann trotzdem weitermachen (E-103, E-179). */
   --warn-bg: #fff1cc;
   --warn-fg: #6b4800;
   /* Radien (E-178): Karte, Fläche oder Feld darin. Tasten und Chips sind rund (999px). */
@@ -55,8 +59,10 @@
     --chip: #2a2d32;
     --acc-ink: #a3a5ff;
     --acc-soft: #2a2c5e;
+    --done-ink: #6fe0b6;
+    --done-soft: #12382b;
     --err: #f2b8b5;
-    --ok-ink: #7ad39a;
+    --err-soft: #41201d;
     --warn-bg: #3a2f12;
     --warn-fg: #ffd580;
     /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). Arbeit = tiefes Akzentblau, Pause = Schwarz. */
@@ -141,7 +147,7 @@ button:focus-visible {
 .outline {
   border: 2px solid var(--line2);
 }
-/* Löschen und Entfernen: Umriss mit roter Schrift; die rote Fläche gibt es nur in der Rückfrage. */
+/* Löschen, Entfernen, Verwerfen: Umriss mit roter Schrift; die rote Fläche gibt es nur in der Rückfrage. */
 .outline.danger {
   color: var(--err);
 }
@@ -181,10 +187,35 @@ button:focus-visible {
   font-stretch: 125%;
   letter-spacing: -0.3px;
 }
+/* Hinweis (Bronze) und Fehler (Rot): gleiche Form, eigenes Symbol, damit es nicht nur an der Farbe hängt (E-179). */
+.callout,
 .error {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 3 20h18zM12 10.5v4M12 17.3v.1'/%3E%3C/svg%3E");
+  position: relative;
   margin: 0;
-  color: var(--err);
+  padding: 12px 16px 12px 44px;
+  border-radius: var(--r-inner);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
   font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.error {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.3v.1'/%3E%3C/svg%3E");
+  background: var(--err-soft);
+  color: var(--err);
+}
+.callout::before,
+.error::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: var(--sign) center / contain no-repeat;
 }
 .page-sub {
   margin: 0;

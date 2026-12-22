@@ -13,7 +13,7 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
 </script>
 
 <p class="hint">{EQ.asExtraIntro}</p>
-{#if noWeights && selected.length}<p class="warn">{EQ.asExtraNoWeights}</p>{/if}
+{#if noWeights && selected.length}<p class="callout">{EQ.asExtraNoWeights}</p>{/if}
 <div class="list" role="group" aria-label={EQ.asExtra}>
   {#each EXTRA_TYPES as t (t)}
     {@const on = selected.includes(t)}
@@ -75,16 +75,9 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
     font-size: 14px;
     color: var(--ink2);
   }
-  .hint,
-  .warn {
+  .hint {
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
-  }
-  .warn {
-    padding: 8px 12px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
   }
 </style>

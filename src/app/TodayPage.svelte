@@ -10,6 +10,7 @@ import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 
 // Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, darunter der Wochenblock,
@@ -41,7 +42,8 @@ const meta = (it: DayItem) =>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-    <section class="card today" class:planned={it.kind === 'planned'}>
+    <section class="card today" class:planned={it.kind === 'planned'} class:done={it.kind === 'done'}>
+      {#if it.kind === 'done'}<DoneMark />{/if}
       <p class="kicker">{it.kind === 'done' ? CAL.done : CAL.planned}</p>
       <h2>{it.workout.name || ED.untitled}</h2>
       <p class="meta">{meta(it)}</p>
@@ -109,6 +111,19 @@ const meta = (it: DayItem) =>
   .planned .pill {
     background: var(--on-acc);
     color: var(--acc);
+  }
+  /* Gemacht bleibt ruhig: nur der Haken rechts ist grün (E-179). */
+  .done {
+    position: relative;
+    padding-right: 72px;
+  }
+  .done > :global(span) {
+    position: absolute;
+    right: 16px;
+    top: calc(50% - 20px);
+  }
+  .done .kicker {
+    color: var(--ink2);
   }
   .pair {
     display: flex;

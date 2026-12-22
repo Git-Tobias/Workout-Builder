@@ -9,6 +9,7 @@ import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -102,9 +103,7 @@ function open(it: DayItem) {
           <span class="meta">{meta(it)}</span>
         </span>
         {#if it.kind === 'done'}
-          <span class="state done" title={CAL.done}>
-            <Icon name="check" />
-          </span>
+          <span title={CAL.done}><DoneMark /></span>
         {:else}
           <span class="state play" title={CAL.planned}>
             <Icon name="play" />
@@ -138,14 +137,14 @@ function open(it: DayItem) {
           <tr>
             <th scope="row">
               {FAMILY_LABEL[r.family]}
-              {#if g?.reps}<small class:ok={r.reps >= g.reps}>{CAL.repsOf(r.reps, g.reps)}</small>{/if}
+              {#if g?.reps}<small class:reached={r.reps >= g.reps}>{CAL.repsOf(r.reps, g.reps)}</small>{/if}
             </th>
             {#each r.days as m, i (i)}
               <td class:sel={days[i] === day}>
                 {#if m}<span class="dot {m}" role="img" aria-label={m === 'done' ? CAL.done : CAL.planned}></span>{:else}<span class="dot none" aria-hidden="true"></span>{/if}
               </td>
             {/each}
-            <td class="num-col count" class:ok={!!g?.units && r.done >= g.units}>
+            <td class="num-col count">
               {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> ✓{/if}{:else}{num(r.done)}{/if}{#if r.planned}<span class="plus">{' '}+{num(r.planned)}</span>{/if}
             </td>
             <td class="num-col last">{r.last ? CAL.agoShort(daysBetween(r.last, today)) : '–'}</td>
@@ -310,10 +309,6 @@ function open(it: DayItem) {
     background: var(--acc);
     color: var(--on-acc);
   }
-  .state.done {
-    background: var(--chip);
-    color: var(--acc-ink);
-  }
   .none,
   .hint {
     margin: 0;
@@ -364,9 +359,6 @@ function open(it: DayItem) {
   .wide-col {
     width: 66px;
   }
-  .ok {
-    color: var(--ok-ink);
-  }
   tbody th small {
     display: block;
     font-size: 12px;
@@ -374,8 +366,8 @@ function open(it: DayItem) {
     color: var(--ink2);
     white-space: nowrap;
   }
-  tbody th small.ok {
-    color: var(--ok-ink);
+  tbody th small.reached {
+    color: var(--ink);
   }
   .rhead {
     display: flex;

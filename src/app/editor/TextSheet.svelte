@@ -60,7 +60,7 @@ async function copy() {
   <textarea aria-label={ED.textTitle} rows="12" spellcheck="false" bind:value={text}></textarea>
   <p class="preview" aria-live="polite">{ED.textPreview(parsed.modules.length, count, parsed.unknown.length)}</p>
   {#each parsed.unknown as u (u.line)}
-    <div class="unknown">
+    <div class="callout unknown">
       <span>{ED.textUnknown(u.line, u.name)}</span>
       {#if u.suggestions.length}
         <div class="chips">
@@ -111,11 +111,6 @@ async function copy() {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 10px 14px;
-    border-radius: var(--r-inner);
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    font-size: 14px;
   }
   .chips {
     display: flex;

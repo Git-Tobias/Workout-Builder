@@ -14,7 +14,7 @@ let { workout, onresume, ondiscard }: Props = $props();
   <h2 id="resume-title">{T.running}</h2>
   <p>{workout.name}</p>
   <div class="row">
-    <button class="pill outline" onclick={ondiscard}>{T.discard}</button>
+    <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
     <button class="pill solid" onclick={onresume}>{T.resume}</button>
   </div>
 </section>

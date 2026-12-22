@@ -7,9 +7,9 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 1. **Titel** „Heute“, darunter der Tag ausgeschrieben („Donnerstag, 17. Dezember“).
 2. **Weiter-Karte** „Workout läuft noch“ – nur wenn ein Workout unterbrochen wurde und noch nicht zu Ende ist (siehe unten).
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
-   - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Akzentfarbe, Großbuchstaben),
+   - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
-   - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); gemachte Karten sind weiß.
+   - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
 4. **Leer-Karte**, wenn heute nichts geplant und nichts gemacht ist: „Heute ist nichts geplant.“ mit **„Woche planen“** und **„Workout wählen“**.
 5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“.
 
@@ -18,7 +18,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 | Element | Wirkung |
 |---|---|
 | Weiter-Karte „Fortsetzen“ | öffnet den Timer genau am gespeicherten Stand |
-| Weiter-Karte „Verwerfen“ | löscht den gespeicherten Stand; nichts kommt in den Verlauf |
+| Weiter-Karte „Verwerfen“ | löscht den gespeicherten Stand; nichts kommt in den Verlauf. Rote Schrift, weil etwas verloren geht (E-179) |
 | „Briefing und Start“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | „Workout wählen“ | öffnet den Tab Start |

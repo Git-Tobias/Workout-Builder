@@ -72,6 +72,20 @@ describe('P-21: Begriffe der Oberfläche', () => {
   });
 });
 
+// P-24 (E-179): Jede Signalfarbe hat genau einen Platz. Grün = Haken „erledigt“, Bronze und Rot = die Kästen in theme.css.
+const COLOR_HOME: readonly [RegExp, readonly string[]][] = [
+  [/var\(--done-/, ['ui/DoneMark.svelte', 'PlanPage.svelte']],
+  [/var\(--warn-bg\)/, ['PlaceGear.svelte']],
+  [/var\(--err-soft\)/, []],
+];
+
+describe('P-24: Signalfarben nur an ihrem Platz', () => {
+  it.each(COLOR_HOME)('%s', (color, homes) => {
+    const used = files('src/app').filter((p) => color.test(readFileSync(p, 'utf8')));
+    expect(used.map((p) => p.replaceAll('\\', '/').replace('src/app/', '')).sort()).toEqual([...homes].sort());
+  });
+});
+
 // Textregel (E-164, E-167): Die Oberfläche kündigt nichts an, was es noch nicht gibt.
 const ANNOUNCE: readonly RegExp[] = [/folgen\./, /kommen in den nächsten/, /kommt (bald|später)/, /in einem späteren/];
 

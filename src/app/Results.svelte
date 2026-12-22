@@ -24,6 +24,7 @@ import { BWT, CAL, DA, EX, kg, kgLabel, MEASURE_LABEL, moduleHeading, num, RANGE
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
+import DoneMark from './ui/DoneMark.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Stars from './ui/Stars.svelte';
@@ -171,7 +172,7 @@ function noOffer(it: RateItem, up: boolean): string {
 </script>
 
 <main class="results with-actionbar">
-  <h1>{T.done}</h1>
+  <h1><DoneMark />{T.done}</h1>
   <p class="sub">{workout.name} · {CAL.gross(time(view.workoutMs))}</p>
 
   {#each view.results as r (r.moduleIndex)}
@@ -302,9 +303,9 @@ function noOffer(it: RateItem, up: boolean): string {
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
   {#if stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
-  {#if error}<p class="error center" role="alert">{error}</p>{/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   <footer class="actionbar">
-    <button class="pill outline" onclick={ondiscard}>{T.discard}</button>
+    <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
     <button class="pill solid" disabled={stars === undefined || saving} onclick={save}>{T.keep}</button>
   </footer>
 </main>
@@ -326,6 +327,9 @@ function noOffer(it: RateItem, up: boolean): string {
     gap: 12px;
   }
   h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin: 0;
     font-size: 30px;
     font-weight: 800;
