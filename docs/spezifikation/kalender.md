@@ -37,10 +37,10 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“, ni
 
 | Element | Wirkung |
 |---|---|
-| + | Blatt „Workout für Do 17. Dez“: Umschalter **Vorschläge \| Alle**. Vorschläge = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle = die Workout-Liste mit Suche. Antippen legt eine **Kopie** auf den Tag (E-061) und schließt das Blatt |
+| + | Blatt „Workout für Do 17. Dez“: Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** auf den Tag (E-061) und schließt das Blatt |
 | Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
 
-Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Vorschläge öffnen, wenn es welche gibt, sonst „Alle“.
+Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffnet mit „Passt in die Woche“, wenn es Vorschläge gibt, sonst mit „Alle Workouts“, auch wenn die Bibliothek beim Antippen noch lädt (B-084).
 
 ## Wochenziele (`#/kalender/<tag>/ziele`, Vollbild ohne Leiste)
 
