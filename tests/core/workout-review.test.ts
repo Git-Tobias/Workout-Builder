@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
-import type { Entry, Module } from '../../src/core/timer/model';
+import type { Entry, Load, Module } from '../../src/core/timer/model';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
 import {
   e1rmHints,
@@ -72,13 +72,13 @@ describe('Danach: Übungen mit Gewicht', () => {
 
 describe('Ziel-RPE', () => {
   it('ohne 1RM @7, mit 1RM aus der Nuzzo-Tabelle', () => {
-    expect(targetRpe(swing, { kg: 24 }, 10)).toBe(7);
+    expect(targetRpe(swing, 24, 10)).toBe(7);
     // 85 % → Max ≈ 7,15 Wdh; 5 Wdh → RIR ≈ 2 → @8.
-    expect(targetRpe(squat, { kg: 85 }, 5)).toBe(8);
+    expect(targetRpe(squat, 85, 5)).toBe(8);
     // 60 % → ≈ 19,5 Wdh; 5 Wdh → weit weg vom Versagen → untere Grenze @5.
-    expect(targetRpe(squat, { kg: 60 }, 5)).toBe(5);
-    // Weste/Band: kein Rechnen aus dem 1RM.
-    expect(targetRpe(squat, { kg: 85, kind: 'added' }, 5)).toBe(7);
+    expect(targetRpe(squat, 60, 5)).toBe(5);
+    // Ohne bewegte Last (kein Körpergewicht im Profil) der Standard.
+    expect(targetRpe(squat, undefined, 5)).toBe(7);
   });
 
   it('Max-Wdh werden zwischen den Stufen gemittelt', () => {
@@ -96,12 +96,14 @@ describe('zu leicht / passt / zu schwer', () => {
   });
 });
 
-const item = (over: Partial<RateItem> = {}): RateItem => ({
+const item = ({ kg = 24, ...over }: Partial<RateItem> = {}): RateItem => ({
   key: 'k',
   exerciseId: 'kb-swing',
   name: 'KB Swing',
   range: 'moderate',
-  load: { kg: 24 },
+  load: { kg },
+  kg,
+  moved: kg,
   reps: [10],
   targetRpe: 7,
   ...over,
@@ -115,39 +117,36 @@ describe('Steigern und Senken', () => {
     expect(offerFor(item(), 'ok', [28])).toBeUndefined();
   });
 
-  it('kein Angebot am Ende der Ausstattung, Band umgekehrt', () => {
+  it('kein Angebot am Ende der Ausstattung', () => {
     expect(offerFor(item(), 'light', [16, 24])).toBeUndefined();
-    expect(offerFor(item({ load: { kg: 2.5 } }), 'heavy', undefined, 2.5)).toBeUndefined();
+    expect(offerFor(item({ kg: 2.5 }), 'heavy', undefined, 2.5)).toBeUndefined();
     // B-027: Kettlebell ohne Ausstattung am Ort: kein „24 → 26,5 kg“, so eine KB gibt es nicht.
     expect(offerFor(item(), 'light')).toBeUndefined();
-    // Band: zu leicht → weniger Hilfe → leichteres Band.
-    expect(offerFor(item({ load: { kg: 20, kind: 'assist' } }), 'light', [10, 20, 30])).toMatchObject({ to: 10, direction: 'down' });
   });
 });
 
 describe('e1RM-Prüfung', () => {
   const sq = (over: Partial<RateItem> = {}) =>
-    item({ key: 's', exerciseId: 'front-squat', name: 'Front Squat', range: 'heavy', load: { kg: 90 }, reps: [5], ...over });
+    item({ key: 's', exerciseId: 'front-squat', name: 'Front Squat', range: 'heavy', kg: 90, reps: [5], ...over });
 
   it('nur nach oben, aus Wdh + RIR, auf 2,5 kg abgerundet', () => {
     // 5 Wdh @8 → 7 Wdh → 85 % → 90 / 0,85 = 105,9 → 105.
-    expect(e1rmHints([sq()], { rpe: { s: 8 } }, lib)).toEqual([{ exerciseId: 'front-squat', from: 100, to: 105, reps: 5, kg: 90, rpe: 8 }]);
+    expect(e1rmHints([sq()], { rpe: { s: 8 } }, lib)).toEqual([{ exerciseId: 'front-squat', from: 100, to: 105, reps: 5, rpe: 8 }]);
     // 80 kg reicht nicht über 100.
-    expect(e1rmHints([sq({ load: { kg: 80 } })], { rpe: { s: 8 } }, lib)).toEqual([]);
+    expect(e1rmHints([sq({ kg: 80 })], { rpe: { s: 8 } }, lib)).toEqual([]);
   });
 
   it('ohne Ist-RPE RIR 0, Singles nur mit RPE, über 12 Wdh nie', () => {
     // 5 Wdh ohne RPE → 85 % … 87,5 %: 90 / 0,875 = 102,8 → 102,5.
     expect(e1rmHints([sq()], { rpe: {} }, lib)[0]?.to).toBe(102.5);
     expect(e1rmHints([sq({ reps: [1] })], { rpe: {} }, lib)).toEqual([]);
-    expect(e1rmHints([sq({ reps: [15], load: { kg: 99 } })], { rpe: { s: 5 } }, lib)).toEqual([]);
+    expect(e1rmHints([sq({ reps: [15], kg: 99 })], { rpe: { s: 5 } }, lib)).toEqual([]);
   });
 
-  it('kleinste Wdh-Zahl zählt, ohne 1RM keine Prüfung, Weste nicht', () => {
+  it('kleinste Wdh-Zahl zählt, ohne 1RM keine Prüfung', () => {
     // 5-3-1 @9: kleinste ist 1 (mit RPE erlaubt) → 2 Wdh → 97,5 % → 92,3 → 92,5, nicht über 100.
     expect(e1rmHints([sq({ reps: [5, 3, 1] })], { rpe: { s: 9 } }, lib)).toEqual([]);
-    expect(e1rmHints([item({ load: { kg: 99 } })], { rpe: { k: 6 } }, lib)).toEqual([]);
-    expect(e1rmHints([sq({ load: { kg: 99, kind: 'added' } })], { rpe: { s: 6 } }, lib)).toEqual([]);
+    expect(e1rmHints([item({ kg: 99 })], { rpe: { k: 6 } }, lib)).toEqual([]);
   });
 });
 
@@ -165,10 +164,76 @@ describe('Übernehmen', () => {
     const ex = { ...squat, weights: { heavy: 80, moderate: 60 } };
     const up = { exerciseId: 'front-squat', range: 'heavy' as const, from: 80, to: 82.5, direction: 'up' as const };
     const other = { ...up, exerciseId: 'kb-swing', range: 'moderate' as const };
-    const hint = { exerciseId: 'front-squat', from: 100, to: 105, reps: 5, kg: 90 };
+    const hint = { exerciseId: 'front-squat', from: 100, to: 105, reps: 5 };
     const out = withAccepted(ex, [up, other], hint, '2026-12-17');
     expect(out.weights).toEqual({ heavy: 82.5, moderate: 60 });
     expect(out.oneRm).toEqual({ kg: 105, date: '2026-12-17' });
     expect(withAccepted(ex, [], undefined, '2026-12-17')).toBe(ex);
+  });
+});
+
+describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
+  const pull: Exercise = {
+    ...base,
+    id: 'pull-up',
+    name: 'Pull-up',
+    primary: 'pullV',
+    equipment: 'pullupBar',
+    extras: ['vest', 'band'],
+    bwOneRm: { kg: 110, date: '2026-01-01' },
+    bwTotals: { heavy: 100 },
+  };
+  const { bwOneRm: _r, ...plain } = pull;
+  const libOf = (ex: Exercise) => new Map([[ex.id, ex]]);
+  const rate = (ex: Exercise, load?: Load, bw: number | undefined = 80) =>
+    rateItems(wo(mod('amrap', [entry(ex, 'a', load ? { load } : {})])), libOf(ex), bw);
+
+  it('Zeile bei jedem Zusatz, nur BW nur mit 1RM; die Gesamtlast zählt', () => {
+    expect(rate(plain, { range: 'Heavy', kind: 'added', kg: 15, via: 'vest' })[0]).toMatchObject({
+      kg: 15,
+      moved: 95,
+      range: 'heavy',
+      targetRpe: 7,
+    });
+    expect(rate(plain, { kind: 'assist', kg: 20 })[0]).toMatchObject({ kg: -20, moved: 60 });
+    expect(rate(plain)).toEqual([]);
+    expect(rate(pull)[0]).toMatchObject({ kg: 0, moved: 80, load: { kind: 'bodyweight' } });
+    // Zusatz fehlte am Ort: es war nur BW.
+    expect(rate(plain, { kind: 'added', want: 13 })).toEqual([]);
+    // Genutzt wurden 11 kg, nicht das Ziel 13.
+    expect(rate(plain, { kind: 'added', kg: 11, want: 13 })[0]?.kg).toBe(11);
+  });
+  it('Ziel-RPE aus Gesamtlast und 1RM; ohne Körpergewicht @7', () => {
+    // 93,5 von 110 kg = 85 % → 5 Wdh → @8.
+    expect(rate(pull, { kind: 'added', kg: 13.5 })[0]?.targetRpe).toBe(8);
+    expect(rateItems(wo(mod('amrap', [entry(pull, 'a', { load: { kind: 'added', kg: 13.5 } })])), libOf(pull))[0]).toMatchObject({
+      targetRpe: 7,
+    });
+  });
+  it('Steigern über alle Stufen: weniger Hilfe → nur BW → Zusatzgewicht', () => {
+    const steps = [-25, -10, 0, 10, 15];
+    const at = (load?: Load) => rate(pull, load)[0] as RateItem;
+    expect(offerFor(at({ kind: 'assist', kg: 25 }), 'light', steps)).toMatchObject({ from: -25, to: -10, direction: 'up' });
+    expect(offerFor(at({ kind: 'assist', kg: 10 }), 'light', steps)).toMatchObject({ to: 0 });
+    expect(offerFor(at(), 'light', steps)).toMatchObject({ from: 0, to: 10 });
+    expect(offerFor(at({ kind: 'added', kg: 10 }), 'heavy', steps)).toMatchObject({ to: 0, direction: 'down' });
+    expect(offerFor(at({ kind: 'added', kg: 15 }), 'light', steps)).toBeUndefined();
+  });
+  it('1RM-Hinweis als Gesamtlast, der Zusatz auf 2,5 kg abgerundet', () => {
+    const [it] = rate(pull, { kind: 'added', kg: 20 }) as [RateItem];
+    // 100 kg × 5 @8 → 85 % → 117,6 kg = BW + 37,6 → BW + 37,5 = 117,5 kg.
+    expect(e1rmHints([it], { rpe: { [it.key]: 8 } }, libOf(pull), 80)).toEqual([
+      { exerciseId: 'pull-up', from: 110, to: 117.5, reps: 5, rpe: 8 },
+    ]);
+    expect(e1rmHints(rate(plain, { kind: 'added', kg: 20 }), { rpe: {} }, libOf(plain), 80)).toEqual([]);
+  });
+  it('Übernehmen: Gesamtlast je Bereich, nur BW entfernt den Wert, 1RM im eigenen Feld', () => {
+    const offer = (range: 'heavy' | 'moderate', to: number) => ({ exerciseId: 'pull-up', range, from: 20, to, direction: 'up' as const });
+    const hint = { exerciseId: 'pull-up', from: 110, to: 117.5, reps: 5 };
+    const up = withAccepted(pull, [offer('heavy', 22.5), offer('moderate', -10)], hint, '2026-12-22', 80);
+    expect(up.bwTotals).toEqual({ heavy: 102.5, moderate: 70 });
+    expect(up.bwOneRm).toEqual({ kg: 117.5, date: '2026-12-22' });
+    expect(up).not.toHaveProperty('oneRm');
+    expect(withAccepted(pull, [offer('heavy', 0)], undefined, '2026-12-22', 80)).not.toHaveProperty('bwTotals');
   });
 });

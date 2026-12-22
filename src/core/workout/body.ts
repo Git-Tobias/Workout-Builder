@@ -19,6 +19,9 @@ export const signedExtra = (load: Load): number => {
   return load.kind === 'added' ? kg : load.kind === 'assist' ? -kg : 0;
 };
 
+/** Zusatz mit Vorzeichen als Last, damit überall dieselbe Schreibweise steht („BW + 20 kg“, „BW“, „BW − 25 kg“). */
+export const loadOfExtra = (v: number): Load => (v === 0 ? { kind: 'bodyweight' } : { kind: v > 0 ? 'added' : 'assist', kg: Math.abs(v) });
+
 /** Gesamtlast aus Körpergewicht und Zusatz; undefined ohne Körpergewicht oder wenn nichts Sinnvolles übrig bleibt. */
 export function totalOf(ex: Exercise, extra: number, bw: number | undefined): number | undefined {
   if (bw === undefined) return undefined;

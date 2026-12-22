@@ -1,12 +1,13 @@
-// „Danach“ (Meilenstein 3, Doku 17, E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Gewicht,
+// „Danach“ (Meilenstein 3, Doku 17, E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Last,
 // daraus Steigern/Senken (E-070, E-072) und die e1RM-Prüfung (E-075, E-076, E-126). Nichts passiert
 // automatisch: Die Funktionen hier machen nur Vorschläge, Tobi nimmt sie an oder nicht.
 import * as z from 'zod/mini';
-import { type Exercise, hasWeights } from '../library/exercise';
+import { type Exercise, followsBody, hasWeights, oneRmOf } from '../library/exercise';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
+import { bodyKg, loadOfExtra, totalOf } from './body';
 import { typicalReps } from './edit';
 
 type Lib = ReadonlyMap<string, Exercise>;
@@ -45,13 +46,17 @@ export const ReviewSchema = z.object({
 
 export type Review = z.infer<typeof ReviewSchema>;
 
-/** Eine Übung mit Gewicht, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung + gleiches Gewicht = eine Zeile. */
+/** Eine Übung mit Last, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung + gleiche Last = eine Zeile. */
 export interface RateItem {
   readonly key: string;
   readonly exerciseId: string;
   readonly name: string;
   readonly range: Range;
-  readonly load: Load & { readonly kg: number };
+  readonly load: Load;
+  /** Genutztes Gewicht; bei Körpergewicht der Zusatz mit Vorzeichen (Hilfe negativ, 0 = nur BW, E-177). */
+  readonly kg: number;
+  /** Bewegte Last für Ziel-RPE und 1RM: das Gewicht bzw. die Gesamtlast; fehlt ohne Körpergewicht im Profil. */
+  readonly moved?: number;
   /** Wdh je Satz, wie sie im Workout vorkamen (für die e1RM-Prüfung). */
   readonly reps: readonly number[];
   readonly targetRpe: number;
@@ -85,28 +90,46 @@ export function maxRepsAt(pct: number): number {
 const clampRpe = (x: number) => Math.min(RPE_MAX, Math.max(RPE_MIN, Math.round(x)));
 
 /**
- * Ziel-RPE einer Übung (Doku 12 „Ziel-RPE je Übung“): mit 1RM, Gewicht und Wdh aus der Nuzzo-Tabelle
- * (RPE = 10 − (Max-Wdh − Wdh)), sonst der Standard @7. Gilt nur für Gewicht in der Hand bzw. auf der Stange.
+ * Ziel-RPE einer Übung (Doku 12 „Ziel-RPE je Übung“): mit 1RM, bewegter Last und Wdh aus der Nuzzo-Tabelle
+ * (RPE = 10 − (Max-Wdh − Wdh)), sonst der Standard @7. Bei Körpergewicht zählen beide als Gesamtlast (E-177).
  */
-export function targetRpe(ex: Exercise, load: Load, reps: number | undefined): number {
-  const isExternal = load.kind === undefined || load.kind === 'external';
-  if (!ex.oneRm || load.kg === undefined || reps === undefined || !isExternal) return DEFAULT_TARGET_RPE;
-  const rir = maxRepsAt((load.kg / ex.oneRm.kg) * 100) - reps;
+export function targetRpe(ex: Exercise, moved: number | undefined, reps: number | undefined): number {
+  const oneRm = oneRmOf(ex);
+  if (!oneRm || moved === undefined || reps === undefined) return DEFAULT_TARGET_RPE;
+  const rir = maxRepsAt((moved / oneRm.kg) * 100) - reps;
   return clampRpe(10 - rir);
 }
 
-const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg}`;
+/**
+ * Genutzte Last eines Eintrags, wenn sie bewertet wird: Gewicht in der Hand bzw. auf der Stange oder Zusatz; nur BW
+ * nur bei Übungen mit eingetragenem 1RM, sonst stünde jede Körpergewichtsübung hier (E-177).
+ */
+function ratedLoad(ex: Exercise, load: Load | undefined, bw: number | undefined): Pick<RateItem, 'load' | 'kg' | 'moved'> | undefined {
+  if (hasWeights(ex)) {
+    if (load?.kg === undefined) return undefined;
+    const external = load.kind === undefined || load.kind === 'external';
+    return { load, kg: load.kg, ...(external ? { moved: load.kg } : {}) };
+  }
+  if (!followsBody(ex)) return undefined;
+  // Das genutzte Gewicht, nicht das Ziel; fehlt der Zusatz am Ort, war es nur BW.
+  const kg = load?.kg === undefined ? 0 : load.kind === 'assist' ? -load.kg : load.kg;
+  if (kg === 0 && !oneRmOf(ex)) return undefined;
+  const moved = totalOf(ex, kg, bw);
+  const pick = { ...(load?.via ? { via: load.via } : {}), ...(load?.gearId ? { gearId: load.gearId } : {}) };
+  return { load: { ...loadOfExtra(kg), ...pick }, kg, ...(moved === undefined ? {} : { moved }) };
+}
 
-/** Übungen mit Gewicht aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war das Gewicht?“). */
-export function rateItems(w: Workout, lib: Lib): RateItem[] {
+const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg ?? 0}`;
+
+/** Übungen mit Last aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war die Last?“). */
+export function rateItems(w: Workout, lib: Lib, bw?: number): RateItem[] {
   const out = new Map<string, RateItem>();
   for (const m of w.modules) {
     for (const e of m.entries) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-      const kg = e.load?.kg;
-      if (!ex || !hasWeights(ex) || !e.load || kg === undefined) continue;
-      const load = { ...e.load, kg };
-      const key = keyOf(ex.id, load);
+      const rated = ex && ratedLoad(ex, e.load, bw);
+      if (!ex || !rated) continue;
+      const key = keyOf(ex.id, rated.load);
       const reps = repsOf(e, m);
       const prev = out.get(key);
       if (prev) {
@@ -114,8 +137,8 @@ export function rateItems(w: Workout, lib: Lib): RateItem[] {
         continue;
       }
       const typical = typicalReps(e, m);
-      const range = (e.load.range?.toLowerCase() as Range | undefined) ?? rangeForReps(typical ?? 10);
-      out.set(key, { key, exerciseId: ex.id, name: e.name, range, load, reps, targetRpe: targetRpe(ex, load, typical) });
+      const range = (e.load?.range?.toLowerCase() as Range | undefined) ?? rangeForReps(typical ?? 10);
+      out.set(key, { key, exerciseId: ex.id, name: e.name, range, ...rated, reps, targetRpe: targetRpe(ex, rated.moved, typical) });
     }
   }
   return [...out.values()];
@@ -133,6 +156,7 @@ export function verdictOf(ist: number, target: number): Verdict {
 export interface Offer {
   readonly exerciseId: string;
   readonly range: Range;
+  /** Gewicht bzw. Zusatz mit Vorzeichen, wie `RateItem.kg`. */
   readonly from: number;
   readonly to: number;
   readonly direction: 'up' | 'down';
@@ -141,14 +165,13 @@ export interface Offer {
 /**
  * Steigern bei „zu leicht“, Senken bei „zu schwer“ (E-070, E-072, FA-125): das nächste vorhandene Gewicht am Ort,
  * ohne Ausstattung nur mit festem Schritt (Langhantel ±2,5 kg); eine Kettlebell mit 26,5 kg gibt es nicht (B-027).
- * Bei Entlastung (Band) heißt leichter machen „mehr Hilfe“, also umgekehrt.
+ * Bei Körpergewicht die nächste Stufe von Hilfe über nur BW bis Zusatzgewicht (`signedLoads`, E-177).
  * Kein Angebot, wenn es kein schwereres bzw. leichteres Gewicht gibt.
  */
 export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly number[], step?: number): Offer | undefined {
   if (verdict === 'ok') return undefined;
-  const harder = verdict === 'light';
-  const up = item.load.kind === 'assist' ? !harder : harder;
-  const from = item.load.kg;
+  const up = verdict === 'light';
+  const from = item.kg;
   let to: number | undefined;
   if (loads?.length) {
     const eps = 1e-6;
@@ -166,7 +189,6 @@ export interface E1rmHint {
   readonly to: number;
   /** Satz, aus dem es kommt („aus 5 Wdh @ 8“). */
   readonly reps: number;
-  readonly kg: number;
   readonly rpe?: number;
 }
 
@@ -175,37 +197,46 @@ export interface E1rmHint {
  * (ohne Ist-RPE RIR 0, konservativ; Singles und Doubles nur mit Ist-RPE). Je Satz zählt die kleinste
  * Wdh-Zahl, weil ein RPE-Wert für die ganze Übung gilt (von Claude festgelegt: konservativ). Nur nach oben,
  * nur bei Übungen, die schon ein 1RM haben (ballistische Übungen wie KB Swing bekommen so keins).
- * Gewicht nur in der Hand bzw. auf der Stange; Weste und Band zählen nicht.
+ * Bei Körpergewicht rechnet es mit der Gesamtlast; abgerundet wird der Zusatz (E-175, E-177).
  */
-export function e1rmHints(items: readonly RateItem[], review: Pick<Review, 'rpe'>, lib: Lib): E1rmHint[] {
+export function e1rmHints(items: readonly RateItem[], review: Pick<Review, 'rpe'>, lib: Lib, bw?: number): E1rmHint[] {
   const best = new Map<string, E1rmHint>();
   for (const it of items) {
     const ex = lib.get(it.exerciseId);
-    const kind = it.load.kind ?? 'external';
-    if (!ex?.oneRm || kind !== 'external') continue;
+    const oneRm = ex && oneRmOf(ex);
+    if (!oneRm || it.moved === undefined) continue;
     const ist = review.rpe[it.key];
     const usable = it.reps.filter((r) => r >= 1 && r <= E1RM_MAX_REPS && (r > E1RM_NEEDS_RPE_UP_TO || ist !== undefined));
     if (!usable.length) continue;
     const reps = Math.min(...usable);
     const rir = ist === undefined ? 0 : 10 - ist;
-    const e1rm = roundDown((it.load.kg * 100) / percentFor(reps, rir));
+    const body = followsBody(ex) && bw !== undefined ? bodyKg(ex, bw) : 0;
+    const e1rm = Math.round((body + roundDown((it.moved * 100) / percentFor(reps, rir) - body)) * 10) / 10;
     const prev = best.get(ex.id);
-    if (e1rm > ex.oneRm.kg && (!prev || e1rm > prev.to)) {
-      best.set(ex.id, { exerciseId: ex.id, from: ex.oneRm.kg, to: e1rm, reps, kg: it.load.kg, ...(ist === undefined ? {} : { rpe: ist }) });
+    if (e1rm > oneRm.kg && (!prev || e1rm > prev.to)) {
+      best.set(ex.id, { exerciseId: ex.id, from: oneRm.kg, to: e1rm, reps, ...(ist === undefined ? {} : { rpe: ist }) });
     }
   }
   return [...best.values()];
 }
 
-/** Übernimmt, was Tobi angenommen hat: neue Arbeitsgewichte je Bereich und ein höheres 1RM mit Datum. */
-export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmHint | undefined, date: string): Exercise {
-  const mine = offers.filter((o) => o.exerciseId === ex.id);
+/** Übernimmt, was Tobi angenommen hat: neue Lasten je Bereich und ein höheres 1RM mit Datum. */
+export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmHint | undefined, date: string, bw?: number): Exercise {
+  const weights = hasWeights(ex);
   let out = ex;
-  if (mine.length) {
-    const weights = { ...ex.weights };
-    for (const o of mine) weights[o.range] = o.to;
-    out = { ...out, weights };
+  for (const o of offers.filter((x) => x.exerciseId === ex.id)) {
+    if (weights) {
+      out = { ...out, weights: { ...out.weights, [o.range]: o.to } };
+      continue;
+    }
+    // Körpergewicht: gespeichert wird die Gesamtlast; „nur BW“ ist der Standard und trägt nichts ein (B-089).
+    const { bwTotals, ...rest } = out;
+    const { [o.range]: _, ...others } = bwTotals ?? {};
+    const total = o.to === 0 ? undefined : totalOf(ex, o.to, bw);
+    if (total === undefined && o.to !== 0) continue;
+    const totals = total === undefined ? others : { ...others, [o.range]: total };
+    out = Object.keys(totals).length ? { ...rest, bwTotals: totals } : rest;
   }
-  if (hint?.exerciseId === ex.id) out = { ...out, oneRm: { kg: hint.to, date } };
+  if (hint?.exerciseId === ex.id) out = { ...out, [weights ? 'oneRm' : 'bwOneRm']: { kg: hint.to, date } };
   return out;
 }

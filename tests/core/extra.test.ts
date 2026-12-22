@@ -9,6 +9,7 @@ import {
   extrasAt,
   extraTypesOf,
   roundExtra,
+  signedLoads,
 } from '../../src/core/equipment/extra';
 import { type Gear, GearSchema, type Location } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
@@ -454,6 +455,16 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     const std = byId.get('pull-up') as Exercise;
     expect(isChanged({ ...std, bwTotals: { heavy: 100 } }, std)).toBe(false);
     expect(isChanged({ ...std, extras: ['vest'] }, std)).toBe(true);
+  });
+});
+
+describe('Stufen am Ort für Steigern und Senken (E-177)', () => {
+  it('Hilfe negativ, nur BW, Zusatzgewicht aufsteigend; nur passender Zusatz', () => {
+    const p = { ...place(), gear: [...place().gear.filter((g) => g.type !== 'band'), bands(false)] };
+    const all = signedLoads(p, undefined, ['vest', 'band']);
+    expect(all.slice(0, 5)).toEqual([-40, -25, -10, 0, 5]);
+    expect(all).toEqual([...all].sort((a, b) => a - b));
+    expect(signedLoads(p, undefined, ['band'])).toEqual([-40, -25, -10, 0]);
   });
 });
 

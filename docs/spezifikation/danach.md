@@ -10,10 +10,10 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
    - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Splits darunter.
 3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
 4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“): fünf Sterne (leer als Umriss ☆, voll ★), darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
-5. **Wie schwer war das Gewicht?** – nur wenn es Übungen mit Gewicht gibt (siehe Regeln). Je Übung: Name + Gewicht-Chip, rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
-   - Urteil ≠ passt **und** ein anderes Gewicht ist möglich → **Angebot** direkt darunter: „Front Squat steigern?“ / „… senken?“, „Heavy 60 kg → 62,5 kg“, **Ja / Nein**. Nach der Wahl: „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“.
-   - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte und Equipment).“
-6. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“, **Annehmen / Ablehnen** (danach wie beim Angebot), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“
+5. **Wie schwer war die Last?** (darunter „Nicht angetippt bleibt offen.“) – nur wenn es Übungen mit Last gibt (siehe Regeln). Je Übung: Name + Last-Chip („60 kg“, „BW + 10 kg“, „BW“), rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
+   - Urteil ≠ passt **und** ein anderes Gewicht ist möglich → **Angebot** direkt darunter: „Front Squat steigern?“ / „… senken?“, „Heavy 60 kg → 62,5 kg“ bzw. „Heavy BW + 10 kg → BW + 15 kg“, **Ja / Nein**. Nach der Wahl: „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“.
+   - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte und Equipment).“; bei Körpergewicht „Kein passender Zusatz für mehr (weniger) Last am Ort eingetragen (Profil › Orte und Equipment).“ bzw. ohne Körpergewicht der Hinweis, es im Profil einzutragen.
+6. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“ (bei Körpergewicht die Gesamtlast, daneben „BW + 25 kg · bisher 100 kg“), **Annehmen / Ablehnen** (danach wie beim Angebot), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“
 7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
 8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
 9. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
@@ -30,17 +30,18 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
 
-- **Übungen mit Gewicht** = Gerät mit Gewicht (E-159) **und** Last im Workout. Gleiche Übung + gleiches Gewicht + gleiche Lastart = eine Zeile; anderes Gewicht = eigene Zeile. Reihenfolge wie im Workout.
+- **Übungen mit Last** = Übungen mit Gewicht (E-159) und eingetragener Last, Körpergewichtsübungen mit Zusatz, und „nur BW“, wenn die Übung ein 1RM hat (E-177). Es zählt die genutzte Last, nicht das Ziel. Gleiche Übung + gleiche Last = eine Zeile; andere Last = eigene Zeile. Reihenfolge wie im Workout.
+- **Körpergewicht:** Ziel-RPE und e1RM rechnen mit der Gesamtlast aus Körpergewicht von heute × Körperanteil ± Zusatz (E-177).
 - **Nicht angetippt** bleibt „noch offen“, wird nicht gespeichert und zählt nie als „passt“.
-- **Ziel-RPE:** mit 1RM, Gewicht (in der Hand bzw. auf der Stange) und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; sonst @7. Weste und Band: @7, auch mit 1RM (Zusatz wird hier nicht bewertet, Tobi 21.12.2026).
+- **Ziel-RPE:** mit 1RM, bewegter Last und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; ohne 1RM oder ohne Körpergewicht im Profil @7.
 - **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.
-- **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Band umgekehrt (zu leicht → weniger Hilfe). Gilt für das Arbeitsgewicht des Bereichs der Zeile.
-- **e1RM:** nur Übungen mit vorhandenem 1RM, nur Gewicht in der Hand/auf der Stange, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet, nur wenn höher als bisher.
+- **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Körpergewicht die nächste Stufe der Reihe viel Hilfe … wenig Hilfe · nur BW · wenig … viel Zusatzgewicht, mit dem zur Übung passenden Zusatz am Ort; ohne Ort kein Angebot. Gespeichert wird die Gesamtlast, „BW“ entfernt den Wert des Bereichs. Gilt für das Arbeitsgewicht des Bereichs der Zeile.
+- **e1RM:** nur Übungen mit vorhandenem 1RM, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet (bei Körpergewicht der Zusatz), nur wenn höher als bisher.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
 - Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft).
 
 ## Offen
 
 - [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“); bei „Cap erreicht“ die geschafften Wdh eintragen.
-- [Annahme] Übungen ohne Gewicht bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.
+- [Annahme] Übungen nur mit BW und ohne 1RM bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.
 - [F-111] Wo sieht man gespeicherte Ergebnisse und Bewertungen wieder (Verlauf-Ansicht, Steckbrief „Verlauf“)?

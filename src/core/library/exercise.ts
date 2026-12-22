@@ -257,6 +257,9 @@ export const hasRanges = (e: LoadOf & Pick<Exercise, 'extras'>): boolean => hasW
 /** Folgt der Zusatz dem Körpergewicht (Gesamtlast, E-158)? */
 export const followsBody = (e: LoadOf): boolean => loadKindOf(e) === 'body';
 
+/** 1RM der Übung: je Hand bzw. Stück, bei Körpergewicht die Gesamtlast (E-175). */
+export const oneRmOf = (e: LoadOf & Pick<Exercise, 'oneRm' | 'bwOneRm'>): Exercise['oneRm'] => (hasWeights(e) ? e.oneRm : e.bwOneRm);
+
 /** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
 export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');
 

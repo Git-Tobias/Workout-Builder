@@ -122,11 +122,11 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 
 **Festgelegt:**
 - Das **1RM** lässt sich für jede Übung mit Wdh **selbst eingeben**, wann immer man möchte; wo man keins will, bleibt es leer. Bei Körpergewicht ist es die Gesamtlast aus Körpergewicht × Körperanteil ± Zusatz (E-175).
-- Nach **jedem Workout**, in dem eine Übung mit Gewicht vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (1–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage ist die Nuzzo-Tabelle mit Wdh und RIR (E-076); bei Sätzen mit 1–2 Wdh zählt die Ist-RPE, denn ein Single mit Reserve ist kein 1RM (E-126, von Claude festgelegt).
+- Nach **jedem Workout**, in dem eine Übung mit 1RM vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (1–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage ist die Nuzzo-Tabelle mit Wdh und RIR (E-076); bei Sätzen mit 1–2 Wdh zählt die Ist-RPE, denn ein Single mit Reserve ist kein 1RM (E-126, von Claude festgelegt).
 - Ist das e1RM höher als der gespeicherte Wert, erscheint ein **Hinweis**, über den man den neuen Wert **annehmen** kann (oder ablehnen). Nichts ändert sich automatisch.
 
 **Ausgestaltung [E-145]:**
-- **Welcher Satz zählt:** je Übung die **kleinste** Wdh-Zahl der Sätze mit 1–12 Wdh, weil ein RPE-Wert für die ganze Übung gilt (konservativ). Nur Übungen, die schon ein 1RM haben (ballistische Übungen wie KB Swing bekommen so keins), nur Gewicht in der Hand bzw. auf der Stange (Weste, Band zählen nicht), Ergebnis auf 2,5 kg abgerundet. Ein Hinweis kommt damit nur, wenn es leichter als die Ziel-RPE war, also zusammen mit einem Steigern-Angebot.
+- **Welcher Satz zählt:** je Übung die **kleinste** Wdh-Zahl der Sätze mit 1–12 Wdh, weil ein RPE-Wert für die ganze Übung gilt (konservativ). Nur Übungen, die schon ein 1RM haben (ballistische Übungen wie KB Swing bekommen so keins), Ergebnis auf 2,5 kg abgerundet. Bei Körpergewicht zählt die Gesamtlast, abgerundet wird der Zusatz (E-177). Ein Hinweis kommt damit nur, wenn es leichter als die Ziel-RPE war, also zusammen mit einem Steigern-Angebot.
 - **Rechner [E-076]:** dieselbe Rechenregel wie im ATP, die **Nuzzo-Tabelle** mit **Wdh + RIR** (RIR = 10 − RPE). Wer im MetCon 8 Wdh mit noch 3 in Reserve macht, hätte etwa 11 geschafft. Ohne RPE zur Übung gilt RIR 0, also konservativ.
 - **Nur nach oben:** Die Prüfung schlägt nur **höhere** Werte vor. Ein niedrigeres e1RM nach einem schlechten Tag ändert nichts; senken kann man jederzeit von Hand.
 - **Herkunft:** Ein angenommener Wert wird als Referenzwert „aus Workout gelernt“ mit Datum gespeichert (E-022), getrennt von einem getesteten 1RM.
@@ -157,8 +157,8 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 **Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
 
 **Steigern nach dem Workout:**
-- Nach dem Workout gibt Tobi **je Übung per Regler oder Auswahl** an, ob sie **zu leicht, passend oder zu schwer** war [E-072]. „Zu leicht“ → die App bietet an, das Arbeitsgewicht dieses Bereichs zu steigern; „zu schwer“ → Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch. Ein Wert für beides: die Ist-RPE mit 6 Tasten (≤5, 6–10), „zu leicht / zu schwer“ ab einer ganzen Stufe Abstand zur Ziel-RPE; nur Übungen mit Gewicht, nicht angetippt = „noch offen“ [E-085, E-145].
-- **Schrittweite:** das **nächste vorhandene Gewicht** am aktiven Ort laut Ausstattung (Scheiben: nächster ladbarer Wert, feste Gewichte: z. B. KB 24 → 28 → 32 kg, E-035); ohne Ausstattung **±2,5 kg nur bei der Langhantel**, feste Gewichte dann ohne Angebot (B-027). Bei Band umgekehrt: zu leicht = weniger Hilfe. Am Ende der Ausstattung kein Angebot [E-145].
+- Nach dem Workout gibt Tobi **je Übung per Regler oder Auswahl** an, ob sie **zu leicht, passend oder zu schwer** war [E-072]. „Zu leicht“ → die App bietet an, das Arbeitsgewicht dieses Bereichs zu steigern; „zu schwer“ → Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch. Ein Wert für beides: die Ist-RPE mit 6 Tasten (≤5, 6–10), „zu leicht / zu schwer“ ab einer ganzen Stufe Abstand zur Ziel-RPE; Übungen mit Gewicht oder Zusatz, nur BW bei vorhandenem 1RM (E-177), nicht angetippt = „noch offen“ [E-085, E-145].
+- **Schrittweite:** das **nächste vorhandene Gewicht** am aktiven Ort laut Ausstattung (Scheiben: nächster ladbarer Wert, feste Gewichte: z. B. KB 24 → 28 → 32 kg, E-035); ohne Ausstattung **±2,5 kg nur bei der Langhantel**, feste Gewichte dann ohne Angebot (B-027). Bei Körpergewicht geht es von viel Hilfe über nur BW bis zu viel Zusatzgewicht, immer mit dem passenden Zusatz am Ort (E-177). Am Ende der Ausstattung kein Angebot [E-145].
 - **Doppelprogression als Alternative [Annahme]:** Wie in Liftosaur (`dp`) kann man erst die Wdh im Bereich steigern (z. B. 6 → 9) und erst am oberen Ende das Gewicht. Wahl je Übung.
 - Verlauf: Jede Änderung eines Arbeitsgewichts wird mit Datum gespeichert, alte Durchführungen behalten ihre damaligen Lasten.
 
@@ -208,7 +208,7 @@ Zwei Richtungen, wie im ATP:
 
 ## Nutzung in der Belastungssteuerung
 
-_Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist-RPE und zeigt im Vergleich zur Ziel-RPE „zu leicht / passt / zu schwer“ ab einer ganzen RPE-Stufe Abstand [E-145]. Die Ziel-RPE kommt aus 1RM, Gewicht und typischen Wdh (Nuzzo, zwischen den Stufen gemittelt, @5–@10), sonst @7. Daraus folgen das Steigerungsangebot (E-072) und die e1RM-Prüfung (E-075)._
+_Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist-RPE und zeigt im Vergleich zur Ziel-RPE „zu leicht / passt / zu schwer“ ab einer ganzen RPE-Stufe Abstand [E-145]. Die Ziel-RPE kommt aus 1RM, bewegter Last (bei Körpergewicht der Gesamtlast) und typischen Wdh (Nuzzo, zwischen den Stufen gemittelt, @5–@10), sonst @7. Daraus folgen das Steigerungsangebot (E-072) und die e1RM-Prüfung (E-075)._
 
 - Protokoll je Übung: **Soll-RPE vs. Ist-RPE**, Wdh und Sätze je Muster (E-013).
 - Liegt die Ist-RPE wiederholt über dem Soll → Last/Wdh dieser Übung beim nächsten Mal senken bzw. Referenzwert prüfen; liegt sie darunter → steigern (ähnlich ATP-Progression Push/Hold/Extend/Reset/Gefühl).
