@@ -276,7 +276,7 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 
 **So sieht die Liste aus [E-141]:** Suche über Name, Modultitel und Übungen; Chips für die Herkunft (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) und für Muster (alle gewählten müssen vorkommen). Ohne Filter steht die Liste in Abschnitten. Jede Zeile: Name, „3× · vor 2 Tagen“, darunter Muster, Timer und geschätzte Dauer. Antippen öffnet das Briefing; dort geht es zu Starten oder Anpassen. Entwürfe öffnen den Editor.
 
-**Verlauf [E-141]:** „Speichern“ nach dem Workout legt die Durchführung mit Datum, Brutto-Zeit, Ergebnissen je Modul und einem Schnappschuss des Workouts ab; „Verwerfen“ nicht. Liste und Briefing zeigen, wie oft und wann zuletzt. Ergebnis-Eingabe, Bewertung und Bestwert folgen mit Meilenstein 3.
+**Verlauf [E-141]:** „Speichern“ nach dem Workout legt die Durchführung mit Datum, Brutto-Zeit, Ergebnissen je Modul und einem Schnappschuss des Workouts ab; „Verwerfen“ nicht. Liste und Briefing zeigen, wie oft und wann zuletzt. Ergebnis und Bewertung kommen aus „Danach“ (E-145); ansehen, vergleichen und nachträglich bearbeiten: [Spezifikation Verlauf](../spezifikation/verlauf.md) [E-180].
 
 ## Planen und Starten
 

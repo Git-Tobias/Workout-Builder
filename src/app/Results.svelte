@@ -10,25 +10,24 @@ import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
 import {
   BARBELL_STEP_KG,
+  draftOf,
   type E1rmHint,
   e1rmHints,
   type Offer,
   offerFor,
   type RateItem,
-  type Review,
   rateItems,
+  reviewOf,
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, EX, kg, kgLabel, MEASURE_LABEL, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
+import { BWT, CAL, DA, EX, kg, kgLabel, RANGE_LABEL, T } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
+import ReviewForm from './ReviewForm.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import RpeCells from './ui/RpeCells.svelte';
-import Segmented from './ui/Segmented.svelte';
-import Stars from './ui/Stars.svelte';
-import StepButton from './ui/StepButton.svelte';
 
 // „Danach“ (Variante A, eine Seite, E-085, E-145): Ergebnis aus dem Timer prüfen, Sterne (Pflicht),
 // Gesamt-RPE, je Übung mit Last eine RPE-Reihe mit Steigern/Senken, 1RM-Hinweis, mehr aufklappbar.
@@ -54,27 +53,13 @@ $effect(() => {
 });
 
 const time = (ms: number) => formatClock(ms, false);
-const isAmrap = (i: number) => {
-  const k = workout.modules[i]?.format.kind;
-  return k === 'amrap' || k === 'amrapUntilCap';
-};
 
 // —— Eingaben ——
-let rounds = $state<Record<number, number>>({});
-let extraReps = $state<Record<number, number>>({});
-let scale = $state<NonNullable<Review['scale']>>('rx');
-let stars = $state<number | undefined>();
-let sessionRpe = $state<number | undefined>();
-let rpe = $state<Record<string, number>>({});
+let draft = $state(draftOf());
+const rpe = $derived(draft.rpe);
 /** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
 let offerSaid = $state<Record<string, boolean>>({});
 let hintSaid = $state<Record<string, boolean>>({});
-let moreOpen = $state(false);
-let fun = $state<number | undefined>();
-let stimulus = $state<number | undefined>();
-let flow = $state<number | undefined>();
-let again = $state<'yes' | 'no' | undefined>();
-let note = $state('');
 
 // —— Abgeleitet ——
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
@@ -100,7 +85,7 @@ const offers = $derived(
   ),
 );
 const hints = $derived(e1rmHints(items, { rpe }, lib, bodyweight));
-const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: rounds[r.moduleIndex] ?? r.rounds })));
+const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: draft.rounds[r.moduleIndex] ?? r.rounds })));
 
 // Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
 // mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
@@ -108,19 +93,8 @@ let saving = $state(false);
 let error = $state('');
 
 async function save() {
-  if (stars === undefined || saving) return;
-  const review: Review = {
-    stars,
-    scale,
-    rpe: { ...rpe },
-    extraReps: Object.fromEntries(Object.entries(extraReps).filter(([, v]) => v > 0)),
-    ...(sessionRpe !== undefined ? { sessionRpe } : {}),
-    ...(fun !== undefined ? { fun } : {}),
-    ...(stimulus !== undefined ? { stimulus } : {}),
-    ...(flow !== undefined ? { flow } : {}),
-    ...(again !== undefined ? { again: again === 'yes' } : {}),
-    ...(note.trim() ? { note: note.trim().slice(0, 1000) } : {}),
-  };
+  const review = reviewOf(draft, Object.fromEntries(items.map((it) => [it.key, it.targetRpe])));
+  if (!review || saving) return;
   const taken = [...offers].filter(([k]) => offerSaid[k] === true).map(([, o]) => o);
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
   const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
@@ -175,138 +149,76 @@ function noOffer(it: RateItem, up: boolean): string {
   <h1><DoneMark />{T.done}</h1>
   <p class="sub">{workout.name} · {CAL.gross(time(view.workoutMs))}</p>
 
-  {#each view.results as r (r.moduleIndex)}
-    {@const m = workout.modules[r.moduleIndex]}
-    <!-- Pausen-Module haben kein Ergebnis. -->
-    {#if m && m.format.kind !== 'rest'}
-      <section class="card">
-        <div class="head"><h2>{moduleHeading(m)}</h2><span>{DA.fromTimer}</span></div>
-        {#if isAmrap(r.moduleIndex)}
-          {@const n = rounds[r.moduleIndex] ?? r.rounds}
-          {@const x = extraReps[r.moduleIndex] ?? 0}
-          <div class="two">
-            <div class="count" role="group" aria-label={T.rounds}>
-              <span class="ctl">
-                <StepButton label={T.rounds} dir="less" disabled={n <= 0} onclick={() => (rounds[r.moduleIndex] = n - 1)} />
-                <output class="big">{num(n)}</output>
-                <StepButton label={T.rounds} dir="more" onclick={() => (rounds[r.moduleIndex] = n + 1)} />
-              </span>
-              <small>{T.rounds}{#if r.skipped}{` · ${T.endedEarly}`}{/if}</small>
-            </div>
-            <div class="count" role="group" aria-label={DA.extraReps}>
-              <span class="ctl">
-                <StepButton label={MEASURE_LABEL.reps} dir="less" disabled={x <= 0} onclick={() => (extraReps[r.moduleIndex] = x - 1)} />
-                <output class="big">{num(x)}</output>
-                <StepButton label={MEASURE_LABEL.reps} dir="more" disabled={x >= 9999} onclick={() => (extraReps[r.moduleIndex] = x + 1)} />
-              </span>
-              <small>{DA.extraReps}</small>
-            </div>
-          </div>
-        {:else}
-          <p class="value">
-            {time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{:else if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}
-          </p>
-          {#if r.splitsMs.length > 1}
-            <p class="splits">
-              {#each r.splitsMs as s, i (i)}<span>{time(s - (r.splitsMs[i - 1] ?? 0))}</span>{/each}
-            </p>
-          {/if}
-        {/if}
-      </section>
-    {/if}
-  {/each}
-
-  <section class="card row">
-    <span class="label">{DA.scale}</span>
-    <Segmented label={DA.scale} options={DA.scales} value={scale} onchange={(v) => (scale = v)} />
-  </section>
-
-  <section class="card">
-    <div class="head"><h3>{DA.how}</h3><span>{DA.starsRequired}</span></div>
-    <Stars label={DA.stars} value={stars} big onchange={(v) => (stars = v)} />
-    <h4>{DA.sessionRpe}</h4>
-    <RpeCells label={DA.sessionRpe} value={sessionRpe} onchange={(v) => (sessionRpe = v)} />
-  </section>
-
-  {#if items.length}
-    <section class="card">
-      <h3>{DA.weights}</h3>
-      <p class="hint">{DA.weightsHint}</p>
-      {#each items as it (it.key)}
-        {@const ist = rpe[it.key]}
-        {@const v = ist === undefined ? undefined : verdictOf(ist, it.targetRpe)}
-        {@const o = offers.get(it.key)}
-        <div class="ex">
-          <div class="ex-head">
-            <span class="name">{it.name} <span class="kg">{kgLabel(it.load)}</span></span>
-            <span class="verdict" class:open={v === undefined}>{v ? DA.verdict[v] : DA.verdict.open}</span>
-          </div>
-          <p class="hint">{DA.target(RANGE_LABEL[it.range], it.targetRpe)}</p>
-          <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (rpe[it.key] = x)} />
-          {#if v && v !== 'ok' && !o}
-            <p class="hint">{noOffer(it, v === 'light')}</p>
-          {:else if o}
-            <div class="offer">
-              <strong>{o.direction === 'up' ? DA.offerUp(it.name) : DA.offerDown(it.name)}</strong>
-              <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], lastOf(o, o.from), lastOf(o, o.to))}</span>
-              {#if offerSaid[it.key] === undefined}
-                <div class="yn">
-                  <button class="pill solid" onclick={() => (offerSaid[it.key] = true)}>{DA.yes}</button>
-                  <button class="pill plain" onclick={() => (offerSaid[it.key] = false)}>{DA.no}</button>
-                </div>
-              {:else}
-                <div class="said">
-                  <span>{offerSaid[it.key] ? DA.takenYes : DA.takenNo}</span>
-                  <button class="link" onclick={() => delete offerSaid[it.key]}>{DA.change}</button>
+  <ReviewForm {workout} results={view.results} bind:draft>
+    {#snippet weights()}
+      {#if items.length}
+        <section class="card">
+          <h3>{DA.weights}</h3>
+          <p class="hint">{DA.weightsHint}</p>
+          {#each items as it (it.key)}
+            {@const ist = rpe[it.key]}
+            {@const v = ist === undefined ? undefined : verdictOf(ist, it.targetRpe)}
+            {@const o = offers.get(it.key)}
+            <div class="ex">
+              <div class="ex-head">
+                <span class="name">{it.name} <span class="kg">{kgLabel(it.load)}</span></span>
+                <span class="verdict" class:open={v === undefined}>{v ? DA.verdict[v] : DA.verdict.open}</span>
+              </div>
+              <p class="hint">{DA.target(RANGE_LABEL[it.range], it.targetRpe)}</p>
+              <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
+              {#if v && v !== 'ok' && !o}
+                <p class="hint">{noOffer(it, v === 'light')}</p>
+              {:else if o}
+                <div class="offer">
+                  <strong>{o.direction === 'up' ? DA.offerUp(it.name) : DA.offerDown(it.name)}</strong>
+                  <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], lastOf(o, o.from), lastOf(o, o.to))}</span>
+                  {#if offerSaid[it.key] === undefined}
+                    <div class="yn">
+                      <button class="pill solid" onclick={() => (offerSaid[it.key] = true)}>{DA.yes}</button>
+                      <button class="pill plain" onclick={() => (offerSaid[it.key] = false)}>{DA.no}</button>
+                    </div>
+                  {:else}
+                    <div class="said">
+                      <span>{offerSaid[it.key] ? DA.takenYes : DA.takenNo}</span>
+                      <button class="link" onclick={() => delete offerSaid[it.key]}>{DA.change}</button>
+                    </div>
+                  {/if}
                 </div>
               {/if}
             </div>
-          {/if}
-        </div>
-      {/each}
-    </section>
-  {/if}
-
-  {#each hints as h (h.exerciseId)}
-    <section class="card">
-      <div class="head"><h3>{DA.e1rm(nameOf(h))}</h3><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
-      <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
-      {#if hintSaid[h.exerciseId] === undefined}
-        <div class="yn">
-          <button class="pill soft" onclick={() => (hintSaid[h.exerciseId] = true)}>{DA.accept}</button>
-          <button class="pill outline" onclick={() => (hintSaid[h.exerciseId] = false)}>{DA.reject}</button>
-        </div>
-      {:else}
-        <div class="said">
-          <span>{hintSaid[h.exerciseId] ? DA.takenYes : DA.takenNo}</span>
-          <button class="link" onclick={() => delete hintSaid[h.exerciseId]}>{DA.change}</button>
-        </div>
+          {/each}
+        </section>
       {/if}
-      <p class="hint">{DA.weightsStay}</p>
-    </section>
-  {/each}
 
-  <section class="card">
-    <button class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)}>
-      <h3>{DA.more}</h3><span class="hint">{DA.moreSub} {moreOpen ? '▴' : '▾'}</span>
-    </button>
-    {#if moreOpen}
-      <div class="rate"><span>{DA.fun}</span><Stars label={DA.fun} value={fun} onchange={(v) => (fun = v)} /></div>
-      <div class="rate"><span>{DA.stimulus}</span><Stars label={DA.stimulus} value={stimulus} onchange={(v) => (stimulus = v)} /></div>
-      <div class="rate"><span>{DA.flow}</span><Stars label={DA.flow} value={flow} onchange={(v) => (flow = v)} /></div>
-      <div class="rate"><span>{DA.again}</span><Segmented label={DA.again} options={DA.againOptions} value={again} onchange={(v) => (again = v)} /></div>
-      <label class="note-field"><span>{DA.note}</span><textarea maxlength="1000" placeholder={DA.notePlaceholder} bind:value={note}></textarea></label>
-    {/if}
-  </section>
+      {#each hints as h (h.exerciseId)}
+        <section class="card">
+          <div class="head"><h3>{DA.e1rm(nameOf(h))}</h3><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
+          <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
+          {#if hintSaid[h.exerciseId] === undefined}
+            <div class="yn">
+              <button class="pill soft" onclick={() => (hintSaid[h.exerciseId] = true)}>{DA.accept}</button>
+              <button class="pill outline" onclick={() => (hintSaid[h.exerciseId] = false)}>{DA.reject}</button>
+            </div>
+          {:else}
+            <div class="said">
+              <span>{hintSaid[h.exerciseId] ? DA.takenYes : DA.takenNo}</span>
+              <button class="link" onclick={() => delete hintSaid[h.exerciseId]}>{DA.change}</button>
+            </div>
+          {/if}
+          <p class="hint">{DA.weightsStay}</p>
+        </section>
+      {/each}
+    {/snippet}
+  </ReviewForm>
 
   {#if onundo && undoOpen}
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
-  {#if stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
+  {#if draft.stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <footer class="actionbar">
     <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
-    <button class="pill solid" disabled={stars === undefined || saving} onclick={save}>{T.keep}</button>
+    <button class="pill solid" disabled={draft.stars === undefined || saving} onclick={save}>{T.keep}</button>
   </footer>
 </main>
 
@@ -333,13 +245,6 @@ function noOffer(it: RateItem, up: boolean): string {
     margin: 0;
     font-size: 30px;
     font-weight: 800;
-  }
-  h2,
-  h4 {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
   }
   h3 {
     margin: 0;
@@ -369,36 +274,6 @@ function noOffer(it: RateItem, up: boolean): string {
     color: var(--ink2);
     white-space: nowrap;
   }
-  .row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .two {
-    display: flex;
-    gap: 8px;
-  }
-  .count {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-  .count small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .ctl {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
   .big {
     font-size: 40px;
     font-weight: 800;
@@ -406,30 +281,6 @@ function noOffer(it: RateItem, up: boolean): string {
     min-width: 44px;
     text-align: center;
     line-height: 1;
-  }
-  .value {
-    margin: 0;
-    font-size: 40px;
-    font-weight: 800;
-    font-stretch: 75%;
-  }
-  .note {
-    font-size: 16px;
-    color: var(--ink2);
-  }
-  .splits {
-    margin: 0;
-    display: flex;
-    gap: 8px;
-  }
-  .splits span {
-    flex: 1;
-    text-align: center;
-    padding: 8px 0;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    font-size: 16px;
-    font-weight: 800;
   }
   .ex {
     display: flex;
@@ -515,42 +366,6 @@ function noOffer(it: RateItem, up: boolean): string {
     display: flex;
     align-items: baseline;
     gap: 10px;
-  }
-  .more {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    padding: 0;
-    text-align: left;
-  }
-  .rate {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .note-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
-  textarea {
-    min-height: 72px;
-    border: 0;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    padding: 12px 14px;
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    resize: vertical;
   }
   .undo {
     min-height: 48px;

@@ -3,16 +3,17 @@ import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/cale
 import { type DayItem, dayItems, familiesWith, repsWith, weekPatterns } from '../core/calendar/week';
 import { formatClock } from '../core/timer/format';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, num } from '../i18n/de';
+import CalendarTabs from './CalendarTabs.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
-import Segmented from './ui/Segmented.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
 // dann das Muster-Raster. Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
@@ -30,6 +31,8 @@ const items = $derived(dayItems(day, plans.list, historyLog.list));
 const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families, repsWith(library.exercises)));
 const goal = $derived(goals.get(weekStart(day)));
 const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
+/** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
+const others = $derived(days.flatMap((d, i) => (d === day ? [] : (marks[i] ?? []).map((it) => ({ d, it })))));
 const weekDone = $derived(marks.flat().filter((x) => x.kind === 'done').length);
 const isThisWeek = $derived(weekStart(day) === weekStart(today));
 
@@ -44,7 +47,9 @@ function meta(it: DayItem): string {
 }
 
 function open(it: DayItem) {
-  router.go({ tab: 'start', view: 'briefing', id: it.kind === 'planned' ? it.plan.id : it.workout.id });
+  // Gemachtes zeigt sein Ergebnis (E-180), Geplantes sein Briefing.
+  if (it.kind === 'done') router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id });
+  else router.go({ tab: 'start', view: 'briefing', id: it.plan.id });
 }
 </script>
 
@@ -63,23 +68,7 @@ function open(it: DayItem) {
     </div>
   </div>
 
-  <div class="tools">
-    <div class="views">
-      <Segmented
-        label={CAL.views}
-        options={[
-          { value: 'woche', label: CAL.week },
-          { value: 'monat', label: CAL.month },
-        ]}
-        value="woche"
-        onchange={() => router.replace({ tab: 'kalender', view: 'monat', date: day })}
-      />
-    </div>
-    <button class="pill outline plan" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>
-      <Icon name="calendar" size={18} />
-      {CAL.plan}
-    </button>
-  </div>
+  <CalendarTabs view="woche" date={day} />
 
   <div class="strip" role="group" aria-label={CAL.days}>
     {#each days as d, i (d)}
@@ -95,25 +84,25 @@ function open(it: DayItem) {
   </div>
 
   <section class="card">
-    <h2 class="dhead">{CAL.dayHead(day, days.indexOf(day), day === today)}</h2>
+    <div class="rhead">
+      <h2 class="dhead">{CAL.dayHead(day, days.indexOf(day), day === today)}</h2>
+      <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>{CAL.plan}</button>
+    </div>
     {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-      <button class="item" onclick={() => open(it)} aria-label={CAL.open(it.workout.name)}>
-        <span class="text">
-          <span class="name">{it.workout.name || ED.untitled}</span>
-          <span class="meta">{meta(it)}</span>
-        </span>
-        {#if it.kind === 'done'}
-          <span title={CAL.done}><DoneMark /></span>
-        {:else}
-          <span class="state play" title={CAL.planned}>
-            <Icon name="play" />
-          </span>
-        {/if}
-      </button>
+      {@render row(it)}
     {:else}
       <p class="none">{CAL.nothing}</p>
     {/each}
   </section>
+
+  {#if others.length}
+    <section class="card">
+      <h2 class="dhead">{CAL.others}</h2>
+      {#each others as o (o.it.kind === 'done' ? o.it.entry.id : o.it.plan.id)}
+        {@render row(o.it, o.d)}
+      {/each}
+    </section>
+  {/if}
 
   <section class="card">
     <div class="rhead">
@@ -160,6 +149,23 @@ function open(it: DayItem) {
   </section>
 </main>
 
+{#snippet row(it: DayItem, d?: string)}
+  <button class="item" onclick={() => open(it)} aria-label={CAL.open(it.workout.name, d)}>
+    {#if d}<DayCell date={d} />{/if}
+    <span class="text">
+      <span class="name">{it.workout.name || ED.untitled}</span>
+      <span class="meta">{meta(it)}</span>
+    </span>
+    {#if it.kind === 'done'}
+      <span title={CAL.done}><DoneMark /></span>
+    {:else}
+      <span class="state play" title={CAL.planned}>
+        <Icon name="play" />
+      </span>
+    {/if}
+  </button>
+{/snippet}
+
 <style>
   .lines {
     display: flex;
@@ -192,21 +198,6 @@ function open(it: DayItem) {
     content: "";
     position: absolute;
     inset: -15px -6px;
-  }
-  .tools {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .views {
-    flex: 1;
-  }
-  .plan {
-    min-height: 48px;
-    padding: 0 18px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
   .strip {
     display: grid;

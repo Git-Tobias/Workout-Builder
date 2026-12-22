@@ -1,7 +1,7 @@
 // Verlauf für die Oberfläche (E-141): live aus der Datenbank; „wie oft, wann zuletzt“ je Workout.
 import { liveQuery, type Subscription } from 'dexie';
 import { todayIso } from '../adapters/clock';
-import { loadHistory, saveHistoryEntry, type WorkoutDb } from '../adapters/db';
+import { deleteHistoryEntry, loadHistory, saveHistoryEntry, updateHistoryEntry, type WorkoutDb } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
@@ -18,6 +18,8 @@ export interface Finished {
 
 class HistoryStore {
   list = $state.raw<readonly HistoryEntry[]>([]);
+  /** Geladen: erst dann heißt „nicht da“ wirklich nicht da. */
+  ready = $state(false);
   readonly usage = $derived(usageByWorkout(this.list));
   #db: WorkoutDb | undefined;
   #sub: Subscription | undefined;
@@ -28,11 +30,30 @@ class HistoryStore {
     this.#sub = liveQuery(() => loadHistory(db)).subscribe({
       next: (l) => {
         this.list = l;
+        this.ready = true;
       },
       error: (e: unknown) => {
         console.error('Der Verlauf ließ sich nicht laden:', e);
       },
     });
+  }
+
+  get(id: string): HistoryEntry | undefined {
+    return this.list.find((e) => e.id === id);
+  }
+
+  get #store(): WorkoutDb {
+    if (!this.#db) throw new Error('Verlauf nicht geladen');
+    return this.#db;
+  }
+
+  /** Ergebnis und Bewertung nachträglich ändern (E-180). */
+  async update(id: string, change: (e: HistoryEntry) => HistoryEntry): Promise<void> {
+    await updateHistoryEntry(this.#store, id, change);
+  }
+
+  async remove(id: string): Promise<void> {
+    await deleteHistoryEntry(this.#store, id);
   }
 
   /** Behält eine Durchführung; ohne Ergebnis (sofort abgebrochen) gibt es nichts zu speichern. */
@@ -41,8 +62,7 @@ class HistoryStore {
     const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished?.review);
     if (!entry) return;
     try {
-      if (!this.#db) throw new Error('Verlauf nicht geladen');
-      await saveHistoryEntry(this.#db, entry);
+      await saveHistoryEntry(this.#store, entry);
     } catch (e) {
       // Fehler bleiben sichtbar, statt still verloren zu gehen.
       notice.report(WL.saveError, e);

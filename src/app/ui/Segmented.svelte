@@ -26,6 +26,7 @@ let { label, options, value, onchange }: Props = $props();
   }
   button {
     flex: 1;
+    min-width: 48px;
     min-height: 40px;
     padding: 0 10px;
     border-radius: 999px;

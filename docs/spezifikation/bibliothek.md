@@ -158,7 +158,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch; der Steckbrief kündigt sie nicht an (Textregel, E-167). Wird mit der Bibliothek-Runde gebaut.
+- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch [F-111]; der Steckbrief kündigt sie nicht an (Textregel, E-167). Wird mit der Bibliothek-Runde gebaut.
 
 ## Offen
 

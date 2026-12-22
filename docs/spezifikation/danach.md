@@ -5,7 +5,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 ## Aufbau (von oben)
 
 1. „Geschafft“ mit grünem Haken davor (E-179), darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
-2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf „Rolle · Titel“, rechts „aus dem Timer“:
+2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf wie im Briefing („Hauptteil · AMRAP 12:00“), rechts „aus dem Timer“:
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
    - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Splits darunter.
 3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
@@ -38,10 +38,9 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 - **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Körpergewicht die nächste Stufe der Reihe viel Hilfe … wenig Hilfe · nur BW · wenig … viel Zusatzgewicht, mit dem zur Übung passenden Zusatz am Ort; ohne Ort kein Angebot. Gespeichert wird die Gesamtlast, „BW“ entfernt den Wert des Bereichs. Gilt für das Arbeitsgewicht des Bereichs der Zeile.
 - **e1RM:** nur Übungen mit vorhandenem 1RM, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet (bei Körpergewicht der Zusatz), nur wenn höher als bisher.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
-- Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft).
+- Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft). Dazu die Ziel-RPE je Übung (`targets`), damit das Urteil im Verlauf bleibt, auch wenn sich das 1RM ändert. Ansehen und nachträglich bearbeiten: [verlauf.md](verlauf.md) (E-180).
 
 ## Offen
 
 - [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“); bei „Cap erreicht“ die geschafften Wdh eintragen.
 - [Annahme] Übungen nur mit BW und ohne 1RM bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.
-- [F-111] Wo sieht man gespeicherte Ergebnisse und Bewertungen wieder (Verlauf-Ansicht, Steckbrief „Verlauf“)?

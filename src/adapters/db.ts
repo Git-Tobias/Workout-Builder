@@ -454,6 +454,19 @@ export async function saveHistoryEntry(db: WorkoutDb, r: HistoryEntry): Promise<
   await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
 }
 
+/** Ändert einen Eintrag auf dem gespeicherten Stand (E-180). */
+export async function updateHistoryEntry(db: WorkoutDb, id: string, change: (e: HistoryEntry) => HistoryEntry): Promise<void> {
+  await db.transaction('rw', db.history, async () => {
+    const r = parseHistoryEntry(await db.history.get(id));
+    if (!r.ok) throw new Error('Verlaufseintrag nicht gefunden');
+    await db.history.put(checked(change(r.value), parseHistoryEntry, 'Verlaufseintrag'));
+  });
+}
+
+export async function deleteHistoryEntry(db: WorkoutDb, id: string): Promise<void> {
+  await db.history.delete(id);
+}
+
 /** Geplante Workouts nach Tag. */
 export async function loadPlans(db: WorkoutDb): Promise<PlannedWorkout[]> {
   return validRows(await db.plans.orderBy('date').toArray(), parsePlannedWorkout, 'Geplantes Workout');

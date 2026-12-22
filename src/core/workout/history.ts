@@ -4,7 +4,7 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import type { ModuleResult, TimerView } from '../timer/engine';
-import type { Workout } from '../timer/model';
+import type { Module, Workout } from '../timer/model';
 import { type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
@@ -82,4 +82,74 @@ export function usageByWorkout(records: readonly HistoryEntry[]): Map<string, Us
     out.set(r.workoutId, { count: (u?.count ?? 0) + 1, last: u && u.last > r.date ? u.last : r.date });
   }
   return out;
+}
+
+/** Was ein Mal wert war (E-180): volle Runden + Wdh der angefangenen oder die Zeit eines For Time. */
+export type Score =
+  | { readonly kind: 'rounds'; readonly rounds: number; readonly reps: number }
+  | { readonly kind: 'time'; readonly ms: number; readonly end: 'finished' | 'capped' | 'skipped' };
+
+const roundsKind = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
+
+/** Ergebnis eines Moduls; EMOM und Intervalle haben keins, ihre Zeit steht fest. */
+export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
+  const m = e.workout.modules[r.moduleIndex];
+  if (!m) return undefined;
+  if (roundsKind(m)) return { kind: 'rounds', rounds: r.rounds, reps: e.review?.extraReps[r.moduleIndex] ?? 0 };
+  if (m.format.kind !== 'forTime') return undefined;
+  return { kind: 'time', ms: r.endMs - r.startMs, end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
+}
+
+/** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */
+export function mainResult(e: HistoryEntry): ModuleResult | undefined {
+  const all = e.results.filter((r) => (e.workout.modules[r.moduleIndex]?.format.kind ?? 'rest') !== 'rest');
+  const main = all.find((r) => e.workout.modules[r.moduleIndex]?.role === 'Hauptteil');
+  return main ?? [...all].sort((a, b) => b.endMs - b.startMs - (a.endMs - a.startMs))[0];
+}
+
+/** Gleicher Timer, gleiches Schema, gleiche Übungen und Wdh, gleiche Skalierung; Lasten bleiben außen vor (E-180). */
+function comparableKey(e: HistoryEntry, m: Module): string {
+  const entries = m.entries.map((x) => [x.exerciseId ?? x.name, x.measure, x.dose, x.side ?? null]);
+  return JSON.stringify([e.workoutId, m.role, m.format, m.schema ?? null, entries, e.review?.scale ?? 'rx']);
+}
+
+/** Kennungen der besten Male, je Gruppe vergleichbarer Male; ein einzelnes Mal ist kein Bestes. */
+export function bestIds(entries: readonly HistoryEntry[]): Set<string> {
+  const groups = new Map<string, { id: string; value: number }[]>();
+  for (const e of entries) {
+    const r = mainResult(e);
+    const m = r && e.workout.modules[r.moduleIndex];
+    const s = r && scoreOf(e, r);
+    if (!m || !s || (s.kind === 'time' && s.end !== 'finished')) continue;
+    const key = comparableKey(e, m);
+    // Größer ist besser: Runden vor Wdh, kürzere Zeit vor längerer. Verglichen wird, was man sieht: ganze Sekunden.
+    const value = s.kind === 'rounds' ? s.rounds * 10_000 + s.reps : -Math.floor(s.ms / 1000);
+    groups.set(key, [...(groups.get(key) ?? []), { id: e.id, value }]);
+  }
+  const out = new Set<string>();
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    const best = Math.max(...g.map((x) => x.value));
+    for (const x of g) if (x.value === best) out.add(x.id);
+  }
+  return out;
+}
+
+export interface HistoryMonth {
+  /** „JJJJ-MM“. */
+  readonly month: string;
+  readonly entries: readonly HistoryEntry[];
+}
+
+/** Alle Male nach Monat, neueste zuerst (Kalender „Verlauf“). */
+export function byMonth(entries: readonly HistoryEntry[]): HistoryMonth[] {
+  const out = new Map<string, HistoryEntry[]>();
+  const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.endedAt - a.endedAt);
+  for (const e of sorted) {
+    const m = e.date.slice(0, 7);
+    const list = out.get(m);
+    if (list) list.push(e);
+    else out.set(m, [e]);
+  }
+  return [...out].map(([month, list]) => ({ month, entries: list }));
 }

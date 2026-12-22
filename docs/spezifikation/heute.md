@@ -23,7 +23,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | „Workout wählen“ | öffnet den Tab Start |
 | Wochenblock | öffnet die Kalender-Woche (aktuelle Woche) |
-| Karte „gemacht“ | tut nichts [F-111] |
+| Karte „gemacht“ | öffnet die Ergebnis-Seite ([verlauf.md](verlauf.md), E-180) |
 
 ## Regeln
 
@@ -36,4 +36,4 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 
 ## Offen
 
-- [F-111] Was zeigt ein Tipp auf ein gemachtes Workout (Ergebnis, Bewertung, Notiz)? Dafür fehlt noch eine Verlauf-Ansicht.
+Nichts.
