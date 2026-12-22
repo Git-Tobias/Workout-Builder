@@ -357,6 +357,14 @@ test('Übungsauswahl bleibt für mehrere Übungen offen und zeigt ihre Nummern (
   await push.click();
   await push.click();
   await expect(push).toContainText('2 · 3');
+  // Viele Stellen schieben Name und Plus auch auf einem schmalen Handy nicht weg (P-12).
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (let i = 0; i < 12; i++) await push.click();
+  await expect(push).toContainText('14×');
+  expect(await pick.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  for (let i = 0; i < 12; i++) await pick.getByRole('button', { name: 'Rückgängig' }).click();
+  if (size) await page.setViewportSize(size);
   await expect(pick.getByRole('status')).toHaveText('2 hinzugefügt, zuletzt Push-up');
 
   // Die letzte zurücknehmen, dann ist die Auswahl weiter offen.

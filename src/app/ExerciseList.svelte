@@ -87,7 +87,7 @@ function families(e: Exercise): string {
             <span class="name">{e.name}</span>
             <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
-          {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{at.join(' · ')}</span>{/if}
+          {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
           {#if onpick}
             <Icon name="plus" />
           {:else}

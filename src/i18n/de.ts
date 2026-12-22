@@ -1183,6 +1183,8 @@ export const ED = {
   pickTitle: 'Übung hinzufügen',
   /** Fuß der Übungsauswahl, die für mehrere Übungen offen bleibt (E-186). */
   picked: (n: number, last: string) => `${num(n)} hinzugefügt, zuletzt ${last}`,
+  /** Stellen einer Übung im Modul: „1 · 3“, ab vier nur noch wie oft („5×“), damit die Zeile schmal bleibt. */
+  pickedShort: (places: readonly number[]) => (places.length > 3 ? `${num(places.length)}×` : places.map(num).join(' · ')),
   /** Für Vorleser an einer Übung, die schon im Modul steht. */
   pickedAt: (places: readonly number[]) => `im Modul an Stelle ${places.map(num).join(', ')}`,
   moduleTitle: 'Modul',
