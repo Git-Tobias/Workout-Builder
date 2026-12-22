@@ -1290,7 +1290,7 @@ export const BR = {
   },
   adjust: 'Anpassen',
   replan: 'Umplanen',
-  adapted: (iso: string) => `Für ${planDay(iso)}, weicht vom Original ab`,
+  adapted: (iso: string) => `Für ${planDay(iso)} · weicht vom Original ab`,
   start: 'Starten',
   notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;

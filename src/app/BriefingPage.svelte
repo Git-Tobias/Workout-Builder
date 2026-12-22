@@ -134,7 +134,7 @@ function timing(i: number): string | undefined {
   {:else}
     <div>
       <h1 class="name">{w.name || ED.untitled}</h1>
-      {#if planned && adapted}<p class="page-sub">{BR.adapted(planned.date)}</p>{/if}
+      {#if planned && adapted}<p class="page-sub adapted">{BR.adapted(planned.date)}</p>{/if}
       <p class="meta">
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
@@ -203,6 +203,9 @@ function timing(i: number): string | undefined {
 {/if}
 
 <style>
+  .adapted {
+    margin-top: 4px;
+  }
   .gap {
     margin-top: 8px;
   }
