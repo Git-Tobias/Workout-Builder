@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 
 // Was man öffnet, beginnt oben; Zurück behält die Stelle (E-187, B-118, P-28).
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
@@ -54,7 +54,7 @@ test('Danach und die Seite nach dem Speichern beginnen oben, auch auf kleinem Bi
   await toBottom(page);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
-  expect(await scrollY(page)).toBe(0);
+  await expect.poll(() => scrollY(page)).toBe(0);
 });
 
 test('Kalender: ein anderer Tag derselben Woche lässt die Seite stehen (E-187)', async ({ page }) => {

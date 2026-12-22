@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 
 /** Start-Seite → Briefing → Starten (E-103). Eine Zeile der Liste öffnet das Briefing (E-141). */
 async function startWorkout(page: Page, name: string) {

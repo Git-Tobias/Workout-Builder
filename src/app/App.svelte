@@ -34,7 +34,7 @@ import ProfilePage from './ProfilePage.svelte';
 import { plans } from './plans.svelte';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
-import { router, toTop } from './router.svelte';
+import { landOnTop, type Route, router } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
 import { SETTINGS } from './settings';
@@ -80,9 +80,19 @@ function open(c: TimerController) {
   ctl = c;
 }
 
+/** Briefing und Editor: Seiten, die nur zum Start hinführen. */
+const beforeStart = (r: Route) => (r.tab === 'start' && r.view !== 'main') || (r.tab === 'bibliothek' && r.view === 'bauen');
+
+/** Nach dem Workout steht man auf der Seite vor dem Briefing (Heute, Kalender, Start), nie im Briefing (B-022, E-148). */
+function leaveBriefing(then: () => void) {
+  if (beforeStart(route)) router.back({ tab: 'start', view: 'main' }, beforeStart, then);
+  else router.closeLayers(then);
+}
+const inOwnBriefing = (r: Route) => r.tab === 'start' && r.view === 'briefing' && (r.id === saved?.workoutId || r.id === saved?.planId);
+// Neu geladen, während das Workout lief: „Fortsetzen“ steht auf Heute und Start, nicht in seinem Briefing.
+if (canResume && inOwnBriefing(router.route)) leaveBriefing(landOnTop);
+
 function start(w: Workout, planId?: string) {
-  // Nach dem Workout steht man auf der Seite vor dem Briefing (Heute, Kalender, Start), nie im Briefing (B-022, E-148).
-  if (route.tab === 'start' && route.view === 'briefing') router.back({ tab: 'start', view: 'main' });
   clearSession();
   resumable = undefined;
   const c = new TimerController(prepare(w), DEFAULT_PREP_MS, [], planId);
@@ -106,12 +116,19 @@ function discard() {
   resumable = undefined;
 }
 
+let exiting = false;
 function exit(keep: boolean, finished?: Finished) {
-  if (keep && ctl) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
-  ctl?.destroy();
-  ctl = undefined;
+  if (!ctl || exiting) return;
+  exiting = true;
+  if (keep) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
+  ctl.destroy();
   clearSession();
-  toTop();
+  // Erst die Seite wechseln, dann den Timer wegnehmen: Sonst blitzt das Briefing auf.
+  leaveBriefing(() => {
+    ctl = undefined;
+    exiting = false;
+    landOnTop();
+  });
 }
 
 onDestroy(() => ctl?.destroy());

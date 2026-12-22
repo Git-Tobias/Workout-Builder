@@ -181,6 +181,8 @@ export const T = {
   start: 'Starten',
   resume: 'Fortsetzen',
   discard: 'Verwerfen',
+  discardTitle: 'Ergebnis verwerfen?',
+  discardAsk: 'Es kommt nicht in den Verlauf.',
   running: 'Workout läuft noch',
   prep: 'Gleich geht’s los',
   rest: 'Pause',

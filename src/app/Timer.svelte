@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onDestroy } from 'svelte';
 import { targetUnit } from '../core/rules/pace';
 import { isTimeDriven, resolveDose, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
@@ -20,7 +21,9 @@ import {
 } from '../i18n/de';
 import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
+import { router } from './router.svelte';
 import type { TimerController } from './timer-controller.svelte';
+import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
 
@@ -32,6 +35,14 @@ interface Props {
 let { ctl, onexit }: Props = $props();
 
 let menuOpen = $state(false);
+let discarding = $state(false);
+
+// Zurück beendet nie ein Workout (P-11): Im Timer öffnet es das Menü, in Danach fragt es nach (E-190).
+const back = () => {
+  if (ctl.view.status === 'done') discarding = true;
+  else menuOpen = true;
+};
+onDestroy(router.open({ close: back, stays: true }));
 
 // Im Vorlauf abgebrochen, bevor ein Modul lief: nichts zu zeigen, direkt verwerfen (E-124).
 $effect(() => {
@@ -239,6 +250,9 @@ function onkey(e: KeyboardEvent) {
 
 {#if v.status === 'done'}
   <Results workout={ctl.workout} view={v} onsave={(f) => onexit(true, f)} ondiscard={() => onexit(false)} onundo={() => ctl.undoRound()} />
+  {#if discarding}
+    <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={() => onexit(false)} onclose={() => (discarding = false)} />
+  {/if}
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
     <header class="top">

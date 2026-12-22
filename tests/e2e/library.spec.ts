@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page }) => {
   await page.goto('./');

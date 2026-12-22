@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 
 /** Neuer Ort über Profil › Orte und Equipment; danach steht man auf der Seite des Ortes. */
 async function createPlace(page: Page, name: string) {

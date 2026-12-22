@@ -17,11 +17,24 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 | **Tab** | einer der fünf Punkte der Leiste unten: Heute, Bibliothek, Start, Kalender, Profil (E-098). Start ist der erhöhte Mittelknopf |
 | **Tab-Seite** | die Seite, die ein Tab öffnet: breiter Titel (40 px), Leiste unten sichtbar |
 | **Unterseite** | aus einem Tab geöffnet (Steckbrief, Editor, Briefing, Wochenziele …): Kopfzeile mit Zurück, ruhiger Titel; Vollbild-Unterseiten ohne Leiste, Aktionen in fester Leiste unten |
-| **Modus** | Timer und Danach: ganzer Bildschirm, keine Leiste, kein Zurück |
+| **Modus** | Timer und Danach: ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil; die Zurück-Taste des Geräts beendet nie ein Workout (siehe unten) |
 | **Karte** | ein abgerundeter Kasten auf einer Seite |
 | **Blatt** | schiebt sich von unten über die Seite (Auswahl, Bearbeiten) |
 
-## Öffnen und Zurück (E-187)
+## Öffnen und Zurück (E-187, E-190)
+
+**Zurück schließt immer nur den letzten Schritt.** Das gilt überall gleich für die Zurück-Taste und -Geste des Handys, die Zurück-Taste des Browsers und den Pfeil oben links. Ein Schritt ist alles, was man geöffnet hat: jede Seite, jeder Reiter (Workouts/Übungen, Woche/Monat/Verlauf) und jedes Blatt, auch ein Blatt über einem Blatt.
+
+- Beispiel: Bibliothek › Workout › Anpassen › Modul. Zurück schließt das Modul, dann den Editor, dann das Briefing und landet in der Bibliothek.
+- **Selbst geschlossen zählt nicht mehr:** Ein Blatt, das man mit „Fertig“, „Abbrechen“, Tipp daneben oder Escape schließt, kommt bei Zurück nicht wieder. Escape schließt wie Zurück nur das oberste Blatt.
+- **Speichern, Löschen und Anlegen schließen, was damit erledigt ist** (P-13): Zurück führt nie in ein erledigtes Formular oder Blatt und nie auf eine Seite von etwas Gelöschtem.
+- **Kein eigener Schritt** ist, was nur die Anzeige ändert: Filter, Suche, ein anderer Tag, eine andere Woche, ein anderer Monat.
+- **Workout läuft** (P-11): Zurück öffnet das Menü „Mehr“, noch einmal schließt es. In „Danach“ fragt Zurück „Ergebnis verwerfen?“. Nach dem Workout steht man auf der Seite vor dem Briefing.
+- **Link direkt geöffnet:** Ohne Seite davor führt der Pfeil auf die passende Übersicht; die Taste des Geräts verlässt die App.
+- Nach dem Neuladen ist ein offenes Blatt zu; die Schritte davor bleiben.
+
+Test: `tests/e2e/back.spec.ts`.
+
 
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
 - **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste.
