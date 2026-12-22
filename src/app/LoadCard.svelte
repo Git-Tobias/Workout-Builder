@@ -1,7 +1,7 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra';
-import { type Exercise, extrasOf, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
+import { type Exercise, extrasOf, hasRanges, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
@@ -18,6 +18,7 @@ import Stepper from './ui/Stepper.svelte';
 
 // Karte „Last und Tempo“ im Steckbrief (E-159): das Gerät entscheidet. Gewicht → Tabelle mit Arbeitsgewichten (E-075),
 // Körpergewicht → Zusatz und mit Zusatz dieselbe Tabelle mit Gesamtlast (E-157, E-158), sonst ein Tempo je Messart.
+// Laufen hat Zusatz, aber keine Bereiche (E-173).
 interface Props {
   exercise: Exercise;
 }
@@ -26,7 +27,7 @@ let { exercise: e }: Props = $props();
 const kind = $derived(loadKindOf(e));
 const extras = $derived(extrasOf(e));
 const measures = $derived(tempoMeasuresOf(e));
-const table = $derived(kind === 'weights' || extras.length > 0);
+const table = $derived(hasRanges(e));
 const bodyweight = $derived(equipment.bodyweight?.kg);
 const proposal = $derived(kind === 'weights' && e.oneRm && !e.weights ? startWeights(e.oneRm.kg) : undefined);
 
@@ -201,7 +202,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
           <button class="chip" aria-pressed={extras.includes(t)} onclick={() => toggle(t)}>{EXTRA_LABEL[t]}</button>
         {/each}
       </div>
-      {#if extras.length}
+      {#if table}
         <Stepper label={BWT.share} unit={BWT.shareUnit} value={e.bodyPct ?? 100} step={5} min={5} max={100} onchange={setPct} />
       {/if}
     {/if}

@@ -64,3 +64,12 @@ test('Ergometer: kein Zusatz, ein Tempo je Messart, einzeln änderbar (E-159)', 
   await expect(page.getByRole('button', { name: 'Meter 3:05 min/1000 m' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
 });
+
+test('Laufen: Zusatz und Tempo, keine Bereiche und kein Körperanteil (E-173)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/run');
+  const vest = page.getByRole('group', { name: 'Zusatz' }).getByRole('button', { name: 'Weight Vest' });
+  await expect(vest).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Meter 4:46 min/km' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Körperanteil' })).toHaveCount(0);
+});

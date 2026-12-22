@@ -242,6 +242,15 @@ export function targetKindsOf(e: Pick<Exercise, 'tempi'> | undefined, current?: 
 /** Das gewählte Tempo einer Einheit, z. B. „split500“ für Meter beim Rudern. */
 export const kindOf = (e: Pick<Exercise, 'tempi'>, m: Measure): TempoKind | undefined => e.tempi.find((k) => measureOfKind(k) === m);
 
+/**
+ * Bereiche Heavy bis Volume (E-071, E-157): mit Gewichten oder mit Zusatz bei Körpergewicht. Ausdauer zählt keine Wdh je
+ * Satz, dort gibt es nur Tempo und Zusatz (E-173).
+ */
+export const hasRanges = (e: LoadOf & Pick<Exercise, 'extras'>): boolean => hasWeights(e) || (extrasOf(e).length > 0 && !isEndurance(e));
+
+/** Folgt der Zusatz dem Körpergewicht (Gesamtlast, E-158)? Bei Ausdauer nicht: Die Weste wiegt immer gleich viel (E-173). */
+export const followsBody = (e: LoadOf): boolean => !hasWeights(e) && !isEndurance(e);
+
 /** Alle Muster einer Übung, Hauptmuster zuerst. */
 export function patternsOf(e: Exercise): Pattern[] {
   return [...(e.primary ? [e.primary] : []), ...e.secondary.map((s) => s.pattern)];

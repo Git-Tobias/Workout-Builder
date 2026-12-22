@@ -2,7 +2,7 @@
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { type Exercise, extrasOf, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
+import { type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -80,7 +80,7 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
-export const usesLoad = (ex: Exercise): boolean => hasWeights(ex) || (extrasOf(ex).length > 0 && Object.keys(ex.bwTotals ?? {}).length > 0);
+export const usesLoad = (ex: Exercise): boolean => hasRanges(ex) && (hasWeights(ex) || Object.keys(ex.bwTotals ?? {}).length > 0);
 
 /**
  * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
@@ -168,7 +168,7 @@ export function atPlace<W extends Workout>(
       if (!ex) return e;
       const { equipment: _, load: __, ...rest } = e;
       const total = e.load?.total;
-      if (!hasWeights(ex) && total !== undefined && bw !== undefined) {
+      if (followsBody(ex) && total !== undefined && bw !== undefined) {
         const range = e.load?.range;
         const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, e.load) };
         const name = label(ex, loc, load);
