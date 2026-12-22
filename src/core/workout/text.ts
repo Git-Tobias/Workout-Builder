@@ -302,15 +302,15 @@ function parseEntryText(text: string): EntryText | undefined {
   };
 }
 
-/** Faktor zum Schema: der des Editors (Schritt 0,5), der genau diese Mengen ergibt, sonst das Verhältnis (B-113). */
+/** Faktor zum Schema, der genau diese Mengen ergibt: zuerst die Schritte des Editors (0,5), dann eingetippte (0,01), sonst das Verhältnis (B-113). */
 function factorFor(values: readonly number[], measure: Measure, m: Module): number {
   const gives = (factor: number) => {
     const probe: Entry = { id: '', name: '', measure, dose: { mode: 'schema', factor } };
     return values.every((v, i) => resolveDose(probe, m, i + 1).value === v);
   };
-  const steps = [1, ...Array.from({ length: MAX_FACTOR * 2 }, (_, i) => (i + 1) / 2)];
+  const upTo = (per: number) => Array.from({ length: MAX_FACTOR * per }, (_, i) => (i + 1) / per);
   const ratio = Math.round(((values[0] ?? 0) / (m.schema?.[0] ?? 1)) * 100) / 100;
-  return steps.find(gives) ?? clamp(ratio, 0.01, MAX_FACTOR);
+  return [1, ...upTo(2), ...upTo(100)].find(gives) ?? clamp(ratio, 0.01, MAX_FACTOR);
 }
 
 /** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */

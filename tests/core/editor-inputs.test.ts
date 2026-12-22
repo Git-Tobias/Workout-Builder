@@ -228,6 +228,15 @@ describe('Als Text: hin und zurück ändert nichts (B-113)', () => {
         expect([name, back?.measure, back?.dose]).toEqual([name, measure, { mode: 'schema', factor }]);
       }
   });
+  it('Eingetippte Faktoren: die ausgeschriebenen Mengen bleiben gleich', () => {
+    const m = mod({ kind: 'forTime', rounds: 2 }, { schema: [3, 5] });
+    for (let f = 1; f <= 1000; f++) {
+      const e = from('Push-up', m, { dose: { mode: 'schema', factor: f / 100 } });
+      const back = read(workoutToText(wo({ ...m, entries: [e] }))).modules[0];
+      const amounts = (x: Entry | undefined) => x && [1, 2].map((r) => resolveDose(x, m, r).value);
+      expect([f, amounts(back?.entries[0])]).toEqual([f, amounts(e)]);
+    }
+  });
   it('Große Strecken: ausgerechnete Mengen dürfen über der Grenze einer Schema-Stufe liegen', () => {
     const m = mod({ kind: 'forTime', rounds: 2 }, { schema: [2000, 1000] });
     const e = from('Row', m, { measure: 'meters', dose: { mode: 'schema', factor: 10 } });

@@ -10,7 +10,7 @@ interface Props {
   value: number | undefined;
   min: number;
   max: number;
-  /** Nur ganze Zahlen (Wdh, Runden); sonst sind Kommazahlen erlaubt. */
+  /** Nur ganze Zahlen (Wdh, Runden); sonst sind zwei Stellen hinter dem Komma erlaubt, so viele zeigt `num`. */
   whole?: boolean;
   onchange: (v: number) => void;
 }
@@ -28,7 +28,7 @@ function commit() {
     .replace(',', '.');
   const typed = Number(text);
   if (text && Number.isFinite(typed)) {
-    const next = Math.min(max, Math.max(min, whole ? Math.round(typed) : typed));
+    const next = Math.min(max, Math.max(min, whole ? Math.round(typed) : Math.round(typed * 100) / 100));
     if (next !== value) onchange(next);
   }
   // Der Wert kann gleich geblieben sein (Grenze, keine Zahl): dann zeigt das Feld wieder ihn.
