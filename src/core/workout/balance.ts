@@ -3,7 +3,7 @@
 import { type Exercise, familyOf, measureOfKind, type PatternFamily } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
-import { resolveDose, roundCount } from '../timer/dose';
+import { isTimeDriven, resolveDose, roundCount, splitEntries } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 
@@ -15,7 +15,11 @@ export const REST_SHARE = 0.4;
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
 
-const sidesOf = (e: Entry) => (e.sides === 'sequential' || e.sides === 'alternating' ? 2 : 1);
+/** Sätze je Einsatz: beide Seiten zählen doppelt; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
+const sidesOf = (e: Entry, m: Module) =>
+  (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
+/** Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). */
+const restShare = (m: Module) => (isTimeDriven(m) ? 0 : REST_SHARE);
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
@@ -27,10 +31,11 @@ function tempoOf(e: Entry, lib: Lib): number {
   return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];
 }
 
-/** Intervalle machen je Runde eine Übung (reihum, wie der Timer); alle anderen Formate die ganze Runde. */
+/** Intervalle machen je Runde eine Übung bzw. Seite (reihum, wie der Timer); alle anderen Formate die ganze Runde. */
 function entriesIn(m: Module, round: number): readonly Entry[] {
   if (m.format.kind !== 'intervals' || !m.entries.length) return m.entries;
-  const e = m.entries[(round - 1) % m.entries.length];
+  const list = splitEntries(m);
+  const e = list[(round - 1) % list.length];
   return e ? [e] : [];
 }
 
@@ -38,10 +43,7 @@ function entriesIn(m: Module, round: number): readonly Entry[] {
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
   const v = resolveDose(e, m, round).value;
   if (v !== undefined) return v;
-  if (e.dose.mode === 'max' && m.format.kind === 'intervals') {
-    if (e.measure === 'seconds') return m.format.workSec;
-    if (e.measure === 'reps') return (tempoOf(e, lib) * m.format.workSec) / 10;
-  }
+  if (e.dose.mode === 'max' && m.format.kind === 'intervals' && e.measure === 'reps') return (tempoOf(e, lib) * m.format.workSec) / 10;
   return DEFAULT_VALUE[e.measure];
 }
 
@@ -49,7 +51,7 @@ function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
 function roundWorkSec(m: Module, round: number, lib: Lib): number {
   let sec = 0;
   for (const e of entriesIn(m, round)) {
-    const v = perSet(e, m, round, lib) * sidesOf(e);
+    const v = perSet(e, m, round, lib) * sidesOf(e, m);
     sec += e.measure === 'seconds' ? v : (v / tempoOf(e, lib)) * 10;
   }
   return sec;
@@ -72,20 +74,24 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
       const rounds = roundCount(m) ?? 1;
       let work = 0;
       for (let r = 1; r <= rounds; r++) work += roundWorkSec(m, r, lib);
-      const total = work / (1 - REST_SHARE);
+      const total = work / (1 - restShare(m));
       return f.capSec ? Math.min(total, f.capSec) : total;
     }
   }
 }
 
-/** Dauer des Moduls an Stelle i; „AMRAP in der Restzeit“ bekommt, was vom Cap des For Time davor übrig ist (E-102). */
+/**
+ * Dauer des Moduls an Stelle i; „AMRAP in der Restzeit“ bekommt, was vom Cap des For Time davor übrig ist (E-102). Die Uhr
+ * läuft im Übergang weiter, er geht also davon ab (B-105).
+ */
 export function moduleSecAt(w: Workout, i: number, lib: Lib): number | undefined {
   const m = w.modules[i];
   if (!m) return undefined;
   if (m.format.kind !== 'amrapUntilCap') return moduleSec(m, lib);
   const prev = w.modules[i - 1];
   if (prev?.format.kind !== 'forTime' || !prev.format.capSec) return undefined;
-  return Math.max(0, prev.format.capSec - (moduleSec(prev, lib) ?? 0));
+  const between = prev.transition.kind === 'direct' ? 0 : prev.transition.sec;
+  return Math.max(0, prev.format.capSec - (moduleSec(prev, lib) ?? 0) - between);
 }
 
 /** Gesamtdauer in s mit Übergängen. */
@@ -100,7 +106,8 @@ export function workoutSec(w: Workout, lib: Lib): number {
 
 /**
  * Runden des Moduls an Stelle i: fest aus Format oder Schema; AMRAP und Restzeit-AMRAP geschätzt aus
- * Zeit und Tempo (mit Pausenanteil), deshalb auch Bruchteile. Ohne Übungen oder Zeit unbekannt.
+ * Zeit und Tempo (mit Pausenanteil), deshalb auch Bruchteile. Mit Schema dauert jede Runde anders lang (B-103).
+ * Ohne Übungen oder Zeit unbekannt.
  */
 export function estimatedRounds(w: Workout, i: number, lib: Lib): number | undefined {
   const m = w.modules[i];
@@ -108,8 +115,14 @@ export function estimatedRounds(w: Workout, i: number, lib: Lib): number | undef
   const fixed = roundCount(m);
   if (fixed !== undefined) return fixed;
   const avail = moduleSecAt(w, i, lib);
-  const one = roundWorkSec(m, 1, lib) / (1 - REST_SHARE);
-  return avail !== undefined && one > 0 ? Math.min(MAX_ROUNDS, avail / one) : undefined;
+  if (avail === undefined || !m.entries.length) return undefined;
+  let left = avail;
+  for (let r = 1; r <= MAX_ROUNDS; r++) {
+    const one = roundWorkSec(m, r, lib) / (1 - restShare(m));
+    if (one >= left) return r - 1 + left / one;
+    left -= one;
+  }
+  return MAX_ROUNDS;
 }
 
 export interface PatternTotal {
@@ -140,7 +153,7 @@ export function balance(w: Workout, lib: Lib): PatternTotal[] {
         if (!ex || e.measure !== 'reps') continue;
         const v = perSet(e, m, r, lib);
         const range = rangeOf(e) ?? rangeForReps(v);
-        const n = v * sidesOf(e) * share;
+        const n = v * sidesOf(e, m) * share;
         if (ex.primary) add(familyOf(ex.primary), range, n);
         for (const s of ex.secondary) add(familyOf(s.pattern), range, n * s.factor);
       }

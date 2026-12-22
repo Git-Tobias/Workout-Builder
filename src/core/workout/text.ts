@@ -5,11 +5,13 @@ import type { Location } from '../equipment/location';
 import { type Exercise, hasWeights, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
+import { resolveDose } from '../timer/dose';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
 import { align } from './align';
 import { keepTotal, sameExtra } from './body';
-import { defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
+import { allowsSchema, defaultDose, defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
+import { MAX_ENTRIES, MAX_KG, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
@@ -20,8 +22,11 @@ export interface TextOptions {
   /** Beschriftung des Geräts am Ort, mit Last samt Zusatz (E-156). */
   readonly equipLabel: (e: Exercise, load?: Load) => string | undefined;
   readonly newId: () => string;
-  /** Einträge vor dem Text; was dort aus dem Steckbrief kam und gleich bleibt, folgt weiter dem Körpergewicht (B-063, E-176). */
-  readonly before?: readonly Entry[];
+  /**
+   * Module vor dem Text: Was der Text nicht nennt, bleibt (Übergang, eigener Titel, letzte Pause, B-113), und Lasten aus
+   * dem Steckbrief folgen weiter dem Körpergewicht (B-063, E-176).
+   */
+  readonly before?: readonly Module[];
 }
 
 export interface UnknownName {
@@ -50,6 +55,18 @@ const ROLES: readonly (readonly [RegExp, string])[] = [
 
 const num = (s: string) => Number(s.replace(',', '.'));
 
+/** Unsinnige Zahlen auf das begrenzen, was sich speichern lässt (B-111). */
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const MIN_SEC = 5;
+const MAX_SEC = 24 * 3600;
+/** Grenzen des Speichers: eine Schema-Stufe und eine Menge je Runde (mit Faktor bis zum Zehnfachen der Stufe). */
+const MAX_STEP = 10_000;
+const MAX_AMOUNT = 100_000;
+const MAX_PIECES = 4;
+const MAX_FACTOR = 10;
+const rounds = (s: string | undefined, fallback: number) => clamp(s ? num(s) : fallback, 1, MAX_ROUNDS);
+const duration = (sec: number) => clamp(Math.round(sec), MIN_SEC, MAX_SEC);
+
 /** „12“ → 12 min, „12:30“ → 12:30, mit Einheit s/min; ohne Einheit gilt `unit`. */
 function seconds(v: string, unit: string | undefined, fallback: 'min' | 's'): number {
   if (v.includes(':')) {
@@ -62,30 +79,44 @@ function seconds(v: string, unit: string | undefined, fallback: 'min' | 's'): nu
 
 const T = String.raw`(\d+(?::\d{2}|[.,]\d+)?)`;
 const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] = [
-  [/^tabata\b/i, () => defaultFormat('intervals')],
+  [
+    /^tabata\b(?:\s*[x×:,]?\s*(\d+)\s*(?:rounds?|runden)\b)?/i,
+    (m) => ({ kind: 'intervals', workSec: 20, restSec: 10, rounds: rounds(m[1], 8), skipLastRest: true }),
+  ],
   [/^amrap\s+in\s+der\s+restzeit\b/i, () => ({ kind: 'amrapUntilCap' })],
   [
     new RegExp(String.raw`^amrap\b(?:\s*${T}\s*(min|minuten|s|sek|['′])?)?`, 'i'),
-    (m) => (m[1] ? { kind: 'amrap', durationSec: seconds(m[1], m[2], 'min') } : defaultFormat('amrap')),
+    (m) => (m[1] ? { kind: 'amrap', durationSec: duration(seconds(m[1], m[2], 'min')) } : defaultFormat('amrap')),
   ],
   [/^x\s*(rounds?|runden)\b/i, () => defaultFormat('amrap')],
-  [/^(\d+)\s*(rounds?|runden|rft)\b(\s*for\s*time)?/i, (m) => ({ kind: 'forTime', rounds: Math.max(1, num(m[1] ?? '1')) })],
-  [/^for\s*time\b/i, () => ({ kind: 'forTime', rounds: 1 })],
+  [/^(\d+)\s*(rounds?|runden|rft)\b(\s*for\s*time)?/i, (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) })],
+  [/^for\s*time\b(?:\s*:?\s*(\d+)\s*(?:rounds?|runden)\b)?/i, (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) })],
   [
-    /^e(\d*)mom\b(?:\s*[x×]?\s*(\d+))?/i,
-    (m) => ({ kind: 'everyX', intervalSec: Math.max(1, num(m[1] || '1')) * 60, rounds: m[2] ? num(m[2]) : 10 }),
+    // „EMOM x 12“ = 12 Fenster, „E2MOM 20 min“ = 20 Minuten, also 10 Fenster (B-112).
+    /^e(\d*(?::\d{2})?)mom\b(?:\s*[x×]?\s*(\d+)(?:\s*(min(?:uten)?)\b)?)?/i,
+    (m) => {
+      const intervalSec = duration(Math.max(1, seconds(m[1] || '1', 'min', 'min')));
+      const count = m[2] && m[3] ? Math.round((num(m[2]) * 60) / intervalSec) : m[2] ? num(m[2]) : 10;
+      return { kind: 'everyX', intervalSec, rounds: clamp(count, 1, MAX_ROUNDS) };
+    },
   ],
   [
     new RegExp(String.raw`^(?:alle|every)\s*${T}\s*(s|sek|sec|min)?\s*[x×]\s*(\d+)`, 'i'),
-    (m) => ({ kind: 'everyX', intervalSec: seconds(m[1] ?? '60', m[2], 's'), rounds: num(m[3] ?? '10') }),
+    (m) => ({ kind: 'everyX', intervalSec: duration(seconds(m[1] ?? '60', m[2], 's')), rounds: rounds(m[3], 10) }),
   ],
   [
     /^(\d+)\s*[x×]\s*(\d+)\s*\/\s*(\d+)/,
-    (m) => ({ kind: 'intervals', rounds: num(m[1] ?? '8'), workSec: num(m[2] ?? '20'), restSec: num(m[3] ?? '10'), skipLastRest: true }),
+    (m) => ({
+      kind: 'intervals',
+      rounds: rounds(m[1], 8),
+      workSec: duration(num(m[2] ?? '20')),
+      restSec: clamp(num(m[3] ?? '10'), 0, MAX_SEC),
+      skipLastRest: true,
+    }),
   ],
   [
     new RegExp(String.raw`^(?:pause|rest)\b(?:\s*${T}\s*(s|sek|sec|min)?)?`, 'i'),
-    (m) => ({ kind: 'rest', durationSec: m[1] ? seconds(m[1], m[2], 'min') : 120 }),
+    (m) => ({ kind: 'rest', durationSec: m[1] ? duration(seconds(m[1], m[2], 'min')) : 120 }),
   ],
 ];
 
@@ -127,19 +158,23 @@ function parseHeader(line: string): Header | undefined {
   }
   if (!role && !format) return undefined;
   const schemaMatch = rest.match(/\b\d+(?:-\d+)+\b/);
-  const schema = schemaMatch?.[0].split('-').map(Number);
+  const schema = schemaMatch?.[0]
+    .split('-')
+    .slice(0, MAX_SCHEMA)
+    .map((v) => clamp(Number(v), 1, MAX_STEP));
   if (schemaMatch) rest = rest.replace(schemaMatch[0], '');
   const cap = rest.match(new RegExp(String.raw`\b(?:cap|time\s*cap)\s*${T}\s*(min|s)?`, 'i'));
   if (cap) rest = rest.replace(cap[0], '');
   rest = rest.replace(/\bfor\s*time\b/i, '');
   let f: Format = format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 });
-  if (f.kind === 'forTime' && cap?.[1]) f = { ...f, capSec: seconds(cap[1], cap[2], 'min') };
+  const capSec = cap?.[1] ? seconds(cap[1], cap[2], 'min') : 0;
+  if (f.kind === 'forTime' && capSec > 0) f = { ...f, capSec: duration(capSec) };
   if (f.kind === 'forTime' && schema) f = { ...f, rounds: schema.length };
   return {
     role: f.kind === 'rest' ? 'Pause' : (role ?? 'Hauptteil'),
     format: f,
-    ...(schema && f.kind !== 'rest' ? { schema } : {}),
-    inline: rest.replace(/^[\s:,;\-–]+|[\s:,;]+$/g, ''),
+    ...(schema && allowsSchema(f.kind) ? { schema } : {}),
+    inline: rest.replace(/^[\s:,;\-–()]+|[\s:,;]+$/g, ''),
   };
 }
 
@@ -237,15 +272,20 @@ function parseEntryText(text: string): EntryText | undefined {
   t = t.replace(BODYWEIGHT, ' ');
   const l = t.match(LOAD);
   if (l?.[3]) {
-    const count = l[2] ? num(l[2]) : 1;
+    const count = clamp(l[2] ? num(l[2]) : 1, 1, MAX_PIECES);
     const kind = l[1] === '+' ? 'added' : l[1] ? 'assist' : undefined;
     const via = viaOf(l[4]);
-    load = { kg: num(l[3]), ...(count > 1 ? { count } : {}), ...(kind ? { kind } : {}), ...(via ? { via } : {}) };
+    const kg = Math.min(MAX_KG, num(l[3]));
+    // 0 kg ist keine Last (B-111).
+    if (kg > 0) load = { kg, ...(count > 1 ? { count } : {}), ...(kind ? { kind } : {}), ...(via ? { via } : {}) };
     t = t.replace(l[0], ' ');
   }
   const d = t.match(DOSE);
   if (d) t = t.slice(d[0].length);
-  const name = t.replace(/\s+/g, ' ').replace(/^[\s,.;:]+|[\s,.;:]+$/g, '');
+  const name = t
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,.;:]+|[\s,.;:]+$/g, '')
+    .slice(0, MAX_NAME);
   if (!name || !/[a-zäöü]/i.test(name)) return undefined;
   const amount = d?.[1]?.toLowerCase();
   const unit = d?.[2]?.toLowerCase();
@@ -262,12 +302,25 @@ function parseEntryText(text: string): EntryText | undefined {
   };
 }
 
+/** Faktor zum Schema, der genau diese Mengen ergibt: zuerst die Schritte des Editors (0,5), dann eingetippte (0,01), sonst das Verhältnis (B-113). */
+function factorFor(values: readonly number[], measure: Measure, m: Module): number {
+  const gives = (factor: number) => {
+    const probe: Entry = { id: '', name: '', measure, dose: { mode: 'schema', factor } };
+    return values.every((v, i) => resolveDose(probe, m, i + 1).value === v);
+  };
+  const upTo = (per: number) => Array.from({ length: MAX_FACTOR * per }, (_, i) => (i + 1) / per);
+  const ratio = Math.round(((values[0] ?? 0) / (m.schema?.[0] ?? 1)) * 100) / 100;
+  return [1, ...upTo(2), ...upTo(100)].find(gives) ?? clamp(ratio, 0.01, MAX_FACTOR);
+}
+
 /** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
 function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;
-  if (p.values.length > 1 && !m.schema?.length) {
-    module = { ...m, schema: p.values, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: p.values.length } } : {}) };
+  const values = p.values.slice(0, MAX_SCHEMA).map((v) => clamp(v, 1, MAX_AMOUNT));
+  if (values.length > 1 && !m.schema?.length && allowsSchema(m.format.kind)) {
+    const schema = values.map((v) => clamp(Math.round(v), 1, MAX_STEP));
+    module = { ...m, schema, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: schema.length } } : {}) };
   }
   const base: Entry = ex
     ? entryFrom(ex, o.newId(), module, o.location, (load) => o.equipLabel(ex, load), o.bodyweight)
@@ -275,15 +328,14 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
         id: o.newId(),
         name: p.name,
         measure: 'reps',
-        dose: module.schema?.length ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: 10 },
+        dose: defaultDose('reps', module),
       };
   const measure: Measure = p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
-  const first = p.values[0];
-  let dose: DoseSpec = base.dose;
+  const first = values[0];
+  let dose: DoseSpec = defaultDose(measure, module);
   if (p.max || (first === undefined && module.format.kind === 'intervals')) dose = { mode: 'max' };
-  else if (p.values.length > 1 && module.schema?.[0])
-    dose = { mode: 'schema', factor: Math.round(((first ?? 0) / module.schema[0]) * 100) / 100 };
-  else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? first * 60 : first };
+  else if (values.length > 1 && module.schema?.length) dose = { mode: 'schema', factor: factorFor(values, measure, module) };
+  else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? clamp(first * 60, 1, MAX_AMOUNT) : first };
   // Ziel-Tempo nur, wenn die Übung dieses Tempo hat (E-160).
   const per10 = p.target && ex?.tempi.includes(p.target.kind) ? fromPace(paceUnit(p.target.kind), p.target.shown) : undefined;
   const target = p.target && per10 && per10 > 0 && per10 <= MAX_TEMPO ? { kind: p.target.kind, per10 } : undefined;
@@ -316,7 +368,7 @@ function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): 
     const pairs = align(
       before.filter((e) => e.exerciseId === id),
       now,
-      (a, b) => sameExtra(a.load, b.load),
+      (a, b) => (sameExtra(a.load, b.load) ? 0 : 1),
     );
     now.forEach((e, i) => {
       old.set(e.id, pairs[i]);
@@ -327,8 +379,25 @@ function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): 
   return modules.map((m) => ({ ...m, entries: m.entries.map(restore) }));
 }
 
+/**
+ * Was der Text nicht nennt, bleibt vom bisherigen Modul: Übergang, eigener Titel und die Wahl zur letzten Pause (B-113).
+ * Zusammen gehören Module mit gleicher Rolle und gleichem Timer, zuerst die mit unverändertem Text.
+ */
+function withUnwritten(modules: readonly Module[], before: readonly Module[]): Module[] {
+  const fits = (a: Module, b: Module) => a.role === b.role && a.format.kind === b.format.kind;
+  const pairs = align(before, modules, (a, b) => (!fits(a, b) ? 2 : moduleText(a) === moduleText(b) ? 0 : 1));
+  return modules.map((m, i) => {
+    const old = pairs[i];
+    if (!old || !fits(old, m)) return m;
+    const format =
+      m.format.kind === 'intervals' && old.format.kind === 'intervals' ? { ...m.format, skipLastRest: old.format.skipLastRest } : m.format;
+    return { ...m, format, title: old.title, transition: old.transition };
+  });
+}
+
 /** Text → Module. Name aus „# …“ oder aus der ersten Zeile ohne Zahl und ohne Kopf. Nie direkt starten: immer erst in den Editor. */
 export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
+  const before = o.before ?? [];
   const lines = text.split(/\r?\n/);
   const modules: Module[] = [];
   const unknown: UnknownName[] = [];
@@ -341,7 +410,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       current = newModule(o.newId());
       modules.push(current);
     }
-    if (current.format.kind === 'rest') return;
+    if (current.format.kind === 'rest' || current.entries.length >= MAX_ENTRIES) return;
     const { entry, module, known } = buildEntry(p, current, o);
     const updated: Module = { ...module, entries: [...module.entries, entry] };
     modules[modules.indexOf(current)] = updated;
@@ -369,7 +438,9 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     }
     add(i + 1, line);
   });
-  return { ...(name ? { name } : {}), modules: withRangeTotals(modules, o.before ?? []), unknown };
+  const kept = withUnwritten(modules.slice(0, MAX_MODULES), before);
+  const old = before.flatMap((m) => m.entries);
+  return { ...(name ? { name } : {}), modules: withRangeTotals(kept, old), unknown };
 }
 
 // —— Schreiben ——
@@ -413,7 +484,9 @@ function entryText(e: Entry, m: Module): string {
   let dose = '';
   if (d.mode === 'max') dose = `max${unit} `;
   else if (d.mode === 'fixed') dose = e.measure === 'reps' ? `${de(d.value)}x ` : `${de(d.value)}${unit} `;
-  else if (d.factor !== 1 && m.schema?.length) dose = `${m.schema.map((v) => de(Math.max(1, Math.round(v * d.factor)))).join('-')}${unit} `;
+  // Ohne Angabe liest „Als Text“ das Schema in der Einheit der Übung; jede andere steht dabei (B-113).
+  else if (m.schema?.length && (d.factor !== 1 || e.measure !== 'reps'))
+    dose = `${m.schema.map((_, i) => de(resolveDose(e, m, i + 1).value ?? 1)).join('-')}${unit} `;
   const l = e.load;
   const sign = l?.kind === 'added' ? '+' : l?.kind === 'assist' ? '-' : '';
   const via = l?.via ? ` ${VIA_TEXT[l.via]}` : '';
@@ -429,10 +502,10 @@ function entryText(e: Entry, m: Module): string {
   return `- ${dose}${e.name}${load}${target}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
 }
 
+const moduleText = (m: Module): string =>
+  [`${m.format.kind === 'rest' ? '' : `${m.role}: `}${formatText(m)}`, ...m.entries.map((e) => entryText(e, m))].join('\n');
+
 /** Workout → Text in derselben Schreibweise, z. B. zum Kopieren in Notizen. Übergänge und eigene Titel fehlen. */
 export function workoutToText(w: Workout): string {
-  const blocks = w.modules.map((m) =>
-    [`${m.format.kind === 'rest' ? '' : `${m.role}: `}${formatText(m)}`, ...m.entries.map((e) => entryText(e, m))].join('\n'),
-  );
-  return [w.name ? `# ${w.name}` : '', ...blocks].filter(Boolean).join('\n\n');
+  return [w.name ? `# ${w.name}` : '', ...w.modules.map(moduleText)].filter(Boolean).join('\n\n');
 }

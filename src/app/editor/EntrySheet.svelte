@@ -17,7 +17,8 @@ import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { keepTotal } from '../../core/workout/body';
-import { entryLoad, extraOf, targetKg, typicalReps } from '../../core/workout/edit';
+import { DEFAULT_VALUE, defaultDose, entryLoad, extraOf, fitDose, loadAt, sideTurns, targetKg, typicalReps } from '../../core/workout/edit';
+import { MAX_KG } from '../../core/workout/schema';
 import {
   ED,
   EX,
@@ -25,15 +26,16 @@ import {
   entryDoseLabel,
   equipLabelAt,
   gearName,
-  kg,
   kgLabel,
   MEASURE_LABEL,
   num,
   PACE,
   roundReason,
   SIDE_FLOW_LABEL,
+  setsTime,
   TEMPO_KIND_LABEL,
 } from '../../i18n/de';
+import NumberField from '../ui/NumberField.svelte';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import StepButton from '../ui/StepButton.svelte';
@@ -72,7 +74,7 @@ let {
 
 const WORK_RANGES: readonly WorkRange[] = ['Heavy', 'Moderate', 'Light', 'Volume'];
 const STEP: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 10 };
-const DEFAULT: Record<Measure, number> = { reps: 10, seconds: 30, calories: 15, meters: 200 };
+const DOSE_MIN: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 1 };
 
 type Mode = 'schema' | 'factor' | 'fixed' | 'max';
 const mode = $derived<Mode>(e.dose.mode === 'schema' ? (e.dose.factor === 1 ? 'schema' : 'factor') : e.dose.mode);
@@ -92,7 +94,10 @@ function setMode(k: Mode) {
         ? { mode: 'schema' as const, factor: 2 }
         : k === 'max'
           ? { mode: 'max' as const }
-          : { mode: 'fixed' as const, value: DEFAULT[e.measure] };
+          : e.dose.mode === 'schema'
+            ? // Eigene Menge statt Schema: die mittlere Menge als Start.
+              fitDose(e, m, { ...m, schema: [] }).dose
+            : { mode: 'fixed' as const, value: DEFAULT_VALUE[e.measure] };
   onchange({ ...e, dose });
 }
 
@@ -178,11 +183,19 @@ function stepKg(by: -1 | 1) {
   const cur = e.load?.kg ?? 0;
   let next: number | undefined;
   if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
-  else next = Math.max(0, cur + by * 2.5) || undefined;
+  else
+    next = Math.min(MAX_KG, Math.max(0, (by > 0 ? Math.floor(cur / 2.5 + 1e-6) + 1 : Math.ceil(cur / 2.5 - 1e-6) - 1) * 2.5)) || undefined;
   if (next === undefined) return;
   // Ein gewähltes Gewicht ist das neue Ziel (E-162); Zusatz von Hand folgt nicht mehr dem Körpergewicht (E-176).
   const { want: _, ...load } = e.load ?? {};
   const changed = { ...e, load: keepTotal({ ...load, kg: next }, e.load) };
+  onchange(extra ? withLabel(changed) : changed);
+}
+
+/** Eingetipptes Gewicht ist das Ziel, am Ort gerundet wie jedes andere (E-162). */
+function setKg(v: number) {
+  if (!ex || !(v > 0)) return;
+  const changed = { ...e, load: keepTotal(loadAt(ex, location, e.load ?? {}, v), e.load) };
   onchange(extra ? withLabel(changed) : changed);
 }
 
@@ -200,6 +213,9 @@ function bilateral() {
   const { sides: _, ...rest } = e;
   onchange(rest);
 }
+
+/** „Seite je Runde“ geht bei ungerader Zahl nicht auf (E-127): nur ein Hinweis. */
+const turns = $derived(sideTurns(e, m));
 
 // Hinweis, wenn Wdh und Bereich nicht zusammenpassen (E-103): nie eine Sperre, nur ein Vorschlag.
 const mismatch = $derived.by(() => {
@@ -223,12 +239,15 @@ const mismatch = $derived.by(() => {
         label={ED.measure}
         options={measures}
         value={e.measure}
-        onchange={(measure) => onchange({ ...e, measure, dose: e.dose.mode === 'fixed' ? { mode: 'fixed', value: DEFAULT[measure] } : e.dose })}
+        onchange={(measure) => onchange({ ...e, measure, dose: e.dose.mode === 'fixed' ? defaultDose(measure, { ...m, schema: [] }) : e.dose })}
       />
     </div>
   {/if}
 
-  <Segmented label={ED.dose} options={modes} value={hasSchema || mode === 'fixed' || mode === 'max' ? mode : 'fixed'} onchange={setMode} />
+  {#if setsTime(e, m)}
+    <p class="preview">{ED.setTime(entryDoseLabel(e, m))}</p>
+  {:else}
+  <Segmented label={ED.dose} options={modes} value={mode} onchange={setMode} />
   {#if e.dose.mode === 'fixed'}
     {@const d = e.dose}
     <Stepper
@@ -236,7 +255,7 @@ const mismatch = $derived.by(() => {
       unit={MEASURE_LABEL[e.measure]}
       value={d.value}
       step={STEP[e.measure]}
-      min={STEP[e.measure]}
+      min={DOSE_MIN[e.measure]}
       max={10000}
       onchange={(value) => onchange({ ...e, dose: { mode: 'fixed', value } })}
     />
@@ -245,6 +264,7 @@ const mismatch = $derived.by(() => {
   {/if}
   <!-- Beim Schema die ausgerechneten Mengen; eine feste Zahl zeigt schon der Zähler (E-174). -->
   {#if e.dose.mode === 'schema'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
+  {/if}
 
   {#if targets.length}
     <div class="group" role="group" aria-label={ED.target}>
@@ -283,10 +303,10 @@ const mismatch = $derived.by(() => {
     </div>
     {#if e.load && ex && hasWeights(ex)}
       <div class="line" role="group" aria-label={ED.kg}>
-        <span class="label">{ED.kg}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
+        <span class="label">{ED.kgUnit}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
         <span class="ctl">
           <StepButton label={ED.kg} dir="less" onclick={() => stepKg(-1)} />
-          <output>{e.load.kg === undefined ? '–' : kg(e.load.kg)}</output>
+          <NumberField label={ED.kg} value={e.load.kg} min={0.5} max={MAX_KG} onchange={setKg} />
           <StepButton label={ED.kg} dir="more" onclick={() => stepKg(1)} />
         </span>
       </div>
@@ -324,10 +344,10 @@ const mismatch = $derived.by(() => {
     {/if}
     {#if extra && e.load && (!location || slot)}
       <div class="line" role="group" aria-label={ED.extraKg(extra)}>
-        <span class="label">{ED.extraKg(extra)}</span>
+        <span class="label">{ED.extraKg(extra)}<small>{kgLabel(e.load) ?? '–'}</small></span>
         <span class="ctl">
           <StepButton label={ED.extraKg(extra)} dir="less" onclick={() => stepKg(-1)} />
-          <output>{kgLabel(e.load) ?? '–'}</output>
+          <NumberField label={ED.extraKg(extra)} value={e.load.kg} min={0.5} max={200} onchange={setKg} />
           <StepButton label={ED.extraKg(extra)} dir="more" onclick={() => stepKg(1)} />
         </span>
       </div>
@@ -350,6 +370,7 @@ const mismatch = $derived.by(() => {
         {/if}
       </div>
     </div>
+    {#if turns !== undefined && turns % 2 === 1}<p class="callout" role="note">{ED.oddSides(turns)}</p>{/if}
   {/if}
 
   <div class="actions">
@@ -408,11 +429,10 @@ const mismatch = $derived.by(() => {
     align-items: center;
     gap: 8px;
   }
-  output {
-    min-width: 72px;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 750;
+  .label small {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
   }
   .hint {
     margin: 0;

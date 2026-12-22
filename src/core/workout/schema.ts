@@ -7,9 +7,17 @@ import { EXTRA_TYPES, TEMPO_KINDS, type Workout } from '../timer/model';
 /** Längste Gerätebeschriftung eines Eintrags (B-057). */
 export const EQUIP_LABEL_MAX = 240;
 
+/** Grenzen eines Workouts; der Editor nimmt nicht mehr an, als sich speichern lässt (B-110, B-111). */
+export const MAX_MODULES = 20;
+export const MAX_ENTRIES = 40;
+export const MAX_SCHEMA = 50;
+export const MAX_ROUNDS = 200;
+export const MAX_KG = 500;
+export const MAX_NAME = 80;
+
 const id = z.string().check(z.minLength(1), z.maxLength(64));
 const sec = z.number().check(z.int(), z.gte(0), z.lte(24 * 3600));
-const rounds = z.number().check(z.int(), z.gte(1), z.lte(200));
+const rounds = z.number().check(z.int(), z.gte(1), z.lte(MAX_ROUNDS));
 const measure = z.enum(['reps', 'seconds', 'calories', 'meters']);
 
 const DoseSchema = z.discriminatedUnion('mode', [
@@ -20,7 +28,7 @@ const DoseSchema = z.discriminatedUnion('mode', [
 
 const LoadSchema = z.object({
   range: z.exactOptional(z.enum(['Heavy', 'Moderate', 'Light', 'Volume'])),
-  kg: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
+  kg: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
   kind: z.exactOptional(z.enum(['external', 'added', 'assist', 'bodyweight'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
   via: z.exactOptional(z.enum(EXTRA_TYPES)),
@@ -32,7 +40,7 @@ const LoadSchema = z.object({
 const EntrySchema = z.object({
   id,
   exerciseId: z.exactOptional(id),
-  name: z.string().check(z.minLength(1), z.maxLength(80)),
+  name: z.string().check(z.minLength(1), z.maxLength(MAX_NAME)),
   measure,
   dose: DoseSchema,
   load: z.exactOptional(LoadSchema),
@@ -65,16 +73,16 @@ const ModuleSchema = z.object({
   role: z.string().check(z.maxLength(40)),
   title: z.string().check(z.maxLength(60)),
   format: FormatSchema,
-  schema: z.exactOptional(z.array(z.number().check(z.gt(0), z.lte(10000))).check(z.minLength(1), z.maxLength(50))),
-  entries: z.array(EntrySchema).check(z.maxLength(40)),
+  schema: z.exactOptional(z.array(z.number().check(z.gt(0), z.lte(10000))).check(z.minLength(1), z.maxLength(MAX_SCHEMA))),
+  entries: z.array(EntrySchema).check(z.maxLength(MAX_ENTRIES)),
   transition: TransitionSchema,
 });
 
 const workoutShape = {
   id,
-  name: z.string().check(z.maxLength(80)),
+  name: z.string().check(z.maxLength(MAX_NAME)),
   description: z.exactOptional(z.string().check(z.maxLength(1000))),
-  modules: z.array(ModuleSchema).check(z.maxLength(20)),
+  modules: z.array(ModuleSchema).check(z.maxLength(MAX_MODULES)),
   /** Ort des Workouts (E-154); fehlt = kein Ort. */
   place: z.exactOptional(z.string().check(z.minLength(1))),
 };

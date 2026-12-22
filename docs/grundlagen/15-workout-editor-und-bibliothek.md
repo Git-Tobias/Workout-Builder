@@ -63,7 +63,7 @@ Workout
 
 Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für Runde durchlaufen. Beispiel: „For Time 21-15-9“ heißt Runde 1 je Übung 21, Runde 2 je 15, Runde 3 je 9. **Die Rundenzahl ergibt sich aus dem Schema.** Ohne Schema gilt wie bisher die Dosierung je Übung und die Rundenzahl im Modulkopf.
 
-**Einheit:** Das Schema ist eine Zahlenfolge. Jede Übung liest sie in **ihrer Messart**: Wdh, Sekunden (eigener Countdown je Übung), Cal oder m. So geht „21-15-9 Cal Row und Burpees“ ebenso wie „60-45-30 s Plank“.
+**Einheit:** Das Schema ist eine Zahlenfolge. Jede Übung liest sie in **ihrer Messart**: Wdh, Sekunden (eigener Countdown je Übung), Cal oder m. So geht „21-15-9 Cal Row und Burpees“ ebenso wie „60-45-30 s Plank“. Vorbelegt folgen nur Wdh und Kalorien dem Schema; Meter und Zeit starten mit eigener Menge je Runde, weil „21-15-9 m“ fast nie gemeint ist [E-184].
 
 **Je Übung im Modul (Eintrag):**
 
@@ -90,7 +90,7 @@ Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für R
 | For Time / RFT | alle außer „je Fenster“ | Runden = Länge des Schemas; Wertung Zeit |
 | AMRAP | aufsteigend offen, oder eine feste Folge, die sich wiederholt | Wertung: erreichte Stufe + Wdh |
 | EMOM / EXMOM / EXOY | je Fenster steigend/fallend, feste Folge | je Fenster die nächste Zahl; Death By endet, wenn ein Fenster nicht geschafft wird |
-| Intervalle / Tabata | Sekunden-Schema als **Arbeitszeit je Runde** | Wdh bleiben Max Reps je Intervall |
+| Intervalle / Tabata | keins; der Timer gibt die Zeit vor [E-184] (Arbeitszeit je Runde als Schema: Stufe 2) | Wdh sind Max Reps je Intervall, Zeit-Übungen dauern so lange wie die Arbeit |
 | Chipper | kein Schema | jede Übung hat ihre eigene große Zahl |
 
 **Damit entfallen zwei Timer-Arten:** „Ladder“ ist For Time oder AMRAP mit Schema, „Death By“ ist EMOM mit Schema „+1 je Minute“. Beide bleiben als **Vorlagen** mit ihrem Namen erhalten, sind aber keine eigenen Timer mehr (eine Sache, ein Weg).

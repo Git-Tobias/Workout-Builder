@@ -18,7 +18,17 @@ import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
 import { keepTotal, loadFromTotal, startTotals, withTotals } from '../../src/core/workout/body';
-import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
+import {
+  atPlace,
+  type EquipLabel,
+  entryFrom,
+  entryLoad,
+  extraOf,
+  loadAt,
+  newModule,
+  newWorkout,
+  usesLoad,
+} from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 import { workoutToText } from '../../src/core/workout/text';
 import { equipLabelAt, kgLabel, roundReason } from '../../src/i18n/de';
@@ -206,6 +216,10 @@ describe('Zusatz je Art mit Equipment-Wahl, Carry, ohne Zusatz nur BW (E-163)', 
     const at = atPlace(w, lib, empty, () => undefined);
     expect(at.modules[0]?.entries[0]?.load).toEqual({ kind: 'added', via: 'vest', want: 13 });
     expect(atPlace(at, lib, undefined, () => undefined).modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 13, via: 'vest' });
+    // Eingetippt: 3 kg bei einer Weste ab 10 kg ist nur BW, das Ziel bleibt (B-090); 16 kg werden gerundet (E-162).
+    const gym = withGear(empty, { ...builtinGear('vest'), load: { kind: 'fixed', items: kgs(10, 15) } });
+    expect(loadAt(pullUp, gym, e.load, 3)).toEqual({ kind: 'added', via: 'vest', want: 3 });
+    expect(loadAt(pullUp, gym, e.load, 16)).toEqual({ kind: 'added', kg: 15, via: 'vest', want: 16 });
     // Mit Gesamtlast genauso.
     expect(entryLoad(pullUp, 'Heavy', empty, 80)).toEqual({ range: 'Heavy', kind: 'added', want: 13, total: 93 });
   });

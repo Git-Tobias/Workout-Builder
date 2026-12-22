@@ -1,8 +1,8 @@
 <script lang="ts">
-import { num } from '../../i18n/de';
+import NumberField from './NumberField.svelte';
 import StepButton from './StepButton.svelte';
 
-// Zähler −/+ (E-097: sichtbar 32 px, Tippfläche 48 px).
+// Zähler −/+ (E-097: sichtbar 32 px, Tippfläche 48 px); die Zahl dazwischen lässt sich auch eintippen (E-184).
 interface Props {
   label: string;
   value: number;
@@ -10,21 +10,30 @@ interface Props {
   min: number;
   max: number;
   unit?: string;
-  /** Eigene Anzeige des Werts, z. B. „2:00“ bei einer Pace (E-159). */
+  /** Eigene Anzeige des Werts, z. B. „2:00“ bei einer Pace (E-159); dann nur mit − und +. */
   format?: (v: number) => string;
   onchange: (v: number) => void;
 }
-let { label, value, step, min, max, unit, format = num, onchange }: Props = $props();
+let { label, value, step, min, max, unit, format, onchange }: Props = $props();
 
-const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / step) * step)));
+// Zum nächsten vollen Schritt: 225 m wird mit + zu 230, nicht zu 240 (eingetippte Werte liegen auch dazwischen).
+const EPS = 1e-6;
+const go = (by: -1 | 1) => {
+  const next = by > 0 ? Math.floor(value / step + EPS) + 1 : Math.ceil(value / step - EPS) - 1;
+  onchange(Math.min(max, Math.max(min, next * step)));
+};
 </script>
 
 <div class="row" role="group" aria-label={label}>
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
-    <StepButton {label} dir="less" disabled={value <= min} onclick={() => set(value - step)} />
-    <output aria-live="polite">{format(value)}</output>
-    <StepButton {label} dir="more" disabled={value >= max} onclick={() => set(value + step)} />
+    <StepButton {label} dir="less" disabled={value <= min} onclick={() => go(-1)} />
+    {#if format}
+      <output aria-live="polite">{format(value)}</output>
+    {:else}
+      <NumberField {label} {value} {min} {max} whole={Number.isInteger(step)} {onchange} />
+    {/if}
+    <StepButton {label} dir="more" disabled={value >= max} onclick={() => go(1)} />
   </span>
 </div>
 

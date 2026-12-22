@@ -46,6 +46,13 @@ export interface Part {
   readonly side?: Side;
 }
 
+/**
+ * Wie oft eine Übung bis zu dieser Runde dran war: In Intervallen laufen die Übungen reihum, jede Runde eine; sonst ist
+ * es die Runde selbst. Für „Seite je Runde“, damit sie auch reihum wechselt (B-106).
+ */
+export const turnOf = (module: Module, round: number): number =>
+  module.format.kind === 'intervals' && module.entries.length ? Math.ceil(round / module.entries.length) : round;
+
 /** Seite einer Runde bei „Seite je Runde wechseln“: ungerade links, gerade rechts. */
 export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 
@@ -67,19 +74,18 @@ export function entryHold(entry: Entry, module: Module, round: number, sideRound
  * „Erst links, dann rechts“ wird zu zwei Zeilen mit fester Seite (E-128): Man sieht sofort, dass beide
  * Seiten drankommen, und Fokus, Antippen und das Weiter nach einer Zeit-Übung gelten je Seite.
  */
-export function splitSides(workout: Workout): Workout {
-  return {
-    ...workout,
-    modules: workout.modules.map((m) => ({
-      ...m,
-      entries: m.entries.flatMap((e) => {
-        if (e.sides !== 'sequential') return [e];
-        const { sides: _, ...rest } = e;
-        return (['L', 'R'] as const).map((side) => ({ ...rest, id: `${e.id}-${side}`, side }));
-      }),
-    })),
-  };
-}
+export const splitSides = (workout: Workout): Workout => ({
+  ...workout,
+  modules: workout.modules.map((m) => ({ ...m, entries: splitEntries(m) })),
+});
+
+/** Die Zeilen eines Moduls mit eigener Zeile je Seite bei „nacheinander“. */
+export const splitEntries = (m: Module): Entry[] =>
+  m.entries.flatMap((e) => {
+    if (e.sides !== 'sequential') return [e];
+    const { sides: _, ...rest } = e;
+    return (['L', 'R'] as const).map((side) => ({ ...rest, id: `${e.id}-${side}`, side }));
+  });
 
 /** Gesamtzeit der Haltezeiten mit Vorbereitung. */
 export function partsTotalMs(parts: readonly Part[]): number {
@@ -109,6 +115,8 @@ export function isTimeDriven(module: Module): boolean {
 
 export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {
   const d = entry.dose;
+  // In Intervallen gibt der Timer die Zeit vor: eine Zeit-Übung dauert so lange wie die Arbeit (B-107).
+  if (entry.measure === 'seconds' && module.format.kind === 'intervals') return { value: module.format.workSec, measure: 'seconds' };
   if (d.mode === 'max') return { measure: entry.measure };
   if (d.mode === 'fixed') return { value: d.value, measure: entry.measure };
   const base = module.schema ? schemaValue(module.schema, round) : undefined;
