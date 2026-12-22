@@ -16,7 +16,7 @@ import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
-import { withTotal } from '../../core/workout/body';
+import { keepTotal } from '../../core/workout/body';
 import { entryLoad, extraOf, targetKg, typicalReps } from '../../core/workout/edit';
 import {
   ED,
@@ -140,27 +140,28 @@ const extraGears = $derived(location && slot ? extraGearsAt(location, slot.type)
 /** Begründung, wenn die Last am Ort vom Ziel abweicht oder der Zusatz dort fehlt (E-162, E-163). */
 const reason = $derived(ex ? roundReason(ex, location, e.load) : undefined);
 
-/**
- * Neue Beschriftung samt Zusatz, damit Zeile, Bereitlegen und Timer dasselbe zeigen; nach einer Änderung des Zusatzes
- * dazu die Gesamtlast mit dem Körpergewicht von heute, damit der Zusatz später dem Körpergewicht folgt (E-158).
- */
-function withLabel(entry: Entry, retotal = true): Entry {
+/** Neue Beschriftung samt Zusatz, damit Zeile, Bereitlegen und Timer dasselbe zeigen. */
+function withLabel(entry: Entry): Entry {
   if (!ex) return entry;
-  const next = retotal && entry.load ? { ...entry, load: withTotal(ex, entry.load, bodyweight) } : entry;
-  const { equipment: _, ...rest } = next;
-  const label = equipLabelAt(ex, location, next.load);
+  const { equipment: _, ...rest } = entry;
+  const label = equipLabelAt(ex, location, entry.load);
   return label ? { ...rest, equipment: label } : rest;
 }
 
-/** Der Bereich bleibt beim Wechsel stehen; „Ohne“ mit Bereich = nur BW (E-157). */
 /** Equipment der gewählten Art am Ort wählen (E-163); das Ziel bleibt, gerundet auf dieses Equipment. */
 function setExtraGear(id: string) {
   if (!extraChosen) return;
   const { load: _, ...rest } = e;
   const range = entryRange;
-  onchange(withLabel({ ...rest, load: { ...(range ? { range } : {}), ...extraLoad(location, extraChosen, targetKg(e.load), id) } }));
+  onchange(
+    withLabel({
+      ...rest,
+      load: keepTotal({ ...(range ? { range } : {}), ...extraLoad(location, extraChosen, targetKg(e.load), id) }, e.load),
+    }),
+  );
 }
 
+/** Der Bereich bleibt beim Wechsel stehen; „Ohne“ mit Bereich = nur BW (E-157). */
 function setExtra(t: ExtraType | 'none') {
   const { load: _, ...rest } = e;
   const range = entryRange;
@@ -169,7 +170,7 @@ function setExtra(t: ExtraType | 'none') {
     return;
   }
   const kgNow = e.load?.kind === extraKind(t) ? targetKg(e.load) : undefined;
-  onchange(withLabel({ ...rest, load: { ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) } }));
+  onchange(withLabel({ ...rest, load: keepTotal({ ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) }, e.load) }));
 }
 
 function stepKg(by: -1 | 1) {
@@ -178,9 +179,9 @@ function stepKg(by: -1 | 1) {
   if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
   else next = Math.max(0, cur + by * 2.5) || undefined;
   if (next === undefined) return;
-  // Ein gewähltes Gewicht ist das neue Ziel (E-162).
+  // Ein gewähltes Gewicht ist das neue Ziel (E-162); Zusatz von Hand folgt nicht mehr dem Körpergewicht (E-176).
   const { want: _, ...load } = e.load ?? {};
-  const changed = { ...e, load: { ...load, kg: next } };
+  const changed = { ...e, load: keepTotal({ ...load, kg: next }, e.load) };
   onchange(extra ? withLabel(changed) : changed);
 }
 
@@ -190,8 +191,7 @@ function setRange(r: WorkRange | 'none') {
     onchange(ex && !hasWeights(ex) ? withLabel(rest) : rest);
   } else if (ex) {
     const next = { ...e, load: entryLoad(ex, r, location, bodyweight) };
-    // Die Gesamtlast kommt hier aus dem Steckbrief und bleibt, auch wenn der Zusatz am Ort gerundet ist.
-    onchange(hasWeights(ex) ? next : withLabel(next, false));
+    onchange(hasWeights(ex) ? next : withLabel(next));
   }
 }
 

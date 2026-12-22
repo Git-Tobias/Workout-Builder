@@ -7,7 +7,7 @@ import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
-import { withTotal } from './body';
+import { keepTotal, sameExtra } from './body';
 import { defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
 
 export interface TextOptions {
@@ -19,6 +19,8 @@ export interface TextOptions {
   /** Beschriftung des Geräts am Ort, mit Last samt Zusatz (E-156). */
   readonly equipLabel: (e: Exercise, load?: Load) => string | undefined;
   readonly newId: () => string;
+  /** Einträge vor dem Text; was dort aus dem Steckbrief kam und gleich bleibt, folgt weiter dem Körpergewicht (B-063, E-176). */
+  readonly before?: readonly Entry[];
 }
 
 export interface UnknownName {
@@ -259,8 +261,11 @@ function parseEntryText(text: string): EntryText | undefined {
   };
 }
 
-/** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
-function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
+/**
+ * Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). `before` sind die
+ * noch nicht zugeordneten Einträge vor dem Text: Jeder gilt nur für eine Zeile.
+ */
+function buildEntry(p: EntryText, m: Module, o: TextOptions, before: Entry[]): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;
   if (p.values.length > 1 && !m.schema?.length) {
@@ -294,8 +299,9 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
       ...p.load,
       ...(kind ? { kind } : {}),
     };
-    // Der Text kennt nur den Zusatz; die Gesamtlast kommt mit dem Körpergewicht von heute dazu (B-063).
-    if (ex) load = withTotal(ex, load, o.bodyweight);
+    const typed = load;
+    const at = before.findIndex((e) => e.exerciseId === ex?.id && sameExtra(e.load, typed));
+    load = keepTotal(typed, at < 0 ? undefined : before.splice(at, 1)[0]?.load);
   } else if (ex && usesLoad(ex)) load = range && entryLoad(ex, range, o.location, o.bodyweight);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
@@ -310,6 +316,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   const unknown: UnknownName[] = [];
   let name: string | undefined;
   let current: Module | undefined;
+  const before = [...(o.before ?? [])];
   const add = (lineNo: number, raw: string) => {
     const p = parseEntryText(raw);
     if (!p) return;
@@ -318,7 +325,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       modules.push(current);
     }
     if (current.format.kind === 'rest') return;
-    const { entry, module, known } = buildEntry(p, current, o);
+    const { entry, module, known } = buildEntry(p, current, o, before);
     const updated: Module = { ...module, entries: [...module.entries, entry] };
     modules[modules.indexOf(current)] = updated;
     current = updated;

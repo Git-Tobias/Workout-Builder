@@ -16,7 +16,7 @@ import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { loadFromTotal, startTotals, withTotal, withTotals } from '../../src/core/workout/body';
+import { keepTotal, loadFromTotal, startTotals, withTotals } from '../../src/core/workout/body';
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 import { workoutToText } from '../../src/core/workout/text';
@@ -361,21 +361,36 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     };
     const out = withTotals(w, new Map([['pull-up', pullUp]]), 80);
     expect(out.modules[0]?.entries.map((x) => x.load?.total)).toEqual([90, 60]);
-    expect(withTotals(w, new Map([['pull-up', pullUp]]), undefined)).toBe(w);
+    expect(withTotals(w, new Map([['pull-up', pullUp]]), undefined)).toEqual(w);
   });
 
-  it('Gesamtlast nach Zusatz-Änderung im Eintrag neu setzen', () => {
-    expect(withTotal(pullUp, { kind: 'added', kg: 10, total: 1 }, 80)).toEqual({ kind: 'added', kg: 10, total: 90 });
-    expect(withTotal(pullUp, { kind: 'assist', kg: 25 }, 80)).toEqual({ kind: 'assist', kg: 25, total: 55 });
-    expect(withTotal(pullUp, { range: 'Light', kind: 'bodyweight' }, 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
-    expect(withTotal(pullUp, { kind: 'added', kg: 10, total: 90 }, undefined)).toEqual({ kind: 'added', kg: 10 });
+  it('Gesamtlast bleibt nur, solange der Zusatz der aus dem Bereich ist (E-176)', () => {
+    const heavy = entryLoad(pullUp, 'Heavy', place(), 80); // Ziel +13, genutzt 11
+    // Anderes Equipment, gleiches Ziel: folgt weiter dem Körpergewicht.
+    expect(keepTotal({ range: 'Heavy', ...extraLoad(place(), 'vest', 13) }, heavy).total).toBe(93);
+    // Anderes Gewicht, andere Wirkung oder ohne Zusatz: von Hand, bleibt fest.
+    expect(keepTotal({ ...heavy, kg: 15, want: 15 }, heavy)).not.toHaveProperty('total');
+    expect(keepTotal({ kind: 'assist', kg: 13 }, heavy)).toEqual({ kind: 'assist', kg: 13 });
+    expect(keepTotal({ kind: 'added', kg: 10 }, { kind: 'added', kg: 10 })).toEqual({ kind: 'added', kg: 10 });
   });
 
-  it('B-068: Zusatz-Chip mit gerundetem Ziel: Gesamtlast aus dem Ziel, Ortswechsel und „Kein Ort“ rechnen vom Ziel', () => {
+  it('B-093: von Hand eingetragener Zusatz bleibt fest, wenn sich das Körpergewicht ändert', () => {
+    const m = newModule('m');
+    const e = (load: Load): Entry => ({ ...entryFrom(pullUp, 'e', m, undefined, () => undefined), load });
+    const loads: Load[] = [
+      { kind: 'added', kg: 10, via: 'vest' },
+      { kind: 'assist', kg: 20, via: 'band' },
+      entryLoad(pullUp, 'Heavy', undefined, 80),
+    ];
+    const w = { ...newWorkout('w', 'x', 1), modules: [{ ...m, entries: loads.map(e) }] };
+    const out = atPlace(w, new Map([['pull-up', pullUp]]), undefined, () => undefined, 75);
+    expect(out.modules[0]?.entries.map((x) => kgLabel(x.load as Load))).toEqual(['BW + 10 kg', 'BW − 20 kg', 'BW + 18 kg']);
+  });
+
+  it('B-068: Zusatz-Chip mit gerundetem Ziel: Ortswechsel und „Kein Ort“ rechnen vom Ziel', () => {
     // Weste am Ort: 5 kg plus 4 × 2,5 kg; Ziel 16 kg → 15 kg.
-    const chip = extraLoad(place(), 'vest', 16);
-    const load = withTotal(pullUp, chip, 80);
-    expect(load).toMatchObject({ kg: 15, want: 16, total: 96 });
+    const load = extraLoad(place(), 'vest', 16);
+    expect(load).toMatchObject({ kg: 15, want: 16 });
     const m = { ...newModule('m'), entries: [{ ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined), load }] };
     const w = { ...newWorkout('w', 'T', 1), modules: [m] };
     const lib = new Map([[pullUp.id, pullUp]]);

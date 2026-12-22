@@ -127,3 +127,46 @@ test('Ohne Wdh kein 1RM: Plank und Run (E-174, E-175)', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^1RM/ })).toHaveCount(0);
   }
 });
+
+test('Zusatz von Hand bleibt fest, ein Bereich folgt dem Körpergewicht (E-176)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Am PC steht die Bibliothek daneben; das Blatt Eintrag ist dasselbe.');
+  const weigh = async (kg: string) => {
+    await page.goto('./#/profil');
+    await page.getByRole('button', { name: /Körpergewicht/ }).click();
+    await page.getByRole('dialog').getByRole('textbox').fill(kg);
+    await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  };
+  await weigh('80');
+  await page.goto('./#/bibliothek/uebung/pull-up');
+  await page.getByRole('button', { name: /^Heavy/ }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: '+ Gewicht' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Fest');
+  const rows = page.getByRole('button', { name: /^Pull-up/ });
+  const sheet = page.getByRole('dialog', { name: 'Pull-up' });
+  for (const i of [0, 1, 2]) {
+    await page.getByRole('button', { name: 'Übung', exact: true }).click();
+    await page
+      .getByRole('dialog', { name: 'Übung hinzufügen' })
+      .getByRole('button', { name: /^Pull-up/ })
+      .first()
+      .click();
+    await rows.nth(i).click();
+    // Erst aus dem Bereich, dann direkt gewählt, zuletzt der Bereich mit geändertem Gewicht.
+    await sheet.getByRole('button', { name: i === 1 ? 'Weight Vest' : 'Heavy' }).click();
+    if (i === 2) await sheet.getByRole('button', { name: 'Zusatzgewicht mehr' }).click();
+    await sheet.getByRole('button', { name: 'Fertig' }).click();
+  }
+  const shown = async (loads: string[]) => {
+    for (const [i, text] of loads.entries()) await expect(rows.nth(i)).toContainText(text);
+  };
+  await shown(['BW + 10 kg', 'BW + 10 kg', 'BW + 12,5 kg']);
+  const editor = page.url();
+  await weigh('75');
+  await page.goto(editor);
+  await page.getByRole('button', { name: 'Starten' }).click();
+  await expect(page.getByText(/BW \+ [\d,]+ kg/)).toHaveText([/BW \+ 15 kg/, /BW \+ 10 kg/, /BW \+ 12,5 kg/]);
+});

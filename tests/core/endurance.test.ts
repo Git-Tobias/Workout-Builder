@@ -17,7 +17,6 @@ import {
 } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { tempoAt } from '../../src/core/rules/tempo';
-import { withTotal } from '../../src/core/workout/body';
 import { entryFrom, entryLoad, newModule } from '../../src/core/workout/edit';
 import { parseWorkoutText } from '../../src/core/workout/text';
 import { PATTERN_EXAMPLES } from '../../src/i18n/de';
@@ -83,10 +82,6 @@ describe('Keine Ausnahmen (E-174)', () => {
     expect(entryLoad(own, 'Light', undefined, 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
     expect(tempoAt(own, 'meters', 'heavy')).toBeLessThan(tempoAt(own, 'meters'));
   });
-  it('Zusatz folgt auch beim Laufen dem Körpergewicht', () => {
-    const vest = { kind: 'added', kg: 10, via: 'vest' } as const;
-    expect(withTotal(run, vest, 80)).toEqual({ ...vest, total: 90 });
-  });
   it('kein automatischer Bereich, wenn der Eintrag Meter oder Zeit zählt; mit Wdh und bei Gewichten schon', () => {
     const crawl = { ...byId('bear-crawl'), bwTotals: { moderate: 90 } };
     expect(entryFrom(crawl, 'e', newModule('m'), undefined, () => undefined, 80).load).toBeUndefined();
@@ -96,7 +91,7 @@ describe('Keine Ausnahmen (E-174)', () => {
     const text = (t: string, exercises = [crawl]) =>
       parseWorkoutText(t, { exercises, equipLabel: () => undefined, newId: () => 'i', bodyweight: 80 }).modules[0]?.entries[0]?.load;
     expect(text('- 50 m Bear Crawl')).toBeUndefined();
-    expect(text('- 50 m Bear Crawl w/ +10kg Weight Vest')).toEqual({ kind: 'added', kg: 10, via: 'vest', total: 90 });
+    expect(text('- 50 m Bear Crawl w/ +10kg Weight Vest')).toEqual({ kind: 'added', kg: 10, via: 'vest' });
   });
   it('Anzahl gleichzeitig nur mit Gewichten; eigenes Equipment kann welche haben', () => {
     const kinds = EQUIPMENT.filter((equipment) => isCountable({ equipment }));

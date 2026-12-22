@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findExercise, similarExercises } from '../../src/core/library/match';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import type { Entry } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
 import { linkExercises } from '../../src/core/workout/edit';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
@@ -152,9 +153,22 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     expect(again.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
     expect(r.modules[0]?.entries[0]?.name).toBe('Pull-up');
   });
-  it('B-063: mit Körpergewicht bekommen Textlasten mit Zusatz ihre Gesamtlast, nur BW nicht (B-089)', () => {
-    const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ +10kg\n- 5 Pull-up w/ BW\n- 5 KB Swing w/ 24kg', { ...opts, bodyweight: 80 });
-    expect(r.modules[0]?.entries.map((e) => e.load?.total)).toEqual([90, undefined, undefined]);
+  it('B-063, E-176: getippter Zusatz bleibt fest; was aus dem Steckbrief kam und gleich bleibt, folgt weiter', () => {
+    const text = 'AMRAP 10\n- 10 Pull-up w/ +20kg\n- 10 Pull-up w/ +10kg\n- 10 Pull-up w/ BW';
+    const typed = parseWorkoutText(text, { ...opts, bodyweight: 80 }).modules[0]?.entries ?? [];
+    expect(typed.map((e) => e.load?.total)).toEqual([undefined, undefined, undefined]);
+    // Der erste Eintrag kam aus „Heavy“ (100 kg): Bereich und Gesamtlast überstehen den Text, auch bei neuem Körpergewicht.
+    const before = typed.map((e, i) => (i === 0 ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e));
+    const again = parseWorkoutText(text, { ...opts, bodyweight: 75, before }).modules[0]?.entries.map((e) => e.load);
+    expect(again?.[0]).toMatchObject({ range: 'Heavy', kg: 20, total: 100 });
+    expect(again?.slice(1).map((l) => l?.total)).toEqual([undefined, undefined]);
+    // Zwei gleiche Lasten, eine aus dem Bereich und eine von Hand: jede bleibt, was sie war.
+    const twice = 'AMRAP 10\n- 10 Pull-up w/ +20kg\n- 10 Pull-up w/ +20kg';
+    const two = (parseWorkoutText(twice, opts).modules[0]?.entries ?? []).map((e, i) =>
+      i === 0 ? { ...e, load: before[0]?.load } : e,
+    ) as Entry[];
+    const kept = parseWorkoutText(twice, { ...opts, before: two }).modules[0]?.entries.map((e) => e.load?.total);
+    expect(kept).toEqual([100, undefined]);
   });
   it('nur BW bleibt als „w/ BW“ erhalten (E-157)', () => {
     const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ BW', opts);

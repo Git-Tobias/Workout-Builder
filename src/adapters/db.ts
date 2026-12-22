@@ -7,7 +7,7 @@ import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
-import { bodyKg, withoutBodyTotals, withTotals } from '../core/workout/body';
+import { bodyKg, withoutHandTotals, withTotals } from '../core/workout/body';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -270,7 +270,7 @@ export class WorkoutDb extends Dexie {
           }),
       );
     // E-174: Alle Startübungen mit Körpergewicht bekommen Zusatz, solange dort nichts gewählt ist. „Nur BW“ ist kein Wert
-    // mehr, sondern der Standard ohne Gesamtlast (B-089); Laufeinträge mit Zusatz bekommen ihre (B-092).
+    // mehr, sondern der Standard (B-089).
     this.version(18)
       .stores({})
       .upgrade(async (tx) => {
@@ -287,18 +287,24 @@ export class WorkoutDb extends Dexie {
             if (kept.length) e.bwTotals = Object.fromEntries(kept);
             else delete e.bwTotals;
           });
+      });
+    // E-176: Von Hand eingetragener Zusatz bleibt fest, „nur BW“ ebenso (B-089); nur Lasten aus einem Bereich des
+    // Steckbriefs behalten ihre Gesamtlast.
+    this.version(19)
+      .stores({})
+      .upgrade(async (tx) => {
         const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
         await tx
           .table('workouts')
           .toCollection()
           .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
-            ref.value = withTotals(withoutBodyTotals(w, lib), lib, bw);
+            ref.value = withoutHandTotals(w, lib);
           });
         await tx
           .table('plans')
           .toCollection()
           .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            ref.value = { ...p, workout: withTotals(withoutBodyTotals(p.workout, lib), lib, bw) };
+            ref.value = { ...p, workout: withoutHandTotals(p.workout, lib) };
           });
       });
   }

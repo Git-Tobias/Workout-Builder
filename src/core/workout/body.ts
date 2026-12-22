@@ -1,5 +1,6 @@
-// Körpergewichtsübungen (E-157, E-158): Gesamtlast = Körpergewicht × Körperanteil ± Zusatz. Gespeichert wird die
-// Gesamtlast; der Zusatz folgt dem aktuellen Körpergewicht und wird am Ort über passendes Zusatz-Equipment gerundet.
+// Körpergewichtsübungen (E-157, E-158): Gesamtlast = Körpergewicht × Körperanteil ± Zusatz. Der Steckbrief speichert je
+// Bereich die Gesamtlast; der Zusatz folgt dem aktuellen Körpergewicht und wird am Ort über passendes Zusatz-Equipment
+// gerundet. Von Hand eingetragener Zusatz hat keine Gesamtlast und bleibt fest (E-176).
 import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
 import { type Exercise, followsBody } from '../library/exercise';
@@ -65,45 +66,46 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
 }
 
-/**
- * Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. Nur BW
- * hat keine: Sonst würde daraus ein Zusatz, sobald man abnimmt (B-089).
- */
-export function withTotal(ex: Exercise, load: Load, bw: number | undefined): Load {
-  const { total: _, ...rest } = load;
-  const extra = load.kind === 'added' || load.kind === 'assist';
-  const total = followsBody(ex) && extra ? totalOf(ex, signedExtra(load), bw) : undefined;
-  return total === undefined ? rest : { ...rest, total };
-}
+/** Gleiche Wirkung und gleicher Zusatz, vom Ziel aus? Equipment, Bereich und Gesamtlast zählen nicht. */
+export const sameExtra = (a: Load | undefined, b: Load | undefined): boolean =>
+  !!a && !!b && a.kind === b.kind && signedExtra(a) === signedExtra(b);
 
 /**
- * Gesamtlast in Körpergewichts-Einträgen nachtragen, die noch keine haben (B-062, Übernahme alter Workouts und Pläne);
- * ohne Körpergewicht bleibt alles, wie es ist.
+ * Last nach einer Änderung im Eintrag (E-176): Bereich und Gesamtlast aus dem Steckbrief bleiben nur bei gleichem Zusatz.
+ * Sonst ist die Last von Hand eingetragen und bleibt fest.
  */
-export function withTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, bw: number | undefined): W {
-  if (bw === undefined) return w;
-  const modules = w.modules.map((m) => ({
-    ...m,
-    entries: m.entries.map((e) => {
-      const ex = lib.get(e.exerciseId ?? '');
-      return ex && e.load && e.load.total === undefined ? { ...e, load: withTotal(ex, e.load, bw) } : e;
-    }),
-  }));
-  return { ...w, modules };
+export function keepTotal(next: Load, before: Load | undefined): Load {
+  const { total: _, ...rest } = next;
+  if (before?.total === undefined || !sameExtra(next, before)) return rest;
+  return { ...rest, ...(before.range ? { range: before.range } : {}), total: before.total };
 }
 
-/**
- * „Nur BW“ ohne Gesamtlast (B-089, Übernahme alter Workouts und Pläne): Früher merkte sich auch „nur BW“ das Körpergewicht
- * von damals. Behalten wird sie nur, wenn sie aus dem Steckbrief kommt.
- */
-export function withoutBodyTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>): W {
-  const plain = (e: Entry): Entry => {
-    const { load, ...rest } = e;
-    if (load?.kind !== 'bodyweight' || load.total === undefined) return e;
-    const range = load.range?.toLowerCase() as Range | undefined;
-    if (range && lib.get(e.exerciseId ?? '')?.bwTotals?.[range] === load.total) return e;
-    const { total: _, ...bw } = load;
-    return { ...rest, load: bw };
+/** Lasten aller Einträge mit bekannter Übung ändern, für die Übernahme alter Workouts und Pläne. */
+function mapLoads<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, f: (ex: Exercise, load: Load) => Load): W {
+  const one = (e: Entry): Entry => {
+    const ex = lib.get(e.exerciseId ?? '');
+    return ex && e.load ? { ...e, load: f(ex, e.load) } : e;
   };
-  return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map(plain) })) };
+  return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map(one) })) };
+}
+
+/** Übernahme v11 (B-062): Gesamtlast in Einträgen mit Zusatz nachtragen, die noch keine haben. */
+export function withTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, bw: number | undefined): W {
+  return mapLoads(w, lib, (ex, load) => {
+    const total = load.total ?? (followsBody(ex) && signedExtra(load) !== 0 ? totalOf(ex, signedExtra(load), bw) : undefined);
+    return total === undefined ? load : { ...load, total };
+  });
+}
+
+/**
+ * Übernahme v19 (E-176, B-089): Eine Gesamtlast bleibt nur, wenn sie aus dem Bereich im Steckbrief kommt. „Nur BW“ und
+ * von Hand eingetragener Zusatz verlieren sie und bleiben damit fest.
+ */
+export function withoutHandTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>): W {
+  return mapLoads(w, lib, (ex, load) => {
+    const range = load.range?.toLowerCase() as Range | undefined;
+    if (load.total === undefined || (range && ex.bwTotals?.[range] === load.total)) return load;
+    const { total: _, ...rest } = load;
+    return rest;
+  });
 }
