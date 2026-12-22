@@ -41,11 +41,11 @@ Aufbau:
 
 | Taste | Wirkung |
 |---|---|
-| Anpassen (eigenes Workout) | öffnet den Editor; kam man aus dem Editor, geht es dorthin zurück statt einen zweiten Editor zu stapeln |
-| Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
+| Anpassen (eigenes Workout) | öffnet den Editor; Zurück führt wieder ins Briefing (E-190) |
+| Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und öffnet deren Editor. Zurück führt wieder ins Briefing des Originals (E-190); eine unveränderte Kopie verschwindet dabei (P-20). „Speichern“ führt auf die Seite vor dem Briefing, z. B. in die Liste, in der die Kopie jetzt steht (B-023) |
 | Anpassen (Plan) | öffnet den Editor nur für diesen Tag, siehe [unten](#geplantes-workout-anpassen-startidanpassen-e-183) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
+| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Nach dem Workout steht man auf der Seite vor Briefing und Editor (E-148, B-022) |
 
 Regeln:
 
@@ -58,7 +58,7 @@ Regeln:
 Derselbe Editor wie in der [Bibliothek](bibliothek.md), aber für die Kopie im Plan (E-061). Beispiel: „Engine und Beine“ am Donnerstag nur 8 statt 12 Minuten. Das Original in der Bibliothek und andere geplante Tage bleiben, wie sie sind.
 
 - Kopf: Titel „Für Do 24. Dez“ statt „Workout bauen“. Neben dem Ort-Chip steht „2 Module · wie das Original“ bzw. „· weicht vom Original ab“; gibt es das Original nicht mehr, nur „2 Module“.
-- Jede Änderung wird sofort am Plan gesichert. **Speichern**, Zurück und **Starten** führen ins Briefing des Plans; Starten nur, wenn nichts fehlt (rote Box wie im Editor).
+- Jede Änderung wird sofort am Plan gesichert. **Speichern** und Zurück führen zurück ins Briefing des Plans. **Starten** öffnet das Briefing, Zurück führt von dort wieder in den Editor (E-190); nur, wenn nichts fehlt (rote Box wie im Editor).
 - „Diese Woche“ in der Bilanz rechnet mit der Woche des Plans („Woche 52“) und ohne diesen Plan selbst, sonst wäre alles, was er abdeckt, schon erledigt.
 - **„Ins Original übernehmen“** (statt „Workout löschen“; nur bei eigenen Workouts und nur, wenn der Plan abweicht): Rückfrage „„Engine und Beine“ in der Bibliothek wird durch diese Fassung ersetzt. Andere geplante Tage und der Verlauf bleiben.“, Bestätigen mit „Übernehmen“. Danach steht dort „wie das Original“. Fehlt noch etwas, erscheint stattdessen die rote Box.
 - Aus dem Plan nehmen oder verschieben: „Umplanen“ im Briefing.

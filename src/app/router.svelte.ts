@@ -96,62 +96,208 @@ export function routeHash(r: Route): string {
   return `#/bibliothek/${r.view}`;
 }
 
-/** Tiefe in der App-Geschichte: > 0 heißt, „Zurück“ bleibt in der App. */
-const depth = (): number => {
-  const d: unknown = history.state?.wbDepth;
-  return typeof d === 'number' ? d : 0;
-};
+/** Hat diese Seite mit dem Ding `id` zu tun (Workout, Plan, Übung, Ergebnis)? Nach dem Löschen führt Zurück nie dorthin (P-13). */
+export const shows =
+  (id: string) =>
+  (r: Route): boolean =>
+    'id' in r && r.id === id;
+
+/** Was an jedem Eintrag der Browser-Geschichte hängt: die Seiten davor (als Adresse) und wie viele Blätter über der Seite offen sind. */
+interface Step {
+  readonly pages: readonly string[];
+  readonly layers: number;
+}
+
+function here(): Step {
+  const s: Partial<Step> | null = history.state;
+  return Array.isArray(s?.pages) && typeof s.layers === 'number' ? { pages: s.pages, layers: s.layers } : { pages: [], layers: 0 };
+}
+
+/** Blatt oder Modus über der Seite. `close` reagiert auf die Zurück-Taste. */
+export interface Layer {
+  readonly close: () => void;
+  /** Bleibt bei Zurück offen und antwortet anders, z. B. der Timer mit seinem Menü (P-11). */
+  readonly stays?: boolean;
+}
+
+/**
+ * Vorrat an Schritten über einem Modus: So oft fängt er Zurück ab, auch ohne dass man dazwischen tippt; jeder Tipp füllt ihn auf.
+ * Unbegrenzt geht nicht: Ohne Tipp nachgelegte Schritte überspringt Chrome, dann verließe schon das nächste Zurück die App.
+ */
+const SPARE = 9;
+/** So lange darf der Browser für einen Schritt zurück brauchen; danach gilt der Weg als nicht vorhanden. */
+const TRAVEL_MS = 1000;
 
 /** Was man öffnet, beginnt oben (E-187). Nur Zurück und Vor lassen den Browser die alte Stelle wiederherstellen. */
 export const toTop = (): void => scrollTo(0, 0);
 
+/** Nach dem Workout beginnt auch die Seite oben, auf die man zurückkommt (E-187): erst stellt der Browser die alte Stelle her, dann nach oben. */
+export const landOnTop = (): void => void requestAnimationFrame(toTop);
+
 /** Dieselbe Kalender-Seite mit anderem Datum: ein Wechsel darin ist kein Öffnen, sie bleibt stehen. */
 const onlyDateChanges = (a: Route, b: Route): boolean => a.tab === 'kalender' && b.tab === 'kalender' && a.view === b.view && !('id' in b);
 
+/**
+ * Jede Seite und jedes offene Blatt ist ein Eintrag der Browser-Geschichte: Zurück schließt immer nur den letzten Schritt (E-190).
+ *
+ * Neue Einträge entstehen nur nach einem Tipp. Chrome überspringt sonst bei der Zurück-Taste alle Schritte der App
+ * (history manipulation intervention). Fehlt der Tipp, holt `#match` den Eintrag beim nächsten nach.
+ */
 class Router {
   route = $state<Route>(parseRoute(location.hash));
-  /** Seite vor dem letzten `go`, z. B. damit das Briefing weiß, ob es aus dem Editor kam. */
-  previous: Route | undefined;
-  /** Das Briefing hat den Start abgewiesen: Der Editor zeigt sofort, was fehlt (B-102). */
-  startRejected = false;
+  /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); oder frische Kopie eines Beispiels. */
+  hint: 'rejected' | 'copy' | undefined;
+  #layers: Layer[] = [];
+  /** Stand vor dem nächsten `popstate`: So weiß die App, wie viele Blätter die Zurück-Taste schließt. */
+  #last = { hash: location.hash, layers: here().layers };
+  /** Seit dem letzten Zurück getippt? */
+  #tapped = false;
+  /** Die App geht selbst zurück; was danach kommt, wartet hier auf `popstate`. */
+  #arrive: (() => void) | undefined;
 
   constructor() {
-    const sync = () => {
-      this.previous = undefined;
-      this.startRejected = false;
-      this.route = parseRoute(location.hash);
-    };
-    addEventListener('popstate', sync);
-    addEventListener('hashchange', sync);
+    addEventListener('popstate', () => this.#sync());
+    for (const type of ['click', 'keydown'])
+      addEventListener(
+        type,
+        () => {
+          this.#tapped = true;
+          this.#match();
+        },
+        { capture: true },
+      );
+    // Nach dem Neuladen ist kein Blatt mehr offen.
+    this.#match();
   }
 
-  go(r: Route, startRejected = false): void {
+  /** Meldet ein offenes Blatt an; die Rückgabe meldet es ab. */
+  open(layer: Layer): () => void {
+    this.#layers.push(layer);
+    queueMicrotask(() => this.#match());
+    return () => {
+      this.#layers = this.#layers.filter((l) => l !== layer);
+      queueMicrotask(() => this.#match());
+    };
+  }
+
+  isTop(layer: Layer): boolean {
+    return this.#layers.at(-1) === layer;
+  }
+
+  /** Öffnet eine Seite. Aus einem Blatt heraus nimmt sie dessen Platz ein: Zurück führt auf die Seite darunter. */
+  go(r: Route, hint?: Router['hint']): void {
     const hash = routeHash(r);
-    this.startRejected = startRejected;
-    if (location.hash === hash) return;
-    history.pushState({ wbDepth: depth() + 1 }, '', hash);
-    this.previous = this.route;
-    this.route = parseRoute(hash);
-    toTop();
+    this.#idle(() => {
+      if (location.hash === hash) return;
+      this.#travel(Math.max(0, here().layers - 1), () => {
+        const { pages, layers } = here();
+        const step: Step = { pages: [...pages, location.hash], layers: 0 };
+        if (layers) history.replaceState(step, '', hash);
+        else history.pushState(step, '', hash);
+        this.#show(r, hint);
+        toTop();
+      });
+    });
   }
 
   /** Ersetzt die aktuelle Seite, z. B. „Neue Übung“ nach dem Speichern durch ihren Steckbrief: Zurück führt dann nicht ins leere Formular. */
   replace(r: Route): void {
-    const hash = routeHash(r);
-    history.replaceState({ wbDepth: depth() }, '', hash);
-    if (!onlyDateChanges(this.route, r)) toTop();
-    this.route = parseRoute(hash);
+    this.closeLayers(() => {
+      history.replaceState(here(), '', routeHash(r));
+      if (!onlyDateChanges(this.route, r)) toTop();
+      this.#show(r);
+    });
   }
 
-  /** `steps` Seiten zurück, wenn es sie in der App gibt; sonst zu `fallback` (z. B. nach direktem Öffnen eines Links). */
-  back(fallback: Route, steps = 1): void {
-    if (depth() >= steps) {
-      history.go(-steps);
+  /**
+   * Eine Seite zurück; Seiten, auf die `skip` zutrifft, werden übersprungen (z. B. alle eines gelöschten Workouts).
+   * Gibt es in der App keine Seite davor (Link direkt geöffnet), zu `fallback`. `then` läuft nach der Ankunft.
+   */
+  back(fallback: Route, skip: (r: Route) => boolean = () => false, then?: () => void): void {
+    this.#idle(() => {
+      const { pages, layers } = here();
+      const target = pages.findLastIndex((hash) => !skip(parseRoute(hash)));
+      this.#travel(layers + pages.length - Math.max(0, target), () => {
+        if (target < 0 || here().pages.length === pages.length) {
+          history.replaceState({ pages: [], layers: 0 } satisfies Step, '', routeHash(fallback));
+          this.#show(fallback);
+          toTop();
+        }
+        then?.();
+      });
+    });
+  }
+
+  /** Schließt Blätter und Modus über der Seite; `then` läuft danach. */
+  closeLayers(then: () => void): void {
+    this.#idle(() => this.#travel(here().layers, then));
+  }
+
+  #show(r: Route, hint?: Router['hint']): void {
+    this.hint = hint;
+    this.route = parseRoute(routeHash(r));
+    this.#remember();
+  }
+
+  #remember(): void {
+    this.#last = { hash: location.hash, layers: here().layers };
+  }
+
+  /** Sofort, oder der Reihe nach, sobald die App angekommen ist. */
+  #idle(f: () => void): void {
+    const before = this.#arrive;
+    if (!before) {
+      f();
       return;
     }
-    history.replaceState({ wbDepth: 0 }, '', routeHash(fallback));
-    this.route = fallback;
-    toTop();
+    this.#arrive = () => {
+      before();
+      this.#idle(f);
+    };
+  }
+
+  /** Geht `n` Einträge zurück und macht dort weiter. */
+  #travel(n: number, then: () => void): void {
+    if (n <= 0) {
+      then();
+      return;
+    }
+    const timer = setTimeout(() => this.#sync(), TRAVEL_MS);
+    this.#arrive = () => {
+      clearTimeout(timer);
+      then();
+    };
+    history.go(-n);
+  }
+
+  /** Der Browser steht auf einem anderen Eintrag: durch die Zurück-Taste, durch `#travel` oder durch eine neue Adresse. */
+  #sync(): void {
+    const { hash, layers } = this.#last;
+    const arrive = this.#arrive;
+    this.#arrive = undefined;
+    this.#tapped = false;
+    this.#remember();
+    if (location.hash !== hash) {
+      this.hint = undefined;
+      this.route = parseRoute(location.hash);
+    }
+    if (arrive) arrive();
+    else if (location.hash === hash) {
+      const closing = layers - here().layers;
+      if (closing > 0) for (const l of this.#layers.slice(-closing).reverse()) l.close();
+    }
+    queueMicrotask(() => this.#match());
+  }
+
+  /** Bringt die Einträge der Geschichte auf die Zahl der offenen Blätter. */
+  #match(): void {
+    if (this.#arrive) return;
+    const { pages, layers } = here();
+    const want = this.#layers.length + (this.#layers.some((l) => l.stays) ? SPARE : 0);
+    if (layers > want) this.#travel(layers - want, () => {});
+    else if (this.#tapped)
+      for (let n = layers + 1; n <= want; n++) history.pushState({ pages, layers: n } satisfies Step, '', location.hash);
+    this.#remember();
   }
 }
 

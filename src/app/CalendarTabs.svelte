@@ -16,7 +16,7 @@ let { view, date }: Props = $props();
 function go(v: View) {
   // Aus dem aktuellen Monat zurück auf heute, sonst auf den gewählten Tag (E-143).
   const toToday = view === 'monat' && v === 'woche' && date.slice(0, 7) === currentDay.iso.slice(0, 7);
-  router.replace({ tab: 'kalender', view: v, date: toToday ? currentDay.iso : date });
+  router.go({ tab: 'kalender', view: v, date: toToday ? currentDay.iso : date });
 }
 </script>
 

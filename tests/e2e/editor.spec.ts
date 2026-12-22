@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 
 test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetzen (M2.4)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Handy-Ablauf; am PC gilt der eigene Test mit Ziehen');

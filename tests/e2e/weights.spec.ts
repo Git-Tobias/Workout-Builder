@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/front-squat');
@@ -95,6 +95,7 @@ test('Körpergewicht: 1RM als Gesamtlast, Startwerte, entfernen (E-175)', async 
   await row.click();
   await expect(sheet.getByText(/^Trag dein Körpergewicht im Profil ein/)).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Übernehmen' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   await page.goto('./#/profil');
   await page.getByRole('button', { name: /Körpergewicht/ }).click();
@@ -195,6 +196,8 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
   await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('Humane Burpee (Kopie)');
   const copy = page.url();
+  // Eine unveränderte Kopie verschwindet beim Verlassen (E-190).
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Mein Burpee');
   await expect(page.getByRole('button', { name: /KB Swing/ }).first()).not.toContainText('kg');
 
   await setLight('16');
@@ -216,7 +219,7 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
   await save();
   await setLight('24');
   await page.goto('./#/bibliothek/workouts');
-  await page.getByText('Humane Burpee (Kopie)', { exact: true }).click();
+  await page.getByText('Mein Burpee', { exact: true }).click();
   await expect(swing).toContainText('22,5 kg');
 });
 

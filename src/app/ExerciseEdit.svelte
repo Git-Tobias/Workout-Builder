@@ -29,7 +29,7 @@ import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
-import { router } from './router.svelte';
+import { router, shows } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import GearIcon from './ui/GearIcon.svelte';
 import PickField from './ui/PickField.svelte';
@@ -116,8 +116,8 @@ async function reset() {
 async function remove() {
   try {
     await library.remove(id);
-    // Steckbrief und Formular gibt es nicht mehr; zurück zur Liste, ohne tote Seiten in der Geschichte.
-    router.replace({ tab: 'bibliothek', view: 'uebungen' });
+    // Steckbrief und Formular gibt es nicht mehr: zurück auf die Seite davor (P-13).
+    router.back({ tab: 'bibliothek', view: 'uebungen' }, shows(id));
   } catch (err) {
     error = `${EX.saveError} ${String(err)}`;
   }

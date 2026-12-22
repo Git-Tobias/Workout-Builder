@@ -55,7 +55,7 @@ import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
 import { notice } from '../notice.svelte';
 import { plans } from '../plans.svelte';
-import { router } from '../router.svelte';
+import { router, shows } from '../router.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Icon from '../ui/Icon.svelte';
@@ -86,7 +86,9 @@ let doc = $state.raw<StoredWorkout | undefined>();
 let past = $state.raw<StoredWorkout[]>([]);
 let future = $state.raw<StoredWorkout[]>([]);
 let error = $state('');
-let showProblems = $state(router.startRejected);
+let showProblems = $state(router.hint === 'rejected');
+/** Eben aus einem Beispiel kopiert und noch nicht angefasst: Zurück räumt die Kopie wieder weg (P-20). */
+let untouchedCopy = router.hint === 'copy';
 type Open =
   | { kind: 'module'; id: string }
   | { kind: 'transition'; id: string }
@@ -164,9 +166,11 @@ onDestroy(() => {
   clearTimeout(timer);
   if (!doc || deleted) return;
   const empty = !planned && doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
+  const touched = past.length > 0 || future.length > 0;
+  const drop = empty || (untouchedCopy && !touched);
   // Nur ansehen legt nichts fest, auch kein Arbeitsgewicht (E-188).
-  if (!empty && !past.length && !future.length) return;
-  (empty ? workouts.remove(doc.id) : store(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
+  if (!drop && !touched) return;
+  (drop ? workouts.remove(doc.id) : store(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
 });
 
 let asking = $state(false);
@@ -178,8 +182,8 @@ async function removeWorkout() {
   try {
     await workouts.remove(doc.id);
     deleted = true;
-    // Der Editor verschwindet aus der Geschichte (P-13).
-    router.replace({ tab: 'bibliothek', view: 'workouts' });
+    // Zurück auf die Seite davor, die nicht dieses Workout zeigt (P-13).
+    router.back(home, shows(id));
   } catch (e) {
     asking = false;
     error = `${EX.saveError} ${String(e)}`;
@@ -453,7 +457,9 @@ async function save() {
   try {
     doc = { ...doc, status: missing.length ? 'draft' : 'saved', updatedAt: Date.now() };
     await store(doc);
-    router.back(home);
+    untouchedCopy = false;
+    // Eine Kopie steht jetzt in der Liste; das Briefing des Originals darunter ist erledigt (B-023).
+    router.back(home, (r) => r.tab === 'start' && r.view === 'briefing' && r.id !== id);
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
@@ -478,9 +484,8 @@ async function start() {
   clearTimeout(timer);
   try {
     await store(doc);
-    // Das Briefing des Plans liegt schon davor.
-    if (planned) router.back(home);
-    else onstart(doc);
+    untouchedCopy = false;
+    onstart(planned ? { ...doc, id } : doc);
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }

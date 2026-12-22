@@ -6,7 +6,7 @@ import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import ReviewForm from './ReviewForm.svelte';
-import { router } from './router.svelte';
+import { router, shows } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 
@@ -63,10 +63,10 @@ function save() {
 /** Nach dem Löschen gibt es die Ergebnis-Seite nicht mehr: zurück auf die Seite davor, sonst zur Liste. */
 const remove = () => {
   // Vorher merken: nach dem Löschen ist der Eintrag weg.
-  const back = entry.date;
+  const { id, date } = entry;
   return attempt(
-    () => historyLog.remove(entry.id),
-    () => router.back({ tab: 'kalender', view: 'verlauf', date: back }, 2),
+    () => historyLog.remove(id),
+    () => router.back({ tab: 'kalender', view: 'verlauf', date }, shows(id)),
   );
 };
 </script>
