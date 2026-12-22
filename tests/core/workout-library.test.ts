@@ -3,7 +3,7 @@ import { daysBetween } from '../../src/core/calendar/dates';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { TimerView } from '../../src/core/timer/engine';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
-import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
+import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER, workoutsWith } from '../../src/core/workout/find';
 import { parseHistoryEntry, recordOf, usageByWorkout } from '../../src/core/workout/history';
 import { parseWorkout } from '../../src/core/workout/schema';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
@@ -84,5 +84,50 @@ describe('Verlauf (E-141)', () => {
     expect(daysBetween('2026-12-15', '2026-12-17')).toBe(2);
     expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1);
     expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+  });
+});
+
+describe('Steckbrief „In Workouts“ (E-182)', () => {
+  const entry = { id: 'e', name: 'Front Squat', measure: 'reps', dose: { mode: 'fixed', value: 5 } } as const;
+  const wod = (id: string, ...entries: { id: string; name: string; exerciseId?: string }[]) => ({
+    source: 'own' as const,
+    workout: {
+      id,
+      name: id,
+      modules: [
+        {
+          id: 'm',
+          role: '',
+          title: '',
+          format: { kind: 'amrap', durationSec: 60 } as const,
+          transition: { kind: 'direct' } as const,
+          entries: entries.map((e) => ({ ...entry, ...e })),
+        },
+      ],
+    },
+  });
+  const ids = (list: ReturnType<typeof wod>[], id: string) => workoutsWith(list, START_EXERCISES, id).map((w) => w.workout.id);
+  it('findet die Übung in jedem Modul, je Workout einmal, in der Reihenfolge der Liste', () => {
+    const twice = wod(
+      'b',
+      { id: '1', name: 'Front Squat', exerciseId: 'front-squat' },
+      { id: '2', name: 'Front Squat', exerciseId: 'front-squat' },
+    );
+    const other = wod('x', { id: '1', name: 'Back Squat', exerciseId: 'back-squat' });
+    expect(ids([twice, other, wod('a', { id: '1', name: 'Front Squat', exerciseId: 'front-squat' })], 'front-squat')).toEqual(['b', 'a']);
+  });
+  it('ein Eintrag ohne Verknüpfung zählt über den Namen, ein verknüpfter nur über die Übung', () => {
+    const list = [
+      wod('name', { id: '1', name: 'front squat' }),
+      wod('renamed', { id: '1', name: 'Front Squat', exerciseId: 'back-squat' }),
+    ];
+    expect(ids(list, 'front-squat')).toEqual(['name']);
+    expect(ids(list, 'back-squat')).toEqual(['renamed']);
+  });
+  it('kennt den Startbestand: Thruster in Fran, nicht in Cindy', () => {
+    const list = stock.map((s) => ({ workout: s.workout, source: s.group }));
+    const found = workoutsWith(list, START_EXERCISES, 'thruster').map((w) => w.workout.name);
+    expect(found).toContain('Fran');
+    expect(found).not.toContain('Cindy');
   });
 });

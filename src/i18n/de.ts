@@ -455,6 +455,8 @@ export const WL = {
     string
   >,
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
+  /** Steckbrief einer Übung (E-182). */
+  inWorkouts: (n: number) => (n === 1 ? 'In 1 Workout' : `In ${num(n)} Workouts`),
   notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,
   none: 'Kein Workout passt. Filter lockern oder anders suchen.',
   /** „3× · vor 2 Tagen“ in der Liste. */

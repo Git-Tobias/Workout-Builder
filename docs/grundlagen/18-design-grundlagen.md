@@ -63,7 +63,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): „In Workouts“ im Steckbrief [E-098], geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
+**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
 
 ### Skizze Editor am Handy
 
@@ -187,6 +187,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite | `ui/LinkRow` |
 | Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
+| Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182] | `WorkoutRow` |
+| Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |
 | Karte „Verlauf“ | Male eines Workouts oder einer Übung, immer ganz unten [E-180, E-181] | `HistoryCard` |
 | Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |
 

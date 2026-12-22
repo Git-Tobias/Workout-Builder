@@ -65,6 +65,11 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
   });
 }
 
+/** Alle Workouts mit dieser Übung, Reihenfolge bleibt (Steckbrief „In Workouts“, E-182). */
+export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonly Exercise[], exerciseId: string): SourcedWorkout[] {
+  return list.filter((x) => linkExercises(x.workout, exercises).modules.some((m) => m.entries.some((e) => e.exerciseId === exerciseId)));
+}
+
 /** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“. */
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
   if (f.source && w.source !== f.source) return false;

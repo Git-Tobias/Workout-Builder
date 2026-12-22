@@ -1,0 +1,116 @@
+<script lang="ts">
+import type { LibraryWorkout } from '../core/workout/find';
+import { ED, FAMILY_LABEL, formatLabel, WL } from '../i18n/de';
+import { historyLog } from './history.svelte';
+import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
+
+// Ein Workout als Zeile: in der Bibliothek, auf Start, beim Planen und im Steckbrief „In Workouts“ (E-141, E-182).
+interface Props {
+  w: LibraryWorkout;
+  draft: boolean;
+  /** Am gewählten Ort nicht machbar: Name wie Nebentext, darunter der Grund, weiter antippbar (E-166). */
+  reasons?: readonly string[] | undefined;
+  onopen: () => void;
+}
+let { w, draft, reasons, onopen }: Props = $props();
+
+const usage = $derived(historyLog.usage.get(w.workout.id));
+const m = $derived(meta(w));
+
+/** Muster (höchstens drei), Formate und Dauer; die Dauer bricht nie zwischen Zahl und „min“ um (P-12). */
+function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } {
+  return {
+    pat: w.families
+      .slice(0, 3)
+      .map((f) => FAMILY_LABEL[f])
+      .join(' · '),
+    formats: w.workout.modules.map((m) => formatLabel(m.format)).join(' + '),
+    est: w.sec > 0 ? ED.estimate(w.sec) : '',
+  };
+}
+</script>
+
+<button class="rowbtn" class:dim={!!reasons} onclick={onopen}>
+  <span class="text">
+    <span class="top">
+      <span class="name">{w.workout.name || ED.untitled}</span>
+      {#if draft}<span class="badge">{ED.draft}</span>
+      {:else if usage}<span class="usage">{WL.usage(usage, currentDay.iso)}</span>{/if}
+    </span>
+    {#if reasons}
+      {#each reasons as line (line)}<span class="meta">{line}</span>{/each}
+    {:else}
+      <span class="meta"
+        >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
+      >
+    {/if}
+  </span>
+  <Icon name="right" />
+</button>
+
+<style>
+  .rowbtn {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .rowbtn > :global(svg) {
+    flex-shrink: 0;
+    color: var(--ink2);
+  }
+  .dim .name {
+    color: var(--ink2);
+  }
+  .text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 750;
+  }
+  .usage {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .badge {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--chip);
+    color: var(--ink2);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .est {
+    white-space: nowrap;
+  }
+  .pat {
+    color: var(--acc-ink);
+    font-weight: 650;
+  }
+</style>
