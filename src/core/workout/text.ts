@@ -7,6 +7,7 @@ import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
+import { align } from './align';
 import { keepTotal, sameExtra } from './body';
 import { defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
 
@@ -261,11 +262,8 @@ function parseEntryText(text: string): EntryText | undefined {
   };
 }
 
-/**
- * Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). `before` sind die
- * noch nicht zugeordneten Einträge vor dem Text: Jeder gilt nur für eine Zeile.
- */
-function buildEntry(p: EntryText, m: Module, o: TextOptions, before: Entry[]): { entry: Entry; module: Module; known: boolean } {
+/** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
+function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;
   if (p.values.length > 1 && !m.schema?.length) {
@@ -299,14 +297,34 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions, before: Entry[]): {
       ...p.load,
       ...(kind ? { kind } : {}),
     };
-    const typed = load;
-    const at = before.findIndex((e) => e.exerciseId === ex?.id && sameExtra(e.load, typed));
-    load = keepTotal(typed, at < 0 ? undefined : before.splice(at, 1)[0]?.load);
   } else if (ex && usesLoad(ex)) load = range && entryLoad(ex, range, o.location, o.bodyweight);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
   const label = ex ? o.equipLabel(ex, load) : equip;
   return { entry: { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) }, module, known: !!ex };
+}
+
+/**
+ * Der Text kennt nur den Zusatz. Einträge, die aus einem Bereich kamen und denselben Zusatz behalten, bekommen Bereich
+ * und Gesamtlast zurück (B-063, E-176); zugeordnet wird je Übung, bevor die Last verglichen wird (B-094).
+ */
+function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): Module[] {
+  const old = new Map<string, Entry | undefined>();
+  const all = modules.flatMap((m) => m.entries);
+  for (const id of new Set(before.filter((e) => e.load?.total !== undefined).map((e) => e.exerciseId))) {
+    const now = all.filter((e) => e.exerciseId === id);
+    const pairs = align(
+      before.filter((e) => e.exerciseId === id),
+      now,
+      (a, b) => sameExtra(a.load, b.load),
+    );
+    now.forEach((e, i) => {
+      old.set(e.id, pairs[i]);
+    });
+  }
+  const restore = (e: Entry): Entry =>
+    e.load && e.load.total === undefined && old.has(e.id) ? { ...e, load: keepTotal(e.load, old.get(e.id)?.load) } : e;
+  return modules.map((m) => ({ ...m, entries: m.entries.map(restore) }));
 }
 
 /** Text → Module. Name aus „# …“ oder aus der ersten Zeile ohne Zahl und ohne Kopf. Nie direkt starten: immer erst in den Editor. */
@@ -316,7 +334,6 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   const unknown: UnknownName[] = [];
   let name: string | undefined;
   let current: Module | undefined;
-  const before = [...(o.before ?? [])];
   const add = (lineNo: number, raw: string) => {
     const p = parseEntryText(raw);
     if (!p) return;
@@ -325,7 +342,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       modules.push(current);
     }
     if (current.format.kind === 'rest') return;
-    const { entry, module, known } = buildEntry(p, current, o, before);
+    const { entry, module, known } = buildEntry(p, current, o);
     const updated: Module = { ...module, entries: [...module.entries, entry] };
     modules[modules.indexOf(current)] = updated;
     current = updated;
@@ -352,7 +369,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     }
     add(i + 1, line);
   });
-  return { ...(name ? { name } : {}), modules, unknown };
+  return { ...(name ? { name } : {}), modules: withRangeTotals(modules, o.before ?? []), unknown };
 }
 
 // —— Schreiben ——

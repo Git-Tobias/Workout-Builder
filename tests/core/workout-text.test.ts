@@ -162,13 +162,25 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     const again = parseWorkoutText(text, { ...opts, bodyweight: 75, before }).modules[0]?.entries.map((e) => e.load);
     expect(again?.[0]).toMatchObject({ range: 'Heavy', kg: 20, total: 100 });
     expect(again?.slice(1).map((l) => l?.total)).toEqual([undefined, undefined]);
-    // Zwei gleiche Lasten, eine aus dem Bereich und eine von Hand: jede bleibt, was sie war.
-    const twice = 'AMRAP 10\n- 10 Pull-up w/ +20kg\n- 10 Pull-up w/ +20kg';
-    const two = (parseWorkoutText(twice, opts).modules[0]?.entries ?? []).map((e, i) =>
-      i === 0 ? { ...e, load: before[0]?.load } : e,
-    ) as Entry[];
-    const kept = parseWorkoutText(twice, { ...opts, before: two }).modules[0]?.entries.map((e) => e.load?.total);
-    expect(kept).toEqual([100, undefined]);
+  });
+  it('B-094: Textzeilen gehören zu ihren bisherigen Einträgen, auch wenn sich ein Gewicht an ein anderes angleicht', () => {
+    const wod = (...kg: number[]) => `AMRAP 10\n${kg.map((x) => `- 10 Pull-up w/ +${x}kg`).join('\n')}`;
+    /** Einträge vor dem Text; `heavy` ist der aus „Heavy“ mit 100 kg gesamt, alle anderen sind von Hand. */
+    const entriesOf = (heavy: number, ...kg: number[]) =>
+      (parseWorkoutText(wod(...kg), opts).modules[0]?.entries ?? []).map((e, i) =>
+        i === heavy ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e,
+      );
+    const totals = (old: Entry[], ...kg: number[]) =>
+      parseWorkoutText(wod(...kg), { ...opts, before: old }).modules[0]?.entries.map((e) => e.load?.total);
+    // Zwei gleiche Lasten: jede bleibt, was sie war.
+    expect(totals(entriesOf(0, 20, 20), 20, 20)).toEqual([100, undefined]);
+    expect(totals(entriesOf(1, 20, 20), 20, 20)).toEqual([undefined, 100]);
+    // Von Hand auf denselben Wert geändert.
+    expect(totals(entriesOf(1, 10, 20), 20, 20)).toEqual([undefined, 100]);
+    expect(totals(entriesOf(0, 20, 10), 20, 20)).toEqual([100, undefined]);
+    // Zeile davor eingefügt oder gelöscht.
+    expect(totals(entriesOf(1, 10, 20), 20, 10, 20)).toEqual([undefined, undefined, 100]);
+    expect(totals(entriesOf(1, 10, 20), 20)).toEqual([100]);
   });
   it('nur BW bleibt als „w/ BW“ erhalten (E-157)', () => {
     const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ BW', opts);
