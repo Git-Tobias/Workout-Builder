@@ -9,7 +9,7 @@ export const test = base.extend({
     page.goto = async (url, options) => {
       if (page.url() !== 'about:blank')
         await page.waitForFunction(() => {
-          const timer = document.querySelector('.timer') ? 4 : 0;
+          const timer = document.querySelector('.timer') ? 10 : 0;
           return !document.querySelector('[role="dialog"]') && (history.state?.layers ?? 0) === timer;
         });
       return goto(url, options);

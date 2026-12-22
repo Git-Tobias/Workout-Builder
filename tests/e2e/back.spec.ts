@@ -173,6 +173,14 @@ test('Timer: Zurück öffnet das Menü statt das Workout zu verlassen; in Danach
   await page.goBack();
   await expect(menu).toHaveCount(0);
   await expect(page.getByText('Buy-in · Tabata 8 × 20/10')).toBeVisible();
+  // Auch oft hintereinander, ohne dazwischen zu tippen.
+  for (let i = 0; i < 3; i++) {
+    await page.goBack();
+    await expect(menu).toBeVisible();
+    await page.goBack();
+    await expect(menu).toHaveCount(0);
+  }
+  await expect(page).toHaveURL(/#\/start\//);
   await page.goBack();
   await expect(menu).toBeVisible();
   await page.getByRole('button', { name: 'Workout beenden' }).click();

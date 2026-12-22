@@ -37,7 +37,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
 | Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
 | Mehr › Schließen | schließt das Menü |
-| Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11) |
+| Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11). Das hält zehnmal Zurück hintereinander, jeder Tipp zählt neu; mehr lässt der Browser nicht zu. Selbst danach geht nichts verloren: Der Stand ist gesichert, Heute und Start bieten „Fortsetzen“ |
 
 **Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht.
 

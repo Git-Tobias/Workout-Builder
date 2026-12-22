@@ -120,8 +120,11 @@ export interface Layer {
   readonly stays?: boolean;
 }
 
-/** Vorrat an Schritten über einem Modus: So oft fängt er Zurück ab, auch ohne dass man dazwischen tippt. */
-const SPARE = 3;
+/**
+ * Vorrat an Schritten über einem Modus: So oft fängt er Zurück ab, auch ohne dass man dazwischen tippt; jeder Tipp füllt ihn auf.
+ * Unbegrenzt geht nicht: Ohne Tipp nachgelegte Schritte überspringt Chrome, dann verließe schon das nächste Zurück die App.
+ */
+const SPARE = 9;
 /** So lange darf der Browser für einen Schritt zurück brauchen; danach gilt der Weg als nicht vorhanden. */
 const TRAVEL_MS = 1000;
 
