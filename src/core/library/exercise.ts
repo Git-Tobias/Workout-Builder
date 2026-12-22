@@ -176,6 +176,8 @@ export const ExerciseSchema = z.object({
   bodyPct: z.exactOptional(z.number().check(z.int(), z.gte(5), z.lte(100))),
   /** BW-Arbeitsgewichte als Gesamtlast je Bereich (E-157, E-158): Körpergewicht × Anteil ± Zusatz; der Zusatz folgt dem Körpergewicht. */
   bwTotals: z.exactOptional(perRange(kg)),
+  /** 1RM bei Körpergewicht als Gesamtlast (E-175); eigenes Feld, damit ein Wechsel des Equipments es nicht umdeutet. */
+  bwOneRm: z.exactOptional(z.object({ kg, date: z.string() })),
   source: z.enum(['standard', 'own']),
   /** Schema-Version des gespeicherten Objekts (Doku 16, Regeln fürs Modell). */
   v: z.literal(1),
