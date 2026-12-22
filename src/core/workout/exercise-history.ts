@@ -43,7 +43,8 @@ export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: st
       const rpeOf = (load: Load) => entry.review?.rpe[keyOf(exerciseId, load)];
       const load = usedLoad(x.load) ?? (withBody || rpeOf(bw) !== undefined ? bw : undefined);
       if (!load) continue;
-      const key = keyOf(exerciseId, load);
+      // Ein und zwei Geräte sind verschiedene Lasten, teilen sich aber die RPE aus „Danach“ (B-100).
+      const key = `${keyOf(exerciseId, load)}|${load.count ?? 1}`;
       const rpe = rpeOf(load);
       if (!sets.has(key)) sets.set(key, { key, load, ...(rpe === undefined ? {} : { rpe }) });
     }

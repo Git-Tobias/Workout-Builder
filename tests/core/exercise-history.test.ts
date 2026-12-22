@@ -57,6 +57,12 @@ describe('Verlauf einer Übung', () => {
       ['a', ['60 kg', undefined, undefined], ['40 kg', undefined, 6]],
     ]);
   });
+  it('B-100: ein und zwei Geräte mit gleichem Gewicht sind verschiedene Lasten, die RPE gilt für beide', () => {
+    const w = [mod(ex('press', { kg: 16 }), ex('press', { kg: 16, count: 2 }))];
+    expect(seen([time('a', w, { 'press|external|16': 8 })], 'press')).toEqual([
+      ['a', ['16 kg', undefined, 8], ['2 × 16 kg', undefined, 8]],
+    ]);
+  });
   it('ohne Last bleibt es leer; neben Malen mit Zusatz oder mit RPE steht „BW“', () => {
     const bare = time('a', [mod(ex('pull-up'))]);
     expect(seen([bare], 'pull-up')).toEqual([['a']]);
