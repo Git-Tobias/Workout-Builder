@@ -427,10 +427,10 @@ function linkEntry(e: Entry, m: Module, lib: ReadonlyMap<string, Exercise>, exer
   const now: Entry = { ...rest, exerciseId: ex.id, name: ex.name, ...(ex.cue ? { cue: ex.cue } : {}) };
   if (e.exerciseId) return now;
   // Die Übung kam erst nach dem Workout dazu: vorbelegen wie beim Einfügen.
-  const range = !e.load && hasWeights(ex) ? startRange(ex, now, m) : undefined;
+  const range = !e.load && usesLoad(ex) ? startRange(ex, now, m) : undefined;
   return {
     ...now,
-    ...(range ? { load: { range, fromRange: true } } : {}),
+    ...(range ? { load: entryLoad(ex, range, undefined) } : {}),
     ...(isUnilateral(ex) && !e.sides ? { sides: ex.sides ?? 'sequential' } : {}),
   };
 }

@@ -395,11 +395,18 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const modules = [{ ...module, entries }];
     await old.table('workouts').put({ id: 'w1', name: 'KB', modules, status: 'saved', updatedAt: 1, v: 1 });
     await old.table('plans').put({ id: 'p1', date: '2026-12-24', workout: { id: 'w1', name: 'KB', modules }, createdAt: 1, v: 1 });
+    // Plan eines Beispiels: Übungen nur beim Namen bekannt, ohne Last (B-124).
+    const pull = { id: 'p', name: 'Pull-up', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
+    const sample = { id: 'sample-x', name: 'Beispiel', modules: [{ ...module, entries: [pull] }] };
+    await old.table('plans').put({ id: 'p2', date: '2026-12-25', workout: sample, createdAt: 1, v: 1 });
     old.close();
     const db = new WorkoutDb(name);
     const follows = [true, true, true, undefined, undefined, undefined];
     expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load?.fromRange)).toEqual(follows);
     expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load?.fromRange)).toEqual(follows);
+    const linked = (await db.plans.get('p2'))?.workout.modules[0]?.entries[0];
+    expect(linked).toMatchObject({ exerciseId: 'pull-up' });
+    expect(linked).not.toHaveProperty('load');
   });
 
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {

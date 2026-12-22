@@ -8,6 +8,7 @@ import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
+import { linkExercises } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -335,7 +336,9 @@ export class WorkoutDb extends Dexie {
           .table('plans')
           .toCollection()
           .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            ref.value = { ...p, workout: withFromRange(p.workout, lib) };
+            // Pläne von Beispielen kannten ihre Übungen nur beim Namen; verknüpft gelten sie nicht als später angelegt.
+            const w = p.workout.id.startsWith('sample-') ? linkExercises(p.workout, START_EXERCISES) : p.workout;
+            ref.value = { ...p, workout: withFromRange(w, lib) };
           });
       });
   }

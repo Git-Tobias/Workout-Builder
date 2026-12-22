@@ -316,6 +316,9 @@ describe('Workout folgt dem Steckbrief (E-188, E-189, P-29)', () => {
       load: { ...from, kg: 22 },
       sides: 'sequential',
     });
+    // Körpergewicht mit Gesamtlast genauso.
+    const pull = withoutGear(ex({ extras: ['dipBelt'], bwTotals: { moderate: 90 } }));
+    expect(shown(typed, pull, undefined, 80)?.load).toEqual({ ...from, kind: 'added', kg: 10, total: 90 });
     // Eine Last aus dem Text bleibt.
     const heavy = { ...typed, modules: typed.modules.map((m) => ({ ...m, entries: m.entries.map((e) => ({ ...e, load: { kg: 40 } })) })) };
     expect(shown(heavy, ex())?.load).toEqual({ kg: 40 });
