@@ -1,0 +1,232 @@
+<script lang="ts">
+import type { ModuleResult } from '../core/timer/engine';
+import { formatClock } from '../core/timer/format';
+import type { Workout } from '../core/timer/model';
+import { bestIds, mainResult, scoreOf } from '../core/workout/history';
+import { ratedRows } from '../core/workout/review';
+import { DA, ED, EX, HL, kgLabel, moduleHead, num, scaleLabel, scoreLabel } from '../i18n/de';
+import { equipment } from './equipment.svelte';
+import { historyLog } from './history.svelte';
+import { router } from './router.svelte';
+import BackBar from './ui/BackBar.svelte';
+import Icon from './ui/Icon.svelte';
+import StarsView from './ui/StarsView.svelte';
+import WorkoutHistory from './WorkoutHistory.svelte';
+import { workouts as own } from './workouts.svelte';
+
+// Ein gemachtes Workout ansehen (E-180): Ergebnis, Bewertung und alle Male. Gelesen wird nur der Schnappschuss,
+// spätere Änderungen an Workout oder Übungen ändern hier nichts.
+interface Props {
+  id: string;
+  samples: readonly Workout[];
+}
+let { id, samples }: Props = $props();
+
+const entry = $derived(historyLog.get(id));
+const main = $derived(entry && mainResult(entry));
+const rest = $derived(entry?.results.filter((r) => r !== main && (moduleOf(r)?.format.kind ?? 'rest') !== 'rest') ?? []);
+const best = $derived(!!entry && bestIds(historyLog.list.filter((e) => e.workoutId === entry.workoutId)).has(entry.id));
+const place = $derived(equipment.location(entry?.workout.place)?.name);
+const rated = $derived(entry?.review ? ratedRows(entry.workout, entry.review) : []);
+const review = $derived(entry?.review);
+const known = $derived(!!entry && (!!own.get(entry.workoutId) || samples.some((s) => s.id === entry.workoutId)));
+
+const moduleOf = (r: ModuleResult) => entry?.workout.modules[r.moduleIndex];
+const clock = (ms: number) => formatClock(ms, false);
+/** Ergebnis eines Moduls; ohne eigenes Ergebnis (EMOM, Intervalle) seine Zeit. */
+function label(r: ModuleResult): string {
+  const s = entry && scoreOf(entry, r);
+  return s ? scoreLabel(s) : clock(r.endMs - r.startMs);
+}
+const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? r.splitsMs.map((s, i) => clock(s - (r.splitsMs[i - 1] ?? 0))) : []);
+</script>
+
+<main class="page">
+  <BackBar
+    backLabel={EX.back}
+    onback={() => router.back(entry ? { tab: 'kalender', view: 'verlauf', date: entry.date } : { tab: 'kalender', view: 'woche' })}
+    action={entry ? { label: EX.edit, onclick: () => router.go({ tab: 'kalender', view: 'bewerten', id }) } : undefined}
+  />
+  {#if !entry}
+    <p class="card hint">{historyLog.ready ? HL.gone : '…'}</p>
+  {:else}
+    <div>
+      <h1>{entry.workout.name || ED.untitled}</h1>
+      <p class="page-sub">{[HL.day(entry.date), place ?? '', review ? scaleLabel(review.scale) : ''].filter(Boolean).join(' · ')}</p>
+    </div>
+
+    <section class="card">
+      {#if main}
+        {@const m = moduleOf(main)}
+        {#if m}<h3>{moduleHead(m)}</h3>{/if}
+        <p class="big">{label(main)}</p>
+        {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
+        {@render lapRow(main)}
+      {/if}
+      {#each rest as r (r.moduleIndex)}
+        {@const m = moduleOf(r)}
+        <div class="module">
+          <div class="line"><h3>{m ? moduleHead(m) : ''}</h3><b>{label(r)}</b></div>
+          {@render lapRow(r)}
+        </div>
+      {/each}
+    </section>
+
+    <dl class="facts">
+      <div class="card"><dd>{clock(entry.grossMs)}</dd><dt>{HL.gross}</dt></div>
+      {#if review?.sessionRpe !== undefined}<div class="card"><dd>{num(review.sessionRpe)}</dd><dt>{DA.sessionRpe}</dt></div>{/if}
+    </dl>
+
+    <section class="card">
+      <div class="line"><h2>{HL.review}</h2>{#if review}<StarsView value={review.stars} big />{/if}</div>
+      {#if !review}<p class="hint">{HL.noReview}</p>{/if}
+      {#each rated as r (r.key)}
+        <div class="line ex">
+          <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabel(r.load) ?? ''].filter(Boolean).join(' · ')}</small></span>
+          <span class="col right"><b>{HL.rpe(r.rpe)}</b>{#if r.verdict}<small>{DA.verdict[r.verdict]}</small>{/if}</span>
+        </div>
+      {/each}
+      {#each [[DA.fun, review?.fun], [DA.stimulus, review?.stimulus], [DA.flow, review?.flow]] as const as [name, value] (name)}
+        {#if value !== undefined}<div class="line ex"><b>{name}</b><StarsView {value} /></div>{/if}
+      {/each}
+      {#if review?.again !== undefined}<div class="line ex"><b>{DA.again}</b><b>{review.again ? DA.yes : DA.no}</b></div>{/if}
+      {#if review?.note}<p class="note">{review.note}</p>{/if}
+    </section>
+
+    <WorkoutHistory workoutId={entry.workoutId} current={entry.id} />
+
+    {#if known}
+      <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: entry.workoutId })}>
+        <Icon name="play" />
+        {HL.again}
+      </button>
+    {/if}
+  {/if}
+</main>
+
+{#snippet lapRow(r: ModuleResult)}
+  {@const list = laps(r)}
+  {#if list.length}<p class="laps">{#each list as l, i (i)}<span>{l}</span>{/each}</p>{/if}
+{/snippet}
+
+<style>
+  h1 {
+    margin: 0 0 4px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+  }
+  h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  section.card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .big {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
+  }
+  .best {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--acc-ink);
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .line b {
+    font-size: 16px;
+    font-weight: 750;
+  }
+  .module,
+  .ex {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .module {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .laps {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .laps span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--chip);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .facts {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+  }
+  .facts div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px;
+  }
+  dd {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  dt {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink2);
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .right {
+    flex: none;
+    align-items: flex-end;
+  }
+  small,
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .note {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--r-inner);
+    background: var(--chip);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+</style>

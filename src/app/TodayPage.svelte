@@ -42,18 +42,26 @@ const meta = (it: DayItem) =>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-    <section class="card today" class:planned={it.kind === 'planned'} class:done={it.kind === 'done'}>
-      {#if it.kind === 'done'}<DoneMark />{/if}
-      <p class="kicker">{it.kind === 'done' ? CAL.done : CAL.planned}</p>
-      <h2>{it.workout.name || ED.untitled}</h2>
-      <p class="meta">{meta(it)}</p>
-      {#if it.kind === 'planned'}
+    {#if it.kind === 'done'}
+      <button class="card done" aria-label={CAL.open(it.workout.name)} onclick={() => router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id })}>
+        <span class="text">
+          <span class="kicker">{CAL.done}</span>
+          <span class="dname">{it.workout.name || ED.untitled}</span>
+          <span class="meta">{meta(it)}</span>
+        </span>
+        <DoneMark />
+      </button>
+    {:else}
+      <section class="card today planned">
+        <p class="kicker">{CAL.planned}</p>
+        <h2>{it.workout.name || ED.untitled}</h2>
+        <p class="meta">{meta(it)}</p>
         <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: it.plan.id })}>
           <Icon name="play" />
           {ED.briefingStart}
         </button>
-      {/if}
-    </section>
+      </section>
+    {/if}
   {:else}
     <section class="card today">
       <h2>{TODAY.nothingPlanned}</h2>
@@ -112,18 +120,23 @@ const meta = (it: DayItem) =>
     background: var(--on-acc);
     color: var(--acc);
   }
-  /* Gemacht bleibt ruhig: nur der Haken rechts ist grün (E-179). */
+  /* Gemacht bleibt ruhig: nur der Haken rechts ist grün (E-179); die ganze Karte öffnet das Ergebnis (E-180). */
   .done {
-    position: relative;
-    padding-right: 72px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    color: var(--ink);
   }
-  .done > :global(span) {
-    position: absolute;
-    right: 16px;
-    top: calc(50% - 20px);
+  .done .text {
+    gap: 8px;
   }
   .done .kicker {
     color: var(--ink2);
+  }
+  .dname {
+    font-size: 22px;
+    font-weight: 750;
   }
   .pair {
     display: flex;

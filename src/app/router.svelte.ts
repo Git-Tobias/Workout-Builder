@@ -7,7 +7,9 @@ export type Route =
   | { readonly tab: 'heute' }
   /** Kalender-Woche um einen Tag (ohne Tag: diese Woche) und Planen der Woche (E-095, E-142). */
   | { readonly tab: 'kalender'; readonly view: 'woche'; readonly date?: string }
-  | { readonly tab: 'kalender'; readonly view: 'planen' | 'monat' | 'ziele'; readonly date: string }
+  | { readonly tab: 'kalender'; readonly view: 'planen' | 'monat' | 'ziele' | 'verlauf'; readonly date: string }
+  /** Ein gemachtes Workout ansehen und nachträglich bewerten (E-180). */
+  | { readonly tab: 'kalender'; readonly view: 'ergebnis' | 'bewerten'; readonly id: string }
   /** Start-Seite und Briefing vor dem Start eines Workouts (eigenes oder Beispiel, E-103). */
   | { readonly tab: 'start'; readonly view: 'main' }
   | { readonly tab: 'start'; readonly view: 'briefing'; readonly id: string }
@@ -55,8 +57,9 @@ export function parseRoute(hash: string): Route {
     case 'start':
       return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
     case 'kalender': {
+      if (sub === 'ergebnis' && id) return { tab, view: mode === 'bearbeiten' ? 'bewerten' : 'ergebnis', id: decodeURIComponent(id) };
       const date = sub && ISO_DATE.test(sub) ? sub : undefined;
-      if (date && (id === 'planen' || id === 'monat' || id === 'ziele')) return { tab, view: id, date };
+      if (date && (id === 'planen' || id === 'monat' || id === 'ziele' || id === 'verlauf')) return { tab, view: id, date };
       return date ? { tab, view: 'woche', date } : { tab, view: 'woche' };
     }
     case 'heute':
@@ -77,6 +80,7 @@ export function routeHash(r: Route): string {
     return loc;
   }
   if (r.tab === 'kalender') {
+    if ('id' in r) return `#/kalender/ergebnis/${encodeURIComponent(r.id)}${r.view === 'bewerten' ? '/bearbeiten' : ''}`;
     if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}`;
     return r.date ? `#/kalender/${r.date}` : '#/kalender';
   }
@@ -124,10 +128,10 @@ class Router {
     this.route = parseRoute(hash);
   }
 
-  /** Eine Seite zurück, wenn es in der App eine gibt; sonst zu `fallback` (z. B. nach direktem Öffnen eines Links). */
-  back(fallback: Route): void {
-    if (depth() > 0) {
-      history.back();
+  /** `steps` Seiten zurück, wenn es sie in der App gibt; sonst zu `fallback` (z. B. nach direktem Öffnen eines Links). */
+  back(fallback: Route, steps = 1): void {
+    if (depth() >= steps) {
+      history.go(-steps);
       return;
     }
     history.replaceState({ wbDepth: 0 }, '', routeHash(fallback));

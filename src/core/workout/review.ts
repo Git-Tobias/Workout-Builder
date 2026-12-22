@@ -42,6 +42,8 @@ export const ReviewSchema = z.object({
   rpe: z.partialRecord(z.string().check(z.maxLength(64)), rpe),
   /** Angefangene Runde im AMRAP: Wdh über die vollen Runden hinaus, je Modul. */
   extraReps: z.partialRecord(z.string().check(z.regex(/^\d{1,2}$/)), z.number().check(z.int(), z.gte(0), z.lte(9999))),
+  /** Ziel-RPE von damals je Übung (E-180); fehlt bei älteren Einträgen, dann zeigt der Verlauf kein Urteil. */
+  targets: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(64)), rpe)),
 });
 
 export type Review = z.infer<typeof ReviewSchema>;
@@ -239,4 +241,104 @@ export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmH
   }
   if (hint?.exerciseId === ex.id) out = { ...out, [weights ? 'oneRm' : 'bwOneRm']: { kg: hint.to, date } };
   return out;
+}
+
+/** Eingaben aus „Danach“ und „Bearbeiten“ (E-180), bevor daraus eine geprüfte Bewertung wird. */
+export interface ReviewDraft {
+  /** Korrigierte Runden je Modul. */
+  rounds: Record<number, number>;
+  extraReps: Record<number, number>;
+  scale: NonNullable<Review['scale']>;
+  stars: number | undefined;
+  sessionRpe: number | undefined;
+  rpe: Record<string, number>;
+  fun: number | undefined;
+  stimulus: number | undefined;
+  flow: number | undefined;
+  again: 'yes' | 'no' | undefined;
+  note: string;
+}
+
+const defined = <T>(r: Partial<Record<string, T>>): Record<string, T> =>
+  Object.fromEntries(Object.entries(r).filter((x): x is [string, T] => x[1] !== undefined));
+
+/** Leere Eingaben bzw. die einer gespeicherten Bewertung. */
+export function draftOf(review?: Review): ReviewDraft {
+  return {
+    rounds: {},
+    extraReps: defined(review?.extraReps ?? {}),
+    scale: review?.scale ?? 'rx',
+    stars: review?.stars,
+    sessionRpe: review?.sessionRpe,
+    rpe: defined(review?.rpe ?? {}),
+    fun: review?.fun,
+    stimulus: review?.stimulus,
+    flow: review?.flow,
+    again: review?.again === undefined ? undefined : review.again ? 'yes' : 'no',
+    note: review?.note ?? '',
+  };
+}
+
+/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). */
+export function reviewOf(d: ReviewDraft, targets: Review['targets']): Review | undefined {
+  if (d.stars === undefined) return undefined;
+  const note = d.note.trim().slice(0, 1000);
+  return {
+    stars: d.stars,
+    scale: d.scale,
+    rpe: { ...d.rpe },
+    extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
+    ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
+    ...(d.fun === undefined ? {} : { fun: d.fun }),
+    ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),
+    ...(d.flow === undefined ? {} : { flow: d.flow }),
+    ...(d.again === undefined ? {} : { again: d.again === 'yes' }),
+    ...(note ? { note } : {}),
+    ...(targets && Object.keys(targets).length ? { targets: { ...targets } } : {}),
+  };
+}
+
+/** Eine Übung mit Last, wie sie im Schnappschuss steht. */
+export interface LoadRow {
+  readonly key: string;
+  readonly name: string;
+  readonly load: Load;
+  readonly range?: string;
+}
+
+export interface RatedRow extends LoadRow {
+  readonly rpe: number;
+  readonly verdict?: Verdict;
+}
+
+/** Zeile zu einem Schlüssel, nur aus dem Schnappschuss: eine gelöschte oder geänderte Übung verfälscht nichts. */
+function rowOf(w: Workout, key: string): LoadRow | undefined {
+  const [id, kind, kgText] = key.split('|');
+  const same = w.modules.flatMap((m) => m.entries).filter((e) => e.exerciseId === id);
+  const first = same[0];
+  if (!first) return undefined;
+  const kg = Number(kgText);
+  const e = same.find((x) => (x.load?.kind ?? 'external') === kind && (x.load?.kg ?? 0) === kg);
+  const load: Load = e?.load ?? (kind === 'bodyweight' ? { kind } : { kind: kind as NonNullable<Load['kind']>, kg });
+  const range = (e ?? first).load?.range;
+  return { key, name: first.name, load, ...(range ? { range } : {}) };
+}
+
+/** Bewertete Übungen eines Eintrags mit dem Urteil von damals. */
+export function ratedRows(w: Workout, review: Review): RatedRow[] {
+  return Object.entries(review.rpe).flatMap(([key, ist]): RatedRow[] => {
+    const row = rowOf(w, key);
+    if (!row || ist === undefined) return [];
+    const target = review.targets?.[key];
+    return [{ ...row, rpe: ist, ...(target === undefined ? {} : { verdict: verdictOf(ist, target) }) }];
+  });
+}
+
+/**
+ * Übungen, deren RPE sich beim Bearbeiten ändern lässt: die von damals (`targets` nennt alle, auch nicht bewertete).
+ * Nur Einträge ohne diese Angabe fragen die heutige Bibliothek; schon Bewertetes bleibt immer dabei (B-099).
+ */
+export function editRows(w: Workout, review: Review | undefined, lib: Lib, bw?: number): LoadRow[] {
+  const known = review?.targets ? Object.keys(review.targets) : rateItems(w, lib, bw).map((it) => it.key);
+  return [...new Set([...known, ...Object.keys(review?.rpe ?? {})])].flatMap((key) => rowOf(w, key) ?? []);
 }

@@ -58,12 +58,12 @@ Handy: Leiste unten                         PC: Leiste links
 | **Heute** | was heute geplant und gemacht ist, Wochenblock mit ATP-Wochenname | **Briefing und Start** |
 | **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
 | **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
-| **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen, Wochenziele [E-095] | Planen |
+| **Kalender** | Woche mit Muster-Raster (Standard), Monat, **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
 | **Profil** [E-098] | Körpergewicht, Orte und Equipment; später die Einstellungen | – |
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Verlauf ansehen und „In Workouts“ im Steckbrief [F-111], geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
+**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Verlauf einer Übung und „In Workouts“ im Steckbrief [F-111], geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
 
 ### Skizze Editor am Handy
 
@@ -186,13 +186,14 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Zähler − / + | jede Zahl mit festen Schritten | `ui/Stepper`, `ui/StepButton` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite | `ui/LinkRow` |
+| Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
 | Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |
 
 ## Offen im Design
 
 | Punkt | Stand |
 |---|---|
-| Verlauf und Ergebnis ansehen [F-111] | Entwürfe liegen Tobi vor (22.12.2026) |
+| Verlauf einer Übung im Steckbrief [F-111] | Entwurf fehlt; Workouts sind gebaut (E-180) |
 | Geplantes Workout für einen Tag anpassen [F-112] | Entscheidung und Entwurf fehlen |
 | Einstellungen im Profil (hell/dunkel, Klänge, Startansicht) | Entwurf fehlt, Umfang steht |
 | Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |

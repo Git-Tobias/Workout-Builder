@@ -1,0 +1,50 @@
+# Verlauf: gemachte Workouts ansehen
+
+Quelle: E-180 (Tobi 22.12.2026: „eine Mischung aus A und B“), E-141, E-145. Drei Stellen zeigen denselben Eintrag: die **Ergebnis-Seite**, der Abschnitt **„Verlauf“** im Workout und die Liste **„Verlauf“** im Kalender. Gezeigt wird immer der gespeicherte Stand von damals (Schnappschuss), auch wenn das Workout oder die Übungen sich seither geändert haben.
+
+## Das Ergebnis in einer Zeile
+
+Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.test.ts`.
+
+- Es zählt der **Hauptteil**; ohne Hauptteil das längste Modul (ohne Pausen).
+- AMRAP (auch in der Restzeit): „6 Runden + 5“ (Runden + Wdh der angefangenen Runde; ohne Wdh „6 Runden“, „1 Runde“).
+- For Time: Zeit des Moduls „6:42“; „Cap erreicht“ bzw. „beendet nach 4:10“, wenn es nicht fertig wurde.
+- Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.
+
+**Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten und gleicher Wahl bei „Gemacht wie geplant“; bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere Lasten verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste. Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
+
+## Zeile
+
+Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Verlauf eines Workouts), rechts das Ergebnis, darunter die Sterne (für Vorleser „4 von 5“). Ohne Bewertung keine Sterne. Antippen öffnet die Ergebnis-Seite.
+
+## Ergebnis-Seite (`#/kalender/ergebnis/<id>`, Unterseite mit Leiste)
+
+Öffnet sich mit einem Tipp auf ein gemachtes Workout (Heute, Kalender-Tag, Kalender-Woche, jede Verlauf-Zeile).
+
+1. Zurück · **„Bearbeiten“**.
+2. Name, darunter „Di 22. Dez 2026 · Home Gym · Rx“ (Ort nur, wenn es ihn noch gibt).
+3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde. „Bestes Ergebnis bisher“, wenn es so ist.
+4. Zwei Felder: **Brutto** und **Gesamt-RPE** (nur wenn eingetragen).
+5. **Bewertung:** Sterne; je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“
+6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar.
+7. **„Nochmal machen“** → Briefing des heutigen Workouts; fehlt, wenn es das Workout nicht mehr gibt.
+
+Gibt es den Eintrag nicht (mehr): „Diesen Eintrag gibt es nicht mehr.“
+
+## Bearbeiten (`#/kalender/ergebnis/<id>/bearbeiten`, Vollbild ohne Leiste)
+
+Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden und + Wdh, Gemacht wie geplant, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
+
+Unten **„Aus dem Verlauf löschen“** mit Rückfrage; danach zurück auf die Seite vor der Ergebnis-Seite. War es ein geplantes Workout, gilt der Plan danach wieder als offen, sofern es ihn noch gibt.
+
+## Verlauf im Workout (Briefing, ganz unten)
+
+Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzten fünf Malen, neueste zuerst; mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Auch bei Beispielen und bei geplanten Workouts (sie behalten die Kennung der Vorlage). Eine Kopie beginnt ohne Verlauf.
+
+## Verlauf im Kalender (`#/kalender/<tag>/verlauf`, Tab-Seite)
+
+Dritter Reiter neben Woche und Monat. Titel „Verlauf“, darunter „23 Workouts gemacht“. Alle gemachten Workouts, neueste zuerst, je Monat eine Karte mit Überschrift „Dezember · 6“ (Vorjahre mit Jahr: „Dezember 2025 · 6“). Zuerst sechs Monate mit Einträgen, mehr über **„Ältere zeigen“**. Leer: „Noch nichts gemacht.“
+
+## Offen
+
+- [F-111] Verlauf einer **Übung** im Steckbrief (Gewicht und Ist-RPE je Mal), siehe [bibliothek.md](bibliothek.md).

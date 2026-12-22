@@ -9,25 +9,23 @@ import {
   EX,
   equipLabelAt,
   FAMILY_LABEL,
-  formatLabel,
   gapLines,
   gearParts,
   kgLabel,
   minutes,
+  moduleHead,
   placeSummary,
-  WL,
 } from '../i18n/de';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
-import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
-import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import LoadText from './ui/LoadText.svelte';
+import WorkoutHistory from './WorkoutHistory.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Briefing vor dem Start und Skizze wie am Whiteboard (E-103, E-125, Entwurf P-Briefing): Ablauf, Zeiten,
@@ -60,7 +58,6 @@ const total = $derived(w ? workoutSec(w, lib) : 0);
 const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
-const usage = $derived(w && historyLog.usage.get(w.id));
 let done = $state(new Set<number>());
 let error = $state('');
 
@@ -96,14 +93,6 @@ function start() {
   else onstart(w, planned?.id);
 }
 
-/** Kopfzeile eines Moduls am Whiteboard: Rolle, Titel und Timer ohne Doppelung („For Time“ steckt in „For Time · Cap 15:00“), Schema. */
-function head(m: Module): string {
-  const f = formatLabel(m.format);
-  const t = m.title.trim();
-  const name = !t || f.startsWith(t) ? [f] : t.includes(f) ? [t] : [t, f];
-  return [m.role, ...name, m.schema?.join('-') ?? ''].filter(Boolean).join(' · ');
-}
-
 /** Was nach der Last kommt; die Last selbst zeigt LoadText samt Rundung (E-162). */
 function after(m: Module, e: Module['entries'][number]): string {
   return [e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : '']
@@ -135,7 +124,6 @@ function timing(i: number): string | undefined {
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
       {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
-      {#if usage}<p class="usage">{WL.usageLong(usage, currentDay.iso)}</p>{/if}
     </div>
 
     <section class="card">
@@ -146,7 +134,7 @@ function timing(i: number): string | undefined {
           <p class="then">{prev.transition.kind === 'direct' ? '' : BR.afterwards(prev.transition)}</p>
         {/if}
         <div class="block">
-          <h3>{head(m)}</h3>
+          <h3>{moduleHead(m)}</h3>
           {#each m.entries as e (e.id)}
             <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<LoadText load={e.load} />{/if}{after(m, e)}</span></p>
           {:else}
@@ -174,6 +162,7 @@ function timing(i: number): string | undefined {
         <ReadyList needs={ready} workout={w} {done} ontoggle={toggle} />
       </section>
     {/if}
+    <WorkoutHistory workoutId={w.id} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <div class="actionbar">
@@ -217,11 +206,6 @@ function timing(i: number): string | undefined {
     flex-wrap: wrap;
     gap: 8px;
     margin: 8px 0 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .usage {
-    margin: 6px 0 0;
     font-size: 13px;
     color: var(--ink2);
   }

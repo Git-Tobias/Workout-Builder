@@ -1,14 +1,14 @@
 <script lang="ts">
-import { addDays, weekStart } from '../core/calendar/dates';
-import { familiesWith, monthPatterns, monthWeeks } from '../core/calendar/week';
+import { weekStart } from '../core/calendar/dates';
+import { familiesWith, type MonthWeek, monthPatterns, monthWeeks } from '../core/calendar/week';
 import { CAL, dayOfMonth, FAMILY_LABEL, num } from '../i18n/de';
+import CalendarTabs from './CalendarTabs.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import PrevNext from './ui/PrevNext.svelte';
-import Segmented from './ui/Segmented.svelte';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
 // antippen öffnet sie. Darunter die Muster des Monats.
@@ -32,8 +32,11 @@ function shift(n: number) {
   router.replace({ tab: 'kalender', view: 'monat', date: d });
 }
 
-/** In der Woche von heute landet man auf heute, sonst auf dem Montag. */
-const openWeek = (start: string) => router.go({ tab: 'kalender', view: 'woche', date: weekStart(today) === start ? today : start });
+/** In der Woche von heute landet man auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag (E-180). */
+function openWeek(w: MonthWeek) {
+  const day = weekStart(today) === w.start ? today : (w.days.find((d) => d.mark)?.date ?? w.start);
+  router.go({ tab: 'kalender', view: 'woche', date: day });
+}
 </script>
 
 <main class="page">
@@ -45,15 +48,7 @@ const openWeek = (start: string) => router.go({ tab: 'kalender', view: 'woche', 
     </div>
   </div>
 
-  <Segmented
-    label={CAL.views}
-    options={[
-      { value: 'woche', label: CAL.week },
-      { value: 'monat', label: CAL.month },
-    ]}
-    value="monat"
-    onchange={() => router.replace({ tab: 'kalender', view: 'woche', date: date.slice(0, 7) === today.slice(0, 7) ? today : date })}
-  />
+  <CalendarTabs view="monat" {date} />
 
   <section class="card grid">
     <div class="row labels" aria-hidden="true">
@@ -61,7 +56,7 @@ const openWeek = (start: string) => router.go({ tab: 'kalender', view: 'woche', 
       {#each [0, 1, 2, 3, 4, 5, 6] as i (i)}<span>{CAL.weekday(i)}</span>{/each}
     </div>
     {#each weeks as w (w.start)}
-      <button class="row week" class:current={weekStart(today) === w.start} onclick={() => openWeek(w.start)} aria-label={CAL.weekRow(w.week, w.done, w.planned)}>
+      <button class="row week" class:current={weekStart(today) === w.start} onclick={() => openWeek(w)} aria-label={CAL.weekRow(w.week, w.done, w.planned)}>
         <span class="kw"
           ><span>{CAL.kw(w.week)}</span>{#if w.done || w.planned}<b>{num(w.done)}{#if w.planned}<i>{' '}+{num(w.planned)}</i>{/if}</b>{/if}</span
         >

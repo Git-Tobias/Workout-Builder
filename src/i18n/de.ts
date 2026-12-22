@@ -1,4 +1,4 @@
-import { daysBetween } from '../core/calendar/dates';
+import { daysBetween, weekdayIndex } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
@@ -40,7 +40,8 @@ import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, T
 import type { GearPart, Need } from '../core/workout/balance';
 import { extraOf, type FormatKind, roundingAt } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
-import type { Usage } from '../core/workout/history';
+import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
+import { type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
@@ -163,6 +164,14 @@ export function formatLabel(f: Format): string {
 
 export function moduleHeading(m: Module): string {
   return `${m.role} · ${m.title}`;
+}
+
+/** Kopfzeile eines Moduls am Whiteboard: Rolle, Titel und Timer ohne Doppelung („For Time“ steckt in „For Time · Cap 15:00“), Schema. */
+export function moduleHead(m: Module): string {
+  const f = formatLabel(m.format);
+  const t = m.title.trim();
+  const name = !t || f.startsWith(t) ? [f] : t.includes(f) ? [t] : [t, f];
+  return [m.role, ...name, m.schema?.join('-') ?? ''].filter(Boolean).join(' · ');
 }
 
 export const T = {
@@ -463,6 +472,46 @@ export function ago(iso: string, today: string): string {
   return d <= 30 ? `vor ${num(d)} Tagen` : `am ${shortDate(iso)}`;
 }
 
+/** Verlauf: gemachte Workouts ansehen (E-180). */
+export const HL = {
+  title: 'Verlauf',
+  count: (n: number) => (n === 1 ? '1 Workout gemacht' : `${num(n)} Workouts gemacht`),
+  /** „Dezember · 6“, Vorjahre „Dezember 2025 · 6“. */
+  month: (month: string, n: number, year: string): string =>
+    `${CAL.monthName(month)}${month.startsWith(year) ? '' : ` ${month.slice(0, 4)}`} · ${num(n)}`,
+  /** „Di 22. Dez 2026“. */
+  day: (iso: string): string => `${CAL.weekday(weekdayIndex(iso))} ${shortDate(iso)} ${iso.slice(0, 4)}`,
+  empty: 'Noch nichts gemacht.',
+  older: 'Ältere zeigen',
+  showAll: (n: number) => `Alle ${num(n)} zeigen`,
+  best: 'Bestes',
+  bestSoFar: 'Bestes Ergebnis bisher',
+  review: 'Bewertung',
+  noReview: 'Noch nicht bewertet.',
+  gross: 'Brutto',
+  rpe: (n: number) => `RPE ${n <= RPE_MIN ? '≤' : ''}${num(n)}`,
+  again: 'Nochmal machen',
+  gone: 'Diesen Eintrag gibt es nicht mehr.',
+  remove: 'Aus dem Verlauf löschen',
+  removeAsk: (day: string) => `Ergebnis und Bewertung vom ${day} gehen verloren. Das lässt sich nicht rückgängig machen.`,
+} as const;
+
+/** „6 Runden + 5“, „6:42“, „Cap erreicht“, „beendet nach 4:10“. */
+export function scoreLabel(s: Score): string {
+  if (s.kind === 'rounds') return `${num(s.rounds)} ${s.rounds === 1 ? 'Runde' : 'Runden'}${s.reps ? ` + ${num(s.reps)}` : ''}`;
+  if (s.end === 'capped') return T.capped;
+  return s.end === 'skipped' ? `beendet nach ${formatClock(s.ms, false)}` : formatClock(s.ms, false);
+}
+
+/** Ergebnis eines Mals in einer Zeile; ohne eigenes Ergebnis (EMOM, Intervalle) die Brutto-Zeit. */
+export function mainScoreLabel(e: HistoryEntry): string {
+  const r = mainResult(e);
+  const s = r && scoreOf(e, r);
+  return s ? scoreLabel(s) : CAL.gross(formatClock(e.grossMs, false));
+}
+
+export const scaleLabel = (scale: Review['scale']): string => DA.scales.find((s) => s.value === scale)?.label ?? '';
+
 export const NOTICE = { close: 'Meldung schließen' } as const;
 
 export const TODAY = {
@@ -492,7 +541,8 @@ export const CAL = {
   patternCol: 'Muster',
   done: 'gemacht',
   planned: 'geplant',
-  open: (name: string) => `${name} öffnen`,
+  /** Vorlesetext einer Zeile; bei Workouts anderer Tage mit Datum, damit sie sich unterscheiden. */
+  open: (name: string, day?: string) => `${name || 'Ohne Namen'} öffnen${day ? ` · ${shortDate(day)}` : ''}`,
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Muster der Woche',
   patternsHint: 'Woche: gemacht/Soll, +geplant, ✓ = Ziel erreicht.',
@@ -509,6 +559,8 @@ export const CAL = {
   views: 'Ansicht',
   week: 'Woche',
   month: 'Monat',
+  history: 'Verlauf',
+  others: 'Außerdem in dieser Woche',
   monthName: (iso: string) =>
     new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1).toLocaleDateString('de-DE', { month: 'long' }),
   monthSub: (iso: string, done: number, planned: number) =>

@@ -104,6 +104,7 @@ Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
 |---|---|---|
 | M3.1 Rechenregeln ✓ | Bewertung am Verlaufseintrag, Ziel-RPE, zu leicht/passt/zu schwer, Steigern/Senken, e1RM-Prüfung (E-145) | Tests grün |
 | M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Scaled/Rx/Rx+, Sterne (Pflicht), Gesamt-RPE, RPE je Übung mit Gewicht oder Zusatz (E-177) und Angebot direkt darunter, 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
+| M3.2b Verlauf ✓ | Ergebnis ansehen, bearbeiten, löschen; Verlauf im Workout mit bestem Ergebnis; Reiter „Verlauf“ im Kalender; vergangene Wochen mit allen Workouts (E-180) | ein gemachtes Workout im Monat, in der Woche und im Verlauf gefunden |
 | M3.3 Sync | Daten-Repo auf GitHub, Token nur für dieses Repo | Handy und PC zeigen denselben Stand |
 | M3.4 Export | Verlauf und Bibliothek als Datei | Datei lässt sich wieder einlesen |
 
