@@ -81,7 +81,7 @@ const isAmrap = (i: number) => {
 </section>
 
 <section class="card">
-  <div class="head"><h3>{DA.how}</h3><span>{DA.starsRequired}</span></div>
+  <div class="head"><h3>{DA.how}</h3>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
   <Stars label={DA.stars} value={draft.stars} big onchange={(v) => (draft.stars = v)} />
   <h4>{DA.sessionRpe}</h4>
   <RpeCells label={DA.sessionRpe} value={draft.sessionRpe} onchange={(v) => (draft.sessionRpe = v)} />
@@ -130,6 +130,10 @@ const isAmrap = (i: number) => {
     font-size: 13px;
     color: var(--ink2);
     white-space: nowrap;
+  }
+  .word {
+    font-size: 14px;
+    font-weight: 750;
   }
   .row {
     flex-direction: row;
@@ -193,6 +197,9 @@ const isAmrap = (i: number) => {
     font-size: 16px;
     font-weight: 800;
   }
+  .more h3 {
+    white-space: nowrap;
+  }
   .more {
     display: flex;
     justify-content: space-between;
@@ -236,7 +243,7 @@ const isAmrap = (i: number) => {
     display: flex;
     align-items: center;
     gap: 4px;
-    white-space: nowrap;
+    text-align: right;
     font-size: 13px;
     color: var(--ink2);
   }

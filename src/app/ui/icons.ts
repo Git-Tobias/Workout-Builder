@@ -1,8 +1,8 @@
 import type { Icon } from '../../core/equipment/location';
 import type { Pattern, PatternFamily } from '../../core/library/exercise';
 
-// Alle Symbole der App (E-191), Regeln in Doku 18 „Symbole“: Raster 24, Strich 2, runde Enden, Vorder- oder Seitenansicht,
-// 2 px Rand. Gefüllt sind nur Play, Pause, Punkte und Köpfe. Die Zeichen .callout und .error in theme.css folgen denselben Regeln.
+// Alle Symbole der App (E-191), Regeln in Doku 18 „Symbole“: Raster 24, Strich 2, runde Enden, Vorder- oder Seitenansicht.
+// Gefüllt sind nur Play, Pause, Punkte und Köpfe. Die Zeichen .callout und .error in theme.css folgen denselben Regeln.
 const ring = (x: number, y: number, r: number) => `M${x + r} ${y}a${r} ${r} 0 1 1-${2 * r} 0a${r} ${r} 0 1 1 ${2 * r} 0`;
 /** Volle Scheibe aus dem Strich: ein kleiner Ring und seine Mitte. */
 const disc = (x: number, y: number, r: number) => `${ring(x, y, r)}M${x} ${y}h.01`;
@@ -35,6 +35,7 @@ const CONTROLS = {
   profile: `${ring(12, 8, 4.5)}M3.5 21c.6-4.3 4-6.5 8.5-6.5s7.9 2.2 8.5 6.5`,
   stopwatch: `${ring(12, 13.5, 7.5)}M12 9.5v4l2.5 2M9.5 2.5h5`,
   swap: 'M4 7.5h16M16.5 4 20 7.5 16.5 11M20 16.5H4M7.5 13 4 16.5 7.5 20',
+  star: 'M11.25 3.8Q12 2.3 12.75 3.8l2.4 4.8 5.3.8Q22.1 9.6 20.9 10.8l-3.9 3.7.9 5.3Q18.2 21.5 16.7 20.7L12 18.2l-4.7 2.5Q5.8 21.5 6.1 19.8l.9-5.3-3.9-3.7Q1.9 9.6 3.55 9.4l5.3-.8z',
   sides: 'M12 4v16M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5',
 };
 
@@ -83,7 +84,7 @@ const GEAR: Record<Icon | 'body' | 'none', string> = {
 const FIGURES: Record<Pattern, string> = {
   squat: `${head(13.5, 4)}M18.5 10.5 12 8.5 8 14.5h7.5L13 21h3`,
   lunge: `${head(11, 3.5)}M11 8v5.5l6.5 1V21h2.5M11 13.5 8.5 19.5 3 21`,
-  hinge: `${head(19.5, 6.5)}M16 9 7 8.5l2 6-1 6.5h3M16 9v7${ring(16, 18.5, 2.5)}`,
+  hinge: `${head(19.5, 5.5)}M15.5 8 5.5 9.5l3 5L7 21h3M15.5 8v7.5${ring(15.5, 18.25, 2.75)}`,
   pushH: `${head(20.5, 8)}M17.5 11.5 2.5 18M17.5 11.5V20M2.5 18v2`,
   pushV: `${head(12, 7.5)}M2.5 4h19M3 1.8v4.4M21 1.8v4.4M6.5 4v4.5l5.5 3.5 5.5-3.5V4M12 12v3.5M8.5 22l3.5-6.5 3.5 6.5`,
   pullH: `${head(20, 10.5)}M16.5 13 2.5 19.5M16.5 13V4M12 4h9`,

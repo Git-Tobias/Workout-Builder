@@ -49,6 +49,19 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
 
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '5 von 5' }).click();
+  // Das Wort zur Wahl ersetzt den Hinweis „Pflicht“ (E-192).
+  await expect(page.getByText('Top', { exact: true })).toBeVisible();
+  await expect(page.getByText('nur die Sterne sind Pflicht')).toBeHidden();
+  // Auch die kleinen Schienen bleiben gut zu treffen (E-097).
+  await page.getByRole('button', { name: /^Mehr bewerten/ }).click();
+  const small = await page.getByRole('radiogroup', { name: 'Spaß' }).getByRole('radio').first().boundingBox();
+  expect(small?.width).toBeGreaterThanOrEqual(44);
+  expect(small?.height).toBeGreaterThanOrEqual(48);
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  const last = await page.getByRole('radiogroup', { name: 'Stimulus' }).getByRole('radio').last().boundingBox();
+  expect((last?.x ?? 999) + (last?.width ?? 0)).toBeLessThanOrEqual(360 - 36);
+  if (size) await page.setViewportSize(size);
   // Ziel-RPE aus 1RM 70 kg und 60 kg × 5 ist @8; @7 ist „zu leicht“.
   await page.getByRole('radiogroup', { name: 'RPE Front Squat' }).getByRole('radio', { name: 'RPE 7', exact: true }).click();
   await expect(page.getByText('zu leicht')).toBeVisible();

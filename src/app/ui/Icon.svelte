@@ -6,15 +6,17 @@ import { GLYPHS, type IconName, SOLID } from './icons';
 interface Props {
   name: IconName;
   size?: 16 | 20 | 24 | 28;
+  /** Gefüllt, z. B. ein vergebener Stern (E-192). */
+  filled?: boolean;
 }
-let { name, size = 20 }: Props = $props();
+let { name, size = 20, filled = false }: Props = $props();
 </script>
 
 <svg
   width={size}
   height={size}
   viewBox="0 0 24 24"
-  fill={SOLID.has(name) ? 'currentColor' : 'none'}
+  fill={filled || SOLID.has(name) ? 'currentColor' : 'none'}
   stroke="currentColor"
   stroke-width="2"
   stroke-linecap="round"

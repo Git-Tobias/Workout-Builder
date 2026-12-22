@@ -234,6 +234,8 @@ export const DA = {
   how: 'Wie war’s?',
   starsRequired: 'nur die Sterne sind Pflicht',
   stars: 'Sterne',
+  /** Was ein, zwei … fünf Sterne heißen (E-192). */
+  starWord: ['Schlecht', 'Mäßig', 'Okay', 'Gut', 'Top'],
   starsOf: (n: number) => `${num(n)} von 5`,
   sessionRpe: 'Gesamt-RPE',
   rpeOf: (name: string) => `RPE ${name}`,

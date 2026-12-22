@@ -124,7 +124,7 @@ Handy: Leiste unten                         PC: Leiste links
 |---|---|
 | Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Im Timer [E-122]: **Arbeit = Akzent-Fläche** (hell #3D3FF5, dunkel #2B2DB8), **Pause, Vorlauf, Übergang = dunkle Fläche** (hell #22242A, dunkel #0F1012), weich übergeblendet, immer mit Text in der Statuszeile |
 | Status-Farben | Im Kalender **gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]. **Grün, Bronze und Rot haben je eine feste Aufgabe**, siehe „Feste Aufgabe je Farbe“ [E-179] |
-| Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
+| Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben (zu viele sind nicht unterscheidbar), sondern ein Symbol neben dem Wort [E-191]. |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
 | Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
@@ -138,8 +138,8 @@ Handy: Leiste unten                         PC: Leiste links
 | Überschriften | Karte mit eigenem Inhalt: Titel **in** der Karte (18 px). Liste gleicher Dinge (Orte, Equipment): kleine Überschrift in Großbuchstaben **über** der Karte (13 px) |
 | Hauptaktion | Je Bildschirm **eine** gefüllte Hauptaktion; Nebenaktionen als Pille mit Rand, gleich hoch |
 | Gedämpfte Elemente | Nicht verfügbare Einträge werden blass, **der Grund dazu nicht** (z. B. „Rower fehlt im Home Gym“ bleibt voll lesbar) |
-| Leere Sterne | Umriss statt Fläche in Nebenschrift-Farbe (`--ink2`), damit die Bewertung auch ohne Farbe lesbar ist |
-| Symbole [E-178] | Eigene Linien-Symbole aus **einer** Quelle: Bediensymbole `ui/Icon.svelte` (Strich 2,2), Equipment und Angaben `ui/GearIcon.svelte` (Strich 1,8, feinere Formen). Je Bedeutung genau eine Form; bei Hauptaktionen immer mit Beschriftung |
+| Sterne [E-192] | **Auswahl:** fünf Sterne auf einer Schiene in `--chip`, wie der Umschalter, damit sie als ein Bedienelement wirken; bei der Gesamtwertung steht das Wort dazu oben rechts. **Zum Lesen:** dieselbe Form ohne Schiene. Vergeben = gefüllt im Akzent, leer = Umriss in `--ink2`, damit die Bewertung auch ohne Farbe lesbar ist |
+| Symbole [E-191] | Eigene Zeichnungen aus **einer** Quelle (`ui/icons.ts`, Bauteil `ui/Icon.svelte`), Regeln unter [Symbole](#symbole-e-191). Je Bedeutung genau eine Form; bei Hauptaktionen immer mit Beschriftung |
 | Bilder | **Zusatz, nie Voraussetzung** [E-092]: jeder Bildschirm ist ohne Übungsbild vollständig und ausgewogen; Entwürfe werden zuerst ohne Bild gebaut |
 | Bewegung | sparsam und kurz; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
@@ -179,6 +179,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
+| Symbol | jedes Zeichen der Oberfläche: Bedienung, Equipment, Muster [E-191] | `ui/Icon`, `ui/icons.ts` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
@@ -192,6 +193,28 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |
 | Karte „Verlauf“ | Male eines Workouts oder einer Übung, immer ganz unten [E-180, E-181] | `HistoryCard` |
 | Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |
+
+## Symbole [E-191]
+
+**Regeln für jedes Symbol**, auch für neue:
+
+| Regel | Warum |
+|---|---|
+| Raster 24 × 24, Strich **2**, runde Enden und Ecken | gleiche Stärke nebeneinander, passt zur kräftigen Schrift |
+| Vier Größen: **16** im Text, **20** in Zeilen und Tasten, **24** Equipment und Navigation, **28** Titel und große Tasten | gleiche Stelle, gleiche Größe |
+| Nur Linien. **Gefüllt** sind allein Play, Pause, vergebene Sterne, Punkte und Köpfe von Figuren | gefüllt heißt sonst „gewählt“ |
+| Vorder- oder Seitenansicht. Räumlich nur, wo es sonst nicht erkennbar ist: Plyo Box, Dip Bar, Parallettes | ein Blickwinkel, ein Stil |
+| Das Merkmal zeigen, das es von Ähnlichem trennt: Kurzhantel mit Köpfen und kurzem Griff, Langhantel mit langer Stange; Airbike mit Windrad, BikeErg mit kleinem Rad | auch bei 20 px genau |
+| Farbe kommt aus der Schrift, nie aus dem Symbol | hell und dunkel ohne zweite Fassung |
+| Kein Schriftzeichen als Symbol (✓ × ↑ ▾ ★). Ausnahme: Pfeile in Werten wie „24 kg ↓25“ | Schriftzeichen sehen auf jedem Gerät anders aus |
+
+**Muster** haben ein Symbol: eine Figur in der Haltung, die das Muster ausmacht. Push H und Push V, Pull H und Pull V sind verschieden; ohne Richtung steht Push für den Push-up und Pull für den Pull-up.
+
+- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Muster“, Tags im Steckbrief, Wochenziele, Monat, Bilanz.
+- **Ohne Symbol** in Fließzeilen („Hinge · Push · Squat“) und im Wochenraster: Dort sind es zu viele auf engem Raum, das Wort ist schneller.
+- Das Symbol steht nie allein, das Wort bleibt immer dabei.
+
+Test: `tests/app/icons.test.ts`.
 
 ## Offen im Design
 
@@ -228,7 +251,7 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 - **Design-Tokens als CSS-Variablen** (Farben, Abstände, Schriftgrößen) in einer Datei; hell/dunkel/Training als Themes. Keine CSS-Bibliothek, Svelte-Komponenten mit eigenem CSS (16).
 - **Erst eingebaute Browser-Elemente** (`<dialog>`, `<input type="range">`, Formulare), weil sie barrierefrei und klein sind (KISS, YAGNI). Eine Headless-Bibliothek wie **Bits UI** (2.24, Stand npm 16.12.2026) nur, wenn ein Baustein (z. B. Popover, Combobox) sonst aufwendig würde.
 - **Drag & Drop:** eigene kleine Lösung im Editor (`editor/drag.ts`); Antippen bleibt am Handy der Hauptweg.
-- **Symbole:** eigene SVG-Pfade statt einer Bibliothek (etwa zwölf Bediensymbole, dazu das Equipment, das keine Bibliothek hat).
+- **Symbole:** eigene SVG-Pfade statt einer Bibliothek; Equipment und Muster hat keine in unserem Stil.
 - **Schrift:** **Archivo** [E-090] (eigene Schrift mit Charakter, E-089), als variable WOFF2-Datei mit Breiten- und Stärke-Achse **selbst ausgeliefert**, nicht von einem fremden Server (Datenschutz, CSP in 16); Systemschrift nur als Ausweichschrift. Ziffern per `font-variant-numeric: tabular-nums` gleich breit. Begründung siehe [Schrift](#schrift-archivo-e-090).
 
 ## Wie wir zum Design kommen

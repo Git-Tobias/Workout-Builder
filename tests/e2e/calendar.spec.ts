@@ -177,7 +177,9 @@ test('Muster der Woche: erreichtes Ziel mit Geplantem bleibt in seiner Spalte (B
   await page.reload();
   const cells = page.getByRole('row', { name: /^Push/ }).getByRole('cell');
   const count = cells.filter({ hasText: '1/1' });
-  await expect(count).toContainText('✓ +2');
+  await expect(count).toContainText('+2');
+  await expect(count).toContainText('erreicht');
+  await expect(count.locator('svg')).toBeVisible();
   await expect(cells.last()).toHaveText('gestern');
   expect(await count.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
