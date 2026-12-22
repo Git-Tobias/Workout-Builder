@@ -46,10 +46,12 @@ const suggestions = $derived(
     (id) => historyLog.usage.get(id)?.last,
   ),
 );
-let tab = $state<'suggest' | 'all'>('suggest');
+/** Gewählter Reiter; ohne Wahl die Vorschläge, sobald es welche gibt (auch wenn die Bibliothek erst danach lädt, B-084). */
+let chosen = $state<'suggest' | 'all' | undefined>();
+const tab = $derived(chosen ?? (suggestions.length ? 'suggest' : 'all'));
 
 function choose(day: string, label: string) {
-  tab = suggestions.length ? 'suggest' : 'all';
+  chosen = undefined;
   picking = { day, label };
 }
 
@@ -125,7 +127,7 @@ async function remove(id: string) {
         { value: 'all', label: CAL.all },
       ]}
       value={tab}
-      onchange={(v) => (tab = v)}
+      onchange={(v) => (chosen = v)}
     />
     {#if tab === 'suggest'}
       {#if open.length}<p class="open">{CAL.openPatterns(open.join(', '))}</p>{/if}

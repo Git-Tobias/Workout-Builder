@@ -51,6 +51,8 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
 });
 
 test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-143)', async ({ page }) => {
+  // Feste Uhr: Die aktuelle Woche öffnet auf heute, jede andere auf Montag (B-083).
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/kalender/2026-12-17/planen');
   await page.getByRole('button', { name: /^Workout hinzufügen · Mo 14/ }).click();
   const sheet = page.getByRole('dialog');
@@ -113,4 +115,21 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await page.getByRole('button', { name: 'Vorwoche kopieren' }).click();
   await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Base 2 · W3 · Build');
   await expect(page.getByRole('group', { name: 'Pull' })).toContainText('2');
+});
+
+test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläge (B-084)', async ({ page }) => {
+  // Tippt im selben Moment, in dem die Taste erscheint, also bevor die Übungen aus der Datenbank da sind.
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      const add = document.querySelector<HTMLButtonElement>('button[aria-label^="Workout hinzufügen"]');
+      if (!add) return;
+      seen.disconnect();
+      add.click();
+    });
+    seen.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./#/kalender/2026-12-17/planen');
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('radio', { name: 'Passt in die Woche' })).toBeChecked();
+  await expect(sheet.locator('.sug').first()).toBeVisible();
 });
