@@ -8,7 +8,7 @@ import GearPicker from './GearPicker.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
-import GearIcon from './ui/GearIcon.svelte';
+import Icon from './ui/Icon.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -125,7 +125,7 @@ function saveSet() {
   {#if place}
     {#each list as g (g.id)}
       <LinkRow title={gearName(g)} sub={placeGearSummary(g, place)} onclick={() => openGear(g)}>
-        {#snippet lead()}<GearIcon icon={g.icon} />{/snippet}
+        {#snippet lead()}<Icon name={g.icon} size={24} />{/snippet}
       </LinkRow>
     {/each}
   {/if}
@@ -147,7 +147,7 @@ function saveSet() {
       <section class="card list">
         {#each place.sets as x (x.id)}
           <LinkRow title={x.name} sub={spanText(x.items)} onclick={() => router.go({ tab: 'profil', view: 'scheiben', id, set: x.id })}>
-            {#snippet lead()}<GearIcon icon="plates" />{/snippet}
+            {#snippet lead()}<Icon name="plates" size={24} />{/snippet}
           </LinkRow>
         {/each}
       </section>
@@ -173,9 +173,7 @@ function saveSet() {
         {#each place.rules as r, i (i)}
           <LinkRow title={PLACES.ruleTitle} sub={ruleNames(r)} onclick={() => startRule(i)}>
             {#snippet lead()}
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-                ><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg
-              >
+              <Icon name="swap" size={24} />
             {/snippet}
           </LinkRow>
         {/each}

@@ -1,9 +1,14 @@
 <script lang="ts">
+import Icon from './Icon.svelte';
+import type { IconName } from './icons';
+
 // Wahl aus wenigen Zeilen mit Punkt (Ort-Chip, Gewichtsart …); im Blatt über ChoiceSheet oder direkt auf der Seite.
 export interface Choice {
   id: string;
   name: string;
   sub?: string;
+  /** Symbol vor dem Namen, z. B. das Muster (E-191). */
+  icon?: IconName;
   warn?: boolean;
 }
 interface Props {
@@ -19,6 +24,7 @@ let { label, choices, value, onchoose }: Props = $props();
   {#each choices as c (c.id)}
     <button class="row" role="radio" aria-checked={c.id === value} onclick={() => onchoose(c.id)}>
       <span class="dot" aria-hidden="true"></span>
+      {#if c.icon}<Icon name={c.icon} size={24} />{/if}
       <span class="text"><b>{c.name}</b>{#if c.sub}<small class:warn={c.warn}>{c.sub}</small>{/if}</span>
     </button>
   {/each}

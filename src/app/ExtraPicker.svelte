@@ -1,6 +1,7 @@
 <script lang="ts">
 import { EXTRA_TYPES, type ExtraType } from '../core/equipment/extra';
 import { EQ, EXTRA_HINT, EXTRA_LABEL } from '../i18n/de';
+import Icon from './ui/Icon.svelte';
 
 // „Als Zusatz“ (E-161, E-164): je Zusatz-Art eine Zeile mit Haken und Beispiel, mehrere wählbar.
 interface Props {
@@ -18,7 +19,7 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
   {#each EXTRA_TYPES as t (t)}
     {@const on = selected.includes(t)}
     <button class="row" aria-pressed={on} onclick={() => ontoggle(t)}>
-      <span class="box" aria-hidden="true">{#if on}✓{/if}</span>
+      <span class="box" aria-hidden="true">{#if on}<Icon name="check" size={16} />{/if}</span>
       <span class="text"><b>{EXTRA_LABEL[t]}</b><small>{EXTRA_HINT[t]}</small></span>
     </button>
   {/each}
@@ -52,8 +53,6 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
     place-items: center;
     border-radius: 50%;
     border: 2px solid var(--line2);
-    font-size: 14px;
-    font-weight: 800;
   }
   .row[aria-pressed="true"] .box {
     border-color: var(--acc);

@@ -4,7 +4,7 @@ import { gearFor, type Location, missingKinds } from '../core/equipment/location
 import type { Exercise } from '../core/library/exercise';
 import { EX, gearName, missingLabel, placeGearSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
-import GearIcon from './ui/GearIcon.svelte';
+import Icon from './ui/Icon.svelte';
 
 // Reine Anzeige (E-168): je Ort ✓ mit dem Equipment, das die Automatik nimmt, oder ✕ mit dem, was fehlt.
 interface Props {
@@ -35,9 +35,9 @@ const rows = $derived(equipment.data.locations.map(rowOf));
     <ul>
       {#each rows as r (r.loc.id)}
         <li>
-          <GearIcon icon={r.icon} />
+          <Icon name={r.icon} size={24} />
           <span class="txt"><b>{r.loc.name}</b><small class:warn={!r.ok}>{r.text}</small></span>
-          <span class="mark" class:no={!r.ok} role="img" aria-label={r.ok ? EX.placeHas : EX.placeLacks}>{r.ok ? '✓' : '✕'}</span>
+          <span class="mark" class:no={!r.ok} role="img" aria-label={r.ok ? EX.placeHas : EX.placeLacks}><Icon name={r.ok ? 'check' : 'close'} size={16} /></span>
         </li>
       {/each}
     </ul>
@@ -95,8 +95,6 @@ const rows = $derived(equipment.data.locations.map(rowOf));
     display: grid;
     place-items: center;
     background: var(--chip);
-    font-size: 14px;
-    font-weight: 750;
   }
   .mark.no {
     background: var(--warn-bg);

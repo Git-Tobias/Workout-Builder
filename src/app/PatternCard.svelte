@@ -19,9 +19,11 @@ const NONE = '';
 const free = $derived(freeSecondary(e, PATTERNS));
 let picking = $state<'primary' | 'secondary' | undefined>();
 
-const choice = (p: Pattern) => ({ id: p as string, name: PATTERN_LABEL[p], sub: PATTERN_EXAMPLES[p].join(', ') });
+const choice = (p: Pattern) => ({ id: p as string, name: PATTERN_LABEL[p], icon: p, sub: PATTERN_EXAMPLES[p].join(', ') });
 const choices = $derived(
-  picking === 'primary' ? [{ id: NONE, name: EX.noPrimary, sub: EX.noPrimaryHint }, ...PATTERNS.map(choice)] : free.map(choice),
+  picking === 'primary'
+    ? [{ id: NONE, name: EX.noPrimary, icon: 'none' as const, sub: EX.noPrimaryHint }, ...PATTERNS.map(choice)]
+    : free.map(choice),
 );
 
 function setPrimary(p: Pattern | undefined) {
@@ -44,12 +46,14 @@ const remove = (p: Pattern) => onchange({ ...e, secondary: e.secondary.filter((s
 
 <section class="card">
   <h2>{EX.patterns}</h2>
-  <PickField label={EX.primary} value={e.primary ? PATTERN_LABEL[e.primary] : EX.noPrimary} onclick={() => (picking = 'primary')} />
+  <PickField label={EX.primary} value={e.primary ? PATTERN_LABEL[e.primary] : EX.noPrimary} onclick={() => (picking = 'primary')}>
+    {#snippet lead()}<Icon name={e.primary ?? 'none'} size={24} />{/snippet}
+  </PickField>
   <div class="secondary">
     <span class="label">{EX.secondary}{#if e.secondary.length}<small>{EX.factorHint}</small>{/if}</span>
     {#each e.secondary as s (s.pattern)}
       <div class="row">
-        <b>{PATTERN_LABEL[s.pattern]}</b>
+        <b><Icon name={s.pattern} />{PATTERN_LABEL[s.pattern]}</b>
         <span class="bar">
           {#each STEPS as step (step)}<i class:on={s.factor >= step || step === STEPS[0]}></i>{/each}
           <input
@@ -111,13 +115,16 @@ const remove = (p: Pattern) => onchange({ ...e, secondary: e.secondary.filter((s
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(72px, 1fr) minmax(88px, 140px) 36px 40px;
+    grid-template-columns: minmax(92px, 1fr) minmax(88px, 140px) 36px 40px;
     align-items: center;
     column-gap: 8px;
     min-height: 56px;
     border-bottom: 1px solid var(--line);
   }
   b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 16px;
     font-weight: 750;
   }

@@ -40,9 +40,6 @@ async function choose(id: string) {
   /* Im waagerecht scrollenden Chip-Band nie schrumpfen; lange Namen kürzen mit „…“ (P-12). */
   .chip {
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
   }
   .name {
     max-width: 180px;

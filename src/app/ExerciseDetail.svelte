@@ -9,6 +9,7 @@ import { library } from './library.svelte';
 import PlaceGear from './PlaceGear.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import Icon from './ui/Icon.svelte';
 
 // Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Welches Equipment die Übung je Ort nutzt, wählt die Automatik; die Karte zeigt es nur an (E-168).
 interface Props {
@@ -41,8 +42,8 @@ const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTE
     {#if e.source === 'own'}<p class="sub">{EX.own}</p>{/if}
     <!-- Hauptmuster gefüllt, Nebenmuster getönt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169). -->
     <ul class="tags" aria-label={EX.tags}>
-      {#if e.primary}<li class="primary">{PATTERN_LABEL[e.primary]}</li>{/if}
-      {#each e.secondary as s (s.pattern)}<li class="secondary">{PATTERN_LABEL[s.pattern]} × {num(s.factor)}</li>{/each}
+      {#if e.primary}<li class="primary"><Icon name={e.primary} />{PATTERN_LABEL[e.primary]}</li>{/if}
+      {#each e.secondary as s (s.pattern)}<li class="secondary"><Icon name={s.pattern} />{PATTERN_LABEL[s.pattern]} × {num(s.factor)}</li>{/each}
       {#if focusLabel}<li>{focusLabel}</li>{/if}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
@@ -87,6 +88,7 @@ const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTE
     min-height: 32px;
     display: flex;
     align-items: center;
+    gap: 6px;
     padding: 0 12px;
     border-radius: 999px;
     border: 1.5px solid var(--line2);

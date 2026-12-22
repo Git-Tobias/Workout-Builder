@@ -2,6 +2,7 @@
 import { isOwnKind, type Kind, type OwnKind } from '../core/library/exercise';
 import { EQ, kindLabel } from '../i18n/de';
 import { EQUIPMENT_GROUPS, ownChips } from './gear-kinds';
+import Icon from './ui/Icon.svelte';
 
 // „Nutzbar als“ als Mehrfachauswahl (E-152, E-164, E-165): Übungsarten in drei Gruppen, dazu eigenes Equipment aller
 // Orte unter seinem Namen. Gewählt = Fläche + Haken.
@@ -35,7 +36,7 @@ const groups = $derived([
       {#each g.items as e (e)}
         {@const on = e === locked || selected.includes(e)}
         <button class="chip" aria-pressed={on} disabled={e === locked} onclick={() => ontoggle(e)}>
-          {#if on}<span class="tick" aria-hidden="true">✓</span>{/if}{kindLabel(e)}
+          {#if on}<Icon name="check" size={16} />{/if}{kindLabel(e)}
         </button>
       {/each}
     </div>
@@ -49,9 +50,6 @@ const groups = $derived([
     flex-wrap: wrap;
     gap: 16px 8px;
     padding: 8px 0;
-  }
-  .tick {
-    margin-right: 4px;
   }
   .chip:disabled {
     opacity: 1;

@@ -190,7 +190,7 @@ button:focus-visible {
 /* Hinweis (Bronze) und Fehler (Rot): gleiche Form, eigenes Symbol, damit es nicht nur an der Farbe hängt (E-179). */
 .callout,
 .error {
-  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 3 20h18zM12 10.5v4M12 17.3v.1'/%3E%3C/svg%3E");
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.5 2.8 17.5a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01'/%3E%3C/svg%3E");
   position: relative;
   margin: 0;
   padding: 12px 16px 12px 44px;
@@ -202,7 +202,7 @@ button:focus-visible {
   text-align: left;
 }
 .error {
-  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.3v.1'/%3E%3C/svg%3E");
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E");
   background: var(--err-soft);
   color: var(--err);
 }
@@ -225,6 +225,10 @@ button:focus-visible {
 /* Auswahl-Chips: sichtbar 32 px, Tippfläche 48 px (E-097). */
 .chip {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
