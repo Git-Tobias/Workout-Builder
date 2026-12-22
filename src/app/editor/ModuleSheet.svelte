@@ -4,6 +4,7 @@ import type { Format, Module } from '../../core/timer/model';
 import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
 import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
 import { ED, FORMAT_KIND_LABEL } from '../../i18n/de';
+import Icon from '../ui/Icon.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
 import Switch from '../ui/Switch.svelte';
@@ -184,8 +185,8 @@ function applySchema(text: string) {
   </label>
 
   <div class="actions">
-    <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}>↑</button>
-    <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}>↓</button>
+    <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}><Icon name="arrowUp" /></button>
+    <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}><Icon name="arrowDown" /></button>
     <button class="pill outline" disabled={!canCopy} onclick={onduplicate}>{ED.duplicate}</button>
     <button class="pill outline danger" onclick={onremove}>{ED.remove}</button>
   </div>

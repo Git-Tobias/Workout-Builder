@@ -1,7 +1,8 @@
 <script lang="ts">
 import { DA } from '../../i18n/de';
+import Icon from './Icon.svelte';
 
-// Vergebene Sterne nur zum Lesen; Auswahl: ui/Stars. Leer als Umriss, damit es nicht an der Farbe hängt.
+// Vergebene Sterne nur zum Lesen, dieselbe Form wie in der Auswahl (ui/Stars). Leer als Umriss, damit es nicht an der Farbe hängt.
 interface Props {
   value: number;
   big?: boolean;
@@ -9,22 +10,25 @@ interface Props {
 let { value, big = false }: Props = $props();
 </script>
 
-<span class="stars" class:big role="img" aria-label={DA.starsOf(value)}>{'★'.repeat(value)}<i>{'☆'.repeat(5 - value)}</i></span>
+<span class="stars" class:big role="img" aria-label={DA.starsOf(value)}>
+  {#each [1, 2, 3, 4, 5] as n (n)}
+    <span class:on={n <= value}><Icon name="star" size={big ? 20 : 16} filled={n <= value} /></span>
+  {/each}
+</span>
 
 <style>
   .stars {
-    font-size: 14px;
-    line-height: 1;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    color: var(--acc-ink);
+    display: inline-flex;
+    gap: 2px;
+    color: var(--ink2);
   }
   .big {
-    font-size: 22px;
-    letter-spacing: 3px;
+    gap: 4px;
   }
-  i {
-    font-style: normal;
-    color: var(--ink2);
+  .stars > span {
+    display: grid;
+  }
+  .on {
+    color: var(--acc-ink);
   }
 </style>

@@ -264,25 +264,18 @@ function onkey(e: KeyboardEvent) {
       {#if canUndo}
         <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
         <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
-          <Icon name="undo" size={22} />
+          <Icon name="undo" size={24} />
         </button>
       {/if}
       <button class="more" aria-label={T.more} onclick={() => (menuOpen = true)}>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-          ><circle cx="5" cy="12" r="2.2" fill="currentColor" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><circle
-            cx="19"
-            cy="12"
-            r="2.2"
-            fill="currentColor"
-          /></svg
-        >
+        <Icon name="more" size={24} />
       </button>
     </header>
 
     {#if schemaSteps.length}
       <ol class="steps" aria-label={T.schema}>
         {#each schemaSteps as s, i (i)}
-          <li class={s.state}>{#if s.state === 'done'}<span aria-hidden="true">✓</span>{/if}{s.n}</li>
+          <li class={s.state}>{#if s.state === 'done'}<Icon name="check" size={16} />{/if}{s.n}</li>
         {/each}
       </ol>
     {/if}
@@ -335,11 +328,9 @@ function onkey(e: KeyboardEvent) {
     <footer class="controls">
       <button class="round-btn" aria-label={paused ? T.resume : T.pause} onclick={togglePause}>
         {#if paused}
-          <Icon name="play" size={26} />
+          <Icon name="play" size={28} />
         {:else}
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"
-            ><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" /></svg
-          >
+          <Icon name="pause" size={28} />
         {/if}
       </button>
       {#if timeDriven && isWork && !paused}

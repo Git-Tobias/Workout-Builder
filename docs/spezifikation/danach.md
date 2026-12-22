@@ -9,12 +9,12 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
    - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Zeit je Runde darunter, ohne die Pausen dazwischen (E-186).
 3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
-4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“): fünf Sterne (leer als Umriss ☆, voll ★), darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
+4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“, nach der Wahl das Wort dazu: Schlecht · Mäßig · Okay · Gut · Top, E-192): fünf Sterne auf einer Schiene wie der Umschalter Scaled/Rx/Rx+, leer als Umriss, vergeben gefüllt; darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
 5. **Wie schwer war die Last?** (darunter „Nicht angetippt bleibt offen.“) – nur wenn es Übungen mit Last gibt (siehe Regeln). Je Übung: Name + Last-Chip („60 kg“, „BW + 10 kg“, „BW“), rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
    - Urteil ≠ passt **und** ein anderes Gewicht ist möglich → **Angebot** direkt darunter: „Front Squat steigern?“ / „… senken?“, „Heavy 60 kg → 62,5 kg“ bzw. „Heavy BW + 10 kg → BW + 15 kg“, **Ja / Nein**. Nach der Wahl: „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“.
    - Urteil ≠ passt, aber kein Gewicht möglich → Hinweis „Kein schwereres (leichteres) Gewicht am Ort eingetragen (Profil › Orte und Equipment).“; bei Körpergewicht „Kein passender Zusatz für mehr (weniger) Last am Ort eingetragen (Profil › Orte und Equipment).“ bzw. ohne Körpergewicht der Hinweis, es im Profil einzutragen.
 6. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“ (bei Körpergewicht die Gesamtlast, daneben „BW + 25 kg · bisher 100 kg“), **Annehmen / Ablehnen** (danach wie beim Angebot), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“
-7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
+7. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne auf derselben Schiene, kleiner und ohne Wort), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
 8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
 9. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
 10. Aktionsleiste: **Verwerfen** (rote Schrift, E-179) · **Speichern** (gesperrt ohne Sterne).

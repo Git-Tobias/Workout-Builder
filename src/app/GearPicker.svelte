@@ -1,10 +1,10 @@
 <script lang="ts" module>
-import type { Glyph } from './ui/GearIcon.svelte';
+import type { IconName } from './ui/icons';
 
 // Auswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154), mit `single` genau eins (E-173). Zeilen 56 px, Haken nicht nur über Farbe.
 export interface PickItem {
   readonly id: string;
-  readonly icon: Glyph;
+  readonly icon: IconName;
   readonly name: string;
   /** Klein darunter, z. B. der deutsche Begriff. */
   readonly sub?: string | undefined;
@@ -12,7 +12,6 @@ export interface PickItem {
 </script>
 
 <script lang="ts">
-import GearIcon from './ui/GearIcon.svelte';
 import Icon from './ui/Icon.svelte';
 
 interface Props {
@@ -29,7 +28,7 @@ let { items, selected, single = false, ontoggle }: Props = $props();
   {#each items as d (d.id)}
     {@const on = selected.has(d.id)}
     <button class="row" role={single ? 'radio' : 'checkbox'} aria-checked={on} aria-label={d.name} onclick={() => ontoggle(d.id)}>
-      <span class="sym"><GearIcon icon={d.icon} /></span>
+      <span class="sym"><Icon name={d.icon} size={24} /></span>
       <span class="txt"><span class="name">{d.name}</span>{#if d.sub}<span class="sub">{d.sub}</span>{/if}</span>
       <span class="box" class:on class:single aria-hidden="true">
         {#if on && !single}<Icon name="check" size={16} />{/if}

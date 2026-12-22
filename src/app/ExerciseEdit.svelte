@@ -31,7 +31,7 @@ import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router, shows } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
-import GearIcon from './ui/GearIcon.svelte';
+import Icon from './ui/Icon.svelte';
 import PickField from './ui/PickField.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -130,7 +130,7 @@ function cancel() {
 
 {#snippet gear(label: string, kind: Kind | undefined, open: 'equipment' | 'second')}
   <PickField {label} hideLabel={open === 'equipment'} value={kind ? kindLabel(kind) : NONE[open].name} onclick={() => (picking = open)}>
-    {#snippet lead()}<GearIcon icon={kind ? iconOf(equipment.data.locations, kind) : NONE[open].icon} />{/snippet}
+    {#snippet lead()}<Icon name={kind ? iconOf(equipment.data.locations, kind) : NONE[open].icon} size={24} />{/snippet}
   </PickField>
 {/snippet}
 

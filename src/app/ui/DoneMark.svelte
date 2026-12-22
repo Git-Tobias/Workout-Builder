@@ -8,7 +8,7 @@ interface Props {
 let { size = 40 }: Props = $props();
 </script>
 
-<span class="done" style:width="{size}px" style:height="{size}px" aria-hidden="true"><Icon name="check" size={size === 40 ? 20 : 14} /></span>
+<span class="done" style:width="{size}px" style:height="{size}px" aria-hidden="true"><Icon name="check" size={size === 40 ? 20 : 16} /></span>
 
 <style>
   .done {

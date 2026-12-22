@@ -177,7 +177,25 @@ test('Muster der Woche: erreichtes Ziel mit Geplantem bleibt in seiner Spalte (B
   await page.reload();
   const cells = page.getByRole('row', { name: /^Push/ }).getByRole('cell');
   const count = cells.filter({ hasText: '1/1' });
-  await expect(count).toContainText('✓ +2');
+  await expect(count).toContainText('+2');
+  await expect(count).toContainText('erreicht');
+  await expect(count.locator('svg')).toBeVisible();
   await expect(cells.last()).toHaveText('gestern');
   expect(await count.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+for (const width of [360, 390]) {
+  test(`Wochenziele: Zähler stehen untereinander und frei vom Wdh-Ziel bei ${width} px (B-128, P-12)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('./#/kalender/2026-12-24/ziele');
+    const left = new Set<number>();
+    for (const name of ['Squat', 'Lunge', 'Hinge', 'Carry']) {
+      const more = await page.getByRole('button', { name: `${name} mehr` }).boundingBox();
+      const reps = await page.getByRole('textbox', { name: `${name}: Wdh-Ziel` }).boundingBox();
+      if (!more || !reps) throw new Error(`${name} fehlt`);
+      expect(more.x + more.width).toBeLessThan(reps.x - 4);
+      left.add(Math.round(more.x));
+    }
+    expect(left.size).toBe(1);
+  });
+}

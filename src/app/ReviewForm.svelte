@@ -5,6 +5,7 @@ import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import type { ReviewDraft } from '../core/workout/review';
 import { DA, MEASURE_LABEL, moduleHead, num, T } from '../i18n/de';
+import Icon from './ui/Icon.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Stars from './ui/Stars.svelte';
@@ -80,7 +81,7 @@ const isAmrap = (i: number) => {
 </section>
 
 <section class="card">
-  <div class="head"><h3>{DA.how}</h3><span>{DA.starsRequired}</span></div>
+  <div class="head"><h3>{DA.how}</h3>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
   <Stars label={DA.stars} value={draft.stars} big onchange={(v) => (draft.stars = v)} />
   <h4>{DA.sessionRpe}</h4>
   <RpeCells label={DA.sessionRpe} value={draft.sessionRpe} onchange={(v) => (draft.sessionRpe = v)} />
@@ -90,7 +91,7 @@ const isAmrap = (i: number) => {
 
 <section class="card">
   <button class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)}>
-    <h3>{DA.more}</h3><span class="hint">{DA.moreSub} {moreOpen ? '▴' : '▾'}</span>
+    <h3>{DA.more}</h3><span class="hint">{DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
   </button>
   {#if moreOpen}
     <div class="rate"><span>{DA.fun}</span><Stars label={DA.fun} value={draft.fun} onchange={(v) => (draft.fun = v)} /></div>
@@ -129,6 +130,10 @@ const isAmrap = (i: number) => {
     font-size: 13px;
     color: var(--ink2);
     white-space: nowrap;
+  }
+  .word {
+    font-size: 14px;
+    font-weight: 750;
   }
   .row {
     flex-direction: row;
@@ -192,6 +197,9 @@ const isAmrap = (i: number) => {
     font-size: 16px;
     font-weight: 800;
   }
+  .more h3 {
+    white-space: nowrap;
+  }
   .more {
     display: flex;
     justify-content: space-between;
@@ -232,6 +240,10 @@ const isAmrap = (i: number) => {
     resize: vertical;
   }
   .hint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-align: right;
     font-size: 13px;
     color: var(--ink2);
   }

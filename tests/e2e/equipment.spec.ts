@@ -115,14 +115,16 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
   // Steckbrief „Equipment am Ort“: nur Anzeige, die Automatik entscheidet (E-168).
   await page.goto('./#/bibliothek/uebung/kb-swing');
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Equipment am Ort' }) });
-  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Kettlebell · 12–24 kg · 4 Stück\s*✓/]);
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Kettlebell · 12–24 kg · 4 Stück/]);
+  await expect(card.getByRole('img', { name: 'vorhanden' })).toBeVisible();
   await expect(card.getByRole('img', { name: 'vorhanden' })).toBeVisible();
   await expect(card.getByRole('button')).toHaveCount(0);
   // 16 kg gibt es zweimal: Double geht.
   await page.goto('./#/bibliothek/uebung/double-kb-swing');
   await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Kettlebell/]);
   await page.goto('./#/bibliothek/uebung/box-jump');
-  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*fehlt: Plyo Box\s*✕/]);
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*fehlt: Plyo Box/]);
+  await expect(card.getByRole('img', { name: 'fehlt', exact: true })).toBeVisible();
   await expect(card.getByRole('img', { name: 'fehlt' })).toBeVisible();
 });
 

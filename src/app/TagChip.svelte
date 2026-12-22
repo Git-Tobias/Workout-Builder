@@ -42,9 +42,6 @@ const text = $derived(
   /* Im waagerecht scrollenden Chip-Band nie schrumpfen; viele Tags kürzen mit „…“ (P-12). */
   .tagchip {
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
   }
   .name {
     max-width: 180px;

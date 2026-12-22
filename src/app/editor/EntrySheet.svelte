@@ -35,6 +35,7 @@ import {
   setsTime,
   TEMPO_KIND_LABEL,
 } from '../../i18n/de';
+import Icon from '../ui/Icon.svelte';
 import NumberField from '../ui/NumberField.svelte';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
@@ -374,8 +375,8 @@ const mismatch = $derived.by(() => {
   {/if}
 
   <div class="actions">
-    <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}>↑</button>
-    <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}>↓</button>
+    <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}><Icon name="arrowUp" /></button>
+    <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}><Icon name="arrowDown" /></button>
     <button class="pill outline" onclick={onduplicate}>{ED.duplicate}</button>
     <button class="pill outline danger" onclick={onremove}>{ED.remove}</button>
   </div>

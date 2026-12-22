@@ -105,14 +105,14 @@ async function remove(id: string) {
         <div class="chips">
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
-              <span class="chip done">{it.workout.name || ED.untitled} <b>✓</b></span>
+              <span class="chip done">{it.workout.name || ED.untitled} <Icon name="check" size={16} /></span>
             {:else}
               <button class="chip planned" onclick={() => (moving = it.plan)}>{it.workout.name || ED.untitled}</button>
             {/if}
           {/each}
         </div>
         <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label)}>
-          <Icon name="plus" size={18} />
+          <Icon name="plus" size={20} />
         </button>
       </li>
     {/each}
@@ -218,10 +218,9 @@ async function remove(id: string) {
     color: var(--acc-ink);
   }
   .chip.done {
-    line-height: 32px;
     color: var(--ink2);
   }
-  .chip.done b {
+  .chip.done :global(svg) {
     color: var(--done-ink);
   }
   /* Symbolknopf 40 px sichtbar, Tippfläche 48 px (E-097). */
@@ -272,10 +271,6 @@ async function remove(id: string) {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-  }
-  .fams .chip {
-    display: inline-flex;
-    align-items: center;
   }
   .fams .chip.hit {
     background: var(--acc-soft);

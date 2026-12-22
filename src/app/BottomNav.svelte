@@ -13,29 +13,23 @@ function go(t: Tab) {
 
 <nav class="nav" aria-label={NAV.label}>
   <button class="item" class:on={tab === 'heute'} aria-current={tab === 'heute' ? 'page' : undefined} onclick={() => go('heute')}>
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
+    <Icon name="home" size={24} />
     <span>{NAV.today}</span>
   </button>
   <button class="item" class:on={tab === 'bibliothek'} aria-current={tab === 'bibliothek' ? 'page' : undefined} onclick={() => go('bibliothek')}>
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-      ><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.2 4.6l2.9-.8 4 15.5-2.9.8z" fill="currentColor" /></svg
-    >
+    <Icon name="library" size={24} />
     <span>{NAV.library}</span>
   </button>
   <button class="item start" class:on={tab === 'start'} aria-current={tab === 'start' ? 'page' : undefined} onclick={() => go('start')}>
-    <span class="disc"><Icon name="play" size={26} /></span>
+    <span class="disc"><Icon name="play" size={28} /></span>
     <span>{NAV.start}</span>
   </button>
   <button class="item" class:on={tab === 'kalender'} aria-current={tab === 'kalender' ? 'page' : undefined} onclick={() => go('kalender')}>
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-      ><path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg
-    >
+    <Icon name="calendar" size={24} />
     <span>{NAV.calendar}</span>
   </button>
   <button class="item" class:on={tab === 'profil'} aria-current={tab === 'profil' ? 'page' : undefined} onclick={() => go('profil')}>
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-      ><circle cx="12" cy="8" r="4" fill="currentColor" /><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" fill="currentColor" /></svg
-    >
+    <Icon name="profile" size={24} />
     <span>{NAV.profile}</span>
   </button>
 </nav>

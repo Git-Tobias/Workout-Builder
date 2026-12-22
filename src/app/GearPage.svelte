@@ -17,7 +17,7 @@ import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
-import GearIcon from './ui/GearIcon.svelte';
+import Icon from './ui/Icon.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -151,7 +151,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
   {:else}
     {@const l = gear.load}
     <div class="head">
-      <span class="sym"><GearIcon icon={gear.icon} size={28} /></span>
+      <span class="sym"><Icon name={gear.icon} size={28} /></span>
       <div>
         <h1>{gearName(gear)}</h1>
         <p class="page-sub">{[loc.name, placeGearSummary(gear, loc)].filter(Boolean).join(' · ')}</p>
@@ -164,7 +164,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
         {#if isOwn}
           <LinkRow title={EQ.name} value={gearName(gear)} onclick={() => (sheet = 'name')} />
           <LinkRow title={EQ.icon} onclick={() => (sheet = 'icon')}>
-            {#snippet lead()}<GearIcon icon={gear.icon} />{/snippet}
+            {#snippet lead()}<Icon name={gear.icon} size={24} />{/snippet}
           </LinkRow>
         {/if}
         {#if canFit(gear)}

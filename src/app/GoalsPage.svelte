@@ -6,6 +6,7 @@ import { CAL, EX, FAMILY_LABEL, GOALS, LIB } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import { familyIcon } from './ui/icons';
 import Stepper from './ui/Stepper.svelte';
 
 // Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, MC-Einheiten und -Minuten,
@@ -103,7 +104,7 @@ async function save() {
         {@const g = draft.patterns[f]}
         <div class="prow">
           <div class="step">
-            <Stepper label={FAMILY_LABEL[f]} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
+            <Stepper label={FAMILY_LABEL[f]} icon={familyIcon(f)} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
           </div>
           <input
             class="reps"
@@ -168,13 +169,13 @@ async function save() {
   .card {
     display: flex;
     flex-direction: column;
+    gap: 8px;
   }
   .chead {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 4px;
   }
   h2 {
     margin: 0;
@@ -187,8 +188,8 @@ async function save() {
   }
   .prow {
     display: grid;
-    grid-template-columns: 1fr 76px;
-    gap: 10px;
+    grid-template-columns: 1fr 64px;
+    gap: 12px;
     align-items: center;
   }
   .step {
@@ -196,8 +197,18 @@ async function save() {
   }
   .reps {
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 4px;
     text-align: center;
     font-size: 14px;
+  }
+  /* Symbol, Name, Zähler und Wdh-Ziel passen am Handy nur eng in eine Zeile (P-12). */
+  .step :global(.row) {
+    gap: 8px;
+  }
+  .step :global(.ctl) {
+    gap: 4px;
+  }
+  .step :global(.ctl input) {
+    width: 48px;
   }
 </style>

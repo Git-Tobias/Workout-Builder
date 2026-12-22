@@ -1,4 +1,6 @@
 <script lang="ts">
+import Icon from './Icon.svelte';
+import type { IconName } from './icons';
 import NumberField from './NumberField.svelte';
 import StepButton from './StepButton.svelte';
 
@@ -10,11 +12,13 @@ interface Props {
   min: number;
   max: number;
   unit?: string;
+  /** Symbol vor der Bezeichnung, z. B. das Muster (E-191). */
+  icon?: IconName;
   /** Eigene Anzeige des Werts, z. B. „2:00“ bei einer Pace (E-159); dann nur mit − und +. */
   format?: (v: number) => string;
   onchange: (v: number) => void;
 }
-let { label, value, step, min, max, unit, format, onchange }: Props = $props();
+let { label, value, step, min, max, unit, icon, format, onchange }: Props = $props();
 
 // Zum nächsten vollen Schritt: 225 m wird mit + zu 230, nicht zu 240 (eingetippte Werte liegen auch dazwischen).
 const EPS = 1e-6;
@@ -25,6 +29,7 @@ const go = (by: -1 | 1) => {
 </script>
 
 <div class="row" role="group" aria-label={label}>
+  {#if icon}<Icon name={icon} />{/if}
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
     <StepButton {label} dir="less" disabled={value <= min} onclick={() => go(-1)} />
@@ -47,6 +52,7 @@ const go = (by: -1 | 1) => {
     font-size: 16px;
   }
   .ctl {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 8px;

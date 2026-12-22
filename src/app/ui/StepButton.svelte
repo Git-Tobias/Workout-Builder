@@ -1,5 +1,6 @@
 <script lang="ts">
 import { W } from '../../i18n/de';
+import Icon from './Icon.svelte';
 
 // Zähler-Taste − oder + (E-097: sichtbar 32 px, Tippfläche 48 px). Eine Form für alle Zähler (E-178).
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 let { label, dir, disabled = false, onclick }: Props = $props();
 </script>
 
-<button aria-label={W[dir](label)} {disabled} {onclick}>{dir === 'less' ? '−' : '+'}</button>
+<button aria-label={W[dir](label)} {disabled} {onclick}><Icon name={dir === 'less' ? 'minus' : 'plus'} /></button>
 
 <style>
   button {
@@ -23,9 +24,8 @@ let { label, dir, disabled = false, onclick }: Props = $props();
     padding: 0;
     border-radius: 50%;
     background: var(--chip);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
+    display: grid;
+    place-items: center;
   }
   button::after {
     content: "";

@@ -8,6 +8,8 @@ import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
+import { familyIcon } from './ui/icons';
 import PrevNext from './ui/PrevNext.svelte';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
@@ -74,7 +76,7 @@ function openWeek(w: MonthWeek) {
     <h2>{CAL.monthPatterns(date)}</h2>
     {#each pats as p (p.family)}
       <div class="pat">
-        <span class="fam">{FAMILY_LABEL[p.family]}</span>
+        <span class="fam"><Icon name={familyIcon(p.family)} />{FAMILY_LABEL[p.family]}</span>
         <span class="track"><span class="fill" style:width="{(p.done / max) * 100}%"></span></span>
         <b>{num(p.done)}</b>
       </div>
@@ -179,13 +181,16 @@ function openWeek(w: MonthWeek) {
   }
   .pat {
     display: grid;
-    grid-template-columns: 64px 1fr 28px;
+    grid-template-columns: 88px 1fr 28px;
     gap: 10px;
     align-items: center;
     min-height: 24px;
     font-size: 14px;
   }
   .fam {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 750;
   }
   .track {

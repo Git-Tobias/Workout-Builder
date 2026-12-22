@@ -134,7 +134,7 @@ function open(it: DayItem) {
               </td>
             {/each}
             <td class="num-col count">
-              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> ✓{/if}{:else}{num(r.done)}{/if}{#if r.planned}<span class="plus">{' '}+{num(r.planned)}</span>{/if}
+              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> <Icon name="check" size={16} />{/if}{:else}{num(r.done)}{/if}{#if r.planned}<span class="plus">{' '}+{num(r.planned)}</span>{/if}
             </td>
             <td class="num-col last">{r.last ? CAL.agoShort(daysBetween(r.last, today)) : '–'}</td>
           </tr>
@@ -340,6 +340,9 @@ function open(it: DayItem) {
   .num-col {
     width: 50px;
     text-align: right;
+  }
+  .count :global(svg) {
+    vertical-align: -3px;
   }
   .count {
     font-size: 14px;

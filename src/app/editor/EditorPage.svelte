@@ -556,10 +556,10 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     <span class="bartitle">{plan ? ED.planTitle(plan.date) : ED.title}</span>
     <span class="tools">
       <button class="icon" aria-label={ED.undo} disabled={!past.length} onclick={undo}>
-        <Icon name="undo" size={22} />
+        <Icon name="undo" size={24} />
       </button>
       <button class="icon" aria-label={ED.redo} disabled={!future.length} onclick={redo}>
-        <Icon name="redo" size={22} />
+        <Icon name="redo" size={24} />
       </button>
       <button class="head-link" onclick={save} disabled={!doc}>{ED.save}</button>
     </span>
@@ -610,7 +610,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
           onclick={() => (open = { kind: 'transition', id: before.id })}
         >
           {ED.transitionLabel(before.transition)}
-          <Icon name="down" size={18} />
+          <Icon name="down" size={20} />
         </button>
       {/if}
       <section
@@ -689,7 +689,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     </label>
     <div class="more">
       <button onclick={() => (open = { kind: 'text' })}>
-        <Icon name="lines" />
+        <Icon name="text" />
         {ED.text}
       </button>
       {#if !planned}
@@ -812,7 +812,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     <div class="pickfoot">
       {#if added.length}
         <p role="status">{ED.picked(added.length, added.at(-1) ?? '')}</p>
-        <button class="icon" aria-label={ED.undo} onclick={undoAdded}><Icon name="undo" size={22} /></button>
+        <button class="icon" aria-label={ED.undo} onclick={undoAdded}><Icon name="undo" size={24} /></button>
       {/if}
       <button class="pill solid" onclick={() => (open = undefined)}>{ED.done}</button>
     </div>

@@ -28,7 +28,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.).
 2. Umschalter Woche | Monat | Verlauf. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
 3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
-4. **Muster im Dezember:** je Familie ein Balken mit Anzahl gemachter Einheiten. Leer: Hinweis.
+4. **Muster im Dezember:** je Familie Symbol, Name und ein Balken mit Anzahl gemachter Einheiten. Leer: Hinweis.
 
 ## Verlauf (`#/kalender/<tag>/verlauf`, Tab-Seite)
 
@@ -51,7 +51,7 @@ Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffne
 
 Kopfzeile Zurück (verwirft) · **„Speichern“** (speichert, zurück). Titel „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt ohne Vorwoche; übernimmt alles in den Entwurf).
 
-Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), MC-Einheiten 0–21, MC-Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; je Musterfamilie Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
+Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), MC-Einheiten 0–21, MC-Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; je Musterfamilie (mit Symbol) Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
 
 Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, steht „wird geladen“ (sonst würde ein leerer Entwurf gespeicherte Ziele überdecken).
 

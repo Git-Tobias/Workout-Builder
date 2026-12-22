@@ -41,6 +41,7 @@ import { SETTINGS } from './settings';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
+import Icon from './ui/Icon.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Eine Datenbank für Bibliothek und Ausstattung.
@@ -140,7 +141,7 @@ onDestroy(() => ctl?.destroy());
   {#if notice.text}
     <div class="notice" role="alert">
       <p class="error">{notice.text}</p>
-      <button class="close" aria-label={NOTICE.close} onclick={() => notice.clear()}>×</button>
+      <button class="close" aria-label={NOTICE.close} onclick={() => notice.clear()}><Icon name="close" /></button>
     </div>
   {/if}
   {#if route.tab === 'heute'}
@@ -208,7 +209,8 @@ onDestroy(() => ctl?.destroy());
     height: 48px;
     padding: 0;
     border-radius: 50%;
-    font-size: 22px;
+    display: grid;
+    place-items: center;
     color: var(--ink2);
   }
 </style>
