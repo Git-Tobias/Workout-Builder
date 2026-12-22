@@ -4,9 +4,6 @@ import type { Range } from './ranges';
 
 const FACTOR: Record<Range, number> = { heavy: 0.8, moderate: 0.9, light: 1, volume: 1.05 };
 
-/** Größtes speicherbares Tempo je 10 s (Schema der Übung). */
-export const MAX_TEMPO = 200;
-
 /** Vorschlag, solange die Übung kein eigenes Tempo für die Messart hat: Wdh, Cal (Erg), Meter (Lauf) je 10 s. */
 export const FALLBACK_TEMPO: Record<TempoMeasure, number> = { reps: 3, calories: 3, meters: 35 };
 

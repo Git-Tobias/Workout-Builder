@@ -1,9 +1,9 @@
 // Tempo in seiner Einheit (E-159, E-160, E-169): min/km, min/500 m, min/1000 m, cal/min, cal/h, sonst je 10 s.
 // Gespeichert bleibt immer die Menge je 10 s.
-import { type Exercise, hasTempo, kindOf, measureOfKind, type TempoMeasure } from '../library/exercise';
+import { type Exercise, hasTempo, kindOf, MAX_TEMPO, measureOfKind, type TempoMeasure } from '../library/exercise';
 import type { Entry, Target, TempoKind } from '../timer/model';
 import type { Range } from './ranges';
-import { MAX_TEMPO, tempoAt } from './tempo';
+import { tempoAt } from './tempo';
 
 /** Wie das Tempo angezeigt und eingegeben wird. */
 export type PaceUnit = { kind: 'per10' } | { kind: 'perMin' } | { kind: 'perHour' } | { kind: 'split'; per: 500 | 1000; km: boolean };
