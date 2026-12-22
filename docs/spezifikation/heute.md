@@ -9,7 +9,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Akzentfarbe, Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
-   - nur bei geplant: Taste **„Briefing und Start“**.
+   - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); gemachte Karten sind weiß.
 4. **Leer-Karte**, wenn heute nichts geplant und nichts gemacht ist: „Heute ist nichts geplant.“ mit **„Woche planen“** und **„Workout wählen“**.
 5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“.
 

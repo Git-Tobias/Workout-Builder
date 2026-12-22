@@ -5,6 +5,8 @@ import { ED, EX, LIB, num } from '../i18n/de';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
 import { type LibraryView, router } from './router.svelte';
+import Icon from './ui/Icon.svelte';
+import Segmented from './ui/Segmented.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -31,22 +33,23 @@ async function create() {
     <h1 class="page-title">{LIB.title}</h1>
     {#if view === 'workouts'}
       <button class="plus" aria-label={ED.newWorkout} onclick={create}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+        <Icon name="plus" />
       </button>
     {:else}
       <button class="plus" aria-label={EX.newTitle} onclick={() => router.go({ tab: 'bibliothek', view: 'bearbeiten', id: 'neu' })}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+        <Icon name="plus" />
       </button>
     {/if}
   </div>
-  <div class="seg" role="group" aria-label={LIB.title}>
-    <button aria-pressed={view === 'workouts'} onclick={() => router.go({ tab: 'bibliothek', view: 'workouts' })}>
-      {LIB.workouts} · {num(catalog.length + own.list.length)}
-    </button>
-    <button aria-pressed={view === 'uebungen'} onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>
-      {LIB.exercises} · {num(library.exercises.length)}
-    </button>
-  </div>
+  <Segmented
+    label={LIB.title}
+    options={[
+      { value: 'workouts', label: `${LIB.workouts} · ${num(catalog.length + own.list.length)}` },
+      { value: 'uebungen', label: `${LIB.exercises} · ${num(library.exercises.length)}` },
+    ]}
+    value={view}
+    onchange={(v) => router.go({ tab: 'bibliothek', view: v })}
+  />
 
   {#if view === 'workouts'}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -81,26 +84,6 @@ async function create() {
     content: "";
     position: absolute;
     inset: -4px;
-  }
-  .seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--chip);
-  }
-  .seg button {
-    min-height: 48px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 650;
-    color: var(--ink2);
-  }
-  .seg button[aria-pressed="true"] {
-    background: var(--surf);
-    color: var(--ink);
-    font-weight: 750;
   }
   .note {
     margin: 0;

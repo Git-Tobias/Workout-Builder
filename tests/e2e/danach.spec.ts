@@ -129,7 +129,6 @@ test('Zusatz bewerten: Steigern auf die nächste Weste, 1RM als Gesamtlast (E-17
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
   // 90 kg × 5 @8 → 105,9 kg, der Zusatz abgerundet: BW + 25 kg.
   await expect(page.getByText('BW + 25 kg · bisher 100 kg')).toBeVisible();
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
   await page.getByRole('button', { name: 'Annehmen' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
 

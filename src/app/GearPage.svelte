@@ -241,7 +241,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       </section>
     {/if}
     {#if error && !inSheet}<p class="error" role="alert">{error}</p>{/if}
-    <button class="remove" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
+    <button class="pill outline danger" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
   {/if}
 </main>
 
@@ -365,9 +365,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
-  .card.list {
-    gap: 0;
-  }
   .warn {
     background: var(--warn-bg);
     color: var(--warn-fg);
@@ -458,13 +455,5 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
   }
   .note p {
     margin: 0;
-  }
-  .remove {
-    align-self: center;
-    min-height: 48px;
-    padding: 0 12px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--err);
   }
 </style>

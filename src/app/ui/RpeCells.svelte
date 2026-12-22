@@ -1,5 +1,6 @@
 <script lang="ts">
 import { RPE_MAX, RPE_MIN } from '../../core/workout/review';
+import { DA } from '../../i18n/de';
 
 // RPE als 6 runde Tasten „≤5 … 10“ statt eines dünnen Reglers (E-145): leicht zu treffen, die Ziel-RPE
 // ist umrandet und darunter beschriftet. Nicht angetippt = kein Wert.
@@ -20,7 +21,7 @@ const cells = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + 
       <button
         role="radio"
         aria-checked={value === n}
-        aria-label={n === target ? `RPE ${n}, Ziel` : `RPE ${n}`}
+        aria-label={DA.rpeCell(n, n === target)}
         class:target={n === target}
         onclick={() => onchange(n)}>{n === RPE_MIN ? `≤${n}` : n}</button
       >
@@ -28,7 +29,7 @@ const cells = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + 
   </div>
   {#if target !== undefined}
     <div class="marks" aria-hidden="true">
-      {#each cells as n (n)}<span>{n === target ? 'Ziel' : ''}</span>{/each}
+      {#each cells as n (n)}<span>{n === target ? DA.targetMark : ''}</span>{/each}
     </div>
   {/if}
 </div>

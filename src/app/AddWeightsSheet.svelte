@@ -152,7 +152,7 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
     color: var(--ink);
     background: var(--bg);
     border: 1.5px solid var(--line2);
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     min-height: 56px;
     padding: 8px 14px;
   }

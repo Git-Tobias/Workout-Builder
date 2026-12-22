@@ -189,7 +189,7 @@ function saveSet() {
 
     <button class="pill outline" onclick={() => (sheet = 'copy')}>{PLACES.copy}</button>
     <button
-      class="remove"
+      class="pill outline danger"
       onclick={() => {
         sheetError = '';
         sheet = 'remove';
@@ -258,7 +258,7 @@ function saveSet() {
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
       <button class="pill solid" onclick={() => saveRule()}>{ruleIndex === undefined ? PLACES.ruleSave : PLACES.apply}</button>
     </div>
-    {#if ruleIndex !== undefined}<button class="remove" onclick={() => saveRule(true)}>{PLACES.ruleRemove}</button>{/if}
+    {#if ruleIndex !== undefined}<button class="pill outline danger" onclick={() => saveRule(true)}>{PLACES.ruleRemove}</button>{/if}
   </Sheet>
 {:else if place && sheet === 'remove'}
   <ConfirmSheet
@@ -318,7 +318,7 @@ function saveSet() {
   input {
     min-height: 48px;
     padding: 0 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     border: 2px solid var(--line2);
     background: var(--surf);
     color: var(--ink);
@@ -327,9 +327,6 @@ function saveSet() {
   }
   .pill:disabled {
     opacity: 0.45;
-  }
-  .list {
-    padding-bottom: 4px;
   }
   .note {
     display: flex;
@@ -351,13 +348,5 @@ function saveSet() {
   }
   .pair .solid {
     flex: 1.4;
-  }
-  .remove {
-    align-self: center;
-    min-height: 48px;
-    padding: 0 12px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--err);
   }
 </style>

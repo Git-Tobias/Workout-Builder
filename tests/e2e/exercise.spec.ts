@@ -28,7 +28,7 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await expect(page.getByText('Glocke auf Brusthöhe')).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Auf Standard zurücksetzen' }).click();
-  await page.getByRole('button', { name: 'Ja' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Zurücksetzen' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByText('Glocke auf Brusthöhe')).toHaveCount(0);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -136,7 +136,7 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await page.getByRole('button', { name: /^Sandbag Clean/ }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Übung löschen' }).click();
-  await page.getByRole('button', { name: 'Ja' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
 });
 

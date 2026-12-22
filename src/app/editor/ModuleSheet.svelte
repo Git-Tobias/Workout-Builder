@@ -131,7 +131,7 @@ function setTransition(kind: Transition['kind']) {
     {#if schemaError}<p class="error" role="alert">{ED.schemaInvalid}</p>{/if}
     <div class="chips" role="group" aria-label={ED.schema}>
       {#each presets as p (p)}
-        <button class="chip" aria-pressed={schemaText === p} onclick={() => applySchema(p)}>{p === LADDER ? '1 bis 10' : p}</button>
+        <button class="chip" aria-pressed={schemaText === p} onclick={() => applySchema(p)}>{p === LADDER ? ED.ladder : p}</button>
       {/each}
     </div>
   {/if}
@@ -211,7 +211,7 @@ function setTransition(kind: Transition['kind']) {
     color: var(--ink);
     background: var(--bg);
     border: 1.5px solid var(--line2);
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     min-height: 48px;
     padding: 8px 14px;
   }
@@ -242,7 +242,6 @@ function setTransition(kind: Transition['kind']) {
   }
   .actions .danger {
     flex: 1;
-    color: var(--err);
   }
   .pill:disabled {
     opacity: 0.35;

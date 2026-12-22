@@ -41,6 +41,28 @@ const withoutComments = (s: string) =>
     .replace(/^\s*\/\/.*$/gm, '')
     .replace(/\s\/\/ .*$/gm, '');
 
+// P-23 (E-178): Alle Texte stehen in de.ts. In Svelte darf im Markup kein deutsches Wort stehen, nur Zeichen.
+function literals(svelte: string): string[] {
+  const markup = withoutComments(svelte)
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<style[\s\S]*?<\/style>/g, '');
+  // Ausdrücke in {…} entfernen, von innen nach außen; übrig bleibt nur, was fest im Markup steht.
+  let flat = markup;
+  for (let last = ''; last !== flat; ) {
+    last = flat;
+    flat = flat.replace(/\{[^{}]*\}/g, '');
+  }
+  const attrs = [...flat.matchAll(/(?:aria-label|label|title|placeholder|alt)="([^"]*)"/g)].map((m) => m[1] ?? '');
+  const texts = [...flat.matchAll(/>([^<>]*)</g)].map((m) => m[1] ?? '');
+  return [...attrs, ...texts].map((t) => t.trim()).filter((t) => /\p{L}{2,}/u.test(t));
+}
+
+describe('P-23: Texte nur in de.ts', () => {
+  it.each(files('src/app'))('%s hat keinen festen Text im Markup', (p) => {
+    expect(literals(readFileSync(p, 'utf8'))).toEqual([]);
+  });
+});
+
 describe('P-21: Begriffe der Oberfläche', () => {
   const sources = ['src/i18n/de.ts', ...files('src/app')];
   it.each(sources)('%s nutzt keine ersetzten Wörter', (p) => {

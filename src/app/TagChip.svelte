@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string">
 import { toggled } from '../core/library/tags';
 import { LIB } from '../i18n/de';
+import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
 
 // Filter-Chip einer Tag-Kategorie (E-169), wie der Ort-Chip: öffnet ein Blatt, gewählt zeigt er die Tags statt der Kategorie.
@@ -23,9 +24,7 @@ const text = $derived(
 
 <button class="chip tagchip" aria-pressed={selected.length > 0} aria-haspopup="dialog" aria-label={text ? `${title}: ${text}` : title} onclick={() => (open = true)}>
   <span class="name">{text || title}</span>
-  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-    ><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
-  >
+  <Icon name="down" size={16} />
 </button>
 
 {#if open}

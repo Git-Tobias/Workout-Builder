@@ -133,3 +133,51 @@ test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläg
   await expect(sheet.getByRole('radio', { name: 'Passt in die Woche' })).toBeChecked();
   await expect(sheet.locator('.sug').first()).toBeVisible();
 });
+
+test('Muster der Woche: erreichtes Ziel mit Geplantem bleibt in seiner Spalte (B-095)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00+01:00'));
+  await page.goto('./#/kalender');
+  await expect(page.getByRole('heading', { name: 'Woche 52', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['history', 'plans', 'goals'], 'readwrite');
+          const entry = { id: 'e', exerciseId: 'push-up', name: 'Push-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } };
+          const module = {
+            id: 'm',
+            role: 'Hauptteil',
+            title: '',
+            format: { kind: 'amrap', durationSec: 60 },
+            entries: [entry],
+            transition: { kind: 'direct' },
+          };
+          const workout = { id: 'w', name: 'Push Test', modules: [module] };
+          const result = { moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [], rounds: 1, capped: false, skipped: false };
+          tx.objectStore('history').put({
+            id: 'h',
+            workoutId: 'w',
+            date: '2026-12-21',
+            endedAt: 1,
+            grossMs: 60_000,
+            results: [result],
+            workout,
+            v: 1,
+          });
+          for (const day of ['23', '24'])
+            tx.objectStore('plans').put({ id: `p${day}`, date: `2026-12-${day}`, workout, createdAt: 1, v: 1 });
+          tx.objectStore('goals').put({ week: '2026-12-21', patterns: { push: { units: 1 } }, v: 1 });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  const cells = page.getByRole('row', { name: /^Push/ }).getByRole('cell');
+  const count = cells.filter({ hasText: '1/1' });
+  await expect(count).toContainText('✓ +2');
+  await expect(cells.last()).toHaveText('gestern');
+  expect(await count.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});

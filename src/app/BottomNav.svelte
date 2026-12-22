@@ -1,6 +1,7 @@
 <script lang="ts">
 import { NAV } from '../i18n/de';
 import { router, type Tab, tabHome } from './router.svelte';
+import Icon from './ui/Icon.svelte';
 
 // Navigation E-098: Heute · Bibliothek · Start (erhöht, Mitte) · Kalender · Profil.
 const tab = $derived(router.route.tab);
@@ -10,7 +11,7 @@ function go(t: Tab) {
 }
 </script>
 
-<nav class="nav" aria-label="Hauptnavigation">
+<nav class="nav" aria-label={NAV.label}>
   <button class="item" class:on={tab === 'heute'} aria-current={tab === 'heute' ? 'page' : undefined} onclick={() => go('heute')}>
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
     <span>{NAV.today}</span>
@@ -22,7 +23,7 @@ function go(t: Tab) {
     <span>{NAV.library}</span>
   </button>
   <button class="item start" class:on={tab === 'start'} aria-current={tab === 'start' ? 'page' : undefined} onclick={() => go('start')}>
-    <span class="disc"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
+    <span class="disc"><Icon name="play" size={26} /></span>
     <span>{NAV.start}</span>
   </button>
   <button class="item" class:on={tab === 'kalender'} aria-current={tab === 'kalender' ? 'page' : undefined} onclick={() => go('kalender')}>

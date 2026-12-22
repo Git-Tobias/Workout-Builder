@@ -36,6 +36,7 @@ import {
 } from '../../i18n/de';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
+import StepButton from '../ui/StepButton.svelte';
 import Stepper from '../ui/Stepper.svelte';
 
 // Ein Eintrag im Modul (Entwurf S-Eintrag, P-Warnung): Dosis, Messart, Arbeitsgewicht, Seiten.
@@ -284,9 +285,9 @@ const mismatch = $derived.by(() => {
       <div class="line" role="group" aria-label={ED.kg}>
         <span class="label">{ED.kg}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
         <span class="ctl">
-          <button class="pm" aria-label="{ED.kg} weniger" onclick={() => stepKg(-1)}>−</button>
+          <StepButton label={ED.kg} dir="less" onclick={() => stepKg(-1)} />
           <output>{e.load.kg === undefined ? '–' : kg(e.load.kg)}</output>
-          <button class="pm" aria-label="{ED.kg} mehr" onclick={() => stepKg(1)}>+</button>
+          <StepButton label={ED.kg} dir="more" onclick={() => stepKg(1)} />
         </span>
       </div>
       {#if reason}<p class="hint">{reason}</p>{/if}
@@ -325,9 +326,9 @@ const mismatch = $derived.by(() => {
       <div class="line" role="group" aria-label={ED.extraKg(extra)}>
         <span class="label">{ED.extraKg(extra)}</span>
         <span class="ctl">
-          <button class="pm" aria-label="{ED.extraKg(extra)} weniger" onclick={() => stepKg(-1)}>−</button>
+          <StepButton label={ED.extraKg(extra)} dir="less" onclick={() => stepKg(-1)} />
           <output>{kgLabel(e.load) ?? '–'}</output>
-          <button class="pm" aria-label="{ED.extraKg(extra)} mehr" onclick={() => stepKg(1)}>+</button>
+          <StepButton label={ED.extraKg(extra)} dir="more" onclick={() => stepKg(1)} />
         </span>
       </div>
       {#if reason}<p class="hint">{reason}</p>{/if}
@@ -395,7 +396,7 @@ const mismatch = $derived.by(() => {
   .preview {
     margin: 0;
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--acc-soft);
     color: var(--acc-ink);
     font-size: 18px;
@@ -413,22 +414,6 @@ const mismatch = $derived.by(() => {
     font-size: 18px;
     font-weight: 750;
   }
-  .pm {
-    position: relative;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--chip);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pm::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
   .hint {
     margin: 0;
     font-size: 13px;
@@ -439,7 +424,7 @@ const mismatch = $derived.by(() => {
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
   }
@@ -462,9 +447,6 @@ const mismatch = $derived.by(() => {
   .actions .pill {
     min-width: 56px;
     padding: 0 16px;
-  }
-  .actions .danger {
-    color: var(--err);
   }
   .pill:disabled {
     opacity: 0.35;

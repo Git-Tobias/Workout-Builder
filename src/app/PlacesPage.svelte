@@ -3,6 +3,7 @@ import { EX, PLACES, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import Icon from './ui/Icon.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
@@ -40,7 +41,7 @@ async function create(name: string) {
   {/if}
   <div class="actions">
     <button class="pill solid" onclick={() => (creating = true)}>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+      <Icon name="plus" />
       {PLACES.create}
     </button>
   </div>
@@ -67,10 +68,6 @@ async function create(name: string) {
   }
   .page-sub {
     margin-top: -6px;
-  }
-  .list {
-    padding-top: 4px;
-    padding-bottom: 4px;
   }
   .note {
     margin: 0;

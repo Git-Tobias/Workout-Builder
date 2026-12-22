@@ -15,7 +15,7 @@ let { totals }: Props = $props();
     {#each totals as t (t.family)}
       <li>
         <span class="fam">{FAMILY_LABEL[t.family]}</span>
-        <b>{num(t.total)} Wdh</b>
+        <b>{ED.repsTotal(t.total)}</b>
         <small>{RANGES.flatMap((r) => (t.byRange[r] ? [`${RANGE_LABEL[r]} ${num(t.byRange[r] ?? 0)}`] : [])).join(' · ')}</small>
       </li>
     {/each}

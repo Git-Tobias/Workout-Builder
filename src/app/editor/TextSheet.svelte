@@ -95,7 +95,7 @@ async function copy() {
     resize: vertical;
     min-height: 220px;
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     border: 1.5px solid var(--line2);
     background: var(--bg);
     color: var(--ink);
@@ -112,7 +112,7 @@ async function copy() {
     flex-direction: column;
     gap: 6px;
     padding: 10px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
     font-size: 14px;

@@ -14,6 +14,7 @@ import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
+import Icon from './ui/Icon.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import WorkoutList from './WorkoutList.svelte';
@@ -111,7 +112,7 @@ async function remove(id: string) {
           {/each}
         </div>
         <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+          <Icon name="plus" size={18} />
         </button>
       </li>
     {/each}
@@ -247,7 +248,7 @@ async function remove(id: string) {
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    border-radius: 20px;
+    border-radius: var(--r-card);
     background: var(--bg);
     text-align: left;
     color: var(--ink);

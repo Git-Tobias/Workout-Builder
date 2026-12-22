@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
+import Icon from './Icon.svelte';
 
 // Zeile, die zu einer Unterseite führt: Titel, Zusatz darunter, Wert rechts, Pfeil (Entwurf O-Orte, O-Ort, Profil).
 interface Props {
@@ -23,9 +24,7 @@ let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
     {#if sub}<small class:warn>{sub}</small>{/if}
   </span>
   {#if value}<span class="value">{value}</span>{/if}
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-    ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-  >
+  <Icon name="right" />
 </button>
 
 <style>
@@ -92,7 +91,7 @@ let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
     color: var(--ink2);
     white-space: nowrap;
   }
-  svg {
+  .row > :global(svg:last-child) {
     flex-shrink: 0;
     color: var(--ink2);
   }

@@ -24,7 +24,7 @@ test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page
   await expect(list).not.toContainText('Pull-up');
 
   // Zurück-Taste führt zur vorigen Seite (eine Adresse je Seite).
-  await page.getByRole('button', { name: /Workouts · / }).click();
+  await page.getByRole('radio', { name: /Workouts · / }).click();
   await expect(page.getByText('KB Hinge & Push', { exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/bibliothek\/uebungen$/);
@@ -36,7 +36,7 @@ test('behält eigene Daten nach dem Neuladen (Datenbank)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebungen');
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('KB Swing');
   await page.reload();
-  await expect(page.getByRole('button', { name: /Übungen · \d+/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Übungen · \d+/ })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('KB Swing');
 });
 

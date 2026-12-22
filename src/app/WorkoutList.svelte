@@ -21,6 +21,7 @@ import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import TagChip from './TagChip.svelte';
 import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
 
 // Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
@@ -121,9 +122,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
               >
             {/if}
           </span>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-          >
+          <Icon name="right" />
         </button>
       </li>
     {/each}
@@ -180,7 +179,6 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   .list {
     list-style: none;
     margin: 0;
-    padding: 4px 16px;
   }
   li {
     border-bottom: 1px solid var(--line);
@@ -202,7 +200,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     text-align: left;
     color: var(--ink);
   }
-  .rowbtn svg {
+  .rowbtn > :global(svg) {
     flex-shrink: 0;
     color: var(--ink2);
   }

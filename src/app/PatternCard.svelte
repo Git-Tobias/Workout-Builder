@@ -3,6 +3,7 @@ import { freeSecondary } from '../core/library/edit';
 import { DEFAULT_SECONDARY_FACTOR, type Exercise, PATTERNS, type Pattern } from '../core/library/exercise';
 import { EX, num, PATTERN_EXAMPLES, PATTERN_LABEL } from '../i18n/de';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import Icon from './ui/Icon.svelte';
 import PickField from './ui/PickField.svelte';
 
 // Karte „Muster“ beim Bearbeiten (E-173): oben das Hauptmuster als Auswahlfeld, darunter je Nebenmuster eine Zeile mit
@@ -64,12 +65,12 @@ const remove = (p: Pattern) => onchange({ ...e, secondary: e.secondary.filter((s
         </span>
         <span class="value">{num(s.factor)}</span>
         <button class="icon" aria-label="{EX.remove}: {PATTERN_LABEL[s.pattern]}" onclick={() => remove(s.pattern)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          <Icon name="close" />
         </button>
       </div>
     {/each}
     {#if free.length}
-      <button class="add" aria-haspopup="dialog" aria-label={EX.addSecondary} onclick={() => (picking = 'secondary')}>+ {EX.addShort}</button>
+      <button class="add" aria-haspopup="dialog" aria-label={EX.addSecondary} onclick={() => (picking = 'secondary')}><Icon name="plus" /> {EX.addShort}</button>
     {/if}
   </div>
 </section>
@@ -126,7 +127,7 @@ const remove = (p: Pattern) => onchange({ ...e, secondary: e.secondary.filter((s
     display: flex;
     align-items: center;
     gap: 4px;
-    border-radius: 12px;
+    border-radius: var(--r-inner);
   }
   .bar:focus-within {
     outline: 2px solid var(--acc-ink);
@@ -177,6 +178,10 @@ const remove = (p: Pattern) => onchange({ ...e, secondary: e.secondary.filter((s
     color: var(--ink2);
   }
   .add {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     min-height: 48px;
     padding: 0;
     font-size: 16px;

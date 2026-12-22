@@ -30,7 +30,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 |---|---|---|
 | **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise), einer ist aktiv | Ort wird beim Erstellen gewählt (Tageskontext, [05](05-wod-generierung.md)) |
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
-| **Gewichtsarten** [E-101] | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Stapel** als eigene Art für einseitig beladene Geräte |
+| **Gewichtsarten** [E-101] (heißen in der App seit E-166 „Gewichte: Keine · Einzeln · Scheiben je Seite · Scheiben an einer Stelle · Bänder“) | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Stapel** als eigene Art für einseitig beladene Geräte |
 | **Rundung** | ja: „Abrunden“ (Standard für MC, lieber leichter) oder „Aufrunden“ (lieber schwerer) [E-155] | – |
 | **Übung ↔ Gerät je Ort** | nein [E-168] | Die Automatik wählt je Ort (gleiches Equipment zuerst, genug Stück, dann „Nutzbar als“); keine Wahl je Übung und Ort |
 | **Unterstützung / Körpergewicht** | nicht am Gerät [E-156] | **Zusatz im Eintrag**: Gewicht am Körper (Dip Belt, Weste, Rucksack) oder Hilfe durch Bänder, siehe Spezifikation Bibliothek „Zusatz“ |
@@ -88,7 +88,7 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 
 _Seit E-053 gilt das für den Editor (Ausstattungs-Check, Bibliotheksfilter) und „Was passt heute?“; ein späterer Generator nutzt dieselben Regeln._
 
-1. **Filter:** Nur Übungen, deren Gerät am aktiven Ort vorhanden ist (Schritt 4 in [05](05-wod-generierung.md)).
+1. **Filter:** Mit dem Ort-Chip nur Übungen, deren Equipment am gewählten Ort vorhanden ist; einen aktiven Ort gibt es nicht [E-154].
 2. **Last runden:** Arbeitsgewicht bzw. eingetragene Last → vorhandenes Gewicht nach Rundungsregel. Die Ziel-RPE wird danach **neu berechnet und angezeigt**, damit sichtbar ist, was die Rundung bewirkt (z. B. „24 kg · @8 statt @7“) [Annahme].
 3. **Gleichzeitiger Bedarf:** In einem MC liegen mehrere Geräte zugleich bereit. Die App prüft, ob die **Anzahl** reicht (z. B. Double KB braucht 2 × 24 kg; KB Swing 24 kg und Goblet Squat 16 kg brauchen zwei verschiedene KBs) [Annahme].
 4. **Wenig Umbau:** Bevorzugt Kombinationen, die mit demselben Gerät oder Gewicht auskommen (keine Scheibenwechsel mitten im Sprint) [Annahme, passt zu „praktikable Übergänge“ in 05].

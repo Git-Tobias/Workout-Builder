@@ -2,7 +2,9 @@
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { BAND_COLOR_LABEL, bandName, EX, GEAR, kg, num, W } from '../i18n/de';
+import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
+import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 
@@ -88,17 +90,17 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
         <span class="name"><b>{bandName(b)}</b><small>{GEAR.bandCounts(kg(b.kg))}</small></span>
       </button>
       <span class="ctl">
-        <button class="pm" aria-label={GEAR.less(bandName(b))} disabled={b.count <= 1} onclick={() => setCount(i, b.count - 1)}>−</button>
+        <StepButton label={bandName(b)} dir="less" disabled={b.count <= 1} onclick={() => setCount(i, b.count - 1)} />
         <output>{b.count}</output>
-        <button class="pm" aria-label={GEAR.more(bandName(b))} disabled={b.count >= 99} onclick={() => setCount(i, b.count + 1)}>+</button>
-        <button class="pm x" aria-label={GEAR.removeItem(bandName(b))} onclick={() => remove(i)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        <StepButton label={bandName(b)} dir="more" disabled={b.count >= 99} onclick={() => setCount(i, b.count + 1)} />
+        <button class="x" aria-label={GEAR.removeItem(bandName(b))} onclick={() => remove(i)}>
+          <Icon name="close" size={16} />
         </button>
       </span>
     </div>
   {/each}
   <button class="add" onclick={() => open()}>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    <Icon name="plus" />
     {GEAR.addBand}
   </button>
   <Switch label={GEAR.combine} hint={combine ? GEAR.combineOn : GEAR.combineOff} checked={combine} onchange={(on) => attempt(() => oncombine(on))} />
@@ -204,29 +206,21 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     font-size: 18px;
     font-weight: 750;
   }
-  .pm {
+  .x {
     position: relative;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
-    background: var(--chip);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pm::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-  .pm:disabled {
-    opacity: 0.35;
-  }
-  .x {
     display: grid;
     place-items: center;
     margin-left: 8px;
+    border-radius: 50%;
+    background: var(--chip);
     color: var(--ink2);
+  }
+  .x::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
   }
   .add {
     align-self: flex-start;
@@ -250,7 +244,7 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     align-items: center;
     justify-content: center;
     gap: 4px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     padding: 0;
   }
   .color .swatch {
@@ -284,7 +278,7 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     color: var(--ink);
     background: var(--bg);
     border: 1.5px solid var(--line2);
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     min-height: 56px;
     padding: 8px 14px;
   }

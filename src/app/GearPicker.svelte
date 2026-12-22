@@ -13,6 +13,7 @@ export interface PickItem {
 
 <script lang="ts">
 import GearIcon from './ui/GearIcon.svelte';
+import Icon from './ui/Icon.svelte';
 
 interface Props {
   items: readonly PickItem[];
@@ -31,7 +32,7 @@ let { items, selected, single = false, ontoggle }: Props = $props();
       <span class="sym"><GearIcon icon={d.icon} /></span>
       <span class="txt"><span class="name">{d.name}</span>{#if d.sub}<span class="sub">{d.sub}</span>{/if}</span>
       <span class="box" class:on class:single aria-hidden="true">
-        {#if on && !single}<svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
+        {#if on && !single}<Icon name="check" size={16} />{/if}
       </span>
     </button>
   {/each}

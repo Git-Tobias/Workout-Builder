@@ -20,13 +20,14 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, DA, EX, kg, kgLabel, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
+import { BWT, CAL, DA, EX, kg, kgLabel, MEASURE_LABEL, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Stars from './ui/Stars.svelte';
+import StepButton from './ui/StepButton.svelte';
 
 // „Danach“ (Variante A, eine Seite, E-085, E-145): Ergebnis aus dem Timer prüfen, Sterne (Pflicht),
 // Gesamt-RPE, je Übung mit Last eine RPE-Reihe mit Steigern/Senken, 1RM-Hinweis, mehr aufklappbar.
@@ -171,7 +172,7 @@ function noOffer(it: RateItem, up: boolean): string {
 
 <main class="results with-actionbar">
   <h1>{T.done}</h1>
-  <p class="sub">{workout.name} · Brutto {time(view.workoutMs)}</p>
+  <p class="sub">{workout.name} · {CAL.gross(time(view.workoutMs))}</p>
 
   {#each view.results as r (r.moduleIndex)}
     {@const m = workout.modules[r.moduleIndex]}
@@ -185,17 +186,17 @@ function noOffer(it: RateItem, up: boolean): string {
           <div class="two">
             <div class="count" role="group" aria-label={T.rounds}>
               <span class="ctl">
-                <button class="pm" aria-label="{T.rounds} weniger" disabled={n <= 0} onclick={() => (rounds[r.moduleIndex] = n - 1)}>−</button>
+                <StepButton label={T.rounds} dir="less" disabled={n <= 0} onclick={() => (rounds[r.moduleIndex] = n - 1)} />
                 <output class="big">{num(n)}</output>
-                <button class="pm" aria-label="{T.rounds} mehr" onclick={() => (rounds[r.moduleIndex] = n + 1)}>+</button>
+                <StepButton label={T.rounds} dir="more" onclick={() => (rounds[r.moduleIndex] = n + 1)} />
               </span>
               <small>{T.rounds}{#if r.skipped}{` · ${T.endedEarly}`}{/if}</small>
             </div>
             <div class="count" role="group" aria-label={DA.extraReps}>
               <span class="ctl">
-                <button class="pm" aria-label="Wdh weniger" disabled={x <= 0} onclick={() => (extraReps[r.moduleIndex] = x - 1)}>−</button>
+                <StepButton label={MEASURE_LABEL.reps} dir="less" disabled={x <= 0} onclick={() => (extraReps[r.moduleIndex] = x - 1)} />
                 <output class="big">{num(x)}</output>
-                <button class="pm" aria-label="Wdh mehr" disabled={x >= 9999} onclick={() => (extraReps[r.moduleIndex] = x + 1)}>+</button>
+                <StepButton label={MEASURE_LABEL.reps} dir="more" disabled={x >= 9999} onclick={() => (extraReps[r.moduleIndex] = x + 1)} />
               </span>
               <small>{DA.extraReps}</small>
             </div>
@@ -240,7 +241,7 @@ function noOffer(it: RateItem, up: boolean): string {
             <span class="verdict" class:open={v === undefined}>{v ? DA.verdict[v] : DA.verdict.open}</span>
           </div>
           <p class="hint">{DA.target(RANGE_LABEL[it.range], it.targetRpe)}</p>
-          <RpeCells label="RPE {it.name}" value={ist} target={it.targetRpe} onchange={(x) => (rpe[it.key] = x)} />
+          <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (rpe[it.key] = x)} />
           {#if v && v !== 'ok' && !o}
             <p class="hint">{noOffer(it, v === 'light')}</p>
           {:else if o}
@@ -394,21 +395,6 @@ function noOffer(it: RateItem, up: boolean): string {
     align-items: center;
     gap: 6px;
   }
-  .pm {
-    position: relative;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--chip);
-    font-size: 18px;
-    font-weight: 800;
-  }
-  .pm::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
   .big {
     font-size: 40px;
     font-weight: 800;
@@ -436,7 +422,7 @@ function noOffer(it: RateItem, up: boolean): string {
     flex: 1;
     text-align: center;
     padding: 8px 0;
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     background: var(--chip);
     font-size: 16px;
     font-weight: 800;
@@ -480,7 +466,7 @@ function noOffer(it: RateItem, up: boolean): string {
   }
   .offer {
     background: var(--acc-soft);
-    border-radius: 18px;
+    border-radius: var(--r-inner);
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
@@ -554,7 +540,7 @@ function noOffer(it: RateItem, up: boolean): string {
   textarea {
     min-height: 72px;
     border: 0;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--chip);
     padding: 12px 14px;
     font: inherit;

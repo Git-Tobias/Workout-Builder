@@ -9,6 +9,7 @@ import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
 
@@ -74,9 +75,7 @@ function open(it: DayItem) {
       />
     </div>
     <button class="pill outline plan" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-        ><rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 10h16M9 3.5v4M15 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg
-      >
+      <Icon name="calendar" size={18} />
       {CAL.plan}
     </button>
   </div>
@@ -104,11 +103,11 @@ function open(it: DayItem) {
         </span>
         {#if it.kind === 'done'}
           <span class="state done" title={CAL.done}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <Icon name="check" />
           </span>
         {:else}
           <span class="state play" title={CAL.planned}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            <Icon name="play" />
           </span>
         {/if}
       </button>
@@ -129,7 +128,7 @@ function open(it: DayItem) {
         <tr>
           <th scope="col"><span class="sr">{CAL.patternCol}</span></th>
           {#each days as d, i (d)}<th scope="col" class:sel={d === day}>{CAL.weekday(i)}</th>{/each}
-          <th scope="col" class="num-col">{CAL.weekCol}</th>
+          <th scope="col" class="num-col wide-col">{CAL.weekCol}</th>
           <th scope="col" class="num-col">{CAL.lastCol}</th>
         </tr>
       </thead>
@@ -193,7 +192,7 @@ function open(it: DayItem) {
   .link::after {
     content: "";
     position: absolute;
-    inset: -14px -6px;
+    inset: -15px -6px;
   }
   .tools {
     display: flex;
@@ -213,7 +212,6 @@ function open(it: DayItem) {
   .strip {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
   }
   .day {
     display: flex;
@@ -354,13 +352,17 @@ function open(it: DayItem) {
     background: var(--chip);
   }
   .num-col {
-    width: 46px;
+    width: 50px;
     text-align: right;
   }
   .count {
     font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
+  }
+  /* Platz für „2/1 ✓ +3“, sonst ragt der Wert in „zuletzt“ (B-095). */
+  .wide-col {
+    width: 66px;
   }
   .ok {
     color: var(--ok-ink);

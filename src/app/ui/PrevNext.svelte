@@ -1,4 +1,6 @@
 <script lang="ts">
+import Icon from './Icon.svelte';
+
 // Zurück/Weiter für Zeiträume (Kalender-Woche, Monat). Symbolknöpfe 40 px sichtbar, Tippfläche 48 px (E-097).
 interface Props {
   prevLabel: string;
@@ -11,10 +13,10 @@ let { prevLabel, nextLabel, onprev, onnext }: Props = $props();
 
 <div class="arrows">
   <button aria-label={prevLabel} onclick={onprev}>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <Icon name="left" />
   </button>
   <button aria-label={nextLabel} onclick={onnext}>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <Icon name="right" />
   </button>
 </div>
 

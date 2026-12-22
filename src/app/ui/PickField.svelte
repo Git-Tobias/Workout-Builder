@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
+import Icon from './Icon.svelte';
 
 // Auswahlfeld, das ein Blatt von unten öffnet (E-173): Bezeichnung darüber, im Feld Symbol, Wert und Pfeil nach unten.
 interface Props {
@@ -18,9 +19,7 @@ let { label, value, hideLabel = false, lead, onclick }: Props = $props();
   <button class="field" aria-haspopup="dialog" aria-label="{label}: {value}" {onclick}>
     {#if lead}<span class="lead">{@render lead()}</span>{/if}
     <span class="value">{value}</span>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-      ><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-    >
+    <Icon name="down" />
   </button>
 </div>
 
@@ -47,7 +46,7 @@ let { label, value, hideLabel = false, lead, onclick }: Props = $props();
     text-align: left;
     background: var(--bg);
     border: 1.5px solid var(--line2);
-    border-radius: 14px;
+    border-radius: var(--r-inner);
   }
   .lead {
     flex: none;
@@ -67,7 +66,7 @@ let { label, value, hideLabel = false, lead, onclick }: Props = $props();
     font-weight: 750;
     overflow-wrap: anywhere;
   }
-  svg {
+  .field > :global(svg:last-child) {
     flex: none;
     color: var(--ink2);
   }

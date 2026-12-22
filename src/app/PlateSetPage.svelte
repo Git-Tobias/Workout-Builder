@@ -58,7 +58,7 @@ const readName = (t: string) => {
     <WeightList title={GEAR.weight} items={set.items} defaultCount={2} hint={GEAR.setHint} onchange={setItems} />
     {#if error && !sheet}<p class="error" role="alert">{error}</p>{/if}
     <button class="pill outline" onclick={() => (sheet = 'rename')}>{PLACES.rename}</button>
-    <button class="remove" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.setRemove}</button>
+    <button class="pill outline danger" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.setRemove}</button>
   {/if}
 </main>
 
@@ -104,13 +104,5 @@ const readName = (t: string) => {
   }
   .note p {
     margin: 0;
-  }
-  .remove {
-    align-self: center;
-    min-height: 48px;
-    padding: 0 12px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--err);
   }
 </style>

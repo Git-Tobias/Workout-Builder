@@ -3,6 +3,8 @@ import { mergeWeights } from '../core/equipment/loads';
 import type { WeightCount } from '../core/equipment/location';
 import { EX, GEAR, kg } from '../i18n/de';
 import AddWeightsSheet from './AddWeightsSheet.svelte';
+import Icon from './ui/Icon.svelte';
+import StepButton from './ui/StepButton.svelte';
 
 // Gewichte mit Anzahl (Entwurf O-Geraet): je Zeile −/+ (ab 1) und X zum Entfernen (E-155).
 interface Props {
@@ -40,17 +42,17 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     <div class="row" role="group" aria-label={kg(w.kg)}>
       <b>{kg(w.kg)}</b>
       <span class="ctl">
-        <button class="pm" aria-label={GEAR.less(kg(w.kg))} disabled={w.count <= 1} onclick={() => setCount(i, w.count - 1)}>−</button>
+        <StepButton label={kg(w.kg)} dir="less" disabled={w.count <= 1} onclick={() => setCount(i, w.count - 1)} />
         <output>{w.count}</output>
-        <button class="pm" aria-label={GEAR.more(kg(w.kg))} disabled={w.count >= 99} onclick={() => setCount(i, w.count + 1)}>+</button>
-        <button class="pm x" aria-label={GEAR.removeItem(kg(w.kg))} onclick={() => remove(i)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        <StepButton label={kg(w.kg)} dir="more" disabled={w.count >= 99} onclick={() => setCount(i, w.count + 1)} />
+        <button class="x" aria-label={GEAR.removeItem(kg(w.kg))} onclick={() => remove(i)}>
+          <Icon name="close" size={16} />
         </button>
       </span>
     </div>
   {/each}
   <button class="add" onclick={() => (adding = true)}>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    <Icon name="plus" />
     {GEAR.addWeight}
   </button>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -100,29 +102,21 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     font-size: 18px;
     font-weight: 750;
   }
-  .pm {
+  .x {
     position: relative;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
-    background: var(--chip);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pm::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-  .x {
     display: grid;
     place-items: center;
     margin-left: 8px;
+    border-radius: 50%;
+    background: var(--chip);
     color: var(--ink2);
   }
-  .pm:disabled {
-    opacity: 0.35;
+  .x::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
   }
   .add {
     align-self: flex-start;

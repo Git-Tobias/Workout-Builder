@@ -2,6 +2,7 @@
 import { EX, LIB, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import Icon from './ui/Icon.svelte';
 
 // Ort-Chip in Workouts und Übungen (E-151, E-154): zeigt nur, was am gewählten Ort machbar ist. Standard „Alle Orte“;
 // die Wahl bleibt gespeichert. Ohne Orte gibt es keinen Chip.
@@ -27,9 +28,7 @@ async function choose(id: string) {
 {#if equipment.data.locations.length}
   <button class="chip" aria-pressed={!!current} aria-haspopup="dialog" onclick={() => (open = true)}>
     <span class="name">{current?.name ?? LIB.place}</span>
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-      ><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
-    >
+    <Icon name="down" size={16} />
   </button>
 {/if}
 

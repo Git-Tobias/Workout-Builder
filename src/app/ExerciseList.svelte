@@ -9,6 +9,7 @@ import { equipment } from './equipment.svelte';
 import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import TagChip from './TagChip.svelte';
+import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
 
 interface Props {
@@ -84,11 +85,9 @@ function families(e: Exercise): string {
             <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
           {#if onpick}
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            <Icon name="plus" />
           {:else}
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-              ><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-            >
+            <Icon name="right" />
           {/if}
         </button>
       </li>
@@ -121,7 +120,6 @@ function families(e: Exercise): string {
   .list {
     list-style: none;
     margin: 0;
-    padding: 4px 16px;
   }
   li {
     border-bottom: 1px solid var(--line);
@@ -137,7 +135,7 @@ function families(e: Exercise): string {
     text-align: left;
     color: var(--ink);
   }
-  .rowbtn svg {
+  .rowbtn > :global(svg) {
     flex-shrink: 0;
     color: var(--ink2);
   }

@@ -3,6 +3,7 @@ import { sameName } from '../../core/library/match';
 import type { Workout } from '../../core/timer/model';
 import type { Need } from '../../core/workout/balance';
 import { BR, needLabel } from '../../i18n/de';
+import Icon from '../ui/Icon.svelte';
 
 // Was bereitliegen muss (Briefing „Bereitlegen“, E-103). Mit `done` zum Abhaken, sonst nur als Liste.
 interface Props {
@@ -27,7 +28,7 @@ function sub(n: Need): string {
       {#if ontoggle}
         <button class="row" role="checkbox" aria-checked={done?.has(i) ?? false} onclick={() => ontoggle?.(i)}>
           <span class="tick" class:on={done?.has(i)} aria-hidden="true">
-            {#if done?.has(i)}<svg width="14" height="14" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
+            {#if done?.has(i)}<Icon name="check" size={14} />{/if}
           </span>
           <span class="txt"><b class:off={done?.has(i)}>{needLabel(n)}</b>{#if sub(n)}<small>{sub(n)}</small>{/if}</span>
         </button>

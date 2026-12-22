@@ -11,6 +11,7 @@
   --chip: #edede8;
   --acc: #3d3ff5;
   --on-acc: #ffffff;
+  --on-acc2: #dadbff;
   --acc-ink: #3d3ff5;
   --acc-soft: #e5e5fe;
   /* Timer hell: Akzent-Fläche (E-093). */
@@ -36,6 +37,9 @@
   /* Hinweis-Ton Bernstein nur für Unstimmigkeiten (E-103). */
   --warn-bg: #fff1cc;
   --warn-fg: #6b4800;
+  /* Radien (E-178): Karte, Fläche oder Feld darin. Tasten und Chips sind rund (999px). */
+  --r-card: 24px;
+  --r-inner: 16px;
   --font: "Archivo Variable", system-ui, sans-serif;
   color-scheme: light dark;
 }
@@ -141,10 +145,23 @@ button:focus-visible {
 .outline.danger {
   color: var(--err);
 }
+/* Text-Taste im Seitenkopf (Speichern, Fertig, Bearbeiten). */
+.head-link {
+  min-height: 48px;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--acc-ink);
+}
 .card {
   background: var(--surf);
-  border-radius: 24px;
+  border-radius: var(--r-card);
   padding: 16px;
+}
+/* Karte aus Zeilen mit eigenem Abstand: oben und unten nur der Rest zur Rundung. */
+.card.list {
+  gap: 0;
+  padding: 4px 16px;
 }
 
 /* Seiten mit Navigation unten: breite Schrift nur im Seitentitel der Tabs (E-094). */
