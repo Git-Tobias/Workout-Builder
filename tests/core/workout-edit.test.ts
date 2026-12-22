@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { gearFor, type Location, newGear } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
 import type { Entry, Module, Workout } from '../../src/core/timer/model';
+import { keepRange } from '../../src/core/workout/body';
 import {
   atPlace,
   canShareCap,
   type EquipLabel,
   entryFrom,
+  entryLoad,
   gapsOf,
   insertEntry,
   linkExercises,
@@ -57,8 +59,12 @@ describe('Editor: Einträge vorbelegen', () => {
     const e = entryFrom(ex(), 'e1', newModule('m'), home, () => 'Kettlebell');
     expect(e).toMatchObject({ exerciseId: 'kb-swing', measure: 'reps', dose: { mode: 'fixed', value: 10 }, equipment: 'Kettlebell' });
     // 10 Wdh → Moderate 22 kg → am Ort abgerundet 20 kg; das Ziel bleibt (E-162).
-    expect(e.load).toEqual({ range: 'Moderate', kg: 20, want: 22 });
-    expect(entryFrom(ex(), 'e1', newModule('m'), undefined, () => undefined).load).toEqual({ range: 'Moderate', kg: 22 });
+    expect(e.load).toEqual({ range: 'Moderate', fromRange: true, kg: 20, want: 22 });
+    expect(entryFrom(ex(), 'e1', newModule('m'), undefined, () => undefined).load).toEqual({
+      range: 'Moderate',
+      fromRange: true,
+      kg: 22,
+    });
   });
   it('mit Schema folgt der Eintrag dem Schema, Bereich nach Ø Wdh (21-15-9 → 15 → Light)', () => {
     const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), schema: [21, 15, 9] };
@@ -240,43 +246,78 @@ describe('Ort je Workout (E-154)', () => {
   });
 });
 
-describe('Arbeitsgewicht erst nach dem Workout eingetragen (E-188, B-120)', () => {
+describe('Workout folgt dem Steckbrief (E-188, E-189, P-29)', () => {
   const { weights: _, ...bare } = ex();
-  const w = (load: Entry['load'], place?: string): StoredWorkout => {
+  const w = (load: Entry['load'], over: Partial<Entry> = {}): StoredWorkout => {
     const m = newModule('m');
-    const e: Entry = { ...entryFrom(bare, 'e', m, undefined, () => undefined), ...(load ? { load } : {}) };
-    return { ...newWorkout('w', 'Test', 1), modules: [{ ...m, entries: [e] }], ...(place ? { place } : {}) };
+    const { load: _, ...e } = entryFrom(bare, 'e', m, undefined, () => undefined);
+    return { ...newWorkout('w', 'Test', 1), modules: [{ ...m, entries: [{ ...e, ...(load ? { load } : {}), ...over }] }] };
   };
-  const loadIn = (x: StoredWorkout) => x.modules[0]?.entries[0]?.load;
+  const label: EquipLabel = (e) => e.equipment;
+  const shown = (x: StoredWorkout, e: Exercise, loc?: Location, bw?: number) => withLibrary(x, [e], loc, label, bw).modules[0]?.entries[0];
+  const from = { range: 'Moderate', fromRange: true } as const;
 
-  it('ein Bereich ohne Gewicht holt es aus dem Steckbrief, am Ort gerundet', () => {
-    const open = w(undefined);
-    expect(loadIn(open)).toEqual({ range: 'Moderate' });
-    expect(loadIn(withLibrary(open, [ex()], undefined))).toEqual({ range: 'Moderate', kg: 22 });
-    expect(loadIn(withLibrary(open, [ex()], home))).toEqual({ range: 'Moderate', kg: 20, want: 22 });
-    // Double: je Kettlebell, die Anzahl des Eintrags bleibt.
-    expect(loadIn(withLibrary(w({ range: 'Light', count: 2 }), [ex()], undefined))).toEqual({ range: 'Light', count: 2, kg: 16 });
+  it('B-120: ein Bereich ohne Gewicht holt es aus dem Steckbrief, am Ort gerundet', () => {
+    const open = entryFrom(bare, 'e', newModule('m'), undefined, () => undefined).load;
+    expect(open).toEqual(from);
+    expect(shown(w(open), ex())?.load).toEqual({ ...from, kg: 22 });
+    expect(shown(w(open), ex(), home)?.load).toEqual({ ...from, kg: 20, want: 22 });
+    expect(shown(w(open), bare)?.load).toEqual(from);
   });
 
-  it('Beispiele ohne verknüpfte Übung finden sie über den Namen', () => {
-    const open = w(undefined);
-    const byName = { ...open, modules: open.modules.map((m) => ({ ...m, entries: m.entries.map(({ exerciseId: _, ...e }) => e) })) };
-    expect(loadIn(withLibrary(byName, [ex()], undefined))).toEqual({ range: 'Moderate', kg: 22 });
+  it('B-121: ein geändertes Arbeitsgewicht und eine geänderte Anzahl kommen an', () => {
+    const old = w({ ...from, kg: 22 });
+    expect(shown(old, ex({ weights: { moderate: 26 } }))?.load).toEqual({ ...from, kg: 26 });
+    expect(shown(old, ex({ equipmentCount: 2 }))?.load).toEqual({ ...from, kg: 22, count: 2 });
+    // Im Steckbrief entfernt: wieder ohne Gewicht.
+    expect(shown(old, bare)?.load).toEqual(from);
   });
 
-  it('ein eingetragenes Gewicht, „Ohne“ und ein Bereich ohne Wert bleiben, wie sie sind', () => {
-    const same = (x: StoredWorkout) => expect(loadIn(withLibrary(x, [ex()], undefined))).toEqual(loadIn(x));
-    same(w({ range: 'Moderate', kg: 24 }));
-    same(w({ range: 'Volume' }));
-    const none = w(undefined);
-    same({ ...none, modules: none.modules.map((m) => ({ ...m, entries: m.entries.map(({ load: _, ...e }) => e) })) });
+  it('von Hand eingetragenes Gewicht und „Ohne“ bleiben fest', () => {
+    for (const load of [{ range: 'Moderate', kg: 24 } as const, { kg: 24, count: 2 }, undefined])
+      expect(shown(w(load), ex())?.load).toEqual(load);
+    // Gleiches Gewicht folgt weiter, ein anderes ist von Hand.
+    expect(keepRange({ ...from, kg: 22 }, { ...from, kg: 22 })).toEqual({ ...from, kg: 22 });
+    expect(keepRange({ ...from, kg: 24 }, { ...from, kg: 22 })).toEqual({ range: 'Moderate', kg: 24 });
+    expect(keepRange({ kg: 22, count: 2 }, { ...from, kg: 22 })).toEqual({ kg: 22, count: 2 });
   });
 
-  it('bei Körpergewicht bleibt „nur BW“ (B-089)', () => {
-    const pullUp = withoutGear(ex({ extras: ['dipBelt'], bwTotals: { moderate: 90 } }));
-    expect(loadIn(withLibrary(w({ range: 'Moderate', kind: 'bodyweight' }), [pullUp], undefined))).toEqual({
-      range: 'Moderate',
-      kind: 'bodyweight',
+  it('B-122: Körpergewicht: neue Gesamtlast kommt an, „Ohne“ und Einträge ohne Bereich bleiben nur BW', () => {
+    const pull = (total?: number) => withoutGear(ex({ extras: ['dipBelt'], ...(total ? { bwTotals: { moderate: total } } : {}) }));
+    const open = entryLoad(pull(), 'Moderate', undefined, 80);
+    expect(open).toEqual({ ...from, kind: 'bodyweight' });
+    expect(shown(w(open), pull(90), undefined, 80)?.load).toEqual({ ...from, kind: 'added', kg: 10, total: 90 });
+    const ten = entryLoad(pull(90), 'Moderate', undefined, 80);
+    expect(shown(w(ten), pull(100), undefined, 80)?.load).toEqual({ ...from, kind: 'added', kg: 20, total: 100 });
+    // Ohne Körpergewicht im Profil bleibt der Zusatz.
+    expect(shown(w(ten), pull(100))?.load).toEqual(ten);
+    const byHand = { range: 'Moderate', kind: 'bodyweight' } as const;
+    expect(shown(w(byHand), pull(90), undefined, 80)?.load).toEqual(byHand);
+    expect(shown(w(undefined), pull(90), undefined, 80)?.load).toBeUndefined();
+  });
+
+  it('B-123: Name, Hinweis und Equipment kommen aus dem Steckbrief, auch wenn dort etwas entfernt wurde', () => {
+    const old = w(undefined, { name: 'Swing alt', cue: 'alt', equipment: 'Kettlebell' });
+    expect(shown(old, ex({ name: 'Swing neu', cue: 'Hüfte', equipment: 'dumbbell' }))).toMatchObject({
+      name: 'Swing neu',
+      cue: 'Hüfte',
+      equipment: 'dumbbell',
     });
+    expect(shown(old, ex())).not.toHaveProperty('cue');
+    // Gelöschte Übung: der Eintrag bleibt, wie er war.
+    expect(shown(old, ex({ id: 'andere', name: 'Andere' }))).toMatchObject({ name: 'Swing alt', cue: 'alt', equipment: 'Kettlebell' });
+  });
+
+  it('B-124: eine später angelegte Übung wird vorbelegt wie eine neu eingefügte', () => {
+    const { modules, ...rest } = w(undefined);
+    const typed = { ...rest, modules: modules.map((m) => ({ ...m, entries: m.entries.map(({ exerciseId: _, ...e }) => e) })) };
+    expect(shown(typed, ex({ unilateral: true }))).toMatchObject({
+      exerciseId: 'kb-swing',
+      load: { ...from, kg: 22 },
+      sides: 'sequential',
+    });
+    // Eine Last aus dem Text bleibt.
+    const heavy = { ...typed, modules: typed.modules.map((m) => ({ ...m, entries: m.entries.map((e) => ({ ...e, load: { kg: 40 } })) })) };
+    expect(shown(heavy, ex())?.load).toEqual({ kg: 40 });
   });
 });

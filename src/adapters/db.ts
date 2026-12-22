@@ -7,7 +7,7 @@ import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
-import { bodyKg, withoutHandTotals, withTotals } from '../core/workout/body';
+import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -318,6 +318,24 @@ export class WorkoutDb extends Dexie {
           .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
             const place = p.workout.place ?? places.get(p.workout.id);
             if (place) ref.value = { ...p, workout: { ...p.workout, place } };
+          });
+      });
+    // E-189: Lasten aus einem Bereich folgen dem Steckbrief; von Hand eingetragene bleiben fest.
+    this.version(21)
+      .stores({})
+      .upgrade(async (tx) => {
+        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
+        await tx
+          .table('workouts')
+          .toCollection()
+          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
+            ref.value = withFromRange(w, lib);
+          });
+        await tx
+          .table('plans')
+          .toCollection()
+          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+            ref.value = { ...p, workout: withFromRange(p.workout, lib) };
           });
       });
   }

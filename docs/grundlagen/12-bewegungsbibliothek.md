@@ -154,7 +154,7 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 **In der Bibliothek [E-075]:** Jedes der vier Arbeitsgewichte lässt sich je Übung **direkt einstellen**, unabhängig von Startwerten und Steigerungsangeboten.
 
-**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
+**Im Editor [Annahme]:** Trägt man für eine Übung Wdh ein, wählt die App automatisch das passende Arbeitsgewicht (8 Wdh → Moderate, 15 Wdh → Light). Man kann jedes der vier Gewichte auch direkt auswählen oder je Workout überschreiben. Aus dem Bereich gewählt, folgt das Gewicht späteren Änderungen im Steckbrief; überschrieben bleibt es fest [E-189]. Bei einem Wiederholungsbereich (z. B. 8–12, E-054) zählt der untere Wert. Die Ziel-RPE (E-017) wird weiter daraus berechnet und angezeigt. Bei Max Reps wählt man den Bereich selbst.
 
 **Steigern nach dem Workout:**
 - Nach dem Workout gibt Tobi **je Übung per Regler oder Auswahl** an, ob sie **zu leicht, passend oder zu schwer** war [E-072]. „Zu leicht“ → die App bietet an, das Arbeitsgewicht dieses Bereichs zu steigern; „zu schwer“ → Senken anbieten. Tobi bestätigt oder lehnt ab, nichts passiert automatisch. Ein Wert für beides: die Ist-RPE mit 6 Tasten (≤5, 6–10), „zu leicht / zu schwer“ ab einer ganzen Stufe Abstand zur Ziel-RPE; Übungen mit Gewicht oder Zusatz, nur BW bei vorhandenem 1RM (E-177), nicht angetippt = „noch offen“ [E-085, E-145].

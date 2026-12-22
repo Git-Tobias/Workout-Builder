@@ -94,7 +94,7 @@ describe('Text-Schnelleingabe (E-067)', () => {
     const r = parseWorkoutText('15x KB Swing', { ...opts, exercises: withWeights });
     expect(r.name).toBeUndefined();
     expect(r.modules[0]?.format.kind).toBe('amrap');
-    expect(r.modules[0]?.entries[0]?.load).toEqual({ range: 'Light', kg: 16 });
+    expect(r.modules[0]?.entries[0]?.load).toEqual({ range: 'Light', fromRange: true, kg: 16 });
   });
   it('Text hin und zurück ergibt dasselbe Workout (Beispiele)', () => {
     const strip = (m: (typeof SAMPLE_WORKOUTS)[number]['modules'][number]) => ({
@@ -158,7 +158,9 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     const typed = parseWorkoutText(text, { ...opts, bodyweight: 80 }).modules[0]?.entries ?? [];
     expect(typed.map((e) => e.load?.total)).toEqual([undefined, undefined, undefined]);
     // Der erste Eintrag kam aus „Heavy“ (100 kg): Bereich und Gesamtlast überstehen den Text, auch bei neuem Körpergewicht.
-    const before = typed.map((e, i) => (i === 0 ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e));
+    const before = typed.map((e, i) =>
+      i === 0 ? { ...e, load: { range: 'Heavy', fromRange: true, kind: 'added', kg: 20, total: 100 } as const } : e,
+    );
     const again = parseWorkoutText(text, {
       ...opts,
       bodyweight: 75,
@@ -172,7 +174,7 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     /** Einträge vor dem Text; `heavy` ist der aus „Heavy“ mit 100 kg gesamt, alle anderen sind von Hand. */
     const entriesOf = (heavy: number, ...kg: number[]) =>
       (parseWorkoutText(wod(...kg), opts).modules[0]?.entries ?? []).map((e, i) =>
-        i === heavy ? { ...e, load: { range: 'Heavy', kind: 'added', kg: 20, total: 100 } as const } : e,
+        i === heavy ? { ...e, load: { range: 'Heavy', fromRange: true, kind: 'added', kg: 20, total: 100 } as const } : e,
       );
     const totals = (old: Entry[], ...kg: number[]) =>
       parseWorkoutText(wod(...kg), { ...opts, before: [{ ...newModule('m'), entries: old }] }).modules[0]?.entries.map(

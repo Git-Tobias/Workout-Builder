@@ -78,8 +78,8 @@ describe('Keine Ausnahmen (E-174)', () => {
   it('Laufen: Standard ist das Körpergewicht, Bereiche sind schwerere Westen, das Tempo folgt dem Bereich', () => {
     const own = { ...run, bwTotals: { heavy: 100 } };
     expect(entryFrom(own, 'e', newModule('m'), undefined, () => undefined, 80).load).toBeUndefined();
-    expect(entryLoad(own, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 20, total: 100 });
-    expect(entryLoad(own, 'Light', undefined, 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
+    expect(entryLoad(own, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', fromRange: true, kind: 'added', kg: 20, total: 100 });
+    expect(entryLoad(own, 'Light', undefined, 80)).toEqual({ range: 'Light', fromRange: true, kind: 'bodyweight' });
     expect(tempoAt(own, 'meters', 'heavy')).toBeLessThan(tempoAt(own, 'meters'));
   });
   it('kein automatischer Bereich, wenn der Eintrag Meter oder Zeit zählt; mit Wdh und bei Gewichten schon', () => {

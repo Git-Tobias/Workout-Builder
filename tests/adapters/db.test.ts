@@ -363,10 +363,43 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const db = new WorkoutDb(name);
     const loads = [
       { kind: 'added', kg: 10 },
-      { range: 'Heavy', kind: 'added', kg: 20, total: 100 },
+      { range: 'Heavy', kind: 'added', kg: 20, total: 100, fromRange: true },
     ];
     expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
     expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
+  });
+
+  it('Update auf v21 (E-189): was dem Steckbrief entspricht, folgt ihm; von Hand Eingetragenes bleibt fest', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(20).stores({ ...V6, gear: 'id' });
+    const swing = START_EXERCISES.find((e) => e.id === 'kb-swing');
+    await old.table('exercises').put({ ...swing, weights: { moderate: 24, light: 16 } });
+    const loads = [
+      { range: 'Light', kg: 16 },
+      { range: 'Light', kg: 15, want: 16 },
+      { range: 'Heavy' },
+      { range: 'Light', kg: 20 },
+      { range: 'Light', kg: 16, count: 2 },
+      { kg: 16 },
+    ];
+    const entries = loads.map((load, i) => ({
+      id: `e${i}`,
+      exerciseId: 'kb-swing',
+      name: 'KB Swing',
+      measure: 'reps',
+      dose: { mode: 'fixed', value: 15 },
+      load,
+    }));
+    const module = { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'amrap', durationSec: 600 }, transition: { kind: 'direct' } };
+    const modules = [{ ...module, entries }];
+    await old.table('workouts').put({ id: 'w1', name: 'KB', modules, status: 'saved', updatedAt: 1, v: 1 });
+    await old.table('plans').put({ id: 'p1', date: '2026-12-24', workout: { id: 'w1', name: 'KB', modules }, createdAt: 1, v: 1 });
+    old.close();
+    const db = new WorkoutDb(name);
+    const follows = [true, true, true, undefined, undefined, undefined];
+    expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load?.fromRange)).toEqual(follows);
+    expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load?.fromRange)).toEqual(follows);
   });
 
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {

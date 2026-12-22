@@ -37,13 +37,18 @@ export type ExtraType = (typeof EXTRA_TYPES)[number];
 
 export interface Load {
   readonly range?: WorkRange;
+  /**
+   * Last kommt aus dem Bereich im Steckbrief und folgt ihm (E-189): anderes Arbeitsgewicht, andere Anzahl, anderes
+   * Körpergewicht. Fehlt bei allem, was von Hand oder als Text eingetragen ist.
+   */
+  readonly fromRange?: true;
   /** Gewicht je Gerät bzw. Hand. */
   readonly kg?: number;
   /** Gewicht in der Hand (Standard), am Körper dazu, Hilfe (Band) oder nur Körpergewicht mit Bereich („BW“, E-157). */
   readonly kind?: 'external' | 'added' | 'assist' | 'bodyweight';
   /** Anzahl gleicher Geräte, z. B. 2 bei Double KB („2 × 16 kg“, E-127). Fehlt = 1. */
   readonly count?: number;
-  /** Gesamtlast aus dem Bereich im Steckbrief (E-158), nie bei Zusatz von Hand (E-176); der Zusatz wird daraus mit dem aktuellen Körpergewicht neu gerechnet. */
+  /** Gesamtlast aus dem Bereich im Steckbrief (E-158), nie bei Zusatz von Hand (E-176). */
   readonly total?: number;
   /** Zusatz über dieses Equipment des Ortes (E-156); fehlt = das erste passende am Ort. */
   readonly via?: ExtraType;

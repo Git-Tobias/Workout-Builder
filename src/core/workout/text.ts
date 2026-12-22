@@ -9,7 +9,7 @@ import { resolveDose, roundRest } from '../timer/dose';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
 import { align } from './align';
-import { keepTotal, sameExtra } from './body';
+import { keepRange, sameLoad } from './body';
 import { allowsSchema, defaultDose, defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
 import { MAX_ENTRIES, MAX_KG, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
 
@@ -367,25 +367,25 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
 }
 
 /**
- * Der Text kennt nur den Zusatz. Einträge, die aus einem Bereich kamen und denselben Zusatz behalten, bekommen Bereich
- * und Gesamtlast zurück (B-063, E-176); zugeordnet wird je Übung, bevor die Last verglichen wird (B-094).
+ * Der Text kennt nur das Gewicht. Einträge, die aus einem Bereich kamen und dieselbe Last behalten, folgen ihm weiter
+ * (B-063, E-176, E-189); zugeordnet wird je Übung, bevor die Last verglichen wird (B-094).
  */
-function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): Module[] {
+function withRanges(modules: readonly Module[], before: readonly Entry[]): Module[] {
   const old = new Map<string, Entry | undefined>();
   const all = modules.flatMap((m) => m.entries);
-  for (const id of new Set(before.filter((e) => e.load?.total !== undefined).map((e) => e.exerciseId))) {
+  for (const id of new Set(before.filter((e) => e.load?.fromRange).map((e) => e.exerciseId))) {
     const now = all.filter((e) => e.exerciseId === id);
     const pairs = align(
       before.filter((e) => e.exerciseId === id),
       now,
-      (a, b) => (sameExtra(a.load, b.load) ? 0 : 1),
+      (a, b) => (sameLoad(a.load, b.load) ? 0 : 1),
     );
     now.forEach((e, i) => {
       old.set(e.id, pairs[i]);
     });
   }
   const restore = (e: Entry): Entry =>
-    e.load && e.load.total === undefined && old.has(e.id) ? { ...e, load: keepTotal(e.load, old.get(e.id)?.load) } : e;
+    e.load && !e.load.fromRange && old.has(e.id) ? { ...e, load: keepRange(e.load, old.get(e.id)?.load) } : e;
   return modules.map((m) => ({ ...m, entries: m.entries.map(restore) }));
 }
 
@@ -450,7 +450,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   });
   const kept = withUnwritten(modules.slice(0, MAX_MODULES), before);
   const old = before.flatMap((m) => m.entries);
-  return { ...(name ? { name } : {}), modules: withRangeTotals(kept, old), unknown };
+  return { ...(name ? { name } : {}), modules: withRanges(kept, old), unknown };
 }
 
 // —— Schreiben ——

@@ -183,6 +183,11 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
   };
   const swing = page.locator('.wb', { hasText: 'KB Swing' });
 
+  const save = async () => {
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveCount(0);
+  };
+
   // Kopie anlegen, bevor es ein Gewicht gibt.
   await page.goto('./#/start/std-humane-burpee');
   await expect(swing).toBeVisible();
@@ -198,11 +203,30 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
   await page.goto(copy);
   await expect(page.getByRole('button', { name: /KB Swing.*16 kg/ })).toBeVisible();
 
-  // Nur ansehen legt nichts fest: Ein neuer Wert im Steckbrief kommt weiter an.
+  // Gespeichert, danach im Steckbrief geändert: kommt an (E-189).
+  await save();
   await setLight('20');
   await page.goto(copy);
   await expect(page.getByRole('button', { name: /KB Swing.*20 kg/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Speichern' }).click();
+  // Von Hand geändert bleibt es fest.
+  await page.getByRole('button', { name: /KB Swing.*20 kg/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'KB Swing' });
+  await sheet.getByRole('button', { name: 'Gewicht mehr' }).click();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await save();
+  await setLight('24');
+  await page.goto('./#/bibliothek/workouts');
   await page.getByText('Humane Burpee (Kopie)', { exact: true }).click();
-  await expect(swing).toContainText('20 kg');
+  await expect(swing).toContainText('22,5 kg');
+});
+
+test('Name und Hinweis im Steckbrief geändert: vorhandenes Workout zeigt sie (E-189, B-123)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/kb-swing');
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Hip Swing');
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Hip Swing', level: 1 })).toBeVisible();
+  await page.goto('./#/start/std-humane-burpee');
+  await expect(page.locator('.wb', { hasText: 'Hip Swing' })).toBeVisible();
+  await expect(page.locator('.wb', { hasText: 'KB Swing' })).toHaveCount(0);
 });
