@@ -87,7 +87,7 @@ export interface Entry {
 
 /**
  * Timer-Format eines Moduls (E-012, E-014, E-039, E-102).
- * - forTime: Runden selbst abschließen, optional mit Cap.
+ * - forTime: Runden selbst abschließen, optional mit Cap und Pause zwischen den Runden (E-186).
  * - amrap: feste Zeit, Runden per Tippen zählen.
  * - amrapUntilCap: AMRAP in der Restzeit, teilt die Uhr mit dem For-Time-Modul davor (E-102).
  * - everyX: EMOM/EXMOM, je Fenster die ganze Runde (E-039).
@@ -95,7 +95,13 @@ export interface Entry {
  * - rest: Pause als eigenes Modul.
  */
 export type Format =
-  | { readonly kind: 'forTime'; readonly rounds: number; readonly capSec?: number }
+  | {
+      readonly kind: 'forTime';
+      readonly rounds: number;
+      readonly capSec?: number;
+      /** Pause zwischen den Runden, nicht nach der letzten; gelesen über `roundRest`. */
+      readonly roundRestSec?: number;
+    }
   | { readonly kind: 'amrap'; readonly durationSec: number }
   | { readonly kind: 'amrapUntilCap' }
   | { readonly kind: 'everyX'; readonly intervalSec: number; readonly rounds: number }

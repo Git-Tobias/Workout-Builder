@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { ModuleResult } from '../core/timer/engine';
+import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bestIds, mainResult, scoreOf } from '../core/workout/history';
@@ -38,7 +38,7 @@ function label(r: ModuleResult): string {
   const s = entry && scoreOf(entry, r);
   return s ? scoreLabel(s) : clock(r.endMs - r.startMs);
 }
-const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? r.splitsMs.map((s, i) => clock(s - (r.splitsMs[i - 1] ?? 0))) : []);
+const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) : []);
 </script>
 
 <main class="page">

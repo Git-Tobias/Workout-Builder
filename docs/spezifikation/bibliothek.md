@@ -119,7 +119,7 @@ Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ als
 
 **Klickbarkeit** (E-185): Was ein Blatt öffnet, trägt einen Pfeil nach rechts, was einen Wert wählt, einen Pfeil nach unten. Angaben in Zeilen stehen als Text, nicht als Chips; Chips sind nur, was man einzeln antippt.
 
-Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schema: „Tabata 8 × 20/10“, „For Time · 5 Runden“, „For Time 21-15-9“, ab zehn Stufen kurz „1-2-3 … 10“; rechts ≈ Dauer und Cap) → Blatt Modul. Je Übung eine Zeile mit **Nummer** im Kreis (E-185: Reihenfolge wie im Timer, je Modul ab 1, eine Linie verbindet sie bis zu „+ Übung“ als nächstem Schritt), Name · Equipment, darunter Dosis · Gewicht · Bereich, bei Meter und Kalorien mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 min/500 m“, E-160) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste.
+Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schema: „Tabata 8 × 20/10“, „For Time · 5 Runden“, „For Time 21-15-9“, ab zehn Stufen kurz „1-2-3 … 10“; rechts ≈ Dauer und Cap) → Blatt Modul. Je Übung eine Zeile mit **Nummer** im Kreis (E-185: Reihenfolge wie im Timer, je Modul ab 1, eine Linie verbindet sie bis zu „+ Übung“ als nächstem Schritt), Name · Equipment, darunter Dosis · Gewicht · Bereich, bei Meter und Kalorien mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 min/500 m“, E-160) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste. Hat das Modul eine Pause zwischen den Runden, steht sie ganz unten als Zeile „Zwischen den Runden: Pause 1:00“ → Blatt Modul (E-186).
 
 | Element | Wirkung |
 |---|---|
@@ -127,15 +127,18 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 | Zurück | zurück; der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
 | Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
 | Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
-| + Übung | öffnet die Übungsliste; ab 40 Übungen im Modul ausgeblendet |
+| + Übung | öffnet die Übungsauswahl; ab 40 Übungen im Modul ausgeblendet |
 | Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout, Editor wird durch die Liste ersetzt (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
 | Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
 
+**Übungsauswahl** (Blatt „Übung hinzufügen“, E-186): Antippen hängt die Übung ans Ende des Moduls, das Blatt bleibt für weitere offen; Suche und Filter bleiben stehen. Übungen, die schon im Modul stehen, tragen ihre Nummern aus dem Editor („1“, „1 · 3“; ab vier Stellen nur wie oft, „5×“); noch einmal antippen fügt sie noch einmal ein. Der Fuß bleibt beim Scrollen stehen: „2 hinzugefügt, zuletzt KB Swing“, **Rückgängig** (nimmt die zuletzt hier eingefügte Übung zurück) und **Fertig**. Mit der 40. Übung schließt das Blatt von selbst.
+
 **Zahlen eingeben** (E-184): Jede Zahl zwischen − und + lässt sich antippen und eintippen, mit Komma, wo Kommazahlen gehen. Übernommen wird beim Verlassen des Feldes, mit Enter und beim Schließen des Blattes. Keine Zahl: der alte Wert bleibt. Außerhalb der Grenzen gilt die Grenze. ± springt zum nächsten vollen Schritt (225 m wird 230 m). Nur eine Pace („2:00“) geht allein mit ±.
 
-**Blatt Modul:** Rolle (Chips; fehlt beim Timer Pause, der immer die Rolle „Pause“ hat), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden bis 200, Cap, Dauer, Intervall, Arbeit/Pause bis 3600 s, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“, „Ohne“; nicht bei Intervallen und Pause), eigener Titel, ↑ ↓, **Duplizieren** (Kopie direkt dahinter, ihr Blatt öffnet sich; für A, B, A, B), Entfernen, Fertig.
+**Blatt Modul:** Rolle (Chips; fehlt beim Timer Pause, der immer die Rolle „Pause“ hat), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden bis 200, bei For Time Pause zwischen den Runden, Cap, Dauer, Intervall, Arbeit/Pause bis 3600 s, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“, „Ohne“; nicht bei Intervallen und Pause), eigener Titel, ↑ ↓, **Duplizieren** (Kopie direkt dahinter, ihr Blatt öffnet sich; für A, B, A, B), Entfernen, Fertig.
 - **Schema setzen** (B-108): gilt sofort für alle Übungen mit Wdh oder Kalorien und fester Menge; Meter und Zeit behalten ihre Menge je Runde (Run 200 m), lassen sich aber auf „Schema“ stellen. Wird ein vorhandenes Schema geändert, bleiben eigene Mengen eigene.
 - **Schema entfernen** über „Ohne“ oder leeres Feld (erst beim Verlassen): Jede Übung bekommt ihre mittlere Menge, For Time behält die Rundenzahl.
+- **Pause zwischen den Runden** (E-186): Schalter bei For Time ab zwei Runden oder Stufen, eingeschaltet mit 60 s, ± in 15 s, 5 bis 3600 s. Nach der letzten Runde folgt keine. Sie zählt zur geschätzten Dauer und läuft gegen das Cap. EMOM und Intervalle haben ihre Pause im Timer; ein AMRAP mehrmals mit Pause geht über Duplizieren und den Übergang.
 - **Timer wechseln:** Zu Intervallen wird aus Schema und Zeit „Max“, zurück aus „Max“ wieder die Standardmenge. Zu Pause fallen Übungen und Schema weg.
 - **Intervalle mit mehreren Übungen** laufen reihum, je Runde eine. Darunter steht, wie oft jede drankommt („Reihum: jede Übung 4×.“).
 
@@ -162,7 +165,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 - **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
-- **Übliche Schreibweisen** (B-112): „EMOM 12 min“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „For Time 2 Runden“, „Tabata 6 Runden“.
+- **Übliche Schreibweisen** (B-112): „EMOM 12 min“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „For Time 2 Runden“, „Tabata 6 Runden“; Pause zwischen den Runden als „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186).
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.

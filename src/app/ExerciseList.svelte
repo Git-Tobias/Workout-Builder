@@ -3,7 +3,7 @@ import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES, patternsOf } fro
 import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
 import { EQUIP_TAGS, hasTags, toggled } from '../core/library/tags';
-import { EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
+import { ED, EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import PlaceChip from './PlaceChip.svelte';
@@ -18,8 +18,10 @@ interface Props {
   onpick?: ((e: Exercise) => void) | undefined;
   /** Am PC: Zeilen lassen sich in den Editor ziehen (Doku 15 „Bibliothek daneben“). */
   draggable?: boolean;
+  /** Stellen im Modul je Übung, die schon darin steht (E-186): dieselben Nummern wie im Editor. */
+  places?: ReadonlyMap<string, readonly number[]> | undefined;
 }
-let { exercises, onpick, draggable = false }: Props = $props();
+let { exercises, onpick, draggable = false, places }: Props = $props();
 
 function dragStart(ev: DragEvent, e: Exercise) {
   ev.dataTransfer?.setData(EXERCISE_DRAG, e.id);
@@ -73,6 +75,7 @@ function families(e: Exercise): string {
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>
     {#each shown as e (e.id)}
+      {@const at = places?.get(e.id)}
       <li>
         <button
           class="rowbtn"
@@ -84,6 +87,7 @@ function families(e: Exercise): string {
             <span class="name">{e.name}</span>
             <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
+          {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
           {#if onpick}
             <Icon name="plus" />
           {:else}
@@ -144,6 +148,20 @@ function families(e: Exercise): string {
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+    flex: 1;
+  }
+  .at {
+    flex-shrink: 0;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--acc-soft);
+    color: var(--acc-ink);
+    font-size: 14px;
+    font-weight: 800;
   }
   li:last-child {
     border-bottom: 0;

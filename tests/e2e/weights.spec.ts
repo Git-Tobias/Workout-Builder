@@ -154,6 +154,7 @@ test('Zusatz von Hand bleibt fest, ein Bereich folgt dem Körpergewicht (E-176)'
       .getByRole('button', { name: /^Pull-up/ })
       .first()
       .click();
+    await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
     await rows.nth(i).click();
     // Erst aus dem Bereich, dann direkt gewählt, zuletzt der Bereich mit geändertem Gewicht.
     await sheet.getByRole('button', { name: i === 1 ? 'Weight Vest' : 'Heavy' }).click();

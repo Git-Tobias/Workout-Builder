@@ -7,7 +7,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 1. „Geschafft“ mit grünem Haken davor (E-179), darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
 2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf wie im Briefing („Hauptteil · AMRAP 12:00“), rechts „aus dem Timer“:
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
-   - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Splits darunter.
+   - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Zeit je Runde darunter, ohne die Pausen dazwischen (E-186).
 3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
 4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“): fünf Sterne (leer als Umriss ☆, voll ★), darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
 5. **Wie schwer war die Last?** (darunter „Nicht angetippt bleibt offen.“) – nur wenn es Übungen mit Last gibt (siehe Regeln). Je Übung: Name + Last-Chip („60 kg“, „BW + 10 kg“, „BW“), rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.

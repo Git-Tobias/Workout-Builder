@@ -83,8 +83,10 @@ const clock = $derived(formatClock(v.clockMs, v.countsDown));
 // Gesamtzeit (E-124, E-129): immer dann, wenn die große Uhr nur einen Abschnitt zeigt, also bei mehreren
 // Modulen oder mehreren festen Abschnitten (Intervalle, EMOM). Ein einzelnes AMRAP oder For Time zeigt sie schon groß.
 // Läuft herunter, wenn alles feste Dauern hat, sonst hoch. Restzeit = Rest des Abschnitts + alle folgenden, ohne Vorlauf.
+// Mit Pause zwischen den Runden (E-186) zeigt die große Uhr sie nur in der Arbeit.
 const showTotal = $derived(
-  ctl.workout.modules.length >= 2 || ctl.plan.filter((s) => s.kind !== 'prep' && s.durationMs !== undefined).length >= 2,
+  ctl.workout.modules.length >= 2 ||
+    (kind === 'forTime' ? seg?.kind === 'rest' : ctl.plan.filter((s) => s.kind !== 'prep' && s.durationMs !== undefined).length >= 2),
 );
 const fixedTotal = $derived(plannedTotalMs(ctl.plan) !== undefined);
 const afterMs = $derived.by(() => {
@@ -149,7 +151,7 @@ const steps = $derived.by(() => {
   return ctl.plan.flatMap((s, i) => {
     if (s.moduleIndex !== seg.moduleIndex) return [];
     const m = ctl.workout.modules[s.moduleIndex];
-    const jumpable = inModule && (s.kind === 'work' || s.kind === 'rest') && s.durationMs !== undefined;
+    const jumpable = inModule && kind !== 'forTime' && (s.kind === 'work' || s.kind === 'rest') && s.durationMs !== undefined;
     const time = s.durationMs === undefined ? T.self : formatClock(s.durationMs, false);
     return [{ index: i, label: stepLabel(s, m), time, now: i === v.segmentIndex, jumpable }];
   });

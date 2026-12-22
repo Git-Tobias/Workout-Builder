@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import type { ModuleResult } from '../core/timer/engine';
+import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import type { ReviewDraft } from '../core/workout/review';
@@ -66,7 +66,7 @@ const isAmrap = (i: number) => {
         </p>
         {#if r.splitsMs.length > 1}
           <p class="splits">
-            {#each r.splitsMs as s, i (i)}<span>{time(s - (r.splitsMs[i - 1] ?? 0))}</span>{/each}
+            {#each lapsOf(r) as lap, i (i)}<span>{time(lap)}</span>{/each}
           </p>
         {/if}
       {/if}

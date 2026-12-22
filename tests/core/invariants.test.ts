@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cuesBetween } from '../../src/core/timer/cues';
 import { splitSides, withHoldPrep } from '../../src/core/timer/dose';
-import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
+import { buildPlan, lapsOf, replay, type TimerEvent } from '../../src/core/timer/engine';
+import type { Workout } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
 
 // Zufällige, aber feste Bedienfolgen gegen Grundregeln (Fehlerlog, Prüfregel P-07).
@@ -34,8 +35,32 @@ function randomEvents(rnd: () => number, planLength: number): TimerEvent[] {
   return events;
 }
 
+/** Pause zwischen den Runden mit Cap, auch über Zeit (E-186); kein Beispiel hat das. */
+const ROUND_REST: Workout = {
+  id: 'round-rest',
+  name: 'Pause zwischen den Runden',
+  modules: [
+    {
+      id: 'a',
+      role: 'Hauptteil',
+      title: '',
+      format: { kind: 'forTime', rounds: 4, roundRestSec: 30, capSec: 150 },
+      transition: { kind: 'rest', sec: 20 },
+      entries: [{ id: 'x', name: 'Push-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } }],
+    },
+    {
+      id: 'b',
+      role: 'Finisher',
+      title: '',
+      format: { kind: 'forTime', rounds: 3, roundRestSec: 10 },
+      transition: { kind: 'direct' },
+      entries: [{ id: 'y', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 20 } }],
+    },
+  ],
+};
+
 describe('Grundregeln bei zufälligen Bedienfolgen', () => {
-  for (const raw of SAMPLE_WORKOUTS) {
+  for (const raw of [...SAMPLE_WORKOUTS, ROUND_REST]) {
     it(raw.name, () => {
       const w = splitSides(withHoldPrep(raw, 3));
       const plan = buildPlan(w, 10_000);
@@ -54,6 +79,7 @@ describe('Grundregeln bei zufälligen Bedienfolgen', () => {
           if (v.hold && !(v.hold.elapsedMs >= 0 && v.hold.durationMs > 0)) problems.add('Haltezeit ungültig');
           if (v.status !== 'done' && !v.segment) problems.add('laufend ohne Abschnitt');
           if (v.results.some((r) => r.endMs < r.startMs || r.rounds < 0)) problems.add('Ergebnis ungültig');
+          if (v.results.some((r) => lapsOf(r).some((lap) => lap < 0))) problems.add('Rundenzeit negativ');
           if (!ended && v.results.some((r) => r.skipped)) problems.add('„vorzeitig“ ohne Modul- oder Workout-Ende');
           cuesBetween(prev, v);
           prev = v;

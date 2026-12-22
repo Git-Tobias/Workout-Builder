@@ -1,4 +1,5 @@
 <script lang="ts">
+import { roundRest } from '../core/timer/dose';
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { atPlace, gapsOf, linkExercises, problems } from '../core/workout/edit';
@@ -156,6 +157,7 @@ function timing(i: number): string | undefined {
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}
+          {#if roundRest(m)}<p class="hint rounds">{ED.roundRestLabel(roundRest(m))}</p>{/if}
         </div>
       {/each}
     </section>
@@ -310,6 +312,9 @@ function timing(i: number): string | undefined {
     background: var(--chip);
     font-size: 13px;
     font-weight: 700;
+  }
+  .rounds {
+    padding-top: 4px;
   }
   .hint,
   .note {
