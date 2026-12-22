@@ -59,7 +59,9 @@ const num = (s: string) => Number(s.replace(',', '.'));
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const MIN_SEC = 5;
 const MAX_SEC = 24 * 3600;
-const MAX_AMOUNT = 10_000;
+/** Grenzen des Speichers: eine Schema-Stufe und eine Menge je Runde (mit Faktor bis zum Zehnfachen der Stufe). */
+const MAX_STEP = 10_000;
+const MAX_AMOUNT = 100_000;
 const MAX_PIECES = 4;
 const MAX_FACTOR = 10;
 const rounds = (s: string | undefined, fallback: number) => clamp(s ? num(s) : fallback, 1, MAX_ROUNDS);
@@ -159,7 +161,7 @@ function parseHeader(line: string): Header | undefined {
   const schema = schemaMatch?.[0]
     .split('-')
     .slice(0, MAX_SCHEMA)
-    .map((v) => clamp(Number(v), 1, MAX_AMOUNT));
+    .map((v) => clamp(Number(v), 1, MAX_STEP));
   if (schemaMatch) rest = rest.replace(schemaMatch[0], '');
   const cap = rest.match(new RegExp(String.raw`\b(?:cap|time\s*cap)\s*${T}\s*(min|s)?`, 'i'));
   if (cap) rest = rest.replace(cap[0], '');
@@ -317,7 +319,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   let module = m;
   const values = p.values.slice(0, MAX_SCHEMA).map((v) => clamp(v, 1, MAX_AMOUNT));
   if (values.length > 1 && !m.schema?.length && allowsSchema(m.format.kind)) {
-    const schema = values.map(Math.round);
+    const schema = values.map((v) => clamp(Math.round(v), 1, MAX_STEP));
     module = { ...m, schema, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: schema.length } } : {}) };
   }
   const base: Entry = ex
@@ -333,7 +335,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   let dose: DoseSpec = base.dose;
   if (p.max || (first === undefined && module.format.kind === 'intervals')) dose = { mode: 'max' };
   else if (values.length > 1 && module.schema?.length) dose = { mode: 'schema', factor: factorFor(values, measure, module) };
-  else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? first * 60 : first };
+  else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? clamp(first * 60, 1, MAX_AMOUNT) : first };
   // Ziel-Tempo nur, wenn die Übung dieses Tempo hat (E-160).
   const per10 = p.target && ex?.tempi.includes(p.target.kind) ? fromPace(paceUnit(p.target.kind), p.target.shown) : undefined;
   const target = p.target && per10 && per10 > 0 && per10 <= MAX_TEMPO ? { kind: p.target.kind, per10 } : undefined;

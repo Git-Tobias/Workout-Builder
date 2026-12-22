@@ -228,6 +228,12 @@ describe('Als Text: hin und zurück ändert nichts (B-113)', () => {
         expect([name, back?.measure, back?.dose]).toEqual([name, measure, { mode: 'schema', factor }]);
       }
   });
+  it('Große Strecken: ausgerechnete Mengen dürfen über der Grenze einer Schema-Stufe liegen', () => {
+    const m = mod({ kind: 'forTime', rounds: 2 }, { schema: [2000, 1000] });
+    const e = from('Row', m, { measure: 'meters', dose: { mode: 'schema', factor: 10 } });
+    expect(read(workoutToText(wo({ ...m, entries: [e] }))).modules[0]?.entries[0]?.dose).toEqual({ mode: 'schema', factor: 10 });
+    expect(read('For Time\n21097 m Run').modules[0]?.entries[0]?.dose).toEqual({ mode: 'fixed', value: 21097 });
+  });
   it('Übergang, eigener Titel und letzte Pause bleiben, wenn das Modul bleibt', () => {
     const a = mod(
       { kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false },
