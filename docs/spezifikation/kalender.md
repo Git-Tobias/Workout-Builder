@@ -36,13 +36,13 @@ Siehe [verlauf.md](verlauf.md).
 
 ## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
 
-Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, die Vorlage bleibt.“
+Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**.
 
 | Element | Wirkung |
 |---|---|
-| + | Blatt „Workout für Do 17. Dez“: Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** auf den Tag (E-061) und schließt das Blatt |
+| + | Blatt „Workout für Do 17. Dez“: Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
 | Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
 
 Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffnet mit „Passt in die Woche“, wenn es Vorschläge gibt, sonst mit „Alle Workouts“, auch wenn die Bibliothek beim Antippen noch lädt (B-084).

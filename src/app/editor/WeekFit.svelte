@@ -1,9 +1,10 @@
 <script lang="ts">
-import { weekDays, weekStart } from '../../core/calendar/dates';
+import { isoWeek, weekDays, weekStart } from '../../core/calendar/dates';
 import { openFamilies } from '../../core/calendar/goals';
 import { familiesWith, weekPatterns } from '../../core/calendar/week';
 import type { Workout } from '../../core/timer/model';
-import { FAMILY_LABEL, GOALS } from '../../i18n/de';
+import type { PlannedWorkout } from '../../core/workout/plan';
+import { FAMILY_LABEL, GOALS, TODAY } from '../../i18n/de';
 import { goals } from '../goals.svelte';
 import { historyLog } from '../history.svelte';
 import { library } from '../library.svelte';
@@ -13,18 +14,21 @@ import { currentDay } from '../today.svelte';
 // Bilanz gegen die Woche (E-083, E-144): Welche Muster sind diese Woche noch offen, und deckt dieses Workout sie ab?
 interface Props {
   workout: Workout;
+  /** Beim Anpassen eines Plans zählt seine Woche, ohne ihn selbst (E-183). */
+  plan?: PlannedWorkout | undefined;
 }
-let { workout }: Props = $props();
+let { workout, plan }: Props = $props();
 
-const today = $derived(currentDay.iso);
+const day = $derived(plan?.date ?? currentDay.iso);
+const others = $derived(plan ? plans.list.filter((p) => p.id !== plan.id) : plans.list);
 const families = $derived(familiesWith(library.exercises));
-const open = $derived(openFamilies(weekPatterns(weekDays(today), plans.list, historyLog.list, families), goals.get(weekStart(today))));
+const open = $derived(openFamilies(weekPatterns(weekDays(day), others, historyLog.list, families), goals.get(weekStart(day))));
 const covers = $derived(families(workout).filter((f) => open.includes(f)));
 const label = (fs: readonly (keyof typeof FAMILY_LABEL)[]) => fs.map((f) => FAMILY_LABEL[f]).join(', ');
 </script>
 
 <div class="fit">
-  <h3>{GOALS.weekFit}</h3>
+  <h3>{plan ? TODAY.week(isoWeek(day).week) : GOALS.weekFit}</h3>
   {#if open.length}
     <p>{GOALS.weekFitOpen(label(open))}</p>
     <p class:strong={covers.length > 0}>{covers.length ? GOALS.weekFitCovers(label(covers)) : GOALS.weekFitNone}</p>

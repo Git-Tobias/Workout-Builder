@@ -31,20 +31,21 @@ Vollbild-Unterseite ohne Leiste, Aktionen unten. `<id>` ist ein eigenes Workout,
 Aufbau:
 
 1. Zurück (zur vorigen Seite, sonst Start).
-2. Name; darunter **Ort-Chip** mit dem Ort des Workouts bzw. „kein Ort“ (E-154). Antippen → Blatt „Ort für diesen Start“ („Kein Ort“ und je Ort eine Zeile): gilt **nur für diesen Start**, das Workout behält seinen Ort; Last, Runden und Bereitlegen rechnen sofort neu. Fehlt am gewählten Ort Equipment oder reicht die Anzahl gleichzeitig nicht, steht unter dem Chip „Am Ort fehlt: Barbell · 2 × Kettlebell“; verletzt das Workout eine Bedingung, „Nur eins gleichzeitig: Rower · Airbike“ (Hinweis in Bronze, Starten bleibt möglich, E-166). Daneben „≈ Dauer · bis zu vier Muster“.
+2. Name; bei einem Plan, der vom Original abweicht, darunter „Für Do 24. Dez, weicht vom Original ab“ (E-183); dann **Ort-Chip** mit dem Ort des Workouts bzw. „kein Ort“ (E-154). Antippen → Blatt „Ort für diesen Start“ („Kein Ort“ und je Ort eine Zeile): gilt **nur für diesen Start**, das Workout behält seinen Ort; Last, Runden und Bereitlegen rechnen sofort neu. Fehlt am gewählten Ort Equipment oder reicht die Anzahl gleichzeitig nicht, steht unter dem Chip „Am Ort fehlt: Barbell · 2 × Kettlebell“; verletzt das Workout eine Bedingung, „Nur eins gleichzeitig: Rower · Airbike“ (Hinweis in Bronze, Starten bleibt möglich, E-166). Daneben „≈ Dauer · bis zu vier Muster“.
 3. **Ablauf** wie am Whiteboard: je Modul Kopfzeile „Rolle · Titel/Timer · Schema“, je Übung „Dosis Name · Last · je Seite · je Runde“; zwischen Modulen „dann Pause 1:00“ / „dann Countdown 0:10“ (bei „direkt“ nichts). Modul ohne Übungen: „nur Timer, ohne Übungen“ (nicht bei Pause-Modulen).
    Lasten im Briefing: mit dem Ort gerundet, vom Ziel aus und gekennzeichnet wie im Editor („24 kg ↓25“, E-162); bei Körpergewichtsübungen mit Last aus einem Bereich rechnet das Briefing den Zusatz aus dem aktuellen Körpergewicht im Profil neu, von Hand eingetragener Zusatz bleibt fest (E-158, E-176, siehe Bibliothek „Gesamtlast im Eintrag“).
 4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“ (AMRAP zusätzlich „≈ 4 Runden“), Hinweis „Geschätzt aus deinem Tempo je Übung und Gewicht.“ (Tempo je Messart und Bereich aus dem Steckbrief, E-159; ohne Übung oder Wert der Vorschlag der Messart)
 5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken mit grünem Haken (E-179; mit Ort: das Equipment, das die Übung dort automatisch nutzt, E-154, E-168; jedes Teil einmal mit den Übungen, die es brauchen; Zusatz und weiteres Equipment sind eigene Punkte und nur das Teil, das wiegt, nennt kg: „Pull-up Bar“, „Weight Vest 9 kg · Run, Pull-up, Push-up“, „Dumbbell 2 × 15 kg“, „Plyo Box“, Bänder mit ihren Namen; ohne Ort heißt der Zusatz nach seiner Art, E-156, E-174), Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
 6. **Verlauf** (ganz unten, sobald es gemacht wurde): „3× gemacht, zuletzt gestern“ und die letzten Male, siehe [verlauf.md](verlauf.md) (E-174, E-180).
-7. Aktionsleiste: links **„Anpassen“** bzw. bei Plänen **„Umplanen“**, rechts **„Starten“**.
+7. Aktionsleiste: links **„Anpassen“**, rechts **„Starten“**. Bei Plänen steht oben rechts **„Umplanen“**.
 
 | Taste | Wirkung |
 |---|---|
 | Anpassen (eigenes Workout) | öffnet den Editor; kam man aus dem Editor, geht es dorthin zurück statt einen zweiten Editor zu stapeln |
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
+| Anpassen (Plan) | öffnet den Editor nur für diesen Tag, siehe [unten](#geplantes-workout-anpassen-startidanpassen-e-183) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes Workout → Editor (zeigt, was fehlt); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
+| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor (zeigt, was fehlt); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
 
 Regeln:
 
@@ -52,9 +53,21 @@ Regeln:
 - Die Dauer ist eine Schätzung (For Time mit 40 % Pausenanteil, E-099).
 - Existiert `<id>` nicht (mehr): „Dieses Workout gibt es nicht mehr.“
 
+## Geplantes Workout anpassen (`#/start/<id>/anpassen`, E-183)
+
+Derselbe Editor wie in der [Bibliothek](bibliothek.md), aber für die Kopie im Plan (E-061). Beispiel: „Engine und Beine“ am Donnerstag nur 8 statt 12 Minuten. Das Original in der Bibliothek und andere geplante Tage bleiben, wie sie sind.
+
+- Kopf: Titel „Für Do 24. Dez“ statt „Workout bauen“. Neben dem Ort-Chip steht „2 Module · wie das Original“ bzw. „· weicht vom Original ab“; gibt es das Original nicht mehr, nur „2 Module“.
+- Jede Änderung wird sofort am Plan gesichert. **Speichern**, Zurück und **Starten** führen ins Briefing des Plans; Starten nur, wenn nichts fehlt (rote Box wie im Editor).
+- „Diese Woche“ in der Bilanz rechnet mit der Woche des Plans („Woche 52“) und ohne diesen Plan selbst, sonst wäre alles, was er abdeckt, schon erledigt.
+- **„Ins Original übernehmen“** (statt „Workout löschen“; nur bei eigenen Workouts und nur, wenn der Plan abweicht): Rückfrage „„Engine und Beine“ in der Bibliothek wird durch diese Fassung ersetzt. Andere geplante Tage und der Verlauf bleiben.“, Bestätigen mit „Übernehmen“. Danach steht dort „wie das Original“. Fehlt noch etwas, erscheint stattdessen die rote Box.
+- Aus dem Plan nehmen oder verschieben: „Umplanen“ im Briefing.
+- Im Verlauf steht, was wirklich gemacht wurde. Als „Bestes“ zählt es nur gegen vergleichbare Male ([verlauf.md](verlauf.md)).
+- Plan gibt es nicht (mehr): „Dieses Workout gibt es nicht mehr.“
+
 ## Offen
 
-- [F-112] Ein geplantes Workout lässt sich heute nur umplanen, nicht für diesen einen Tag anpassen. E-061 sieht genau das vor („Kopie, Rückfrage vor Übernahme in die Vorlage“). Gehört das ins MVP?
+- Ein geplantes Beispiel oder ein Klassiker (Cindy) lässt sich für den Tag anpassen, aber nicht in ein eigenes Workout übernehmen; dafür in der Bibliothek „Anpassen“ antippen (legt eine Kopie an).
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 

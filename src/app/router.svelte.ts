@@ -13,6 +13,8 @@ export type Route =
   /** Start-Seite und Briefing vor dem Start eines Workouts (eigenes oder Beispiel, E-103). */
   | { readonly tab: 'start'; readonly view: 'main' }
   | { readonly tab: 'start'; readonly view: 'briefing'; readonly id: string }
+  /** Ein geplantes Workout nur für seinen Tag anpassen, id = Plan (E-183). */
+  | { readonly tab: 'start'; readonly view: 'anpassen'; readonly id: string }
   /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
   | { readonly tab: 'profil'; readonly view: 'main' }
   | { readonly tab: 'profil'; readonly view: 'orte' }
@@ -55,7 +57,7 @@ export function parseRoute(hash: string): Route {
       }
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
-      return sub ? { tab, view: 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
+      return sub ? { tab, view: id === 'anpassen' ? 'anpassen' : 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
     case 'kalender': {
       if (sub === 'ergebnis' && id) return { tab, view: mode === 'bearbeiten' ? 'bewerten' : 'ergebnis', id: decodeURIComponent(id) };
       const date = sub && ISO_DATE.test(sub) ? sub : undefined;
@@ -84,7 +86,8 @@ export function routeHash(r: Route): string {
     if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}`;
     return r.date ? `#/kalender/${r.date}` : '#/kalender';
   }
-  if (r.tab === 'start') return r.view === 'briefing' ? `#/start/${encodeURIComponent(r.id)}` : '#/start';
+  if (r.tab === 'start')
+    return r.view === 'main' ? '#/start' : `#/start/${encodeURIComponent(r.id)}${r.view === 'anpassen' ? '/anpassen' : ''}`;
   if (r.tab !== 'bibliothek') return `#/${r.tab}`;
   if (r.view === 'uebung') return `#/bibliothek/uebung/${encodeURIComponent(r.id)}`;
   if (r.view === 'bauen') return `#/bibliothek/workout/${encodeURIComponent(r.id)}`;

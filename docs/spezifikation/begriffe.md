@@ -47,6 +47,14 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **BW** | Körpergewicht in einer Last („BW − 25 kg“); ausgeschrieben **Körpergewicht** in Titeln und im Profil | – |
 | **Ziel** | eingegebene Last vor dem Runden („24 kg ↓25“) | – |
 
+## Planen
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |
+| **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
+| **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |
+
 ## Verlauf
 
 | Wort | Meint | Statt |

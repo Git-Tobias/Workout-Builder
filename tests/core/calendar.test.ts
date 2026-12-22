@@ -6,7 +6,7 @@ import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Workout } from '../../src/core/timer/model';
 import { describeWorkouts } from '../../src/core/workout/find';
 import type { HistoryEntry } from '../../src/core/workout/history';
-import { parsePlannedWorkout, planWorkout } from '../../src/core/workout/plan';
+import { adaptPlan, parsePlannedWorkout, planWorkout, sameWorkout, takeOver } from '../../src/core/workout/plan';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 
 const stock = startWorkouts(START_EXERCISES, () => 'Gerät');
@@ -57,6 +57,33 @@ describe('Planen und Woche (E-061, E-142)', () => {
     expect(p.workout.id).toBe(get('Fran').id);
     expect('status' in p.workout).toBe(false);
     expect(parsePlannedWorkout(p).ok).toBe(true);
+  });
+  it('Plan behält den Ort des Workouts (B-101)', () => {
+    expect(planWorkout({ ...get('Fran'), place: 'gym' }, '2026-12-18', 'p1', 1).workout.place).toBe('gym');
+  });
+  it('Anpassen gilt nur für den Plan: Kennung des Originals bleibt, das Original auch (E-183)', () => {
+    const own = { ...get('Fran'), status: 'saved', updatedAt: 5, v: 1 } as const;
+    const p = planWorkout(own, '2026-12-18', 'p1', 1);
+    const shorter = { ...own, id: 'anders', modules: own.modules.slice(0, 1), name: 'Fran kurz' };
+    const q = adaptPlan(p, shorter);
+    expect(q).toMatchObject({ id: 'p1', date: '2026-12-18', workout: { id: own.id, name: 'Fran kurz' } });
+    expect('status' in q.workout).toBe(false);
+    expect(parsePlannedWorkout(q).ok).toBe(true);
+    expect(sameWorkout(p.workout, own)).toBe(true);
+    expect(sameWorkout(q.workout, own)).toBe(false);
+  });
+  it('Vergleich sieht nur den Inhalt: Reihenfolge der Schlüssel egal, Ort zählt', () => {
+    const a = get('Fran');
+    const b = Object.fromEntries(Object.entries(a).reverse()) as unknown as Workout;
+    expect(sameWorkout(a, b)).toBe(true);
+    expect(sameWorkout(a, { ...a, place: 'gym' })).toBe(false);
+  });
+  it('„Ins Original übernehmen“: Inhalt vom Plan, Kennung und Status vom Original', () => {
+    const own = { ...get('Fran'), place: 'gym', status: 'saved', updatedAt: 5, v: 1 } as const;
+    const next = takeOver(own, { ...get('Cindy'), id: 'x' }, 9);
+    expect(next).toMatchObject({ id: own.id, name: 'Cindy', status: 'saved', updatedAt: 9, v: 1 });
+    // Auch „kein Ort“ kommt aus dem Plan.
+    expect(next.place).toBeUndefined();
   });
   it('ein gemachter Plan steht nur einmal am Tag, als gemacht', () => {
     const p = planWorkout(get('Cindy'), '2026-12-17', 'p1', 1);

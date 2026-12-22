@@ -183,4 +183,4 @@ Grundlage: [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md).
 | Nr. | Frage | Bezug | Status |
 |---|---|---|---|
 | **F-111** | **Verlauf ansehen:** Wo sieht man gespeicherte Ergebnisse, Bewertung und Notiz wieder? Vorschlag: Tipp auf ein gemachtes Workout (Heute, Kalender) öffnet den Eintrag; im Steckbrief einer Übung „Verlauf“ mit Gewicht und Ist-RPE je Mal. | [verlauf.md](spezifikation/verlauf.md), [bibliothek.md](spezifikation/bibliothek.md) | beantwortet: Ergebnis-Seite, Verlauf im Workout und im Kalender (E-180), Verlauf je Übung im Steckbrief (E-181) |
-| F-112 | **Geplantes Workout für einen Tag anpassen:** Heute geht nur Umplanen. E-061 sieht vor: Kopie anpassen, danach Rückfrage, ob die Vorlage mitgeändert wird. Ins MVP? | [start.md](spezifikation/start.md), E-061 | offen |
+| F-112 | **Geplantes Workout für einen Tag anpassen:** Heute geht nur Umplanen. E-061 sieht vor: Kopie anpassen, danach Rückfrage, ob die Vorlage mitgeändert wird. Ins MVP? | [start.md](spezifikation/start.md), E-061 | beantwortet: ja, gebaut mit E-183 |

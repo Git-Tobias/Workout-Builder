@@ -307,6 +307,19 @@ export class WorkoutDb extends Dexie {
             ref.value = { ...p, workout: withoutHandTotals(p.workout, lib) };
           });
       });
+    // B-101: Pläne verloren beim Anlegen den Ort ihres Originals.
+    this.version(20)
+      .stores({})
+      .upgrade(async (tx) => {
+        const places = new Map(((await tx.table('workouts').toArray()) as StoredWorkout[]).map((w) => [w.id, w.place]));
+        await tx
+          .table('plans')
+          .toCollection()
+          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+            const place = p.workout.place ?? places.get(p.workout.id);
+            if (place) ref.value = { ...p, workout: { ...p.workout, place } };
+          });
+      });
   }
 }
 
@@ -474,6 +487,15 @@ export async function loadPlans(db: WorkoutDb): Promise<PlannedWorkout[]> {
 
 export async function savePlan(db: WorkoutDb, p: PlannedWorkout): Promise<void> {
   await db.plans.put(checked(p, parsePlannedWorkout, 'Geplantes Workout'));
+}
+
+/** Ändert einen Plan auf dem gespeicherten Stand (E-183); einen entfernten legt es nicht wieder an. */
+export async function updatePlan(db: WorkoutDb, id: string, change: (p: PlannedWorkout) => PlannedWorkout): Promise<void> {
+  await db.transaction('rw', db.plans, async () => {
+    const r = parsePlannedWorkout(await db.plans.get(id));
+    if (!r.ok) throw new Error('Geplantes Workout nicht gefunden');
+    await db.plans.put(checked(change(r.value), parsePlannedWorkout, 'Geplantes Workout'));
+  });
 }
 
 export async function deletePlan(db: WorkoutDb, id: string): Promise<void> {

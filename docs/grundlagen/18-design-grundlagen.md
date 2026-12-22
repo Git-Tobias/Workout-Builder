@@ -63,7 +63,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
+**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
 
 ### Skizze Editor am Handy
 
@@ -196,7 +196,6 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 
 | Punkt | Stand |
 |---|---|
-| Geplantes Workout für einen Tag anpassen [F-112] | Entscheidung und Entwurf fehlen |
 | Einstellungen im Profil (hell/dunkel, Klänge, Startansicht) | Entwurf fehlt, Umfang steht |
 | Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |
 | Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |

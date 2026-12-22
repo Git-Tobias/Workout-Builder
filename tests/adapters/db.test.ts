@@ -4,14 +4,18 @@ import { describe, expect, it } from 'vitest';
 import {
   addMissingStandard,
   deleteLocation,
+  deletePlan,
   loadEquipment,
   loadExercises,
+  loadPlans,
   saveBodyweight,
   saveExercise,
   savePlace,
+  savePlan,
   setFilterPlace,
   updateExercise,
   updatePlace,
+  updatePlan,
   WorkoutDb,
 } from '../../src/adapters/db';
 import { newPlace, toggleBuiltin } from '../../src/core/equipment/catalog';
@@ -363,6 +367,38 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     ];
     expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
     expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
+  });
+
+  it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(19).stores({ ...V6, gear: 'id' });
+    const w = { id: 'w1', name: 'Test', modules: [] };
+    await old.table('workouts').put({ ...w, place: 'gym', status: 'saved', updatedAt: 1, v: 1 });
+    const plan = (id: string, workout: object) => ({ id, date: '2026-12-20', workout, createdAt: 1, v: 1 });
+    await old.table('plans').bulkPut([plan('a', w), plan('b', { ...w, place: 'box' }), plan('c', { ...w, id: 'fremd' })]);
+    old.close();
+    const db = new WorkoutDb(name);
+    const places = (await loadPlans(db)).map((p) => [p.id, p.workout.place]);
+    expect(places).toEqual([
+      ['a', 'gym'],
+      ['b', 'box'],
+      ['c', undefined],
+    ]);
+  });
+
+  it('E-183: ein geänderter Plan rechnet mit dem gespeicherten Stand, ein entfernter kommt nicht wieder', async () => {
+    const db = fresh();
+    const p = { id: 'p1', date: '2026-12-20', workout: { id: 'w1', name: 'Test', modules: [] }, createdAt: 1, v: 1 } as const;
+    await savePlan(db, p);
+    await Promise.all([
+      updatePlan(db, 'p1', (x) => ({ ...x, date: '2026-12-21' })),
+      updatePlan(db, 'p1', (x) => ({ ...x, workout: { ...x.workout, name: 'Kurz' } })),
+    ]);
+    expect(await loadPlans(db)).toEqual([{ ...p, date: '2026-12-21', workout: { ...p.workout, name: 'Kurz' } }]);
+    await deletePlan(db, 'p1');
+    await expect(updatePlan(db, 'p1', (x) => x)).rejects.toThrow();
+    expect(await loadPlans(db)).toEqual([]);
   });
 
   it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
