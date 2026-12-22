@@ -145,7 +145,7 @@ test('Zusatz von Hand bleibt fest, ein Bereich folgt dem Körpergewicht (E-176)'
   await page.goto('./#/bibliothek/workouts');
   await page.getByRole('button', { name: 'Neues Workout' }).click();
   await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Fest');
-  const rows = page.getByRole('button', { name: /^Pull-up/ });
+  const rows = page.getByRole('button', { name: /^\d+ Pull-up/ });
   const sheet = page.getByRole('dialog', { name: 'Pull-up' });
   for (const i of [0, 1, 2]) {
     await page.getByRole('button', { name: 'Übung', exact: true }).click();

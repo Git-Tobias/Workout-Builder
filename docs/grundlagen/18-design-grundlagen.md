@@ -185,7 +185,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist ein Feld zum Eintippen (E-184) | `ui/Stepper`, `ui/StepButton`, `ui/NumberField` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
-| Zeile mit Pfeil nach rechts | führt auf eine andere Seite | `ui/LinkRow` |
+| Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
+| Nummer im Kreis | Schritte in fester Reihenfolge, verbunden durch eine Linie [E-185] | Editor |
 | Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
 | Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182] | `WorkoutRow` |
 | Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |

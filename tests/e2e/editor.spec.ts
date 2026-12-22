@@ -311,3 +311,36 @@ test('Modul duplizieren; ein getipptes Wort ist ein Schritt für Rückgängig (B
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(name).toHaveValue('Kopie');
 });
+
+test('Schritte sind nummeriert, der Übergang steht als Taste zwischen den Modulen (E-185)', async ({ page }) => {
+  await fromText(page, ['# Schritte', 'Buy-in: For Time 5 Runden', '- 10 KB Swing', '- 400m Run', '', 'Tabata', '- Push Ups']);
+  const first = page.locator('section.module').first();
+  await expect(first.locator('.step')).toHaveText(['1', '2', '']);
+  // Beim nächsten Modul beginnt die Zählung neu.
+  await expect(page.locator('section.module').nth(1).locator('.step')).toHaveText(['1', '']);
+  await expect(page.getByRole('button', { name: /Buy-in.*For Time · 5 Runden/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Hauptteil.*Tabata 8 × 20\/10/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Zwischen den Modulen: direkt weiter' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Zwischen den Modulen' });
+  await sheet.getByRole('radio', { name: 'Pause' }).click();
+  await sheet.getByRole('textbox', { name: 'Sekunden' }).fill('90');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: 'Zwischen den Modulen: Pause 1:30' })).toBeVisible();
+});
+
+test('Lange Angaben passen auf ein schmales Handy (E-185, P-12)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'nur schmal');
+  await page.setViewportSize({ width: 320, height: 700 });
+  await fromText(page, [
+    '# Sehr langer Name für ein Workout mit allem drin',
+    `For Time Cap 45: ${Array.from({ length: 30 }, (_, i) => 30 - i).join('-')}`,
+    '- Pull-up w/ +10kg Weight Vest',
+    '- 1000m Row @ 2:00/500m',
+    'AMRAP in der Restzeit',
+    '- 20 Double Under',
+  ]);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('button', { name: /Hauptteil.*For Time 30-29-28 … 1/ })).toBeVisible();
+});

@@ -141,7 +141,7 @@ Eine Übung darf **mehrfach im selben Modul und im selben Workout** stehen, jede
 
 Module laufen von oben nach unten (E-062). Zwischen zwei Modulen wählt man den **Übergang**: direkt weiter, Pause (Dauer) oder Übergangs-Countdown. Neu: **„AMRAP in der Restzeit“**, ein etabliertes Format („21-15-9, dann AMRAP bis Minute 15“). Dafür bekommen zwei Module eine **gemeinsame Uhr** mit Cap; das AMRAP läuft dann so lange, wie vom Cap übrig ist, und wertet Runden + Wdh. Ist der erste Teil beim Cap noch nicht fertig, endet das Workout dort; gewertet wird „Cap + fehlende Wdh“, das AMRAP entfällt [Annahme, von Claude im Auftrag festgelegt].
 
-**Im Editor** steht das Schema als eigene Auswahl oben im Modul („Schema für alle Übungen 21-15-9 ▾“), jede Übung zeigt ihre echte Dosis („21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“), der Übergang steht als Auswahl zwischen den Modulen. Hervorgehobene Chips (Akzent hell) gibt es nur für das, was zwei Einträge derselben Übung unterscheidet. Entwürfe: Canvas-Reihe S-* [E-102].
+**Im Editor** steht das Schema im Titel des Moduls („For Time 21-15-9“) und wird im Blatt Modul gewählt [E-185], jede Übung zeigt ihre echte Dosis („21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“), der Übergang steht als Auswahl zwischen den Modulen. Hervorgehobene Chips (Akzent hell) gibt es nur für das, was zwei Einträge derselben Übung unterscheidet. Entwürfe: Canvas-Reihe S-* [E-102].
 
 ### Modul-Bibliothek [Annahme]
 

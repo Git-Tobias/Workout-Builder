@@ -33,10 +33,10 @@ import {
   capLabel,
   ED,
   EX,
+  editorTitle,
   entryDoseLabel,
   equipLabelAt,
   FAMILY_LABEL,
-  FORMAT_KIND_LABEL,
   formatLabel,
   gapLines,
   gearParts,
@@ -45,6 +45,7 @@ import {
   num,
   PACE,
   placeSummary,
+  shortSchema,
   shortTitle,
 } from '../../i18n/de';
 import { CATALOG_WORKOUTS } from '../catalog';
@@ -67,6 +68,7 @@ import EntrySheet from './EntrySheet.svelte';
 import ModuleSheet from './ModuleSheet.svelte';
 import ReadyList from './ReadyList.svelte';
 import TextSheet from './TextSheet.svelte';
+import TransitionSheet from './TransitionSheet.svelte';
 import WeekFit from './WeekFit.svelte';
 
 // Workout bauen (Doku 15, Entwurf S-Editor): Module von oben nach unten, Übungen darin, Bilanz oben.
@@ -86,6 +88,7 @@ let error = $state('');
 let showProblems = $state(router.startRejected);
 type Open =
   | { kind: 'module'; id: string }
+  | { kind: 'transition'; id: string }
   | { kind: 'entry'; module: string; id: string }
   | { kind: 'pick'; module: string }
   | { kind: 'balance' }
@@ -460,7 +463,7 @@ async function start() {
 
 const openModule = $derived.by(() => {
   if (!open || open.kind === 'balance' || open.kind === 'text' || !doc) return undefined;
-  const mid = open.kind === 'module' ? open.id : open.module;
+  const mid = 'module' in open ? open.module : open.id;
   return doc.modules.find((m) => m.id === mid);
 });
 const openEntry = $derived.by(() => {
@@ -479,8 +482,8 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
   });
 };
 
-/** Chips nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
-function chips(e: Entry): string[] {
+/** Angaben nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
+function details(e: Entry): string[] {
   const out: string[] = [];
   if (e.load?.range) out.push(e.load.range);
   // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
@@ -493,17 +496,16 @@ function chips(e: Entry): string[] {
   return out;
 }
 
-/** Groß im Modulkopf das Format; Cap und Runden stehen rechts (Entwurf S-Editor). */
-const headLabel = (m: Module) => (m.format.kind === 'forTime' ? FORMAT_KIND_LABEL.forTime : formatLabel(m.format));
-
+/** Rechts im Modulkopf: geschätzte Dauer, bei For Time auch die Cap. */
 function moduleMeta(m: Module, i: number): string {
-  const f = m.format;
   if (!doc) return '';
+  const f = m.format;
   const s = moduleSecAt(doc, i, byId);
   if (f.kind !== 'forTime') return s === undefined ? '' : minutes(s);
-  const rounds = m.schema?.length || f.rounds;
-  return [f.capSec ? capLabel(f.capSec) : '', ED.roundsCount(rounds), s === undefined ? '' : ED.estimate(s)].filter(Boolean).join(' · ');
+  return [s === undefined ? '' : ED.estimate(s), f.capSec ? capLabel(f.capSec) : ''].filter(Boolean).map(unbroken).join(' · ');
 }
+/** „Cap 45:00“ bricht nicht mitten um. */
+const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 </script>
 
 <svelte:window onkeydown={pageKey} ondragend={() => (drop = undefined)} />
@@ -513,7 +515,7 @@ function moduleMeta(m: Module, i: number): string {
     <aside class="lib" aria-label={ED.library}>
       <div class="colhead"><h2>{ED.library}</h2><span>{ED.searchKey}</span></div>
       <ExerciseList exercises={library.exercises} onpick={(ex) => placeExercise(ex)} draggable />
-      <p class="keys">{ED.libHint(target && `${target.role} · ${headLabel(target)}`)}</p>
+      <p class="keys">{ED.libHint(target && `${target.role} · ${editorTitle(target)}`)}</p>
     </aside>
   {/if}
 <main class="page center" class:with-actionbar={!wide.on} ondragover={() => (drop = undefined)}>
@@ -555,8 +557,9 @@ function moduleMeta(m: Module, i: number): string {
     {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
-        <span class="time">{ED.estimate(total)}</span>
-        {#each totals.slice(0, 4) as t (t.family)}<span>{FAMILY_LABEL[t.family]} {num(t.total)}</span>{/each}
+        <b>{ED.estimate(total)}</b>
+        <span>{totals.slice(0, 3).map((t) => `${FAMILY_LABEL[t.family]} ${num(t.total)}`).join(' · ')}</span>
+        <Icon name="right" />
       </button>
     {/if}
 
@@ -568,28 +571,36 @@ function moduleMeta(m: Module, i: number): string {
     {/if}
 
     {#each doc.modules as m, i (m.id)}
-      {#if i > 0 && doc.modules[i - 1]?.transition.kind !== 'direct'}
-        {@const t = doc.modules[i - 1]?.transition}
-        {#if t && t.kind !== 'direct'}<p class="transition">{BR.afterwards(t)}</p>{/if}
+      {@const before = doc.modules[i - 1]}
+      {#if before}
+        <button
+          class="transition"
+          aria-haspopup="dialog"
+          aria-label="{ED.transition}: {ED.transitionLabel(before.transition)}"
+          onclick={() => (open = { kind: 'transition', id: before.id })}
+        >
+          {ED.transitionLabel(before.transition)}
+          <Icon name="down" size={18} />
+        </button>
       {/if}
       <section
         class="card module"
         class:bad={showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id)}
         class:active={wide.on && target?.id === m.id}
-        aria-label="{m.role} · {headLabel(m)}"
+        aria-label="{m.role} · {editorTitle(m)}"
         ondragover={(ev) => dragOver(ev, m, m.entries.length)}
         ondrop={dropHere}
         onfocusin={() => (active = m.id)}
         onpointerdown={() => (active = m.id)}
       >
-        <button class="mhead" onclick={() => (open = { kind: 'module', id: m.id })}>
+        <button class="mhead" aria-haspopup="dialog" onclick={() => (open = { kind: 'module', id: m.id })}>
           <span class="mtext">
             <small>{m.role}{m.title && m.title !== shortTitle(m.format) ? ` · ${m.title}` : ''}</small>
-            <b>{headLabel(m)}</b>
+            <b>{editorTitle(m)}{#if m.schema?.length}{' '}<span class="schema">{shortSchema(m.schema)}</span>{/if}</b>
           </span>
           <span class="mmeta">{moduleMeta(m, i)}</span>
+          <Icon name="right" />
         </button>
-        {#if m.schema?.length}<p class="schema"><span>{ED.schema}</span><b>{m.schema.join('-')}</b></p>{/if}
         {#if m.format.kind !== 'rest'}
           {#each m.entries as e, ei (e.id)}
             {#if drop?.moduleId === m.id && drop.index === ei}<span class="dropline" aria-hidden="true"></span>{/if}
@@ -602,10 +613,14 @@ function moduleMeta(m: Module, i: number): string {
               onkeydown={(ev) => entryKey(ev, m.id, e.id)}
               onclick={() => (open = { kind: 'entry', module: m.id, id: e.id })}
             >
-              <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
-              <span class="echips"
-                ><span class="echip">{entryDoseLabel(e, m)}</span>{#if e.load && kgLabel(e.load)}<span class="echip"><LoadText load={e.load} /></span>{/if}{#each chips(e) as c, ci (ci)}<span class="echip">{c}</span>{/each}</span
-              >
+              <span class="step">{ei + 1}</span>
+              <span class="etext">
+                <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
+                <span class="edose"
+                  ><b>{entryDoseLabel(e, m)}</b>{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e) as d, di (di)}{` · ${d}`}{/each}</span
+                >
+              </span>
+              <Icon name="right" />
             </button>
           {:else}
             <p class="empty">{ED.empty}</p>
@@ -613,7 +628,7 @@ function moduleMeta(m: Module, i: number): string {
           {#if drop?.moduleId === m.id && drop.index === m.entries.length}<span class="dropline" aria-hidden="true"></span>{/if}
           {#if hasRoom(m)}
             <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
-              <Icon name="plus" />
+              <span class="step"><Icon name="plus" size={16} /></span>
               {ED.addEntry}
             </button>
           {/if}
@@ -636,15 +651,17 @@ function moduleMeta(m: Module, i: number): string {
         }}
       ></textarea>
     </label>
-    <button class="pill outline textbtn" onclick={() => (open = { kind: 'text' })}>
-      <Icon name="lines" />
-      {ED.text}
-    </button>
-    {#if !planned}
-      <button class="pill outline danger textbtn" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
-    {:else if ownOriginal && differs}
-      <button class="pill outline textbtn" onclick={askTakeOver}>{ED.takeOver}</button>
-    {/if}
+    <div class="more">
+      <button onclick={() => (open = { kind: 'text' })}>
+        <Icon name="lines" />
+        {ED.text}
+      </button>
+      {#if !planned}
+        <button class="danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
+      {:else if ownOriginal && differs}
+        <button onclick={askTakeOver}>{ED.takeOver}</button>
+      {/if}
+    </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
@@ -671,7 +688,8 @@ function moduleMeta(m: Module, i: number): string {
       <section class="card col">
         <h2>{ED.balance}</h2>
         <p class="stats static">
-          <span class="time">{ED.estimate(total)}</span><span>{ED.modules(doc.modules.length)}</span><span>{ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
+          <b>{ED.estimate(total)}</b>
+          <span>{ED.modules(doc.modules.length)} · {ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
         <BalanceList {totals} />
         <WeekFit workout={doc} {plan} />
@@ -704,6 +722,9 @@ function moduleMeta(m: Module, i: number): string {
     onremove={() => openModule && removeModule(openModule.id)}
     onclose={() => (open = undefined)}
   />
+{:else if open?.kind === 'transition' && openModule}
+  {@const from = openModule}
+  <TransitionSheet transition={from.transition} onchange={(transition) => setModule({ ...from, transition })} onclose={() => (open = undefined)} />
 {:else if open?.kind === 'entry' && openModule && openEntry}
   {@const mid = openModule.id}
   {@const eid = openEntry.id}
@@ -825,18 +846,11 @@ function moduleMeta(m: Module, i: number): string {
   .col h2 {
     font-size: 18px;
   }
-  .stats.static {
-    margin: 0;
-  }
   .keys {
     margin: 0;
     font-size: 13px;
     line-height: 1.5;
     color: var(--ink2);
-  }
-  .textbtn {
-    align-self: flex-start;
-    padding: 0 24px;
   }
   .addmod {
     align-self: flex-start;
@@ -946,24 +960,30 @@ function moduleMeta(m: Module, i: number): string {
   }
   .stats {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 16px;
+    border-radius: var(--r-inner);
+    background: var(--surf);
     text-align: left;
   }
-  .stats span {
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-    padding: 0 12px;
-    border-radius: 999px;
-    background: var(--chip);
-    font-size: 13px;
-    font-weight: 700;
+  .stats b {
+    flex: none;
+    font-size: 18px;
+    font-weight: 800;
   }
-  .stats .time {
-    background: var(--acc);
-    color: var(--on-acc);
+  .stats span {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+  }
+  .stats.static {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    align-items: baseline;
   }
   .module {
     display: flex;
@@ -977,13 +997,20 @@ function moduleMeta(m: Module, i: number): string {
   .mhead {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
-    min-height: 56px;
-    padding: 0;
+    min-height: 64px;
+    padding: 8px 0;
     text-align: left;
   }
+  /* Der Pfeil sagt überall dasselbe: Antippen öffnet (E-185). */
+  .mhead > :global(svg),
+  .entry > :global(svg),
+  .stats > :global(svg) {
+    flex: none;
+    color: var(--ink2);
+  }
   .mtext {
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -996,38 +1023,62 @@ function moduleMeta(m: Module, i: number): string {
   .mtext b {
     font-size: 18px;
     font-weight: 800;
-    white-space: nowrap;
+    line-height: 1.25;
+  }
+  .schema {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   .mmeta {
+    max-width: 45%;
     font-size: 13px;
     color: var(--ink2);
     text-align: right;
   }
-  .schema {
+  .entry {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin: 0 0 8px;
-    padding: 10px 14px;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    font-size: 13px;
-    color: var(--ink2);
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 0;
+    text-align: left;
   }
-  .schema b {
-    font-size: 18px;
+  .mhead + .entry,
+  .mhead + .dropline + .entry {
+    border-top: 1px solid var(--line);
+  }
+  /* Nummern in der Reihenfolge des Timers, verbunden durch eine Linie bis zum nächsten Schritt (E-185). */
+  .step {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--acc-soft);
+    color: var(--acc-ink);
+    font-size: 14px;
     font-weight: 800;
-    color: var(--ink);
   }
-  .entry {
+  .entry:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    height: 100%;
+    width: 2px;
+    background: var(--line2);
+  }
+  .etext {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-height: 64px;
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-    text-align: left;
+    gap: 2px;
   }
   .ename {
     font-size: 16px;
@@ -1038,17 +1089,14 @@ function moduleMeta(m: Module, i: number): string {
     font-weight: 500;
     color: var(--ink2);
   }
-  .echips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .edose {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink2);
   }
-  .echip {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--chip);
-    font-size: 13px;
+  .edose b {
     font-weight: 650;
+    color: var(--ink);
   }
   .empty {
     margin: 0;
@@ -1061,19 +1109,52 @@ function moduleMeta(m: Module, i: number): string {
     align-self: flex-start;
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 48px;
+    gap: 12px;
+    min-height: 56px;
     padding: 0;
     font-size: 16px;
     font-weight: 750;
     color: var(--acc-ink);
   }
+  .add .step {
+    background: var(--surf);
+    border: 1.5px dashed var(--acc-ink);
+  }
   .transition {
-    margin: -4px 0;
-    text-align: center;
+    position: relative;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 10px 0 16px;
+    border: 1.5px solid var(--line2);
+    border-radius: 999px;
     font-size: 13px;
-    font-weight: 650;
-    color: var(--ink2);
+    font-weight: 700;
+  }
+  .transition::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 24px;
+  }
+  .more button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .more .danger {
+    color: var(--err);
   }
   .missing ul {
     list-style: none;

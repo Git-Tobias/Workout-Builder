@@ -1,15 +1,14 @@
 <script lang="ts">
 import { splitEntries } from '../../core/timer/dose';
-import type { Format, Module, Transition } from '../../core/timer/model';
+import type { Format, Module } from '../../core/timer/model';
 import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
 import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
 import { ED, FORMAT_KIND_LABEL } from '../../i18n/de';
-import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
 import Switch from '../ui/Switch.svelte';
 
-// Einstellungen eines Moduls (Doku 15 „Die Felder richten sich nach dem Timer“): Rolle, Timer, Schema, Titel, Übergang.
+// Einstellungen eines Moduls (Doku 15 „Die Felder richten sich nach dem Timer“): Rolle, Timer, Schema, Titel.
 interface Props {
   module: Module;
   /** „AMRAP in der Restzeit“ nur direkt nach For Time mit Cap (E-102). */
@@ -91,10 +90,6 @@ function applySchema(text: string) {
   schemaError = !ok;
   if (ok) onchange(withSchema(m, parts));
 }
-
-function setTransition(kind: Transition['kind']) {
-  onchange({ ...m, transition: kind === 'direct' ? { kind } : { kind, sec: m.transition.kind === 'direct' ? 60 : m.transition.sec } });
-}
 </script>
 
 <Sheet title={ED.moduleTitle} onclose={close}>
@@ -175,22 +170,6 @@ function setTransition(kind: Transition['kind']) {
     <input autocomplete="off" maxlength="60" value={m.title} oninput={(e) => onchange({ ...m, title: e.currentTarget.value })} />
   </label>
 
-  {#if !isLast}
-    <div class="group">
-      <span class="label">{ED.transition}</span>
-      <Segmented
-        label={ED.transition}
-        options={(['direct', 'rest', 'countdown'] as const).map((k) => ({ value: k, label: ED.transitionKinds[k] }))}
-        value={m.transition.kind}
-        onchange={setTransition}
-      />
-    </div>
-    {#if m.transition.kind !== 'direct'}
-      {@const t = m.transition}
-      <Stepper label={ED.transitionSec} value={t.sec} step={5} min={5} max={600} onchange={(sec) => onchange({ ...m, transition: { ...t, sec } })} />
-    {/if}
-  {/if}
-
   <div class="actions">
     <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}>↑</button>
     <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}>↓</button>
@@ -268,8 +247,9 @@ function setTransition(kind: Transition['kind']) {
     gap: 8px;
   }
   .actions .pill {
-    min-width: 56px;
-    padding: 0 16px;
+    flex: 1 0 auto;
+    min-width: 48px;
+    padding: 0 10px;
   }
   .pill:disabled {
     opacity: 0.35;
