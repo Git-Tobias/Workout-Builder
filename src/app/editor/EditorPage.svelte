@@ -79,7 +79,7 @@ let doc = $state.raw<StoredWorkout | undefined>();
 let past = $state.raw<StoredWorkout[]>([]);
 let future = $state.raw<StoredWorkout[]>([]);
 let error = $state('');
-let showProblems = $state(false);
+let showProblems = $state(router.startRejected);
 type Open =
   | { kind: 'module'; id: string }
   | { kind: 'entry'; module: string; id: string }

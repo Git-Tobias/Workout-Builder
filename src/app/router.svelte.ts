@@ -106,18 +106,22 @@ class Router {
   route = $state<Route>(parseRoute(location.hash));
   /** Seite vor dem letzten `go`, z. B. damit das Briefing weiß, ob es aus dem Editor kam. */
   previous: Route | undefined;
+  /** Das Briefing hat den Start abgewiesen: Der Editor zeigt sofort, was fehlt (B-102). */
+  startRejected = false;
 
   constructor() {
     const sync = () => {
       this.previous = undefined;
+      this.startRejected = false;
       this.route = parseRoute(location.hash);
     };
     addEventListener('popstate', sync);
     addEventListener('hashchange', sync);
   }
 
-  go(r: Route): void {
+  go(r: Route, startRejected = false): void {
     const hash = routeHash(r);
+    this.startRejected = startRejected;
     if (location.hash === hash) return;
     history.pushState({ wbDepth: depth() + 1 }, '', hash);
     this.previous = this.route;

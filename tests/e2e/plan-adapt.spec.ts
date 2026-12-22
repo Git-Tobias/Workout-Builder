@@ -98,6 +98,21 @@ test('Unvollständiger Plan startet nicht, sondern öffnet seinen Editor; Klassi
   await expect(page).toHaveURL(/#\/start\/p1$/);
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await expect(page).toHaveURL(/#\/start\/p1\/anpassen$/);
+  await expect(page.getByRole('alert')).toContainText('Zum Starten fehlt noch');
+
+  // Ohne abgewiesenen Start drängt der Editor nicht; ein eigenes Workout verhält sich gleich (B-102).
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(page.getByText('1 Modul · weicht vom Original ab')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.goto('./#/bibliothek/workout/wa');
+  await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page).toHaveURL(/#\/bibliothek\/workouts$/);
+  await page.goto('./#/start/wa');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await expect(page).toHaveURL(/#\/bibliothek\/workout\/wa$/);
+  await expect(page.getByRole('alert')).toContainText('Zum Starten fehlt noch');
 
   await page.goto('./#/kalender/2026-12-25/planen');
   await page.getByRole('button', { name: /^Workout hinzufügen · Fr 25/ }).click();

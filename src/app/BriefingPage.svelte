@@ -99,8 +99,8 @@ async function adjust() {
 function start() {
   if (!w) return;
   // Unvollständige eigene Workouts zeigt der Editor mit dem, was fehlt (Doku 15).
-  if (stored && problems(stored).length) router.go(editRoute(stored.id));
-  else if (planned && problems(planned.workout).length) router.go(planRoute(planned.id));
+  if (stored && problems(stored).length) router.go(editRoute(stored.id), true);
+  else if (planned && problems(planned.workout).length) router.go(planRoute(planned.id), true);
   else onstart(w, planned?.id);
 }
 

@@ -45,7 +45,7 @@ Aufbau:
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und **ersetzt** das Briefing durch deren Editor (Zurück führt nicht ins Original-Briefing, B-023) |
 | Anpassen (Plan) | öffnet den Editor nur für diesen Tag, siehe [unten](#geplantes-workout-anpassen-startidanpassen-e-183) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor (zeigt, was fehlt); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
+| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Das Briefing verschwindet dabei aus der Geschichte: nach dem Workout steht man auf der Seite davor (E-148, B-022) |
 
 Regeln:
 
