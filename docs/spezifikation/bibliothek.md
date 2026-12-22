@@ -41,6 +41,7 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 4. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“; ohne Gewichte nur der Name, bei mehreren „Bench · 2 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
 5. Hinweis (Cue), wenn eingetragen.
 6. **Details** (E-170): je Angabe eine Zeile mit Symbol im Kreis, darüber klein die Bezeichnung, darunter der Wert: **Equipment** („2 × Dumbbell + Plyo Box“, ohne „Körpergewicht“; Symbol des Equipments, bei eigenem das am Ort gewählte), **Einheiten**, wie der Editor sie anbietet („Kalorien, Meter oder Zeit“, vorgewählte zuerst), **Seiten** (nur bei „Einseitig“; „Beidseitig“ sagt nichts Neues, E-174), **Weitere Namen** (nur wenn vorhanden). Reine Anzeige.
+7. **Verlauf** (ganz unten, sobald die Übung in einem gemachten Workout vorkam): jedes Mal mit Datum, Workout, Last und RPE, siehe [verlauf.md](verlauf.md) (E-181).
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht (mehr).“ mit Taste zur Liste.
 
@@ -158,7 +159,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer, rechts Cap/Runden/�
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
-- **Steckbrief „Verlauf“ und „In Workouts“** (E-098: „Zuletzt in Workout am Datum“, Verlauf, In Workouts) fehlen noch [F-111]; der Steckbrief kündigt sie nicht an (Textregel, E-167). Wird mit der Bibliothek-Runde gebaut.
+- **Steckbrief „In Workouts“** (E-098: in welchen Workouts der Bibliothek die Übung vorkommt) fehlt noch; der Steckbrief kündigt es nicht an (Textregel, E-167). „Verlauf“ ist gebaut (E-181).
 
 ## Offen
 

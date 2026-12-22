@@ -51,7 +51,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 
 | Wort | Meint | Statt |
 |---|---|---|
-| **Verlauf** | alle gemachten Workouts (Kalender) oder alle Male eines Workouts (im Workout und beim Ergebnis) | Historie, Log |
+| **Verlauf** | alle gemachten Workouts (Kalender) oder alle Male eines Workouts (im Workout und beim Ergebnis) oder einer Übung (im Steckbrief) | Historie, Log |
 | **Ergebnis** | was ein gemachtes Workout gebracht hat: Runden + Wdh oder Zeit je Modul | Score |
 | **Bestes** | das beste vergleichbare Mal eines Workouts | PR, Rekord |
 | **Brutto** | Zeit vom ersten Modul bis zum Ende, mit Pausen aus dem Plan, ohne die Pause-Taste | – |

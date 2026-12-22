@@ -150,3 +150,20 @@ test('Vergangene Woche aus dem Monat: erster Tag mit Workout, darunter die übri
   await others.getByRole('button', { name: 'Squat Test öffnen · 10. Dez' }).click();
   await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h2$/);
 });
+
+test('Steckbrief: „Verlauf“ der Übung ganz unten mit Workout, Last und RPE je Mal; Tipp öffnet das Ergebnis', async ({ page }) => {
+  await seed(page);
+  await page.goto('./#/bibliothek/uebung/front-squat');
+  const last = page.locator('main > section').last();
+  await expect(last.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
+  await expect(last).toContainText('4× gemacht, zuletzt heute');
+  await expect(last.getByRole('button')).toHaveCount(4);
+  await last.getByRole('button', { name: /8\. Dez 2026.*Zweites.*60 kg.*Heavy · RPE 9/ }).click();
+  await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h3$/);
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page).toHaveURL(/#\/bibliothek\/uebung\/front-squat$/);
+
+  await page.goto('./#/bibliothek/uebung/back-squat');
+  await expect(page.getByRole('heading', { name: 'Back Squat', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verlauf' })).toHaveCount(0);
+});
