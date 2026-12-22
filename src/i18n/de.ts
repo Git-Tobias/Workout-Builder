@@ -552,7 +552,7 @@ export const CAL = {
   lastCol: 'zuletzt',
   agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
   planTitle: (week: number) => `Woche ${num(week)} planen`,
-  planHint: 'Geplant wird eine Kopie, die Vorlage bleibt.',
+  planHint: 'Geplant wird eine Kopie, das Original bleibt.',
   finish: 'Fertig',
   pickTitle: (day: string) => `Workout für ${day}`,
   remove: (name: string) => `${name} aus dem Plan nehmen`,
@@ -1123,6 +1123,9 @@ export function entryDoseLabel(e: Entry, m: Module): string {
 
 export const minutes = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 
+/** „Do 24. Dez“. */
+const planDay = (iso: string) => CAL.dayHead(iso, weekdayIndex(iso), false);
+
 export const ED = {
   ladder: '1 bis 10',
   repsTotal: (n: number) => `${num(n)} Wdh`,
@@ -1137,6 +1140,14 @@ export const ED = {
   namePlaceholder: 'Name des Workouts',
   draftSaved: 'Entwurf gesichert',
   saved: 'in der Bibliothek',
+  /** Geplantes Workout nur für einen Tag (E-183). */
+  planTitle: (iso: string) => `Für ${planDay(iso)}`,
+  planSame: 'wie das Original',
+  planDiffers: 'weicht vom Original ab',
+  takeOver: 'Ins Original übernehmen',
+  takeOverAsk: (n: string) =>
+    `„${n || 'Ohne Namen'}“ in der Bibliothek wird durch diese Fassung ersetzt. Andere geplante Tage und der Verlauf bleiben.`,
+  takeOverYes: 'Übernehmen',
   modules: (n: number) => (n === 1 ? '1 Modul' : `${num(n)} Module`),
   noPlace: 'kein Ort',
   placeTitle: 'Ort für dieses Workout',
@@ -1279,6 +1290,7 @@ export const BR = {
   },
   adjust: 'Anpassen',
   replan: 'Umplanen',
+  adapted: (iso: string) => `Für ${planDay(iso)} · weicht vom Original ab`,
   start: 'Starten',
   notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;

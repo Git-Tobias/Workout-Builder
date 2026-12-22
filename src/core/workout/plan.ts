@@ -4,7 +4,7 @@
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import type { Workout } from '../timer/model';
-import { WorkoutSchema } from './schema';
+import { type StoredWorkout, WorkoutSchema } from './schema';
 
 const id = z.string().check(z.minLength(1), z.maxLength(64));
 
@@ -27,8 +27,35 @@ export interface PlannedWorkout {
 
 export const parsePlannedWorkout = (x: unknown): Parsed<PlannedWorkout> => parseWith(PlannedWorkoutSchema, x);
 
-/** Kopie für einen Tag; Status und Zeitstempel eines eigenen Workouts gehören nicht in den Plan. */
+/** Nur das Workout selbst; Status und Zeitstempel eines eigenen Workouts gehören nicht in den Plan. */
+const plain = ({ id: wid, name, description, modules, place }: Workout): Workout => ({
+  id: wid,
+  name,
+  ...(description ? { description } : {}),
+  modules,
+  ...(place ? { place } : {}),
+});
+
+/** Kopie für einen Tag, samt Ort (B-101). */
 export function planWorkout(source: Workout, date: string, planId: string, now: number): PlannedWorkout {
-  const { id: wid, name, description, modules } = source;
-  return { id: planId, date, workout: { id: wid, name, ...(description ? { description } : {}), modules }, createdAt: now, v: 1 };
+  return { id: planId, date, workout: plain(source), createdAt: now, v: 1 };
 }
+
+/** Plan mit geändertem Workout, nur für seinen Tag (E-183); die Kennung des Originals bleibt. */
+export const adaptPlan = (p: PlannedWorkout, w: Workout): PlannedWorkout => ({ ...p, workout: { ...plain(w), id: p.workout.id } });
+
+/** Gleiche Schlüssel in gleicher Reihenfolge, damit der Vergleich nur den Inhalt sieht. */
+const ordered = (_: string, v: unknown) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v;
+
+/** Gleicher Inhalt, egal ob eigenes Workout oder Plan. */
+export const sameWorkout = (a: Workout, b: Workout): boolean => JSON.stringify(plain(a), ordered) === JSON.stringify(plain(b), ordered);
+
+/** „Ins Original übernehmen“ (E-183): das Original bekommt den Inhalt des Plans, Kennung und Status bleiben. */
+export const takeOver = (original: StoredWorkout, w: Workout, now: number): StoredWorkout => ({
+  ...plain(w),
+  id: original.id,
+  status: original.status,
+  updatedAt: now,
+  v: 1,
+});

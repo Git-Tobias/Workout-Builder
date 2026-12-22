@@ -2,6 +2,7 @@
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { atPlace, gapsOf, linkExercises, problems } from '../core/workout/edit';
+import { sameWorkout } from '../core/workout/plan';
 import {
   BR,
   boardDose,
@@ -42,6 +43,10 @@ const stored = $derived(own.get(id));
 // Geplante Workouts sind Kopien für einen Tag (E-061); ihre Adresse ist die Kennung des Plans.
 const planned = $derived(stored ? undefined : plans.get(id));
 const base = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
+const original = $derived(planned && (own.get(planned.workout.id) ?? samples.find((s) => s.id === planned.workout.id)));
+const adapted = $derived(
+  !!planned && !!original && !sameWorkout(linkExercises(planned.workout, library.exercises), linkExercises(original, library.exercises)),
+);
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 // Ort nur für diesen Start (E-154): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
 let override = $state<string | undefined>();
@@ -61,6 +66,7 @@ const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
 let done = $state(new Set<number>());
 let error = $state('');
 
+const planRoute = (planId: string) => ({ tab: 'start', view: 'anpassen', id: planId }) as const;
 const editRoute = (wid: string) => ({ tab: 'bibliothek', view: 'bauen', id: wid }) as const;
 
 function toggle(i: number) {
@@ -71,6 +77,10 @@ function toggle(i: number) {
 
 async function adjust() {
   if (!w) return;
+  if (planned) {
+    router.go(planRoute(planned.id));
+    return;
+  }
   if (stored) {
     const back = router.previous;
     if (back?.tab === 'bibliothek' && back.view === 'bauen' && back.id === stored.id) router.back(editRoute(stored.id));
@@ -89,7 +99,8 @@ async function adjust() {
 function start() {
   if (!w) return;
   // Unvollständige eigene Workouts zeigt der Editor mit dem, was fehlt (Doku 15).
-  if (stored && problems(stored).length) router.go(editRoute(stored.id));
+  if (stored && problems(stored).length) router.go(editRoute(stored.id), true);
+  else if (planned && problems(planned.workout).length) router.go(planRoute(planned.id), true);
   else onstart(w, planned?.id);
 }
 
@@ -113,12 +124,17 @@ function timing(i: number): string | undefined {
 </script>
 
 <main class="page with-actionbar">
-  <BackBar backLabel={EX.back} onback={() => router.back({ tab: 'start', view: 'main' })} />
+  <BackBar
+    backLabel={EX.back}
+    onback={() => router.back({ tab: 'start', view: 'main' })}
+    action={planned ? { label: BR.replan, onclick: () => router.go({ tab: 'kalender', view: 'planen', date: planned.date }) } : undefined}
+  />
   {#if !w}
     <p class="card note">{own.status === 'ready' ? BR.notFound : '…'}</p>
   {:else}
     <div>
       <h1 class="name">{w.name || ED.untitled}</h1>
+      {#if planned && adapted}<p class="page-sub adapted">{BR.adapted(planned.date)}</p>{/if}
       <p class="meta">
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
@@ -166,11 +182,7 @@ function timing(i: number): string | undefined {
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <div class="actionbar">
-      {#if planned}
-        <button class="pill outline" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: planned.date })}>{BR.replan}</button>
-      {:else}
-        <button class="pill outline" onclick={adjust}>{BR.adjust}</button>
-      {/if}
+      <button class="pill outline" onclick={adjust}>{BR.adjust}</button>
       <button class="pill solid" onclick={start}>
         <Icon name="play" />
         {BR.start}
@@ -191,6 +203,9 @@ function timing(i: number): string | undefined {
 {/if}
 
 <style>
+  .adapted {
+    margin-top: 4px;
+  }
   .gap {
     margin-top: 8px;
   }

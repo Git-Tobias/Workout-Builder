@@ -284,7 +284,7 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 - **Sofort starten:** ohne Kalender direkt aus der Bibliothek.
 - **„Passt in die Woche“ [E-143]:** Beim Planen zeigt die App zuerst Workouts, die die meisten noch offenen Muster der Woche abdecken; das ist die erste Stufe von „Was passt heute?“.
 - **„Was passt heute?“ [E-063]:** Auf Wunsch sortiert die App **deine eigenen Vorlagen** nach Ort, verfügbarer Zeit und den Mustern, die diese Woche noch offen sind. Das ist kein Zufall und erzeugt nichts Neues, es hilft nur beim Auswählen. Beispiel: Donnerstag, zu Hause, 30 min, viel Hinge in der Woche → oben Workouts mit Push und Squat, die zu Hause machbar und gut bewertet sind; Workouts mit viel Hinge rutschen nach unten, solche mit fehlendem Equipment sind ausgegraut. Grundlage kann ein Filterprofil sein (E-064).
-- **Vorlage und Durchführung trennen [E-061]:** Beim Planen entsteht eine **Kopie**. Anpassungen für den Tag (anderer Ort, andere Last, eine Runde weniger) ändern nur diese Kopie. Die App fragt, ob die Änderung auch in die Vorlage soll. So bleiben Verlauf, Ergebnisse und Bewertungen einer Vorlage vergleichbar, und alte Durchführungen ändern sich nicht nachträglich (wie in [12](12-bewegungsbibliothek.md) für Steckbriefe).
+- **Vorlage und Durchführung trennen [E-061]:** Beim Planen entsteht eine **Kopie**. Anpassungen für den Tag (anderer Ort, andere Last, eine Runde weniger) ändern nur diese Kopie. Mit „Ins Original übernehmen“ kommt die Änderung auf Wunsch auch in die Vorlage [E-183]. So bleiben Verlauf, Ergebnisse und Bewertungen einer Vorlage vergleichbar, und alte Durchführungen ändern sich nicht nachträglich (wie in [12](12-bewegungsbibliothek.md) für Steckbriefe).
 
 ## Bewertung und Beschreibungen [E-059]
 

@@ -13,6 +13,7 @@ import {
   entryFrom,
   gapsOf,
   insertEntry,
+  linkExercises,
   mapEntry,
   mapModule,
   move,
@@ -21,6 +22,7 @@ import {
   problems,
   type Slot,
 } from '../../core/workout/edit';
+import { type PlannedWorkout, sameWorkout, takeOver } from '../../core/workout/plan';
 import type { StoredWorkout } from '../../core/workout/schema';
 import {
   BR,
@@ -41,10 +43,12 @@ import {
   placeSummary,
   shortTitle,
 } from '../../i18n/de';
+import { CATALOG_WORKOUTS } from '../catalog';
 import ExerciseList from '../ExerciseList.svelte';
 import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
 import { notice } from '../notice.svelte';
+import { plans } from '../plans.svelte';
 import { router } from '../router.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
@@ -65,15 +69,17 @@ import WeekFit from './WeekFit.svelte';
 // Jede Änderung landet sofort als Entwurf in der Datenbank (Autosave) und lässt sich rückgängig machen.
 interface Props {
   id: string;
+  /** `id` ist ein Plan: geändert wird nur seine Kopie für den Tag (E-183). */
+  planned?: boolean;
   onstart: (w: Workout) => void;
 }
-let { id, onstart }: Props = $props();
+let { id, planned = false, onstart }: Props = $props();
 
 let doc = $state.raw<StoredWorkout | undefined>();
 let past = $state.raw<StoredWorkout[]>([]);
 let future = $state.raw<StoredWorkout[]>([]);
 let error = $state('');
-let showProblems = $state(false);
+let showProblems = $state(router.startRejected);
 type Open =
   | { kind: 'module'; id: string }
   | { kind: 'entry'; module: string; id: string }
@@ -88,7 +94,24 @@ let drop = $state<Slot | undefined>();
 
 // Einmal laden, sobald die Workouts da sind; danach gilt der Stand hier (die Datenbank folgt).
 $effect(() => {
-  if (!doc && workouts.status === 'ready') doc = workouts.get(id);
+  if (!doc && loaded) doc = planned ? fromPlan(plan) : workouts.get(id);
+});
+/** Pläne von Beispielen kennen ihre Übungen nur beim Namen; der Editor braucht sie verknüpft (B-047). */
+function fromPlan(p: PlannedWorkout | undefined): StoredWorkout | undefined {
+  return p && { ...linkExercises(p.workout, library.exercises), status: 'saved', updatedAt: p.createdAt, v: 1 };
+}
+const plan = $derived(planned ? plans.get(id) : undefined);
+const loaded = $derived(planned ? plans.status === 'ready' && library.status === 'ready' : workouts.status === 'ready');
+/** Seite davor, wenn die App keine kennt. */
+const home = $derived(planned ? ({ tab: 'start', view: 'briefing', id } as const) : ({ tab: 'bibliothek', view: 'workouts' } as const));
+const store = (w: StoredWorkout) => (planned ? plans.adapt(id, w) : workouts.save(w));
+
+const ownOriginal = $derived(plan && workouts.get(plan.workout.id));
+const original = $derived(ownOriginal ?? (plan && CATALOG_WORKOUTS.find((w) => w.id === plan.workout.id)));
+const differs = $derived(!!doc && !!original && !sameWorkout(doc, linkExercises(original, library.exercises)));
+const saveState = $derived.by(() => {
+  if (planned) return original ? (differs ? ED.planDiffers : ED.planSame) : '';
+  return doc?.status === 'saved' ? ED.saved : ED.draftSaved;
 });
 
 const byId = $derived(new Map(library.exercises.map((e) => [e.id, e])));
@@ -117,7 +140,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function persist(w: StoredWorkout) {
   clearTimeout(timer);
   timer = setTimeout(() => {
-    workouts.save(w).catch((e: unknown) => {
+    store(w).catch((e: unknown) => {
       error = `${EX.saveError} ${String(e)}`;
     });
   }, 300);
@@ -127,8 +150,9 @@ function persist(w: StoredWorkout) {
 onDestroy(() => {
   clearTimeout(timer);
   if (!doc || deleted) return;
+  if (planned && !past.length && !future.length) return;
   const empty = doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
-  (empty ? workouts.remove(doc.id) : workouts.save(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
+  (empty ? workouts.remove(doc.id) : store(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
 });
 
 let asking = $state(false);
@@ -144,6 +168,23 @@ async function removeWorkout() {
     router.replace({ tab: 'bibliothek', view: 'workouts' });
   } catch (e) {
     asking = false;
+    error = `${EX.saveError} ${String(e)}`;
+  }
+}
+
+/** Ins Original kommt nur, was sich auch starten lässt. */
+function askTakeOver() {
+  error = '';
+  if (missing.length) showProblems = true;
+  else asking = true;
+}
+
+async function takeOriginal() {
+  if (!doc || !ownOriginal) return;
+  try {
+    await workouts.save(takeOver(ownOriginal, doc, Date.now()));
+    asking = false;
+  } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
 }
@@ -344,8 +385,8 @@ async function save() {
   clearTimeout(timer);
   try {
     doc = { ...doc, status: 'saved', updatedAt: Date.now() };
-    await workouts.save(doc);
-    router.back({ tab: 'bibliothek', view: 'workouts' });
+    await store(doc);
+    router.back(home);
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
@@ -360,8 +401,10 @@ async function start() {
   // Erst sichern, damit das Briefing den aktuellen Stand liest.
   clearTimeout(timer);
   try {
-    await workouts.save(doc);
-    onstart(doc);
+    await store(doc);
+    // Das Briefing des Plans liegt schon davor.
+    if (planned) router.back(home);
+    else onstart(doc);
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
@@ -427,10 +470,10 @@ function moduleMeta(m: Module, i: number): string {
   {/if}
 <main class="page center" class:with-actionbar={!wide.on} ondragover={() => (drop = undefined)}>
   <header class="bar">
-    <button class="icon" aria-label={EX.back} onclick={() => router.back({ tab: 'bibliothek', view: 'workouts' })}>
+    <button class="icon" aria-label={EX.back} onclick={() => router.back(home)}>
       <Icon name="left" size={24} />
     </button>
-    <span class="bartitle">{ED.title}</span>
+    <span class="bartitle">{plan ? ED.planTitle(plan.date) : ED.title}</span>
     <span class="tools">
       <button class="icon" aria-label={ED.undo} disabled={!past.length} onclick={undo}>
         <Icon name="undo" size={22} />
@@ -443,7 +486,7 @@ function moduleMeta(m: Module, i: number): string {
   </header>
 
   {#if !doc}
-    <p class="card note">{workouts.status === 'ready' ? ED.notFound : '…'}</p>
+    <p class="card note">{loaded ? ED.notFound : '…'}</p>
   {:else}
     <!-- Lange Namen brechen um wie im Entwurf; die Höhe wächst mit dem Text. -->
     <textarea
@@ -459,7 +502,7 @@ function moduleMeta(m: Module, i: number): string {
     ></textarea>
     <p class="meta">
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
-      <span>{ED.modules(doc.modules.length)} · {doc.status === 'saved' ? ED.saved : ED.draftSaved}</span>
+      <span>{[ED.modules(doc.modules.length), saveState].filter(Boolean).join(' · ')}</span>
     </p>
     {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
@@ -547,7 +590,11 @@ function moduleMeta(m: Module, i: number): string {
       <Icon name="lines" />
       {ED.text}
     </button>
-    <button class="pill outline danger textbtn" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
+    {#if !planned}
+      <button class="pill outline danger textbtn" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
+    {:else if ownOriginal && differs}
+      <button class="pill outline textbtn" onclick={askTakeOver}>{ED.takeOver}</button>
+    {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
@@ -577,7 +624,7 @@ function moduleMeta(m: Module, i: number): string {
           <span class="time">{ED.estimate(total)}</span><span>{ED.modules(doc.modules.length)}</span><span>{ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
         <BalanceList {totals} />
-        <WeekFit workout={doc} />
+        <WeekFit workout={doc} {plan} />
       </section>
       {#if ready.length}
         <section class="card col">
@@ -639,7 +686,7 @@ function moduleMeta(m: Module, i: number): string {
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
     <p class="sheethint">{ED.balanceHint}</p>
     <BalanceList {totals} />
-    <WeekFit workout={doc} />
+    <WeekFit workout={doc} {plan} />
     {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>
       <ReadyList needs={ready} workout={doc} />
@@ -663,7 +710,9 @@ function moduleMeta(m: Module, i: number): string {
   />
 {/if}
 
-{#if asking && doc}
+{#if asking && planned && ownOriginal}
+  <ConfirmSheet title={ED.takeOver} text={ED.takeOverAsk(ownOriginal.name)} confirmLabel={ED.takeOverYes} onconfirm={takeOriginal} onclose={() => (asking = false)} {error} />
+{:else if asking && doc}
   <ConfirmSheet title={ED.removeWorkout} text={ED.removeAsk(doc.name)} confirmLabel={ED.removeYes} onconfirm={removeWorkout} onclose={() => (asking = false)} />
 {/if}
 

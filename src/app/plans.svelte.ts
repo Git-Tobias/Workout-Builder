@@ -1,9 +1,9 @@
 // Geplante Workouts für die Oberfläche (E-142): live aus der Datenbank wie Workouts und Verlauf.
 import { liveQuery, type Subscription } from 'dexie';
-import { deletePlan, loadPlans, savePlan, type WorkoutDb } from '../adapters/db';
+import { deletePlan, loadPlans, savePlan, updatePlan, type WorkoutDb } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { Workout } from '../core/timer/model';
-import { type PlannedWorkout, planWorkout } from '../core/workout/plan';
+import { adaptPlan, type PlannedWorkout, planWorkout } from '../core/workout/plan';
 
 class PlanStore {
   list = $state.raw<readonly PlannedWorkout[]>([]);
@@ -43,7 +43,12 @@ class PlanStore {
   }
 
   async move(p: PlannedWorkout, date: string): Promise<void> {
-    await savePlan(this.#store, { ...p, date });
+    await updatePlan(this.#store, p.id, (x) => ({ ...x, date }));
+  }
+
+  /** Ändert das Workout nur für diesen Tag (E-183). */
+  async adapt(id: string, w: Workout): Promise<void> {
+    await updatePlan(this.#store, id, (p) => adaptPlan(p, w));
   }
 
   async remove(id: string): Promise<void> {

@@ -137,6 +137,8 @@ onDestroy(() => ctl?.destroy());
     <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
   {:else if route.tab === 'start' && route.view === 'briefing'}
     {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
+  {:else if route.tab === 'start' && route.view === 'anpassen'}
+    {#key route.id}<EditorPage id={route.id} planned onstart={brief} />{/key}
   {:else if route.tab === 'start'}
     <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender' && route.view === 'monat'}
@@ -168,7 +170,7 @@ onDestroy(() => ctl?.destroy());
     <ProfilePage />
   {/if}
   <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Briefing und Planen haben eigene Tasten (Vollbild, E-095). -->
-  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view === 'briefing') || (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten')))}<BottomNav />{/if}
+  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view !== 'main') || (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten')))}<BottomNav />{/if}
 {/if}
 
 <style>
