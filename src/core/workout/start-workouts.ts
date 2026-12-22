@@ -43,7 +43,7 @@ const SPECS: readonly Spec[] = [
   {
     id: 'std-murph',
     group: 'heroes',
-    text: '# Murph\nFor Time\n- 1600 m Run w/ +9kg\n- 100x Pull-up w/ +9kg\n- 200x Push-up w/ +9kg\n- 300x Air Squat w/ +9kg\n- 1600 m Run w/ +9kg',
+    text: '# Murph\nFor Time\n- 1600 m Run w/ +9kg Weight Vest\n- 100x Pull-up w/ +9kg Weight Vest\n- 200x Push-up w/ +9kg Weight Vest\n- 300x Air Squat w/ +9kg Weight Vest\n- 1600 m Run w/ +9kg Weight Vest',
     description: 'Mit Weste. Pull-ups, Push-ups und Squats darfst du beliebig aufteilen, z. B. 20 Runden 5-10-15.',
   },
   {

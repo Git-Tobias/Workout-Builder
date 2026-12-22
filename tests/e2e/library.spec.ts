@@ -54,5 +54,5 @@ test('Workout-Bibliothek: Klassiker, Herkunft, Suche über Übungen (E-141)', as
   await expect(hits).not.toContainText('Cindy');
   await page.getByText('Fran', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Fran', level: 1 })).toBeVisible();
-  await expect(page.getByText('noch nie gemacht')).toBeVisible();
+  await expect(page.getByText(/gemacht/)).toHaveCount(0);
 });

@@ -40,7 +40,7 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
     'Zusatz',
   ]);
   await page.goBack();
-  await selectGear(page, ['Kettlebell', 'Rower', 'Air Bike', 'Barbell']);
+  await selectGear(page, ['Kettlebell', 'Rower', 'Airbike', 'Barbell']);
   await expect(page.getByRole('heading', { name: 'Mit Gewichten · 2' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ohne Gewichte · 2' })).toBeVisible();
 
@@ -105,12 +105,12 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
   // Bedingung „nur eins gleichzeitig“.
   await page.getByRole('button', { name: 'Bedingung anlegen' }).click();
   const rule = page.getByRole('dialog', { name: 'Bedingung anlegen' });
-  await rule.getByRole('checkbox', { name: 'Air Bike' }).click();
+  await rule.getByRole('checkbox', { name: 'Airbike' }).click();
   await rule.getByRole('button', { name: 'Anlegen' }).click();
   await expect(rule.getByText('Mindestens 2 wählen.')).toBeVisible();
   await rule.getByRole('checkbox', { name: 'Rower' }).click();
   await rule.getByRole('button', { name: 'Anlegen' }).click();
-  await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Air Bike · Rower');
+  await expect(page.getByRole('button', { name: /Nur eins gleichzeitig/ })).toContainText('Airbike · Rower');
 
   // Steckbrief „Equipment am Ort“: nur Anzeige, die Automatik entscheidet (E-168).
   await page.goto('./#/bibliothek/uebung/kb-swing');
@@ -375,7 +375,9 @@ test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort ge
   await entry.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByText('Zusatz-Test', { exact: true }).click();
-  await expect(page.getByText('Pull-up Bar + Gelb')).toBeVisible();
+  // Bereitlegen: Stange und Band sind zwei Punkte (B-091).
+  await expect(page.getByRole('checkbox', { name: /^Pull-up Bar/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^Gelb 25 kg/ })).toBeVisible();
 });
 
 test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusatz(E-157)', async ({ page }, info) => {

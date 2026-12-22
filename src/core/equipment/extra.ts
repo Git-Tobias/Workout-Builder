@@ -62,7 +62,10 @@ export function extraLoads(loc: Location, kind: ExtraKind, pick?: ExtraPick, all
   return g ? loadsOf(g, loc) : [];
 }
 
-/** Zusatz auf Vorhandenes am Ort runden, mit der Rundung des Equipments; undefined ohne passendes Equipment. */
+/**
+ * Zusatz auf Vorhandenes am Ort runden, mit der Rundung des Equipments; undefined = nur Körpergewicht: ohne passendes
+ * Equipment, oder wenn 0 kg näher am Ziel liegt als die leichteste Last (0,5 kg mit einer 10-kg-Weste, B-090).
+ */
 export function roundExtra(
   loc: Location,
   kind: ExtraKind,
@@ -71,7 +74,8 @@ export function roundExtra(
   allowed: Allowed = EXTRA_TYPES,
 ): number | undefined {
   const g = extraGear(loc, kind, pick, allowed)?.gear;
-  return g ? roundTo(kg, loadsOf(g, loc), g.rounding) : undefined;
+  const loads = g ? loadsOf(g, loc) : [];
+  return g && kg * 2 >= (loads[0] ?? 0) ? roundTo(kg, loads, g.rounding) : undefined;
 }
 
 /** Ohne Ort beginnt ein neuer Zusatz bei 10 kg (E-156). */
@@ -79,7 +83,7 @@ const START_KG = 10;
 
 /**
  * Last für einen gewählten Zusatz-Chip: am Ort über dieses Equipment gerundet (bisheriger Wert) bzw. seine leichteste
- * Last (B-055); ohne Ort bleibt der Wert oder es gilt der Startwert. `gearId` = gewähltes Equipment der Art (E-163).
+ * Last (B-055), auch wenn der Wert zum Runden zu klein ist (B-090); ohne Ort bleibt der Wert oder es gilt der Startwert. `gearId` = gewähltes Equipment der Art (E-163).
  * `kgNow` ist das Ziel; weicht die gerundete Last ab, bleibt es als `want` (E-162).
  */
 export function extraLoad(
@@ -91,9 +95,9 @@ export function extraLoad(
   const kind = extraKind(t);
   if (!loc) return { kind, kg: kgNow ?? START_KG, via: t };
   const pick = { via: t, ...(gearId ? { gearId } : {}) };
-  const kg = kgNow === undefined ? extraLoads(loc, kind, pick)[0] : roundExtra(loc, kind, pick, kgNow);
-  const used = kg ?? kgNow ?? START_KG;
-  const keep = kgNow !== undefined && Math.abs(used - kgNow) > 1e-6;
+  const rounded = kgNow === undefined ? undefined : roundExtra(loc, kind, pick, kgNow);
+  const used = rounded ?? extraLoads(loc, kind, pick)[0] ?? kgNow ?? START_KG;
+  const keep = kgNow !== undefined && rounded !== undefined && Math.abs(rounded - kgNow) > 1e-6;
   return { kind, kg: used, ...pick, ...(keep ? { want: kgNow } : {}) };
 }
 

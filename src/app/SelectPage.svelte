@@ -27,7 +27,13 @@ let { id }: Props = $props();
 const place = $derived(equipment.location(id));
 const groups = BUILTIN_GROUPS.map((g) => ({
   id: g.id,
-  items: g.items.map((b) => ({ id: b, icon: b as Icon, name: BUILTIN_LABEL[b], sub: BUILTIN_DE[b] })),
+  // Der deutsche Begriff nur, wenn er anders lautet (E-174).
+  items: g.items.map((b) => ({
+    id: b,
+    icon: b as Icon,
+    name: BUILTIN_LABEL[b],
+    sub: BUILTIN_DE[b] === BUILTIN_LABEL[b] ? '' : BUILTIN_DE[b],
+  })),
 }));
 const chosen = $derived(new Set<string>((place?.gear ?? []).flatMap((g) => (g.builtin ? [g.builtin] : []))));
 const own = $derived((place?.gear ?? []).filter((g) => !g.builtin));

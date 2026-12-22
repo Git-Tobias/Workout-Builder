@@ -2,12 +2,12 @@
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { type Exercise, followsBody, hasRanges, hasWeights, isEndurance, isUnilateral, standardMeasureOf } from '../library/exercise';
+import { type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
-import { loadFromTotal, withTotal } from './body';
+import { loadFromTotal } from './body';
 import type { StoredWorkout } from './schema';
 
 /** Rollen eines Moduls (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
@@ -83,6 +83,15 @@ export function typicalReps(entry: Entry, m: Module): number | undefined {
 export const usesLoad = (ex: Exercise): boolean => hasRanges(ex) && (hasWeights(ex) || Object.keys(ex.bwTotals ?? {}).length > 0);
 
 /**
+ * Bereich, mit dem ein Eintrag startet: aus den Wdh je Satz. Körpergewicht nach Metern oder Zeit startet ohne, also nur
+ * mit dem Körpergewicht (E-174).
+ */
+export function startRange(ex: Exercise, e: Entry, m: Module): WorkRange | undefined {
+  if (!hasWeights(ex) && e.measure !== 'reps') return undefined;
+  return workRangeFor(typicalReps(e, m) ?? 10);
+}
+
+/**
  * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
  * BW-Gesamtlast mit dem aktuellen Körpergewicht `bw` (E-158); ohne beides nur BW.
  */
@@ -90,8 +99,8 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
   if (!hasWeights(ex)) {
     const total = ex.bwTotals?.[key];
-    // Ohne Steckbrief-Wert nur BW, aber mit der Gesamtlast von heute, damit auch dieser Eintrag dem Körpergewicht folgt (B-061).
-    if (total === undefined) return withTotal(ex, { range, kind: 'bodyweight' }, bw);
+    // Ohne Steckbrief-Wert nur BW; das bleibt so, auch wenn sich das Körpergewicht ändert (B-089).
+    if (total === undefined) return { range, kind: 'bodyweight' };
     return { range, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc)) };
   }
   const target = ex.weights?.[key];
@@ -148,13 +157,6 @@ export type EquipLabel = (ex: Exercise, loc: Location | undefined, load?: Load) 
 /** Zusatz bei Körpergewichtsübungen (E-156): „added“ oder „assist“, sonst undefined. */
 export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || load?.kind === 'assist' ? load.kind : undefined);
 
-/** Last ohne früher gespeicherten Bereich, wenn die Übung keine Bereiche hat (Ausdauer, E-173, B-088). */
-function withoutRange(ex: Exercise, load: Load | undefined): Load | undefined {
-  if (!load?.range || !isEndurance(ex)) return load;
-  const { range: _, ...rest } = load;
-  return Object.keys(rest).length ? rest : undefined;
-}
-
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
@@ -173,8 +175,7 @@ export function atPlace<W extends Workout>(
     entries: m.entries.map((e) => {
       const ex = lib.get(e.exerciseId ?? '');
       if (!ex) return e;
-      const { equipment: _, load: __, ...rest } = e;
-      const stored = withoutRange(ex, e.load);
+      const { equipment: _, load: stored, ...rest } = e;
       const total = stored?.total;
       if (followsBody(ex) && total !== undefined && bw !== undefined) {
         const range = stored?.range;
@@ -191,7 +192,7 @@ export function atPlace<W extends Workout>(
             ? roundExtra(loc, extra, stored, kg, ex.extras ?? [])
             : roundAt(loc, ex, stored?.count ?? ex.equipmentCount, kg)
           : undefined;
-      // Zusatz ist optional: fehlt er am Ort, gilt nur BW und das Ziel bleibt (E-163).
+      // Zusatz ist optional: fehlt er am Ort oder ist er viel zu schwer, gilt nur BW und das Ziel bleibt (E-163, B-090).
       const load =
         stored && kg !== undefined ? (loc && extra && r === undefined ? bodyOnly(stored, kg) : withTarget(stored, kg, r)) : stored;
       const name = label(ex, loc, load);
@@ -251,7 +252,8 @@ export function entryFrom(
     ...(isUnilateral(ex) ? { sides: ex.sides ?? 'sequential' } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
-  const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc, bw) : undefined;
+  const range = usesLoad(ex) ? startRange(ex, base, m) : undefined;
+  const load = range && entryLoad(ex, range, loc, bw);
   // Die Beschriftung kennt den Zusatz („Pull-up Bar + Dip Belt“, E-156).
   const label = equipLabel(load);
   return { ...base, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) };

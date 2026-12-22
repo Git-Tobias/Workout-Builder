@@ -40,10 +40,11 @@ class Library {
     await saveExercise(this.#db, e);
   }
 
-  /** Ändert auf dem gespeicherten Stand statt auf der Anzeige (B-060). */
+  /** Ändert auf dem gespeicherten Stand statt auf der Anzeige (B-060), mit „mit Gewichten“ wie angezeigt (E-165). */
   async update(id: string, change: (e: Exercise) => Exercise): Promise<void> {
     if (!this.#db) throw new Error('Bibliothek nicht geladen');
-    await updateExercise(this.#db, id, change);
+    const places = equipment.data.locations;
+    await updateExercise(this.#db, id, (e) => change(withOwnWeights([e], places)[0] ?? e));
   }
 
   async remove(id: string): Promise<void> {

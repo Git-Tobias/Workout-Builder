@@ -154,7 +154,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       <span class="sym"><GearIcon icon={gear.icon} size={28} /></span>
       <div>
         <h1>{gearName(gear)}</h1>
-        <p class="page-sub">{loc.name} · {placeGearSummary(gear, loc)}</p>
+        <p class="page-sub">{[loc.name, placeGearSummary(gear, loc)].filter(Boolean).join(' · ')}</p>
       </div>
     </div>
 

@@ -65,11 +65,24 @@ test('Ergometer: kein Zusatz, ein Tempo je Messart, einzeln änderbar (E-159)', 
   await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
 });
 
-test('Laufen: Zusatz und Tempo, keine Bereiche und kein Körperanteil (E-173)', async ({ page }) => {
+test('Laufen: Körpergewicht ist der Standard, Bereiche mit schwererer Weste (E-174)', async ({ page }) => {
+  await page.goto('./#/profil');
+  await page.getByRole('button', { name: /Körpergewicht/ }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('80');
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
   await page.goto('./#/bibliothek/uebung/run');
-  const vest = page.getByRole('group', { name: 'Zusatz' }).getByRole('button', { name: 'Weight Vest' });
-  await expect(vest).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Meter 4:46 min/km' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Körperanteil' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Heavy|Moderate|Light|Volume) BW, 4:46 min\/km$/ })).toHaveCount(4);
+  // Meter statt Wdh: die Wdh-Bereiche stehen nicht dabei.
+  await expect(page.getByText('1–6 Wdh')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Heavy/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Heavy', exact: true });
+  await sheet.getByRole('radio', { name: '+ Gewicht' }).click();
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  // Mit Weste langsamer als ohne (4:46), solange kein eigenes Tempo eingetragen ist.
+  await expect(page.getByRole('button', { name: 'Heavy 90 kg, BW + 10 kg, 5:57 min/km' })).toBeVisible();
+  // „Nur BW“ ist der Standard und trägt nichts ein.
+  await page.getByRole('button', { name: /^Heavy/ }).click();
+  await sheet.getByRole('radio', { name: 'Nur BW' }).click();
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('button', { name: /^Heavy BW, / })).toBeVisible();
 });

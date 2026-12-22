@@ -22,20 +22,20 @@ Es gibt **keinen aktiven Ort** mehr (E-154): Welcher Ort gilt, bestimmt das Work
 Kopfzeile Zurück · **„Umbenennen“**. Titel = Name, darunter „12 Equipment · 1 Bedingung“.
 
 1. **Hantelscheiben** (E-154, Tobi; ganz oben, E-155): Scheiben-Sätze dieses Ortes, je Zeile Symbol · Name („50 mm“) · „1,25–20 kg · 14 Stück“ bzw. „noch keine Scheiben“ → Scheiben-Satz. Taste **„Scheiben-Satz anlegen“** → Blatt: Durchmesser als Chips **50 mm** (Standard, Olympic) · **30 mm** · **25 mm** oder eigener Name (1–40 Zeichen); „Anlegen“ öffnet den Satz. Ohne Sätze: „Noch keine Hantelscheiben. Equipment mit Scheiben nutzt dann nur eigene.“
-2. **Equipment** an diesem Ort, zwei Gruppen „Mit Gewichten · n“ und „Ohne Gewichte · n“ (Entwurf B, E-151); je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei 1 „vorhanden“) · Pfeil → Equipment am Ort. Ohne Equipment: „Noch kein Equipment. Wähle aus, was es hier gibt.“
+2. **Equipment** an diesem Ort, zwei Gruppen „Mit Gewichten · n“ und „Ohne Gewichte · n“ (Entwurf B, E-151); je Zeile Symbol · Name · was hier vorhanden ist („8–24 kg · 6 Stück“; ohne Gewichte „2 Stück“, bei einem Stück nichts, E-174) · Pfeil → Equipment am Ort. Ohne Equipment: „Noch kein Equipment. Wähle aus, was es hier gibt.“
 3. Taste **„Equipment auswählen“** → Auswahl (Unterseite).
-4. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Air Bike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt mit dem Satz „Nur eins gleichzeitig: Workouts, die zwei davon brauchen, sind hier nicht machbar.“: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
+4. **Bedingungen**: je Bedingung eine Zeile mit Symbol ⇄, „Nur eins gleichzeitig“ mit den Namen („Rower · Airbike“) → Blatt zum Ändern oder **Löschen**. Taste **„Bedingung anlegen“** → Blatt mit dem Satz „Nur eins gleichzeitig: Workouts, die zwei davon brauchen, sind hier nicht machbar.“: Equipment dieses Ortes abhaken, mindestens 2; „Anlegen“. Ohne Bedingungen ein Satz: „Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.“
 5. **„Kopieren“** (Blatt Name, Vorschlag „Name (Kopie)“; kopiert Equipment mit allen Einstellungen, Scheiben-Sätze und Bedingungen) und **„Ort löschen“** mit Rückfrage → zurück zur Liste (P-13). Workouts mit diesem Ort haben danach „kein Ort“.
 
 ## Equipment auswählen (`#/profil/ort/<id>/auswahl`, Unterseite)
 
 Kopfzeile Zurück · **„Fertig“**; Titel „Equipment“, Untertitel = Ortsname.
 
-1. **Standard-Equipment** (fest in der App, E-166: für jede Übung des Startbestands das etablierte Equipment, keine Maschinen außer Ergometern), in Gruppen mit Überschrift, je Zeile Symbol · englischer Name · darunter klein der deutsche Begriff · Haken rechts. Hantelscheiben stehen als Scheiben-Sätze auf der Ortsseite.
+1. **Standard-Equipment** (fest in der App, E-166: für jede Übung des Startbestands das etablierte Equipment, keine Maschinen außer Ergometern), in Gruppen mit Überschrift, je Zeile Symbol · englischer Name · darunter klein der deutsche Begriff, wenn er anders lautet · Haken rechts. Hantelscheiben stehen als Scheiben-Sätze auf der Ortsseite.
    - **Freie Gewichte:** Kettlebell, Dumbbell, Barbell, Sandbag, Wall Ball, Medicine Ball, Slam Ball.
    - **Bank, Box, Rack:** Bench, Plyo Box, Squat Rack.
    - **Körpergewicht:** Pull-up Bar, Rings, Dip Bar (E-155), Parallettes, GHD, Climbing Rope, Jump Rope.
-   - **Ausdauer:** Rower, Air Bike, SkiErg, BikeErg, Sled, Outdoor Run, Treadmill.
+   - **Ausdauer:** Rower, Airbike, SkiErg, BikeErg, Sled, Outdoor Run, Treadmill.
    - **Zusatz** mit dem Satz „Gewicht oder Hilfe bei Körpergewichtsübungen.“: Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band. Antippen schaltet um und speichert sofort. Abwählen von Equipment mit eingetragenen Gewichten fragt nach („Die Gewichte hier gehen verloren.“); es fällt auch aus den Bedingungen des Ortes.
 2. **Eigenes Equipment** dieses Ortes (falls vorhanden) mit Haken an, Abwählen = vom Ort löschen (Rückfrage).
 3. Taste **„Eigenes Equipment anlegen“** → Blatt: **Symbol** (Raster), **Name** (1–40 Zeichen), **Nutzbar als** und **Als Zusatz** wie in den Blättern der Equipment-Seite unten (gleiche Gruppen, Zeilen und Erklärungen), **Gewichte** als Liste mit Auswahlpunkt wie das Blatt „Gewichte“ unten (Standard „Keine“). „Anlegen“ fügt es dem Ort hinzu und öffnet es.

@@ -66,7 +66,8 @@ function families(e: Exercise): string {
   {/each}
 </div>
 
-<p class="count">{LIB.count(shown.length, exercises.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
+<!-- Ohne Filter steht die Zahl schon im Reiter (E-174). -->
+{#if filtered}<p class="count">{LIB.count(shown.length, exercises.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>{/if}
 
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>

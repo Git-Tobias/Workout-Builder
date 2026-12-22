@@ -120,7 +120,9 @@ function open(it: DayItem) {
   <section class="card">
     <div class="rhead">
       <h2 class="dhead">{CAL.patterns}</h2>
-      <button class="link" aria-label={CAL.goalsOpen} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}>{CAL.goals}</button>
+      <button class="link" aria-label={goal ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
+        >{goal ? CAL.goals : CAL.setGoals}</button
+      >
     </div>
     <table>
       <thead>
@@ -156,11 +158,7 @@ function open(it: DayItem) {
       <span><span class="dot done" aria-hidden="true"></span>{CAL.done}</span>
       <span><span class="dot planned" aria-hidden="true"></span>{CAL.planned}</span>
     </p>
-    {#if goal}
-      <p class="hint">{CAL.patternsHint}</p>
-    {:else}
-      <p class="hint">{CAL.noGoals} <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}>{CAL.setGoals}</button></p>
-    {/if}
+    {#if goal}<p class="hint">{CAL.patternsHint}</p>{/if}
   </section>
 </main>
 

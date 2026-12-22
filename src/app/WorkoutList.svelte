@@ -97,7 +97,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   {/each}
 </div>
 
-<p class="count">{WL.count(shown.length, items.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
+{#if filtered}<p class="count">{WL.count(shown.length, items.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>{/if}
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>

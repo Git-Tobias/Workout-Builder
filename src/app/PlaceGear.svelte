@@ -19,7 +19,11 @@ function rowOf(loc: Location) {
     loc,
     ok: !missing.length,
     icon: g?.icon ?? (e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'generic'),
-    text: missing.length ? EX.placeMissing(missing.map(missingLabel).join(' · ')) : g ? `${gearName(g)} · ${placeGearSummary(g, loc)}` : '',
+    text: missing.length
+      ? EX.placeMissing(missing.map(missingLabel).join(' · '))
+      : g
+        ? [gearName(g), placeGearSummary(g, loc)].filter(Boolean).join(' · ')
+        : '',
   };
 }
 const rows = $derived(equipment.data.locations.map(rowOf));

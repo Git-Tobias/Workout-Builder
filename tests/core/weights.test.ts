@@ -41,7 +41,11 @@ describe('Nuzzo-Tabelle wie im ATP (E-076)', () => {
 });
 
 describe('Tempo je Messart und Bereich (E-099, E-159)', () => {
-  const t = (tempo: Exercise['tempo'], tempoByRange?: Exercise['tempoByRange']) => ({ tempo, ...(tempoByRange ? { tempoByRange } : {}) });
+  const t = (tempo: Exercise['tempo'], tempoByRange?: Exercise['tempoByRange']) => ({
+    equipment: 'kettlebell' as const,
+    tempo,
+    ...(tempoByRange ? { tempoByRange } : {}),
+  });
   it('leitet aus dem Grundtempo der Messart ab, eigene Werte gehen vor', () => {
     expect(tempoAt(t({ reps: 4 }), 'reps', 'light')).toBe(4);
     expect(tempoAt(t({ reps: 4 }), 'reps', 'heavy')).toBe(3);
@@ -57,6 +61,12 @@ describe('Tempo je Messart und Bereich (E-099, E-159)', () => {
     expect(tempoAt(row, 'calories', 'heavy')).toBe(2);
     expect(tempoAt(t({}), 'reps')).toBe(3);
     expect(tempoAt(t({}), 'meters')).toBe(35);
+  });
+  it('Körpergewicht: ohne Zusatz gleich schnell, mit Zusatz nie schneller als ohne (E-174)', () => {
+    const run = { equipment: 'run' as const, tempo: { meters: 35 }, bwTotals: { heavy: 100, volume: 85 } };
+    const at = (['heavy', 'moderate', 'light', 'volume'] as const).map((r) => tempoAt(run, 'meters', r));
+    expect(at).toEqual([28, 35, 35, 35]);
+    expect(tempoAt({ ...run, tempoByRange: { meters: { moderate: 30 } } }, 'meters', 'moderate')).toBe(30);
   });
   it('merkt nur ein vom Vorschlag abweichendes Tempo je Bereich', () => {
     const swing = t({ reps: 4 });

@@ -1,12 +1,25 @@
-// E-173: Ausdauer (Ergometer, Running) hat keine Seiten und keine Anzahl; Symbole je Equipment.
+// E-173: Ausdauer (Ergometer, Running) hat keine Seiten; E-174: sonst keine Ausnahmen je Übung oder Equipment.
 import { describe, expect, it } from 'vitest';
 import { iconOf, newPlace, ownGear, withGear } from '../../src/core/equipment/catalog';
 import { finish } from '../../src/core/library/edit';
-import { EQUIPMENT, type Exercise, hasRanges, isEndurance, isUnilateral, ownKind, PATTERNS } from '../../src/core/library/exercise';
+import {
+  EQUIPMENT,
+  type Exercise,
+  hasRanges,
+  hasWeights,
+  isCountable,
+  isEndurance,
+  isUnilateral,
+  type LoadKind,
+  loadKindOf,
+  ownKind,
+  PATTERNS,
+} from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { tempoAt } from '../../src/core/rules/tempo';
 import { withTotal } from '../../src/core/workout/body';
-import { atPlace, entryFrom, newModule } from '../../src/core/workout/edit';
+import { entryFrom, entryLoad, newModule } from '../../src/core/workout/edit';
+import { parseWorkoutText } from '../../src/core/workout/text';
 import { PATTERN_EXAMPLES } from '../../src/i18n/de';
 
 const base: Exercise = {
@@ -43,50 +56,57 @@ describe('Ausdauer (E-173)', () => {
   });
 });
 
-describe('Laufen mit Weste (E-173)', () => {
-  const run = START_EXERCISES.find((e) => e.id === 'run');
-  const pullUp = START_EXERCISES.find((e) => e.id === 'pull-up');
-  if (!run || !pullUp) throw new Error('Startübung fehlt');
-  const vest = { kind: 'added', kg: 9, via: 'vest' } as const;
-  it('hat Zusatz, aber keine Bereiche; auch alte Gesamtlasten geben neuen Einträgen keinen', () => {
-    expect(run.extras).toContain('vest');
-    expect([hasRanges(run), hasRanges(pullUp)]).toEqual([false, true]);
-    const m = newModule('m', 'Buy-in');
-    expect(entryFrom({ ...run, bwTotals: { light: 90 } }, 'e', m, undefined, () => undefined, 80).load).toBeUndefined();
+describe('Keine Ausnahmen (E-174)', () => {
+  const byId = (id: string) => {
+    const e = START_EXERCISES.find((x) => x.id === id);
+    if (!e) throw new Error(`${id} fehlt`);
+    return e;
+  };
+  const run = byId('run');
+  it('jede Startübung mit Körpergewicht hat Zusatz und damit Bereiche, Ergometer nie', () => {
+    const of = (k: LoadKind) => START_EXERCISES.filter((e) => loadKindOf(e) === k);
+    expect(
+      of('body')
+        .filter((e) => !hasRanges(e))
+        .map((e) => e.name),
+    ).toEqual([]);
+    expect(
+      of('none')
+        .filter((e) => hasRanges(e) || e.extras)
+        .map((e) => e.name),
+    ).toEqual([]);
   });
-  it('die Weste wiegt immer gleich viel, bei Pull-ups folgt der Zusatz dem Körpergewicht', () => {
-    expect(withTotal(run, vest, 80)).toEqual(vest);
-    expect(withTotal(pullUp, vest, 80)).toEqual({ ...vest, total: 89 });
-    // Auch ein früher gespeicherter Eintrag mit Gesamtlast.
-    const entry = {
-      id: 'e',
-      exerciseId: 'run',
-      name: 'Run',
-      measure: 'meters' as const,
-      dose: { mode: 'fixed' as const, value: 400 },
-      load: { ...vest, total: 89 },
-    };
-    const w = { id: 'w', name: 'W', modules: [{ ...newModule('m', 'Buy-in'), entries: [entry] }] };
-    expect(atPlace(w, new Map([['run', run]]), undefined, () => undefined, 75).modules[0]?.entries[0]?.load?.kg).toBe(9);
+  it('Laufen: Standard ist das Körpergewicht, Bereiche sind schwerere Westen, das Tempo folgt dem Bereich', () => {
+    const own = { ...run, bwTotals: { heavy: 100 } };
+    expect(entryFrom(own, 'e', newModule('m'), undefined, () => undefined, 80).load).toBeUndefined();
+    expect(entryLoad(own, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 20, total: 100 });
+    expect(entryLoad(own, 'Light', undefined, 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
+    expect(tempoAt(own, 'meters', 'heavy')).toBeLessThan(tempoAt(own, 'meters'));
   });
-});
-
-describe('Früher gespeicherter Bereich bei Laufen (B-088)', () => {
-  const run = START_EXERCISES.find((e) => e.id === 'run');
-  if (!run) throw new Error('Run fehlt');
-  it('ändert das Tempo nicht und fällt im Briefing weg', () => {
-    const own = { ...run, tempoByRange: { meters: { heavy: 20 } } };
-    expect(tempoAt(own, 'meters', 'heavy')).toBe(tempoAt(own, 'meters'));
-    const entry = {
-      id: 'e',
-      exerciseId: 'run',
-      name: 'Run',
-      measure: 'meters' as const,
-      dose: { mode: 'fixed' as const, value: 400 },
-      load: { range: 'Heavy' as const, kind: 'added' as const, kg: 9 },
-    };
-    const w = { id: 'w', name: 'W', modules: [{ ...newModule('m'), entries: [entry] }] };
-    expect(atPlace(w, new Map([['run', run]]), undefined, () => undefined).modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 9 });
+  it('Zusatz folgt auch beim Laufen dem Körpergewicht', () => {
+    const vest = { kind: 'added', kg: 10, via: 'vest' } as const;
+    expect(withTotal(run, vest, 80)).toEqual({ ...vest, total: 90 });
+  });
+  it('kein automatischer Bereich, wenn der Eintrag Meter oder Zeit zählt; mit Wdh und bei Gewichten schon', () => {
+    const crawl = { ...byId('bear-crawl'), bwTotals: { moderate: 90 } };
+    expect(entryFrom(crawl, 'e', newModule('m'), undefined, () => undefined, 80).load).toBeUndefined();
+    const push = { ...byId('push-up'), bwTotals: { moderate: 62 } };
+    expect(entryFrom(push, 'e', newModule('m'), undefined, () => undefined, 80).load?.range).toBe('Moderate');
+    expect(entryFrom(byId('farmer-carry'), 'e', newModule('m'), undefined, () => undefined).load?.range).toBe('Moderate');
+    const text = (t: string, exercises = [crawl]) =>
+      parseWorkoutText(t, { exercises, equipLabel: () => undefined, newId: () => 'i', bodyweight: 80 }).modules[0]?.entries[0]?.load;
+    expect(text('- 50 m Bear Crawl')).toBeUndefined();
+    expect(text('- 50 m Bear Crawl w/ +10kg Weight Vest')).toEqual({ kind: 'added', kg: 10, via: 'vest', total: 90 });
+  });
+  it('Anzahl gleichzeitig nur mit Gewichten; eigenes Equipment kann welche haben', () => {
+    const kinds = EQUIPMENT.filter((equipment) => isCountable({ equipment }));
+    expect(kinds).toEqual(EQUIPMENT.filter((equipment) => hasWeights({ equipment })));
+    expect([isCountable({}), isCountable({ equipment: ownKind('Schlitten') }), isCountable({ equipment: ownKind('rower') })]).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(finish({ ...base, equipment: 'box' }).equipmentCount).toBe(1);
   });
 });
 

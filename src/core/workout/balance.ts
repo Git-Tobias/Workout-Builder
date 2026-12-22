@@ -170,13 +170,19 @@ export function workoutFamilies(w: Workout, lib: Lib): PatternFamily[] {
   return [...new Set([...balance(w, lib).map((t) => t.family), ...present.filter((p) => p !== undefined).map(familyOf)])];
 }
 
-/** Was bereitliegen muss (Briefing „Bereitlegen“, E-103): je Gerät die Lasten, oder eine Laufstrecke. */
+/** Ein Teil, das ein Eintrag braucht: Gerät, weiteres Equipment oder Zusatz; `load` nur an dem Teil, das wiegt (B-091). */
+export interface GearPart {
+  readonly name: string;
+  readonly load?: Load;
+}
+
+/** Was bereitliegen muss (Briefing „Bereitlegen“, E-103): je Teil die Lasten, oder eine Strecke ohne Gerät. */
 export interface Need {
-  /** Gerät wie im Eintrag („Kettlebell“); fehlt bei der Strecke. */
+  /** Name des Teils („Kettlebell“, „Weight Vest“); fehlt bei der Strecke. */
   readonly equipment?: string;
-  /** Verschiedene Lasten, leichteste zuerst. */
+  /** Verschiedene Lasten, erst einzelne, dann doppelte, je leichteste zuerst („24 · 2 × 16 kg“). */
   readonly loads: readonly Load[];
-  /** Längste Strecke ohne Gerät in m (Run). */
+  /** Längste Strecke ohne Gerät in m (Bear Crawl). */
   readonly meters?: number;
   /** Übungen, die es brauchen. */
   readonly names: readonly string[];
@@ -184,33 +190,34 @@ export interface Need {
   readonly from: number;
 }
 
-export function needs(w: Workout): Need[] {
+/** `partsOf` nennt die Teile eines Eintrags, am Ort mit den Namen von dort (i18n liefert sie). */
+export function needs(w: Workout, partsOf: (e: Entry) => readonly GearPart[]): Need[] {
   type Acc = { equipment?: string; loads: Map<string, Load>; meters?: number; names: Set<string>; from: number };
   const byKey = new Map<string, Acc>();
   w.modules.forEach((m, i) => {
     for (const e of m.entries) {
-      const distance = !e.equipment && e.measure === 'meters';
-      if (!e.equipment && !distance) continue;
-      const key = e.equipment ?? '';
-      const need: Acc = byKey.get(key) ?? {
-        ...(e.equipment ? { equipment: e.equipment } : {}),
-        loads: new Map(),
-        names: new Set(),
-        from: i,
+      const parts = partsOf(e);
+      const at = (key: string): Acc => {
+        const need = byKey.get(key) ?? { ...(key ? { equipment: key } : {}), loads: new Map(), names: new Set(), from: i };
+        need.names.add(e.name);
+        byKey.set(key, need);
+        return need;
       };
-      need.names.add(e.name);
-      if (e.load?.kg !== undefined) need.loads.set(`${e.load.count ?? 1}|${e.load.kind ?? ''}|${e.load.kg}`, e.load);
-      if (distance) {
+      for (const { name, load } of parts) {
+        const need = at(name);
+        if (load?.kg !== undefined) need.loads.set(`${load.count ?? 1}|${load.kind ?? ''}|${load.kg}`, load);
+      }
+      if (!parts.length && e.measure === 'meters') {
+        const need = at('');
         const v =
           e.dose.mode === 'fixed' ? e.dose.value : Math.max(0, ...(m.schema ?? []).map((_, r) => resolveDose(e, m, r + 1).value ?? 0));
         need.meters = Math.max(need.meters ?? 0, v);
       }
-      byKey.set(key, need);
     }
   });
   return [...byKey.values()].map((n) => ({
     ...(n.equipment ? { equipment: n.equipment } : {}),
-    loads: [...n.loads.values()].sort((a, b) => (a.kg ?? 0) - (b.kg ?? 0)),
+    loads: [...n.loads.values()].sort((a, b) => (a.count ?? 1) - (b.count ?? 1) || (a.kg ?? 0) - (b.kg ?? 0)),
     ...(n.meters ? { meters: n.meters } : {}),
     names: [...n.names],
     from: n.from,
