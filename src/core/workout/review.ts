@@ -121,7 +121,8 @@ function ratedLoad(ex: Exercise, load: Load | undefined, bw: number | undefined)
   return { load: { ...loadOfExtra(kg), ...pick }, kg, ...(moved === undefined ? {} : { moved }) };
 }
 
-const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg ?? 0}`;
+/** Schlüssel einer Übung mit ihrer Last, unter dem RPE und Ziel-RPE gespeichert sind. */
+export const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg ?? 0}`;
 
 /** Übungen mit Last aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war die Last?“). */
 export function rateItems(w: Workout, lib: Lib, bw?: number): RateItem[] {

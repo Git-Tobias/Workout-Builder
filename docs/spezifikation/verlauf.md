@@ -1,6 +1,6 @@
 # Verlauf: gemachte Workouts ansehen
 
-Quelle: E-180 (Tobi 22.12.2026: „eine Mischung aus A und B“), E-141, E-145. Drei Stellen zeigen denselben Eintrag: die **Ergebnis-Seite**, der Abschnitt **„Verlauf“** im Workout und die Liste **„Verlauf“** im Kalender. Gezeigt wird immer der gespeicherte Stand von damals (Schnappschuss), auch wenn das Workout oder die Übungen sich seither geändert haben.
+Quelle: E-180 (Tobi 22.12.2026: „eine Mischung aus A und B“), E-181, E-141, E-145. Vier Stellen zeigen denselben Eintrag: die **Ergebnis-Seite**, der Abschnitt **„Verlauf“** im Workout, der im Steckbrief einer Übung und die Liste **„Verlauf“** im Kalender. Gezeigt wird immer der gespeicherte Stand von damals (Schnappschuss), auch wenn das Workout oder die Übungen sich seither geändert haben.
 
 ## Das Ergebnis in einer Zeile
 
@@ -41,10 +41,16 @@ Unten **„Aus dem Verlauf löschen“** mit Rückfrage; danach zurück auf die 
 
 Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzten fünf Malen, neueste zuerst; mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Auch bei Beispielen und bei geplanten Workouts (sie behalten die Kennung der Vorlage). Eine Kopie beginnt ohne Verlauf.
 
+## Verlauf einer Übung (Steckbrief, ganz unten, E-181)
+
+Dieselbe Karte **„Verlauf“** wie im Workout: „3× gemacht, zuletzt vor 7 Tagen“, die letzten fünf Male, neueste zuerst, mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Test: `exercise-history.test.ts`.
+
+- **Ein Mal** ist ein gemachtes Workout mit dieser Übung. Kam ihr Modul nicht mehr dran, weil das Workout vorher beendet wurde, zählt es nicht.
+- **Links** Datum, darunter der Name des Workouts; dahinter „Scaled“ oder „Rx+“, wenn es nicht wie geplant gemacht wurde, denn dann kann die Last eine andere gewesen sein.
+- **Rechts** die Last von damals („60 kg“, „2 × 16 kg“, „BW + 10 kg“), darunter Bereich und Ist-RPE („Heavy · RPE 8“), soweit vorhanden. Mehrere Lasten in einem Workout stehen untereinander, gleiche nur einmal.
+- **Ohne Last** steht rechts nichts (Air Squat, Row). Gibt es im Verlauf auch Male mit Zusatz, steht dort „BW“, damit man vergleichen kann.
+- Antippen öffnet die Ergebnis-Seite; dort stehen auch Urteil und Notiz.
+
 ## Verlauf im Kalender (`#/kalender/<tag>/verlauf`, Tab-Seite)
 
 Dritter Reiter neben Woche und Monat. Titel „Verlauf“, darunter „23 Workouts gemacht“. Alle gemachten Workouts, neueste zuerst, je Monat eine Karte mit Überschrift „Dezember · 6“ (Vorjahre mit Jahr: „Dezember 2025 · 6“). Zuerst sechs Monate mit Einträgen, mehr über **„Ältere zeigen“**. Leer: „Noch nichts gemacht.“
-
-## Offen
-
-- [F-111] Verlauf einer **Übung** im Steckbrief (Gewicht und Ist-RPE je Mal), siehe [bibliothek.md](bibliothek.md).
