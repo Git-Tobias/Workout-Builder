@@ -591,8 +591,13 @@ test('Eigenes Equipment als Gerät einer Übung, weiteres Equipment, Umbenennen 
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: 'Neue Übung' }).click();
   await page.getByLabel(/^Name/).fill('Schlitten Push');
-  await page.getByLabel(/^Equipment/).selectOption('own:Schlitten');
-  await page.getByLabel('Weiteres Equipment').selectOption('box');
+  await page.getByRole('button', { name: /^Equipment:/ }).click();
+  await page.getByRole('dialog', { name: 'Equipment' }).getByRole('radio', { name: 'Schlitten' }).click();
+  await page.getByRole('button', { name: 'Weiteres Equipment: Keins' }).click();
+  const second = page.getByRole('dialog', { name: 'Weiteres Equipment' });
+  // Das Equipment selbst steht nicht zur Wahl.
+  await expect(second.getByRole('radio', { name: 'Schlitten' })).toHaveCount(0);
+  await second.getByRole('radio', { name: 'Plyo Box' }).click();
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Schlitten + Plyo Box' })).toBeVisible();
 

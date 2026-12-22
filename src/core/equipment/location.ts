@@ -46,8 +46,11 @@ export type Builtin = (typeof BUILTIN)[number];
 export const ICONS = [...BUILTIN, 'plates', 'generic'] as const;
 export type Icon = (typeof ICONS)[number];
 
-/** Symbol eines Geräts, das eine Übung braucht: das des Standard-Equipments, eigenes allgemein (E-168). */
-export const kindIcon = (k: string): Icon => ((ICONS as readonly string[]).includes(k) ? (k as Icon) : 'generic');
+/** Symbol eines Geräts, das eine Übung braucht: das des Standard-Equipments, eigenes allgemein (E-168); eigenes mit Symbol: `iconOf`. */
+export const kindIcon = (k: string): Icon => {
+  if (k === 'run') return 'runSurface';
+  return (ICONS as readonly string[]).includes(k) ? (k as Icon) : 'generic';
+};
 
 /** Gewichtsarten (E-101) plus „ohne Gewicht“ für Geräte, die nur vorhanden sind (Rower, Klimmzugstange …). */
 export const LOAD_KINDS = ['none', 'fixed', 'plates', 'stack', 'bands'] as const;

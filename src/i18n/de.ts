@@ -268,6 +268,21 @@ export const PATTERN_LABEL: Record<Pattern, string> = {
   jump: 'Jump',
 };
 
+/** Beispiele im Blatt „Hauptmuster“: Sie zeigen, was H, V oder Gait meint (E-172). Übungen des Startbestands. */
+export const PATTERN_EXAMPLES: Record<Pattern, readonly string[]> = {
+  squat: ['Air Squat', 'Thruster'],
+  lunge: ['Walking Lunge', 'Step-up'],
+  hinge: ['Deadlift', 'KB Swing'],
+  pushH: ['Push-up', 'Bench Press'],
+  pushV: ['Strict Press', 'Handstand Push-up'],
+  pullH: ['Ring Row', 'DB Row'],
+  pullV: ['Pull-up', 'Rope Climb'],
+  core: ['Sit-up', 'Plank'],
+  carry: ['Farmer Carry', 'Overhead Carry'],
+  gait: ['Run', 'Bear Crawl'],
+  jump: ['Box Jump', 'Double Under'],
+};
+
 export const FAMILY_LABEL: Record<PatternFamily, string> = {
   squat: 'Squat',
   lunge: 'Lunge',
@@ -542,9 +557,12 @@ export const EX = {
   aliasesHint: 'mit Komma trennen, hilft bei der Suche',
   patterns: 'Muster',
   primary: 'Hauptmuster',
-  noPrimary: 'keins (Ergometer)',
+  noPrimary: 'Keins',
+  noPrimaryHint: 'für Ergometer',
   secondary: 'Nebenmuster',
   addSecondary: 'Nebenmuster hinzufügen',
+  addShort: 'Hinzufügen',
+  factorHint: '0,5 = Wdh zählen halb.',
   remove: 'Entfernen',
   factor: 'Faktor',
   tempi: 'Einheiten und Tempo',
@@ -553,10 +571,10 @@ export const EX = {
   tags: 'Tags',
   preselected: 'Im Editor vorgewählt',
   equipment: 'Equipment',
-  noEquipment: 'keins (Körpergewicht)',
+  noEquipment: 'Keins (Körpergewicht)',
   count: 'Anzahl gleichzeitig',
   second: 'Weiteres Equipment',
-  noSecond: 'keins',
+  noSecond: 'Keins',
   sidesLabel: 'Seiten',
   sides: 'Einseitig',
   bothSides: 'Beidseitig',

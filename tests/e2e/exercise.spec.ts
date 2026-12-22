@@ -114,8 +114,15 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByText('Diesen Namen gibt es schon.')).toBeVisible();
 
   await page.getByLabel(/^Name/).fill('Sandbag Clean');
-  await page.getByLabel('Hauptmuster').selectOption('hinge');
-  await page.getByLabel(/^Equipment/).selectOption('sandbag');
+  await page.getByRole('button', { name: 'Hauptmuster: Keins' }).click();
+  await page
+    .getByRole('dialog', { name: 'Hauptmuster' })
+    .getByRole('radio', { name: /^Hinge/ })
+    .click();
+  await page.getByRole('button', { name: /^Equipment:/ }).click();
+  await page.getByRole('dialog', { name: 'Equipment' }).getByRole('radio', { name: 'Sandbag' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Equipment: Sandbag' })).toBeVisible();
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Sandbag Clean', level: 1 })).toBeVisible();
   await expect(page.getByText('eigene Übung')).toBeVisible();
@@ -130,7 +137,7 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
 });
 
-test('Muster: Balken stellt den Faktor, Nebenmuster wählen und entfernen (E-170)', async ({ page }) => {
+test('Muster: Hauptmuster als Auswahlfeld, Nebenmuster mit Balken (E-170, E-172)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing/bearbeiten');
   const core = page.getByRole('slider', { name: 'Faktor Core' });
   await expect(core).toHaveValue('0.5');
@@ -149,12 +156,38 @@ test('Muster: Balken stellt den Faktor, Nebenmuster wählen und entfernen (E-170
   }
 
   // Ein neues Nebenmuster wird direkt gewählt; vergebene stehen nicht zur Wahl.
-  const add = page.getByLabel('Nebenmuster hinzufügen');
-  await expect(add.getByRole('option', { name: 'Core', includeHidden: true })).toHaveCount(0);
-  await add.selectOption('carry');
+  await page.getByRole('button', { name: 'Nebenmuster hinzufügen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nebenmuster' });
+  await expect(sheet.getByRole('radio', { name: /^(Core|Hinge)/ })).toHaveCount(0);
+  await sheet.getByRole('radio', { name: /^Carry/ }).click();
   await expect(page.getByRole('slider', { name: 'Faktor Carry' })).toHaveValue('0.5');
   await page.getByRole('button', { name: 'Entfernen: Core' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByText('Carry × 0,5')).toBeVisible();
   await expect(page.getByText(/^Core ×/)).toHaveCount(0);
+
+  // Wird ein Nebenmuster zum Hauptmuster, fällt es als Nebenmuster weg; das Hauptmuster hat keinen Balken.
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Hauptmuster: Hinge' }).click();
+  await page
+    .getByRole('dialog', { name: 'Hauptmuster' })
+    .getByRole('radio', { name: /^Carry/ })
+    .click();
+  await expect(page.getByRole('button', { name: 'Hauptmuster: Carry' })).toBeVisible();
+  await expect(page.getByRole('slider')).toHaveCount(0);
+});
+
+test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-172)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/row');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Rower' })).toBeVisible();
+  await expect(page.getByText('Beidseitig')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await expect(page.getByRole('button', { name: 'Equipment: Rower' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Einseitig' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Anzahl gleichzeitig' })).toHaveCount(0);
+  // Mit anderem Equipment sind beide da.
+  await page.getByRole('button', { name: 'Equipment: Rower' }).click();
+  await page.getByRole('dialog', { name: 'Equipment' }).getByRole('radio', { name: 'Kettlebell' }).click();
+  await expect(page.getByRole('switch', { name: 'Einseitig' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Anzahl gleichzeitig' })).toBeVisible();
 });

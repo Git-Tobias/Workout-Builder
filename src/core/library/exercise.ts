@@ -196,6 +196,16 @@ const WEIGHTED: ReadonlySet<Equipment> = new Set([
 /** Ergometer: weder Gewicht noch Zusatz, nur Tempo (E-159). */
 const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg', 'bikeErg']);
 
+/**
+ * Ausdauer: Ergometer und Laufen (E-172). Man nimmt genau eins und arbeitet mit beiden Seiten, darum gibt es weder
+ * „Einseitig“ noch „Anzahl gleichzeitig“.
+ */
+export const isEndurance = (e: Pick<Exercise, 'equipment'>): boolean =>
+  !!e.equipment && !isOwnKind(e.equipment) && (ERGOMETERS.has(e.equipment) || e.equipment === 'run');
+
+/** Bietet der Editor die Wahl des Seitenablaufs an (E-169)? Bei Ausdauer nie, auch wenn es gespeichert ist (E-172). */
+export const isUnilateral = (e: Pick<Exercise, 'equipment' | 'unilateral'>): boolean => e.unilateral && !isEndurance(e);
+
 /** Was die Last einer Übung ausmacht; folgt allein aus dem Gerät (E-159). */
 export type LoadKind = 'weights' | 'body' | 'none';
 

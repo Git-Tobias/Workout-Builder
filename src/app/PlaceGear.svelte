@@ -1,5 +1,6 @@
 <script lang="ts">
-import { gearFor, kindIcon, type Location, missingKinds } from '../core/equipment/location';
+import { iconOf } from '../core/equipment/catalog';
+import { gearFor, type Location, missingKinds } from '../core/equipment/location';
 import type { Exercise } from '../core/library/exercise';
 import { EX, gearName, missingLabel, placeGearSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
@@ -17,7 +18,7 @@ function rowOf(loc: Location) {
   return {
     loc,
     ok: !missing.length,
-    icon: g?.icon ?? kindIcon(e.equipment ?? ''),
+    icon: g?.icon ?? (e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'generic'),
     text: missing.length ? EX.placeMissing(missing.map(missingLabel).join(' · ')) : g ? `${gearName(g)} · ${placeGearSummary(g, loc)}` : '',
   };
 }

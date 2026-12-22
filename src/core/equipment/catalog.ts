@@ -8,6 +8,7 @@ import {
   type Gear,
   type GearType,
   type Icon,
+  kindIcon,
   type LoadKind,
   type Location,
   loadFor,
@@ -156,6 +157,12 @@ export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
       if (k && !out.some((x) => sameKind(x, k))) out.push(k);
     }
   return out.sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+/** Symbol eines Geräts: eigenes Equipment zeigt das am Ort gewählte (E-172). */
+export function iconOf(locs: readonly Location[], k: Kind): Icon {
+  const own = isOwnKind(k) && locs.flatMap((l) => l.gear).find((g) => !g.builtin && !!g.name && sameKind(ownKind(g.name), k));
+  return own ? own.icon : kindIcon(k);
 }
 
 /** Equipment, das dieses Gerät ist oder ersetzt, hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165, B-073). */

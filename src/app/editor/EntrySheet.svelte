@@ -2,7 +2,7 @@
 import { type ExtraType, extraGear, extraGearsAt, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
-import { type Exercise, extrasOf, hasWeights, measureOfKind, measuresOf, targetKindsOf } from '../../core/library/exercise';
+import { type Exercise, extrasOf, hasWeights, isUnilateral, measureOfKind, measuresOf, targetKindsOf } from '../../core/library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
@@ -324,7 +324,7 @@ const mismatch = $derived.by(() => {
   {/if}
 
   <!-- Der Regler „Einseitig“ der Übung schaltet die Wahl frei (E-169); ein gespeicherter Ablauf bleibt änderbar und entfernbar. -->
-  {#if ex?.unilateral || e.sides}
+  {#if (ex && isUnilateral(ex)) || e.sides}
     <div class="group" role="group" aria-label={ED.sides}>
       <span class="label">{ED.sides}</span>
       <div class="chips">

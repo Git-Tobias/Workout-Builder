@@ -2,7 +2,7 @@
 import { extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { type Exercise, extrasOf, hasWeights, standardMeasureOf } from '../library/exercise';
+import { type Exercise, extrasOf, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -240,7 +240,7 @@ export function entryFrom(
     name: ex.name,
     measure,
     dose,
-    ...(ex.unilateral ? { sides: ex.sides ?? 'sequential' } : {}),
+    ...(isUnilateral(ex) ? { sides: ex.sides ?? 'sequential' } : {}),
     ...(ex.cue ? { cue: ex.cue } : {}),
   };
   const load = usesLoad(ex) ? entryLoad(ex, workRangeFor(typicalReps(base, m) ?? 10), loc, bw) : undefined;

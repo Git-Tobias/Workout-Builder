@@ -1,7 +1,8 @@
 <script lang="ts">
-import { kindIcon } from '../core/equipment/location';
-import { type Exercise, measuresOf } from '../core/library/exercise';
+import { iconOf } from '../core/equipment/catalog';
+import { type Exercise, isEndurance, isUnilateral, measuresOf } from '../core/library/exercise';
 import { EX, exerciseEquipLabel, MEASURE_LABEL, oneOf } from '../i18n/de';
+import { equipment } from './equipment.svelte';
 import GearIcon from './ui/GearIcon.svelte';
 
 // Karte „Details“ im Steckbrief: je Angabe eine Zeile mit Symbol (E-170).
@@ -11,7 +12,6 @@ interface Props {
 let { exercise: e }: Props = $props();
 
 const PATHS = {
-  body: 'M14.5 5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M5 10.5h14M9 10.5V21M15 10.5V21M9 15.5h6',
   units: 'M20 13a8 8 0 1 1-16 0a8 8 0 1 1 16 0M12 9v4l2.5 2M9 2h6',
   sides: 'M12 4v16M8 8l-4 4 4 4M16 8l4 4-4 4',
   names: 'M4 6h16M4 12h10M4 18h7',
@@ -20,10 +20,11 @@ type Row = { icon: keyof typeof PATHS | 'gear'; label: string; value: string };
 
 const rows = $derived.by(() => {
   const list: Row[] = [
-    { icon: e.equipment ? 'gear' : 'body', label: EX.equipment, value: exerciseEquipLabel(e) },
+    { icon: 'gear', label: EX.equipment, value: exerciseEquipLabel(e) },
     { icon: 'units', label: EX.units, value: oneOf(measuresOf(e).map((m) => MEASURE_LABEL[m])) },
-    { icon: 'sides', label: EX.sidesLabel, value: e.unilateral ? EX.sides : EX.bothSides },
   ];
+  // Ausdauer geht immer mit beiden Seiten, die Zeile sagte nichts (E-172).
+  if (!isEndurance(e)) list.push({ icon: 'sides', label: EX.sidesLabel, value: isUnilateral(e) ? EX.sides : EX.bothSides });
   if (e.aliases?.length) list.push({ icon: 'names', label: EX.aliases, value: e.aliases.join(', ') });
   return list;
 });
@@ -36,7 +37,7 @@ const rows = $derived.by(() => {
       <li>
         <span class="icon">
           {#if r.icon === 'gear'}
-            <GearIcon icon={kindIcon(e.equipment ?? '')} size={22} />
+            <GearIcon icon={e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'body'} size={22} />
           {:else}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
               ><path d={PATHS[r.icon]} /></svg
