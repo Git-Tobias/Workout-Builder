@@ -54,11 +54,19 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(isChanged({ ...rest, name }, swing)).toBe(false);
   });
   it('zählt 1RM, Arbeitsgewichte und eigenes Tempo nicht als Änderung und behält sie beim Zurücksetzen', () => {
-    const own = { ...swing, cue: 'x', oneRm: { kg: 40, date: '2026-12-17' }, weights: { heavy: 32 }, tempoByRange: { reps: { heavy: 3 } } };
+    const own = {
+      ...swing,
+      cue: 'x',
+      oneRm: { kg: 40, date: '2026-12-17' },
+      bwOneRm: { kg: 110, date: '2026-12-22' },
+      weights: { heavy: 32 },
+      tempoByRange: { reps: { heavy: 3 } },
+    };
     expect(isChanged({ ...swing, weights: { light: 16 } }, swing)).toBe(false);
     expect(resetToStandard(own, swing)).toMatchObject({
       cue: swing.cue,
       oneRm: own.oneRm,
+      bwOneRm: own.bwOneRm,
       weights: own.weights,
       tempoByRange: own.tempoByRange,
     });

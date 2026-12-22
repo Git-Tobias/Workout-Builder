@@ -641,6 +641,7 @@ export const W = {
   tempo: 'Tempo',
   clear: 'Leeren',
   apply: 'Übernehmen',
+  remove: 'Entfernen',
   cancel: 'Abbrechen',
   startTitle: 'Startwerte aus dem 1RM',
   startHint: 'Abgerundet auf 2,5 kg.',

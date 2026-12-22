@@ -16,7 +16,7 @@ import type { Exercise } from '../../src/core/library/exercise';
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Load } from '../../src/core/timer/model';
-import { loadFromTotal, withTotal, withTotals } from '../../src/core/workout/body';
+import { loadFromTotal, startTotals, withTotal, withTotals } from '../../src/core/workout/body';
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 import { workoutToText } from '../../src/core/workout/text';
@@ -439,5 +439,21 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     const std = byId.get('pull-up') as Exercise;
     expect(isChanged({ ...std, bwTotals: { heavy: 100 } }, std)).toBe(false);
     expect(isChanged({ ...std, extras: ['vest'] }, std)).toBe(true);
+  });
+});
+
+describe('Startwerte aus dem 1RM bei Körpergewicht (E-175)', () => {
+  const pullUp = START_EXERCISES.find((e) => e.id === 'pull-up') as Exercise;
+  it('rundet den Zusatz auf 2,5 kg ab, unter dem Körpergewicht als Hilfe', () => {
+    // 80 + 30 = 110 kg: 85 % → +13,5, 75 % → +2,5, 65 % → −8,5, 52,5 % → −22,25.
+    expect(startTotals(pullUp, 110, 80)).toEqual({ heavy: 92.5, moderate: 82.5, light: 70, volume: 57.5 });
+  });
+  it('ohne passenden Zusatz bleibt der Bereich bei BW, ohne jeden gibt es keinen Vorschlag', () => {
+    expect(startTotals({ ...pullUp, extras: ['vest'] }, 110, 80)).toEqual({ heavy: 92.5, moderate: 82.5 });
+    expect(startTotals({ ...pullUp, extras: ['vest'] }, 80, 80)).toBeUndefined();
+  });
+  it('rechnet mit dem Körperanteil', () => {
+    // Push-up 65 % von 80 = 52 kg, 1RM 72 kg: 85 % = 61,2 → +7,5.
+    expect(startTotals({ ...pullUp, extras: ['vest'], bodyPct: 65 }, 72, 80)).toEqual({ heavy: 59.5 });
   });
 });

@@ -121,7 +121,7 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 ### 1RM eingeben und Estimated 1RM nach jedem Workout prüfen [E-075]
 
 **Festgelegt:**
-- Das **1RM** lässt sich für jede Übung **selbst eingeben**, wann immer man möchte.
+- Das **1RM** lässt sich für jede Übung mit Wdh **selbst eingeben**, wann immer man möchte; wo man keins will, bleibt es leer. Bei Körpergewicht ist es die Gesamtlast aus Körpergewicht × Körperanteil ± Zusatz (E-175).
 - Nach **jedem Workout**, in dem eine Übung mit Gewicht vorkam, prüft die App **einmal**, ob sich aus den Sätzen im Bereich **Heavy (1–6) oder Moderate (7–12)** ein **höheres Estimated 1RM** (e1RM) ergibt. Grundlage ist die Nuzzo-Tabelle mit Wdh und RIR (E-076); bei Sätzen mit 1–2 Wdh zählt die Ist-RPE, denn ein Single mit Reserve ist kein 1RM (E-126, von Claude festgelegt).
 - Ist das e1RM höher als der gespeicherte Wert, erscheint ein **Hinweis**, über den man den neuen Wert **annehmen** kann (oder ablehnen). Nichts ändert sich automatisch.
 

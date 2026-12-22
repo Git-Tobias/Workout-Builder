@@ -3,7 +3,8 @@
 import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
 import { type Exercise, followsBody } from '../library/exercise';
-import type { Range } from '../rules/ranges';
+import { percentFor, roundDown, START_REPS, START_RIR } from '../rules/nuzzo';
+import { RANGES, type Range } from '../rules/ranges';
 import type { Entry, Load, Workout } from '../timer/model';
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -22,6 +23,21 @@ export function totalOf(ex: Exercise, extra: number, bw: number | undefined): nu
   if (bw === undefined) return undefined;
   const t = round1(bodyKg(ex, bw) + extra);
   return t > 0 && t <= 500 ? t : undefined;
+}
+
+/**
+ * Gesamtlasten je Bereich aus dem 1RM (E-175), wie `startWeights` bei Gewichten; abgerundet wird der Zusatz, nicht die
+ * Gesamtlast. Bereiche ohne passenden Zusatz bleiben beim Standard BW und fehlen; undefined, wenn alle dabei bleiben.
+ */
+export function startTotals(ex: Exercise, oneRmKg: number, bw: number): Partial<Record<Range, number>> | undefined {
+  const out: Partial<Record<Range, number>> = {};
+  for (const r of RANGES) {
+    const extra = roundDown((oneRmKg * percentFor(START_REPS[r], START_RIR)) / 100 - bodyKg(ex, bw));
+    const fits = ex.extras?.some((t) => extraKind(t) === (extra > 0 ? 'added' : 'assist'));
+    const total = extra !== 0 && fits ? totalOf(ex, extra, bw) : undefined;
+    if (total !== undefined) out[r] = total;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
