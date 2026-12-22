@@ -47,4 +47,13 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **BW** | Körpergewicht in einer Last („BW − 25 kg“); ausgeschrieben **Körpergewicht** in Titeln und im Profil | – |
 | **Ziel** | eingegebene Last vor dem Runden („24 kg ↓25“) | – |
 
+## Verlauf
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Verlauf** | alle gemachten Workouts (Kalender) oder alle Male eines Workouts (im Workout und beim Ergebnis) | Historie, Log |
+| **Ergebnis** | was ein gemachtes Workout gebracht hat: Runden + Wdh oder Zeit je Modul | Score |
+| **Bestes** | das beste vergleichbare Mal eines Workouts | PR, Rekord |
+| **Brutto** | Zeit vom ersten Modul bis zum Ende, mit allen Pausen | – |
+
 Wörter, die in der Oberfläche nicht vorkommen dürfen, prüft `tests/app/terms.test.ts`.
