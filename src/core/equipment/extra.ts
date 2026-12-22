@@ -62,6 +62,15 @@ export function extraLoads(loc: Location, kind: ExtraKind, pick?: ExtraPick, all
   return g ? loadsOf(g, loc) : [];
 }
 
+/** Alle Stufen einer Körpergewichtsübung am Ort, von viel Hilfe (negativ) über nur BW (0) bis viel Zusatzgewicht (E-177). */
+export const signedLoads = (loc: Location, pick: ExtraPick, allowed: Allowed): number[] => [
+  ...extraLoads(loc, 'assist', pick, allowed)
+    .map((x) => -x)
+    .reverse(),
+  0,
+  ...extraLoads(loc, 'added', pick, allowed),
+];
+
 /**
  * Zusatz auf Vorhandenes am Ort runden, mit der Rundung des Equipments; undefined = nur Körpergewicht: ohne passendes
  * Equipment, oder wenn 0 kg näher am Ziel liegt als die leichteste Last (0,5 kg mit einer 10-kg-Weste, B-090).

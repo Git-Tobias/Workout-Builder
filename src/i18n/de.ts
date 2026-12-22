@@ -221,17 +221,18 @@ export const DA = {
   starsRequired: 'nur die Sterne sind Pflicht',
   stars: 'Sterne',
   sessionRpe: 'Gesamt-RPE',
-  weights: 'Wie schwer war das Gewicht?',
-  weightsHint: 'Nur Übungen mit Gewicht. Nicht angetippt bleibt offen.',
+  weights: 'Wie schwer war die Last?',
+  weightsHint: 'Nicht angetippt bleibt offen.',
   verdict: { light: 'zu leicht', ok: 'passt', heavy: 'zu schwer', open: 'noch offen' },
   target: (range: string, rpe: number) => `${range} · Ziel-RPE ${num(rpe)}`,
   offerUp: (name: string) => `${name} steigern?`,
   offerDown: (name: string) => `${name} senken?`,
-  offerLine: (range: string, from: number, to: number) => `${range} ${kg(from)} → ${kg(to)}`,
+  offerLine: (range: string, from: string, to: string) => `${range} ${from} → ${to}`,
   noOffer: (up: boolean) =>
     up
       ? 'Kein schwereres Gewicht am Ort eingetragen (Profil › Orte und Equipment).'
       : 'Kein leichteres Gewicht am Ort eingetragen (Profil › Orte und Equipment).',
+  noExtra: (up: boolean) => `Kein passender Zusatz für ${up ? 'mehr' : 'weniger'} Last am Ort eingetragen (Profil › Orte und Equipment).`,
   yes: 'Ja',
   no: 'Nein',
   takenYes: 'Wird beim Speichern übernommen',

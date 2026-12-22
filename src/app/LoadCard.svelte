@@ -1,13 +1,21 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra';
-import { countsReps, type Exercise, extrasOf, hasRanges, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
+import {
+  countsReps,
+  type Exercise,
+  extrasOf,
+  hasRanges,
+  loadKindOf,
+  oneRmOf,
+  type TempoMeasure,
+  tempoMeasuresOf,
+} from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
-import type { Load } from '../core/timer/model';
-import { bodyKg, startTotals, totalOf } from '../core/workout/body';
+import { bodyKg, loadOfExtra, startTotals, totalOf } from '../core/workout/body';
 import { BWT, EX, EXTRA_LABEL, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -34,7 +42,7 @@ const reps = $derived(countsReps(e));
 const empty = $derived(kind === 'weights' ? W.empty : LT.bw);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 /** Bei Körpergewicht zählt das 1RM als Gesamtlast (E-175). */
-const oneRm = $derived(kind === 'weights' ? e.oneRm : e.bwOneRm);
+const oneRm = $derived(oneRmOf(e));
 /** Einmaliger Vorschlag aus dem 1RM (E-073, E-175), solange kein Bereich eine Last hat. */
 const proposal = $derived.by((): Partial<Record<Range, number>> | undefined => {
   if (!oneRm || (kind === 'weights' ? e.weights : e.bwTotals)) return undefined;
@@ -72,12 +80,10 @@ function setPct(v: number) {
   });
 }
 
-/** Zusatz als Last, damit Steckbrief, Editor und Timer dieselbe Schreibweise zeigen („BW + 20 kg“). */
-const asLoad = (v: number): Load => (v === 0 ? { kind: 'bodyweight' } : { kind: v > 0 ? 'added' : 'assist', kg: Math.abs(v) });
 /** Zusatz von heute zu einer Gesamtlast (E-158): Gesamtlast − Körpergewicht × Anteil. */
 const extraToday = (total: number, bw: number) => Math.round((total - bodyKg(e, bw)) * 10) / 10;
 const todayLabel = (total: number | undefined) =>
-  kind === 'weights' || total === undefined || bodyweight === undefined ? undefined : kgLabel(asLoad(extraToday(total, bodyweight)));
+  kind === 'weights' || total === undefined || bodyweight === undefined ? undefined : kgLabel(loadOfExtra(extraToday(total, bodyweight)));
 /** Vier Werte wie Heavy bis Volume; „BW − 10 kg“ bricht nicht in sich um. */
 const proposalText = (p: Partial<Record<Range, number>>) =>
   kind === 'weights'

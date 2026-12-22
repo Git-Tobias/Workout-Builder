@@ -1,10 +1,13 @@
 <script lang="ts">
 import { now, todayIso } from '../adapters/clock';
+import { signedLoads } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
 import { gearFor } from '../core/equipment/location';
+import { extrasOf, followsBody } from '../core/library/exercise';
 import { type ModuleResult, type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
+import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
 import {
   BARBELL_STEP_KG,
   type E1rmHint,
@@ -17,7 +20,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { DA, EX, kg, kgLabel, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
+import { BWT, DA, EX, kg, kgLabel, moduleHeading, num, RANGE_LABEL, T } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -26,7 +29,7 @@ import Segmented from './ui/Segmented.svelte';
 import Stars from './ui/Stars.svelte';
 
 // „Danach“ (Variante A, eine Seite, E-085, E-145): Ergebnis aus dem Timer prüfen, Sterne (Pflicht),
-// Gesamt-RPE, je Übung mit Gewicht eine RPE-Reihe mit Steigern/Senken, 1RM-Hinweis, mehr aufklappbar.
+// Gesamt-RPE, je Übung mit Last eine RPE-Reihe mit Steigern/Senken, 1RM-Hinweis, mehr aufklappbar.
 // Übernommen wird erst beim Speichern; „Verwerfen“ ändert nichts.
 interface Props {
   workout: Workout;
@@ -73,11 +76,13 @@ let note = $state('');
 
 // —— Abgeleitet ——
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
-const items = $derived(rateItems(workout, lib));
+const bodyweight = $derived(equipment.bodyweight?.kg);
+const items = $derived(rateItems(workout, lib, bodyweight));
 const loc = $derived(equipment.location(workout.place));
 
 function loadsFor(it: RateItem): number[] | undefined {
   const ex = lib.get(it.exerciseId);
+  if (loc && ex && followsBody(ex)) return signedLoads(loc, it.load, extrasOf(ex)).filter((x) => totalOf(ex, x, bodyweight) !== undefined);
   const g = loc && ex ? gearFor(loc, ex) : undefined;
   return g && loc ? loadsOf(g, loc, ex?.equipmentCount ?? 1) : undefined;
 }
@@ -92,7 +97,7 @@ const offers = $derived(
     }),
   ),
 );
-const hints = $derived(e1rmHints(items, { rpe }, lib));
+const hints = $derived(e1rmHints(items, { rpe }, lib, bodyweight));
 const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: rounds[r.moduleIndex] ?? r.rounds })));
 
 // Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
@@ -127,6 +132,7 @@ async function save() {
             taken,
             takenHints.find((h) => h.exerciseId === id),
             date,
+            bodyweight,
           ),
         ]
       : [];
@@ -144,6 +150,23 @@ async function save() {
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
+const isBody = (id: string) => {
+  const ex = lib.get(id);
+  return !!ex && followsBody(ex);
+};
+/** Gewicht bzw. Zusatz in der Schreibweise der App: „62,5 kg“, „BW + 12,5 kg“, „BW“. */
+const lastOf = (o: Offer, v: number) => (isBody(o.exerciseId) ? (kgLabel(loadOfExtra(v)) ?? '') : kg(v));
+/** Was die Gesamtlast eines 1RM heute heißt: „BW + 35 kg“. */
+function todayOf(h: E1rmHint): string {
+  const ex = lib.get(h.exerciseId);
+  if (!ex || !followsBody(ex) || bodyweight === undefined) return '';
+  return `${kgLabel(loadOfExtra(Math.round((h.to - bodyKg(ex, bodyweight)) * 10) / 10))} · `;
+}
+/** Warum es kein Angebot gibt. */
+function noOffer(it: RateItem, up: boolean): string {
+  if (!isBody(it.exerciseId)) return DA.noOffer(up);
+  return bodyweight === undefined ? BWT.noBodyweight : DA.noExtra(up);
+}
 </script>
 
 <main class="results with-actionbar">
@@ -219,11 +242,11 @@ const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
           <p class="hint">{DA.target(RANGE_LABEL[it.range], it.targetRpe)}</p>
           <RpeCells label="RPE {it.name}" value={ist} target={it.targetRpe} onchange={(x) => (rpe[it.key] = x)} />
           {#if v && v !== 'ok' && !o}
-            <p class="hint">{DA.noOffer((v === 'light') !== (it.load.kind === 'assist'))}</p>
+            <p class="hint">{noOffer(it, v === 'light')}</p>
           {:else if o}
             <div class="offer">
               <strong>{o.direction === 'up' ? DA.offerUp(it.name) : DA.offerDown(it.name)}</strong>
-              <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], o.from, o.to)}</span>
+              <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], lastOf(o, o.from), lastOf(o, o.to))}</span>
               {#if offerSaid[it.key] === undefined}
                 <div class="yn">
                   <button class="pill solid" onclick={() => (offerSaid[it.key] = true)}>{DA.yes}</button>
@@ -245,7 +268,7 @@ const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
   {#each hints as h (h.exerciseId)}
     <section class="card">
       <div class="head"><h3>{DA.e1rm(nameOf(h))}</h3><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
-      <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{DA.e1rmBefore(h.from)}</span></p>
+      <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
       {#if hintSaid[h.exerciseId] === undefined}
         <div class="yn">
           <button class="pill soft" onclick={() => (hintSaid[h.exerciseId] = true)}>{DA.accept}</button>
