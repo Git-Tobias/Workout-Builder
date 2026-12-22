@@ -21,6 +21,16 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 | **Karte** | ein abgerundeter Kasten auf einer Seite |
 | **Blatt** | schiebt sich von unten über die Seite (Auswahl, Bearbeiten) |
 
+## Öffnen und Zurück (E-187)
+
+- **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
+- **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste.
+- **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
+- **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat) öffnet nichts: Die Seite bleibt stehen.
+- „Modul duplizieren“ öffnet das Blatt der Kopie, also oben.
+
+Test: `tests/e2e/scroll.spec.ts`.
+
 ## Dateien
 
 | Datei | Inhalt | Stand |

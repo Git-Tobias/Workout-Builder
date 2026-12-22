@@ -736,18 +736,21 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 </div>
 
 {#if doc && open?.kind === 'module' && openModule}
-  <ModuleSheet
-    module={openModule}
-    canShareCap={canShareCap(doc, moduleIndex)}
-    isFirst={moduleIndex === 0}
-    isLast={moduleIndex === doc.modules.length - 1}
-    onchange={setModule}
-    canCopy={!full}
-    onmove={(by) => moveModule(moduleIndex, by)}
-    onduplicate={() => duplicateModule(moduleIndex)}
-    onremove={() => openModule && removeModule(openModule.id)}
-    onclose={() => (open = undefined)}
-  />
+  <!-- Je Modul ein eigenes Blatt: Nach „Duplizieren“ beginnt das der Kopie oben (B-119). -->
+  {#key openModule.id}
+    <ModuleSheet
+      module={openModule}
+      canShareCap={canShareCap(doc, moduleIndex)}
+      isFirst={moduleIndex === 0}
+      isLast={moduleIndex === doc.modules.length - 1}
+      onchange={setModule}
+      canCopy={!full}
+      onmove={(by) => moveModule(moduleIndex, by)}
+      onduplicate={() => duplicateModule(moduleIndex)}
+      onremove={() => openModule && removeModule(openModule.id)}
+      onclose={() => (open = undefined)}
+    />
+  {/key}
 {:else if open?.kind === 'transition' && openModule}
   {@const from = openModule}
   <TransitionSheet transition={from.transition} onchange={(transition) => setModule({ ...from, transition })} onclose={() => (open = undefined)} />
