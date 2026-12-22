@@ -20,7 +20,8 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
 
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
   await expect(page.getByText('Glocke auf Brusthöhe')).toBeVisible();
-  await expect(page.getByText(/geändert/)).toBeVisible();
+  // Dass die Übung vom Startbestand abweicht, steht nicht im Steckbrief (E-172).
+  await expect(page.getByText('geändert')).toHaveCount(0);
 
   // Bleibt nach Neuladen, lässt sich auf Standard zurücksetzen.
   await page.reload();
@@ -30,7 +31,9 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await page.getByRole('button', { name: 'Ja' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByText('Glocke auf Brusthöhe')).toHaveCount(0);
-  await expect(page.getByText(/geändert/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await expect(page.getByLabel(/^Hinweis/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toHaveCount(0);
 });
 
 test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor vorgewählt (E-160, E-169)', async ({ page }) => {

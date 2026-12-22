@@ -1,6 +1,4 @@
 <script lang="ts">
-import { isChanged } from '../core/library/edit';
-import { START_EXERCISES } from '../core/library/start-exercises';
 import { equipTagOf, focusOf } from '../core/library/tags';
 import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, num, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
@@ -17,10 +15,6 @@ interface Props {
 let { id }: Props = $props();
 
 const e = $derived(library.get(id));
-const standard = $derived(START_EXERCISES.find((s) => s.id === id));
-const changed = $derived(e ? isChanged(e, standard) : false);
-
-const origin = $derived(e?.source === 'own' ? EX.own : changed ? EX.changed : undefined);
 const focus = $derived(e && focusOf(e));
 </script>
 
@@ -40,7 +34,7 @@ const focus = $derived(e && focusOf(e));
     </div>
   {:else}
     <h1>{e.name}</h1>
-    {#if origin}<p class="sub">{origin}</p>{/if}
+    {#if e.source === 'own'}<p class="sub">{EX.own}</p>{/if}
     <!-- Hauptmuster gefüllt, Nebenmuster getönt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169). -->
     <ul class="tags" aria-label={EX.tags}>
       {#if e.primary}<li class="primary">{PATTERN_LABEL[e.primary]}</li>{/if}

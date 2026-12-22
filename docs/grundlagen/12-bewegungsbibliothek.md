@@ -90,7 +90,6 @@ Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere j
 | Feld | Beispiel | Wofür |
 |---|---|---|
 | Quelle | Liftosaur-Import (mit Liftosaur-ID) / Standardbibliothek / eigene | Abgleich, Import (E-023) |
-| Geändert-Markierung je Feld | „Nebenmuster-Faktor angepasst“ | Zurück auf Standard möglich |
 | Evidenz der Zuordnung | Praxis-Evidenz | E-006 |
 | Vollständigkeit | 85 % | zeigt, wie gut der Generator mit der Übung rechnen kann |
 
@@ -98,7 +97,7 @@ Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere j
 
 **Umgesetzt in M2.2 [E-134]:** Steckbrief ansehen und bearbeiten, eigene Übungen anlegen und löschen, Standardübung auf Standard zurücksetzen.
 
-- **Jedes Feld ist anpassbar.** Geänderte Felder sind markiert und lassen sich auf den Standard zurücksetzen [Annahme].
+- **Jedes Feld ist anpassbar.** Eine geänderte Standardübung lässt sich beim Bearbeiten als Ganzes auf den Standard zurücksetzen; eine Markierung „geändert“ gibt es nicht [E-172].
 - **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster, Faktoren). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
 
 ## Referenzwerte („1RM oder vergleichbare Werte“)

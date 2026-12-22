@@ -26,12 +26,14 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   // Grundtempo 3, Moderate-Vorschlag 2,5; eins mehr = 3 (E-159).
   await expect(page.getByRole('button', { name: 'Moderate 77,5 kg, 3 Wdh/10 s' })).toBeVisible();
 
-  // Ein neues 1RM ändert die Arbeitsgewichte nicht (E-077), und nichts zählt als „geändert“.
+  // Ein neues 1RM ändert die Arbeitsgewichte nicht (E-077), und persönliche Werte bieten kein Zurücksetzen an.
   await page.getByRole('button', { name: /^1RM/ }).click();
   await page.getByRole('dialog', { name: '1RM' }).getByRole('textbox').fill('110');
   await page.getByRole('dialog', { name: '1RM' }).getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('button', { name: 'Heavy 85 kg' })).toBeVisible();
-  await expect(page.getByText(/geändert/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await expect(page.getByLabel(/^Hinweis/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toHaveCount(0);
 });
 
 test('Körpergewicht: Zusatz, ohne Zusatz nur Tempo, ohne 1RM (E-157, E-159)', async ({ page }) => {
