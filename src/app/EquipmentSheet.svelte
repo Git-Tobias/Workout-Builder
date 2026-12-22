@@ -7,7 +7,7 @@ import GearPicker, { type PickItem } from './GearPicker.svelte';
 import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
 import Sheet from './ui/Sheet.svelte';
 
-// Blatt „Equipment“ und „Weiteres Equipment“ einer Übung (E-172): Zeilen mit Symbol wie bei der Auswahl am Ort,
+// Blatt „Equipment“ und „Weiteres Equipment“ einer Übung (E-173): Zeilen mit Symbol wie bei der Auswahl am Ort,
 // genau eins wählbar. Antippen wählt und schließt.
 interface Props {
   title: string;

@@ -159,7 +159,7 @@ export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
   return out.sort((a, b) => a.localeCompare(b, 'en'));
 }
 
-/** Symbol eines Geräts: eigenes Equipment zeigt das am Ort gewählte (E-172). */
+/** Symbol eines Geräts: eigenes Equipment zeigt das am Ort gewählte (E-173). */
 export function iconOf(locs: readonly Location[], k: Kind): Icon {
   const own = isOwnKind(k) && locs.flatMap((l) => l.gear).find((g) => !g.builtin && !!g.name && sameKind(ownKind(g.name), k));
   return own ? own.icon : kindIcon(k);

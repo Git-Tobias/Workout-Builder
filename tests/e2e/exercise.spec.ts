@@ -137,7 +137,7 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
 });
 
-test('Muster: Hauptmuster als Auswahlfeld, Nebenmuster mit Balken (E-170, E-172)', async ({ page }) => {
+test('Muster: Hauptmuster als Auswahlfeld, Nebenmuster mit Balken (E-170, E-173)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing/bearbeiten');
   const core = page.getByRole('slider', { name: 'Faktor Core' });
   await expect(core).toHaveValue('0.5');
@@ -177,7 +177,7 @@ test('Muster: Hauptmuster als Auswahlfeld, Nebenmuster mit Balken (E-170, E-172)
   await expect(page.getByRole('slider')).toHaveCount(0);
 });
 
-test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-172)', async ({ page }) => {
+test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-173)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/row');
   await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Rower' })).toBeVisible();
   await expect(page.getByText('Beidseitig')).toHaveCount(0);

@@ -2,7 +2,7 @@
 import type { Icon } from '../../core/equipment/location';
 
 // Eigene Linien-Symbole je Equipment (E-151, überarbeitet E-154, Vorbild Liftosaur), 24er-Raster, Strich 1,8.
-/** Dazu zwei Zeichen, die für eigenes Equipment nicht wählbar sind: Körpergewicht und „Keins“ (E-170, E-172). */
+/** Dazu zwei Zeichen, die für eigenes Equipment nicht wählbar sind: Körpergewicht und „Keins“ (E-170, E-173). */
 export type Glyph = Icon | 'body' | 'none';
 const PATHS: Record<Glyph, string> = {
   none: 'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M6.5 6.5l11 11',

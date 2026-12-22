@@ -1,7 +1,7 @@
 <script lang="ts" module>
 import type { Glyph } from './ui/GearIcon.svelte';
 
-// Auswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154), mit `single` genau eins (E-172). Zeilen 56 px, Haken nicht nur über Farbe.
+// Auswahl aus Equipment (Equipment auswählen, Bedingung anlegen; Entwurf E-154), mit `single` genau eins (E-173). Zeilen 56 px, Haken nicht nur über Farbe.
 export interface PickItem {
   readonly id: string;
   readonly icon: Glyph;

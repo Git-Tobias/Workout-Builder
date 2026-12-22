@@ -51,7 +51,7 @@ export function withFocus(e: Exercise, f: BodyFocus): Exercise {
   return f === suggestedFocus(rest) ? rest : { ...rest, focus: f };
 }
 
-/** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, bei Ausdauer beidseitig und ein Stück (E-172), leere Felder weg. */
+/** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, bei Ausdauer beidseitig und ein Stück (E-173), leere Felder weg. */
 export function finish(draft: Exercise): Exercise {
   const { sides, cue, aliases, ...rest } = draft;
   const trimmedCue = cue?.trim();

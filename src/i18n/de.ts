@@ -268,7 +268,7 @@ export const PATTERN_LABEL: Record<Pattern, string> = {
   jump: 'Jump',
 };
 
-/** Beispiele im Blatt „Hauptmuster“: Sie zeigen, was H, V oder Gait meint (E-172). Übungen des Startbestands. */
+/** Beispiele im Blatt „Hauptmuster“: Sie zeigen, was H, V oder Gait meint (E-173). Übungen des Startbestands. */
 export const PATTERN_EXAMPLES: Record<Pattern, readonly string[]> = {
   squat: ['Air Squat', 'Thruster'],
   lunge: ['Walking Lunge', 'Step-up'],

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 
-// Auswahlfeld, das ein Blatt von unten öffnet (E-172): Bezeichnung darüber, im Feld Symbol, Wert und Pfeil nach unten.
+// Auswahlfeld, das ein Blatt von unten öffnet (E-173): Bezeichnung darüber, im Feld Symbol, Wert und Pfeil nach unten.
 interface Props {
   label: string;
   value: string;

@@ -59,7 +59,7 @@ function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
-/** Offenes Blatt „Equipment“ bzw. „Weiteres Equipment“ (E-172). */
+/** Offenes Blatt „Equipment“ bzw. „Weiteres Equipment“ (E-173). */
 let picking = $state<'equipment' | 'second' | undefined>();
 const NONE = {
   equipment: { icon: 'body', name: EX.noEquipment },

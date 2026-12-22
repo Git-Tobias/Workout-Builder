@@ -1,4 +1,4 @@
-// E-172: Ausdauer (Ergometer, Running) hat keine Seiten und keine Anzahl; Symbole je Equipment.
+// E-173: Ausdauer (Ergometer, Running) hat keine Seiten und keine Anzahl; Symbole je Equipment.
 import { describe, expect, it } from 'vitest';
 import { iconOf, newPlace, ownGear, withGear } from '../../src/core/equipment/catalog';
 import { finish } from '../../src/core/library/edit';
@@ -19,7 +19,7 @@ const base: Exercise = {
   v: 1,
 };
 
-describe('Ausdauer (E-172)', () => {
+describe('Ausdauer (E-173)', () => {
   it('sind genau Ergometer und Running, nicht Sled, Körpergewicht oder eigenes Equipment', () => {
     expect(EQUIPMENT.filter((equipment) => isEndurance({ equipment }))).toEqual(['rower', 'airbike', 'skiErg', 'bikeErg', 'run']);
     expect(isEndurance({})).toBe(false);
@@ -37,8 +37,8 @@ describe('Ausdauer (E-172)', () => {
   });
 });
 
-describe('Symbol je Equipment (E-172)', () => {
-  it('jedes Standard-Equipment hat ein eigenes, auch Running (B-083)', () => {
+describe('Symbol je Equipment (E-173)', () => {
+  it('jedes Standard-Equipment hat ein eigenes, auch Running (B-085)', () => {
     expect(EQUIPMENT.filter((k) => iconOf([], k) === 'generic')).toEqual([]);
   });
   it('eigenes zeigt das am Ort gewählte, sonst das allgemeine', () => {
