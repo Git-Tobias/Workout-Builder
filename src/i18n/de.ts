@@ -545,7 +545,6 @@ export const EX = {
   toList: 'Zur Übungsliste',
   bilateral: 'beidseitig',
   own: 'eigene Übung',
-  changed: 'geändert',
   cue: 'Hinweis',
   details: 'Details',
   placeGear: 'Equipment am Ort',

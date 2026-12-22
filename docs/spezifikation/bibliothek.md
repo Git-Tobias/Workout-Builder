@@ -35,7 +35,7 @@ Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px); darunter nur, wenn es zutrifft, „eigene Übung“ bzw. „geändert“ (weicht vom Startbestand ab). Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
+1. Name (30 px); darunter nur bei selbst angelegten Übungen „eigene Übung“. Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
 2. **Tags** (E-169): Hauptmuster gefüllt, Nebenmuster getönt mit Faktor („Core × 0,5“), dahinter nur mit Rand Body Focus („Lower“) und Equipment-Tag („Kettlebell“). Regeln unter [Tags](#tags-e-169).
 3. **Last und Tempo** (E-159), siehe unten. Das Gerät entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
 4. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
