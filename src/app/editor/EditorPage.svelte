@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
-import type { Exercise } from '../../core/library/exercise';
+import { type Exercise, isEndurance } from '../../core/library/exercise';
 import { entryPace, secondsFor, targetUnit } from '../../core/rules/pace';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
@@ -389,7 +389,7 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
 /** Chips nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
 function chips(e: Entry): string[] {
   const out: string[] = [];
-  if (e.load?.range) out.push(e.load.range);
+  if (e.load?.range && !isEndurance(byId.get(e.exerciseId ?? '') ?? {})) out.push(e.load.range);
   // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
   if (e.target) {
     const t = targetUnit(e.target);

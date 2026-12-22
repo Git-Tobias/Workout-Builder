@@ -4,6 +4,7 @@ import { iconOf, newPlace, ownGear, withGear } from '../../src/core/equipment/ca
 import { finish } from '../../src/core/library/edit';
 import { EQUIPMENT, type Exercise, hasRanges, isEndurance, isUnilateral, ownKind, PATTERNS } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { tempoAt } from '../../src/core/rules/tempo';
 import { withTotal } from '../../src/core/workout/body';
 import { atPlace, entryFrom, newModule } from '../../src/core/workout/edit';
 import { PATTERN_EXAMPLES } from '../../src/i18n/de';
@@ -67,6 +68,25 @@ describe('Laufen mit Weste (E-173)', () => {
     };
     const w = { id: 'w', name: 'W', modules: [{ ...newModule('m', 'Buy-in'), entries: [entry] }] };
     expect(atPlace(w, new Map([['run', run]]), undefined, () => undefined, 75).modules[0]?.entries[0]?.load?.kg).toBe(9);
+  });
+});
+
+describe('Früher gespeicherter Bereich bei Laufen (B-088)', () => {
+  const run = START_EXERCISES.find((e) => e.id === 'run');
+  if (!run) throw new Error('Run fehlt');
+  it('ändert das Tempo nicht und fällt im Briefing weg', () => {
+    const own = { ...run, tempoByRange: { meters: { heavy: 20 } } };
+    expect(tempoAt(own, 'meters', 'heavy')).toBe(tempoAt(own, 'meters'));
+    const entry = {
+      id: 'e',
+      exerciseId: 'run',
+      name: 'Run',
+      measure: 'meters' as const,
+      dose: { mode: 'fixed' as const, value: 400 },
+      load: { range: 'Heavy' as const, kind: 'added' as const, kg: 9 },
+    };
+    const w = { id: 'w', name: 'W', modules: [{ ...newModule('m'), entries: [entry] }] };
+    expect(atPlace(w, new Map([['run', run]]), undefined, () => undefined).modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 9 });
   });
 });
 

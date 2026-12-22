@@ -1,5 +1,5 @@
 // Tempo je Messart und Arbeitsgewicht-Bereich (E-099, E-100, E-159). Grundtempo der Messart = Light; die anderen Bereiche grob daraus (Doku 12).
-import type { Exercise, TempoMeasure } from '../library/exercise';
+import { type Exercise, isEndurance, type TempoMeasure } from '../library/exercise';
 import type { Range } from './ranges';
 
 const FACTOR: Record<Range, number> = { heavy: 0.8, moderate: 0.9, light: 1, volume: 1.05 };
@@ -21,9 +21,9 @@ export const baseTempo = (e: TempoOf, m: TempoMeasure): number => e.tempo[m] ?? 
 /** Vorschlag für einen Bereich, ohne eigenen Wert. */
 export const suggestedTempo = (e: TempoOf, m: TempoMeasure, range: Range): number => half(baseTempo(e, m) * FACTOR[range]);
 
-/** Tempo in einer Messart, mit Bereich dessen eigener Wert oder Vorschlag. */
-export function tempoAt(e: TempoOf, m: TempoMeasure, range?: Range): number {
-  if (!range) return baseTempo(e, m);
+/** Tempo in einer Messart, mit Bereich dessen eigener Wert oder Vorschlag; Ausdauer hat keine Bereiche (E-173, B-088). */
+export function tempoAt(e: TempoOf & Pick<Exercise, 'equipment'>, m: TempoMeasure, range?: Range): number {
+  if (!range || isEndurance(e)) return baseTempo(e, m);
   return e.tempoByRange?.[m]?.[range] ?? suggestedTempo(e, m, range);
 }
 
