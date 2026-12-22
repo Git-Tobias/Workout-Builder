@@ -13,16 +13,14 @@ import {
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { ED, EQUIP_TAG_LABEL, EX, FAMILY_LABEL, FOCUS_LABEL, formatLabel, gapLines, LIB, WL } from '../i18n/de';
+import { EQUIP_TAG_LABEL, EX, FAMILY_LABEL, FOCUS_LABEL, gapLines, LIB, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
-import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import TagChip from './TagChip.svelte';
-import { currentDay } from './today.svelte';
-import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
+import WorkoutRow from './WorkoutRow.svelte';
 
 // Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
 // in Abschnitten. Antippen öffnet das Briefing, dort geht es zu Start oder Anpassen; Entwürfe öffnen den Editor.
@@ -47,7 +45,6 @@ const why = $derived(new Map(place ? (split?.not ?? []).map((x) => [x.item.worko
 const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || hasTags(filter) || !!place);
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
-const today = $derived(currentDay.iso);
 
 /** Setzt auch den Ort-Chip auf „Alle Orte“ (Spezifikation Start). */
 let resetError = $state('');
@@ -62,18 +59,6 @@ function reset() {
 function open(w: LibraryWorkout) {
   if (drafts.has(w.workout.id)) router.go({ tab: 'bibliothek', view: 'bauen', id: w.workout.id });
   else onstart(w.workout);
-}
-
-/** Muster (höchstens drei), Formate und Dauer; die Dauer bricht nie zwischen Zahl und „min“ um (P-12). */
-function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } {
-  return {
-    pat: w.families
-      .slice(0, 3)
-      .map((f) => FAMILY_LABEL[f])
-      .join(' · '),
-    formats: w.workout.modules.map((m) => formatLabel(m.format)).join(' + '),
-    est: w.sec > 0 ? ED.estimate(w.sec) : '',
-  };
 }
 </script>
 
@@ -103,28 +88,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
     {#each ws as w (w.workout.id)}
-      {@const m = meta(w)}
-      {@const u = historyLog.usage.get(w.workout.id)}
-      {@const r = reasons?.get(w.workout.id)}
-      <li class:dim={!!r}>
-        <button class="rowbtn" onclick={() => open(w)}>
-          <span class="text">
-            <span class="top">
-              <span class="name">{w.workout.name || ED.untitled}</span>
-              {#if drafts.has(w.workout.id)}<span class="badge">{ED.draft}</span>
-              {:else if u}<span class="usage">{WL.usage(u, today)}</span>{/if}
-            </span>
-            {#if r}
-              {#each r as line (line)}<span class="meta">{line}</span>{/each}
-            {:else}
-              <span class="meta"
-                >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
-              >
-            {/if}
-          </span>
-          <Icon name="right" />
-        </button>
-      </li>
+      <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} /></li>
     {/each}
   </ul>
 {/snippet}
@@ -185,70 +149,6 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   }
   li:last-child {
     border-bottom: 0;
-  }
-  /* Nicht machbar am Ort: Name wie Nebentext, weiter antippbar (E-166). */
-  .dim .name {
-    color: var(--ink2);
-  }
-  .rowbtn {
-    width: 100%;
-    min-height: 60px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    text-align: left;
-    color: var(--ink);
-  }
-  .rowbtn > :global(svg) {
-    flex-shrink: 0;
-    color: var(--ink2);
-  }
-  .text {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 16px;
-    font-weight: 750;
-  }
-  .usage {
-    flex-shrink: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .badge {
-    flex-shrink: 0;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--chip);
-    color: var(--ink2);
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .meta {
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .est {
-    white-space: nowrap;
-  }
-  .pat {
-    color: var(--acc-ink);
-    font-weight: 650;
   }
   .empty {
     display: flex;

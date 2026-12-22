@@ -167,3 +167,16 @@ test('Steckbrief: „Verlauf“ der Übung ganz unten mit Workout, Last und RPE 
   await expect(page.getByRole('heading', { name: 'Back Squat', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Verlauf' })).toHaveCount(0);
 });
+
+test('Steckbrief: „In … Workouts“ zeigt eigene zuerst; fertige öffnen das Briefing, Zurück führt in den Steckbrief', async ({ page }) => {
+  await seed(page);
+  await page.goto('./#/bibliothek/uebung/front-squat');
+  const card = page.locator('section', { has: page.getByRole('heading', { name: /^In \d+ Workouts$/ }) });
+  await expect(card.getByRole('button').nth(0)).toContainText('Squat Test');
+  await expect(card.getByRole('button').nth(0)).toContainText('3× · heute');
+  await expect(card.getByRole('button').nth(1)).toContainText('Zweites');
+  await card.getByRole('button', { name: /Squat Test/ }).click();
+  await expect(page).toHaveURL(/#\/start\/wa$/);
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page).toHaveURL(/#\/bibliothek\/uebung\/front-squat$/);
+});

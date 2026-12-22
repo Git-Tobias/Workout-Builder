@@ -3,6 +3,7 @@ import { equipTagOf, focusOf } from '../core/library/tags';
 import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, num, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import ExerciseHistory from './ExerciseHistory.svelte';
+import ExerciseWorkouts from './ExerciseWorkouts.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import PlaceGear from './PlaceGear.svelte';
@@ -57,6 +58,7 @@ const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTE
     {/if}
 
     <DetailsCard exercise={e} />
+    <ExerciseWorkouts exerciseId={e.id} />
     <ExerciseHistory exerciseId={e.id} />
   {/if}
 </main>
