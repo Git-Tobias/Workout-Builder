@@ -31,6 +31,7 @@ const parsed = $derived(
     bodyweight: equipment.bodyweight?.kg,
     equipLabel: (ex, load) => equipLabelAt(ex, place, load),
     newId,
+    before: workout.modules.flatMap((m) => m.entries),
   }),
 );
 const count = $derived(parsed.modules.reduce((n, m) => n + m.entries.length, 0));

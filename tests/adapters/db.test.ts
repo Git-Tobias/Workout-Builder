@@ -169,7 +169,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
   });
 
-  it('B-089: Update auf v18 ergänzt Zusatz nur neu dabei und nimmt „nur BW“ die Gesamtlast', async () => {
+  it('Update auf v18/v19 (B-089, E-176): Zusatz nur neu dabei; Gesamtlast nur noch aus einem Bereich', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);
     old.version(17).stores({ ...V6, gear: 'id' });
@@ -200,8 +200,8 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
       entry({ range: 'Moderate', kind: 'bodyweight', total: 80 }),
       entry({ range: 'Heavy', kind: 'bodyweight', total: 100 }),
       entry({ kind: 'added', kg: 10, total: 90 }),
-      // B-092: Laufen mit Weste hatte vor E-174 keine Gesamtlast.
-      { ...entry({ kind: 'added', kg: 10, via: 'vest' }), exerciseId: 'run', name: 'Run', measure: 'meters' },
+      entry({ range: 'Heavy', kind: 'added', kg: 20, total: 100 }),
+      entry({ range: 'Heavy', kind: 'added', kg: 15, total: 95 }),
     ];
     const module = { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'amrap', durationSec: 600 }, transition: { kind: 'direct' } };
     const modules = [{ ...module, entries }];
@@ -212,7 +212,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const byId = new Map((await loadExercises(db)).map((e) => [e.id, e]));
     expect(['sit-up', 'plank', 'push-up'].map((id) => byId.get(id)?.extras)).toEqual([['vest', 'carry'], ['backpack'], undefined]);
     expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100 });
-    const totals = [undefined, 100, 90, 90];
+    const totals = [undefined, 100, undefined, 100, undefined];
     expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
     expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
   });
@@ -327,13 +327,13 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect((await loadExercises(db)).filter((e) => e.name.toLowerCase() === 'sled push').map((e) => e.id)).toEqual(['mine']);
   });
 
-  it('B-062: v11 ergänzt die Gesamtlast in Workouts und Plänen, der Verlauf bleibt', async () => {
+  it('B-062, E-176: v11 ergänzt die Gesamtlast, behalten wird sie nur bei Lasten aus einem Bereich', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);
     old.version(10).stores({ ...V6, gear: 'id' });
     const pull = START_EXERCISES.find((x) => x.id === 'pull-up');
     if (!pull) throw new Error('fehlt');
-    await old.table('exercises').put(pull);
+    await old.table('exercises').put({ ...pull, bwWeights: { heavy: 20 } });
     await old.table('bodyweights').put({ date: '2026-12-19', kg: 80 });
     const entry = {
       id: 'e',
@@ -349,7 +349,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
         role: 'Hauptteil',
         title: '',
         format: { kind: 'amrap', durationSec: 600 },
-        entries: [entry],
+        entries: [entry, { ...entry, id: 'f', load: { range: 'Heavy', kind: 'added', kg: 20 } }],
         transition: { kind: 'direct' },
       },
     ];
@@ -357,8 +357,12 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     await old.table('plans').put({ id: 'p1', date: '2026-12-20', workout: { id: 'w1', name: 'BW', modules } });
     old.close();
     const db = new WorkoutDb(name);
-    expect((await db.workouts.get('w1'))?.modules[0]?.entries[0]?.load).toEqual({ kind: 'added', kg: 10, total: 90 });
-    expect((await db.plans.get('p1'))?.workout.modules[0]?.entries[0]?.load?.total).toBe(90);
+    const loads = [
+      { kind: 'added', kg: 10 },
+      { range: 'Heavy', kind: 'added', kg: 20, total: 100 },
+    ];
+    expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
+    expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
   });
 
   it('B-060: schnelle Änderungen an einer Übung rechnen mit dem gespeicherten Stand', async () => {
