@@ -298,37 +298,47 @@ export function reviewOf(d: ReviewDraft, targets: Review['targets']): Review | u
   };
 }
 
-export interface RatedRow {
+/** Eine Übung mit Last, wie sie im Schnappschuss steht. */
+export interface LoadRow {
   readonly key: string;
   readonly name: string;
   readonly load: Load;
   readonly range?: string;
+}
+
+export interface RatedRow extends LoadRow {
   readonly rpe: number;
   readonly verdict?: Verdict;
 }
 
-/** Bewertete Übungen eines Eintrags, nur aus dem Schnappschuss: eine gelöschte oder geänderte Übung verfälscht nichts. */
+/** Zeile zu einem Schlüssel, nur aus dem Schnappschuss: eine gelöschte oder geänderte Übung verfälscht nichts. */
+function rowOf(w: Workout, key: string): LoadRow | undefined {
+  const [id, kind, kgText] = key.split('|');
+  const same = w.modules.flatMap((m) => m.entries).filter((e) => e.exerciseId === id);
+  const first = same[0];
+  if (!first) return undefined;
+  const kg = Number(kgText);
+  const e = same.find((x) => (x.load?.kind ?? 'external') === kind && (x.load?.kg ?? 0) === kg);
+  const load: Load = e?.load ?? (kind === 'bodyweight' ? { kind } : { kind: kind as NonNullable<Load['kind']>, kg });
+  const range = (e ?? first).load?.range;
+  return { key, name: first.name, load, ...(range ? { range } : {}) };
+}
+
+/** Bewertete Übungen eines Eintrags mit dem Urteil von damals. */
 export function ratedRows(w: Workout, review: Review): RatedRow[] {
-  const entries = w.modules.flatMap((m) => m.entries);
   return Object.entries(review.rpe).flatMap(([key, ist]): RatedRow[] => {
-    const [id, kind, kgText] = key.split('|');
-    const same = entries.filter((e) => e.exerciseId === id);
-    const first = same[0];
-    if (!first || ist === undefined) return [];
-    const kg = Number(kgText);
-    const e = same.find((x) => (x.load?.kind ?? 'external') === kind && (x.load?.kg ?? 0) === kg);
-    const load: Load = e?.load ?? (kind === 'bodyweight' ? { kind } : { kind: kind as NonNullable<Load['kind']>, kg });
+    const row = rowOf(w, key);
+    if (!row || ist === undefined) return [];
     const target = review.targets?.[key];
-    const range = (e ?? first).load?.range;
-    return [
-      {
-        key,
-        name: first.name,
-        load,
-        ...(range ? { range } : {}),
-        rpe: ist,
-        ...(target === undefined ? {} : { verdict: verdictOf(ist, target) }),
-      },
-    ];
+    return [{ ...row, rpe: ist, ...(target === undefined ? {} : { verdict: verdictOf(ist, target) }) }];
   });
+}
+
+/**
+ * Übungen, deren RPE sich beim Bearbeiten ändern lässt: die von damals (`targets` nennt alle, auch nicht bewertete).
+ * Nur Einträge ohne diese Angabe fragen die heutige Bibliothek; schon Bewertetes bleibt immer dabei (B-099).
+ */
+export function editRows(w: Workout, review: Review | undefined, lib: Lib, bw?: number): LoadRow[] {
+  const known = review?.targets ? Object.keys(review.targets) : rateItems(w, lib, bw).map((it) => it.key);
+  return [...new Set([...known, ...Object.keys(review?.rpe ?? {})])].flatMap((key) => rowOf(w, key) ?? []);
 }

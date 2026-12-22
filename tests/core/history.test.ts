@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry } from '../../src/core/workout/history';
-import { draftOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
+import { draftOf, editRows, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
 import { HL, mainScoreLabel } from '../../src/i18n/de';
 
 // Sätze aus docs/spezifikation/verlauf.md (E-180).
@@ -77,6 +78,20 @@ describe('Bestes Ergebnis', () => {
     const fewer = wod(mod('Hauptteil', amrap, 3));
     expect(bestIds([at('a', 5, 0), at('b', 9, 0, {}, longer), at('c', 9, 0, {}, fewer), at('d', 9, 0, { scale: 'scaled' })]).size).toBe(0);
   });
+  it('vergleicht nicht mit anderem Seitenablauf: je Runde eine Seite ist halb so viel (B-098)', () => {
+    const sides = (s: 'alternating' | 'perRound') => {
+      const m = mod('Hauptteil', amrap);
+      return wod({ ...m, entries: m.entries.map((e) => ({ ...e, sides: s })) });
+    };
+    expect(bestIds([at('a', 5, 0, {}, sides('alternating')), at('b', 9, 0, {}, sides('perRound'))]).size).toBe(0);
+  });
+  it('AMRAP in der Restzeit: Cap und Aufgabe des Moduls davor gehören dazu (B-098)', () => {
+    const w2 = (capSec: number, reps = 5) =>
+      wod(mod('Buy-in', { kind: 'forTime', rounds: 1, capSec }, reps), mod('Hauptteil', { kind: 'amrapUntilCap' }));
+    const run = (id: string, rounds: number, on: Workout) => entry(id, '2026-12-01', on, [res(0, 4), res(1, 6, { rounds })], review());
+    expect(bestIds([run('a', 5, w2(600)), run('b', 9, w2(900)), run('c', 8, w2(600, 3))]).size).toBe(0);
+    expect([...bestIds([run('a', 5, w2(600)), run('b', 6, w2(600))])]).toEqual(['b']);
+  });
   it('kürzeste Zeit; nicht fertig ist nie das beste', () => {
     const t = wod(mod('Hauptteil', forTime));
     const run = (id: string, min: number, x: Partial<ModuleResult> = {}) => entry(id, '2026-12-01', t, [res(0, min, x)], review());
@@ -118,5 +133,20 @@ describe('Bewertung ansehen und bearbeiten', () => {
   });
   it('ohne Sterne keine Bewertung', () => {
     expect(reviewOf(draftOf(), undefined)).toBeUndefined();
+  });
+});
+
+describe('Bearbeiten: RPE-Zeilen (B-099)', () => {
+  const w = wod(mod('Hauptteil', amrap));
+  const key = 'front-squat|external|60';
+  it('bleiben änderbar, wenn es die Übung in der Bibliothek nicht mehr gibt', () => {
+    const rows = [{ key, name: 'Front Squat', load: { kg: 60, range: 'Heavy' }, range: 'Heavy' }];
+    expect(editRows(w, review({ rpe: { [key]: 8 } }), new Map())).toEqual(rows);
+    expect(editRows(w, review({ targets: { [key]: 8 } }), new Map())).toEqual(rows);
+  });
+  it('ohne Bewertung kommen sie wie in „Danach“ aus der Bibliothek', () => {
+    const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
+    expect(editRows(w, undefined, lib).map((r) => r.key)).toEqual([key]);
+    expect(editRows(w, undefined, new Map())).toEqual([]);
   });
 });
