@@ -102,6 +102,12 @@ const depth = (): number => {
   return typeof d === 'number' ? d : 0;
 };
 
+/** Was man öffnet, beginnt oben (E-187). Nur Zurück und Vor lassen den Browser die alte Stelle wiederherstellen. */
+export const toTop = (): void => scrollTo(0, 0);
+
+/** Dieselbe Kalender-Seite mit anderem Datum: ein Wechsel darin ist kein Öffnen, sie bleibt stehen. */
+const onlyDateChanges = (a: Route, b: Route): boolean => a.tab === 'kalender' && b.tab === 'kalender' && a.view === b.view && !('id' in b);
+
 class Router {
   route = $state<Route>(parseRoute(location.hash));
   /** Seite vor dem letzten `go`, z. B. damit das Briefing weiß, ob es aus dem Editor kam. */
@@ -126,12 +132,14 @@ class Router {
     history.pushState({ wbDepth: depth() + 1 }, '', hash);
     this.previous = this.route;
     this.route = parseRoute(hash);
+    toTop();
   }
 
   /** Ersetzt die aktuelle Seite, z. B. „Neue Übung“ nach dem Speichern durch ihren Steckbrief: Zurück führt dann nicht ins leere Formular. */
   replace(r: Route): void {
     const hash = routeHash(r);
     history.replaceState({ wbDepth: depth() }, '', hash);
+    if (!onlyDateChanges(this.route, r)) toTop();
     this.route = parseRoute(hash);
   }
 
@@ -143,6 +151,7 @@ class Router {
     }
     history.replaceState({ wbDepth: 0 }, '', routeHash(fallback));
     this.route = fallback;
+    toTop();
   }
 }
 

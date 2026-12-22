@@ -34,7 +34,7 @@ import ProfilePage from './ProfilePage.svelte';
 import { plans } from './plans.svelte';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
-import { router } from './router.svelte';
+import { router, toTop } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
 import { SETTINGS } from './settings';
@@ -110,6 +110,7 @@ function exit(keep: boolean, finished?: Finished) {
   ctl?.destroy();
   ctl = undefined;
   clearSession();
+  toTop();
 }
 
 onDestroy(() => ctl?.destroy());
