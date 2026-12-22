@@ -461,8 +461,9 @@ const mismatch = $derived.by(() => {
     gap: 8px;
   }
   .actions .pill {
-    min-width: 56px;
-    padding: 0 16px;
+    flex: 1 0 auto;
+    min-width: 48px;
+    padding: 0 10px;
   }
   .pill:disabled {
     opacity: 0.35;

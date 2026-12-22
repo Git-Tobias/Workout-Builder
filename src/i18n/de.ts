@@ -1101,6 +1101,17 @@ export const FORMAT_KIND_LABEL: Record<FormatKind, string> = {
   amrapUntilCap: 'AMRAP in der Restzeit',
 };
 
+/** Schema im Modultitel; ab zehn Stufen kurz („1-2-3 … 10“), weil es in jeder Übung ausgeschrieben steht. */
+export const shortSchema = (s: readonly number[]): string => (s.length < 10 ? s.join('-') : `${s.slice(0, 3).join('-')} … ${s.at(-1)}`);
+
+/** Titel eines Moduls im Editor: „Tabata 8 × 20/10“, „For Time · 5 Runden“; die Cap steht rechts, das Schema daneben. */
+export function editorTitle(m: Module): string {
+  const f = m.format;
+  if (f.kind === 'intervals') return `${f.workSec === 20 && f.restSec === 10 ? 'Tabata' : FORMAT_KIND_LABEL.intervals} ${formatLabel(f)}`;
+  if (f.kind !== 'forTime') return formatLabel(f);
+  return m.schema?.length || f.rounds === 1 ? FORMAT_KIND_LABEL.forTime : `${FORMAT_KIND_LABEL.forTime} · ${ED.roundsCount(f.rounds)}`;
+}
+
 /** Kurzer Modultitel, wenn keiner eingetragen ist (Timer-Kopfzeile „Rolle · Titel“). */
 export function shortTitle(f: Format): string {
   if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8) return 'Tabata';
@@ -1187,7 +1198,10 @@ export const ED = {
   schemaInvalid: 'Zahlen mit Bindestrich, z. B. 21-15-9 (höchstens 50 Stufen).',
   ownTitle: 'Eigener Titel',
   ownTitleHint: 'leer = Name des Timers',
-  transition: 'Danach',
+  transition: 'Zwischen den Modulen',
+  /** Übergang als Taste zwischen zwei Modulen: „Pause 1:00“. */
+  transitionLabel: (t: Transition) =>
+    t.kind === 'direct' ? 'direkt weiter' : `${t.kind === 'rest' ? 'Pause' : 'Countdown'} ${min(t.sec)}`,
   transitionKinds: { direct: 'direkt', rest: 'Pause', countdown: 'Countdown' },
   transitionSec: 'Sekunden',
   up: 'Nach oben',

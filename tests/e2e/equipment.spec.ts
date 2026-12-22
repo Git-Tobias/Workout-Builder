@@ -424,13 +424,16 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
     await page.getByRole('button', { name: 'Übung', exact: true }).click();
     await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name }).first().click();
   }
-  await page.getByRole('button', { name: /^Run/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\d+ Run/ })
+    .first()
+    .click();
   const run = page.getByRole('dialog', { name: 'Run' });
   await expect(run.getByRole('group', { name: 'Zusatz' }).getByRole('button')).toHaveText(['Ohne', 'Weight Vest']);
   await run.getByRole('button', { name: 'Fertig' }).click();
   // Pull-up mit 5 Wdh: Heavy, BW-Arbeitsgewicht über den Dip Belt gerundet und beschriftet.
   await page
-    .getByRole('button', { name: /^Pull-up/ })
+    .getByRole('button', { name: /^\d+ Pull-up/ })
     .first()
     .click();
   const pull = page.getByRole('dialog', { name: 'Pull-up' });
@@ -439,7 +442,7 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   await pull.getByRole('button', { name: 'Ohne', exact: true }).click();
   await expect(pull.getByRole('button', { name: 'Heavy' })).toHaveAttribute('aria-pressed', 'true');
   await pull.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('button', { name: /^Pull-up/ }).first()).toContainText('BW');
+  await expect(page.getByRole('button', { name: /^\d+ Pull-up/ }).first()).toContainText('BW');
 });
 
 test('Editor: Runden vom Ziel aus, gekennzeichnet mit Begründung, ± wählt ein neues Ziel (E-162)', async ({ page }) => {
