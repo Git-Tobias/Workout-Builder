@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)', async ({ page }) => {
   await page.clock.install();

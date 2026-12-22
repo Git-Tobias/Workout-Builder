@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 
 // Gemachte Workouts ansehen (docs/spezifikation/verlauf.md, E-180). Testwerte allgemein (E-007).
 const NOW = new Date('2026-12-22T12:00:00+01:00');

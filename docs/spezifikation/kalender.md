@@ -9,7 +9,7 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
 
 1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit Wochenzielen eine zweite Zeile: ATP-Name · „MC 2/4“ (gemacht/Soll-Einheiten). Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
-2. Umschalter **Woche | Monat | Verlauf** (E-180), auf allen drei Seiten gleich.
+2. Umschalter **Woche | Monat | Verlauf** (E-180), auf allen drei Seiten gleich. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
@@ -19,7 +19,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 |---|---|
 | Zeile geplant | Briefing des Plans (`#/start/<planId>`); nach dem Workout zurück hierher (E-148) |
 | Zeile gemacht | Ergebnis-Seite ([verlauf.md](verlauf.md), E-180) |
-| Monat | Monat dieses Tages (ersetzt die Adresse) |
+| Monat | Monat dieses Tages |
 | Planen | Planen dieser Woche |
 | Ziele / Ziele eintragen | Wochenziele dieser Woche |
 

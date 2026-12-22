@@ -83,15 +83,12 @@ async function adjust() {
     return;
   }
   if (stored) {
-    const back = router.previous;
-    if (back?.tab === 'bibliothek' && back.view === 'bauen' && back.id === stored.id) router.back(editRoute(stored.id));
-    else router.go(editRoute(stored.id));
+    router.go(editRoute(stored.id));
     return;
   }
   try {
     const c = await own.create(linkExercises(base ?? w, library.exercises), ED.copyName(w.name));
-    // Die Kopie ersetzt das Briefing des Originals: Speichern führt zurück zur Liste, nicht zum Original.
-    router.replace(editRoute(c.id));
+    router.go(editRoute(c.id), 'copy');
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }
@@ -100,8 +97,8 @@ async function adjust() {
 function start() {
   if (!w) return;
   // Unvollständige eigene Workouts zeigt der Editor mit dem, was fehlt (Doku 15).
-  if (stored && problems(stored).length) router.go(editRoute(stored.id), true);
-  else if (planned && problems(planned.workout).length) router.go(planRoute(planned.id), true);
+  if (stored && problems(stored).length) router.go(editRoute(stored.id), 'rejected');
+  else if (planned && problems(planned.workout).length) router.go(planRoute(planned.id), 'rejected');
   else onstart(w, planned?.id);
 }
 

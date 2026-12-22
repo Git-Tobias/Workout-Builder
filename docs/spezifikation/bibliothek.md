@@ -109,7 +109,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Muster** (E-173):
 | Speichern (oben und als Taste unten; unten bei einer neuen Übung „Übung anlegen“) | prüft; Fehler stehen als Liste über den Tasten. Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
 | Abbrechen | verwirft die Arbeitskopie, zurück |
 | „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt die Arbeitskopie zurück (Speichern nötig) |
-| „Übung löschen“ | nur eigene Übungen; Rückfrage als Blatt (**„Löschen“**), ein Fehler steht dort (P-19); danach Liste (ersetzt, P-13) |
+| „Übung löschen“ | nur eigene Übungen; Rückfrage als Blatt (**„Löschen“**), ein Fehler steht dort (P-19); danach die Seite vor dem Steckbrief, sonst die Liste (P-13) |
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)
 
@@ -123,12 +123,12 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 
 | Element | Wirkung |
 |---|---|
-| Speichern | geht immer, zurück zur Liste. Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115) |
-| Zurück | zurück; der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
+| Speichern | geht immer, zurück auf die Seite davor (Liste oder Briefing; bei einer Kopie siehe [start.md](start.md)). Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115) |
+| Zurück | schließt zuerst ein offenes Blatt, dann den Editor (E-190); der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
 | Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
 | Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
 | + Übung | öffnet die Übungsauswahl; ab 40 Übungen im Modul ausgeblendet |
-| Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout, Editor wird durch die Liste ersetzt (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
+| Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout und führt auf die letzte Seite davor, die nicht dieses Workout zeigt, sonst zur Liste (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
 | Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
 
 **Übungsauswahl** (Blatt „Übung hinzufügen“, E-186): Antippen hängt die Übung ans Ende des Moduls, das Blatt bleibt für weitere offen; Suche und Filter bleiben stehen. Übungen, die schon im Modul stehen, tragen ihre Nummern aus dem Editor („1“, „1 · 3“; ab vier Stellen nur wie oft, „5×“); noch einmal antippen fügt sie noch einmal ein. Der Fuß bleibt beim Scrollen stehen: „2 hinzugefügt, zuletzt KB Swing“, **Rückgängig** (nimmt die zuletzt hier eingefügte Übung zurück) und **Fertig**. Mit der 40. Übung schließt das Blatt von selbst.

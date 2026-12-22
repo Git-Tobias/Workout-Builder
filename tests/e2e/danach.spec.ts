@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 // Danach (E-145, E-146): bewerten, Steigern annehmen, 1RM annehmen; übernommen wird erst beim Speichern.
 // Testwerte allgemein (E-007). Daten werden direkt in die Datenbank gelegt und dann neu geladen.

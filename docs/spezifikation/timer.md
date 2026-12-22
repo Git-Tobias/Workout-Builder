@@ -1,6 +1,6 @@
 # Modus Timer
 
-Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
+Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
 
 ## Ablauf
 
@@ -37,6 +37,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
 | Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
 | Mehr › Schließen | schließt das Menü |
+| Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11) |
 
 **Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht.
 

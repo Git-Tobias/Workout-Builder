@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test('Heute springt um Mitternacht auf den neuen Tag (B-028)', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 11, 17, 23, 59, 0) });

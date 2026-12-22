@@ -1,7 +1,8 @@
 <script lang="ts">
-import type { Snippet } from 'svelte';
+import { onDestroy, type Snippet } from 'svelte';
+import { type Layer, router } from '../router.svelte';
 
-// Blatt von unten (E-100 „Auswählen, wo es wirkt“). Schließt mit Tipp daneben oder Escape.
+// Blatt von unten (E-100 „Auswählen, wo es wirkt“). Schließt mit Tipp daneben, Escape oder Zurück (E-190).
 interface Props {
   title: string;
   onclose: () => void;
@@ -9,8 +10,12 @@ interface Props {
 }
 let { title, onclose, children }: Props = $props();
 
+const layer: Layer = { close: () => onclose() };
+onDestroy(router.open(layer));
+
+/** Liegt ein Blatt über diesem, schließt Escape nur das obere. */
 function onkey(e: KeyboardEvent) {
-  if (e.key === 'Escape') onclose();
+  if (e.key === 'Escape' && router.isTop(layer)) onclose();
 }
 </script>
 
