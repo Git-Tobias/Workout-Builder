@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gearFor, type Location, newGear } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
-import type { Module } from '../../src/core/timer/model';
+import type { Entry, Module, Workout } from '../../src/core/timer/model';
 import {
   atPlace,
   canShareCap,
@@ -19,6 +19,7 @@ import {
   roundingAt,
   targetKg,
   withFormat,
+  withLibrary,
   withTarget,
 } from '../../src/core/workout/edit';
 import { type StoredWorkout, StoredWorkoutSchema } from '../../src/core/workout/schema';
@@ -117,7 +118,7 @@ describe('Editor: verändern und prüfen', () => {
 
 describe('Editor: Beispiele verknüpfen', () => {
   it('findet Übungen über Name und Alias, unbekannte bleiben ohne Verknüpfung', () => {
-    const w = {
+    const w: Workout = {
       ...newWorkout('w', 'm', 0),
       modules: [
         {
@@ -236,5 +237,46 @@ describe('Ort je Workout (E-154)', () => {
   it('„Am Ort fehlt“ nennt jede Art einmal; ohne Ort fehlt nichts', () => {
     expect(gapsOf(w(), lib, home).missing).toEqual([{ kind: 'barbell', count: 1 }]);
     expect(gapsOf(w(), lib, undefined)).toEqual({ missing: [], rules: [] });
+  });
+});
+
+describe('Arbeitsgewicht erst nach dem Workout eingetragen (E-188, B-120)', () => {
+  const { weights: _, ...bare } = ex();
+  const w = (load: Entry['load'], place?: string): StoredWorkout => {
+    const m = newModule('m');
+    const e: Entry = { ...entryFrom(bare, 'e', m, undefined, () => undefined), ...(load ? { load } : {}) };
+    return { ...newWorkout('w', 'Test', 1), modules: [{ ...m, entries: [e] }], ...(place ? { place } : {}) };
+  };
+  const loadIn = (x: StoredWorkout) => x.modules[0]?.entries[0]?.load;
+
+  it('ein Bereich ohne Gewicht holt es aus dem Steckbrief, am Ort gerundet', () => {
+    const open = w(undefined);
+    expect(loadIn(open)).toEqual({ range: 'Moderate' });
+    expect(loadIn(withLibrary(open, [ex()], undefined))).toEqual({ range: 'Moderate', kg: 22 });
+    expect(loadIn(withLibrary(open, [ex()], home))).toEqual({ range: 'Moderate', kg: 20, want: 22 });
+    // Double: je Kettlebell, die Anzahl des Eintrags bleibt.
+    expect(loadIn(withLibrary(w({ range: 'Light', count: 2 }), [ex()], undefined))).toEqual({ range: 'Light', count: 2, kg: 16 });
+  });
+
+  it('Beispiele ohne verknüpfte Übung finden sie über den Namen', () => {
+    const open = w(undefined);
+    const byName = { ...open, modules: open.modules.map((m) => ({ ...m, entries: m.entries.map(({ exerciseId: _, ...e }) => e) })) };
+    expect(loadIn(withLibrary(byName, [ex()], undefined))).toEqual({ range: 'Moderate', kg: 22 });
+  });
+
+  it('ein eingetragenes Gewicht, „Ohne“ und ein Bereich ohne Wert bleiben, wie sie sind', () => {
+    const same = (x: StoredWorkout) => expect(loadIn(withLibrary(x, [ex()], undefined))).toEqual(loadIn(x));
+    same(w({ range: 'Moderate', kg: 24 }));
+    same(w({ range: 'Volume' }));
+    const none = w(undefined);
+    same({ ...none, modules: none.modules.map((m) => ({ ...m, entries: m.entries.map(({ load: _, ...e }) => e) })) });
+  });
+
+  it('bei Körpergewicht bleibt „nur BW“ (B-089)', () => {
+    const pullUp = withoutGear(ex({ extras: ['dipBelt'], bwTotals: { moderate: 90 } }));
+    expect(loadIn(withLibrary(w({ range: 'Moderate', kind: 'bodyweight' }), [pullUp], undefined))).toEqual({
+      range: 'Moderate',
+      kind: 'bodyweight',
+    });
   });
 });

@@ -83,8 +83,8 @@ export function keepTotal(next: Load, before: Load | undefined): Load {
   return { ...rest, ...(before.range ? { range: before.range } : {}), total: before.total };
 }
 
-/** Lasten aller Einträge mit bekannter Übung ändern, für die Übernahme alter Workouts und Pläne. */
-function mapLoads<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, f: (ex: Exercise, load: Load) => Load): W {
+/** Lasten aller Einträge mit bekannter Übung ändern. */
+export function mapLoads<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, f: (ex: Exercise, load: Load) => Load): W {
   const one = (e: Entry): Entry => {
     const ex = lib.get(e.exerciseId ?? '');
     return ex && e.load ? { ...e, load: f(ex, e.load) } : e;

@@ -16,7 +16,6 @@ import {
   gapsOf,
   hasRoom,
   insertEntry,
-  linkExercises,
   MAX_MODULES,
   mapEntry,
   mapModule,
@@ -26,6 +25,7 @@ import {
   type Problem,
   problems,
   type Slot,
+  withLibrary,
 } from '../../core/workout/edit';
 import { type PlannedWorkout, sameWorkout, takeOver } from '../../core/workout/plan';
 import type { StoredWorkout } from '../../core/workout/schema';
@@ -103,21 +103,24 @@ let drop = $state<Slot | undefined>();
 
 // Einmal laden, sobald die Workouts da sind; danach gilt der Stand hier (die Datenbank folgt).
 $effect(() => {
-  if (!doc && loaded) doc = planned ? fromPlan(plan) : workouts.get(id);
+  if (doc || !loaded) return;
+  const w = planned ? fromPlan(plan) : workouts.get(id);
+  doc = w && current(w);
 });
-/** Pläne von Beispielen kennen ihre Übungen nur beim Namen; der Editor braucht sie verknüpft (B-047). */
+/** Übungen verknüpft (Pläne von Beispielen kennen nur Namen, B-047), mit den Arbeitsgewichten von heute (E-188). */
+const current = <W extends Workout>(w: W): W => withLibrary(w, library.exercises, equipment.location(w.place));
 function fromPlan(p: PlannedWorkout | undefined): StoredWorkout | undefined {
-  return p && { ...linkExercises(p.workout, library.exercises), status: 'saved', updatedAt: p.createdAt, v: 1 };
+  return p && { ...p.workout, status: 'saved', updatedAt: p.createdAt, v: 1 };
 }
 const plan = $derived(planned ? plans.get(id) : undefined);
-const loaded = $derived(planned ? plans.status === 'ready' && library.status === 'ready' : workouts.status === 'ready');
+const loaded = $derived((planned ? plans : workouts).status === 'ready' && library.status !== 'loading' && equipment.status !== 'loading');
 /** Seite davor, wenn die App keine kennt. */
 const home = $derived(planned ? ({ tab: 'start', view: 'briefing', id } as const) : ({ tab: 'bibliothek', view: 'workouts' } as const));
 const store = (w: StoredWorkout) => (planned ? plans.adapt(id, w) : workouts.save(w));
 
 const ownOriginal = $derived(plan && workouts.get(plan.workout.id));
 const original = $derived(ownOriginal ?? (plan && CATALOG_WORKOUTS.find((w) => w.id === plan.workout.id)));
-const differs = $derived(!!doc && !!original && !sameWorkout(doc, linkExercises(original, library.exercises)));
+const differs = $derived(!!doc && !!original && !sameWorkout(doc, current(original)));
 const saveState = $derived.by(() => {
   if (planned) return original ? (differs ? ED.planDiffers : ED.planSame) : '';
   return doc?.status === 'saved' ? ED.saved : ED.draftSaved;
@@ -159,8 +162,9 @@ function persist(w: StoredWorkout) {
 onDestroy(() => {
   clearTimeout(timer);
   if (!doc || deleted) return;
-  if (planned && !past.length && !future.length) return;
-  const empty = doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
+  const empty = !planned && doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
+  // Nur ansehen legt nichts fest, auch kein Arbeitsgewicht (E-188).
+  if (!empty && !past.length && !future.length) return;
   (empty ? workouts.remove(doc.id) : store(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
 });
 
