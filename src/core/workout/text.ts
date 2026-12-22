@@ -368,7 +368,7 @@ function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): 
     const pairs = align(
       before.filter((e) => e.exerciseId === id),
       now,
-      (a, b) => sameExtra(a.load, b.load),
+      (a, b) => (sameExtra(a.load, b.load) ? 0 : 1),
     );
     now.forEach((e, i) => {
       old.set(e.id, pairs[i]);
@@ -381,13 +381,14 @@ function withRangeTotals(modules: readonly Module[], before: readonly Entry[]): 
 
 /**
  * Was der Text nicht nennt, bleibt vom bisherigen Modul: Übergang, eigener Titel und die Wahl zur letzten Pause (B-113).
- * Zusammen gehören Module mit gleicher Rolle und gleichem Timer.
+ * Zusammen gehören Module mit gleicher Rolle und gleichem Timer, zuerst die mit unverändertem Text.
  */
 function withUnwritten(modules: readonly Module[], before: readonly Module[]): Module[] {
-  const pairs = align(before, modules, (a, b) => a.role === b.role && a.format.kind === b.format.kind);
+  const fits = (a: Module, b: Module) => a.role === b.role && a.format.kind === b.format.kind;
+  const pairs = align(before, modules, (a, b) => (!fits(a, b) ? 2 : moduleText(a) === moduleText(b) ? 0 : 1));
   return modules.map((m, i) => {
     const old = pairs[i];
-    if (!old || old.role !== m.role || old.format.kind !== m.format.kind) return m;
+    if (!old || !fits(old, m)) return m;
     const format =
       m.format.kind === 'intervals' && old.format.kind === 'intervals' ? { ...m.format, skipLastRest: old.format.skipLastRest } : m.format;
     return { ...m, format, title: old.title, transition: old.transition };
@@ -501,10 +502,10 @@ function entryText(e: Entry, m: Module): string {
   return `- ${dose}${e.name}${load}${target}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
 }
 
+const moduleText = (m: Module): string =>
+  [`${m.format.kind === 'rest' ? '' : `${m.role}: `}${formatText(m)}`, ...m.entries.map((e) => entryText(e, m))].join('\n');
+
 /** Workout → Text in derselben Schreibweise, z. B. zum Kopieren in Notizen. Übergänge und eigene Titel fehlen. */
 export function workoutToText(w: Workout): string {
-  const blocks = w.modules.map((m) =>
-    [`${m.format.kind === 'rest' ? '' : `${m.role}: `}${formatText(m)}`, ...m.entries.map((e) => entryText(e, m))].join('\n'),
-  );
-  return [w.name ? `# ${w.name}` : '', ...blocks].filter(Boolean).join('\n\n');
+  return [w.name ? `# ${w.name}` : '', ...w.modules.map(moduleText)].filter(Boolean).join('\n\n');
 }

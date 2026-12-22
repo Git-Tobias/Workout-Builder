@@ -257,4 +257,18 @@ describe('Als Text: hin und zurück ändert nichts (B-113)', () => {
     const shifted = read(`Warm-up: AMRAP 3\n10 Air Squat\n\n${workoutToText({ ...w, name: '' })}`, w.modules).modules;
     expect(shifted.map((m) => m.title)).toEqual(['', 'Rad', 'Grind']);
   });
+  it('gleichartige Module: ein neues oder geändertes nimmt den anderen nichts weg', () => {
+    const amrap = (id: string, name: string) => {
+      const m = mod({ kind: 'amrap', durationSec: 600 }, { id, title: id, transition: { kind: 'rest', sec: 60 } });
+      return { ...m, entries: [from(name, m)] };
+    };
+    const w = wo(amrap('Eins', 'Push-up'), amrap('Zwei', 'Air Squat'));
+    const text = workoutToText({ ...w, name: '' });
+    const titles = (t: string) => read(t, w.modules).modules.map((m) => m.title);
+    const extra = 'Hauptteil: AMRAP 10\n- 10x Burpee';
+    expect(titles(`${text}\n\n${extra}`)).toEqual(['Eins', 'Zwei', '']);
+    expect(titles(`${extra}\n\n${text}`)).toEqual(['', 'Eins', 'Zwei']);
+    expect(titles(text.replace('10x Push-up', '12x Push-up'))).toEqual(['Eins', 'Zwei']);
+    expect(titles(`${text.replace('10x Push-up', '12x Push-up')}\n\nFinisher: For Time\n- 20x Burpee`)).toEqual(['Eins', 'Zwei', '']);
+  });
 });
