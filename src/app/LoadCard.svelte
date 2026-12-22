@@ -1,7 +1,7 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra';
-import { type Exercise, extrasOf, hasRanges, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
+import { countsReps, type Exercise, extrasOf, hasRanges, loadKindOf, type TempoMeasure, tempoMeasuresOf } from '../core/library/exercise';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
@@ -18,7 +18,7 @@ import Stepper from './ui/Stepper.svelte';
 
 // Karte „Last und Tempo“ im Steckbrief (E-159): das Gerät entscheidet. Gewicht → Tabelle mit Arbeitsgewichten (E-075),
 // Körpergewicht → Zusatz und mit Zusatz dieselbe Tabelle mit Gesamtlast (E-157, E-158), sonst ein Tempo je Messart.
-// Laufen hat Zusatz, aber keine Bereiche (E-173).
+// Ohne Ausnahme für einzelne Übungen (E-174).
 interface Props {
   exercise: Exercise;
 }
@@ -28,6 +28,10 @@ const kind = $derived(loadKindOf(e));
 const extras = $derived(extrasOf(e));
 const measures = $derived(tempoMeasuresOf(e));
 const table = $derived(hasRanges(e));
+/** Wdh-Bereiche und 1RM nur, wenn die Übung Wdh zählt (nicht bei Run, Farmer Carry, Plank; E-174). */
+const reps = $derived(countsReps(e));
+/** Leere Zeile: bei Körpergewicht ist BW der Standard (E-174). */
+const empty = $derived(kind === 'weights' ? W.empty : LT.bw);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 const proposal = $derived(kind === 'weights' && e.oneRm && !e.weights ? startWeights(e.oneRm.kg) : undefined);
 
@@ -143,18 +147,21 @@ async function applyWeight(text: string) {
   if (await store((x) => setTempos(putRange(x, 'weights', ed.range, v), ed.tempos, ed.range))) editing = undefined;
 }
 
-async function applyBody(remove: boolean) {
+async function applyBody() {
   const ed = editing;
   if (ed?.kind !== 'range') return;
   // Ohne Körpergewicht bleibt die Gesamtlast, wie sie ist; nur das Tempo ändert sich.
   const total = bodyweight === undefined ? undefined : preview;
-  if (!remove && bodyweight !== undefined && total === undefined) {
+  if (bodyweight !== undefined && total === undefined) {
     error = BWT.invalid;
     return;
   }
+  // „Nur BW“ ist der Standard und trägt nichts ein, damit es bei anderem Körpergewicht so bleibt (B-089).
+  const value = ed.mode === 'bw' ? null : total;
+  // Erst das Tempo, dann die Last: Ein unberührtes Tempo bleibt Vorschlag und folgt der neuen Last (E-174).
   const ok = await store((x) => {
-    const next = remove ? putRange(x, 'bwTotals', ed.range, null) : total === undefined ? x : putRange(x, 'bwTotals', ed.range, total);
-    return setTempos(next, ed.tempos, ed.range);
+    const next = setTempos(x, ed.tempos, ed.range);
+    return bodyweight === undefined || value === undefined ? next : putRange(next, 'bwTotals', ed.range, value);
   });
   if (ok) editing = undefined;
 }
@@ -174,7 +181,7 @@ async function takeProposal() {
 const unitOf = (m: TempoMeasure) => paceUnitOf(e, m);
 const shown = (m: TempoMeasure, per10: number) => PACE.value(unitOf(m), toPace(unitOf(m), per10));
 const spoken = (m: TempoMeasure, per10: number) => PACE.text(unitOf(m), m, per10);
-const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
+const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` : RANGE_LABEL[r]);
 </script>
 
 {#snippet tempoSteppers(tempos: Tempos, set: (t: Tempos) => void)}
@@ -193,7 +200,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
 
 {#if kind === 'body' || table || measures.length}
   <section class="card">
-    <h2>{kind === 'none' ? LT.tempoTitle : LT.title}</h2>
+    <h2>{kind === 'none' ? LT.tempoTitle : measures.length ? LT.title : LT.loadTitle}</h2>
 
     {#if kind === 'body'}
       <p class="hint">{BWT.hint}</p>
@@ -208,7 +215,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
     {/if}
 
     {#if table}
-      <div class="row head" style:--cols={measures.length}>
+      <div class="row head">
         <span>{LT.range}</span>
         <span class="num">{kind === 'weights' ? LT.weight : LT.load}</span>
         {#each measures as m (m)}<span class="num">{PACE.unit(unitOf(m), m)}</span>{/each}
@@ -218,12 +225,12 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
         {@const today = kind !== 'weights' && last !== undefined && bodyweight !== undefined ? kgLabel(asLoad(extraToday(last, bodyweight))) : undefined}
         <button
           class="row"
-          style:--cols={measures.length}
+         
           onclick={() => openRange(r)}
-          aria-label="{RANGE_LABEL[r]} {last === undefined ? W.empty : kg(last)}{today ? `, ${today}` : ''}{measures.map((m) => `, ${spoken(m, tempoAt(e, m, r))}`).join('')}"
+          aria-label="{RANGE_LABEL[r]} {last === undefined ? empty : kg(last)}{today ? `, ${today}` : ''}{measures.map((m) => `, ${spoken(m, tempoAt(e, m, r))}`).join('')}"
         >
-          <span class="name"><b>{RANGE_LABEL[r]}</b><small>{rangeReps(r)}</small></span>
-          <span class="kg">{last === undefined ? W.empty : kg(last)}{#if today}<small>{today}</small>{/if}</span>
+          <span class="name"><b>{RANGE_LABEL[r]}</b>{#if reps}<small>{rangeReps(r)}</small>{/if}</span>
+          <span class="kg">{last === undefined ? empty : kg(last)}{#if today}<small>{today}</small>{/if}</span>
           {#each measures as m (m)}<span class="tempo">{shown(m, tempoAt(e, m, r))}</span>{/each}
         </button>
       {/each}
@@ -235,10 +242,12 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
             <button class="pill solid" onclick={takeProposal}>{W.apply}</button>
           </div>
         {/if}
-        <button class="row onerm" onclick={() => (editing = { kind: 'oneRm', text: e.oneRm ? num(e.oneRm.kg) : '' })}>
-          <span class="name"><b>{W.oneRm}</b><small>{e.oneRm ? shortDate(e.oneRm.date) : W.oneRmNone}</small></span>
-          <span class="kg">{e.oneRm ? kg(e.oneRm.kg) : W.empty}</span>
-        </button>
+        {#if reps || e.oneRm}
+          <button class="row onerm" onclick={() => (editing = { kind: 'oneRm', text: e.oneRm ? num(e.oneRm.kg) : '' })}>
+            <span class="name"><b>{W.oneRm}</b><small>{e.oneRm ? shortDate(e.oneRm.date) : W.oneRmNone}</small></span>
+            <span class="kg">{e.oneRm ? kg(e.oneRm.kg) : W.empty}</span>
+          </button>
+        {/if}
       {:else if bodyweight === undefined}
         <p class="hint">{BWT.noBodyweight}</p>
       {/if}
@@ -280,10 +289,7 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
-      {#if e.bwTotals?.[ed.range] !== undefined}
-        <button class="pill outline danger" onclick={() => applyBody(true)}>{BWT.remove}</button>
-      {/if}
-      <button class="pill solid" onclick={() => applyBody(false)}>{W.apply}</button>
+      <button class="pill solid" onclick={applyBody}>{W.apply}</button>
     </div>
   </Sheet>
 {:else if editing?.kind === 'tempo'}
@@ -319,7 +325,9 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
   }
   .row {
     display: grid;
-    grid-template-columns: 1fr auto repeat(var(--cols, 1), 64px);
+    grid-template-columns: 1fr auto;
+    grid-auto-columns: 64px;
+    grid-auto-flow: column;
     align-items: center;
     gap: 12px;
     min-height: 56px;
@@ -389,8 +397,6 @@ const sheetTitle = (r: Range) => `${RANGE_LABEL[r]} · ${rangeReps(r)}`;
     color: var(--ink2);
   }
   .actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
+    display: grid;
   }
 </style>

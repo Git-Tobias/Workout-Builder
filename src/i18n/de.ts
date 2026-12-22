@@ -1,6 +1,7 @@
 import { daysBetween } from '../core/calendar/dates';
 import { fitsOf } from '../core/equipment/catalog';
-import { bandsFor, type ExtraType, extraGear } from '../core/equipment/extra';
+import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
+import { loadsOf } from '../core/equipment/loads';
 import {
   autoGear,
   type Band,
@@ -36,7 +37,7 @@ import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
-import type { Need } from '../core/workout/balance';
+import type { GearPart, Need } from '../core/workout/balance';
 import { extraOf, type FormatKind, roundingAt } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import type { Usage } from '../core/workout/history';
@@ -84,8 +85,15 @@ export function roundMark(load: Load): { short: string; spoken: string } | undef
 
 /** Begründung im Blatt Eintrag (E-162): „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“. */
 export function roundReason(ex: Exercise, loc: Location | undefined, load: Load | undefined): string | undefined {
-  if (loc && load?.kg === undefined && load?.want !== undefined && extraOf(load))
-    return `Ziel ${BW} ${load.kind === 'assist' ? '−' : '+'} ${num(load.want)} kg · ${loc.name} hat keinen passenden Zusatz: nur ${BW}`;
+  const kind = extraOf(load);
+  if (loc && kind && load?.kg === undefined && load?.want !== undefined) {
+    const goal = `Ziel ${BW} ${kind === 'assist' ? '−' : '+'} ${num(load.want)} kg · ${loc.name}`;
+    const g = extraGear(loc, kind, load, ex.extras ?? [])?.gear;
+    const [least] = g ? loadsOf(g, loc) : [];
+    // Es gibt einen, aber 0 kg liegt näher am Ziel (B-090).
+    if (g && least !== undefined) return `${goal}: ${gearName(g)} mindestens ${num(least)} kg, darum nur ${BW}`;
+    return `${goal} hat keinen passenden Zusatz: nur ${BW}`;
+  }
   const r = roundingAt(ex, loc, load);
   if (!r || !loc) return undefined;
   const have =
@@ -316,7 +324,7 @@ export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIP
 /** Was am Ort fehlt: „Barbell“, „2 × Kettlebell“ (E-166). */
 export const missingLabel = (m: Missing): string => (m.count > 1 ? `${num(m.count)} × ${kindLabel(m.kind)}` : kindLabel(m.kind));
 
-/** Equipment einer Bedingung mit seinen Namen am Ort: „Rower · Air Bike“. */
+/** Equipment einer Bedingung mit seinen Namen am Ort: „Rower · Airbike“. */
 export const ruleLabel = (loc: Location, rule: readonly string[]): string =>
   rule
     .flatMap((id) => loc.gear.find((g) => g.id === id) ?? [])
@@ -344,29 +352,47 @@ export function exerciseEquipLabel(e: Exercise): string {
   return withSecond(counted(e, kindLabel(e.equipment)), e.second && kindLabel(e.second));
 }
 
-/** Gerät einer Übung an einem Ort (E-154): das automatisch genutzte, sonst die Art. */
+/** Gerät einer Übung an einem Ort (E-154): das automatisch genutzte, sonst die Art; dahinter weiteres und Zusatz. */
 export function equipLabelAt(ex: Exercise, loc: Location | undefined, load?: Load): string | undefined {
-  const base = baseLabelAt(ex, loc, load?.count ?? ex.equipmentCount);
+  const [name, second] = baseNames(ex, loc, load?.count ?? ex.equipmentCount);
   const extra = loc ? extraLabel(loc, ex, load) : undefined;
-  const label = extra ? (base ? `${base} + ${extra}` : extra) : base;
+  const label = [name && counted(ex, name), second, extra].filter(Boolean).join(' + ') || undefined;
   // Viele lange Bandnamen: kürzen, damit das Workout speicherbar bleibt (B-057).
   return label && label.length > EQUIP_LABEL_MAX ? `${label.slice(0, EQUIP_LABEL_MAX - 1)}…` : label;
 }
 
-function baseLabelAt(ex: Exercise, loc: Location | undefined, count?: number): string | undefined {
-  if (!loc) return ex.equipment ? exerciseEquipLabel(ex) : undefined;
-  // Das weitere Equipment heißt wie am Ort, sonst wie das Gerät (E-165).
-  const g2 = ex.second ? autoGear(loc, ex.second) : undefined;
-  const second = ex.second && (g2 ? gearName(g2) : kindLabel(ex.second));
-  const g = gearFor(loc, ex, count);
-  const base = g ? gearName(g) : ex.equipment && kindLabel(ex.equipment);
-  return base ? withSecond(counted(ex, base), second) : second;
+/** Namen von Gerät und weiterem Equipment, wie sie am Ort heißen, sonst nach ihrer Art (E-165). */
+function baseNames(ex: Exercise, loc: Location | undefined, count?: number): [string | undefined, string | undefined] {
+  const g = loc && gearFor(loc, ex, count);
+  const g2 = loc && ex.second ? autoGear(loc, ex.second) : undefined;
+  return [g ? gearName(g) : ex.equipment && kindLabel(ex.equipment), g2 ? gearName(g2) : ex.second && kindLabel(ex.second)];
+}
+
+/**
+ * Teile eines Eintrags für „Bereitlegen“ (B-091): Gerät, weiteres Equipment und Zusatz einzeln; die Last steht an dem
+ * Teil, das sie wiegt. Ohne Ort heißt der Zusatz nach seiner Art. Ohne Übung bleibt die Beschriftung des Eintrags.
+ */
+export function gearParts(e: Entry, ex: Exercise | undefined, loc: Location | undefined): GearPart[] {
+  const { load } = e;
+  if (!ex) return e.equipment ? [{ name: e.equipment, ...(load ? { load } : {}) }] : [];
+  const kind = extraOf(load);
+  const [name, second] = baseNames(ex, loc, load?.count ?? ex.equipmentCount);
+  const type = load?.via ?? ex.extras?.find((t) => extraKind(t) === kind);
+  const extra = loc ? extraLabel(loc, ex, load) : kind && type && EXTRA_LABEL[type];
+  // Die Stückzahl steht bei der Last („2 × 16 kg“), ohne Last beim Namen.
+  const heavy = !kind && load?.kg !== undefined;
+  return [
+    ...(name ? [heavy ? { name, load } : { name: counted(ex, name) }] : []),
+    ...(second ? [{ name: second }] : []),
+    ...(extra && load ? [{ name: extra, load }] : []),
+  ];
 }
 
 /** Zusatz am Ort (E-156): „Dip Belt“, bei Bändern deren Namen („Rot + Gelb“, „2 × Rot“). */
 function extraLabel(loc: Location, ex: Exercise, load: Load | undefined): string | undefined {
   const kind = extraOf(load);
-  const g = kind ? extraGear(loc, kind, load, ex.extras ?? [])?.gear : undefined;
+  // Ohne kg gilt am Ort nur das Körpergewicht (E-163, B-090).
+  const g = kind && load?.kg !== undefined ? extraGear(loc, kind, load, ex.extras ?? [])?.gear : undefined;
   if (!g) return undefined;
   const bands = g.load.kind === 'bands' && load?.kg !== undefined ? bandsFor(g, load.kg) : undefined;
   if (!bands) return gearName(g);
@@ -410,7 +436,6 @@ export const WL = {
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
   notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,
   none: 'Kein Workout passt. Filter lockern oder anders suchen.',
-  never: 'noch nie gemacht',
   /** „3× · vor 2 Tagen“ in der Liste. */
   usage: (u: Usage, today: string) => `${num(u.count)}× · ${ago(u.last, today)}`,
   /** „3× gemacht, zuletzt gestern“ im Briefing. */
@@ -490,7 +515,6 @@ export const CAL = {
   moveTo: (day: string) => `Auf ${day} legen`,
   goals: 'Ziele',
   goalsOpen: 'Wochenziele ansehen',
-  noGoals: 'Noch keine Wochenziele für diese Woche.',
   setGoals: 'Ziele eintragen',
   mc: (done: number, units: number | undefined) => (units ? `MC ${num(done)}/${num(units)}` : ''),
   reached: 'Ziel erreicht',
@@ -507,7 +531,7 @@ export const GOALS = {
   atpPlaceholder: 'z. B. Base 2 · W3 · Build',
   units: 'MC-Einheiten',
   minutes: 'MC-Minuten',
-  prev: (v: number | undefined) => (v === undefined ? 'Vorwoche ohne Ziel' : `Vorwoche ${num(v)}`),
+  prev: (v: number | undefined) => (v === undefined ? '' : `Vorwoche ${num(v)}`),
   patterns: 'Muster',
   patternsHint: 'Einheiten je Woche, Wdh-Ziel optional',
   reps: 'Wdh',
@@ -576,7 +600,6 @@ export const EX = {
   noSecond: 'Keins',
   sidesLabel: 'Seiten',
   sides: 'Einseitig',
-  bothSides: 'Beidseitig',
   sidesHint: 'Den Ablauf der Seiten wählst du im Editor.',
   cueHint: 'steht im Workout klein bei der Übung',
   reset: 'Auf Standard zurücksetzen',
@@ -627,6 +650,8 @@ export const W = {
 /** Steckbrief-Karte „Last und Tempo“ (E-159): eine Tabelle für Gewicht und Körpergewicht, sonst Tempo je Messart. */
 export const LT = {
   title: 'Last und Tempo',
+  loadTitle: 'Last',
+  bw: BW,
   tempoTitle: 'Tempo',
   range: 'Bereich',
   load: 'Last',
@@ -682,7 +707,6 @@ export const BWT = {
   modes: { bw: 'Nur BW', added: '+ Gewicht', assist: 'Hilfe' },
   kg: 'Zusatz',
   kgUnit: 'kg',
-  remove: 'Entfernen',
 } as const;
 
 export const GEAR_LABEL: Record<GearType, string> = {
@@ -799,10 +823,10 @@ export function spanText(list: readonly WeightCount[]): string {
   return `${lo === hi ? num(lo) : `${num(lo)}–${num(hi)}`} kg · ${num(pieces)} Stück`;
 }
 
-/** Was es von einem Equipment an einem Ort gibt: „8–24 kg · 6 Stück“, „20 kg + 50 mm“ (Spezifikation Profil). */
+/** Was es von einem Equipment an einem Ort gibt: „8–24 kg · 6 Stück“, „20 kg + 50 mm“, bei einem Stück ohne Gewicht nichts. */
 export function placeGearSummary(g: Gear, loc: Location): string {
   const l = g.load;
-  if (l.kind === 'none') return GEAR.piecesText(g.count);
+  if (l.kind === 'none') return g.count > 1 ? GEAR.piecesText(g.count) : '';
   if (l.kind === 'fixed' || l.kind === 'bands') return spanText(l.items);
   const src = l.own ? GEAR.ownPlates : (setFor(loc, g)?.name ?? GEAR.noPlates);
   return `${kg(l.base)} + ${src}`;
@@ -927,10 +951,7 @@ export const PLACES = {
   apply: 'Übernehmen',
 } as const;
 
-const GEAR_PRESENT = 'vorhanden';
-
 export const GEAR = {
-  present: GEAR_PRESENT,
   noWeights: 'noch keine Gewichte',
   noGear: 'noch kein Equipment',
   platesShort: 'Scheiben',
@@ -941,7 +962,7 @@ export const GEAR = {
   bands: 'Bänder',
   count: 'Anzahl',
   pieces: 'Anzahl Stück',
-  piecesText: (n: number) => (n === 1 ? GEAR_PRESENT : `${num(n)} Stück`),
+  piecesText: (n: number) => `${num(n)} Stück`,
   addWeight: 'Gewicht',
   addTitle: 'Gewichte hinzufügen',
   addSingle: 'Einzeln',
@@ -1096,7 +1117,8 @@ export const ED = {
   perRound: 'je Runde',
   measure: 'Einheit',
   load: 'Arbeitsgewicht',
-  loadNone: 'ohne',
+  loadNone: 'Ohne',
+  loadBody: BW,
   extra: 'Zusatz',
   extraNone: 'Ohne',
   extraGear: 'Equipment',

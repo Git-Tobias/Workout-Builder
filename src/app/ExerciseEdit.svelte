@@ -11,7 +11,16 @@ import {
   withFocus,
   withStandard,
 } from '../core/library/edit';
-import { BODY_FOCUS, type Exercise, isEndurance, type Kind, kindsOfMeasure, measureOfKind, TEMPO_MEASURES } from '../core/library/exercise';
+import {
+  BODY_FOCUS,
+  type Exercise,
+  isCountable,
+  isEndurance,
+  type Kind,
+  kindsOfMeasure,
+  measureOfKind,
+  TEMPO_MEASURES,
+} from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf } from '../core/library/tags';
 import type { TempoKind } from '../core/timer/model';
@@ -191,7 +200,7 @@ function cancel() {
       <h2>{EX.equipment}</h2>
       {@render gear(EX.equipment, draft.equipment, 'equipment')}
       {#if draft.equipment}
-        {#if !isEndurance(draft)}
+        {#if isCountable(draft)}
           <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
         {/if}
         {@render gear(EX.second, draft.second, 'second')}

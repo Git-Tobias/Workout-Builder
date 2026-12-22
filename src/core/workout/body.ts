@@ -3,7 +3,8 @@
 import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
 import { type Exercise, followsBody } from '../library/exercise';
-import type { Load, Workout } from '../timer/model';
+import type { Range } from '../rules/ranges';
+import type { Entry, Load, Workout } from '../timer/model';
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -26,7 +27,7 @@ export function totalOf(ex: Exercise, extra: number, bw: number | undefined): nu
 /**
  * Last aus der Gesamtlast (E-158): Zusatz = Gesamtlast − Körpergewicht × Anteil, als Gewicht dazu oder Hilfe, am Ort
  * über passendes Zusatz-Equipment gerundet (gewählte Art und Equipment zuerst). Passt kein Zusatz dieser Wirkung zur
- * Übung, nur BW (B-059); gibt es am Ort keinen, nur BW mit dem Ziel als `want` (E-163).
+ * Übung, nur BW (B-059); gibt es am Ort keinen oder nur viel schwereren, nur BW mit dem Ziel als `want` (E-163, B-090).
  */
 export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Location | undefined, pick?: ExtraPick): Load {
   const diff = round1(total - bodyKg(ex, bw));
@@ -40,7 +41,7 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   if (!loc) return { kind, kg: target, ...choice, total };
   const s = extraGear(loc, kind, pick, allowed);
   const r = s && roundExtra(loc, kind, { via: s.type, gearId: s.gear.id }, target, allowed);
-  // Kein Zusatz am Ort oder keine möglichen Gewichte: nur BW, das Ziel bleibt (E-163, B-071).
+  // Kein Zusatz am Ort, keine möglichen oder nur zu schwere Gewichte: nur BW, das Ziel bleibt (E-163, B-071, B-090).
   if (!s || r === undefined) return { kind, want: target, ...choice, total };
   const used = r > 0 ? r : target;
   const gearId = choice?.via === s.type && choice.gearId ? { gearId: choice.gearId } : {};
@@ -48,11 +49,14 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
 }
 
-/** Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. */
+/**
+ * Gesamtlast im Eintrag nach einer Änderung von Zusatz oder Bereich neu setzen (E-158); ohne Körpergewicht ohne. Nur BW
+ * hat keine: Sonst würde daraus ein Zusatz, sobald man abnimmt (B-089).
+ */
 export function withTotal(ex: Exercise, load: Load, bw: number | undefined): Load {
   const { total: _, ...rest } = load;
-  const body = load.kind === 'added' || load.kind === 'assist' || load.kind === 'bodyweight';
-  const total = followsBody(ex) && body ? totalOf(ex, signedExtra(load), bw) : undefined;
+  const extra = load.kind === 'added' || load.kind === 'assist';
+  const total = followsBody(ex) && extra ? totalOf(ex, signedExtra(load), bw) : undefined;
   return total === undefined ? rest : { ...rest, total };
 }
 
@@ -70,4 +74,20 @@ export function withTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exe
     }),
   }));
   return { ...w, modules };
+}
+
+/**
+ * „Nur BW“ ohne Gesamtlast (B-089, Übernahme alter Workouts und Pläne): Früher merkte sich auch „nur BW“ das Körpergewicht
+ * von damals. Behalten wird sie nur, wenn sie aus dem Steckbrief kommt.
+ */
+export function withoutBodyTotals<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>): W {
+  const plain = (e: Entry): Entry => {
+    const { load, ...rest } = e;
+    if (load?.kind !== 'bodyweight' || load.total === undefined) return e;
+    const range = load.range?.toLowerCase() as Range | undefined;
+    if (range && lib.get(e.exerciseId ?? '')?.bwTotals?.[range] === load.total) return e;
+    const { total: _, ...bw } = load;
+    return { ...rest, load: bw };
+  };
+  return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map(plain) })) };
 }

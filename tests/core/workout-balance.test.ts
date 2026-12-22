@@ -169,7 +169,7 @@ describe('Bilanz: Bereitlegen', () => {
         },
       ],
     };
-    expect(needs(wo(a, b))).toEqual([
+    expect(needs(wo(a, b), (e) => (e.equipment ? [{ name: e.equipment, ...(e.load ? { load: e.load } : {}) }] : []))).toEqual([
       { equipment: 'Kettlebell', loads: [{ kg: 16 }, { kg: 24 }], names: ['KB Swing', 'Goblet Squat'], from: 0 },
       { loads: [], meters: 200, names: ['Run'], from: 0 },
       { equipment: 'Klimmzugstange', loads: [], names: ['Pull-up'], from: 0 },

@@ -1,5 +1,5 @@
 // Tempo je Messart und Arbeitsgewicht-Bereich (E-099, E-100, E-159). Grundtempo der Messart = Light; die anderen Bereiche grob daraus (Doku 12).
-import { type Exercise, isEndurance, type TempoMeasure } from '../library/exercise';
+import { type Exercise, loadKindOf, type TempoMeasure } from '../library/exercise';
 import type { Range } from './ranges';
 
 const FACTOR: Record<Range, number> = { heavy: 0.8, moderate: 0.9, light: 1, volume: 1.05 };
@@ -10,17 +10,24 @@ export const FALLBACK_TEMPO: Record<TempoMeasure, number> = { reps: 3, calories:
 /** Auf 0,5 gerundet, mindestens 0,5. */
 const half = (x: number) => Math.max(0.5, Math.round(x * 2) / 2);
 
-type TempoOf = Pick<Exercise, 'tempo' | 'tempoByRange'>;
+type TempoOf = Pick<Exercise, 'tempo' | 'tempoByRange' | 'equipment' | 'ownWeights' | 'bwTotals'>;
 
 /** Grundtempo der Messart. */
 export const baseTempo = (e: TempoOf, m: TempoMeasure): number => e.tempo[m] ?? FALLBACK_TEMPO[m];
 
-/** Vorschlag für einen Bereich, ohne eigenen Wert. */
-export const suggestedTempo = (e: TempoOf, m: TempoMeasure, range: Range): number => half(baseTempo(e, m) * FACTOR[range]);
+/**
+ * Vorschlag für einen Bereich, ohne eigenen Wert. Bei Körpergewicht ist das Grundtempo das ohne Zusatz: Ein Bereich mit
+ * „BW“ ist gleich schnell, einer mit Zusatz nie schneller (E-174).
+ */
+export function suggestedTempo(e: TempoOf, m: TempoMeasure, range: Range): number {
+  const base = baseTempo(e, m);
+  if (loadKindOf(e) !== 'body') return half(base * FACTOR[range]);
+  return e.bwTotals?.[range] === undefined || FACTOR[range] >= 1 ? base : half(base * FACTOR[range]);
+}
 
-/** Tempo in einer Messart, mit Bereich dessen eigener Wert oder Vorschlag; Ausdauer hat keine Bereiche (E-173, B-088). */
-export function tempoAt(e: TempoOf & Pick<Exercise, 'equipment'>, m: TempoMeasure, range?: Range): number {
-  if (!range || isEndurance(e)) return baseTempo(e, m);
+/** Tempo in einer Messart, mit Bereich dessen eigener Wert oder Vorschlag. */
+export function tempoAt(e: TempoOf, m: TempoMeasure, range?: Range): number {
+  if (!range) return baseTempo(e, m);
   return e.tempoByRange?.[m]?.[range] ?? suggestedTempo(e, m, range);
 }
 

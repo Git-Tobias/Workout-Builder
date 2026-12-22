@@ -20,6 +20,7 @@ import { loadFromTotal, withTotal, withTotals } from '../../src/core/workout/bod
 import { atPlace, type EquipLabel, entryFrom, entryLoad, extraOf, newModule, newWorkout, usesLoad } from '../../src/core/workout/edit';
 import { StoredWorkoutSchema } from '../../src/core/workout/schema';
 import { workoutToText } from '../../src/core/workout/text';
+import { equipLabelAt, kgLabel, roundReason } from '../../src/i18n/de';
 
 // Zusatz bei Körpergewichtsübungen (E-156): Dip Belt, Weste, Rucksack geben Gewicht dazu, Bänder helfen.
 const kgs = (...xs: number[]) => xs.map((kg) => ({ kg, count: 2 }));
@@ -301,8 +302,8 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   it('Bereich → Gesamtlast → BW ± Zusatz mit dem Körpergewicht, am Ort gerundet (E-158)', () => {
     expect(entryLoad(pullUp, 'Heavy', place(), 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 11, via: 'dipBelt', want: 13, total: 93 });
     expect(entryLoad(pullUp, 'Moderate', place(), 80)).toEqual({ range: 'Moderate', kind: 'bodyweight', total: 80 });
-    // B-061: auch ohne Steckbrief-Wert merkt sich der Eintrag die Gesamtlast von heute.
-    expect(entryLoad(pullUp, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'bodyweight', total: 80 });
+    // B-089: ohne Steckbrief-Wert nur BW, ohne Gesamtlast (ersetzt B-061).
+    expect(entryLoad(pullUp, 'Light', place(), 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
     expect(entryLoad(pullUp, 'Light', place())).toEqual({ range: 'Light', kind: 'bodyweight' });
     expect(entryLoad(pullUp, 'Volume', place(), 80)).toEqual({ range: 'Volume', kind: 'assist', kg: 25, via: 'band', want: 30, total: 50 });
     expect(entryLoad(pullUp, 'Heavy', undefined, 80)).toEqual({ range: 'Heavy', kind: 'added', kg: 13, total: 93 });
@@ -366,7 +367,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   it('Gesamtlast nach Zusatz-Änderung im Eintrag neu setzen', () => {
     expect(withTotal(pullUp, { kind: 'added', kg: 10, total: 1 }, 80)).toEqual({ kind: 'added', kg: 10, total: 90 });
     expect(withTotal(pullUp, { kind: 'assist', kg: 25 }, 80)).toEqual({ kind: 'assist', kg: 25, total: 55 });
-    expect(withTotal(pullUp, { range: 'Light', kind: 'bodyweight' }, 80)).toEqual({ range: 'Light', kind: 'bodyweight', total: 80 });
+    expect(withTotal(pullUp, { range: 'Light', kind: 'bodyweight' }, 80)).toEqual({ range: 'Light', kind: 'bodyweight' });
     expect(withTotal(pullUp, { kind: 'added', kg: 10, total: 90 }, undefined)).toEqual({ kind: 'added', kg: 10 });
   });
 
@@ -379,6 +380,28 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
     const w = { ...newWorkout('w', 'T', 1), modules: [m] };
     const lib = new Map([[pullUp.id, pullUp]]);
     expect(atPlace(w, lib, undefined, () => undefined, 80).modules[0]?.entries[0]?.load).toMatchObject({ kind: 'added', kg: 16 });
+  });
+
+  it('B-089: „nur BW“ bleibt nur BW, wenn sich das Körpergewicht ändert', () => {
+    const { bwTotals: _, ...plain } = pullUp;
+    const m = newModule('m');
+    const e: Entry = { ...entryFrom(plain, 'e', m, place(), () => undefined, 80), load: entryLoad(plain, 'Moderate', place(), 80) };
+    const w = { ...newWorkout('w', 'x', 1), modules: [{ ...m, entries: [e] }] };
+    const at = (bw: number) => atPlace(w, new Map([['pull-up', plain]]), place(), () => undefined, bw).modules[0]?.entries[0]?.load;
+    expect([at(79.5), at(60), at(95)]).toEqual(Array(3).fill({ range: 'Moderate', kind: 'bodyweight' }));
+  });
+
+  it('B-090: unter der leichtesten Last gilt, was näher liegt: ab der Hälfte die leichteste, sonst nur BW', () => {
+    // Weste am Ort ab 5 kg, Bänder ab 10 kg.
+    const vest: Exercise = { ...pullUp, extras: ['vest'] };
+    expect(loadFromTotal(vest, 82.5, 80, place())).toEqual({ kind: 'added', kg: 5, via: 'vest', want: 2.5, total: 82.5 });
+    const only = loadFromTotal(vest, 80.5, 80, place());
+    expect(only).toEqual({ kind: 'added', want: 0.5, total: 80.5 });
+    expect(kgLabel(only)).toBe('BW');
+    expect(equipLabelAt(vest, place(), only)).toBe('Pull-up Bar');
+    expect(roundReason(vest, place(), only)).toBe('Ziel BW + 0,5 kg · Home Gym: Weight Vest mindestens 5 kg, darum nur BW');
+    // Wer den Zusatz antippt, bekommt ihn auch: die leichteste Last als neues Ziel.
+    expect(extraLoad(place(), 'vest', 0.5)).toEqual({ kind: 'added', kg: 5, via: 'vest' });
   });
 
   it('B-059: ohne passenden Zusatz nur BW, auch wenn noch ein Wert gespeichert ist', () => {

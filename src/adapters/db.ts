@@ -7,13 +7,41 @@ import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
-import { withTotals } from '../core/workout/body';
+import { bodyKg, withoutBodyTotals, withTotals } from '../core/workout/body';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 import { newId } from './ids';
 
 const RUN_IDS = ['run', 'shuttle-run'];
+/** Startübungen, die erst mit E-174 Zusatz bekommen; bei den übrigen ist „keiner“ eine eigene Wahl. */
+const V18_EXTRAS: readonly string[] = [
+  'box-jump',
+  'box-jump-over',
+  'broad-jump',
+  'burpee-box-jump-over',
+  'double-under',
+  'ghd-hip-extension',
+  'ghd-sit-up',
+  'handstand-push-up',
+  'handstand-walk',
+  'hollow-hold',
+  'hollow-rock',
+  'jumping-lunge',
+  'knees-to-elbows',
+  'l-sit',
+  'pike-push-up',
+  'plank',
+  'ring-row',
+  'rope-climb',
+  'side-plank',
+  'single-under',
+  'sit-up',
+  'toes-to-bar',
+  'tuck-jump',
+  'v-up',
+  'wall-sit',
+];
 
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
@@ -241,6 +269,38 @@ export class WorkoutDb extends Dexie {
             delete e.mine;
           }),
       );
+    // E-174: Alle Startübungen mit Körpergewicht bekommen Zusatz, solange dort nichts gewählt ist. „Nur BW“ ist kein Wert
+    // mehr, sondern der Standard ohne Gesamtlast (B-089).
+    this.version(18)
+      .stores({})
+      .upgrade(async (tx) => {
+        const start = new Map(START_EXERCISES.filter((e) => V18_EXTRAS.includes(e.id)).map((e) => [e.id, e.extras]));
+        const bw = latestBodyweight(await tx.table('bodyweights').toArray())?.kg;
+        await tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: Exercise) => {
+            const extras = start.get(e.id);
+            if (extras) e.extras ??= [...extras];
+            if (!e.bwTotals || bw === undefined) return;
+            const kept = Object.entries(e.bwTotals).filter(([, t]) => t !== bodyKg(e, bw));
+            if (kept.length) e.bwTotals = Object.fromEntries(kept);
+            else delete e.bwTotals;
+          });
+        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
+        await tx
+          .table('workouts')
+          .toCollection()
+          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
+            ref.value = withoutBodyTotals(w, lib);
+          });
+        await tx
+          .table('plans')
+          .toCollection()
+          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+            ref.value = { ...p, workout: withoutBodyTotals(p.workout, lib) };
+          });
+      });
   }
 }
 

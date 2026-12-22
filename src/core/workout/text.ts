@@ -2,13 +2,13 @@
 // Lesen ist bewusst nachsichtig (Deutsch und Englisch, Mehrzahl, Groß/klein); was unklar bleibt, zeigt der
 // Editor zur Kontrolle. Die Schlüsselwörter sind Teil der Schreibweise, keine Oberflächentexte.
 import type { Location } from '../equipment/location';
-import { type Exercise, hasWeights, isEndurance, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
+import { type Exercise, hasWeights, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
 import { withTotal } from './body';
-import { defaultFormat, entryFrom, entryLoad, newModule, typicalReps, usesLoad, workRangeFor } from './edit';
+import { defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
@@ -285,18 +285,18 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   const per10 = p.target && ex?.tempi.includes(p.target.kind) ? fromPace(paceUnit(p.target.kind), p.target.shown) : undefined;
   const target = p.target && per10 && per10 > 0 && per10 <= MAX_TEMPO ? { kind: p.target.kind, per10 } : undefined;
   const draft: Entry = { ...base, measure, dose, ...(p.sides ? { sides: p.sides } : {}), ...(target ? { target } : {}) };
-  const reps = typicalReps(draft, module) ?? 10;
+  const range = ex && startRange(ex, draft, module);
   let load = base.load;
   if (p.load) {
     const kind = p.load.kind ?? (ex && !hasWeights(ex) ? 'added' : undefined);
     load = {
-      ...(ex && (usesLoad(ex) || (kind === 'bodyweight' && !isEndurance(ex))) ? { range: workRangeFor(reps) } : {}),
+      ...(ex && range && (usesLoad(ex) || kind === 'bodyweight') ? { range } : {}),
       ...p.load,
       ...(kind ? { kind } : {}),
     };
     // Der Text kennt nur den Zusatz; die Gesamtlast kommt mit dem Körpergewicht von heute dazu (B-063).
     if (ex) load = withTotal(ex, load, o.bodyweight);
-  } else if (ex && usesLoad(ex)) load = entryLoad(ex, workRangeFor(reps), o.location, o.bodyweight);
+  } else if (ex && usesLoad(ex)) load = range && entryLoad(ex, range, o.location, o.bodyweight);
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
   const label = ex ? o.equipLabel(ex, load) : equip;

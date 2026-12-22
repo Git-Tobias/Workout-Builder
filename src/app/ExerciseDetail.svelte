@@ -16,6 +16,8 @@ let { id }: Props = $props();
 
 const e = $derived(library.get(id));
 const focus = $derived(e && focusOf(e));
+/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
+const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTERN_LABEL[e.primary]) ? FOCUS_LABEL[focus] : '');
 </script>
 
 <main class="page">
@@ -39,7 +41,7 @@ const focus = $derived(e && focusOf(e));
     <ul class="tags" aria-label={EX.tags}>
       {#if e.primary}<li class="primary">{PATTERN_LABEL[e.primary]}</li>{/if}
       {#each e.secondary as s (s.pattern)}<li class="secondary">{PATTERN_LABEL[s.pattern]} × {num(s.factor)}</li>{/each}
-      {#if focus}<li>{FOCUS_LABEL[focus]}</li>{/if}
+      {#if focusLabel}<li>{focusLabel}</li>{/if}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
 

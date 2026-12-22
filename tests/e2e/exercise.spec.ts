@@ -8,8 +8,8 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   const row = (text: string) => page.getByRole('listitem').filter({ hasText: text });
   await expect(row('Equipment Kettlebell')).toBeVisible();
   await expect(row('Einheiten Wdh oder Zeit')).toBeVisible();
-  await expect(row('Seiten Beidseitig')).toBeVisible();
-  await expect(page.getByText('beidseitig')).toHaveCount(1);
+  // „Beidseitig“ sagt nichts, nur „Einseitig“ steht da (E-174).
+  await expect(page.getByText('beidseitig')).toHaveCount(0);
   await expect(page.getByText('Core × 0,5')).toBeVisible();
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();

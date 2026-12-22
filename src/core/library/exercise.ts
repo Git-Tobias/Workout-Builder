@@ -68,7 +68,7 @@ export const EQUIPMENT_NAME: Record<Equipment, string> = {
   parallettes: 'Parallettes',
   dipBar: 'Dip Bar',
   rower: 'Rower',
-  airbike: 'Air Bike',
+  airbike: 'Airbike',
   skiErg: 'SkiErg',
   bikeErg: 'BikeErg',
   sled: 'Sled',
@@ -199,8 +199,8 @@ const ERGOMETERS: ReadonlySet<Equipment> = new Set(['rower', 'airbike', 'skiErg'
 const ENDURANCE: ReadonlySet<string> = new Set([...ERGOMETERS, 'run']);
 
 /**
- * Ausdauer: Ergometer und Laufen (E-173). Man nimmt genau eins und arbeitet mit beiden Seiten, darum gibt es weder
- * „Einseitig“ noch „Anzahl gleichzeitig“. Eigenes Equipment namens „Rower“ ist der Rower (E-166, B-087).
+ * Ausdauer: Ergometer und Laufen (E-173). Man arbeitet mit beiden Seiten, darum gibt es kein „Einseitig“; sonst gilt
+ * dasselbe wie für alle (E-174). Eigenes Equipment namens „Rower“ ist der Rower (E-166, B-087).
  */
 export const isEndurance = (e: Pick<Exercise, 'equipment'>): boolean => !!e.equipment && ENDURANCE.has(kindKey(e.equipment));
 
@@ -221,6 +221,12 @@ export function loadKindOf(e: LoadOf): LoadKind {
 }
 
 export const hasWeights = (e: LoadOf): boolean => loadKindOf(e) === 'weights';
+
+/** „Anzahl gleichzeitig“ (E-127) nur bei Equipment mit Gewichten; eigenes kann an jedem Ort welche bekommen (E-174). */
+export function isCountable(e: Pick<Exercise, 'equipment'>): boolean {
+  const k = kindKey(e.equipment ?? '');
+  return isOwnKind(k) || (WEIGHTED as ReadonlySet<string>).has(k);
+}
 
 /** Zusatz, der zur Übung passt; nur Körpergewichtsübungen haben einen (E-157, E-159). */
 export const extrasOf = (e: LoadOf & Pick<Exercise, 'extras'>): readonly ExtraType[] => (loadKindOf(e) === 'body' ? (e.extras ?? []) : []);
@@ -243,14 +249,14 @@ export function targetKindsOf(e: Pick<Exercise, 'tempi'> | undefined, current?: 
 /** Das gewählte Tempo einer Einheit, z. B. „split500“ für Meter beim Rudern. */
 export const kindOf = (e: Pick<Exercise, 'tempi'>, m: Measure): TempoKind | undefined => e.tempi.find((k) => measureOfKind(k) === m);
 
-/**
- * Bereiche Heavy bis Volume (E-071, E-157): mit Gewichten oder mit Zusatz bei Körpergewicht. Ausdauer zählt keine Wdh je
- * Satz, dort gibt es nur Tempo und Zusatz (E-173).
- */
-export const hasRanges = (e: LoadOf & Pick<Exercise, 'extras'>): boolean => hasWeights(e) || (extrasOf(e).length > 0 && !isEndurance(e));
+/** Bereiche Heavy bis Volume (E-071, E-157): mit Gewichten oder mit Zusatz bei Körpergewicht, ohne Ausnahme (E-174). */
+export const hasRanges = (e: LoadOf & Pick<Exercise, 'extras'>): boolean => hasWeights(e) || extrasOf(e).length > 0;
 
-/** Folgt der Zusatz dem Körpergewicht (Gesamtlast, E-158)? Bei Ausdauer nicht: Die Weste wiegt immer gleich viel (E-173). */
-export const followsBody = (e: LoadOf): boolean => !hasWeights(e) && !isEndurance(e);
+/** Folgt der Zusatz dem Körpergewicht (Gesamtlast, E-158)? */
+export const followsBody = (e: LoadOf): boolean => loadKindOf(e) === 'body';
+
+/** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
+export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');
 
 /** Alle Muster einer Übung, Hauptmuster zuerst. */
 export function patternsOf(e: Exercise): Pattern[] {

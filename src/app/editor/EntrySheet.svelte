@@ -119,7 +119,6 @@ const gear = $derived(location && ex ? gearFor(location, ex, count) : undefined)
 const extra = $derived(extraOf(e.load));
 /** Zusatz, der laut Steckbrief zur Übung passt (E-157); leer = kein Zusatz und keine BW-Arbeitsgewichte im Blatt. */
 const allowed = $derived(ex ? extrasOf(ex) : []);
-/** Bereich des Eintrags; bei Laufen keiner, auch wenn er gespeichert ist (E-173). */
 const ranged = $derived(!!ex && hasRanges(ex));
 const entryRange = $derived(ranged ? e.load?.range : undefined);
 const loads = $derived(
@@ -243,7 +242,8 @@ const mismatch = $derived.by(() => {
   {:else if e.dose.mode === 'schema' && mode === 'factor'}
     <Stepper label={ED.factor} value={e.dose.factor} step={0.5} min={0.5} max={10} onchange={(factor) => onchange({ ...e, dose: { mode: 'schema', factor } })} />
   {/if}
-  {#if e.dose.mode !== 'max'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
+  <!-- Beim Schema die ausgerechneten Mengen; eine feste Zahl zeigt schon der Zähler (E-174). -->
+  {#if e.dose.mode === 'schema'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
 
   {#if targets.length}
     <div class="group" role="group" aria-label={ED.target}>
@@ -273,10 +273,11 @@ const mismatch = $derived.by(() => {
     <div class="group" role="group" aria-label={ED.load}>
       <span class="label">{ED.load}</span>
       <div class="chips">
+        <!-- Der Standard zuerst, wie bei Ziel-Tempo und Zusatz; bei Körpergewicht heißt er BW (E-174). -->
+        <button class="chip" aria-pressed={!e.load} onclick={() => setRange('none')}>{ex && hasWeights(ex) ? ED.loadNone : ED.loadBody}</button>
         {#each WORK_RANGES as r (r)}
           <button class="chip" aria-pressed={e.load?.range === r} onclick={() => setRange(r)}>{r}</button>
         {/each}
-        <button class="chip" aria-pressed={!e.load} onclick={() => setRange('none')}>{ED.loadNone}</button>
       </div>
     </div>
     {#if e.load && ex && hasWeights(ex)}

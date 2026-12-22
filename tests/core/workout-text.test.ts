@@ -152,9 +152,9 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     expect(again.modules[0]?.entries.map((e) => e.load)).toEqual(loads);
     expect(r.modules[0]?.entries[0]?.name).toBe('Pull-up');
   });
-  it('B-063: mit Körpergewicht bekommen Textlasten bei Körpergewicht ihre Gesamtlast', () => {
+  it('B-063: mit Körpergewicht bekommen Textlasten mit Zusatz ihre Gesamtlast, nur BW nicht (B-089)', () => {
     const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ +10kg\n- 5 Pull-up w/ BW\n- 5 KB Swing w/ 24kg', { ...opts, bodyweight: 80 });
-    expect(r.modules[0]?.entries.map((e) => e.load?.total)).toEqual([90, 80, undefined]);
+    expect(r.modules[0]?.entries.map((e) => e.load?.total)).toEqual([90, undefined, undefined]);
   });
   it('nur BW bleibt als „w/ BW“ erhalten (E-157)', () => {
     const r = parseWorkoutText('AMRAP 10\n- 5 Pull-up w/ BW', opts);

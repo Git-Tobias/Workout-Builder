@@ -33,6 +33,7 @@ import {
   FORMAT_KIND_LABEL,
   formatLabel,
   gapLines,
+  gearParts,
   kgLabel,
   minutes,
   num,
@@ -105,7 +106,7 @@ function choosePlace(id: string) {
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
 const totals = $derived(doc ? balance(doc, byId) : []);
 const missing = $derived(doc ? problems(doc) : []);
-const ready = $derived(doc ? needs(doc) : []);
+const ready = $derived(doc ? needs(doc, (e) => gearParts(e, byId.get(e.exerciseId ?? ''), place)) : []);
 const target = $derived.by(() => {
   const list = doc?.modules.filter(acceptsEntries) ?? [];
   return list.find((m) => m.id === active) ?? list.at(-1);
@@ -389,7 +390,7 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
 /** Chips nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
 function chips(e: Entry): string[] {
   const out: string[] = [];
-  if (e.load?.range && !isEndurance(byId.get(e.exerciseId ?? '') ?? {})) out.push(e.load.range);
+  if (e.load?.range) out.push(e.load.range);
   // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
   if (e.target) {
     const t = targetUnit(e.target);

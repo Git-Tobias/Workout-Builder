@@ -1,6 +1,6 @@
 <script lang="ts">
 import { iconOf } from '../core/equipment/catalog';
-import { type Exercise, isEndurance, isUnilateral, measuresOf } from '../core/library/exercise';
+import { type Exercise, isUnilateral, measuresOf } from '../core/library/exercise';
 import { EX, exerciseEquipLabel, MEASURE_LABEL, oneOf } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearIcon from './ui/GearIcon.svelte';
@@ -23,8 +23,8 @@ const rows = $derived.by(() => {
     { icon: 'gear', label: EX.equipment, value: exerciseEquipLabel(e) },
     { icon: 'units', label: EX.units, value: oneOf(measuresOf(e).map((m) => MEASURE_LABEL[m])) },
   ];
-  // Ausdauer geht immer mit beiden Seiten, die Zeile sagte nichts (E-173).
-  if (!isEndurance(e)) list.push({ icon: 'sides', label: EX.sidesLabel, value: isUnilateral(e) ? EX.sides : EX.bothSides });
+  // Beidseitig ist der Normalfall und sagt nichts (E-174).
+  if (isUnilateral(e)) list.push({ icon: 'sides', label: EX.sidesLabel, value: EX.sides });
   if (e.aliases?.length) list.push({ icon: 'names', label: EX.aliases, value: e.aliases.join(', ') });
   return list;
 });

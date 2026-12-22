@@ -164,9 +164,54 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     ]);
     old.close();
     const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
-    expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100, moderate: 80, volume: 55 });
+    expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100, volume: 55 }); // Moderate = nur BW, seit v18 ohne Wert (B-089)
     expect(byId.get('push-up')?.bwTotals).toEqual({ heavy: 62 });
     expect(byId.get('pull-up')).not.toHaveProperty('bwWeights');
+  });
+
+  it('B-089: Update auf v18 ergänzt Zusatz nur neu dabei und nimmt „nur BW“ die Gesamtlast', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(17).stores({ ...V6, gear: 'id' });
+    const std = (id: string) => {
+      const e = START_EXERCISES.find((x) => x.id === id);
+      if (!e) throw new Error(`${id} fehlt`);
+      const { extras: _, ...rest } = e;
+      return rest;
+    };
+    await old.table('exercises').bulkPut([
+      std('sit-up'),
+      { ...std('plank'), extras: ['backpack'] },
+      // Hatte schon vorher einen Vorschlag: hier ist „keiner“ eine eigene Wahl.
+      std('push-up'),
+      { ...std('pull-up'), extras: ['vest'], bwTotals: { heavy: 100, moderate: 80 } },
+    ]);
+    await old.table('bodyweights').put({ date: '2026-12-19', kg: 80 });
+    const entry = (load: object) => ({
+      id: 'e',
+      exerciseId: 'pull-up',
+      name: 'Pull-up',
+      measure: 'reps',
+      dose: { mode: 'fixed', value: 5 },
+      load,
+    });
+    const entries = [
+      entry({ range: 'Moderate', kind: 'bodyweight', total: 80 }),
+      entry({ range: 'Heavy', kind: 'bodyweight', total: 100 }),
+      entry({ kind: 'added', kg: 10, total: 90 }),
+    ];
+    const module = { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'amrap', durationSec: 600 }, transition: { kind: 'direct' } };
+    const modules = [{ ...module, entries }];
+    await old.table('workouts').put({ id: 'w1', name: 'BW', modules, status: 'saved', updatedAt: 1, v: 1 });
+    await old.table('plans').put({ id: 'p1', date: '2026-12-20', workout: { id: 'w1', name: 'BW', modules } });
+    old.close();
+    const db = new WorkoutDb(name);
+    const byId = new Map((await loadExercises(db)).map((e) => [e.id, e]));
+    expect(['sit-up', 'plank', 'push-up'].map((id) => byId.get(id)?.extras)).toEqual([['vest', 'carry'], ['backpack'], undefined]);
+    expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100 });
+    const totals = [undefined, 100, 90];
+    expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
+    expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
   });
 
   it('Update auf v12/v13 (E-159, E-160): Tempo je Messart, Messarten werden Tempi, der Schalter fällt weg', async () => {

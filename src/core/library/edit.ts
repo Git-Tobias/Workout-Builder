@@ -1,6 +1,6 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import type { TempoKind } from '../timer/model';
-import { type BodyFocus, type Exercise, isEndurance, isUnilateral, measureOfKind, type Pattern, parseExercise } from './exercise';
+import { type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, type Pattern, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
@@ -51,7 +51,7 @@ export function withFocus(e: Exercise, f: BodyFocus): Exercise {
   return f === suggestedFocus(rest) ? rest : { ...rest, focus: f };
 }
 
-/** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig, bei Ausdauer beidseitig und ein Stück (E-173), leere Felder weg. */
+/** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig (E-173), Anzahl nur mit Gewichten (E-174), leere Felder weg. */
 export function finish(draft: Exercise): Exercise {
   const { sides, cue, aliases, ...rest } = draft;
   const trimmedCue = cue?.trim();
@@ -60,7 +60,7 @@ export function finish(draft: Exercise): Exercise {
     ...rest,
     name: draft.name.trim(),
     unilateral: isUnilateral(draft),
-    ...(isEndurance(draft) ? { equipmentCount: 1 } : {}),
+    ...(isCountable(draft) ? {} : { equipmentCount: 1 }),
     ...(isUnilateral(draft) ? { sides: sides ?? 'sequential' } : {}),
     ...(trimmedCue ? { cue: trimmedCue } : {}),
     ...(cleanAliases.length ? { aliases: cleanAliases } : {}),

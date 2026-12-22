@@ -12,7 +12,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 2. Umschalter **Woche | Monat** und Taste **„Planen“**.
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit ✓ bzw. ▶. Leer: „Nichts geplant.“
-5. **Muster-Raster:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „Zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (grün nur mit erreicht). Kopf rechts Link **„Ziele“**. Legende gemacht/geplant. Ohne Ziele: „Noch keine Wochenziele für diese Woche.“ mit Link „Ziele eintragen“.
+5. **Muster-Raster:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „Zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (grün nur mit erreicht). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Legende gemacht/geplant.
 
 | Element | Wirkung |
 |---|---|
@@ -46,7 +46,7 @@ Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffne
 
 Kopfzeile Zurück (verwirft) · **„Speichern“** (speichert, zurück). Titel „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt ohne Vorwoche; übernimmt alles in den Entwurf).
 
-Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), MC-Einheiten 0–21, MC-Minuten 0–1500 (Schritt 5), je mit „Vorwoche: 4“ daneben; je Musterfamilie Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
+Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), MC-Einheiten 0–21, MC-Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; je Musterfamilie Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
 
 Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, steht „wird geladen“ (sonst würde ein leerer Entwurf gespeicherte Ziele überdecken).
 
