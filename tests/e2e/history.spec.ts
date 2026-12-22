@@ -39,7 +39,7 @@ async function seed(page: Page) {
           });
           const a = wod('wa', 'Squat Test');
           const b = wod('wb', 'Zweites');
-          for (const w of [a, b]) tx.objectStore('workouts').put({ ...w, status: 'saved', updatedAt: 1, v: 1 });
+          for (const w of [a, b]) tx.objectStore('workouts').put({ ...w, status: 'saved', updatedAt: w === a ? 2 : 1, v: 1 });
           const key = 'front-squat|external|60';
           const done = (id: string, w: typeof a, date: string, rounds: number, reps: number) =>
             tx.objectStore('history').put({
