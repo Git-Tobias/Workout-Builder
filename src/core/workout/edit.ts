@@ -199,6 +199,18 @@ export function bodyOnly(load: Load, target: number): Load {
   return { ...rest, want: target };
 }
 
+/**
+ * Last mit dem Ziel `kg` an einem Ort: gerundet auf das Equipment dort, das Ziel bleibt. Zusatz ist optional: fehlt er
+ * am Ort oder ist er viel zu schwer, gilt nur BW (E-162, E-163, B-090).
+ */
+export function loadAt(ex: Exercise, loc: Location | undefined, load: Load, kg: number): Load {
+  const extra = extraOf(load);
+  if (!loc) return withTarget(load, kg, undefined);
+  if (!extra) return withTarget(load, kg, roundAt(loc, ex, load.count ?? ex.equipmentCount, kg));
+  const r = roundExtra(loc, extra, load, kg, ex.extras ?? []);
+  return r === undefined ? bodyOnly(load, kg) : withTarget(load, kg, r);
+}
+
 /** Geräte-Beschriftung eines Eintrags an einem Ort samt Zusatz (i18n liefert sie); undefined = ohne Gerät. */
 export type EquipLabel = (ex: Exercise, loc: Location | undefined, load?: Load) => string | undefined;
 
@@ -233,16 +245,7 @@ export function atPlace<W extends Workout>(
       }
       // Immer vom Ziel aus runden (E-162); ohne Ort gilt wieder das Ziel.
       const kg = targetKg(stored);
-      const extra = extraOf(stored);
-      const r =
-        loc && kg !== undefined
-          ? extra
-            ? roundExtra(loc, extra, stored, kg, ex.extras ?? [])
-            : roundAt(loc, ex, stored?.count ?? ex.equipmentCount, kg)
-          : undefined;
-      // Zusatz ist optional: fehlt er am Ort oder ist er viel zu schwer, gilt nur BW und das Ziel bleibt (E-163, B-090).
-      const load =
-        stored && kg !== undefined ? (loc && extra && r === undefined ? bodyOnly(stored, kg) : withTarget(stored, kg, r)) : stored;
+      const load = stored && kg !== undefined ? loadAt(ex, loc, stored, kg) : stored;
       const name = label(ex, loc, load);
       return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
     }),

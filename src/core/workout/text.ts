@@ -332,7 +332,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
       };
   const measure: Measure = p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
   const first = values[0];
-  let dose: DoseSpec = base.dose;
+  let dose: DoseSpec = defaultDose(measure, module);
   if (p.max || (first === undefined && module.format.kind === 'intervals')) dose = { mode: 'max' };
   else if (values.length > 1 && module.schema?.length) dose = { mode: 'schema', factor: factorFor(values, measure, module) };
   else if (first !== undefined) dose = { mode: 'fixed', value: p.minutes ? clamp(first * 60, 1, MAX_AMOUNT) : first };

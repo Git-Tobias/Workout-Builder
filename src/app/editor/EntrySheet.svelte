@@ -1,6 +1,6 @@
 <script lang="ts">
 import { type ExtraType, extraGear, extraGearsAt, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
-import { loadsOf, roundAt } from '../../core/equipment/loads';
+import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
 import {
   type Exercise,
@@ -17,17 +17,7 @@ import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { keepTotal } from '../../core/workout/body';
-import {
-  DEFAULT_VALUE,
-  defaultDose,
-  entryLoad,
-  extraOf,
-  fitDose,
-  sideTurns,
-  targetKg,
-  typicalReps,
-  withTarget,
-} from '../../core/workout/edit';
+import { DEFAULT_VALUE, defaultDose, entryLoad, extraOf, fitDose, loadAt, sideTurns, targetKg, typicalReps } from '../../core/workout/edit';
 import { MAX_KG } from '../../core/workout/schema';
 import {
   ED,
@@ -205,11 +195,8 @@ function stepKg(by: -1 | 1) {
 /** Eingetipptes Gewicht ist das Ziel, am Ort gerundet wie jedes andere (E-162). */
 function setKg(v: number) {
   if (!ex || !(v > 0)) return;
-  if (extra && extraChosen) {
-    const { load: _, ...rest } = e;
-    const load = { ...(entryRange ? { range: entryRange } : {}), ...extraLoad(location, extraChosen, v, e.load?.gearId) };
-    onchange(withLabel({ ...rest, load: keepTotal(load, e.load) }));
-  } else onchange({ ...e, load: withTarget(e.load ?? {}, v, location && roundAt(location, ex, count, v)) });
+  const changed = { ...e, load: keepTotal(loadAt(ex, location, e.load ?? {}, v), e.load) };
+  onchange(extra ? withLabel(changed) : changed);
 }
 
 function setRange(r: WorkRange | 'none') {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { resolveDose, turnOf } from '../../src/core/timer/dose';
 import { buildPlan, replay } from '../../src/core/timer/engine';
@@ -236,6 +237,14 @@ describe('Als Text: hin und zurück ändert nichts (B-113)', () => {
       const amounts = (x: Entry | undefined) => x && [1, 2].map((r) => resolveDose(x, m, r).value);
       expect([f, amounts(back?.entries[0])]).toEqual([f, amounts(e)]);
     }
+  });
+  it('Übung mit Meter als vorgewählter Einheit, im Eintrag auf Wdh nach Schema gestellt', () => {
+    const lunge = { ...exercise('Row'), id: 'x', name: 'Test Walk', tempi: ['m10s', 'reps'] } as Exercise;
+    const m = mod({ kind: 'forTime', rounds: 3 }, { schema: [21, 15, 9] });
+    const e: Entry = { ...entryFrom(lunge, 'e', m, undefined, () => undefined), measure: 'reps', dose: { mode: 'schema', factor: 1 } };
+    const text = workoutToText(wo({ ...m, entries: [e] }));
+    const back = parseWorkoutText(text, { newId: () => 'x', exercises: [lunge], equipLabel: () => undefined });
+    expect(back.modules[0]?.entries[0]).toMatchObject({ measure: 'reps', dose: { mode: 'schema', factor: 1 } });
   });
   it('Große Strecken: ausgerechnete Mengen dürfen über der Grenze einer Schema-Stufe liegen', () => {
     const m = mod({ kind: 'forTime', rounds: 2 }, { schema: [2000, 1000] });
