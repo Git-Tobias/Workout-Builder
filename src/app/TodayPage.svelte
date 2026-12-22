@@ -10,6 +10,7 @@ import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
 
 // Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, darunter der Wochenblock,
 // der in die Kalender-Woche führt.
@@ -40,13 +41,13 @@ const meta = (it: DayItem) =>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-    <section class="card today">
+    <section class="card today" class:planned={it.kind === 'planned'}>
       <p class="kicker">{it.kind === 'done' ? CAL.done : CAL.planned}</p>
       <h2>{it.workout.name || ED.untitled}</h2>
       <p class="meta">{meta(it)}</p>
       {#if it.kind === 'planned'}
         <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: it.plan.id })}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          <Icon name="play" />
           {ED.briefingStart}
         </button>
       {/if}
@@ -66,7 +67,7 @@ const meta = (it: DayItem) =>
       <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
       <span class="meta">{TODAY.weekDone(weekDone, weekPlanned)}</span>
     </span>
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <Icon name="right" />
   </button>
 </main>
 
@@ -97,6 +98,18 @@ const meta = (it: DayItem) =>
   .today .pill {
     margin-top: 4px;
   }
+  /* Geplant = Akzent-Fläche (E-093), die Taste darauf weiß. */
+  .planned {
+    background: var(--acc);
+    color: var(--on-acc);
+  }
+  .planned :is(.kicker, .meta) {
+    color: var(--on-acc2);
+  }
+  .planned .pill {
+    background: var(--on-acc);
+    color: var(--acc);
+  }
   .pair {
     display: flex;
     gap: 10px;
@@ -111,7 +124,7 @@ const meta = (it: DayItem) =>
     text-align: left;
     color: var(--ink);
   }
-  .weekblock svg {
+  .weekblock > :global(svg) {
     color: var(--ink2);
   }
   .text {

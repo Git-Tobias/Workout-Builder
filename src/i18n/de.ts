@@ -220,7 +220,11 @@ export const DA = {
   how: 'Wie war’s?',
   starsRequired: 'nur die Sterne sind Pflicht',
   stars: 'Sterne',
+  starsOf: (n: number) => `${num(n)} von 5`,
   sessionRpe: 'Gesamt-RPE',
+  rpeOf: (name: string) => `RPE ${name}`,
+  rpeCell: (rpe: number, target: boolean) => `RPE ${num(rpe)}${target ? ', Ziel' : ''}`,
+  targetMark: 'Ziel',
   weights: 'Wie schwer war die Last?',
   weightsHint: 'Nicht angetippt bleibt offen.',
   verdict: { light: 'zu leicht', ok: 'passt', heavy: 'zu schwer', open: 'noch offen' },
@@ -261,7 +265,14 @@ export const DA = {
 
 // Bibliothek und Navigation (Meilenstein 2).
 
-export const NAV = { today: 'Heute', library: 'Bibliothek', start: 'Start', calendar: 'Kalender', profile: 'Profil' } as const;
+export const NAV = {
+  label: 'Hauptnavigation',
+  today: 'Heute',
+  library: 'Bibliothek',
+  start: 'Start',
+  calendar: 'Kalender',
+  profile: 'Profil',
+} as const;
 
 export const PATTERN_LABEL: Record<Pattern, string> = {
   squat: 'Squat',
@@ -604,11 +615,11 @@ export const EX = {
   sidesHint: 'Den Ablauf der Seiten wählst du im Editor.',
   cueHint: 'steht im Workout klein bei der Übung',
   reset: 'Auf Standard zurücksetzen',
-  resetConfirm: 'Wirklich zurücksetzen? Eigene Änderungen gehen verloren.',
+  resetConfirm: 'Eigene Änderungen an dieser Übung gehen verloren.',
+  resetYes: 'Zurücksetzen',
   delete: 'Übung löschen',
-  deleteConfirm: 'Wirklich löschen? Das lässt sich nicht rückgängig machen.',
-  yes: 'Ja',
-  no: 'Nein',
+  deleteConfirm: 'Das lässt sich nicht rückgängig machen.',
+  deleteYes: 'Löschen',
   saveError: 'Speichern ging nicht:',
 } as const;
 
@@ -644,6 +655,8 @@ export const W = {
   apply: 'Übernehmen',
   remove: 'Entfernen',
   cancel: 'Abbrechen',
+  less: (what: string) => `${what} weniger`,
+  more: (what: string) => `${what} mehr`,
   startTitle: 'Startwerte aus dem 1RM',
   startHint: 'Abgerundet auf 2,5 kg.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
@@ -980,8 +993,6 @@ export const GEAR = {
   addInvalid: 'Bitte ein Gewicht über 0 und bis 500 kg eingeben.',
   addRangeInvalid: 'Von, bis und Schritt prüfen (höchstens 60 Gewichte, bis 500 kg).',
   addCount: 'Anzahl je Gewicht',
-  less: (w: string) => `${w} weniger`,
-  more: (w: string) => `${w} mehr`,
   removeItem: (w: string) => `${w} entfernen`,
   base: 'Leergewicht',
   baseHint: 'zählt zur Last',
@@ -1059,6 +1070,8 @@ export function entryDoseLabel(e: Entry, m: Module): string {
 export const minutes = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 
 export const ED = {
+  ladder: '1 bis 10',
+  repsTotal: (n: number) => `${num(n)} Wdh`,
   target: 'Ziel-Tempo',
   targetNone: 'Ohne',
   targetValue: 'Ziel',

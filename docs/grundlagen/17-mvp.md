@@ -1,6 +1,6 @@
 # 17 – MVP: die erste nutzbare Version
 
-_Status: v0.3 – von Tobi bestätigt [E-086, E-088, E-104]: Umfang, Meilensteine und Erfolgskriterien gelten. Gebaut wird seit E-120; Meilenstein 1 (Timer) steht, Meilenstein 2 ist in Arbeit (E-133)._
+_Status: v0.3 – von Tobi bestätigt [E-086, E-088, E-104]: Umfang, Meilensteine und Erfolgskriterien gelten. Gebaut wird seit E-120; Meilenstein 1 (Timer) und 2 (Bibliothek und Editor) stehen, von Meilenstein 3 fehlen Sync (M3.3) und Export (M3.4). Was die App genau tut, steht in der [Spezifikation](../spezifikation/README.md)._
 
 ## Was „MVP“ heißt
 
@@ -39,14 +39,14 @@ Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minu
 |---|---|---|
 | **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, Hauptmuster, Nebenmuster mit Faktor, Messart, Gerät, uni-/bilateral, Tempo je Arbeitsgewicht-Bereich als Standardwert [E-099]), dauerhafter Hinweis; eigene Übungen anlegen | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88 |
 | **Gewichte** | 1RM je Übung eingeben; **vier Arbeitsgewichte** Heavy/Moderate/Light/Volume direkt einstellbar; einmalige Startwerte aus dem 1RM | FA-124, FA-126 |
-| **Ausstattung** | Eigene Orte mit vorhandenen Gewichten und Anzahl (KB, DB, Scheiben, feste Gewichte), Übung ↔ Gerät je Ort; Lasten auf Vorhandenes runden; Körpergewicht im Profil und „Körpergewicht einrechnen“ am Gerät [E-099] | FA-32, FA-70 (ohne Anzahl-Prüfung) |
+| **Ausstattung** | Eigene Orte mit vorhandenen Gewichten und Anzahl (KB, DB, Scheiben, feste Gewichte), das Equipment am Ort wählt die Automatik [E-168]; Lasten auf Vorhandenes runden; Körpergewicht im Profil, Zusatz und Hilfe im Steckbrief und Editor [E-156 bis E-158] | FA-32, FA-70 (ohne Anzahl-Prüfung) |
 | **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: MC-Einheiten und -Minuten, Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
 | **Editor** | Module untereinander (Rolle, Timer, Runden, Rundenpause, Titel, **Wiederholungsschema** wie 21-15-9 mit Faktor je Übung, Übergang inkl. Restzeit-AMRAP [E-102]), Übungen darin (auch dieselbe mehrfach) mit Dosierung (Wdh, Sekunden, Cal/m, Max Reps, Bereich), **Last aus Arbeitsgewicht oder Ziel-RPE** (E-084), Seite, Notiz; Bibliothek daneben mit Muster-Filter und Suche; Drag & Drop (PC) und Antippen (Handy); Rückgängig, Autosave, Vollständigkeits-Check | FA-93, FA-94, FA-95, FA-108, FA-110, FA-111, FA-114, FA-115, FA-116, FA-89, FA-130 |
 | **Gesamtbilanz** | Wdh und Sätze je Muster gegen das Wochen-Soll, Dauer und Brutto-Zeit, geschätzter Session-Load, Lastrundung | FA-96 (ohne Regel-Hinweise) |
 | **Workout-Bibliothek** | Startbestand: Tobis Workouts, KB-Komplexe, Girls und Heroes [E-118]; speichern, kopieren, Name, Beschreibung, Tags; Liste mit Suche und Muster-Filter; Verlauf je Workout mit Ergebnissen und Bestergebnis | FA-97, FA-98, FA-101, FA-103 |
 | **Planen** | Workout auf einen Tag legen (Kopie, E-061), einfacher Kalender (Woche/Liste), sofort starten | FA-99 (ohne Intervals), FA-54 (einfach) |
 | **Timer** | For Time, AMRAP, EMOM/EXMOM, Tabata/Intervalle, Pause; Buy-in/Buy-out als eigene Module; Time Cap; Zählrichtung; Vorlauf, 3-2-1-Piep, eigener Klang je Ereignis (festes Klangschema), Wake Lock; Pause/Fortsetzen, Übersicht, Finish; Runden tippen; **Fokus-Karte**; Seitenlogik; Briefing; Autosave mit Fortsetzen nach Absturz | FA-40 (Teil), FA-41, FA-42, FA-43, FA-72, FA-77, FA-78, FA-79, FA-84, FA-107, FA-109, FA-120 |
-| **Danach** | Ergebnis je Modul (vorausgefüllt), Session-RPE, **ein Regler je Übung**, Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; Steigern/Senken anbieten; e1RM-Hinweis | FA-50, FA-100, FA-125, FA-127, FA-38 [E-085] |
+| **Danach** | Ergebnis je Modul (vorausgefüllt), Session-RPE, **RPE-Wahl je Übung** (≤5 bis 10), Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; Steigern/Senken anbieten; e1RM-Hinweis | FA-50, FA-100, FA-125, FA-127, FA-38 [E-085] |
 | **Daten** | lokal zuerst, Sync über das private GitHub-Daten-Repo, Export als Datei | FA-65, FA-67, FA-68, FA-53 |
 | **Qualität** | offline, Timer-Genauigkeit, Lesbarkeit aus 3 m, große Tipp-Ziele, schnelle Live-Bilanz, deutsche Oberfläche | NFA-01 bis NFA-05, NFA-07, NFA-08 |
 
@@ -103,7 +103,7 @@ Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
 | M3.1 Rechenregeln ✓ | Bewertung am Verlaufseintrag, Ziel-RPE, zu leicht/passt/zu schwer, Steigern/Senken, e1RM-Prüfung (E-145) | Tests grün |
-| M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Scaled/Rx/Rx+, Sterne (Pflicht), Gesamt-RPE, RPE je Übung mit Gewicht und Angebot direkt darunter, 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
+| M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Scaled/Rx/Rx+, Sterne (Pflicht), Gesamt-RPE, RPE je Übung mit Gewicht oder Zusatz (E-177) und Angebot direkt darunter, 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
 | M3.3 Sync | Daten-Repo auf GitHub, Token nur für dieses Repo | Handy und PC zeigen denselben Stand |
 | M3.4 Export | Verlauf und Bibliothek als Datei | Datei lässt sich wieder einlesen |
 

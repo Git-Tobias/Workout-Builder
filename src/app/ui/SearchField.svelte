@@ -1,4 +1,6 @@
 <script lang="ts">
+import Icon from './Icon.svelte';
+
 // Suchfeld der Listen (Übungen, Workouts; Entwurf BI-Bibliothek): runde Fläche, Lupe, 52 px hoch.
 interface Props {
   value: string;
@@ -9,9 +11,7 @@ let { value, label, oninput }: Props = $props();
 </script>
 
 <label class="search">
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-    ><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="m16 16 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg
-  >
+  <Icon name="search" />
   <input type="search" placeholder={label} aria-label={label} {value} oninput={(e) => oninput(e.currentTarget.value)} enterkeyhint="search" />
 </label>
 

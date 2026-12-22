@@ -1,4 +1,6 @@
 <script lang="ts">
+import { DA } from '../../i18n/de';
+
 // Sterne 1–5 als Auswahl (Entwurf „Entwürfe 3: Danach“): leer als Umriss, voll gefüllt, damit der Zustand
 // nicht nur an der Farbe hängt. Tippfläche 48 px.
 interface Props {
@@ -13,7 +15,7 @@ let { label, value, big = false, onchange }: Props = $props();
 <div class="stars" class:big role="radiogroup" aria-label={label}>
   {#each [1, 2, 3, 4, 5] as n (n)}
     {@const on = value !== undefined && n <= value}
-    <button role="radio" aria-checked={value === n} aria-label="{n} von 5" class:on onclick={() => onchange(n)}>{on ? '★' : '☆'}</button>
+    <button role="radio" aria-checked={value === n} aria-label={DA.starsOf(n)} class:on onclick={() => onchange(n)}>{on ? '★' : '☆'}</button>
   {/each}
 </div>
 

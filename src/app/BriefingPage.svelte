@@ -26,6 +26,7 @@ import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import Icon from './ui/Icon.svelte';
 import LoadText from './ui/LoadText.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -182,7 +183,7 @@ function timing(i: number): string | undefined {
         <button class="pill outline" onclick={adjust}>{BR.adjust}</button>
       {/if}
       <button class="pill solid" onclick={start}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        <Icon name="play" />
         {BR.start}
       </button>
     </div>
@@ -204,7 +205,7 @@ function timing(i: number): string | undefined {
   .warn {
     margin: 8px 0 0;
     padding: 10px 12px;
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
     font-size: 14px;

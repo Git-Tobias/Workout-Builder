@@ -83,7 +83,7 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
   }
   .warn {
     padding: 8px 12px;
-    border-radius: 12px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
   }

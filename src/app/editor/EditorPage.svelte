@@ -48,6 +48,7 @@ import { notice } from '../notice.svelte';
 import { router } from '../router.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
+import Icon from '../ui/Icon.svelte';
 import LoadText from '../ui/LoadText.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { wide } from '../wide.svelte';
@@ -427,19 +428,17 @@ function moduleMeta(m: Module, i: number): string {
 <main class="page center" class:with-actionbar={!wide.on} ondragover={() => (drop = undefined)}>
   <header class="bar">
     <button class="icon" aria-label={EX.back} onclick={() => router.back({ tab: 'bibliothek', view: 'workouts' })}>
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
-        ><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
-      >
+      <Icon name="left" size={24} />
     </button>
     <span class="bartitle">{ED.title}</span>
     <span class="tools">
       <button class="icon" aria-label={ED.undo} disabled={!past.length} onclick={undo}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)" /></svg>
+        <Icon name="undo" size={22} />
       </button>
       <button class="icon" aria-label={ED.redo} disabled={!future.length} onclick={redo}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)" /></svg>
+        <Icon name="redo" size={22} />
       </button>
-      <button class="link" onclick={save} disabled={!doc}>{ED.save}</button>
+      <button class="head-link" onclick={save} disabled={!doc}>{ED.save}</button>
     </span>
   </header>
 
@@ -522,7 +521,7 @@ function moduleMeta(m: Module, i: number): string {
           {/each}
           {#if drop?.moduleId === m.id && drop.index === m.entries.length}<span class="dropline" aria-hidden="true"></span>{/if}
           <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            <Icon name="plus" />
             {ED.addEntry}
           </button>
         {/if}
@@ -545,7 +544,7 @@ function moduleMeta(m: Module, i: number): string {
       ></textarea>
     </label>
     <button class="pill outline textbtn" onclick={() => (open = { kind: 'text' })}>
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      <Icon name="lines" />
       {ED.text}
     </button>
     <button class="pill outline danger textbtn" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
@@ -553,17 +552,17 @@ function moduleMeta(m: Module, i: number): string {
 
     {#if wide.on}
       <button class="pill outline addmod" onclick={addModule}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        <Icon name="plus" />
         {ED.addModule}
       </button>
     {:else}
       <div class="actionbar">
         <button class="pill outline" onclick={addModule}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+          <Icon name="plus" />
           {ED.addModule}
         </button>
         <button class="pill solid" onclick={start}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          <Icon name="play" />
           {ED.start}
         </button>
       </div>
@@ -587,7 +586,7 @@ function moduleMeta(m: Module, i: number): string {
         </section>
       {/if}
       <button class="pill solid" onclick={start}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        <Icon name="play" />
         {ED.briefingStart}
       </button>
       <p class="keys">{ED.keys}</p>
@@ -797,15 +796,8 @@ function moduleMeta(m: Module, i: number): string {
     border-radius: 50%;
   }
   .icon:disabled,
-  .link:disabled {
+  .head-link:disabled {
     opacity: 0.35;
-  }
-  .link {
-    min-height: 48px;
-    padding: 0 8px;
-    font-size: 16px;
-    font-weight: 750;
-    color: var(--acc-ink);
   }
   .name {
     resize: none;
@@ -916,7 +908,7 @@ function moduleMeta(m: Module, i: number): string {
     justify-content: space-between;
     margin: 0 0 8px;
     padding: 10px 14px;
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     background: var(--chip);
     font-size: 13px;
     color: var(--ink2);
@@ -984,7 +976,7 @@ function moduleMeta(m: Module, i: number): string {
   }
   .warn {
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
     font-size: 14px;

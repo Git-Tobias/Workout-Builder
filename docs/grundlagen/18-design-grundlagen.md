@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: Entwurf v0.5 – Grundlage für das Design [F-69, E-046, E-069, E-089, E-090, E-093, E-094, E-095, E-096, E-097, E-098, E-099, E-100, E-101]. Jede Design-Runde wird nach den [Prüfregeln](#prüfregeln-e-097) geprüft. Alles ohne Entscheidungsverweis ist [Annahme]. Umfang: die Bildschirme des MVP ([17](17-mvp.md)). Entschieden: Referenzen, hell und dunkel (E-089), Schrift Archivo, Akzent Blau-Violett, Mittelknopf (E-090). Übungsbilder: Standard ohne Bild, optional Figur oder eigenes Bild (E-091, E-092, Regeln in [19](19-uebungsbilder.md)). Stilrichtung gewählt (E-093): A Kraftvoll als Grundlage, Editor ruhig wie B, Timer hell wie C, dunkel wie A. Offen: Figur-Details [F-105 bis F-107]._
+_Status: v1.0 (22.12.2026, E-178), abgeglichen mit der gebauten App. Entschieden sind Referenzen und hell/dunkel (E-089), Schrift, Akzent und Mittelknopf (E-090), die Stilrichtung (E-093, F-98) und die Bedienmuster (E-094 bis E-103). Was genau auf jeder Seite steht, beschreibt die [Spezifikation](../spezifikation/README.md); hier steht, wie es aussieht und warum. Offene Punkte stehen unter [Offen im Design](#offen-im-design)._
 
 ## Wozu dieses Dokument
 
@@ -51,38 +51,19 @@ Handy: Leiste unten                         PC: Leiste links
 └─────┴─────┴─────┴─────┴─────┘              Taste oben in der Leiste)
 ```
 
-**Mittelknopf „Start“ [E-090, E-096]:** erhöht in der Mitte der Leiste, wie bei Liftosaur. Ein Tipp öffnet ein kleines Blatt: heute geplantes Workout starten (wenn vorhanden, oben und groß), ein gespeichertes Workout wählen oder ein neues bauen [Annahme].
+**Mittelknopf „Start“ [E-090, E-096]:** erhöht in der Mitte der Leiste, wie bei Liftosaur. Ein Tipp öffnet den Tab Start mit der Workout-Liste; Antippen führt ins Briefing.
 
 | Bereich | Inhalt | Wichtigste Aktion |
 |---|---|---|
-| **Heute** | Heute geplantes Workout, Wochenstand je Muster (Soll/Ist, zuletzt vor X Tagen, E-083) mit ATP-Wochenname; ein Tipp auf den Wochenblock öffnet die Woche im Kalender [E-096], zuletzt gemachte Workouts | **Starten** |
-| **Bibliothek** [E-098] | Ein Ort mit Umschalter **Workouts \| Übungen** (merkt sich die letzte Wahl), gleiche Suche, Filter-Chips und Sortierung in beiden. Workouts: Detail mit Verlauf und Bestergebnis. Übungen: ganze Bibliothek mit Filtern; Steckbrief mit „Zuletzt in Workout am Datum“, Verlauf, 1RM und vier Arbeitsgewichten | **Neu** (Workout bzw. Übung) / Bearbeiten / Kopieren / Planen |
-| **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen-Modus [E-095]; Wochenziele eingeben (Vorwoche kopieren) | Planen / Wochenziele eintragen |
-| **Profil** [E-098] | Einrichtung und Einstellungen an einem Ort: Wochenziele, Orte und Ausstattung, Timer-Standards, Klänge, Bildschirm an, Darstellung, Kalender-Startansicht, Übungsbilder, Sync, Export. Ersetzt das Zahnrad auf Heute | – |
+| **Heute** | was heute geplant und gemacht ist, Wochenblock mit ATP-Wochenname | **Briefing und Start** |
+| **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
+| **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
+| **Kalender** | Woche mit Muster-Raster (Standard), Monat, Planen, Wochenziele [E-095] | Planen |
+| **Profil** [E-098] | Körpergewicht, Orte und Equipment; später die Einstellungen | – |
 
-**Editor und Timer sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
+**Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-## Bildschirme im MVP
-
-| Bildschirm | Hauptaufgabe | Kern-Elemente |
-|---|---|---|
-| Heute | in 2 Tipps zum Start | Karte „Heute“, Wochenstand je Muster, Start-Taste |
-| Bibliothek · Workouts | finden | Liste mit Dauer, Mustern, Sternen; Suche, Filter; offene Muster mit Punkt **und** Farbe markiert |
-| Workout-Detail | entscheiden | Module kompakt, Verlauf, Bestergebnis, Planen/Starten/Kopieren |
-| **Editor** | bauen | Modulbaum, Gesamtbilanz-Leiste, Bibliothek (PC daneben, Handy als Sheet) |
-| Bibliothek · Übungen | Übungen und Gewichte pflegen | Liste mit Muster, Gerät, „vor X Tagen“ und Arbeitsgewicht samt Bereichsname; Suche, Sortierung „Zuletzt“ |
-| Steckbrief | eine Übung | Muster (Haupt gefüllt, Neben mit Faktor), Hinweis, **Zuletzt** (Workout, Datum, vor X Tagen, Ergebnis, Last, Ist-RPE) mit Kennzahlen (wie oft, in wie vielen Workouts, Ø Ist-RPE, Wdh max.), Arbeitsgewichte je Ort mit 1RM und e1RM-Hinweis; bei ballistischen Übungen wie KB Swing steht dort „Kein 1RM“ (Vorschlag aus 12), Verlauf, „In Workouts“, Details (Messart, Rundung, Ausstattung je Ort). Ohne Bild (E-092) |
-| Kalender + Wochenziele | Woche planen | Wochenleiste, Soll je Muster [F-96, E-088] |
-| Briefing | vorbereiten | Ablauf wie am Whiteboard (Zahl vor Übung), „So läuft es gut“ (Stimulus + geschätzte Zeiten), „Bereitlegen“ zum Abhaken mit „erst im Finisher“; Anpassen · Starten [E-103] |
-| **Timer** | geführt werden | Zeit, Fokus-Karte, Runde, nächste Übung (06) |
-| **Danach** | in unter 1 min fertig | Ergebnis je Modul, ein Regler je Übung, Sterne, Notiz (E-085) |
-| Tempo-Test | Tempo messen | Vollbild im Timer-Design: Vorbereitung, 10 s, dann Wdh eingeben (Schritt 0,5), bisher/neu, Nochmal/Übernehmen [E-100] |
-| Schema im Modul | Workout mit Wiederholungsschema bauen und laufen | Editor: Auswahl „Schema für alle Übungen 21-15-9 ▾“ oben im Modul, je Übung echte Dosis als Chip, Übergang als Auswahl zwischen Modulen, Akzent-Chips nur zur Unterscheidung gleicher Übungen; Blatt „Schema wählen“ (Eingabe + Vorlagen nach Gruppen, nur passende zum Format); Blatt je Eintrag (Schema · × Faktor · Eigene, Vorschau der Folge); Timer: Stufen-Leiste statt Fortschrittsbalken, ganze Runde mit Zahlen, Taste „Runde fertig → 9“ [E-102] |
-| PC-Ansichten | bauen und trainieren am großen Bildschirm | Leiste links (Start oben), Editor dreispaltig: Bibliothek (Übungen \| Module, Suche „/“) · Workout · Bilanz mit Bereitlegen und „Briefing und Start“; Ziehen zeigt Einfügelinie, Ziel-Modul umrandet und Vorschau „landet im … nach …“; Timer quer: Zeit links (300 px), Runde rechts, Tasten mit Kürzel [E-103] |
-| Orte und Ausstattung | Ausstattung pflegen | Orte (aktiv markiert, eigene anlegen, kopieren), Geräte je Ort mit und ohne Gewicht, Gerät: Gewichtsart (Fest, Scheiben · 2 Seiten, Scheiben · 1 Seite, Bänder), Gewichte mit Anzahl, Scheiben aus dem Ort, „tragbar“, Rundung, Körpergewicht einrechnen mit Anteil und Richtung, Vorschau der Gesamtlast [E-099] |
-| Profil | einrichten | Wochenziele, Körpergewicht, Darstellung (hell/dunkel/System), Kalender-Startansicht, Übungsbilder an/aus, Orte, Timer, Klänge, Bildschirm an, Sync, Export |
-
-**Entworfen** (16.12.2026, Design-Canvas): Heute, Bibliothek mit Workouts und Übungen (Suche, Filterprofil, Sortierung „Passt heute“ bzw. „Zuletzt“, fehlende Ausstattung ausgegraut mit Grund in voller Stärke), Workout-Detail, Übungs-Steckbrief, Editor, Kalender (drei Ansichten), Wochenziele (schneller Weg „Wie Woche 50 übernehmen?“ oben, dann ATP-Woche, MC-Einheiten und -Minuten, Einheiten und optional Wdh-Ziel je Muster), Timer hell und dunkel, Danach, Profil, Orte und Ausstattung (Orte, Ort mit Geräten, Gerät mit Gewichten und Anzahl, Gerät mit Körpergewicht), Körpergewicht als Blatt im Profil [E-099], Tempo-Test [E-100], Schema im Modul [E-102]; im Canvas „Entwürfe 2“: Briefing, Warnung Wdh ↔ Arbeitsgewicht, Danach mit Schema, PC-Editor und PC-Timer [E-103]. **Noch offen:** PC-Ansichten der übrigen Seiten (Heute, Bibliothek, Kalender), sobald nötig.
+**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Verlauf ansehen und „In Workouts“ im Steckbrief [F-111], geplantes Workout für einen Tag anpassen [F-112], Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
 
 ### Skizze Editor am Handy
 
@@ -142,24 +123,68 @@ Handy: Leiste unten                         PC: Leiste links
 | Thema | Regel |
 |---|---|
 | Akzent | **Blau-Violett** (Richtwert #3D3FF5 wie Luna, genauer Ton und Abstufungen für hell/dunkel im Stil-Entwurf) [E-090]; sonst Grautöne. Im Timer [E-122]: **Arbeit = Akzent-Fläche** (hell #3D3FF5, dunkel #2B2DB8), **Pause, Vorlauf, Übergang = dunkle Fläche** (hell #22242A, dunkel #0F1012), weich übergeblendet, immer mit Text in der Statuszeile |
-| Status-Farben | **Gemacht = Akzent gefüllt**, geplant = Akzent-Rand gestrichelt bzw. Ring, heute = Akzent-Rand; **Grün nur für „Ziel erreicht“**, immer mit ✓ (z. B. Pull 1/1 ✓; hell #1B7A3A, dunkel #7AD39A) [E-144]; **Bernstein nur für Hinweise auf Unstimmigkeiten** (hell #FFF1CC/#6B4800, dunkel #3A2F12/#FFD580), immer mit „!“-Zeichen und Text, nie als Sperre [E-103] |
+| Status-Farben | **Gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]; **Grün nur für „Ziel erreicht“**, immer mit ✓ (z. B. Pull 1/1 ✓; hell #1B7A3A, dunkel #7AD39A) [E-144]; **Bernstein nur für Hinweise auf Unstimmigkeiten** (hell #FFF1CC/#6B4800, dunkel #3A2F12/#FFD580), immer mit Text, der den Widerspruch nennt, nie als Sperre [E-103]; **Rot nur für Fehler und Löschen**: Taste mit Rand und roter Schrift, rote Fläche nur in der Rückfrage [E-178] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben, sondern Kürzel-Plaketten (zu viele Farben sind nicht unterscheidbar). |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
 | Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
-| Seitenarten | Die vier **Tab-Seiten** (Heute, Bibliothek, Kalender, Profil) haben den breiten Seitentitel und die Leiste unten. **Unterseiten und Modi** (Editor, Workout-Detail, Steckbrief, Wochenziele, Planen, Danach) haben eine Kopfzeile mit Zurück und ruhigem Titel, keine Leiste, Aktionen unten in einer festen Leiste [Annahme] |
-| Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis, Eingabe- und Suchfelder als Pille. **Sichtbare Größe und Tippfläche sind getrennt** [E-097]: Zähler +/− sichtbar **32 px**, Symbolknöpfe (Zurück/Weiter, Neu) sichtbar **40 px**, die Tippfläche ist immer mindestens 48 × 48 px (unsichtbarer Rand). Größere Formen nur beim Mittelknopf, den Timer-Tasten (64 px) und in der unteren Aktionsleiste (56 px) |
+| Seitenarten | Die fünf **Tab-Seiten** (Heute, Bibliothek, Start, Kalender, Profil) haben den breiten Seitentitel (40 px) und die Leiste unten. **Unterseiten** (Steckbrief, Orte, Equipment) haben eine Kopfzeile mit Zurück und ruhigem Titel (30 px), die Leiste bleibt. **Vollbild-Seiten** (Editor, Briefing, Planen, Wochenziele, Übung bearbeiten) haben keine Leiste; Speichern oder Fertig steht oben rechts, die Hauptaktion bei Editor und Briefing unten in einer festen Leiste |
+| Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis, Suchfelder als Pille; Eingabe- und Auswahlfelder mit Radius 16 [E-178]. **Sichtbare Größe und Tippfläche sind getrennt** [E-097]: Zähler +/− sichtbar **32 px**, Symbolknöpfe (Zurück/Weiter, Neu) sichtbar **40 px**, die Tippfläche ist immer mindestens 48 × 48 px (unsichtbarer Rand). Größere Formen nur beim Mittelknopf, den Timer-Tasten (64 px) und in der unteren Aktionsleiste (56 px) |
 | Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite, gleiche Abstände und Positionen; nur die Farben wechseln. Die Zeit hat in jeder Phase dieselbe Größe [E-122]. Fokus-Rahmen in Karten konzentrisch: Innenradius = Kartenradius − Abstand (24 − 6 = 18) |
 | Größen | Tippflächen ≥ 48 × 48 px, auch wenn die Form kleiner ist [E-097]; Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
 | Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer: 300) [E-103]. Andere Größen gibt es nicht |
-| Raster | 4-px-Raster für Abstände: Seitenrand 20, Abstand zwischen Karten 12, Innenabstand der Karten 16 |
+| Raster | 4-px-Raster für Abstände: Seitenrand 20, Abstand zwischen Karten 12, Innenabstand der Karten 16. Innerhalb einer Zeile sind auch 2, 6 und 10 px erlaubt (Symbol und Text, Titel und Unterzeile) |
+| Radien [E-178] | **Karte 24** (`--r-card`), **Fläche oder Feld darin 16** (`--r-inner`), Blatt 28 oben, alles Runde 999. Konzentrisch im Rand einer Karte 18 (24 − 6: Fokus-Zeile im Timer, Woche im Monat) |
+| Überschriften | Karte mit eigenem Inhalt: Titel **in** der Karte (18 px). Liste gleicher Dinge (Orte, Equipment): kleine Überschrift in Großbuchstaben **über** der Karte (13 px) |
 | Hauptaktion | Je Bildschirm **eine** gefüllte Hauptaktion; Nebenaktionen als Pille mit Rand, gleich hoch |
 | Gedämpfte Elemente | Nicht verfügbare Einträge werden blass, **der Grund dazu nicht** (z. B. „Rower fehlt im Home Gym“ bleibt voll lesbar) |
-| Leere Sterne, inaktive Tage | Eigene Stufe „dim“ (hell #8E909A, dunkel #6E707C) mit mindestens 3:1, damit die Bewertung auch ohne Farbe lesbar ist |
-| Symbole | Eine Symbol-Familie, immer mit Beschriftung bei Hauptaktionen |
+| Leere Sterne | Umriss statt Fläche in Nebenschrift-Farbe (`--ink2`), damit die Bewertung auch ohne Farbe lesbar ist |
+| Symbole [E-178] | Eigene Linien-Symbole aus **einer** Quelle: Bediensymbole `ui/Icon.svelte` (Strich 2,2), Equipment und Angaben `ui/GearIcon.svelte` (Strich 1,8, feinere Formen). Je Bedeutung genau eine Form; bei Hauptaktionen immer mit Beschriftung |
 | Bilder | **Zusatz, nie Voraussetzung** [E-092]: jeder Bildschirm ist ohne Übungsbild vollständig und ausgewogen; Entwürfe werden zuerst ohne Bild gebaut |
 | Bewegung | sparsam und kurz; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
+
+## Farben und Bausteine der App [E-178]
+
+**Farben** (`src/app/theme.css`), hell / dunkel. Jede Farbe hat genau eine Bedeutung:
+
+| Name | hell | dunkel | Bedeutung |
+|---|---|---|---|
+| `--bg` | #F4F4F0 | #0F1012 | Grund der Seite |
+| `--surf` | #FFFFFF | #1C1E22 | Karte, Blatt |
+| `--chip` | #EDEDE8 | #2A2D32 | Chip, Zähler, Umschalter |
+| `--ink` / `--ink2` | #0F1012 / #5E6070 | #F4F4F0 / #9A9CA6 | Schrift / Nebenschrift |
+| `--acc` | #3D3FF5 | #3D3FF5 | Akzent-Fläche: Hauptaktion, gewählt, geplant, gemacht |
+| `--acc-ink` / `--acc-soft` | #3D3FF5 / #E5E5FE | #A3A5FF / #2A2C5E | Akzent als Schrift / als zarte Fläche |
+| `--ok-ink` | #1B7A3A | #7AD39A | Ziel erreicht, immer mit ✓ |
+| `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Unstimmigkeit |
+| `--err` | #B3261E | #F2B8B5 | Fehler, Löschen |
+
+**Bausteine:** Was es hier gibt, wird nicht neu gebaut. Sie machen den Wiedererkennungswert aus.
+
+| Baustein | Wofür | Datei |
+|---|---|---|
+| Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
+| Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
+| Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
+| Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
+| Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
+| Zähler − / + | jede Zahl mit festen Schritten | `ui/Stepper`, `ui/StepButton` |
+| Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
+| Zeile mit Pfeil nach rechts | führt auf eine andere Seite | `ui/LinkRow` |
+| Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |
+
+## Offen im Design
+
+| Punkt | Stand |
+|---|---|
+| Zweite Farbe für Gemachtes | Entwürfe liegen Tobi vor (22.12.2026) |
+| Verlauf und Ergebnis ansehen [F-111] | Entwurf fehlt |
+| Geplantes Workout für einen Tag anpassen [F-112] | Entscheidung und Entwurf fehlen |
+| Einstellungen im Profil (hell/dunkel, Klänge, Startansicht) | Entwurf fehlt, Umfang steht |
+| Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |
+| Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |
+| Referenzen für Kalender, Auswertung und PC-Listen | fehlen; bisher nur Referenzen für Editor, Timer und Karten |
 
 ## Prüfregeln [E-097]
 
@@ -186,13 +211,13 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 
 - **Design-Tokens als CSS-Variablen** (Farben, Abstände, Schriftgrößen) in einer Datei; hell/dunkel/Training als Themes. Keine CSS-Bibliothek, Svelte-Komponenten mit eigenem CSS (16).
 - **Erst eingebaute Browser-Elemente** (`<dialog>`, `<input type="range">`, Formulare), weil sie barrierefrei und klein sind (KISS, YAGNI). Eine Headless-Bibliothek wie **Bits UI** (2.24, Stand npm 16.12.2026) nur, wenn ein Baustein (z. B. Popover, Combobox) sonst aufwendig würde.
-- **Drag & Drop:** `svelte-dnd-action` (0.9) wie in 16 vorgesehen; Antippen bleibt am Handy der Hauptweg.
-- **Symbole:** Lucide (`@lucide/svelte`, 1.x, ISC-Lizenz), nur einzeln importiert.
+- **Drag & Drop:** eigene kleine Lösung im Editor (`editor/drag.ts`); Antippen bleibt am Handy der Hauptweg.
+- **Symbole:** eigene SVG-Pfade statt einer Bibliothek (etwa zwölf Bediensymbole, dazu das Equipment, das keine Bibliothek hat).
 - **Schrift:** **Archivo** [E-090] (eigene Schrift mit Charakter, E-089), als variable WOFF2-Datei mit Breiten- und Stärke-Achse **selbst ausgeliefert**, nicht von einem fremden Server (Datenschutz, CSP in 16); Systemschrift nur als Ausweichschrift. Ziffern per `font-variant-numeric: tabular-nums` gleich breit. Begründung siehe [Schrift](#schrift-archivo-e-090).
 
 ## Wie wir zum Design kommen
 
-1. **Tobi antwortet** auf F-97 bis F-102 (Referenzen, Stil, Farben, Navigation, Schrift). Erledigt bis auf F-98, F-100, F-101; Schriftwahl F-103.
+1. **Tobi antwortet** auf F-97 bis F-103 (Referenzen, Stil, Farben, Navigation, Schrift). ✓
 2. **Drei Stilrichtungen** (16.12.2026, Design-Canvas, nur für Tobi sichtbar): je Richtung Heute hell, Editor hell, Timer und Heute dunkel, alle mit Archivo, Blau-Violett, Mittelknopf und ohne Übungsbilder (E-092) [F-98]:
    - **A Kraftvoll:** breite, schwere Titel; geplantes Workout als volle Akzent-Fläche; Zeit schmal und riesig auf Fast-Schwarz; Karten Radius 24.
    - **B Ruhig:** normale Breite, Titel halbfett; Karten mit feiner Linie, Akzent nur für Hauptaktion und Fortschritt; Radius 14.
@@ -204,7 +229,7 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
      - **Monat:** Monatsraster mit Kalenderwoche und Ist/Soll links; eine Woche antippen öffnet sie in der Wochenansicht. Darunter die Muster-Verteilung des Monats. Taste „Heute“ springt zurück.
      - **Planen:** Vollbild-Modus aus der Woche (wie der Editor ohne Leiste unten), mit „Fertig“ zurück. Workouts per Ziehen oder Antippen auf Tage legen; unten „Passt in die Woche“ mit Vorschlägen nach offenen Mustern (E-063) oder allen Workouts.
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
-5. **Design-Tokens und Komponentenliste** festschreiben (dieses Dokument wird v1.0).
+5. **Design-Tokens und Komponentenliste** festschreiben ✓ ([Farben und Bausteine](#farben-und-bausteine-der-app-e-178), E-178).
 
 ## Referenzen [E-089]
 

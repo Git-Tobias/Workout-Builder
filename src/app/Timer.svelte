@@ -21,6 +21,8 @@ import {
 import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import type { TimerController } from './timer-controller.svelte';
+import Icon from './ui/Icon.svelte';
+import Sheet from './ui/Sheet.svelte';
 
 interface Props {
   ctl: TimerController;
@@ -245,9 +247,7 @@ function onkey(e: KeyboardEvent) {
       {#if canUndo}
         <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
         <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg
-          >
+          <Icon name="undo" size={22} />
         </button>
       {/if}
       <button class="more" aria-label={T.more} onclick={() => (menuOpen = true)}>
@@ -318,7 +318,7 @@ function onkey(e: KeyboardEvent) {
     <footer class="controls">
       <button class="round-btn" aria-label={paused ? T.resume : T.pause} onclick={togglePause}>
         {#if paused}
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          <Icon name="play" size={26} />
         {:else}
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"
             ><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" /></svg
@@ -333,14 +333,13 @@ function onkey(e: KeyboardEvent) {
     </footer>
 
     {#if menuOpen}
-      <div class="scrim" role="presentation" onclick={() => (menuOpen = false)}></div>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={T.more}>
+      <Sheet title={T.more} onclose={() => (menuOpen = false)}>
         {#if canEndModule}
           <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
         {/if}
         <button class="pill outline" onclick={() => { ctl.act('finish'); menuOpen = false; }}>{T.finish}</button>
         <button class="pill" onclick={() => (menuOpen = false)}>{T.close}</button>
-      </div>
+      </Sheet>
     {/if}
   </main>
 {/if}
@@ -619,25 +618,5 @@ function onkey(e: KeyboardEvent) {
   .main:disabled {
     opacity: 0.4;
     cursor: default;
-  }
-  .scrim {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 16, 18, 0.45);
-  }
-  .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    max-width: 640px;
-    margin: 0 auto;
-    background: var(--surf);
-    color: var(--ink);
-    border-radius: 28px 28px 0 0;
-    padding: 20px 20px calc(26px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
   }
 </style>

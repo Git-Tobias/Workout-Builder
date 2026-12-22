@@ -234,7 +234,7 @@ function create() {
   input {
     min-height: 48px;
     padding: 0 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     border: 2px solid var(--line2);
     background: var(--surf);
     color: var(--ink);

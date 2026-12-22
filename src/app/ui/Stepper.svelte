@@ -1,5 +1,6 @@
 <script lang="ts">
 import { num } from '../../i18n/de';
+import StepButton from './StepButton.svelte';
 
 // Zähler −/+ (E-097: sichtbar 32 px, Tippfläche 48 px).
 interface Props {
@@ -21,9 +22,9 @@ const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / s
 <div class="row" role="group" aria-label={label}>
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
-    <button class="pm" aria-label="{label} weniger" disabled={value <= min} onclick={() => set(value - step)}>−</button>
+    <StepButton {label} dir="less" disabled={value <= min} onclick={() => set(value - step)} />
     <output aria-live="polite">{format(value)}</output>
-    <button class="pm" aria-label="{label} mehr" disabled={value >= max} onclick={() => set(value + step)}>+</button>
+    <StepButton {label} dir="more" disabled={value >= max} onclick={() => set(value + step)} />
   </span>
 </div>
 
@@ -56,23 +57,5 @@ const set = (v: number) => onchange(Math.min(max, Math.max(min, Math.round(v / s
     font-size: 12px;
     font-weight: 600;
     color: var(--ink2);
-  }
-  .pm {
-    position: relative;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--chip);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pm::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-  .pm:disabled {
-    opacity: 0.35;
   }
 </style>

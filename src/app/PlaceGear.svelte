@@ -83,7 +83,7 @@ const rows = $derived(equipment.data.locations.map(rowOf));
   small.warn {
     align-self: flex-start;
     padding: 1px 6px;
-    border-radius: 6px;
+    border-radius: 999px;
     background: var(--warn-bg);
     color: var(--warn-fg);
   }

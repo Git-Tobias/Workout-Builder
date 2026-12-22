@@ -30,6 +30,7 @@ import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router } from './router.svelte';
+import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import GearIcon from './ui/GearIcon.svelte';
 import PickField from './ui/PickField.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -135,9 +136,9 @@ function cancel() {
 
 <main class="page edit">
   <header class="bar">
-    <button class="link plain" onclick={cancel}>{EX.cancel}</button>
+    <button class="head-link plain" onclick={cancel}>{EX.cancel}</button>
     <h1>{isNew ? EX.newTitle : EX.editTitle}</h1>
-    <button class="link" onclick={save}>{EX.save}</button>
+    <button class="head-link" onclick={save}>{EX.save}</button>
   </header>
 
   {#if !draft}
@@ -222,37 +223,23 @@ function cancel() {
         {#each problems as p (p)}<li>{EDIT_PROBLEM[p]}</li>{/each}
       </ul>
     {/if}
-    {#if error}<p class="problems" role="alert">{error}</p>{/if}
+    {#if error && confirm !== 'delete'}<p class="problems" role="alert">{error}</p>{/if}
 
     {#if standard && isChanged(draft, standard)}
-      {#if confirm === 'reset'}
-        <div class="confirm">
-          <p>{EX.resetConfirm}</p>
-          <div class="pair">
-            <button class="pill outline" onclick={() => (confirm = undefined)}>{EX.cancel}</button>
-            <button class="pill solid" onclick={reset}>{EX.yes}</button>
-          </div>
-        </div>
-      {:else}
-        <button class="pill outline" onclick={() => (confirm = 'reset')}>{EX.reset}</button>
-      {/if}
+      <button class="pill outline" onclick={() => (confirm = 'reset')}>{EX.reset}</button>
     {/if}
     {#if !isNew && original?.source === 'own'}
-      {#if confirm === 'delete'}
-        <div class="confirm">
-          <p>{EX.deleteConfirm}</p>
-          <div class="pair">
-            <button class="pill outline" onclick={() => (confirm = undefined)}>{EX.cancel}</button>
-            <button class="pill danger" onclick={remove}>{EX.yes}</button>
-          </div>
-        </div>
-      {:else}
-        <button class="pill outline danger" onclick={() => (confirm = 'delete')}>{EX.delete}</button>
-      {/if}
+      <button class="pill outline danger" onclick={() => ((error = ''), (confirm = 'delete'))}>{EX.delete}</button>
     {/if}
     <button class="pill solid" onclick={save}>{isNew ? EX.add : EX.save}</button>
   {/if}
 </main>
+
+{#if confirm === 'reset'}
+  <ConfirmSheet title={EX.reset} text={EX.resetConfirm} confirmLabel={EX.resetYes} onconfirm={reset} onclose={() => (confirm = undefined)} />
+{:else if confirm === 'delete'}
+  <ConfirmSheet title={EX.delete} text={EX.deleteConfirm} confirmLabel={EX.deleteYes} onconfirm={remove} onclose={() => (confirm = undefined)} {error} />
+{/if}
 
 {#if draft && picking}
   {@const main = picking === 'equipment'}
@@ -284,15 +271,10 @@ function cancel() {
     font-weight: 750;
     text-align: center;
   }
-  .link {
-    min-height: 48px;
-    padding: 0 8px;
-    font-size: 16px;
-    font-weight: 750;
-    color: var(--acc-ink);
+  .head-link {
     justify-self: end;
   }
-  .link.plain {
+  .head-link.plain {
     justify-self: start;
     color: var(--ink2);
     font-weight: 650;
@@ -324,7 +306,7 @@ function cancel() {
     color: var(--ink);
     background: var(--bg);
     border: 1.5px solid var(--line2);
-    border-radius: 14px;
+    border-radius: var(--r-inner);
     min-height: 48px;
     padding: 10px 14px;
   }
@@ -356,33 +338,13 @@ function cancel() {
   .problems {
     margin: 0;
     padding: 12px 16px 12px 32px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--warn-bg);
     color: var(--warn-fg);
     font-size: 14px;
   }
   p.problems {
     padding-left: 16px;
-  }
-  .confirm {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .confirm p {
-    margin: 0;
-    font-size: 14px;
-  }
-  .pair {
-    display: flex;
-    gap: 10px;
-  }
-  .pair .pill {
-    flex: 1;
-  }
-  .confirm .danger {
-    background: var(--err);
-    color: var(--bg);
   }
   .note {
     margin: 0;

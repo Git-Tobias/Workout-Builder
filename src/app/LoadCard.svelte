@@ -431,7 +431,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     gap: 8px;
     margin: 12px 0 4px;
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--r-inner);
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
