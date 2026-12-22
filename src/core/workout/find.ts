@@ -51,7 +51,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
   return list.map(({ workout, source }) => {
     const linked = linkExercises(workout, exercises);
     const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
-    const names = [workout.name, ...workout.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)])];
+    const names = [workout.name, ...linked.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)])];
     return {
       workout,
       source,

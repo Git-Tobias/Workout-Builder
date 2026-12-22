@@ -95,7 +95,7 @@ Ein Modul kann ein **Schema** haben, das alle zugeordneten Übungen Runde für R
 
 **Damit entfallen zwei Timer-Arten:** „Ladder“ ist For Time oder AMRAP mit Schema, „Death By“ ist EMOM mit Schema „+1 je Minute“. Beide bleiben als **Vorlagen** mit ihrem Namen erhalten, sind aber keine eigenen Timer mehr (eine Sache, ein Weg).
 
-**Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh je Runde** (21-15-9 → Ø 15 → Light); man kann jeden Bereich direkt wählen. Eine eigene Last je Runde (schwerer werdend) folgt in Stufe 2.
+**Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh je Runde** (21-15-9 → Ø 15 → Light); man kann jeden Bereich direkt wählen. Die Last folgt dem Steckbrief, bis man sie von Hand ändert [E-189]. Eine eigene Last je Runde (schwerer werdend) folgt in Stufe 2.
 
 ### Vorbereitung bei Zeit-Übungen [E-123]
 

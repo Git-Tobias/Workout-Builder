@@ -2,7 +2,7 @@
 import { roundRest } from '../core/timer/dose';
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
-import { atPlace, gapsOf, linkExercises, problems, withLibrary } from '../core/workout/edit';
+import { gapsOf, linkExercises, problems, withLibrary } from '../core/workout/edit';
 import { sameWorkout } from '../core/workout/plan';
 import {
   BR,
@@ -45,8 +45,8 @@ const stored = $derived(own.get(id));
 const planned = $derived(stored ? undefined : plans.get(id));
 const base = $derived<Workout | undefined>(stored ?? planned?.workout ?? samples.find((s) => s.id === id));
 const original = $derived(planned && (own.get(planned.workout.id) ?? samples.find((s) => s.id === planned.workout.id)));
-/** Mit den Arbeitsgewichten von heute (E-188), gerundet am Ort des Workouts. */
-const current = (x: Workout) => withLibrary(x, library.exercises, equipment.location(x.place));
+/** Mit dem Stand von heute aus Steckbrief und Profil (E-188, E-189), gerundet am Ort. */
+const current = (x: Workout) => withLibrary(x, library.exercises, equipment.location(x.place), equipLabelAt, equipment.bodyweight?.kg);
 const adapted = $derived(!!planned && !!original && !sameWorkout(current(planned.workout), current(original)));
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 // Ort nur für diesen Start (E-154): '' = kein Ort, undefined = Ort des Workouts. Lasten rechnen sofort neu.
@@ -54,7 +54,7 @@ let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
 // Beispiele kennen ihre Übungen nur beim Namen: erst verknüpfen, dann rechnen Dauer, Muster und die Lasten am Ort
 // mit dem Steckbrief (B-047).
-const w = $derived(base && atPlace(current(base), lib, loc, equipLabelAt, equipment.bodyweight?.kg));
+const w = $derived(base && withLibrary(base, library.exercises, loc, equipLabelAt, equipment.bodyweight?.kg));
 let placing = $state(false);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },

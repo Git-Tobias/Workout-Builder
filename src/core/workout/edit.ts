@@ -1,5 +1,5 @@
 // Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { extraGear, roundExtra } from '../equipment/extra';
+import { type ExtraPick, extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
 import { type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
@@ -7,7 +7,7 @@ import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
-import { loadFromTotal, mapLoads } from './body';
+import { loadFromTotal } from './body';
 import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
@@ -141,18 +141,20 @@ export function startRange(ex: Exercise, e: Entry, m: Module): WorkRange | undef
 
 /**
  * Last aus Arbeitsgewicht des Bereichs, gerundet auf das, was am Ort da ist (E-070, E-136). Ohne Gewichte aus der
- * BW-Gesamtlast mit dem aktuellen Körpergewicht `bw` (E-158); ohne beides nur BW.
+ * BW-Gesamtlast mit dem aktuellen Körpergewicht `bw` (E-158); ohne beides nur BW. `pick` ist der gewählte Zusatz. Die Last
+ * folgt dem Steckbrief (`fromRange`, E-189).
  */
-export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined, bw?: number): Load {
+export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefined, bw?: number, pick?: ExtraPick): Load {
+  const from = { range, fromRange: true } as const;
   const key = range.toLowerCase() as keyof NonNullable<Exercise['weights']>;
   if (!hasWeights(ex)) {
     const total = ex.bwTotals?.[key];
     // Ohne Steckbrief-Wert nur BW; das bleibt so, auch wenn sich das Körpergewicht ändert (B-089).
-    if (total === undefined) return { range, kind: 'bodyweight' };
-    return { range, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc)) };
+    if (total === undefined) return { ...from, kind: 'bodyweight' };
+    return { ...from, ...(bw === undefined ? { kind: 'bodyweight', total } : loadFromTotal(ex, total, bw, loc, pick)) };
   }
   const target = ex.weights?.[key];
-  const base: Load = { range, ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+  const base: Load = { ...from, ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
   if (target === undefined) return base;
   return withTarget(base, target, loc ? roundAt(loc, ex, ex.equipmentCount, target) : undefined);
 }
@@ -220,8 +222,8 @@ export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || lo
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
- * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt. Körpergewichts-Einträge mit Gesamtlast rechnen den
- * Zusatz aus dem aktuellen Körpergewicht `bw` neu (E-158).
+ * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt. Lasten aus einem Bereich kommen neu aus dem Steckbrief,
+ * mit dem aktuellen Körpergewicht `bw` (E-158, E-189).
  */
 export function atPlace<W extends Workout>(
   w: W,
@@ -236,10 +238,9 @@ export function atPlace<W extends Workout>(
       const ex = lib.get(e.exerciseId ?? '');
       if (!ex) return e;
       const { equipment: _, load: stored, ...rest } = e;
-      const total = stored?.total;
-      if (followsBody(ex) && total !== undefined && bw !== undefined) {
-        const range = stored?.range;
-        const load: Load = { ...(range ? { range } : {}), ...loadFromTotal(ex, total, bw, loc, stored) };
+      // Ohne Körpergewicht im Profil bleibt der Zusatz, wie er ist.
+      if (stored?.range && stored.fromRange && (hasWeights(ex) || (followsBody(ex) && bw !== undefined))) {
+        const load = entryLoad(ex, stored.range, loc, bw, stored);
         const name = label(ex, loc, load);
         return { ...rest, ...(name ? { equipment: name } : {}), load };
       }
@@ -418,29 +419,33 @@ export function problems(w: Workout): Problem[] {
   return out;
 }
 
-/** Verknüpft Einträge ohne Übung über den Namen mit der Bibliothek (z. B. Beispiele beim Kopieren). */
-export function linkExercises<W extends Workout>(w: W, exercises: readonly Exercise[]): W {
+/** Übung über die Kennung, bei Beispielen und altem Text über den Namen. */
+function linkEntry(e: Entry, m: Module, lib: ReadonlyMap<string, Exercise>, exercises: readonly Exercise[]): Entry {
+  const ex = e.exerciseId ? lib.get(e.exerciseId) : findExercise(e.name, exercises);
+  if (!ex) return e;
+  const { cue: _, ...rest } = e;
+  const now: Entry = { ...rest, exerciseId: ex.id, name: ex.name, ...(ex.cue ? { cue: ex.cue } : {}) };
+  if (e.exerciseId) return now;
+  // Die Übung kam erst nach dem Workout dazu: vorbelegen wie beim Einfügen.
+  const range = !e.load && usesLoad(ex) ? startRange(ex, now, m) : undefined;
   return {
-    ...w,
-    modules: w.modules.map((m) => ({
-      ...m,
-      entries: m.entries.map((e) => {
-        const exerciseId = e.exerciseId ?? findExercise(e.name, exercises)?.id;
-        return exerciseId ? { ...e, exerciseId } : e;
-      }),
-    })),
+    ...now,
+    ...(range ? { load: entryLoad(ex, range, undefined) } : {}),
+    ...(isUnilateral(ex) && !e.sides ? { sides: ex.sides ?? 'sequential' } : {}),
   };
 }
 
-/**
- * Workout mit dem heutigen Stand der Bibliothek, zum Ansehen und Bearbeiten: Übungen verknüpft und ein Bereich ohne
- * Gewicht mit dem Arbeitsgewicht aus dem Steckbrief, am Ort gerundet (E-188, B-120). Eingetragene Gewichte bleiben.
- */
-export function withLibrary<W extends Workout>(w: W, exercises: readonly Exercise[], loc: Location | undefined): W {
+/** Verknüpft Einträge mit der Bibliothek; Name und Hinweis kommen aus dem Steckbrief (E-189). */
+export function linkExercises<W extends Workout>(w: W, exercises: readonly Exercise[]): W {
   const lib = new Map(exercises.map((e) => [e.id, e]));
-  return mapLoads(linkExercises(w, exercises), lib, (ex, load) => {
-    if (!hasWeights(ex) || !load.range || load.kind || targetKg(load) !== undefined) return load;
-    const kg = entryLoad(ex, load.range, undefined).kg;
-    return kg === undefined ? load : loadAt(ex, loc, load, kg);
-  });
+  return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map((e) => linkEntry(e, m, lib, exercises)) })) };
 }
+
+/** Workout zum Ansehen und Bearbeiten, mit dem heutigen Stand von Steckbrief, Ort und Körpergewicht (E-188, E-189). */
+export const withLibrary = <W extends Workout>(
+  w: W,
+  exercises: readonly Exercise[],
+  loc: Location | undefined,
+  label: EquipLabel,
+  bw?: number,
+): W => atPlace(linkExercises(w, exercises), new Map(exercises.map((e) => [e.id, e])), loc, label, bw);

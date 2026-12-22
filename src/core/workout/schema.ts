@@ -28,6 +28,7 @@ const DoseSchema = z.discriminatedUnion('mode', [
 
 const LoadSchema = z.object({
   range: z.exactOptional(z.enum(['Heavy', 'Moderate', 'Light', 'Volume'])),
+  fromRange: z.exactOptional(z.literal(true)),
   kg: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
   kind: z.exactOptional(z.enum(['external', 'added', 'assist', 'bodyweight'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),

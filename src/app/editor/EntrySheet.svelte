@@ -16,7 +16,7 @@ import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
-import { keepTotal } from '../../core/workout/body';
+import { keepRange } from '../../core/workout/body';
 import { DEFAULT_VALUE, defaultDose, entryLoad, extraOf, fitDose, loadAt, sideTurns, targetKg, typicalReps } from '../../core/workout/edit';
 import { MAX_KG } from '../../core/workout/schema';
 import {
@@ -162,7 +162,7 @@ function setExtraGear(id: string) {
   onchange(
     withLabel({
       ...rest,
-      load: keepTotal({ ...(range ? { range } : {}), ...extraLoad(location, extraChosen, targetKg(e.load), id) }, e.load),
+      load: keepRange({ ...(range ? { range } : {}), ...extraLoad(location, extraChosen, targetKg(e.load), id) }, e.load),
     }),
   );
 }
@@ -176,7 +176,7 @@ function setExtra(t: ExtraType | 'none') {
     return;
   }
   const kgNow = e.load?.kind === extraKind(t) ? targetKg(e.load) : undefined;
-  onchange(withLabel({ ...rest, load: keepTotal({ ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) }, e.load) }));
+  onchange(withLabel({ ...rest, load: keepRange({ ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) }, e.load) }));
 }
 
 function stepKg(by: -1 | 1) {
@@ -188,14 +188,14 @@ function stepKg(by: -1 | 1) {
   if (next === undefined) return;
   // Ein gewähltes Gewicht ist das neue Ziel (E-162); Zusatz von Hand folgt nicht mehr dem Körpergewicht (E-176).
   const { want: _, ...load } = e.load ?? {};
-  const changed = { ...e, load: keepTotal({ ...load, kg: next }, e.load) };
+  const changed = { ...e, load: keepRange({ ...load, kg: next }, e.load) };
   onchange(extra ? withLabel(changed) : changed);
 }
 
 /** Eingetipptes Gewicht ist das Ziel, am Ort gerundet wie jedes andere (E-162). */
 function setKg(v: number) {
   if (!ex || !(v > 0)) return;
-  const changed = { ...e, load: keepTotal(loadAt(ex, location, e.load ?? {}, v), e.load) };
+  const changed = { ...e, load: keepRange(loadAt(ex, location, e.load ?? {}, v), e.load) };
   onchange(extra ? withLabel(changed) : changed);
 }
 

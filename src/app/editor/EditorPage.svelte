@@ -107,8 +107,9 @@ $effect(() => {
   const w = planned ? fromPlan(plan) : workouts.get(id);
   doc = w && current(w);
 });
-/** Übungen verknüpft (Pläne von Beispielen kennen nur Namen, B-047), mit den Arbeitsgewichten von heute (E-188). */
-const current = <W extends Workout>(w: W): W => withLibrary(w, library.exercises, equipment.location(w.place));
+/** Übungen verknüpft (Pläne von Beispielen kennen nur Namen, B-047), mit dem Stand von heute aus Steckbrief, Ort und Profil (E-189). */
+const current = <W extends Workout>(w: W): W =>
+  withLibrary(w, library.exercises, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg);
 function fromPlan(p: PlannedWorkout | undefined): StoredWorkout | undefined {
   return p && { ...p.workout, status: 'saved', updatedAt: p.createdAt, v: 1 };
 }

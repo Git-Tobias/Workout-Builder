@@ -69,22 +69,23 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
 }
 
-/** Gleiche Wirkung und gleicher Zusatz, vom Ziel aus? Equipment, Bereich und Gesamtlast zählen nicht. */
-export const sameExtra = (a: Load | undefined, b: Load | undefined): boolean =>
-  !!a && !!b && a.kind === b.kind && signedExtra(a) === signedExtra(b);
+/** Gleiche Last, vom Ziel aus? Equipment, Bereich und Gesamtlast zählen nicht. */
+export const sameLoad = (a: Load | undefined, b: Load | undefined): boolean =>
+  !!a && !!b && a.kind === b.kind && (a.want ?? a.kg) === (b.want ?? b.kg) && (a.count ?? 1) === (b.count ?? 1);
 
 /**
- * Last nach einer Änderung im Eintrag (E-176): Bereich und Gesamtlast aus dem Steckbrief bleiben nur bei gleichem Zusatz.
- * Sonst ist die Last von Hand eingetragen und bleibt fest.
+ * Last nach einer Änderung im Eintrag (E-176, E-189): Sie folgt dem Bereich im Steckbrief nur weiter, wenn sie gleich
+ * geblieben ist. Sonst ist sie von Hand eingetragen und bleibt fest.
  */
-export function keepTotal(next: Load, before: Load | undefined): Load {
-  const { total: _, ...rest } = next;
-  if (before?.total === undefined || !sameExtra(next, before)) return rest;
-  return { ...rest, ...(before.range ? { range: before.range } : {}), total: before.total };
+export function keepRange(next: Load, before: Load | undefined): Load {
+  const { total: _, fromRange: __, ...rest } = next;
+  if (!before?.fromRange || !sameLoad(next, before)) return rest;
+  const { range, total } = before;
+  return { ...rest, ...(range ? { range } : {}), fromRange: true, ...(total === undefined ? {} : { total }) };
 }
 
 /** Lasten aller Einträge mit bekannter Übung ändern. */
-export function mapLoads<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, f: (ex: Exercise, load: Load) => Load): W {
+function mapLoads<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>, f: (ex: Exercise, load: Load) => Load): W {
   const one = (e: Entry): Entry => {
     const ex = lib.get(e.exerciseId ?? '');
     return ex && e.load ? { ...e, load: f(ex, e.load) } : e;
@@ -110,5 +111,22 @@ export function withoutHandTotals<W extends Workout>(w: W, lib: ReadonlyMap<stri
     if (load.total === undefined || (range && ex.bwTotals?.[range] === load.total)) return load;
     const { total: _, ...rest } = load;
     return rest;
+  });
+}
+
+/**
+ * Übernahme v21 (E-189): Was dem Bereich im Steckbrief entspricht, folgt ihm künftig: Lasten mit Gesamtlast, gleiche
+ * Gewichte und Bereiche ohne Wert. Alles andere ist von Hand eingetragen und bleibt fest.
+ */
+export function withFromRange<W extends Workout>(w: W, lib: ReadonlyMap<string, Exercise>): W {
+  return mapLoads(w, lib, (ex, load) => {
+    const range = load.range?.toLowerCase() as Range | undefined;
+    if (!range) return load;
+    const kg = load.want ?? load.kg;
+    const same =
+      load.total !== undefined ||
+      (load.kind === undefined && (kg === undefined || (kg === ex.weights?.[range] && (load.count ?? 1) === ex.equipmentCount))) ||
+      (load.kind === 'bodyweight' && ex.bwTotals?.[range] === undefined);
+    return same ? { ...load, fromRange: true } : load;
   });
 }
