@@ -54,6 +54,6 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Verlauf** | alle gemachten Workouts (Kalender) oder alle Male eines Workouts (im Workout und beim Ergebnis) | Historie, Log |
 | **Ergebnis** | was ein gemachtes Workout gebracht hat: Runden + Wdh oder Zeit je Modul | Score |
 | **Bestes** | das beste vergleichbare Mal eines Workouts | PR, Rekord |
-| **Brutto** | Zeit vom ersten Modul bis zum Ende, mit allen Pausen | – |
+| **Brutto** | Zeit vom ersten Modul bis zum Ende, mit Pausen aus dem Plan, ohne die Pause-Taste | – |
 
 Wörter, die in der Oberfläche nicht vorkommen dürfen, prüft `tests/app/terms.test.ts`.
