@@ -171,3 +171,38 @@ test('Zusatz von Hand bleibt fest, ein Bereich folgt dem Körpergewicht (E-176)'
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page.getByText(/BW \+ [\d,]+ kg/)).toHaveText([/BW \+ 15 kg/, /BW \+ 10 kg/, /BW \+ 12,5 kg/]);
 });
+
+test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es sofort (E-188, B-120)', async ({ page }) => {
+  const setLight = async (kg: string) => {
+    await page.goto('./#/bibliothek/uebung/kb-swing');
+    await page.getByRole('button', { name: /^Light/ }).click();
+    const sheet = page.getByRole('dialog', { name: /Light/ });
+    await sheet.getByRole('textbox').fill(kg);
+    await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+    await expect(page.getByRole('button', { name: new RegExp(`^Light ${kg} kg`) })).toBeVisible();
+  };
+  const swing = page.locator('.wb', { hasText: 'KB Swing' });
+
+  // Kopie anlegen, bevor es ein Gewicht gibt.
+  await page.goto('./#/start/std-humane-burpee');
+  await expect(swing).toBeVisible();
+  await expect(swing).not.toContainText('kg');
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('Humane Burpee (Kopie)');
+  const copy = page.url();
+  await expect(page.getByRole('button', { name: /KB Swing/ }).first()).not.toContainText('kg');
+
+  await setLight('16');
+  await page.goto('./#/start/std-humane-burpee');
+  await expect(swing).toContainText('16 kg');
+  await page.goto(copy);
+  await expect(page.getByRole('button', { name: /KB Swing.*16 kg/ })).toBeVisible();
+
+  // Nur ansehen legt nichts fest: Ein neuer Wert im Steckbrief kommt weiter an.
+  await setLight('20');
+  await page.goto(copy);
+  await expect(page.getByRole('button', { name: /KB Swing.*20 kg/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByText('Humane Burpee (Kopie)', { exact: true }).click();
+  await expect(swing).toContainText('20 kg');
+});

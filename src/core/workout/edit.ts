@@ -7,7 +7,7 @@ import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
-import { loadFromTotal } from './body';
+import { loadFromTotal, mapLoads } from './body';
 import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
@@ -419,7 +419,7 @@ export function problems(w: Workout): Problem[] {
 }
 
 /** Verknüpft Einträge ohne Übung über den Namen mit der Bibliothek (z. B. Beispiele beim Kopieren). */
-export function linkExercises(w: Workout, exercises: readonly Exercise[]): Workout {
+export function linkExercises<W extends Workout>(w: W, exercises: readonly Exercise[]): W {
   return {
     ...w,
     modules: w.modules.map((m) => ({
@@ -430,4 +430,17 @@ export function linkExercises(w: Workout, exercises: readonly Exercise[]): Worko
       }),
     })),
   };
+}
+
+/**
+ * Workout mit dem heutigen Stand der Bibliothek, zum Ansehen und Bearbeiten: Übungen verknüpft und ein Bereich ohne
+ * Gewicht mit dem Arbeitsgewicht aus dem Steckbrief, am Ort gerundet (E-188, B-120). Eingetragene Gewichte bleiben.
+ */
+export function withLibrary<W extends Workout>(w: W, exercises: readonly Exercise[], loc: Location | undefined): W {
+  const lib = new Map(exercises.map((e) => [e.id, e]));
+  return mapLoads(linkExercises(w, exercises), lib, (ex, load) => {
+    if (!hasWeights(ex) || !load.range || load.kind || targetKg(load) !== undefined) return load;
+    const kg = entryLoad(ex, load.range, undefined).kg;
+    return kg === undefined ? load : loadAt(ex, loc, load, kg);
+  });
 }
