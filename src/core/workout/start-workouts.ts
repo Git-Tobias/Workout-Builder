@@ -33,8 +33,7 @@ const SPECS: readonly Spec[] = [
   {
     id: 'std-barbara',
     group: 'girls',
-    text: '# Barbara\n5 Runden For Time\n- 20x Pull-up\n- 30x Push-up\n- 40x Sit-up\n- 50x Air Squat',
-    description: 'Original mit 3 min Pause nach jeder Runde; die Rundenpause stellst du im Timer von Hand.',
+    text: '# Barbara\n5 Runden For Time, Pause 3\n- 20x Pull-up\n- 30x Push-up\n- 40x Sit-up\n- 50x Air Squat',
   },
   { id: 'std-annie', group: 'girls', text: '# Annie\nFor Time 50-40-30-20-10\n- Double Under\n- Sit-up' },
   { id: 'std-mary', group: 'girls', text: '# Mary\nAMRAP 20\n- 5x Handstand Push-up\n- 5x Pistol alternating\n- 15x Pull-up' },

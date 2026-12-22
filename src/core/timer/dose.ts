@@ -26,6 +26,12 @@ export function roundCount(module: Module): number | undefined {
   }
 }
 
+/** Pause zwischen den Runden eines For Time in s, 0 = keine; bei einer Runde gibt es kein Dazwischen (E-186). */
+export function roundRest(module: Module): number {
+  const f = module.format;
+  return f.kind === 'forTime' && (roundCount(module) ?? 1) > 1 ? (f.roundRestSec ?? 0) : 0;
+}
+
 /** Schemawert einer Runde (1-basiert). Offene Folgen wiederholen sich (AMRAP mit fester Folge, E-102). */
 export function schemaValue(schema: readonly number[], round: number): number | undefined {
   if (schema.length === 0) return undefined;

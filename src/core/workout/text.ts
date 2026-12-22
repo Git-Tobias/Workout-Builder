@@ -5,7 +5,7 @@ import type { Location } from '../equipment/location';
 import { type Exercise, hasWeights, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
-import { resolveDose } from '../timer/dose';
+import { resolveDose, roundRest } from '../timer/dose';
 import { formatClock } from '../timer/format';
 import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
 import { align } from './align';
@@ -120,6 +120,11 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
   ],
 ];
 
+const ROUND_REST = new RegExp(
+  String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min(?:uten)?|sek|sec|s)?\b(?:\s*(?:zwischen\s+den\s+runden|between\s+rounds))?`,
+  'i',
+);
+
 interface Header {
   readonly role: string;
   readonly format: Format;
@@ -166,9 +171,14 @@ function parseHeader(line: string): Header | undefined {
   const cap = rest.match(new RegExp(String.raw`\b(?:cap|time\s*cap)\s*${T}\s*(min|s)?`, 'i'));
   if (cap) rest = rest.replace(cap[0], '');
   rest = rest.replace(/\bfor\s*time\b/i, '');
+  // „5 Runden For Time, Pause 3“ = Pause zwischen den Runden (E-186).
+  const pause = format?.kind === 'forTime' ? rest.match(ROUND_REST) : null;
+  if (pause) rest = rest.replace(pause[0], '');
   let f: Format = format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 });
   const capSec = cap?.[1] ? seconds(cap[1], cap[2], 'min') : 0;
   if (f.kind === 'forTime' && capSec > 0) f = { ...f, capSec: duration(capSec) };
+  const pauseSec = pause?.[1] ? seconds(pause[1], pause[2], 'min') : 0;
+  if (f.kind === 'forTime' && pauseSec > 0) f = { ...f, roundRestSec: duration(pauseSec) };
   if (f.kind === 'forTime' && schema) f = { ...f, rounds: schema.length };
   return {
     role: f.kind === 'rest' ? 'Pause' : (role ?? 'Hauptteil'),
@@ -454,7 +464,8 @@ function formatText(m: Module): string {
   switch (f.kind) {
     case 'forTime': {
       const rounds = !m.schema?.length && f.rounds > 1 ? `${f.rounds} Runden ` : '';
-      return `${rounds}For Time${schema}${f.capSec ? `, Cap ${clock(f.capSec)}` : ''}`;
+      const pause = roundRest(m) > 0 ? `, Pause ${clock(roundRest(m))}` : '';
+      return `${rounds}For Time${schema}${pause}${f.capSec ? `, Cap ${clock(f.capSec)}` : ''}`;
     }
     case 'amrap':
       return `AMRAP ${clock(f.durationSec)}${schema}`;

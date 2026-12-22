@@ -14,6 +14,7 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
     .getByRole('dialog', { name: 'Übung hinzufügen' })
     .getByRole('button', { name: /^KB Swing/ })
     .click();
+  await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('button', { name: /KB Swing/ })).toContainText('10 Wdh');
 
   // Rückgängig nimmt die Übung heraus, Wiederholen holt sie zurück.
@@ -50,6 +51,7 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
     .getByRole('button', { name: /^Push-up/ })
     .first()
     .click();
+  await pick.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByText('Zum Starten fehlt noch')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Starten' }).click();
@@ -343,4 +345,47 @@ test('Lange Angaben passen auf ein schmales Handy (E-185, P-12)', async ({ page 
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(wide).toBeLessThanOrEqual(0);
   await expect(page.getByRole('button', { name: /Hauptteil.*For Time 30-29-28 … 1/ })).toBeVisible();
+});
+
+test('Übungsauswahl bleibt für mehrere Übungen offen und zeigt ihre Nummern (E-186)', async ({ page }) => {
+  await fromText(page, ['# Mehrere', 'AMRAP 12', '- 10 KB Swing']);
+  await page.getByRole('button', { name: 'Übung', exact: true }).click();
+  const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+  await expect(pick.getByRole('button', { name: /^KB Swing/ }).first()).toContainText('1');
+  await pick.getByRole('searchbox').fill('push-up');
+  const push = pick.getByRole('button', { name: /^Push-up/ }).first();
+  await push.click();
+  await push.click();
+  await expect(push).toContainText('2 · 3');
+  await expect(pick.getByRole('status')).toHaveText('2 hinzugefügt, zuletzt Push-up');
+
+  // Die letzte zurücknehmen, dann ist die Auswahl weiter offen.
+  await pick.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(pick.getByRole('status')).toHaveText('1 hinzugefügt, zuletzt Push-up');
+  await pick.getByRole('button', { name: 'Fertig' }).click();
+  await expect(pick).toHaveCount(0);
+  await expect(page.locator('[data-entry]')).toHaveCount(2);
+});
+
+test('Pause zwischen den Runden: einstellen, im Briefing sehen, im Timer laufen lassen (E-186)', async ({ page }) => {
+  await page.clock.install();
+  await fromText(page, ['# Rundenpause', '3 Runden For Time', '- 10 KB Swing']);
+  await page.getByRole('button', { name: /Hauptteil.*For Time · 3 Runden/ }).click();
+  const mod = page.getByRole('dialog', { name: 'Modul' });
+  await mod.getByRole('switch', { name: 'Pause zwischen den Runden' }).click();
+  await mod.getByRole('textbox', { name: 'Pause in Sekunden' }).fill('90');
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Zwischen den Runden: Pause 1:30' }).click();
+  await expect(mod).toBeVisible();
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+
+  await page.getByRole('button', { name: /^(Starten|Briefing und Start)$/ }).click();
+  await expect(page.getByText('Zwischen den Runden: Pause 1:30')).toBeVisible();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(12_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByText('Pause · Gleich: Runde 2 von 3')).toBeVisible();
+  await page.clock.fastForward(5_000);
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page.getByText('Runde 2 von 3', { exact: true })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { splitEntries } from '../../core/timer/dose';
+import { roundCount, splitEntries } from '../../core/timer/dose';
 import type { Format, Module } from '../../core/timer/model';
 import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
 import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
@@ -118,6 +118,19 @@ function applySchema(text: string) {
       <p class="info">{ED.rounds}: {m.schema.length} · {ED.roundsFromSchema}</p>
     {:else}
       <Stepper label={ED.rounds} value={f.rounds} step={1} min={1} max={MAX_ROUNDS} onchange={(rounds) => setFormat({ ...f, rounds })} />
+    {/if}
+    {#if (roundCount(m) ?? 1) > 1}
+      <Switch
+        label={ED.roundRest}
+        checked={!!f.roundRestSec}
+        onchange={(on) => {
+          const { roundRestSec: _, ...rest } = f;
+          setFormat(on ? { ...rest, roundRestSec: 60 } : rest);
+        }}
+      />
+      {#if f.roundRestSec}
+        <Stepper label={ED.rest} value={f.roundRestSec} step={15} min={5} max={3600} onchange={(roundRestSec) => setFormat({ ...f, roundRestSec })} />
+      {/if}
     {/if}
     <Switch
       label={ED.cap}

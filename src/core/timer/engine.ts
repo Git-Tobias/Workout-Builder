@@ -1,4 +1,4 @@
-import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundSide } from './dose';
+import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundRest, roundSide } from './dose';
 import type { Module, Side, Workout } from './model';
 
 // Timer-Engine als reine Funktion über ein Ereignisprotokoll (Doku 16, Architektur):
@@ -14,6 +14,9 @@ export const UNDO_WINDOW_MS = 60_000;
 
 /** So lange zählt ein Runden-Tipp nach einer von selbst abgeschlossenen Runde nicht (Tipp aus Gewohnheit, E-127). */
 export const AUTO_ROUND_GRACE_MS = 3_000;
+
+/** So kurz nach „Runde fertig“ überspringt „Weiter“ nichts: Beide Tasten liegen an derselben Stelle (Doppeltipp, E-186). */
+export const DOUBLE_TAP_MS = 1_000;
 
 const isCycling = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
@@ -58,6 +61,8 @@ export interface ModuleResult {
   readonly endMs: number;
   /** Ende jeder abgeschlossenen For-Time-Runde, relativ zum Modulstart (Splits, FA-81). */
   readonly splitsMs: readonly number[];
+  /** Beginn jeder For-Time-Runde wie `splitsMs`; nur mit Pause zwischen den Runden, sonst beginnt sie am Split davor (E-186). */
+  readonly roundStartsMs?: readonly number[];
   /** Getippte AMRAP-Runden. */
   readonly rounds: number;
   /** Durch Time Cap beendet. */
@@ -65,6 +70,9 @@ export interface ModuleResult {
   /** Durch „Modul beenden“ oder „Finish“ vorzeitig beendet. */
   readonly skipped: boolean;
 }
+
+/** Dauer jeder abgeschlossenen For-Time-Runde, ohne die Pausen dazwischen. */
+export const lapsOf = (r: ModuleResult): number[] => r.splitsMs.map((s, i) => s - (r.roundStartsMs?.[i] ?? r.splitsMs[i - 1] ?? 0));
 
 export type Status = 'idle' | 'running' | 'paused' | 'done';
 
@@ -157,7 +165,10 @@ function moduleSegments(m: Module, i: number): Segment[] {
   const out: Segment[] = [];
   switch (f.kind) {
     case 'forTime':
-      for (let r = 1; r <= n; r++) out.push({ kind: 'work', moduleIndex: i, round: r });
+      for (let r = 1; r <= n; r++) {
+        out.push({ kind: 'work', moduleIndex: i, round: r });
+        if (r < n && roundRest(m) > 0) out.push({ kind: 'rest', moduleIndex: i, round: r, durationMs: roundRest(m) * 1000 });
+      }
       break;
     case 'amrap':
       out.push({ kind: 'work', moduleIndex: i, round: 1, durationMs: f.durationSec * 1000 });
@@ -289,6 +300,8 @@ interface Cursor {
   segStart: number;
   moduleStart: Map<number, number>;
   splits: Map<number, number[]>;
+  /** Beginn der Runden, nur bei Pausen dazwischen (`roundStartsMs`). */
+  roundStarts: Map<number, number[]>;
   rounds: Map<number, number>;
   ended: Map<number, { end: number; capped: boolean; skipped: boolean }>;
   focus: number;
@@ -319,6 +332,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     segStart: 0,
     moduleStart: new Map(),
     splits: new Map(),
+    roundStarts: new Map(),
     rounds: new Map(),
     ended: new Map(),
     focus: 0,
@@ -348,11 +362,11 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     }
   };
 
-  const addSplit = (moduleIndex: number, at: number) => {
-    const list = c.splits.get(moduleIndex) ?? [];
-    list.push(at - (c.moduleStart.get(moduleIndex) ?? at));
-    c.splits.set(moduleIndex, list);
+  /** Merkt sich `at` relativ zum Modulstart. */
+  const note = (times: Map<number, number[]>, moduleIndex: number, at: number) => {
+    times.set(moduleIndex, [...(times.get(moduleIndex) ?? []), at - (c.moduleStart.get(moduleIndex) ?? at)]);
   };
+  const addSplit = (moduleIndex: number, at: number) => note(c.splits, moduleIndex, at);
 
   const inModule = (s: Segment | undefined): s is Segment => s !== undefined && (s.kind === 'work' || s.kind === 'rest');
 
@@ -369,6 +383,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     c.seqShift = 0;
     c.jumpAt = undefined;
     if (inModule(seg) && !c.moduleStart.has(seg.moduleIndex)) c.moduleStart.set(seg.moduleIndex, at);
+    const m = seg?.kind === 'work' ? workout.modules[seg.moduleIndex] : undefined;
+    if (seg && m && roundRest(m) > 0) note(c.roundStarts, seg.moduleIndex, at);
   };
 
   /** Erster Abschnitt nach dem Modul (Übergänge gehören schon zum nächsten). */
@@ -381,7 +397,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const segEnd = (): { at: number; byCap: boolean } | undefined => {
     const seg = plan[c.index];
     if (!seg) return undefined;
-    const cap = seg.kind === 'work' ? capEnd(seg.moduleIndex) : undefined;
+    // Das Cap läuft in der Pause zwischen den Runden weiter (E-186).
+    const cap = inModule(seg) ? capEnd(seg.moduleIndex) : undefined;
     const m = workout.modules[seg.moduleIndex];
     let fixed: number | undefined;
     if (seg.durationMs !== undefined) fixed = c.segStart + seg.durationMs;
@@ -533,6 +550,8 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       case 'jump': {
         // Nur innerhalb des laufenden Moduls und nur zu Schritten mit fester Dauer (Timer ohne Übungen).
         const target = plan[ev.index];
+        // For Time geht nur Runde für Runde weiter, seine Pausen sind keine Sprungziele.
+        if (seg && workout.modules[seg.moduleIndex]?.format.kind === 'forTime') break;
         if (!inModule(seg) || !inModule(target) || target.moduleIndex !== seg.moduleIndex || target.durationMs === undefined) break;
         enter(ev.index, a);
         break;
@@ -540,6 +559,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       case 'next':
         // Wie das natürliche Ende des Abschnitts, nur früher; die Pause beendet nie das Modul (E-131).
         if (!seg || seg.kind === 'work') break;
+        if (c.lastRound && ev.at - c.lastRound.at < DOUBLE_TAP_MS) break;
         enter(c.index + 1, a);
         advanceTo(a);
         break;
@@ -633,11 +653,13 @@ function focusState(
 function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Status, activeMs: number): Omit<TimerView, 'autoSteps'> {
   const results: ModuleResult[] = [];
   for (const [moduleIndex, e] of [...c.ended.entries()].sort((x, y) => x[0] - y[0])) {
+    const roundStartsMs = c.roundStarts.get(moduleIndex);
     results.push({
       moduleIndex,
       startMs: c.moduleStart.get(moduleIndex) ?? e.end,
       endMs: e.end,
       splitsMs: c.splits.get(moduleIndex) ?? [],
+      ...(roundStartsMs ? { roundStartsMs } : {}),
       rounds: c.rounds.get(moduleIndex) ?? 0,
       capped: e.capped,
       skipped: e.skipped,
@@ -654,14 +676,15 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
   const sinceSeg = activeMs - c.segStart;
   const f = focusState(module, plan, c, activeMs);
   const amrapRounds = f.cycles ?? c.rounds.get(seg.moduleIndex) ?? 0;
-  const capEnd = seg.kind === 'work' ? capEndMs(workout, c.moduleStart, seg.moduleIndex) : undefined;
+  const capEnd = seg.kind === 'work' || seg.kind === 'rest' ? capEndMs(workout, c.moduleStart, seg.moduleIndex) : undefined;
   const capRemainingMs = capEnd === undefined ? undefined : Math.max(0, capEnd - activeMs);
   const common = { ...base, segment: seg, capRemainingMs, totalRounds, amrapRounds, focusIndex: f.index, phase: f.phase, hold: f.hold };
 
   // Feste Dauer oder Restzeit-AMRAP zählen herunter, For Time zählt hoch ab Modulstart.
   const remaining =
     seg.durationMs !== undefined
-      ? Math.max(0, seg.durationMs - sinceSeg)
+      ? // Endet das Cap vor der Pause, zählt die Uhr bis dahin.
+        Math.max(0, Math.min(seg.durationMs - sinceSeg, seg.kind === 'rest' ? (capRemainingMs ?? Infinity) : Infinity))
       : module?.format.kind === 'amrapUntilCap'
         ? (capRemainingMs ?? 0)
         : undefined;

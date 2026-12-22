@@ -360,6 +360,7 @@ test('Zusatz bei Körpergewichtsübungen: Dip Belt und Band im Editor, am Ort ge
     .getByRole('button', { name: /^Pull-up/ })
     .first()
     .click();
+  await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   await page
     .getByRole('button', { name: /Pull-up/ })
     .first()
@@ -423,6 +424,7 @@ test('Zusatz und BW-Arbeitsgewichte im Steckbrief, Editor nur mit passendem Zusa
   for (const name of [/^Run/, /^Pull-up/]) {
     await page.getByRole('button', { name: 'Übung', exact: true }).click();
     await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name }).first().click();
+    await page.getByRole('dialog', { name: 'Übung hinzufügen' }).getByRole('button', { name: 'Fertig' }).click();
   }
   await page
     .getByRole('button', { name: /^\d+ Run/ })

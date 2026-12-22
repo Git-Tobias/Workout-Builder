@@ -55,7 +55,7 @@ Workout
 └─ Buy-out · 1× · For Time        (20 cal Airbike)
 ```
 
-- Im Modulkopf: Titel, Timer, **Runden** und optional eine **Pause zwischen den Runden**. So ist z. B. „3 × (AMRAP 5 + 2:00 Pause)“ ein einziges Modul.
+- Im Modulkopf: Titel, Timer, **Runden** und bei For Time optional eine **Pause zwischen den Runden** [E-186]. „3 × (AMRAP 5 + 2:00 Pause)“ sind drei Module mit Übergang „Pause“ (Duplizieren); als ein Modul ist es noch offen.
 - Ergebnis je Modul und je Runde (z. B. Runden + Wdh je AMRAP-Durchgang) sowie die Gesamtdauer.
 - **Keine Gruppe um mehrere Module** (kein Zirkel als eigene Ebene). Einzige Lücke: abwechselnd wiederholte Module (A, B, A, B, A, B). Das geht über Duplizieren, oder als ein Intervall-Modul mit Stationen. Fällt das im Alltag auf, kann die Gruppe später dazukommen [Annahme].
 

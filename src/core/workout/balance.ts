@@ -3,7 +3,7 @@
 import { type Exercise, familyOf, measureOfKind, type PatternFamily } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
-import { isTimeDriven, resolveDose, roundCount, splitEntries } from '../timer/dose';
+import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 
@@ -57,7 +57,7 @@ function roundWorkSec(m: Module, round: number, lib: Lib): number {
   return sec;
 }
 
-/** Geschätzte Dauer eines Moduls für sich in s; bei For Time aus dem Tempo, gedeckelt durch das Cap. */
+/** Geschätzte Dauer eines Moduls für sich in s; bei For Time aus Tempo und Rundenpausen, gedeckelt durch das Cap. */
 export function moduleSec(m: Module, lib: Lib): number | undefined {
   const f = m.format;
   switch (f.kind) {
@@ -74,7 +74,7 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
       const rounds = roundCount(m) ?? 1;
       let work = 0;
       for (let r = 1; r <= rounds; r++) work += roundWorkSec(m, r, lib);
-      const total = work / (1 - restShare(m));
+      const total = work / (1 - restShare(m)) + roundRest(m) * (rounds - 1);
       return f.capSec ? Math.min(total, f.capSec) : total;
     }
   }

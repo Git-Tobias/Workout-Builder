@@ -3,6 +3,7 @@ import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
 import { type Exercise, isEndurance } from '../../core/library/exercise';
 import { entryPace, secondsFor, targetUnit } from '../../core/rules/pace';
+import { roundRest } from '../../core/timer/dose';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
 import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
@@ -90,7 +91,8 @@ type Open =
   | { kind: 'module'; id: string }
   | { kind: 'transition'; id: string }
   | { kind: 'entry'; module: string; id: string }
-  | { kind: 'pick'; module: string }
+  /** `added`: seit dem Öffnen eingefügte Übungen, der Reihe nach (E-186). */
+  | { kind: 'pick'; module: string; added: readonly string[] }
   | { kind: 'balance' }
   | { kind: 'text' };
 let open = $state<Open | undefined>();
@@ -301,8 +303,26 @@ function placeExercise(ex: Exercise, slot?: Slot) {
 
 function addEntry(mid: string, ex: Exercise) {
   const m = doc?.modules.find((x) => x.id === mid);
-  if (m) placeExercise(ex, { moduleId: mid, index: m.entries.length });
-  open = undefined;
+  if (!m || open?.kind !== 'pick') return;
+  placeExercise(ex, { moduleId: mid, index: m.entries.length });
+  const now = doc?.modules.find((x) => x.id === mid);
+  open = now && hasRoom(now) ? { ...open, added: [...open.added, ex.name] } : undefined;
+}
+
+/** Nimmt die zuletzt hier eingefügte Übung zurück; die Auswahl bleibt offen. */
+function undoAdded() {
+  if (open?.kind !== 'pick' || !open.added.length) return;
+  undo();
+  open = { ...open, added: open.added.slice(0, -1) };
+}
+
+/** Stellen je Übung im Modul, für die Nummern in der Auswahl. */
+function placesIn(m: Module): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  m.entries.forEach((e, i) => {
+    if (e.exerciseId) out.set(e.exerciseId, [...(out.get(e.exerciseId) ?? []), i + 1]);
+  });
+  return out;
 }
 
 // —— Ziehen am PC (Doku 15): Übungen aus der Bibliothek und Einträge, auch zwischen Modulen ——
@@ -438,7 +458,7 @@ async function save() {
 function fix(p: Problem) {
   if (p.kind === 'noName') document.querySelector<HTMLElement>('textarea.name')?.focus();
   else if (p.kind === 'noModules') addModule();
-  else if (p.kind === 'noEntries') open = { kind: 'pick', module: p.moduleId };
+  else if (p.kind === 'noEntries') open = { kind: 'pick', module: p.moduleId, added: [] };
   else open = { kind: 'module', id: p.moduleId };
 }
 
@@ -627,9 +647,15 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
           {/each}
           {#if drop?.moduleId === m.id && drop.index === m.entries.length}<span class="dropline" aria-hidden="true"></span>{/if}
           {#if hasRoom(m)}
-            <button class="add" onclick={() => (open = { kind: 'pick', module: m.id })}>
+            <button class="add" onclick={() => (open = { kind: 'pick', module: m.id, added: [] })}>
               <span class="step"><Icon name="plus" size={16} /></span>
               {ED.addEntry}
+            </button>
+          {/if}
+          {#if roundRest(m)}
+            <button class="between" aria-haspopup="dialog" onclick={() => (open = { kind: 'module', id: m.id })}>
+              {ED.roundRestLabel(roundRest(m))}
+              <Icon name="right" />
             </button>
           {/if}
         {/if}
@@ -767,8 +793,16 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   </Sheet>
 {:else if open?.kind === 'pick' && openModule}
   {@const mid = openModule.id}
+  {@const added = open.added}
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
-    <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} />
+    <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} places={placesIn(openModule)} />
+    <div class="pickfoot">
+      {#if added.length}
+        <p role="status">{ED.picked(added.length, added.at(-1) ?? '')}</p>
+        <button class="icon" aria-label={ED.undo} onclick={undoAdded}><Icon name="undo" size={22} /></button>
+      {/if}
+      <button class="pill solid" onclick={() => (open = undefined)}>{ED.done}</button>
+    </div>
   </Sheet>
 {/if}
 
@@ -1119,6 +1153,48 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   .add .step {
     background: var(--surf);
     border: 1.5px dashed var(--acc-ink);
+  }
+  .between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 650;
+    text-align: left;
+  }
+  .between > :global(svg) {
+    color: var(--ink2);
+  }
+  /* Bleibt unten stehen, während die Liste scrollt. */
+  .pickfoot {
+    position: sticky;
+    bottom: calc(-20px - env(safe-area-inset-bottom));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
+    padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+    background: var(--surf);
+    border-top: 1px solid var(--line);
+  }
+  .pickfoot p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .pickfoot .pill {
+    flex: 1;
+  }
+  .pickfoot p ~ .pill {
+    flex: none;
+    padding: 0 28px;
   }
   .transition {
     position: relative;

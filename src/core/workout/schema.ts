@@ -54,7 +54,7 @@ const EntrySchema = z.object({
 });
 
 const FormatSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('forTime'), rounds, capSec: z.exactOptional(sec) }),
+  z.object({ kind: z.literal('forTime'), rounds, capSec: z.exactOptional(sec), roundRestSec: z.exactOptional(sec) }),
   z.object({ kind: z.literal('amrap'), durationSec: sec }),
   z.object({ kind: z.literal('amrapUntilCap') }),
   z.object({ kind: z.literal('everyX'), intervalSec: sec, rounds }),

@@ -16,6 +16,7 @@ const ModuleResultSchema = z.object({
   startMs: ms,
   endMs: ms,
   splitsMs: z.array(ms).check(z.maxLength(1000)),
+  roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(1000))),
   rounds: z.number().check(z.int(), z.gte(0)),
   capped: z.boolean(),
   skipped: z.boolean(),

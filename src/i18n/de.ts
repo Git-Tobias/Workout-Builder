@@ -171,7 +171,10 @@ export function moduleHead(m: Module): string {
   const f = formatLabel(m.format);
   const t = m.title.trim();
   const name = !t || f.startsWith(t) ? [f] : t.includes(f) ? [t] : [t, f];
-  return [m.role, ...name, m.schema?.join('-') ?? ''].filter(Boolean).join(' · ');
+  // Runden eines For Time ohne Schema; die anderen Timer nennen sie selbst (B-117).
+  const rounds = m.format.kind === 'forTime' && m.format.rounds > 1 ? ED.roundsCount(m.format.rounds) : '';
+  const how = m.schema?.length ? m.schema.join('-') : t.includes(rounds) ? '' : rounds;
+  return [m.role, ...name, how].filter(Boolean).join(' · ');
 }
 
 export const T = {
@@ -1178,11 +1181,18 @@ export const ED = {
   start: 'Starten',
   estimate: (sec: number) => `≈ ${minutes(sec)}`,
   pickTitle: 'Übung hinzufügen',
+  /** Fuß der Übungsauswahl, die für mehrere Übungen offen bleibt (E-186). */
+  picked: (n: number, last: string) => `${num(n)} hinzugefügt, zuletzt ${last}`,
+  /** Für Vorleser an einer Übung, die schon im Modul steht. */
+  pickedAt: (places: readonly number[]) => `im Modul an Stelle ${places.map(num).join(', ')}`,
   moduleTitle: 'Modul',
   role: 'Rolle',
   format: 'Timer',
   rounds: 'Runden',
   roundsFromSchema: 'aus dem Schema',
+  roundRest: 'Pause zwischen den Runden',
+  /** Unter den Übungen in Editor und Briefing (E-186). */
+  roundRestLabel: (sec: number) => `Zwischen den Runden: Pause ${min(sec)}`,
   cap: 'Time Cap',
   capMin: 'Cap in Minuten',
   duration: 'Dauer in Minuten',

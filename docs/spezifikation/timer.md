@@ -4,14 +4,14 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 
 ## Ablauf
 
-- **Plan:** Vorlauf 10 s → je Modul seine Abschnitte (For Time und AMRAP ein Abschnitt; EMOM/Alle … je Fenster einer; Intervalle Arbeit/Pause je Runde, letzte Pause wahlweise weg; Pause-Modul ein Abschnitt) → zwischen Modulen der Übergang (direkt, Pause, Countdown).
+- **Plan:** Vorlauf 10 s → je Modul seine Abschnitte (For Time je Runde ein Abschnitt, wahlweise mit Pause dazwischen, E-186; AMRAP ein Abschnitt; EMOM/Alle … je Fenster einer; Intervalle Arbeit/Pause je Runde, letzte Pause wahlweise weg; Pause-Modul ein Abschnitt) → zwischen Modulen der Übergang (direkt, Pause, Countdown).
 - **Ereignisse** werden mit Zeitstempel gespeichert (Autosave nach jedem Ereignis). Neuladen oder Absturz: Heute und Start bieten „Workout läuft noch“ mit Fortsetzen/Verwerfen; der Stand wird aus den Ereignissen nachgerechnet (P-11).
 - Bildschirm bleibt an, solange das Workout läuft (Wake Lock). Kein App-Update während eines Workouts (B-003).
 - Klänge (`src/core/timer/cues.ts`, E-050, E-051): 3-2-1 in den letzten drei Sekunden jedes herunterzählenden Abschnitts; „los“ bei Beginn der Arbeit (einmal je Runde bzw. Fenster); eigener Ton bei Pause oder Übergang; leiser 3-2-1 in der Vorbereitung vor einer Haltezeit, Ton bei Beginn und Ende der Haltezeit; Schlusston. Nie zwei auf einmal; beim Fortsetzen keine nachgeholten Klänge.
 
 ## Aufbau (von oben)
 
-1. **Kopfzeile:** Modul-Überschrift („Hauptteil · AMRAP 12:00“, lange Namen mit „…“), daneben was sie nicht schon sagt (Cap, Timer-Name), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
+1. **Kopfzeile:** Modul-Überschrift („Hauptteil · AMRAP 12:00“, lange Namen mit „…“), daneben was sie nicht schon sagt (Cap, Timer-Name), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129; bei einem einzelnen For Time nur in der Pause zwischen den Runden); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
 2. **Schema-Leiste** bei For Time mit Schema: „✓21 · 15 · 9“, aktuelle Stufe hervorgehoben.
 3. **Große Uhr** (156 px; zählt bei fester Dauer herunter, sonst hoch) und **Statuszeile**: „Gleich geht’s los“, „Pause · Gleich: Runde 3 von 8“, „Gleich: Finisher · For Time“, „Runde 4“ (AMRAP), „Runde 2 von 3 · Cap noch 4:10“, „Pausiert“.
 4. **Liste der Runde:** je Übung Dosis (Stufe der aktuellen Runde), Name mit Gerät (samt Zusatz, z. B. „Pull-up Bar + Rot“, E-156), das Ziel-Tempo, nur wenn es im Editor gewählt ist („Rower · Ziel 2:00 min/500 m“, „Ziel 18 cal/min“, E-160) und Seite (feste Seite fett, E-128), Last und Bereich (bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“, E-157); die Übung im Fokus hervorgehoben, mit Hinweis (Cue). Haltezeiten: Ladebalken und „in 3“ / „12 s“. Bei Intervallen nur die Übung dieser Runde. **Timer ohne Übungen** (E-124): Liste der Schritte des Moduls mit Zeiten, laufender Schritt mit Balken.
@@ -22,7 +22,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Zustand | Hauptaktion | Wirkung |
 |---|---|---|
 | pausiert | **Fortsetzen** | Uhr läuft weiter |
-| Vorlauf, Pause, Übergang | **Weiter** (letzter Abschnitt: **Fertig**) | überspringt nur diesen Abschnitt, nie das Modul (E-131) |
+| Vorlauf, Pause, Übergang | **Weiter** (letzter Abschnitt: **Fertig**) | überspringt nur diesen Abschnitt, nie das Modul (E-131); in der ersten Sekunde nach „Runde fertig“ ohne Wirkung, weil beide Tasten an derselben Stelle liegen (E-186) |
 | For Time | **Runde fertig** bzw. „Runde fertig → 15“ (nächste Stufe) | nächste Runde; nach der letzten Ende des Moduls |
 | AMRAP, AMRAP in der Restzeit | **Runde +1** | zählt eine Runde; nächste Stufe/Seite folgt der getippten Runde (P-04) |
 | EMOM/Alle … | **Runde fertig** | Rest des Fensters wird Pause; im Rest gesperrt (E-039) |
@@ -32,7 +32,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 |---|---|
 | Pause-Taste | pausiert bzw. setzt fort (Beschriftung für Vorleser: „Pause“ bzw. „Fortsetzen“) |
 | Übung antippen | wählt sie als Fokus (E-127); im zeitgesteuerten Modul springt der Ablauf dorthin. Laufende Zeile gesperrt (B-008), Intervalle nicht antippbar |
-| Schritt antippen (Timer ohne Übungen) | springt zu diesem Schritt im selben Modul |
+| Schritt antippen (Timer ohne Übungen) | springt zu diesem Schritt im selben Modul; nicht bei For Time |
 | Runde zurück | nimmt den letzten Rundentipp zurück (60 s lang) |
 | Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
 | Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
@@ -43,6 +43,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 ## Regeln
 
 - Ein Tipp kurz (3 s) nach einem automatischen Rundenschritt zählt nicht doppelt (P-10).
+- **Pause zwischen den Runden** (E-186): Uhr zählt sie herunter, die Liste zeigt schon die nächste Runde, 3-2-1 davor. Die For-Time-Uhr und das Cap laufen weiter; endet das Cap in der Pause, endet das Modul.
 - Keine Uhr unter 0, keine rückwärts laufende Zeit, kein „vorzeitig“ ohne Ende-Taste (P-07, `tests/core/invariants.test.ts`).
 - Brutto = Start bis Ende ohne Pause-Taste und ohne Vorlauf (P-05).
 - Zahlen über `num()`, Texte (auch Vorleser-Beschriftungen) in `de.ts` (P-14).
