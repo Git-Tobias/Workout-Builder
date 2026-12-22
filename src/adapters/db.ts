@@ -270,7 +270,7 @@ export class WorkoutDb extends Dexie {
           }),
       );
     // E-174: Alle Startübungen mit Körpergewicht bekommen Zusatz, solange dort nichts gewählt ist. „Nur BW“ ist kein Wert
-    // mehr, sondern der Standard ohne Gesamtlast (B-089).
+    // mehr, sondern der Standard ohne Gesamtlast (B-089); Laufeinträge mit Zusatz bekommen ihre (B-092).
     this.version(18)
       .stores({})
       .upgrade(async (tx) => {
@@ -292,13 +292,13 @@ export class WorkoutDb extends Dexie {
           .table('workouts')
           .toCollection()
           .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
-            ref.value = withoutBodyTotals(w, lib);
+            ref.value = withTotals(withoutBodyTotals(w, lib), lib, bw);
           });
         await tx
           .table('plans')
           .toCollection()
           .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            ref.value = { ...p, workout: withoutBodyTotals(p.workout, lib) };
+            ref.value = { ...p, workout: withTotals(withoutBodyTotals(p.workout, lib), lib, bw) };
           });
       });
   }

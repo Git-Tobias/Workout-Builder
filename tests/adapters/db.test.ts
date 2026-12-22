@@ -181,6 +181,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     };
     await old.table('exercises').bulkPut([
       std('sit-up'),
+      std('run'),
       { ...std('plank'), extras: ['backpack'] },
       // Hatte schon vorher einen Vorschlag: hier ist „keiner“ eine eigene Wahl.
       std('push-up'),
@@ -199,6 +200,8 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
       entry({ range: 'Moderate', kind: 'bodyweight', total: 80 }),
       entry({ range: 'Heavy', kind: 'bodyweight', total: 100 }),
       entry({ kind: 'added', kg: 10, total: 90 }),
+      // B-092: Laufen mit Weste hatte vor E-174 keine Gesamtlast.
+      { ...entry({ kind: 'added', kg: 10, via: 'vest' }), exerciseId: 'run', name: 'Run', measure: 'meters' },
     ];
     const module = { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'amrap', durationSec: 600 }, transition: { kind: 'direct' } };
     const modules = [{ ...module, entries }];
@@ -209,7 +212,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     const byId = new Map((await loadExercises(db)).map((e) => [e.id, e]));
     expect(['sit-up', 'plank', 'push-up'].map((id) => byId.get(id)?.extras)).toEqual([['vest', 'carry'], ['backpack'], undefined]);
     expect(byId.get('pull-up')?.bwTotals).toEqual({ heavy: 100 });
-    const totals = [undefined, 100, 90];
+    const totals = [undefined, 100, 90, 90];
     expect((await db.workouts.get('w1'))?.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
     expect((await db.plans.get('p1'))?.workout.modules[0]?.entries.map((e) => e.load?.total)).toEqual(totals);
   });
