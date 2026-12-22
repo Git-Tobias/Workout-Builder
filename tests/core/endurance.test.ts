@@ -26,6 +26,9 @@ describe('Ausdauer (E-173)', () => {
     expect(EQUIPMENT.filter((equipment) => isEndurance({ equipment }))).toEqual(['rower', 'airbike', 'skiErg', 'bikeErg', 'run']);
     expect(isEndurance({})).toBe(false);
     expect(isEndurance({ equipment: ownKind('Laufrad') })).toBe(false);
+    // Eigener Name wie Standard-Equipment ist dieses (B-087).
+    expect(isEndurance({ equipment: ownKind('rower') })).toBe(true);
+    expect(iconOf([], ownKind('rower'))).toBe('rower');
   });
   it('Speichern setzt beidseitig und ein Stück', () => {
     const saved = finish({ ...base, equipment: 'rower' });

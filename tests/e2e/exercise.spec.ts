@@ -194,3 +194,45 @@ test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-173)', async
   await expect(page.getByRole('switch', { name: 'Einseitig' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Anzahl gleichzeitig' })).toBeVisible();
 });
+
+test('Ausdauer: ein früher gespeicherter Seitenablauf lässt sich entfernen (B-086)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await page.goto('./#/bibliothek/uebungen');
+  await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Row');
+  // Stand vor E-173: Row als einseitig gespeichert, ein Eintrag mit Ablauf.
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['exercises', 'workouts'], 'readwrite');
+          const ex = tx.objectStore('exercises');
+          const g = ex.get('row');
+          g.onsuccess = () => ex.put({ ...g.result, unilateral: true, sides: 'sequential' });
+          const entry = {
+            id: 'c',
+            exerciseId: 'row',
+            name: 'Row',
+            measure: 'meters',
+            dose: { mode: 'fixed', value: 500 },
+            sides: 'sequential',
+          };
+          const format = { kind: 'amrap', durationSec: 60 };
+          const module = { id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } };
+          tx.objectStore('workouts').put({ id: 'e2e-row', name: 'Row Test', status: 'saved', updatedAt: 1, v: 1, modules: [module] });
+          tx.oncomplete = () => {
+            r.result.close();
+            res();
+          };
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/bibliothek/workout/e2e-row');
+  await page.reload();
+  await page.locator('[data-entry]').first().click();
+  const sheet = page.getByRole('dialog', { name: 'Row' });
+  await sheet.getByRole('button', { name: 'beidseitig' }).click();
+  await expect(sheet.getByRole('group', { name: 'Seiten' })).toHaveCount(0);
+});

@@ -1,6 +1,16 @@
 // Standard-Equipment und Änderungen an einem Ort (E-154, Vorbild Liftosaur): Jeder Ort hat sein eigenes Equipment mit
 // allen Einstellungen; das Standard-Equipment ist nur die Vorlage, aus der man auswählt.
-import { EQUIPMENT, type Equipment, type Exercise, isOwnKind, type Kind, type OwnKind, ownKind, sameKind } from '../library/exercise';
+import {
+  EQUIPMENT,
+  type Equipment,
+  type Exercise,
+  isOwnKind,
+  type Kind,
+  kindKey,
+  type OwnKind,
+  ownKind,
+  sameKind,
+} from '../library/exercise';
 import { EXTRA_TYPES, type ExtraType } from '../timer/model';
 import {
   type Builtin,
@@ -162,7 +172,7 @@ export function ownKindsIn(locs: readonly Location[]): OwnKind[] {
 /** Symbol eines Geräts: eigenes Equipment zeigt das am Ort gewählte (E-173). */
 export function iconOf(locs: readonly Location[], k: Kind): Icon {
   const own = isOwnKind(k) && locs.flatMap((l) => l.gear).find((g) => !g.builtin && !!g.name && sameKind(ownKind(g.name), k));
-  return own ? own.icon : kindIcon(k);
+  return own ? own.icon : kindIcon(kindKey(k));
 }
 
 /** Equipment, das dieses Gerät ist oder ersetzt, hat irgendwo Gewichte: Die Übung verhält sich wie mit Gewicht-Gerät (E-165, B-073). */
