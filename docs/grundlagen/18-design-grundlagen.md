@@ -219,6 +219,19 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 
 Test: `tests/app/icons.test.ts`.
 
+## Logo [E-196]
+
+Kettlebell mit Gesicht (wie das Symbol Profil, aber **gefüllt**) in einem Timer-Ring, weiß auf `--acc`. Der Griff sitzt in der Lücke des Rings wie der Knopf einer Stoppuhr.
+
+| Regel | Warum |
+|---|---|
+| Unter 32 px ohne Ring (`favicon.svg`) | das Gesicht verschwimmt sonst |
+| Immer in der blauen Kachel, hell wie dunkel | gleicher Wiedererkennungswert, kein zweiter Farbsatz |
+| Für Android steht das Logo etwas kleiner (`maskable-512.png`) | das Handy schneidet das Symbol rund zu, der Ring bleibt ganz |
+| Nicht als Symbol **in** der App | dort gelten die Linien-Symbole oben |
+
+Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Einen Schriftzug gibt es erst, wenn der Name der App feststeht.
+
 ## Offen im Design
 
 | Punkt | Stand |

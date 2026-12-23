@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>Kettlebell mit Gesicht</title>
+<rect width="24" height="24" rx="5.4" fill="#3D3FF5"/>
+<g transform="translate(12 12) scale(1) translate(-12 -12)"><path stroke="#fff" stroke-width="2" opacity=".4" d="M5.106 17.785A9 9 0 0 1 5.418 5.862"/><path stroke="#fff" stroke-width="2" d="M18.582 5.862A9 9 0 1 1 5.106 17.785"/><g transform="translate(12 10.7) scale(0.72) translate(-12 -11.6)"><path fill="#fff" d="M8.4 21.4A7.8 7.8 0 1 1 15.6 21.4Q14.9 21.8 14 21.8H10Q9.1 21.8 8.4 21.4z"/>
+<path stroke="#fff" stroke-width="2.5" d="M8 9.3 7.2 5.1A2.15 2.15 0 0 1 9.3 2.5h5.4a2.15 2.15 0 0 1 2.1 2.6L16 9.3"/>
+<path stroke="#3D3FF5" stroke-width="1.75" d="M9.35 12.9v.9M14.65 12.9v.9M9.1 16.6a3.75 3.75 0 0 0 5.8 0"/></g></g>
+</svg>
