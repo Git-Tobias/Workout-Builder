@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { daysBetween } from '../../src/core/calendar/dates';
+import { blankExercise } from '../../src/core/library/edit';
+import type { BodyFocus, Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { TimerView } from '../../src/core/timer/engine';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+import { newModule, newWorkout } from '../../src/core/workout/edit';
 import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER, workoutsWith } from '../../src/core/workout/find';
 import { parseHistoryEntry, recordOf, usageByWorkout } from '../../src/core/workout/history';
 import { parseWorkout } from '../../src/core/workout/schema';
@@ -44,18 +47,6 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     expect(upperBodyweight).toContain('Cindy');
     expect(upperBodyweight).not.toContain('DT');
   });
-  it('Body Focus zählt nur mit dem Hauptfokus: „Core“ findet Annie (Sit-ups), nicht Helen (KB Swings, E-193)', () => {
-    const core = names({ focus: ['core'] });
-    expect(core).toContain('Annie');
-    expect(core).not.toContain('Helen');
-  });
-  it('Upper + Lower findet auch Full: Karen besteht nur aus Wall Balls (E-195)', () => {
-    expect(names({ focus: ['upper', 'lower'] })).toContain('Karen');
-    expect(names({ focus: ['upper', 'lower', 'core'] })).toContain('Karen');
-    expect(names({ focus: ['upper'] })).not.toContain('Karen');
-    expect(names({ focus: ['upper', 'core'] })).not.toContain('Karen');
-    expect(names({ focus: ['upper', 'lower'] })).not.toContain('Annie');
-  });
   it('Muster auch aus Zeit- und Strecken-Übungen (B-025): Murph hat Gait, Planks sind Core', () => {
     expect(all.find((w) => w.workout.name === 'Murph')?.families).toContain('gait');
     expect(all.find((w) => w.workout.name === 'E2MOM Core auf Zeit')?.families).toEqual(['core']);
@@ -65,6 +56,60 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     const cindy = all.find((w) => w.workout.name === 'Cindy');
     expect(Math.round((cindy?.sec ?? 0) / 60)).toBe(20);
     expect(cindy?.families).toEqual(expect.arrayContaining(['pull', 'push', 'squat']));
+  });
+});
+
+describe('Body Focus bei Workouts: nur der Hauptfokus zählt (E-193, E-195)', () => {
+  // Feste Testdaten statt Startbestand (P-09): je Übung ein Workout, dazu eines aus zwei Übungen.
+  const exercise = (id: string, focus: Exercise['focus']) => ({ ...blankExercise(id), name: id, ...(focus ? { focus } : {}) });
+  const lib = [
+    exercise('press', ['upper']),
+    exercise('swing', ['lower', 'core']),
+    exercise('thruster', ['full']),
+    exercise('situp', ['core']),
+  ];
+  const workout = (name: string, ...ids: string[]) => ({
+    source: 'own' as const,
+    workout: {
+      ...newWorkout(name, 'm', 0),
+      name,
+      modules: [
+        {
+          ...newModule('m'),
+          entries: ids.map((id) => ({
+            id,
+            name: id,
+            exerciseId: id,
+            measure: 'reps' as const,
+            dose: { mode: 'fixed' as const, value: 5 },
+          })),
+        },
+      ],
+    },
+  });
+  const list = describeWorkouts(
+    [
+      workout('nur Press', 'press'),
+      workout('nur Swing', 'swing'),
+      workout('nur Thruster', 'thruster'),
+      workout('Press und Swing', 'press', 'swing'),
+      workout('Thruster und Sit-up', 'thruster', 'situp'),
+    ],
+    lib,
+  );
+  const found = (...focus: BodyFocus[]) => filterWorkouts(list, { ...NO_WORKOUT_FILTER, focus }).map((w) => w.workout.name);
+
+  it('ein weiterer Body Focus zählt nicht: „Core“ findet Swings nicht', () => {
+    expect(found('core')).toEqual(['Thruster und Sit-up']);
+    expect(found('lower')).toEqual(['nur Swing', 'Press und Swing']);
+  });
+  it('Upper + Lower findet auch Full, mit Core dazu ebenso', () => {
+    expect(found('upper', 'lower')).toEqual(['nur Thruster', 'Press und Swing', 'Thruster und Sit-up']);
+    expect(found('upper', 'lower', 'core')).toEqual(['nur Thruster', 'Thruster und Sit-up']);
+  });
+  it('einzeln oder mit Core allein findet Upper kein Full', () => {
+    expect(found('upper')).toEqual(['nur Press', 'Press und Swing']);
+    expect(found('upper', 'core')).toEqual([]);
   });
 });
 
