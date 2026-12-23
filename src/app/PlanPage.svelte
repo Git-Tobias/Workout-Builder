@@ -68,8 +68,7 @@ async function move(p: PlannedWorkout, day: string) {
 const week: Route = $derived({ tab: 'kalender', view: 'woche', date });
 const back = () => router.back(week);
 /** Als Startansicht des Kalenders gibt es davor keine Woche: Fertig führt dorthin (E-199). */
-const fromTab = router.hint === 'tab';
-const finish = () => (fromTab ? router.replace(week) : back());
+const finish = () => (router.fromTab ? router.replace(week) : back());
 
 async function pick(w: Workout) {
   const day = picking?.day;

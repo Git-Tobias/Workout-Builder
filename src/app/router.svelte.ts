@@ -106,6 +106,8 @@ export const shows =
 interface Step {
   readonly pages: readonly string[];
   readonly layers: number;
+  /** Über die Leiste geöffnet; steht hier und nicht in `hint`, damit es Neuladen übersteht (B-129). */
+  readonly fromTab?: boolean;
 }
 
 function here(): Step {
@@ -145,8 +147,8 @@ const onlyDateChanges = (a: Route, b: Route): boolean => a.tab === 'kalender' &&
  */
 class Router {
   route = $state<Route>(parseRoute(location.hash));
-  /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); frische Kopie eines Beispiels; oder über die Leiste (E-199). */
-  hint: 'rejected' | 'copy' | 'tab' | undefined;
+  /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); oder frische Kopie eines Beispiels. */
+  hint: 'rejected' | 'copy' | undefined;
   #layers: Layer[] = [];
   /** Stand vor dem nächsten `popstate`: So weiß die App, wie viele Blätter die Zurück-Taste schließt. */
   #last = { hash: location.hash, layers: here().layers };
@@ -184,17 +186,23 @@ class Router {
     return this.#layers.at(-1) === layer;
   }
 
+  /** Wurde die Seite über die Leiste geöffnet (E-199)? Nur bei geschlossenen Blättern fragen. */
+  get fromTab(): boolean {
+    const s: Partial<Step> | null = history.state;
+    return s?.fromTab === true;
+  }
+
   /** Öffnet eine Seite. Aus einem Blatt heraus nimmt sie dessen Platz ein: Zurück führt auf die Seite darunter. */
-  go(r: Route, hint?: Router['hint']): void {
+  go(r: Route, hint?: Router['hint'] | 'tab'): void {
     const hash = routeHash(r);
     this.#idle(() => {
       if (location.hash === hash) return;
       this.#travel(Math.max(0, here().layers - 1), () => {
         const { pages, layers } = here();
-        const step: Step = { pages: [...pages, location.hash], layers: 0 };
+        const step: Step = { pages: [...pages, location.hash], layers: 0, fromTab: hint === 'tab' };
         if (layers) history.replaceState(step, '', hash);
         else history.pushState(step, '', hash);
-        this.#show(r, hint);
+        this.#show(r, hint === 'tab' ? undefined : hint);
         toTop();
       });
     });

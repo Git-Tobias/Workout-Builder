@@ -80,7 +80,8 @@ test('Kalender öffnet mit Monat oder Planen (E-095, E-199)', async ({ page }) =
   await choose(page, 'Kalender öffnet mit', 'Planen');
   await tab.click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-17\/planen$/);
-  // Fertig führt in die Woche, Zurück von dort dahin, wo man vorher war (P-13, P-30).
+  // Fertig führt in die Woche, auch nach dem Neuladen (B-129); Zurück von dort dahin, wo man vorher war (P-13, P-30).
+  await page.reload();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-17$/);
   await page.goBack();
