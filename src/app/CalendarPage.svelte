@@ -62,7 +62,7 @@ function open(it: DayItem) {
           {CAL.range(days[0] ?? day, days[6] ?? day)}
           {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
         </span>
-        {#if goal?.atp || goal?.units}<span class="atp">{[goal.atp ?? '', CAL.mc(weekDone, goal.units)].filter(Boolean).join(' · ')}</span>{/if}
+        {#if goal?.atp || goal?.units}<span class="atp">{[goal.atp ?? '', CAL.unitsOf(weekDone, goal.units)].filter(Boolean).join(' · ')}</span>{/if}
       </p>
       <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
     </div>

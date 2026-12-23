@@ -1,4 +1,4 @@
-// Wochenziele von Hand (E-083, E-088, E-119, E-144): je Woche der ATP-Name, MC-Einheiten und -Minuten und je
+// Wochenziele von Hand (E-083, E-088, E-119, E-144): je Woche der ATP-Name, Einheiten und Minuten und je
 // Muster Einheiten, optional mit Wdh-Ziel. Sie sind das Soll für Kalender, Planen und Editor-Bilanz.
 import * as z from 'zod/mini';
 import { PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';

@@ -304,8 +304,21 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     await old.table('exercises').put(before);
     old.close();
     const [e] = await loadExercises(new WorkoutDb(name));
-    expect(e?.focus).toBe('full');
+    expect(e?.focus).toEqual(['full']);
     expect(e && isChanged(e, clean)).toBe(false);
+  });
+
+  it('Update auf v22 (E-193): Body Focus wird eine Liste, unveränderte Startübungen bekommen ihre weiteren', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(21).stores({ ...V6, gear: 'id' });
+    const stored = (id: string, focus: string) => ({ ...START_EXERCISES.find((x) => x.id === id), focus });
+    await old.table('exercises').bulkPut([stored('push-press', 'upper'), stored('power-clean', 'lower'), stored('kb-swing', 'full')]);
+    old.close();
+    const all = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
+    expect(all.get('push-press')?.focus).toEqual(['upper', 'lower']);
+    expect(all.get('power-clean')?.focus).toEqual(['lower']);
+    expect(all.get('kb-swing')?.focus).toEqual(['full']);
   });
 
   it('Update auf v17 (E-171): „Meine Übungen“ fällt weg', async () => {

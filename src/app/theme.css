@@ -187,6 +187,12 @@ button:focus-visible {
   font-stretch: 125%;
   letter-spacing: -0.3px;
 }
+/* Seitentitel mit Taste „+“ daneben. */
+.title-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
 /* Hinweis (Bronze) und Fehler (Rot): gleiche Form, eigenes Symbol, damit es nicht nur an der Farbe hängt (E-179). */
 .callout,
 .error {

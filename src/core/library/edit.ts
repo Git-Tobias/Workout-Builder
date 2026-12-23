@@ -1,6 +1,15 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import type { TempoKind } from '../timer/model';
-import { type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, type Pattern, parseExercise } from './exercise';
+import {
+  BODY_FOCUS,
+  type BodyFocus,
+  type Exercise,
+  isCountable,
+  isUnilateral,
+  measureOfKind,
+  type Pattern,
+  parseExercise,
+} from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
@@ -45,10 +54,16 @@ export function toggleTempo(tempi: readonly TempoKind[], k: TempoKind): TempoKin
   return same < 0 ? [...tempi, k] : tempi.map((x, i) => (i === same ? k : x));
 }
 
-/** Body Focus wählen; gemerkt wird nur, was vom Vorschlag aus den Mustern abweicht (E-169). */
-export function withFocus(e: Exercise, f: BodyFocus): Exercise {
+/**
+ * Body Focus wählen, Hauptfokus zuerst (E-193); gemerkt wird nur, was vom Vorschlag aus den Mustern abweicht (E-169).
+ * Die weiteren stehen in fester Reihenfolge, damit dieselbe Wahl immer gleich gespeichert ist. Leer = Vorschlag.
+ */
+export function withFocus(e: Exercise, list: readonly BodyFocus[]): Exercise {
   const { focus: _, ...rest } = e;
-  return f === suggestedFocus(rest) ? rest : { ...rest, focus: f };
+  const [main] = list;
+  if (!main) return rest;
+  const focus = [main, ...BODY_FOCUS.filter((f) => f !== main && list.includes(f))];
+  return focus.join() === suggestedFocus(rest).join() ? rest : { ...rest, focus };
 }
 
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig (E-173), Anzahl nur mit Gewichten (E-174), leere Felder weg. */

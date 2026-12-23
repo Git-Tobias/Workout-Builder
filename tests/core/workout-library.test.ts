@@ -44,6 +44,11 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     expect(upperBodyweight).toContain('Cindy');
     expect(upperBodyweight).not.toContain('DT');
   });
+  it('Body Focus zählt nur mit dem Hauptfokus: „Core“ findet Annie (Sit-ups), nicht Helen (KB Swings, E-193)', () => {
+    const core = names({ focus: ['core'] });
+    expect(core).toContain('Annie');
+    expect(core).not.toContain('Helen');
+  });
   it('Muster auch aus Zeit- und Strecken-Übungen (B-025): Murph hat Gait, Planks sind Core', () => {
     expect(all.find((w) => w.workout.name === 'Murph')?.families).toContain('gait');
     expect(all.find((w) => w.workout.name === 'E2MOM Core auf Zeit')?.families).toEqual(['core']);

@@ -2,7 +2,7 @@
 import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES, patternsOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
-import { EQUIP_TAGS, hasTags, toggled } from '../core/library/tags';
+import { EQUIP_TAGS, hasTags, toggled, toggleFocus } from '../core/library/tags';
 import { ED, EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
@@ -60,8 +60,8 @@ function families(e: Exercise): string {
 
 <div class="chips" role="group" aria-label={LIB.filters}>
   <PlaceChip />
-  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} onchange={(focus) => (filter = { ...filter, focus })} />
-  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} onchange={(equip) => (filter = { ...filter, equip })} />
+  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} toggle={toggleFocus} onchange={(focus) => (filter = { ...filter, focus })} />
+  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} any onchange={(equip) => (filter = { ...filter, equip })} />
 </div>
 <div class="chips" role="group" aria-label={LIB.patterns}>
   {#each PATTERN_FAMILIES as f (f)}

@@ -180,6 +180,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
 | Symbol | jedes Zeichen der Oberfläche: Bedienung, Equipment, Muster [E-191] | `ui/Icon`, `ui/icons.ts` |
+| Runde Taste „+“ | neben dem Seitentitel, legt etwas Neues an: Bibliothek, Start [E-193] | `ui/PlusButton` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
@@ -210,7 +211,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 
 **Muster** haben ein Symbol: eine Figur in der Haltung, die das Muster ausmacht. Push H und Push V, Pull H und Pull V sind verschieden; ohne Richtung steht Push für den Push-up und Pull für den Pull-up.
 
-- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Muster“, Tags im Steckbrief, Wochenziele, Monat, Bilanz.
+- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Bewegungsmuster“, Tags im Steckbrief, Wochenziele, Monat, Bilanz.
 - **Ohne Symbol** in Fließzeilen („Hinge · Push · Squat“) und im Wochenraster: Dort sind es zu viele auf engem Raum, das Wort ist schneller.
 - Das Symbol steht nie allein, das Wort bleibt immer dabei.
 

@@ -13,6 +13,7 @@ import {
 } from '../core/library/edit';
 import {
   BODY_FOCUS,
+  type BodyFocus,
   type Exercise,
   isCountable,
   isEndurance,
@@ -22,7 +23,7 @@ import {
   TEMPO_MEASURES,
 } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import { focusOf } from '../core/library/tags';
+import { focusOf, toggleFocus } from '../core/library/tags';
 import type { TempoKind } from '../core/timer/model';
 import { EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
@@ -59,6 +60,7 @@ let tried = $state(false);
 let confirm = $state<'reset' | 'delete' | undefined>();
 let error = $state('');
 const problems = $derived(draft ? editProblems(draft, library.exercises) : []);
+const focus = $derived(draft ? focusOf(draft) : []);
 const aliasText = $derived(draft?.aliases?.join(', ') ?? '');
 
 function update(patch: Partial<Exercise>) {
@@ -67,6 +69,10 @@ function update(patch: Partial<Exercise>) {
 
 function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
+}
+
+function setFocus(list: readonly BodyFocus[]) {
+  if (draft) draft = withFocus(draft, list);
 }
 
 /** Offenes Blatt „Equipment“ bzw. „Weiteres Equipment“ (E-173). */
@@ -165,9 +171,18 @@ function cancel() {
       <h2>{LIB.focus}</h2>
       <div class="chips" role="group" aria-label={LIB.focus}>
         {#each BODY_FOCUS as f (f)}
-          <button class="chip" aria-pressed={focusOf(draft) === f} onclick={() => draft && (draft = withFocus(draft, f))}>{FOCUS_LABEL[f]}</button>
+          <button class="chip" aria-pressed={focus.includes(f)} onclick={() => setFocus(toggleFocus(focus, f))}>{FOCUS_LABEL[f]}</button>
         {/each}
       </div>
+      {#if focus.length > 1}
+        <span class="sub main">{EX.mainFocus}<small>{EX.mainFocusHint}</small></span>
+        <RadioList
+          label={EX.mainFocus}
+          choices={BODY_FOCUS.filter((f) => focus.includes(f)).map((f) => ({ id: f, name: FOCUS_LABEL[f] }))}
+          value={focus[0] ?? ''}
+          onchoose={(f) => setFocus([f as BodyFocus, ...focus.filter((x) => x !== f)])}
+        />
+      {/if}
     </section>
 
     <section class="card">
@@ -298,6 +313,11 @@ function cancel() {
     margin: 0;
     font-size: 13px;
     color: var(--ink2);
+  }
+  .main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
   }
   input,
   textarea {
