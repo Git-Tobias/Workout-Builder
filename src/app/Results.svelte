@@ -23,7 +23,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, EX, kg, kgLabel, RANGE_LABEL, T } from '../i18n/de';
+import { BWT, CAL, DA, kg, kgLabel, RANGE_LABEL, T, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -37,12 +37,14 @@ import RpeCells from './ui/RpeCells.svelte';
 interface Props {
   workout: Workout;
   view: TimerView;
-  onsave: (finished: Finished) => void;
+  onsave: (finished: Finished) => Promise<void>;
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
+  /** Es wird gerade gespeichert: Bis das Ergebnis feststeht, führt kein anderer Weg hinaus (B-142). */
+  saving: boolean;
 }
-let { workout, view, onsave, ondiscard, onundo }: Props = $props();
+let { workout, view, onsave, ondiscard, onundo, saving = $bindable() }: Props = $props();
 
 // Die Anzeige steht hier still; der Link verschwindet, wenn das Zeitfenster abgelaufen ist.
 let undoOpen = $state(false);
@@ -96,9 +98,8 @@ const hints = $derived(
   ),
 );
 
-// Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
-// mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
-let saving = $state(false);
+// Bestätigte Gewichte, 1RM und der Eintrag im Verlauf werden zusammen gespeichert; scheitert etwas, ist nichts gespeichert
+// und die Seite bleibt mit Meldung offen (B-030, B-142). Während des Speicherns ist alles gesperrt, was hinausführt.
 let error = $state('');
 
 async function save() {
@@ -109,7 +110,7 @@ async function save() {
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
   const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
   const date = todayIso(new Date(now()));
-  const updates = [...ids].flatMap((id) => {
+  const exercises = [...ids].flatMap((id) => {
     const ex = lib.get(id);
     return ex
       ? [
@@ -124,15 +125,14 @@ async function save() {
       : [];
   });
   saving = true;
+  error = '';
   try {
-    await Promise.all(updates.map((ex) => library.save(ex)));
+    await onsave({ results: view.results, review, exercises });
   } catch (e) {
-    console.error('Übung ließ sich nicht speichern:', e);
-    error = `${EX.saveError} ${String(e)}`;
+    console.error('Durchführung ließ sich nicht speichern:', e);
+    error = `${WL.saveError} ${String(e)}`;
     saving = false;
-    return;
   }
-  onsave({ results: view.results, review });
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
@@ -222,12 +222,13 @@ function noOffer(it: RateItem, up: boolean): string {
   </ReviewForm>
 
   {#if onundo && undoOpen}
-    <button class="undo" onclick={onundo}>{T.undoLast}</button>
+    <button class="undo" disabled={saving} onclick={onundo}>{T.undoLast}</button>
   {/if}
   {#if draft.stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  <!-- „Speichern“ steht immer unten im Bild, die Meldung am Ende der Seite: also hinscrollen. -->
+  {#if error}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{error}</p>{/if}
   <footer class="actionbar">
-    <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
+    <button class="pill outline danger" disabled={saving} onclick={ondiscard}>{T.discard}</button>
     <button class="pill solid" disabled={draft.stars === undefined || saving} onclick={save}>{T.keep}</button>
   </footer>
 </main>

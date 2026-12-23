@@ -510,8 +510,12 @@ export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
   return validRows(await db.history.orderBy('endedAt').reverse().toArray(), parseHistoryEntry, 'Verlaufseintrag');
 }
 
-export async function saveHistoryEntry(db: WorkoutDb, r: HistoryEntry): Promise<void> {
-  await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
+/** Eine Durchführung und die dabei bestätigten Gewichte und 1RM: alles oder nichts, in einer Transaktion (B-142). */
+export async function saveFinished(db: WorkoutDb, r: HistoryEntry, exercises: readonly Exercise[]): Promise<void> {
+  await db.transaction('rw', db.exercises, db.history, async () => {
+    await db.exercises.bulkPut(exercises.map((e) => checked(e, parseExercise, 'Übung')));
+    await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
+  });
 }
 
 /** Ändert einen Eintrag auf dem gespeicherten Stand (E-180). */

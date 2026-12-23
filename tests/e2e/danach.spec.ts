@@ -1,4 +1,39 @@
-import { expect, test } from './test';
+import { expect, type Page, test } from './test';
+
+/** Hält das nächste Speichern im Verlauf offen, bis die Rückgabe es scheitern lässt. */
+const holdHistory = async (page: Page) => {
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (this.name !== 'history') return put.apply(this, args);
+      IDBObjectStore.prototype.put = put;
+      const { transaction } = this;
+      let open = true;
+      window.addEventListener('fail-history', () => {
+        open = false;
+        transaction.abort();
+      });
+      // Eine Transaktion bleibt offen, solange sie Anfragen hat.
+      const wait = () => {
+        if (open) this.count().onsuccess = wait;
+      };
+      wait();
+      return put.apply(this, args);
+    };
+  });
+  return () => page.evaluate(() => window.dispatchEvent(new Event('fail-history')));
+};
+
+/** Wie ein voller Speicher: Der Verlauf nimmt den nächsten Eintrag nicht an (B-142). */
+const failHistoryOnce = (page: Page) =>
+  page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (this.name !== 'history') return put.apply(this, args);
+      IDBObjectStore.prototype.put = put;
+      throw new DOMException('voll', 'QuotaExceededError');
+    };
+  });
 
 // Danach (E-145, E-146): bewerten, Steigern annehmen, 1RM annehmen; übernommen wird erst beim Speichern.
 // Testwerte allgemein (E-007). Daten werden direkt in die Datenbank gelegt und dann neu geladen.
@@ -69,7 +104,27 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
   await expect(page.getByText('72,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
+  // Scheitert der Verlauf, ist auch in der Bibliothek nichts geändert, und das Urteil bleibt (B-142).
+  await failHistoryOnce(page);
   await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  const oneRm = () =>
+    page.evaluate(
+      () =>
+        new Promise((res, rej) => {
+          const r = indexedDB.open('workout-builder');
+          r.onerror = () => rej(r.error);
+          r.onsuccess = () => {
+            const g = r.result.transaction('exercises').objectStore('exercises').get('front-squat');
+            g.onsuccess = () => res(g.result.oneRm.kg);
+          };
+        }),
+    );
+  expect(await oneRm()).toBe(70);
+  await expect(page.getByText('zu leicht')).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  expect(await oneRm()).toBe(72.5);
 
   await page.goto('./#/bibliothek/uebung/front-squat');
   await expect(page.getByText('62,5 kg').first()).toBeVisible();
@@ -237,4 +292,123 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByRole('group', { name: 'Runden' }).getByRole('textbox')).toHaveValue('1');
   await expect(done).toContainText('18 Ring Row statt 20');
+});
+
+test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen; der zweite Versuch speichert einmal (B-142)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          tx.objectStore('workouts').put({
+            id: 'e2e-fehler',
+            name: 'Fehler Test',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: '',
+                format: { kind: 'amrap', durationSec: 60 },
+                entries: [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/start/e2e-fehler');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Runden mehr' }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+
+  await failHistoryOnce(page);
+  const save = page.getByRole('button', { name: 'Speichern' });
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('Das Workout ließ sich nicht im Verlauf speichern');
+  await expect(page.getByRole('alert')).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Anpassen$/ })).toContainText('60 Air Squat');
+
+  await save.click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  await page.goto('./#/kalender/2026-12-23/verlauf');
+  await expect(page.getByText('1 Workout gemacht')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Fehler Test.*3 Runden/ })).toBeVisible();
+});
+
+test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt, nach einem Fehler wieder frei (B-142)', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          tx.objectStore('workouts').put({
+            id: 'e2e-sperre',
+            name: 'Sperre Test',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: '',
+                format: { kind: 'forTime', rounds: 1 },
+                entries: [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/start/e2e-sperre');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(15_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  const save = page.getByRole('button', { name: 'Speichern' });
+  const discard = page.getByRole('button', { name: 'Verwerfen' });
+  const undo = page.getByRole('button', { name: 'Letzte Runde zurücknehmen' });
+  await expect(undo).toBeEnabled();
+
+  const fail = await holdHistory(page);
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(discard).toBeDisabled();
+  await expect(undo).toBeDisabled();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await fail();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(discard).toBeEnabled();
+  await expect(undo).toBeEnabled();
+  await page.goBack();
+  await expect(page.getByRole('dialog', { name: 'Ergebnis verwerfen?' })).toBeVisible();
 });

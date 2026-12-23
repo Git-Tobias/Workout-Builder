@@ -30,16 +30,20 @@ import Sheet from './ui/Sheet.svelte';
 
 interface Props {
   ctl: TimerController;
-  /** keep: Ergebnis in den Verlauf (E-141); false bei „Verwerfen“ oder ohne Ergebnis. Mit Bewertung aus „Danach“ (E-145). */
-  onexit: (keep: boolean, finished?: Finished) => void;
+  /** Ergebnis und Bewertung aus „Danach“ in den Verlauf (E-141, E-145), dann schließen; wirft, wenn es nicht klappt. */
+  onsave: (finished: Finished) => Promise<void>;
+  /** Schließen ohne Eintrag: „Verwerfen“ oder kein Ergebnis. */
+  onexit: () => void;
 }
-let { ctl, onexit }: Props = $props();
+let { ctl, onsave, onexit }: Props = $props();
 
 let menuOpen = $state(false);
 let discarding = $state(false);
+let saving = $state(false);
 
 // Zurück beendet nie ein Workout (P-11): Im Timer öffnet es das Menü, in Danach fragt es nach (E-190).
 const back = () => {
+  if (saving) return;
   if (ctl.view.status === 'done') discarding = true;
   else menuOpen = true;
 };
@@ -47,7 +51,7 @@ onDestroy(router.open({ close: back, stays: true }));
 
 // Im Vorlauf abgebrochen, bevor ein Modul lief: nichts zu zeigen, direkt verwerfen (E-124).
 $effect(() => {
-  if (ctl.view.status === 'done' && ctl.view.results.length === 0) onexit(false);
+  if (ctl.view.status === 'done' && ctl.view.results.length === 0) onexit();
 });
 
 const v = $derived(ctl.view);
@@ -250,9 +254,9 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} onsave={(f) => onexit(true, f)} ondiscard={() => onexit(false)} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} bind:saving {onsave} ondiscard={onexit} onundo={() => ctl.undoRound()} />
   {#if discarding}
-    <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={() => onexit(false)} onclose={() => (discarding = false)} />
+    <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
 {:else}
   <main class="timer" class:paused class:rest={phase === 'rest'}>
