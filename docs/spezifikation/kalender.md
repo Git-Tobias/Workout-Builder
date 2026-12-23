@@ -15,7 +15,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
-5. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
+5. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
 
 | Element | Wirkung |
 |---|---|
@@ -46,7 +46,7 @@ Die eine Stelle für alles Genaue zu den Bewegungsmustern: wie viel, in welcher 
    - **„Wdh je Woche“:** ein Balken je Woche mit Wert und Wochennummer, bei 1 und 4 Wochen die letzten acht Wochen (die des Zeitraums kräftig), sonst zwölf. Ohne Wdh stattdessen „Meter“, „Kilometer“ (ab 1000 m in einer Woche) oder „Minuten je Woche“. Werden die Zahlen für die Spalten zu breit, steht nur die an der höchsten Woche.
    - **Push und Pull** sind nach Richtung geteilt (H unten kräftig, V darüber hell), darunter je Richtung Einheiten (+geplant) und Menge.
    - **„Workouts“** des Zeitraums mit diesem Muster, neueste zuerst: Name, Tag, Menge bzw. „geplant“. Zuerst drei, dann „Alle 6 zeigen“. Ohne Workout im Zeitraum fehlt der Abschnitt; gibt es auch keine Balken, steht „In diesen 8 Wochen nichts gemacht.“
-5. Zeitraum und aufgeklapptes Muster bleiben, bis man die App schließt; Zurück aus einem Workout führt also an dieselbe Stelle. Beides ist kein eigener Schritt für Zurück.
+5. Zeitraum, aufgeklapptes Muster und „Alle … zeigen“ bleiben, bis man die App schließt oder ein anderes Muster öffnet; Zurück aus einem Workout führt also an dieselbe Stelle (B-135). Beides ist kein eigener Schritt für Zurück.
 
 | Element | Wirkung |
 |---|---|

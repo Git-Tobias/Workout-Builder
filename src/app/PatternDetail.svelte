@@ -3,7 +3,7 @@ import { isoWeek } from '../core/calendar/dates';
 import { chartUnit, inUnit, type PatternProgress } from '../core/calendar/progress';
 import { type DayItem, dateOf } from '../core/calendar/week';
 import { amountLabel, CAL, ED, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
-import { weeksOf } from './progress.svelte';
+import { progressView, weeksOf } from './progress.svelte';
 import { router } from './router.svelte';
 
 // Aufgeklapptes Muster im Fortschritt (E-203): Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
@@ -17,7 +17,6 @@ let { row, date, span }: Props = $props();
 const FIRST = 3;
 const MIN_WEEKS = 8;
 const HEIGHT = 84;
-let all = $state(false);
 
 const n = $derived(Math.max(MIN_WEEKS, span));
 const weeks = $derived(weeksOf(row.family, date, n));
@@ -34,7 +33,7 @@ const max = $derived(Math.max(0, ...bars.map((b) => b.sum)));
 /** Passen nicht alle Zahlen über ihre Spalten, bleibt die der höchsten Woche. */
 const crowded = $derived(bars.some((b) => b.label.length > (n > MIN_WEEKS ? 3 : 5)));
 const top = $derived(bars.findLastIndex((b) => b.sum === max));
-const shown = $derived(all ? row.items : row.items.slice(0, FIRST));
+const shown = $derived(progressView.allWorkouts ? row.items : row.items.slice(0, FIRST));
 
 const id = (it: DayItem) => (it.kind === 'done' ? it.entry.id : it.plan.id);
 function open(it: DayItem) {
@@ -86,7 +85,7 @@ function open(it: DayItem) {
         </button>
       {/each}
     </div>
-    {#if shown.length < row.items.length}<button class="all" onclick={() => (all = true)}>{HL.showAll(row.items.length)}</button>{/if}
+    {#if shown.length < row.items.length}<button class="all" onclick={() => (progressView.allWorkouts = true)}>{HL.showAll(row.items.length)}</button>{/if}
   {/if}
 </div>
 

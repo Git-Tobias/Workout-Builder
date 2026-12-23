@@ -32,7 +32,7 @@ let choosing = $state(false);
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
 
 function toggle(f: PatternFamily) {
-  progressView.open = progressView.open === f ? undefined : f;
+  progressView.show(progressView.open === f ? undefined : f);
 }
 
 function choose(id: string) {

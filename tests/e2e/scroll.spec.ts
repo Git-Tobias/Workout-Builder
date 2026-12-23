@@ -58,7 +58,7 @@ test('Danach und die Seite nach dem Speichern beginnen oben, auch auf kleinem Bi
 });
 
 test('Kalender: ein anderer Tag derselben Woche lässt die Seite stehen (E-187)', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 500 });
+  await page.setViewportSize({ width: 390, height: 400 });
   await page.goto('./#/kalender/2026-12-16');
   const thursday = page.getByRole('group', { name: 'Tage' }).getByRole('button').nth(3);
   await thursday.waitFor();

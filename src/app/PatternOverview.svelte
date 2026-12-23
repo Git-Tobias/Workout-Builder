@@ -52,10 +52,12 @@ function todo(r: PatternProgress): string {
     text-align: left;
     color: var(--ink);
   }
+  /* Passt ein langes Wdh-Ziel nicht neben den Namen, rutscht es darunter (B-134). */
   .top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 0 6px;
     margin-bottom: 6px;
     font-size: 14px;
     white-space: nowrap;

@@ -108,6 +108,11 @@ test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die S
   await page.goBack();
   await expect(page.getByText('Woche 41 bis 52')).toBeVisible();
   await expect(pull(page)).toHaveAttribute('aria-expanded', 'true');
+  // Auch die ganze Liste bleibt offen, sonst fehlte die Zeile, aus der man kommt (B-135).
+  await page.getByRole('button', { name: /^Rudern A/ }).click();
+  await expect(page).toHaveURL(/\/ergebnis\/h-2026-12-01$/);
+  await page.goBack();
+  await expect(rows).toHaveCount(5);
 
   // Immer nur eins offen; ein Lauf misst in Kilometern.
   await page.getByRole('button', { name: /^Gait/ }).click();
@@ -117,6 +122,42 @@ test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die S
   await expect(page.getByRole('heading', { name: 'Kilometer je Woche' })).toHaveCount(0);
   await page.getByRole('button', { name: /^Squat/ }).click();
   await expect(page.getByText('In diesen 12 Wochen nichts gemacht.')).toBeVisible();
+});
+
+test('Woche und Planen: ein offenes Wdh-Ziel passt bei 360 px in sein Feld (B-134)', async ({ page }) => {
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['goals', 'history'], 'readwrite');
+          tx.objectStore('goals').put({ week: '2026-12-21', patterns: { squat: { units: 1, reps: 5000 } }, v: 1 });
+          const log = tx.objectStore('history');
+          const done = log.get('h-2026-12-21');
+          done.onsuccess = () => {
+            const e = done.result;
+            Object.assign(e.workout.modules[0].entries[0], { exerciseId: 'air-squat', dose: { mode: 'fixed', value: 1235 } });
+            log.put(e);
+          };
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const view of ['', '/planen']) {
+    await page.goto(`./#/kalender/2026-12-23${view}`);
+    await page.reload();
+    const todo = page.getByText('1.235/5.000 Wdh');
+    await expect(todo).toBeVisible();
+    // Das Feld ist die kleinste Fläche um Symbol, Name, Zahl und Balken.
+    const over = await todo.evaluate((el) => {
+      const cell = el.closest('.cell')?.getBoundingClientRect();
+      return el.getBoundingClientRect().right - (cell?.right ?? 0);
+    });
+    expect(over).toBeLessThanOrEqual(0.5);
+  }
 });
 
 for (const width of [360, 390]) {

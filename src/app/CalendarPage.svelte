@@ -51,7 +51,7 @@ function meta(it: DayItem): string {
 }
 
 function openPattern(f: PatternFamily) {
-  progressView.open = f;
+  progressView.show(f);
   router.go({ tab: 'kalender', view: 'fortschritt', date: day });
 }
 

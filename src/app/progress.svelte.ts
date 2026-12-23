@@ -15,7 +15,14 @@ export type Span = (typeof SPANS)[number];
 /** Bleibt bis zum Schließen der App: Zurück aus einem Workout führt an dieselbe Stelle. */
 class ProgressView {
   span = $state<Span>(4);
+  /** Aufgeklapptes Muster und ob seine Workouts alle dastehen (B-135). */
   open = $state<PatternFamily | undefined>();
+  allWorkouts = $state(false);
+
+  show(f: PatternFamily | undefined): void {
+    this.open = f;
+    this.allWorkouts = false;
+  }
 }
 export const progressView = new ProgressView();
 
