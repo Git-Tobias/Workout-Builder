@@ -20,6 +20,7 @@ const ModuleResultSchema = z.object({
   splitsMs: z.array(ms).check(z.maxLength(1000)),
   roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(1000))),
   rounds: z.number().check(z.int(), z.gte(0)),
+  windowsDone: z.exactOptional(z.number().check(z.int(), z.gte(0))),
   capped: z.boolean(),
   skipped: z.boolean(),
 });
@@ -114,6 +115,8 @@ export function workedIn(e: HistoryEntry, index: number): Worked {
   if (roundsKind(m)) return { rounds: r.rounds, extraReps: e.review?.extraReps[index] ?? 0 };
   const all = roundCount(m) ?? 0;
   if (!r.capped && !r.skipped) return { rounds: all };
+  if (r.windowsDone !== undefined) return { rounds: r.windowsDone };
+  // Ältere Einträge kennen nur die Zeit.
   const f = m.format;
   const sec = (r.endMs - r.startMs) / 1000;
   if (f.kind === 'everyX') return { rounds: Math.min(all, Math.floor(sec / f.intervalSec)) };

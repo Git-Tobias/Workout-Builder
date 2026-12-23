@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { patternCounter } from '../../src/core/calendar/week';
 import { countedFamilies, type Exercise, type Pattern } from '../../src/core/library/exercise';
-import type { ModuleResult } from '../../src/core/timer/engine';
+import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
-import type { HistoryEntry } from '../../src/core/workout/history';
+import { type HistoryEntry, parseHistoryEntry, recordOf } from '../../src/core/workout/history';
 
 // Zählung je Muster (E-202, B-131, B-132): was gemacht wurde, nicht was geschätzt war, und nur Muster, die voll zählen.
 const exercise = (id: string, primary: Pattern, secondary: Exercise['secondary'] = []): Exercise =>
@@ -108,6 +108,47 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
       reps('press', 5),
     ]);
     expect(repsOf(done([tabata], [result({ endMs: 80_000, skipped: true })]))).toEqual({ hinge: 16, push: 5 });
+  });
+  it('EMOM und Intervalle: der Timer zählt die Runden, auch mit übersprungener Pause und „Runde fertig“ (B-133)', () => {
+    // Wie in der App: Timer laufen lassen, Ergebnis speichern und wieder lesen.
+    const run = (m: Module, events: TimerEvent[]) => {
+      const workout: Workout = { id: 'w', name: 'W', modules: [m] };
+      const all: TimerEvent[] = [{ type: 'start', at: 0 }, ...events];
+      const view = replay(workout, buildPlan(workout, 0), all, all.at(-1)?.at ?? 0);
+      const saved = parseHistoryEntry(recordOf(workout, view, 'h', 1, '2026-12-21'));
+      if (!saved.ok) throw new Error('Eintrag nicht lesbar');
+      return repsOf(saved.value);
+    };
+    const tabata = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }, [reps('swing', 8)]);
+    // Erste Pause bei 20 s übersprungen, Ende nach der zweiten Arbeit bzw. mitten in ihr.
+    expect(
+      run(tabata, [
+        { type: 'next', at: 20_000 },
+        { type: 'finish', at: 40_000 },
+      ]),
+    ).toEqual({ hinge: 16 });
+    expect(
+      run(tabata, [
+        { type: 'next', at: 20_000 },
+        { type: 'finish', at: 39_000 },
+      ]),
+    ).toEqual({ hinge: 8 });
+    expect(run(tabata, [{ type: 'finish', at: 10_000 }])).toEqual({});
+    const emom = mod({ kind: 'everyX', intervalSec: 60, rounds: 10 }, [reps('press', 5)]);
+    // Im dritten Fenster „Runde fertig“, dann beendet; zurückgenommen zählt es nicht.
+    expect(
+      run(emom, [
+        { type: 'round', at: 150_000 },
+        { type: 'finish', at: 160_000 },
+      ]),
+    ).toEqual({ push: 15 });
+    expect(
+      run(emom, [
+        { type: 'round', at: 150_000 },
+        { type: 'undo', at: 152_000, ref: 150_000 },
+        { type: 'finish', at: 160_000 },
+      ]),
+    ).toEqual({ push: 10 });
   });
   it('Module, die nicht mehr dran waren, zählen weder Wdh noch Einheit', () => {
     const first = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('press', 5)]);

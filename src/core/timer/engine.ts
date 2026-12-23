@@ -20,6 +20,9 @@ export const DOUBLE_TAP_MS = 1_000;
 
 const isCycling = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
+/** Runden mit fester Dauer, die von selbst enden. */
+const hasWindows = (m: Module) => m.format.kind === 'everyX' || m.format.kind === 'intervals';
+
 /** Zeitpunkte in ms der Wanduhr (Adapter `clock`). */
 export type TimerEvent =
   | { readonly type: 'start'; readonly at: number }
@@ -65,6 +68,8 @@ export interface ModuleResult {
   readonly roundStartsMs?: readonly number[];
   /** Getippte AMRAP-Runden. */
   readonly rounds: number;
+  /** Abgeschlossene Fenster (EMOM) oder Arbeitsabschnitte (Intervalle); fehlt sonst und bei älteren Einträgen (B-133). */
+  readonly windowsDone?: number;
   /** Durch Time Cap beendet. */
   readonly capped: boolean;
   /** Durch „Modul beenden“ oder „Finish“ vorzeitig beendet. */
@@ -303,6 +308,8 @@ interface Cursor {
   /** Beginn der Runden, nur bei Pausen dazwischen (`roundStartsMs`). */
   roundStarts: Map<number, number[]>;
   rounds: Map<number, number>;
+  /** Abgeschlossene Runden mit fester Dauer (`windowsDone`). */
+  windows: Map<number, Set<number>>;
   ended: Map<number, { end: number; capped: boolean; skipped: boolean }>;
   focus: number;
   /** Aktive Zeit, seit der die Übung im Fokus steht (Start der Haltezeit). */
@@ -334,6 +341,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     splits: new Map(),
     roundStarts: new Map(),
     rounds: new Map(),
+    windows: new Map(),
     ended: new Map(),
     focus: 0,
     focusAt: 0,
@@ -367,6 +375,10 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     times.set(moduleIndex, [...(times.get(moduleIndex) ?? []), at - (c.moduleStart.get(moduleIndex) ?? at)]);
   };
   const addSplit = (moduleIndex: number, at: number) => note(c.splits, moduleIndex, at);
+
+  const addWindow = (seg: Segment) => {
+    c.windows.set(seg.moduleIndex, (c.windows.get(seg.moduleIndex) ?? new Set<number>()).add(seg.round));
+  };
 
   const inModule = (s: Segment | undefined): s is Segment => s !== undefined && (s.kind === 'work' || s.kind === 'rest');
 
@@ -425,6 +437,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         break;
       case 'everyX':
         c.windowDone = true; // Der Rest des Fensters ist Pause (E-039).
+        addWindow(seg);
         break;
       default:
         break;
@@ -479,7 +492,9 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         endModule(seg.moduleIndex, e.at, true, false);
         enter(firstIndexAfterModule(seg.moduleIndex), e.at);
       } else {
-        if (seg?.kind === 'work' && workout.modules[seg.moduleIndex]?.format.kind === 'forTime') addSplit(seg.moduleIndex, e.at);
+        const m = seg?.kind === 'work' ? workout.modules[seg.moduleIndex] : undefined;
+        if (seg && m?.format.kind === 'forTime') addSplit(seg.moduleIndex, e.at);
+        if (seg && m && hasWindows(m)) addWindow(seg);
         enter(c.index + 1, e.at);
       }
       c.afterCountdown = counted;
@@ -654,6 +669,7 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
   const results: ModuleResult[] = [];
   for (const [moduleIndex, e] of [...c.ended.entries()].sort((x, y) => x[0] - y[0])) {
     const roundStartsMs = c.roundStarts.get(moduleIndex);
+    const m = workout.modules[moduleIndex];
     results.push({
       moduleIndex,
       startMs: c.moduleStart.get(moduleIndex) ?? e.end,
@@ -661,6 +677,7 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
       splitsMs: c.splits.get(moduleIndex) ?? [],
       ...(roundStartsMs ? { roundStartsMs } : {}),
       rounds: c.rounds.get(moduleIndex) ?? 0,
+      ...(m && hasWindows(m) ? { windowsDone: c.windows.get(moduleIndex)?.size ?? 0 } : {}),
       capped: e.capped,
       skipped: e.skipped,
     });
