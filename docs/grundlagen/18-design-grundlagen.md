@@ -207,6 +207,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Vorder- oder Seitenansicht. Räumlich nur, wo es sonst nicht erkennbar ist: Plyo Box, Dip Bar, Parallettes | ein Blickwinkel, ein Stil |
 | Das Merkmal zeigen, das es von Ähnlichem trennt: Kurzhantel mit Köpfen und kurzem Griff, Langhantel mit langer Stange; Airbike mit Windrad, BikeErg mit kleinem Rad | auch bei 20 px genau |
 | Navigation mit Bezug zum Training [E-194]: Heute = Whiteboard mit dem Workout des Tages, Profil = Kettlebell mit Gesicht | eigener Charakter; das Wort darunter sagt, was es ist |
+| Equipment zeigt nur das Gerät, keine Person [E-194]; Ausnahme: Körpergewicht | es geht um das Ding; Figuren stehen für Bewegungsmuster |
 | Farbe kommt aus der Schrift, nie aus dem Symbol | hell und dunkel ohne zweite Fassung |
 | Kein Schriftzeichen als Symbol (✓ × ↑ ▾ ★). Ausnahme: Pfeile in Werten wie „24 kg ↓25“ | Schriftzeichen sehen auf jedem Gerät anders aus |
 
