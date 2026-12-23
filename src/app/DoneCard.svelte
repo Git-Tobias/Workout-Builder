@@ -100,7 +100,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     <div class="lines">
       {#if all !== undefined && all > 1 && !early}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
-        <Stepper label={d.entry.name} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={99_999} onchange={(n) => setDone(d, n)} />
+        <Stepper label={d.entry.name} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
       {/each}
     </div>
     <button class="pill solid" onclick={() => (open = false)}>{LIB.done}</button>
@@ -110,7 +110,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 {#snippet roundLines(n: number)}
   {#if n > 1}<Stepper label={T.rounds} unit={DA.roundsOf(n)} value={worked.rounds} step={1} min={0} max={n} onchange={setRounds} />{/if}
   {#if worked.rounds < n && perRound > 0}
-    <Stepper label={DA.extraIn(worked.rounds + 1)} value={extra} step={1} min={0} max={perRound} onchange={setExtra} />
+    <Stepper label={DA.extraIn(worked.rounds + 1)} value={extra} step={1} min={0} max={Math.min(MAX, perRound)} onchange={setExtra} />
   {/if}
 {/snippet}
 

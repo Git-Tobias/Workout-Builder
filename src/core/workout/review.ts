@@ -48,9 +48,9 @@ export const ReviewSchema = z.object({
   /** Korrigierte Runden je Modul (E-205); fehlt = wie im Timer. */
   rounds: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999)))),
   /** Abweichung je Übung im Modul (E-205), Schlüssel `adjustKey`: −6 = sechs weniger als nach den Runden. */
-  adjust: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.int(), z.gte(-99_999), z.lte(99_999)))),
+  adjust: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.int()))),
   /** Max: geschätzte Menge je Satz von damals (B-136), Schlüssel `adjustKey`; das Tempo von heute ändert ein altes Ergebnis nicht. */
-  guesses: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.gte(0), z.lte(99_999)))),
+  guesses: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.gte(0)))),
   /** Ziel-RPE von damals je Übung (E-180); fehlt bei älteren Einträgen, dann zeigt der Verlauf kein Urteil. */
   targets: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(64)), rpe)),
 });

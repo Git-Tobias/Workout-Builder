@@ -4,7 +4,7 @@ import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
-import { doneEntries } from '../../src/core/workout/balance';
+import { doneEntries, roundReps } from '../../src/core/workout/balance';
 import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, shortIds, workedIn } from '../../src/core/workout/history';
 import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
 import { HL, mainScoreLabel } from '../../src/i18n/de';
@@ -197,6 +197,16 @@ describe('Ergebnis anpassen (E-205)', () => {
     expect(show({ ...saved({}), review: again as Review }, at(5))?.done).toBe(60);
     const counter = patternCounter([...at(5).values()]);
     expect(counter.done(saved({ '0|m': -4 })).amounts.get('squat')?.reps).toBe(60);
+  });
+  it('was sich in „Danach“ eingeben lässt, lässt sich speichern: ganze Wdh, auch große Mengen (B-139)', () => {
+    const sprint: Module = {
+      ...mod('Hauptteil', { kind: 'intervals', workSec: 25, restSec: 10, rounds: 8, skipLastRest: false }),
+      entries: [{ id: 'm', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } }],
+    };
+    // 25 s mit 3 Wdh je 10 s sind geschätzt 7,5: Mehr als 7 ganze passen nicht in die Runde.
+    expect(roundReps(sprint, 1, lib, () => 7.5)).toBe(7);
+    const big = review({ extraReps: { 0: roundReps(sprint, 1, lib, () => 7.5) }, adjust: { '0|e': -400_000 }, guesses: { '0|m': 7.5 } });
+    expect(parseHistoryEntry(entry('a', '2026-12-01', wod(sprint), [res(0, 2)], big)).ok).toBe(true);
   });
   it('Fehlt etwas, ist das Mal nie das beste', () => {
     const w = wod(mod('Hauptteil', forTime));

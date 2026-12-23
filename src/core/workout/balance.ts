@@ -166,9 +166,9 @@ interface WorkedSet {
 
 const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
 
-/** Wdh einer ganzen Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205). */
+/** Ganze Wdh einer Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205); Schätzungen sind Brüche (B-139). */
 export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
-  repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0);
+  Math.floor(repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0));
 
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: Worked): WorkedSet[] {
