@@ -8,6 +8,7 @@ import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
+import { shortIds } from '../core/workout/history';
 import {
   BARBELL_STEP_KG,
   draftOf,
@@ -19,7 +20,6 @@ import {
   type RateItem,
   rateItems,
   reviewOf,
-  shortIds,
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
@@ -86,7 +86,7 @@ const offers = $derived(
     }),
   ),
 );
-const short = $derived(shortIds(workout, draft.adjust));
+const short = $derived(shortIds(workout, view.results, draft, lib));
 const hints = $derived(
   e1rmHints(
     items.filter((it) => !short.has(it.exerciseId)),

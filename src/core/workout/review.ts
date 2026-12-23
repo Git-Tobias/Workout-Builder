@@ -256,10 +256,6 @@ export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmH
 /** Schlüssel einer Übung in ihrem Modul für `adjust`. */
 export const adjustKey = (moduleIndex: number, entryId: string) => `${moduleIndex}|${entryId}`;
 
-/** Übungen, bei denen etwas fehlt: Ihre Wdh je Satz stimmen nicht, also auch kein e1RM daraus (E-205). */
-export const shortIds = (w: Workout, adjust: Readonly<Record<string, number>>): ReadonlySet<string> =>
-  new Set(w.modules.flatMap((m, i) => m.entries.flatMap((e) => ((adjust[adjustKey(i, e.id)] ?? 0) < 0 && e.exerciseId) || [])));
-
 /** Eingaben aus „Danach“ und „Bearbeiten“ (E-180), bevor daraus eine geprüfte Bewertung wird. */
 export interface ReviewDraft {
   /** Korrigierte Runden je Modul. */

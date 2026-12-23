@@ -5,8 +5,8 @@ import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { doneEntries } from '../../src/core/workout/balance';
-import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
-import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf, shortIds } from '../../src/core/workout/review';
+import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, shortIds, workedIn } from '../../src/core/workout/history';
+import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
 import { HL, mainScoreLabel } from '../../src/i18n/de';
 
 // Sätze aus docs/spezifikation/verlauf.md (E-180).
@@ -217,7 +217,20 @@ describe('Ergebnis anpassen (E-205)', () => {
   });
   it('Übungen, bei denen etwas fehlt, bekommen keinen 1RM-Hinweis', () => {
     const w = wod(mod('Hauptteil', forTime));
-    expect([...shortIds(w, { '0|e': -1 })]).toEqual(['front-squat']);
-    expect([...shortIds(w, { '0|e': 2 })]).toEqual([]);
+    const short = (m: Workout, r: ModuleResult[], c = {}) => [...shortIds(m, r, c, lib)];
+    expect(short(w, [res(0, 5)], { adjust: { '0|e': -1 } })).toEqual(['front-squat']);
+    expect(short(w, [res(0, 5)], { adjust: { '0|e': 2 } })).toEqual([]);
+    // Gleiche Runden fehlen: Jeder gemachte Satz war wie geplant.
+    expect(short(w, [res(0, 5)], { rounds: { 0: 1 } })).toEqual([]);
+    expect(short(w, [res(0, 5)], { rounds: { 0: 0 } })).toEqual(['front-squat']);
+    expect(short(w, [])).toEqual(['front-squat']);
+    expect(short(wod(mod('Hauptteil', amrap)), [res(0, 12)])).toEqual([]);
+  });
+  it('eine nicht geschaffte Stufe gibt auch keinen 1RM-Hinweis, nach dem Cap wie von Hand (B-138)', () => {
+    const base = mod('Hauptteil', forTime);
+    const w = wod({ ...base, schema: [21, 15, 9], entries: base.entries.map((e) => ({ ...e, dose: { mode: 'schema', factor: 1 } })) });
+    expect([...shortIds(w, [res(0, 5)], {}, lib)]).toEqual([]);
+    expect([...shortIds(w, [res(0, 5)], { rounds: { 0: 1 } }, lib)]).toEqual(['front-squat']);
+    expect([...shortIds(w, [res(0, 5, { capped: true, splitsMs: [1, 2] })], {}, lib)]).toEqual(['front-squat']);
   });
 });

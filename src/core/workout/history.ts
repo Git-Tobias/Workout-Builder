@@ -2,11 +2,12 @@
 // Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
 // „Danach“ (Meilenstein 3) ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
+import type { Exercise } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
-import type { Worked } from './balance';
+import { doneEntries, type Worked } from './balance';
 import { adjustKey, type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
@@ -146,6 +147,29 @@ export function workedIn(e: HistoryEntry, index: number): Worked {
   const m = e.workout.modules[index];
   const r = e.results.find((x) => x.moduleIndex === index);
   return m && r ? workedOf(m, r, e.review ?? {}) : { rounds: 0 };
+}
+
+/**
+ * Übungen, deren geplante Sätze so nicht alle gemacht sind: Daraus gibt es kein e1RM (E-205). Fehlende Runden stören nur, wenn
+ * jede Runde andere Wdh hat (Schema) oder die Übung gar nicht dran war; sonst war jeder gemachte Satz wie geplant (B-138).
+ */
+export function shortIds(
+  w: Workout,
+  results: readonly ModuleResult[],
+  c: Corrections,
+  lib: ReadonlyMap<string, Exercise>,
+): ReadonlySet<string> {
+  const out = new Set<string>();
+  w.modules.forEach((m, i) => {
+    const r = results.find((x) => x.moduleIndex === i);
+    const worked: Worked = r ? workedOf(m, r, c) : { rounds: 0 };
+    // Ein AMRAP hat keine geplanten Runden; vergessene Tipps sagen dort nichts über die Sätze.
+    const missing = !r || worked.rounds < (roundCount(m) ?? 0);
+    for (const { entry: e, full, done } of doneEntries(m, lib, worked)) {
+      if (e.exerciseId && (done < full || (missing && (done === 0 || e.dose.mode === 'schema')))) out.add(e.exerciseId);
+    }
+  });
+  return out;
 }
 
 /** Fehlt in einem Modul etwas vom Geplanten: Runden oder Wdh einer Übung (E-205)? */
