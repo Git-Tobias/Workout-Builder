@@ -37,7 +37,7 @@ Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minu
 
 | Bereich | Was | Anforderungen |
 |---|---|---|
-| **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, Hauptmuster, Nebenmuster mit Faktor, Messart, Gerät, uni-/bilateral, Tempo je Arbeitsgewicht-Bereich als Standardwert [E-099]), dauerhafter Hinweis; eigene Übungen anlegen | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88 |
+| **Bibliothek** | Startbibliothek mit den Übungen aus Tobis Beispiel-Workouts plus gängigen MC-Übungen, Steckbrief mit Pflichtfeldern (Name englisch, ein oder mehrere Bewegungsmuster, Messart, Gerät, uni-/bilateral, Tempo je Arbeitsgewicht-Bereich als Standardwert [E-099]), dauerhafter Hinweis; eigene Übungen anlegen | FA-30 (Pflichtfelder), FA-31, FA-64, FA-66, FA-87 (Teil), FA-88 |
 | **Gewichte** | 1RM je Übung eingeben; **vier Arbeitsgewichte** Heavy/Moderate/Light/Volume direkt einstellbar; einmalige Startwerte aus dem 1RM | FA-124, FA-126 |
 | **Ausstattung** | Eigene Orte mit vorhandenen Gewichten und Anzahl (KB, DB, Scheiben, feste Gewichte), das Equipment am Ort wählt die Automatik [E-168]; Lasten auf Vorhandenes runden; Körpergewicht im Profil, Zusatz und Hilfe im Steckbrief und Editor [E-156 bis E-158] | FA-32, FA-70 (ohne Anzahl-Prüfung) |
 | **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: Einheiten und Minuten [E-193], Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |

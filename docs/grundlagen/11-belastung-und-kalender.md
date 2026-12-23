@@ -63,7 +63,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 | Übung | Wiederholungen, Sekunden, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps; bei **Max Reps** Soll geschätzt, Ist eingetragen [E-049]) | Definition + Ergebnis |
 | Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage, nur Anzeige), relative Last in % 1RM bzw. % des Referenzwerts | Definition + Referenzwerte ([12](12-bewegungsbibliothek.md)) |
 | Übung | **Ziel-RPE (Soll) und Ist-RPE** je Übung, ggf. je Runde; unbroken ja/nein | Workout-Definition + Erfassung nach dem Workout (E-017) |
-| Muster | **MC-Muster** Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump: Wdh, Sätze, Einheiten (Hauptmuster und Nebenmuster mit Faktor 1, E-202), Tonnage nur Anzeige | Bewegungsbibliothek, [13](13-bewegungsmuster.md) (E-021) |
+| Muster | **MC-Muster** Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump: Wdh, Sätze, Einheiten (jedes Muster einer Übung voll, E-204), Tonnage nur Anzeige | Bewegungsbibliothek, [13](13-bewegungsmuster.md) (E-021) |
 | Gewebe | **Bodenkontakte** (Jump + Gait) als gemeinsame Kennzahl für ACH/TIB | Bewegungsbibliothek (E-021) |
 | Gewebe / CT-Regionen | ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB – z. B. **Sprung-/Bodenkontakte** (Box Jumps, DU, Burpees), Griffzeit (ELB), Overhead-Reps (SHO), Hinge-Reps (LBK) | Bewegungsbibliothek |
 

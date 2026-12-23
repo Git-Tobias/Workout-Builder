@@ -1,6 +1,6 @@
 <script lang="ts">
 import { equipTagOf, focusOf } from '../core/library/tags';
-import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, num, PATTERN_LABEL } from '../i18n/de';
+import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import ExerciseHistory from './ExerciseHistory.svelte';
 import ExerciseWorkouts from './ExerciseWorkouts.svelte';
@@ -18,13 +18,13 @@ interface Props {
 let { id }: Props = $props();
 
 const e = $derived(library.get(id));
-/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174); der Hauptfokus weicht nur dem Hauptmuster. */
+/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
 const focusLabels = $derived.by(() => {
   if (!e) return [];
-  const patterns = [...(e.primary ? [e.primary] : []), ...e.secondary.map((s) => s.pattern)].map((p) => PATTERN_LABEL[p]);
+  const patterns = e.patterns.map((p) => PATTERN_LABEL[p]);
   return focusOf(e)
     .map((f) => FOCUS_LABEL[f])
-    .filter((label, i) => !(i === 0 ? patterns.slice(0, 1) : patterns).includes(label));
+    .filter((label) => !patterns.includes(label));
 });
 </script>
 
@@ -45,10 +45,9 @@ const focusLabels = $derived.by(() => {
   {:else}
     <h1>{e.name}</h1>
     {#if e.source === 'own'}<p class="sub">{EX.own}</p>{/if}
-    <!-- Hauptmuster gefüllt, Nebenmuster getönt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169). -->
+    <!-- Muster gefüllt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169, E-204). -->
     <ul class="tags" aria-label={EX.tags}>
-      {#if e.primary}<li class="primary"><Icon name={e.primary} />{PATTERN_LABEL[e.primary]}</li>{/if}
-      {#each e.secondary as s (s.pattern)}<li class="secondary"><Icon name={s.pattern} />{PATTERN_LABEL[s.pattern]} × {num(s.factor)}</li>{/each}
+      {#each e.patterns as p (p)}<li class="pattern"><Icon name={p} />{PATTERN_LABEL[p]}</li>{/each}
       {#each focusLabels as label (label)}<li>{label}</li>{/each}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
@@ -101,15 +100,10 @@ const focusLabels = $derived.by(() => {
     font-weight: 650;
     color: var(--ink2);
   }
-  .tags .primary {
+  .tags .pattern {
     border-color: var(--acc);
     background: var(--acc);
     color: var(--on-acc);
-  }
-  .tags .secondary {
-    border-color: var(--acc-soft);
-    background: var(--acc-soft);
-    color: var(--acc-ink);
   }
   h2 {
     margin: 0 0 4px;

@@ -82,7 +82,7 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 
 ## Regeln
 
-- **Was zählt** (E-202): eine Übung für ihr Hauptmuster und für Nebenmuster mit Faktor 1 (Thruster = Squat und Push), kleinere Faktoren nicht (KB Swing = nur Hinge). Eine Einheit ist ein Workout mit mindestens einer solchen Übung. Push H und Push V sind ein Push, Pull ebenso.
+- **Was zählt** (E-202, E-204): eine Übung für jedes ihrer Muster voll (Thruster = Squat und Push, KB Swing = nur Hinge). Eine Einheit ist ein Workout mit mindestens einer solchen Übung. Push H und Push V sind ein Push, Pull ebenso.
 - **Gemachtes zählt nach dem Ergebnis** (B-131): AMRAP mit den eingetragenen Runden und den Wdh der angefangenen Runde (in der Reihenfolge der Übungen); For Time, EMOM und Intervalle ganz, nach Cap oder vorzeitigem Ende nur die abgeschlossenen Runden, auch nach übersprungener Pause; ein EMOM-Fenster mit „Runde fertig“ ist abgeschlossen (B-133). Module, die nicht mehr dran waren, zählen nicht. „Max“ bleibt geschätzt. Test: `pattern-count.test.ts`.
 - **Mengen je Muster** (E-203): Wdh, Meter und Sekunden aus denselben Runden; die Wdh der angefangenen Runde sind nur Wdh, Meter und Zeit zählen aus vollen Runden. Zählt eine Übung für Push H und Push V, geht ihre Menge an das erste, damit die Summe stimmt.
 - **Geplant** zählt bei den Mustern nur ab heute (E-203): Ein verpasster Plan deckt kein Ziel mehr, das Muster gilt wieder als offen, auch in „Passt in die Woche“ und im Editor.

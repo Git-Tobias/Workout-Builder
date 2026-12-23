@@ -90,7 +90,7 @@ _Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die
 | ID | Anforderung | Prio |
 |---|---|---|
 | FA-30 | Umfassende Bewegungsbibliothek mit Attributen nach [12](12-bewegungsbibliothek.md) (MC-Muster nach [13](13-bewegungsmuster.md), CT-Regionen, Sprungkontakte, Messart, Equipment, Standards, Scaling, Zeit je Wdh) | M [E-018] |
-| FA-87 | Übungs-Steckbrief nach [12](12-bewegungsbibliothek.md#übungs-steckbrief-e-047): Haupt-/Nebenmuster mit Faktor (keine Muskeln, E-048), Standard-Rundung, wählbares Equipment je Ort, Referenzwerte, Dosierungs-Standards; jedes Feld anpassbar, zurücksetzbar, Varianten erben von der Basisübung; Claude befüllt, Tobi prüft | M [E-047, E-048] |
+| FA-87 | Übungs-Steckbrief nach [12](12-bewegungsbibliothek.md#übungs-steckbrief-e-047): ein oder mehrere Bewegungsmuster (keine Muskeln, E-048, E-204), Standard-Rundung, wählbares Equipment je Ort, Referenzwerte, Dosierungs-Standards; jedes Feld anpassbar, zurücksetzbar, Varianten erben von der Basisübung; Claude befüllt, Tobi prüft | M [E-047, E-048] |
 | FA-88 | Dauerhafter Hinweis je Übung (Steckbrief), im Workout klein angezeigt; zusätzlich Notiz je Übung nur für ein Workout | M [E-049] |
 | FA-89 | Dosierung je Übung im Workout wählbar: Wdh, Sekunden (auch je Seite), Kalorien/Meter oder Max Reps; bei Max Reps Soll schätzen, Ist nach dem Workout eintragen | M [E-049] |
 | FA-90 | Klangschema: eigener, unterscheidbarer Klang je Ereignis (Start/Ende Workout, Start/Ende Runde, letzte Runde, Warnung, Seitenwechsel, Einschub, Übergang, Time Cap); Klangpakete; je Ereignis Klang, Lautstärke, an/aus, Vorhören; nie zwei Klänge gleichzeitig | M [E-051] |
@@ -105,7 +105,7 @@ _Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die
 | FA-76 | Einschub „alle X Minuten“ (X einstellbar): feste Übung mit festen Wdh, Hauptuhr läuft weiter, Vorwarnung, Rückkehr an die unterbrochene Stelle, Wdh zählen ins Protokoll | M [E-042] |
 | FA-73 | Gesamte Workout-Dauer und Formatzeit (z. B. AMRAP-Zeit) im App-Kalender anzeigen und an Intervals.icu schreiben; nach dem Workout Runden + Wdh bzw. Zeit und Notizen eintragen | M [E-040] |
 | FA-66 | Unilateral/bilateral-Regler je Übung; Seitenlogik im Timer (nacheinander, abwechselnd, eine Seite, Wechsel je Runde; Wdh oder Zeit je Seite; Seitenansage) | M [E-028] |
-| FA-64 | Nebenmuster-Faktor je Übung einstellbar, Standardwert 0,5 in den Einstellungen | M [E-025] |
+| FA-64 | Mehrere gleichwertige Bewegungsmuster je Übung, jedes zählt voll | M [E-204, ersetzt E-025] |
 | FA-65 | Synchronisation zwischen den Geräten über ein privates GitHub-Daten-Repo (Kalender, Bibliothek, Referenzwerte, Protokoll), offline zuerst | M [E-029] |
 | FA-67 | Web-App über GitHub Pages bereitstellen | M [E-029] |
 | FA-68 | Eine Web-App für Handy und PC: am Android-Handy installierbar (PWA, Startbildschirm, Vollbild), am PC im Browser; Layout passt sich dem Gerät an | M [E-030] |

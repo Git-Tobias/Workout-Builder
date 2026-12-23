@@ -18,7 +18,7 @@ import { START_EXERCISES } from '../../src/core/library/start-exercises';
 const sledPush: Exercise = {
   id: 'sled-push',
   name: 'Sled Push',
-  secondary: [],
+  patterns: [],
   tempi: ['meters'],
   equipment: ownKind('Sled'),
   equipmentCount: 1,

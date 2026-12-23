@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  blankExercise,
-  editProblems,
-  finish,
-  freeSecondary,
-  isChanged,
-  resetToStandard,
-  toggleTempo,
-  withStandard,
-} from '../../src/core/library/edit';
-import { PATTERNS } from '../../src/core/library/exercise';
+import { blankExercise, editProblems, finish, isChanged, resetToStandard, toggleTempo, withStandard } from '../../src/core/library/edit';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 const swing = START_EXERCISES.find((e) => e.id === 'kb-swing');
@@ -22,17 +12,9 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     // Die eigene Übung kollidiert nicht mit sich selbst.
     expect(editProblems(swing, START_EXERCISES)).toEqual([]);
   });
-  it('erkennt Nebenmuster gleich Hauptmuster, doppelte Nebenmuster und fehlende Messart', () => {
-    const bad = {
-      ...swing,
-      secondary: [
-        { pattern: 'hinge' as const, factor: 0.5 },
-        { pattern: 'hinge' as const, factor: 1 },
-      ],
-      tempi: [],
-    };
-    // Ohne Tempo geht die Übung nur nach Zeit, das ist erlaubt (E-160).
-    expect(editProblems(bad, START_EXERCISES)).toEqual(['secondaryIsPrimary', 'secondaryTwice']);
+  it('kein Muster doppelt; ohne Tempo geht die Übung nur nach Zeit, das ist erlaubt (E-160)', () => {
+    expect(editProblems({ ...swing, patterns: ['hinge', 'hinge'] }, START_EXERCISES)).toEqual(['invalid']);
+    expect(editProblems({ ...swing, tempi: [] }, START_EXERCISES)).toEqual([]);
   });
   it('räumt beim Speichern auf: Ränder, leere Hinweise, Seitenablauf nur bei einseitig', () => {
     const out = finish({ ...swing, name: '  KB Swing ', cue: '  ', sides: 'alternating', unilateral: false, aliases: [' a ', ''] });
@@ -81,9 +63,5 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(toggleTempo(['calories', 'split500'], 'calHour')).toEqual(['calHour', 'split500']);
     expect(toggleTempo(['calories'], 'reps')).toEqual(['calories', 'reps']);
     expect(toggleTempo(['calories', 'reps'], 'calories')).toEqual(['reps']);
-  });
-  it('bietet nur freie Nebenmuster an', () => {
-    expect(freeSecondary(swing, PATTERNS)).not.toContain('hinge');
-    expect(freeSecondary(swing, PATTERNS)).not.toContain('core');
   });
 });

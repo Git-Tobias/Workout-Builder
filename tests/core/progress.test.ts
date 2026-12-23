@@ -9,8 +9,8 @@ import type { HistoryEntry } from '../../src/core/workout/history';
 import { planWorkout } from '../../src/core/workout/plan';
 
 // Fortschritt je Bewegungsmuster (E-203), Sätze aus docs/spezifikation/kalender.md „Fortschritt“.
-const exercise = (id: string, primary: Pattern): Exercise =>
-  ({ id, name: id, primary, secondary: [], tempi: ['reps'], tempo: {} }) as unknown as Exercise;
+const exercise = (id: string, pattern: Pattern): Exercise =>
+  ({ id, name: id, patterns: [pattern], tempi: ['reps'], tempo: {} }) as unknown as Exercise;
 const count = patternCounter([
   exercise('swing', 'hinge'),
   exercise('row', 'pullH'),

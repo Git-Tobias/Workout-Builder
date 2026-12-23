@@ -5,13 +5,12 @@ import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src
 import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
 import { type HistoryEntry, parseHistoryEntry, recordOf } from '../../src/core/workout/history';
 
-// Zählung je Muster (E-202, B-131, B-132): was gemacht wurde, nicht was geschätzt war, und nur Muster, die voll zählen.
-const exercise = (id: string, primary: Pattern, secondary: Exercise['secondary'] = []): Exercise =>
+// Zählung je Muster (E-202, E-204, B-131, B-132): was gemacht wurde, nicht was geschätzt war.
+const exercise = (id: string, ...patterns: Pattern[]): Exercise =>
   ({
     id,
     name: id,
-    primary,
-    secondary,
+    patterns,
     tempi: ['reps'],
     equipmentCount: 1,
     unilateral: false,
@@ -19,9 +18,9 @@ const exercise = (id: string, primary: Pattern, secondary: Exercise['secondary']
     source: 'own',
     v: 1,
   }) as unknown as Exercise;
-const swing = exercise('swing', 'hinge', [{ pattern: 'core', factor: 0.5 }]);
+const swing = exercise('swing', 'hinge');
 const press = exercise('press', 'pushV');
-const thruster = exercise('thruster', 'squat', [{ pattern: 'pushV', factor: 1 }]);
+const thruster = exercise('thruster', 'squat', 'pushV');
 const pushup = exercise('pushup', 'pushH');
 const count = patternCounter([swing, press, thruster, pushup]);
 
@@ -72,14 +71,14 @@ function repsOf(e: HistoryEntry): Record<string, number> {
   return out;
 }
 
-describe('Welche Muster eine Übung zählt (E-202)', () => {
-  it('Hauptmuster und Nebenmuster mit Faktor 1, kleinere nicht; Push H und V sind ein Push', () => {
+describe('Welche Muster eine Übung zählt (E-204)', () => {
+  it('jedes Muster voll; Push H und V sind ein Push', () => {
     expect(countedFamilies(swing)).toEqual(['hinge']);
     expect(countedFamilies(thruster)).toEqual(['squat', 'push']);
-    expect(countedFamilies(exercise('x', 'pushH', [{ pattern: 'pushV', factor: 1 }]))).toEqual(['push']);
+    expect(countedFamilies(exercise('x', 'pushH', 'pushV'))).toEqual(['push']);
     // Mit Richtung nur das erste, sonst zählte die Menge bei H und V doppelt.
-    expect(countedPatterns(exercise('x', 'pushH', [{ pattern: 'pushV', factor: 1 }]))).toEqual(['pushH']);
-    expect(countedFamilies({ secondary: [] })).toEqual([]);
+    expect(countedPatterns(exercise('x', 'pushH', 'pushV'))).toEqual(['pushH']);
+    expect(countedFamilies({ patterns: [] })).toEqual([]);
   });
   it('KB Swings geben keine Einheit und keine Wdh für Core, geplant wie gemacht (B-132)', () => {
     const m = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)]);

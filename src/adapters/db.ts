@@ -5,6 +5,7 @@ import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
 import { type Exercise, parseExercise } from '../core/library/exercise';
+import { type WithFactors, withoutFactors } from '../core/library/migrate';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
@@ -355,6 +356,17 @@ export class WorkoutDb extends Dexie {
             e.focus = std?.[0] === e.focus ? [...std] : [e.focus];
           });
       });
+    // E-204: mehrere gleichwertige Muster statt Hauptmuster und Nebenmustern mit Faktor.
+    this.version(23)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: Exercise & WithFactors, ref: { value: Exercise }) => {
+            ref.value = withoutFactors(e);
+          }),
+      );
   }
 }
 

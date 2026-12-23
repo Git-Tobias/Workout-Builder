@@ -8,7 +8,7 @@ import { equipTagOf, focusOf, mainFocusOf, suggestedFocus, toggleFocus } from '.
 const ex = (over: Partial<Exercise>): Exercise => ({
   id: 'x',
   name: 'X',
-  secondary: [],
+  patterns: [],
   tempi: ['reps'],
   equipmentCount: 1,
   unilateral: false,
@@ -19,28 +19,27 @@ const ex = (over: Partial<Exercise>): Exercise => ({
 });
 
 describe('Body Focus (E-169, E-193)', () => {
-  it('Vorschlag aus den Mustern: Hauptfokus aus dem Hauptmuster, weitere aus den Nebenmustern', () => {
-    expect(suggestedFocus(ex({ primary: 'hinge', secondary: [{ pattern: 'core', factor: 0.5 }] }))).toEqual(['lower', 'core']);
-    expect(suggestedFocus(ex({ primary: 'core', secondary: [{ pattern: 'pullV', factor: 0.5 }] }))).toEqual(['core', 'upper']);
-    expect(suggestedFocus(ex({ primary: 'pullV' }))).toEqual(['upper']);
-    expect(suggestedFocus(ex({ primary: 'jump', secondary: [{ pattern: 'lunge', factor: 0.5 }] }))).toEqual(['lower']);
+  it('Vorschlag aus den Mustern, der Hauptfokus aus dem ersten', () => {
+    expect(suggestedFocus(ex({ patterns: ['hinge', 'core'] }))).toEqual(['lower', 'core']);
+    expect(suggestedFocus(ex({ patterns: ['pushV', 'pullV'] }))).toEqual(['upper']);
+    expect(suggestedFocus(ex({ patterns: ['pullV'] }))).toEqual(['upper']);
+    expect(suggestedFocus(ex({ patterns: ['lunge', 'jump'] }))).toEqual(['lower']);
     expect(suggestedFocus(ex({}))).toEqual([]);
   });
   it('Full steht allein: Ober- und Unterkörper zusammen, Carry auch mit Core', () => {
-    const core = { pattern: 'core', factor: 0.5 } as const;
-    expect(suggestedFocus(ex({ primary: 'squat', secondary: [{ pattern: 'pushV', factor: 1 }, core] }))).toEqual(['full']);
-    expect(suggestedFocus(ex({ primary: 'carry', secondary: [core] }))).toEqual(['full']);
+    expect(suggestedFocus(ex({ patterns: ['squat', 'pushV', 'core'] }))).toEqual(['full']);
+    expect(suggestedFocus(ex({ patterns: ['core', 'carry'] }))).toEqual(['full']);
   });
   it('eigene Wahl geht vor; der Vorschlag selbst wird nicht gemerkt und folgt weiter den Mustern', () => {
-    const own = withFocus(ex({ primary: 'hinge' }), ['full']);
+    const own = withFocus(ex({ patterns: ['hinge'] }), ['full']);
     expect(focusOf(own)).toEqual(['full']);
     const back = withFocus(own, ['lower']);
     expect('focus' in back).toBe(false);
-    expect(focusOf({ ...back, primary: 'pushH' })).toEqual(['upper']);
+    expect(focusOf({ ...back, patterns: ['pushH'] })).toEqual(['upper']);
     expect('focus' in withFocus(own, [])).toBe(false);
   });
   it('Hauptfokus bleibt vorn, die weiteren stehen in fester Reihenfolge', () => {
-    const e = withFocus(ex({ primary: 'hinge' }), ['core', 'lower', 'upper']);
+    const e = withFocus(ex({ patterns: ['hinge'] }), ['core', 'lower', 'upper']);
     expect(e.focus).toEqual(['core', 'upper', 'lower']);
     expect(mainFocusOf(e)).toBe('core');
   });
@@ -88,11 +87,11 @@ describe('Equipment-Tag (E-169)', () => {
 
 describe('Filter der Übungen: alles Gewählte muss passen (E-193)', () => {
   const names = (f: Partial<typeof NO_FILTER>) => filterExercises(START_EXERCISES, { ...NO_FILTER, ...f }).map((e) => e.name);
-  it('Bewegungsmuster: Hinge und Core findet KB Swing, nicht Deadlift oder Plank', () => {
-    const hits = names({ families: ['hinge', 'core'] });
-    expect(hits).toContain('KB Swing');
-    expect(hits).not.toContain('Deadlift');
-    expect(hits).not.toContain('Plank');
+  it('Bewegungsmuster: Squat und Push findet Thruster, nicht Air Squat oder Push-up', () => {
+    const hits = names({ families: ['squat', 'push'] });
+    expect(hits).toContain('Thruster');
+    expect(hits).not.toContain('Air Squat');
+    expect(hits).not.toContain('Push-up');
   });
   it('Body Focus: alle gewählten, auch die weiteren zählen', () => {
     const hits = names({ focus: ['upper', 'core'] });

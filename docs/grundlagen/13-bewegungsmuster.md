@@ -30,18 +30,19 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
   - **individuell:** Push H und Push V getrennt
 - Der Regler wirkt auf **Auswertung und Belastungssteuerung** (Wochenziele, offene Muster) [Annahme, F-56].
 
-## Zählregeln [E-025, E-202]
+## Zählregeln [E-202, E-204]
 
-- Eine Übung kann **mehrere Muster** treffen. **Hauptmuster = 1, Nebenmuster mit Faktor.** Der Faktor ist **je Übung einstellbar**; ist keiner gesetzt, gilt der **Standardwert aus den Einstellungen: 0,5** (wie im ATP). (Muskelgruppen und Synergisten gibt es nicht, E-048.) Beispiele (Vorschläge, je Übung änderbar):
-  - Thruster: Squat 1 · Push V 1 (beide Phasen gleichwertig)
-  - Wall Ball: Squat 1 · Push V 0,5
-  - Burpee: Push H 1 · Jump 1 · (Squat 0,5?)
-  - KB Swing: Hinge 1 · Core 0,5
-  - Clean: Hinge 1 · Squat 0,5 (Squat Clean: Squat 1)
-  - Box Jump: Jump 1
-  - Farmer Carry: Carry 1 · Core 0,5
-  - Sandbag Over Shoulder: Hinge 1 · Squat 0,5
-- **Gezählt wird nur, was voll dabei ist [E-202]:** Wdh und Einheiten zählen für das Hauptmuster und für Nebenmuster mit Faktor 1, jeweils voll. Kleinere Faktoren beschreiben die Übung nur (Steckbrief, Filter der Übungen, Body Focus). Ein KB Swing zählt also als Hinge, nicht als Core; ein Thruster als Squat und Push.
+- Eine Übung hat **ein oder mehrere Muster, alle gleichwertig**. Jedes zählt alle Wdh und die Einheit **voll**. Faktoren und Nebenmuster gibt es nicht mehr. (Muskelgruppen und Synergisten auch nicht, E-048.)
+- **Regel für ein weiteres Muster:** Der Teil wäre für sich allein schon eine volle Übung. Ein Thruster ist ein Front Squat und ein Push Press, also Squat und Push. Der Rumpf hält beim KB Swing nur gegen, also kein Core. Wer großzügiger ankreuzt, erreicht Wochenziele, ohne das Muster zu trainieren.
+- Die Startbibliothek danach:
+  - Squat + Push V: Thruster, KB Thruster, Wall Ball
+  - Squat + Hinge: Squat Clean
+  - Hinge + Pull V: Sumo Deadlift High Pull, KB High Pull
+  - Hinge + Push V: KB Clean & Press, Single Arm KB Clean & Press
+  - Push H + Jump: Burpee, Bar Facing Burpee, Burpee Box Jump Over
+  - Push V + Pull V: Bar Muscle-up, Ring Muscle-up
+  - Lunge + Jump: Jumping Lunge
+  - nur eins: alle übrigen, z. B. KB Swing (Hinge), Power Clean und Snatches (Hinge, die Last wird nicht gedrückt und nicht in der Hocke gefangen), Push Press und Push Jerk (Push V, die Beine geben nur Schwung), Farmer Carry (Carry), Toes-to-Bar (Core)
 - Unilateral (z. B. Lunges, Single-Arm DB Snatch): beide Seiten = 1 Satz, wie im ATP.
 
 ## Empfehlung für Row, Bike, Ski [F-57] – verworfen (E-027)
@@ -84,4 +85,4 @@ Die App arbeitet nur mit Musterkategorien. Eine Matrix Muster → Muskelgruppen 
 ## Kritik und offene Punkte
 
 - **Zwei Musterwelten:** Bis der ATP angepasst ist, sprechen ATP (Knee, Hinge, Push, Pull, Core, Jump) und App (neun Muster) unterschiedliche Sprachen. Die App braucht dafür eine **Zuordnungstabelle alt → neu** (Knee → Squat + Lunge, Carry und Gait ohne Entsprechung), damit ATP-Wochenziele weiter gelesen werden können.
-- **Olympische Lifts** passen in kein Muster sauber (Clean = Hinge + Squat, Snatch = Hinge + Squat + Push V). Mit Haupt-/Nebenmuster ist das lösbar, die Zuordnung muss aber einmal sauber festgelegt werden.
+- **Olympische Lifts** passen in kein Muster sauber (Clean = Hinge + Squat, Snatch = Hinge + Squat + Push V). Festgelegt mit E-204: nur Muster, die voll ausgeführt werden (Zählregeln oben).

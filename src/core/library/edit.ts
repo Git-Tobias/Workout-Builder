@@ -1,26 +1,17 @@
 // Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import type { TempoKind } from '../timer/model';
-import {
-  BODY_FOCUS,
-  type BodyFocus,
-  type Exercise,
-  isCountable,
-  isUnilateral,
-  measureOfKind,
-  type Pattern,
-  parseExercise,
-} from './exercise';
+import { BODY_FOCUS, type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
-export type EditProblem = 'nameMissing' | 'nameTaken' | 'secondaryIsPrimary' | 'secondaryTwice' | 'invalid';
+export type EditProblem = 'nameMissing' | 'nameTaken' | 'invalid';
 
 /** Leere eigene Übung als Startpunkt für „Neue Übung“. */
 export function blankExercise(id: string): Exercise {
   return {
     id,
     name: '',
-    secondary: [],
+    patterns: [],
     tempi: ['reps'],
     equipmentCount: 1,
     unilateral: false,
@@ -37,9 +28,6 @@ export function editProblems(draft: Exercise, others: readonly Exercise[]): Edit
   const out: EditProblem[] = [];
   if (!draft.name.trim()) out.push('nameMissing');
   else if (others.some((o) => o.id !== draft.id && sameName(o.name, draft.name))) out.push('nameTaken');
-  const sec = draft.secondary.map((s) => s.pattern);
-  if (draft.primary && sec.includes(draft.primary)) out.push('secondaryIsPrimary');
-  if (new Set(sec).size !== sec.length) out.push('secondaryTwice');
   if (out.length === 0 && !parseExercise(finish(draft)).ok) out.push('invalid');
   return out;
 }
@@ -121,10 +109,4 @@ function canonical(x: unknown): string {
 export function isChanged(current: Exercise, standard: Exercise | undefined): boolean {
   if (!standard) return false;
   return canonical(withoutPersonal(current)) !== canonical(withoutPersonal(standard));
-}
-
-/** Nebenmuster, die noch frei sind (nicht Hauptmuster, nicht schon gewählt). */
-export function freeSecondary(draft: Exercise, all: readonly Pattern[]): Pattern[] {
-  const taken = new Set([draft.primary, ...draft.secondary.map((s) => s.pattern)]);
-  return all.filter((p) => !taken.has(p));
 }

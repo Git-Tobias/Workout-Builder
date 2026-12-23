@@ -10,7 +10,6 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await expect(row('Einheiten Wdh oder Zeit')).toBeVisible();
   // „Beidseitig“ sagt nichts, nur „Einseitig“ steht da (E-174).
   await expect(page.getByText('beidseitig')).toHaveCount(0);
-  await expect(page.getByText('Core × 0,5')).toBeVisible();
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0);
@@ -58,11 +57,11 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
 test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing');
   const tags = page.getByRole('list', { name: 'Tags' });
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Core × 0,5', 'Lower', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Kettlebell']);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('group', { name: 'Body Focus' }).getByRole('button', { name: 'Full' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Core × 0,5', 'Full', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Kettlebell']);
 
   // Mehrere, einer davon ist der Hauptfokus (E-193).
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -75,7 +74,7 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await expect(main.getByRole('radio', { name: 'Upper' })).toBeChecked();
   await main.getByRole('radio', { name: 'Lower' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Core × 0,5', 'Lower', 'Upper', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Kettlebell']);
 
   await page.goto('./#/bibliothek/uebungen');
   const pick = async (category: string, tag: string) => {
@@ -133,11 +132,10 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByText('Diesen Namen gibt es schon.')).toBeVisible();
 
   await page.getByLabel(/^Name/).fill('Sandbag Clean');
-  await page.getByRole('button', { name: 'Hauptmuster: Keins' }).click();
-  await page
-    .getByRole('dialog', { name: 'Hauptmuster' })
-    .getByRole('radio', { name: /^Hinge/ })
-    .click();
+  await page.getByRole('button', { name: 'Bewegungsmuster: Keins' }).click();
+  const patterns = page.getByRole('dialog', { name: 'Bewegungsmuster' });
+  await patterns.getByRole('checkbox', { name: 'Hinge' }).click();
+  await patterns.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: /^Equipment:/ }).click();
   await page.getByRole('dialog', { name: 'Equipment' }).getByRole('radio', { name: 'Sandbag' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -156,44 +154,32 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
 });
 
-test('Muster: Hauptmuster als Auswahlfeld, Nebenmuster mit Balken (E-170, E-173)', async ({ page }) => {
+test('Bewegungsmuster: mehrere im Blatt wählen, Feld und Tags zeigen sie gleichwertig (E-204)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('./#/bibliothek/uebung/kb-swing/bearbeiten');
-  const core = page.getByRole('slider', { name: 'Faktor Core' });
-  await expect(core).toHaveValue('0.5');
-  // Tippen trifft genau das Feld unter dem Finger, auch am Rand des Feldes.
-  const box = await core.boundingBox();
-  if (!box) throw new Error('Balken fehlt');
-  for (const [x, value] of [
-    [0.72, '0.75'],
-    [0.05, '0.25'],
-    [0.97, '1'],
-    [0.28, '0.5'],
-    [0.53, '0.75'],
-  ] as const) {
-    await page.mouse.click(box.x + box.width * x, box.y + box.height / 2);
-    await expect(core).toHaveValue(value);
-  }
-
-  // Ein neues Nebenmuster wird direkt gewählt; vergebene stehen nicht zur Wahl.
-  await page.getByRole('button', { name: 'Nebenmuster hinzufügen' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Nebenmuster' });
-  await expect(sheet.getByRole('radio', { name: /^(Core|Hinge)/ })).toHaveCount(0);
-  await sheet.getByRole('radio', { name: /^Carry/ }).click();
-  await expect(page.getByRole('slider', { name: 'Faktor Carry' })).toHaveValue('0.5');
-  await page.getByRole('button', { name: 'Entfernen: Core' }).click();
+  await page.getByRole('button', { name: 'Bewegungsmuster: Hinge', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Bewegungsmuster' });
+  await expect(sheet.getByRole('checkbox')).toHaveCount(11);
+  await expect(sheet.getByRole('checkbox', { name: 'Hinge' })).toBeChecked();
+  // Reihenfolge des Antippens egal: gespeichert und gezeigt wird immer gleich (P-29).
+  await sheet.getByRole('checkbox', { name: 'Pull V' }).click();
+  await sheet.getByRole('checkbox', { name: 'Squat' }).click();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  const field = page.getByRole('button', { name: 'Bewegungsmuster: Squat, Hinge, Pull V' });
+  await expect(field).toBeVisible();
+  expect(await field.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(page.getByText('Carry × 0,5')).toBeVisible();
-  await expect(page.getByText(/^Core ×/)).toHaveCount(0);
+  const tags = page.getByRole('list', { name: 'Tags' }).getByRole('listitem');
+  await expect(tags.nth(0)).toHaveText('Squat');
+  await expect(tags.nth(1)).toHaveText('Hinge');
+  await expect(tags.nth(2)).toHaveText('Pull V');
 
-  // Wird ein Nebenmuster zum Hauptmuster, fällt es als Nebenmuster weg; das Hauptmuster hat keinen Balken.
+  // Ohne Muster steht „Keins“, wie bei den Ergometern.
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
-  await page.getByRole('button', { name: 'Hauptmuster: Hinge' }).click();
-  await page
-    .getByRole('dialog', { name: 'Hauptmuster' })
-    .getByRole('radio', { name: /^Carry/ })
-    .click();
-  await expect(page.getByRole('button', { name: 'Hauptmuster: Carry' })).toBeVisible();
-  await expect(page.getByRole('slider')).toHaveCount(0);
+  await field.click();
+  for (const name of ['Squat', 'Hinge', 'Pull V']) await sheet.getByRole('checkbox', { name }).click();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: 'Bewegungsmuster: Keins' })).toBeVisible();
 });
 
 test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-173)', async ({ page }) => {

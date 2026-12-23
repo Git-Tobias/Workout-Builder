@@ -305,7 +305,7 @@ export const PATTERN_LABEL: Record<Pattern, string> = {
   jump: 'Jump',
 };
 
-/** Beispiele im Blatt „Hauptmuster“: Sie zeigen, was H, V oder Gait meint (E-173). Übungen des Startbestands. */
+/** Beispiele im Blatt „Bewegungsmuster“: Sie zeigen, was H, V oder Gait meint (E-173). Übungen des Startbestands. */
 export const PATTERN_EXAMPLES: Record<Pattern, readonly string[]> = {
   squat: ['Air Squat', 'Thruster'],
   lunge: ['Walking Lunge', 'Step-up'],
@@ -683,15 +683,8 @@ export const EX = {
   patterns: 'Bewegungsmuster',
   mainFocus: 'Hauptfokus',
   mainFocusHint: 'Zählt beim Filtern der Workouts.',
-  primary: 'Hauptmuster',
-  noPrimary: 'Keins',
-  noPrimaryHint: 'für Ergometer',
-  secondary: 'Nebenmuster',
-  addSecondary: 'Nebenmuster hinzufügen',
-  addShort: 'Hinzufügen',
-  factorHint: 'Nur mit 1 zählen Wdh und Einheiten mit.',
-  remove: 'Entfernen',
-  factor: 'Faktor',
+  noPatterns: 'Keins',
+  patternsHint: 'Jedes gewählte Muster zählt alle Wdh der Übung voll.',
   tempi: 'Einheiten und Tempo',
   tempiHint: 'Damit zählt der Editor die Übung. Zeit geht immer.',
   units: 'Einheiten',
@@ -718,8 +711,6 @@ export const EX = {
 export const EDIT_PROBLEM: Record<EditProblem, string> = {
   nameMissing: 'Name fehlt.',
   nameTaken: 'Diesen Namen gibt es schon.',
-  secondaryIsPrimary: 'Ein Nebenmuster ist gleich dem Hauptmuster.',
-  secondaryTwice: 'Ein Nebenmuster ist doppelt.',
   invalid: 'Eine Angabe ist ungültig.',
 };
 

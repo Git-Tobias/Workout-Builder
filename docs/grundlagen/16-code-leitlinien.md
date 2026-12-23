@@ -164,7 +164,7 @@ tests/
 Nur die Hauptobjekte und ihre Beziehungen; Felder im Detail folgen in Phase 2.
 
 ```
-Übung (Steckbrief, E-047) ──┬── Muster (Haupt/Neben mit Faktor)
+Übung (Steckbrief, E-047) ──┬── Muster (eins oder mehrere, E-204)
   │                         ├── Varianten Scaled/Rx/Rx+ (E-066)
   │                         ├── 4 Arbeitsgewichte Heavy/Moderate/Light/Volume (E-071, E-074) + Verlauf
   │                         └── Referenzwerte: 1RM, e1RM, xRM, Max-Wdh … mit Datum und Herkunft (E-022, E-075)
@@ -205,7 +205,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Durchführung im Verlauf · laufender Stand des Timers | `HistoryEntry` · `Session` |
 | Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
 | Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
-| Muster (Haupt/Neben) | `Pattern` (`primary`/`secondary`) |
+| Muster (eins oder mehrere) | `Pattern` (`patterns`) |
 | Ort · Geräteart (der Übung) · Gerät am Ort | `Location` · `Equipment` · `Gear` |
 | Gewichtsart Fest/Scheiben · 2 Seiten/Scheiben · 1 Seite/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
 | Körpergewicht | `Bodyweight` |
@@ -237,7 +237,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 
 | Ebene | Was | Wie |
 |---|---|---|
-| Kern | jede Rechenregel (Nuzzo, e1RM, Rundung je Setup, Muster-Bilanz mit Faktoren, Dauer, Session-Load) | Vitest, Beispiele mit Quelle; Grenzfälle (6/7 Wdh, 12/13, 19/20) |
+| Kern | jede Rechenregel (Nuzzo, e1RM, Rundung je Setup, Muster-Bilanz, Dauer, Session-Load) | Vitest, Beispiele mit Quelle; Grenzfälle (6/7 Wdh, 12/13, 19/20) |
 | Timer | jeder Timer-Typ, Pause, Einschub, Fokus, Klangereignisse, 60 min ohne Drift | Vitest mit **künstlicher Uhr** (die Zeit wird im Test vorgespult) |
 | Parser | Text → Workout → Text ergibt dasselbe | Goldstandard-Workouts als Testfälle |
 | **Goldstandard** | Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks (E-036) | als Testdaten **nur mit Laststufen**, keine echten kg (E-007) |
