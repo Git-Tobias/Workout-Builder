@@ -1,4 +1,15 @@
-import { expect, test } from './test';
+import { expect, type Page, test } from './test';
+
+/** Wie ein voller Speicher: Der Verlauf nimmt den nächsten Eintrag nicht an (B-142). */
+const failHistoryOnce = (page: Page) =>
+  page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (this.name !== 'history') return put.apply(this, args);
+      IDBObjectStore.prototype.put = put;
+      throw new DOMException('voll', 'QuotaExceededError');
+    };
+  });
 
 // Danach (E-145, E-146): bewerten, Steigern annehmen, 1RM annehmen; übernommen wird erst beim Speichern.
 // Testwerte allgemein (E-007). Daten werden direkt in die Datenbank gelegt und dann neu geladen.
@@ -69,7 +80,27 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
   await expect(page.getByText('72,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
+  // Scheitert der Verlauf, ist auch in der Bibliothek nichts geändert, und das Urteil bleibt (B-142).
+  await failHistoryOnce(page);
   await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  const oneRm = () =>
+    page.evaluate(
+      () =>
+        new Promise((res, rej) => {
+          const r = indexedDB.open('workout-builder');
+          r.onerror = () => rej(r.error);
+          r.onsuccess = () => {
+            const g = r.result.transaction('exercises').objectStore('exercises').get('front-squat');
+            g.onsuccess = () => res(g.result.oneRm.kg);
+          };
+        }),
+    );
+  expect(await oneRm()).toBe(70);
+  await expect(page.getByText('zu leicht')).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  expect(await oneRm()).toBe(72.5);
 
   await page.goto('./#/bibliothek/uebung/front-squat');
   await expect(page.getByText('62,5 kg').first()).toBeVisible();
@@ -282,15 +313,7 @@ test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Runden mehr' }).click();
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
 
-  // Wie ein voller Speicher: Der Verlauf nimmt den nächsten Eintrag nicht an.
-  await page.evaluate(() => {
-    const put = IDBObjectStore.prototype.put;
-    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
-      if (this.name !== 'history') return put.apply(this, args);
-      IDBObjectStore.prototype.put = put;
-      throw new DOMException('voll', 'QuotaExceededError');
-    };
-  });
+  await failHistoryOnce(page);
   const save = page.getByRole('button', { name: 'Speichern' });
   await save.click();
   await expect(page.getByRole('alert')).toContainText('Das Workout ließ sich nicht im Verlauf speichern');

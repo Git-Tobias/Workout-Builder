@@ -1,17 +1,19 @@
 // Verlauf für die Oberfläche (E-141): live aus der Datenbank; „wie oft, wann zuletzt“ je Workout.
 import { liveQuery, type Subscription } from 'dexie';
 import { todayIso } from '../adapters/clock';
-import { deleteHistoryEntry, loadHistory, saveHistoryEntry, updateHistoryEntry, type WorkoutDb } from '../adapters/db';
+import { deleteHistoryEntry, loadHistory, saveFinished, updateHistoryEntry, type WorkoutDb } from '../adapters/db';
 import { newId } from '../adapters/ids';
+import type { Exercise } from '../core/library/exercise';
 import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type HistoryEntry, recordOf, usageByWorkout } from '../core/workout/history';
 import type { Review } from '../core/workout/review';
 
-/** Was „Danach“ zum Speichern übergibt: korrigierte Ergebnisse und die Bewertung (E-145). */
+/** Was „Danach“ zum Speichern übergibt: Ergebnisse, Bewertung und Übungen mit bestätigten Gewichten und 1RM (E-145). */
 export interface Finished {
   readonly results: readonly ModuleResult[];
   readonly review: Review;
+  readonly exercises: readonly Exercise[];
 }
 
 class HistoryStore {
@@ -59,7 +61,7 @@ class HistoryStore {
     const seen = { ...view, results: finished.results };
     const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished.review);
     if (!entry) return;
-    await saveHistoryEntry(this.#store, entry);
+    await saveFinished(this.#store, entry, finished.exercises);
   }
 }
 

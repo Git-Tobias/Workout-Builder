@@ -23,7 +23,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, EX, kg, kgLabel, RANGE_LABEL, T, WL } from '../i18n/de';
+import { BWT, CAL, DA, kg, kgLabel, RANGE_LABEL, T, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -96,8 +96,8 @@ const hints = $derived(
   ),
 );
 
-// Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
-// mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
+// Bestätigte Gewichte, 1RM und der Eintrag im Verlauf werden zusammen gespeichert; scheitert etwas, ist nichts gespeichert
+// und die Seite bleibt mit Meldung offen (B-030, B-142). Während des Speicherns ist die Taste gesperrt.
 let saving = $state(false);
 let error = $state('');
 
@@ -109,7 +109,7 @@ async function save() {
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
   const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
   const date = todayIso(new Date(now()));
-  const updates = [...ids].flatMap((id) => {
+  const exercises = [...ids].flatMap((id) => {
     const ex = lib.get(id);
     return ex
       ? [
@@ -125,14 +125,11 @@ async function save() {
   });
   saving = true;
   error = '';
-  let failed: string = EX.saveError;
   try {
-    await Promise.all(updates.map((ex) => library.save(ex)));
-    failed = WL.saveError;
-    await onsave({ results: view.results, review });
+    await onsave({ results: view.results, review, exercises });
   } catch (e) {
-    console.error(failed, e);
-    error = `${failed} ${String(e)}`;
+    console.error('Durchführung ließ sich nicht speichern:', e);
+    error = `${WL.saveError} ${String(e)}`;
     saving = false;
   }
 }
