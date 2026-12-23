@@ -5,7 +5,7 @@ import { WorkoutDb } from '../adapters/db';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
 import { splitSides, withHoldPrep } from '../core/timer/dose';
-import { buildPlan, DEFAULT_PREP_MS, replay } from '../core/timer/engine';
+import { buildPlan, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
 import { NOTICE, shortTitle } from '../i18n/de';
@@ -37,7 +37,7 @@ import ResultPage from './ResultPage.svelte';
 import { landOnTop, type Route, router } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
-import { HOLD_PREP_SEC } from './settings.svelte';
+import { settings } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
@@ -61,7 +61,7 @@ const saved = loadSession();
 function prepare(w: Workout): Workout {
   const plain = 'status' in w ? toWorkout(w as StoredWorkout) : w;
   const titled = { ...plain, modules: plain.modules.map((m) => (m.title ? m : { ...m, title: shortTitle(m.format) })) };
-  return splitSides(withHoldPrep(titled, HOLD_PREP_SEC));
+  return splitSides(withHoldPrep(titled, settings.data.holdPrepSec));
 }
 const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
@@ -95,7 +95,7 @@ if (canResume && inOwnBriefing(router.route)) leaveBriefing(landOnTop);
 function start(w: Workout, planId?: string) {
   clearSession();
   resumable = undefined;
-  const c = new TimerController(prepare(w), DEFAULT_PREP_MS, [], planId);
+  const c = new TimerController(prepare(w), settings.data.leadInSec * 1000, [], planId);
   open(c);
   c.start();
 }

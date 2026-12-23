@@ -1,22 +1,27 @@
 import { applyTheme, loadSettings, saveSettings } from '../adapters/settings-store';
 import type { Settings } from '../core/settings';
+import { EX } from '../i18n/de';
 
-/** Kurze Vorbereitung vor Zeit-Übungen in Sekunden; im Editor je Übung änderbar, 0 = keine (E-123). Noch nicht einstellbar. */
-export const HOLD_PREP_SEC = 3;
-
-/** Einstellungen aus dem Profil (E-199): gelten sofort und bleiben auf diesem Gerät. */
+/** Was im Profil eingestellt ist (E-199, E-200): gilt sofort und bleibt auf diesem Gerät. */
 class SettingsStore {
   data = $state.raw<Settings>(loadSettings());
+  /** Letzter Fehler beim Speichern; steht an der Zeile, die ihn ausgelöst hat (P-19). */
+  error = $state.raw<{ name: keyof Settings; text: string } | undefined>();
 
   constructor() {
     applyTheme(this.data.theme);
   }
 
-  /** Wirft, wenn sich nichts speichern lässt; die Wahl gilt dann bis zum Neuladen. */
-  set(change: Partial<Settings>): void {
-    this.data = { ...this.data, ...change };
+  /** Lässt sich nichts speichern, gilt die Wahl bis zum Neuladen. */
+  set<K extends keyof Settings>(name: K, value: Settings[K]): void {
+    this.data = { ...this.data, [name]: value };
     applyTheme(this.data.theme);
-    saveSettings(this.data);
+    try {
+      saveSettings(this.data);
+      this.error = undefined;
+    } catch (e) {
+      this.error = { name, text: `${EX.saveError} ${String(e)}` };
+    }
   }
 }
 

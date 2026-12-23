@@ -128,7 +128,7 @@ export function sideLabel(entry: Entry, round: number): string | undefined {
 
 /** Name eines Schritts für Timer ohne Übungen (E-124), z. B. „Work“, „Rest“, „Runde 3“. */
 export function stepLabel(seg: Segment, m: Module | undefined): string {
-  if (seg.kind === 'prep') return 'Vorbereitung';
+  if (seg.kind === 'prep') return 'Vorlauf';
   if (seg.kind === 'between') return 'Übergang';
   if (seg.kind === 'rest') return m?.format.kind === 'rest' ? 'Pause' : 'Rest';
   switch (m?.format.kind) {
@@ -990,9 +990,15 @@ export const PROFILE = {
   history: 'Verlauf',
 } as const;
 
-/** Einstellungen im Profil (E-199). */
+/** Was sich im Profil einstellen lässt (E-199, E-200). */
 export const SET = {
-  title: 'Einstellungen',
+  timer: 'Timer',
+  app: 'App',
+  leadIn: 'Vorlauf',
+  leadInUnit: 'Sekunden bis zum Start',
+  holdPrep: 'Vorbereitung',
+  holdPrepUnit: 'Sekunden vor Zeit-Übungen wie Plank',
+  newPlace: 'Ort für neue Workouts',
   theme: 'Darstellung',
   themes: [
     { value: 'auto', label: 'System' },
@@ -1000,7 +1006,7 @@ export const SET = {
     { value: 'dark', label: 'Dunkel' },
   ],
   themeAuto: 'Wie am Handy oder PC eingestellt.',
-  sound: 'Timer-Klänge',
+  sound: 'Klänge',
   sounds: [
     { value: 'off', label: 'Aus' },
     { value: 'quiet', label: 'Leise' },

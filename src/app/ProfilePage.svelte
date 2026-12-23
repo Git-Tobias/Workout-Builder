@@ -2,20 +2,25 @@
 import { preview } from '../adapters/audio';
 import { todayIso } from '../adapters/clock';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EX, kg, NAV, num, PROFILE, SET, shortDate, W } from '../i18n/de';
+import { ED, EX, kg, NAV, num, PROFILE, placeSummary, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
+import SettingError from './SettingError.svelte';
+import SettingNumber from './SettingNumber.svelte';
 import SoundChoice from './SoundChoice.svelte';
 import { settings } from './settings.svelte';
+import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Profil (E-098, Entwurf O-Koerpergewicht): Körpergewicht mit Datum, Orte und Einstellungen (E-199).
+// Profil (E-098, Entwurf O-Koerpergewicht): drei Karten nach Wirkung: Training, Timer, App (E-200).
 let editing = $state(false);
+let placing = $state(false);
 let error = $state('');
 
 const bw = $derived(equipment.bodyweight);
+const newPlace = $derived(equipment.location(settings.data.newWorkoutPlace));
 const history = $derived([...equipment.data.bodyweights].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5));
 
 const read = (t: string) => {
@@ -48,12 +53,23 @@ async function save(t: string) {
       value={PROFILE.placesCount(equipment.data.locations.length)}
       onclick={() => router.go({ tab: 'profil', view: 'orte' })}
     />
+    {#if equipment.data.locations.length}
+      <LinkRow title={SET.newPlace} value={newPlace?.name ?? ED.noPlace} onclick={() => (placing = true)} />
+    {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <SettingError name="newWorkoutPlace" />
   </section>
   <section class="card settings">
-    <h2>{SET.title}</h2>
-    <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
+    <h2>{SET.timer}</h2>
     <SoundChoice onpick={(level) => void preview(level)} />
+    <div class="numbers">
+      <SettingNumber name="leadInSec" label={SET.leadIn} unit={SET.leadInUnit} step={5} />
+      <SettingNumber name="holdPrepSec" label={SET.holdPrep} unit={SET.holdPrepUnit} step={1} />
+    </div>
+  </section>
+  <section class="card settings">
+    <h2>{SET.app}</h2>
+    <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
     <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
   </section>
 </main>
@@ -77,6 +93,19 @@ async function save(t: string) {
   </InputSheet>
 {/if}
 
+{#if placing}
+  <ChoiceSheet
+    title={SET.newPlace}
+    choices={[{ id: '', name: ED.placeNone }, ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) }))]}
+    value={newPlace?.id ?? ''}
+    onchoose={(id) => {
+      settings.set('newWorkoutPlace', id);
+      placing = false;
+    }}
+    onclose={() => (placing = false)}
+  />
+{/if}
+
 <style>
   .card {
     display: flex;
@@ -84,6 +113,11 @@ async function save(t: string) {
   }
   .settings {
     gap: 20px;
+  }
+  .numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
   .settings h2 {
     margin-bottom: 0;

@@ -59,7 +59,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
 | **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
 | **Kalender** | Woche mit Muster-Raster (Standard), Monat, **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
-| **Profil** [E-098] | Körpergewicht, Orte und Equipment, Einstellungen [E-199] | – |
+| **Profil** [E-098] | drei Karten nach Wirkung: Training (Körpergewicht, Orte und Equipment), Timer, App [E-200] | – |
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
@@ -185,7 +185,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
-| Einstellung | Name, darunter der Umschalter, bei Bedarf ein Satz [E-199] | `SettingChoice` |
+| Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen [E-199, E-200] | `SettingChoice`, `SettingNumber` |
 | Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist ein Feld zum Eintippen (E-184) | `ui/Stepper`, `ui/StepButton`, `ui/NumberField` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |

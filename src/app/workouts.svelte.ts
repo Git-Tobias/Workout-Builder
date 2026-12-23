@@ -40,12 +40,16 @@ class WorkoutStore {
     await saveWorkout(this.#store, w);
   }
 
-  /** Neues leeres Workout oder Kopie eines vorhandenen (z. B. eines Beispiels) als Entwurf. */
-  async create(from?: Workout, name?: string): Promise<StoredWorkout> {
-    const id = newId();
-    const w: StoredWorkout = from
-      ? { ...from, id, name: name ?? from.name, status: 'draft', updatedAt: Date.now(), v: 1 }
-      : newWorkout(id, newId(), Date.now());
+  /** Neues leeres Workout als Entwurf, auf Wunsch gleich mit Ort (E-200). */
+  async create(place?: string): Promise<StoredWorkout> {
+    const w = { ...newWorkout(newId(), newId(), Date.now()), ...(place ? { place } : {}) };
+    await this.save(w);
+    return w;
+  }
+
+  /** Kopie eines Workouts (z. B. eines Beispiels) als Entwurf. */
+  async copy(from: Workout, name: string): Promise<StoredWorkout> {
+    const w: StoredWorkout = { ...from, id: newId(), name, status: 'draft', updatedAt: Date.now(), v: 1 };
     await this.save(w);
     return w;
   }

@@ -42,15 +42,15 @@ test('Darstellung: „System“ folgt dem System, die Wahl gilt sofort und nach 
   expect(await background(page)).toBe(DARK);
 });
 
-test('Timer-Klänge: Probeton je Stufe, Aus ist still, im Timer unter „Mehr“ (E-199)', async ({ page }) => {
+test('Klänge: Probeton je Stufe, Aus ist still, im Timer unter „Mehr“ (E-199)', async ({ page }) => {
   await recordTones(page);
   await page.clock.install();
   await page.goto('./#/profil');
-  await choose(page, 'Timer-Klänge', 'Laut');
+  await choose(page, 'Klänge', 'Laut');
   await expect.poll(() => tones(page)).toEqual([0.75]);
-  await choose(page, 'Timer-Klänge', 'Leise');
+  await choose(page, 'Klänge', 'Leise');
   await expect.poll(() => tones(page)).toEqual([0.75, 0.08]);
-  await choose(page, 'Timer-Klänge', 'Aus');
+  await choose(page, 'Klänge', 'Aus');
 
   await page.goto('./#/start');
   await page.getByText('Fran', { exact: true }).click();
@@ -60,8 +60,8 @@ test('Timer-Klänge: Probeton je Stufe, Aus ist still, im Timer unter „Mehr“
 
   // Im Timer wieder an: das Menü bleibt offen, es gibt keinen Probeton, der nächste Ton ist zu hören.
   await page.getByRole('button', { name: 'Mehr' }).click();
-  await expect(chosen(page, 'Timer-Klänge')).toHaveText('Aus');
-  await choose(page, 'Timer-Klänge', 'Normal');
+  await expect(chosen(page, 'Klänge')).toHaveText('Aus');
+  await choose(page, 'Klänge', 'Normal');
   expect(await tones(page)).toHaveLength(2);
   await page.getByRole('button', { name: 'Workout beenden' }).click();
   await expect.poll(async () => (await tones(page)).at(-1)).toBe(0.25);
@@ -109,7 +109,7 @@ test('Lässt sich nichts speichern, steht der Fehler an der Einstellung (P-19)',
   expect(await background(page)).toBe(DARK);
 });
 
-test('Einstellungen: jedes Wort passt bei 360 px in sein Feld (P-12)', async ({ page }) => {
+test('Profil: jedes Wort passt bei 360 px in sein Feld (P-12)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('./#/profil');
   // Gewählt ist fett und damit am breitesten.
@@ -117,4 +117,85 @@ test('Einstellungen: jedes Wort passt bei 360 px in sein Feld (P-12)', async ({ 
     await radio.click();
     expect(await radio.evaluate((e) => e.scrollWidth - e.clientWidth), await radio.innerText()).toBe(0);
   }
+});
+
+test('Vorlauf und Vorbereitung gelten ab dem nächsten Start (E-200)', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./#/profil');
+  const leadIn = page.getByRole('group', { name: 'Vorlauf' });
+  const prep = page.getByRole('group', { name: 'Vorbereitung' });
+  await expect(leadIn.getByRole('textbox')).toHaveValue('10');
+  await expect(prep.getByRole('textbox')).toHaveValue('3');
+  await leadIn.getByRole('button', { name: /mehr/ }).click();
+  await leadIn.getByRole('button', { name: /mehr/ }).click();
+  await expect(leadIn.getByRole('textbox')).toHaveValue('20');
+  await prep.getByRole('textbox').fill('99');
+  await prep.getByRole('textbox').blur();
+  await expect(prep.getByRole('textbox')).toHaveValue('10');
+  await page.reload();
+  await expect(leadIn.getByRole('textbox')).toHaveValue('20');
+  await expect(prep.getByRole('textbox')).toHaveValue('10');
+
+  const start = async () => {
+    await page.goto('./#/start');
+    await page.getByText('Fran', { exact: true }).click();
+    await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  };
+  await start();
+  await page.clock.runFor(15_000);
+  await expect(page.getByText('Gleich geht’s los')).toBeVisible();
+  await page.clock.runFor(6_000);
+  await expect(page.getByText('Runde 1 von 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(page.getByRole('navigation')).toBeVisible();
+
+  // 0 = ohne Vorlauf: Das Workout läuft sofort.
+  await page.goto('./#/profil');
+  await leadIn.getByRole('textbox').fill('0');
+  await leadIn.getByRole('textbox').blur();
+  await start();
+  await expect(page.getByText('Runde 1 von 3')).toBeVisible();
+});
+
+test('Neue Workouts beginnen mit dem gewählten Ort (E-200)', async ({ page }) => {
+  await page.goto('./#/profil');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Timer', 'App']);
+  const row = page.getByRole('button', { name: /^Ort für neue Workouts/ });
+  await expect(row).toHaveCount(0);
+  await page.getByRole('button', { name: /^Orte und Equipment/ }).click();
+  await page.getByRole('button', { name: 'Ort anlegen' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Home Gym');
+  await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
+
+  await page.goto('./#/profil');
+  await expect(row).toContainText('kein Ort');
+  await row.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: /^Home Gym/ })
+    .click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(row).toContainText('Home Gym');
+
+  const create = async () => {
+    await page.goto('./#/bibliothek/workouts');
+    await page.getByRole('button', { name: 'Neues Workout' }).click();
+  };
+  await create();
+  await expect(page.getByRole('button', { name: 'Home Gym', exact: true })).toBeVisible();
+
+  // Ort gelöscht: wieder ohne.
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: /^Home Gym/ }).click();
+  await page.getByRole('button', { name: 'Ort löschen' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /löschen|Löschen/ })
+    .click();
+  await expect(page.getByText('Noch kein Ort.')).toBeVisible();
+  await create();
+  await expect(page.getByRole('button', { name: 'kein Ort', exact: true })).toBeVisible();
 });
