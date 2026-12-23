@@ -118,10 +118,20 @@ function discard() {
 }
 
 let exiting = false;
-function exit(keep: boolean, finished?: Finished) {
+/** Erst wenn der Eintrag im Verlauf steht, schließt der Timer; scheitert es, bleibt „Danach“ mit allen Eingaben offen (B-142). */
+async function save(finished: Finished) {
   if (!ctl || exiting) return;
   exiting = true;
-  if (keep) void historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
+  try {
+    await historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
+  } finally {
+    exiting = false;
+  }
+  exit();
+}
+function exit() {
+  if (!ctl || exiting) return;
+  exiting = true;
   ctl.destroy();
   clearSession();
   // Erst die Seite wechseln, dann den Timer wegnehmen: Sonst blitzt das Briefing auf.
@@ -136,7 +146,7 @@ onDestroy(() => ctl?.destroy());
 </script>
 
 {#if ctl}
-  <Timer {ctl} onexit={exit} />
+  <Timer {ctl} onsave={save} onexit={exit} />
 {:else}
   <!-- Fehler, die eine Seite überleben müssen, stehen oben auf jeder Seite (nie verschluckt, P-19). -->
   {#if notice.text}

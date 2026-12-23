@@ -7,8 +7,6 @@ import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type HistoryEntry, recordOf, usageByWorkout } from '../core/workout/history';
 import type { Review } from '../core/workout/review';
-import { WL } from '../i18n/de';
-import { notice } from './notice.svelte';
 
 /** Was „Danach“ zum Speichern übergibt: korrigierte Ergebnisse und die Bewertung (E-145). */
 export interface Finished {
@@ -56,17 +54,12 @@ class HistoryStore {
     await deleteHistoryEntry(this.#store, id);
   }
 
-  /** Behält eine Durchführung; ohne Ergebnis (sofort abgebrochen) gibt es nichts zu speichern. */
-  async keep(workout: Workout, view: TimerView, endedAt: number, planId?: string, finished?: Finished): Promise<void> {
-    const seen = finished ? { ...view, results: finished.results } : view;
-    const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished?.review);
+  /** Behält eine Durchführung; ohne Ergebnis gibt es nichts zu speichern. Scheitert es, wirft es: „Danach“ bleibt offen (B-142). */
+  async keep(workout: Workout, view: TimerView, endedAt: number, planId: string | undefined, finished: Finished): Promise<void> {
+    const seen = { ...view, results: finished.results };
+    const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished.review);
     if (!entry) return;
-    try {
-      await saveHistoryEntry(this.#store, entry);
-    } catch (e) {
-      // Fehler bleiben sichtbar, statt still verloren zu gehen.
-      notice.report(WL.saveError, e);
-    }
+    await saveHistoryEntry(this.#store, entry);
   }
 }
 

@@ -238,3 +238,69 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   await expect(page.getByRole('group', { name: 'Runden' }).getByRole('textbox')).toHaveValue('1');
   await expect(done).toContainText('18 Ring Row statt 20');
 });
+
+test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen; der zweite Versuch speichert einmal (B-142)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          tx.objectStore('workouts').put({
+            id: 'e2e-fehler',
+            name: 'Fehler Test',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: '',
+                format: { kind: 'amrap', durationSec: 60 },
+                entries: [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/start/e2e-fehler');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Runden mehr' }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+
+  // Wie ein voller Speicher: Der Verlauf nimmt den nächsten Eintrag nicht an.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+      if (this.name !== 'history') return put.apply(this, args);
+      IDBObjectStore.prototype.put = put;
+      throw new DOMException('voll', 'QuotaExceededError');
+    };
+  });
+  const save = page.getByRole('button', { name: 'Speichern' });
+  await save.click();
+  await expect(page.getByRole('alert')).toContainText('Das Workout ließ sich nicht im Verlauf speichern');
+  await expect(page.getByRole('alert')).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Anpassen$/ })).toContainText('60 Air Squat');
+
+  await save.click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  await page.goto('./#/kalender/2026-12-23/verlauf');
+  await expect(page.getByText('1 Workout gemacht')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Fehler Test.*3 Runden/ })).toBeVisible();
+});

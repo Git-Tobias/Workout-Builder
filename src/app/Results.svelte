@@ -23,7 +23,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, EX, kg, kgLabel, RANGE_LABEL, T } from '../i18n/de';
+import { BWT, CAL, DA, EX, kg, kgLabel, RANGE_LABEL, T, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -37,7 +37,7 @@ import RpeCells from './ui/RpeCells.svelte';
 interface Props {
   workout: Workout;
   view: TimerView;
-  onsave: (finished: Finished) => void;
+  onsave: (finished: Finished) => Promise<void>;
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
@@ -124,15 +124,17 @@ async function save() {
       : [];
   });
   saving = true;
+  error = '';
+  let failed: string = EX.saveError;
   try {
     await Promise.all(updates.map((ex) => library.save(ex)));
+    failed = WL.saveError;
+    await onsave({ results: view.results, review });
   } catch (e) {
-    console.error('Übung ließ sich nicht speichern:', e);
-    error = `${EX.saveError} ${String(e)}`;
+    console.error(failed, e);
+    error = `${failed} ${String(e)}`;
     saving = false;
-    return;
   }
-  onsave({ results: view.results, review });
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
@@ -225,7 +227,8 @@ function noOffer(it: RateItem, up: boolean): string {
     <button class="undo" onclick={onundo}>{T.undoLast}</button>
   {/if}
   {#if draft.stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  <!-- „Speichern“ steht immer unten im Bild, die Meldung am Ende der Seite: also hinscrollen. -->
+  {#if error}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{error}</p>{/if}
   <footer class="actionbar">
     <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
     <button class="pill solid" disabled={draft.stars === undefined || saving} onclick={save}>{T.keep}</button>
