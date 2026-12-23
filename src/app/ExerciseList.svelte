@@ -10,7 +10,6 @@ import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
 import TagChip from './TagChip.svelte';
 import Icon from './ui/Icon.svelte';
-import { familyIcon } from './ui/icons';
 import SearchField from './ui/SearchField.svelte';
 
 interface Props {
@@ -66,7 +65,7 @@ function families(e: Exercise): string {
 </div>
 <div class="chips" role="group" aria-label={LIB.patterns}>
   {#each PATTERN_FAMILIES as f (f)}
-    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}><Icon name={familyIcon(f)} />{FAMILY_LABEL[f]}</button>
+    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}><Icon name={f} />{FAMILY_LABEL[f]}</button>
   {/each}
 </div>
 

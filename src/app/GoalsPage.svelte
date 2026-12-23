@@ -6,7 +6,6 @@ import { CAL, EX, FAMILY_LABEL, GOALS, LIB } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
-import { familyIcon } from './ui/icons';
 import Stepper from './ui/Stepper.svelte';
 
 // Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, MC-Einheiten und -Minuten,
@@ -104,7 +103,7 @@ async function save() {
         {@const g = draft.patterns[f]}
         <div class="prow">
           <div class="step">
-            <Stepper label={FAMILY_LABEL[f]} icon={familyIcon(f)} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
+            <Stepper label={FAMILY_LABEL[f]} icon={f} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
           </div>
           <input
             class="reps"

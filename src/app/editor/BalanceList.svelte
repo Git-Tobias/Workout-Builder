@@ -3,7 +3,6 @@ import { RANGES } from '../../core/rules/ranges';
 import type { PatternTotal } from '../../core/workout/balance';
 import { ED, FAMILY_LABEL, num, RANGE_LABEL } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
-import { familyIcon } from '../ui/icons';
 
 // Wdh je Muster und Bereich (Doku 15 „Bilanz im Editor“, E-125). Text statt Farbe, damit es ohne Farbe lesbar bleibt.
 interface Props {
@@ -16,7 +15,7 @@ let { totals }: Props = $props();
   <ul class="balance">
     {#each totals as t (t.family)}
       <li>
-        <span class="fam"><Icon name={familyIcon(t.family)} />{FAMILY_LABEL[t.family]}</span>
+        <span class="fam"><Icon name={t.family} />{FAMILY_LABEL[t.family]}</span>
         <b>{ED.repsTotal(t.total)}</b>
         <small>{RANGES.flatMap((r) => (t.byRange[r] ? [`${RANGE_LABEL[r]} ${num(t.byRange[r] ?? 0)}`] : [])).join(' · ')}</small>
       </li>
