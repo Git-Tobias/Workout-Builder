@@ -49,6 +49,13 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     expect(core).toContain('Annie');
     expect(core).not.toContain('Helen');
   });
+  it('Upper + Lower findet auch Full: Karen besteht nur aus Wall Balls (E-195)', () => {
+    expect(names({ focus: ['upper', 'lower'] })).toContain('Karen');
+    expect(names({ focus: ['upper', 'lower', 'core'] })).toContain('Karen');
+    expect(names({ focus: ['upper'] })).not.toContain('Karen');
+    expect(names({ focus: ['upper', 'core'] })).not.toContain('Karen');
+    expect(names({ focus: ['upper', 'lower'] })).not.toContain('Annie');
+  });
   it('Muster auch aus Zeit- und Strecken-Übungen (B-025): Murph hat Gait, Planks sind Core', () => {
     expect(all.find((w) => w.workout.name === 'Murph')?.families).toContain('gait');
     expect(all.find((w) => w.workout.name === 'E2MOM Core auf Zeit')?.families).toEqual(['core']);

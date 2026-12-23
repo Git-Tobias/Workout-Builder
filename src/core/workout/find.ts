@@ -3,7 +3,7 @@
 import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
 import type { BodyFocus, Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
-import { allTags, type EquipTag, equipTagOf, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
+import { allTags, type EquipTag, equipTagOf, fitsFocus, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
 import { entryNeeds, linkExercises } from './edit';
@@ -34,7 +34,7 @@ export interface LibraryWorkout {
   readonly needs: readonly Need[];
 }
 
-/** Tags: ALLE gewählten müssen in Übungen des Workouts vorkommen (z. B. Hinge + Push, E-058, E-169). */
+/** Tags: ALLE gewählten müssen in Übungen des Workouts vorkommen (z. B. Hinge + Push, E-058, E-169); Full zählt als Upper + Lower (E-195). */
 export interface WorkoutFilter extends TagFilter {
   readonly query: string;
   /** Nur eine Herkunft; fehlt = alle. */
@@ -73,7 +73,7 @@ export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonl
 /** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“. */
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter): boolean {
   if (f.source && w.source !== f.source) return false;
-  if (!allTags(f.families, w.families) || !allTags(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
+  if (!allTags(f.families, w.families) || !fitsFocus(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
   if (f.place && !feasibleAt(w.needs, f.place)) return false;
   const parts = f.query.split(/\s+/).map(norm).filter(Boolean);
   return parts.every((p) => w.words.some((word) => word.includes(p)));
