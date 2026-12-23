@@ -9,7 +9,6 @@ import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import Icon from './ui/Icon.svelte';
-import { familyIcon } from './ui/icons';
 import PrevNext from './ui/PrevNext.svelte';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
@@ -76,7 +75,7 @@ function openWeek(w: MonthWeek) {
     <h2>{CAL.monthPatterns(date)}</h2>
     {#each pats as p (p.family)}
       <div class="pat">
-        <span class="fam"><Icon name={familyIcon(p.family)} />{FAMILY_LABEL[p.family]}</span>
+        <span class="fam"><Icon name={p.family} />{FAMILY_LABEL[p.family]}</span>
         <span class="track"><span class="fill" style:width="{(p.done / max) * 100}%"></span></span>
         <b>{num(p.done)}</b>
       </div>

@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { familyIcon, GLYPHS } from '../../src/app/ui/icons';
+import { GLYPHS } from '../../src/app/ui/icons';
 import { PATTERN_FAMILIES } from '../../src/core/library/exercise';
 
 const files = (dir: string): string[] =>
@@ -27,7 +27,7 @@ describe('Symbole aus einer Quelle (E-191)', () => {
   });
 
   it('die neun Musterfamilien haben verschiedene Symbole', () => {
-    expect(new Set(PATTERN_FAMILIES.map(familyIcon)).size).toBe(PATTERN_FAMILIES.length);
+    expect(new Set(PATTERN_FAMILIES.map((f) => GLYPHS[f])).size).toBe(PATTERN_FAMILIES.length);
   });
 
   it('Hinweis und Fehler haben dieselbe Strichstärke wie alle Symbole', () => {
