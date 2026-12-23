@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates';
 import { copyGoals, emptyGoals, openFamilies, parseWeekGoals } from '../../src/core/calendar/goals';
-import { dayItems, familiesWith, monthPatterns, monthWeeks, repsWith, suggestForWeek, weekPatterns } from '../../src/core/calendar/week';
+import { dayItems, monthPatterns, monthWeeks, patternCounter, suggestForWeek, weekPatterns } from '../../src/core/calendar/week';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Workout } from '../../src/core/timer/model';
 import { describeWorkouts } from '../../src/core/workout/find';
@@ -10,6 +10,7 @@ import { adaptPlan, parsePlannedWorkout, planWorkout, sameWorkout, takeOver } fr
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 
 const stock = startWorkouts(START_EXERCISES, () => 'Gerät');
+const count = patternCounter(START_EXERCISES);
 const get = (n: string): Workout => {
   const w = stock.find((s) => s.workout.name === n)?.workout;
   if (!w) throw new Error(n);
@@ -22,7 +23,16 @@ const entry = (w: Workout, date: string, planId?: string): HistoryEntry => ({
   date,
   endedAt: Number(date.replaceAll('-', '')),
   grossMs: 1,
-  results: [],
+  // Alle Module bis zum Ende; AMRAP mit 12 Runden.
+  results: w.modules.map((_, moduleIndex) => ({
+    moduleIndex,
+    startMs: 0,
+    endMs: 1,
+    splitsMs: [],
+    rounds: 12,
+    capped: false,
+    skipped: false,
+  })),
   workout: w,
   v: 1,
 });
@@ -98,7 +108,7 @@ describe('Planen und Woche (E-061, E-142)', () => {
     const days = weekDays('2026-12-17');
     const plans = [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)];
     const history = [entry(get('Cindy'), '2026-12-14'), entry(get('Fran'), '2026-12-15'), entry(get('Murph'), '2026-12-01')];
-    const rows = weekPatterns(days, plans, history, familiesWith(START_EXERCISES));
+    const rows = weekPatterns(days, plans, history, count);
     const pull = rows.find((r) => r.family === 'pull');
     expect(pull).toMatchObject({ done: 2, planned: 1, last: '2026-12-15' });
     expect(pull?.days).toEqual(['done', 'done', undefined, undefined, 'planned', undefined, undefined]);
@@ -110,9 +120,8 @@ describe('Planen und Woche (E-061, E-142)', () => {
       planned: 0,
       reps: 0,
     });
-    // Wdh der Woche nur mit Zählfunktion: Cindy 20 min ≈ 10 Runden × 5 Pull-ups, Fran 45 Pull-ups.
-    const withReps = weekPatterns(days, plans, history, familiesWith(START_EXERCISES), repsWith(START_EXERCISES));
-    expect(withReps.find((r) => r.family === 'pull')?.reps).toBeGreaterThan(45);
+    // Wdh der Woche aus dem Ergebnis: Cindy 12 Runden × 5 Pull-ups, Fran 45 Pull-ups.
+    expect(pull?.reps).toBe(60 + 45);
   });
 });
 
@@ -125,7 +134,7 @@ describe('Monat und „Passt in die Woche“ (E-143)', () => {
     expect(weeks[0]).toMatchObject({ start: '2026-11-30', done: 1, planned: 0 });
     expect(weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
     expect(weeks[2]).toMatchObject({ planned: 1 });
-    expect(monthPatterns('2026-12', history, familiesWith(START_EXERCISES))).toEqual(expect.arrayContaining([{ family: 'pull', done: 1 }]));
+    expect(monthPatterns('2026-12', history, count)).toEqual(expect.arrayContaining([{ family: 'pull', done: 1 }]));
   });
   it('Vorschläge decken offene Muster ab, die meisten zuerst, nichts ohne offenes Muster', () => {
     const lib = describeWorkouts(
@@ -133,11 +142,10 @@ describe('Monat und „Passt in die Woche“ (E-143)', () => {
       START_EXERCISES,
     );
     const days = weekDays('2026-12-17');
-    const rows = weekPatterns(days, [], [entry(get('Cindy'), '2026-12-14')], familiesWith(START_EXERCISES));
+    const rows = weekPatterns(days, [], [entry(get('Cindy'), '2026-12-14')], count);
     const s = suggestForWeek(lib, openFamilies(rows, undefined), () => undefined, 30);
     expect(s.length).toBeGreaterThan(0);
-    for (const x of s) expect(x.open.every((f) => !['squat', 'push', 'pull', 'core'].includes(f))).toBe(true);
-    expect(s.map((x) => x.item.workout.name)).not.toContain('Angie');
+    for (const x of s) expect(x.open.every((f) => !['squat', 'push', 'pull'].includes(f))).toBe(true);
     const counts = s.map((x) => x.open.length);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
@@ -145,18 +153,13 @@ describe('Monat und „Passt in die Woche“ (E-143)', () => {
 
 describe('Wochenziele (E-144)', () => {
   const days = weekDays('2026-12-17');
-  const rows = weekPatterns(
-    days,
-    [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)],
-    [entry(get('Cindy'), '2026-12-14')],
-    familiesWith(START_EXERCISES),
-  );
+  const rows = weekPatterns(days, [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], [entry(get('Cindy'), '2026-12-14')], count);
   it('offen ist, was das Soll noch nicht deckt; ohne Soll je Muster gilt „nichts in der Woche“', () => {
     const goals = { ...emptyGoals('2026-12-14'), patterns: { pull: { units: 3 }, squat: { units: 1 }, lunge: { units: 1, reps: 60 } } };
     // Pull: 1 gemacht + 1 geplant < 3; Squat gedeckt; Lunge nichts.
     expect(openFamilies(rows, goals)).toEqual(['lunge', 'pull']);
     expect(openFamilies(rows, emptyGoals('2026-12-14'))).toEqual(openFamilies(rows, undefined));
-    expect(openFamilies(rows, undefined)).toEqual(['lunge', 'carry', 'jump']);
+    expect(openFamilies(rows, undefined)).toEqual(['lunge', 'core', 'carry', 'jump']);
   });
   it('Vorwoche kopieren übernimmt alles außer der Woche; die Prüfung lässt nur gültige Werte durch', () => {
     const g = {

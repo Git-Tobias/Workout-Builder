@@ -1,6 +1,6 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesWith } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
 import { goals } from './goals.svelte';
@@ -23,14 +23,14 @@ interface Props {
 let { resumable, onresume, ondiscard }: Props = $props();
 
 const today = $derived(currentDay.iso);
-const families = $derived(familiesWith(library.exercises));
+const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(today, plans.list, historyLog.list));
 const week = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
 const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
 const weekPlanned = $derived(week.filter((i) => i.kind === 'planned').length);
 
 const meta = (it: DayItem) =>
-  families(it.workout)
+  familiesOf(it, count)
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f])
     .join(' · ');

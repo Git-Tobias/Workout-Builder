@@ -1,7 +1,7 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { openFamilies } from '../core/calendar/goals';
-import { dayItems, familiesWith, suggestForWeek, weekPatterns } from '../core/calendar/week';
+import { dayItems, patternCounter, suggestForWeek, weekPatterns } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { describeWorkouts } from '../core/workout/find';
 import type { PlannedWorkout } from '../core/workout/plan';
@@ -36,8 +36,7 @@ let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
 
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
-const families = $derived(familiesWith(library.exercises));
-const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families));
+const rows = $derived(weekPatterns(days, plans.list, historyLog.list, patternCounter(library.exercises)));
 const openFams = $derived(openFamilies(rows, goals.get(weekStart(date))));
 const open = $derived(openFams.map((f) => FAMILY_LABEL[f]));
 const suggestions = $derived(

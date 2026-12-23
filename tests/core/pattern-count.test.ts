@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import { patternCounter } from '../../src/core/calendar/week';
+import { countedFamilies, type Exercise, type Pattern } from '../../src/core/library/exercise';
+import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src/core/timer/engine';
+import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
+import { type HistoryEntry, parseHistoryEntry, recordOf } from '../../src/core/workout/history';
+
+// Zählung je Muster (E-202, B-131, B-132): was gemacht wurde, nicht was geschätzt war, und nur Muster, die voll zählen.
+const exercise = (id: string, primary: Pattern, secondary: Exercise['secondary'] = []): Exercise =>
+  ({
+    id,
+    name: id,
+    primary,
+    secondary,
+    tempi: ['reps'],
+    equipmentCount: 1,
+    unilateral: false,
+    tempo: { reps: 5 },
+    source: 'own',
+    v: 1,
+  }) as unknown as Exercise;
+const swing = exercise('swing', 'hinge', [{ pattern: 'core', factor: 0.5 }]);
+const press = exercise('press', 'pushV');
+const thruster = exercise('thruster', 'squat', [{ pattern: 'pushV', factor: 1 }]);
+const pushup = exercise('pushup', 'pushH');
+const count = patternCounter([swing, press, thruster, pushup]);
+
+const reps = (id: string, value: number, more: Partial<Entry> = {}): Entry => ({
+  id,
+  exerciseId: id,
+  name: id,
+  measure: 'reps',
+  dose: { mode: 'fixed', value },
+  ...more,
+});
+const mod = (format: Format, entries: Entry[], more: Partial<Module> = {}): Module => ({
+  id: 'm',
+  role: 'Hauptteil',
+  title: '',
+  format,
+  entries,
+  transition: { kind: 'direct' },
+  ...more,
+});
+const result = (more: Partial<ModuleResult> = {}): ModuleResult => ({
+  moduleIndex: 0,
+  startMs: 0,
+  endMs: 0,
+  splitsMs: [],
+  rounds: 0,
+  capped: false,
+  skipped: false,
+  ...more,
+});
+function done(modules: Module[], results: ModuleResult[], extraReps: Record<string, number> = {}): HistoryEntry {
+  const workout: Workout = { id: 'w', name: 'W', modules };
+  return {
+    id: 'h',
+    workoutId: 'w',
+    date: '2026-12-21',
+    endedAt: 1,
+    grossMs: 1,
+    results,
+    workout,
+    review: { stars: 4, rpe: {}, extraReps },
+    v: 1,
+  };
+}
+const repsOf = (e: HistoryEntry) => Object.fromEntries(count.done(e).reps);
+
+describe('Welche Muster eine Übung zählt (E-202)', () => {
+  it('Hauptmuster und Nebenmuster mit Faktor 1, kleinere nicht; Push H und V sind ein Push', () => {
+    expect(countedFamilies(swing)).toEqual(['hinge']);
+    expect(countedFamilies(thruster)).toEqual(['squat', 'push']);
+    expect(countedFamilies(exercise('x', 'pushH', [{ pattern: 'pushV', factor: 1 }]))).toEqual(['push']);
+    expect(countedFamilies({ secondary: [] })).toEqual([]);
+  });
+  it('KB Swings geben keine Einheit und keine Wdh für Core, geplant wie gemacht (B-132)', () => {
+    const m = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)]);
+    expect(count.planned({ id: 'w', name: 'W', modules: [m] })).toEqual(['hinge']);
+    expect(count.done(done([m], [result({ rounds: 5 })])).families).toEqual(['hinge']);
+  });
+});
+
+describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
+  it('AMRAP: Runden × Wdh und die angefangene Runde in der Reihenfolge der Übungen', () => {
+    const m = mod({ kind: 'amrap', durationSec: 1200 }, [reps('swing', 15), reps('pushup', 10)]);
+    expect(repsOf(done([m], [result({ rounds: 6 })], { 0: 5 }))).toEqual({ hinge: 95, push: 60 });
+    expect(repsOf(done([m], [result({ rounds: 6 })], { 0: 18 }))).toEqual({ hinge: 105, push: 63 });
+    // Mehr Wdh als eine Runde hat: Die nächste Runde zählt weiter, nichts geht verloren.
+    expect(repsOf(done([m], [result({ rounds: 0 })], { 0: 30 }))).toEqual({ hinge: 20, push: 10 });
+  });
+  it('For Time: fertig zählt alles, nach Cap oder Abbruch nur die abgeschlossenen Runden', () => {
+    const m = mod({ kind: 'forTime', rounds: 3, capSec: 300 }, [reps('thruster', 0, { dose: { mode: 'schema', factor: 1 } })], {
+      schema: [21, 15, 9],
+    });
+    expect(repsOf(done([m], [result({ splitsMs: [1, 2, 3] })]))).toEqual({ squat: 45, push: 45 });
+    expect(repsOf(done([m], [result({ splitsMs: [1, 2], capped: true })]))).toEqual({ squat: 36, push: 36 });
+    expect(repsOf(done([m], [result({ skipped: true })]))).toEqual({});
+  });
+  it('EMOM und Intervalle: nach vorzeitigem Ende nur die vollen Runden der gelaufenen Zeit', () => {
+    const emom = mod({ kind: 'everyX', intervalSec: 60, rounds: 10 }, [reps('press', 5)]);
+    expect(repsOf(done([emom], [result({ endMs: 600_000 })]))).toEqual({ push: 50 });
+    expect(repsOf(done([emom], [result({ endMs: 250_000, skipped: true })]))).toEqual({ push: 20 });
+    // Reihum: Runde 1 und 3 Swing, Runde 2 Press; 20 s Arbeit + 10 s Pause, Ende direkt nach der dritten Arbeit.
+    const tabata = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }, [
+      reps('swing', 8),
+      reps('press', 5),
+    ]);
+    expect(repsOf(done([tabata], [result({ endMs: 80_000, skipped: true })]))).toEqual({ hinge: 16, push: 5 });
+  });
+  it('EMOM und Intervalle: der Timer zählt die Runden, auch mit übersprungener Pause und „Runde fertig“ (B-133)', () => {
+    // Wie in der App: Timer laufen lassen, Ergebnis speichern und wieder lesen.
+    const run = (m: Module, events: TimerEvent[]) => {
+      const workout: Workout = { id: 'w', name: 'W', modules: [m] };
+      const all: TimerEvent[] = [{ type: 'start', at: 0 }, ...events];
+      const view = replay(workout, buildPlan(workout, 0), all, all.at(-1)?.at ?? 0);
+      const saved = parseHistoryEntry(recordOf(workout, view, 'h', 1, '2026-12-21'));
+      if (!saved.ok) throw new Error('Eintrag nicht lesbar');
+      return repsOf(saved.value);
+    };
+    const tabata = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }, [reps('swing', 8)]);
+    // Erste Pause bei 20 s übersprungen, Ende nach der zweiten Arbeit bzw. mitten in ihr.
+    expect(
+      run(tabata, [
+        { type: 'next', at: 20_000 },
+        { type: 'finish', at: 40_000 },
+      ]),
+    ).toEqual({ hinge: 16 });
+    expect(
+      run(tabata, [
+        { type: 'next', at: 20_000 },
+        { type: 'finish', at: 39_000 },
+      ]),
+    ).toEqual({ hinge: 8 });
+    expect(run(tabata, [{ type: 'finish', at: 10_000 }])).toEqual({});
+    const emom = mod({ kind: 'everyX', intervalSec: 60, rounds: 10 }, [reps('press', 5)]);
+    // Im dritten Fenster „Runde fertig“, dann beendet; zurückgenommen zählt es nicht.
+    expect(
+      run(emom, [
+        { type: 'round', at: 150_000 },
+        { type: 'finish', at: 160_000 },
+      ]),
+    ).toEqual({ push: 15 });
+    expect(
+      run(emom, [
+        { type: 'round', at: 150_000 },
+        { type: 'undo', at: 152_000, ref: 150_000 },
+        { type: 'finish', at: 160_000 },
+      ]),
+    ).toEqual({ push: 10 });
+  });
+  it('Module, die nicht mehr dran waren, zählen weder Wdh noch Einheit', () => {
+    const first = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('press', 5)]);
+    const second = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)], { id: 'n' });
+    const e = done([first, second], [result({ endMs: 120_000 })]);
+    expect(count.done(e).families).toEqual(['push']);
+    expect(repsOf(e)).toEqual({ push: 10 });
+  });
+  it('beide Seiten zählen auch in der angefangenen Runde', () => {
+    const m = mod({ kind: 'amrap', durationSec: 600 }, [reps('press', 5, { sides: 'sequential' }), reps('swing', 10)]);
+    expect(repsOf(done([m], [result({ rounds: 1 })], { 0: 12 }))).toEqual({ push: 20, hinge: 12 });
+  });
+});

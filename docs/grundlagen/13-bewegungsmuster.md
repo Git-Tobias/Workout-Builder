@@ -30,7 +30,7 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
   - **individuell:** Push H und Push V getrennt
 - Der Regler wirkt auf **Auswertung und Belastungssteuerung** (Wochenziele, offene Muster) [Annahme, F-56].
 
-## Zählregeln [E-025]
+## Zählregeln [E-025, E-202]
 
 - Eine Übung kann **mehrere Muster** treffen. **Hauptmuster = 1, Nebenmuster mit Faktor.** Der Faktor ist **je Übung einstellbar**; ist keiner gesetzt, gilt der **Standardwert aus den Einstellungen: 0,5** (wie im ATP). (Muskelgruppen und Synergisten gibt es nicht, E-048.) Beispiele (Vorschläge, je Übung änderbar):
   - Thruster: Squat 1 · Push V 1 (beide Phasen gleichwertig)
@@ -41,7 +41,7 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
   - Box Jump: Jump 1
   - Farmer Carry: Carry 1 · Core 0,5
   - Sandbag Over Shoulder: Hinge 1 · Squat 0,5
-- Wdh und Sätze je Muster (E-013, E-014) werden mit diesen Faktoren gezählt.
+- **Gezählt wird nur, was voll dabei ist [E-202]:** Wdh und Einheiten zählen für das Hauptmuster und für Nebenmuster mit Faktor 1, jeweils voll. Kleinere Faktoren beschreiben die Übung nur (Steckbrief, Filter der Übungen, Body Focus). Ein KB Swing zählt also als Hinge, nicht als Core; ein Thruster als Squat und Push.
 - Unilateral (z. B. Lunges, Single-Arm DB Snatch): beide Seiten = 1 Satz, wie im ATP.
 
 ## Empfehlung für Row, Bike, Ski [F-57] – verworfen (E-027)

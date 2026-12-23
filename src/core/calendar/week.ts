@@ -5,7 +5,7 @@ import type { Workout } from '../timer/model';
 import { balance, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import type { LibraryWorkout } from '../workout/find';
-import type { HistoryEntry } from '../workout/history';
+import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, isoWeek, weekDays, weekStart } from './dates';
 
@@ -39,46 +39,57 @@ export interface PatternRow {
   readonly last?: string;
 }
 
-/** Muster eines Workouts, mit der Bibliothek verknüpft (wie Liste und Briefing). */
-export function familiesWith(exercises: readonly Exercise[]): (w: Workout) => readonly PatternFamily[] {
-  const lib = new Map(exercises.map((e) => [e.id, e]));
-  const cache = new WeakMap<Workout, readonly PatternFamily[]>();
-  return (w) => {
-    let f = cache.get(w);
-    if (!f) {
-      f = workoutFamilies(linkExercises(w, exercises), lib);
-      cache.set(w, f);
-    }
-    return f;
+/** Was ein gemachtes Workout zählt: seine Muster und die Wdh je Muster. */
+export interface DonePatterns {
+  readonly families: readonly PatternFamily[];
+  readonly reps: ReadonlyMap<PatternFamily, number>;
+}
+
+/** Eine Zählung für die ganze App: vor dem Workout nach Plan, danach nach dem Ergebnis (B-131). */
+export interface PatternCounter {
+  readonly planned: (w: Workout) => readonly PatternFamily[];
+  readonly done: (e: HistoryEntry) => DonePatterns;
+}
+
+function cached<K extends object, V>(make: (k: K) => V): (k: K) => V {
+  const cache = new WeakMap<K, V>();
+  return (k) => {
+    const v = cache.get(k) ?? make(k);
+    cache.set(k, v);
+    return v;
   };
 }
 
-/** Wdh je Muster eines Workouts aus der Bilanz (nur Wdh-Übungen, E-125). */
-export function repsWith(exercises: readonly Exercise[]): (w: Workout) => ReadonlyMap<PatternFamily, number> {
+/** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
+export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
   const lib = new Map(exercises.map((e) => [e.id, e]));
-  const cache = new WeakMap<Workout, ReadonlyMap<PatternFamily, number>>();
-  return (w) => {
-    let r = cache.get(w);
-    if (!r) {
-      r = new Map(balance(linkExercises(w, exercises), lib).map((t) => [t.family, t.total]));
-      cache.set(w, r);
-    }
-    return r;
+  return {
+    planned: cached((w: Workout) => workoutFamilies(linkExercises(w, exercises), lib)),
+    done: cached((e: HistoryEntry): DonePatterns => {
+      const w = linkExercises(e.workout, exercises);
+      const totals = balance(w, lib, (i) => workedIn(e, i));
+      // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).
+      const reached = { ...w, modules: w.modules.filter((_, i) => e.results.some((r) => r.moduleIndex === i)) };
+      return { families: workoutFamilies(reached, lib, totals), reps: new Map(totals.map((t) => [t.family, t.total])) };
+    }),
   };
 }
+
+/** Muster eines Eintrags am Tag, gemacht oder geplant. */
+export const familiesOf = (it: DayItem, count: PatternCounter): readonly PatternFamily[] =>
+  it.kind === 'done' ? count.done(it.entry).families : count.planned(it.workout);
 
 /** Raster für sieben Tage, in der festen Reihenfolge der Muster. */
 export function weekPatterns(
   days: readonly string[],
   plans: readonly PlannedWorkout[],
   history: readonly HistoryEntry[],
-  families: (w: Workout) => readonly PatternFamily[],
-  reps?: (w: Workout) => ReadonlyMap<PatternFamily, number>,
+  count: PatternCounter,
 ): PatternRow[] {
   const items = days.map((d) => dayItems(d, plans, history));
   const last = new Map<PatternFamily, string>();
   for (const h of history) {
-    for (const f of families(h.workout)) {
+    for (const f of count.done(h).families) {
       const l = last.get(f);
       if (!l || h.date > l) last.set(f, h.date);
     }
@@ -90,10 +101,10 @@ export function weekPatterns(
     const marks = items.map((list): Mark => {
       let mark: Mark;
       for (const it of list) {
-        if (!families(it.workout).includes(family)) continue;
+        if (!familiesOf(it, count).includes(family)) continue;
         if (it.kind === 'done') {
           done++;
-          doneReps += reps?.(it.workout).get(family) ?? 0;
+          doneReps += count.done(it.entry).reps.get(family) ?? 0;
           mark = 'done';
         } else {
           planned++;
@@ -167,11 +178,11 @@ export function monthWeeks(month: string, plans: readonly PlannedWorkout[], hist
 export function monthPatterns(
   month: string,
   history: readonly HistoryEntry[],
-  families: (w: Workout) => readonly PatternFamily[],
+  counter: PatternCounter,
 ): { family: PatternFamily; done: number }[] {
   const m = month.slice(0, 7);
   const count = new Map<PatternFamily, number>();
-  for (const h of history) if (h.date.startsWith(m)) for (const f of families(h.workout)) count.set(f, (count.get(f) ?? 0) + 1);
+  for (const h of history) if (h.date.startsWith(m)) for (const f of counter.done(h).families) count.set(f, (count.get(f) ?? 0) + 1);
   return PATTERN_FAMILIES.map((family) => ({ family, done: count.get(family) ?? 0 }))
     .filter((r) => r.done > 0)
     .sort((a, b) => b.done - a.done);
