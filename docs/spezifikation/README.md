@@ -44,10 +44,10 @@ Test: `tests/e2e/back.spec.ts`.
 
 Test: `tests/e2e/scroll.spec.ts`.
 
-## Name der App (E-197)
+## Name der App (E-197, E-198)
 
-- Die App heißt **MetCon Buddy**. So steht es im Browser-Tab und beim Installieren.
-- **Unter dem Symbol** auf dem Startbildschirm steht kurz **MetCon**, weil der ganze Name dort abgeschnitten werden kann.
+- Die App heißt **MetCon Buddy**. So steht es im Browser-Tab, beim Installieren und unter dem Symbol auf dem Startbildschirm.
+- Ist unter dem Symbol zu wenig Platz, kürzt oder umbricht das Handy den Namen selbst.
 - Auf den Seiten der App steht kein Name und kein Schriftzug.
 - Die Web-Adresse (`/Workout-Builder/`) und der Name des Speichers auf dem Gerät (`workout-builder`) bleiben: Sonst wären die installierte App und alles darin Gespeicherte weg.
 
