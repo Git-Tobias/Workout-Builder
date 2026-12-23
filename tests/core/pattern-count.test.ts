@@ -185,6 +185,17 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     // Ein anderes Modul mit derselben Übung ist nicht gemeint.
     expect(repsOf(e({ '1|pushup': -6 }))).toEqual({ hinge: 96, push: 80 });
   });
+  it('auf 0 korrigierte Runden zählen nicht als Einheit; ein nicht getippter Timer schon (B-137)', () => {
+    const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }, [reps('swing', 12), reps('pushup', 10)]);
+    const full = done([m], [result({ endMs: 240_000 })]);
+    const fix = (rounds: number): HistoryEntry => ({ ...full, review: { stars: 4, rpe: {}, extraReps: {}, rounds: { 0: rounds } } });
+    expect(count.done(fix(0)).families).toEqual([]);
+    expect(count.done(fix(0)).patterns).toEqual([]);
+    // Reihum: Nach einer Runde war nur die erste Übung dran.
+    expect(count.done(fix(1)).families).toEqual(['hinge']);
+    const amrap = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)]);
+    expect(count.done(done([amrap], [result()])).families).toEqual(['hinge']);
+  });
   it('Module, die nicht mehr dran waren, zählen weder Wdh noch Einheit', () => {
     const first = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('press', 5)]);
     const second = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)], { id: 'n' });

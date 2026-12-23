@@ -55,6 +55,10 @@ function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
   return DEFAULT_VALUE[e.measure];
 }
 
+/** Was bei Max je Satz nur geschätzt ist; wird mit der Bewertung gespeichert (B-136). */
+export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =>
+  e.dose.mode === 'max' ? perSet(e, m, 1, lib) : undefined;
+
 /** Arbeitszeit einer Runde in s aus Dosis und Tempo; Zeit-Übungen zählen mit ihrer Dauer. */
 function roundWorkSec(m: Module, round: number, lib: Lib): number {
   let sec = 0;
@@ -146,6 +150,8 @@ export interface Worked {
   readonly extraReps?: number;
   /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
   readonly adjust?: (entryId: string) => number;
+  /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
+  readonly guess?: (entryId: string) => number | undefined;
 }
 
 type WorkedIn = (i: number) => Worked;
@@ -161,29 +167,30 @@ interface WorkedSet {
 const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
 
 /** Wdh einer ganzen Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205). */
-export const roundReps = (m: Module, round: number, lib: Lib): number =>
-  repsIn(m, round).reduce((sum, e) => sum + perSet(e, m, round, lib) * sidesOf(e, m), 0);
+export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
+  repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0);
 
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
-function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust }: Worked): WorkedSet[] {
+function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: Worked): WorkedSet[] {
+  const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {
     const share = Math.min(1, rounds - (r - 1));
     for (const e of entriesIn(m, r)) {
-      const v = perSet(e, m, r, lib);
+      const v = size(e, r);
       out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share });
     }
   }
   let left = extraReps;
   for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
     for (const e of repsIn(m, r)) {
-      const v = perSet(e, m, r, lib);
+      const v = size(e, r);
       const n = Math.min(left, v * sidesOf(e, m));
       out.push({ entry: e, perSet: v, n });
       left -= n;
     }
   }
-  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), perSet(e, m, 1, lib)), out) : out;
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), size(e, 1)), out) : out;
 }
 
 /** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */

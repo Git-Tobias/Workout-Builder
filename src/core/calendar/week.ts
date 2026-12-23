@@ -70,12 +70,14 @@ export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
       const w = linkExercises(e.workout, exercises);
       const worked = (i: number) => workedIn(e, i);
       // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).
-      // Ebenso Übungen, die von Hand auf 0 gesetzt sind (E-205).
+      // Ebenso Übungen, die nach einer Korrektur von Hand auf 0 stehen (E-205, B-137). Ohne Korrektur zählt die Einheit: Wer
+      // im Timer keine Runde getippt hat, hat trotzdem trainiert.
       const reached = {
         ...w,
         modules: w.modules.flatMap((m, i) => {
           if (!e.results.some((r) => r.moduleIndex === i)) return [];
-          const off = new Set(doneEntries(m, lib, worked(i)).flatMap((d) => (d.full > 0 && d.done === 0 ? [d.entry.id] : [])));
+          const byHand = e.review?.rounds?.[i] !== undefined;
+          const off = new Set(doneEntries(m, lib, worked(i)).flatMap((d) => (d.done === 0 && (byHand || d.full > 0) ? [d.entry.id] : [])));
           return [off.size ? { ...m, entries: m.entries.filter((x) => !off.has(x.id)) } : m];
         }),
       };

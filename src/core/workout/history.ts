@@ -108,7 +108,7 @@ export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
 }
 
 /** Korrekturen aus „Danach“ (E-205). */
-export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust'>>;
+export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust' | 'guesses'>>;
 
 /** Runden nach dem Timer: bei AMRAP die getippten, sonst alle; nach Cap oder vorzeitigem Ende nur die abgeschlossenen. */
 function timedRounds(m: Module, r: ModuleResult): number {
@@ -137,6 +137,7 @@ export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
     ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
     ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),
+    ...(c.guesses ? { guess: (id: string) => c.guesses?.[adjustKey(r.moduleIndex, id)] } : {}),
   };
 }
 

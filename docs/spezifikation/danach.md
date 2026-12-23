@@ -49,7 +49,8 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 - **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.
 - **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Körpergewicht die nächste Stufe der Reihe viel Hilfe … wenig Hilfe · nur BW · wenig … viel Zusatzgewicht, mit dem zur Übung passenden Zusatz am Ort; ohne Ort kein Angebot. Gespeichert wird die Gesamtlast, „BW“ entfernt den Wert des Bereichs. Gilt für das Arbeitsgewicht des Bereichs der Zeile.
 - **e1RM:** nur Übungen mit vorhandenem 1RM, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet (bei Körpergewicht der Zusatz), nur wenn höher als bisher.
-- **Geschafftes zählt überall** (E-205): Runden, + Wdh und Anpassungen gelten für Wdh und Einheiten je Muster in Kalender und Fortschritt. Eine Übung, die man auf 0 setzt, zählt auch nicht als Einheit.
+- **Geschafftes zählt überall** (E-205): Runden, + Wdh und Anpassungen gelten für Wdh und Einheiten je Muster in Kalender und Fortschritt. Steht eine Übung nach der Korrektur auf 0, auch weil man die Runden auf 0 gesetzt hat, zählt sie nicht als Einheit. Wer nichts korrigiert, behält die Einheit, auch wenn im Timer keine Runde getippt ist.
+- **Max** wird mit der Schätzung von diesem Tag gespeichert. Ein neues Tempo im Steckbrief ändert ein altes Ergebnis nicht, weder die Schätzung noch die eingetragene Zahl.
 - **Fehlt bei einer Übung etwas,** gibt es für sie keinen 1RM-Hinweis, denn dann stimmen die Wdh je Satz nicht.
 - Was der Timer gemessen hat (Zeiten, getippte Runden), bleibt unverändert gespeichert; die Korrektur steht daneben in der Bewertung.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.

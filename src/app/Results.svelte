@@ -13,6 +13,7 @@ import {
   draftOf,
   type E1rmHint,
   e1rmHints,
+  guessesOf,
   type Offer,
   offerFor,
   type RateItem,
@@ -101,7 +102,8 @@ let saving = $state(false);
 let error = $state('');
 
 async function save() {
-  const review = reviewOf(draft, Object.fromEntries(items.map((it) => [it.key, it.targetRpe])));
+  const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
+  const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
   const taken = [...offers].filter(([k]) => offerSaid[k] === true).map(([, o]) => o);
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);

@@ -32,7 +32,7 @@ const i = $derived(r.moduleIndex);
 const all = $derived(roundCount(m));
 const worked = $derived(workedOf(m, r, draft));
 const rows = $derived(doneEntries(m, lib, worked));
-const perRound = $derived(roundReps(m, worked.rounds + 1, lib));
+const perRound = $derived(roundReps(m, worked.rounds + 1, lib, worked.guess));
 const extra = $derived(worked.extraReps ?? 0);
 /** Nach Cap oder vorzeitigem Ende stehen die Runden gleich auf der Karte. */
 const early = $derived(r.capped || r.skipped);
@@ -41,7 +41,7 @@ const time = (ms: number) => formatClock(ms, false);
 function setRounds(n: number) {
   draft.rounds[i] = n;
   // Die angefangene Runde ist jetzt eine andere.
-  if (all !== undefined && (draft.extraReps[i] ?? 0) > roundReps(m, n + 1, lib)) draft.extraReps[i] = 0;
+  if (all !== undefined && (draft.extraReps[i] ?? 0) > roundReps(m, n + 1, lib, worked.guess)) draft.extraReps[i] = 0;
 }
 const setExtra = (n: number) => (draft.extraReps[i] = n);
 const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = n - d.full);
