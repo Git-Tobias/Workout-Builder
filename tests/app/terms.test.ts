@@ -24,6 +24,7 @@ const BANNED: readonly RegExp[] = [
   /Pace \//,
   /je 10 s/,
   /\bCal\b/,
+  /\bMC\b/,
 ];
 
 function files(dir: string): string[] {

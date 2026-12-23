@@ -2,6 +2,7 @@
 import type { Workout } from '../core/timer/model';
 import type { SourcedWorkout } from '../core/workout/find';
 import { NAV } from '../i18n/de';
+import NewWorkoutButton from './NewWorkoutButton.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
@@ -17,7 +18,10 @@ let { catalog, resumable, onstart, onresume, ondiscard }: Props = $props();
 </script>
 
 <main class="page">
-  <h1 class="page-title">{NAV.start}</h1>
+  <div class="title-row">
+    <h1 class="page-title">{NAV.start}</h1>
+    <NewWorkoutButton />
+  </div>
   {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
-  <WorkoutList {catalog} own={own.list.filter((w) => w.status === 'saved')} {onstart} />
+  <WorkoutList {catalog} own={own.list} {onstart} />
 </main>

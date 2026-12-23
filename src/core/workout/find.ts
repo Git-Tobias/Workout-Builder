@@ -3,7 +3,7 @@
 import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
 import type { BodyFocus, Exercise, PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
-import { allTags, type EquipTag, equipTagOf, focusOf, NO_TAGS, type TagFilter } from '../library/tags';
+import { allTags, type EquipTag, equipTagOf, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
 import { entryNeeds, linkExercises } from './edit';
@@ -25,7 +25,7 @@ export interface LibraryWorkout {
   readonly sec: number;
   /** Muster nach Menge sortiert, das häufigste zuerst. */
   readonly families: readonly PatternFamily[];
-  /** Body Focus und Equipment seiner Übungen (E-169). */
+  /** Hauptfokus und Equipment seiner Übungen (E-169, E-193). */
   readonly focus: readonly BodyFocus[];
   readonly equip: readonly EquipTag[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche. */
@@ -57,7 +57,7 @@ export function describeWorkouts(list: readonly SourcedWorkout[], exercises: rea
       source,
       sec: workoutSec(linked, lib),
       families: workoutFamilies(linked, lib),
-      focus: [...new Set(used.flatMap((e) => focusOf(e) ?? []))],
+      focus: [...new Set(used.flatMap((e) => mainFocusOf(e) ?? []))],
       equip: [...new Set(used.map(equipTagOf))],
       words: names.map(norm).filter(Boolean),
       needs: entryNeeds(linked, lib),

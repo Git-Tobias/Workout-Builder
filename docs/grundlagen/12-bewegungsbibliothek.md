@@ -70,7 +70,7 @@ Beispiel durchgehend: **KB Swing**.
 | Feld | Beispiel | Wofür | Pflicht |
 |---|---|---|---|
 | **Einheiten und Tempo** [E-125, E-160, E-169] | Wdh: Wdh/10 s · Kalorien: cal/min oder cal/h · Meter: m/10 s, min/500 m, min/1000 m oder min/km; je Einheit höchstens ein Tempo, eine Einheit ist im Editor vorgewählt (Row: cal/min und min/500 m; Run: min/km; Plank: keine = nur Zeit) | legt fest, welche Einheiten der Editor anbietet, und schätzt aus der Menge die Zeit; Zeit geht immer; im Editor optional ein Ziel-Tempo | ja |
-| **Body Focus** [E-169] | Upper · Lower · Full · Core, Vorschlag aus den Mustern | Tag zum Filtern von Übungen und Workouts | nein |
+| **Body Focus** [E-169, E-193] | Upper · Lower · Full · Core, ein Hauptfokus und weitere, Vorschlag aus den Mustern | Tag zum Filtern von Übungen und Workouts | nein |
 | Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
 | **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |

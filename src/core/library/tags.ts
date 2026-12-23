@@ -1,6 +1,6 @@
 // Tags zum Filtern (E-169): Body Focus und Equipment neben den Mustern. Beide folgen aus dem Steckbrief, damit nichts
 // doppelt gepflegt wird: Equipment aus dem Gerät, Body Focus aus den Mustern (überschreibbar mit `focus`).
-import { type BodyFocus, type Exercise, loadKindOf, type Pattern, type PatternFamily } from './exercise';
+import { BODY_FOCUS, type BodyFocus, type Exercise, loadKindOf, type Pattern, type PatternFamily } from './exercise';
 
 /** Tag-Kategorie „Equipment“: grobe Gruppen, das genaue Equipment steht im Steckbrief. */
 export const EQUIP_TAGS = ['bodyweight', 'kettlebell', 'dumbbell', 'barbell', 'ball', 'oddObject', 'erg'] as const;
@@ -30,16 +30,24 @@ const REGION: Record<Pattern, BodyFocus> = {
   carry: 'full',
 };
 
-/** Vorschlag aus den Mustern: Region des Hauptmusters; kommt über ein Nebenmuster Ober- zu Unterkörper dazu, Full. */
-export function suggestedFocus(e: Pick<Exercise, 'primary' | 'secondary'>): BodyFocus | undefined {
-  if (!e.primary) return undefined;
+/**
+ * Vorschlag aus den Mustern, Hauptfokus zuerst (E-193): Region des Hauptmusters, dahinter die der Nebenmuster; kommt
+ * Ober- zu Unterkörper dazu, Full.
+ */
+export function suggestedFocus(e: Pick<Exercise, 'primary' | 'secondary'>): BodyFocus[] {
+  if (!e.primary) return [];
   const main = REGION[e.primary];
-  if (main !== 'upper' && main !== 'lower') return main;
-  const other = main === 'upper' ? 'lower' : 'upper';
-  return e.secondary.some((s) => REGION[s.pattern] === other) ? 'full' : main;
+  const more = e.secondary.map((s) => REGION[s.pattern]);
+  const wholeBody = (main === 'upper' && more.includes('lower')) || (main === 'lower' && more.includes('upper'));
+  if (main === 'full' || wholeBody) return ['full'];
+  return [main, ...BODY_FOCUS.filter((f) => f !== main && f !== 'full' && more.includes(f))];
 }
 
-export const focusOf = (e: Pick<Exercise, 'primary' | 'secondary' | 'focus'>): BodyFocus | undefined => e.focus ?? suggestedFocus(e);
+type FocusFields = Pick<Exercise, 'primary' | 'secondary' | 'focus'>;
+/** Alle Body Focus einer Übung, der Hauptfokus zuerst. */
+export const focusOf = (e: FocusFields): readonly BodyFocus[] => e.focus ?? suggestedFocus(e);
+/** Nur danach finden sich Workouts, sonst träfe „Core“ fast jedes (E-193). */
+export const mainFocusOf = (e: FocusFields): BodyFocus | undefined => focusOf(e)[0];
 
 /** Gewählte Tags je Kategorie; eine leere Kategorie filtert nicht. */
 export interface TagFilter {
@@ -53,9 +61,18 @@ export const hasTags = (t: TagFilter): boolean => t.families.length + t.focus.le
 /** An- oder abwählen. */
 export const toggled = <T>(list: readonly T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
-/** Übung: je Kategorie mindestens ein gewählter Tag, über die Kategorien hinweg alle. */
-export const anyTag = <T>(chosen: readonly T[], has: readonly (T | undefined)[]): boolean =>
-  !chosen.length || chosen.some((x) => has.includes(x));
+/** Body Focus einer Übung an- oder abwählen: Full steht allein, es wählt die anderen ab und umgekehrt (E-193). */
+export function toggleFocus(list: readonly BodyFocus[], f: BodyFocus): BodyFocus[] {
+  if (f === 'full') return list.includes(f) ? [] : [f];
+  return toggled(
+    list.filter((x) => x !== 'full'),
+    f,
+  );
+}
 
-/** Workout: jeder gewählte Tag kommt in mindestens einer seiner Übungen vor (wie bisher bei den Mustern, E-058). */
+/** Jeder gewählte Tag kommt vor: in der Übung selbst bzw. in mindestens einer Übung des Workouts (E-058, E-193). */
 export const allTags = <T>(chosen: readonly T[], has: readonly T[]): boolean => chosen.every((x) => has.includes(x));
+
+/** Body Focus einer Übung: alle gewählten; Upper und Lower zusammen heißt Full. */
+export const fitsFocus = (chosen: readonly BodyFocus[], has: readonly BodyFocus[]): boolean =>
+  allTags(chosen, has) || (has.includes('full') && chosen.includes('upper') && chosen.includes('lower'));

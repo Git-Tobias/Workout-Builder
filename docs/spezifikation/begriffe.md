@@ -34,8 +34,9 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Tempo** | wie schnell eine Übung geht: **Wdh/10 s · cal/min · cal/h · m/10 s · min/500 m · min/1000 m · min/km** | Pace, Split, „je 10 s“ |
 | **Im Editor vorgewählt** | Einheit, mit der neue Einträge starten | Standard |
 | **Einseitig** | Seiten einzeln; der Ablauf (nacheinander · abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
-| **Tags** | Merkmale zum Filtern: Muster, Body Focus, Equipment | – |
-| **Body Focus** | Upper · Lower · Full · Core | – |
+| **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist, in Sätzen und in **Hauptmuster**, **Nebenmuster** (E-193) | – |
+| **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
+| **Body Focus** | Upper · Lower · Full · Core; mehrere je Übung, der wichtigste heißt **Hauptfokus** (E-193) | – |
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
 
 ## Last
@@ -51,6 +52,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 
 | Wort | Meint | Statt |
 |---|---|---|
+| **Einheiten**, **Minuten** | Wochenziele: wie viele Workouts und wie viele Minuten in der Woche; je Bewegungsmuster, in wie vielen Workouts es vorkommt. Hat nichts mit den Einheiten einer Übung (Wdh, Kalorien, Meter) zu tun, die immer „Einheiten und Tempo“ heißen oder in den Details der Übung stehen | MC-Einheiten, MC-Minuten, MC (E-193) |
 | **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |
 | **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |

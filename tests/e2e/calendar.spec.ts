@@ -84,8 +84,8 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
   await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
   await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W3 · Build');
-  await page.getByRole('button', { name: 'MC-Einheiten mehr' }).click();
-  await page.getByRole('button', { name: 'MC-Einheiten mehr' }).click();
+  await page.getByRole('button', { name: 'Einheiten mehr' }).click();
+  await page.getByRole('button', { name: 'Einheiten mehr' }).click();
   await page.getByRole('button', { name: 'Pull mehr' }).click();
   await page.getByRole('button', { name: 'Pull mehr' }).click();
   // Ungültiges bleibt nicht still liegen (P-01): Hinweis, und Speichern wartet.
@@ -99,7 +99,7 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).click();
 
-  await expect(page.getByText(/Base 2 · W3 · Build · MC 0\/2/)).toBeVisible();
+  await expect(page.getByText(/Base 2 · W3 · Build · 0\/2 Einheiten/)).toBeVisible();
   const pull = page.getByRole('row', { name: /^Pull/ });
   await expect(pull).toContainText('0/2');
   await expect(pull).toContainText('0/50 Wdh');

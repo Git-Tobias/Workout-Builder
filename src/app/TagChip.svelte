@@ -11,14 +11,17 @@ interface Props {
   options: readonly T[];
   selected: readonly T[];
   onchange: (list: T[]) => void;
+  /** Reicht einer der gewählten Tags? Sonst müssen alle passen; der Chip sagt es mit „oder“ bzw. „+“ (E-193). */
+  any?: boolean;
+  toggle?: (list: readonly T[], tag: T) => T[];
 }
-let { title, labels, options, selected, onchange }: Props = $props();
+let { title, labels, options, selected, onchange, any = false, toggle = toggled }: Props = $props();
 let open = $state(false);
 const text = $derived(
   options
     .filter((o) => selected.includes(o))
     .map((o) => labels[o])
-    .join(', '),
+    .join(any ? LIB.or : ' + '),
 );
 </script>
 
@@ -31,7 +34,7 @@ const text = $derived(
   <Sheet {title} onclose={() => (open = false)}>
     <div class="options" role="group" aria-label={title}>
       {#each options as o (o)}
-        <button class="chip" aria-pressed={selected.includes(o)} onclick={() => onchange(toggled(selected, o))}>{labels[o]}</button>
+        <button class="chip" aria-pressed={selected.includes(o)} onclick={() => onchange(toggle(selected, o))}>{labels[o]}</button>
       {/each}
     </div>
     <button class="pill solid" onclick={() => (open = false)}>{LIB.done}</button>

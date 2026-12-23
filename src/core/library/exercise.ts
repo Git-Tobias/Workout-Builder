@@ -4,7 +4,7 @@ import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
 
-/** Die neun MC-Muster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
+/** Die neun Bewegungsmuster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
@@ -12,9 +12,12 @@ export type Pattern = (typeof PATTERNS)[number];
 export const PATTERN_FAMILIES = ['squat', 'lunge', 'hinge', 'push', 'pull', 'core', 'carry', 'gait', 'jump'] as const;
 export type PatternFamily = (typeof PATTERN_FAMILIES)[number];
 
-/** Tag-Kategorie „Body Focus“ (E-169): welche Körperregion die Übung vor allem trainiert, genau eine je Übung. */
+/** Tag-Kategorie „Body Focus“ (E-169): welche Körperregionen die Übung trainiert, die wichtigste zuerst (E-193). */
 export const BODY_FOCUS = ['upper', 'lower', 'full', 'core'] as const;
 export type BodyFocus = (typeof BODY_FOCUS)[number];
+/** Full schließt die anderen ein und steht deshalb allein. */
+const validFocus = (list: readonly BodyFocus[]): boolean =>
+  list.length > 0 && new Set(list).size === list.length && (list.length === 1 || !list.includes('full'));
 
 export function familyOf(p: Pattern): PatternFamily {
   if (p === 'pushH' || p === 'pushV') return 'push';
@@ -148,8 +151,8 @@ export const ExerciseSchema = z.object({
   secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
   /** Gewählte Tempi, das erste ist der Standard (E-160); je Einheit höchstens eins (E-169). Leer = nur nach Zeit. */
   tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Je Einheit höchstens ein Tempo.')),
-  /** Eigene Wahl des Body Focus (E-169); fehlt = Vorschlag aus den Mustern (`focusOf`). */
-  focus: z.exactOptional(z.enum(BODY_FOCUS)),
+  /** Eigene Wahl des Body Focus (E-169), Hauptfokus zuerst (E-193); fehlt = Vorschlag aus den Mustern (`focusOf`). */
+  focus: z.exactOptional(z.array(z.enum(BODY_FOCUS)).check(z.refine(validFocus, 'Body Focus ohne Doppelte, Full nur allein.'))),
   equipment: z.optional(KindSchema),
   /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165). */
   second: z.exactOptional(KindSchema),

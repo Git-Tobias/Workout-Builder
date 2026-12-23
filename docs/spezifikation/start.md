@@ -6,9 +6,9 @@ Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-
 
 Tab-Seite mit Leiste. Aufbau:
 
-1. Titel „Start“ (ohne Untertitel: Antippen öffnet das Briefing, das erklärt sich selbst, E-167).
+1. Titel „Start“ (ohne Untertitel: Antippen öffnet das Briefing, das erklärt sich selbst, E-167), rechts die runde Taste **+** „Neues Workout“, dieselbe wie in der [Bibliothek](bibliothek.md#tab-seite) (E-193): legt einen leeren Entwurf an und öffnet den Editor; Zurück führt wieder auf Start.
 2. Weiter-Karte „Workout läuft noch“ wie auf [Heute](heute.md).
-3. **Workout-Liste** – dieselbe Liste wie Bibliothek › Workouts, mit einem Unterschied: **Entwürfe fehlen hier**, weil sie nicht startbar sind.
+3. **Workout-Liste** – dieselbe Liste wie Bibliothek › Workouts, auch mit **Entwürfen** (Abzeichen „Entwurf“, Antippen öffnet den Editor): Was man hier anlegt und halb fertig verlässt, findet man hier wieder (E-193).
 
 ### Workout-Liste (geteilt mit Bibliothek › Workouts)
 
@@ -16,8 +16,8 @@ Tab-Seite mit Leiste. Aufbau:
 - **Suche:** jedes Suchwort muss im Namen, einem Modultitel oder einem Übungsnamen vorkommen („fran thruster“); Groß/Klein, Leer- und Satzzeichen egal („pullup“ findet „Pull-up“, `norm`). Die Beschreibung wird nicht durchsucht.
 - **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus, Standard) und je Ort eine Zeile mit „12 Equipment“. Die Wahl bleibt gespeichert, bis sie geändert wird. Machbare Workouts (Regel in [profil.md](profil.md#regeln)) stehen wie gewohnt oben; darunter folgt der Abschnitt **„Hier nicht machbar · n“** mit den übrigen, ausgegraut (Text gedimmt, weiter antippbar), je Zeile statt der Muster je Grund eine Zeile wie im Briefing: „Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig: Rower · Airbike“ (E-063, E-166). Ein Entwurf ohne Übungen gilt als machbar.
 - **Herkunft-Chips** (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) nur, wenn es mehr als eine Herkunft gibt; ein Chip auf einmal, nochmal tippen hebt auf.
-- **Tag-Chips** „Body Focus ▾“ und „Equipment ▾“ (E-169) nach dem Ort-Chip, wie bei den [Übungen](bibliothek.md#übungen): mehrere wählbar; für **jeden** gewählten Tag muss das Workout mindestens eine Übung haben (Upper + Core = eine Upper- und eine Core-Übung).
-- **Muster-Chips** (alle neun Familien, je Symbol und Name, E-191): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten.
+- **Tag-Chips** „Body Focus ▾“ und „Equipment ▾“ (E-169) nach dem Ort-Chip, wie bei den [Übungen](bibliothek.md#übungen): mehrere wählbar; für **jeden** gewählten Tag muss das Workout mindestens eine Übung haben (Upper + Core = eine Upper- und eine Core-Übung). Beim Body Focus zählt nur der **Hauptfokus** jeder Übung, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Der Chip zeigt die Wahl mit „+“ („Upper + Core“).
+- **Chips Bewegungsmuster** (alle neun Familien, je Symbol und Name, E-191): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten.
 - Zähler „N von M Workouts“, nur mit Filter (E-174); mit Ort-Chip zählt N nur die machbaren, dahinter „· machbar in Home Gym“.
 - Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“ (setzt auch den Ort-Chip auf „Alle Orte“).
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
