@@ -224,7 +224,15 @@ describe('Ergebnis anpassen (E-205)', () => {
     expect(short(w, [res(0, 5)], { rounds: { 0: 1 } })).toEqual([]);
     expect(short(w, [res(0, 5)], { rounds: { 0: 0 } })).toEqual(['front-squat']);
     expect(short(w, [])).toEqual(['front-squat']);
-    expect(short(wod(mod('Hauptteil', amrap)), [res(0, 12)])).toEqual([]);
+    // Nur ein angebrochener Satz: 3 von 5 Wdh sind kein Satz mit 5.
+    const capped = [res(0, 5, { capped: true })];
+    expect(short(w, capped, { extraReps: { 0: 3 } })).toEqual(['front-squat']);
+    expect(short(w, capped, { extraReps: { 0: 5 } })).toEqual([]);
+    // AMRAP: Nicht getippt heißt nicht gescheitert.
+    const open = wod(mod('Hauptteil', amrap));
+    expect(short(open, [res(0, 12)])).toEqual([]);
+    expect(short(open, [res(0, 12, { rounds: 4 })], { extraReps: { 0: 2 } })).toEqual([]);
+    expect(short(open, [res(0, 12)], { extraReps: { 0: 2 } })).toEqual(['front-squat']);
   });
   it('eine nicht geschaffte Stufe gibt auch keinen 1RM-Hinweis, nach dem Cap wie von Hand (B-138)', () => {
     const base = mod('Hauptteil', forTime);

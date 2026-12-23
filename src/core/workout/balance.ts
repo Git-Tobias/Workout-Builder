@@ -230,6 +230,20 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
   });
 }
 
+/**
+ * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei
+ * 5 Wdh waren es nur 3 (B-138). `rounds` sind die geplanten Runden.
+ */
+export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: number): Entry[] {
+  const { adjust: _, ...plain } = worked;
+  const planned = setsIn(m, lib, { ...plain, rounds, extraReps: 0 });
+  const whole = setsIn(m, lib, plain).filter((s) => s.n >= s.perSet * sidesOf(s.entry, m));
+  const less = new Set(doneEntries(m, lib, worked).flatMap((d) => (d.done < d.full ? [d.entry.id] : [])));
+  return m.entries.filter(
+    ({ id }) => less.has(id) || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
+  );
+}
+
 /** Jeder gemachte Satz des Workouts, dessen Übung bekannt ist. */
 function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
   w.modules.forEach((m, i) => {

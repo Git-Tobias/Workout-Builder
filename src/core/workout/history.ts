@@ -7,7 +7,7 @@ import { type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
-import { doneEntries, type Worked } from './balance';
+import { brokenEntries, type Worked } from './balance';
 import { adjustKey, type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
@@ -149,27 +149,21 @@ export function workedIn(e: HistoryEntry, index: number): Worked {
   return m && r ? workedOf(m, r, e.review ?? {}) : { rounds: 0 };
 }
 
-/**
- * Übungen, deren geplante Sätze so nicht alle gemacht sind: Daraus gibt es kein e1RM (E-205). Fehlende Runden stören nur, wenn
- * jede Runde andere Wdh hat (Schema) oder die Übung gar nicht dran war; sonst war jeder gemachte Satz wie geplant (B-138).
- */
+/** Übungen, deren geplante Sätze nicht alle geschafft sind: Daraus gibt es kein e1RM (E-205, B-138). */
 export function shortIds(
   w: Workout,
   results: readonly ModuleResult[],
   c: Corrections,
   lib: ReadonlyMap<string, Exercise>,
 ): ReadonlySet<string> {
-  const out = new Set<string>();
-  w.modules.forEach((m, i) => {
+  const broken = w.modules.flatMap((m, i) => {
     const r = results.find((x) => x.moduleIndex === i);
     const worked: Worked = r ? workedOf(m, r, c) : { rounds: 0 };
-    // Ein AMRAP hat keine geplanten Runden; vergessene Tipps sagen dort nichts über die Sätze.
-    const missing = !r || worked.rounds < (roundCount(m) ?? 0);
-    for (const { entry: e, full, done } of doneEntries(m, lib, worked)) {
-      if (e.exerciseId && (done < full || (missing && (done === 0 || e.dose.mode === 'schema')))) out.add(e.exerciseId);
-    }
+    // Ein AMRAP ohne getippte Runde sagt nichts über die Sätze, vergessen ist nicht gescheitert.
+    const unknown = r && roundCount(m) === undefined && worked.rounds === 0 && !worked.extraReps;
+    return brokenEntries(m, lib, worked, unknown ? 0 : (roundCount(m) ?? m.schema?.length ?? 1));
   });
-  return out;
+  return new Set(broken.flatMap((e) => e.exerciseId ?? []));
 }
 
 /** Fehlt in einem Modul etwas vom Geplanten: Runden oder Wdh einer Übung (E-205)? */
