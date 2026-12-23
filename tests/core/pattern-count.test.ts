@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { patternCounter } from '../../src/core/calendar/week';
-import { countedFamilies, type Exercise, type Pattern } from '../../src/core/library/exercise';
+import { countedFamilies, countedPatterns, type Exercise, familyOf, type Pattern } from '../../src/core/library/exercise';
 import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
 import { type HistoryEntry, parseHistoryEntry, recordOf } from '../../src/core/workout/history';
@@ -66,18 +66,24 @@ function done(modules: Module[], results: ModuleResult[], extraReps: Record<stri
     v: 1,
   };
 }
-const repsOf = (e: HistoryEntry) => Object.fromEntries(count.done(e).reps);
+function repsOf(e: HistoryEntry): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [p, a] of count.done(e).amounts) if (a.reps) out[familyOf(p)] = (out[familyOf(p)] ?? 0) + a.reps;
+  return out;
+}
 
 describe('Welche Muster eine Übung zählt (E-202)', () => {
   it('Hauptmuster und Nebenmuster mit Faktor 1, kleinere nicht; Push H und V sind ein Push', () => {
     expect(countedFamilies(swing)).toEqual(['hinge']);
     expect(countedFamilies(thruster)).toEqual(['squat', 'push']);
     expect(countedFamilies(exercise('x', 'pushH', [{ pattern: 'pushV', factor: 1 }]))).toEqual(['push']);
+    // Mit Richtung nur das erste, sonst zählte die Menge bei H und V doppelt.
+    expect(countedPatterns(exercise('x', 'pushH', [{ pattern: 'pushV', factor: 1 }]))).toEqual(['pushH']);
     expect(countedFamilies({ secondary: [] })).toEqual([]);
   });
   it('KB Swings geben keine Einheit und keine Wdh für Core, geplant wie gemacht (B-132)', () => {
     const m = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)]);
-    expect(count.planned({ id: 'w', name: 'W', modules: [m] })).toEqual(['hinge']);
+    expect(count.planned({ id: 'w', name: 'W', modules: [m] }).families).toEqual(['hinge']);
     expect(count.done(done([m], [result({ rounds: 5 })])).families).toEqual(['hinge']);
   });
 });
@@ -156,6 +162,20 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     const e = done([first, second], [result({ endMs: 120_000 })]);
     expect(count.done(e).families).toEqual(['push']);
     expect(repsOf(e)).toEqual({ push: 10 });
+  });
+  it('Meter und Zeit zählen aus vollen Runden, mit Richtung (E-203)', () => {
+    const m = mod({ kind: 'amrap', durationSec: 600 }, [
+      reps('swing', 200, { measure: 'meters' }),
+      reps('pushup', 30, { measure: 'seconds' }),
+      reps('press', 10),
+    ]);
+    const { amounts, patterns } = count.done(done([m], [result({ rounds: 2 })], { 0: 4 }));
+    expect(patterns).toEqual(['hinge', 'pushH', 'pushV']);
+    expect(Object.fromEntries(amounts)).toEqual({
+      hinge: { reps: 0, meters: 400, seconds: 0 },
+      pushH: { reps: 0, meters: 0, seconds: 60 },
+      pushV: { reps: 24, meters: 0, seconds: 0 },
+    });
   });
   it('beide Seiten zählen auch in der angefangenen Runde', () => {
     const m = mod({ kind: 'amrap', durationSec: 600 }, [reps('press', 5, { sides: 'sequential' }), reps('swing', 10)]);

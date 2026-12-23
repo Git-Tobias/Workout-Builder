@@ -1,8 +1,8 @@
-// Woche im Kalender (Entwurf KW-Woche, E-095, E-142): je Tag, was geplant und was gemacht ist, und das
-// Muster-Raster „Bewegungsmuster“ (Einheiten je Muster, E-088). Wochenziele (Soll) kommen in M2.5c.
-import { type Exercise, PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
+// Woche und Monat im Kalender (Entwurf KW-Woche, E-095, E-142): je Tag, was geplant und was gemacht ist, und die eine
+// Zählung der Muster (P-31). Den Fortschritt je Muster rechnet `progress.ts`.
+import type { Exercise, Pattern, PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
-import { balance, workoutFamilies } from '../workout/balance';
+import { type Amount, amounts, balance, patternsIn, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import type { LibraryWorkout } from '../workout/find';
 import { type HistoryEntry, workedIn } from '../workout/history';
@@ -13,41 +13,39 @@ export type DayItem =
   | { readonly kind: 'done'; readonly entry: HistoryEntry; readonly workout: Workout }
   | { readonly kind: 'planned'; readonly plan: PlannedWorkout; readonly workout: Workout };
 
-/** Gemachtes zuerst (nach Ende), dann noch Offenes; ein gemachter Plan erscheint nur einmal, als gemacht. */
-export function dayItems(date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] {
-  const done = history.filter((h) => h.date === date).sort((a, b) => a.endedAt - b.endedAt);
+export const dateOf = (it: DayItem): string => (it.kind === 'done' ? it.entry.date : it.plan.date);
+
+/** Alles von `from` bis `to`, je Tag Gemachtes zuerst (nach Ende), dann noch Offenes; ein gemachter Plan erscheint nur einmal, als gemacht. */
+export function itemsBetween(from: string, to: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] {
+  const within = (x: { readonly date: string }) => x.date >= from && x.date <= to;
   const doneByPlan = new Set(history.flatMap((h) => (h.planId ? [h.planId] : [])));
-  const open = plans.filter((p) => p.date === date && !doneByPlan.has(p.id)).sort((a, b) => a.createdAt - b.createdAt);
-  return [
+  const done = history.filter(within).sort((a, b) => a.endedAt - b.endedAt);
+  const open = plans.filter((p) => within(p) && !doneByPlan.has(p.id)).sort((a, b) => a.createdAt - b.createdAt);
+  const items: DayItem[] = [
     ...done.map((entry) => ({ kind: 'done' as const, entry, workout: entry.workout })),
     ...open.map((plan) => ({ kind: 'planned' as const, plan, workout: plan.workout })),
   ];
+  return items.sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
 }
+
+export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
+  itemsBetween(date, date, plans, history);
 
 export type Mark = 'done' | 'planned' | undefined;
 
-export interface PatternRow {
-  readonly family: PatternFamily;
-  /** Je Wochentag: gemacht schlägt geplant. */
-  readonly days: readonly Mark[];
-  /** Einheiten der Woche mit diesem Muster. */
-  readonly done: number;
-  readonly planned: number;
-  /** Gemachte Wdh der Woche (für das optionale Wdh-Ziel, E-088). */
-  readonly reps: number;
-  /** Letzter Tag mit diesem Muster im ganzen Verlauf. */
-  readonly last?: string;
-}
-
-/** Was ein gemachtes Workout zählt: seine Muster und die Wdh je Muster. */
-export interface DonePatterns {
+/** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung. */
+export interface CountedPatterns {
   readonly families: readonly PatternFamily[];
-  readonly reps: ReadonlyMap<PatternFamily, number>;
+  readonly patterns: readonly Pattern[];
+}
+/** Gemacht, dazu die Menge je Muster. */
+export interface DonePatterns extends CountedPatterns {
+  readonly amounts: ReadonlyMap<Pattern, Amount>;
 }
 
 /** Eine Zählung für die ganze App: vor dem Workout nach Plan, danach nach dem Ergebnis (B-131). */
 export interface PatternCounter {
-  readonly planned: (w: Workout) => readonly PatternFamily[];
+  readonly planned: (w: Workout) => CountedPatterns;
   readonly done: (e: HistoryEntry) => DonePatterns;
 }
 
@@ -64,59 +62,28 @@ function cached<K extends object, V>(make: (k: K) => V): (k: K) => V {
 export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
   const lib = new Map(exercises.map((e) => [e.id, e]));
   return {
-    planned: cached((w: Workout) => workoutFamilies(linkExercises(w, exercises), lib)),
+    planned: cached((x: Workout): CountedPatterns => {
+      const w = linkExercises(x, exercises);
+      return { families: workoutFamilies(w, lib), patterns: patternsIn(w, lib) };
+    }),
     done: cached((e: HistoryEntry): DonePatterns => {
       const w = linkExercises(e.workout, exercises);
-      const totals = balance(w, lib, (i) => workedIn(e, i));
+      const worked = (i: number) => workedIn(e, i);
       // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).
       const reached = { ...w, modules: w.modules.filter((_, i) => e.results.some((r) => r.moduleIndex === i)) };
-      return { families: workoutFamilies(reached, lib, totals), reps: new Map(totals.map((t) => [t.family, t.total])) };
+      return {
+        families: workoutFamilies(reached, lib, balance(w, lib, worked)),
+        patterns: patternsIn(reached, lib),
+        amounts: amounts(w, lib, worked),
+      };
     }),
   };
 }
 
-/** Muster eines Eintrags am Tag, gemacht oder geplant. */
-export const familiesOf = (it: DayItem, count: PatternCounter): readonly PatternFamily[] =>
-  it.kind === 'done' ? count.done(it.entry).families : count.planned(it.workout);
-
-/** Raster für sieben Tage, in der festen Reihenfolge der Muster. */
-export function weekPatterns(
-  days: readonly string[],
-  plans: readonly PlannedWorkout[],
-  history: readonly HistoryEntry[],
-  count: PatternCounter,
-): PatternRow[] {
-  const items = days.map((d) => dayItems(d, plans, history));
-  const last = new Map<PatternFamily, string>();
-  for (const h of history) {
-    for (const f of count.done(h).families) {
-      const l = last.get(f);
-      if (!l || h.date > l) last.set(f, h.date);
-    }
-  }
-  return PATTERN_FAMILIES.map((family) => {
-    let done = 0;
-    let planned = 0;
-    let doneReps = 0;
-    const marks = items.map((list): Mark => {
-      let mark: Mark;
-      for (const it of list) {
-        if (!familiesOf(it, count).includes(family)) continue;
-        if (it.kind === 'done') {
-          done++;
-          doneReps += count.done(it.entry).reps.get(family) ?? 0;
-          mark = 'done';
-        } else {
-          planned++;
-          mark ??= 'planned';
-        }
-      }
-      return mark;
-    });
-    const l = last.get(family);
-    return { family, days: marks, done, planned, reps: doneReps, ...(l ? { last: l } : {}) };
-  });
-}
+/** Muster eines Eintrags, gemacht oder geplant. */
+export const countOf = (it: DayItem, count: PatternCounter): CountedPatterns =>
+  it.kind === 'done' ? count.done(it.entry) : count.planned(it.workout);
+export const familiesOf = (it: DayItem, count: PatternCounter): readonly PatternFamily[] => countOf(it, count).families;
 
 export interface Suggestion {
   readonly item: LibraryWorkout;
@@ -172,18 +139,4 @@ export function monthWeeks(month: string, plans: readonly PlannedWorkout[], hist
     });
   }
   return out;
-}
-
-/** Gemachte Einheiten je Muster in einem Monat („Muster im Dezember“), größtes zuerst, ohne leere. */
-export function monthPatterns(
-  month: string,
-  history: readonly HistoryEntry[],
-  counter: PatternCounter,
-): { family: PatternFamily; done: number }[] {
-  const m = month.slice(0, 7);
-  const count = new Map<PatternFamily, number>();
-  for (const h of history) if (h.date.startsWith(m)) for (const f of counter.done(h).families) count.set(f, (count.get(f) ?? 0) + 1);
-  return PATTERN_FAMILIES.map((family) => ({ family, done: count.get(family) ?? 0 }))
-    .filter((r) => r.done > 0)
-    .sort((a, b) => b.done - a.done);
 }

@@ -1,6 +1,14 @@
 // Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
-import { countedFamilies, type Exercise, measureOfKind, type PatternFamily } from '../library/exercise';
+import {
+  countedFamilies,
+  countedPatterns,
+  type Exercise,
+  familyOf,
+  measureOfKind,
+  type Pattern,
+  type PatternFamily,
+} from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries } from '../timer/dose';
@@ -138,47 +146,75 @@ export interface Worked {
   readonly extraReps?: number;
 }
 
-/**
- * Wdh je Muster und Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
- * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Angebrochene AMRAP-Runden zählen anteilig.
- * Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh. Größtes Muster zuerst. Ohne `worked` ist es die Schätzung vor dem
- * Workout; danach nennt `worked` je Modul, was wirklich gemacht wurde (`workedIn`, B-131).
- */
-export function balance(
-  w: Workout,
-  lib: Lib,
-  worked: (i: number) => Worked = (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 }),
-): PatternTotal[] {
-  const sums = new Map<PatternFamily, Map<Range, number>>();
-  const add = (e: Entry, perSetReps: number, n: number) => {
-    const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-    if (!ex) return;
-    const range = rangeOf(e) ?? rangeForReps(perSetReps);
-    for (const f of countedFamilies(ex)) {
-      const byRange = sums.get(f) ?? new Map<Range, number>();
-      byRange.set(range, (byRange.get(range) ?? 0) + n);
-      sums.set(f, byRange);
-    }
-  };
+type WorkedIn = (i: number) => Worked;
+
+/** Jeder Satz des Workouts mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
+function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
   w.modules.forEach((m, i) => {
     const { rounds, extraReps = 0 } = worked(i);
-    const repsIn = (r: number) => entriesIn(m, r).filter((e) => e.measure === 'reps');
+    const add = (e: Entry, v: number, n: number) => {
+      const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
+      if (ex && n > 0) visit(ex, e, v, n);
+    };
     for (let r = 1; r <= Math.ceil(rounds); r++) {
       const share = Math.min(1, rounds - (r - 1));
-      for (const e of repsIn(r)) {
+      for (const e of entriesIn(m, r)) {
         const v = perSet(e, m, r, lib);
         add(e, v, v * sidesOf(e, m) * share);
       }
     }
-    // Wdh der angefangenen Runde in der Reihenfolge der Übungen.
+    const repsIn = (r: number) => entriesIn(m, r).filter((e) => e.measure === 'reps');
     let left = extraReps;
     for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(r).length; r++) {
       for (const e of repsIn(r)) {
         const v = perSet(e, m, r, lib);
         const n = Math.min(left, v * sidesOf(e, m));
-        if (n > 0) add(e, v, n);
+        add(e, v, n);
         left -= n;
       }
+    }
+  });
+}
+
+/** Gemachte Menge eines Musters. */
+export interface Amount {
+  readonly reps: number;
+  readonly meters: number;
+  readonly seconds: number;
+}
+export const NO_AMOUNT: Amount = { reps: 0, meters: 0, seconds: 0 };
+export const addAmount = (a: Amount, b: Amount): Amount => ({
+  reps: a.reps + b.reps,
+  meters: a.meters + b.meters,
+  seconds: a.seconds + b.seconds,
+});
+
+/** Mengen je Muster mit Richtung (E-203); Cal haben kein Muster, das sie zählt. */
+export function amounts(w: Workout, lib: Lib, worked: WorkedIn): Map<Pattern, Amount> {
+  const out = new Map<Pattern, Amount>();
+  eachSet(w, lib, worked, (ex, e, _, n) => {
+    if (e.measure === 'calories') return;
+    for (const p of countedPatterns(ex)) out.set(p, addAmount(out.get(p) ?? NO_AMOUNT, { ...NO_AMOUNT, [e.measure]: n }));
+  });
+  for (const [p, a] of out) out.set(p, { reps: Math.round(a.reps), meters: Math.round(a.meters), seconds: Math.round(a.seconds) });
+  return out;
+}
+
+/**
+ * Wdh je Muster und Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
+ * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh.
+ * Größtes Muster zuerst. Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt `worked` je Modul, was wirklich
+ * gemacht wurde (`workedIn`, B-131).
+ */
+export function balance(w: Workout, lib: Lib, worked: WorkedIn = (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 })): PatternTotal[] {
+  const sums = new Map<PatternFamily, Map<Range, number>>();
+  eachSet(w, lib, worked, (ex, e, perSetReps, n) => {
+    if (e.measure !== 'reps') return;
+    const range = rangeOf(e) ?? rangeForReps(perSetReps);
+    for (const f of countedFamilies(ex)) {
+      const byRange = sums.get(f) ?? new Map<Range, number>();
+      byRange.set(range, (byRange.get(range) ?? 0) + n);
+      sums.set(f, byRange);
     }
   });
   const out: PatternTotal[] = [];
@@ -201,9 +237,13 @@ export function balance(
  * mit, auch wenn sie keine Wdh haben (B-025).
  */
 export function workoutFamilies(w: Workout, lib: Lib, totals: readonly PatternTotal[] = balance(w, lib)): PatternFamily[] {
-  const present = w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
-  return [...new Set([...totals.map((t) => t.family), ...present.flatMap(countedFamilies)])];
+  return [...new Set([...totals.map((t) => t.family), ...patternsIn(w, lib).map(familyOf)])];
 }
+
+/** Alle Muster des Workouts, die zählen, mit Richtung; auch die ohne Wdh. */
+export const patternsIn = (w: Workout, lib: Lib): Pattern[] => [
+  ...new Set(w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])).flatMap(countedPatterns)),
+];
 
 /** Ein Teil, das ein Eintrag braucht: Gerät, weiteres Equipment oder Zusatz; `load` nur an dem Teil, das wiegt (B-091). */
 export interface GearPart {

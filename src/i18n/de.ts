@@ -1,4 +1,5 @@
 import { daysBetween, weekdayIndex } from '../core/calendar/dates';
+import type { ChartUnit } from '../core/calendar/progress';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
@@ -37,7 +38,7 @@ import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
-import type { GearPart, Need } from '../core/workout/balance';
+import type { Amount, GearPart, Need } from '../core/workout/balance';
 import { extraOf, type FormatKind, roundingAt } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
@@ -548,17 +549,15 @@ export const CAL = {
   weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
   dayHead: (iso: string, i: number, today: boolean) => `${WEEKDAY_SHORT[i] ?? ''} ${shortDate(iso)}${today ? ' · heute' : ''}`,
   nothing: 'Nichts geplant.',
-  patternCol: 'Muster',
   done: 'gemacht',
   planned: 'geplant',
   /** Vorlesetext einer Zeile; bei Workouts anderer Tage mit Datum, damit sie sich unterscheiden. */
   open: (name: string, day?: string) => `${name || 'Ohne Namen'} öffnen${day ? ` · ${shortDate(day)}` : ''}`,
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Bewegungsmuster',
-  patternsHint: 'Woche: gemacht/Soll, +geplant, ✓ = Ziel erreicht.',
-  weekCol: 'Woche',
-  lastCol: 'zuletzt',
-  agoShort: (days: number) => (days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${num(days)} T`),
+  noPatterns: 'Noch nichts gemacht oder geplant.',
+  missing: (n: number) => `fehlt ${num(n)}`,
+  plusPlanned: (n: number) => `+${num(n)} geplant`,
   planTitle: (week: number) => `Woche ${num(week)} planen`,
   planHint: 'Geplant wird eine Kopie, das Original bleibt.',
   finish: 'Fertig',
@@ -569,6 +568,7 @@ export const CAL = {
   views: 'Ansicht',
   week: 'Woche',
   month: 'Monat',
+  progress: 'Fortschritt',
   history: 'Verlauf',
   others: 'Außerdem in dieser Woche',
   monthName: (iso: string) =>
@@ -579,8 +579,6 @@ export const CAL = {
   nextMonth: 'Nächster Monat',
   weekRow: (week: number, done: number, planned: number) => `Woche ${num(week)}: ${num(done)} gemacht, ${num(planned)} geplant`,
   kw: (week: number) => `KW ${num(week)}`,
-  monthPatterns: (iso: string): string => `Bewegungsmuster im ${CAL.monthName(iso)}`,
-  monthEmpty: 'In diesem Monat ist noch nichts gemacht.',
   suggest: 'Passt in die Woche',
   all: 'Alle Workouts',
   openPatterns: (fams: string) => `offen: ${fams}`,
@@ -596,6 +594,35 @@ export const CAL = {
   soll: (done: number, units: number) => `${num(done)}/${num(units)}`,
   repsOf: (reps: number, goal: number) => `${num(reps)}/${num(goal)} Wdh`,
 } as const;
+
+/** Reiter „Fortschritt“ (E-203). */
+export const PROG = {
+  weeks: (from: number, to: number) => `Woche ${num(from)} bis ${num(to)}`,
+  week: (week: number, range: string) => `Woche ${num(week)} · ${range}`,
+  earlier: 'Früher',
+  later: 'Später',
+  spanTitle: 'Zeitraum',
+  span: (n: number) => (n === 1 ? '1 Woche' : `${num(n)} Wochen`),
+  units: (n: number) => `${num(n)} ${n === 1 ? 'Einheit' : 'Einheiten'}`,
+  last: (iso: string | undefined, today: string) => (iso ? `zuletzt ${ago(iso, today)}` : 'noch nie'),
+  open: 'fehlt zum Ziel',
+  perWeek: { reps: 'Wdh je Woche', meters: 'Meter je Woche', km: 'Kilometer je Woche', minutes: 'Minuten je Woche' } satisfies Record<
+    ChartUnit,
+    string
+  >,
+  value: (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 }),
+  weekValue: (week: number, value: string) => `Woche ${num(week)}: ${value}`,
+  noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
+  workouts: 'Workouts',
+} as const;
+
+/** „225 Wdh“, „300 m · 2:00 min“; mit Wdh-Ziel „120/200 Wdh“. */
+export function amountLabel(a: Amount, goalReps?: number): string {
+  const reps = goalReps ? CAL.repsOf(a.reps, goalReps) : a.reps || !(a.meters || a.seconds) ? `${num(a.reps)} Wdh` : '';
+  return [reps, a.meters ? `${num(a.meters)} m` : '', a.seconds ? `${formatClock(a.seconds * 1000, false)} min` : '']
+    .filter(Boolean)
+    .join(' · ');
+}
 
 /** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
 export const GOALS = {

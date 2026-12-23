@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -11,11 +11,11 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
 
 1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit Wochenzielen eine zweite Zeile: ATP-Name · „2/4 Einheiten“ (gemacht/Soll, E-193). Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
-2. Umschalter **Woche | Monat | Verlauf** (E-180), auf allen drei Seiten gleich. Jeder Wechsel ist ein Schritt für Zurück (E-190).
+2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
-5. **Raster „Bewegungsmuster“:** je Musterfamilie eine Zeile mit Punkt je Tag, Spalte „Woche“ (gemacht bzw. „gemacht/Soll“, mit ✓ wenn erreicht, dahinter „+geplant“), Spalte „zuletzt“ („heute“, „gestern“, „vor 5 T“, sonst „–“). Mit Wdh-Ziel unter dem Namen „120/200 Wdh“ (kräftig, wenn erreicht). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Legende gemacht/geplant. Kein Wert ragt in die Nachbarspalte, auch nicht „2/1 ✓ +3“ (B-095).
+5. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
 
 | Element | Wirkung |
 |---|---|
@@ -23,14 +23,35 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 | Zeile gemacht | Ergebnis-Seite ([verlauf.md](verlauf.md), E-180) |
 | Monat | Monat dieses Tages |
 | Planen | Planen dieser Woche |
+| Feld eines Musters | Fortschritt bis zu dieser Woche, dieses Muster aufgeklappt |
 | Ziele / Ziele eintragen | Wochenziele dieser Woche |
 
 ## Monat (`#/kalender/<tag>/monat`, Tab-Seite)
 
 1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.).
-2. Umschalter Woche | Monat | Verlauf. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
+2. Umschalter wie in der Woche. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
 3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
-4. **Bewegungsmuster im Dezember:** je Familie Symbol, Name und ein Balken mit Anzahl gemachter Einheiten. Leer: Hinweis.
+
+## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
+
+Die eine Stelle für alles Genaue zu den Bewegungsmustern: wie viel, in welcher Richtung, in welcher Woche, mit welchen Workouts. Test: `tests/core/progress.test.ts`, `tests/e2e/progress.spec.ts`.
+
+1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“; endet er nicht mit der aktuellen Woche, dahinter Link **„Diese Woche“**. Pfeile: ein Zeitraum früher/später.
+2. Umschalter wie in der Woche.
+3. **Karte „Bewegungsmuster“:** rechts der Chip mit dem Zeitraum (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4). Der Zeitraum endet immer mit der Woche des Tages in der Adresse. Je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
+   - **Balken mit Ziel:** ein Feld je Einheit: gefüllt = gemacht, Rand = geplant, grau = fehlt zum Ziel. Ohne Ziel nur die Felder, die es gibt, in allen Zeilen gleich breit. Über 12 Wochen ein durchgehender Balken, in allen Zeilen im selben Maßstab. Legende darunter.
+   - **Ziel** nur, wenn jede Woche des Zeitraums Ziele hat; es ist die Summe der Wochen. Sonst stünde Gemachtes aus Wochen ohne Ziel gegen ein zu kleines Soll.
+   - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“.
+4. **Muster antippen** klappt es an Ort und Stelle auf, ein zweiter Tipp zu; offen ist immer nur eins. Darin steht nur, was die Zeile noch nicht sagt:
+   - **„Wdh je Woche“:** ein Balken je Woche mit Wert und Wochennummer, bei 1 und 4 Wochen die letzten acht Wochen (die des Zeitraums kräftig), sonst zwölf. Ohne Wdh stattdessen „Meter“, „Kilometer“ (ab 1000 m in einer Woche) oder „Minuten je Woche“. Werden die Zahlen für die Spalten zu breit, steht nur die an der höchsten Woche.
+   - **Push und Pull** sind nach Richtung geteilt (H unten kräftig, V darüber hell), darunter je Richtung Einheiten (+geplant) und Menge.
+   - **„Workouts“** des Zeitraums mit diesem Muster, neueste zuerst: Name, Tag, Menge bzw. „geplant“. Zuerst drei, dann „Alle 6 zeigen“. Ohne Workout im Zeitraum fehlt der Abschnitt; gibt es auch keine Balken, steht „In diesen 8 Wochen nichts gemacht.“
+5. Zeitraum, aufgeklapptes Muster und „Alle … zeigen“ bleiben, bis man die App schließt oder ein anderes Muster öffnet; Zurück aus einem Workout führt also an dieselbe Stelle (B-135). Beides ist kein eigener Schritt für Zurück.
+
+| Element | Wirkung |
+|---|---|
+| Zeitraum-Chip | Blatt „Zeitraum“ mit den drei Wahlen; Antippen wählt und schließt |
+| Workout gemacht / geplant | Ergebnis-Seite / Briefing des Plans |
 
 ## Verlauf (`#/kalender/<tag>/verlauf`, Tab-Seite)
 
@@ -39,6 +60,8 @@ Siehe [verlauf.md](verlauf.md).
 ## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
 
 Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist die Woche). Ist Planen die Startansicht und über den Tab geöffnet, führt „Fertig“ in die Woche, Zurück auf die Seite davor (E-190, E-199). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
+
+Darunter die **kurze Übersicht** der Muster wie in der Woche (ohne Kopf, nicht antippbar), damit man beim Planen sieht, was fehlt. Sie fehlt, wenn es weder Ziele noch Gemachtes oder Geplantes gibt.
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**.
 
@@ -61,12 +84,14 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 
 - **Was zählt** (E-202): eine Übung für ihr Hauptmuster und für Nebenmuster mit Faktor 1 (Thruster = Squat und Push), kleinere Faktoren nicht (KB Swing = nur Hinge). Eine Einheit ist ein Workout mit mindestens einer solchen Übung. Push H und Push V sind ein Push, Pull ebenso.
 - **Gemachtes zählt nach dem Ergebnis** (B-131): AMRAP mit den eingetragenen Runden und den Wdh der angefangenen Runde (in der Reihenfolge der Übungen); For Time, EMOM und Intervalle ganz, nach Cap oder vorzeitigem Ende nur die abgeschlossenen Runden, auch nach übersprungener Pause; ein EMOM-Fenster mit „Runde fertig“ ist abgeschlossen (B-133). Module, die nicht mehr dran waren, zählen nicht. „Max“ bleibt geschätzt. Test: `pattern-count.test.ts`.
+- **Mengen je Muster** (E-203): Wdh, Meter und Sekunden aus denselben Runden; die Wdh der angefangenen Runde sind nur Wdh, Meter und Zeit zählen aus vollen Runden. Zählt eine Übung für Push H und Push V, geht ihre Menge an das erste, damit die Summe stimmt.
+- **Geplant** zählt bei den Mustern nur ab heute (E-203): Ein verpasster Plan deckt kein Ziel mehr, das Muster gilt wieder als offen, auch in „Passt in die Woche“ und im Editor.
 - Gemacht und geplant nie in einer Zahl (P-16); „+geplant“ steht immer getrennt.
 - Grün ist nur der Haken an einem erledigten Workout. Tagesleiste, Monat, Muster und Ziele bleiben Blau und Schwarz; „Ziel erreicht“ zeigt ein ✓ in Schriftfarbe (E-179).
-- Alle Zahlen über `num()` (P-14), auch Tageszahlen und Raster-Zähler.
+- Alle Zahlen über `num()` (P-14), auch Tageszahlen und Zähler.
 
 ## Offen (bekannt, noch nicht gebaut)
 
 - **Ziehen am PC** beim Planen (E-095).
-- **Auslassen:** ein vergangener, nicht gemachter Plan bleibt „geplant“. [Annahme] Vergangene offene Pläne als „ausgelassen“ zeigen und nicht mehr als geplant zählen.
+- **Auslassen:** ein vergangener, nicht gemachter Plan steht am Tag weiter als „geplant“ (bei den Mustern zählt er nicht mehr, E-203). [Annahme] Am Tag als „ausgelassen“ zeigen.
 - **Minuten Ist/Soll:** Minuten werden als Ziel gespeichert, aber noch nirgends mit dem Ist verglichen.

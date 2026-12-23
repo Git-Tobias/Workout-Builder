@@ -14,6 +14,8 @@
   --on-acc2: #dadbff;
   --acc-ink: light-dark(#3d3ff5, #a3a5ff);
   --acc-soft: light-dark(#e5e5fe, #2a2c5e);
+  /* Zweiter Teil eines Balkens neben --acc (Push V neben Push H, E-203). */
+  --acc-2: light-dark(#9a9bfa, #a3a5ff);
   /* Timer: Arbeit = Akzent-Fläche (E-093), dunkel als tiefes Akzentblau; hell und dunkel mit gleicher Geometrie (E-094). */
   --t-bg: light-dark(#3d3ff5, #2b2db8);
   --t-fg: #ffffff;
@@ -140,6 +142,16 @@ button:focus-visible {
 .card.list {
   gap: 0;
   padding: 4px 16px;
+}
+
+/* Nur für Vorleser. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Seiten mit Navigation unten: breite Schrift nur im Seitentitel der Tabs (E-094). */

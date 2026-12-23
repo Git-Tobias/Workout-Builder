@@ -58,7 +58,7 @@ Handy: Leiste unten                         PC: Leiste links
 | **Heute** | was heute geplant und gemacht ist, Wochenblock mit ATP-Wochenname | **Briefing und Start** |
 | **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
 | **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
-| **Kalender** | Woche mit Muster-Raster (Standard), Monat, **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
+| **Kalender** | Woche mit kurzer Übersicht der Muster (Standard), Monat, **Fortschritt** je Muster [E-203], **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
 | **Profil** [E-098] | drei Karten nach Wirkung: Training (Körpergewicht, Orte und Equipment), Timer, App [E-200] | – |
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
@@ -214,8 +214,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 
 **Muster** haben ein Symbol: eine Figur in der Haltung, die das Muster ausmacht. Push H und Push V, Pull H und Pull V sind verschieden; ohne Richtung haben Push und Pull eigene Figuren: eine drückt gegen eine Wand, eine zieht daran [E-194].
 
-- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Bewegungsmuster“, Tags im Steckbrief, Wochenziele, Monat, Bilanz.
-- **Ohne Symbol** in Fließzeilen („Hinge · Push · Squat“) und im Wochenraster: Dort sind es zu viele auf engem Raum, das Wort ist schneller.
+- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Bewegungsmuster“, Tags im Steckbrief, Wochenziele, Fortschritt, Bilanz.
+- **Ohne Symbol** in Fließzeilen („Hinge · Push · Squat“): Dort sind es zu viele auf engem Raum, das Wort ist schneller.
 - Das Symbol steht nie allein, das Wort bleibt immer dabei.
 
 Test: `tests/app/icons.test.ts`.
@@ -280,8 +280,8 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
    - **Gewählt [E-093]:** A als Grundlage (breite, schwere Titel auf Heute, Übungen, Kalender; geplantes Workout als Akzent-Fläche; Karten Radius 24). **Editor wie B:** normale Schriftbreite, halbfette Titel (Radius 20), damit der Inhalt im Vordergrund steht. **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz).
 3. **Kernbildschirme in der gewählten Richtung** (16.12.2026, Design-Canvas oberste Reihe): Heute hell und dunkel, Editor hell und dunkel, Timer hell und dunkel, Danach, Übungen, Kalender. Danach-Bildschirm nach E-085 (Ergebnis, Sterne Pflicht, ein Regler je Übung, Steigern-Angebot).
    - **Kalender [E-095, E-096]:** drei Ansichten, jede in den Einstellungen als Startansicht wählbar, Standard ist die Woche. Jede Woche zeigt ihren **ATP-Wochennamen** (z. B. „Base 2 · W3 · Build“) in der Unterzeile, auch im Planen-Modus. Planen geht per Ziehen **oder** per Antippen eines Tages und Auswahl.
-     - **Woche (Standard):** Umschalter Woche/Monat und Taste „Planen“; Tage-Leiste (gemacht = gefüllt, heute = Rand, geplant = gestrichelt), darunter der gewählte Tag mit Start-Taste, dann das Muster-Raster (Muster × Tage, Ist/Soll, zuletzt vor X Tagen). Muster ohne Wochenziel und ohne Einheit sind eingeklappt.
-     - **Monat:** Monatsraster mit Kalenderwoche und Ist/Soll links; eine Woche antippen öffnet sie in der Wochenansicht. Darunter die Muster-Verteilung des Monats. Taste „Heute“ springt zurück.
+     - **Woche (Standard):** Umschalter Woche/Monat und Taste „Planen“; Tage-Leiste (gemacht = gefüllt, heute = Rand, geplant = gestrichelt), darunter der gewählte Tag mit Start-Taste, dann die kurze Übersicht der Muster („fehlt 1“). Alles Genaue je Muster steht im Reiter Fortschritt [E-203].
+     - **Monat:** Monatsraster mit Kalenderwoche und Ist/Soll links; eine Woche antippen öffnet sie in der Wochenansicht. Taste „Heute“ springt zurück.
      - **Planen:** Vollbild-Modus aus der Woche (wie der Editor ohne Leiste unten), mit „Fertig“ zurück. Workouts per Ziehen oder Antippen auf Tage legen; unten „Passt in die Woche“ mit Vorschlägen nach offenen Mustern (E-063) oder allen Workouts.
 4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
 5. **Design-Tokens und Komponentenliste** festschreiben ✓ ([Farben und Bausteine](#farben-und-bausteine-der-app-e-178), E-178).

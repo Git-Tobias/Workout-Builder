@@ -32,16 +32,22 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   // Zurück dorthin, wo das Briefing geöffnet wurde (E-148): Heute zeigt es als gemacht,
-  // der Kalender im Tag und im Muster-Raster.
+  // der Kalender im Tag und in der Übersicht der Muster.
   await expect(page).toHaveURL(/#\/heute$/);
   await expect(page.getByText('gemacht', { exact: true })).toBeVisible();
   await expect(page.getByText(/^1 gemacht$/)).toBeVisible();
   await page.getByRole('button', { name: /^Woche \d+/ }).click();
   await expect(page).toHaveURL(/#\/kalender$/);
   await expect(page.getByRole('button', { name: 'Fran öffnen' })).toContainText('Brutto');
-  const pull = page.getByRole('row', { name: /^Pull/ });
-  await expect(pull.getByRole('img', { name: 'gemacht' })).toHaveCount(1);
-  await expect(pull).toContainText('heute');
+  // Ein Feld der Übersicht führt in den Fortschritt, das Muster ist aufgeklappt; das Workout führt zum Ergebnis.
+  await page.getByRole('button', { name: 'Pull', exact: true }).click();
+  await expect(page).toHaveURL(/\/fortschritt$/);
+  await expect(page.getByRole('button', { name: /^Pull 1/ })).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: /^Fran/ }).click();
+  await expect(page).toHaveURL(/\/ergebnis\//);
+  await page.goBack();
+  await expect(page.getByRole('button', { name: /^Pull 1/ })).toHaveAttribute('aria-expanded', 'true');
+  await page.goBack();
 
   // Andere Woche: Tag in der Adresse, Zurück zur aktuellen Woche.
   await page.getByRole('button', { name: 'Nächste Woche' }).click();
@@ -79,7 +85,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await expect(page).toHaveURL(/#\/kalender\/2026-12-21\/monat$/);
 });
 
-test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster beim Planen (E-144)', async ({ page }) => {
+test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, offene Muster beim Planen (E-144)', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-17');
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
   await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
@@ -100,12 +106,11 @@ test('Wochenziele eintragen, Soll im Raster, Vorwoche kopieren, offene Muster be
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page.getByText(/Base 2 · W3 · Build · 0\/2 Einheiten/)).toBeVisible();
-  const pull = page.getByRole('row', { name: /^Pull/ });
-  await expect(pull).toContainText('0/2');
-  await expect(pull).toContainText('0/50 Wdh');
+  await expect(page.getByRole('button', { name: 'Pull fehlt 2' })).toBeVisible();
 
-  // Mit Soll ist nur offen, was das Soll nicht deckt.
+  // Mit Soll ist nur offen, was das Soll nicht deckt; Planen zeigt dieselbe Übersicht.
   await page.getByRole('button', { name: 'Planen' }).click();
+  await expect(page.getByText('fehlt 2')).toBeVisible();
   await page.getByRole('button', { name: /^Workout hinzufügen · Fr 18/ }).click();
   await expect(page.getByRole('dialog').getByText('offen: Pull', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -132,56 +137,6 @@ test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläg
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('radio', { name: 'Passt in die Woche' })).toBeChecked();
   await expect(sheet.locator('.sug').first()).toBeVisible();
-});
-
-test('Muster der Woche: erreichtes Ziel mit Geplantem bleibt in seiner Spalte (B-095)', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00+01:00'));
-  await page.goto('./#/kalender');
-  await expect(page.getByRole('heading', { name: 'Woche 52', level: 1 })).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise<void>((res, rej) => {
-        const r = indexedDB.open('workout-builder');
-        r.onerror = () => rej(r.error);
-        r.onsuccess = () => {
-          const tx = r.result.transaction(['history', 'plans', 'goals'], 'readwrite');
-          const entry = { id: 'e', exerciseId: 'push-up', name: 'Push-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } };
-          const module = {
-            id: 'm',
-            role: 'Hauptteil',
-            title: '',
-            format: { kind: 'amrap', durationSec: 60 },
-            entries: [entry],
-            transition: { kind: 'direct' },
-          };
-          const workout = { id: 'w', name: 'Push Test', modules: [module] };
-          const result = { moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [], rounds: 1, capped: false, skipped: false };
-          tx.objectStore('history').put({
-            id: 'h',
-            workoutId: 'w',
-            date: '2026-12-21',
-            endedAt: 1,
-            grossMs: 60_000,
-            results: [result],
-            workout,
-            v: 1,
-          });
-          for (const day of ['23', '24'])
-            tx.objectStore('plans').put({ id: `p${day}`, date: `2026-12-${day}`, workout, createdAt: 1, v: 1 });
-          tx.objectStore('goals').put({ week: '2026-12-21', patterns: { push: { units: 1 } }, v: 1 });
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
-        };
-      }),
-  );
-  await page.reload();
-  const cells = page.getByRole('row', { name: /^Push/ }).getByRole('cell');
-  const count = cells.filter({ hasText: '1/1' });
-  await expect(count).toContainText('+2');
-  await expect(count).toContainText('erreicht');
-  await expect(count.locator('svg')).toBeVisible();
-  await expect(cells.last()).toHaveText('gestern');
-  expect(await count.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 for (const width of [360, 390]) {
