@@ -101,6 +101,9 @@ describe('Filter der Übungen: alles Gewählte muss passen (E-193)', () => {
     expect(hits).not.toContain('Thruster');
     expect(names({ focus: ['upper'] })).not.toContain('Thruster');
   });
+  it('Upper, Lower und Core zusammen ist der ganze Körper, also Full', () => {
+    expect(names({ focus: ['upper', 'lower', 'core'] })).toEqual(names({ focus: ['full'] }));
+  });
   it('Upper und Lower zusammen findet auch Full', () => {
     expect(names({ focus: ['upper', 'lower'] })).toEqual(expect.arrayContaining(['Push Press', 'Thruster', 'Row']));
     expect(names({ focus: ['upper', 'lower'] })).not.toContain('Push-up');
