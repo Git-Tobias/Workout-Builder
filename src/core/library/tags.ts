@@ -73,6 +73,6 @@ export function toggleFocus(list: readonly BodyFocus[], f: BodyFocus): BodyFocus
 /** Jeder gewählte Tag kommt vor: in der Übung selbst bzw. in mindestens einer Übung des Workouts (E-058, E-193). */
 export const allTags = <T>(chosen: readonly T[], has: readonly T[]): boolean => chosen.every((x) => has.includes(x));
 
-/** Body Focus einer Übung: alle gewählten; Upper und Lower zusammen (auch mit Core) heißt ganzer Körper, also Full. */
+/** Body Focus einer Übung bzw. eines Workouts: alle gewählten; Upper und Lower zusammen (auch mit Core) heißt ganzer Körper, also Full. */
 export const fitsFocus = (chosen: readonly BodyFocus[], has: readonly BodyFocus[]): boolean =>
   allTags(chosen, has) || (has.includes('full') && chosen.includes('upper') && chosen.includes('lower'));
