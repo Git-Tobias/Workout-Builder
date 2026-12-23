@@ -39,9 +39,11 @@ let { ctl, onsave, onexit }: Props = $props();
 
 let menuOpen = $state(false);
 let discarding = $state(false);
+let saving = $state(false);
 
 // Zurück beendet nie ein Workout (P-11): Im Timer öffnet es das Menü, in Danach fragt es nach (E-190).
 const back = () => {
+  if (saving) return;
   if (ctl.view.status === 'done') discarding = true;
   else menuOpen = true;
 };
@@ -252,7 +254,7 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} {onsave} ondiscard={onexit} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} bind:saving {onsave} ondiscard={onexit} onundo={() => ctl.undoRound()} />
   {#if discarding}
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}

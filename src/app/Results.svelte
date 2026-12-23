@@ -41,8 +41,10 @@ interface Props {
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
   onundo?: () => void;
+  /** Es wird gerade gespeichert: Bis das Ergebnis feststeht, führt kein anderer Weg hinaus (B-142). */
+  saving: boolean;
 }
-let { workout, view, onsave, ondiscard, onundo }: Props = $props();
+let { workout, view, onsave, ondiscard, onundo, saving = $bindable() }: Props = $props();
 
 // Die Anzeige steht hier still; der Link verschwindet, wenn das Zeitfenster abgelaufen ist.
 let undoOpen = $state(false);
@@ -97,8 +99,7 @@ const hints = $derived(
 );
 
 // Bestätigte Gewichte, 1RM und der Eintrag im Verlauf werden zusammen gespeichert; scheitert etwas, ist nichts gespeichert
-// und die Seite bleibt mit Meldung offen (B-030, B-142). Während des Speicherns ist die Taste gesperrt.
-let saving = $state(false);
+// und die Seite bleibt mit Meldung offen (B-030, B-142). Während des Speicherns ist alles gesperrt, was hinausführt.
 let error = $state('');
 
 async function save() {
@@ -221,13 +222,13 @@ function noOffer(it: RateItem, up: boolean): string {
   </ReviewForm>
 
   {#if onundo && undoOpen}
-    <button class="undo" onclick={onundo}>{T.undoLast}</button>
+    <button class="undo" disabled={saving} onclick={onundo}>{T.undoLast}</button>
   {/if}
   {#if draft.stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
   <!-- „Speichern“ steht immer unten im Bild, die Meldung am Ende der Seite: also hinscrollen. -->
   {#if error}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{error}</p>{/if}
   <footer class="actionbar">
-    <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
+    <button class="pill outline danger" disabled={saving} onclick={ondiscard}>{T.discard}</button>
     <button class="pill solid" disabled={draft.stars === undefined || saving} onclick={save}>{T.keep}</button>
   </footer>
 </main>
