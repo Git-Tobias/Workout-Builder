@@ -36,12 +36,11 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   return out;
 }
 
-/** Restzeit der laufenden Arbeit: bis der Abschnitt endet, bei For Time bis zum Cap. */
+/** Restzeit der laufenden Arbeit, wenn der Endspurt für sie gilt: bis der Abschnitt endet, bei For Time bis zum Cap. */
 function workLeft(v: TimerView): number | undefined {
-  if (v.segment?.kind !== 'work' || v.phase !== 'work') return undefined;
+  if (v.workMs === undefined || v.workMs < FINAL_PUSH_MIN_WORK_MS || v.phase !== 'work') return undefined;
   // Führt der Timer selbst durch Haltezeiten, geben deren Klänge den Takt.
   if (v.hold?.source === 'sequence') return undefined;
-  if ((v.segment.durationMs ?? Infinity) < FINAL_PUSH_MIN_WORK_MS) return undefined;
   return secondsLeft(v.segmentRemainingMs ?? v.capRemainingMs);
 }
 

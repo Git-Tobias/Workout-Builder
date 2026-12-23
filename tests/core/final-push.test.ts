@@ -68,6 +68,14 @@ describe('Endspurt: 10 Sekunden vor Ende der Arbeit (E-201)', () => {
     expect(pushes(w, 100, [{ type: 'round', at: 30_000 }])).toEqual([80]);
   });
 
+  it('schweigt auch vor dem Cap bei Arbeit unter 30 Sekunden (B-130)', () => {
+    expect(pushes([mod({ kind: 'forTime', rounds: 3, capSec: 20 })], 30)).toEqual([]);
+    const rest = (capSec: number) => [mod({ kind: 'forTime', rounds: 1, capSec }), mod({ kind: 'amrapUntilCap' })];
+    const done: TimerEvent[] = [{ type: 'round', at: 40_000 }];
+    expect(pushes(rest(60), 70, done)).toEqual([]);
+    expect(pushes(rest(70), 80, done)).toEqual([60]);
+  });
+
   it('schweigt, solange der Timer selbst durch Haltezeiten führt', () => {
     expect(pushes([mod({ kind: 'everyX', intervalSec: 65, rounds: 2 }, [plank])], 130)).toEqual([]);
   });
