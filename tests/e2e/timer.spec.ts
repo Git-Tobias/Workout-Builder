@@ -75,7 +75,7 @@ test('verwirft ein im Vorlauf abgebrochenes Workout direkt (E-124)', async ({ pa
 test('zeigt bei Timern ohne Übungen die Schritte, springt per Antippen und überspringt Pausen (E-124, E-127, E-131)', async ({ page }) => {
   await startWorkout(page, 'Nur Timer: Tabata');
   const steps = page.getByRole('list', { name: 'Schritte' });
-  await expect(steps).toContainText('Vorbereitung');
+  await expect(steps).toContainText('Vorlauf');
   await expect(steps).toContainText('Work 8');
   await page.clock.fastForward(11_000 + 60_000);
   await expect(page.getByText('Runde 3 von 8')).toBeVisible();
