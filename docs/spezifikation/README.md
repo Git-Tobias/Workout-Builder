@@ -44,6 +44,14 @@ Test: `tests/e2e/back.spec.ts`.
 
 Test: `tests/e2e/scroll.spec.ts`.
 
+## Logo (E-196)
+
+- **App-Symbol** auf dem Startbildschirm: die gefüllte Kettlebell mit Gesicht aus dem Tab Profil, weiß auf Akzentblau, in einem Timer-Ring. Der Griff ragt oben durch den Ring; links ist ein Stück des Rings blasser.
+- **Im Browser-Tab** steht die Kettlebell ohne Ring, weil das Gesicht bei 16 px sonst verschwimmt.
+- Hell und dunkel sind gleich.
+
+Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`.
+
 ## Dateien
 
 | Datei | Inhalt | Stand |
