@@ -233,6 +233,8 @@ export const DA = {
   extraIn: (round: number) => `+ Wdh in Runde\u00a0${num(round)}`,
   insteadOf: (full: string) => `statt ${full}`,
   allDone: 'alles geschafft',
+  /** Fehlen Runden oder ist ihre Zahl offen (AMRAP), ist es nicht „alles“. */
+  fromRounds: 'aus den Runden',
   guessed: 'geschätzt',
   less: (n: string) => `${n} weniger`,
   more: (n: string) => `${n} mehr`,
@@ -1191,6 +1193,9 @@ export function shortTitle(f: Format): string {
   if (f.kind === 'everyX') return formatLabel(f).split(' × ')[0] ?? 'EMOM';
   return FORMAT_KIND_LABEL[f.kind];
 }
+
+/** Übung mit fester Seite wie im Timer: „Single Arm KB Press · L“; „nacheinander“ sind zwei Zeilen (E-128). */
+export const sidedName = (e: Entry) => (e.side ? `${e.name}\u00a0·\u00a0${e.side}` : e.name);
 
 /** Menge mit Einheit: „45“ (Wdh), „400 m“. */
 export const amountOf = (measure: Measure, n: number): string => (measure === 'reps' ? num(n) : `${num(n)} ${MEASURE_UNIT[measure]}`);

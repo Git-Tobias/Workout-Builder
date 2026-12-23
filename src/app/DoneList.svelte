@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { DoneEntry } from '../core/workout/balance';
-import { amountOf, DA } from '../i18n/de';
+import { amountOf, DA, sidedName } from '../i18n/de';
 
 // Was je Übung geschafft ist (E-205): „45 Front Squat“, „74 Push-up statt 80“, bei Max „≈ 64“. In Danach und im Ergebnis.
 let { rows }: { rows: readonly DoneEntry[] } = $props();
@@ -10,7 +10,7 @@ let { rows }: { rows: readonly DoneEntry[] } = $props();
   {#each rows as r (r.entry.id)}
     <span>
       <b>{r.guessed ? '≈ ' : ''}{amountOf(r.entry.measure, r.done)}</b>
-      {r.entry.name}
+      {sidedName(r.entry)}
       {#if r.done !== r.full}<small>{DA.insteadOf(amountOf(r.entry.measure, r.full))}</small>{/if}
     </span>
   {/each}

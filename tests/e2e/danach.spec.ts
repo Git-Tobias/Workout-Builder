@@ -217,7 +217,7 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   // Die Runden stehen schon auf der Karte.
   await expect(sheet.getByRole('group')).toHaveCount(2);
   const row = sheet.getByRole('group', { name: 'Ring Row' });
-  await expect(row).toContainText('alles geschafft');
+  await expect(row).toContainText('aus den Runden');
   for (let i = 0; i < 2; i++) await row.getByRole('button', { name: 'Ring Row weniger' }).click();
   await expect(row).toContainText('2 weniger');
   await sheet.getByRole('button', { name: 'Fertig' }).click();

@@ -7,7 +7,7 @@ import { type DoneEntry, doneEntries, roundReps } from '../core/workout/balance'
 import { AMOUNT_STEP } from '../core/workout/edit';
 import { workedOf } from '../core/workout/history';
 import { adjustKey, type ReviewDraft } from '../core/workout/review';
-import { amountOf, DA, LIB, MEASURE_LABEL, moduleHead, num, T } from '../i18n/de';
+import { amountOf, DA, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { library } from './library.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -49,7 +49,8 @@ const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.
 function compared(d: DoneEntry): string {
   if (d.guessed) return DA.guessed;
   const by = amountOf(d.entry.measure, Math.abs(d.done - d.full));
-  return d.done === d.full ? DA.allDone : d.done < d.full ? DA.less(by) : DA.more(by);
+  if (d.done === d.full) return all !== undefined && worked.rounds >= all ? DA.allDone : DA.fromRounds;
+  return d.done < d.full ? DA.less(by) : DA.more(by);
 }
 /** Wdh sind der Normalfall; jede andere Einheit steht dabei. */
 const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${MEASURE_LABEL[d.entry.measure]} · ${compared(d)}`);
@@ -100,7 +101,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     <div class="lines">
       {#if all !== undefined && all > 1 && !early}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
-        <Stepper label={d.entry.name} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+        <Stepper label={sidedName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
       {/each}
     </div>
     <button class="pill solid" onclick={() => (open = false)}>{LIB.done}</button>

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { splitEntries } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { doneEntries, roundReps } from '../../src/core/workout/balance';
 import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, shortIds, workedIn } from '../../src/core/workout/history';
 import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
-import { HL, mainScoreLabel } from '../../src/i18n/de';
+import { HL, mainScoreLabel, sidedName } from '../../src/i18n/de';
 
 // Sätze aus docs/spezifikation/verlauf.md (E-180).
 const squat = { id: 'e', exerciseId: 'front-squat', name: 'Front Squat', measure: 'reps', dose: { mode: 'fixed', value: 5 } } as const;
@@ -207,6 +208,10 @@ describe('Ergebnis anpassen (E-205)', () => {
     expect(roundReps(sprint, 1, lib, () => 7.5)).toBe(7);
     const big = review({ extraReps: { 0: roundReps(sprint, 1, lib, () => 7.5) }, adjust: { '0|e': -400_000 }, guesses: { '0|m': 7.5 } });
     expect(parseHistoryEntry(entry('a', '2026-12-01', wod(sprint), [res(0, 2)], big)).ok).toBe(true);
+  });
+  it('Seiten „nacheinander“ sind zwei Zeilen mit L und R', () => {
+    const names = splitEntries({ ...mod('Hauptteil', forTime), entries: [{ ...squat, sides: 'sequential' }] }).map(sidedName);
+    expect(names).toEqual(['Front Squat\u00a0·\u00a0L', 'Front Squat\u00a0·\u00a0R']);
   });
   it('Fehlt etwas, ist das Mal nie das beste', () => {
     const w = wod(mod('Hauptteil', forTime));
