@@ -22,6 +22,7 @@ import {
 import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import { router } from './router.svelte';
+import SoundChoice from './SoundChoice.svelte';
 import type { TimerController } from './timer-controller.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -342,6 +343,7 @@ function onkey(e: KeyboardEvent) {
 
     {#if menuOpen}
       <Sheet title={T.more} onclose={() => (menuOpen = false)}>
+        <SoundChoice />
         {#if canEndModule}
           <button class="pill outline" onclick={() => { ctl.act('skip'); menuOpen = false; }}>{T.endModule}</button>
         {/if}

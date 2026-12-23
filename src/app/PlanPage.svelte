@@ -11,7 +11,7 @@ import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
-import { router } from './router.svelte';
+import { type Route, router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -65,7 +65,11 @@ async function move(p: PlannedWorkout, day: string) {
   }
 }
 
-const back = () => router.back({ tab: 'kalender', view: 'woche', date });
+const week: Route = $derived({ tab: 'kalender', view: 'woche', date });
+const back = () => router.back(week);
+/** Als Startansicht des Kalenders gibt es davor keine Woche: Fertig führt dorthin (E-199). */
+const fromTab = router.hint === 'tab';
+const finish = () => (fromTab ? router.replace(week) : back());
 
 async function pick(w: Workout) {
   const day = picking?.day;
@@ -89,7 +93,7 @@ async function remove(id: string) {
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: back }} />
+  <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: finish }} />
   <div>
     <h1 class="title">{CAL.planTitle(kw.week)}</h1>
     <p class="page-sub">{CAL.planHint}</p>

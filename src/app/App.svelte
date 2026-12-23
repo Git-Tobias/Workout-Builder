@@ -37,7 +37,7 @@ import ResultPage from './ResultPage.svelte';
 import { landOnTop, type Route, router } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
-import { SETTINGS } from './settings';
+import { HOLD_PREP_SEC } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
@@ -61,7 +61,7 @@ const saved = loadSession();
 function prepare(w: Workout): Workout {
   const plain = 'status' in w ? toWorkout(w as StoredWorkout) : w;
   const titled = { ...plain, modules: plain.modules.map((m) => (m.title ? m : { ...m, title: shortTitle(m.format) })) };
-  return splitSides(withHoldPrep(titled, SETTINGS.holdPrepSec));
+  return splitSides(withHoldPrep(titled, HOLD_PREP_SEC));
 }
 const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);

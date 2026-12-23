@@ -990,6 +990,31 @@ export const PROFILE = {
   history: 'Verlauf',
 } as const;
 
+/** Einstellungen im Profil (E-199). */
+export const SET = {
+  title: 'Einstellungen',
+  theme: 'Darstellung',
+  themes: [
+    { value: 'auto', label: 'System' },
+    { value: 'light', label: 'Hell' },
+    { value: 'dark', label: 'Dunkel' },
+  ],
+  themeAuto: 'Wie am Handy oder PC eingestellt.',
+  sound: 'Timer-Klänge',
+  sounds: [
+    { value: 'off', label: 'Aus' },
+    { value: 'quiet', label: 'Leise' },
+    { value: 'normal', label: 'Normal' },
+    { value: 'loud', label: 'Laut' },
+  ],
+  calendar: 'Kalender öffnet mit',
+  calendars: [
+    { value: 'woche', label: 'Woche' },
+    { value: 'monat', label: 'Monat' },
+    { value: 'planen', label: 'Planen' },
+  ],
+} as const;
+
 export const PLACES = {
   title: 'Orte und Equipment',
   sub: 'Jeder Ort hat sein eigenes Equipment. Ein Workout nutzt die Gewichte seines Ortes.',

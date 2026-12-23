@@ -7,7 +7,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 - **Plan:** Vorlauf 10 s → je Modul seine Abschnitte (For Time je Runde ein Abschnitt, wahlweise mit Pause dazwischen, E-186; AMRAP ein Abschnitt; EMOM/Alle … je Fenster einer; Intervalle Arbeit/Pause je Runde, letzte Pause wahlweise weg; Pause-Modul ein Abschnitt) → zwischen Modulen der Übergang (direkt, Pause, Countdown).
 - **Ereignisse** werden mit Zeitstempel gespeichert (Autosave nach jedem Ereignis). Neuladen oder Absturz: Heute und Start bieten „Workout läuft noch“ mit Fortsetzen/Verwerfen; der Stand wird aus den Ereignissen nachgerechnet (P-11).
 - Bildschirm bleibt an, solange das Workout läuft (Wake Lock). Kein App-Update während eines Workouts (B-003).
-- Klänge (`src/core/timer/cues.ts`, E-050, E-051): 3-2-1 in den letzten drei Sekunden jedes herunterzählenden Abschnitts; „los“ bei Beginn der Arbeit (einmal je Runde bzw. Fenster); eigener Ton bei Pause oder Übergang; leiser 3-2-1 in der Vorbereitung vor einer Haltezeit, Ton bei Beginn und Ende der Haltezeit; Schlusston. Nie zwei auf einmal; beim Fortsetzen keine nachgeholten Klänge.
+- Klänge (`src/core/timer/cues.ts`, E-050, E-051): 3-2-1 in den letzten drei Sekunden jedes herunterzählenden Abschnitts; „los“ bei Beginn der Arbeit (einmal je Runde bzw. Fenster); eigener Ton bei Pause oder Übergang; leiser 3-2-1 in der Vorbereitung vor einer Haltezeit, Ton bei Beginn und Ende der Haltezeit; Schlusston. Nie zwei auf einmal; beim Fortsetzen keine nachgeholten Klänge. Die Lautstärke (Aus · Leise · Normal · Laut) kommt aus den Einstellungen (E-199).
 
 ## Aufbau (von oben)
 
@@ -36,6 +36,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Runde zurück | nimmt den letzten Rundentipp zurück (60 s lang) |
 | Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
 | Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
+| Mehr › **Timer-Klänge** | Aus · Leise · Normal · Laut, dieselbe Einstellung wie im Profil (E-199); gilt ab dem nächsten Ton. Ohne Probeton, damit im Workout nichts Falsches klingt. Das Menü bleibt offen |
 | Mehr › Schließen | schließt das Menü |
 | Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11). Das hält zehnmal Zurück hintereinander, jeder Tipp zählt neu; mehr lässt der Browser nicht zu. Selbst danach geht nichts verloren: Der Stand ist gesichert, Heute und Start bieten „Fortsetzen“ |
 

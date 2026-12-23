@@ -1,46 +1,46 @@
 @import "@fontsource-variable/archivo/wdth.css";
 
-/* Tokens aus den Design-Grundlagen (Doku 18, E-090, E-094, E-097). */
+/* Tokens aus den Design-Grundlagen (Doku 18, E-090, E-094, E-097). light-dark(hell, dunkel) folgt color-scheme. */
 :root {
-  --bg: #f4f4f0;
-  --surf: #ffffff;
-  --ink: #0f1012;
-  --ink2: #5e6070;
-  --line: #e4e4de;
-  --line2: #cfcfc8;
-  --chip: #edede8;
+  --bg: light-dark(#f4f4f0, #0f1012);
+  --surf: light-dark(#ffffff, #1c1e22);
+  --ink: light-dark(#0f1012, #f4f4f0);
+  --ink2: light-dark(#5e6070, #9a9ca6);
+  --line: light-dark(#e4e4de, #2a2d32);
+  --line2: light-dark(#cfcfc8, #3a3d44);
+  --chip: light-dark(#edede8, #2a2d32);
   --acc: #3d3ff5;
   --on-acc: #ffffff;
   --on-acc2: #dadbff;
-  --acc-ink: #3d3ff5;
-  --acc-soft: #e5e5fe;
-  /* Timer hell: Akzent-Fläche (E-093). */
-  --t-bg: #3d3ff5;
+  --acc-ink: light-dark(#3d3ff5, #a3a5ff);
+  --acc-soft: light-dark(#e5e5fe, #2a2c5e);
+  /* Timer: Arbeit = Akzent-Fläche (E-093), dunkel als tiefes Akzentblau; hell und dunkel mit gleicher Geometrie (E-094). */
+  --t-bg: light-dark(#3d3ff5, #2b2db8);
   --t-fg: #ffffff;
-  --t-fg2: #dadbff;
-  --t-b2: rgba(255, 255, 255, 0.18);
-  --t-card: #ffffff;
-  --t-card-fg: #0f1012;
-  --t-card-fg2: #55576b;
-  --t-hl: #eeeeff;
+  --t-fg2: light-dark(#dadbff, #d0d1ff);
+  --t-b2: light-dark(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.16));
+  --t-card: light-dark(#ffffff, #1c1e22);
+  --t-card-fg: light-dark(#0f1012, #f4f4f0);
+  --t-card-fg2: light-dark(#55576b, #9a9ca6);
+  --t-hl: light-dark(#eeeeff, #2a2c5e);
   --t-main: #ffffff;
-  --t-main-fg: #3d3ff5;
-  --t-bar: rgba(61, 63, 245, 0.16);
+  --t-main-fg: light-dark(#3d3ff5, #2b2db8);
+  --t-bar: light-dark(rgba(61, 63, 245, 0.16), rgba(163, 165, 255, 0.22));
   /* Pause, Vorlauf, Übergang: dunkle Fläche statt Akzent, von Weitem klar anders als Arbeit. */
-  --t-rest-bg: #22242a;
-  --t-rest-fg2: #b4b5bc;
-  --t-rest-main: #ffffff;
-  --t-rest-main-fg: #22242a;
+  --t-rest-bg: light-dark(#22242a, #0f1012);
+  --t-rest-fg2: light-dark(#b4b5bc, #9a9ca6);
+  --t-rest-main: light-dark(#ffffff, #3d3ff5);
+  --t-rest-main-fg: light-dark(#22242a, #ffffff);
   /* Grün nur für den Haken „erledigt“ (ui/DoneMark, E-179). */
-  --done-ink: #0b6b4c;
-  --done-soft: #d9f3e7;
+  --done-ink: light-dark(#0b6b4c, #6fe0b6);
+  --done-soft: light-dark(#d9f3e7, #12382b);
   /* Rot: So geht es nicht weiter, oder etwas geht verloren (E-179). */
-  --err: #b3261e;
-  --err-soft: #fbe5e2;
+  --err: light-dark(#b3261e, #f2b8b5);
+  --err-soft: light-dark(#fbe5e2, #41201d);
   --err-fill: #b3261e;
   /* Bronze: gut zu wissen, man kann trotzdem weitermachen (E-103, E-179). */
-  --warn-bg: #fff1cc;
-  --warn-fg: #6b4800;
+  --warn-bg: light-dark(#fff1cc, #3a2f12);
+  --warn-fg: light-dark(#6b4800, #ffd580);
   /* Radien (E-178): Karte, Fläche oder Feld darin. Tasten und Chips sind rund (999px). */
   --r-card: 24px;
   --r-inner: 16px;
@@ -48,40 +48,12 @@
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1012;
-    --surf: #1c1e22;
-    --ink: #f4f4f0;
-    --ink2: #9a9ca6;
-    --line: #2a2d32;
-    --line2: #3a3d44;
-    --chip: #2a2d32;
-    --acc-ink: #a3a5ff;
-    --acc-soft: #2a2c5e;
-    --done-ink: #6fe0b6;
-    --done-soft: #12382b;
-    --err: #f2b8b5;
-    --err-soft: #41201d;
-    --warn-bg: #3a2f12;
-    --warn-fg: #ffd580;
-    /* Timer dunkel: gleiche Geometrie, nur Farben (E-094). Arbeit = tiefes Akzentblau, Pause = Schwarz. */
-    --t-bg: #2b2db8;
-    --t-fg: #ffffff;
-    --t-fg2: #d0d1ff;
-    --t-b2: rgba(255, 255, 255, 0.16);
-    --t-card: #1c1e22;
-    --t-card-fg: #f4f4f0;
-    --t-card-fg2: #9a9ca6;
-    --t-hl: #2a2c5e;
-    --t-main: #ffffff;
-    --t-main-fg: #2b2db8;
-    --t-bar: rgba(163, 165, 255, 0.22);
-    --t-rest-bg: #0f1012;
-    --t-rest-fg2: #9a9ca6;
-    --t-rest-main: #3d3ff5;
-    --t-rest-main-fg: #ffffff;
-  }
+/* Wahl aus dem Profil (E-199); ohne sie entscheidet das System. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {

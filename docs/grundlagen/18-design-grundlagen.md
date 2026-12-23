@@ -59,11 +59,11 @@ Handy: Leiste unten                         PC: Leiste links
 | **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
 | **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
 | **Kalender** | Woche mit Muster-Raster (Standard), Monat, **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
-| **Profil** [E-098] | Körpergewicht, Orte und Equipment; später die Einstellungen | – |
+| **Profil** [E-098] | Körpergewicht, Orte und Equipment, Einstellungen [E-199] | – |
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Tempo-Test [E-100], Einstellungen im Profil (hell/dunkel wählen, Klänge, Startansicht Kalender), Sync-Status.
+**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Tempo-Test [E-100], Sync-Status.
 
 ### Skizze Editor am Handy
 
@@ -146,7 +146,7 @@ Handy: Leiste unten                         PC: Leiste links
 
 ## Farben und Bausteine der App [E-178]
 
-**Farben** (`src/app/theme.css`), hell / dunkel. Jede Farbe hat genau eine Bedeutung:
+**Farben** (`src/app/theme.css`), hell / dunkel. Jede Farbe steht dort einmal als `light-dark(hell, dunkel)`; welche gilt, bestimmt die Darstellung im Profil, sonst das System [E-199]. Jede Farbe hat genau eine Bedeutung:
 
 | Name | hell | dunkel | Bedeutung |
 |---|---|---|---|
@@ -185,6 +185,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
+| Einstellung | Name, darunter der Umschalter, bei Bedarf ein Satz [E-199] | `SettingChoice` |
 | Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist ein Feld zum Eintippen (E-184) | `ui/Stepper`, `ui/StepButton`, `ui/NumberField` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
@@ -236,7 +237,6 @@ Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Einen Schriftz
 
 | Punkt | Stand |
 |---|---|
-| Einstellungen im Profil (hell/dunkel, Klänge, Startansicht) | Entwurf fehlt, Umfang steht |
 | Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |
 | Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |
 | Referenzen für Kalender, Auswertung und PC-Listen | fehlen; bisher nur Referenzen für Editor, Timer und Karten |

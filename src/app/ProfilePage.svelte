@@ -1,13 +1,17 @@
 <script lang="ts">
+import { preview } from '../adapters/audio';
 import { todayIso } from '../adapters/clock';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EX, kg, NAV, num, PROFILE, shortDate, W } from '../i18n/de';
+import { EX, kg, NAV, num, PROFILE, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
+import SettingChoice from './SettingChoice.svelte';
+import SoundChoice from './SoundChoice.svelte';
+import { settings } from './settings.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Profil (E-098, Entwurf O-Koerpergewicht): Körpergewicht mit Datum und Orte. Weitere Einstellungen folgen.
+// Profil (E-098, Entwurf O-Koerpergewicht): Körpergewicht mit Datum, Orte und Einstellungen (E-199).
 let editing = $state(false);
 let error = $state('');
 
@@ -46,6 +50,12 @@ async function save(t: string) {
     />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </section>
+  <section class="card settings">
+    <h2>{SET.title}</h2>
+    <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
+    <SoundChoice onpick={(level) => void preview(level)} />
+    <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
+  </section>
 </main>
 
 {#if editing}
@@ -71,6 +81,12 @@ async function save(t: string) {
   .card {
     display: flex;
     flex-direction: column;
+  }
+  .settings {
+    gap: 20px;
+  }
+  .settings h2 {
+    margin-bottom: 0;
   }
   h2 {
     margin: 0 0 4px;

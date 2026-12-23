@@ -5,6 +5,7 @@ import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
 import { buildPlan, replay, type Segment, type TimerEvent, type TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { settings } from './settings.svelte';
 
 // 20 Hz reicht für Anzeige und 3-2-1; die Zeit selbst kommt immer aus der Uhr, nie aus diesem Takt.
 const TICK_MS = 50;
@@ -56,7 +57,7 @@ export class TimerController {
 
   #tick(): void {
     const next = this.#compute();
-    for (const cue of cuesBetween(this.view, next)) play(cue);
+    for (const cue of cuesBetween(this.view, next)) play(cue, settings.data.sound);
     const changed = next.status !== this.view.status;
     this.view = next;
     if (changed) this.#sync();

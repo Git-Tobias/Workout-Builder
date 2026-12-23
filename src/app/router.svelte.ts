@@ -145,8 +145,8 @@ const onlyDateChanges = (a: Route, b: Route): boolean => a.tab === 'kalender' &&
  */
 class Router {
   route = $state<Route>(parseRoute(location.hash));
-  /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); oder frische Kopie eines Beispiels. */
-  hint: 'rejected' | 'copy' | undefined;
+  /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); frische Kopie eines Beispiels; oder über die Leiste (E-199). */
+  hint: 'rejected' | 'copy' | 'tab' | undefined;
   #layers: Layer[] = [];
   /** Stand vor dem nächsten `popstate`: So weiß die App, wie viele Blätter die Zurück-Taste schließt. */
   #last = { hash: location.hash, layers: here().layers };
