@@ -59,6 +59,8 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 
 ## Regeln
 
+- **Was zählt** (E-202): eine Übung für ihr Hauptmuster und für Nebenmuster mit Faktor 1 (Thruster = Squat und Push), kleinere Faktoren nicht (KB Swing = nur Hinge). Eine Einheit ist ein Workout mit mindestens einer solchen Übung. Push H und Push V sind ein Push, Pull ebenso.
+- **Gemachtes zählt nach dem Ergebnis** (B-131): AMRAP mit den eingetragenen Runden und den Wdh der angefangenen Runde (in der Reihenfolge der Übungen); For Time, EMOM und Intervalle ganz, nach Cap oder vorzeitigem Ende nur die abgeschlossenen Runden. Module, die nicht mehr dran waren, zählen nicht. „Max“ bleibt geschätzt. Test: `pattern-count.test.ts`.
 - Gemacht und geplant nie in einer Zahl (P-16); „+geplant“ steht immer getrennt.
 - Grün ist nur der Haken an einem erledigten Workout. Tagesleiste, Monat, Muster und Ziele bleiben Blau und Schwarz; „Ziel erreicht“ zeigt ein ✓ in Schriftfarbe (E-179).
 - Alle Zahlen über `num()` (P-14), auch Tageszahlen und Raster-Zähler.

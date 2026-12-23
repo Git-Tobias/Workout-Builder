@@ -25,6 +25,14 @@ export function familyOf(p: Pattern): PatternFamily {
   return p;
 }
 
+/**
+ * Muster, die eine Übung bei Wdh und Einheiten zählt (E-202): Hauptmuster und Nebenmuster mit Faktor 1 (Thruster = Squat und
+ * Push). Kleinere Faktoren beschreiben die Übung nur, sonst erfüllte ein KB Swing das Ziel für Core.
+ */
+export const countedFamilies = (e: Pick<Exercise, 'primary' | 'secondary'>): readonly PatternFamily[] => [
+  ...new Set([...(e.primary ? [e.primary] : []), ...e.secondary.filter((s) => s.factor >= 1).map((s) => s.pattern)].map(familyOf)),
+];
+
 /** Geräte als feste Schlüssel; die Namen stehen in i18n/de.ts. Ausstattung je Ort folgt in M2.3 (Doku 14). */
 export const EQUIPMENT = [
   'kettlebell',

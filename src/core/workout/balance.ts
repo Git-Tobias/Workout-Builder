@@ -1,6 +1,6 @@
 // Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
-import { type Exercise, familyOf, measureOfKind, type PatternFamily } from '../library/exercise';
+import { countedFamilies, type Exercise, measureOfKind, type PatternFamily } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries } from '../timer/dose';
@@ -132,30 +132,52 @@ export interface PatternTotal {
   readonly byRange: Readonly<Partial<Record<Range, number>>>;
 }
 
+/** Wie weit ein Modul lief: Runden (geschätzt auch mit Bruchteil) und Wdh der angefangenen Runde. */
+export interface Worked {
+  readonly rounds: number;
+  readonly extraReps?: number;
+}
+
 /**
- * Wdh je Muster und Bereich: Hauptmuster voll, Nebenmuster mit Faktor (E-025). Der Bereich kommt aus dem
+ * Wdh je Muster und Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
  * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Angebrochene AMRAP-Runden zählen anteilig.
- * Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh. Größtes Muster zuerst.
+ * Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh. Größtes Muster zuerst. Ohne `worked` ist es die Schätzung vor dem
+ * Workout; danach nennt `worked` je Modul, was wirklich gemacht wurde (`workedIn`, B-131).
  */
-export function balance(w: Workout, lib: Lib): PatternTotal[] {
+export function balance(
+  w: Workout,
+  lib: Lib,
+  worked: (i: number) => Worked = (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 }),
+): PatternTotal[] {
   const sums = new Map<PatternFamily, Map<Range, number>>();
-  const add = (f: PatternFamily, r: Range, n: number) => {
-    const byRange = sums.get(f) ?? new Map<Range, number>();
-    byRange.set(r, (byRange.get(r) ?? 0) + n);
-    sums.set(f, byRange);
+  const add = (e: Entry, perSetReps: number, n: number) => {
+    const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
+    if (!ex) return;
+    const range = rangeOf(e) ?? rangeForReps(perSetReps);
+    for (const f of countedFamilies(ex)) {
+      const byRange = sums.get(f) ?? new Map<Range, number>();
+      byRange.set(range, (byRange.get(range) ?? 0) + n);
+      sums.set(f, byRange);
+    }
   };
   w.modules.forEach((m, i) => {
-    const rounds = estimatedRounds(w, i, lib) ?? 0;
+    const { rounds, extraReps = 0 } = worked(i);
+    const repsIn = (r: number) => entriesIn(m, r).filter((e) => e.measure === 'reps');
     for (let r = 1; r <= Math.ceil(rounds); r++) {
       const share = Math.min(1, rounds - (r - 1));
-      for (const e of entriesIn(m, r)) {
-        const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-        if (!ex || e.measure !== 'reps') continue;
+      for (const e of repsIn(r)) {
         const v = perSet(e, m, r, lib);
-        const range = rangeOf(e) ?? rangeForReps(v);
-        const n = v * sidesOf(e, m) * share;
-        if (ex.primary) add(familyOf(ex.primary), range, n);
-        for (const s of ex.secondary) add(familyOf(s.pattern), range, n * s.factor);
+        add(e, v, v * sidesOf(e, m) * share);
+      }
+    }
+    // Wdh der angefangenen Runde in der Reihenfolge der Übungen.
+    let left = extraReps;
+    for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(r).length; r++) {
+      for (const e of repsIn(r)) {
+        const v = perSet(e, m, r, lib);
+        const n = Math.min(left, v * sidesOf(e, m));
+        if (n > 0) add(e, v, n);
+        left -= n;
       }
     }
   });
@@ -178,9 +200,9 @@ export function balance(w: Workout, lib: Lib): PatternTotal[] {
  * Muster nach Wdh-Menge (Bilanz), dahinter die ohne Wdh: Lauf, Plank, Carry zählen für Filter und Liste
  * mit, auch wenn sie keine Wdh haben (B-025).
  */
-export function workoutFamilies(w: Workout, lib: Lib): PatternFamily[] {
-  const present = w.modules.flatMap((m) => m.entries.map((e) => (e.exerciseId ? lib.get(e.exerciseId)?.primary : undefined)));
-  return [...new Set([...balance(w, lib).map((t) => t.family), ...present.filter((p) => p !== undefined).map(familyOf)])];
+export function workoutFamilies(w: Workout, lib: Lib, totals: readonly PatternTotal[] = balance(w, lib)): PatternFamily[] {
+  const present = w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
+  return [...new Set([...totals.map((t) => t.family), ...present.flatMap(countedFamilies)])];
 }
 
 /** Ein Teil, das ein Eintrag braucht: Gerät, weiteres Equipment oder Zusatz; `load` nur an dem Teil, das wiegt (B-091). */

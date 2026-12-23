@@ -1,6 +1,6 @@
 <script lang="ts">
 import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesWith, repsWith, weekPatterns } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, patternCounter, weekPatterns } from '../core/calendar/week';
 import { formatClock } from '../core/timer/format';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, num } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
@@ -26,9 +26,9 @@ const today = $derived(currentDay.iso);
 const day = $derived(date ?? today);
 const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
-const families = $derived(familiesWith(library.exercises));
+const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
-const rows = $derived(weekPatterns(days, plans.list, historyLog.list, families, repsWith(library.exercises)));
+const rows = $derived(weekPatterns(days, plans.list, historyLog.list, count));
 const goal = $derived(goals.get(weekStart(day)));
 const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
 /** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
@@ -39,7 +39,7 @@ const isThisWeek = $derived(weekStart(day) === weekStart(today));
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
 
 function meta(it: DayItem): string {
-  const fam = families(it.workout)
+  const fam = familiesOf(it, count)
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f]);
   if (it.kind === 'done') return [CAL.gross(formatClock(it.entry.grossMs, false)), ...fam].join(' · ');

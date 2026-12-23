@@ -1,5 +1,5 @@
 <script lang="ts">
-import { familiesWith } from '../core/calendar/week';
+import { patternCounter } from '../core/calendar/week';
 import { byMonth } from '../core/workout/history';
 import { FAMILY_LABEL, HL } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
@@ -14,7 +14,7 @@ let { date }: { date: string } = $props();
 const STEP = 6;
 let limit = $state(STEP);
 const months = $derived(byMonth(historyLog.list));
-const families = $derived(familiesWith(library.exercises));
+const count = $derived(patternCounter(library.exercises));
 const year = $derived(currentDay.iso.slice(0, 4));
 </script>
 
@@ -30,7 +30,7 @@ const year = $derived(currentDay.iso.slice(0, 4));
       <h2>{HL.month(m.month, m.entries.length, year)}</h2>
       <div class="card list">
         {#each m.entries as e (e.id)}
-          <HistoryRow entry={e} families={families(e.workout).slice(0, 3).map((f) => FAMILY_LABEL[f]).join(' · ')} />
+          <HistoryRow entry={e} families={count.done(e).families.slice(0, 3).map((f) => FAMILY_LABEL[f]).join(' · ')} />
         {/each}
       </div>
     </section>

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
-import { familiesWith, type MonthWeek, monthPatterns, monthWeeks } from '../core/calendar/week';
+import { type MonthWeek, monthPatterns, monthWeeks, patternCounter } from '../core/calendar/week';
 import { CAL, dayOfMonth, FAMILY_LABEL, num } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import { historyLog } from './history.svelte';
@@ -22,7 +22,7 @@ const today = $derived(currentDay.iso);
 const weeks = $derived(monthWeeks(date, plans.list, historyLog.list));
 const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
 const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));
-const pats = $derived(monthPatterns(date, historyLog.list, familiesWith(library.exercises)));
+const pats = $derived(monthPatterns(date, historyLog.list, patternCounter(library.exercises)));
 const max = $derived(Math.max(1, ...pats.map((p) => p.done)));
 
 /** Ein Monat weiter oder zurück; der Tag wird der Erste, damit es keinen 31. Februar gibt. */

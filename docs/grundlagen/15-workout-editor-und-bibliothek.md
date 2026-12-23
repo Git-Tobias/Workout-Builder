@@ -19,7 +19,7 @@ Bibliothek ──► Workout-Editor ──► Workout-Bibliothek ──► Plane
 
 Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im Würfeln. Tobi entscheidet, die App rechnet, prüft und erinnert [Annahme]:
 
-- **Live-Bilanz** während des Bauens: Wdh und Sätze je Muster (Haupt- und Nebenmuster mit Faktor, E-025), geschätzte Dauer und Brutto-Zeit, geschätzter Session-Load aus Ziel-RPE, Gesamtdauer mit Buy-in/Buy-out (E-040).
+- **Live-Bilanz** während des Bauens: Wdh und Sätze je Muster (Hauptmuster und Nebenmuster mit Faktor 1, E-202), geschätzte Dauer und Brutto-Zeit, geschätzter Session-Load aus Ziel-RPE, Gesamtdauer mit Buy-in/Buy-out (E-040).
 - **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Das Soll kommt aus den **von Hand eingegebenen ATP-Wochenzielen** [E-083]; dazu je Muster „zuletzt vor X Tagen“ und die Wdh dieser Woche.
 - **Ausstattungs-Check** für den gewählten Ort: Gibt es die nötigen Geräte in der nötigen Anzahl (E-035)? Lasten auf vorhandene Gewichte runden, Ziel-RPE neu anzeigen (E-017).
 - **Hinweise statt Verbote:** Trainingsregeln aus [05](05-wod-generierung.md#beispiel-regeln-zur-diskussion-annahme) erscheinen als Hinweis („viel Hinge vor dem Ruck morgen“), blockieren aber nie.

@@ -3,8 +3,10 @@
 // „Danach“ (Meilenstein 3) ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
+import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
+import type { Worked } from './balance';
 import { type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
@@ -99,6 +101,25 @@ export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
   if (roundsKind(m)) return { kind: 'rounds', rounds: r.rounds, reps: e.review?.extraReps[r.moduleIndex] ?? 0 };
   if (m.format.kind !== 'forTime') return undefined;
   return { kind: 'time', ms: r.endMs - r.startMs, end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
+}
+
+/**
+ * Wie weit ein Modul wirklich lief (B-131): AMRAP aus Runden und Wdh, sonst alle Runden. Nach Cap oder vorzeitigem Ende nur die
+ * abgeschlossenen; was von der angefangenen geschafft war, weiß die App dort nicht. Nicht erreichte Module: 0.
+ */
+export function workedIn(e: HistoryEntry, index: number): Worked {
+  const m = e.workout.modules[index];
+  const r = e.results.find((x) => x.moduleIndex === index);
+  if (!m || !r) return { rounds: 0 };
+  if (roundsKind(m)) return { rounds: r.rounds, extraReps: e.review?.extraReps[index] ?? 0 };
+  const all = roundCount(m) ?? 0;
+  if (!r.capped && !r.skipped) return { rounds: all };
+  const f = m.format;
+  const sec = (r.endMs - r.startMs) / 1000;
+  if (f.kind === 'everyX') return { rounds: Math.min(all, Math.floor(sec / f.intervalSec)) };
+  // Die Pause nach der Arbeit gehört nicht mehr zur Runde.
+  if (f.kind === 'intervals') return { rounds: Math.min(all, Math.floor((sec + f.restSec) / (f.workSec + f.restSec))) };
+  return { rounds: Math.min(all, r.splitsMs.length) };
 }
 
 /** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */

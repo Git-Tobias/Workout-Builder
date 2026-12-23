@@ -1,7 +1,7 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../../core/calendar/dates';
 import { openFamilies } from '../../core/calendar/goals';
-import { familiesWith, weekPatterns } from '../../core/calendar/week';
+import { patternCounter, weekPatterns } from '../../core/calendar/week';
 import type { Workout } from '../../core/timer/model';
 import type { PlannedWorkout } from '../../core/workout/plan';
 import { FAMILY_LABEL, GOALS, TODAY } from '../../i18n/de';
@@ -21,9 +21,9 @@ let { workout, plan }: Props = $props();
 
 const day = $derived(plan?.date ?? currentDay.iso);
 const others = $derived(plan ? plans.list.filter((p) => p.id !== plan.id) : plans.list);
-const families = $derived(familiesWith(library.exercises));
-const open = $derived(openFamilies(weekPatterns(weekDays(day), others, historyLog.list, families), goals.get(weekStart(day))));
-const covers = $derived(families(workout).filter((f) => open.includes(f)));
+const count = $derived(patternCounter(library.exercises));
+const open = $derived(openFamilies(weekPatterns(weekDays(day), others, historyLog.list, count), goals.get(weekStart(day))));
+const covers = $derived(count.planned(workout).filter((f) => open.includes(f)));
 const label = (fs: readonly (keyof typeof FAMILY_LABEL)[]) => fs.map((f) => FAMILY_LABEL[f]).join(', ');
 </script>
 

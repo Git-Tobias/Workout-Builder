@@ -662,7 +662,7 @@ export const EX = {
   secondary: 'Nebenmuster',
   addSecondary: 'Nebenmuster hinzufügen',
   addShort: 'Hinzufügen',
-  factorHint: '0,5 = Wdh zählen halb.',
+  factorHint: 'Nur mit 1 zählen Wdh und Einheiten mit.',
   remove: 'Entfernen',
   factor: 'Faktor',
   tempi: 'Einheiten und Tempo',

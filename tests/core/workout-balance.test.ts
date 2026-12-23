@@ -86,12 +86,9 @@ describe('Bilanz: Dauer', () => {
 });
 
 describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
-  it('Hauptmuster voll, Nebenmuster mit Faktor; Bereich aus den Wdh je Satz (E-126)', () => {
+  it('Nebenmuster unter Faktor 1 zählen nicht (E-202); Bereich aus den Wdh je Satz (E-126)', () => {
     const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 2 }, entries: [sw(15)] };
-    expect(balance(wo(m), lib)).toEqual([
-      { family: 'hinge', total: 30, byRange: { light: 30 } },
-      { family: 'core', total: 15, byRange: { light: 15 } },
-    ]);
+    expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', total: 30, byRange: { light: 30 } }]);
   });
   it('Arbeitsgewicht-Bereich des Eintrags geht vor; Schema wandert durch die Bereiche', () => {
     const m: Module = {
