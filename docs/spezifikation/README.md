@@ -49,11 +49,11 @@ Test: `tests/e2e/scroll.spec.ts`.
 | Datei | Inhalt | Stand |
 |---|---|---|
 | [heute.md](heute.md) | Tab Heute | 22.12.2026 |
-| [start.md](start.md) | Tab Start, Briefing | 22.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing | 23.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 22.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 22.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 22.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 22.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 23.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 23.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 22.12.2026 |
 | [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment | 22.12.2026 |
-| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 22.12.2026 |
+| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 23.12.2026 |

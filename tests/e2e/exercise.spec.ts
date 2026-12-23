@@ -64,6 +64,19 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Core × 0,5', 'Full', 'Kettlebell']);
 
+  // Mehrere, einer davon ist der Hauptfokus (E-193).
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  const focus = page.getByRole('group', { name: 'Body Focus' });
+  await focus.getByRole('button', { name: 'Upper' }).click();
+  await expect(focus.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('radiogroup', { name: 'Hauptfokus' })).toHaveCount(0);
+  await focus.getByRole('button', { name: 'Lower' }).click();
+  const main = page.getByRole('radiogroup', { name: 'Hauptfokus' });
+  await expect(main.getByRole('radio', { name: 'Upper' })).toBeChecked();
+  await main.getByRole('radio', { name: 'Lower' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Core × 0,5', 'Lower', 'Upper', 'Kettlebell']);
+
   await page.goto('./#/bibliothek/uebungen');
   const pick = async (category: string, tag: string) => {
     await page.getByRole('button', { name: category, exact: true }).click();
@@ -71,12 +84,15 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
     await sheet.getByRole('button', { name: tag }).click();
     await sheet.getByRole('button', { name: 'Fertig' }).click();
   };
-  await pick('Body Focus', 'Full');
+  await pick('Body Focus', 'Upper');
+  await page.getByRole('button', { name: 'Body Focus: Upper' }).click();
+  await page.getByRole('dialog', { name: 'Body Focus' }).getByRole('button', { name: 'Lower' }).click();
+  await page.getByRole('dialog', { name: 'Body Focus' }).getByRole('button', { name: 'Fertig' }).click();
   await pick('Equipment', 'Kettlebell');
   const list = page.getByRole('list', { name: 'Übungen' });
   await expect(list).toContainText('KB Swing');
   await expect(list).not.toContainText('Goblet Squat');
-  await expect(page.getByRole('button', { name: 'Body Focus: Full' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Body Focus: Upper + Lower' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('./#/bibliothek/workouts');
   await pick('Equipment', 'Barbell');

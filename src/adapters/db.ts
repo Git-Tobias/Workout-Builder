@@ -254,7 +254,7 @@ export class WorkoutDb extends Dexie {
           .table('exercises')
           .where('id')
           .anyOf([...start.keys()])
-          .modify((e: { id: string; focus?: string }) => {
+          .modify((e: { id: string; focus?: unknown }) => {
             const f = start.get(e.id);
             if (f) e.focus ??= f;
           });
@@ -339,6 +339,20 @@ export class WorkoutDb extends Dexie {
             // Pläne von Beispielen kannten ihre Übungen nur beim Namen; verknüpft gelten sie nicht als später angelegt.
             const w = p.workout.id.startsWith('sample-') ? linkExercises(p.workout, START_EXERCISES) : p.workout;
             ref.value = { ...p, workout: withFromRange(w, lib) };
+          });
+      });
+    // E-193: Body Focus ist eine Liste, Hauptfokus zuerst. Unveränderte Startübungen bekommen ihre weiteren dazu.
+    this.version(22)
+      .stores({})
+      .upgrade((tx) => {
+        const start = new Map(START_EXERCISES.map((e) => [e.id, e.focus]));
+        return tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { id: string; focus?: unknown }) => {
+            if (typeof e.focus !== 'string') return;
+            const std = start.get(e.id);
+            e.focus = std?.[0] === e.focus ? [...std] : [e.focus];
           });
       });
   }

@@ -6,7 +6,7 @@ import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import PickField from './ui/PickField.svelte';
 
-// Karte „Muster“ beim Bearbeiten (E-173): oben das Hauptmuster als Auswahlfeld, darunter je Nebenmuster eine Zeile mit
+// Karte „Bewegungsmuster“ beim Bearbeiten (E-173): oben das Hauptmuster als Auswahlfeld, darunter je Nebenmuster eine Zeile mit
 // Balken für den Faktor (E-170). Das Hauptmuster zählt immer voll und hat darum keinen Balken.
 interface Props {
   exercise: Exercise;

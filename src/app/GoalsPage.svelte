@@ -9,7 +9,7 @@ import BackBar from './ui/BackBar.svelte';
 import { familyIcon } from './ui/icons';
 import Stepper from './ui/Stepper.svelte';
 
-// Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, MC-Einheiten und -Minuten,
+// Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, Einheiten und Minuten,
 // je Muster Einheiten mit optionalem Wdh-Ziel. „Vorwoche kopieren“ übernimmt alles.
 interface Props {
   date: string;
@@ -173,9 +173,7 @@ async function save() {
   }
   .chead {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
   }
   h2 {
     margin: 0;

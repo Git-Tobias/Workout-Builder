@@ -1,5 +1,5 @@
 // Woche im Kalender (Entwurf KW-Woche, E-095, E-142): je Tag, was geplant und was gemacht ist, und das
-// Muster-Raster „Muster der Woche“ (MC-Einheiten je Muster, E-088). Wochenziele (Soll) kommen in M2.5c.
+// Muster-Raster „Bewegungsmuster“ (Einheiten je Muster, E-088). Wochenziele (Soll) kommen in M2.5c.
 import { type Exercise, PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
 import { balance, workoutFamilies } from '../workout/balance';
@@ -30,7 +30,7 @@ export interface PatternRow {
   readonly family: PatternFamily;
   /** Je Wochentag: gemacht schlägt geplant. */
   readonly days: readonly Mark[];
-  /** MC-Einheiten der Woche mit diesem Muster. */
+  /** Einheiten der Woche mit diesem Muster. */
   readonly done: number;
   readonly planned: number;
   /** Gemachte Wdh der Woche (für das optionale Wdh-Ziel, E-088). */

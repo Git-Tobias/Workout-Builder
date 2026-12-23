@@ -18,9 +18,14 @@ interface Props {
 let { id }: Props = $props();
 
 const e = $derived(library.get(id));
-const focus = $derived(e && focusOf(e));
-/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
-const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTERN_LABEL[e.primary]) ? FOCUS_LABEL[focus] : '');
+/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174); der Hauptfokus weicht nur dem Hauptmuster. */
+const focusLabels = $derived.by(() => {
+  if (!e) return [];
+  const patterns = [...(e.primary ? [e.primary] : []), ...e.secondary.map((s) => s.pattern)].map((p) => PATTERN_LABEL[p]);
+  return focusOf(e)
+    .map((f) => FOCUS_LABEL[f])
+    .filter((label, i) => !(i === 0 ? patterns.slice(0, 1) : patterns).includes(label));
+});
 </script>
 
 <main class="page">
@@ -44,7 +49,7 @@ const focusLabel = $derived(focus && FOCUS_LABEL[focus] !== (e?.primary && PATTE
     <ul class="tags" aria-label={EX.tags}>
       {#if e.primary}<li class="primary"><Icon name={e.primary} />{PATTERN_LABEL[e.primary]}</li>{/if}
       {#each e.secondary as s (s.pattern)}<li class="secondary"><Icon name={s.pattern} />{PATTERN_LABEL[s.pattern]} × {num(s.factor)}</li>{/each}
-      {#if focusLabel}<li>{focusLabel}</li>{/if}
+      {#each focusLabels as label (label)}<li>{label}</li>{/each}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
 
