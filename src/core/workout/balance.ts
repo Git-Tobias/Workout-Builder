@@ -42,7 +42,8 @@ function tempoOf(e: Entry, lib: Lib): number {
 /** Intervalle machen je Runde eine Übung bzw. Seite (reihum, wie der Timer); alle anderen Formate die ganze Runde. */
 function entriesIn(m: Module, round: number): readonly Entry[] {
   if (m.format.kind !== 'intervals' || !m.entries.length) return m.entries;
-  const list = splitEntries(m);
+  // Beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140).
+  const list = m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id })));
   const e = list[(round - 1) % list.length];
   return e ? [e] : [];
 }
@@ -194,7 +195,11 @@ function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: W
 }
 
 /** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
-function adjusted(sets: WorkedSet[], entry: Entry, by: number, size: number): WorkedSet[] {
+function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number): WorkedSet[] {
+  if (change === 0) return sets;
+  // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
+  const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
+  const by = change + Math.round(total) - total;
   if (by > 0) return [...sets, { entry, perSet: sets.find((s) => s.entry.id === entry.id)?.perSet ?? size, n: by }];
   let missing = -by;
   const out = [...sets];
