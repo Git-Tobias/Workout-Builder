@@ -11,7 +11,7 @@ let { label, checked, hint, onchange }: Props = $props();
 
 <button class="row" role="switch" aria-checked={checked} onclick={() => onchange(!checked)}>
   <span class="text">
-    <span>{label}</span>
+    <span class="label">{label}</span>
     {#if hint}<small>{hint}</small>{/if}
   </span>
   <span class="track" class:on={checked} aria-hidden="true"><span class="knob"></span></span>

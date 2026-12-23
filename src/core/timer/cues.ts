@@ -7,9 +7,14 @@ import type { TimerView } from './engine';
  * - rest: Pause oder Übergang beginnt
  * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
  * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (E-122)
+ * - finalPush: Endspurt, 10 Sekunden Arbeit übrig (E-201)
  * - done: Workout fertig
  */
-export type Cue = 'tick' | 'go' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'done';
+export type Cue = 'tick' | 'go' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'finalPush' | 'done';
+
+const FINAL_PUSH_SEC = 10;
+/** Bei kürzerer Arbeit käme der Endspurt schon zur Halbzeit (Tabata). */
+const FINAL_PUSH_MIN_WORK_MS = 30_000;
 
 const secondsLeft = (ms: number | undefined) => (ms === undefined ? undefined : Math.ceil(ms / 1000));
 
@@ -27,8 +32,21 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   const now = secondsLeft(next.segmentRemainingMs);
   if (now !== undefined && now >= 1 && now <= 3 && now !== before) out.push('tick');
   out.push(...holdCues(prev, next, changed));
+  if (!out.length && startsFinalPush(prev, next)) out.push('finalPush');
   return out;
 }
+
+/** Restzeit der laufenden Arbeit: bis der Abschnitt endet, bei For Time bis zum Cap. */
+function workLeft(v: TimerView): number | undefined {
+  if (v.segment?.kind !== 'work' || v.phase !== 'work') return undefined;
+  // Führt der Timer selbst durch Haltezeiten, geben deren Klänge den Takt.
+  if (v.hold?.source === 'sequence') return undefined;
+  if ((v.segment.durationMs ?? Infinity) < FINAL_PUSH_MIN_WORK_MS) return undefined;
+  return secondsLeft(v.segmentRemainingMs ?? v.capRemainingMs);
+}
+
+const startsFinalPush = (prev: TimerView, next: TimerView): boolean =>
+  workLeft(next) === FINAL_PUSH_SEC && workLeft(prev) !== FINAL_PUSH_SEC;
 
 /**
  * Klänge der Haltezeiten. Nie zwei auf einmal: Beginnt ein Abschnitt, klingt nur er.

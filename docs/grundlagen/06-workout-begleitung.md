@@ -215,7 +215,7 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 | **Workout-Start** | langer, hoher Ton (wie Gym-Buzzer) | wichtigstes Startsignal, am längsten |
 | **Runden- / Intervall-Start** (Arbeit beginnt) | **ein** klarer, mittelhoher Ton | einmal je Runde (Tobis Wunsch) |
 | **Letzte Runde beginnt** | Startton doppelt bzw. Glocke | Unterschied hören, ohne hinzusehen |
-| Warnung vor Ende einer Arbeitsphase (z. B. 10 s vor Ende des Intervalls oder der AMRAP-Zeit) | zweimal „Klopfen“ (Holz) | aus Boxing-Timern bekannt |
+| **Endspurt** [Entschieden E-201]: 10 s vor Ende einer Arbeitsphase ab 30 s und vor dem Cap | drei kurze, tiefe Klopfer | aus Boxing-Timern bekannt |
 | **Runden- / Arbeitsende** (Pause beginnt) | zwei fallende Töne (hoch → tief) | fallend = Ende |
 | Halbzeit, letzte Minute | sanfter Glockenton (+ optional Ansage) | Orientierung, nicht alarmierend |
 | Seitenwechsel (E-028) | kurzes Doppel-Klicken | klein, häufig |

@@ -57,7 +57,8 @@ export class TimerController {
 
   #tick(): void {
     const next = this.#compute();
-    for (const cue of cuesBetween(this.view, next)) play(cue, settings.data.sound);
+    const { sound, finalPush } = settings.data;
+    for (const cue of cuesBetween(this.view, next)) if (cue !== 'finalPush' || finalPush) play(cue, sound);
     const changed = next.status !== this.view.status;
     this.view = next;
     if (changed) this.#sync();
