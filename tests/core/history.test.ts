@@ -246,6 +246,8 @@ describe('Ergebnis anpassen (E-205)', () => {
     // AMRAP: Nicht getippt heißt nicht gescheitert.
     const open = wod(mod('Hauptteil', amrap));
     expect(short(open, [res(0, 12)])).toEqual([]);
+    // Von Hand auf 0 heißt: kein Satz geschafft.
+    expect(short(open, [res(0, 12, { rounds: 4 })], { rounds: { 0: 0 } })).toEqual(['front-squat']);
     expect(short(open, [res(0, 12, { rounds: 4 })], { extraReps: { 0: 2 } })).toEqual([]);
     expect(short(open, [res(0, 12)], { extraReps: { 0: 2 } })).toEqual(['front-squat']);
   });

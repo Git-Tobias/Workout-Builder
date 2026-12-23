@@ -160,7 +160,7 @@ export function shortIds(
     const r = results.find((x) => x.moduleIndex === i);
     const worked: Worked = r ? workedOf(m, r, c) : { rounds: 0 };
     // Ein AMRAP ohne getippte Runde sagt nichts über die Sätze, vergessen ist nicht gescheitert.
-    const unknown = r && roundCount(m) === undefined && worked.rounds === 0 && !worked.extraReps;
+    const unknown = r && roundCount(m) === undefined && worked.rounds === 0 && c.rounds?.[i] === undefined && !worked.extraReps;
     return brokenEntries(m, lib, worked, unknown ? 0 : (roundCount(m) ?? m.schema?.length ?? 1));
   });
   return new Set(broken.flatMap((e) => e.exerciseId ?? []));
