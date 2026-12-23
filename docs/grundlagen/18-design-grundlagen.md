@@ -185,7 +185,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
-| Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen [E-199, E-200] | `SettingChoice`, `SettingNumber` |
+| Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |
 | Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist ein Feld zum Eintippen (E-184) | `ui/Stepper`, `ui/StepButton`, `ui/NumberField` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |

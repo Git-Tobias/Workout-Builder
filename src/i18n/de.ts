@@ -1013,6 +1013,9 @@ export const SET = {
     { value: 'normal', label: 'Normal' },
     { value: 'loud', label: 'Laut' },
   ],
+  finalPush: 'Endspurt',
+  finalPushHint: 'Klopfen 10 Sekunden vor Ende der Arbeit',
+  soundOff: 'Die Klänge sind aus.',
   calendar: 'Kalender öffnet mit',
   calendars: [
     { value: 'woche', label: 'Woche' },

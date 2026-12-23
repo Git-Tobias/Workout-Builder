@@ -1,4 +1,4 @@
-// Was sich im Profil einstellen lässt (E-199, E-200). Gilt nur auf diesem Gerät.
+// Was sich im Profil einstellen lässt (E-199..E-201). Gilt nur auf diesem Gerät.
 
 export const THEMES = ['auto', 'light', 'dark'] as const;
 export const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
@@ -12,6 +12,8 @@ export interface Settings {
   /** Helle oder dunkle Farben; „auto“ folgt dem Gerät (E-089). */
   readonly theme: Theme;
   readonly sound: SoundLevel;
+  /** Endspurt: Klopfen 10 Sekunden vor Ende der Arbeit (E-201). */
+  readonly finalPush: boolean;
   /** Was der Tab Kalender öffnet (E-095). */
   readonly calendarStart: CalendarStart;
   /** Vorlauf vor dem Workout in Sekunden, 0 = keiner. */
@@ -25,6 +27,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto',
   sound: 'normal',
+  finalPush: true,
   calendarStart: 'woche',
   leadInSec: 10,
   holdPrepSec: 3,
@@ -51,6 +54,7 @@ export function parseSettings(raw: string | null): Settings {
   return {
     theme: oneOf(THEMES, s.theme, d.theme),
     sound: oneOf(SOUND_LEVELS, s.sound, d.sound),
+    finalPush: typeof s.finalPush === 'boolean' ? s.finalPush : d.finalPush,
     calendarStart: oneOf(CALENDAR_STARTS, s.calendarStart, d.calendarStart),
     leadInSec: seconds(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
     holdPrepSec: seconds(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),

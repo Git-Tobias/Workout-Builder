@@ -72,6 +72,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 |---|---|---|
 | **Darstellung** | helle oder dunkle Farben: System (wie am Handy oder PC eingestellt) · Hell · Dunkel | Design, Theme, Modus |
 | **Klänge** | alle Töne des Timers und ihre Lautstärke: Aus · Leise · Normal · Laut | Timer-Klänge, Audio, Sound, Signale |
+| **Endspurt** | Klopfen, wenn 10 Sekunden Arbeit übrig sind | Signal, Warnung, Vorwarnung |
 | **Vorlauf** | Sekunden zwischen „Starten“ und dem ersten Modul | Vorbereitung, Countdown (heißt nur der Übergang zwischen Modulen) |
 | **Vorbereitung** | Sekunden vor jeder Übung auf Zeit, um die Position einzunehmen | Vorlauf |
 

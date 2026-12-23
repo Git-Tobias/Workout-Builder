@@ -16,6 +16,12 @@ const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
     { f: 1100, at: 0, dur: 0.12 },
     { f: 880, at: 0.16, dur: 0.3 },
   ],
+  // Tief, kurz und dicht hintereinander: klingt wie Klopfen, nicht wie 3-2-1 oder die Pause.
+  finalPush: [
+    { f: 440, at: 0, dur: 0.06 },
+    { f: 440, at: 0.12, dur: 0.06 },
+    { f: 440, at: 0.24, dur: 0.06 },
+  ],
   done: [
     { f: 880, at: 0, dur: 0.18 },
     { f: 1100, at: 0.22, dur: 0.18 },
@@ -38,15 +44,15 @@ export function unlockAudio(): void {
   }
 }
 
-/** Probeton für die Einstellungen: Beim ersten Tipp läuft der Ton erst einen Moment später an. */
-export async function preview(level: SoundLevel): Promise<void> {
+/** Hörprobe im Profil: Beim ersten Tipp läuft der Ton erst einen Moment später an. */
+export async function preview(cue: Cue, level: SoundLevel): Promise<void> {
   unlockAudio();
   try {
     await ctx?.resume();
   } catch (err) {
     console.warn('Audio nicht verfügbar', err);
   }
-  play('go', level);
+  play(cue, level);
 }
 
 export function play(cue: Cue, level: SoundLevel): void {
