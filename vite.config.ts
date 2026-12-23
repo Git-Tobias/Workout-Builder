@@ -14,7 +14,7 @@ export default defineConfig({
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
         name: 'MetCon Buddy',
-        short_name: 'MetCon',
+        short_name: 'MetCon Buddy',
         lang: 'de',
         description: 'MetCons bauen und mit Timer durchführen.',
         display: 'standalone',
