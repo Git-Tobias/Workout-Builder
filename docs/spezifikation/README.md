@@ -44,6 +44,15 @@ Test: `tests/e2e/back.spec.ts`.
 
 Test: `tests/e2e/scroll.spec.ts`.
 
+## Name der App (E-197)
+
+- Die App heißt **MetCon Buddy**. So steht es im Browser-Tab und beim Installieren.
+- **Unter dem Symbol** auf dem Startbildschirm steht kurz **MetCon**, weil der ganze Name dort abgeschnitten werden kann.
+- Auf den Seiten der App steht kein Name und kein Schriftzug.
+- Die Web-Adresse (`/Workout-Builder/`) und der Name des Speichers auf dem Gerät (`workout-builder`) bleiben: Sonst wären die installierte App und alles darin Gespeicherte weg.
+
+Test: `tests/app/name.test.ts`.
+
 ## Logo (E-196)
 
 - **App-Symbol** auf dem Startbildschirm: die gefüllte Kettlebell mit Gesicht aus dem Tab Profil, weiß auf Akzentblau, in einem Timer-Ring. Der Griff ragt oben durch den Ring; links ist ein Stück des Rings blasser.

@@ -13,8 +13,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Workout Builder',
-        short_name: 'Workout',
+        name: 'MetCon Buddy',
+        short_name: 'MetCon',
         lang: 'de',
         description: 'MetCons bauen und mit Timer durchführen.',
         display: 'standalone',

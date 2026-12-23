@@ -1,4 +1,4 @@
-# Dokumentation – Workout Builder
+# Dokumentation – MetCon Buddy
 
 Hier liegt alles, was wir in der Grundlagenphase festlegen. Die Dokumente sind **lebende Entwürfe**: Sie werden mit jeder Antwort und jeder Entscheidung aktualisiert.
 

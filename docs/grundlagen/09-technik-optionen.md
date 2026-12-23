@@ -143,7 +143,7 @@ Nicht ins Daten-Repo: der Token selbst und reine Gerätezustände.
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]
 
-| Werkzeug | Rolle heute | Schnittstelle | Mögliche Rolle für den Workout Builder |
+| Werkzeug | Rolle heute | Schnittstelle | Mögliche Rolle für MetCon Buddy |
 |---|---|---|---|
 | **ATP (Excel)** | Jahres-/Wochenziele | Datei; Tokens als JSON | Quelle der Wochenziele (über Austauschformat, siehe [04](04-annual-training-plan.md)) |
 | **Intervals.icu** | Ausdauer-Planung, Workouts, Analyse | MCP-Connector (Beta), REST-API | **Kalender-Übersicht der MC-Workouts (E-009)**; Quelle für Kontext (geplante/absolvierte Ausdauer, Wellness) |

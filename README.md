@@ -1,4 +1,4 @@
-# Workout Builder
+# MetCon Buddy
 
 Eine Web-App (PWA für Handy und PC), mit der du **eigene MetCon-Workouts aus Modulen baust** – aus deiner Übungsbibliothek, geordnet nach Bewegungsmustern, mit allen Trainingsvariablen und einer Gesamtbilanz – und die dich dann **mit passenden Timern durch das Workout führt**. Workouts landen in einer Bibliothek, lassen sich planen, bewerten, anpassen und kopieren. Ein automatischer Generator ist vorerst zurückgestellt.
 

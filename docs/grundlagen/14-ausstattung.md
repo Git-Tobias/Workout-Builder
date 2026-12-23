@@ -24,7 +24,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 | **Übung ↔ Gerät** | Übung = ID + Standard-Gerät; je Übung und **je Gym** ein gewähltes Gerät (`exerciseData[übung].equipment[gymId]`) | Dieselbe Übung kann je Ort ein anderes Gerät nutzen |
 | Weitere Übungsdaten | 1RM, Rundung, `isUnilateral`, Volumen- und Muskel-Faktoren | Passt zu E-022, E-025, E-028 |
 
-## Übernahme für den Workout Builder
+## Übernahme für MetCon Buddy
 
 | Baustein | Übernahme | Anpassung für MetCon |
 |---|---|---|
