@@ -2,11 +2,14 @@
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
-import { bestIds, mainResult, scoreOf } from '../core/workout/history';
+import { doneEntries } from '../core/workout/balance';
+import { bestIds, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { ratedRows } from '../core/workout/review';
 import { DA, ED, EX, HL, kgLabel, moduleHead, num, scaleLabel, scoreLabel } from '../i18n/de';
+import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
+import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -37,6 +40,11 @@ const clock = (ms: number) => formatClock(ms, false);
 function label(r: ModuleResult): string {
   const s = entry && scoreOf(entry, r);
   return s ? scoreLabel(s) : clock(r.endMs - r.startMs);
+}
+const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+function done(r: ModuleResult) {
+  const m = moduleOf(r);
+  return entry && m ? doneEntries(m, lib, workedIn(entry, r.moduleIndex)) : [];
 }
 const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) : []);
 </script>
@@ -107,6 +115,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
 {#snippet lapRow(r: ModuleResult)}
   {@const list = laps(r)}
   {#if list.length}<p class="laps">{#each list as l, i (i)}<span>{l}</span>{/each}</p>{/if}
+  {#if done(r).length}<DoneList rows={done(r)} />{/if}
 {/snippet}
 
 <style>

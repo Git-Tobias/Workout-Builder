@@ -3,7 +3,8 @@ import { patternCounter } from '../../src/core/calendar/week';
 import { countedFamilies, countedPatterns, type Exercise, familyOf, type Pattern } from '../../src/core/library/exercise';
 import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
-import { type HistoryEntry, parseHistoryEntry, recordOf } from '../../src/core/workout/history';
+import { doneEntries } from '../../src/core/workout/balance';
+import { type HistoryEntry, parseHistoryEntry, recordOf, workedIn } from '../../src/core/workout/history';
 
 // Zählung je Muster (E-202, E-204, B-131, B-132): was gemacht wurde, nicht was geschätzt war.
 const exercise = (id: string, ...patterns: Pattern[]): Exercise =>
@@ -154,6 +155,91 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
         { type: 'finish', at: 160_000 },
       ]),
     ).toEqual({ push: 10 });
+  });
+  it('korrigierte Runden und „+ Wdh“ gelten bei jedem Timer, höchstens die geplanten (E-205)', () => {
+    const m = mod({ kind: 'forTime', rounds: 3, capSec: 300 }, [reps('swing', 10), reps('press', 5)]);
+    const capped = done([m], [result({ splitsMs: [1], capped: true })], { 0: 12 });
+    const fix = (rounds?: number) => ({
+      ...capped,
+      review: { ...capped.review, ...(rounds === undefined ? {} : { rounds: { 0: rounds } }) },
+    });
+    expect(repsOf(fix() as HistoryEntry)).toEqual({ hinge: 20, push: 7 });
+    expect(repsOf(fix(2) as HistoryEntry)).toEqual({ hinge: 30, push: 12 });
+    // Alle Runden geschafft: Es gibt keine angefangene mehr.
+    expect(repsOf(fix(3) as HistoryEntry)).toEqual({ hinge: 30, push: 15 });
+    expect(repsOf(fix(9) as HistoryEntry)).toEqual({ hinge: 30, push: 15 });
+    // Auch ein regulär durchgelaufenes EMOM.
+    const emom = done([mod({ kind: 'everyX', intervalSec: 60, rounds: 10 }, [reps('press', 5)])], [result({ endMs: 600_000 })]);
+    expect(repsOf({ ...emom, review: { stars: 4, rpe: {}, extraReps: {}, rounds: { 0: 8 } } })).toEqual({ push: 40 });
+  });
+  it('Abweichung je Übung bleibt, wenn sich die Runden ändern; auf 0 gesetzt zählt sie nicht als Einheit (E-205)', () => {
+    const m = mod({ kind: 'everyX', intervalSec: 60, rounds: 8 }, [reps('swing', 12), reps('pushup', 10)]);
+    const e = (adjust: Record<string, number>, rounds: Record<string, number> = {}): HistoryEntry => ({
+      ...done([m], [result({ endMs: 480_000 })]),
+      review: { stars: 4, rpe: {}, extraReps: {}, rounds, adjust },
+    });
+    expect(repsOf(e({ '0|pushup': -6 }))).toEqual({ hinge: 96, push: 74 });
+    expect(repsOf(e({ '0|pushup': -6 }, { 0: 7 }))).toEqual({ hinge: 84, push: 64 });
+    expect(repsOf(e({ '0|pushup': 4 }))).toEqual({ hinge: 96, push: 84 });
+    expect(count.done(e({ '0|pushup': -100 })).families).toEqual(['hinge']);
+    expect(repsOf(e({ '0|pushup': -100 }))).toEqual({ hinge: 96 });
+    // Ein anderes Modul mit derselben Übung ist nicht gemeint.
+    expect(repsOf(e({ '1|pushup': -6 }))).toEqual({ hinge: 96, push: 80 });
+  });
+  it('Intervalle mit beiden Seiten nacheinander: jede Seite gehört zu ihrer Übung (B-140)', () => {
+    const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 2, skipLastRest: false }, [
+      reps('press', 5, { sides: 'sequential' }),
+    ]);
+    const e = done([m], [result({ endMs: 60_000 })]);
+    expect(doneEntries(m, new Map([[press.id, press]]), workedIn(e, 0))).toMatchObject([{ full: 10, done: 10 }]);
+    expect(count.done(e).families).toEqual(['push']);
+  });
+
+  // Jede Übung mit eigenem Muster, dazu eine zweimal: Was die Karte je Übung zeigt, muss die Summe je Muster ergeben.
+  const formats: [string, Format][] = [
+    ['For Time', { kind: 'forTime', rounds: 3, capSec: 600 }],
+    ['EMOM', { kind: 'everyX', intervalSec: 60, rounds: 7 }],
+    ['Intervalle', { kind: 'intervals', workSec: 25, restSec: 10, rounds: 7, skipLastRest: false }],
+    ['AMRAP', { kind: 'amrap', durationSec: 600 }],
+  ];
+  const sides = [undefined, 'sequential', 'alternating'] as const;
+  const doses = [{ mode: 'fixed', value: 5 }, { mode: 'schema', factor: 1 }, { mode: 'max' }] as const;
+  const cases = formats.flatMap(([name, f]) =>
+    sides.flatMap((s) => doses.map((d) => [name, s ?? 'ohne Seiten', d.mode, f, s, d] as const)),
+  );
+  it.each(cases)('Karte und Fortschritt zeigen dieselbe Zahl: %s, %s, %s (B-140, B-141)', (_n, _s, _d, format, s, dose) => {
+    const own = (id: string, ex: Exercise): Entry => reps(id, 5, { exerciseId: ex.id, dose, ...(s ? { sides: s } : {}) });
+    const m = mod(format, [own('a', swing), own('b', press), own('c', swing)], dose.mode === 'schema' ? { schema: [21, 15, 9] } : {});
+    const lib = new Map([swing, press].map((x) => [x.id, { ...x, tempo: { reps: 3 } } as Exercise]));
+    const counter = patternCounter([...lib.values()]);
+    const base = done([m], [result({ rounds: 3, endMs: 600_000 })]);
+    const rows = (e: HistoryEntry) => doneEntries(m, lib, workedIn(e, 0));
+    for (const rounds of [1, 2, 3]) {
+      const start: HistoryEntry = { ...base, review: { stars: 4, rpe: {}, extraReps: {}, rounds: { 0: rounds } } };
+      for (const target of [1, 4, 33]) {
+        const adjust = Object.fromEntries(rows(start).map((d) => [`0|${d.entry.id}`, target - d.full]));
+        const e = { ...start, review: { ...start.review, adjust } } as HistoryEntry;
+        expect(rows(e).map((d) => d.done)).toEqual([target, target, target]);
+        const amounts = counter.done(e).amounts;
+        expect([amounts.get('hinge')?.reps, amounts.get('pushV')?.reps]).toEqual([2 * target, target]);
+      }
+      if (dose.mode === 'max') continue;
+      const shown = rows(start);
+      const sum = (id: string) => shown.filter((d) => d.entry.exerciseId === id).reduce((n, d) => n + d.done, 0);
+      const amounts = counter.done(start).amounts;
+      expect([amounts.get('hinge')?.reps ?? 0, amounts.get('pushV')?.reps ?? 0]).toEqual([sum('swing'), sum('press')]);
+    }
+  });
+  it('auf 0 korrigierte Runden zählen nicht als Einheit; ein nicht getippter Timer schon (B-137)', () => {
+    const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }, [reps('swing', 12), reps('pushup', 10)]);
+    const full = done([m], [result({ endMs: 240_000 })]);
+    const fix = (rounds: number): HistoryEntry => ({ ...full, review: { stars: 4, rpe: {}, extraReps: {}, rounds: { 0: rounds } } });
+    expect(count.done(fix(0)).families).toEqual([]);
+    expect(count.done(fix(0)).patterns).toEqual([]);
+    // Reihum: Nach einer Runde war nur die erste Übung dran.
+    expect(count.done(fix(1)).families).toEqual(['hinge']);
+    const amrap = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)]);
+    expect(count.done(done([amrap], [result()])).families).toEqual(['hinge']);
   });
   it('Module, die nicht mehr dran waren, zählen weder Wdh noch Einheit', () => {
     const first = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('press', 5)]);

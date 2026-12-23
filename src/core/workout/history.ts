@@ -2,12 +2,13 @@
 // Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
 // „Danach“ (Meilenstein 3) ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
+import type { Exercise } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
-import type { Worked } from './balance';
-import { type Review, ReviewSchema } from './review';
+import { brokenEntries, type Worked } from './balance';
+import { adjustKey, type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 
 const ms = z.number().check(z.gte(0));
@@ -99,30 +100,77 @@ const roundsKind = (m: Module) => m.format.kind === 'amrap' || m.format.kind ===
 export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
   const m = e.workout.modules[r.moduleIndex];
   if (!m) return undefined;
-  if (roundsKind(m)) return { kind: 'rounds', rounds: r.rounds, reps: e.review?.extraReps[r.moduleIndex] ?? 0 };
+  if (roundsKind(m)) {
+    const { rounds, extraReps = 0 } = workedIn(e, r.moduleIndex);
+    return { kind: 'rounds', rounds, reps: extraReps };
+  }
   if (m.format.kind !== 'forTime') return undefined;
   return { kind: 'time', ms: r.endMs - r.startMs, end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
 }
 
-/**
- * Wie weit ein Modul wirklich lief (B-131): AMRAP aus Runden und Wdh, sonst alle Runden. Nach Cap oder vorzeitigem Ende nur die
- * abgeschlossenen; was von der angefangenen geschafft war, weiß die App dort nicht. Nicht erreichte Module: 0.
- */
-export function workedIn(e: HistoryEntry, index: number): Worked {
-  const m = e.workout.modules[index];
-  const r = e.results.find((x) => x.moduleIndex === index);
-  if (!m || !r) return { rounds: 0 };
-  if (roundsKind(m)) return { rounds: r.rounds, extraReps: e.review?.extraReps[index] ?? 0 };
+/** Korrekturen aus „Danach“ (E-205). */
+export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust' | 'guesses'>>;
+
+/** Runden nach dem Timer: bei AMRAP die getippten, sonst alle; nach Cap oder vorzeitigem Ende nur die abgeschlossenen. */
+function timedRounds(m: Module, r: ModuleResult): number {
+  if (roundsKind(m)) return r.rounds;
   const all = roundCount(m) ?? 0;
-  if (!r.capped && !r.skipped) return { rounds: all };
-  if (r.windowsDone !== undefined) return { rounds: r.windowsDone };
+  if (!r.capped && !r.skipped) return all;
+  if (r.windowsDone !== undefined) return r.windowsDone;
   // Ältere Einträge kennen nur die Zeit.
   const f = m.format;
   const sec = (r.endMs - r.startMs) / 1000;
-  if (f.kind === 'everyX') return { rounds: Math.min(all, Math.floor(sec / f.intervalSec)) };
+  if (f.kind === 'everyX') return Math.min(all, Math.floor(sec / f.intervalSec));
   // Die Pause nach der Arbeit gehört nicht mehr zur Runde.
-  if (f.kind === 'intervals') return { rounds: Math.min(all, Math.floor((sec + f.restSec) / (f.workSec + f.restSec))) };
-  return { rounds: Math.min(all, r.splitsMs.length) };
+  if (f.kind === 'intervals') return Math.min(all, Math.floor((sec + f.restSec) / (f.workSec + f.restSec)));
+  return Math.min(all, r.splitsMs.length);
+}
+
+/**
+ * Wie weit ein Modul wirklich lief (B-131): Runden aus dem Timer oder von Hand korrigiert, dazu Wdh der angefangenen Runde und
+ * Abweichungen je Übung (E-205).
+ */
+export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
+  const all = roundCount(m) ?? Number.POSITIVE_INFINITY;
+  const rounds = Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
+  return {
+    rounds,
+    // Ist keine Runde mehr offen, gibt es auch keine angefangene.
+    ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
+    ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),
+    ...(c.guesses ? { guess: (id: string) => c.guesses?.[adjustKey(r.moduleIndex, id)] } : {}),
+  };
+}
+
+/** Dasselbe für einen Eintrag im Verlauf; nicht erreichte Module: 0. */
+export function workedIn(e: HistoryEntry, index: number): Worked {
+  const m = e.workout.modules[index];
+  const r = e.results.find((x) => x.moduleIndex === index);
+  return m && r ? workedOf(m, r, e.review ?? {}) : { rounds: 0 };
+}
+
+/** Übungen, deren geplante Sätze nicht alle geschafft sind: Daraus gibt es kein e1RM (E-205, B-138). */
+export function shortIds(
+  w: Workout,
+  results: readonly ModuleResult[],
+  c: Corrections,
+  lib: ReadonlyMap<string, Exercise>,
+): ReadonlySet<string> {
+  const broken = w.modules.flatMap((m, i) => {
+    const r = results.find((x) => x.moduleIndex === i);
+    const worked: Worked = r ? workedOf(m, r, c) : { rounds: 0 };
+    // Ein AMRAP ohne getippte Runde sagt nichts über die Sätze, vergessen ist nicht gescheitert.
+    const unknown = r && roundCount(m) === undefined && worked.rounds === 0 && c.rounds?.[i] === undefined && !worked.extraReps;
+    return brokenEntries(m, lib, worked, unknown ? 0 : (roundCount(m) ?? m.schema?.length ?? 1));
+  });
+  return new Set(broken.flatMap((e) => e.exerciseId ?? []));
+}
+
+/** Fehlt in einem Modul etwas vom Geplanten: Runden oder Wdh einer Übung (E-205)? */
+function isShort(e: HistoryEntry, index: number): boolean {
+  const m = e.workout.modules[index];
+  const { rounds, adjust } = workedIn(e, index);
+  return !m || rounds < (roundCount(m) ?? 0) || m.entries.some((x) => (adjust?.(x.id) ?? 0) < 0);
 }
 
 /** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */
@@ -152,7 +200,7 @@ export function bestIds(entries: readonly HistoryEntry[]): Set<string> {
   for (const e of entries) {
     const r = mainResult(e);
     const s = r && scoreOf(e, r);
-    if (!s || (s.kind === 'time' && s.end !== 'finished')) continue;
+    if (!s || (s.kind === 'time' && s.end !== 'finished') || isShort(e, r.moduleIndex)) continue;
     const key = comparableKey(e, r.moduleIndex);
     // Größer ist besser: Runden vor Wdh, kürzere Zeit vor längerer. Verglichen wird, was man sieht: ganze Sekunden.
     const value = s.kind === 'rounds' ? s.rounds * 10_000 + s.reps : -Math.floor(s.ms / 1000);

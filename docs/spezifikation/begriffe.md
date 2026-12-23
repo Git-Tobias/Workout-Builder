@@ -34,6 +34,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Tempo** | wie schnell eine Übung geht: **Wdh/10 s · cal/min · cal/h · m/10 s · min/500 m · min/1000 m · min/km** | Pace, Split, „je 10 s“ |
 | **Im Editor vorgewählt** | Einheit, mit der neue Einträge starten | Standard |
 | **Einseitig** | Seiten einzeln; der Ablauf (nacheinander · abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
+| **Geschafft**, **Anpassen** | die Menge je Übung, die nach dem Workout wirklich gemacht ist, und die Taste, um sie zu korrigieren (E-205). „Anpassen“ heißt auch die Taste, die ein geplantes Workout für seinen Tag ändert (E-183); beide ändern nur dieses eine Mal | – |
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
 | **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
 | **Body Focus** | Upper · Lower · Full · Core; mehrere je Übung, der wichtigste heißt **Hauptfokus** (E-193) | – |

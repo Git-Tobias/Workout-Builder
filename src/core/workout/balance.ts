@@ -42,7 +42,8 @@ function tempoOf(e: Entry, lib: Lib): number {
 /** Intervalle machen je Runde eine Übung bzw. Seite (reihum, wie der Timer); alle anderen Formate die ganze Runde. */
 function entriesIn(m: Module, round: number): readonly Entry[] {
   if (m.format.kind !== 'intervals' || !m.entries.length) return m.entries;
-  const list = splitEntries(m);
+  // Beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140).
+  const list = m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id })));
   const e = list[(round - 1) % list.length];
   return e ? [e] : [];
 }
@@ -54,6 +55,10 @@ function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
   if (e.dose.mode === 'max' && m.format.kind === 'intervals' && e.measure === 'reps') return (tempoOf(e, lib) * m.format.workSec) / 10;
   return DEFAULT_VALUE[e.measure];
 }
+
+/** Was bei Max je Satz nur geschätzt ist; wird mit der Bewertung gespeichert (B-136). */
+export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =>
+  e.dose.mode === 'max' ? perSet(e, m, 1, lib) : undefined;
 
 /** Arbeitszeit einer Runde in s aus Dosis und Tempo; Zeit-Übungen zählen mit ihrer Dauer. */
 function roundWorkSec(m: Module, round: number, lib: Lib): number {
@@ -144,34 +149,112 @@ export interface PatternTotal {
 export interface Worked {
   readonly rounds: number;
   readonly extraReps?: number;
+  /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
+  readonly adjust?: (entryId: string) => number;
+  /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
+  readonly guess?: (entryId: string) => number | undefined;
 }
 
 type WorkedIn = (i: number) => Worked;
 
-/** Jeder Satz des Workouts mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
+interface WorkedSet {
+  readonly entry: Entry;
+  /** Geplante Menge je Satz und Seite, sagt den Bereich. */
+  readonly perSet: number;
+  /** Gemacht, beide Seiten zusammen. */
+  readonly n: number;
+}
+
+const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
+
+/** Ganze Wdh einer Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205); Schätzungen sind Brüche (B-139). */
+export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
+  Math.floor(repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0));
+
+/** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
+function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: Worked): WorkedSet[] {
+  const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
+  const out: WorkedSet[] = [];
+  for (let r = 1; r <= Math.ceil(rounds); r++) {
+    const share = Math.min(1, rounds - (r - 1));
+    for (const e of entriesIn(m, r)) {
+      const v = size(e, r);
+      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share });
+    }
+  }
+  let left = extraReps;
+  for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
+    for (const e of repsIn(m, r)) {
+      const v = size(e, r);
+      const n = Math.min(left, v * sidesOf(e, m));
+      out.push({ entry: e, perSet: v, n });
+      left -= n;
+    }
+  }
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), size(e, 1)), out) : out;
+}
+
+/** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
+function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number): WorkedSet[] {
+  if (change === 0) return sets;
+  // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
+  const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
+  const by = change + Math.round(total) - total;
+  if (by > 0) return [...sets, { entry, perSet: sets.find((s) => s.entry.id === entry.id)?.perSet ?? size, n: by }];
+  let missing = -by;
+  const out = [...sets];
+  for (let i = out.length - 1; i >= 0 && missing > 0; i--) {
+    const s = out[i];
+    if (!s || s.entry.id !== entry.id) continue;
+    const gone = Math.min(missing, s.n);
+    missing -= gone;
+    out[i] = { ...s, n: s.n - gone };
+  }
+  return out;
+}
+
+/** Was von einem Eintrag über das ganze Modul gemacht ist (E-205). */
+export interface DoneEntry {
+  readonly entry: Entry;
+  /** Nach Runden und „+ Wdh“, ohne Anpassung. */
+  readonly full: number;
+  readonly done: number;
+  /** Max: Die App kennt nur ihre Schätzung. */
+  readonly guessed: boolean;
+}
+
+export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
+  const { adjust: _, ...plain } = worked;
+  const sum = (sets: readonly WorkedSet[], id: string) => Math.round(sets.filter((s) => s.entry.id === id).reduce((n, s) => n + s.n, 0));
+  const before = setsIn(m, lib, plain);
+  const after = setsIn(m, lib, worked);
+  return m.entries.map((entry) => {
+    const full = sum(before, entry.id);
+    const done = sum(after, entry.id);
+    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0 };
+  });
+}
+
+/**
+ * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei
+ * 5 Wdh waren es nur 3 (B-138). `rounds` sind die geplanten Runden.
+ */
+export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: number): Entry[] {
+  const { adjust: _, ...plain } = worked;
+  const planned = setsIn(m, lib, { ...plain, rounds, extraReps: 0 });
+  const whole = setsIn(m, lib, plain).filter((s) => s.n >= s.perSet * sidesOf(s.entry, m));
+  const less = new Set(doneEntries(m, lib, worked).flatMap((d) => (d.done < d.full ? [d.entry.id] : [])));
+  return m.entries.filter(
+    ({ id }) => less.has(id) || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
+  );
+}
+
+/** Jeder gemachte Satz des Workouts, dessen Übung bekannt ist. */
 function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
   w.modules.forEach((m, i) => {
-    const { rounds, extraReps = 0 } = worked(i);
-    const add = (e: Entry, v: number, n: number) => {
-      const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-      if (ex && n > 0) visit(ex, e, v, n);
-    };
-    for (let r = 1; r <= Math.ceil(rounds); r++) {
-      const share = Math.min(1, rounds - (r - 1));
-      for (const e of entriesIn(m, r)) {
-        const v = perSet(e, m, r, lib);
-        add(e, v, v * sidesOf(e, m) * share);
-      }
-    }
-    const repsIn = (r: number) => entriesIn(m, r).filter((e) => e.measure === 'reps');
-    let left = extraReps;
-    for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(r).length; r++) {
-      for (const e of repsIn(r)) {
-        const v = perSet(e, m, r, lib);
-        const n = Math.min(left, v * sidesOf(e, m));
-        add(e, v, n);
-        left -= n;
-      }
+    for (const { entry, perSet: v, n } of setsIn(m, lib, worked(i))) {
+      const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
+      if (ex && n > 0) visit(ex, entry, v, n);
     }
   });
 }

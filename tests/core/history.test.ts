@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { patternCounter } from '../../src/core/calendar/week';
+import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { splitEntries } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
-import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry } from '../../src/core/workout/history';
-import { draftOf, editRows, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
-import { HL, mainScoreLabel } from '../../src/i18n/de';
+import { doneEntries, roundReps } from '../../src/core/workout/balance';
+import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, shortIds, workedIn } from '../../src/core/workout/history';
+import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
+import { HL, mainScoreLabel, sidedName } from '../../src/i18n/de';
 
 // Sätze aus docs/spezifikation/verlauf.md (E-180).
 const squat = { id: 'e', exerciseId: 'front-squat', name: 'Front Squat', measure: 'reps', dose: { mode: 'fixed', value: 5 } } as const;
@@ -134,12 +138,12 @@ describe('Bewertung ansehen und bearbeiten', () => {
       rpe: { [key]: 9 },
       targets: { [key]: 8 },
     });
-    const back = reviewOf(draftOf(r), r.targets);
+    const back = reviewOf(draftOf(r), r.targets, {});
     expect(back).toEqual(r);
     expect(parseHistoryEntry(entry('a', '2026-12-22', w, [res(0, 12)], back)).ok).toBe(true);
   });
   it('ohne Sterne keine Bewertung', () => {
-    expect(reviewOf(draftOf(), undefined)).toBeUndefined();
+    expect(reviewOf(draftOf(), undefined, {})).toBeUndefined();
   });
 });
 
@@ -155,5 +159,103 @@ describe('Bearbeiten: RPE-Zeilen (B-099)', () => {
     const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
     expect(editRows(w, undefined, lib).map((r) => r.key)).toEqual([key]);
     expect(editRows(w, undefined, new Map())).toEqual([]);
+  });
+});
+
+describe('Ergebnis anpassen (E-205)', () => {
+  const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
+  it('nennt je Übung Ganzes und Geschafftes; Max ist geschätzt, bis eine Zahl eingetragen ist', () => {
+    const tabata: Module = {
+      ...mod('Hauptteil', { kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }),
+      entries: [{ id: 'm', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } }],
+    };
+    const [guess] = doneEntries(tabata, lib, { rounds: 8 });
+    expect(guess).toMatchObject({ guessed: true });
+    expect(guess?.done).toBe(guess?.full);
+    expect(doneEntries(tabata, lib, { rounds: 8, adjust: () => 5 })).toMatchObject([{ done: (guess?.full ?? 0) + 5, guessed: false }]);
+    expect(doneEntries(mod('Hauptteil', forTime), lib, { rounds: 3, adjust: () => -4 })).toMatchObject([
+      { full: 15, done: 11, guessed: false },
+    ]);
+    // Aus einer nicht erreichten Übung lässt sich trotzdem etwas eintragen.
+    expect(doneEntries(mod('Hauptteil', forTime), lib, { rounds: 0, adjust: () => 7 })).toMatchObject([{ full: 0, done: 7 }]);
+  });
+  it('Max bleibt, wie es gespeichert ist, auch wenn sich das Tempo im Steckbrief ändert (B-136)', () => {
+    const w = wod({
+      ...mod('Hauptteil', { kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }),
+      entries: [{ id: 'm', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } }],
+    });
+    const m = w.modules[0] as Module;
+    const squat = lib.get('air-squat') as Exercise;
+    const at = (per10: number) => new Map([['air-squat', { ...squat, tempo: { reps: per10 } } as Exercise]]);
+    const show = (e: HistoryEntry, l: ReadonlyMap<string, Exercise>) => doneEntries(m, l, workedIn(e, 0))[0];
+    const saved = (adjust: Record<string, number>) =>
+      entry('a', '2026-12-01', w, [res(0, 4)], reviewOf({ ...draftOf(review({})), adjust }, undefined, guessesOf(w, at(4))) as Review);
+    expect(show(saved({}), at(4))).toMatchObject({ done: 64, guessed: true });
+    expect(show(saved({}), at(5))).toMatchObject({ done: 64, guessed: true });
+    expect(show(saved({ '0|m': -4 }), at(5))).toMatchObject({ full: 64, done: 60, guessed: false });
+    // Auch die Muster, und auch nach erneutem Bearbeiten.
+    const again = reviewOf(draftOf(saved({ '0|m': -4 }).review), undefined, guessesOf(w, at(5)));
+    expect(show({ ...saved({}), review: again as Review }, at(5))?.done).toBe(60);
+    const counter = patternCounter([...at(5).values()]);
+    expect(counter.done(saved({ '0|m': -4 })).amounts.get('squat')?.reps).toBe(60);
+  });
+  it('was sich in „Danach“ eingeben lässt, lässt sich speichern: ganze Wdh, auch große Mengen (B-139)', () => {
+    const sprint: Module = {
+      ...mod('Hauptteil', { kind: 'intervals', workSec: 25, restSec: 10, rounds: 8, skipLastRest: false }),
+      entries: [{ id: 'm', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } }],
+    };
+    // 25 s mit 3 Wdh je 10 s sind geschätzt 7,5: Mehr als 7 ganze passen nicht in die Runde.
+    expect(roundReps(sprint, 1, lib, () => 7.5)).toBe(7);
+    const big = review({ extraReps: { 0: roundReps(sprint, 1, lib, () => 7.5) }, adjust: { '0|e': -400_000 }, guesses: { '0|m': 7.5 } });
+    expect(parseHistoryEntry(entry('a', '2026-12-01', wod(sprint), [res(0, 2)], big)).ok).toBe(true);
+  });
+  it('Seiten „nacheinander“ sind zwei Zeilen mit L und R', () => {
+    const names = splitEntries({ ...mod('Hauptteil', forTime), entries: [{ ...squat, sides: 'sequential' }] }).map(sidedName);
+    expect(names).toEqual(['Front Squat\u00a0·\u00a0L', 'Front Squat\u00a0·\u00a0R']);
+  });
+  it('Fehlt etwas, ist das Mal nie das beste', () => {
+    const w = wod(mod('Hauptteil', forTime));
+    const time = (id: string, min: number, x: Partial<Review> = {}) => entry(id, '2026-12-01', w, [res(0, min)], review(x));
+    const others = [time('b', 9), time('c', 10)];
+    expect([...bestIds([time('a', 5), ...others])]).toEqual(['a']);
+    expect([...bestIds([time('a', 5, { rounds: { 0: 2 } }), ...others])]).toEqual(['b']);
+    expect([...bestIds([time('a', 5, { adjust: { '0|e': -3 } }), ...others])]).toEqual(['b']);
+  });
+  it('Korrekturen überstehen Speichern und Bearbeiten; ohne Abweichung steht nichts da', () => {
+    const r = review({ rounds: { 0: 2 }, adjust: { '0|e': -3 } });
+    const back = reviewOf(draftOf(r), undefined, {});
+    expect(back).toEqual(r);
+    const saved = parseHistoryEntry(entry('a', '2026-12-01', wod(mod('Hauptteil', forTime)), [res(0, 5)], back));
+    expect(saved.ok && saved.value.review).toEqual(r);
+    const none = reviewOf({ ...draftOf(r), adjust: { '0|e': 0 } }, undefined, {});
+    expect(none).not.toHaveProperty('adjust');
+  });
+  it('Übungen, bei denen etwas fehlt, bekommen keinen 1RM-Hinweis', () => {
+    const w = wod(mod('Hauptteil', forTime));
+    const short = (m: Workout, r: ModuleResult[], c = {}) => [...shortIds(m, r, c, lib)];
+    expect(short(w, [res(0, 5)], { adjust: { '0|e': -1 } })).toEqual(['front-squat']);
+    expect(short(w, [res(0, 5)], { adjust: { '0|e': 2 } })).toEqual([]);
+    // Gleiche Runden fehlen: Jeder gemachte Satz war wie geplant.
+    expect(short(w, [res(0, 5)], { rounds: { 0: 1 } })).toEqual([]);
+    expect(short(w, [res(0, 5)], { rounds: { 0: 0 } })).toEqual(['front-squat']);
+    expect(short(w, [])).toEqual(['front-squat']);
+    // Nur ein angebrochener Satz: 3 von 5 Wdh sind kein Satz mit 5.
+    const capped = [res(0, 5, { capped: true })];
+    expect(short(w, capped, { extraReps: { 0: 3 } })).toEqual(['front-squat']);
+    expect(short(w, capped, { extraReps: { 0: 5 } })).toEqual([]);
+    // AMRAP: Nicht getippt heißt nicht gescheitert.
+    const open = wod(mod('Hauptteil', amrap));
+    expect(short(open, [res(0, 12)])).toEqual([]);
+    // Von Hand auf 0 heißt: kein Satz geschafft.
+    expect(short(open, [res(0, 12, { rounds: 4 })], { rounds: { 0: 0 } })).toEqual(['front-squat']);
+    expect(short(open, [res(0, 12, { rounds: 4 })], { extraReps: { 0: 2 } })).toEqual([]);
+    expect(short(open, [res(0, 12)], { extraReps: { 0: 2 } })).toEqual(['front-squat']);
+  });
+  it('eine nicht geschaffte Stufe gibt auch keinen 1RM-Hinweis, nach dem Cap wie von Hand (B-138)', () => {
+    const base = mod('Hauptteil', forTime);
+    const w = wod({ ...base, schema: [21, 15, 9], entries: base.entries.map((e) => ({ ...e, dose: { mode: 'schema', factor: 1 } })) });
+    expect([...shortIds(w, [res(0, 5)], {}, lib)]).toEqual([]);
+    expect([...shortIds(w, [res(0, 5)], { rounds: { 0: 1 } }, lib)]).toEqual(['front-squat']);
+    expect([...shortIds(w, [res(0, 5, { capped: true, splitsMs: [1, 2] })], {}, lib)]).toEqual(['front-squat']);
   });
 });

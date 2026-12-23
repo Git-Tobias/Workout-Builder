@@ -7,6 +7,7 @@ import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
+import { guessPerSet } from './balance';
 import { bodyKg, loadOfExtra, totalOf } from './body';
 import { typicalReps } from './edit';
 
@@ -27,6 +28,8 @@ const E1RM_NEEDS_RPE_UP_TO = 2;
 const rpe = z.number().check(z.int(), z.gte(RPE_MIN), z.lte(RPE_MAX));
 const score = z.number().check(z.int(), z.gte(1), z.lte(5));
 
+const moduleKey = z.string().check(z.regex(/^\d{1,2}$/));
+
 export const ReviewSchema = z.object({
   /** Pflicht (E-085). */
   stars: score,
@@ -41,7 +44,13 @@ export const ReviewSchema = z.object({
   /** Ist-RPE je bewerteter Übung, Schlüssel = `RateItem.key`. Nicht angetippt = fehlt (zählt nicht als „passt“). */
   rpe: z.partialRecord(z.string().check(z.maxLength(64)), rpe),
   /** Angefangene Runde im AMRAP: Wdh über die vollen Runden hinaus, je Modul. */
-  extraReps: z.partialRecord(z.string().check(z.regex(/^\d{1,2}$/)), z.number().check(z.int(), z.gte(0), z.lte(9999))),
+  extraReps: z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999))),
+  /** Korrigierte Runden je Modul (E-205); fehlt = wie im Timer. */
+  rounds: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999)))),
+  /** Abweichung je Übung im Modul (E-205), Schlüssel `adjustKey`: −6 = sechs weniger als nach den Runden. */
+  adjust: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.int()))),
+  /** Max: geschätzte Menge je Satz von damals (B-136), Schlüssel `adjustKey`; das Tempo von heute ändert ein altes Ergebnis nicht. */
+  guesses: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.gte(0)))),
   /** Ziel-RPE von damals je Übung (E-180); fehlt bei älteren Einträgen, dann zeigt der Verlauf kein Urteil. */
   targets: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(64)), rpe)),
 });
@@ -244,11 +253,18 @@ export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmH
   return out;
 }
 
+/** Schlüssel einer Übung in ihrem Modul für `adjust`. */
+export const adjustKey = (moduleIndex: number, entryId: string) => `${moduleIndex}|${entryId}`;
+
 /** Eingaben aus „Danach“ und „Bearbeiten“ (E-180), bevor daraus eine geprüfte Bewertung wird. */
 export interface ReviewDraft {
   /** Korrigierte Runden je Modul. */
-  rounds: Record<number, number>;
-  extraReps: Record<number, number>;
+  rounds: Record<string, number>;
+  extraReps: Record<string, number>;
+  /** Abweichung je Übung im Modul, Schlüssel `adjustKey`. */
+  adjust: Record<string, number>;
+  /** Gespeicherte Schätzungen je Satz bei Max. */
+  guesses: Record<string, number>;
   scale: NonNullable<Review['scale']>;
   stars: number | undefined;
   sessionRpe: number | undefined;
@@ -266,8 +282,10 @@ const defined = <T>(r: Partial<Record<string, T>>): Record<string, T> =>
 /** Leere Eingaben bzw. die einer gespeicherten Bewertung. */
 export function draftOf(review?: Review): ReviewDraft {
   return {
-    rounds: {},
+    rounds: defined(review?.rounds ?? {}),
     extraReps: defined(review?.extraReps ?? {}),
+    adjust: defined(review?.adjust ?? {}),
+    guesses: defined(review?.guesses ?? {}),
     scale: review?.scale ?? 'rx',
     stars: review?.stars,
     sessionRpe: review?.sessionRpe,
@@ -280,15 +298,31 @@ export function draftOf(review?: Review): ReviewDraft {
   };
 }
 
-/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). */
-export function reviewOf(d: ReviewDraft, targets: Review['targets']): Review | undefined {
+/** Schätzungen je Satz bei Max mit der Bibliothek von jetzt, zum Speichern (B-136). */
+export const guessesOf = (w: Workout, lib: Lib): Record<string, number> =>
+  Object.fromEntries(
+    w.modules.flatMap((m, i) =>
+      m.entries.flatMap((e): [string, number][] => {
+        const n = guessPerSet(e, m, lib);
+        return n === undefined ? [] : [[adjustKey(i, e.id), n]];
+      }),
+    ),
+  );
+
+/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). Schon gespeicherte Schätzungen gehen vor. */
+export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>): Review | undefined {
   if (d.stars === undefined) return undefined;
   const note = d.note.trim().slice(0, 1000);
+  const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
+  const guesses = { ...fresh, ...d.guesses };
   return {
     stars: d.stars,
     scale: d.scale,
     rpe: { ...d.rpe },
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
+    ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
+    ...(Object.keys(adjust).length ? { adjust } : {}),
+    ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
     ...(d.fun === undefined ? {} : { fun: d.fun }),
     ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),

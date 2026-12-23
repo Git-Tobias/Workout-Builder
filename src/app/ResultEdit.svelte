@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HistoryEntry } from '../core/workout/history';
-import { draftOf, editRows, reviewOf } from '../core/workout/review';
+import { draftOf, editRows, guessesOf, reviewOf } from '../core/workout/review';
 import { DA, ED, EX, HL, kgLabel } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -43,19 +43,13 @@ async function attempt(f: () => Promise<void>, then: () => void) {
 }
 
 function save() {
-  const review = reviewOf(draft, targets);
+  const review = reviewOf(draft, targets, guessesOf(entry.workout, lib));
   if (!review) {
     error = DA.needStars;
     return;
   }
-  const rounds = { ...draft.rounds };
   void attempt(
-    () =>
-      historyLog.update(entry.id, (e) => ({
-        ...e,
-        results: e.results.map((r) => ({ ...r, rounds: rounds[r.moduleIndex] ?? r.rounds })),
-        review,
-      })),
+    () => historyLog.update(entry.id, (e) => ({ ...e, review })),
     () => router.back(page),
   );
 }

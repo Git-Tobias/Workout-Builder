@@ -17,7 +17,18 @@ import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { keepRange } from '../../core/workout/body';
-import { DEFAULT_VALUE, defaultDose, entryLoad, extraOf, fitDose, loadAt, sideTurns, targetKg, typicalReps } from '../../core/workout/edit';
+import {
+  AMOUNT_STEP,
+  DEFAULT_VALUE,
+  defaultDose,
+  entryLoad,
+  extraOf,
+  fitDose,
+  loadAt,
+  sideTurns,
+  targetKg,
+  typicalReps,
+} from '../../core/workout/edit';
 import { MAX_KG } from '../../core/workout/schema';
 import {
   ED,
@@ -74,7 +85,6 @@ let {
 }: Props = $props();
 
 const WORK_RANGES: readonly WorkRange[] = ['Heavy', 'Moderate', 'Light', 'Volume'];
-const STEP: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 10 };
 const DOSE_MIN: Record<Measure, number> = { reps: 1, seconds: 5, calories: 1, meters: 1 };
 
 type Mode = 'schema' | 'factor' | 'fixed' | 'max';
@@ -255,7 +265,7 @@ const mismatch = $derived.by(() => {
       label={ED.value}
       unit={MEASURE_LABEL[e.measure]}
       value={d.value}
-      step={STEP[e.measure]}
+      step={AMOUNT_STEP[e.measure]}
       min={DOSE_MIN[e.measure]}
       max={10000}
       onchange={(value) => onchange({ ...e, dose: { mode: 'fixed', value } })}

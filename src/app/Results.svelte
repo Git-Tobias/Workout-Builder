@@ -4,15 +4,17 @@ import { signedLoads } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
 import { gearFor } from '../core/equipment/location';
 import { extrasOf, followsBody } from '../core/library/exercise';
-import { type ModuleResult, type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
+import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
+import { shortIds } from '../core/workout/history';
 import {
   BARBELL_STEP_KG,
   draftOf,
   type E1rmHint,
   e1rmHints,
+  guessesOf,
   type Offer,
   offerFor,
   type RateItem,
@@ -84,8 +86,15 @@ const offers = $derived(
     }),
   ),
 );
-const hints = $derived(e1rmHints(items, { rpe }, lib, bodyweight));
-const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: draft.rounds[r.moduleIndex] ?? r.rounds })));
+const short = $derived(shortIds(workout, view.results, draft, lib));
+const hints = $derived(
+  e1rmHints(
+    items.filter((it) => !short.has(it.exerciseId)),
+    { rpe },
+    lib,
+    bodyweight,
+  ),
+);
 
 // Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
 // mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
@@ -93,7 +102,8 @@ let saving = $state(false);
 let error = $state('');
 
 async function save() {
-  const review = reviewOf(draft, Object.fromEntries(items.map((it) => [it.key, it.targetRpe])));
+  const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
+  const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
   const taken = [...offers].filter(([k]) => offerSaid[k] === true).map(([, o]) => o);
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
@@ -122,7 +132,7 @@ async function save() {
     saving = false;
     return;
   }
-  onsave({ results, review });
+  onsave({ results: view.results, review });
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';

@@ -1,15 +1,14 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { lapsOf, type ModuleResult } from '../core/timer/engine';
-import { formatClock } from '../core/timer/format';
+import type { ModuleResult } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import type { ReviewDraft } from '../core/workout/review';
-import { DA, MEASURE_LABEL, moduleHead, num, T } from '../i18n/de';
+import { DA } from '../i18n/de';
+import DoneCard from './DoneCard.svelte';
 import Icon from './ui/Icon.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Stars from './ui/Stars.svelte';
-import StepButton from './ui/StepButton.svelte';
 
 // Eingaben zu einem gemachten Workout, gemeinsam für „Danach“ (E-145) und „Bearbeiten“ im Verlauf (E-180):
 // Ergebnis je Modul, Sterne (Pflicht), Gesamt-RPE, dazwischen die Lasten, dann „Mehr bewerten“.
@@ -27,52 +26,12 @@ let { workout, results, draft = $bindable(), weights, open = false }: Props = $p
 // Nur der Anfangswert zählt, danach entscheidet der Tipp.
 // svelte-ignore state_referenced_locally
 let moreOpen = $state(open);
-const time = (ms: number) => formatClock(ms, false);
-const isAmrap = (i: number) => {
-  const k = workout.modules[i]?.format.kind;
-  return k === 'amrap' || k === 'amrapUntilCap';
-};
 </script>
 
 {#each results as r (r.moduleIndex)}
   {@const m = workout.modules[r.moduleIndex]}
   <!-- Pausen-Module haben kein Ergebnis. -->
-  {#if m && m.format.kind !== 'rest'}
-    <section class="card">
-      <div class="head"><h2>{moduleHead(m)}</h2><span>{DA.fromTimer}</span></div>
-      {#if isAmrap(r.moduleIndex)}
-        {@const n = draft.rounds[r.moduleIndex] ?? r.rounds}
-        {@const x = draft.extraReps[r.moduleIndex] ?? 0}
-        <div class="two">
-          <div class="count" role="group" aria-label={T.rounds}>
-            <span class="ctl">
-              <StepButton label={T.rounds} dir="less" disabled={n <= 0} onclick={() => (draft.rounds[r.moduleIndex] = n - 1)} />
-              <output class="big">{num(n)}</output>
-              <StepButton label={T.rounds} dir="more" onclick={() => (draft.rounds[r.moduleIndex] = n + 1)} />
-            </span>
-            <small>{T.rounds}{#if r.skipped}{` · ${T.endedEarly}`}{/if}</small>
-          </div>
-          <div class="count" role="group" aria-label={DA.extraReps}>
-            <span class="ctl">
-              <StepButton label={MEASURE_LABEL.reps} dir="less" disabled={x <= 0} onclick={() => (draft.extraReps[r.moduleIndex] = x - 1)} />
-              <output class="big">{num(x)}</output>
-              <StepButton label={MEASURE_LABEL.reps} dir="more" disabled={x >= 9999} onclick={() => (draft.extraReps[r.moduleIndex] = x + 1)} />
-            </span>
-            <small>{DA.extraReps}</small>
-          </div>
-        </div>
-      {:else}
-        <p class="value">
-          {time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{:else if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}
-        </p>
-        {#if r.splitsMs.length > 1}
-          <p class="splits">
-            {#each lapsOf(r) as lap, i (i)}<span>{time(lap)}</span>{/each}
-          </p>
-        {/if}
-      {/if}
-    </section>
-  {/if}
+  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} bind:draft />{/if}
 {/each}
 
 <section class="card row">
@@ -91,7 +50,7 @@ const isAmrap = (i: number) => {
 
 <section class="card">
   <button class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)}>
-    <h3>{DA.more}</h3><span class="hint">{DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
+    <h3>{DA.rateMore}</h3><span class="hint">{DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
   </button>
   {#if moreOpen}
     <div class="rate"><span>{DA.fun}</span><Stars label={DA.fun} value={draft.fun} onchange={(v) => (draft.fun = v)} /></div>
@@ -108,7 +67,6 @@ const isAmrap = (i: number) => {
     flex-direction: column;
     gap: 12px;
   }
-  h2,
   h4 {
     margin: 0;
     font-size: 13px;
@@ -144,58 +102,6 @@ const isAmrap = (i: number) => {
   .label {
     font-size: 14px;
     font-weight: 700;
-  }
-  .two {
-    display: flex;
-    gap: 8px;
-  }
-  .count {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-  .count small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .ctl {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .big {
-    font-size: 40px;
-    font-weight: 800;
-    font-stretch: 75%;
-    min-width: 44px;
-    text-align: center;
-    line-height: 1;
-  }
-  .value {
-    margin: 0;
-    font-size: 40px;
-    font-weight: 800;
-    font-stretch: 75%;
-  }
-  .note {
-    font-size: 16px;
-    color: var(--ink2);
-  }
-  .splits {
-    margin: 0;
-    display: flex;
-    gap: 8px;
-  }
-  .splits span {
-    flex: 1;
-    text-align: center;
-    padding: 8px 0;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    font-size: 16px;
-    font-weight: 800;
   }
   .more h3 {
     white-space: nowrap;

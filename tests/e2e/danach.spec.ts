@@ -149,3 +149,92 @@ test('Zusatz bewerten: Steigern auf die nächste Weste, 1RM als Gesamtlast (E-17
   await expect(page.getByRole('button', { name: /^Heavy 95 kg, BW \+ 15 kg/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^1RM/ })).toContainText('105 kg');
 });
+
+test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und Fortschritt gezählt (E-205)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          const entry = (id: string, name: string, value: number) => ({
+            id,
+            exerciseId: id,
+            name,
+            measure: 'reps',
+            dose: { mode: 'fixed', value },
+          });
+          tx.objectStore('workouts').put({
+            id: 'e2e-cap',
+            name: 'Cap Test',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: '',
+                format: { kind: 'forTime', rounds: 3, capSec: 60 },
+                entries: [entry('ring-row', 'Ring Row', 10), entry('air-squat', 'Air Squat', 20)],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/start/e2e-cap');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  // Keine Runde getippt, das Cap beendet das Workout.
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByText('Cap erreicht')).toBeVisible();
+
+  const done = page.getByRole('button', { name: /Anpassen$/ });
+  await expect(done).toContainText('0 Ring Row');
+  await page.getByRole('button', { name: 'Runden mehr' }).click();
+  const extra = page.getByRole('group', { name: '+ Wdh in Runde 2' });
+  await extra.getByRole('textbox').fill('99');
+  await extra.getByRole('textbox').press('Enter');
+  // Mehr als eine Runde hat, geht nicht.
+  await expect(extra.getByRole('textbox')).toHaveValue('30');
+  await extra.getByRole('textbox').fill('15');
+  await extra.getByRole('textbox').press('Enter');
+  await expect(done).toContainText('20 Ring Row');
+  await expect(done).toContainText('25 Air Squat');
+
+  await done.click();
+  const sheet = page.getByRole('dialog', { name: 'Geschafft' });
+  // Die Runden stehen schon auf der Karte.
+  await expect(sheet.getByRole('group')).toHaveCount(2);
+  const row = sheet.getByRole('group', { name: 'Ring Row' });
+  await expect(row).toContainText('aus den Runden');
+  for (let i = 0; i < 2; i++) await row.getByRole('button', { name: 'Ring Row weniger' }).click();
+  await expect(row).toContainText('2 weniger');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('18 Ring Row statt 20');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.goto('./#/kalender/2026-12-23/fortschritt');
+  await expect(page.getByRole('button', { name: /^Pull/ })).toHaveAccessibleName('Pull 1 18 Wdh');
+  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat 1 25 Wdh');
+
+  // Ansehen und Bearbeiten zeigen dieselben Zahlen.
+  await page.getByRole('button', { name: /^Pull/ }).click();
+  await page.getByRole('button', { name: /^Cap Test/ }).click();
+  await expect(page.getByText('18 Ring Row statt 20')).toBeVisible();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await expect(page.getByRole('group', { name: 'Runden' }).getByRole('textbox')).toHaveValue('1');
+  await expect(done).toContainText('18 Ring Row statt 20');
+});
