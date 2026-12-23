@@ -1,10 +1,10 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 19.12.2026, E-153). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 23.12.2026, E-197). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 
-Projekt: Workout Builder – Web-App (Svelte/TypeScript, GitHub Pages), mit der Tobi seine MetCon-Workouts (MC) selbst aus Modulen und Übungen seiner Bibliothek baut, speichert, bewertet und kopiert und mit individuellen Timern geführt durchführt. Ein automatischer Workout-Generator ist zurückgestellt (E-053). Wochenziele aus Tobis Annual Training Plan (ATP) werden von Hand eingegeben. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
+Projekt: MetCon Buddy – Web-App (Svelte/TypeScript, GitHub Pages; Repo und Adresse heißen weiter Workout-Builder, E-197), mit der Tobi seine MetCon-Workouts (MC) selbst aus Modulen und Übungen seiner Bibliothek baut, speichert, bewertet und kopiert und mit individuellen Timern geführt durchführt. Ein automatischer Workout-Generator ist zurückgestellt (E-053). Wochenziele aus Tobis Annual Training Plan (ATP) werden von Hand eingegeben. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
 
 Leitbild (Maßstab für alles): intuitiver, übersichtlicher Editor mit allen Trainingsvariablen und Gesamtbilanz → Workout starten → schnell und gut geführt werden → speichern, bewerten, anpassen, kopieren.
 

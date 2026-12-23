@@ -7,7 +7,7 @@ _Status: Entwurf v0.2 – jetzt auf Basis von Tobis echtem ATP. Vollständige Re
 - Eine Excel-Datei (`ATP_2027.xlsx`) für **Hybridtraining**: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike), MetCon und Krafttraining.
 - **Spalten = ISO-Kalenderwochen, Zeilen = Planungsgrößen**, vom Groben (Gesamtumfang) zum Feinen (Sportart, Zone, Kraftmuster).
 - Der ATP liefert **Wochenziele**, keine konkreten Einheiten. Übungen, Gewichte, Satzschemata und Intervallstrukturen entstehen heute in **Intervals.icu** (Ausdauer) und **Liftosaur** (Kraft).
-- **Konsequenz für die App:** Der Workout Builder ist der **„Programmierer“**, der aus Wochenzielen konkrete Einheiten macht – nicht nur ein Ausführer [E-005].
+- **Konsequenz für die App:** MetCon Buddy ist der **„Programmierer“**, der aus Wochenzielen konkrete Einheiten macht – nicht nur ein Ausführer [E-005].
 
 ## Planungshierarchie
 
@@ -20,14 +20,14 @@ Makrozyklus (Saison/Jahr)
          │         Intensität (%1RM), Ziel-RPE, Wdh-Bereiche, Progressionshinweis (Push/Hold/Extend/Reset/Gefühl)
          ├─ MetCon: Minuten in Z3+4/Z5, Format, Belastungsgruppen (Knee, Hinge, Push, Pull, Core, Jump)
          └─ Events (Priorität A/B/C), Notizen
-              └─ Einheit (← das erzeugt der Workout Builder)
+              └─ Einheit (← das erzeugt MetCon Buddy)
 ```
 
 Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus, Woche im Meso, Mikrozyklus-Typ).
 
 ## Welche ATP-Größen der Generator nutzt
 
-| ATP-Größe | Beispiel | Nutzung im Workout Builder |
+| ATP-Größe | Beispiel | Nutzung in MetCon Buddy |
 |---|---|---|
 | Mikrozyklus-Typ | Build, Deload | Grundcharakter der Woche (z. B. Deload: Volumen −30–50 %, Intensität halten) |
 | MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Formatzeit inkl. Pausen; Zone vorerst nur Anzeige, keine vorrangige Planungsgröße (E-011) |

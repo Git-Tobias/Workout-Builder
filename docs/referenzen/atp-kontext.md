@@ -1,4 +1,4 @@
-# ATP-Kontext für den Workout Builder
+# ATP-Kontext für MetCon Buddy
 
 *Snapshot im Repo ohne Abschnitt 1 (persönliche Daten). Stand: 15.12.2026. Abgeleitet aus `ATP_Konzept.md` (Stand 11.12.2026) und `Athletenprofil.md` (Stand 19.11.2026) im Projekt „ATP Excel“. Diese Datei ist eine Momentaufnahme zum Nachlesen. Verbindlich bleibt das ATP-Konzept; ändert sich dort etwas, wird diese Datei neu erzeugt.*
 

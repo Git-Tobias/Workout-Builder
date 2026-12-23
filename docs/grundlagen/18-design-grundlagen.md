@@ -230,7 +230,7 @@ Kettlebell mit Gesicht (wie das Symbol Profil, aber **gefüllt**) in einem Timer
 | Für Android steht das Logo etwas kleiner (`maskable-512.png`) | das Handy schneidet das Symbol rund zu, der Ring bleibt ganz |
 | Nicht als Symbol **in** der App | dort gelten die Linien-Symbole oben |
 
-Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Einen Schriftzug gibt es erst, wenn der Name der App feststeht.
+Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Einen Schriftzug gibt es nicht: Der Name „MetCon Buddy“ [E-197] steht im Browser-Tab und kurz als „MetCon“ unter dem Symbol, nicht auf den Seiten der App.
 
 ## Offen im Design
 

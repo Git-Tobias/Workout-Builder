@@ -23,9 +23,9 @@ _Status: v0.1, 15.12.2026. Auf Tobis Wunsch als Referenz ausgewertet [E-041]. Qu
 
 **Nutzerstimmen (Store):** gelobt werden „ein Knopf, ein Workout“, einfaches Austauschen und Skalieren, Equipment-Filter. Gewünscht wird: **Austauschen nach Bewegungsmuster** (z. B. alle „Vertical Push“-Übungen anbieten) und **eigene Bewegungen** ergänzen.
 
-## Vergleich mit dem Workout Builder
+## Vergleich mit MetCon Buddy
 
-| Thema | The WOD Generator | Workout Builder | Folge für uns |
+| Thema | The WOD Generator | MetCon Buddy | Folge für uns |
 |---|---|---|---|
 | Entstehung des Workouts | Zufall aus kuratierter Bibliothek | Regelbasiert aus ATP-Wochenzielen und Belastungsprotokoll (05) | **Lernen:** Qualität kommt dort aus der Kuratierung. Wir sollten Strukturvorlagen aus den [Beispiel-Workouts](beispiel-workouts.md) als Gerüst nutzen und nur Übungen und Dosis berechnen [Annahme] |
 | Ausgewogenheit | Smart WODs nach am wenigsten trainierten Mustern der Woche (Pro) | Wdh/Sätze je Muster, Session-Load, Brutto-Zeit gegen ATP-Ziele (E-013) | bestätigt unseren Ansatz; wir gehen weiter (Soll aus ATP statt nur „was fehlt“) |
@@ -43,5 +43,5 @@ _Status: v0.1, 15.12.2026. Auf Tobis Wunsch als Referenz ausgewertet [E-041]. Qu
 ## Kritik
 
 - **Stärke dort, Schwäche bei uns:** 15.000 kuratierte Workouts sind ein riesiger Qualitätsvorsprung. Ein Regel-Generator, der bei null startet, erzeugt anfangs eher hölzerne Workouts. Deshalb die Empfehlung: zuerst Vorlagen aus guten Workouts, dann Regeln.
-- **Schwäche dort, Stärke bei uns:** Zufall kennt weder Wochenziele noch Lasten noch Ermüdung. Genau hier liegt der Nutzen des Workout Builders für Tobi.
+- **Schwäche dort, Stärke bei uns:** Zufall kennt weder Wochenziele noch Lasten noch Ermüdung. Genau hier liegt der Nutzen von MetCon Buddy für Tobi.
 - Die Website beschreibt keine Generierungsregeln (auch der Equipment-Guide ist nur eine Beispielsammlung). Konkrete Regeln lassen sich daraus nicht übernehmen.
