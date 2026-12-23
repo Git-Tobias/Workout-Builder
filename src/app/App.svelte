@@ -8,7 +8,7 @@ import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type StoredWorkout, toWorkout } from '../core/workout/schema';
-import { NOTICE, shortTitle } from '../i18n/de';
+import { NOTICE, shortTitle, T } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
@@ -35,6 +35,7 @@ import ProgressPage from './ProgressPage.svelte';
 import { plans } from './plans.svelte';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
+import type { Resumable } from './resumable';
 import { landOnTop, type Route, router } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
@@ -42,6 +43,7 @@ import { settings } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
+import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -67,11 +69,16 @@ function prepare(w: Workout): Workout {
 const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
 const savedWorkout = saved && (saved.workout ?? (savedSample && prepare(savedSample)));
-// Nur anbieten, was es noch gibt und was noch läuft.
-const canResume = !!savedWorkout && replay(savedWorkout, buildPlan(savedWorkout, saved.prepMs), saved.events, now()).status !== 'done';
+const savedView = savedWorkout && replay(savedWorkout, buildPlan(savedWorkout, saved.prepMs), saved.events, now());
+// Nur anbieten, was es noch gibt und was noch läuft oder ein ungespeichertes Ergebnis hat (E-206).
+const canResume = !!savedView && (savedView.status !== 'done' || savedView.results.length > 0);
 if (saved && !canResume) clearSession();
 
-let resumable = $state(canResume ? savedWorkout : undefined);
+let resumable = $state.raw<Resumable | undefined>(
+  savedWorkout && canResume ? { workout: savedWorkout, done: savedView?.status === 'done' } : undefined,
+);
+/** Neues Workout, solange auf der Weiter-Karte noch eines wartet: erst nachfragen (E-206). */
+let asking = $state.raw<{ readonly workout: Workout; readonly planId: string | undefined }>();
 let ctl: TimerController | undefined = $state();
 // Updates nur einspielen, wenn kein Workout offen oder fortsetzbar ist.
 $effect(() => setAppBusy(!!ctl || !!resumable));
@@ -94,9 +101,11 @@ const inOwnBriefing = (r: Route) => r.tab === 'start' && r.view === 'briefing' &
 if (canResume && inOwnBriefing(router.route)) leaveBriefing(landOnTop);
 
 function start(w: Workout, planId?: string) {
-  clearSession();
-  resumable = undefined;
-  const c = new TimerController(prepare(w), settings.data.leadInSec * 1000, [], planId);
+  if (resumable) {
+    asking = { workout: w, planId };
+    return;
+  }
+  const c = new TimerController(prepare(w), settings.data.leadInSec * 1000, { events: [], ...(planId ? { planId } : {}) });
   open(c);
   c.start();
 }
@@ -109,12 +118,20 @@ function brief(w: Workout) {
 function resume() {
   if (!saved || !savedWorkout || !canResume) return;
   resumable = undefined;
-  open(new TimerController(savedWorkout, saved.prepMs, saved.events, saved.planId));
+  open(new TimerController(savedWorkout, saved.prepMs, saved));
 }
 
 function discard() {
   clearSession();
   resumable = undefined;
+}
+
+function discardAndStart() {
+  if (!asking) return;
+  const { workout, planId } = asking;
+  asking = undefined;
+  discard();
+  start(workout, planId);
 }
 
 let exiting = false;
@@ -123,7 +140,7 @@ async function save(finished: Finished) {
   if (!ctl || exiting) return;
   exiting = true;
   try {
-    await historyLog.keep(ctl.workout, ctl.view, now(), ctl.planId, finished);
+    await historyLog.keep(ctl.workout, ctl.view, ctl.planId, finished);
   } finally {
     exiting = false;
   }
@@ -167,6 +184,15 @@ onDestroy(() => ctl?.destroy());
     <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
   {:else if route.tab === 'start' && route.view === 'briefing'}
     {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
+    {#if asking && resumable}
+      <ConfirmSheet
+        title={T.discardTitle}
+        text={T.discardForNew(resumable.workout.name)}
+        confirmLabel={T.discard}
+        onconfirm={discardAndStart}
+        onclose={() => (asking = undefined)}
+      />
+    {/if}
   {:else if route.tab === 'start' && route.view === 'anpassen'}
     {#key route.id}<EditorPage id={route.id} planned onstart={brief} />{/key}
   {:else if route.tab === 'start'}

@@ -1,10 +1,11 @@
 import { play, unlockAudio } from '../adapters/audio';
 import { now } from '../adapters/clock';
-import { clearSession, saveSession } from '../adapters/session-store';
+import { type Session, saveSession } from '../adapters/session-store';
 import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
 import { buildPlan, replay, type Segment, type TimerEvent, type TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import type { ReviewInput } from '../core/workout/review';
 import { settings } from './settings.svelte';
 
 // 20 Hz reicht für Anzeige und 3-2-1; die Zeit selbst kommt immer aus der Uhr, nie aus diesem Takt.
@@ -22,14 +23,18 @@ export class TimerController {
   // Das Protokoll liest niemand reaktiv; die Ansicht wird je Takt als Ganzes ersetzt (raw = ohne Proxy).
   readonly #events: TimerEvent[];
   view: TimerView = $state.raw() as TimerView;
+  /** Eingaben in „Danach“, nur zum Sichern und Wiederherstellen (E-206). */
+  #input: ReviewInput | undefined;
+  #closed = false;
   #timer: ReturnType<typeof setInterval> | undefined;
 
-  constructor(workout: Workout, prepMs: number, events: readonly TimerEvent[] = [], planId?: string) {
+  constructor(workout: Workout, prepMs: number, saved: Pick<Session, 'events' | 'planId' | 'input'> = { events: [] }) {
     this.workout = workout;
-    this.planId = planId;
+    this.planId = saved.planId;
+    this.#input = saved.input;
     this.prepMs = prepMs;
     this.plan = buildPlan(workout, prepMs);
-    this.#events = [...events];
+    this.#events = [...saved.events];
     // Beim Fortsetzen keine nachgeholten Klänge: der erste Zustand ist der Ausgangspunkt.
     this.view = this.#compute();
     this.#sync();
@@ -44,10 +49,9 @@ export class TimerController {
     const { status } = this.view;
     if (status === 'running') this.#timer ??= setInterval(() => this.#tick(), TICK_MS);
     else this.#clearTimer();
-    if (status === 'done') {
-      keepAwake(false);
-      clearSession(); // Fertige Workouts nicht mehr zum Fortsetzen anbieten.
-    } else if (status !== 'idle') keepAwake(true);
+    // Der gespeicherte Stand bleibt auch nach dem Ende, bis „Danach“ gespeichert oder verworfen ist (E-206).
+    if (status === 'done') keepAwake(false);
+    else if (status !== 'idle') keepAwake(true);
   }
 
   #clearTimer(): void {
@@ -66,9 +70,26 @@ export class TimerController {
 
   #push(event: TimerEvent): void {
     this.#events.push(event);
-    const plan = this.planId ? { planId: this.planId } : {};
-    saveSession({ workoutId: this.workout.id, workout: this.workout, prepMs: this.prepMs, events: this.#events, ...plan });
+    this.#input = undefined; // Zurück in den Timer: Die Eingaben gehörten zum alten Ergebnis.
+    this.#save();
     this.#tick();
+  }
+
+  #save(): void {
+    const plan = this.planId ? { planId: this.planId } : {};
+    const input = this.#input ? { input: this.#input } : {};
+    saveSession({ workoutId: this.workout.id, workout: this.workout, prepMs: this.prepMs, events: this.#events, ...plan, ...input });
+  }
+
+  get input(): ReviewInput | undefined {
+    return this.#input;
+  }
+
+  /** Sichert die Eingaben in „Danach“; nach dem Schließen nicht mehr, sonst stünde ein erledigtes Workout wieder da. */
+  keepInput(input: ReviewInput): void {
+    if (this.#closed) return;
+    this.#input = input;
+    this.#save();
   }
 
   start(): void {
@@ -102,6 +123,7 @@ export class TimerController {
   }
 
   destroy(): void {
+    this.#closed = true;
     this.#clearTimer();
     keepAwake(false);
   }

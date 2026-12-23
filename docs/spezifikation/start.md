@@ -7,7 +7,7 @@ Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-
 Tab-Seite mit Leiste. Aufbau:
 
 1. Titel „Start“ (ohne Untertitel: Antippen öffnet das Briefing, das erklärt sich selbst, E-167), rechts die runde Taste **+** „Neues Workout“, dieselbe wie in der [Bibliothek](bibliothek.md#tab-seite) (E-193): legt einen leeren Entwurf an und öffnet den Editor; Zurück führt wieder auf Start.
-2. Weiter-Karte „Workout läuft noch“ wie auf [Heute](heute.md).
+2. Weiter-Karte „Workout läuft noch“ bzw. „Noch nicht gespeichert“ wie auf [Heute](heute.md).
 3. **Workout-Liste** – dieselbe Liste wie Bibliothek › Workouts, auch mit **Entwürfen** (Abzeichen „Entwurf“, Antippen öffnet den Editor): Was man hier anlegt und halb fertig verlässt, findet man hier wieder (E-193).
 
 ### Workout-Liste (geteilt mit Bibliothek › Workouts)
@@ -22,7 +22,6 @@ Tab-Seite mit Leiste. Aufbau:
 - Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“ (setzt auch den Ort-Chip auf „Alle Orte“).
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
 - **Antippen:** Entwurf → Editor; sonst → Briefing.
-- Fehler beim Speichern in den Verlauf erscheinen oben auf jeder Seite als Meldung, bis man sie mit × schließt (P-19).
 
 ## Briefing – `#/start/<id>`
 
@@ -45,7 +44,7 @@ Aufbau:
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und öffnet deren Editor. Zurück führt wieder ins Briefing des Originals (E-190); eine unveränderte Kopie verschwindet dabei (P-20). „Speichern“ führt auf die Seite vor dem Briefing, z. B. in die Liste, in der die Kopie jetzt steht (B-023) |
 | Anpassen (Plan) | öffnet den Editor nur für diesen Tag, siehe [unten](#geplantes-workout-anpassen-startidanpassen-e-183) |
 | Umplanen (Plan) | öffnet Planen der Woche des Plans |
-| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Nach dem Workout steht man auf der Seite vor Briefing und Editor (E-148, B-022) |
+| Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Wartet auf der Weiter-Karte noch ein Workout, kommt erst die Rückfrage „Ergebnis verwerfen?“ („„Fran“ ist noch nicht gespeichert. Nach dem Verwerfen startet das neue Workout.“) mit **Verwerfen** und Abbrechen (E-206). Nach dem Workout steht man auf der Seite vor Briefing und Editor (E-148, B-022) |
 
 Regeln:
 

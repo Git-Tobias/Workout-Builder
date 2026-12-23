@@ -1,6 +1,6 @@
 // Verlauf für die Oberfläche (E-141): live aus der Datenbank; „wie oft, wann zuletzt“ je Workout.
 import { liveQuery, type Subscription } from 'dexie';
-import { todayIso } from '../adapters/clock';
+import { now, todayIso } from '../adapters/clock';
 import { deleteHistoryEntry, loadHistory, saveFinished, updateHistoryEntry, type WorkoutDb } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { Exercise } from '../core/library/exercise';
@@ -56,8 +56,9 @@ class HistoryStore {
     await deleteHistoryEntry(this.#store, id);
   }
 
-  /** Behält eine Durchführung; ohne Ergebnis gibt es nichts zu speichern. Scheitert es, wirft es: „Danach“ bleibt offen (B-142). */
-  async keep(workout: Workout, view: TimerView, endedAt: number, planId: string | undefined, finished: Finished): Promise<void> {
+  /** Behält eine Durchführung am Tag, an dem sie endete (E-206); ohne Ergebnis gibt es nichts zu speichern. Scheitert es, wirft es: „Danach“ bleibt offen (B-142). */
+  async keep(workout: Workout, view: TimerView, planId: string | undefined, finished: Finished): Promise<void> {
+    const endedAt = view.endedAt ?? now();
     const seen = { ...view, results: finished.results };
     const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished.review);
     if (!entry) return;

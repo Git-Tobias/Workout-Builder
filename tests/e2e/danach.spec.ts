@@ -1,3 +1,4 @@
+import type { Format } from '../../src/core/timer/model';
 import { expect, type Page, test } from './test';
 
 /** Hält das nächste Speichern im Verlauf offen, bis die Rückgabe es scheitern lässt. */
@@ -34,6 +35,30 @@ const failHistoryOnce = (page: Page) =>
       throw new DOMException('voll', 'QuotaExceededError');
     };
   });
+
+/** Legt ein Workout mit 20 Air Squats an und öffnet sein Briefing. */
+const openSquats = async (page: Page, id: string, format: Format) => {
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    ([id, format]) =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          const entry = { id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } };
+          const module = { id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } };
+          tx.objectStore('workouts').put({ id, name: 'Squat Test', status: 'saved', updatedAt: 1, v: 1, modules: [module] });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+    [id, format] as const,
+  );
+  await page.goto(`./#/start/${id}`);
+  await page.reload();
+};
 
 // Danach (E-145, E-146): bewerten, Steigern annehmen, 1RM annehmen; übernommen wird erst beim Speichern.
 // Testwerte allgemein (E-007). Daten werden direkt in die Datenbank gelegt und dann neu geladen.
@@ -102,6 +127,13 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await expect(page.getByText('zu leicht')).toBeVisible();
   await expect(page.getByText('Heavy 60 kg → 62,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  // Das „Ja“ gilt für dieses Angebot: Bei RPE 10 steht ein anderes da und fragt neu (B-144).
+  const rpe = page.getByRole('radiogroup', { name: 'RPE Front Squat' });
+  await rpe.getByRole('radio', { name: 'RPE 10', exact: true }).click();
+  await expect(page.getByText('Heavy 60 kg → 57,5 kg')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ja', exact: true })).toBeVisible();
+  await rpe.getByRole('radio', { name: 'RPE 7', exact: true }).click();
+  await expect(page.getByText('Wird beim Speichern übernommen')).toBeVisible();
   await expect(page.getByText('72,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
   // Scheitert der Verlauf, ist auch in der Bibliothek nichts geändert, und das Urteil bleibt (B-142).
@@ -298,39 +330,7 @@ test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen
   page,
 }) => {
   await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
-  await page.goto('./#/start');
-  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise<void>((res, rej) => {
-        const r = indexedDB.open('workout-builder');
-        r.onerror = () => rej(r.error);
-        r.onsuccess = () => {
-          const tx = r.result.transaction('workouts', 'readwrite');
-          tx.objectStore('workouts').put({
-            id: 'e2e-fehler',
-            name: 'Fehler Test',
-            status: 'saved',
-            updatedAt: 1,
-            v: 1,
-            modules: [
-              {
-                id: 'm',
-                role: 'Hauptteil',
-                title: '',
-                format: { kind: 'amrap', durationSec: 60 },
-                entries: [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }],
-                transition: { kind: 'direct' },
-              },
-            ],
-          });
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
-        };
-      }),
-  );
-  await page.goto('./#/start/e2e-fehler');
-  await page.reload();
+  await openSquats(page, 'e2e-fehler', { kind: 'amrap', durationSec: 60 });
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.runFor(75_000);
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
@@ -349,44 +349,12 @@ test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
   await page.goto('./#/kalender/2026-12-23/verlauf');
   await expect(page.getByText('1 Workout gemacht')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Fehler Test.*3 Runden/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Squat Test.*3 Runden/ })).toBeVisible();
 });
 
 test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt, nach einem Fehler wieder frei (B-142)', async ({ page }) => {
   await page.clock.install();
-  await page.goto('./#/start');
-  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise<void>((res, rej) => {
-        const r = indexedDB.open('workout-builder');
-        r.onerror = () => rej(r.error);
-        r.onsuccess = () => {
-          const tx = r.result.transaction('workouts', 'readwrite');
-          tx.objectStore('workouts').put({
-            id: 'e2e-sperre',
-            name: 'Sperre Test',
-            status: 'saved',
-            updatedAt: 1,
-            v: 1,
-            modules: [
-              {
-                id: 'm',
-                role: 'Hauptteil',
-                title: '',
-                format: { kind: 'forTime', rounds: 1 },
-                entries: [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }],
-                transition: { kind: 'direct' },
-              },
-            ],
-          });
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
-        };
-      }),
-  );
-  await page.goto('./#/start/e2e-sperre');
-  await page.reload();
+  await openSquats(page, 'e2e-sperre', { kind: 'forTime', rounds: 1 });
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(15_000);
   await page.getByRole('button', { name: 'Runde fertig' }).click();
@@ -411,4 +379,68 @@ test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt
   await expect(undo).toBeEnabled();
   await page.goBack();
   await expect(page.getByRole('dialog', { name: 'Ergebnis verwerfen?' })).toBeVisible();
+});
+
+test('App in Danach geschlossen: Ergebnis und Eingaben sind noch da und zählen für den Tag des Workouts (E-206)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T23:50:00') });
+  await openSquats(page, 'e2e-offen', { kind: 'amrap', durationSec: 60 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Runden mehr' }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: /^Mehr bewerten/ }).click();
+  await page.getByRole('textbox', { name: 'Notiz' }).fill('Beine schwer');
+
+  await page.clock.setFixedTime(new Date('2026-12-24T00:20:00'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();
+  await page.goto('./#/heute');
+  await expect(page.getByText('Donnerstag, 24. Dezember')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();
+  await expect(page.getByText('Workout läuft noch')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: '4 von 5' }).first()).toBeChecked();
+  await expect(page.getByText('60 Air Squat')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Notiz' })).toHaveValue('Beine schwer');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.getByText('Noch nicht gespeichert')).toHaveCount(0);
+
+  await page.goto('./#/kalender/2026-12-24/verlauf');
+  await page.getByText('Squat Test').click();
+  await expect(page.getByText(/23\. Dez/).first()).toBeVisible();
+  await page.reload();
+  await page.goto('./#/heute');
+  await expect(page.getByText('Heute ist nichts geplant.')).toBeVisible();
+  await expect(page.getByText('Noch nicht gespeichert')).toHaveCount(0);
+});
+
+test('Läuft die Zeit bei geschlossener App ab, bleibt das Ergebnis; ein neues Workout fragt erst nach (B-143)', async ({ page }) => {
+  await page.clock.install();
+  await openSquats(page, 'e2e-zu', { kind: 'amrap', durationSec: 60 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(12_000);
+  await page.getByRole('button', { name: 'Runde +1' }).click();
+  await page.goto('about:blank');
+  await page.clock.fastForward(120_000);
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();
+
+  await page.getByRole('listitem').filter({ hasText: 'Squat Test' }).click();
+  const start = page.getByRole('button', { name: 'Starten', exact: true });
+  const ask = page.getByRole('dialog', { name: 'Ergebnis verwerfen?' });
+  await start.click();
+  await expect(ask).toContainText('„Squat Test“ ist noch nicht gespeichert.');
+  await ask.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(ask).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();
+
+  await page.goForward();
+  await start.click();
+  await ask.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(page.getByText('Gleich geht’s los')).toBeVisible();
 });

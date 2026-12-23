@@ -254,7 +254,7 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} bind:saving {onsave} ondiscard={onexit} onundo={() => ctl.undoRound()} />
+  <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={onexit} onundo={() => ctl.undoRound()} />
   {#if discarding}
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
