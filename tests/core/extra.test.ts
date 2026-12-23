@@ -87,8 +87,7 @@ describe('Zusatz am Ort (E-156)', () => {
     const pullUp: Exercise = {
       id: 'pull-up',
       name: 'Pull-up',
-      primary: 'pullV',
-      secondary: [],
+      patterns: ['pullV'],
       tempi: ['reps'],
       equipment: 'pullupBar',
       equipmentCount: 1,
@@ -195,7 +194,7 @@ describe('Zusatz je Art mit Equipment-Wahl, Carry, ohne Zusatz nur BW (E-163)', 
     const pullUp: Exercise = {
       id: 'pull-up',
       name: 'Pull-up',
-      secondary: [],
+      patterns: [],
       tempi: ['reps'],
       equipment: 'pullupBar',
       equipmentCount: 1,
@@ -229,7 +228,7 @@ describe('Codex-Befunde PR 118', () => {
   const pullUp: Exercise = {
     id: 'pull-up',
     name: 'Pull-up',
-    secondary: [],
+    patterns: [],
     tempi: ['reps'],
     equipment: 'pullupBar',
     equipmentCount: 1,
@@ -291,8 +290,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   const pullUp: Exercise = {
     id: 'pull-up',
     name: 'Pull-up',
-    primary: 'pullV',
-    secondary: [],
+    patterns: ['pullV'],
     tempi: ['reps'],
     equipment: 'pullupBar',
     equipmentCount: 1,

@@ -42,7 +42,7 @@ Hier steht jeder **inhaltliche Fehler**, der in der App aufgefallen ist: bei Tob
 | P-28 | **Was man öffnet, beginnt oben; Zurück behält die Stelle** (E-187). | `tests/e2e/scroll.spec.ts`: Neue Wege auf eine Seite laufen über `router`, wechselt ein offenes Blatt seinen Inhalt, bekommt es einen eigenen Schlüssel. |
 | P-29 | **Die Reihenfolge der Eingaben ist egal** (E-188): Steckbrief zuerst oder Workout zuerst ergibt dieselbe Anzeige. | Workout mit leerem Steckbrief anlegen, dann den Steckbrief füllen und noch einmal ändern, je einmal Briefing und Editor öffnen. Von Hand Eingetragenes bleibt dabei stehen. |
 | P-30 | **Jeder geöffnete Schritt ist ein Schritt für Zurück** (E-190): Seiten öffnet nur `router.go`, Blätter nur `ui/Sheet`; `replace` nur, wenn die alte Seite erledigt ist. Neue Einträge der Geschichte entstehen nur nach einem Tipp, sonst überspringt Chrome am Handy alle. | `tests/e2e/back.spec.ts`: neue Seite oder neues Blatt öffnen, dann `goBack` Schritt für Schritt bis zum Anfang. |
-| P-31 | **Gemachtes zählt nach dem Ergebnis, Geplantes nach der Schätzung** (B-131), und beides nur für Muster, die voll zählen (E-202). Muster und Wdh kommen nur aus `patternCounter` bzw. `balance`. | `tests/core/pattern-count.test.ts`: jeder Timer, fertig, mit Cap und vorzeitig beendet, mit genauem Wert statt „mehr als“. |
+| P-31 | **Gemachtes zählt nach dem Ergebnis, Geplantes nach der Schätzung** (B-131), und beides voll für jedes Muster der Übung (E-204). Muster und Wdh kommen nur aus `patternCounter` bzw. `balance`. | `tests/core/pattern-count.test.ts`: jeder Timer, fertig, mit Cap und vorzeitig beendet, mit genauem Wert statt „mehr als“. |
 
 ## Einträge
 

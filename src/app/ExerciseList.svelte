@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES, patternsOf } from '../core/library/exercise';
+import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
 import { EQUIP_TAGS, hasTags, toggled, toggleFocus } from '../core/library/tags';
@@ -36,7 +36,7 @@ const filtered = $derived(filter.query !== '' || hasTags(filter) || !!place);
 /** Gerät hinter den Mustern; steckt es schon im Namen (Airbike), steht „ohne Muster“ (E-027, E-127). */
 function meta(e: Exercise): string {
   const equip = exerciseEquipLabel(e);
-  if (!e.primary) return sameName(equip, e.name) ? LIB.noPattern : equip;
+  if (!e.patterns.length) return sameName(equip, e.name) ? LIB.noPattern : equip;
   return ` · ${equip}`;
 }
 
@@ -49,9 +49,9 @@ function reset() {
   if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
 }
 
-/** Muster einmal je Familie, Hauptmuster zuerst; Ergometer haben keins (E-027). */
+/** Muster einmal je Familie; Ergometer haben keins (E-027). */
 function families(e: Exercise): string {
-  const list = [...new Set(patternsOf(e).map(familyOf))];
+  const list = [...new Set(e.patterns.map(familyOf))];
   return list.map((f) => FAMILY_LABEL[f]).join(' · ');
 }
 </script>
@@ -85,7 +85,7 @@ function families(e: Exercise): string {
         >
           <span class="text">
             <span class="name">{e.name}</span>
-            <span class="meta">{#if e.primary}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
+            <span class="meta">{#if e.patterns.length}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
           {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
           {#if onpick}

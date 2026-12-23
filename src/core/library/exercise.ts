@@ -25,17 +25,15 @@ export function familyOf(p: Pattern): PatternFamily {
   return p;
 }
 
-/**
- * Muster, die eine Übung bei Wdh und Einheiten zählt (E-202): Hauptmuster und Nebenmuster mit Faktor 1 (Thruster = Squat und
- * Push). Kleinere Faktoren beschreiben die Übung nur, sonst erfüllte ein KB Swing das Ziel für Core.
- */
-export const countedFamilies = (e: Pick<Exercise, 'primary' | 'secondary'>): readonly PatternFamily[] => countedPatterns(e).map(familyOf);
+/** Muster ohne Richtung, bei denen eine Übung mit Wdh und Einheiten voll zählt (E-204): Thruster = Squat und Push. */
+export const countedFamilies = (e: Pick<Exercise, 'patterns'>): readonly PatternFamily[] => countedPatterns(e).map(familyOf);
 
 /** Wie `countedFamilies` mit Richtung; je Familie nur das erste, sonst zählte eine Menge bei Push H und V doppelt (E-203). */
-export function countedPatterns(e: Pick<Exercise, 'primary' | 'secondary'>): readonly Pattern[] {
-  const all = [...(e.primary ? [e.primary] : []), ...e.secondary.filter((s) => s.factor >= 1).map((s) => s.pattern)];
-  return all.filter((p, i) => all.findIndex((q) => familyOf(q) === familyOf(p)) === i);
-}
+export const countedPatterns = ({ patterns }: Pick<Exercise, 'patterns'>): readonly Pattern[] =>
+  patterns.filter((p, i) => patterns.findIndex((q) => familyOf(q) === familyOf(p)) === i);
+
+/** Muster in fester Reihenfolge, damit dieselbe Wahl immer gleich gespeichert ist (P-29). */
+export const sortedPatterns = (list: readonly Pattern[]): Pattern[] => PATTERNS.filter((p) => list.includes(p));
 
 /** Geräte als feste Schlüssel; die Namen stehen in i18n/de.ts. Ausstattung je Ort folgt in M2.3 (Doku 14). */
 export const EQUIPMENT = [
@@ -139,10 +137,6 @@ export const kindsOfMeasure = (m: TempoMeasure): TempoKind[] => TEMPO_KINDS.filt
 const validTempi = (t: readonly TempoKind[]): boolean => new Set(t.map(measureOfKind)).size === t.length;
 export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
 
-/** Standard-Faktor für Nebenmuster, wenn die Übung keinen eigenen hat (Doku 13, wie im ATP). */
-export const DEFAULT_SECONDARY_FACTOR = 0.5;
-
-const pattern = z.enum(PATTERNS);
 const kg = z.number().check(z.gt(0), z.lte(500));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
@@ -157,10 +151,8 @@ export const ExerciseSchema = z.object({
   /** Englischer Name wie in Liftosaur (E-023). */
   name: z.string().check(z.minLength(1), z.maxLength(80)),
   aliases: z.optional(z.array(z.string())),
-  /** Hauptmuster; fehlt nur bei Ergometern (E-027). */
-  primary: z.optional(pattern),
-  /** Nebenmuster mit Faktor (E-025). */
-  secondary: z.array(z.object({ pattern, factor: z.number().check(z.gt(0), z.lte(1)) })),
+  /** Bewegungsmuster, jedes zählt voll (E-204); leer bei Ergometern (E-027). */
+  patterns: z.array(z.enum(PATTERNS)).check(z.refine((l) => new Set(l).size === l.length, 'Kein Muster doppelt.')),
   /** Gewählte Tempi, das erste ist der Standard (E-160); je Einheit höchstens eins (E-169). Leer = nur nach Zeit. */
   tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Je Einheit höchstens ein Tempo.')),
   /** Eigene Wahl des Body Focus (E-169), Hauptfokus zuerst (E-193); fehlt = Vorschlag aus den Mustern (`focusOf`). */
@@ -277,11 +269,6 @@ export const oneRmOf = (e: LoadOf & Pick<Exercise, 'oneRm' | 'bwOneRm'>): Exerci
 
 /** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
 export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');
-
-/** Alle Muster einer Übung, Hauptmuster zuerst. */
-export function patternsOf(e: Exercise): Pattern[] {
-  return [...(e.primary ? [e.primary] : []), ...e.secondary.map((s) => s.pattern)];
-}
 
 /** Liest unbekannte Daten als Übung; Ungültiges wird gemeldet statt still übernommen. */
 export const parseExercise = (x: unknown): Parsed<Exercise> => parseWith(ExerciseSchema, x);

@@ -6,7 +6,7 @@ import { START_EXERCISES } from '../../src/core/library/start-exercises';
 const ex = (over: Partial<Exercise>): Exercise => ({
   id: 'x',
   name: 'X',
-  secondary: [],
+  patterns: [],
   tempi: ['reps'],
   equipmentCount: 1,
   unilateral: false,
@@ -24,7 +24,7 @@ describe('Startbibliothek (M2.1)', () => {
     expect(START_EXERCISES.length).toBeGreaterThanOrEqual(60);
   });
   it('gibt jeder Übung außer Ergometern ein Hauptmuster (E-027)', () => {
-    const ergs = START_EXERCISES.filter((e) => !e.primary).map((e) => e.equipment);
+    const ergs = START_EXERCISES.filter((e) => !e.patterns.length).map((e) => e.equipment);
     expect(ergs.sort()).toEqual(['airbike', 'bikeErg', 'rower', 'skiErg']);
   });
   it('hat Seitenablauf genau bei einseitigen Übungen (E-127)', () => {
@@ -80,10 +80,10 @@ describe('Prüfung beim Einlesen', () => {
 
 describe('Suche und Filter', () => {
   const all = [
-    ex({ id: 'a', name: 'Pull-up', primary: 'pullV' }),
-    ex({ id: 'b', name: 'KB Swing', primary: 'hinge', secondary: [{ pattern: 'core', factor: 0.5 }], aliases: ['Kettlebell Swing'] }),
+    ex({ id: 'a', name: 'Pull-up', patterns: ['pullV'] }),
+    ex({ id: 'b', name: 'KB Swing', patterns: ['hinge', 'core'], aliases: ['Kettlebell Swing'] }),
     ex({ id: 'c', name: 'Row', tempi: ['calories'] }),
-    ex({ id: 'd', name: 'American KB Swing', primary: 'hinge' }),
+    ex({ id: 'd', name: 'American KB Swing', patterns: ['hinge'] }),
   ];
   const names = (f: Partial<typeof NO_FILTER>) => filterExercises(all, { ...NO_FILTER, ...f }).map((e) => e.name);
   it('findet ohne Bindestrich und über Aliase', () => {
@@ -93,7 +93,7 @@ describe('Suche und Filter', () => {
   it('setzt Treffer am Namensanfang nach vorn', () => {
     expect(names({ query: 'kb' })).toEqual(['KB Swing', 'American KB Swing']);
   });
-  it('filtert nach Haupt- und Nebenmuster', () => {
+  it('filtert nach jedem Muster der Übung', () => {
     expect(names({ families: ['core'] })).toEqual(['KB Swing']);
     expect(names({ families: ['pull'] })).toEqual(['Pull-up']);
   });

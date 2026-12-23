@@ -18,8 +18,7 @@ import {
 const base: Exercise = {
   id: 'x',
   name: 'X',
-  primary: 'squat',
-  secondary: [],
+  patterns: ['squat'],
   tempi: ['reps'],
   equipment: 'barbell',
   equipmentCount: 1,
@@ -29,9 +28,9 @@ const base: Exercise = {
   v: 1,
 };
 const squat: Exercise = { ...base, id: 'front-squat', name: 'Front Squat', oneRm: { kg: 100, date: '2026-01-01' } };
-const swing: Exercise = { ...base, id: 'kb-swing', name: 'KB Swing', primary: 'hinge', equipment: 'kettlebell' };
+const swing: Exercise = { ...base, id: 'kb-swing', name: 'KB Swing', patterns: ['hinge'], equipment: 'kettlebell' };
 const { equipment: _, ...bodyweight } = base;
-const pushup: Exercise = { ...bodyweight, id: 'push-up', name: 'Push-up', primary: 'pushH' };
+const pushup: Exercise = { ...bodyweight, id: 'push-up', name: 'Push-up', patterns: ['pushH'] };
 const lib = new Map([squat, swing, pushup].map((e) => [e.id, e]));
 
 const entry = (ex: Exercise, id: string, over: Partial<Entry> = {}): Entry => ({
@@ -177,7 +176,7 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
     ...base,
     id: 'pull-up',
     name: 'Pull-up',
-    primary: 'pullV',
+    patterns: ['pullV'],
     equipment: 'pullupBar',
     extras: ['vest', 'band'],
     bwOneRm: { kg: 110, date: '2026-01-01' },

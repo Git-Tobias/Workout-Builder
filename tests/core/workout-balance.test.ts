@@ -7,8 +7,7 @@ import { newModule, newWorkout } from '../../src/core/workout/edit';
 const swing: Exercise = {
   id: 'kb-swing',
   name: 'KB Swing',
-  primary: 'hinge',
-  secondary: [{ pattern: 'core', factor: 0.5 }],
+  patterns: ['hinge'],
   tempi: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,
@@ -47,8 +46,7 @@ describe('Bilanz: Dauer', () => {
       ...swing,
       id: 'row',
       name: 'Row',
-      primary: undefined,
-      secondary: [],
+      patterns: [],
       tempi: ['calories', 'split500'],
       tempo: { calories: 3 },
     };
@@ -86,7 +84,7 @@ describe('Bilanz: Dauer', () => {
 });
 
 describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
-  it('Nebenmuster unter Faktor 1 zählen nicht (E-202); Bereich aus den Wdh je Satz (E-126)', () => {
+  it('Wdh je Muster, Bereich aus den Wdh je Satz (E-126)', () => {
     const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 2 }, entries: [sw(15)] };
     expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', total: 30, byRange: { light: 30 } }]);
   });

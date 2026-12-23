@@ -422,6 +422,37 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(linked).not.toHaveProperty('load');
   });
 
+  it('Update auf v23 (E-204): volle Muster bleiben gleichwertig, kleine Faktoren fallen weg, der Body Focus bleibt', async () => {
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(22).stores({ ...V6, gear: 'id' });
+    const half = (pattern: string) => ({ pattern, factor: 0.5 });
+    const full = (pattern: string) => ({ pattern, factor: 1 });
+    const put = (id: string, primary: string | undefined, secondary: object[], more: object = {}) => {
+      const { patterns: _, focus: __, ...e } = START_EXERCISES.find((x) => x.id === id) ?? { ...START_EXERCISES[0], id };
+      return { ...e, ...(primary ? { primary } : {}), secondary, ...more };
+    };
+    await old
+      .table('exercises')
+      .bulkPut([
+        put('kb-swing', 'hinge', [half('core')]),
+        put('wall-ball', 'squat', [half('pushV')]),
+        put('burpee', 'pushH', [full('jump'), half('squat')]),
+        put('bent-over-row', 'pullH', [half('hinge')], { focus: ['upper'] }),
+        put('row', undefined, [], { focus: ['full'] }),
+        put('eigene', 'core', [half('pullV'), full('hinge')], { source: 'own' }),
+      ]);
+    old.close();
+    const db = new WorkoutDb(name);
+    const after = new Map((await loadExercises(db)).map((e) => [e.id, e]));
+    // Unveränderte Startübungen sind danach wieder genau der Startbestand.
+    for (const id of ['kb-swing', 'wall-ball', 'burpee', 'bent-over-row', 'row'])
+      expect(after.get(id)).toEqual(START_EXERCISES.find((e) => e.id === id));
+    expect(after.get('eigene')).toMatchObject({ patterns: ['hinge', 'core'], focus: ['core', 'upper', 'lower'] });
+    expect(after.get('eigene')).not.toHaveProperty('primary');
+    expect(after.get('eigene')).not.toHaveProperty('secondary');
+  });
+
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);

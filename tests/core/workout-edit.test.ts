@@ -31,8 +31,7 @@ import { roundMark, roundReason } from '../../src/i18n/de';
 const ex = (over: Partial<Exercise> = {}): Exercise => ({
   id: 'kb-swing',
   name: 'KB Swing',
-  primary: 'hinge',
-  secondary: [{ pattern: 'core', factor: 0.5 }],
+  patterns: ['hinge'],
   tempi: ['reps'],
   equipment: 'kettlebell',
   equipmentCount: 1,

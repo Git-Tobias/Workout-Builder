@@ -9,16 +9,18 @@ interface Props {
   /** Bezeichnung nur für Vorleser, wenn die Karte schon so heißt. */
   hideLabel?: boolean;
   lead?: Snippet | undefined;
+  /** Eigene Anzeige des Werts, z. B. mehrere Muster mit Symbol; vorgelesen wird weiter `value`. */
+  children?: Snippet | undefined;
   onclick: () => void;
 }
-let { label, value, hideLabel = false, lead, onclick }: Props = $props();
+let { label, value, hideLabel = false, lead, children, onclick }: Props = $props();
 </script>
 
 <div class="pick">
   {#if !hideLabel}<span class="label" aria-hidden="true">{label}</span>{/if}
   <button class="field" aria-haspopup="dialog" aria-label="{label}: {value}" {onclick}>
     {#if lead}<span class="lead">{@render lead()}</span>{/if}
-    <span class="value">{value}</span>
+    <span class="value">{#if children}{@render children()}{:else}{value}{/if}</span>
     <Icon name="down" />
   </button>
 </div>

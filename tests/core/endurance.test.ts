@@ -24,7 +24,7 @@ import { PATTERN_EXAMPLES } from '../../src/i18n/de';
 const base: Exercise = {
   id: 'x',
   name: 'X',
-  secondary: [],
+  patterns: [],
   tempi: ['reps'],
   equipmentCount: 2,
   unilateral: true,
@@ -118,5 +118,6 @@ describe('Symbol je Equipment (E-173)', () => {
 
 it('Beispiele im Blatt „Hauptmuster“ sind Startübungen mit genau diesem Muster', () => {
   for (const p of PATTERNS)
-    for (const name of PATTERN_EXAMPLES[p]) expect([name, START_EXERCISES.find((e) => e.name === name)?.primary]).toEqual([name, p]);
+    for (const name of PATTERN_EXAMPLES[p])
+      expect([name, START_EXERCISES.find((e) => e.name === name)?.patterns.includes(p)]).toEqual([name, true]);
 });
