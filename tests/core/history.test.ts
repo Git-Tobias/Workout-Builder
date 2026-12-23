@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
+import { doneEntries } from '../../src/core/workout/balance';
 import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry } from '../../src/core/workout/history';
-import { draftOf, editRows, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
+import { draftOf, editRows, type Review, ratedRows, reviewOf, shortIds } from '../../src/core/workout/review';
 import { HL, mainScoreLabel } from '../../src/i18n/de';
 
 // Sätze aus docs/spezifikation/verlauf.md (E-180).
@@ -155,5 +156,46 @@ describe('Bearbeiten: RPE-Zeilen (B-099)', () => {
     const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
     expect(editRows(w, undefined, lib).map((r) => r.key)).toEqual([key]);
     expect(editRows(w, undefined, new Map())).toEqual([]);
+  });
+});
+
+describe('Ergebnis anpassen (E-205)', () => {
+  const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
+  it('nennt je Übung Ganzes und Geschafftes; Max ist geschätzt, bis eine Zahl eingetragen ist', () => {
+    const tabata: Module = {
+      ...mod('Hauptteil', { kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: false }),
+      entries: [{ id: 'm', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } }],
+    };
+    const [guess] = doneEntries(tabata, lib, { rounds: 8 });
+    expect(guess).toMatchObject({ guessed: true });
+    expect(guess?.done).toBe(guess?.full);
+    expect(doneEntries(tabata, lib, { rounds: 8, adjust: () => 5 })).toMatchObject([{ done: (guess?.full ?? 0) + 5, guessed: false }]);
+    expect(doneEntries(mod('Hauptteil', forTime), lib, { rounds: 3, adjust: () => -4 })).toMatchObject([
+      { full: 15, done: 11, guessed: false },
+    ]);
+    // Aus einer nicht erreichten Übung lässt sich trotzdem etwas eintragen.
+    expect(doneEntries(mod('Hauptteil', forTime), lib, { rounds: 0, adjust: () => 7 })).toMatchObject([{ full: 0, done: 7 }]);
+  });
+  it('Fehlt etwas, ist das Mal nie das beste', () => {
+    const w = wod(mod('Hauptteil', forTime));
+    const time = (id: string, min: number, x: Partial<Review> = {}) => entry(id, '2026-12-01', w, [res(0, min)], review(x));
+    const others = [time('b', 9), time('c', 10)];
+    expect([...bestIds([time('a', 5), ...others])]).toEqual(['a']);
+    expect([...bestIds([time('a', 5, { rounds: { 0: 2 } }), ...others])]).toEqual(['b']);
+    expect([...bestIds([time('a', 5, { adjust: { '0|e': -3 } }), ...others])]).toEqual(['b']);
+  });
+  it('Korrekturen überstehen Speichern und Bearbeiten; ohne Abweichung steht nichts da', () => {
+    const r = review({ rounds: { 0: 2 }, adjust: { '0|e': -3 } });
+    const back = reviewOf(draftOf(r), undefined);
+    expect(back).toEqual(r);
+    const saved = parseHistoryEntry(entry('a', '2026-12-01', wod(mod('Hauptteil', forTime)), [res(0, 5)], back));
+    expect(saved.ok && saved.value.review).toEqual(r);
+    const none = reviewOf({ ...draftOf(r), adjust: { '0|e': 0 } }, undefined);
+    expect(none).not.toHaveProperty('adjust');
+  });
+  it('Übungen, bei denen etwas fehlt, bekommen keinen 1RM-Hinweis', () => {
+    const w = wod(mod('Hauptteil', forTime));
+    expect([...shortIds(w, { '0|e': -1 })]).toEqual(['front-squat']);
+    expect([...shortIds(w, { '0|e': 2 })]).toEqual([]);
   });
 });

@@ -48,14 +48,8 @@ function save() {
     error = DA.needStars;
     return;
   }
-  const rounds = { ...draft.rounds };
   void attempt(
-    () =>
-      historyLog.update(entry.id, (e) => ({
-        ...e,
-        results: e.results.map((r) => ({ ...r, rounds: rounds[r.moduleIndex] ?? r.rounds })),
-        review,
-      })),
+    () => historyLog.update(entry.id, (e) => ({ ...e, review })),
     () => router.back(page),
   );
 }

@@ -11,7 +11,7 @@ Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.tes
 - For Time: Zeit des Moduls „6:42“; „Cap erreicht“ bzw. „beendet nach 4:10“, wenn es nicht fertig wurde.
 - Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.
 
-**Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten und gleicher Wahl bei „Gemacht wie geplant“; bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste. Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
+**Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten und gleicher Wahl bei „Gemacht wie geplant“; bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste, ebenso kein Mal, bei dem Runden oder Wdh fehlen (E-205). Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
 
 ## Zeile
 
@@ -23,7 +23,7 @@ Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Ve
 
 1. Zurück · **„Bearbeiten“**.
 2. Name, darunter „Di 22. Dez 2026 · Home Gym · Rx“ (Ort nur, wenn es ihn noch gibt).
-3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde, ohne die Pausen dazwischen (E-186). „Bestes Ergebnis bisher“, wenn es so ist.
+3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde, ohne die Pausen dazwischen (E-186). Je Modul, was geschafft ist, wie in [Danach](danach.md): „45 Front Squat“, „74 Push-up statt 80“ (E-205). „Bestes Ergebnis bisher“, wenn es so ist.
 4. Zwei Felder: **Brutto** und **Gesamt-RPE** (nur wenn eingetragen).
 5. **Bewertung:** Sterne; je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“
 6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar.
@@ -33,7 +33,7 @@ Gibt es den Eintrag nicht (mehr): „Diesen Eintrag gibt es nicht mehr.“
 
 ## Bearbeiten (`#/kalender/ergebnis/<id>/bearbeiten`, Vollbild ohne Leiste)
 
-Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden und + Wdh, Gemacht wie geplant, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
+Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden, + Wdh und Anpassen je Übung, Gemacht wie geplant, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
 
 Unten **„Aus dem Verlauf löschen“** mit Rückfrage; danach zurück auf die Seite vor der Ergebnis-Seite. War es ein geplantes Workout, gilt der Plan danach wieder als offen, sofern es ihn noch gibt.
 

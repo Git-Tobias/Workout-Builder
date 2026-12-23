@@ -4,7 +4,7 @@ import { signedLoads } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
 import { gearFor } from '../core/equipment/location';
 import { extrasOf, followsBody } from '../core/library/exercise';
-import { type ModuleResult, type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
+import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
@@ -18,6 +18,7 @@ import {
   type RateItem,
   rateItems,
   reviewOf,
+  shortIds,
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
@@ -84,8 +85,15 @@ const offers = $derived(
     }),
   ),
 );
-const hints = $derived(e1rmHints(items, { rpe }, lib, bodyweight));
-const results = $derived<ModuleResult[]>(view.results.map((r) => ({ ...r, rounds: draft.rounds[r.moduleIndex] ?? r.rounds })));
+const short = $derived(shortIds(workout, draft.adjust));
+const hints = $derived(
+  e1rmHints(
+    items.filter((it) => !short.has(it.exerciseId)),
+    { rpe },
+    lib,
+    bodyweight,
+  ),
+);
 
 // Erst die bestätigten Gewichte und 1RM in die Bibliothek; scheitert das, bleibt die Seite offen
 // mit Meldung und nichts steht im Verlauf (B-030). Während des Speicherns ist die Taste gesperrt.
@@ -122,7 +130,7 @@ async function save() {
     saving = false;
     return;
   }
-  onsave({ results, review });
+  onsave({ results: view.results, review });
 }
 
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';

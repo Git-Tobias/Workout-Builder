@@ -7,7 +7,8 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 1. „Geschafft“ mit grünem Haken davor (E-179), darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
 2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf wie im Briefing („Hauptteil · AMRAP 12:00“), rechts „aus dem Timer“:
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer, mit −/+) und **+ Wdh** der angefangenen Runde (−/+, 0–9999); bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“.
-   - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Zeit je Runde darunter, ohne die Pausen dazwischen (E-186).
+   - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“; bei mehreren Runden/Stufen die Zeit je Runde darunter, ohne die Pausen dazwischen (E-186). Nach Cap oder vorzeitigem Ende stehen darunter **Runden** („von 5“, −/+ bis zu den geplanten) und, solange eine Runde offen ist und Wdh hat, **„+ Wdh in Runde 3“** (−/+ bis zu den Wdh dieser Runde), E-205.
+   - unten in jeder Karte **was geschafft ist** (E-205): je Übung eine Zeile mit der ganzen Menge des Moduls, „45 Front Squat“, „400 m Run“; angepasst „74 Push-up statt 80“; bei Max „≈ 64 Air Squat“, weil die App dort nur schätzen kann. Die Zeile ist eine Taste, rechts **„Anpassen“**: siehe [Geschafft](#blatt-geschafft-e-205).
 3. **Gemacht wie geplant:** Scaled · Rx · Rx+ (Standard Rx).
 4. **Wie war’s?** (rechts „nur die Sterne sind Pflicht“, nach der Wahl das Wort dazu: Schlecht · Mäßig · Okay · Gut · Top, E-192): fünf Sterne auf einer Schiene wie der Umschalter Scaled/Rx/Rx+, leer als Umriss, vergeben gefüllt; darunter **Gesamt-RPE** mit Tasten ≤5 · 6 · 7 · 8 · 9 · 10.
 5. **Wie schwer war die Last?** (darunter „Nicht angetippt bleibt offen.“) – nur wenn es Übungen mit Last gibt (siehe Regeln). Je Übung: Name + Last-Chip („60 kg“, „BW + 10 kg“, „BW“), rechts das Urteil („zu leicht“ / „passt“ / „zu schwer“ / grau „noch offen“), darunter „Bereich · Ziel-RPE 8“, darunter die RPE-Tasten mit umrandeter Ziel-Taste und „Ziel“ darunter.
@@ -18,6 +19,16 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 8. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
 9. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
 10. Aktionsleiste: **Verwerfen** (rote Schrift, E-179) · **Speichern** (gesperrt ohne Sterne).
+
+## Blatt „Geschafft“ (E-205)
+
+Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an.
+
+- Oben **Runden** und **„+ Wdh in Runde 3“** wie auf der Karte, wenn sie dort nicht schon stehen: bei allen Timern, die regulär durchgelaufen sind und mehr als eine Runde haben. So lässt sich auch eine Runde korrigieren, die im Timer nicht oder zu viel getippt wurde.
+- Je Übung **−/+** mit der Menge des ganzen Moduls, die Zahl lässt sich eintippen. Darunter „alles geschafft“, „6 weniger“, „6 mehr“ bzw. bei Max „geschätzt“, solange nichts eingetragen ist; zählt die Übung keine Wdh, steht die Einheit davor („Meter · alles geschafft“). Schritte: 1 Wdh, 1 cal, 10 m, 5 s.
+- Ändern sich danach die Runden, bleibt die Abweichung: 8 Runden mit 74 statt 80 Push-ups sind bei 7 Runden 64 statt 70.
+- **„Fertig“** schließt. Übernommen wird es mit „Speichern“.
+- In welcher Runde etwas fehlte, fragt die App nicht: Das weiß nach dem Workout kaum jemand, und gezählt wird ohnehin die Summe.
 
 ## Bedienung
 
@@ -38,10 +49,13 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 - **Urteil:** Ist ≤ Ziel − 1 → zu leicht; Ist ≥ Ziel + 1 → zu schwer; sonst passt.
 - **Angebot:** nächstes vorhandenes Gewicht am Ort des Workouts (E-154) (Gerät der Übung, Anzahl gleichzeitig beachtet). Ohne Ort oder Ausstattung nur bei der Langhantel ±2,5 kg, sonst kein Angebot (B-027). Bei Körpergewicht die nächste Stufe der Reihe viel Hilfe … wenig Hilfe · nur BW · wenig … viel Zusatzgewicht, mit dem zur Übung passenden Zusatz am Ort; ohne Ort kein Angebot. Gespeichert wird die Gesamtlast, „BW“ entfernt den Wert des Bereichs. Gilt für das Arbeitsgewicht des Bereichs der Zeile.
 - **e1RM:** nur Übungen mit vorhandenem 1RM, kleinste Wdh-Zahl der Sätze mit 1–12 Wdh, RIR = 10 − Ist-RPE (ohne RPE RIR 0; 1–2 Wdh nur mit RPE), auf 2,5 kg abgerundet (bei Körpergewicht der Zusatz), nur wenn höher als bisher.
+- **Geschafftes zählt überall** (E-205): Runden, + Wdh und Anpassungen gelten für Wdh und Einheiten je Muster in Kalender und Fortschritt. Eine Übung, die man auf 0 setzt, zählt auch nicht als Einheit.
+- **Fehlt bei einer Übung etwas,** gibt es für sie keinen 1RM-Hinweis, denn dann stimmen die Wdh je Satz nicht.
+- Was der Timer gemessen hat (Zeiten, getippte Runden), bleibt unverändert gespeichert; die Korrektur steht daneben in der Bewertung.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
 - Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft). Dazu die Ziel-RPE je Übung (`targets`), damit das Urteil im Verlauf bleibt, auch wenn sich das 1RM ändert. Ansehen und nachträglich bearbeiten: [verlauf.md](verlauf.md) (E-180).
 
 ## Offen
 
-- [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“); bei „Cap erreicht“ die geschafften Wdh eintragen.
+- [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“).
 - [Annahme] Übungen nur mit BW und ohne 1RM bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.

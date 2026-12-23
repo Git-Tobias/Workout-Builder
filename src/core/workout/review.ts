@@ -27,6 +27,8 @@ const E1RM_NEEDS_RPE_UP_TO = 2;
 const rpe = z.number().check(z.int(), z.gte(RPE_MIN), z.lte(RPE_MAX));
 const score = z.number().check(z.int(), z.gte(1), z.lte(5));
 
+const moduleKey = z.string().check(z.regex(/^\d{1,2}$/));
+
 export const ReviewSchema = z.object({
   /** Pflicht (E-085). */
   stars: score,
@@ -41,7 +43,11 @@ export const ReviewSchema = z.object({
   /** Ist-RPE je bewerteter Übung, Schlüssel = `RateItem.key`. Nicht angetippt = fehlt (zählt nicht als „passt“). */
   rpe: z.partialRecord(z.string().check(z.maxLength(64)), rpe),
   /** Angefangene Runde im AMRAP: Wdh über die vollen Runden hinaus, je Modul. */
-  extraReps: z.partialRecord(z.string().check(z.regex(/^\d{1,2}$/)), z.number().check(z.int(), z.gte(0), z.lte(9999))),
+  extraReps: z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999))),
+  /** Korrigierte Runden je Modul (E-205); fehlt = wie im Timer. */
+  rounds: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999)))),
+  /** Abweichung je Übung im Modul (E-205), Schlüssel `adjustKey`: −6 = sechs weniger als nach den Runden. */
+  adjust: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.int(), z.gte(-99_999), z.lte(99_999)))),
   /** Ziel-RPE von damals je Übung (E-180); fehlt bei älteren Einträgen, dann zeigt der Verlauf kein Urteil. */
   targets: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(64)), rpe)),
 });
@@ -244,11 +250,20 @@ export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmH
   return out;
 }
 
+/** Schlüssel einer Übung in ihrem Modul für `adjust`. */
+export const adjustKey = (moduleIndex: number, entryId: string) => `${moduleIndex}|${entryId}`;
+
+/** Übungen, bei denen etwas fehlt: Ihre Wdh je Satz stimmen nicht, also auch kein e1RM daraus (E-205). */
+export const shortIds = (w: Workout, adjust: Readonly<Record<string, number>>): ReadonlySet<string> =>
+  new Set(w.modules.flatMap((m, i) => m.entries.flatMap((e) => ((adjust[adjustKey(i, e.id)] ?? 0) < 0 && e.exerciseId) || [])));
+
 /** Eingaben aus „Danach“ und „Bearbeiten“ (E-180), bevor daraus eine geprüfte Bewertung wird. */
 export interface ReviewDraft {
   /** Korrigierte Runden je Modul. */
-  rounds: Record<number, number>;
-  extraReps: Record<number, number>;
+  rounds: Record<string, number>;
+  extraReps: Record<string, number>;
+  /** Abweichung je Übung im Modul, Schlüssel `adjustKey`. */
+  adjust: Record<string, number>;
   scale: NonNullable<Review['scale']>;
   stars: number | undefined;
   sessionRpe: number | undefined;
@@ -266,8 +281,9 @@ const defined = <T>(r: Partial<Record<string, T>>): Record<string, T> =>
 /** Leere Eingaben bzw. die einer gespeicherten Bewertung. */
 export function draftOf(review?: Review): ReviewDraft {
   return {
-    rounds: {},
+    rounds: defined(review?.rounds ?? {}),
     extraReps: defined(review?.extraReps ?? {}),
+    adjust: defined(review?.adjust ?? {}),
     scale: review?.scale ?? 'rx',
     stars: review?.stars,
     sessionRpe: review?.sessionRpe,
@@ -284,11 +300,14 @@ export function draftOf(review?: Review): ReviewDraft {
 export function reviewOf(d: ReviewDraft, targets: Review['targets']): Review | undefined {
   if (d.stars === undefined) return undefined;
   const note = d.note.trim().slice(0, 1000);
+  const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
   return {
     stars: d.stars,
     scale: d.scale,
     rpe: { ...d.rpe },
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
+    ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
+    ...(Object.keys(adjust).length ? { adjust } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
     ...(d.fun === undefined ? {} : { fun: d.fun }),
     ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),

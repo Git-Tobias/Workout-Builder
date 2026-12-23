@@ -144,34 +144,91 @@ export interface PatternTotal {
 export interface Worked {
   readonly rounds: number;
   readonly extraReps?: number;
+  /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
+  readonly adjust?: (entryId: string) => number;
 }
 
 type WorkedIn = (i: number) => Worked;
 
-/** Jeder Satz des Workouts mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
+interface WorkedSet {
+  readonly entry: Entry;
+  /** Geplante Menge je Satz und Seite, sagt den Bereich. */
+  readonly perSet: number;
+  /** Gemacht, beide Seiten zusammen. */
+  readonly n: number;
+}
+
+const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
+
+/** Wdh einer ganzen Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205). */
+export const roundReps = (m: Module, round: number, lib: Lib): number =>
+  repsIn(m, round).reduce((sum, e) => sum + perSet(e, m, round, lib) * sidesOf(e, m), 0);
+
+/** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
+function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust }: Worked): WorkedSet[] {
+  const out: WorkedSet[] = [];
+  for (let r = 1; r <= Math.ceil(rounds); r++) {
+    const share = Math.min(1, rounds - (r - 1));
+    for (const e of entriesIn(m, r)) {
+      const v = perSet(e, m, r, lib);
+      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share });
+    }
+  }
+  let left = extraReps;
+  for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
+    for (const e of repsIn(m, r)) {
+      const v = perSet(e, m, r, lib);
+      const n = Math.min(left, v * sidesOf(e, m));
+      out.push({ entry: e, perSet: v, n });
+      left -= n;
+    }
+  }
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), perSet(e, m, 1, lib)), out) : out;
+}
+
+/** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
+function adjusted(sets: WorkedSet[], entry: Entry, by: number, size: number): WorkedSet[] {
+  if (by > 0) return [...sets, { entry, perSet: sets.find((s) => s.entry.id === entry.id)?.perSet ?? size, n: by }];
+  let missing = -by;
+  const out = [...sets];
+  for (let i = out.length - 1; i >= 0 && missing > 0; i--) {
+    const s = out[i];
+    if (!s || s.entry.id !== entry.id) continue;
+    const gone = Math.min(missing, s.n);
+    missing -= gone;
+    out[i] = { ...s, n: s.n - gone };
+  }
+  return out;
+}
+
+/** Was von einem Eintrag über das ganze Modul gemacht ist (E-205). */
+export interface DoneEntry {
+  readonly entry: Entry;
+  /** Nach Runden und „+ Wdh“, ohne Anpassung. */
+  readonly full: number;
+  readonly done: number;
+  /** Max: Die App kennt nur ihre Schätzung. */
+  readonly guessed: boolean;
+}
+
+export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
+  const { adjust: _, ...plain } = worked;
+  const sum = (sets: readonly WorkedSet[], id: string) => Math.round(sets.filter((s) => s.entry.id === id).reduce((n, s) => n + s.n, 0));
+  const before = setsIn(m, lib, plain);
+  const after = setsIn(m, lib, worked);
+  return m.entries.map((entry) => {
+    const full = sum(before, entry.id);
+    const done = sum(after, entry.id);
+    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0 };
+  });
+}
+
+/** Jeder gemachte Satz des Workouts, dessen Übung bekannt ist. */
 function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
   w.modules.forEach((m, i) => {
-    const { rounds, extraReps = 0 } = worked(i);
-    const add = (e: Entry, v: number, n: number) => {
-      const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-      if (ex && n > 0) visit(ex, e, v, n);
-    };
-    for (let r = 1; r <= Math.ceil(rounds); r++) {
-      const share = Math.min(1, rounds - (r - 1));
-      for (const e of entriesIn(m, r)) {
-        const v = perSet(e, m, r, lib);
-        add(e, v, v * sidesOf(e, m) * share);
-      }
-    }
-    const repsIn = (r: number) => entriesIn(m, r).filter((e) => e.measure === 'reps');
-    let left = extraReps;
-    for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(r).length; r++) {
-      for (const e of repsIn(r)) {
-        const v = perSet(e, m, r, lib);
-        const n = Math.min(left, v * sidesOf(e, m));
-        add(e, v, n);
-        left -= n;
-      }
+    for (const { entry, perSet: v, n } of setsIn(m, lib, worked(i))) {
+      const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
+      if (ex && n > 0) visit(ex, entry, v, n);
     }
   });
 }

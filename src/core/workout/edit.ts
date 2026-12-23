@@ -105,6 +105,8 @@ export function canShareCap(w: Workout, index: number): boolean {
   return prev?.format.kind === 'forTime' && prev.format.capSec !== undefined;
 }
 
+/** Schritt von − und + je Messart, beim Planen wie beim Anpassen des Ergebnisses. */
+export const AMOUNT_STEP: Readonly<Record<Measure, number>> = { reps: 1, seconds: 5, calories: 1, meters: 10 };
 /** Standarddosis je Messart, solange es kein „letztes Mal“ gibt (Doku 15 „Vorbelegung“). */
 export const DEFAULT_VALUE: Record<Measure, number> = { reps: 10, seconds: 30, calories: 15, meters: 200 };
 

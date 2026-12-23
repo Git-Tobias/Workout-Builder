@@ -155,6 +155,36 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
       ]),
     ).toEqual({ push: 10 });
   });
+  it('korrigierte Runden und „+ Wdh“ gelten bei jedem Timer, höchstens die geplanten (E-205)', () => {
+    const m = mod({ kind: 'forTime', rounds: 3, capSec: 300 }, [reps('swing', 10), reps('press', 5)]);
+    const capped = done([m], [result({ splitsMs: [1], capped: true })], { 0: 12 });
+    const fix = (rounds?: number) => ({
+      ...capped,
+      review: { ...capped.review, ...(rounds === undefined ? {} : { rounds: { 0: rounds } }) },
+    });
+    expect(repsOf(fix() as HistoryEntry)).toEqual({ hinge: 20, push: 7 });
+    expect(repsOf(fix(2) as HistoryEntry)).toEqual({ hinge: 30, push: 12 });
+    // Alle Runden geschafft: Es gibt keine angefangene mehr.
+    expect(repsOf(fix(3) as HistoryEntry)).toEqual({ hinge: 30, push: 15 });
+    expect(repsOf(fix(9) as HistoryEntry)).toEqual({ hinge: 30, push: 15 });
+    // Auch ein regulär durchgelaufenes EMOM.
+    const emom = done([mod({ kind: 'everyX', intervalSec: 60, rounds: 10 }, [reps('press', 5)])], [result({ endMs: 600_000 })]);
+    expect(repsOf({ ...emom, review: { stars: 4, rpe: {}, extraReps: {}, rounds: { 0: 8 } } })).toEqual({ push: 40 });
+  });
+  it('Abweichung je Übung bleibt, wenn sich die Runden ändern; auf 0 gesetzt zählt sie nicht als Einheit (E-205)', () => {
+    const m = mod({ kind: 'everyX', intervalSec: 60, rounds: 8 }, [reps('swing', 12), reps('pushup', 10)]);
+    const e = (adjust: Record<string, number>, rounds: Record<string, number> = {}): HistoryEntry => ({
+      ...done([m], [result({ endMs: 480_000 })]),
+      review: { stars: 4, rpe: {}, extraReps: {}, rounds, adjust },
+    });
+    expect(repsOf(e({ '0|pushup': -6 }))).toEqual({ hinge: 96, push: 74 });
+    expect(repsOf(e({ '0|pushup': -6 }, { 0: 7 }))).toEqual({ hinge: 84, push: 64 });
+    expect(repsOf(e({ '0|pushup': 4 }))).toEqual({ hinge: 96, push: 84 });
+    expect(count.done(e({ '0|pushup': -100 })).families).toEqual(['hinge']);
+    expect(repsOf(e({ '0|pushup': -100 }))).toEqual({ hinge: 96 });
+    // Ein anderes Modul mit derselben Übung ist nicht gemeint.
+    expect(repsOf(e({ '1|pushup': -6 }))).toEqual({ hinge: 96, push: 80 });
+  });
   it('Module, die nicht mehr dran waren, zählen weder Wdh noch Einheit', () => {
     const first = mod({ kind: 'everyX', intervalSec: 60, rounds: 2 }, [reps('press', 5)]);
     const second = mod({ kind: 'amrap', durationSec: 600 }, [reps('swing', 10)], { id: 'n' });

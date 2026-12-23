@@ -226,6 +226,16 @@ export const DA = {
   fromTimer: 'aus dem Timer',
   extraReps: '+ Wdh',
   roundsDone: (done: number, all: number) => `${num(done)}/${num(all)}`,
+  /** Geschafftes anpassen (E-205). */
+  done: 'Geschafft',
+  adjust: 'Anpassen',
+  roundsOf: (all: number) => `von ${num(all)}`,
+  extraIn: (round: number) => `+ Wdh in Runde\u00a0${num(round)}`,
+  insteadOf: (full: string) => `statt ${full}`,
+  allDone: 'alles geschafft',
+  guessed: 'geschätzt',
+  less: (n: string) => `${n} weniger`,
+  more: (n: string) => `${n} mehr`,
   scale: 'Gemacht wie geplant',
   scales: [
     { value: 'scaled', label: 'Scaled' },
@@ -265,7 +275,7 @@ export const DA = {
   accept: 'Annehmen',
   reject: 'Ablehnen',
   weightsStay: 'Arbeitsgewichte bleiben, wie sie sind.',
-  more: 'Mehr bewerten',
+  rateMore: 'Mehr bewerten',
   moreSub: 'Spaß, Stimulus, Ablauf, Notiz',
   fun: 'Spaß',
   stimulus: 'Stimulus',
@@ -1181,6 +1191,9 @@ export function shortTitle(f: Format): string {
   if (f.kind === 'everyX') return formatLabel(f).split(' × ')[0] ?? 'EMOM';
   return FORMAT_KIND_LABEL[f.kind];
 }
+
+/** Menge mit Einheit: „45“ (Wdh), „400 m“. */
+export const amountOf = (measure: Measure, n: number): string => (measure === 'reps' ? num(n) : `${num(n)} ${MEASURE_UNIT[measure]}`);
 
 const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calories: 'cal', meters: 'm' };
 
