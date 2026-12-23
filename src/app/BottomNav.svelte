@@ -1,13 +1,18 @@
 <script lang="ts">
 import { NAV } from '../i18n/de';
 import { router, type Tab, tabHome } from './router.svelte';
+import { settings } from './settings.svelte';
+import { currentDay } from './today.svelte';
 import Icon from './ui/Icon.svelte';
 
 // Navigation E-098: Heute · Bibliothek · Start (erhöht, Mitte) · Kalender · Profil.
 const tab = $derived(router.route.tab);
 
+/** Der Kalender öffnet mit der Ansicht aus den Einstellungen (E-095, E-199). */
 function go(t: Tab) {
-  router.go(tabHome(t));
+  const view = settings.data.calendarStart;
+  if (t === 'kalender' && view !== 'woche') router.go({ tab: t, view, date: currentDay.iso }, 'tab');
+  else router.go(tabHome(t));
 }
 </script>
 

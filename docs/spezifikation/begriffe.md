@@ -66,4 +66,11 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Bestes** | das beste vergleichbare Mal eines Workouts | PR, Rekord |
 | **Brutto** | Zeit vom ersten Modul bis zum Ende, mit Pausen aus dem Plan, ohne die Pause-Taste | – |
 
+## Einstellungen
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Darstellung** | helle oder dunkle Farben: System (wie am Handy oder PC eingestellt) · Hell · Dunkel | Design, Theme, Modus |
+| **Timer-Klänge** | alle Töne des Timers und ihre Lautstärke: Aus · Leise · Normal · Laut | Audio, Sound, Signale |
+
 Wörter, die in der Oberfläche nicht vorkommen dürfen, prüft `tests/app/terms.test.ts`.

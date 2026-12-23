@@ -106,6 +106,8 @@ export const shows =
 interface Step {
   readonly pages: readonly string[];
   readonly layers: number;
+  /** Über die Leiste geöffnet; steht hier und nicht in `hint`, damit es Neuladen übersteht (B-129). */
+  readonly fromTab?: boolean;
 }
 
 function here(): Step {
@@ -184,17 +186,23 @@ class Router {
     return this.#layers.at(-1) === layer;
   }
 
+  /** Wurde die Seite über die Leiste geöffnet (E-199)? Nur bei geschlossenen Blättern fragen. */
+  get fromTab(): boolean {
+    const s: Partial<Step> | null = history.state;
+    return s?.fromTab === true;
+  }
+
   /** Öffnet eine Seite. Aus einem Blatt heraus nimmt sie dessen Platz ein: Zurück führt auf die Seite darunter. */
-  go(r: Route, hint?: Router['hint']): void {
+  go(r: Route, hint?: Router['hint'] | 'tab'): void {
     const hash = routeHash(r);
     this.#idle(() => {
       if (location.hash === hash) return;
       this.#travel(Math.max(0, here().layers - 1), () => {
         const { pages, layers } = here();
-        const step: Step = { pages: [...pages, location.hash], layers: 0 };
+        const step: Step = { pages: [...pages, location.hash], layers: 0, fromTab: hint === 'tab' };
         if (layers) history.replaceState(step, '', hash);
         else history.pushState(step, '', hash);
-        this.#show(r, hint);
+        this.#show(r, hint === 'tab' ? undefined : hint);
         toTop();
       });
     });

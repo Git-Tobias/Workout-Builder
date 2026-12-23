@@ -1,3 +1,4 @@
+import type { SoundLevel } from '../core/settings';
 import type { Cue } from '../core/timer/cues';
 
 // Klangschema (Doku 06, E-051): je Ereignis ein eigener, gut unterscheidbarer Ton.
@@ -22,6 +23,9 @@ const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
   ],
 };
 
+/** Lautstärke je Stufe (E-199), etwa 10 dB auseinander: deutlich hörbar verschieden. */
+const GAIN: Record<SoundLevel, number> = { off: 0, quiet: 0.08, normal: 0.25, loud: 0.75 };
+
 let ctx: AudioContext | undefined;
 
 /** Muss aus einer Nutzer-Geste heraus aufgerufen werden (Start-Taste), sonst bleibt der Ton am Handy stumm. */
@@ -34,8 +38,20 @@ export function unlockAudio(): void {
   }
 }
 
-export function play(cue: Cue): void {
-  if (ctx?.state !== 'running') return;
+/** Probeton für die Einstellungen: Beim ersten Tipp läuft der Ton erst einen Moment später an. */
+export async function preview(level: SoundLevel): Promise<void> {
+  unlockAudio();
+  try {
+    await ctx?.resume();
+  } catch (err) {
+    console.warn('Audio nicht verfügbar', err);
+  }
+  play('go', level);
+}
+
+export function play(cue: Cue, level: SoundLevel): void {
+  if (level === 'off' || ctx?.state !== 'running') return;
+  const loud = GAIN[level];
   const t0 = ctx.currentTime;
   for (const tone of TONES[cue]) {
     const osc = ctx.createOscillator();
@@ -44,8 +60,8 @@ export function play(cue: Cue): void {
     osc.frequency.value = tone.f;
     // Kurze Hüllkurve gegen Knacken.
     gain.gain.setValueAtTime(0, t0 + tone.at);
-    gain.gain.linearRampToValueAtTime(0.25, t0 + tone.at + 0.01);
-    gain.gain.setValueAtTime(0.25, t0 + tone.at + tone.dur - 0.03);
+    gain.gain.linearRampToValueAtTime(loud, t0 + tone.at + 0.01);
+    gain.gain.setValueAtTime(loud, t0 + tone.at + tone.dur - 0.03);
     gain.gain.linearRampToValueAtTime(0, t0 + tone.at + tone.dur);
     osc.connect(gain).connect(ctx.destination);
     osc.start(t0 + tone.at);

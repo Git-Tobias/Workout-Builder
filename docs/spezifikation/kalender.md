@@ -4,6 +4,8 @@ Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<ta
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
+**Startansicht** (E-095, E-199): Der Tab Kalender in der Leiste öffnet die Ansicht aus Profil › Einstellungen › „Kalender öffnet mit“: Woche (Standard), Monat oder Planen, immer für heute. Test: `tests/e2e/settings.spec.ts`.
+
 ## Woche (`#/kalender[/<tag>]`, Tab-Seite)
 
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
@@ -36,7 +38,7 @@ Siehe [verlauf.md](verlauf.md).
 
 ## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
 
-Kopfzeile Zurück · **„Fertig“** (beide zurück zur Woche). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
+Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist die Woche). Ist Planen die Startansicht und über den Tab geöffnet, führt „Fertig“ in die Woche, Zurück auf die Seite davor (E-190, E-199). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**.
 
@@ -63,7 +65,6 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 
 ## Offen (bekannt, noch nicht gebaut)
 
-- **Startansicht wählbar** (E-095: Woche, Monat oder Planen als Standard).
 - **Ziehen am PC** beim Planen (E-095).
 - **Auslassen:** ein vergangener, nicht gemachter Plan bleibt „geplant“. [Annahme] Vergangene offene Pläne als „ausgelassen“ zeigen und nicht mehr als geplant zählen.
 - **Minuten Ist/Soll:** Minuten werden als Ziel gespeichert, aber noch nirgends mit dem Ist verglichen.
