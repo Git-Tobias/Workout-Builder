@@ -60,7 +60,7 @@ export type Review = z.infer<typeof ReviewSchema>;
 /** Eingaben in „Danach“, solange noch nicht gespeichert ist (E-206): die Sterne dürfen noch fehlen. */
 export const ReviewInputSchema = z.object({
   review: z.extend(ReviewSchema, { stars: z.exactOptional(score) }),
-  /** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
+  /** Ja/Nein je Angebot und je 1RM-Hinweis, Schlüssel samt neuem Gewicht (B-144). */
   offers: z.record(z.string(), z.boolean()),
   hints: z.record(z.string(), z.boolean()),
 });

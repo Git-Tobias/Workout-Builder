@@ -127,6 +127,13 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await expect(page.getByText('zu leicht')).toBeVisible();
   await expect(page.getByText('Heavy 60 kg → 62,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  // Das „Ja“ gilt für dieses Angebot: Bei RPE 10 steht ein anderes da und fragt neu (B-144).
+  const rpe = page.getByRole('radiogroup', { name: 'RPE Front Squat' });
+  await rpe.getByRole('radio', { name: 'RPE 10', exact: true }).click();
+  await expect(page.getByText('Heavy 60 kg → 57,5 kg')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ja', exact: true })).toBeVisible();
+  await rpe.getByRole('radio', { name: 'RPE 7', exact: true }).click();
+  await expect(page.getByText('Wird beim Speichern übernommen')).toBeVisible();
   await expect(page.getByText('72,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
   // Scheitert der Verlauf, ist auch in der Bibliothek nichts geändert, und das Urteil bleibt (B-142).
@@ -385,8 +392,9 @@ test('App in Danach geschlossen: Ergebnis und Eingaben sind noch da und zählen 
   await page.getByRole('button', { name: /^Mehr bewerten/ }).click();
   await page.getByRole('textbox', { name: 'Notiz' }).fill('Beine schwer');
 
-  await page.goto('about:blank');
   await page.clock.setFixedTime(new Date('2026-12-24T00:20:00'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();
   await page.goto('./#/heute');
   await expect(page.getByText('Donnerstag, 24. Dezember')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Noch nicht gespeichert' })).toBeVisible();

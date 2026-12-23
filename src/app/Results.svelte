@@ -70,7 +70,9 @@ const time = (ms: number) => formatClock(ms, false);
 const kept = input;
 let draft = $state(draftOf(kept?.review));
 const rpe = $derived(draft.rpe);
-/** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
+/** Ja/Nein je Angebot und je 1RM-Hinweis. Der Schlüssel enthält das neue Gewicht: Steht ein anderes da, fragt es neu (B-144). */
+const offerKey = (row: string, o: Offer) => `${row}→${o.to}`;
+const hintKey = (h: E1rmHint) => `${h.exerciseId}→${h.to}`;
 let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
 let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
 
@@ -118,8 +120,8 @@ async function save() {
   const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
   const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
-  const taken = [...offers].filter(([k]) => offerSaid[k] === true).map(([, o]) => o);
-  const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
+  const taken = [...offers].filter(([k, o]) => offerSaid[offerKey(k, o)] === true).map(([, o]) => o);
+  const takenHints = hints.filter((h) => hintSaid[hintKey(h)] === true);
   const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
   const date = todayIso(new Date(view.endedAt ?? now()));
   const exercises = [...ids].flatMap((id) => {
@@ -194,15 +196,15 @@ function noOffer(it: RateItem, up: boolean): string {
                 <div class="offer">
                   <strong>{o.direction === 'up' ? DA.offerUp(it.name) : DA.offerDown(it.name)}</strong>
                   <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], lastOf(o, o.from), lastOf(o, o.to))}</span>
-                  {#if offerSaid[it.key] === undefined}
+                  {#if offerSaid[offerKey(it.key, o)] === undefined}
                     <div class="yn">
-                      <button class="pill solid" onclick={() => (offerSaid[it.key] = true)}>{DA.yes}</button>
-                      <button class="pill plain" onclick={() => (offerSaid[it.key] = false)}>{DA.no}</button>
+                      <button class="pill solid" onclick={() => (offerSaid[offerKey(it.key, o)] = true)}>{DA.yes}</button>
+                      <button class="pill plain" onclick={() => (offerSaid[offerKey(it.key, o)] = false)}>{DA.no}</button>
                     </div>
                   {:else}
                     <div class="said">
-                      <span>{offerSaid[it.key] ? DA.takenYes : DA.takenNo}</span>
-                      <button class="link" onclick={() => delete offerSaid[it.key]}>{DA.change}</button>
+                      <span>{offerSaid[offerKey(it.key, o)] ? DA.takenYes : DA.takenNo}</span>
+                      <button class="link" onclick={() => delete offerSaid[offerKey(it.key, o)]}>{DA.change}</button>
                     </div>
                   {/if}
                 </div>
@@ -216,15 +218,15 @@ function noOffer(it: RateItem, up: boolean): string {
         <section class="card">
           <div class="head"><h3>{DA.e1rm(nameOf(h))}</h3><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
           <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
-          {#if hintSaid[h.exerciseId] === undefined}
+          {#if hintSaid[hintKey(h)] === undefined}
             <div class="yn">
-              <button class="pill soft" onclick={() => (hintSaid[h.exerciseId] = true)}>{DA.accept}</button>
-              <button class="pill outline" onclick={() => (hintSaid[h.exerciseId] = false)}>{DA.reject}</button>
+              <button class="pill soft" onclick={() => (hintSaid[hintKey(h)] = true)}>{DA.accept}</button>
+              <button class="pill outline" onclick={() => (hintSaid[hintKey(h)] = false)}>{DA.reject}</button>
             </div>
           {:else}
             <div class="said">
-              <span>{hintSaid[h.exerciseId] ? DA.takenYes : DA.takenNo}</span>
-              <button class="link" onclick={() => delete hintSaid[h.exerciseId]}>{DA.change}</button>
+              <span>{hintSaid[hintKey(h)] ? DA.takenYes : DA.takenNo}</span>
+              <button class="link" onclick={() => delete hintSaid[hintKey(h)]}>{DA.change}</button>
             </div>
           {/if}
           <p class="hint">{DA.weightsStay}</p>
