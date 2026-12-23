@@ -13,6 +13,7 @@ import {
   ReviewInputSchema,
   ReviewSchema,
   rateItems,
+  reviewOf,
   targetRpe,
   verdictOf,
   withAccepted,
@@ -242,10 +243,10 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
 });
 
 describe('Eingaben vor dem Speichern sichern (E-206)', () => {
-  const kept = (x: Partial<ReviewDraft>) =>
-    ReviewInputSchema.parse(
-      JSON.parse(JSON.stringify({ review: inputOf({ ...draftOf(), ...x }), offers: { a: true }, hints: { b: false } })),
-    );
+  const kept = (x: Partial<ReviewDraft>, fresh = {}) => {
+    const input = { review: inputOf({ ...draftOf(), ...x }, fresh), offers: { a: true }, hints: { b: false } };
+    return ReviewInputSchema.parse(JSON.parse(JSON.stringify(input)));
+  };
   it('kommt vollständig zurück, auch ohne Sterne', () => {
     const x = {
       rounds: { 0: 3 },
@@ -260,6 +261,10 @@ describe('Eingaben vor dem Speichern sichern (E-206)', () => {
     expect(draftOf(back.review)).toEqual({ ...draftOf(), ...x });
     expect(back).toMatchObject({ offers: { a: true }, hints: { b: false } });
     expect(draftOf(kept({ stars: 4 }).review).stars).toBe(4);
+  });
+  it('behält bei Max die Schätzung, auch wenn sich das Tempo bis zum Bewerten ändert (B-136)', () => {
+    const back = draftOf(kept({ stars: 4, adjust: { '0:a': -3 } }, { '0:a': 8 }).review);
+    expect(reviewOf(back, undefined, { '0:a': 12 })).toMatchObject({ guesses: { '0:a': 8 }, adjust: { '0:a': -3 } });
   });
   it('unlesbare Eingaben fallen auf', () => {
     expect(ReviewInputSchema.safeParse({ review: { stars: 9 }, offers: {}, hints: {} }).success).toBe(false);

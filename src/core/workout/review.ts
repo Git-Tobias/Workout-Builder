@@ -319,8 +319,9 @@ export const guessesOf = (w: Workout, lib: Lib): Record<string, number> =>
     ),
   );
 
-/** Eingaben ohne leere Felder; die Umkehrung von `draftOf`. */
-export function inputOf(d: ReviewDraft): ReviewInput['review'] {
+/** Eingaben ohne leere Felder; die Umkehrung von `draftOf`. Schon gespeicherte Schätzungen gehen vor (B-136). */
+export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewInput['review'] {
+  const guesses = { ...fresh, ...d.guesses };
   const note = d.note.trim().slice(0, 1000);
   const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
   return {
@@ -330,7 +331,7 @@ export function inputOf(d: ReviewDraft): ReviewInput['review'] {
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
     ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
     ...(Object.keys(adjust).length ? { adjust } : {}),
-    ...(Object.keys(d.guesses).length ? { guesses: { ...d.guesses } } : {}),
+    ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
     ...(d.fun === undefined ? {} : { fun: d.fun }),
     ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),
@@ -344,14 +345,12 @@ export function inputOf(d: ReviewDraft): ReviewInput['review'] {
 export const hasMore = (r: ReviewInput['review'] | undefined): boolean =>
   [r?.fun, r?.stimulus, r?.flow, r?.again, r?.note].some((x) => x !== undefined);
 
-/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). Schon gespeicherte Schätzungen gehen vor. */
+/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). */
 export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>): Review | undefined {
   if (d.stars === undefined) return undefined;
-  const guesses = { ...fresh, ...d.guesses };
   return {
-    ...inputOf(d),
+    ...inputOf(d, fresh),
     stars: d.stars,
-    ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(targets && Object.keys(targets).length ? { targets: { ...targets } } : {}),
   };
 }

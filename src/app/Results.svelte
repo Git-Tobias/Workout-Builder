@@ -73,12 +73,14 @@ const rpe = $derived(draft.rpe);
 /** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
 let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
 let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
-$effect(() => onkeep({ review: inputOf(draft), offers: { ...offerSaid }, hints: { ...hintSaid } }));
 
 // —— Abgeleitet ——
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 const bodyweight = $derived(equipment.bodyweight?.kg);
 const items = $derived(rateItems(workout, lib, bodyweight));
+
+// Samt Schätzung bei Max: Eine Korrektur ist die Abweichung davon, ein neues Tempo darf sie nicht ändern (B-136).
+$effect(() => onkeep({ review: inputOf(draft, guessesOf(workout, lib)), offers: { ...offerSaid }, hints: { ...hintSaid } }));
 const loc = $derived(equipment.location(workout.place));
 
 function loadsFor(it: RateItem): number[] | undefined {
