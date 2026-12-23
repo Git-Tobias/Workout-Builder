@@ -131,6 +131,8 @@ export interface TimerView {
   /** Zählt, wie oft eine selbst gewählte Zeit-Übung um war und der Timer von allein weiterging (für den Klang). */
   readonly autoSteps: number;
   readonly results: readonly ModuleResult[];
+  /** Uhrzeit, zu der das Workout endete, auch wenn man später nachsieht (E-206). */
+  readonly endedAt?: number | undefined;
 }
 
 export const DEFAULT_PREP_MS = 10_000;
@@ -356,7 +358,12 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   let activeBase = 0;
   let runningSince = 0;
   let doneAt = 0;
+  /** Uhrzeit des letzten Ereignisses: So spät ist es, wenn man in der Pause beendet. */
+  let lastAt = 0;
   const active = (t: number) => (status === 'running' ? activeBase + Math.max(0, t - runningSince) : activeBase);
+  /** Umkehrung von `active`. */
+  const clockAt = (a: number) => (status === 'running' ? runningSince + a - activeBase : lastAt);
+  let endedAt: number | undefined;
 
   const capEnd = (moduleIndex: number) => capEndMs(workout, c.moduleStart, moduleIndex);
 
@@ -474,8 +481,9 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const advanceTo = (t: number): boolean => {
     for (;;) {
       if (c.index >= plan.length) {
-        status = 'done';
         doneAt = c.segStart;
+        endedAt = clockAt(doneAt);
+        status = 'done';
         return true;
       }
       const e = segEnd();
@@ -517,6 +525,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     }
     if (status === 'idle') continue;
     const a = active(ev.at);
+    lastAt = ev.at;
     if (advanceTo(a)) break;
     const seg = plan[c.index];
     switch (ev.type) {
@@ -594,8 +603,9 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       case 'finish':
         if (inModule(seg)) endModule(seg.moduleIndex, a, false, true);
         c.index = plan.length;
-        status = 'done';
         doneAt = a;
+        endedAt = clockAt(a);
+        status = 'done';
         break;
     }
   }
@@ -606,7 +616,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const r = c.lastRound;
   const stillFits = status === 'done' ? c.doneByRound === r?.at : status !== 'idle' && (!r?.windowOnly || r.index === c.index);
   const undoRef = r && stillFits && now - r.at <= UNDO_WINDOW_MS ? r.at : undefined;
-  return { ...view(workout, plan, c, status, activeMs), undoRef, autoSteps: c.autoSteps };
+  return { ...view(workout, plan, c, status, activeMs), undoRef, endedAt, autoSteps: c.autoSteps };
 }
 
 /** Welche Übung im Fokus steht, ob gerade Arbeit oder Pause ist und wie weit eine Haltezeit ist. */

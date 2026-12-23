@@ -15,9 +15,12 @@ import {
   type E1rmHint,
   e1rmHints,
   guessesOf,
+  hasMore,
+  inputOf,
   type Offer,
   offerFor,
   type RateItem,
+  type ReviewInput,
   rateItems,
   reviewOf,
   verdictOf,
@@ -37,6 +40,9 @@ import RpeCells from './ui/RpeCells.svelte';
 interface Props {
   workout: Workout;
   view: TimerView;
+  /** Eingaben von vor dem Schließen der App; `onkeep` sichert jede Änderung (E-206). */
+  input: ReviewInput | undefined;
+  onkeep: (input: ReviewInput) => void;
   onsave: (finished: Finished) => Promise<void>;
   ondiscard: () => void;
   /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
@@ -44,7 +50,7 @@ interface Props {
   /** Es wird gerade gespeichert: Bis das Ergebnis feststeht, führt kein anderer Weg hinaus (B-142). */
   saving: boolean;
 }
-let { workout, view, onsave, ondiscard, onundo, saving = $bindable() }: Props = $props();
+let { workout, view, input, onkeep, onsave, ondiscard, onundo, saving = $bindable() }: Props = $props();
 
 // Die Anzeige steht hier still; der Link verschwindet, wenn das Zeitfenster abgelaufen ist.
 let undoOpen = $state(false);
@@ -59,11 +65,15 @@ $effect(() => {
 const time = (ms: number) => formatClock(ms, false);
 
 // —— Eingaben ——
-let draft = $state(draftOf());
+// Nur der Anfangswert zählt: Danach gelten die Eingaben hier.
+// svelte-ignore state_referenced_locally
+const kept = input;
+let draft = $state(draftOf(kept?.review));
 const rpe = $derived(draft.rpe);
 /** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
-let offerSaid = $state<Record<string, boolean>>({});
-let hintSaid = $state<Record<string, boolean>>({});
+let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
+let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
+$effect(() => onkeep({ review: inputOf(draft), offers: { ...offerSaid }, hints: { ...hintSaid } }));
 
 // —— Abgeleitet ——
 const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
@@ -109,7 +119,7 @@ async function save() {
   const taken = [...offers].filter(([k]) => offerSaid[k] === true).map(([, o]) => o);
   const takenHints = hints.filter((h) => hintSaid[h.exerciseId] === true);
   const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
-  const date = todayIso(new Date(now()));
+  const date = todayIso(new Date(view.endedAt ?? now()));
   const exercises = [...ids].flatMap((id) => {
     const ex = lib.get(id);
     return ex
@@ -159,7 +169,7 @@ function noOffer(it: RateItem, up: boolean): string {
   <h1><DoneMark />{T.done}</h1>
   <p class="sub">{workout.name} · {CAL.gross(time(view.workoutMs))}</p>
 
-  <ReviewForm {workout} results={view.results} bind:draft>
+  <ReviewForm {workout} results={view.results} bind:draft open={hasMore(kept?.review)}>
     {#snippet weights()}
       {#if items.length}
         <section class="card">

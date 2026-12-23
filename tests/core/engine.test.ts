@@ -374,6 +374,36 @@ describe('Vorbereitung vor Zeit-Übungen (E-123)', () => {
   });
 });
 
+describe('Wann das Workout endete (E-206)', () => {
+  const w: Workout = {
+    id: 'w',
+    name: 'AMRAP',
+    modules: [
+      {
+        id: 'm',
+        role: 'Hauptteil',
+        title: '',
+        format: { kind: 'amrap', durationSec: 60 },
+        entries: [reps('Air Squat', 20)],
+        transition: { kind: 'direct' },
+      },
+    ],
+  };
+  const start: TimerEvent = { type: 'start', at: at(0) };
+  const paused: TimerEvent[] = [start, { type: 'pause', at: at(20 * S) }];
+  it('zählt die Uhrzeit des Endes, egal wann man nachsieht', () => {
+    expect(run(w, [start], at(30 * S)).endedAt).toBeUndefined();
+    expect(run(w, [start], at(90 * MIN)).endedAt).toBe(at(MIN));
+  });
+  it('rechnet die Pause-Taste mit', () => {
+    expect(run(w, [...paused, { type: 'resume', at: at(10 * MIN) }], at(90 * MIN)).endedAt).toBe(at(10 * MIN + 40 * S));
+  });
+  it.each(['finish', 'skip'] as const)('mit „%s“ beendet, auch in der Pause', (type) => {
+    expect(run(w, [start, { type, at: at(30 * S) }], at(90 * MIN)).endedAt).toBe(at(30 * S));
+    expect(run(w, [...paused, { type, at: at(5 * MIN) }], at(90 * MIN)).endedAt).toBe(at(5 * MIN));
+  });
+});
+
 describe('Runde zurücknehmen (E-123)', () => {
   const w = sample('sample-21-15-9-finisher');
   const start: TimerEvent = { type: 'start', at: at(0) };

@@ -3,10 +3,14 @@ import type { Exercise } from '../../src/core/library/exercise';
 import type { Entry, Load, Module } from '../../src/core/timer/model';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
 import {
+  draftOf,
   e1rmHints,
+  inputOf,
   maxRepsAt,
   offerFor,
   type RateItem,
+  type ReviewDraft,
+  ReviewInputSchema,
   ReviewSchema,
   rateItems,
   targetRpe,
@@ -234,5 +238,30 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
     expect(up.bwOneRm).toEqual({ kg: 117.5, date: '2026-12-22' });
     expect(up).not.toHaveProperty('oneRm');
     expect(withAccepted(pull, [offer('heavy', 0)], undefined, '2026-12-22', 80)).not.toHaveProperty('bwTotals');
+  });
+});
+
+describe('Eingaben vor dem Speichern sichern (E-206)', () => {
+  const kept = (x: Partial<ReviewDraft>) =>
+    ReviewInputSchema.parse(
+      JSON.parse(JSON.stringify({ review: inputOf({ ...draftOf(), ...x }), offers: { a: true }, hints: { b: false } })),
+    );
+  it('kommt vollständig zurück, auch ohne Sterne', () => {
+    const x = {
+      rounds: { 0: 3 },
+      extraReps: { 0: 5 },
+      adjust: { '0:a': -6 },
+      rpe: { a: 7 },
+      again: 'no',
+      flow: 2,
+      note: 'Beine schwer',
+    } as const;
+    const back = kept(x);
+    expect(draftOf(back.review)).toEqual({ ...draftOf(), ...x });
+    expect(back).toMatchObject({ offers: { a: true }, hints: { b: false } });
+    expect(draftOf(kept({ stars: 4 }).review).stars).toBe(4);
+  });
+  it('unlesbare Eingaben fallen auf', () => {
+    expect(ReviewInputSchema.safeParse({ review: { stars: 9 }, offers: {}, hints: {} }).success).toBe(false);
   });
 });

@@ -1,9 +1,10 @@
 import { EVENT_TYPES, type TimerEvent } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { type ReviewInput, ReviewInputSchema } from '../core/workout/review';
 import { parseWorkout } from '../core/workout/schema';
 
-// Autosave des laufenden Workouts (FA-84): Nur das Ereignisprotokoll wird gespeichert,
-// der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
+// Autosave des Workouts, bis sein Ergebnis gespeichert oder verworfen ist (FA-84, E-206): Nur das Ereignisprotokoll
+// und die Eingaben in „Danach“ werden gespeichert, der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
 const KEY = 'wb.session.v1';
 const KNOWN_TYPES: ReadonlySet<string> = new Set(EVENT_TYPES);
 
@@ -18,6 +19,8 @@ export interface Session {
   readonly events: readonly TimerEvent[];
   /** Aus einem geplanten Workout gestartet: der Verlauf verknüpft das Ergebnis mit dem Plan (E-142). */
   readonly planId?: string;
+  /** Was in „Danach“ schon eingegeben ist (E-206). */
+  readonly input?: ReviewInput;
 }
 
 function isEvent(x: unknown): x is TimerEvent {
@@ -37,13 +40,22 @@ function parseSession(raw: string | null): Session | undefined {
   try {
     const x: unknown = JSON.parse(raw);
     if (typeof x !== 'object' || x === null) return undefined;
-    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown; workout?: unknown; planId?: unknown };
+    const s = x as { workoutId?: unknown; prepMs?: unknown; events?: unknown; workout?: unknown; planId?: unknown; input?: unknown };
     if (typeof s.workoutId !== 'string' || typeof s.prepMs !== 'number' || !Array.isArray(s.events)) return undefined;
     if (!s.events.every(isEvent)) return undefined;
     const w = s.workout === undefined ? undefined : parseWorkout(s.workout);
     if (w && !w.ok) return undefined;
     const plan = typeof s.planId === 'string' && s.planId ? { planId: s.planId } : {};
-    return { workoutId: s.workoutId, prepMs: s.prepMs, events: s.events, ...(w?.ok ? { workout: w.value } : {}), ...plan };
+    // Unlesbare Eingaben kosten nur die Eingaben, nie das Ergebnis.
+    const input = ReviewInputSchema.safeParse(s.input);
+    return {
+      workoutId: s.workoutId,
+      prepMs: s.prepMs,
+      events: s.events,
+      ...(w?.ok ? { workout: w.value } : {}),
+      ...plan,
+      ...(input.success ? { input: input.data } : {}),
+    };
   } catch {
     return undefined;
   }

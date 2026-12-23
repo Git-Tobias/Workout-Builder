@@ -8,6 +8,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
+import type { Resumable } from './resumable';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import DoneMark from './ui/DoneMark.svelte';
@@ -16,7 +17,7 @@ import Icon from './ui/Icon.svelte';
 // Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, darunter der Wochenblock,
 // der in die Kalender-Woche führt.
 interface Props {
-  resumable: Workout | undefined;
+  resumable: Resumable | undefined;
   onresume: () => void;
   ondiscard: () => void;
 }
@@ -39,7 +40,7 @@ const meta = (it: DayItem) =>
 <main class="page">
   <h1 class="page-title">{NAV.today}</h1>
   <p class="page-sub">{longDate(today)}</p>
-  {#if resumable}<ResumeCard workout={resumable} {onresume} {ondiscard} />{/if}
+  {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
     {#if it.kind === 'done'}

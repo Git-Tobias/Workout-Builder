@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HistoryEntry } from '../core/workout/history';
-import { draftOf, editRows, guessesOf, reviewOf } from '../core/workout/review';
+import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
 import { DA, ED, EX, HL, kgLabel } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -25,9 +25,6 @@ const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
 const items = $derived(editRows(entry.workout, entry.review, lib, equipment.bodyweight?.kg));
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);
-const more = $derived(
-  [entry.review?.fun, entry.review?.stimulus, entry.review?.flow, entry.review?.again, entry.review?.note].some((x) => x !== undefined),
-);
 
 async function attempt(f: () => Promise<void>, then: () => void) {
   if (busy) return;
@@ -73,7 +70,7 @@ const remove = () => {
   </header>
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
 
-  <ReviewForm workout={entry.workout} results={entry.results} bind:draft open={more}>
+  <ReviewForm workout={entry.workout} results={entry.results} bind:draft open={hasMore(entry.review)}>
     {#snippet weights()}
       {#if items.length}
         <section class="card">

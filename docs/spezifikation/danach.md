@@ -37,8 +37,9 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 | Speichern | speichert zusammen: die mit Ja/Annehmen bestätigten Gewichte und 1RM in der Bibliothek und die Durchführung mit korrigierten Runden und Bewertung im Verlauf; dann schließt die Seite. Klappt etwas nicht, ist nichts davon gespeichert, die Seite bleibt mit allen Eingaben offen und zeigt „Das Workout ließ sich nicht im Verlauf speichern: …“; erneut tippen geht (B-030, B-142). Während des Speicherns sind Speichern, Verwerfen, Zurücknehmen und die Zurück-Taste gesperrt (kein doppelter Eintrag, kein halb gespeichertes Ergebnis) |
 | Verwerfen | nichts wird gespeichert oder übernommen; schließt |
 | Zurück-Taste des Geräts | Rückfrage „Ergebnis verwerfen?“ („Es kommt nicht in den Verlauf.“) mit **Verwerfen** und Abbrechen (E-190); während des Speicherns ohne Wirkung |
-| Nach dem Schließen | zurück auf die Seite vor Briefing und Editor (Heute, Kalender, Start oder Bibliothek); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148). Schlägt der Verlaufseintrag fehl, steht die Meldung oben auf der Seite, bis man sie schließt |
-| Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen |
+| Nach dem Schließen | zurück auf die Seite vor Briefing und Editor (Heute, Kalender, Start oder Bibliothek); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148) |
+| Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen; Eingaben in Danach fallen weg |
+| App geschlossen oder neu geladen | nichts geht verloren: Heute und Start bieten „Noch nicht gespeichert“ mit **Bewerten**; Ergebnis, Korrekturen, Bewertung, Notiz und Ja/Nein zu Gewichten und 1RM sind wieder da (E-206) |
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
 
@@ -53,6 +54,7 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 - **Max** wird mit der Schätzung von diesem Tag gespeichert. Ein neues Tempo im Steckbrief ändert ein altes Ergebnis nicht, weder die Schätzung noch die eingetragene Zahl.
 - **Fehlt bei einer Übung etwas,** gibt es für sie keinen 1RM-Hinweis, denn dann stimmen die Wdh je Satz nicht: weniger Wdh, eine nicht geschaffte Stufe (die 9 bei 21-15-9), nur ein angebrochener Satz (3 von 5 Wdh) oder die Übung war gar nicht dran. Fehlen nur gleiche Runden, bleibt der Hinweis.
 - Was der Timer gemessen hat (Zeiten, getippte Runden), bleibt unverändert gespeichert; die Korrektur steht daneben in der Bewertung.
+- **Tag des Ergebnisses** ist der Tag, an dem das Workout endete, nicht der, an dem man speichert (E-206). Er gilt für Verlauf, Kalender und das Datum eines angenommenen 1RM.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
 - Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft). Dazu die Ziel-RPE je Übung (`targets`), damit das Urteil im Verlauf bleibt, auch wenn sich das 1RM ändert. Ansehen und nachträglich bearbeiten: [verlauf.md](verlauf.md) (E-180).
 

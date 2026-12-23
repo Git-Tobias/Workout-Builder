@@ -57,6 +57,16 @@ export const ReviewSchema = z.object({
 
 export type Review = z.infer<typeof ReviewSchema>;
 
+/** Eingaben in „Danach“, solange noch nicht gespeichert ist (E-206): die Sterne dürfen noch fehlen. */
+export const ReviewInputSchema = z.object({
+  review: z.extend(ReviewSchema, { stars: z.exactOptional(score) }),
+  /** Ja/Nein je Angebot (Schlüssel der Übungszeile) und je 1RM-Hinweis (Übung). */
+  offers: z.record(z.string(), z.boolean()),
+  hints: z.record(z.string(), z.boolean()),
+});
+
+export type ReviewInput = z.infer<typeof ReviewInputSchema>;
+
 /** Eine Übung mit Last, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung + gleiche Last = eine Zeile. */
 export interface RateItem {
   readonly key: string;
@@ -280,7 +290,7 @@ const defined = <T>(r: Partial<Record<string, T>>): Record<string, T> =>
   Object.fromEntries(Object.entries(r).filter((x): x is [string, T] => x[1] !== undefined));
 
 /** Leere Eingaben bzw. die einer gespeicherten Bewertung. */
-export function draftOf(review?: Review): ReviewDraft {
+export function draftOf(review?: ReviewInput['review']): ReviewDraft {
   return {
     rounds: defined(review?.rounds ?? {}),
     extraReps: defined(review?.extraReps ?? {}),
@@ -309,26 +319,39 @@ export const guessesOf = (w: Workout, lib: Lib): Record<string, number> =>
     ),
   );
 
-/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). Schon gespeicherte Schätzungen gehen vor. */
-export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>): Review | undefined {
-  if (d.stars === undefined) return undefined;
+/** Eingaben ohne leere Felder; die Umkehrung von `draftOf`. */
+export function inputOf(d: ReviewDraft): ReviewInput['review'] {
   const note = d.note.trim().slice(0, 1000);
   const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
-  const guesses = { ...fresh, ...d.guesses };
   return {
-    stars: d.stars,
+    ...(d.stars === undefined ? {} : { stars: d.stars }),
     scale: d.scale,
     rpe: { ...d.rpe },
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
     ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
     ...(Object.keys(adjust).length ? { adjust } : {}),
-    ...(Object.keys(guesses).length ? { guesses } : {}),
+    ...(Object.keys(d.guesses).length ? { guesses: { ...d.guesses } } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
     ...(d.fun === undefined ? {} : { fun: d.fun }),
     ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),
     ...(d.flow === undefined ? {} : { flow: d.flow }),
     ...(d.again === undefined ? {} : { again: d.again === 'yes' }),
     ...(note ? { note } : {}),
+  };
+}
+
+/** Steht unter „Mehr bewerten“ schon etwas? Dann ist es gleich offen. */
+export const hasMore = (r: ReviewInput['review'] | undefined): boolean =>
+  [r?.fun, r?.stimulus, r?.flow, r?.again, r?.note].some((x) => x !== undefined);
+
+/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). Schon gespeicherte Schätzungen gehen vor. */
+export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>): Review | undefined {
+  if (d.stars === undefined) return undefined;
+  const guesses = { ...fresh, ...d.guesses };
+  return {
+    ...inputOf(d),
+    stars: d.stars,
+    ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(targets && Object.keys(targets).length ? { targets: { ...targets } } : {}),
   };
 }

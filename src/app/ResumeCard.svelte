@@ -1,21 +1,20 @@
 <script lang="ts">
-import type { Workout } from '../core/timer/model';
-import { T } from '../i18n/de';
+import { ED, T } from '../i18n/de';
+import type { Resumable } from './resumable';
 
-interface Props {
-  workout: Workout;
+interface Props extends Resumable {
   onresume: () => void;
   ondiscard: () => void;
 }
-let { workout, onresume, ondiscard }: Props = $props();
+let { workout, done, onresume, ondiscard }: Props = $props();
 </script>
 
 <section class="card resume" aria-labelledby="resume-title">
-  <h2 id="resume-title">{T.running}</h2>
-  <p>{workout.name}</p>
+  <h2 id="resume-title">{done ? T.unsaved : T.running}</h2>
+  <p>{workout.name || ED.untitled}</p>
   <div class="row">
     <button class="pill outline danger" onclick={ondiscard}>{T.discard}</button>
-    <button class="pill solid" onclick={onresume}>{T.resume}</button>
+    <button class="pill solid" onclick={onresume}>{done ? T.rate : T.resume}</button>
   </div>
 </section>
 
