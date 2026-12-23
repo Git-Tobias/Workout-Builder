@@ -1,7 +1,8 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { openFamilies } from '../core/calendar/goals';
-import { dayItems, patternCounter, suggestForWeek, weekPatterns } from '../core/calendar/week';
+import { relevant } from '../core/calendar/progress';
+import { dayItems, suggestForWeek } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { describeWorkouts } from '../core/workout/find';
 import type { PlannedWorkout } from '../core/workout/plan';
@@ -10,7 +11,9 @@ import { CATALOG } from './catalog';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
+import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
+import { progressOf } from './progress.svelte';
 import { type Route, router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -36,7 +39,8 @@ let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
 
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
-const rows = $derived(weekPatterns(days, plans.list, historyLog.list, patternCounter(library.exercises)));
+const rows = $derived(progressOf(date, 1));
+const overview = $derived(relevant(rows));
 const openFams = $derived(openFamilies(rows, goals.get(weekStart(date))));
 const open = $derived(openFams.map((f) => FAMILY_LABEL[f]));
 const suggestions = $derived(
@@ -97,6 +101,8 @@ async function remove(id: string) {
     <p class="page-sub">{CAL.planHint}</p>
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+  {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
 
   <ul class="days">
     {#each days as d, i (d)}

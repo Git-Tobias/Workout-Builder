@@ -1,18 +1,16 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
-import { type MonthWeek, monthPatterns, monthWeeks, patternCounter } from '../core/calendar/week';
-import { CAL, dayOfMonth, FAMILY_LABEL, num } from '../i18n/de';
+import { type MonthWeek, monthWeeks } from '../core/calendar/week';
+import { CAL, dayOfMonth, num } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import { historyLog } from './history.svelte';
-import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
-import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
-// antippen öffnet sie. Darunter die Muster des Monats.
+// antippen öffnet sie.
 interface Props {
   date: string;
 }
@@ -22,8 +20,6 @@ const today = $derived(currentDay.iso);
 const weeks = $derived(monthWeeks(date, plans.list, historyLog.list));
 const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
 const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));
-const pats = $derived(monthPatterns(date, historyLog.list, patternCounter(library.exercises)));
-const max = $derived(Math.max(1, ...pats.map((p) => p.done)));
 
 /** Ein Monat weiter oder zurück; der Tag wird der Erste, damit es keinen 31. Februar gibt. */
 function shift(n: number) {
@@ -68,19 +64,6 @@ function openWeek(w: MonthWeek) {
           </span>
         {/each}
       </button>
-    {/each}
-  </section>
-
-  <section class="card">
-    <h2>{CAL.monthPatterns(date)}</h2>
-    {#each pats as p (p.family)}
-      <div class="pat">
-        <span class="fam"><Icon name={p.family} />{FAMILY_LABEL[p.family]}</span>
-        <span class="track"><span class="fill" style:width="{(p.done / max) * 100}%"></span></span>
-        <b>{num(p.done)}</b>
-      </div>
-    {:else}
-      <p class="none">{CAL.monthEmpty}</p>
     {/each}
   </section>
 </main>
@@ -172,44 +155,5 @@ function openWeek(w: MonthWeek) {
   }
   .bar.planned {
     box-shadow: inset 0 0 0 1.5px var(--acc);
-  }
-  h2 {
-    margin: 0 0 8px;
-    font-size: 16px;
-    font-weight: 750;
-  }
-  .pat {
-    display: grid;
-    grid-template-columns: 88px 1fr 28px;
-    gap: 10px;
-    align-items: center;
-    min-height: 24px;
-    font-size: 14px;
-  }
-  .fam {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 750;
-  }
-  .track {
-    height: 8px;
-    border-radius: 4px;
-    background: var(--chip);
-    overflow: hidden;
-  }
-  .fill {
-    display: block;
-    height: 100%;
-    border-radius: 4px;
-    background: var(--acc);
-  }
-  .pat b {
-    text-align: right;
-  }
-  .none {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>

@@ -3,7 +3,6 @@
 import * as z from 'zod/mini';
 import { PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
-import type { PatternRow } from './week';
 
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));
 
@@ -49,7 +48,10 @@ export const hasPatternGoals = (g: WeekGoals | undefined): g is WeekGoals =>
  * Offene Muster der Woche: mit Wochenzielen die, deren Soll noch nicht durch Gemachtes und Geplantes gedeckt
  * ist; ohne Wochenziele jedes Muster ohne Einheit (E-143).
  */
-export function openFamilies(rows: readonly PatternRow[], goals: WeekGoals | undefined): PatternFamily[] {
+export function openFamilies(
+  rows: readonly { readonly family: PatternFamily; readonly done: number; readonly planned: number }[],
+  goals: WeekGoals | undefined,
+): PatternFamily[] {
   if (!hasPatternGoals(goals)) return rows.filter((r) => r.done + r.planned === 0).map((r) => r.family);
   return rows.filter((r) => (goals.patterns[r.family]?.units ?? 0) > r.done + r.planned).map((r) => r.family);
 }

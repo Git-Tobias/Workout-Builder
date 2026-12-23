@@ -1,0 +1,209 @@
+<script lang="ts">
+import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
+import { type PatternProgress, reached } from '../core/calendar/progress';
+import type { PatternFamily } from '../core/library/exercise';
+import { amountLabel, CAL, FAMILY_LABEL, num, PROG } from '../i18n/de';
+import CalendarTabs from './CalendarTabs.svelte';
+import PatternBar from './PatternBar.svelte';
+import PatternDetail from './PatternDetail.svelte';
+import { progressOf, progressView, SPANS, type Span } from './progress.svelte';
+import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
+import ChoiceSheet from './ui/ChoiceSheet.svelte';
+import Icon from './ui/Icon.svelte';
+import PrevNext from './ui/PrevNext.svelte';
+
+// Kalender „Fortschritt“ (E-203): je Muster, wie viel gemacht, geplant und zum Ziel offen ist. Antippen klappt auf, was die
+// Zeile nicht sagt; eine eigene Seite je Muster würde nur wiederholen.
+let { date }: { date: string } = $props();
+
+/** So viele Felder passen in eine Zeile; darüber wird der Balken durchgehend. */
+const MAX_FIELDS = 14;
+
+const today = $derived(currentDay.iso);
+const span = $derived(progressView.span);
+const to = $derived(weekStart(date));
+const from = $derived(addDays(to, -7 * (span - 1)));
+const rows = $derived(progressOf(date, span));
+const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
+const solid = $derived(span > 4 || scale > MAX_FIELDS);
+let choosing = $state(false);
+
+const show = (d: string) => router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
+
+function toggle(f: PatternFamily) {
+  progressView.open = progressView.open === f ? undefined : f;
+}
+
+function choose(id: string) {
+  progressView.span = SPANS.find((s) => String(s) === id) ?? (4 satisfies Span);
+  choosing = false;
+}
+
+const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.amount, r.goal?.reps) : PROG.last(r.last, today));
+</script>
+
+<main class="page">
+  <div>
+    <h1 class="page-title">{CAL.progress}</h1>
+    <div class="sub">
+      <p class="page-sub">
+        {span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}
+        {#if to !== weekStart(today)}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
+      </p>
+      <PrevNext prevLabel={PROG.earlier} nextLabel={PROG.later} onprev={() => show(addDays(date, -7 * span))} onnext={() => show(addDays(date, 7 * span))} />
+    </div>
+  </div>
+
+  <CalendarTabs view="fortschritt" {date} />
+
+  <section class="card">
+    <div class="head">
+      <h2>{CAL.patterns}</h2>
+      <button class="chip" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
+        {PROG.span(span)}<Icon name="down" size={16} />
+      </button>
+    </div>
+    {#each rows as r (r.family)}
+      {@const open = progressView.open === r.family}
+      <div class="pattern">
+        <button class="row" aria-expanded={open} onclick={() => toggle(r.family)}>
+          <Icon name={r.family} />
+          <span class="text">
+            <span class="top">
+              <b>{FAMILY_LABEL[r.family]}</b>
+              <PatternBar done={r.done} planned={r.planned} goal={r.goal?.units ?? 0} {scale} {solid} />
+              <span class="units">
+                {r.goal?.units ? CAL.soll(r.done, r.goal.units) : num(r.done)}
+                {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
+                {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
+              </span>
+            </span>
+            <small>{amount(r)}</small>
+          </span>
+          <Icon name={open ? 'up' : 'down'} size={16} />
+        </button>
+        {#if open}<PatternDetail row={r} {date} {span} />{/if}
+      </div>
+    {/each}
+    <p class="legend" aria-hidden="true">
+      <span><i class="done"></i>{CAL.done}</span>
+      <span><i class="planned"></i>{CAL.planned}</span>
+      {#if !solid && rows.some((r) => r.goal?.units)}<span><i class="open"></i>{PROG.open}</span>{/if}
+    </p>
+  </section>
+</main>
+
+{#if choosing}
+  <ChoiceSheet
+    title={PROG.spanTitle}
+    choices={SPANS.map((s) => ({ id: String(s), name: PROG.span(s) }))}
+    value={String(span)}
+    onchoose={choose}
+    onclose={() => (choosing = false)}
+  />
+{/if}
+
+<style>
+  .sub,
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .link {
+    position: relative;
+    font: inherit;
+    font-weight: 750;
+    color: var(--acc-ink);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: -15px -6px;
+  }
+  .head {
+    margin-bottom: 4px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+  }
+  .pattern + .pattern {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .row > :global(svg) {
+    flex: none;
+  }
+  .row > :global(svg:last-child) {
+    color: var(--ink2);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 56px 1fr 60px;
+    align-items: center;
+    gap: 8px;
+  }
+  b {
+    font-size: 16px;
+    font-weight: 750;
+  }
+  .units {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  small {
+    font-size: 13px;
+    color: var(--ink2);
+  }
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend i {
+    width: 14px;
+    height: 10px;
+    border-radius: 4px;
+  }
+  .done {
+    background: var(--acc);
+  }
+  .planned {
+    box-shadow: inset 0 0 0 2px var(--acc);
+  }
+  .open {
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--line2);
+  }
+</style>

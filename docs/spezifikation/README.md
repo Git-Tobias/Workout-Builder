@@ -23,7 +23,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 
 ## Öffnen und Zurück (E-187, E-190)
 
-**Zurück schließt immer nur den letzten Schritt.** Das gilt überall gleich für die Zurück-Taste und -Geste des Handys, die Zurück-Taste des Browsers und den Pfeil oben links. Ein Schritt ist alles, was man geöffnet hat: jede Seite, jeder Reiter (Workouts/Übungen, Woche/Monat/Verlauf) und jedes Blatt, auch ein Blatt über einem Blatt.
+**Zurück schließt immer nur den letzten Schritt.** Das gilt überall gleich für die Zurück-Taste und -Geste des Handys, die Zurück-Taste des Browsers und den Pfeil oben links. Ein Schritt ist alles, was man geöffnet hat: jede Seite, jeder Reiter (Workouts/Übungen, Woche/Monat/Fortschritt/Verlauf) und jedes Blatt, auch ein Blatt über einem Blatt.
 
 - Beispiel: Bibliothek › Workout › Anpassen › Modul. Zurück schließt das Modul, dann den Editor, dann das Briefing und landet in der Bibliothek.
 - **Selbst geschlossen zählt nicht mehr:** Ein Blatt, das man mit „Fertig“, „Abbrechen“, Tipp daneben oder Escape schließt, kommt bei Zurück nicht wieder. Escape schließt wie Zurück nur das oberste Blatt.

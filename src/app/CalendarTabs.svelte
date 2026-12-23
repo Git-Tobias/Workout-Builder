@@ -4,8 +4,8 @@ import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import Segmented from './ui/Segmented.svelte';
 
-// Umschalter der drei Kalender-Seiten (E-180): überall gleich breit an derselben Stelle.
-type View = 'woche' | 'monat' | 'verlauf';
+// Umschalter der vier Kalender-Seiten (E-180, E-203): überall gleich breit an derselben Stelle.
+type View = 'woche' | 'monat' | 'fortschritt' | 'verlauf';
 interface Props {
   view: View;
   /** Tag in der Adresse; bleibt beim Umschalten erhalten. */
@@ -25,6 +25,8 @@ function go(v: View) {
   options={[
     { value: 'woche', label: CAL.week },
     { value: 'monat', label: CAL.month },
+    // Das längste Wort bekommt mehr Platz, damit es bei 360 px ganz zu lesen ist.
+    { value: 'fortschritt', label: CAL.progress, grow: 1.5 },
     { value: 'verlauf', label: CAL.history },
   ]}
   value={view}

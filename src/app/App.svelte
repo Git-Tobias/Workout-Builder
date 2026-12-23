@@ -31,6 +31,7 @@ import PlacesPage from './PlacesPage.svelte';
 import PlanPage from './PlanPage.svelte';
 import PlateSetPage from './PlateSetPage.svelte';
 import ProfilePage from './ProfilePage.svelte';
+import ProgressPage from './ProgressPage.svelte';
 import { plans } from './plans.svelte';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
@@ -162,6 +163,8 @@ onDestroy(() => ctl?.destroy());
     <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
   {:else if route.tab === 'kalender' && route.view === 'monat'}
     <MonthPage date={route.date} />
+  {:else if route.tab === 'kalender' && route.view === 'fortschritt'}
+    <ProgressPage date={route.date} />
   {:else if route.tab === 'kalender' && route.view === 'verlauf'}
     <HistoryPage date={route.date} />
   {:else if route.tab === 'kalender' && route.view === 'ergebnis'}

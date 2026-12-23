@@ -8,14 +8,3 @@ const mark = $derived(roundMark(load));
 </script>
 
 {kgLabel(load)}{#if mark}&nbsp;<span aria-hidden="true">{mark.short}</span><span class="sr">, {mark.spoken}</span>{/if}
-
-<style>
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-</style>

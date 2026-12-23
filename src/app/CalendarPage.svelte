@@ -1,13 +1,17 @@
 <script lang="ts">
-import { addDays, daysBetween, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesOf, patternCounter, weekPatterns } from '../core/calendar/week';
+import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
+import { relevant } from '../core/calendar/progress';
+import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
+import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
-import { CAL, dayOfMonth, ED, FAMILY_LABEL, num } from '../i18n/de';
+import { CAL, dayOfMonth, ED, FAMILY_LABEL } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
+import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
+import { progressOf, progressView } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import DayCell from './ui/DayCell.svelte';
@@ -16,7 +20,7 @@ import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
-// dann das Muster-Raster. Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
+// dann die kurze Übersicht der Muster (E-203). Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
 interface Props {
   date: string | undefined;
 }
@@ -28,7 +32,7 @@ const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
 const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
-const rows = $derived(weekPatterns(days, plans.list, historyLog.list, count));
+const rows = $derived(relevant(progressOf(day, 1)));
 const goal = $derived(goals.get(weekStart(day)));
 const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
 /** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
@@ -44,6 +48,11 @@ function meta(it: DayItem): string {
     .map((f) => FAMILY_LABEL[f]);
   if (it.kind === 'done') return [CAL.gross(formatClock(it.entry.grossMs, false)), ...fam].join(' · ');
   return fam.join(' · ');
+}
+
+function openPattern(f: PatternFamily) {
+  progressView.open = f;
+  router.go({ tab: 'kalender', view: 'fortschritt', date: day });
 }
 
 function open(it: DayItem) {
@@ -111,41 +120,7 @@ function open(it: DayItem) {
         >{goal ? CAL.goals : CAL.setGoals}</button
       >
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col"><span class="sr">{CAL.patternCol}</span></th>
-          {#each days as d, i (d)}<th scope="col" class:sel={d === day}>{CAL.weekday(i)}</th>{/each}
-          <th scope="col" class="num-col wide-col">{CAL.weekCol}</th>
-          <th scope="col" class="num-col">{CAL.lastCol}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as r (r.family)}
-          {@const g = goal?.patterns[r.family]}
-          <tr>
-            <th scope="row">
-              {FAMILY_LABEL[r.family]}
-              {#if g?.reps}<small class:reached={r.reps >= g.reps}>{CAL.repsOf(r.reps, g.reps)}</small>{/if}
-            </th>
-            {#each r.days as m, i (i)}
-              <td class:sel={days[i] === day}>
-                {#if m}<span class="dot {m}" role="img" aria-label={m === 'done' ? CAL.done : CAL.planned}></span>{:else}<span class="dot none" aria-hidden="true"></span>{/if}
-              </td>
-            {/each}
-            <td class="num-col count">
-              {#if g?.units}{CAL.soll(r.done, g.units)}{#if r.done >= g.units}<span class="sr">{CAL.reached}</span> <Icon name="check" size={16} />{/if}{:else}{num(r.done)}{/if}{#if r.planned}<span class="plus">{' '}+{num(r.planned)}</span>{/if}
-            </td>
-            <td class="num-col last">{r.last ? CAL.agoShort(daysBetween(r.last, today)) : '–'}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    <p class="legend">
-      <span><span class="dot done" aria-hidden="true"></span>{CAL.done}</span>
-      <span><span class="dot planned" aria-hidden="true"></span>{CAL.planned}</span>
-    </p>
-    {#if goal}<p class="hint">{CAL.patternsHint}</p>{/if}
+    {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{CAL.noPatterns}</p>{/if}
   </section>
 </main>
 
@@ -300,122 +275,14 @@ function open(it: DayItem) {
     background: var(--acc);
     color: var(--on-acc);
   }
-  .none,
-  .hint {
+  .none {
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
-  }
-  .hint {
-    font-size: 13px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-  th,
-  td {
-    height: 28px;
-    padding: 0;
-    text-align: center;
-  }
-  thead th {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
-  tbody th {
-    width: 56px;
-    text-align: left;
-    font-size: 14px;
-    font-weight: 750;
-  }
-  thead th:first-child {
-    width: 56px;
-  }
-  .sel {
-    background: var(--chip);
-  }
-  .num-col {
-    width: 50px;
-    text-align: right;
-  }
-  .count :global(svg) {
-    vertical-align: -3px;
-  }
-  .count {
-    font-size: 14px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  /* Platz für „2/1 ✓ +3“, sonst ragt der Wert in „zuletzt“ (B-095). */
-  .wide-col {
-    width: 66px;
-  }
-  tbody th small {
-    display: block;
-    font-size: 12px;
-    font-weight: 650;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  tbody th small.reached {
-    color: var(--ink);
   }
   .rhead {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-  }
-  .plus {
-    font-weight: 650;
-    color: var(--ink2);
-  }
-  .last {
-    font-size: 12px;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .dot {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    vertical-align: middle;
-  }
-  .dot.done {
-    background: var(--acc);
-  }
-  .dot.planned {
-    box-shadow: inset 0 0 0 2px var(--acc);
-  }
-  .dot.none {
-    width: 6px;
-    height: 6px;
-    background: var(--line2);
-  }
-  .legend {
-    display: flex;
-    gap: 16px;
-    margin: 0;
-    font-size: 12px;
-    color: var(--ink2);
-  }
-  .legend > span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .legend .dot {
-    width: 10px;
-    height: 10px;
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 </style>
