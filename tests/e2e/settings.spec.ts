@@ -67,6 +67,47 @@ test('Klänge: Probeton je Stufe, Aus ist still, im Timer unter „Mehr“ (E-19
   await expect.poll(async () => (await tones(page)).at(-1)).toBe(0.25);
 });
 
+test('Endspurt: Hörprobe beim Einschalten, abschaltbar, klopft im Timer 10 Sekunden vor Ende (E-201)', async ({ page }) => {
+  await recordTones(page);
+  await page.clock.install();
+  await page.goto('./#/profil');
+  const push = page.getByRole('switch', { name: /^Endspurt/ });
+  await expect(push).toBeChecked();
+  await push.click();
+  expect(await tones(page)).toEqual([]);
+
+  // Cindy: AMRAP über 20 Minuten.
+  const start = async () => {
+    await page.goto('./#/start');
+    await page.getByText('Cindy', { exact: true }).click();
+    await page.getByRole('button', { name: 'Starten', exact: true }).click();
+    await page.clock.runFor(10_000 + 19 * 60_000 + 45_000);
+    const before = (await tones(page)).length;
+    await page.clock.runFor(7_000);
+    return (await tones(page)).length - before;
+  };
+  const stop = async () => {
+    await page.getByRole('button', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Workout beenden' }).click();
+    await page.getByRole('button', { name: 'Verwerfen' }).click();
+    await expect(page.getByRole('navigation')).toBeVisible();
+  };
+  expect(await start()).toBe(0);
+  await stop();
+
+  await page.goto('./#/profil');
+  await expect(push).not.toBeChecked();
+  const before = (await tones(page)).length;
+  await push.click();
+  await expect.poll(async () => (await tones(page)).length - before).toBe(3);
+  expect(await start()).toBe(3);
+  await stop();
+
+  await page.goto('./#/profil');
+  await choose(page, 'Klänge', 'Aus');
+  await expect(page.getByText('Die Klänge sind aus.')).toBeVisible();
+});
+
 test('Kalender öffnet mit Monat oder Planen (E-095, E-199)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/profil');

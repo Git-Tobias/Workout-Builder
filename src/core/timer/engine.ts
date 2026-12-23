@@ -114,6 +114,8 @@ export interface TimerView {
   readonly segmentRemainingMs?: number | undefined;
   /** Restzeit bis zum Time Cap des Moduls bzw. der gemeinsamen Uhr. */
   readonly capRemainingMs?: number | undefined;
+  /** So lang ist die laufende Arbeit, wenn die Uhr sie beendet: der Abschnitt, sonst Modulbeginn bis Cap (E-201). */
+  readonly workMs?: number | undefined;
   readonly totalRounds?: number | undefined;
   readonly amrapRounds: number;
   readonly focusIndex: number;
@@ -678,7 +680,19 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
   const amrapRounds = f.cycles ?? c.rounds.get(seg.moduleIndex) ?? 0;
   const capEnd = seg.kind === 'work' || seg.kind === 'rest' ? capEndMs(workout, c.moduleStart, seg.moduleIndex) : undefined;
   const capRemainingMs = capEnd === undefined ? undefined : Math.max(0, capEnd - activeMs);
-  const common = { ...base, segment: seg, capRemainingMs, totalRounds, amrapRounds, focusIndex: f.index, phase: f.phase, hold: f.hold };
+  const moduleStart = c.moduleStart.get(seg.moduleIndex) ?? c.segStart;
+  const workMs = seg.kind === 'work' ? (seg.durationMs ?? (capEnd === undefined ? undefined : capEnd - moduleStart)) : undefined;
+  const common = {
+    ...base,
+    segment: seg,
+    capRemainingMs,
+    workMs,
+    totalRounds,
+    amrapRounds,
+    focusIndex: f.index,
+    phase: f.phase,
+    hold: f.hold,
+  };
 
   // Feste Dauer oder Restzeit-AMRAP zählen herunter, For Time zählt hoch ab Modulstart.
   const remaining =
@@ -689,6 +703,5 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
         ? (capRemainingMs ?? 0)
         : undefined;
   if (remaining !== undefined) return { ...common, clockMs: remaining, countsDown: true, segmentRemainingMs: remaining };
-  const moduleStart = c.moduleStart.get(seg.moduleIndex) ?? c.segStart;
   return { ...common, clockMs: activeMs - moduleStart, countsDown: false };
 }

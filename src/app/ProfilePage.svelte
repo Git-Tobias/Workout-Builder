@@ -8,6 +8,7 @@ import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
 import SettingError from './SettingError.svelte';
 import SettingNumber from './SettingNumber.svelte';
+import SettingSwitch from './SettingSwitch.svelte';
 import SoundChoice from './SoundChoice.svelte';
 import { settings } from './settings.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -61,8 +62,14 @@ async function save(t: string) {
   </section>
   <section class="card settings">
     <h2>{SET.timer}</h2>
-    <SoundChoice onpick={(level) => void preview(level)} />
-    <div class="numbers">
+    <SoundChoice onpick={(level) => void preview('go', level)} />
+    <div class="rows">
+      <SettingSwitch
+        name="finalPush"
+        label={SET.finalPush}
+        hint={settings.data.sound === 'off' ? SET.soundOff : SET.finalPushHint}
+        onpick={(on) => on && void preview('finalPush', settings.data.sound)}
+      />
       <SettingNumber name="leadInSec" label={SET.leadIn} unit={SET.leadInUnit} step={5} />
       <SettingNumber name="holdPrepSec" label={SET.holdPrep} unit={SET.holdPrepUnit} step={1} />
     </div>
@@ -114,7 +121,7 @@ async function save(t: string) {
   .settings {
     gap: 20px;
   }
-  .numbers {
+  .rows {
     display: flex;
     flex-direction: column;
     gap: 12px;

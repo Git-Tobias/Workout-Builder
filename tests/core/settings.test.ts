@@ -6,6 +6,7 @@ describe('Einstellungen lesen (E-199)', () => {
     expect(parseSettings(null)).toEqual({
       theme: 'auto',
       sound: 'normal',
+      finalPush: true,
       calendarStart: 'woche',
       leadInSec: 10,
       holdPrepSec: 3,
@@ -14,12 +15,20 @@ describe('Einstellungen lesen (E-199)', () => {
   });
 
   it('liest, was gespeichert wurde', () => {
-    const s = { theme: 'dark', sound: 'off', calendarStart: 'planen', leadInSec: 0, holdPrepSec: 5, newWorkoutPlace: 'h' } as const;
+    const s = {
+      theme: 'dark',
+      sound: 'off',
+      finalPush: false,
+      calendarStart: 'planen',
+      leadInSec: 0,
+      holdPrepSec: 5,
+      newWorkoutPlace: 'h',
+    } as const;
     expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });
 
   it('ein unbekannter Wert fällt allein auf den Standard zurück', () => {
-    expect(parseSettings('{"theme":"rosa","sound":"loud"}')).toEqual({ ...DEFAULT_SETTINGS, sound: 'loud' });
+    expect(parseSettings('{"theme":"rosa","sound":"loud","finalPush":"nein"}')).toEqual({ ...DEFAULT_SETTINGS, sound: 'loud' });
   });
 
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {
