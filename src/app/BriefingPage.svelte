@@ -87,7 +87,7 @@ async function adjust() {
     return;
   }
   try {
-    const c = await own.create(linkExercises(base ?? w, library.exercises), ED.copyName(w.name));
+    const c = await own.copy(linkExercises(base ?? w, library.exercises), ED.copyName(w.name));
     router.go(editRoute(c.id), 'copy');
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;

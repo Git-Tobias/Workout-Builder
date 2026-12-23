@@ -1,6 +1,6 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 23.12.2026, E-199). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht wortgleich den Projektanweisungen des Claude-Projekts „Workout Builder“ (Stand 23.12.2026, E-200). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 

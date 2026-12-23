@@ -1,20 +1,28 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199, E-200, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
 ## Profil (`#/profil`, Tab-Seite)
 
 1. Titel „Profil“.
+Drei Karten, sortiert nach dem, worauf sie wirken (E-200): erst das Training, dann der Timer, dann die App selbst. Das Wort „Einstellungen“ steht nirgends: Jede Karte nennt, was sie einstellt.
+
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
-3. Karte **Einstellungen** (E-199): drei Umschalter, jeder mit seinem Namen darüber.
+   - **Ort für neue Workouts** „Home Gym“ bzw. „kein Ort“ (Standard) → Blatt mit „Kein Ort“ und allen Orten; Antippen wählt und schließt. Ein Workout, das über **+** entsteht, hat diesen Ort von Anfang an; ändern geht dort wie immer. Vorhandene Workouts, Beispiele und Kopien bleiben, wie sie sind. Die Zeile fehlt, solange es keinen Ort gibt; wird der gewählte Ort gelöscht, gilt wieder „kein Ort“.
+3. Karte **Timer**:
+   - **Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
+   - **Vorlauf** „Sekunden bis zum Start“: Zähler 0–60 in Fünferschritten, Standard 10. Bei 0 beginnt das Workout sofort.
+   - **Vorbereitung** „Sekunden vor Zeit-Übungen wie Plank“: Zähler 0–10, Standard 3 (E-123). Bei 0 beginnt die Zeit sofort.
+   - Vorlauf und Vorbereitung gelten ab dem nächsten Start; ein laufendes oder unterbrochenes Workout behält seine.
+4. Karte **App**:
    - **Darstellung:** System (Standard) · Hell · Dunkel. Gilt sofort für die ganze App, auch für Timer und Danach, und schon beim Öffnen der App. Bei System steht darunter „Wie am Handy oder PC eingestellt.“; stellt das Handy um, folgt die App ohne Neuladen.
-   - **Timer-Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
    - **Kalender öffnet mit:** Woche (Standard) · Monat · Planen (E-095). Gilt für den Tab Kalender in der Leiste ([kalender.md](kalender.md)). Links wie der Wochenblock auf Heute führen weiter genau dorthin, was sie nennen.
-   - Die Einstellungen gelten nur auf diesem Gerät. Unlesbare gespeicherte Werte fallen einzeln auf den Standard zurück.
+
+Was hier gewählt wird, gilt nur auf diesem Gerät. Unlesbare gespeicherte Werte fallen einzeln auf den Standard zurück. Lässt sich etwas nicht speichern, steht der Fehler direkt darunter (P-19).
 
 Test: `tests/core/settings.test.ts`, `tests/e2e/settings.spec.ts`.
 
@@ -100,4 +108,4 @@ Keine bekannten.
 
 ## Offen (bekannt, noch nicht gebaut)
 
-- Einstellungen: Timer-Standards (Vorlauf, heute fest 10 s; Vorbereitung vor Zeit-Übungen, heute fest 3 s), eigene Klänge und Ansagen an/aus (E-113, Stufe 2), Sync (M3.3).
+- Eigene Klänge und Ansagen an/aus (E-113, Stufe 2), Sync (M3.3).

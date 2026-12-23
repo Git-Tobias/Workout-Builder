@@ -85,6 +85,13 @@ describe('Bestes Ergebnis', () => {
     };
     expect(bestIds([at('a', 5, 0, {}, sides('alternating')), at('b', 9, 0, {}, sides('perRound'))]).size).toBe(0);
   });
+  it('andere Vorbereitung vor Übungen auf Zeit ist dieselbe Aufgabe (E-200)', () => {
+    const prep = (prepSec: number) => {
+      const m = mod('Hauptteil', amrap);
+      return wod({ ...m, entries: m.entries.map((e) => ({ ...e, measure: 'seconds' as const, prepSec })) });
+    };
+    expect([...bestIds([at('a', 5, 0, {}, prep(3)), at('b', 6, 0, {}, prep(5))])]).toEqual(['b']);
+  });
   it('AMRAP in der Restzeit: Cap und Aufgabe des Moduls davor gehören dazu (B-098)', () => {
     const w2 = (capSec: number, reps = 5) =>
       wod(mod('Buy-in', { kind: 'forTime', rounds: 1, capSec }, reps), mod('Hauptteil', { kind: 'amrapUntilCap' }));
