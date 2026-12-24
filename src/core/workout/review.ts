@@ -8,12 +8,11 @@ import { gearFor, type Location } from '../equipment/location';
 import { type Exercise, extrasOf, followsBody, hasWeights, oneRmOf } from '../library/exercise';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
-import { resolveDose } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
-import type { Entry, Load, Module, Workout } from '../timer/model';
+import type { Load, Workout } from '../timer/model';
 import { guessPerSet } from './balance';
 import { bodyKg, loadOfExtra, totalOf } from './body';
-import { typicalReps } from './edit';
+import { repsOf, typicalReps } from './edit';
 
 type Lib = ReadonlyMap<string, Exercise>;
 
@@ -87,19 +86,6 @@ export interface RateItem {
   readonly targetRpe: number;
   /** Kein Arbeitsgewicht im Spiel (ohne Last oder „Nach RPE“, E-211): nichts zu steigern oder zu senken. */
   readonly verdictOnly?: true;
-}
-
-/** Wdh je Satz eines Eintrags: feste Dosis oder jeder Schemawert; Max Reps hat keine. */
-function repsOf(e: Entry, m: Module): number[] {
-  if (e.measure !== 'reps' || e.dose.mode === 'max') return [];
-  if (e.dose.mode === 'fixed') return [e.dose.value];
-  const n = m.schema?.length ?? 0;
-  const out: number[] = [];
-  for (let r = 1; r <= n; r++) {
-    const v = resolveDose(e, m, r).value;
-    if (v !== undefined) out.push(v);
-  }
-  return out;
 }
 
 /** Mittlere Max-Wdh bei einem %1RM (Nuzzo), linear zwischen den Stufen; über 100 % gilt 1. */

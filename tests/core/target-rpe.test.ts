@@ -4,7 +4,17 @@ import { newGear } from '../../src/core/equipment/location';
 import type { Exercise } from '../../src/core/library/exercise';
 import { type Entry, type Module, TARGET_RPES } from '../../src/core/timer/model';
 import { keepRange } from '../../src/core/workout/body';
-import { atPlace, defaultFormat, FORMAT_KINDS, isOpenRpe, newModule, newWorkout, rpeLoad, withRpe } from '../../src/core/workout/edit';
+import {
+  atPlace,
+  defaultFormat,
+  FORMAT_KINDS,
+  isOpenRpe,
+  newModule,
+  newWorkout,
+  rpeKg,
+  rpeLoad,
+  withRpe,
+} from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { draftOf, offerFor, ratedRows, rateItems, reviewOf } from '../../src/core/workout/review';
@@ -77,6 +87,10 @@ describe('Gewicht „Nach RPE“', () => {
       byRpe: true,
       kg: 50,
     });
+    // 21-15-9 × 0,5 sind 11-8-5, im Schnitt 8 Wdh und nicht 7,5.
+    expect(rpeKg(squat, entry(squat, { dose: { mode: 'schema', factor: 0.5 }, rpe: 8 }), ladder)).toBe(
+      rpeKg(squat, entry(squat, { rpe: 8 }), m),
+    );
     expect(rpeLoad(squat, entry(squat, { rpe: 9 }), m, gym)).toEqual({ byRpe: true, kg: 60, want: 62.5 });
   });
   it('Körpergewicht: Gesamtlast aus dem 1RM, daraus der Zusatz; nie schwerer als gerechnet', () => {

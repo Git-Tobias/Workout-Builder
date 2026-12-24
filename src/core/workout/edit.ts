@@ -125,13 +125,23 @@ const WORK_RANGE: Record<ReturnType<typeof rangeForReps>, WorkRange> = {
 /** Arbeitsgewicht-Bereich zu Wdh je Satz (E-071, E-126). */
 const workRangeFor = (reps: number): WorkRange => WORK_RANGE[rangeForReps(reps)];
 
+/** Wdh je Satz eines Eintrags: feste Dosis oder jeder Schemawert; Max Reps hat keine. */
+export function repsOf(e: Entry, m: Module): number[] {
+  if (e.measure !== 'reps' || e.dose.mode === 'max') return [];
+  if (e.dose.mode === 'fixed') return [e.dose.value];
+  const n = m.schema?.length ?? 0;
+  const out: number[] = [];
+  for (let r = 1; r <= n; r++) {
+    const v = resolveDose(e, m, r).value;
+    if (v !== undefined) out.push(v);
+  }
+  return out;
+}
+
 /** Typische Wdh eines Eintrags für den Arbeitsgewicht-Bereich: bei Schemas der Durchschnitt (Doku 15 „Last bei Schemas“). */
-export function typicalReps(entry: Entry, m: Module): number | undefined {
-  if (entry.measure !== 'reps') return undefined;
-  const d = entry.dose;
-  if (d.mode === 'fixed') return d.value;
-  if (d.mode === 'schema' && m.schema?.length) return (m.schema.reduce((a, b) => a + b, 0) / m.schema.length) * d.factor;
-  return undefined;
+export function typicalReps(e: Entry, m: Module): number | undefined {
+  const reps = repsOf(e, m);
+  return reps.length ? reps.reduce((a, b) => a + b, 0) / reps.length : undefined;
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
