@@ -7,10 +7,14 @@ import StepButton from './StepButton.svelte';
 // Zähler −/+ (E-097: sichtbar 32 px, Tippfläche 48 px); die Zahl dazwischen lässt sich auch eintippen (E-184).
 interface Props {
   label: string;
+  /** Name für Vorleser, wenn die Beschriftung mehrmals dasteht („Gewicht Front Squat“). */
+  name?: string;
   value: number;
   step: number;
   min: number;
   max: number;
+  /** Feste Stufen statt `step`, aufsteigend: − und + springen zur nächsten (Gewichte am Ort). */
+  stops?: readonly number[] | undefined;
   unit?: string;
   /** Symbol vor der Bezeichnung, z. B. das Muster (E-191). */
   icon?: IconName;
@@ -18,27 +22,28 @@ interface Props {
   format?: (v: number) => string;
   onchange: (v: number) => void;
 }
-let { label, value, step, min, max, unit, icon, format, onchange }: Props = $props();
+let { label, name = label, value, step, min, max, stops, unit, icon, format, onchange }: Props = $props();
 
 // Zum nächsten vollen Schritt: 225 m wird mit + zu 230, nicht zu 240 (eingetippte Werte liegen auch dazwischen).
 const EPS = 1e-6;
-const go = (by: -1 | 1) => {
-  const next = by > 0 ? Math.floor(value / step + EPS) + 1 : Math.ceil(value / step - EPS) - 1;
-  onchange(Math.min(max, Math.max(min, next * step)));
+const next = (by: -1 | 1): number => {
+  if (stops?.length) return (by > 0 ? stops.find((x) => x > value + EPS) : [...stops].reverse().find((x) => x < value - EPS)) ?? value;
+  const n = by > 0 ? Math.floor(value / step + EPS) + 1 : Math.ceil(value / step - EPS) - 1;
+  return Math.min(max, Math.max(min, n * step));
 };
 </script>
 
-<div class="row" role="group" aria-label={label}>
+<div class="row" role="group" aria-label={name}>
   {#if icon}<Icon name={icon} />{/if}
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
-    <StepButton {label} dir="less" disabled={value <= min} onclick={() => go(-1)} />
+    <StepButton label={name} dir="less" disabled={next(-1) >= value} onclick={() => onchange(next(-1))} />
     {#if format}
       <output aria-live="polite">{format(value)}</output>
     {:else}
-      <NumberField {label} {value} {min} {max} whole={Number.isInteger(step)} {onchange} />
+      <NumberField label={name} {value} {min} {max} whole={Number.isInteger(step)} {onchange} />
     {/if}
-    <StepButton {label} dir="more" disabled={value >= max} onclick={() => go(1)} />
+    <StepButton label={name} dir="more" disabled={next(1) <= value} onclick={() => onchange(next(1))} />
   </span>
 </div>
 

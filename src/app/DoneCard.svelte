@@ -1,27 +1,34 @@
 <script lang="ts">
+import { signedLoads } from '../core/equipment/extra';
+import { extrasOf, followsBody, hasWeights, MAX_KG } from '../core/library/exercise';
 import { roundCount } from '../core/timer/dose';
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Module } from '../core/timer/model';
 import { type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
+import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
 import { workedOf } from '../core/workout/history';
-import { adjustKey, type ReviewDraft } from '../core/workout/review';
-import { amountOf, DA, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
+import { adjustKey, offerLoads, type ReviewDraft } from '../core/workout/review';
+import { comparedToPlan, signedKg } from '../core/workout/used-load';
+import { amountOf, DA, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
+import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import Sheet from './ui/Sheet.svelte';
 import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
 
 // Ergebnis eines Moduls in „Danach“ und beim Bearbeiten: Runden bzw. Zeit aus dem Timer und was je Übung geschafft ist, beides
-// anpassbar (E-205). Wer alles geschafft hat, tippt nichts an.
+// anpassbar (E-205), dazu das Gewicht, das es wirklich war (E-213). Wer alles geschafft hat, tippt nichts an.
 interface Props {
   module: Module;
   result: ModuleResult;
+  /** Ort des Workouts: Seine Gewichte sind die Stufen für −/+. */
+  place: string | undefined;
   draft: ReviewDraft;
 }
-let { module: m, result: r, draft = $bindable() }: Props = $props();
+let { module: m, result: r, place, draft = $bindable() }: Props = $props();
 
 const MAX = 9999;
 
@@ -45,6 +52,42 @@ function setRounds(n: number) {
 }
 const setExtra = (n: number) => (draft.extraReps[i] = n);
 const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = n - d.full);
+
+/** Ohne Ort oder Equipment, wie im Editor. */
+const KG_STEP = 2.5;
+const loc = $derived(equipment.location(place));
+
+/** Zeile für das Gewicht bzw. den Zusatz einer Übung; undefined, wenn es dort nichts einzustellen gibt. */
+function loadRow({ entry }: DoneEntry): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
+  const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
+  const plan = signedKg(entry.load);
+  const kind = entry.load?.kind ?? 'external';
+  // Ist die Übung gelöscht, sagt der Schnappschuss, was es war.
+  const body = ex ? followsBody(ex) : kind !== 'external';
+  if (body) {
+    const stops = ex && loc ? signedLoads(loc, entry.load, extrasOf(ex)) : [];
+    const can = loc ? stops.length > 1 : !!ex && extrasOf(ex).length > 0;
+    return plan || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
+  }
+  if (plan === undefined && !(ex && hasWeights(ex))) return undefined;
+  const at = (ex && offerLoads(ex, entry.load ?? {}, loc, undefined)) ?? [];
+  // Ohne geplantes Gewicht führt − wieder zurück auf „nichts“.
+  return { body, plan, stops: at.length && plan === undefined ? [0, ...at] : at };
+}
+
+function setLoad(d: DoneEntry, body: boolean, plan: number | undefined, v: number) {
+  const key = adjustKey(i, d.entry.id);
+  if (v === (plan ?? 0)) delete draft.loads[key];
+  else draft.loads[key] = body ? loadOfExtra(v) : { kg: v };
+}
+
+function loadHint(d: DoneEntry, body: boolean): string {
+  if (!body && signedKg(d.entry.load) === undefined) return DA.noPlan;
+  const plan = d.entry.load && kgLabel(d.entry.load);
+  const by = comparedToPlan(d.entry.load, draft.loads[adjustKey(i, d.entry.id)]);
+  if (by) return (by < 0 ? DA.lighter : DA.heavier)(plan ?? kgLabel(loadOfExtra(0)) ?? '');
+  return DA.asPlanned((d.entry.load?.count ?? 1) > 1 ? (plan ?? '') : '');
+}
 
 function compared(d: DoneEntry): string {
   if (d.guessed) return DA.guessed;
@@ -101,7 +144,36 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     <div class="lines">
       {#if all !== undefined && all > 1 && !early}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
-        <Stepper label={sidedName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+        {const load = $derived(loadRow(d))}
+        <div class="ex">
+          <Stepper label={sidedName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+          {#if load?.body}
+            <Stepper
+              label={DA.extra}
+              name={DA.extraFor(sidedName(d.entry))}
+              unit={loadHint(d, true)}
+              value={signedKg(d.load) ?? 0}
+              step={KG_STEP}
+              min={-MAX_KG}
+              max={MAX_KG}
+              stops={load.stops}
+              format={(v) => kgLabel(loadOfExtra(v)) ?? ''}
+              onchange={(v) => setLoad(d, true, load.plan, v)}
+            />
+          {:else if load}
+            <Stepper
+              label={DA.weight}
+              name={DA.weightOf(sidedName(d.entry))}
+              unit={loadHint(d, false)}
+              value={signedKg(d.load) ?? 0}
+              step={KG_STEP}
+              min={load.plan === undefined ? 0 : 0.5}
+              max={MAX_KG}
+              stops={load.stops}
+              onchange={(v) => setLoad(d, false, load.plan, v)}
+            />
+          {/if}
+        </div>
       {/each}
     </div>
     <button class="pill solid" onclick={() => (open = false)}>{LIB.done}</button>
@@ -196,6 +268,11 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
   }
   .lines > :global(*) {
     padding: 8px 0;
+  }
+  .ex {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   .done {
     display: flex;

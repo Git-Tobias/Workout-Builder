@@ -6,7 +6,7 @@ import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
 import { bestIds, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { ratedRows } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabel, moduleHead, num, PROG, scaleLabel, scoreLabel } from '../i18n/de';
+import { DA, ED, EX, HL, kgLabels, moduleHead, num, PROG, scaleLabel, scoreLabel } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -32,7 +32,7 @@ const main = $derived(entry && mainResult(entry));
 const rest = $derived(entry?.results.filter((r) => r !== main && (moduleOf(r)?.format.kind ?? 'rest') !== 'rest') ?? []);
 const best = $derived(!!entry && bestIds(historyLog.list.filter((e) => e.workoutId === entry.workoutId)).has(entry.id));
 const place = $derived(equipment.location(entry?.workout.place)?.name);
-const rated = $derived(entry?.review ? ratedRows(entry.workout, entry.review) : []);
+const rated = $derived(entry?.review ? ratedRows(entry.workout, entry.results, entry.review) : []);
 const review = $derived(entry?.review);
 const known = $derived(!!entry && (!!own.get(entry.workoutId) || samples.some((s) => s.id === entry.workoutId)));
 
@@ -76,7 +76,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>
-      <p class="page-sub">{[HL.day(entry.date), place ?? '', review ? scaleLabel(review.scale) : ''].filter(Boolean).join(' · ')}</p>
+      <p class="page-sub">{[HL.day(entry.date), place ?? '', scaleLabel(review?.scale)].filter(Boolean).join(' · ')}</p>
     </div>
 
     <section class="card">
@@ -103,7 +103,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {#if !review}<p class="hint">{HL.noReview}</p>{/if}
       {#each rated as r (r.key)}
         <div class="line ex">
-          <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabel(r.load) ?? ''].filter(Boolean).join(' · ')}</small></span>
+          <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabels([r.load, ...(r.also ?? [])])].filter(Boolean).join(' · ')}</small></span>
           <span class="col right"><b>{HL.rpe(r.rpe)}</b>{#if r.verdict}<small>{DA.verdict[r.verdict]}</small>{/if}</span>
         </div>
       {/each}

@@ -320,7 +320,7 @@ describe('Danach', () => {
     const rpe = Object.fromEntries(items.map((i, n) => [i.key, [5, 9, 8][n] as number]));
     const review = reviewOf({ ...draftOf(), stars: 4, rpe }, Object.fromEntries(items.map((i) => [i.key, i.targetRpe])), {});
     if (!review) throw new Error('keine Bewertung');
-    expect(ratedRows(workout, review).map((r) => [r.name, r.load.kg, r.rpe, r.verdict])).toEqual([
+    expect(ratedRows(workout, done, review).map((r) => [r.name, r.load.kg, r.rpe, r.verdict])).toEqual([
       ['Front Squat', 60, 5, 'light'],
       ['Front Squat', 60, 9, 'ok'],
       ['Airbike', undefined, 8, 'ok'],

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { HistoryEntry } from '../core/workout/history';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabel } from '../i18n/de';
+import { DA, ED, EX, HL, kgLabels } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -22,7 +22,7 @@ let asking = $state(false);
 let busy = $state(false);
 
 const lib = $derived(library.byId);
-const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg));
+const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg, draft.loads));
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);
 
@@ -79,7 +79,7 @@ const remove = () => {
             {const target = $derived(targets?.[it.key])}
             <div class="ex">
               <b>{it.name}</b>
-              <p class="hint">{[it.range ?? '', kgLabel(it.load) ?? ''].filter(Boolean).join(' · ')}</p>
+              <p class="hint">{[it.range ?? '', kgLabels([it.load, ...(it.also ?? [])])].filter(Boolean).join(' · ')}</p>
               <RpeCells
                 label={DA.rpeOf(it.name)}
                 value={draft.rpe[it.key]}
