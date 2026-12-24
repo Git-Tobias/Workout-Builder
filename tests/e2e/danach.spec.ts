@@ -601,7 +601,7 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   await expect(page.getByText('statt 60 kg')).toHaveCount(0);
 });
 
-test('Übung gelöscht: ein nachgetragenes Gewicht bleibt änderbar (B-167)', async ({ page }) => {
+test('Übung gelöscht oder umgestellt: das Gewicht von damals bleibt ein Gewicht und änderbar (B-167)', async ({ page }) => {
   await page.goto('./#/start');
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
   await page.evaluate(
@@ -612,8 +612,10 @@ test('Übung gelöscht: ein nachgetragenes Gewicht bleibt änderbar (B-167)', as
         r.onsuccess = () => {
           const tx = r.result.transaction('history', 'readwrite');
           const entry = { id: 'e', exerciseId: 'weg', name: 'Alte Übung', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
+          // Heute eine Übung mit Körpergewicht, damals mit Gewicht in der Hand.
+          const changed = { ...entry, id: 'p', exerciseId: 'pull-up', name: 'Pull-up', load: { kg: 20 } };
           const format = { kind: 'forTime', rounds: 1 };
-          const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } }];
+          const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries: [entry, changed], transition: { kind: 'direct' } }];
           tx.objectStore('history').put({
             id: 'h',
             workoutId: 'w',
@@ -640,4 +642,8 @@ test('Übung gelöscht: ein nachgetragenes Gewicht bleibt änderbar (B-167)', as
   await field.press('Enter');
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(done).toContainText('5 Alte Übung · 45 kg');
+  await done.click();
+  await page.getByRole('button', { name: 'Gewicht Pull-up mehr' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('5 Pull-up · 22,5 kg statt 20 kg');
 });

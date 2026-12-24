@@ -63,15 +63,15 @@ function loadRow({ entry, load }: DoneEntry): { body: boolean; plan: number | un
   const plan = signedKg(entry.load);
   const now = signedKg(load);
   const kind = load?.kind ?? 'external';
-  // Ist die Übung gelöscht, sagt das Ergebnis, was es war (B-167).
-  const body = ex ? followsBody(ex) : kind !== 'external';
+  // Was es war, sagt die Last im Ergebnis; die Übung von heute kann gelöscht oder umgestellt sein (B-167).
+  const body = ex && now === undefined ? followsBody(ex) : kind !== 'external';
   if (body) {
     const stops = ex && loc ? signedLoads(loc, entry.load, extrasOf(ex)) : [];
     const can = loc ? stops.length > 1 : !!ex && extrasOf(ex).length > 0;
     return plan || now || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
   }
   if (plan === undefined && now === undefined && !(ex && hasWeights(ex))) return undefined;
-  const at = (ex && offerLoads(ex, entry.load ?? {}, loc, undefined)) ?? [];
+  const at = (ex && hasWeights(ex) && offerLoads(ex, entry.load ?? {}, loc, undefined)) || [];
   // Ohne geplantes Gewicht führt − wieder zurück auf „nichts“.
   return { body, plan, stops: at.length && plan === undefined ? [0, ...at] : at };
 }
