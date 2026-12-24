@@ -3,6 +3,7 @@ import { cuesBetween } from '../../src/core/timer/cues';
 import { splitSides, withHoldPrep } from '../../src/core/timer/dose';
 import { buildPlan, lapsOf, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Workout } from '../../src/core/timer/model';
+import { moduleProgress } from '../../src/core/timer/progress';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
 import { random } from './random';
 
@@ -68,6 +69,8 @@ describe('Grundregeln bei zufälligen Bedienfolgen', () => {
           const v = replay(w, plan, happened, now);
           const ended = happened.some((e) => e.type === 'skip' || e.type === 'finish');
           if (!(v.clockMs >= 0)) problems.add('Uhr negativ oder ungültig');
+          const progress = moduleProgress(w, plan, v);
+          if (!(progress >= 0 && progress <= 1)) problems.add('Balken des Moduls außerhalb von 0 bis 1');
           if (v.activeMs < prev.activeMs || v.workoutMs > v.activeMs) problems.add('Zeit läuft rückwärts');
           if (v.hold && !(v.hold.elapsedMs >= 0 && v.hold.durationMs > 0)) problems.add('Haltezeit ungültig');
           if (v.status !== 'done' && !v.segment) problems.add('laufend ohne Abschnitt');

@@ -1,6 +1,6 @@
 # Modus Timer
 
-Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
+Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131, E-210. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
 
 ## Ablauf
 
@@ -11,11 +11,15 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 
 ## Aufbau (von oben)
 
-1. **Kopfzeile:** Modul-Überschrift („Hauptteil · AMRAP 12:00“, lange Namen mit „…“), daneben was sie nicht schon sagt (Cap, Timer-Name), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129; bei einem einzelnen For Time nur in der Pause zwischen den Runden); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
-2. **Schema-Leiste** bei For Time mit Schema: „✓21 · 15 · 9“, aktuelle Stufe hervorgehoben.
-3. **Große Uhr** (156 px; zählt bei fester Dauer herunter, sonst hoch) und **Statuszeile**: „Gleich geht’s los“, „Pause · Gleich: Runde 3 von 8“, „Gleich: Finisher · For Time“, „Runde 4“ (AMRAP), „Runde 2 von 3 · Cap noch 4:10“, „Pausiert“.
-4. **Liste der Runde:** je Übung Dosis (Stufe der aktuellen Runde), Name mit Gerät (samt Zusatz, z. B. „Pull-up Bar + Rot“, E-156), das Ziel-Tempo, nur wenn es im Editor gewählt ist („Rower · Ziel 2:00 min/500 m“, „Ziel 18 cal/min“, E-160) und Seite (feste Seite fett, E-128), Last und Bereich (bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“, E-157); die Übung im Fokus hervorgehoben, mit Hinweis (Cue). Haltezeiten: Ladebalken und „in 3“ / „12 s“. Bei Intervallen nur die Übung dieser Runde. **Timer ohne Übungen** (E-124): Liste der Schritte des Moduls mit Zeiten, laufender Schritt mit Balken.
-5. **Steuerung unten:** runde Taste **Pause/Fortsetzen** (64 px) und die **Hauptaktion** (breit).
+1. **Kopfzeile:** Modul-Überschrift („Buy-in · Tabata“, lange Namen mit „…“); steht der Name schon im Timer daneben, nur die Rolle („Hauptteil“ neben „AMRAP 12:00“). Ab zwei Modulen steht dahinter ein Pfeil nach unten: Antippen öffnet das Blatt **„Ablauf“** (E-210). Daneben was die Überschrift nicht schon sagt (Cap, Timer), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129; bei einem einzelnen For Time nur in der Pause zwischen den Runden); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
+2. **Balken je Modul** (E-210), nur ab zwei Modulen: je Modul ein schmaler Balken, der des laufenden ist doppelt so breit. Erledigte sind voll, kommende leer. Der laufende füllt sich:
+   - nach der Zeit, wenn das Ende feststeht (AMRAP, AMRAP in der Restzeit, EMOM/Alle …, Intervalle, Pause);
+   - bei For Time mit jeder fertigen Runde (21-15-9: in Dritteln), auch mit Cap. Bei nur einer Runde bleibt er leer, bis sie fertig ist.
+   - Im Vorlauf und im Übergang ist der Balken des kommenden Moduls schon der breite und noch leer. Pausiert bleibt er stehen; „Runde zurück“ nimmt auch den Schritt im Balken zurück.
+3. **Schema-Leiste** bei For Time mit Schema: „✓21 · 15 · 9“, aktuelle Stufe hervorgehoben.
+4. **Große Uhr** (156 px; zählt bei fester Dauer herunter, sonst hoch) und **Statuszeile**: „Gleich geht’s los“, „Pause · Gleich: Runde 3 von 8“, „Gleich: Finisher · For Time“, „Runde 4“ (AMRAP), „Runde 2 von 3 · Cap noch 4:10“, „Pausiert“.
+5. **Liste der Runde:** je Übung Dosis (Stufe der aktuellen Runde), Name mit Gerät (samt Zusatz, z. B. „Pull-up Bar + Rot“, E-156), das Ziel-Tempo, nur wenn es im Editor gewählt ist („Rower · Ziel 2:00 min/500 m“, „Ziel 18 cal/min“, E-160) und Seite (feste Seite fett, E-128), Last und Bereich (bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“, E-157); die Übung im Fokus hervorgehoben, mit Hinweis (Cue). Haltezeiten: Ladebalken und „in 3“ / „12 s“. **Intervalle:** alle Übungen des Moduls, die laufende hervorgehoben, in der Pause schon die nächste (E-210); Menge und Seite gelten für den nächsten Einsatz der Übung. **Timer ohne Übungen** (E-124): Liste der Schritte des Moduls mit Zeiten, laufender Schritt mit Balken.
+6. **Steuerung unten:** runde Taste **Pause/Fortsetzen** (64 px) und die **Hauptaktion** (breit).
 
 ## Tasten × Zustand (P-01)
 
@@ -33,6 +37,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Pause-Taste | pausiert bzw. setzt fort (Beschriftung für Vorleser: „Pause“ bzw. „Fortsetzen“) |
 | Übung antippen | wählt sie als Fokus (E-127); im zeitgesteuerten Modul springt der Ablauf dorthin. Laufende Zeile gesperrt (B-008), Intervalle nicht antippbar |
 | Schritt antippen (Timer ohne Übungen) | springt zu diesem Schritt im selben Modul; nicht bei For Time |
+| Modulname mit Pfeil (ab zwei Modulen) | öffnet das Blatt **„Ablauf“**: alle Module mit Timer, Übungen, Mengen und Lasten; erledigte mit Haken, das laufende mit „Jetzt“. Nur zum Ansehen, die Uhr läuft weiter. Schließen, Tipp daneben oder Zurück schließt |
 | Runde zurück | nimmt den letzten Rundentipp zurück (60 s lang) |
 | Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
 | Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
@@ -46,7 +51,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 
 - Ein Tipp kurz (3 s) nach einem automatischen Rundenschritt zählt nicht doppelt (P-10).
 - **Pause zwischen den Runden** (E-186): Uhr zählt sie herunter, die Liste zeigt schon die nächste Runde, 3-2-1 davor. Die For-Time-Uhr und das Cap laufen weiter; endet das Cap in der Pause, endet das Modul.
-- Keine Uhr unter 0, keine rückwärts laufende Zeit, kein „vorzeitig“ ohne Ende-Taste (P-07, `tests/core/invariants.test.ts`).
+- Keine Uhr unter 0, keine rückwärts laufende Zeit, kein „vorzeitig“ ohne Ende-Taste, kein Balken über seine Grenzen (P-07, `tests/core/invariants.test.ts`).
 - Brutto = Start bis Ende ohne Pause-Taste und ohne Vorlauf (P-05).
 - Zahlen über `num()`, Texte (auch Vorleser-Beschriftungen) in `de.ts` (P-14).
 

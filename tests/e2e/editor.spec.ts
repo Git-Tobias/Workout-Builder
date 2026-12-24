@@ -63,7 +63,7 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await expect(page.getByText('Gleich geht’s los')).toBeVisible();
   await page.clock.fastForward(12_000);
-  await expect(page.getByText('Hauptteil · AMRAP')).toBeVisible();
+  await expect(page.getByText('Hauptteil', { exact: true })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('15 KB Swing');
 
   // Eigene Workouts lassen sich nach einem Neuladen fortsetzen (P-11).
@@ -71,7 +71,7 @@ test('Workout bauen: Name, Übung, Modul, Rückgängig, Check, Starten, Fortsetz
   await page.reload();
   await expect(page.getByText('Workout läuft noch')).toBeVisible();
   await page.getByRole('button', { name: 'Fortsetzen' }).click();
-  await expect(page.getByText('Hauptteil · AMRAP')).toBeVisible();
+  await expect(page.getByText('Hauptteil', { exact: true })).toBeVisible();
 });
 
 test('Beispiel als Kopie bearbeiten und speichern landet unter „Eigene“', async ({ page }) => {
