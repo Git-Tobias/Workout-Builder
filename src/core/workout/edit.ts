@@ -196,7 +196,7 @@ export function rpeLoad(ex: Exercise, e: Entry, m: Module, loc: Location | undef
 export const isOpenRpe = (load: Load | undefined): boolean => !!load?.byRpe && targetKg(load) === undefined && load.kind === undefined;
 
 /**
- * Ziel-RPE setzen oder entfernen (E-211); ein Ziel-Tempo fällt weg. Hat der Eintrag noch kein Gewicht, kommt es mit der
+ * Ziel-RPE setzen oder entfernen (E-211); eine gewählte löst das Ziel-Tempo ab. Hat der Eintrag noch kein Gewicht, kommt es mit der
  * ersten Wahl aus dem 1RM. Ein vorhandenes bleibt, ebenso „BW“ und ein „Ohne“ nach der Wahl.
  */
 export function withRpe(
@@ -207,8 +207,8 @@ export function withRpe(
   loc: Location | undefined,
   bw?: number,
 ): Entry {
-  const { target: _, rpe: before, load, ...rest } = e;
-  if (rpe === undefined) return load && !load.byRpe ? { ...rest, load } : rest;
+  const { target, rpe: before, load, ...rest } = e;
+  if (rpe === undefined) return { ...rest, ...(target ? { target } : {}), ...(load && !load.byRpe ? { load } : {}) };
   const next: Entry = { ...rest, rpe, ...(load ? { load } : {}) };
   if (!ex) return next;
   const open = before === undefined && hasWeights(ex) && targetKg(load) === undefined && (!load || rpeKg(ex, next, m) !== undefined);

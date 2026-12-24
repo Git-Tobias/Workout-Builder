@@ -135,6 +135,8 @@ describe('Ziel-RPE wählen', () => {
   it('Ziel-Tempo und Ziel-RPE gelten nie zusammen', () => {
     const e = entry(bike, { measure: 'calories', target: { kind: 'calories', per10: 3 } });
     expect(set(e, 8, bike)).not.toHaveProperty('target');
+    // „Ohne“ bei der RPE stand schon da und lässt das Ziel-Tempo in Ruhe.
+    expect(set(e, undefined, bike)).toEqual(e);
   });
   it('von Hand geändertes Gewicht folgt nicht mehr', () => {
     const auto = { byRpe: true, kg: 60 } as const;
