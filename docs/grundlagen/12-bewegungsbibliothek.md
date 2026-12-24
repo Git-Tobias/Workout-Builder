@@ -203,7 +203,7 @@ Zwei Richtungen, wie im ATP:
 
 ## Nutzung in der Belastungssteuerung
 
-_Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist-RPE und zeigt im Vergleich zur Ziel-RPE „zu leicht / passt / zu schwer“ ab einer ganzen RPE-Stufe Abstand [E-145]. Die Ziel-RPE kommt aus 1RM, bewegter Last (bei Körpergewicht der Gesamtlast) und typischen Wdh (Nuzzo, zwischen den Stufen gemittelt, @5–@10), sonst @7. Daraus folgen das Steigerungsangebot (E-072) und die e1RM-Prüfung (E-075)._
+_Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist-RPE und zeigt im Vergleich zur Ziel-RPE „zu leicht / passt / zu schwer“ ab einer ganzen RPE-Stufe Abstand [E-145], bei selbst gewählter Ziel-RPE ab zwei Stufen [E-212]. Die Ziel-RPE kommt aus 1RM, bewegter Last (bei Körpergewicht der Gesamtlast) und typischen Wdh (Nuzzo, zwischen den Stufen gemittelt, @5–@10), sonst @7. Daraus folgen das Steigerungsangebot (E-072) und die e1RM-Prüfung (E-075)._
 
 - Protokoll je Übung: **Soll-RPE vs. Ist-RPE**, Wdh und Sätze je Muster (E-013).
 - Liegt die Ist-RPE wiederholt über dem Soll → Last/Wdh dieser Übung beim nächsten Mal senken bzw. Referenzwert prüfen; liegt sie darunter → steigern (ähnlich ATP-Progression Push/Hold/Extend/Reset/Gefühl).

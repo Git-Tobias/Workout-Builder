@@ -119,9 +119,9 @@ describe('Ziel-RPE', () => {
 
 describe('zu leicht / passt / zu schwer', () => {
   it('ab einer ganzen Stufe Abstand', () => {
-    expect(verdictOf(6, 7)).toBe('light');
-    expect(verdictOf(7, 7)).toBe('ok');
-    expect(verdictOf(8, 7)).toBe('heavy');
+    expect(verdictOf(6, { key: 'squat|external|60', targetRpe: 7 })).toBe('light');
+    expect(verdictOf(7, { key: 'squat|external|60', targetRpe: 7 })).toBe('ok');
+    expect(verdictOf(8, { key: 'squat|external|60', targetRpe: 7 })).toBe('heavy');
   });
 });
 
