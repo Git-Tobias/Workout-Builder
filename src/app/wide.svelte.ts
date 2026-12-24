@@ -1,5 +1,5 @@
 // PC-Anordnung ab 1100 px Breite (Doku 15 „Handy und PC“, Entwurf P-PCEditor): Bibliothek links, Bilanz rechts.
-export const WIDE_QUERY = '(min-width: 1100px)';
+const WIDE_QUERY = '(min-width: 1100px)';
 
 class Wide {
   on = $state(false);

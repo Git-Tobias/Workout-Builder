@@ -53,7 +53,6 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-114 | Rückgängig/Wiederholen; automatisches Speichern als Entwurf; Speichern als Vorlage | M [E-056] |
 | FA-115 | Speichern auch unvollständig (Entwurf); vor dem Start Vollständigkeits-Check mit Sprung zu fehlenden Werten | M [E-056] |
 | FA-116 | Editor auf **Handy und PC gleichwertig**: alle Funktionen auf beiden Geräten, Anordnung und Bedienung passen sich an | M [E-057] |
-| FA-117 | entfällt: „Meine Übungen“ gibt es nicht mehr, was machbar ist, zeigt der Ort-Chip | – [E-171] |
 | FA-118 | **Filter frei kombinieren und als Filterprofile speichern** (Name; Muster, Ort/Equipment, Dauer/Zeitfenster, Timer-Art, Bewertung, Tags …); wirken auf Übungen und gespeicherte Workouts, jedes Feld dort, wo es Sinn ergibt; verwalten (umbenennen, duplizieren, löschen, Standard wählen) | M [E-064] |
 | FA-119 | Neues Workout aus einem Filterprofil starten: Bibliothek vorgefiltert, Profilwerte als Zielwerte in der Live-Bilanz | S [E-064] |
 | FA-120 | **Wertungsart je Modul** mit Standard nach Timer (AMRAP Runden+Wdh, For Time Zeit/Wdh beim Cap, EMOM geschafft je Runde, Intervalle Wdh je Intervall, Last, keine Wertung); Ergebnis, Bestergebnis und Verlauf je Modul | M [Annahme, Vergleich] |
@@ -84,7 +83,6 @@ _Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die
 | FA-28 | MC-Workout als geplanten Eintrag im Intervals.icu-Kalender anlegen und aktualisieren (Titel, Kurzbeschreibung, Dauer, Zone) | M [E-009] |
 | FA-29 | Wochenplanung der MC-Workouts: alle MC-Einheiten einer Woche aus den ATP-Wochenvariablen erzeugen und Tagen zuordnen | S [F-34] |
 | FA-60 | Nach dem Workout notwendige Variablen an Intervals.icu zurückschreiben (Brutto-Dauer, Session-RPE, Session-Load, Ergebnis, Rx/Scaled, Notiz) | M [E-011] |
-| FA-61 | Export nach Liftosaur | N (E-009) |
 
 ### Bibliothek und Profil
 | ID | Anforderung | Prio |
@@ -141,7 +139,6 @@ _Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die
 | FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, E-045] |
 | FA-46 | Selbst gebaute Workouts abspielen (seit E-053 der Normalfall, siehe FA-93 ff.) | M |
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] |
-| FA-48 | ~~Pulsgurt per Bluetooth~~ – entfällt (E-026) | – |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] |
 | FA-69 | Gibt es keine Aufzeichnung, das Workout als eigene Intervals.icu-Aktivität anlegen (ohne Puls, mit allen Infos); taucht später eine Uhr-Aktivität auf, Infos dorthin verschieben und eigene nach Rückfrage löschen | M [E-032, E-034] |
 

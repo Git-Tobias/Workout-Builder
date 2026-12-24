@@ -1,6 +1,6 @@
 # 15 – Workout-Editor, Module und Workout-Bibliothek
 
-_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Bewertung, Kopie [E-057, E-059 bis E-061]; „Meine Übungen“ entfällt [E-171]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]; Wiederholungsschema, Übungen mehrfach, Restzeit-AMRAP [E-102]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
+_Status: Entwurf v0.4 – auf Wunsch von Tobi [E-053]; Aufbau des Editors [E-056]; Handy und PC, Bewertung, Kopie [E-057, E-059 bis E-061]; eine Ebene [E-062]; „Was passt heute?“ und Filterprofile [E-063, E-064]; Wiederholungsschema, Übungen mehrfach, Restzeit-AMRAP [E-102]. Was nicht ausdrücklich entschieden ist, ist [Annahme]._
 
 ## Kurzfassung
 
@@ -27,7 +27,7 @@ Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im
 
 ## Module
 
-Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Timer-Katalog ([06](06-workout-begleitung.md#timer-katalog-e-012)) und eigenem Inhalt. Im Timer heißt das bisher „Segment“; in der Oberfläche heißt es künftig **Modul** [Annahme].
+Ein **Modul** ist ein Baustein eines Workouts mit **eigenem Timer** aus dem Timer-Katalog ([06](06-workout-begleitung.md#timer-katalog-e-012)) und eigenem Inhalt. „Segment“ heißt nur im Code ein einzelner Abschnitt im Ablauf des Timers.
 
 | Feld | Inhalt |
 |---|---|
@@ -172,7 +172,7 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 - **Die Felder richten sich nach dem Timer [Annahme]:** Ein AMRAP fragt nur nach der Zeit, Tabata nach Arbeit, Pause und Runden, For Time nach Runden und Cap. Was der Timer nicht braucht, erscheint nicht.
 - **Gesamtdauer und Live-Bilanz** stehen oben bzw. daneben und aktualisieren sich bei jeder Änderung (FA-96).
 
-**Umgesetzt in M2.4a [E-137]:** Baum von oben nach unten mit Modul- und Übungs-Blatt, Bibliothek als Blatt (Antippen fügt ein), Rückgängig/Wiederholen, Autosave als Entwurf, Vollständigkeits-Check beim Starten, Dauer und Wdh je Muster oben. **Umgesetzt in M2.4b1 [E-138]:** Briefing vor jedem Start, das zugleich die Skizze ist (keine eigene Taste), Bilanz-Blatt mit Wdh je Muster und Bereich und „Bereitlegen“, Notiz „So läuft es gut“. **Umgesetzt in M2.4b2 [E-139]:** PC ab 1100 px dreispaltig, Ziehen aus der Bibliothek und zwischen Modulen, aktives Modul, Tastatur. **Umgesetzt in M2.4b3 [E-140]:** „Als Text“ im Editor (lesen, Vorschau mit Vorschlägen für Unbekanntes, übernehmen, kopieren). Noch offen: Ziehen von Modulen, Bilanz gegen Wochenziele (M2.5); Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
+**Stand der App:** Was der Editor heute kann, steht in der [Spezifikation Bibliothek](../spezifikation/bibliothek.md). Noch offen: Ziehen ganzer Module; Einklappen von Modulen und die Modul-Bibliothek kommen, wenn lange Workouts es brauchen.
 
 ### Bibliothek daneben, Übungen hineinziehen
 
@@ -201,7 +201,6 @@ Der Editor ist auf **Handy und PC gleichwertig** [E-057]: Auf beiden lassen sich
 
 - **Drag & Drop am Handy ist fummelig:** kleiner Bildschirm, Scrollen und Ziehen stören sich gegenseitig. Deshalb am Handy zuerst **Antippen zum Einfügen** und Ziehen nur am Griff; am PC ist Drag & Drop der Hauptweg. Beide Geräte können alles, nur die Bedienung passt sich an [E-057].
 - **Verschachtelung begrenzt:** Modul → Übungen reicht für alle Beispiel-Workouts (E-062). Jede weitere Ebene machte Baum, Timer und Auswertung schwerer lesbar.
-- **Das Design folgt in [18](18-design-grundlagen.md) [F-69].** Die Skizze zeigt nur Aufbau und Logik, nicht das Aussehen.
 
 ### Varianten Scaled / Rx / Rx+ [E-066]
 
@@ -313,9 +312,4 @@ Bewertet wird **je Durchführung**, an der Vorlage steht die Zusammenfassung. De
 - **Neues Hauptrisiko ist der Editor.** Ein Workout mit drei Modulen und zwölf Übungen am Handy zu bauen, darf nicht mühsam sein. Tobi will **am Handy und am PC vollwertig bauen** [E-057]; das Design muss beides gleich gut können. Module, Duplikate, Vorbelegung und Filter sparen Tipparbeit.
 - **Bewertungen sind tagesformabhängig.** Ein gutes Workout an einem schlechten Tag bekommt schlechte Noten. Deshalb je Durchführung bewerten und Schnitt plus Verlauf zeigen, nicht eine einzige Note.
 - **Bibliothek kann verwildern.** Ohne Tags, Status und Archiv wird sie nach 100 Workouts unübersichtlich. Archiv statt Löschen hält den Verlauf.
-- **Begriffe vereinheitlichen.** Bisher stehen „Segment“, „Teil“ und „Abschnitt“ nebeneinander. Vorschlag: **Modul** in Oberfläche und Doku, „Segment“ nur noch intern für einzelne Timer-Schritte.
 - **Auswirkung auf frühere Entscheidungen:** E-005 („App als Programmierer“) und der Erzeugungsteil von E-009 und E-010 ruhen. Kalender, Belastungsprotokoll, Intervals.icu und Timer bleiben unverändert gültig.
-
-## Offene Fragen
-
-F-72 bis F-77 (alle beantwortet) in [offene-fragen.md](../offene-fragen.md#g--eigene-workouts-module-und-bibliothek-e-053).

@@ -1,10 +1,10 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
 import * as z from 'zod/mini';
-import { EQUIPMENT, type Kind, KindSchema, kindKey, ownKind, sameKind } from '../library/exercise';
+import { EQUIPMENT, type Kind, KindSchema, kindKey, MAX_KG, ownKind, sameKind } from '../library/exercise';
 import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
-export const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack', 'band'] as const;
+const EXTRA_GEAR = ['plates', 'loadingPin', 'vest', 'dipBelt', 'backpack', 'band'] as const;
 export const GEAR_TYPES = [...EQUIPMENT, ...EXTRA_GEAR, 'custom'] as const;
 export type GearType = (typeof GEAR_TYPES)[number];
 
@@ -56,9 +56,9 @@ export const kindIcon = (k: string): Icon => {
 export const LOAD_KINDS = ['none', 'fixed', 'plates', 'stack', 'bands'] as const;
 export type LoadKind = (typeof LOAD_KINDS)[number];
 
-const kg = z.number().check(z.gte(0), z.lte(500));
+const kg = z.number().check(z.gte(0), z.lte(MAX_KG));
 export const count = z.number().check(z.int(), z.gte(1), z.lte(99));
-const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count });
+const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(MAX_KG)), count });
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 
@@ -67,7 +67,7 @@ export const BAND_COLORS = ['yellow', 'orange', 'red', 'black', 'purple', 'green
 export type BandColor = (typeof BAND_COLORS)[number];
 const Band = z.object({
   /** „zählt als“ in kg. */
-  kg: z.number().check(z.gt(0), z.lte(500)),
+  kg: z.number().check(z.gt(0), z.lte(MAX_KG)),
   count,
   color: z.optional(z.enum(BAND_COLORS)),
   name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
@@ -87,7 +87,7 @@ export const LoadSchema = z.discriminatedUnion('kind', [
 export type Load = z.infer<typeof LoadSchema>;
 
 /** Abrunden: schwerstes Gewicht ≤ Ziel; Aufrunden: leichtestes ≥ Ziel (E-155). */
-export const ROUNDINGS = ['down', 'up'] as const;
+const ROUNDINGS = ['down', 'up'] as const;
 export type Rounding = (typeof ROUNDINGS)[number];
 
 export const GearSchema = z.object({
@@ -113,7 +113,7 @@ export const GearSchema = z.object({
 export type Gear = z.infer<typeof GearSchema>;
 
 /** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-154); Anzahl = Stück insgesamt (nicht je Seite). */
-export const PlateSetSchema = z.object({
+const PlateSetSchema = z.object({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1), z.maxLength(40)),
   items: weightList,

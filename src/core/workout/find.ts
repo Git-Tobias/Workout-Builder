@@ -1,7 +1,7 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
 import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
-import type { BodyFocus, Exercise, PatternFamily } from '../library/exercise';
+import { type BodyFocus, byId, type Exercise, type PatternFamily } from '../library/exercise';
 import { norm } from '../library/filter';
 import { allTags, type EquipTag, equipTagOf, fitsFocus, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Workout } from '../timer/model';
@@ -47,7 +47,7 @@ export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', ...NO_TAGS };
 
 /** Dauer und Muster wie im Briefing, mit dem Tempo aus den Steckbriefen; einmal je Liste gerechnet. */
 export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[]): LibraryWorkout[] {
-  const lib = new Map(exercises.map((e) => [e.id, e]));
+  const lib = byId(exercises);
   return list.map(({ workout, source }) => {
     const linked = linkExercises(workout, exercises);
     const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));

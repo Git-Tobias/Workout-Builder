@@ -1,4 +1,6 @@
 // Welche Lasten ein Gerät am Ort möglich macht, und Runden auf Vorhandenes (Doku 14 „Wie die App die Ausstattung nutzt“).
+import { MAX_KG } from '../library/exercise';
+import { parseDecimal } from '../rules/nuzzo';
 import { type Gear, gearFor, type Location, type Need, type Rounding, setFor, type WeightCount } from './location';
 
 /** Rechnen in 10-g-Schritten, damit 1,25 + 2,5 ohne Gleitkomma-Reste aufgeht. */
@@ -8,15 +10,16 @@ const toKg = (u: number) => u / UNIT;
 
 /**
  * Alle Summen, die sich aus den Stücken bilden lassen (jedes Stück höchstens `count`-mal), ohne 0.
- * `perUse` Stück werden je Verwendung gebraucht: 2 bei Scheiben auf zwei Seiten.
+ * `perUse` Stück werden je Verwendung gebraucht: 2 bei Scheiben auf zwei Seiten. Über `max` hört die Suche auf: Schwerer
+ * lässt sich keine Last eintragen (B-151).
  */
-function sums(items: readonly WeightCount[], perUse = 1): number[] {
+function sums(items: readonly WeightCount[], perUse: number, max: number): number[] {
   let reach = new Set<number>([0]);
   for (const { kg, count } of items) {
     const uses = Math.floor(count / perUse);
     const step = toU(kg) * perUse;
     const next = new Set(reach);
-    for (const s of reach) for (let i = 1; i <= uses; i++) next.add(s + i * step);
+    for (const s of reach) for (let i = 1; i <= uses && s + i * step <= max; i++) next.add(s + i * step);
     reach = next;
   }
   reach.delete(0);
@@ -26,7 +29,7 @@ function sums(items: readonly WeightCount[], perUse = 1): number[] {
 const sorted = (u: Iterable<number>) => [...new Set(u)].sort((a, b) => a - b).map(toKg);
 
 /** Scheiben eines Geräts: eigene oder die seines Scheiben-Satzes am Ort (E-154). */
-export const platesOf = (g: Gear, loc: Location): readonly WeightCount[] =>
+const platesOf = (g: Gear, loc: Location): readonly WeightCount[] =>
   g.load.kind === 'plates' || g.load.kind === 'stack' ? (g.load.own ?? setFor(loc, g)?.items ?? []) : [];
 
 /**
@@ -46,11 +49,11 @@ export function loadsOf(g: Gear, loc: Location, need = 1): number[] {
       // Mehrere Stück gleichzeitig (2 verstellbare Dumbbells) teilen sich die Scheiben (E-166).
       const base = toU(l.base);
       const plates = platesOf(g, loc).map((w) => ({ kg: w.kg, count: Math.floor(w.count / need) }));
-      const extra = sums(plates, l.kind === 'plates' ? 2 : 1);
+      const extra = sums(plates, l.kind === 'plates' ? 2 : 1, toU(MAX_KG) - base);
       return sorted([...(base > 0 ? [base] : []), ...extra.map((s) => base + s)]);
     }
     case 'bands':
-      return l.combine === false ? sorted(l.items.map((b) => toU(b.kg))) : sorted(sums(l.items));
+      return l.combine === false ? sorted(l.items.map((b) => toU(b.kg))) : sorted(sums(l.items, 1, toU(MAX_KG)));
   }
 }
 
@@ -97,10 +100,17 @@ export function range(loads: readonly number[]): { min: number; max: number; ste
 
 /** Gewichte von–bis in Schritten (Blatt „Gewichte hinzufügen“, E-155); undefined bei Unsinn oder mehr als 60 Werten. */
 export function weightRange(from: number, to: number, step: number): number[] | undefined {
-  if (!(from > 0) || to < from || to > 500 || !(step > 0) || (to - from) / step > 59) return undefined;
-  const out: number[] = [];
-  for (let u = toU(from); u <= toU(to); u += toU(step)) out.push(u);
-  return out.map(toKg);
+  const [first, last, by] = [toU(from), toU(to), toU(step)];
+  // Unter 10 g bliebe als Schritt 0 übrig, und die Reihe hörte nie auf (B-150).
+  if (first < 1 || last < first || to > MAX_KG || by < 1 || (last - first) / by > 59) return undefined;
+  return Array.from({ length: Math.floor((last - first) / by) + 1 }, (_, i) => toKg(first + i * by));
+}
+
+/** Getipptes Gewicht auf 10 g genau; undefined, wenn es keine Zahl über 0 bis `MAX_KG` ist. */
+export function readKg(text: string): number | undefined {
+  const typed = parseDecimal(text);
+  const kg = typed === undefined ? 0 : toKg(toU(typed));
+  return kg > 0 && kg <= MAX_KG ? kg : undefined;
 }
 
 /** Fügt Gewichte mit Anzahl hinzu; vorhandene Gewichte bekommen die neue Anzahl. Aufsteigend sortiert. */

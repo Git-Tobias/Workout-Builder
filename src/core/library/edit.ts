@@ -1,4 +1,4 @@
-// Steckbrief bearbeiten (M2.2, E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
+// Steckbrief bearbeiten (E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import type { TempoKind } from '../timer/model';
 import { BODY_FOCUS, type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';

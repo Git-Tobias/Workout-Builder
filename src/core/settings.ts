@@ -1,8 +1,8 @@
 // Was sich im Profil einstellen lässt (E-199..E-201). Gilt nur auf diesem Gerät.
 
-export const THEMES = ['auto', 'light', 'dark'] as const;
-export const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
-export const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
+const THEMES = ['auto', 'light', 'dark'] as const;
+const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
+const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
 
 export type Theme = (typeof THEMES)[number];
 export type SoundLevel = (typeof SOUND_LEVELS)[number];

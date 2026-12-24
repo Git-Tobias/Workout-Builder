@@ -9,7 +9,7 @@
 ## Prüfstufen (E-082)
 
 - [ ] CI grün (Lint, Typen, Tests, Build, Endtests)
-- [ ] KI-Review mit Vereinfachungs-Durchgang
+- [ ] Codex-Review gelesen, bestätigte Befunde behoben (E-150, E-153)
 - [ ] Fachliche Prüfung gegen die Entscheidungen
 
 ## Randfälle, Risiken, Annahmen

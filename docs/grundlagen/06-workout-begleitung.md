@@ -13,7 +13,7 @@ Statt für jedes Format einen eigenen Timer zu bauen, beschreiben wir jedes Work
 
 **Module [E-053]:** In Editor und Oberfläche heißen diese Bausteine **Module**; jedes Modul hat einen eigenen Timer aus dem Katalog unten, jedes Modul hat eine Rundenzahl, mehrere Module laufen von oben nach unten (eine Ebene, E-062). Konzept: [15](15-workout-editor-und-bibliothek.md#module).
 
-Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out). [Annahme – technische Ausgestaltung folgt in Phase 2]
+Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch Kombinationen (z. B. Kraftteil mit Pausen-Timer → 3 min Pause → AMRAP 12 → Cash-out).
 
 **Buy-in und Buy-out [E-040]:** Buy-in und Buy-out sind **eigene Segmente vor und nach** dem Hauptteil und werden vollständig durchlaufen. Beispiel aus Tobis Workouts: Buy-in (Tabata Airbike, eigener 20/10-Timer) → AMRAP 20 min (nur die Runden) → Buy-out (20 cal Airbike, For Time). Die AMRAP-Uhr startet erst nach dem Buy-in und gilt nur für die Runden.
 - **Anzeige:** groß die Uhr des laufenden Segments (Tabata-Takt, AMRAP-Restzeit, Buy-out-Zeit), klein oben rechts die **Gesamtzeit** des Workouts („Gesamt noch 3:50“, bei For Time hochlaufend „Gesamt 12:05“). Sie steht immer dann da, wenn die große Uhr nur einen Abschnitt zeigt: bei mehreren Modulen und bei Intervallen oder EMOM auch mit nur einem Modul. Bei einem einzelnen AMRAP oder For Time ist die große Uhr schon die Gesamtzeit [E-124, E-129].
@@ -232,7 +232,7 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 - **Sprachansagen als zweite Schicht** über den Tönen (FA-82), einzeln abschaltbar; Ton kommt zuerst, Ansage danach.
 - **Klangpakete** zur Auswahl (z. B. „Gym-Buzzer“, „Boxglocke“, „Dezent“), dazu **je Ereignis** Klang, Lautstärke und an/aus einstellbar, mit Vorhören-Taste (FA-86).
 - Musik anderer Apps wird für den Klang kurz leiser (nicht gestoppt); Vibration am Handy als Zusatzkanal.
-- **Technik [Annahme, Phase 2]:** Im Browser dürfen Klänge erst nach einem Tippen abgespielt werden – die Start-Taste schaltet den Ton frei; die App macht vorher einen kurzen Tontest. Klänge werden über die Web-Audio-Uhr **im Voraus eingeplant**, damit sie auf die Zehntelsekunde pünktlich kommen. Klänge selbst erzeugen (Synthese) oder freie Klänge (CC0) nutzen, damit es keine Lizenzfragen gibt.
+- **Technik:** Im Browser dürfen Klänge erst nach einem Tippen abgespielt werden – die Start-Taste schaltet den Ton frei; die App macht vorher einen kurzen Tontest. Klänge werden über die Web-Audio-Uhr **im Voraus eingeplant**, damit sie auf die Zehntelsekunde pünktlich kommen. Klänge selbst erzeugen (Synthese) oder freie Klänge (CC0) nutzen, damit es keine Lizenzfragen gibt.
 
 ## Brutto-Zeit und Ablauf der Einheit
 
@@ -264,16 +264,16 @@ Dauer:        35 min brutto (20 min Format + 15 min Ein-/Auslaufen)
 
 - Die Zone ist im Eintrag **nur Anzeige**. Eine zonenbasierte Planung der MCs in der App ist schwieriger und hat vorerst **keinen Vorrang** [E-011].
 - Mit **Dauer** und Zone zählt der Eintrag in Intervals.icu in die Wochenplanung, passend zu den ATP-Wochenzielen (MetCon dort nur einmal anlegen, siehe ATP 3.6).
-- Technisch können geplante Workouts über die Intervals.icu-API (Events) angelegt werden; Details klären wir in Phase 2 [Annahme].
+- Technisch können geplante Workouts über die Intervals.icu-API (Events) angelegt werden; Details mit der Anbindung in Stufe 2 [Annahme].
 - Der Builder bleibt die Quelle: Änderungen am Workout macht man in der App, der Kalendereintrag wird aktualisiert. Änderungen direkt in Intervals.icu fließen **nicht** zurück [Annahme, F-37].
 
 ## Nach dem Workout
 
 - **Ergebnis eintragen [E-040]:** Nach dem Workout trägt man das Ergebnis ein: bei AMRAP die **geschafften Runden + Wdh**, bei For Time die Zeit, dazu **Notizen**. Die App belegt die Werte aus den Tipps vor.
-- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: die **gesamte Workout-Dauer** inkl. Buy-in und Buy-out [E-040], Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klären wir in Phase 2.
+- **Rückschreiben an Intervals.icu [E-011]:** Nach dem Workout schreibt die App die notwendigen Variablen zurück: die **gesamte Workout-Dauer** inkl. Buy-in und Buy-out [E-040], Brutto-Dauer (ergibt sich aus dem Workout), Session-RPE, Session-Load (RPE × Minuten), Ergebnis (Zeit bzw. Runden + Wdh), Rx/Scaled, Notiz. Welche Intervals-Felder genau genutzt werden, klärt sich mit der Anbindung in Stufe 2.
 - **Anhängen statt eigener Aktivität [E-026]:** Im Normalfall lädt die App keine eigene Aktivität hoch. Sie **hängt ihre Infos an die Aktivität an**, die Uhr oder andere App aufgezeichnet und mit Intervals.icu synchronisiert haben: Übungen, Wdh, Lasten, Ergebnis, Session-RPE, Session-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz. Ob das automatisch oder erst auf Knopfdruck passiert, legt man in den Einstellungen fest und kann es nach jedem Workout ändern [Annahme].
 - **Zuordnung:** Die App sucht die passende Aktivität in Intervals.icu (gleicher Tag, Zeitraum überlappt mit dem Workout) und schlägt sie vor; man bestätigt oder wählt eine andere [Annahme]. 
-- **Keine Aufzeichnung vorhanden [E-032]:** Findet die App keine passende Aktivität, legt sie das Workout in Intervals.icu als **eigene Aktivität** an: Typ und Name wie im Kalendereintrag, Start und Brutto-Dauer aus dem Workout, ohne Puls, mit allen Infos wie beim Anhängen. Laut [Intervals-Forum](https://forum.intervals.icu/t/manual-entry-via-api/24003) sind manuelle Einträge per API möglich; Details klären wir in Phase 2 [Annahme].
+- **Keine Aufzeichnung vorhanden [E-032]:** Findet die App keine passende Aktivität, legt sie das Workout in Intervals.icu als **eigene Aktivität** an: Typ und Name wie im Kalendereintrag, Start und Brutto-Dauer aus dem Workout, ohne Puls, mit allen Infos wie beim Anhängen. Laut [Intervals-Forum](https://forum.intervals.icu/t/manual-entry-via-api/24003) sind manuelle Einträge per API möglich; Details mit der Anbindung in Stufe 2 [Annahme].
   - Ablauf [Annahme]: Die App fragt nach dem Workout „Keine Uhr-Aktivität gefunden – eigene Aktivität anlegen?“. Da die Uhr oft erst Minuten später synchronisiert, wartet sie vorher kurz oder bietet „später erneut suchen“ an.
   - Taucht danach doch eine Uhr-Aktivität auf, droht eine Doppel-Aktivität (doppelte Belastung in Intervals). Dann hängt die App ihre Infos an die Uhr-Aktivität an und löscht nach Rückfrage ihre eigene [E-034].
 - Das Ergebnis füllt das Belastungsprotokoll (Soll/Ist) und den MC-Kalender [E-010, siehe [11](11-belastung-und-kalender.md)].

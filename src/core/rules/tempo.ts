@@ -13,13 +13,13 @@ const half = (x: number) => Math.max(0.5, Math.round(x * 2) / 2);
 type TempoOf = Pick<Exercise, 'tempo' | 'tempoByRange' | 'equipment' | 'ownWeights' | 'bwTotals'>;
 
 /** Grundtempo der Messart. */
-export const baseTempo = (e: TempoOf, m: TempoMeasure): number => e.tempo[m] ?? FALLBACK_TEMPO[m];
+const baseTempo = (e: TempoOf, m: TempoMeasure): number => e.tempo[m] ?? FALLBACK_TEMPO[m];
 
 /**
  * Vorschlag für einen Bereich, ohne eigenen Wert. Bei Körpergewicht ist das Grundtempo das ohne Zusatz: Ein Bereich mit
  * „BW“ ist gleich schnell, einer mit Zusatz nie schneller (E-174).
  */
-export function suggestedTempo(e: TempoOf, m: TempoMeasure, range: Range): number {
+function suggestedTempo(e: TempoOf, m: TempoMeasure, range: Range): number {
   const base = baseTempo(e, m);
   if (loadKindOf(e) !== 'body') return half(base * FACTOR[range]);
   return e.bwTotals?.[range] === undefined || FACTOR[range] >= 1 ? base : half(base * FACTOR[range]);

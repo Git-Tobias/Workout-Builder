@@ -1,6 +1,6 @@
-// Gespeicherte Workouts (Editor M2.4, Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
+// Gespeicherte Workouts (Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
 import * as z from 'zod/mini';
-import { MAX_TEMPO } from '../library/exercise';
+import { MAX_KG, MAX_TEMPO } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
 import { EXTRA_TYPES, TEMPO_KINDS, type Workout } from '../timer/model';
 
@@ -12,7 +12,6 @@ export const MAX_MODULES = 20;
 export const MAX_ENTRIES = 40;
 export const MAX_SCHEMA = 50;
 export const MAX_ROUNDS = 200;
-export const MAX_KG = 500;
 export const MAX_NAME = 80;
 
 const id = z.string().check(z.minLength(1), z.maxLength(64));
@@ -34,8 +33,8 @@ const LoadSchema = z.object({
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
   via: z.exactOptional(z.enum(EXTRA_TYPES)),
   gearId: z.exactOptional(z.string().check(z.minLength(1), z.maxLength(80))),
-  total: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
-  want: z.exactOptional(z.number().check(z.gt(0), z.lte(500))),
+  total: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
+  want: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
 });
 
 const EntrySchema = z.object({

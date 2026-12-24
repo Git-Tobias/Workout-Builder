@@ -41,7 +41,7 @@ function label(r: ModuleResult): string {
   const s = entry && scoreOf(entry, r);
   return s ? scoreLabel(s) : clock(r.endMs - r.startMs);
 }
-const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+const lib = $derived(library.byId);
 function done(r: ModuleResult) {
   const m = moduleOf(r);
   return entry && m ? doneEntries(m, lib, workedIn(entry, r.moduleIndex)) : [];
@@ -56,7 +56,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     action={entry ? { label: EX.edit, onclick: () => router.go({ tab: 'kalender', view: 'bewerten', id }) } : undefined}
   />
   {#if !entry}
-    <p class="card hint">{historyLog.ready ? HL.gone : '…'}</p>
+    <p class="card hint">{historyLog.status === 'ready' ? HL.gone : '…'}</p>
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>

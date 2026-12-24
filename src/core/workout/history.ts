@@ -1,6 +1,6 @@
 // Verlauf (Doku 15 „Verlauf“, E-141): Jede behaltene Durchführung wird gespeichert, mit dem Workout als
 // Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
-// „Danach“ (Meilenstein 3) ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
+// „Danach“ ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
 import type { Exercise } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
@@ -26,7 +26,7 @@ const ModuleResultSchema = z.object({
   skipped: z.boolean(),
 });
 
-export const HistoryEntrySchema = z.object({
+const HistoryEntrySchema = z.object({
   id: z.string().check(z.minLength(1), z.maxLength(64)),
   workoutId: z.string().check(z.minLength(1), z.maxLength(64)),
   /** Aus einem geplanten Workout gestartet (E-142); der Plan gilt dann als gemacht. */
@@ -38,7 +38,7 @@ export const HistoryEntrySchema = z.object({
   grossMs: ms,
   results: z.array(ModuleResultSchema).check(z.maxLength(20)),
   workout: WorkoutSchema,
-  /** Bewertung aus „Danach“ (E-085); fehlt bei Einträgen von vor Meilenstein 3. */
+  /** Bewertung aus „Danach“ (E-085); fehlt bei Einträgen aus der Zeit davor. */
   review: z.exactOptional(ReviewSchema),
   v: z.literal(1),
 });

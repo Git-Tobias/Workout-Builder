@@ -26,7 +26,7 @@ let { module: m, result: r, draft = $bindable() }: Props = $props();
 const MAX = 9999;
 
 let open = $state(false);
-const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+const lib = $derived(library.byId);
 const i = $derived(r.moduleIndex);
 /** Fehlt bei AMRAP, dort zählt jede Runde. */
 const all = $derived(roundCount(m));

@@ -1,8 +1,8 @@
 import type { Workout } from './model';
 
-// Beispiel-Workouts für Meilenstein 1, bis Editor und Bibliothek kommen (Meilenstein 2).
+// Beispiel-Workouts, die jede Timer-Art und jeden Seitenablauf einmal zeigen (Bibliothek „Beispiele“).
 // Lasten sind allgemeine Beispielwerte (übliche KB-Größen), keine persönlichen Werte (E-007).
-// Geräte stehen hier je Eintrag; ab Meilenstein 2 kommen sie aus dem Steckbrief der Übung (E-127).
+// Übungen stehen mit Namen und Gerät da; catalog.ts verknüpft sie mit den Startübungen (E-127).
 
 const direct = { kind: 'direct' } as const;
 const KB = 'Kettlebell';

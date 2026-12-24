@@ -1,60 +1,45 @@
-// Übungen für die Oberfläche: einmal laden, bei Änderungen in der Datenbank neu (Dexie liveQuery).
-import { liveQuery, type Subscription } from 'dexie';
-import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, WorkoutDb } from '../adapters/db';
+// Übungen für die Oberfläche; fehlende Startübungen kommen beim Öffnen der App dazu.
+import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, type WorkoutDb } from '../adapters/db';
 import { withOwnWeights } from '../core/equipment/catalog';
-import type { Exercise } from '../core/library/exercise';
+import { byId, type Exercise } from '../core/library/exercise';
+import { NOTICE } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { LiveStore } from './live-store.svelte';
 
-class Library {
-  #raw = $state.raw<readonly Exercise[]>([]);
+class Library extends LiveStore<readonly Exercise[]> {
   /** Übungen mit eigenem Equipment als Gerät folgen dessen Schalter „Mit Gewichten“ (E-165). */
-  readonly exercises = $derived(withOwnWeights(this.#raw, equipment.data.locations));
-  status = $state<'loading' | 'ready' | 'error'>('loading');
-  #db: WorkoutDb | undefined;
-  #sub: Subscription | undefined;
+  readonly exercises = $derived(withOwnWeights(this.data, equipment.data.locations));
 
-  async init(db = new WorkoutDb()): Promise<void> {
-    this.#db = db;
-    try {
-      await addMissingStandard(db);
-      this.#sub?.unsubscribe();
-      this.#sub = liveQuery(() => loadExercises(db)).subscribe({
-        next: (list) => {
-          this.#raw = list;
-          this.status = 'ready';
-        },
-        error: (e: unknown) => this.#fail(e),
-      });
-    } catch (e) {
-      this.#fail(e);
-    }
+  /** Dieselben Übungen nach Kennung, einmal je Stand. */
+  readonly byId = $derived(byId(this.exercises));
+
+  constructor() {
+    super([], loadExercises, NOTICE.loadError.exercises);
+  }
+
+  override init(db: WorkoutDb): void {
+    addMissingStandard(db).then(
+      () => super.init(db),
+      (e: unknown) => this.fail(e),
+    );
   }
 
   get(id: string): Exercise | undefined {
-    return this.exercises.find((e) => e.id === id);
+    return this.byId.get(id);
   }
 
-  /** Speichert und meldet Fehler an die Oberfläche weiter (nie still verschluckt). */
   async save(e: Exercise): Promise<void> {
-    if (!this.#db) throw new Error('Bibliothek nicht geladen');
-    await saveExercise(this.#db, e);
+    await saveExercise(this.db, e);
   }
 
   /** Ändert auf dem gespeicherten Stand statt auf der Anzeige (B-060), mit „mit Gewichten“ wie angezeigt (E-165). */
   async update(id: string, change: (e: Exercise) => Exercise): Promise<void> {
-    if (!this.#db) throw new Error('Bibliothek nicht geladen');
     const places = equipment.data.locations;
-    await updateExercise(this.#db, id, (e) => change(withOwnWeights([e], places)[0] ?? e));
+    await updateExercise(this.db, id, (e) => change(withOwnWeights([e], places)[0] ?? e));
   }
 
   async remove(id: string): Promise<void> {
-    if (!this.#db) throw new Error('Bibliothek nicht geladen');
-    await deleteExercise(this.#db, id);
-  }
-
-  #fail(e: unknown): void {
-    console.error('Bibliothek ließ sich nicht laden:', e);
-    this.status = 'error';
+    await deleteExercise(this.db, id);
   }
 }
 

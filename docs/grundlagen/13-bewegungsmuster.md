@@ -78,10 +78,6 @@ Beide belasten aber **Achillessehne, Wade, Schienbein** (CT-Regionen ACH, TIB) �
 - **Muster getrennt**, damit ein WOD mit 400 m Laufen nicht wie 100 Box Jumps zählt.
 - **Gemeinsame Kennzahl „Bodenkontakte“** je Woche (Jump-Kontakte + geschätzte Laufschritte, ggf. gewichtet) für Achillessehne/Wade – zusammen mit Run/Ruck aus Intervals.icu.
 
-## Muster → Muskelgruppen – entfällt [E-048]
-
-Die App arbeitet nur mit Musterkategorien. Eine Matrix Muster → Muskelgruppen wird nicht gebraucht (früherer Entwurf verworfen).
-
 ## Kritik und offene Punkte
 
 - **Zwei Musterwelten:** Bis der ATP angepasst ist, sprechen ATP (Knee, Hinge, Push, Pull, Core, Jump) und App (neun Muster) unterschiedliche Sprachen. Die App braucht dafür eine **Zuordnungstabelle alt → neu** (Knee → Squat + Lunge, Carry und Gait ohne Entsprechung), damit ATP-Wochenziele weiter gelesen werden können.

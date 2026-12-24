@@ -1,9 +1,6 @@
 <script lang="ts">
 import { now, todayIso } from '../adapters/clock';
-import { signedLoads } from '../core/equipment/extra';
-import { loadsOf } from '../core/equipment/loads';
-import { gearFor } from '../core/equipment/location';
-import { extrasOf, followsBody } from '../core/library/exercise';
+import { followsBody } from '../core/library/exercise';
 import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
@@ -19,6 +16,7 @@ import {
   inputOf,
   type Offer,
   offerFor,
+  offerLoads,
   type RateItem,
   type ReviewInput,
   rateItems,
@@ -77,7 +75,7 @@ let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
 let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
 
 // —— Abgeleitet ——
-const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+const lib = $derived(library.byId);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 const items = $derived(rateItems(workout, lib, bodyweight));
 
@@ -87,9 +85,7 @@ const loc = $derived(equipment.location(workout.place));
 
 function loadsFor(it: RateItem): number[] | undefined {
   const ex = lib.get(it.exerciseId);
-  if (loc && ex && followsBody(ex)) return signedLoads(loc, it.load, extrasOf(ex)).filter((x) => totalOf(ex, x, bodyweight) !== undefined);
-  const g = loc && ex ? gearFor(loc, ex) : undefined;
-  return g && loc ? loadsOf(g, loc, ex?.equipmentCount ?? 1) : undefined;
+  return ex && offerLoads(ex, it.load, loc, bodyweight);
 }
 // Ohne Ausstattung am Ort nur bei der Langhantel ein fester Schritt (B-027).
 const stepFor = (it: RateItem) => (lib.get(it.exerciseId)?.equipment === 'barbell' ? BARBELL_STEP_KG : undefined);

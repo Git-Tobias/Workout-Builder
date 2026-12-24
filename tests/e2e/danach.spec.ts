@@ -121,6 +121,11 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await page.setViewportSize({ width: 360, height: 740 });
   const last = await page.getByRole('radiogroup', { name: 'Stimulus' }).getByRole('radio').last().boundingBox();
   expect((last?.x ?? 999) + (last?.width ?? 0)).toBeLessThanOrEqual(360 - 36);
+  // Gewählt ist fett und damit am breitesten; der Text bleibt in seinem Feld (B-156).
+  for (const radio of await page.getByRole('radiogroup', { name: 'Gemacht wie geplant' }).getByRole('radio').all()) {
+    await radio.click();
+    expect(await radio.evaluate((e) => e.scrollWidth - e.clientWidth), await radio.innerText()).toBe(0);
+  }
   if (size) await page.setViewportSize(size);
   // Ziel-RPE aus 1RM 70 kg und 60 kg × 5 ist @8; @7 ist „zu leicht“.
   await page.getByRole('radiogroup', { name: 'RPE Front Squat' }).getByRole('radio', { name: 'RPE 7', exact: true }).click();

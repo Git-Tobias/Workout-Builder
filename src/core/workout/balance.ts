@@ -18,7 +18,7 @@ import { DEFAULT_VALUE } from './edit';
 type Lib = ReadonlyMap<string, Exercise>;
 
 /** Gelernter Pausenanteil im For Time, Startwert 40 % (E-099). */
-export const REST_SHARE = 0.4;
+const REST_SHARE = 0.4;
 
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
@@ -52,7 +52,7 @@ function entriesIn(m: Module, round: number): readonly Entry[] {
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
   const v = resolveDose(e, m, round).value;
   if (v !== undefined) return v;
-  if (e.dose.mode === 'max' && m.format.kind === 'intervals' && e.measure === 'reps') return (tempoOf(e, lib) * m.format.workSec) / 10;
+  if (e.dose.mode === 'max' && m.format.kind === 'intervals') return (tempoOf(e, lib) * m.format.workSec) / 10;
   return DEFAULT_VALUE[e.measure];
 }
 

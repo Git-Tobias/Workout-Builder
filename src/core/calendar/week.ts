@@ -1,6 +1,7 @@
 // Woche und Monat im Kalender (Entwurf KW-Woche, E-095, E-142): je Tag, was geplant und was gemacht ist, und die eine
 // Zählung der Muster (P-31). Den Fortschritt je Muster rechnet `progress.ts`.
-import type { Exercise, Pattern, PatternFamily } from '../library/exercise';
+import { cached } from '../cached';
+import { byId, type Exercise, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
 import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
@@ -49,18 +50,9 @@ export interface PatternCounter {
   readonly done: (e: HistoryEntry) => DonePatterns;
 }
 
-function cached<K extends object, V>(make: (k: K) => V): (k: K) => V {
-  const cache = new WeakMap<K, V>();
-  return (k) => {
-    const v = cache.get(k) ?? make(k);
-    cache.set(k, v);
-    return v;
-  };
-}
-
 /** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
 export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
-  const lib = new Map(exercises.map((e) => [e.id, e]));
+  const lib = byId(exercises);
   return {
     planned: cached((x: Workout): CountedPatterns => {
       const w = linkExercises(x, exercises);

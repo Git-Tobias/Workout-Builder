@@ -1,4 +1,4 @@
-// Startbibliothek (Doku 12 „Startumfang“, Doku 17 M2.1): Übungen, die in MetCons wirklich vorkommen, mit den Pflichtfeldern.
+// Startbibliothek (Doku 12 „Startumfang“): Übungen, die in MetCons wirklich vorkommen, mit den Pflichtfeldern.
 // Claude befüllt, Tobi prüft (E-048). Namen englisch wie in Liftosaur (E-023). Neue Einträge kommen beim nächsten Start dazu,
 // eigene Änderungen an bestehenden bleiben erhalten (siehe adapters/db.ts).
 import type { ExtraType, SideFlow, TempoKind } from '../timer/model';

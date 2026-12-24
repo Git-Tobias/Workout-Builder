@@ -1,6 +1,7 @@
 <script lang="ts">
 import { todayIso } from '../adapters/clock';
 import { EXTRA_TYPES, type ExtraType, extraKind } from '../core/equipment/extra';
+import { readKg } from '../core/equipment/loads';
 import {
   countsReps,
   type Exercise,
@@ -11,7 +12,7 @@ import {
   type TempoMeasure,
   tempoMeasuresOf,
 } from '../core/library/exercise';
-import { parseDecimal, startWeights } from '../core/rules/nuzzo';
+import { startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
@@ -136,13 +137,9 @@ function setTempos(x: Exercise, tempos: Tempos, range?: Range): Exercise {
   return next;
 }
 
-/** Leeres Feld entfernt den Wert; sonst muss es eine Zahl > 0 sein. */
-function readKg(text: string): number | null | undefined {
-  if (!text.trim()) return null;
-  const v = parseDecimal(text);
-  return v !== undefined && v > 0 && v <= 500 ? v : undefined;
-}
-const check = (t: string) => (readKg(t) === undefined ? { ok: false as const, error: W.invalid } : { ok: true as const });
+/** Leeres Feld entfernt den Wert (null). */
+const readValue = (text: string) => (text.trim() ? readKg(text) : null);
+const check = (t: string) => (readValue(t) === undefined ? { ok: false as const, error: W.invalid } : { ok: true as const });
 
 function putRange(x: Exercise, key: 'weights' | 'bwTotals', range: Range, v: number | null): Exercise {
   const all: Partial<Record<Range, number>> = { ...x[key] };
@@ -153,7 +150,7 @@ function putRange(x: Exercise, key: 'weights' | 'bwTotals', range: Range, v: num
 }
 
 async function applyWeight(text: string) {
-  const v = readKg(text);
+  const v = readValue(text);
   const ed = editing;
   if (!ed || v === undefined) return;
   if (ed.kind === 'oneRm') {
@@ -269,7 +266,6 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
         {@const today = todayLabel(last)}
         <button
           class="row"
-         
           onclick={() => openRange(r)}
           aria-label="{RANGE_LABEL[r]} {last === undefined ? empty : kg(last)}{today ? `, ${today}` : ''}{measures.map((m) => `, ${spoken(m, tempoAt(e, m, r))}`).join('')}"
         >
@@ -377,7 +373,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     grid-auto-columns: 64px;
     grid-auto-flow: column;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     min-height: 56px;
     padding: 0;
     border-bottom: 1px solid var(--line);

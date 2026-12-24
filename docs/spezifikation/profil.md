@@ -86,7 +86,7 @@ Reihenfolge von oben (E-155, E-164, E-166: erst, was das Equipment ist, dann wom
 
 **Blatt „Gewichte hinzufügen“** (E-155; die Zifferntastatur am Handy hat kein „/“, kein Leerzeichen, kein Minus): oben Umschalter **Einzeln** | **Von–bis**.
 - **Einzeln:** ein Feld „Gewicht in kg“, Taste **„Hinzufügen“** fügt hinzu, leert das Feld und zeigt „Hinzugefügt: 12 kg“; so geht das nächste sofort. **„Fertig“** schließt.
-- **Von–bis:** drei Felder „Von kg“ · „Bis kg“ · „Schritt kg“, darunter die Vorschau „4 · 8 · 12 kg (3 Gewichte)“; höchstens 60 Gewichte, bis 500 kg. „Hinzufügen“ fügt alle hinzu und schließt.
+- **Von–bis:** drei Felder „Von kg“ · „Bis kg“ · „Schritt kg“, darunter die Vorschau „4 · 8 · 12 kg (3 Gewichte)“; höchstens 60 Gewichte, bis 500 kg, auf 10 g genau (B-150). „Hinzufügen“ fügt alle hinzu und schließt.
 - Beide: **„Anzahl je Gewicht“** (1–99, Standard 1, bei Scheiben 2); ein schon vorhandenes Gewicht bekommt die neue Anzahl.
 
 ## Scheiben-Satz (`#/profil/ort/<id>/scheiben/<sid>`, Unterseite)

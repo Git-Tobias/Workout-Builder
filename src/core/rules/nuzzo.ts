@@ -45,7 +45,7 @@ export function percentFor(reps: number, rir: number): number {
 export const START_REPS: Record<Range, number> = { heavy: 5, moderate: 10, light: 15, volume: 22 };
 export const START_RIR = 2;
 
-/** Abrunden auf die Schrittweite (Standard 2,5 kg wie Liftosaur); auf Vorhandenes rundet die Ausstattung (M2.3b). */
+/** Abrunden auf die Schrittweite (Standard 2,5 kg wie Liftosaur); auf Vorhandenes rundet die Ausstattung. */
 export function roundDown(kg: number, step = 2.5): number {
   return Math.floor(kg / step + 1e-9) * step;
 }

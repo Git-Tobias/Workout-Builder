@@ -2,7 +2,7 @@
 // Lesen ist bewusst nachsichtig (Deutsch und Englisch, Mehrzahl, Groß/klein); was unklar bleibt, zeigt der
 // Editor zur Kontrolle. Die Schlüsselwörter sind Teil der Schreibweise, keine Oberflächentexte.
 import type { Location } from '../equipment/location';
-import { type Exercise, hasWeights, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
+import { type Exercise, hasWeights, MAX_KG, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
 import { resolveDose, roundRest } from '../timer/dose';
@@ -11,21 +11,17 @@ import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlo
 import { align } from './align';
 import { keepRange, sameLoad } from './body';
 import { allowsSchema, defaultDose, defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
-import { MAX_ENTRIES, MAX_KG, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
   readonly location?: Location | undefined;
   /** Aktuelles Körpergewicht für BW-Gesamtlasten (E-158). */
   readonly bodyweight?: number | undefined;
-  /** Gerät unter dem Namen, wie im Editor (kommt aus der Oberfläche, damit der Kern ohne Texte bleibt). */
-  /** Beschriftung des Geräts am Ort, mit Last samt Zusatz (E-156). */
+  /** Gerät unter dem Namen am Ort, mit Last samt Zusatz (E-156); kommt aus der Oberfläche, damit der Kern ohne Texte bleibt. */
   readonly equipLabel: (e: Exercise, load?: Load) => string | undefined;
   readonly newId: () => string;
-  /**
-   * Module vor dem Text: Was der Text nicht nennt, bleibt (Übergang, eigener Titel, letzte Pause, B-113), und Lasten aus
-   * dem Steckbrief folgen weiter dem Körpergewicht (B-063, E-176).
-   */
+  /** Module vor dem Text: Was darin unverändert dasteht oder gar nicht vorkommt, bleibt, wie es war (B-063, B-113, B-147). */
   readonly before?: readonly Module[];
 }
 
@@ -163,10 +159,6 @@ function parseHeader(line: string): Header | undefined {
   }
   if (!role && !format) return undefined;
   const schemaMatch = rest.match(/\b\d+(?:-\d+)+\b/);
-  const schema = schemaMatch?.[0]
-    .split('-')
-    .slice(0, MAX_SCHEMA)
-    .map((v) => clamp(Number(v), 1, MAX_STEP));
   if (schemaMatch) rest = rest.replace(schemaMatch[0], '');
   const cap = rest.match(new RegExp(String.raw`\b(?:cap|time\s*cap)\s*${T}\s*(min|s)?`, 'i'));
   if (cap) rest = rest.replace(cap[0], '');
@@ -179,13 +171,13 @@ function parseHeader(line: string): Header | undefined {
   if (f.kind === 'forTime' && capSec > 0) f = { ...f, capSec: duration(capSec) };
   const pauseSec = pause?.[1] ? seconds(pause[1], pause[2], 'min') : 0;
   if (f.kind === 'forTime' && pauseSec > 0) f = { ...f, roundRestSec: duration(pauseSec) };
+  const inline = rest.replace(/^[\s:,;\-–()]+|[\s:,;]+$/g, '');
+  // Eine Zahl allein hinter dem Timer ist ein Schema mit einer Stufe (B-146); „5 Runden For Time 10“ bleibt bei 5 Runden.
+  const single = format && !(f.kind === 'forTime' && f.rounds > 1) && /^\d+$/.test(inline) ? inline : undefined;
+  const steps = allowsSchema(f.kind) ? (schemaMatch?.[0] ?? single)?.split('-').slice(0, MAX_SCHEMA) : undefined;
+  const schema = steps?.map((v) => clamp(Number(v), 1, MAX_STEP));
   if (f.kind === 'forTime' && schema) f = { ...f, rounds: schema.length };
-  return {
-    role: f.kind === 'rest' ? 'Pause' : (role ?? 'Hauptteil'),
-    format: f,
-    ...(schema && allowsSchema(f.kind) ? { schema } : {}),
-    inline: rest.replace(/^[\s:,;\-–()]+|[\s:,;]+$/g, ''),
-  };
+  return { role: f.kind === 'rest' ? 'Pause' : (role ?? 'Hauptteil'), format: f, ...(schema ? { schema } : {}), inline };
 }
 
 const UNITS: Record<string, Measure> = {
@@ -366,27 +358,76 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   return { entry: { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) }, module, known: !!ex };
 }
 
-/**
- * Der Text kennt nur das Gewicht. Einträge, die aus einem Bereich kamen und dieselbe Last behalten, folgen ihm weiter
- * (B-063, E-176, E-189); zugeordnet wird je Übung, bevor die Last verglichen wird (B-094).
- */
-function withRanges(modules: readonly Module[], before: readonly Entry[]): Module[] {
-  const old = new Map<string, Entry | undefined>();
-  const all = modules.flatMap((m) => m.entries);
-  for (const id of new Set(before.filter((e) => e.load?.fromRange).map((e) => e.exerciseId))) {
-    const now = all.filter((e) => e.exerciseId === id);
-    const pairs = align(
-      before.filter((e) => e.exerciseId === id),
-      now,
-      (a, b) => (sameLoad(a.load, b.load) ? 0 : 1),
+/** Eine Übung mit ihrem Modul und dem, was in ihrer Zeile steht. */
+interface Line {
+  readonly entry: Entry;
+  readonly module: Module;
+  readonly parts: LineParts;
+}
+
+/** Gleiches Schema und gleiche Menge? Bei einer Stufe liest der Text „10“ als feste Menge, auch wenn es 2 × 5 war. */
+function sameDose(a: Line, b: Line): boolean {
+  if (String(a.module.schema ?? []) !== String(b.module.schema ?? [])) return false;
+  if (a.parts.dose === b.parts.dose) return true;
+  const amount = (l: Line) => (l.module.schema?.length === 1 ? resolveDose(l.entry, l.module, 1).value : undefined);
+  return a.entry.measure === b.entry.measure && amount(a) !== undefined && amount(a) === amount(b);
+}
+
+/** Teile der Zeile, die gleich dastehen, behalten ihren Wert: Der Text rundet und nennt nicht alles (Bereich, Equipment des Ortes). */
+function untouched(now: Line, before: Line): Entry {
+  const { load, equipment, sides, target, ...rest } = now.entry;
+  const old = before.entry;
+  const same = (part: keyof LineParts) => now.parts[part] === before.parts[part];
+  const { measure, dose } = sameDose(now, before) ? old : now.entry;
+  const gear = same('load') ? old : { equipment, load: load && !load.fromRange ? keepRange(load, old.load) : load };
+  const keptSides = same('sides') ? old.sides : sides;
+  const keptTarget = same('target') ? old.target : target;
+  return {
+    ...rest,
+    measure,
+    dose,
+    ...(gear.equipment ? { equipment: gear.equipment } : {}),
+    ...(gear.load ? { load: gear.load } : {}),
+    ...(keptSides ? { sides: keptSides } : {}),
+    ...(keptTarget ? { target: keptTarget } : {}),
+  };
+}
+
+/** Übernimmt je Übung, was im Text unverändert ist (B-147); zugeordnet wird, bevor verglichen wird (B-094). */
+function withUntouched(modules: readonly Module[], before: readonly Module[], written: ReadonlyMap<string, LineParts>): Module[] {
+  const lines = (list: readonly Module[]) =>
+    list.flatMap((module) =>
+      module.entries.map((entry): Line => ({ entry, module, parts: written.get(entry.id) ?? partsOf(entry, module) })),
     );
-    now.forEach((e, i) => {
-      old.set(e.id, pairs[i]);
+  const exercise = ({ entry }: Line) => entry.exerciseId ?? entry.name;
+  const difference = (a: Line, b: Line) => {
+    if (a.parts.load !== b.parts.load && !sameLoad(a.entry.load, b.entry.load)) return 1;
+    return Object.values(a.parts).join() === Object.values(b.parts).join() ? 0 : 0.5;
+  };
+  const all = lines(modules);
+  const old = lines(before);
+  const kept = new Map<string, Entry>();
+  for (const id of new Set(old.map(exercise))) {
+    const now = all.filter((l) => exercise(l) === id);
+    const pairs = align(
+      old.filter((l) => exercise(l) === id),
+      now,
+      difference,
+    );
+    now.forEach((l, i) => {
+      const pair = pairs[i];
+      if (pair) kept.set(l.entry.id, untouched(l, pair));
     });
   }
-  const restore = (e: Entry): Entry =>
-    e.load && !e.load.fromRange && old.has(e.id) ? { ...e, load: keepRange(e.load, old.get(e.id)?.load) } : e;
-  return modules.map((m) => ({ ...m, entries: m.entries.map(restore) }));
+  return modules.map((m) => ({ ...m, entries: m.entries.map((e) => kept.get(e.id) ?? e) }));
+}
+
+/** Gleicher Timer im Text, gleicher Timer: auch mit dem, was er nicht nennt, z. B. die Pause zwischen den Runden bei nur einer Runde. */
+function keepFormat(m: Module, old: Module): Format {
+  if (formatText(m) === formatText(old)) return old.format;
+  return m.format.kind === 'intervals' && old.format.kind === 'intervals'
+    ? { ...m.format, skipLastRest: old.format.skipLastRest }
+    : m.format;
 }
 
 /**
@@ -399,9 +440,7 @@ function withUnwritten(modules: readonly Module[], before: readonly Module[]): M
   return modules.map((m, i) => {
     const old = pairs[i];
     if (!old || !fits(old, m)) return m;
-    const format =
-      m.format.kind === 'intervals' && old.format.kind === 'intervals' ? { ...m.format, skipLastRest: old.format.skipLastRest } : m.format;
-    return { ...m, format, title: old.title, transition: old.transition };
+    return { ...m, format: keepFormat(m, old), title: old.title, transition: old.transition };
   });
 }
 
@@ -411,6 +450,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   const lines = text.split(/\r?\n/);
   const modules: Module[] = [];
   const unknown: UnknownName[] = [];
+  const written = new Map<string, LineParts>();
   let name: string | undefined;
   let current: Module | undefined;
   const add = (lineNo: number, raw: string) => {
@@ -422,6 +462,14 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     }
     if (current.format.kind === 'rest' || current.entries.length >= MAX_ENTRIES) return;
     const { entry, module, known } = buildEntry(p, current, o);
+    const all = partsOf(entry, module);
+    // Nur was wirklich dasteht, nicht die Vorbelegung.
+    written.set(entry.id, {
+      dose: p.max || p.values.length ? all.dose : '',
+      load: p.load ? all.load : '',
+      target: all.target,
+      sides: p.sides ? all.sides : '',
+    });
     const updated: Module = { ...module, entries: [...module.entries, entry] };
     modules[modules.indexOf(current)] = updated;
     current = updated;
@@ -448,9 +496,8 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     }
     add(i + 1, line);
   });
-  const kept = withUnwritten(modules.slice(0, MAX_MODULES), before);
-  const old = before.flatMap((m) => m.entries);
-  return { ...(name ? { name } : {}), modules: withRanges(kept, old), unknown };
+  const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written);
+  return { ...(name ? { name } : {}), modules: kept, unknown };
 }
 
 // —— Schreiben ——
@@ -489,28 +536,45 @@ function targetValue(t: Target): string {
   return u.kind === 'split' ? formatClock(shown * 1000, false) : de(shown);
 }
 
-function entryText(e: Entry, m: Module): string {
+function doseText(e: Entry, m: Module): string {
   const d = e.dose;
   const unit = UNIT_TEXT[e.measure];
-  let dose = '';
-  if (d.mode === 'max') dose = `max${unit} `;
-  else if (d.mode === 'fixed') dose = e.measure === 'reps' ? `${de(d.value)}x ` : `${de(d.value)}${unit} `;
+  if (d.mode === 'max') return `max${unit} `;
+  if (d.mode === 'fixed') return e.measure === 'reps' ? `${de(d.value)}x ` : `${de(d.value)}${unit} `;
   // Ohne Angabe liest „Als Text“ das Schema in der Einheit der Übung; jede andere steht dabei (B-113).
-  else if (m.schema?.length && (d.factor !== 1 || e.measure !== 'reps'))
-    dose = `${m.schema.map((_, i) => de(resolveDose(e, m, i + 1).value ?? 1)).join('-')}${unit} `;
-  const l = e.load;
-  const sign = l?.kind === 'added' ? '+' : l?.kind === 'assist' ? '-' : '';
-  const via = l?.via ? ` ${VIA_TEXT[l.via]}` : '';
+  if (!m.schema?.length || (d.factor === 1 && e.measure === 'reps')) return '';
+  return `${m.schema.map((_, i) => de(resolveDose(e, m, i + 1).value ?? 1)).join('-')}${unit} `;
+}
+
+function loadText({ load: l }: Entry): string {
   const kg = l?.want ?? l?.kg;
-  const load =
-    l?.kind === 'bodyweight'
-      ? ' w/ BW'
-      : kg !== undefined
-        ? ` w/ ${l?.count && l.count > 1 ? `${l.count}x` : ''}${sign}${de(kg)}kg${via}`
-        : '';
-  const t = e.target;
-  const target = t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '';
-  return `- ${dose}${e.name}${load}${target}${e.sides ? SIDE_TEXT[e.sides] : ''}`;
+  if (l?.kind === 'bodyweight') return ' w/ BW';
+  if (!l || kg === undefined) return '';
+  const count = l.count && l.count > 1 ? `${l.count}x` : '';
+  const sign = l.kind === 'added' ? '+' : l.kind === 'assist' ? '-' : '';
+  return ` w/ ${count}${sign}${de(kg)}kg${l.via ? ` ${VIA_TEXT[l.via]}` : ''}`;
+}
+
+const targetText = ({ target: t }: Entry): string => (t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '');
+const sideText = (e: Entry): string => (e.sides ? SIDE_TEXT[e.sides] : '');
+
+/** Was in der Zeile um den Namen herum steht. */
+interface LineParts {
+  readonly dose: string;
+  readonly load: string;
+  readonly target: string;
+  readonly sides: string;
+}
+const partsOf = (e: Entry, m: Module): LineParts => ({
+  dose: doseText(e, m),
+  load: loadText(e),
+  target: targetText(e),
+  sides: sideText(e),
+});
+
+function entryText(e: Entry, m: Module): string {
+  const { dose, load, target, sides } = partsOf(e, m);
+  return `- ${dose}${e.name}${load}${target}${sides}`;
 }
 
 const moduleText = (m: Module): string =>

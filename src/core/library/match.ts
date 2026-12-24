@@ -6,7 +6,7 @@ import type { Exercise } from './exercise';
 const MODIFIERS = new Set(['single', 'arm', 'one', 'sa', 'alternating', 'alt', 'abwechselnd', 'strict', 'unbroken']);
 
 /** Wörter klein, ohne Satzzeichen, Mehrzahl-s weg („Pull Ups“ → pull, up). */
-export function tokens(s: string): string[] {
+function tokens(s: string): string[] {
   return s
     .toLowerCase()
     .split(/[^a-z0-9äöüß]+/)

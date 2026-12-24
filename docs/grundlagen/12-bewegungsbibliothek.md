@@ -94,8 +94,6 @@ Alle Werte nach dem Abschnitt unten (E-022): Typ, Wert, Datum, Quelle; mehrere j
 
 ### Anpassen
 
-**Umgesetzt in M2.2 [E-134]:** Steckbrief ansehen und bearbeiten, eigene Übungen anlegen und löschen, Standardübung auf Standard zurücksetzen.
-
 - **Jedes Feld ist anpassbar.** Eine geänderte Standardübung lässt sich beim Bearbeiten als Ganzes auf den Standard zurücksetzen; eine Markierung „geändert“ gibt es nicht [E-172].
 - **Verlauf bleibt stabil:** Jedes Workout speichert die Werte, mit denen es geplant wurde (Muster). Spätere Änderungen am Steckbrief ändern alte Protokolle nicht still; die App bietet an, den Verlauf neu zu berechnen [Annahme].
 
@@ -148,8 +146,6 @@ Für jeden Referenzwert speichern: **Typ (1RM, xRM, Max-Wdh, Haltezeit, Pace …
 | **Volume** | 20+ | Laststufe sehr leicht | ≈ 20–25RM, grob geschätzt |
 
 _Echte Lasten stehen nur in den Projektdateien (E-007)._
-
-**Umgesetzt in M2.3a [E-135]:** Karte „Arbeitsgewichte“ im Steckbrief mit Gewicht und Tempo je Bereich, 1RM mit Datum, einmaliger Startwert-Vorschlag aus dem 1RM (5/10/15/22 Wdh mit 2 Wdh Reserve, Nuzzo, abgerundet auf 2,5 kg).
 
 **In der Bibliothek [E-075]:** Jedes der vier Arbeitsgewichte lässt sich je Übung **direkt einstellen**, unabhängig von Startwerten und Steigerungsangeboten.
 
@@ -217,7 +213,7 @@ _Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist
 
 - **Vorschlag:** Start mit ca. 80–120 Übungen, die in MetCons wirklich vorkommen (Langhantel, KB, DB, Medizinball/Wall Ball, Körpergewicht, Gymnastik, Monostrukturell, Sandbag/Carry), vollständig attribuiert. Danach eigene Übungen ergänzbar.
 - Bibliothek als **versionierte Daten** (nicht im Code), damit sie ohne Programmierung erweitert werden kann.
-- **Umgesetzt in M2.1 [E-133]:** 98 Übungen mit den Pflichtfeldern als eigene Datendatei (`src/core/library/start-exercises.ts`), in der App in der lokalen Datenbank. Neue Standardübungen kommen bei einem Update dazu, eigene Änderungen bleiben. Weitere Felder (Rundung, Referenzwerte, Varianten …) folgen mit dem Steckbrief (M2.2, M2.3).
+- **Stand der App [E-133]:** Die Startübungen stehen als eigene Datendatei in `src/core/library/start-exercises.ts` und in der App in der lokalen Datenbank. Neue Standardübungen kommen bei einem Update dazu, eigene Änderungen bleiben. Welche Felder der Steckbrief heute hat, steht in der [Spezifikation](../spezifikation/bibliothek.md).
 - **Import aus Liftosaur [E-023, E-073]:** Die App übernimmt die 1RM-Werte der Übungen aus Liftosaur **höchstens einmal** zum Start (REST-API); danach pflegt sie ihre Werte selbst.
 - **Namen wie in Liftosaur [E-023]:** Die Bibliothek orientiert sich an den Übungsnamen in Liftosaur – etablierte englische Bezeichnungen, einschließlich Tobis eigener Liftosaur-Übungen (vor allem die vielen Kettlebell-Varianten). So lassen sich Werte eindeutig zuordnen.
 - Vorschlag: je Übung zusätzlich **Aliase** (z. B. „KB Swing“ = „Kettlebell Swing“ = „Russian KB Swing“?), damit Import und Suche robust sind [Annahme].
@@ -225,7 +221,6 @@ _Nach dem Workout gibt es je Übung **einen Regler** [E-085]: Er erfasst die Ist
 ## Kritik und offene Punkte
 
 - **Varianten sauber trennen [E-028]:** Festgelegt – jede Variante ist eine eigene Übung (z. B. „Single Arm KB Swing“ und „KB Swing“).
-- _Ursprünglicher Hinweis:_ Bei KB-Übungen (einarmig/beidarmig, Single/Double KB, American/Russian Swing) braucht jede Variante einen eigenen Eintrag, sonst passen Referenzwerte nicht. Liftosaur-Namen helfen dabei, wenn sie dort schon getrennt sind.
 - **Steckbrief-Aufwand (ehrlich):** 80–120 Übungen mit über 25 Feldern sind viel Pflege. Gegenmittel [Annahme]: (1) wenige Pflichtfelder (Name, Modalität, Muster, Messart, Equipment, Zeit je Wdh), alles andere mit Standardwerten; (2) **Vererbung**: Varianten erben von der Basisübung und überschreiben nur, was abweicht (Single Arm KB Swing erbt von KB Swing, ändert unilateral und Referenzwerte); (3) Claude befüllt alle Steckbriefe, Tobi prüft nur [E-048].
 - **Nur Muster, keine Muskeln [E-048]:** Das hält Steckbrief und Protokoll schlank. Preis: Eine Aussage wie „Schultern diese Woche stark belastet“ gibt es nur indirekt über Push-V-Wdh und die CT-Region SHO.
 - **Referenzwerte sind der Engpass.** Ohne gepflegte Werte rechnet die Ziel-RPE ins Leere. Deshalb: Tests als eigene Einheiten planbar machen (ATP-Mikrozyklus „Test“) und Werte aus Workouts ableiten.

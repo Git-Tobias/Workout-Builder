@@ -1,5 +1,6 @@
-// Übungs-Steckbrief (Doku 12, E-047, E-048). Meilenstein 2.1: nur die Pflichtfelder aus dem MVP (Doku 17).
+// Übungs-Steckbrief (Doku 12, E-047, E-048).
 import * as z from 'zod/mini';
+import { cached } from '../cached';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
@@ -35,7 +36,7 @@ export const countedPatterns = ({ patterns }: Pick<Exercise, 'patterns'>): reado
 /** Muster in fester Reihenfolge, damit dieselbe Wahl immer gleich gespeichert ist (P-29). */
 export const sortedPatterns = (list: readonly Pattern[]): Pattern[] => PATTERNS.filter((p) => list.includes(p));
 
-/** Geräte als feste Schlüssel; die Namen stehen in i18n/de.ts. Ausstattung je Ort folgt in M2.3 (Doku 14). */
+/** Geräte als feste Schlüssel; die Namen stehen in i18n/de.ts. */
 export const EQUIPMENT = [
   'kettlebell',
   'dumbbell',
@@ -121,7 +122,6 @@ const isKind = (v: unknown): v is Kind =>
   ((EQUIPMENT as readonly string[]).includes(v) || (isOwnKind(v) && v.length > OWN.length && v.length <= OWN.length + 40));
 export const KindSchema = z.custom<Kind>(isKind);
 
-export const MEASURES = ['reps', 'seconds', 'calories', 'meters'] as const satisfies readonly Measure[];
 /** Messarten mit Tempo; Sekunden haben keins (E-159). */
 export const TEMPO_MEASURES = ['reps', 'calories', 'meters'] as const satisfies readonly Measure[];
 export type TempoMeasure = (typeof TEMPO_MEASURES)[number];
@@ -135,9 +135,11 @@ export const measureOfKind = (k: TempoKind): TempoMeasure => {
 /** Zusammengehörige Tempi: je Einheit ist höchstens eins wählbar (E-169). */
 export const kindsOfMeasure = (m: TempoMeasure): TempoKind[] => TEMPO_KINDS.filter((k) => measureOfKind(k) === m);
 const validTempi = (t: readonly TempoKind[]): boolean => new Set(t.map(measureOfKind)).size === t.length;
-export const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
+const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies readonly SideFlow[];
 
-const kg = z.number().check(z.gt(0), z.lte(500));
+/** Schwerste Last, die sich eintragen lässt; gilt überall gleich. */
+export const MAX_KG = 500;
+const kg = z.number().check(z.gt(0), z.lte(MAX_KG));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
 /** Größtes speicherbares Tempo je 10 s. */
@@ -146,7 +148,7 @@ const tempoValue = z.number().check(z.gt(0), z.lte(MAX_TEMPO));
 
 /** Schema der gespeicherten Übung. Alles, was aus der Datenbank, einem Import oder dem Sync kommt, läuft hier durch (Doku 16). */
 export const ExerciseSchema = z.object({
-  /** Feste Kennung; Standardübungen haben lesbare Kennungen („kb-swing“), eigene zufällige (M2.2). */
+  /** Feste Kennung; Standardübungen haben lesbare Kennungen („kb-swing“), eigene zufällige. */
   id: z.string().check(z.minLength(1)),
   /** Englischer Name wie in Liftosaur (E-023). */
   name: z.string().check(z.minLength(1), z.maxLength(80)),
@@ -272,3 +274,6 @@ export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.inclu
 
 /** Liest unbekannte Daten als Übung; Ungültiges wird gemeldet statt still übernommen. */
 export const parseExercise = (x: unknown): Parsed<Exercise> => parseWith(ExerciseSchema, x);
+
+/** Übungen nach Kennung; je Liste nur einmal gebaut, weil fast jede Rechnung danach fragt. */
+export const byId = cached((list: readonly Exercise[]): ReadonlyMap<string, Exercise> => new Map(list.map((e) => [e.id, e])));

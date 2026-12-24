@@ -4,7 +4,7 @@ import { canFit, fitsOf, hasEntries, newSet, ownFit, ownKindsIn, withExtra, with
 import type { ExtraType } from '../core/equipment/extra';
 import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
-import { type Kind, ownKind, standardFor } from '../core/library/exercise';
+import { type Kind, MAX_KG, ownKind, standardFor } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
 import BandList from './BandList.svelte';
@@ -116,7 +116,7 @@ const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loa
 
 const readKg = (t: string) => {
   const v = parseDecimal(t);
-  return v !== undefined && v <= 500 ? { ok: true as const } : { ok: false as const, error: W.invalid };
+  return v !== undefined && v <= MAX_KG ? { ok: true as const } : { ok: false as const, error: W.invalid };
 };
 const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: EQ.nameInvalid });
 
