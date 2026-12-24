@@ -35,8 +35,8 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 | Taste | Wirkung |
 |---|---|
 | Speichern | speichert zusammen: die mit Ja/Annehmen bestätigten Gewichte und 1RM in der Bibliothek und die Durchführung mit korrigierten Runden und Bewertung im Verlauf; dann schließt die Seite. Klappt etwas nicht, ist nichts davon gespeichert, die Seite bleibt mit allen Eingaben offen und zeigt „Das Workout ließ sich nicht im Verlauf speichern: …“; erneut tippen geht (B-030, B-142). Während des Speicherns sind Speichern, Verwerfen, Zurücknehmen und die Zurück-Taste gesperrt (kein doppelter Eintrag, kein halb gespeichertes Ergebnis) |
-| Verwerfen | nichts wird gespeichert oder übernommen; schließt |
-| Zurück-Taste des Geräts | Rückfrage „Ergebnis verwerfen?“ („Es kommt nicht in den Verlauf.“) mit **Verwerfen** und Abbrechen (E-190); während des Speicherns ohne Wirkung |
+| Verwerfen | Rückfrage als Blatt: „Ergebnis verwerfen?“ („Es kommt nicht in den Verlauf.“) mit Abbrechen und **Verwerfen** (E-209). Erst das verwirft: Nichts wird gespeichert oder übernommen, die Seite schließt. Abbrechen lässt alle Eingaben stehen |
+| Zurück-Taste des Geräts | dieselbe Rückfrage (E-190); während des Speicherns ohne Wirkung |
 | Nach dem Schließen | zurück auf die Seite vor Briefing und Editor (Heute, Kalender, Start oder Bibliothek); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148) |
 | Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen; Eingaben in Danach fallen weg |
 | App geschlossen oder neu geladen | nichts geht verloren: Heute und Start bieten „Noch nicht gespeichert“ mit **Bewerten**; Ergebnis, Korrekturen, Bewertung, Notiz und Ja/Nein zu Gewichten und 1RM sind wieder da (E-206) |

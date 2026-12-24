@@ -182,6 +182,7 @@ export const T = {
   resume: 'Fortsetzen',
   discard: 'Verwerfen',
   discardTitle: 'Ergebnis verwerfen?',
+  discardRunning: 'Workout verwerfen?',
   discardAsk: 'Es kommt nicht in den Verlauf.',
   discardForNew: (name: string) => `„${name || ED.untitled}“ ist noch nicht gespeichert. Nach dem Verwerfen startet das neue Workout.`,
   running: 'Workout läuft noch',
