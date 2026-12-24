@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
-import type { Entry, Load, Module } from '../../src/core/timer/model';
+import type { Entry, Load, Module, Workout } from '../../src/core/timer/model';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
 import {
   draftOf,
@@ -12,7 +12,7 @@ import {
   type ReviewDraft,
   ReviewInputSchema,
   ReviewSchema,
-  rateItems,
+  rateItems as rateReached,
   reviewOf,
   targetRpe,
   verdictOf,
@@ -52,6 +52,19 @@ const mod = (kind: 'amrap' | 'forTime', entries: Entry[], schema?: number[]): Mo
   ...(schema ? { schema } : {}),
 });
 const wo = (...modules: Module[]) => ({ ...newWorkout('w', 'x', 0), name: 'T', modules });
+/** Ergebnis der ersten `n` Module: Bei vorzeitigem Ende fehlen die übrigen. */
+const ran = (n: number) =>
+  Array.from({ length: n }, (_, moduleIndex) => ({
+    moduleIndex,
+    startMs: 0,
+    endMs: 60_000,
+    splitsMs: [],
+    rounds: 1,
+    capped: false,
+    skipped: false,
+  }));
+/** Ganzes Workout gemacht. */
+const rateItems = (w: Workout, l: ReadonlyMap<string, Exercise>, bw?: number) => rateReached(w, ran(w.modules.length), l, bw);
 
 describe('Danach: Übungen mit Gewicht', () => {
   it('nur Übungen mit Arbeitsgewicht und Last, gleiche Übung + gleiches Gewicht nur einmal', () => {
@@ -66,6 +79,18 @@ describe('Danach: Übungen mit Gewicht', () => {
     const items = rateItems(w, lib);
     expect(items.map((i) => `${i.name} ${i.load.kg} ${i.range}`)).toEqual(['KB Swing 24 moderate', 'KB Swing 12 light']);
     expect(items[0]?.reps).toEqual([10, 10]);
+  });
+
+  it('nach vorzeitigem Ende nur, was dran war (B-157)', () => {
+    const at = (kg: number) => ({ load: { range: 'Moderate' as const, kg } });
+    const w = wo(mod('amrap', [entry(swing, 'a', at(24))]), mod('amrap', [entry(squat, 'b', at(60)), entry(swing, 'c', at(24))]));
+    const seen = (n: number) => rateReached(w, ran(n), lib).map((i) => [i.name, i.reps.length]);
+    expect(seen(1)).toEqual([['KB Swing', 1]]);
+    expect(seen(2)).toEqual([
+      ['KB Swing', 2],
+      ['Front Squat', 1],
+    ]);
+    expect(seen(0)).toEqual([]);
   });
 
   it('Schema liefert alle Wdh je Satz', () => {

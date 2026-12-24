@@ -1,0 +1,94 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { expect, test } from './test';
+
+// Was nur der fertige Build zeigt: Größe, Content Security Policy, Updates (E-207).
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.webmanifest': 'application/json',
+};
+
+/** Liefert `dist` aus; `release()` stellt eine neue Version bereit, wie nach einem Merge. */
+async function serve() {
+  let version = 0;
+  const server = createServer((req, res) => {
+    const path = (req.url ?? '').split('?')[0]?.replace('/Workout-Builder/', '') || 'index.html';
+    try {
+      const body = readFileSync(`dist/${path}`);
+      res.setHeader('Content-Type', TYPES[extname(path)] ?? 'application/octet-stream');
+      res.end(path === 'sw.js' && version ? `${body}\n// Version ${version}` : body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((done) => server.listen(0, 'localhost', done));
+  return {
+    url: `http://localhost:${(server.address() as AddressInfo).port}/Workout-Builder/`,
+    release: () => version++,
+    close: () => server.close(),
+  };
+}
+
+test('die App bleibt klein: unter 200 kB Code, wie er übertragen wird', () => {
+  const code = readdirSync('dist/assets').filter((f) => f.endsWith('.js'));
+  const size = code.reduce((sum, f) => sum + gzipSync(readFileSync(`dist/assets/${f}`)).length, 0);
+  expect(size).toBeGreaterThan(0);
+  expect(size).toBeLessThan(200_000);
+});
+
+test('die App lädt nur eigenen Code, und die Regel dafür sperrt nichts, was sie braucht', async ({ page }) => {
+  const blocked: string[] = [];
+  page.on('console', (m) => {
+    if (m.text().includes('Content Security Policy')) blocked.push(m.text());
+  });
+  for (const at of ['heute', 'bibliothek', 'start', 'kalender', 'profil']) {
+    await page.goto(`./#/${at}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(blocked).toEqual([]);
+  const foreign = await page.evaluate(() =>
+    fetch('https://example.com/').then(
+      () => 'geladen',
+      () => 'gesperrt',
+    ),
+  );
+  expect(foreign).toBe('gesperrt');
+  expect(blocked.length).toBeGreaterThan(0);
+});
+
+test('ein Update wartet, bis ein offenes Formular zu ist (B-159), und wird beim Zurückkehren gefunden', async ({ page }) => {
+  const app = await serve();
+  try {
+    await page.goto(app.url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await page.goto(`${app.url}#/bibliothek/uebung/neu`);
+    const name = page.getByLabel('Name', { exact: true });
+    await name.fill('Meine Übung');
+    await page.evaluate(() => {
+      document.documentElement.dataset.before = 'ja';
+    });
+
+    app.release();
+    // Die App kommt aus dem Hintergrund zurück; erst das sucht nach der neuen Version.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
+    // Zeit, in der ein zu frühes Neuladen auffiele.
+    await page.waitForTimeout(500);
+    await expect(name).toHaveValue('Meine Übung');
+    await expect(page.locator('html[data-before]')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.locator('html:not([data-before])')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(false);
+  } finally {
+    app.close();
+  }
+});

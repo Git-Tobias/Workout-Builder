@@ -152,13 +152,17 @@ describe('Bearbeiten: RPE-Zeilen (B-099)', () => {
   const key = 'front-squat|external|60';
   it('bleiben änderbar, wenn es die Übung in der Bibliothek nicht mehr gibt', () => {
     const rows = [{ key, name: 'Front Squat', load: { kg: 60, range: 'Heavy' }, range: 'Heavy' }];
-    expect(editRows(w, review({ rpe: { [key]: 8 } }), new Map())).toEqual(rows);
-    expect(editRows(w, review({ targets: { [key]: 8 } }), new Map())).toEqual(rows);
+    expect(editRows(w, [], review({ rpe: { [key]: 8 } }), new Map())).toEqual(rows);
+    expect(editRows(w, [], review({ targets: { [key]: 8 } }), new Map())).toEqual(rows);
   });
   it('ohne Bewertung kommen sie wie in „Danach“ aus der Bibliothek', () => {
     const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
-    expect(editRows(w, undefined, lib).map((r) => r.key)).toEqual([key]);
-    expect(editRows(w, undefined, new Map())).toEqual([]);
+    expect(editRows(w, [res(0, 12)], undefined, lib).map((r) => r.key)).toEqual([key]);
+    expect(editRows(w, [res(0, 12)], undefined, new Map())).toEqual([]);
+  });
+  it('ohne Bewertung und vorzeitig beendet: nur aus Modulen, die dran waren (B-157)', () => {
+    const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
+    expect(editRows(wod(mod('Buy-in', forTime), mod('Hauptteil', amrap)), [], undefined, lib)).toEqual([]);
   });
 });
 

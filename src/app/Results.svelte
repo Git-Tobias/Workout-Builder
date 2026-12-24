@@ -77,7 +77,7 @@ let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
 // —— Abgeleitet ——
 const lib = $derived(library.byId);
 const bodyweight = $derived(equipment.bodyweight?.kg);
-const items = $derived(rateItems(workout, lib, bodyweight));
+const items = $derived(rateItems(workout, view.results, lib, bodyweight));
 
 // Samt Schätzung bei Max: Eine Korrektur ist die Abweichung davon, ein neues Tempo darf sie nicht ändern (B-136).
 $effect(() => onkeep({ review: inputOf(draft, guessesOf(workout, lib)), offers: { ...offerSaid }, hints: { ...hintSaid } }));

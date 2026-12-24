@@ -56,7 +56,12 @@ export async function preview(cue: Cue, level: SoundLevel): Promise<void> {
 }
 
 export function play(cue: Cue, level: SoundLevel): void {
-  if (level === 'off' || ctx?.state !== 'running') return;
+  if (level === 'off' || !ctx) return;
+  if (ctx.state !== 'running') {
+    // Anruf oder Wechsel des Kopfhörers können den Ton anhalten; ohne das hier bliebe der Rest des Workouts stumm (B-160).
+    ctx.resume().catch((err: unknown) => console.warn('Audio nicht verfügbar', err));
+    return;
+  }
   const loud = GAIN[level];
   const t0 = ctx.currentTime;
   for (const tone of TONES[cue]) {

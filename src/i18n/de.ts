@@ -534,6 +534,16 @@ export function mainScoreLabel(e: HistoryEntry): string {
 
 export const scaleLabel = (scale: Review['scale']): string => DA.scales.find((s) => s.value === scale)?.label ?? '';
 
+const DATA_LABEL = {
+  exercises: 'Übungen',
+  locations: 'Orte',
+  bodyweights: 'Körpergewicht',
+  workouts: 'Workouts',
+  history: 'Verlauf',
+  plans: 'Geplante Workouts',
+  goals: 'Wochenziele',
+} as const;
+
 export const NOTICE = {
   close: 'Meldung schließen',
   loadError: {
@@ -544,6 +554,9 @@ export const NOTICE = {
     history: 'Der Verlauf ließ sich nicht laden:',
     equipment: 'Orte und Equipment ließen sich nicht laden:',
   },
+  /** Einzelne Zeilen sind unlesbar; der Rest ist da (B-158). */
+  unreadable: (parts: readonly (readonly [keyof typeof DATA_LABEL, number])[]) =>
+    `Ein Teil deiner Daten ist nicht lesbar und fehlt hier: ${parts.map(([t, n]) => `${DATA_LABEL[t]} (${num(n)})`).join(' · ')}. Gelöscht ist nichts.`,
 } as const;
 
 export const TODAY = {

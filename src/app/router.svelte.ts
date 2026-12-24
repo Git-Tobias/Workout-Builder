@@ -157,7 +157,7 @@ class Router {
   route = $state<Route>(parseRoute(location.hash));
   /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); oder frische Kopie eines Beispiels. */
   hint: 'rejected' | 'copy' | undefined;
-  #layers: Layer[] = [];
+  #layers: readonly Layer[] = $state.raw([]);
   /** Stand vor dem nächsten `popstate`: So weiß die App, wie viele Blätter die Zurück-Taste schließt. */
   #last = { hash: location.hash, layers: here().layers };
   /** Seit dem letzten Zurück getippt? */
@@ -182,12 +182,17 @@ class Router {
 
   /** Meldet ein offenes Blatt an; die Rückgabe meldet es ab. */
   open(layer: Layer): () => void {
-    this.#layers.push(layer);
+    this.#layers = [...this.#layers, layer];
     queueMicrotask(() => this.#match());
     return () => {
       this.#layers = this.#layers.filter((l) => l !== layer);
       queueMicrotask(() => this.#match());
     };
+  }
+
+  /** Liegt ein Blatt oder Modus über der Seite? */
+  get covered(): boolean {
+    return this.#layers.length > 0;
   }
 
   isTop(layer: Layer): boolean {

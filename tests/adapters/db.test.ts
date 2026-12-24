@@ -40,7 +40,12 @@ describe('Lokale Datenbank', () => {
   it('lässt ungültige Einträge beim Lesen aus und speichert nichts Ungültiges', async () => {
     const db = fresh();
     await db.exercises.put({ id: 'kaputt' } as never);
+    const missing: [string, number][] = [];
+    db.onUnreadable = (table, count) => missing.push([table, count]);
     expect(await loadExercises(db)).toEqual([]);
+    // Ausgelassen heißt nicht verschwiegen und nicht gelöscht (B-158).
+    expect(missing).toEqual([['exercises', 1]]);
+    expect(await db.exercises.count()).toBe(1);
     const first = START_EXERCISES[0];
     if (!first) throw new Error('leer');
     await expect(saveExercise(db, { ...first, name: '' })).rejects.toThrow(/ungültig/);

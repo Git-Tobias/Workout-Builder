@@ -57,7 +57,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar |
 | Timer-Abweichung über 60 min | unter 0,1 s (Zeit aus `performance.now()`, nie aus gezählten Ticks) |
 | Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
-| Bundle | so klein wie möglich, Bibliothek und Editor erst bei Bedarf laden |
+| Bundle | unter 200 kB komprimierter Code, geprüft in jeder CI (E-207). Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
 
 **Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Messarten, Gewichtsarten und Schemas sind je ein Eintrag in einer Tabelle mit festem Typ, ein neuer kommt ohne Umbau dazu. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
 
@@ -95,14 +95,14 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet, vor jeder Migration automatische lokale Sicherung, Export jederzeit möglich (FA-53).
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
-6. **Leistungsbudgets** als Test: Startgröße, Zeit bis bedienbar am Handy, keine langen Aufgaben im Timer.
+6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen (gedrosseltes Handy, 600 gemachte Workouts: Start rund 0,6 s, 24.12.2026).
 
 ## Technik-Stack
 
 | Bereich | Gewählt | Version (Dez. 2026) | Warum | Alternative |
 |---|---|---|---|---|
 | Sprache | **TypeScript**, `strict` | 6.0 (Ziel 7.0) [E-121] | Typen fangen Fehler im Fachkern früh; TS 7 ist der neue, deutlich schnellere Compiler, wird aber von `svelte-check` noch nicht unterstützt | – |
-| Oberfläche | **Svelte 5** [E-079] | 5.61 | Wenig Code je Ansicht, sehr feine Reaktivität (gut für Timer und Live-Bilanz), kleine Bundles | **React 19** (19.3): größtes Ökosystem, mehr Beispiele |
+| Oberfläche | **Svelte 5** [E-079] | 5.63 | Wenig Code je Ansicht, sehr feine Reaktivität (gut für Timer und Live-Bilanz), kleine Bundles | **React 19** (19.3): größtes Ökosystem, mehr Beispiele |
 | Build | **Vite** | 8.4 | Standard für beide Frameworks, schnell | – |
 | PWA | **vite-plugin-pwa** | 2.0 | Manifest, Service Worker, Offline, Update-Hinweis | eigener Service Worker |
 | Lokale Daten | **IndexedDB über Dexie** (der laufende Timer sichert in `localStorage` [E-121]) | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
@@ -263,15 +263,15 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 - **Jeder PR** durchläuft die drei Prüfstufen oben [E-082, E-153].
 - **Claude merged nur grüne PRs** (E-008), mit deutscher Beschreibung und Verweis auf die betroffenen Entscheidungen (E-xxx) und Anforderungen (FA-xxx).
 - **Kleine PRs:** eine Funktion bzw. ein Thema je PR.
-- **Veröffentlichung:** Merge auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages. Die App zeigt „Neue Version verfügbar“ und lädt nie mitten im Training neu.
-- **Größenbudget:** Startseite klein halten (Ziel unter 200 KB komprimiert), damit die App am Handy sofort startet.
+- **Veröffentlichung:** Merge auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages. Die App holt die neue Version selbst und lädt nie mitten im Training oder bei offenem Formular neu (B-159).
+- **Größenbudget:** unter 200 kB komprimierter Code, damit die App am Handy sofort startet (`tests/e2e/build.spec.ts`).
 
 ## Sicherheit und Datenschutz
 
 - **Token:** nur ein fein granulierter GitHub-Token mit Zugriff auf das eine private Daten-Repo (E-029). Er liegt lokal auf dem Gerät, nie im Code, nie in Logs.
 - **Keine Tracker, keine Analyse-Dienste, keine Werbung.**
-- **Content Security Policy:** Die App lädt nur eigenen Code und spricht nur mit GitHub, Intervals.icu und (einmalig) Liftosaur.
-- **Abhängigkeiten:** wenige, mit verträglicher Lizenz (MIT, Apache, BSD). **Kein Code aus Liftosaur** (AGPL, E-035), nur das Modell als Vorbild. Automatische Update-Hinweise über Dependabot.
+- **Content Security Policy:** Die App lädt nur eigenen Code und spricht nur mit sich selbst (Plugin in `vite.config.ts`, E-207). Kommen Sync, Intervals.icu oder Liftosaur dazu, wird genau diese Adresse dort freigegeben.
+- **Abhängigkeiten:** wenige, mit verträglicher Lizenz (MIT, Apache, BSD). **Kein Code aus Liftosaur** (AGPL, E-035), nur das Modell als Vorbild. Automatische Update-Hinweise über Dependabot; neue Hauptversionen von TypeScript und den Node-Typen bleiben ausgenommen, solange `svelte-check` und `.nvmrc` sie nicht mitmachen.
 - **Lizenz des Repos [Entschieden E-081]:** Keine Lizenzdatei, alle Rechte bleiben bei Tobi. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert; die Trainingsdaten liegen im privaten Daten-Repo (E-029). Folge für den Code: Fremdcode nur aus Abhängigkeiten mit verträglicher Lizenz (MIT, Apache, BSD) und mit deren Lizenzhinweis im Build; keine kopierten Code-Schnipsel unklarer Herkunft. Im README steht ein Satz „Alle Rechte vorbehalten“, damit die Lage klar ist.
 
 ## Kritik (ehrlich)
