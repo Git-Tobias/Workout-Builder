@@ -1,9 +1,11 @@
 <script lang="ts">
 import type { HistoryEntry } from '../core/workout/history';
+import { loggedGaps, minutesOf, withLogged } from '../core/workout/logged';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabels } from '../i18n/de';
+import { DA, ED, EX, HL, kgLabels, LOG } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
+import LogFields from './LogFields.svelte';
 import { library } from './library.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import { router, shows } from './router.svelte';
@@ -17,6 +19,8 @@ let { entry }: { entry: HistoryEntry } = $props();
 // Der Entwurf startet einmal mit dem gespeicherten Stand; App setzt die Seite je Eintrag neu auf.
 // svelte-ignore state_referenced_locally
 let draft = $state(draftOf(entry.review));
+// svelte-ignore state_referenced_locally
+let logged = $state({ name: entry.workout.name, patterns: entry.patterns ?? [], minutes: minutesOf(entry) as number | undefined });
 let error = $state('');
 let asking = $state(false);
 let busy = $state(false);
@@ -40,13 +44,14 @@ async function attempt(f: () => Promise<void>, then: () => void) {
 }
 
 function save() {
-  const review = reviewOf(draft, targets, guessesOf(entry.workout, lib));
-  if (!review) {
-    error = DA.needStars;
+  const review = reviewOf(draft, targets, guessesOf(entry.workout, lib), entry.logged);
+  const gaps = entry.logged ? loggedGaps({ ...logged, free: !!entry.patterns, rpe: draft.sessionRpe }) : [];
+  if (!review || gaps.length) {
+    error = entry.logged ? LOG.missing(gaps) : DA.needStars;
     return;
   }
   void attempt(
-    () => historyLog.update(entry.id, (e) => ({ ...e, review })),
+    () => historyLog.update(entry.id, (e) => ({ ...(e.logged ? withLogged(e, logged) : e), review })),
     () => router.back(page),
   );
 }
@@ -70,7 +75,8 @@ const remove = () => {
   </header>
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
 
-  <ReviewForm workout={entry.workout} results={entry.results} bind:draft open={hasMore(entry.review)}>
+  {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} bind:rpe={draft.sessionRpe} />{/if}
+  <ReviewForm workout={entry.workout} results={entry.results} logged={!!entry.logged} bind:draft open={hasMore(entry.review) || (!!entry.logged && !!entry.review?.stars)}>
     {#snippet weights()}
       {#if items.length}
         <section class="card">

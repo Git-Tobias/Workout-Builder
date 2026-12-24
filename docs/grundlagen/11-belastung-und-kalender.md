@@ -35,7 +35,7 @@ Von Tobi festgelegt:
 
 1. **Wiederholungen je Muster** (die neun MC-Muster aus [13](13-bewegungsmuster.md), Push/Pull wahlweise vereinheitlicht oder H/V getrennt)
 2. **Sätze je Muster** – Definition siehe unten [F-44]
-3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche in Woche, Planen und Fortschritt, je Workout auf der Ergebnis-Seite [E-208]; für Geplantes geschätzt, gegen den eigenen Schnitt und je Muster [E-214])
+3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche in Woche, Planen und Fortschritt, je Workout auf der Ergebnis-Seite [E-208]; für Geplantes geschätzt, gegen den eigenen Schnitt und je Muster [E-214]; Training ohne Timer wird nachgetragen [E-215])
 4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (Netto- und Bruttozeiten werden im Workout festgelegt) und wird an Intervals.icu geschrieben (E-011)
 
 **Tonnage** wird berechnet und angezeigt („interessant zum Sehen“), aber **nicht zur Steuerung** genutzt.

@@ -1,7 +1,7 @@
 // Woche und Monat im Kalender (Entwurf KW-Woche, E-095, E-142): je Tag, was geplant und was gemacht ist, und die eine
 // Zählung der Muster (P-31). Den Fortschritt je Muster rechnet `progress.ts`.
 import { cached } from '../cached';
-import { byId, type Exercise, type Pattern, type PatternFamily } from '../library/exercise';
+import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
 import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
@@ -66,6 +66,8 @@ export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
       return { families: workoutFamilies(w, lib), patterns: patternsIn(w, lib), amounts: amounts(w, lib) };
     }),
     done: cached((e: HistoryEntry): CountedPatterns => {
+      // Freies Training (E-215): Muster ja, Mengen unbekannt.
+      if (e.patterns) return { families: [...new Set(e.patterns.map(familyOf))], patterns: e.patterns, amounts: new Map() };
       const w = linkExercises(e.workout, exercises);
       const worked = (i: number) => workedIn(e, i);
       // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).

@@ -6,10 +6,11 @@ Quelle: E-180 (Tobi 22.12.2026: „eine Mischung aus A und B“), E-181, E-141, 
 
 Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.test.ts`.
 
-- Es zählt der **Hauptteil**; ohne Hauptteil das längste Modul (ohne Pausen).
+- Es zählt der **Hauptteil**; ohne Hauptteil das längste Modul (ohne Pausen), bei Nachgetragenem nach der geschätzten Dauer (B-169).
 - AMRAP (auch in der Restzeit): „6 Runden + 5“ (Runden + Wdh der angefangenen Runde; ohne Wdh „6 Runden“, „1 Runde“).
 - For Time: Zeit des Moduls „6:42“; „Cap erreicht“ bzw. „beendet nach 4:10“, wenn es nicht fertig wurde.
 - Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.
+- **Nachgetragen** (E-215): „Brutto 45:00“, denn Zeiten je Modul kennt die App nicht. Nur ein AMRAP, dessen Runden man selbst eingetragen hat, zeigt sie und kann „Bestes“ werden; ein geschätztes nie.
 
 **Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten und gleicher Last im Vergleich zum Plan (wie geplant, leichter oder schwerer, E-213; war etwas leichter und etwas schwerer, zählt es als leichter); bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere geplante Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste, ebenso kein Mal, bei dem Runden oder Wdh fehlen (E-205). Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
 
@@ -22,18 +23,18 @@ Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Ve
 Öffnet sich mit einem Tipp auf ein gemachtes Workout (Heute, Kalender-Tag, Kalender-Woche, jede Verlauf-Zeile).
 
 1. Zurück · **„Bearbeiten“**.
-2. Name, darunter „Di 22. Dez 2026 · Home Gym“ (Ort nur, wenn es ihn noch gibt). Ältere Einträge, bei denen „Scaled“ oder „Rx+“ gewählt war, zeigen dahinter „leichter als geplant“ bzw. „schwerer als geplant“ (E-213).
-3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde, ohne die Pausen dazwischen (E-186). Je Modul, was geschafft ist, wie in [Danach](danach.md): „45 Front Squat“, „74 Push-up statt 80“ (E-205), „45 Front Squat · 50 kg statt 60 kg“ (E-213). „Bestes Ergebnis bisher“, wenn es so ist.
+2. Name, darunter „Di 22. Dez 2026 · Home Gym“ (Ort nur, wenn es ihn noch gibt); Nachgetragenes zeigt dahinter „nachgetragen“ (E-215). Ältere Einträge, bei denen „Scaled“ oder „Rx+“ gewählt war, zeigen dahinter „leichter als geplant“ bzw. „schwerer als geplant“ (E-213).
+3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde, ohne die Pausen dazwischen (E-186). Je Modul, was geschafft ist, wie in [Danach](danach.md): „45 Front Squat“, „74 Push-up statt 80“ (E-205), „45 Front Squat · 50 kg statt 60 kg“ (E-213). „Bestes Ergebnis bisher“, wenn es so ist. Bei Nachgetragenem stehen die Module ohne Zeiten, geschätzte Runden als „≈ 9 Runden“; bei freiem Training stehen hier nur die Bewegungsmuster.
 4. Kennzahlen: **Brutto** und, wenn eingetragen, **Gesamt-RPE** und **Belastung** (Gesamt-RPE × Minuten, E-208).
 5. **Bewertung:** Sterne; je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“
-6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar.
+6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar. Fehlt bei freiem Training.
 7. **„Nochmal machen“** → Briefing des heutigen Workouts; fehlt, wenn es das Workout nicht mehr gibt.
 
 Gibt es den Eintrag nicht (mehr): „Diesen Eintrag gibt es nicht mehr.“
 
 ## Bearbeiten (`#/kalender/ergebnis/<id>/bearbeiten`, Vollbild ohne Leiste)
 
-Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden, + Wdh und Anpassen je Übung samt Gewicht, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
+Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden, + Wdh und Anpassen je Übung samt Gewicht, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Bei Nachgetragenem stehen stattdessen oben Minuten und Gesamt-RPE (Pflicht), bei freiem Training auch Name und Bewegungsmuster; die Sterne sind freiwillig (E-215). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
 
 Trägt man bei einem älteren Eintrag mit „leichter als geplant“ das echte Gewicht ein, ersetzt es diese Angabe.
 

@@ -23,6 +23,7 @@ import { goals } from './goals.svelte';
 import HistoryPage from './HistoryPage.svelte';
 import { type Finished, historyLog } from './history.svelte';
 import LibraryPage from './LibraryPage.svelte';
+import LogPage from './LogPage.svelte';
 import { library } from './library.svelte';
 import MonthPage from './MonthPage.svelte';
 import { notice } from './notice.svelte';
@@ -85,7 +86,8 @@ let ctl: TimerController | undefined = $state();
 const fullPage = $derived(
   (route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) ||
     (route.tab === 'start' && route.view !== 'main') ||
-    (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten')),
+    (route.tab === 'kalender' &&
+      (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten' || route.view === 'nachtragen')),
 );
 // Ein Update lädt die App neu: nur, wenn kein Workout offen oder fortsetzbar ist und keine Eingabe verloren ginge (B-159).
 $effect(() => setAppBusy(!!ctl || !!resumable || fullPage || router.covered));
@@ -217,6 +219,8 @@ onDestroy(() => ctl?.destroy());
     {#key route.id}{#if entry}<ResultEdit {entry} />{:else}<ResultPage id={route.id} samples={workouts} />{/if}{/key}
   {:else if route.tab === 'kalender' && route.view === 'ziele'}
     {#key route.date}<GoalsPage date={route.date} />{/key}
+  {:else if route.tab === 'kalender' && route.view === 'nachtragen'}
+    {#key route.date}<LogPage date={route.date} {prepare} />{/key}
   {:else if route.tab === 'kalender' && route.view === 'planen'}
     {#key route.date}<PlanPage date={route.date} />{/key}
   {:else if route.tab === 'kalender' && route.view === 'woche'}

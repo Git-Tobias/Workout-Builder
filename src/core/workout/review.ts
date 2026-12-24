@@ -40,8 +40,8 @@ const usedLoad = z.object({
 const moduleKey = z.string().check(z.regex(/^\d{1,2}$/));
 
 export const ReviewSchema = z.object({
-  /** Pflicht (E-085). */
-  stars: score,
+  /** Nach dem Timer Pflicht (E-085), beim Nachtragen freiwillig (E-215). */
+  stars: z.exactOptional(score),
   sessionRpe: z.exactOptional(rpe),
   /** Nur in älteren Einträgen: leichter, wie geplant oder schwerer. Seit E-213 sagt es `loads`. */
   scale: z.exactOptional(z.enum(['scaled', 'rx', 'rxplus'])),
@@ -69,9 +69,9 @@ export const ReviewSchema = z.object({
 
 export type Review = z.infer<typeof ReviewSchema>;
 
-/** Eingaben in „Danach“, solange noch nicht gespeichert ist (E-206): die Sterne dürfen noch fehlen. */
+/** Eingaben in „Danach“, solange noch nicht gespeichert ist (E-206). */
 export const ReviewInputSchema = z.object({
-  review: z.extend(ReviewSchema, { stars: z.exactOptional(score) }),
+  review: ReviewSchema,
   /** Ja/Nein je Angebot und je 1RM-Hinweis, Schlüssel samt neuem Gewicht (B-144). */
   offers: z.record(z.string(), z.boolean()),
   hints: z.record(z.string(), z.boolean()),
@@ -426,12 +426,11 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
 export const hasMore = (r: ReviewInput['review'] | undefined): boolean =>
   [r?.fun, r?.stimulus, r?.flow, r?.again, r?.note].some((x) => x !== undefined);
 
-/** Bewertung aus den Eingaben; ohne Sterne gibt es keine (E-085). */
-export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>): Review | undefined {
-  if (d.stars === undefined) return undefined;
+/** Bewertung aus den Eingaben. Ohne das eine Pflichtfeld gibt es keine: nach dem Timer die Sterne (E-085), nachgetragen die Gesamt-RPE (E-215). */
+export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>, logged = false): Review | undefined {
+  if ((logged ? d.sessionRpe : d.stars) === undefined) return undefined;
   return {
     ...inputOf(d, fresh),
-    stars: d.stars,
     ...(targets && Object.keys(targets).length ? { targets: { ...targets } } : {}),
   };
 }

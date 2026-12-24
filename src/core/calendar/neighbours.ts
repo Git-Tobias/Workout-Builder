@@ -8,7 +8,7 @@ import { countedItems, countOf, type PatternCounter } from './week';
 
 export interface Neighbour {
   readonly side: 'before' | 'after';
-  /** Die größten Muster des Tages, höchstens zwei. */
+  /** Die größten Muster des Tages, höchstens zwei; ohne bekannte Menge zuletzt (E-215). */
   readonly patterns: readonly { readonly family: PatternFamily; readonly amount: Amount }[];
   /** Fehlt, wenn ein Workout keine Gesamt-RPE hat: Eine halbe Summe wäre falsch. */
   readonly load?: number;
@@ -28,8 +28,8 @@ export function neighbours(date: string, count: PatternCounter, src: LoadSources
     const sums = new Map<PatternFamily, Amount>();
     for (const it of items)
       for (const [p, a] of countOf(it, count).amounts) sums.set(familyOf(p), addAmount(sums.get(familyOf(p)) ?? NO_AMOUNT, a));
+    for (const f of items.flatMap((it) => countOf(it, count).families)) if (!sums.has(f)) sums.set(f, NO_AMOUNT);
     const patterns = [...sums]
-      .filter(([, a]) => a.reps || a.meters || a.seconds)
       .map(([family, amount]) => ({ family, amount }))
       .sort((a, b) => bigger(a.amount, b.amount))
       .slice(0, SHOWN);

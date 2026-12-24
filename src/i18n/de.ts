@@ -40,10 +40,11 @@ import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
-import type { Amount, GearPart, Need } from '../core/workout/balance';
+import { type Amount, type GearPart, hasAmount, type Need } from '../core/workout/balance';
 import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
+import type { Gap } from '../core/workout/logged';
 import { type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
@@ -291,6 +292,7 @@ export const DA = {
   weightsStay: 'Arbeitsgewichte bleiben, wie sie sind.',
   rateMore: 'Mehr bewerten',
   moreSub: 'Spaß, Stimulus, Ablauf, Notiz',
+  moreSubLogged: 'Sterne, Spaß, Notiz …',
   fun: 'Spaß',
   stimulus: 'Stimulus',
   flow: 'Ablauf',
@@ -528,8 +530,30 @@ export const HL = {
   again: 'Nochmal machen',
   gone: 'Diesen Eintrag gibt es nicht mehr.',
   remove: 'Aus dem Verlauf löschen',
+  /** Nachtragen (E-215). */
+  logged: 'nachgetragen',
+  aboutRounds: (n: number) => `≈ ${num(n)} ${n === 1 ? 'Runde' : 'Runden'}`,
   removeAsk: (day: string) => `Ergebnis und Bewertung vom ${day} gehen verloren. Das lässt sich nicht rückgängig machen.`,
 } as const;
+
+/** Training ohne Timer nachtragen (E-215). */
+export const LOG = {
+  title: 'Nachtragen',
+  kind: 'Was hast du gemacht?',
+  workout: 'Workout',
+  free: 'Freies Training',
+  choose: 'Workout wählen',
+  chooseTitle: 'Welches Workout?',
+  plannedFor: 'Für diesen Tag geplant',
+  name: 'Name',
+  namePlaceholder: 'z. B. Lauf',
+  minutes: 'Minuten',
+  estimate: (time: string) => `geschätzt ${time}`,
+  missing: (gaps: readonly Gap[]) => `Es fehlt noch: ${gaps.map((g) => GAP_LABEL[g]).join(', ')}`,
+  noPatterns: 'ohne Bewegungsmuster',
+} as const;
+
+const GAP_LABEL: Record<Gap, string> = { workout: 'Workout', name: 'Name', minutes: 'Minuten', rpe: 'Gesamt-RPE' };
 
 /** „6 Runden + 5“, „6:42“, „Cap erreicht“, „beendet nach 4:10“. */
 export function scoreLabel(s: Score): string {
@@ -654,7 +678,9 @@ export const CAL = {
   neighbour: (n: Neighbour) => {
     const about = n.estimated ? '≈ ' : '';
     const facts = [
-      ...n.patterns.map((p) => `${FAMILY_LABEL[p.family]} ${about}${amountLabel(p.amount)}`),
+      ...n.patterns.map((p) =>
+        [FAMILY_LABEL[p.family], hasAmount(p.amount) ? `${about}${amountLabel(p.amount)}` : ''].filter(Boolean).join(' '),
+      ),
       ...(n.load === undefined ? [] : [`Belastung ${about}${num(n.load)}`]),
     ];
     const names = n.names.map((x) => x || 'Ohne Namen').join(' + ');
@@ -670,6 +696,8 @@ export const CAL = {
 export const PROG = {
   weeks: (from: number, to: number) => `Woche ${num(from)} bis ${num(to)}`,
   week: (week: number, range: string) => `Woche ${num(week)} · ${range}`,
+  /** Freies Training nennt nur das Muster (E-215). */
+  noAmount: 'ohne Menge',
   earlier: 'Früher',
   later: 'Später',
   spanTitle: 'Zeitraum',
@@ -693,6 +721,8 @@ export const PROG = {
   patternLoadHint: (fam: string) => `Belastung aller Workouts mit ${fam}, nicht nur von ${fam}`,
   chartUnit: { reps: 'Wdh', meters: 'Meter', km: 'Kilometer', minutes: 'Minuten' } satisfies Record<ChartUnit, string>,
   workoutSub: (day: string, load: number | undefined) => (load === undefined ? day : `${day} · Belastung ${num(load)}`),
+  /** Steht neben den Einheiten und Minuten der Workouts (E-215). */
+  free: (n: number) => `+${num(n)} freies Training`,
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
   each: 'Je Woche',
@@ -705,6 +735,10 @@ export function amountLabel(a: Amount, goalReps?: number): string {
     .filter(Boolean)
     .join(' · ');
 }
+
+/** Menge von etwas Gemachtem; freies Training nennt nur das Muster (E-215). */
+export const doneAmountLabel = (a: Amount, goalReps?: number): string =>
+  hasAmount(a) || goalReps ? amountLabel(a, goalReps) : PROG.noAmount;
 
 /** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
 export const GOALS = {

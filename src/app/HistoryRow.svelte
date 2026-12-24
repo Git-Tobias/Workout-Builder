@@ -21,6 +21,7 @@ interface Props {
 }
 let { entry, best = false, families, sets, current = false }: Props = $props();
 const name = $derived(entry.workout.name || ED.untitled);
+const stars = $derived(entry.review?.stars);
 /** Ältere Einträge sagen nur, dass die Last eine andere war (E-213). */
 const scale = $derived(scaleLabel(entry.review?.scale));
 const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : families);
@@ -31,7 +32,7 @@ const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : familie
   <span class="text">
     <b>{families === undefined ? HL.day(entry.date) : name}</b>
     {#if sub}<small>{sub}</small>{/if}
-    {#if !sets && families === undefined && entry.review}<StarsView value={entry.review.stars} />{/if}
+    {#if !sets && families === undefined && stars}<StarsView value={stars} />{/if}
   </span>
   <span class="res">
     {#each sets ?? [] as s (s.key)}
@@ -42,7 +43,7 @@ const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : familie
       {#if !sets}<b>{mainScoreLabel(entry)}</b>{/if}
     {/each}
     {#if best}<small class="best">{HL.best}</small>{/if}
-    {#if families !== undefined && entry.review}<StarsView value={entry.review.stars} />{/if}
+    {#if families !== undefined && stars}<StarsView value={stars} />{/if}
   </span>
 {/snippet}
 

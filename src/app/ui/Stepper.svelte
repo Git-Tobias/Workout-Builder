@@ -9,7 +9,8 @@ interface Props {
   label: string;
   /** Name für Vorleser, wenn die Beschriftung mehrmals dasteht („Gewicht Front Squat“). */
   name?: string;
-  value: number;
+  /** Fehlt, solange nichts eingetragen ist („–“). */
+  value: number | undefined;
   step: number;
   min: number;
   max: number;
@@ -26,9 +27,10 @@ let { label, name = label, value, step, min, max, stops, unit, icon, format, onc
 
 // Zum nächsten vollen Schritt: 225 m wird mit + zu 230, nicht zu 240 (eingetippte Werte liegen auch dazwischen).
 const EPS = 1e-6;
+const at = $derived(value ?? 0);
 const next = (by: -1 | 1): number => {
-  if (stops?.length) return (by > 0 ? stops.find((x) => x > value + EPS) : [...stops].reverse().find((x) => x < value - EPS)) ?? value;
-  const n = by > 0 ? Math.floor(value / step + EPS) + 1 : Math.ceil(value / step - EPS) - 1;
+  if (stops?.length) return (by > 0 ? stops.find((x) => x > at + EPS) : [...stops].reverse().find((x) => x < at - EPS)) ?? at;
+  const n = by > 0 ? Math.floor(at / step + EPS) + 1 : Math.ceil(at / step - EPS) - 1;
   return Math.min(max, Math.max(min, n * step));
 };
 </script>
@@ -37,13 +39,13 @@ const next = (by: -1 | 1): number => {
   {#if icon}<Icon name={icon} />{/if}
   <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
-    <StepButton label={name} dir="less" disabled={next(-1) >= value} onclick={() => onchange(next(-1))} />
+    <StepButton label={name} dir="less" disabled={next(-1) >= at} onclick={() => onchange(next(-1))} />
     {#if format}
-      <output aria-live="polite">{format(value)}</output>
+      <output aria-live="polite">{format(at)}</output>
     {:else}
       <NumberField label={name} {value} {min} {max} whole={Number.isInteger(step)} {onchange} />
     {/if}
-    <StepButton label={name} dir="more" disabled={next(1) <= value} onclick={() => onchange(next(1))} />
+    <StepButton label={name} dir="more" disabled={next(1) <= at} onclick={() => onchange(next(1))} />
   </span>
 </div>
 

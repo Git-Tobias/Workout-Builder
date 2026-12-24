@@ -1,12 +1,13 @@
 <script lang="ts">
 import { loadOf } from '../core/calendar/volume';
+import { roundCount } from '../core/timer/dose';
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
 import { bestIds, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
-import { ratedRows } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabels, moduleHead, num, PROG, scaleLabel, scoreLabel } from '../i18n/de';
+import { hasMore, ratedRows } from '../core/workout/review';
+import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -41,7 +42,11 @@ const clock = (ms: number) => formatClock(ms, false);
 /** Ergebnis eines Moduls; ohne eigenes Ergebnis (EMOM, Intervalle) seine Zeit. */
 function label(r: ModuleResult): string {
   const s = entry && scoreOf(entry, r);
-  return s ? scoreLabel(s) : clock(r.endMs - r.startMs);
+  if (s) return scoreLabel(s);
+  if (!entry?.logged) return clock(r.endMs - r.startMs);
+  // Nachgetragenes kennt keine Zeiten; AMRAP-Runden sind geschätzt (E-215).
+  const m = moduleOf(r);
+  return m && roundCount(m) === undefined ? HL.aboutRounds(r.rounds) : '';
 }
 const lib = $derived(library.byId);
 function done(r: ModuleResult) {
@@ -76,14 +81,18 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>
-      <p class="page-sub">{[HL.day(entry.date), place ?? '', scaleLabel(review?.scale)].filter(Boolean).join(' · ')}</p>
+      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', scaleLabel(review?.scale)].filter(Boolean).join(' · ')}</p>
     </div>
 
     <section class="card">
+      {#if entry.patterns}
+        <h3>{CAL.patterns}</h3>
+        <p class="free">{entry.patterns.map((p) => PATTERN_LABEL[p]).join(' · ') || LOG.noPatterns}</p>
+      {/if}
       {#if main}
         {const m = $derived(moduleOf(main))}
         {#if m}<h3>{moduleHead(m)}</h3>{/if}
-        <p class="big">{label(main)}</p>
+        {#if label(main)}<p class="big">{label(main)}</p>{/if}
         {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
         {@render lapRow(main)}
       {/if}
@@ -99,8 +108,8 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     <Facts items={facts(entry)} />
 
     <section class="card">
-      <div class="line"><h2>{HL.review}</h2>{#if review}<StarsView value={review.stars} big />{/if}</div>
-      {#if !review}<p class="hint">{HL.noReview}</p>{/if}
+      <div class="line"><h2>{HL.review}</h2>{#if review?.stars}<StarsView value={review.stars} big />{/if}</div>
+      {#if !review || (entry.logged && !review.stars && !rated.length && !hasMore(review))}<p class="hint">{HL.noReview}</p>{/if}
       {#each rated as r (r.key)}
         <div class="line ex">
           <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabels([r.load, ...(r.also ?? [])])].filter(Boolean).join(' · ')}</small></span>
@@ -114,7 +123,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {#if review?.note}<p class="note">{review.note}</p>{/if}
     </section>
 
-    <WorkoutHistory workoutId={entry.workoutId} current={entry.id} />
+    {#if !entry.patterns}<WorkoutHistory workoutId={entry.workoutId} current={entry.id} />{/if}
 
     {#if known}
       <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: entry.workoutId })}>
@@ -160,6 +169,11 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     font-weight: 800;
     font-stretch: 75%;
     line-height: 1;
+  }
+  .free {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
   }
   .best {
     margin: 0;

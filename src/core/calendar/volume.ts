@@ -47,6 +47,8 @@ export const loadOfItem = (it: DayItem, est: Estimate): number | undefined =>
 
 export interface Volume {
   readonly done: { readonly units: number; readonly minutes: number };
+  /** Freies Training (E-215): zählt zur Belastung, aber nicht für die Wochenziele, denn die gelten den Workouts. */
+  readonly free: { readonly units: number; readonly minutes: number };
   /** Noch offen ab heute, Minuten und Belastung geschätzt; 0 Belastung = nichts, woraus sich schätzen lässt. */
   readonly planned: { readonly units: number; readonly minutes: number; readonly load: number };
   readonly load: number;
@@ -66,6 +68,8 @@ export interface VolumeSources extends LoadSources {
 }
 
 const minutesOf = (ms: readonly number[]): number => Math.round(ms.reduce((a, b) => a + b, 0) / MINUTE);
+const isFree = (e: HistoryEntry): boolean => e.patterns !== undefined;
+const workoutMinutes = (es: readonly HistoryEntry[]): number => minutesOf(es.filter((e) => !isFree(e)).map((e) => e.grossMs));
 const loadSum = (es: readonly HistoryEntry[]): number => es.reduce((n, e) => n + (loadOf(e) ?? 0), 0);
 const plannedSum = (ws: readonly Workout[], est: Estimate) => ({
   minutes: minutesOf(ws.map((w) => est.seconds(w) * 1000)),
@@ -86,11 +90,13 @@ export function dayLoad(date: string, src: LoadSources): { readonly done: number
 export function volume(date: string, weeks: number, src: VolumeSources): Volume {
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const { done, planned } = split(countedItems(from, addDays(from, 7 * weeks - 1), src.plans, src.history, src.today));
+  const free = done.filter(isFree);
   const goals = Array.from({ length: weeks }, (_, i) => src.goals(addDays(from, 7 * i)));
   const sumOf = (key: 'units' | 'minutes') => (goals.every((g) => g?.[key]) ? goals.reduce((n, g) => n + (g?.[key] ?? 0), 0) : 0);
   const [units, minutes] = [sumOf('units'), sumOf('minutes')];
   return {
-    done: { units: done.length, minutes: minutesOf(done.map((e) => e.grossMs)) },
+    done: { units: done.length - free.length, minutes: workoutMinutes(done) },
+    free: { units: free.length, minutes: minutesOf(free.map((e) => e.grossMs)) },
     planned: { units: planned.length, ...plannedSum(planned, src) },
     load: loadSum(done),
     unrated: done.filter((e) => loadOf(e) === undefined).length,
@@ -99,7 +105,7 @@ export function volume(date: string, weeks: number, src: VolumeSources): Volume 
 }
 
 /** Weder gemacht noch geplant noch ein Ziel: Es gibt nichts zu zeigen. */
-export const isEmpty = (v: Volume): boolean => !(v.done.units || v.planned.units || v.goal.units || v.goal.minutes);
+export const isEmpty = (v: Volume): boolean => !(v.done.units || v.free.units || v.planned.units || v.goal.units || v.goal.minutes);
 
 export type VolumeMeasure = 'minutes' | 'load';
 
@@ -118,7 +124,7 @@ export function weeklyVolume(date: string, weeks: number, src: LoadSources): Wee
   return Array.from({ length: weeks }, (_, i) => {
     const start = addDays(from, 7 * i);
     const { done, planned } = split(countedItems(start, addDays(start, 6), src.plans, src.history, src.today));
-    return { start, minutes: minutesOf(done.map((e) => e.grossMs)), load: loadSum(done), planned: plannedSum(planned, src) };
+    return { start, minutes: workoutMinutes(done), load: loadSum(done), planned: plannedSum(planned, src) };
   });
 }
 
@@ -139,6 +145,6 @@ export function weekAverage(date: string, measure: VolumeMeasure, history: reado
     .map((start) => history.filter((e) => weekStart(e.date) === start))
     .filter((es) => measure === 'minutes' || es.every((e) => loadOf(e) !== undefined));
   if (known.length < AVERAGE_MIN) return undefined;
-  const sum = known.reduce((n, es) => n + (measure === 'load' ? loadSum(es) : minutesOf(es.map((e) => e.grossMs))), 0);
+  const sum = known.reduce((n, es) => n + (measure === 'load' ? loadSum(es) : workoutMinutes(es)), 0);
   return Math.round(sum / known.length);
 }

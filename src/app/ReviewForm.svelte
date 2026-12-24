@@ -17,11 +17,13 @@ interface Props {
   results: readonly ModuleResult[];
   draft: ReviewDraft;
   /** Karten zwischen Gesamt-RPE und „Mehr bewerten“. */
-  weights: Snippet;
+  weights?: Snippet;
   /** „Mehr bewerten“ gleich offen, wenn dort schon etwas steht. */
   open?: boolean;
+  /** Ohne Timer nachgetragen (E-215): Gesamt-RPE steht oben bei den Minuten, die Sterne sind freiwillig. */
+  logged?: boolean;
 }
-let { workout, results, draft = $bindable(), weights, open = false }: Props = $props();
+let { workout, results, draft = $bindable(), weights, open = false, logged = false }: Props = $props();
 
 // Nur der Anfangswert zählt, danach entscheidet der Tipp.
 // svelte-ignore state_referenced_locally
@@ -31,23 +33,26 @@ let moreOpen = $state(open);
 {#each results as r (r.moduleIndex)}
   {const m = $derived(workout.modules[r.moduleIndex])}
   <!-- Pausen-Module haben kein Ergebnis. -->
-  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} place={workout.place} bind:draft />{/if}
+  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} place={workout.place} {logged} bind:draft />{/if}
 {/each}
 
+{#if !logged}
 <section class="card">
   <div class="head"><h3>{DA.how}</h3>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
   <Stars label={DA.stars} value={draft.stars} big onchange={(v) => (draft.stars = v)} />
   <h4>{DA.sessionRpe}</h4>
   <RpeCells label={DA.sessionRpe} value={draft.sessionRpe} onchange={(v) => (draft.sessionRpe = v)} />
 </section>
+{/if}
 
-{@render weights()}
+{@render weights?.()}
 
 <section class="card">
   <button class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)}>
-    <h3>{DA.rateMore}</h3><span class="hint">{DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
+    <h3>{DA.rateMore}</h3><span class="hint">{logged ? DA.moreSubLogged : DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
   </button>
   {#if moreOpen}
+    {#if logged}<div class="rate"><span>{DA.stars}</span><Stars label={DA.stars} value={draft.stars} onchange={(v) => (draft.stars = v)} /></div>{/if}
     <div class="rate"><span>{DA.fun}</span><Stars label={DA.fun} value={draft.fun} onchange={(v) => (draft.fun = v)} /></div>
     <div class="rate"><span>{DA.stimulus}</span><Stars label={DA.stimulus} value={draft.stimulus} onchange={(v) => (draft.stimulus = v)} /></div>
     <div class="rate"><span>{DA.flow}</span><Stars label={DA.flow} value={draft.flow} onchange={(v) => (draft.flow = v)} /></div>
