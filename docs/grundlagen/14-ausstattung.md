@@ -28,7 +28,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 
 | Baustein | Übernahme | Anpassung für MetCon |
 |---|---|---|
-| **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise), einer ist aktiv | Ort wird beim Erstellen gewählt (Tageskontext, [05](05-wod-generierung.md)) |
+| **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise); jedes Workout hat seinen Ort, einen aktiven gibt es nicht [E-154] | Ort wird beim Erstellen gewählt (Tageskontext, [05](05-wod-generierung.md)) |
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
 | **Gewichtsarten** [E-101] (heißen in der App seit E-166 „Gewichte: Keine · Einzeln · Scheiben je Seite · Scheiben an einer Stelle · Bänder“) | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Stapel** als eigene Art für einseitig beladene Geräte |
 | **Rundung** | ja: „Abrunden“ (Standard für MC, lieber leichter) oder „Aufrunden“ (lieber schwerer) [E-155] | – |
@@ -80,9 +80,7 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 
 **Körpergewicht:** im Profil unter Training, mit Datum. Eintrag von Hand; ein Import (z. B. aus Intervals.icu) ist ein späterer Schritt [Annahme].
 
-**Umgesetzt in M2.3b [E-136]:** Profil → Körpergewicht und Orte und Ausstattung wie oben (Orte, Ort, Gerät), alle vier Gewichtsarten, Scheiben des Ortes, Rundung (Körpergewicht und Tragbar am Gerät entfielen mit E-156). Im Steckbrief zeigt die Karte „Am Ort“ das Gerät am aktiven Ort; Arbeitsgewichte zeigen, worauf sie dort gerundet werden. Noch offen: Gerät je Übung und Ort wählen (vorerst das erste Gerät der passenden Art), „Ähnlich wie“, Notiz, Box-Höhen und Rundenlänge, Anteil je Übung, Anzahl-Prüfung bei mehreren Stationen (Editor M2.4).
-
-**Neu aufgeteilt [E-151]:** Equipment ist ein Katalog (jedes Equipment einmal, mit Symbol, Art, Gewichtsart, Rechnen); Orte wählen daraus aus und tragen je Equipment ihre Gewichte bzw. Anzahl ein, dazu Bedingungen „nur eins gleichzeitig“. Die Scheiben eines Ortes sind das Equipment „Hantelscheiben“. Seiten und Regeln: [Spezifikation Profil](../spezifikation/profil.md).
+**Stand der App:** Jeder Ort hat sein eigenes Equipment, eigene Scheiben-Sätze und Bedingungen „nur eins gleichzeitig“ [E-151, E-154]. Seiten und Regeln: [Spezifikation Profil](../spezifikation/profil.md).
 
 ## Wie die App die Ausstattung nutzt
 
@@ -95,7 +93,7 @@ _Seit E-053 gilt das für den Editor (Ausstattungs-Check, Bibliotheksfilter) und
 
 ## Import aus Liftosaur
 
-E-023 übernimmt schon 1RM und Übungsnamen aus Liftosaur. Naheliegend ist, auch **Gyms und Equipment-Setups** zu übernehmen, damit Tobi seine Ausstattung nur einmal pflegt. Ob Liftosaurs Schnittstelle diese Daten liefert, wird in Phase 2 geprüft [F-64].
+E-023 übernimmt schon 1RM und Übungsnamen aus Liftosaur. Naheliegend ist, auch **Gyms und Equipment-Setups** zu übernehmen, damit Tobi seine Ausstattung nur einmal pflegt. Die Schnittstelle liefert sie (F-64); der Import ist für Stufe 2 geplant.
 
 ## Kritik und offene Punkte
 

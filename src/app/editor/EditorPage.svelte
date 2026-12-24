@@ -129,7 +129,7 @@ const saveState = $derived.by(() => {
   return doc?.status === 'saved' ? ED.saved : ED.draftSaved;
 });
 
-const byId = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+const byId = $derived(library.byId);
 const place = $derived(equipment.location(doc?.place));
 const gaps = $derived(doc && place ? gapLines(gapsOf(doc, byId, place), place) : []);
 const placeChoices = $derived([

@@ -1,5 +1,4 @@
-// Datenmodell für Workouts im Timer (Meilenstein 1). Bewusst nur das, was der Timer braucht;
-// Bibliothek, Arbeitsgewichte und Ausstattung kommen mit Meilenstein 2 dazu.
+// Datenmodell eines Workouts: Module, Einträge, Last und Dosis. Übungen und Orte haben ihr eigenes (library, equipment).
 
 /** Messart einer Übung: In dieser Einheit liest sie Zahlen und Schemas (E-049, E-102). */
 export type Measure = 'reps' | 'seconds' | 'calories' | 'meters';
@@ -11,13 +10,6 @@ export type DoseSpec =
 /** Arbeitsgewicht-Bereiche nach Wdh (E-071, E-074). */
 export type WorkRange = 'Heavy' | 'Moderate' | 'Light' | 'Volume';
 
-/**
- * Last einer Übung (E-124):
- * - external: Gewicht in der Hand bzw. auf der Stange („24 kg“)
- * - added: zusätzlich zum Körpergewicht, z. B. Weste, Rucksack, Dip-Gürtel („+10 kg“)
- * - assist: Entlastung, z. B. Band bei Pull-ups („−10 kg“)
- * Reines Körpergewicht hat keine Last; dann steht nichts da.
- */
 /**
  * Tempo einer Übung (E-160, E-169): jedes bringt seine Einheit mit. Wdh/10 s → Wdh; cal/min, cal/h → Kalorien;
  * m/10 s, min/500 m, min/1000 m, min/km → Meter. Zeit ist kein Tempo, sie geht immer.
@@ -35,6 +27,13 @@ export interface Target {
 export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'carry', 'band'] as const;
 export type ExtraType = (typeof EXTRA_TYPES)[number];
 
+/**
+ * Last einer Übung (E-124):
+ * - external: Gewicht in der Hand bzw. auf der Stange („24 kg“)
+ * - added: zusätzlich zum Körpergewicht, z. B. Weste, Rucksack, Dip-Gürtel („+10 kg“)
+ * - assist: Entlastung, z. B. Band bei Pull-ups („−10 kg“)
+ * Reines Körpergewicht hat keine Last; dann steht nichts da.
+ */
 export interface Load {
   readonly range?: WorkRange;
   /**
@@ -69,12 +68,12 @@ export type Side = 'L' | 'R';
 
 export interface Entry {
   readonly id: string;
-  /** Übung aus der Bibliothek (M2.4); fehlt bei Beispielen und Text ohne Treffer. */
+  /** Übung aus der Bibliothek; fehlt bei Beispielen und Text ohne Treffer. */
   readonly exerciseId?: string;
   readonly name: string;
   readonly measure: Measure;
   readonly dose: DoseSpec;
-  /** Last im Timer. Ab Meilenstein 2 kommt sie aus Bibliothek und Arbeitsgewichten (E-070, E-084). */
+  /** Last, aus dem Arbeitsgewicht der Übung (E-070) oder von Hand. */
   readonly load?: Load;
   /** Gerät aus dem Steckbrief (E-127): steht immer unter dem Namen, sobald die Übung eins hat. */
   readonly equipment?: string;

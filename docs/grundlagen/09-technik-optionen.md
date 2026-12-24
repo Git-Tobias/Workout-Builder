@@ -1,101 +1,29 @@
-# 09 – Technik-Optionen
+# 09 – Technik: Plattform, Sync und Anbindungen
 
-_Status: Entwurf v0.2 – Plattform entschieden (**eine Web-App für Handy und PC [E-030]**, Hosting über GitHub Pages [E-029]). Framework und Bibliotheken werden in Phase 2 gewählt._
+_Status: Plattform und Hosting stehen und sind gebaut: **eine Web-App für Handy und PC [E-030]** auf GitHub Pages [E-029], Svelte 5 [E-079]. Aufbau, Stack und Tests: [16 Code-Leitlinien](16-code-leitlinien.md). Noch nicht gebaut sind Sync, Export und die Anbindungen (Reihenfolge: [17](17-mvp.md)). Frühere Überlegungen zu nativer App und Pulsgurt (E-015, E-019, E-020, E-024) sind ersetzt und stehen nur noch im [Entscheidungslog](../entscheidungen/README.md)._
 
-## Entscheidungskriterien
+## Plattform [E-030]
 
-1. Auf welchen Geräten wird trainiert? [F-17, F-20]
-2. Zuverlässigkeit von Timer, Audio und Wake Lock im Hintergrund.
-3. Offline-Fähigkeit [F-21].
-4. Aufwand für Entwicklung und Wartung (wer pflegt den Code langfristig?) [F-24].
-5. Verteilung: nur für Tobi, für Athleten, im App Store? [F-01]
-6. Integrationen: Intervals.icu, Liftosaur, Sportuhr/Brustgurt [F-23, F-31].
+**Progressive Web App:** eine Codebasis für Android-Handy und Windows-PC, installierbar, ohne App Store. Die Fachlogik (Rechenregeln, Timer, Datenmodell) ist ein eigener Kern ohne Oberfläche; eine native Hülle bliebe dadurch möglich, falls der Browser einmal nicht reicht.
 
-## Plattform-Optionen
+| Was die Web-App am Handy leisten muss | Lösung |
+|---|---|
+| Bildschirm bleibt an | Screen Wake Lock API |
+| Timer-Genauigkeit | Laufzeit aus Zeitstempeln statt gezählter Ticks; nach der Rückkehr in den Vordergrund sofort richtig |
+| Klänge | Web Audio. Die App bleibt im Training sichtbar; Ton bei gesperrtem Bildschirm ist kein Ziel [E-033] |
+| Installierbar, Vollbild, offline | Manifest und Service Worker |
+| Intervals.icu und Liftosaur aus dem Browser | noch offen: Erlauben ihre Schnittstellen Aufrufe aus dem Browser (CORS)? Sonst braucht es einen kleinen Vermittler [F-62] |
 
-| Option | Vorteile | Nachteile |
-|---|---|---|
-| **Progressive Web App (PWA)** | Eine Codebasis für alle Geräte, kein App Store nötig, schnell iterierbar, auch auf Tablet/TV im Browser | Audio und Timer im Hintergrund auf iOS eingeschränkt; begrenzter Zugriff auf Health/Watch |
-| **Cross-Platform nativ (React Native/Expo, Flutter)** | Echte App, gute Hintergrund-/Audio-Kontrolle, Health-Integrationen möglich, eine Codebasis | Store-Prozesse, mehr Setup, Builds |
-| **Nativ (Swift/Kotlin)** | Beste Integration (Apple Watch, Live Activities, Health) | Zwei Codebasen bzw. Festlegung auf eine Plattform |
-
-**Entschieden [E-030]:** **Progressive Web App** – eine Codebasis für Android-Handy und Windows-PC. Fachlogik (Rechenregeln, Timer-Modell, Datenmodell) bleibt trotzdem ein eigener, oberflächenunabhängiger Kern, damit eine native Hülle später möglich bleibt, falls Phase 2 das erzwingt.
-
-### Was die Web-App am Handy leisten muss [E-030]
-
-| Punkt | Lösung im Browser | Risiko / in Phase 2 prüfen |
-|---|---|---|
-| Bildschirm bleibt an | Screen Wake Lock API (Chrome auf Android unterstützt sie) | gering |
-| Timer-Genauigkeit | Laufzeit aus Zeitstempeln berechnen statt Ticks zu zählen; nach Rückkehr in den Vordergrund sofort korrekt | gering |
-| Audio-Signale | Web Audio, im Vordergrund zuverlässig | **gering** seit E-033: Die App bleibt im Training offen und sichtbar; bei gesperrtem Bildschirm drosselt der Browser zwar, das ist aber kein Ziel |
-| Installierbar, Vollbild, offline | PWA mit Manifest und Service Worker | gering |
-| Intervals.icu/Liftosaur aus dem Browser | direkte API-Aufrufe | **hoch:** CORS ungeklärt [F-62]; Ausweg kleiner Vermittler |
-
-Fällt der CORS-Punkt in Phase 2 durch, wird E-030 neu bewertet (z. B. native Hülle um dieselbe Web-App).
-
-## Pulsgurt und Plattform [E-015, E-016] – überholt durch E-026
-
-> **Stand nach E-026:** Die App verbindet **keinen Pulsgurt** mehr. Damit entfällt Bluetooth komplett – und mit ihm der Hauptgrund für eine native Android-App. Daraufhin hat Tobi entschieden: **eine Web-App für Handy und PC [E-030]**, ersetzt E-019. Der folgende Abschnitt bleibt zur Nachvollziehbarkeit stehen.
-
-Gesetzt: Smartphone **und** Desktop/Laptop, Pulsgurt per Bluetooth. Der Knackpunkt ist Bluetooth:
-
-| Umgebung | Bluetooth-Pulsgurt im Browser (Web Bluetooth) | Stand Dezember 2026 |
-|---|---|---|
-| Chrome / Edge auf Windows, macOS, Linux | ja | unterstützt |
-| Chrome auf Android | ja | unterstützt |
-| Safari (macOS, iPhone, iPad) | **nein** | nicht unterstützt (nur über Dritt-Apps als Umweg) |
-| Firefox | **nein** | nicht unterstützt |
-
-Quellen: [caniuse Web Bluetooth](https://caniuse.com/web-bluetooth), [Implementierungsstatus der Spezifikation](https://raw.githubusercontent.com/whatwg/bluetooth/main/implementation-status.md).
-
-~~**Entschieden [E-019]:** Zuerst **Android**, und zwar als **native App** (nicht nur Web-App) – für Effizienz und Leistungsfähigkeit.~~ Ersetzt durch E-030 (eine Web-App). Großer Bildschirm am PC/Laptop bleibt Pflicht (E-016).
-
-**Festgelegt [E-024]:**
-- **Android-Smartphone:** native App; verbindet den **Pulsgurt per Bluetooth**, zeichnet HF auf.
-- **Windows-PC/Laptop (großer Bildschirm):** **Web-App**, **ohne Pulsgurt**. HF kommt dann von der Uhr; die App-Daten werden an die Uhr-Aktivität in Intervals.icu angehängt (E-020), die HF ist so mit dabei.
-- Damit entfällt Bluetooth am PC – die schwierigste Stelle ist weg.
-
-**Neue Folge: Daten müssen zwischen Handy und PC synchron sein** (Kalender, Bibliothek, Referenzwerte, Protokoll). Das braucht eine Synchronisation bzw. einen kleinen Server/Cloud-Speicher [F-58].
-
-### Kandidaten (Stand E-024) – überholt durch E-030
-
-Diese Liste galt für „Android nativ + Web“. Seit E-030 zählen nur noch Web-Ansätze (siehe [Framework-Kandidaten für die Web-App](#framework-kandidaten-für-die-web-app-e-030)).
-
-| Ansatz | Android nativ | Desktop / großer Bildschirm | Pulsgurt (BLE) | Bemerkung |
-|---|---|---|---|---|
-| **Kotlin Multiplatform + Compose Multiplatform** | ja (Kotlin, offizieller Android-Weg) | Desktop-App (JVM) oder Web | Android sehr gut; Desktop-BLE schwächer | Gemeinsame Fachlogik in Kotlin |
-| **Flutter** | ja (kompiliert nativ) | Windows/macOS/Linux und Web | Android gut; Desktop je nach Plugin | Eine Codebasis für alle Oberflächen |
-| **Android nativ (Kotlin) + Web-App für den PC** | ja | Browser (Chrome/Edge mit Web Bluetooth) | Android sehr gut; PC über Web Bluetooth | Zwei Oberflächen, Fachlogik teilen ist aufwendiger |
-| React Native | ja | Desktop eingeschränkt | Android gut | Für Desktop weniger passend |
-
-### Framework-Kandidaten für die Web-App [E-030]
-
-Entschieden: Svelte 5 (E-079), siehe [16](16-code-leitlinien.md). Rahmen: statische Seite für GitHub Pages (kein eigener Server), TypeScript für die Fachlogik, PWA-fähig, Tests für Rechenregeln und Timer.
-
-| Ansatz | Stärken | Schwächen |
-|---|---|---|
-| **Svelte/SvelteKit (statischer Export)** | wenig Code, schnell, gut für Timer-Oberflächen | kleineres Ökosystem |
-| **React (z. B. mit Vite)** | größtes Ökosystem, viele Beispiele | mehr Code für dieselbe Oberfläche |
-| **Vue (mit Vite)** | einsteigerfreundlich, gute Doku | – |
-| Flutter Web | eine Sprache, falls später doch nativ | schwere Seiten, schwächer im Browser |
-
-Entscheidend: wer den Code langfristig pflegt [F-24] und wie gut sich Rechenregeln und Timer ohne Oberfläche testen lassen (NFA-07). Favorit nach heutigem Stand: **Svelte oder React mit Vite, TypeScript-Kern** [Annahme]. Ausführlicher Stack-Vorschlag mit Versionen: [16 Code-Leitlinien](16-code-leitlinien.md#technik-stack-vorschlag) (**entschieden: Svelte 5, E-079**).
-
-Weitere Punkte:
-- **Tobis Gurte [E-020]:** Hauptsächlich **Garmin HRM-Pro Plus**, zusätzlich **Polar H10**.
-  - HRM-Pro Plus: sendet über ANT+ und Bluetooth gleichzeitig. Typischer Aufbau: **Uhr per ANT+, App per Bluetooth**. Nutzer berichten vereinzelt von Aussetzern bei Parallelbetrieb ([Garmin-Forum](https://forums.garmin.com/sports-fitness/running-multisport/f/accessories-sensors/421443/issue-with-hrm-pro-plus-connected-simultaneously-to-garmin-edge-530-ant-and-garmin-connect-app-bluetooth)) – im Test prüfen.
-  - Polar H10: standardmäßig eine Bluetooth-Verbindung; mit der Einstellung „2 Bluetooth-Geräte“ (Polar Flow/Beat) zwei gleichzeitig ([Polar Support](https://support.polar.com/en/support/can_i_pair_h10_with_several_devices)).
-  - Beide nutzen das Standard-Herzfrequenzprofil (BLE Heart Rate Service) – die App braucht keine herstellerspezifische Anbindung.
-- Timer im Hintergrund und Bildschirm-an (Wake Lock) sind am PC unkritisch, am Smartphone im Browser eingeschränkter als nativ.
+Die App verbindet **keinen Pulsgurt** [E-026]; Puls kommt über die Aktivität der Uhr in Intervals.icu.
 
 ## Hosting und Synchronisation über GitHub [E-029]
 
 Tobis Vorgabe: Die Web-App läuft über **GitHub Pages**, und die Synchronisation zwischen Geräten läuft ebenfalls **über GitHub**.
 
-**So kann es funktionieren [Annahme, in Phase 2 mit einem Prototyp prüfen]:**
+**So soll der Sync funktionieren [Annahme, Schritt M3.3 in [17](17-mvp.md)]:**
 
 ```
-Handy / PC (Browser oder App)
+Handy / PC (Browser)
    │  lädt die App von
    ▼
 GitHub Pages (öffentlich: nur Code, keine Daten)
@@ -138,32 +66,21 @@ Nicht ins Daten-Repo: der Token selbst und reine Gerätezustände.
 
 **Grenzen und Risiken:**
 - Keine Echtzeit-Synchronisation (für einen Nutzer mit zwei Geräten unkritisch).
-- Der Token liegt im Browser bzw. in der App. Wer das Gerät hat, hat Zugriff auf das Daten-Repo – deshalb Token nur für dieses eine Repo.
-- **Intervals.icu und Liftosaur direkt aus dem Browser:** Eine reine Pages-App ruft deren APIs direkt aus dem Browser auf. Das klappt nur, wenn diese APIs das erlauben (CORS). Ist das nicht der Fall, braucht es einen kleinen Vermittler (z. B. eine Serverless-Funktion); eine native App ist seit E-030 nur noch der letzte Ausweg. **Das ist das größte technische Risiko dieses Ansatzes und muss in Phase 2 als Erstes geprüft werden** [F-62].
+- Der Token liegt im Browser. Wer das Gerät hat, hat Zugriff auf das Daten-Repo – deshalb Token nur für dieses eine Repo.
+- **Intervals.icu und Liftosaur direkt aus dem Browser:** Das klappt nur, wenn ihre Schnittstellen es erlauben (CORS). Sonst braucht es einen kleinen Vermittler, z. B. eine Serverless-Funktion. Vor der Anbindung als Erstes prüfen [F-62].
 
 ## Bestehende Werkzeuge in Tobis Umfeld [F-31]
 
 | Werkzeug | Rolle heute | Schnittstelle | Mögliche Rolle für MetCon Buddy |
 |---|---|---|---|
-| **ATP (Excel)** | Jahres-/Wochenziele | Datei; Tokens als JSON | Quelle der Wochenziele (über Austauschformat, siehe [04](04-annual-training-plan.md)) |
+| **ATP (Excel)** | Jahres-/Wochenziele | – | Wochenziele trägt Tobi von Hand ein [E-119], siehe [04](04-annual-training-plan.md) |
 | **Intervals.icu** | Ausdauer-Planung, Workouts, Analyse | MCP-Connector (Beta), REST-API | **Kalender-Übersicht der MC-Workouts (E-009)**; Quelle für Kontext (geplante/absolvierte Ausdauer, Wellness) |
 | **Liftosaur** | Kraftprogramme, Gewichte, Tracking | REST-API mit Liftoscript (Premium vorhanden) | Kein Ziel (E-009); evtl. Quelle für aktuelle Lasten/1RMs und geplante schwere Tage [F-31] |
 | Sportuhr + Brustgurt | Aufzeichnung, HF, HRV | über Intervals.icu | Herzfrequenz im MetCon, Tagesform (HRV) |
 
-**Entschieden [E-009]:** Der Builder macht MetCon (seit E-053: Editor + Timer, Generator zurückgestellt) selbst und schreibt eine Übersicht in den Intervals.icu-Kalender. Kraft und Ausdauer bleiben in ihren Werkzeugen.
-
-## Daten
-
-- **Local-first:** Daten liegen auf dem Gerät; optionaler Sync später.
-- Bewegungsbibliothek und Regeln als **versionierte Daten** (z. B. strukturierte Dateien im Repo), damit sie ohne Code-Änderung gepflegt werden können.
-- Export/Import (JSON/CSV) von Anfang an mitdenken.
+**Entschieden [E-009]:** Die App macht MetCon selbst (Editor und Timer) und schreibt später eine Übersicht in den Intervals.icu-Kalender. Kraft und Ausdauer bleiben in ihren Werkzeugen.
 
 ## KI-Anbindung (optional)
 
 - Sprachmodell nur für optionale Funktionen (Freitext, Erklärungen, Import), nicht für den Kern.
 - Benötigt Internet, API-Schlüssel und verursacht laufende Kosten – muss bewusst entschieden werden [F-02].
-
-## Kritik
-
-- „Web vs. nativ“ ist zugunsten der Web-App entschieden (E-030). Audio bei gesperrtem Handy-Bildschirm ist seit E-033 kein Ziel mehr (App bleibt sichtbar). Ein kurzer Timer-Test am Handy (20 min AMRAP mit Wake Lock, Tonsignalen, einmal App-Wechsel) bleibt trotzdem ein sinnvoller erster Schritt in Phase 2; das größere Risiko ist jetzt CORS [F-62].
-- Das Repo ist derzeit **öffentlich**. Das bleibt so (GitHub Pages), ohne Lizenz [E-081]. Für Code ist das unkritisch; persönliche Trainingsdaten und der echte ATP kommen nie hinein (E-007), sondern ins private Daten-Repo (E-029).

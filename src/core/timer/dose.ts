@@ -33,13 +33,13 @@ export function roundRest(module: Module): number {
 }
 
 /** Schemawert einer Runde (1-basiert). Offene Folgen wiederholen sich (AMRAP mit fester Folge, E-102). */
-export function schemaValue(schema: readonly number[], round: number): number | undefined {
+function schemaValue(schema: readonly number[], round: number): number | undefined {
   if (schema.length === 0) return undefined;
   return schema[(round - 1) % schema.length];
 }
 
 /** Dauer einer Zeit-Übung (Haltezeit, z. B. Plank 30 s) in ms; undefined bei allen anderen. */
-export function entryDurationMs(entry: Entry, module: Module, round: number): number | undefined {
+function entryDurationMs(entry: Entry, module: Module, round: number): number | undefined {
   if (entry.measure !== 'seconds') return undefined;
   const v = resolveDose(entry, module, round).value;
   return v === undefined ? undefined : v * 1000;

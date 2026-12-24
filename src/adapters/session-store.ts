@@ -4,14 +4,14 @@ import { type ReviewInput, ReviewInputSchema } from '../core/workout/review';
 import { parseWorkout } from '../core/workout/schema';
 
 // Autosave des Workouts, bis sein Ergebnis gespeichert oder verworfen ist (FA-84, E-206): Nur das Ereignisprotokoll
-// und die Eingaben in „Danach“ werden gespeichert, der Zustand entsteht beim Laden neu. Ab Meilenstein 2 wandert das in IndexedDB (Dexie).
+// und die Eingaben in „Danach“ werden gespeichert, der Zustand entsteht beim Laden neu.
 const KEY = 'wb.session.v1';
 const KNOWN_TYPES: ReadonlySet<string> = new Set(EVENT_TYPES);
 
 export interface Session {
   readonly workoutId: string;
   /**
-   * Das Workout, wie es gestartet wurde (M2.4). So lässt sich auch ein eigenes Workout fortsetzen,
+   * Das Workout, wie es gestartet wurde. So lässt sich auch ein eigenes Workout fortsetzen,
    * und eine spätere Änderung im Editor verändert ein laufendes Workout nicht (P-11).
    */
   readonly workout?: Workout;

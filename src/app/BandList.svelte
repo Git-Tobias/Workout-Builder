@@ -1,6 +1,6 @@
 <script lang="ts">
+import { readKg } from '../core/equipment/loads';
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
-import { parseDecimal } from '../core/rules/nuzzo';
 import { BAND_COLOR_LABEL, bandName, EX, GEAR, kg, num, W } from '../i18n/de';
 import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -62,9 +62,9 @@ function open(index?: number) {
 
 async function save() {
   if (!draft) return;
-  const v = parseDecimal(draft.kg);
+  const v = readKg(draft.kg);
   const name = draft.name.trim();
-  if (v === undefined || v <= 0 || v > 500 || name.length > 40) {
+  if (v === undefined || name.length > 40) {
     error = GEAR.bandInvalid;
     return;
   }

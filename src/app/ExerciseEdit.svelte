@@ -38,7 +38,7 @@ import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 
-// Steckbrief bearbeiten oder neue Übung anlegen (M2.2, E-047: jeder Wert anpassbar).
+// Steckbrief bearbeiten oder neue Übung anlegen (E-047: jeder Wert anpassbar).
 interface Props {
   id: string;
 }

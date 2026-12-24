@@ -4,7 +4,7 @@ _Status: v1.0 (22.12.2026, E-178), abgeglichen mit der gebauten App. Entschieden
 
 ## Wozu dieses Dokument
 
-Es legt fest, **wonach** wir gestalten, bevor wir gestalten: Ziele, Nutzungssituationen, Aufbau der App, Bildschirme, Bedienmuster und Regeln für Farben, Schrift und Größen. So hat jede spätere Design-Entscheidung einen Maßstab, und das Design passt zu Handy und PC gleichermaßen (E-057).
+Es legt fest, **wonach** wir gestalten: Ziele, Nutzungssituationen, Aufbau der App, Bildschirme, Bedienmuster und Regeln für Farben, Schrift und Größen. So hat jede spätere Design-Entscheidung einen Maßstab, und das Design passt zu Handy und PC gleichermaßen (E-057).
 
 ## Design-Ziele aus dem Leitbild [E-065]
 
@@ -64,48 +64,6 @@ Handy: Leiste unten                         PC: Leiste links
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
 **Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Tempo-Test [E-100], Sync-Status.
-
-### Skizze Editor am Handy
-
-```
-┌───────────────────────────────┐
-│ ← AMRAP-Tag            ↶  ✓  │   Titel, Rückgängig, Fertig
-├───────────────────────────────┤
-│ Hinge 30/40  Push 20/20  …    │   Gesamtbilanz-Leiste (Ist/Soll), antippen = Details
-│ ~32 min · Load ~350           │
-├───────────────────────────────┤
-│ ▾ Buy-in · Tabata · 8×20/10   │   Modul-Kopf in einer Zeile
-│    ≡ Airbike · max cal        │
-│ ▾ Hauptteil · AMRAP 20        │
-│    ≡ KB Swing · 15 · 24 kg H  │   Übungszeile: Dosierung, Last, Bereich
-│    ≡ Push-up · 10             │
-│    ＋ Übung                    │
-│ ▸ Buy-out · For Time          │   eingeklappt
-│ ＋ Modul                       │
-├───────────────────────────────┤
-│        [ ▶ Starten ]          │   Daumenzone
-└───────────────────────────────┘
-```
-
-### Skizze Timer am Handy (hoch)
-
-```
-┌───────────────────────────────┐
-│ Hauptteil · Runde 4           │
-│                               │
-│          12:47                │   ≥ 25 % der Höhe, Ziffern gleich breit
-│                               │
-│ ┌───────────────────────────┐ │
-│ │ KB SWING                  │ │   Fokus-Karte (E-054/E-055)
-│ │ 15 Wdh · 24 kg · @7       │ │
-│ │ Hüfte explosiv            │ │   Hinweis klein
-│ └───────────────────────────┘ │
-│ Gleich: Push-up · 10          │
-│                               │
-│ [  Runde +1  ] [ Nächste ▸ ]  │   große Tipp-Flächen (NFA-04)
-│        ❚❚ Pause               │
-└───────────────────────────────┘
-```
 
 ## Bedienmuster
 
@@ -270,21 +228,13 @@ Claude arbeitet beim Design als Design-Artist: Jeder Entwurf wird vor dem Zeigen
 - **Symbole:** eigene SVG-Pfade statt einer Bibliothek; Equipment und Muster hat keine in unserem Stil.
 - **Schrift:** **Archivo** [E-090] (eigene Schrift mit Charakter, E-089), als variable WOFF2-Datei mit Breiten- und Stärke-Achse **selbst ausgeliefert**, nicht von einem fremden Server (Datenschutz, CSP in 16); Systemschrift nur als Ausweichschrift. Ziffern per `font-variant-numeric: tabular-nums` gleich breit. Begründung siehe [Schrift](#schrift-archivo-e-090).
 
-## Wie wir zum Design kommen
+## Stilrichtung [E-093]
 
-1. **Tobi antwortet** auf F-97 bis F-103 (Referenzen, Stil, Farben, Navigation, Schrift). ✓
-2. **Drei Stilrichtungen** (16.12.2026, Design-Canvas, nur für Tobi sichtbar): je Richtung Heute hell, Editor hell, Timer und Heute dunkel, alle mit Archivo, Blau-Violett, Mittelknopf und ohne Übungsbilder (E-092) [F-98]:
-   - **A Kraftvoll:** breite, schwere Titel; geplantes Workout als volle Akzent-Fläche; Zeit schmal und riesig auf Fast-Schwarz; Karten Radius 24.
-   - **B Ruhig:** normale Breite, Titel halbfett; Karten mit feiner Linie, Akzent nur für Hauptaktion und Fortschritt; Radius 14.
-   - **C Farbflächen:** Lavendel-Grund, Module farbig getönt (Buy-in Mint, Buy-out Gelb), Timer auf voller Blau-Violett-Fläche mit weißer Fokus-Karte; Radius 28.
-   - **Gewählt [E-093]:** A als Grundlage (breite, schwere Titel auf Heute, Übungen, Kalender; geplantes Workout als Akzent-Fläche; Karten Radius 24). **Editor wie B:** normale Schriftbreite, halbfette Titel (Radius 20), damit der Inhalt im Vordergrund steht. **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz).
-3. **Kernbildschirme in der gewählten Richtung** (16.12.2026, Design-Canvas oberste Reihe): Heute hell und dunkel, Editor hell und dunkel, Timer hell und dunkel, Danach, Übungen, Kalender. Danach-Bildschirm nach E-085 (Ergebnis, Sterne Pflicht, ein Regler je Übung, Steigern-Angebot).
-   - **Kalender [E-095, E-096]:** drei Ansichten, jede in den Einstellungen als Startansicht wählbar, Standard ist die Woche. Jede Woche zeigt ihren **ATP-Wochennamen** (z. B. „Base 2 · W3 · Build“) in der Unterzeile, auch im Planen-Modus. Planen geht per Ziehen **oder** per Antippen eines Tages und Auswahl.
-     - **Woche (Standard):** Umschalter Woche/Monat und Taste „Planen“; Tage-Leiste (gemacht = gefüllt, heute = Rand, geplant = gestrichelt), darunter der gewählte Tag mit Start-Taste, dann die kurze Übersicht der Muster („fehlt 1“). Alles Genaue je Muster steht im Reiter Fortschritt [E-203].
-     - **Monat:** Monatsraster mit Kalenderwoche und Ist/Soll links; eine Woche antippen öffnet sie in der Wochenansicht. Taste „Heute“ springt zurück.
-     - **Planen:** Vollbild-Modus aus der Woche (wie der Editor ohne Leiste unten), mit „Fertig“ zurück. Workouts per Ziehen oder Antippen auf Tage legen; unten „Passt in die Woche“ mit Vorschlägen nach offenen Mustern (E-063) oder allen Workouts.
-4. **Klick-Prototyp** von Timer und Editor am Handy ausprobieren, gern mit einem echten Workout.
-5. **Design-Tokens und Komponentenliste** festschreiben ✓ ([Farben und Bausteine](#farben-und-bausteine-der-app-e-178), E-178).
+Gewählt aus drei Entwürfen (A Kraftvoll, B Ruhig, C Farbflächen):
+
+- **Grundlage A:** breite, schwere Titel; geplantes Workout als Akzent-Fläche; Karten mit Radius 24.
+- **Editor wie B:** normale Schriftbreite und halbfette Titel, damit der Inhalt im Vordergrund steht.
+- **Timer hell wie C** (volle Akzent-Fläche), **Timer dunkel wie A** (Fast-Schwarz, Zeit schmal und riesig).
 
 ## Referenzen [E-089]
 
@@ -322,33 +272,10 @@ Geprüft wurden freie Schriften, die selbst ausgeliefert werden dürfen. Alle dr
 
 Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr breit bzw. groß, im Fließtext anstrengend), Manrope, Outfit, Plus Jakarta Sans, Barlow (gut, aber weniger eigen). **Warum Archivo:** Die Breiten-Achse löst zwei Aufgaben mit einer Datei: breite, kräftige Überschriften für den Charakter und schmale, sehr hohe Ziffern für die Zeit im Training (Ziel ≥ 25 % der Bildschirmhöhe). Nachteil: die größte Datei (~90 KB), einmal geladen und danach offline im Cache.
 
-Vergleich mit gleichem Inhalt (Timer, Fokus-Karte, Editor): Design-Canvas „Workout Builder – Schriftvergleich“ (nur für Tobi sichtbar, außerhalb des Repos).
-
 ## Übungsbilder [E-091]
-
-Tobi möchte zu jeder Übung ein Bild, damit man sofort sieht, was zu tun ist. Zwei Wege standen zur Wahl:
-
-| | Gekaufte Bilder (Gymvisual, wie Liftosaur) | Eigene Figur als SVG im Spotify-HIIT-Stil |
-|---|---|---|
-| Aussehen | Realistische 3D-Figuren mit Muskeln; fremder Stil | Flach, farbig, passt zu unserem Design; Farben folgen hell/dunkel und dem Akzent |
-| Umfang | Laut Gymvisual-Shop rund 6.700 Illustrationen und 6.500 GIFs (inkl. Varianten) | Was wir anlegen |
-| Kosten | Laut [Preisseite](https://gymvisual.com/content/6-price-rules): Illustration 3 $ (unter 10 je Bestellung) bzw. 0,75 $ (ab 10), GIF 3,60 $ bzw. 0,90 $. 150 Übungen also etwa 110–140 $, jede spätere Übung einzeln | Keine; Arbeit für das Anlegen der Posen |
-| Lizenz | Einmalig, dauerhaft, für Apps und Webseiten, aber **keine Weitergabe und kein Download-Angebot** (laut Zusammenfassungen der Lizenz; den Originaltext konnte ich nicht abrufen). Bilder dürfen deshalb **nicht ins öffentliche Repo**, nur ins private Daten-Repo | Unsere eigene Arbeit, darf ins öffentliche Repo |
-| Neue Übung | Bild suchen und kaufen (macht Tobi, Claude kann nicht kaufen) | Claude legt zwei Posen an; später in der App einstellbar |
-| Größe | Rasterbilder bzw. GIFs, deutlich größer | Animiert etwa 6–7 KB je Übung, gepackt etwa 1,5 KB; als Posen-Daten nur rund 200 Bytes |
-| Schwächen | Fremder Stil, Kosten je Übung, Lizenzgrenzen | Weniger Details (Griff, Hände, Gesicht); seltene Geräte (Ringe, Rower, Langhantel) müssen gezeichnet werden; komplexe Bewegungen (Snatch, Muscle-up, Turkish Get-up) brauchen drei bis fünf Posen statt zwei |
-
-**Versuch (16.12.2026):** KB Swing, Push-up und Goblet Squat als animierte SVG mit einer gemeinsamen Figur, Start- und Endpose als Gelenkwinkel, im Design-Canvas neben dem Schriftvergleich. Ergebnis: Bewegung ist klar erkennbar, Dateien sind winzig, hell und dunkel funktionieren mit derselben Figur; Feinschliff fehlt noch.
 
 **Entschieden [E-091, E-092]:** **Standard ist die Übung ohne Bild**, darauf liegt der Hauptfokus. Optional je Übung eine eigene Figur (mit Claude erstellt) oder ein eigenes Bild mit transparentem Hintergrund. Regeln für die Figur und Vorgaben für eigene Bilder: [19](19-uebungsbilder.md).
 
 ## Kritik (ehrlich)
 
-- **Der Editor ist die schwerste Gestaltungsaufgabe.** Alle Variablen, Gesamtbilanz und Bibliothek auf einem Handy-Bildschirm widersprechen sich ein Stück weit. Die Skizze löst das mit einer einklappbaren Bilanz-Leiste und Bottom Sheets; ob das reicht, zeigt erst der Klick-Prototyp.
 - **„Aus 3 m lesbar“ gilt am Handy nur für die Zeit.** Übungsname und Last sind aus 3 m nur lesbar, wenn die Karte sehr knapp ist. Für Workouts mit vielen Angaben ist der PC-Bildschirm im Training deutlich besser.
-- **Blau-Violett im Dunkeln:** Das kräftige #3D3FF5 hat auf Fast-Schwarz zu wenig Kontrast für Text (etwa 3:1). Im dunklen Design braucht es eine hellere Stufe für Text und Symbole; die volle Farbe nur für Flächen mit weißer Schrift.
-- **Eigenes Design kostet Zeit.** Ein ruhiges, sachliches Design mit wenigen Farben ist schneller fertig und altert langsamer als ein auffälliger Stil. Ich empfehle, den Charakter über Farbe und Schrift zu holen, nicht über Effekte.
-
-## Fragen an Tobi
-
-Siehe [offene Fragen](../offene-fragen.md#k--design-f-69): offen F-98; zu den Übungsbildern F-105 bis F-107 ([19](19-uebungsbilder.md)).

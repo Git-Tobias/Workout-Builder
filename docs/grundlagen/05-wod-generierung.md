@@ -32,7 +32,7 @@ _Status: Entwurf v0.2 – beschreibt WAS der Generator tun soll, nicht WIE er im
 5. **Dosieren:** Je Übung eine **Ziel-RPE** festlegen bzw. aus Referenzwert, Last und Wdh berechnen (siehe [12](12-bewegungsbibliothek.md), E-017). Lasten auf vorhandene Gewichte runden und die Ziel-RPE danach neu anzeigen [E-035]. Reps, Distanzen, Lasten so wählen, dass die **geschätzte Dauer** im Zielfenster liegt. Grundlage: Zeit pro Wiederholung je Übung und Person (anfangs Standardwerte, später aus eigenen Ergebnissen).
 6. **Scaling erzeugen:** Für jede Übung Rx/Scaled/Foundations bzw. persönliche Variante.
 7. **Prüfen:** Plausibilität (Volumen nicht absurd, Last im sinnvollen Bereich), Sicherheitsregeln, Planvorgaben erfüllt.
-8. **Ausgeben:** (a) vollständiges Workout für die App (Timer-Ablauf, Übungen, Variablen), (b) Kurzfassung für den Intervals.icu-Kalender (siehe [06](06-workout-begleitung.md#übersicht-im-intervalsicu-kalender)).
+8. **Ausgeben:** (a) vollständiges Workout für die App (Timer-Ablauf, Übungen, Variablen), (b) Kurzfassung für den Intervals.icu-Kalender (siehe [06](06-workout-begleitung.md#übersicht-im-intervalsicu-kalender-e-009)).
 9. **Erklären:** Kurzer Text „Warum dieses WOD“ plus Stimulus-Beschreibung und Pacing-Tipp.
 
 ## Beispiel-Regeln (zur Diskussion) [Annahme]

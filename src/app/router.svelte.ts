@@ -1,5 +1,7 @@
 // Eine Adresse je Seite (#/bibliothek/uebungen …): Zurück-Taste und Wischgeste am Handy funktionieren wie erwartet.
 
+import { isDay } from '../core/calendar/dates';
+
 export type Tab = 'heute' | 'bibliothek' | 'start' | 'kalender' | 'profil';
 export type LibraryView = 'uebungen' | 'workouts';
 
@@ -15,7 +17,7 @@ export type Route =
   | { readonly tab: 'start'; readonly view: 'briefing'; readonly id: string }
   /** Ein geplantes Workout nur für seinen Tag anpassen, id = Plan (E-183). */
   | { readonly tab: 'start'; readonly view: 'anpassen'; readonly id: string }
-  /** Profil, Orte, ein Ort, ein Gerät an einem Ort (M2.3b). */
+  /** Profil, Orte, ein Ort, ein Gerät an einem Ort. */
   | { readonly tab: 'profil'; readonly view: 'main' }
   | { readonly tab: 'profil'; readonly view: 'orte' }
   | { readonly tab: 'profil'; readonly view: 'ort'; readonly id: string }
@@ -23,14 +25,12 @@ export type Route =
   | { readonly tab: 'profil'; readonly view: 'geraet'; readonly id: string; readonly gear: string }
   | { readonly tab: 'profil'; readonly view: 'scheiben'; readonly id: string; readonly set: string }
   | { readonly tab: 'bibliothek'; readonly view: LibraryView }
-  /** Steckbrief einer Übung, ansehen oder bearbeiten; id „neu“ = neue eigene Übung (M2.2). */
+  /** Steckbrief einer Übung, ansehen oder bearbeiten; id „neu“ = neue eigene Übung. */
   | { readonly tab: 'bibliothek'; readonly view: 'uebung' | 'bearbeiten'; readonly id: string }
-  /** Workout bauen (M2.4). */
+  /** Workout bauen. */
   | { readonly tab: 'bibliothek'; readonly view: 'bauen'; readonly id: string };
 
-export const HOME: Route = { tab: 'heute' };
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const HOME: Route = { tab: 'heute' };
 
 /** Startseite je Tab, z. B. für die Navigation unten. */
 export function tabHome(t: Tab): Route {
@@ -40,27 +40,34 @@ export function tabHome(t: Tab): Route {
   return { tab: t };
 }
 
-export function parseRoute(hash: string): Route {
-  const [tab, sub, id, mode, gear] = hash.replace(/^#\/?/, '').split('/');
+/** Teil der Adresse lesbar machen; Unlesbares (abgeschnittener Link) bleibt, wie es ist, und führt zu „gibt es nicht“ (B-155). */
+function decoded(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
+function parseRoute(hash: string): Route {
+  const [tab, sub, id, mode, gear] = hash.replace(/^#\/?/, '').split('/').map(decoded);
   switch (tab) {
     case 'bibliothek':
-      if (sub === 'workout' && id) return { tab, view: 'bauen', id: decodeURIComponent(id) };
-      if (sub === 'uebung' && id)
-        return { tab, view: mode === 'bearbeiten' || id === 'neu' ? 'bearbeiten' : 'uebung', id: decodeURIComponent(id) };
+      if (sub === 'workout' && id) return { tab, view: 'bauen', id };
+      if (sub === 'uebung' && id) return { tab, view: mode === 'bearbeiten' || id === 'neu' ? 'bearbeiten' : 'uebung', id };
       return { tab, view: sub === 'workouts' ? 'workouts' : 'uebungen' };
     case 'profil':
       if (sub === 'ort' && id) {
-        const loc = decodeURIComponent(id);
-        if (mode === 'equipment' && gear) return { tab, view: 'geraet', id: loc, gear: decodeURIComponent(gear) };
-        if (mode === 'scheiben' && gear) return { tab, view: 'scheiben', id: loc, set: decodeURIComponent(gear) };
-        return mode === 'auswahl' ? { tab, view: 'auswahl', id: loc } : { tab, view: 'ort', id: loc };
+        if (mode === 'equipment' && gear) return { tab, view: 'geraet', id, gear };
+        if (mode === 'scheiben' && gear) return { tab, view: 'scheiben', id, set: gear };
+        return mode === 'auswahl' ? { tab, view: 'auswahl', id } : { tab, view: 'ort', id };
       }
       return sub === 'orte' ? { tab, view: 'orte' } : { tab, view: 'main' };
     case 'start':
-      return sub ? { tab, view: id === 'anpassen' ? 'anpassen' : 'briefing', id: decodeURIComponent(sub) } : { tab, view: 'main' };
+      return sub ? { tab, view: id === 'anpassen' ? 'anpassen' : 'briefing', id: sub } : { tab, view: 'main' };
     case 'kalender': {
-      if (sub === 'ergebnis' && id) return { tab, view: mode === 'bearbeiten' ? 'bewerten' : 'ergebnis', id: decodeURIComponent(id) };
-      const date = sub && ISO_DATE.test(sub) ? sub : undefined;
+      if (sub === 'ergebnis' && id) return { tab, view: mode === 'bearbeiten' ? 'bewerten' : 'ergebnis', id };
+      const date = sub && isDay(sub) ? sub : undefined;
       if (date && (id === 'planen' || id === 'monat' || id === 'ziele' || id === 'fortschritt' || id === 'verlauf'))
         return { tab, view: id, date };
       return date ? { tab, view: 'woche', date } : { tab, view: 'woche' };
@@ -72,7 +79,7 @@ export function parseRoute(hash: string): Route {
   }
 }
 
-export function routeHash(r: Route): string {
+function routeHash(r: Route): string {
   if (r.tab === 'profil') {
     if (r.view === 'main') return '#/profil';
     if (r.view === 'orte') return '#/profil/orte';
@@ -132,7 +139,7 @@ const SPARE = 9;
 const TRAVEL_MS = 1000;
 
 /** Was man öffnet, beginnt oben (E-187). Nur Zurück und Vor lassen den Browser die alte Stelle wiederherstellen. */
-export const toTop = (): void => scrollTo(0, 0);
+const toTop = (): void => scrollTo(0, 0);
 
 /** Nach dem Workout beginnt auch die Seite oben, auf die man zurückkommt (E-187): erst stellt der Browser die alte Stelle her, dann nach oben. */
 export const landOnTop = (): void => void requestAnimationFrame(toTop);

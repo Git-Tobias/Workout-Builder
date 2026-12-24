@@ -8,7 +8,6 @@ export { EXTRA_TYPES, type ExtraType };
 export type ExtraKind = 'added' | 'assist';
 
 export const extraKind = (t: ExtraType): ExtraKind => (t === 'band' ? 'assist' : 'added');
-const isExtra = (t: string): t is ExtraType => (EXTRA_TYPES as readonly string[]).includes(t);
 
 /** Zusätze, die zu einer Übung passen (Steckbrief „Zusatz“, E-157); ohne Angabe alle. */
 type Allowed = readonly ExtraType[];
@@ -21,12 +20,6 @@ export interface ExtraSlot {
 
 /** Was ein Eintrag gewählt hat: die Art und, wenn es mehrere gibt, das Equipment (E-163). */
 export type ExtraPick = Pick<Load, 'via' | 'gearId'> | undefined;
-
-/** Zusatz-Arten eines Equipments: seine eigene (Weste …) und die unter „Als Zusatz“ (E-161). */
-export const extraTypesOf = (g: Pick<Gear, 'type' | 'asExtra'>): ExtraType[] => [
-  ...(isExtra(g.type) ? [g.type] : []),
-  ...(g.asExtra ?? []).filter((t) => t !== g.type),
-];
 
 /**
  * Alle Equipments einer Zusatz-Art am Ort mit möglichen Gewichten, das eigentliche zuerst, sonst in der Reihenfolge des

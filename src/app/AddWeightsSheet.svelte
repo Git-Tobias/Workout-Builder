@@ -1,5 +1,5 @@
 <script lang="ts">
-import { weightRange } from '../core/equipment/loads';
+import { readKg, weightRange } from '../core/equipment/loads';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { EX, GEAR, kg, num, W } from '../i18n/de';
 import Segmented from './ui/Segmented.svelte';
@@ -29,10 +29,6 @@ let added = $state('');
 let busy = $state(false);
 let field = $state<HTMLInputElement>();
 
-const one = (t: string) => {
-  const v = parseDecimal(t);
-  return v !== undefined && v > 0 && v <= 500 ? v : undefined;
-};
 const list = $derived.by(() => {
   const [a, b, c] = [parseDecimal(from), parseDecimal(to), parseDecimal(step)];
   return a === undefined || b === undefined || c === undefined ? undefined : weightRange(a, b, c);
@@ -53,7 +49,7 @@ async function add(weights: number[]): Promise<boolean> {
 }
 
 async function addSingle() {
-  const v = one(single);
+  const v = readKg(single);
   if (v === undefined) {
     error = GEAR.addInvalid;
     return;

@@ -1,8 +1,11 @@
-// „Danach“ (Meilenstein 3, Doku 17, E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Last,
+// „Danach“ (E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Last,
 // daraus Steigern/Senken (E-070, E-072) und die e1RM-Prüfung (E-075, E-076, E-126). Nichts passiert
 // automatisch: Die Funktionen hier machen nur Vorschläge, Tobi nimmt sie an oder nicht.
 import * as z from 'zod/mini';
-import { type Exercise, followsBody, hasWeights, oneRmOf } from '../library/exercise';
+import { signedLoads } from '../equipment/extra';
+import { loadsOf } from '../equipment/loads';
+import { gearFor, type Location } from '../equipment/location';
+import { type Exercise, extrasOf, followsBody, hasWeights, oneRmOf } from '../library/exercise';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -17,7 +20,7 @@ type Lib = ReadonlyMap<string, Exercise>;
 export const RPE_MIN = 5;
 export const RPE_MAX = 10;
 /** Ziel-RPE ohne Vorgabe und ohne 1RM (Doku 12, Standard-Ziel-RPE @7). */
-export const DEFAULT_TARGET_RPE = 7;
+const DEFAULT_TARGET_RPE = 7;
 /** Schritt für ladbare Stangen ohne bekannte Ausstattung (E-070: +2,5 kg); feste Gewichte haben keinen (B-027). */
 export const BARBELL_STEP_KG = 2.5;
 /** e1RM aus Sätzen bis 12 Wdh (Heavy und Moderate, E-126). */
@@ -182,6 +185,18 @@ export interface Offer {
   readonly from: number;
   readonly to: number;
   readonly direction: 'up' | 'down';
+}
+
+/**
+ * Lasten, zwischen denen ein Angebot wählt: am Ort die des Equipments für so viele Stück gleichzeitig, wie der Eintrag
+ * nutzt (B-152), bei Körpergewicht alle Stufen des Zusatzes; undefined ohne Ort oder passendes Equipment.
+ */
+export function offerLoads(ex: Exercise, load: Load, loc: Location | undefined, bw: number | undefined): number[] | undefined {
+  if (!loc) return undefined;
+  if (followsBody(ex)) return signedLoads(loc, load, extrasOf(ex)).filter((x) => totalOf(ex, x, bw) !== undefined);
+  const count = load.count ?? ex.equipmentCount;
+  const gear = gearFor(loc, ex, count);
+  return gear && loadsOf(gear, loc, count);
 }
 
 /**

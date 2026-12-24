@@ -21,7 +21,7 @@ let error = $state('');
 let asking = $state(false);
 let busy = $state(false);
 
-const lib = $derived(new Map(library.exercises.map((e) => [e.id, e])));
+const lib = $derived(library.byId);
 const items = $derived(editRows(entry.workout, entry.review, lib, equipment.bodyweight?.kg));
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);

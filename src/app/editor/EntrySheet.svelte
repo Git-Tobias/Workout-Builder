@@ -8,6 +8,7 @@ import {
   hasRanges,
   hasWeights,
   isUnilateral,
+  MAX_KG,
   measureOfKind,
   measuresOf,
   targetKindsOf,
@@ -29,7 +30,6 @@ import {
   targetKg,
   typicalReps,
 } from '../../core/workout/edit';
-import { MAX_KG } from '../../core/workout/schema';
 import {
   ED,
   EX,
@@ -129,7 +129,6 @@ function setTarget(k: TempoKind | 'none') {
   onchange({ ...rest, target: { kind: k, per10: tempoAt(ex, measureOfKind(k), range) } });
 }
 
-/** Gewichte am Ort für das Gerät der Übung bzw. den Zusatz (E-156); ohne Ort in 2,5-kg-Schritten. */
 /** Stück gleichzeitig: Anzahl des Eintrags vor dem Steckbrief (B-081). */
 const count = $derived(e.load?.count ?? ex?.equipmentCount ?? 1);
 const gear = $derived(location && ex ? gearFor(location, ex, count) : undefined);
@@ -138,6 +137,7 @@ const extra = $derived(extraOf(e.load));
 const allowed = $derived(ex ? extrasOf(ex) : []);
 const ranged = $derived(!!ex && hasRanges(ex));
 const entryRange = $derived(ranged ? e.load?.range : undefined);
+/** Gewichte am Ort für das Gerät der Übung bzw. den Zusatz (E-156); ohne Ort in 2,5-kg-Schritten. */
 const loads = $derived(
   location && extra ? extraLoads(location, extra, e.load, allowed) : location && gear ? loadsOf(gear, location, count) : [],
 );
@@ -215,7 +215,7 @@ function setRange(r: WorkRange | 'none') {
     const { load: _, ...rest } = e;
     onchange(ex && !hasWeights(ex) ? withLabel(rest) : rest);
   } else if (ex) {
-    const next = { ...e, load: entryLoad(ex, r, location, bodyweight) };
+    const next = { ...e, load: entryLoad(ex, r, location, bodyweight, e.load) };
     onchange(hasWeights(ex) ? next : withLabel(next));
   }
 }
@@ -236,7 +236,7 @@ const mismatch = $derived.by(() => {
   const fitsKey = rangeForReps(reps);
   const fits = (fitsKey.charAt(0).toUpperCase() + fitsKey.slice(1)) as WorkRange;
   if (fits === chosen) return undefined;
-  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location, bodyweight) };
+  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location, bodyweight, e.load) };
 });
 </script>
 
@@ -358,7 +358,7 @@ const mismatch = $derived.by(() => {
         <span class="label">{ED.extraKg(extra)}<small>{kgLabel(e.load) ?? '–'}</small></span>
         <span class="ctl">
           <StepButton label={ED.extraKg(extra)} dir="less" onclick={() => stepKg(-1)} />
-          <NumberField label={ED.extraKg(extra)} value={e.load.kg} min={0.5} max={200} onchange={setKg} />
+          <NumberField label={ED.extraKg(extra)} value={e.load.kg} min={0.5} max={MAX_KG} onchange={setKg} />
           <StepButton label={ED.extraKg(extra)} dir="more" onclick={() => stepKg(1)} />
         </span>
       </div>

@@ -30,7 +30,7 @@ _Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, P
 ## Belastungssteuerung
 
 - Foster et al. (2001): „A new approach to monitoring exercise training“, _Journal of Strength and Conditioning Research_ 15(1) – Session-RPE.
-- Impellizzeri et al. (2020): Kritik an der Acute:Chronic Workload Ratio, _International Journal of Sports Physiology and Performance_ [Annahme: genaue Quelle in Phase 2 prüfen].
+- Impellizzeri et al. (2020): Kritik an der Acute:Chronic Workload Ratio, _International Journal of Sports Physiology and Performance_ [Annahme: genaue Quelle noch prüfen].
 
 ## Software in Tobis Umfeld
 

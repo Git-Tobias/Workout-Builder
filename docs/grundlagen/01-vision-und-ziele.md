@@ -16,8 +16,6 @@ Drei Kernversprechen:
 2. **Durchführen:** Ein Begleiter, der Zeit, Runde, die Übung im Fokus mit Gewicht, Dosierung und Hinweisen groß und eindeutig zeigt.
 3. **Sammeln und verbessern:** Workouts speichern, bewerten, anpassen und kopieren, um ähnliche zu entwerfen.
 
-_Frühere Fassung (Generator, zurückgestellt durch E-053): „Der Workout Builder plant mit dir das richtige Workout für heute …“._
-
 ## Umfang und Datenfluss [E-009]
 
 ```

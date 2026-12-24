@@ -1,8 +1,8 @@
-// Workout bauen (Editor M2.4, Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
+// Workout bauen (Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
 import { type ExtraPick, extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
+import { byId, type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
@@ -61,7 +61,7 @@ export function withFormat(m: Module, kind: FormatKind): Module {
     return { ...rest, role: REST_ROLE, format: defaultFormat(kind), entries: [] };
   }
   const role = m.format.kind === 'rest' && m.role === REST_ROLE ? 'Hauptteil' : m.role;
-  const base: Module = { ...(allowsSchema(kind) ? m : withoutSchema(m)), role, format: defaultFormat(kind) };
+  const base = withSchemaRounds({ ...(allowsSchema(kind) ? m : withoutSchema(m)), role, format: defaultFormat(kind) });
   const entries = m.entries.map((e, i): Entry => {
     if (kind === 'intervals') return e.dose.mode === 'schema' || e.measure === 'seconds' ? { ...e, dose: { mode: 'max' } } : e;
     if (m.format.kind === 'intervals' && e.dose.mode === 'max') return { ...e, dose: defaultDose(e.measure, base) };
@@ -79,6 +79,10 @@ export function defaultDose(measure: Measure, m: Module): DoseSpec {
   return m.schema?.length && followsSchema(measure) ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: DEFAULT_VALUE[measure] };
 }
 
+/** Bei For Time gibt das Schema die Runden vor; `rounds` steht gleich, damit beide sich nie widersprechen (B-148). */
+const withSchemaRounds = (m: Module): Module =>
+  m.format.kind === 'forTime' && m.schema?.length ? { ...m, format: { ...m.format, rounds: m.schema.length } } : m;
+
 function withoutSchema(m: Module): Module {
   const { schema, ...rest } = m;
   // Die Rundenzahl kam aus dem Schema und bleibt.
@@ -92,17 +96,17 @@ function withoutSchema(m: Module): Module {
  */
 export function withSchema(m: Module, schema: readonly number[] | undefined): Module {
   if (!schema?.length) return m.schema ? withoutSchema(m) : m;
-  if (m.schema?.length) return { ...m, schema };
+  if (m.schema?.length) return withSchemaRounds({ ...m, schema });
   const entries = m.entries.map(
     (e): Entry => (e.dose.mode === 'fixed' && followsSchema(e.measure) ? { ...e, dose: { mode: 'schema', factor: 1 } } : e),
   );
-  return { ...m, schema, entries };
+  return withSchemaRounds({ ...m, schema, entries });
 }
 
 /** „AMRAP in der Restzeit“ geht nur direkt nach einem For Time mit Cap (gemeinsame Uhr, E-102). */
 export function canShareCap(w: Workout, index: number): boolean {
   const prev = w.modules[index - 1];
-  return prev?.format.kind === 'forTime' && prev.format.capSec !== undefined;
+  return prev?.format.kind === 'forTime' && !!prev.format.capSec;
 }
 
 /** Schritt von − und + je Messart, beim Planen wie beim Anpassen des Ergebnisses. */
@@ -118,7 +122,7 @@ const WORK_RANGE: Record<ReturnType<typeof rangeForReps>, WorkRange> = {
 };
 
 /** Arbeitsgewicht-Bereich zu Wdh je Satz (E-071, E-126). */
-export const workRangeFor = (reps: number): WorkRange => WORK_RANGE[rangeForReps(reps)];
+const workRangeFor = (reps: number): WorkRange => WORK_RANGE[rangeForReps(reps)];
 
 /** Typische Wdh eines Eintrags für den Arbeitsgewicht-Bereich: bei Schemas der Durchschnitt (Doku 15 „Last bei Schemas“). */
 export function typicalReps(entry: Entry, m: Module): number | undefined {
@@ -198,7 +202,7 @@ export function roundingAt(ex: Exercise, loc: Location | undefined, load: Load |
 }
 
 /** Zusatz fehlt am Ort (E-163): nur BW, das Ziel bleibt als `want`. */
-export function bodyOnly(load: Load, target: number): Load {
+function bodyOnly(load: Load, target: number): Load {
   const { kg: _, ...rest } = load;
   return { ...rest, want: target };
 }
@@ -260,7 +264,7 @@ export function atPlace<W extends Workout>(
 }
 
 /** Keine Gründe: ohne Ort oder alles machbar. */
-export const NO_GAPS: Gaps = { missing: [], rules: [] };
+const NO_GAPS: Gaps = { missing: [], rules: [] };
 
 /**
  * Warum das Workout am Ort nicht geht („Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig“; E-154, E-165,
@@ -439,7 +443,7 @@ function linkEntry(e: Entry, m: Module, lib: ReadonlyMap<string, Exercise>, exer
 
 /** Verknüpft Einträge mit der Bibliothek; Name und Hinweis kommen aus dem Steckbrief (E-189). */
 export function linkExercises<W extends Workout>(w: W, exercises: readonly Exercise[]): W {
-  const lib = new Map(exercises.map((e) => [e.id, e]));
+  const lib = byId(exercises);
   return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map((e) => linkEntry(e, m, lib, exercises)) })) };
 }
 
@@ -450,4 +454,4 @@ export const withLibrary = <W extends Workout>(
   loc: Location | undefined,
   label: EquipLabel,
   bw?: number,
-): W => atPlace(linkExercises(w, exercises), new Map(exercises.map((e) => [e.id, e])), loc, label, bw);
+): W => atPlace(linkExercises(w, exercises), byId(exercises), loc, label, bw);

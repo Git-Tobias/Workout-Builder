@@ -7,7 +7,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
 - **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
 - **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
-- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 22.12.2026 (E-178).
+- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 24.12.2026 (Gesamtprüfung, B-145 bis B-156).
 - Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
 
 ## Begriffe
@@ -35,7 +35,6 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 
 Test: `tests/e2e/back.spec.ts`.
 
-
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
 - **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste.
 - **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
@@ -61,16 +60,23 @@ Test: `tests/app/name.test.ts`.
 
 Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`.
 
+## Wenn etwas nicht lädt
+
+- **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
+- **Unlesbare Adressen** (vertippt, abgeschnitten, unmöglicher Tag) führen auf die nächste passende Seite, nie auf eine leere App; Kalendertage gelten von 2000 bis 2099 (B-155).
+
+Test: `tests/e2e/robust.spec.ts`.
+
 ## Dateien
 
 | Datei | Inhalt | Stand |
 |---|---|---|
-| [heute.md](heute.md) | Tab Heute | 22.12.2026 |
-| [start.md](start.md) | Tab Start, Briefing | 23.12.2026 |
-| [danach.md](danach.md) | Modus Danach | 22.12.2026 |
-| [timer.md](timer.md) | Modus Timer | 23.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 23.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 23.12.2026 |
-| [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 22.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 23.12.2026 |
-| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 23.12.2026 |
+| [heute.md](heute.md) | Tab Heute | 24.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing | 24.12.2026 |
+| [danach.md](danach.md) | Modus Danach | 24.12.2026 |
+| [timer.md](timer.md) | Modus Timer | 24.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 24.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 24.12.2026 |
+| [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 24.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 24.12.2026 |
+| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 24.12.2026 |

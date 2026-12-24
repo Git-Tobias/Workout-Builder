@@ -40,7 +40,7 @@ export interface ProgressSources {
 }
 
 /** Die Muster einer Familie: Push H und Push V, sonst nur sie selbst. */
-export const patternsOf = (f: PatternFamily): readonly Pattern[] => PATTERNS.filter((p) => familyOf(p) === f);
+const patternsOf = (f: PatternFamily): readonly Pattern[] => PATTERNS.filter((p) => familyOf(p) === f);
 
 const amountIn = (e: HistoryEntry, patterns: readonly Pattern[], count: PatternCounter): Amount =>
   patterns.reduce((sum, p) => addAmount(sum, count.done(e).amounts.get(p) ?? NO_AMOUNT), NO_AMOUNT);

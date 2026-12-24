@@ -3,7 +3,7 @@
 // gerundet. Von Hand eingetragener Zusatz hat keine Gesamtlast und bleibt fest (E-176).
 import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import type { Location } from '../equipment/location';
-import { type Exercise, followsBody } from '../library/exercise';
+import { type Exercise, followsBody, MAX_KG } from '../library/exercise';
 import { percentFor, roundDown, START_REPS, START_RIR } from '../rules/nuzzo';
 import { RANGES, type Range } from '../rules/ranges';
 import type { Entry, Load, Workout } from '../timer/model';
@@ -14,7 +14,7 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 export const bodyKg = (ex: Exercise, bw: number): number => round1((bw * (ex.bodyPct ?? 100)) / 100);
 
 /** Zusatz mit Vorzeichen: + Gewicht dazu, − Hilfe, 0 = nur BW; vom Ziel aus, nicht vom gerundeten Wert (E-162, B-068). */
-export const signedExtra = (load: Load): number => {
+const signedExtra = (load: Load): number => {
   const kg = load.want ?? load.kg ?? 0;
   return load.kind === 'added' ? kg : load.kind === 'assist' ? -kg : 0;
 };
@@ -26,7 +26,7 @@ export const loadOfExtra = (v: number): Load => (v === 0 ? { kind: 'bodyweight' 
 export function totalOf(ex: Exercise, extra: number, bw: number | undefined): number | undefined {
   if (bw === undefined) return undefined;
   const t = round1(bodyKg(ex, bw) + extra);
-  return t > 0 && t <= 500 ? t : undefined;
+  return t > 0 && t <= MAX_KG ? t : undefined;
 }
 
 /**
@@ -64,9 +64,8 @@ export function loadFromTotal(ex: Exercise, total: number, bw: number, loc: Loca
   // Kein Zusatz am Ort, keine möglichen oder nur zu schwere Gewichte: nur BW, das Ziel bleibt (E-163, B-071, B-090).
   if (!s || r === undefined) return { kind, want: target, ...choice, total };
   const used = r > 0 ? r : target;
-  const gearId = choice?.via === s.type && choice.gearId ? { gearId: choice.gearId } : {};
   // Das Ziel bleibt, wenn der Zusatz am Ort gerundet ist (E-162).
-  return { kind, kg: used, via: s.type, ...gearId, ...(used !== target ? { want: target } : {}), total };
+  return { kind, kg: used, ...choice, ...(used !== target ? { want: target } : {}), total };
 }
 
 /** Gleiche Last, vom Ziel aus? Equipment, Bereich und Gesamtlast zählen nicht. */

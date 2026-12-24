@@ -13,10 +13,10 @@ export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'jump'
 export const UNDO_WINDOW_MS = 60_000;
 
 /** So lange zählt ein Runden-Tipp nach einer von selbst abgeschlossenen Runde nicht (Tipp aus Gewohnheit, E-127). */
-export const AUTO_ROUND_GRACE_MS = 3_000;
+const AUTO_ROUND_GRACE_MS = 3_000;
 
 /** So kurz nach „Runde fertig“ überspringt „Weiter“ nichts: Beide Tasten liegen an derselben Stelle (Doppeltipp, E-186). */
-export const DOUBLE_TAP_MS = 1_000;
+const DOUBLE_TAP_MS = 1_000;
 
 const isCycling = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
@@ -135,7 +135,7 @@ export interface TimerView {
   readonly endedAt?: number | undefined;
 }
 
-export const DEFAULT_PREP_MS = 10_000;
+const DEFAULT_PREP_MS = 10_000;
 
 /** Geplante Gesamtdauer, wenn jeder Abschnitt eine feste Dauer hat; sonst undefined (For Time, Restzeit-AMRAP). */
 export function plannedTotalMs(plan: readonly Segment[]): number | undefined {

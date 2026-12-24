@@ -35,7 +35,7 @@ const year = $derived(currentDay.iso.slice(0, 4));
       </div>
     </section>
   {:else}
-    <p class="card none">{historyLog.ready ? HL.empty : '…'}</p>
+    <p class="card none">{historyLog.status === 'ready' ? HL.empty : '…'}</p>
   {/each}
   {#if months.length > limit}<button class="pill outline" onclick={() => (limit += STEP)}>{HL.older}</button>{/if}
 </main>

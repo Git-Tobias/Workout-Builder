@@ -4,7 +4,7 @@ Eine Web-App (PWA für Handy und PC), mit der du **eigene MetCon-Workouts aus Mo
 
 ## Status
 
-**Phase 3 – Bauen.** Meilenstein 1 ist der Timer (siehe [`docs/grundlagen/17-mvp.md`](docs/grundlagen/17-mvp.md)). Die App läuft nach jedem Merge unter <https://git-tobias.github.io/Workout-Builder/>.
+**Phase 3 – Bauen.** Timer, Bibliothek, Editor, Planen, Bewertung und Verlauf stehen; Sync und Export fehlen noch (siehe [`docs/grundlagen/17-mvp.md`](docs/grundlagen/17-mvp.md)). Die App läuft nach jedem Merge unter <https://git-tobias.github.io/Workout-Builder/>.
 
 Einstieg in die Dokumentation: [`docs/README.md`](docs/README.md)
 

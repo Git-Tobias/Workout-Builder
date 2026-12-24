@@ -12,6 +12,9 @@ function iso(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/** Ein Tag, den es gibt, in diesem Jahrhundert: Adressen lassen sich auch von Hand eintippen (B-155). */
+export const isDay = (text: string): boolean => /^20\d{2}-\d{2}-\d{2}$/.test(text) && iso(utc(text)) === text;
+
 /** Ganze Kalendertage von `from` bis `to`. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((utc(to) - utc(from)) / DAY);

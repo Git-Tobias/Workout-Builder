@@ -4,17 +4,10 @@ import { splitSides, withHoldPrep } from '../../src/core/timer/dose';
 import { buildPlan, lapsOf, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Workout } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
+import { random } from './random';
 
 // Zufällige, aber feste Bedienfolgen gegen Grundregeln (Fehlerlog, Prüfregel P-07).
 // Findet Abstürze und Zustände, die es nie geben darf, auch in Kombinationen, an die kein Einzeltest denkt.
-
-function random(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1103515245 + 12345) % 2 ** 31;
-    return s / 2 ** 31;
-  };
-}
 
 const TYPES = ['pause', 'resume', 'round', 'round', 'focus', 'jump', 'next', 'next', 'skip', 'undo'] as const;
 

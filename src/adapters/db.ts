@@ -1,13 +1,14 @@
-// Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121). Lokal zuerst; der Sync übers Daten-Repo folgt in Meilenstein 3.
-import Dexie, { type EntityTable } from 'dexie';
+// Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121).
+import Dexie, { type EntityTable, type Transaction } from 'dexie';
 import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
 import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
-import { type Exercise, parseExercise } from '../core/library/exercise';
+import { byId, type Exercise, parseExercise } from '../core/library/exercise';
 import { type WithFactors, withoutFactors } from '../core/library/migrate';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
+import type { Workout } from '../core/timer/model';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
 import { linkExercises } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
@@ -44,6 +45,22 @@ const V18_EXTRAS: readonly string[] = [
   'v-up',
   'wall-sit',
 ];
+
+/** Umstellung für eigene und geplante Workouts zugleich; der Verlauf bleibt immer, wie er war. */
+async function changeWorkouts(tx: Transaction, change: <W extends Workout>(w: W) => W): Promise<void> {
+  await tx
+    .table('workouts')
+    .toCollection()
+    .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
+      ref.value = change(w);
+    });
+  await tx
+    .table('plans')
+    .toCollection()
+    .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
+      ref.value = { ...p, workout: change(p.workout) };
+    });
+}
 
 export class WorkoutDb extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
@@ -156,19 +173,8 @@ export class WorkoutDb extends Dexie {
             if (Object.keys(totals).length) e.bwTotals = totals;
           });
         // Einträge in Workouts und Plänen merken sich ab jetzt die Gesamtlast (B-062); der Verlauf bleibt unverändert.
-        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
-        await tx
-          .table('workouts')
-          .toCollection()
-          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
-            ref.value = withTotals(w, lib, bw);
-          });
-        await tx
-          .table('plans')
-          .toCollection()
-          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            ref.value = { ...p, workout: withTotals(p.workout, lib, bw) };
-          });
+        const lib = byId((await tx.table('exercises').toArray()) as Exercise[]);
+        await changeWorkouts(tx, (w) => withTotals(w, lib, bw));
       });
     // E-159: Tempo je Messart; der Schalter „Mit Arbeitsgewichten“ entfällt (das Gerät entscheidet). Das bisherige Tempo
     // gilt für die Standard-Messart, Startübungen bekommen fehlende Tempos (Meter bei Ergometern) dazu.
@@ -295,19 +301,8 @@ export class WorkoutDb extends Dexie {
     this.version(19)
       .stores({})
       .upgrade(async (tx) => {
-        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
-        await tx
-          .table('workouts')
-          .toCollection()
-          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
-            ref.value = withoutHandTotals(w, lib);
-          });
-        await tx
-          .table('plans')
-          .toCollection()
-          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            ref.value = { ...p, workout: withoutHandTotals(p.workout, lib) };
-          });
+        const lib = byId((await tx.table('exercises').toArray()) as Exercise[]);
+        await changeWorkouts(tx, (w) => withoutHandTotals(w, lib));
       });
     // B-101: Pläne verloren beim Anlegen den Ort ihres Originals.
     this.version(20)
@@ -326,21 +321,10 @@ export class WorkoutDb extends Dexie {
     this.version(21)
       .stores({})
       .upgrade(async (tx) => {
-        const lib = new Map(((await tx.table('exercises').toArray()) as Exercise[]).map((e) => [e.id, e]));
-        await tx
-          .table('workouts')
-          .toCollection()
-          .modify((w: StoredWorkout, ref: { value: StoredWorkout }) => {
-            ref.value = withFromRange(w, lib);
-          });
-        await tx
-          .table('plans')
-          .toCollection()
-          .modify((p: PlannedWorkout, ref: { value: PlannedWorkout }) => {
-            // Pläne von Beispielen kannten ihre Übungen nur beim Namen; verknüpft gelten sie nicht als später angelegt.
-            const w = p.workout.id.startsWith('sample-') ? linkExercises(p.workout, START_EXERCISES) : p.workout;
-            ref.value = { ...p, workout: withFromRange(w, lib) };
-          });
+        const lib = byId((await tx.table('exercises').toArray()) as Exercise[]);
+        // Pläne von Beispielen kannten ihre Übungen nur beim Namen; verknüpft gelten sie nicht als später angelegt.
+        const linked = <W extends Workout>(w: W) => (w.id.startsWith('sample-') ? linkExercises(w, START_EXERCISES) : w);
+        await changeWorkouts(tx, (w) => withFromRange(linked(w), lib));
       });
     // E-193: Body Focus ist eine Liste, Hauptfokus zuerst. Unveränderte Startübungen bekommen ihre weiteren dazu.
     this.version(22)

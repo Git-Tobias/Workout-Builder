@@ -6,7 +6,7 @@ import { type Parsed, parseWith } from '../parse';
 
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));
 
-export const WeekGoalsSchema = z.object({
+const WeekGoalsSchema = z.object({
   /** Montag der Woche „JJJJ-MM-TT“. */
   week: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
   /** ATP-Wochenname wie im Excel, z. B. „Base 2 · W3 · Build“ (E-096). */
@@ -41,8 +41,7 @@ export function copyGoals(from: WeekGoals, week: string): WeekGoals {
 }
 
 /** Gibt es für die Woche überhaupt ein Soll je Muster? */
-export const hasPatternGoals = (g: WeekGoals | undefined): g is WeekGoals =>
-  !!g && Object.values(g.patterns).some((p) => (p?.units ?? 0) > 0);
+const hasPatternGoals = (g: WeekGoals | undefined): g is WeekGoals => !!g && Object.values(g.patterns).some((p) => (p?.units ?? 0) > 0);
 
 /**
  * Offene Muster der Woche: mit Wochenzielen die, deren Soll noch nicht durch Gemachtes und Geplantes gedeckt

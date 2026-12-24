@@ -47,11 +47,6 @@ Bauen (alle Variablen + Gesamtbilanz) → Starten → geführt durchs Workout �
 5. **Programme/Wochenvorlagen** (wie Hevy-Programme, Liftosaur-Wochen): mehrere gespeicherte Workouts als Woche zusammenfassen und mit einem Klick in den Kalender legen. Eher später [F-82].
 6. **Ordner zusätzlich zu Tags?** Hevy zeigt, dass Ordner am Handy einfacher sind als Tags. Vorschlag: bei Tags bleiben und die Filterprofile (E-064) als „intelligente Ordner“ nutzen; keine eigene Ordnerebene [Annahme].
 
-## Kritik am bisherigen Aufbau (ehrlich)
+## Kritik (ehrlich)
 
-- **Vision und Szenarien waren veraltet.** 01 und 02 beschrieben noch den Generator. **Direkt korrigiert** (siehe [01](../grundlagen/01-vision-und-ziele.md), [02](../grundlagen/02-nutzer-und-szenarien.md)).
-- **Zu viele Muss-Anforderungen.** 07 enthält rund 80 Anforderungen mit „M“. Eine erste Version mit allem wäre ein Jahr Arbeit. Es fehlt ein klarer **MVP-Schnitt**. Vorschlag: Das MVP ist genau der **Kernkreislauf aus dem Leitbild** (Editor mit Variablen und Gesamtbilanz, Timer mit Fokus, Speichern, Bewerten, Kopieren); alles andere (Intervals.icu, Liftosaur-Import, „Was passt heute?“, Klangschema im Detail …) kommt in Ausbaustufen. Als nächstes Dokument [F-83].
-- **Leitbild-Check des Editors:** „Alle Variablen sehen“ und „übersichtlich“ ziehen gegeneinander. Lösung im Konzept: in der Übungszeile nur das Wichtigste (Dosierung, Last, Ziel-RPE), alles Weitere aufklappbar; die Gesamtbilanz immer sichtbar (PC rechts, Handy als einklappbare Leiste oben). Das muss im Prototyp früh mit echten Workouts getestet werden.
-- **Begriffe** schwankten (Vorlage, Workout, Modul, Block, Segment, Teil). **Direkt vereinheitlicht** im Glossar ([03](../grundlagen/03-domaene-crossfit.md#glossar-auszug-wird-erweitert)).
-- **Die Doku wächst schneller, als man sie lesen kann.** 15 Grundlagen-Dokumente und 64 Entscheidungen. Vorschlag: vor der Freigabe von Phase 1 eine zweiseitige **Zusammenfassung** „So funktioniert die App“, die du in zehn Minuten prüfen kannst.
-- **Datenmodell noch nicht geprüft.** Module, Übungen, Wertungen, Kopien, Bewertungen und Filterprofile hängen eng zusammen. Das gehört an den Anfang von Phase 2, bevor Oberflächen entstehen.
+- **Leitbild-Check des Editors:** „Alle Variablen sehen“ und „übersichtlich“ ziehen gegeneinander. Lösung im Konzept: in der Übungszeile nur das Wichtigste (Dosierung, Last, Ziel-RPE), alles Weitere aufklappbar; die Gesamtbilanz immer sichtbar (PC rechts, Handy als einklappbare Leiste oben).

@@ -26,8 +26,9 @@ let { label, options, value, onchange }: Props = $props();
     background: var(--chip);
   }
   button {
+    /* Gleich breit, solange der Text passt; nie schmaler als der Text (B-156). */
     flex: 1;
-    min-width: 48px;
+    min-width: max-content;
     min-height: 40px;
     padding: 0 10px;
     border-radius: 999px;

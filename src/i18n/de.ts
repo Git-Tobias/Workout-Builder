@@ -179,7 +179,6 @@ export function moduleHead(m: Module): string {
 }
 
 export const T = {
-  start: 'Starten',
   resume: 'Fortsetzen',
   discard: 'Verwerfen',
   discardTitle: 'Ergebnis verwerfen?',
@@ -207,8 +206,6 @@ export const T = {
   totalLeft: 'Gesamt noch',
   self: 'selbst',
   steps: 'Schritte',
-  round: 'Runde',
-  of: 'von',
   capped: 'Cap erreicht',
   endedEarly: 'vorzeitig beendet',
   rounds: 'Runden',
@@ -224,11 +221,10 @@ export const T = {
   roundN: (r: number) => `Runde ${num(r)}`,
 } as const;
 
-// „Danach“ (Meilenstein 3, E-085, E-145).
+// „Danach“ (E-085, E-145).
 export const DA = {
   fromTimer: 'aus dem Timer',
   extraReps: '+ Wdh',
-  roundsDone: (done: number, all: number) => `${num(done)}/${num(all)}`,
   /** Geschafftes anpassen (E-205). */
   done: 'Geschafft',
   adjust: 'Anpassen',
@@ -295,7 +291,7 @@ export const DA = {
   needStars: 'Zum Speichern erst Sterne vergeben.',
 } as const;
 
-// Bibliothek und Navigation (Meilenstein 2).
+// Bibliothek und Navigation.
 
 export const NAV = {
   label: 'Hauptnavigation',
@@ -360,7 +356,7 @@ export const EQUIP_TAG_LABEL: Record<EquipTag, string> = {
 };
 
 /** Arten der Übungen, englisch wie die Übungsnamen (E-154). */
-export const EQUIPMENT_LABEL: Record<Equipment, string> = EQUIPMENT_NAME;
+const EQUIPMENT_LABEL: Record<Equipment, string> = EQUIPMENT_NAME;
 
 /** Name eines Geräts: Standard-Equipment englisch, eigenes unter seinem Namen (E-165). */
 export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIPMENT_LABEL[k]);
@@ -369,7 +365,7 @@ export const kindLabel = (k: Kind): string => (isOwnKind(k) ? ownName(k) : EQUIP
 export const missingLabel = (m: Missing): string => (m.count > 1 ? `${num(m.count)} × ${kindLabel(m.kind)}` : kindLabel(m.kind));
 
 /** Equipment einer Bedingung mit seinen Namen am Ort: „Rower · Airbike“. */
-export const ruleLabel = (loc: Location, rule: readonly string[]): string =>
+const ruleLabel = (loc: Location, rule: readonly string[]): string =>
   rule
     .flatMap((id) => loc.gear.find((g) => g.id === id) ?? [])
     .map(gearName)
@@ -491,7 +487,7 @@ export const WL = {
 } as const;
 
 /** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum. */
-export function ago(iso: string, today: string): string {
+function ago(iso: string, today: string): string {
   const d = daysBetween(iso, today);
   if (d <= 0) return 'heute';
   if (d === 1) return 'gestern';
@@ -538,7 +534,17 @@ export function mainScoreLabel(e: HistoryEntry): string {
 
 export const scaleLabel = (scale: Review['scale']): string => DA.scales.find((s) => s.value === scale)?.label ?? '';
 
-export const NOTICE = { close: 'Meldung schließen' } as const;
+export const NOTICE = {
+  close: 'Meldung schließen',
+  loadError: {
+    exercises: 'Die Übungen ließen sich nicht laden:',
+    workouts: 'Die Workouts ließen sich nicht laden:',
+    plans: 'Geplante Workouts ließen sich nicht laden:',
+    goals: 'Die Wochenziele ließen sich nicht laden:',
+    history: 'Der Verlauf ließ sich nicht laden:',
+    equipment: 'Orte und Equipment ließen sich nicht laden:',
+  },
+} as const;
 
 export const TODAY = {
   nothingPlanned: 'Heute ist nichts geplant.',
@@ -641,7 +647,6 @@ export function amountLabel(a: Amount, goalReps?: number): string {
 
 /** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
 export const GOALS = {
-  title: 'Wochenziele',
   save: 'Speichern',
   copy: 'Vorwoche kopieren',
   atp: 'ATP-Woche',
@@ -740,8 +745,6 @@ export function rangeReps(r: Range): string {
 export const kg = (n: number) => `${num(n)} kg`;
 
 export const W = {
-  title: 'Arbeitsgewichte',
-  perTen: '/10 s',
   empty: '–',
   oneRm: '1RM',
   oneRmNone: 'nicht eingetragen',
@@ -749,7 +752,6 @@ export const W = {
   weight: 'Gewicht',
   weightHint: 'kg je Hand bzw. Stück',
   tempo: 'Tempo',
-  clear: 'Leeren',
   apply: 'Übernehmen',
   remove: 'Entfernen',
   cancel: 'Abbrechen',
@@ -920,12 +922,6 @@ export const bandName = (b: Band): string => b.name ?? (b.color ? BAND_COLOR_LAB
 export const gearName = (g: Pick<Gear, 'name' | 'builtin' | 'type'>): string =>
   g.name ?? (g.builtin ? BUILTIN_LABEL[g.builtin] : GEAR_LABEL[g.type]);
 
-/** „12 · 16 ×2 · 24 kg“ (Anzahl nur, wenn mehr als eins). */
-export function weightsText(list: readonly WeightCount[]): string {
-  if (!list.length) return '';
-  return `${list.map((w) => (w.count > 1 ? `${num(w.kg)} ×${w.count}` : num(w.kg))).join(' · ')} kg`;
-}
-
 /** „8–24 kg · 6 Stück“: Spanne und Stück insgesamt, kurz genug für jede Zeile (P-12). */
 export function spanText(list: readonly WeightCount[]): string {
   if (!list.length) return GEAR.noWeights;
@@ -946,7 +942,7 @@ export function placeGearSummary(g: Gear, loc: Location): string {
 }
 
 /** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
-export const fitsLabel = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string =>
+const fitsLabel = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string =>
   [...fitsOf(g).map(kindLabel), ...(g.asExtra ?? []).map((t) => EQ.asExtraValue(EXTRA_LABEL[t]))].join(' · ') || EQ.fitsNone;
 export const fitsText = (g: Pick<Gear, 'type' | 'also' | 'asExtra'>): string => EQ.fitsSub(fitsLabel(g));
 
@@ -990,7 +986,6 @@ export const EQ = {
   kindChange: 'Gewichte ändern',
   kindAsk: 'Die eingetragenen Gewichte passen nicht zur neuen Wahl und werden verworfen.',
   dropAsk: (name: string) => `Bei „${name}“ sind schon Gewichte eingetragen. Abwählen verwirft sie.`,
-  removeOwnAsk: (name: string) => `„${name}“ an diesem Ort löschen? Es fällt auch aus den Bedingungen.`,
   drop: 'Abwählen',
   nameInvalid: 'Bitte einen Namen eingeben (höchstens 40 Zeichen).',
 } as const;
@@ -1101,7 +1096,6 @@ export const PLACES = {
 export const GEAR = {
   noWeights: 'noch keine Gewichte',
   noGear: 'noch kein Equipment',
-  platesShort: 'Scheiben',
   noPlates: 'keine Scheiben',
   ownPlates: 'eigene Scheiben',
   weight: 'Gewicht',
@@ -1138,7 +1132,6 @@ export const GEAR = {
   bandNameHint: 'leer = Farbe',
   bandKg: 'Zählt als kg',
   bandCounts: (w: string) => `zählt als ${w}`,
-  bandRemove: 'Band entfernen',
   bandInvalid: 'Bitte „zählt als“ über 0 und bis 500 kg eingeben.',
   combine: 'Bänder kombinierbar',
   combineOn: 'mehrere Bänder zugleich, ihre Werte zählen zusammen',
@@ -1158,7 +1151,6 @@ export const GEAR = {
     down: 'Schwerstes Gewicht bis zum Ziel.',
     up: 'Leichtestes Gewicht ab dem Ziel.',
   },
-  name: 'Name',
   remove: 'Vom Ort entfernen',
   removeAsk: (name: string) => `„${name}“ von diesem Ort entfernen? Eingetragene Gewichte und Bedingungen mit diesem Equipment fallen weg.`,
   notFound: 'Dieses Equipment ist an diesem Ort nicht ausgewählt.',
@@ -1282,7 +1274,6 @@ export const ED = {
   every: 'Alle … Sekunden',
   work: 'Arbeit in Sekunden',
   rest: 'Pause in Sekunden',
-  restSec: 'Pause in Sekunden',
   skipLastRest: 'Letzte Pause weglassen',
   schema: 'Schema für alle Übungen',
   schemaHint: 'z. B. 21-15-9; jede Übung liest es in ihrer Einheit',
@@ -1306,7 +1297,6 @@ export const ED = {
   doseModes: { schema: 'Schema', factor: '× Faktor', fixed: 'Eigene', max: 'Max' },
   value: 'Je Runde',
   factor: 'Faktor',
-  perRound: 'je Runde',
   measure: 'Einheit',
   load: 'Arbeitsgewicht',
   loadNone: 'Ohne',
@@ -1332,7 +1322,6 @@ export const ED = {
   },
   rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
   takeRange: (r: string, kg?: string) => (kg ? `${r} nehmen · ${kg}` : `${r} nehmen`),
-  keep: 'lassen',
   empty: 'Noch keine Übung. Ohne Übungen läuft das Modul als reiner Timer.',
   problemsTitle: 'Zum Starten fehlt noch',
   problem: {
@@ -1399,7 +1388,6 @@ export function needLabel(n: Need): string {
 export const BR = {
   placeTitle: 'Ort für diesen Start',
   placeHint: 'Gilt nur für diesen Start; das Workout behält seinen Ort.',
-  title: 'Briefing',
   flow: 'Ablauf',
   plan: 'So läuft es gut',
   planHint: 'Geschätzt aus deinem Tempo je Übung und Gewicht.',

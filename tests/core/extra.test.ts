@@ -7,7 +7,6 @@ import {
   extraLoad,
   extraLoads,
   extrasAt,
-  extraTypesOf,
   roundExtra,
   signedLoads,
 } from '../../src/core/equipment/extra';
@@ -143,11 +142,9 @@ describe('Equipment als Zusatz (E-161)', () => {
     expect(extraGear(p, 'added', undefined, ['dipBelt'])).toBeUndefined();
   });
 
-  it('ohne Gewichte kein Zusatz; Arten eigene zuerst, ohne Doppel; Schema', () => {
+  it('ohne Gewichte kein Zusatz; Schema', () => {
     const bare: Gear = { ...ownGear('x', 'Box', 'generic', [], 'none'), asExtra: ['vest'] };
     expect(extrasAt(withGear(newPlace('l', 'Garage'), bare))).toEqual([]);
-    expect(extraTypesOf({ type: 'vest', asExtra: ['vest', 'backpack'] })).toEqual(['vest', 'backpack']);
-    expect(extraTypesOf({ type: 'sandbag' })).toEqual([]);
     expect(GearSchema.safeParse(sandbag).success).toBe(true);
     expect(GearSchema.safeParse({ ...sandbag, asExtra: ['plates'] }).success).toBe(false);
   });
@@ -249,6 +246,25 @@ describe('Codex-Befunde PR 118', () => {
     expect(loadFromTotal(pullUp, 95, 80, undefined, pick)).toMatchObject({ gearId: 'belt2' });
   });
 
+  it('B-149: die gewählte Art bleibt gespeichert, wenn ein Ort nur eine andere hat', () => {
+    const garage: Location = {
+      ...newPlace('g', 'Garage'),
+      gear: [{ ...builtinGear('backpack'), load: { kind: 'stack', base: 1, own: [{ kg: 5, count: 4 }] } }],
+    };
+    const both: Exercise = { ...pullUp, extras: ['dipBelt', 'vest', 'backpack'] };
+    const there = loadFromTotal(both, 95, 80, garage, { via: 'vest' });
+    expect(there).toMatchObject({ kg: 11, via: 'vest', want: 15 });
+    expect(equipLabelAt(both, garage, there)).toBe('Pull-up Bar + Backpack');
+    // Zurück am ersten Ort gilt wieder die Weste, nicht der Dip Belt.
+    expect(extraGear(place(), 'added', loadFromTotal(both, 95, 80, place(), there))?.type).toBe('vest');
+  });
+  it('B-149: ohne Wahl gilt an jedem Ort dessen erstes passendes Equipment', () => {
+    const vestOnly: Location = { ...place(), id: 'v', gear: place().gear.filter((g) => g.type !== 'dipBelt') };
+    const there = loadFromTotal(pullUp, 95, 80, vestOnly);
+    expect(there.via).toBeUndefined();
+    expect(extraGear(place(), 'added', loadFromTotal(pullUp, 95, 80, place(), there))?.type).toBe('dipBelt');
+  });
+
   it('B-070: Zusatz ohne passendes Equipment bleibt im Text mit seinem Ziel', () => {
     const e = {
       ...entryFrom(pullUp, 'e', newModule('m'), undefined, () => undefined),
@@ -318,7 +334,6 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
       fromRange: true,
       kind: 'added',
       kg: 11,
-      via: 'dipBelt',
       want: 13,
       total: 93,
     });
@@ -331,7 +346,6 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
       fromRange: true,
       kind: 'assist',
       kg: 25,
-      via: 'band',
       want: 30,
       total: 50,
     });
@@ -341,7 +355,6 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
       fromRange: true,
       kind: 'added',
       kg: 10,
-      via: 'vest',
       total: 90,
     });
     // 5 kg weniger Körpergewicht: 5 kg mehr Zusatz; Moderate wird Zusatz statt nur BW.
@@ -446,7 +459,7 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
   it('B-090: unter der leichtesten Last gilt, was näher liegt: ab der Hälfte die leichteste, sonst nur BW', () => {
     // Weste am Ort ab 5 kg, Bänder ab 10 kg.
     const vest: Exercise = { ...pullUp, extras: ['vest'] };
-    expect(loadFromTotal(vest, 82.5, 80, place())).toEqual({ kind: 'added', kg: 5, via: 'vest', want: 2.5, total: 82.5 });
+    expect(loadFromTotal(vest, 82.5, 80, place())).toEqual({ kind: 'added', kg: 5, want: 2.5, total: 82.5 });
     const only = loadFromTotal(vest, 80.5, 80, place());
     expect(only).toEqual({ kind: 'added', want: 0.5, total: 80.5 });
     expect(kgLabel(only)).toBe('BW');
@@ -466,10 +479,10 @@ describe('Zusatz und BW-Arbeitsgewichte an der Übung (E-157)', () => {
 
   it('neuer Eintrag: Last nur mit BW-Gesamtlast, Beschriftung mit Zusatz', () => {
     const m = newModule('m');
-    const label = (load?: Load) => (extraOf(load) ? `Bar + ${load?.via}` : 'Bar');
+    const label = (load?: Load) => (extraOf(load) ? 'Bar + Zusatz' : 'Bar');
     const e = entryFrom({ ...pullUp, bwTotals: { moderate: 93 } }, 'e', m, place(), label, 80);
-    expect(e.load).toEqual({ range: 'Moderate', fromRange: true, kind: 'added', kg: 11, via: 'dipBelt', want: 13, total: 93 });
-    expect(e.equipment).toBe('Bar + dipBelt');
+    expect(e.load).toEqual({ range: 'Moderate', fromRange: true, kind: 'added', kg: 11, want: 13, total: 93 });
+    expect(e.equipment).toBe('Bar + Zusatz');
     const { bwTotals: _, ...plain } = pullUp;
     expect(entryFrom(plain, 'e', m, place(), label, 80).load).toBeUndefined();
     expect(usesLoad(plain)).toBe(false);

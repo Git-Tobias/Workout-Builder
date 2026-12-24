@@ -114,7 +114,3 @@ Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
 - **Die Startbibliothek ist Arbeit.** Die Steckbriefe befüllt Claude (E-048), Tobi muss sie prüfen. Vorschlag: im MVP nur Pflichtfelder, rund 60 Übungen, der Rest wächst mit.
 - **Ohne Intervals im MVP** pflegt Tobi den Intervals-Kalender eine Zeit lang weiter von Hand. Das ist bewusst so: Die Intervals-Anbindung hängt am CORS-Test (F-62) und soll das MVP nicht aufhalten.
 - **Wochenziele von Hand** sind doppelte Pflege zum ATP. Tobi will das so (E-119); „Vorwoche kopieren“ hält den Aufwand klein.
-
-## Offene Punkte
-
-- Soll je Muster: Einheiten wie im ATP, optional Wdh-Ziel [E-088].
