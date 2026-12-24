@@ -1403,11 +1403,11 @@ export function boardDose(e: Entry, m: Module): string {
   return seq ? `${seq}${unit}` : '–';
 }
 
-/** Übungen eines Moduls in einer Zeile: „15 KB Swing 24 kg · 10 Push-up“. Was das Schema sagt, steht schon in `moduleHead`. */
+/** Übungen eines Moduls in einer Zeile: „15 KB Swing 24 kg · 10 Push-up“. Wdh genau nach Schema stehen schon in `moduleHead`. */
 export const entriesLine = (m: Module): string =>
   m.entries
     .map((e) => {
-      const dose = e.dose.mode === 'schema' && e.dose.factor === 1 && m.schema?.length ? '' : boardDose(e, m);
+      const dose = e.measure === 'reps' && e.dose.mode === 'schema' && e.dose.factor === 1 && m.schema?.length ? '' : boardDose(e, m);
       return [dose, e.name, e.side && `(${SIDE[e.side]})`, e.load && kgLabel(e.load)].filter(Boolean).join(' ');
     })
     .join(' · ');
