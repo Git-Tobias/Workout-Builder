@@ -127,7 +127,7 @@ test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die S
 
 test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je Woche (E-208)', async ({ page }) => {
   const facts = page.locator('dl > div');
-  const week = [/^2\/3 Einheiten \+1 geplant$/, /^75\/60 Ziel erreicht Minuten ≈ \d+ geplant$/, /^240 Belastung 1 ohne RPE$/];
+  const week = [/^2\/3 Einheiten \+1 geplant$/, /^75\/60 Ziel erreicht Minuten ≈ \d+ geplant$/, /^240 Belastung ≈ \d+ geplant 1 ohne RPE$/];
   const read = () =>
     facts.evaluateAll((els) => els.map((e) => [...e.children].map((c) => c.textContent?.trim().replace(/\s+/g, ' ')).join(' ')));
   const shows = async (want: RegExp[]) => {
@@ -136,7 +136,7 @@ test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je
     for (const [i, w] of want.entries()) expect(got[i]).toMatch(w);
   };
   // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes.
-  await shows([/^5 Einheiten/, /^78 Minuten/, /^240 Belastung 4 ohne RPE$/]);
+  await shows([/^5 Einheiten/, /^78 Minuten/, /^240 Belastung ≈ \d+ geplant 4 ohne RPE$/]);
   await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 75' })).toContainText('Woche 50: 1');
   await page.getByRole('radio', { name: 'Belastung' }).click();
   await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 240' })).toContainText('Woche 50: 0');

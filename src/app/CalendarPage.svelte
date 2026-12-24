@@ -11,7 +11,7 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { progressOf, progressView, volumeOf } from './progress.svelte';
+import { averageOf, progressOf, progressView, volumeOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import DayCell from './ui/DayCell.svelte';
@@ -19,6 +19,7 @@ import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
+import WeekLoad from './WeekLoad.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
 // dann die kurze Übersicht der Muster (E-203). Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
@@ -114,6 +115,7 @@ function open(it: DayItem) {
   {/if}
 
   <VolumeFacts volume={volumeOf(day, 1)} />
+  <WeekLoad volume={volumeOf(day, 1)} average={averageOf(day, 'load')} />
 
   <section class="card">
     <div class="rhead">

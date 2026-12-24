@@ -6,6 +6,7 @@ import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
 import type { PatternGoal, WeekGoals } from './goals';
+import { loadOf } from './volume';
 import { countedItems, countOf, type DayItem, type PatternCounter } from './week';
 
 export interface PartProgress {
@@ -125,6 +126,24 @@ export function weeklyAmounts(
       );
   }
   return [...byWeek].map(([start, amounts]) => ({ start, amounts }));
+}
+
+/** Belastung je Woche aller Workouts mit diesem Muster (E-214): jedes zählt ganz, denn die Gesamt-RPE gilt für das ganze Workout. */
+export function weeklyPatternLoad(
+  family: PatternFamily,
+  date: string,
+  weeks: number,
+  history: readonly HistoryEntry[],
+  count: PatternCounter,
+): number[] {
+  const from = addDays(weekStart(date), -7 * (weeks - 1));
+  const sums = new Map(Array.from({ length: weeks }, (_, i) => [addDays(from, 7 * i), 0]));
+  for (const h of history) {
+    const start = weekStart(h.date);
+    const sum = sums.get(start);
+    if (sum !== undefined && count.done(h).families.includes(family)) sums.set(start, sum + (loadOf(h) ?? 0));
+  }
+  return [...sums.values()];
 }
 
 export type ChartUnit = 'reps' | 'meters' | 'km' | 'minutes';

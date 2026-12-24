@@ -7,6 +7,8 @@ export interface Fact {
   readonly reached?: boolean;
   /** Was die Zahl nicht enthält, z. B. Geplantes. */
   readonly note?: string | undefined;
+  /** Was ihr fehlt, z. B. Workouts ohne RPE. */
+  readonly gap?: string | undefined;
 }
 </script>
 
@@ -27,6 +29,7 @@ let { items }: { items: readonly Fact[] } = $props();
       </dd>
       <dt>{f.label}</dt>
       {#if f.note}<dd class="note">{f.note}</dd>{/if}
+      {#if f.gap}<dd class="note">{f.gap}</dd>{/if}
     </div>
   {/each}
 </dl>

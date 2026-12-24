@@ -1,10 +1,12 @@
 <script lang="ts">
 import { isoWeek } from '../core/calendar/dates';
 import { chartUnit, inUnit, type PatternProgress } from '../core/calendar/progress';
+import { loadOf } from '../core/calendar/volume';
 import { type DayItem, dateOf } from '../core/calendar/week';
-import { amountLabel, CAL, ED, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
-import { progressView, weeksOf } from './progress.svelte';
+import { amountLabel, CAL, ED, FAMILY_LABEL, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
+import { patternLoadsOf, progressView, weeksOf } from './progress.svelte';
 import { router } from './router.svelte';
+import Segmented from './ui/Segmented.svelte';
 import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
 // Aufgeklapptes Muster im Fortschritt (E-203): Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
@@ -20,8 +22,16 @@ const FIRST = 3;
 const n = $derived(Math.max(MIN_WEEKS, span));
 const weeks = $derived(weeksOf(row.family, date, n));
 const unit = $derived(chartUnit(weeks));
+const loads = $derived(patternLoadsOf(row.family, date, n));
+const anyLoad = $derived(loads.some(Boolean));
+/** Nur eins von beiden da: keine Wahl. */
+const byLoad = $derived(anyLoad && (!unit || progressView.patternMeasure === 'load'));
 const bars = $derived(
-  unit ? weeks.map((w, i) => ({ week: isoWeek(w.start).week, inSpan: i >= n - span, values: w.amounts.map((a) => inUnit(a, unit)) })) : [],
+  weeks.map((w, i) => ({
+    week: isoWeek(w.start).week,
+    inSpan: i >= n - span,
+    values: byLoad ? [loads[i] ?? 0] : unit ? w.amounts.map((a) => inUnit(a, unit)) : [],
+  })),
 );
 const shown = $derived(progressView.allWorkouts ? row.items : row.items.slice(0, FIRST));
 
@@ -33,7 +43,19 @@ function open(it: DayItem) {
 </script>
 
 <div class="more">
-  {#if unit}
+  {#if unit && anyLoad}
+    <Segmented
+      label={PROG.each}
+      options={[{ value: 'amount', label: PROG.chartUnit[unit] }, { value: 'load', label: PROG.load }]}
+      value={progressView.patternMeasure}
+      onchange={(m) => (progressView.patternMeasure = m)}
+    />
+  {/if}
+  {#if byLoad}
+    <h3>{PROG.loadPerWeek}</h3>
+    <WeekChart {bars} />
+    <p class="none hint">{PROG.patternLoadHint(FAMILY_LABEL[row.family])}</p>
+  {:else if unit}
     <h3>{PROG.perWeek[unit]}</h3>
     <WeekChart {bars} />
   {:else if !row.items.length}
@@ -59,7 +81,7 @@ function open(it: DayItem) {
       {#each shown as x (id(x.item))}
         <button onclick={() => open(x.item)}>
           <b>{x.item.workout.name || ED.untitled}</b>
-          <small>{shortDate(dateOf(x.item))}</small>
+          <small>{PROG.workoutSub(shortDate(dateOf(x.item)), x.item.kind === 'done' ? loadOf(x.item.entry) : undefined)}</small>
           <span class="amount">{x.item.kind === 'done' ? amountLabel(x.amount) : CAL.planned}</span>
         </button>
       {/each}
@@ -70,6 +92,7 @@ function open(it: DayItem) {
 
 <style>
   .more {
+    --chart-bg: var(--bg);
     display: flex;
     flex-direction: column;
     margin-bottom: 12px;
@@ -155,6 +178,9 @@ function open(it: DayItem) {
   }
   .none {
     margin: 0;
+  }
+  .hint {
+    margin-top: 8px;
   }
   .all {
     min-height: 48px;

@@ -43,20 +43,18 @@ export const dayItems = (date: string, plans: readonly PlannedWorkout[], history
 
 export type Mark = 'done' | 'planned' | undefined;
 
-/** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung. */
+/** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung, dazu die Menge je Muster. */
 export interface CountedPatterns {
   readonly families: readonly PatternFamily[];
   readonly patterns: readonly Pattern[];
-}
-/** Gemacht, dazu die Menge je Muster. */
-export interface DonePatterns extends CountedPatterns {
+  /** Vor dem Workout geschätzt. */
   readonly amounts: ReadonlyMap<Pattern, Amount>;
 }
 
 /** Eine Zählung für die ganze App: vor dem Workout nach Plan, danach nach dem Ergebnis (B-131). */
 export interface PatternCounter {
   readonly planned: (w: Workout) => CountedPatterns;
-  readonly done: (e: HistoryEntry) => DonePatterns;
+  readonly done: (e: HistoryEntry) => CountedPatterns;
 }
 
 /** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
@@ -65,9 +63,9 @@ export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
   return {
     planned: cached((x: Workout): CountedPatterns => {
       const w = linkExercises(x, exercises);
-      return { families: workoutFamilies(w, lib), patterns: patternsIn(w, lib) };
+      return { families: workoutFamilies(w, lib), patterns: patternsIn(w, lib), amounts: amounts(w, lib) };
     }),
-    done: cached((e: HistoryEntry): DonePatterns => {
+    done: cached((e: HistoryEntry): CountedPatterns => {
       const w = linkExercises(e.workout, exercises);
       const worked = (i: number) => workedIn(e, i);
       // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).

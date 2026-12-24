@@ -27,6 +27,7 @@ const run = (weeks: number, history: HistoryEntry[], more: { plans?: string[]; g
     history,
     plans: (more.plans ?? []).map((date, i) => planWorkout(w, date, `p${i}`, i)),
     seconds: () => 1220,
+    rpe: () => undefined,
     goals: (week) => more.goals?.find((g) => g.week === week),
     today: TODAY,
   });
@@ -78,12 +79,19 @@ describe('Mehrere Wochen', () => {
     expect(run(1, [], { goals }).goal).toEqual({ units: 4, minutes: 90 });
   });
   it('je Woche Minuten und Belastung, auch leere Wochen', () => {
+    const none = { minutes: 0, load: 0 };
     expect(
-      weeklyVolume(TODAY, 3, [done('2026-12-06', 99, 9), done('2026-12-07', 20, 7), done('2026-12-21', 30, 8), done('2026-12-22', 15)]),
+      weeklyVolume(TODAY, 3, {
+        history: [done('2026-12-06', 99, 9), done('2026-12-07', 20, 7), done('2026-12-21', 30, 8), done('2026-12-22', 15)],
+        plans: [],
+        seconds: () => 0,
+        rpe: () => undefined,
+        today: TODAY,
+      }),
     ).toEqual([
-      { start: '2026-12-07', minutes: 20, load: 140 },
-      { start: '2026-12-14', minutes: 0, load: 0 },
-      { start: '2026-12-21', minutes: 45, load: 240 },
+      { start: '2026-12-07', minutes: 20, load: 140, planned: none },
+      { start: '2026-12-14', minutes: 0, load: 0, planned: none },
+      { start: '2026-12-21', minutes: 45, load: 240, planned: none },
     ]);
   });
 });

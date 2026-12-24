@@ -6,7 +6,7 @@ import { amountLabel, CAL, FAMILY_LABEL, num, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
-import { progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
+import { averageOf, progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -35,8 +35,14 @@ let choosing = $state(false);
 const measure = $derived(progressView.measure);
 const bars = $derived.by(() => {
   const n = Math.max(MIN_WEEKS, span);
-  return volumesOf(date, n).map((w, i) => ({ week: isoWeek(w.start).week, inSpan: i >= n - span, values: [w[measure]] }));
+  return volumesOf(date, n).map((w, i) => ({
+    week: isoWeek(w.start).week,
+    inSpan: i >= n - span,
+    values: [w[measure]],
+    planned: w.planned[measure],
+  }));
 });
+const average = $derived(averageOf(date, measure));
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
 
@@ -81,7 +87,10 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.a
         onchange={(m) => (progressView.measure = m)}
       />
     </div>
-    {#if bars.some((b) => b.values[0])}<WeekChart {bars} />{:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
+    {#if bars.some((b) => b.values[0] || b.planned)}
+      <WeekChart {bars} {average} />
+      {#if average}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
+    {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
     {#if measure === 'load'}<p class="none">{PROG.loadHint}</p>{/if}
   </section>
 
@@ -161,6 +170,16 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.a
     margin: 8px 0 0;
     font-size: 13px;
     color: var(--ink2);
+  }
+  /* Legende zur gestrichelten Linie im Diagramm. */
+  .avg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .avg i {
+    width: 20px;
+    border-top: 2px dashed var(--ink);
   }
   .pattern + .pattern {
     border-top: 1px solid var(--line);
