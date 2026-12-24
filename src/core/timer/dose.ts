@@ -59,6 +59,16 @@ export interface Part {
 export const turnOf = (module: Module, round: number): number =>
   module.format.kind === 'intervals' && module.entries.length ? Math.ceil(round / module.entries.length) : round;
 
+/**
+ * Intervalle: der wievielte Einsatz als Nächstes für die Übung `index` kommt, von Runde `round` aus gesehen.
+ * Kommt keiner mehr, bleibt es beim letzten.
+ */
+export function nextTurn(module: Module, round: number, index: number): number {
+  const n = module.entries.length;
+  const next = round + ((index - ((round - 1) % n) + n) % n);
+  return Math.max(1, turnOf(module, next > (roundCount(module) ?? next) ? next - n : next));
+}
+
 /** Seite einer Runde bei „Seite je Runde wechseln“: ungerade links, gerade rechts. */
 export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 

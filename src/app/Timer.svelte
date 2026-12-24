@@ -1,10 +1,11 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
 import { targetUnit } from '../core/rules/pace';
-import { isTimeDriven, resolveDose, turnOf } from '../core/timer/dose';
+import { isTimeDriven, nextTurn, resolveDose, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
+import { moduleProgress } from '../core/timer/progress';
 import {
   capLabel,
   doseLabel,
@@ -19,6 +20,7 @@ import {
   stepLabel,
   T,
 } from '../i18n/de';
+import FlowSheet from './FlowSheet.svelte';
 import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import { router } from './router.svelte';
@@ -38,6 +40,7 @@ interface Props {
 let { ctl, onsave, onexit }: Props = $props();
 
 let menuOpen = $state(false);
+let flowOpen = $state(false);
 let discarding = $state(false);
 let saving = $state(false);
 
@@ -132,6 +135,13 @@ const meta = $derived.by(() => {
 // sonst die Runde des Abschnitts.
 const doseRound = $derived(kind === 'amrap' || kind === 'amrapUntilCap' ? amrapRounds + 1 : module ? turnOf(module, showRound) : showRound);
 
+// Ab zwei Modulen (E-210): Balken je Modul und das Blatt „Ablauf“. Bei einem sagen Uhr und Runde schon alles.
+const moduleIndex = $derived(seg?.moduleIndex ?? 0);
+const moduleCount = $derived(ctl.workout.modules.length);
+const progress = $derived(moduleProgress(ctl.workout, ctl.plan, v));
+// Was rechts schon steht („AMRAP 12:00“), wiederholt der Name links nicht.
+const heading = $derived(!module ? '' : module.role && `${meta} `.startsWith(`${module.title} `) ? module.role : moduleHeading(module));
+
 /** Ziel-Tempo nur, wenn es im Editor gewählt ist (E-160), zum Vergleich mit dem Display am Gerät. */
 function paceLabel(entry: Entry): string | undefined {
   if (!entry.target) return undefined;
@@ -139,23 +149,25 @@ function paceLabel(entry: Entry): string | undefined {
   return PACE.target(PACE.text(t.unit, t.measure, entry.target.per10));
 }
 
+// Intervalle: Die Übungen laufen reihum. In der Pause ist schon die nächste markiert (E-210).
+const turnIndex = $derived(kind === 'intervals' && module?.entries.length ? (showRound - 1) % module.entries.length : undefined);
+
 const rows = $derived.by(() => {
   if (!module) return [];
-  const row = (entry: Entry, index: number, focus: boolean) => ({
+  const row = (entry: Entry, index: number, focus: boolean, round = doseRound) => ({
     entry,
     index,
     focus,
-    dose: doseLabel(resolveDose(entry, module, doseRound)),
+    dose: doseLabel(resolveDose(entry, module, round)),
     equip: [equipLabel(entry), paceLabel(entry)].filter(Boolean).join(' · ') || undefined,
-    side: sideLabel(entry, doseRound),
+    side: sideLabel(entry, round),
     // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
-    sideFixed: entrySide(entry, doseRound) !== undefined,
+    sideFixed: entrySide(entry, round) !== undefined,
   });
-  if (kind === 'intervals') {
-    const n = module.entries.length;
-    const i = (showRound - 1) % n;
-    const e = module.entries[i];
-    return e ? [row(e, i, isWork)] : [];
+  if (turnIndex !== undefined) {
+    const marked = isWork || (seg?.kind === 'rest' && !lastRest);
+    // Menge und Seite gelten für den nächsten Einsatz der Übung, nach ihrem letzten für diesen.
+    return module.entries.map((entry, i) => row(entry, i, marked && i === turnIndex, nextTurn(module, showRound, i)));
   }
   return module.entries.map((entry, i) => row(entry, i, isWork && phase === 'work' && i === focusIndex));
 });
@@ -183,7 +195,7 @@ const schemaSteps = $derived.by(() => {
 
 // Die Zeile im Fokus bleibt sichtbar, auch wenn die Liste länger als der Platz ist (E-127).
 let list: HTMLOListElement | undefined = $state();
-const focusKey = $derived(steps.length ? v.segmentIndex : focusIndex);
+const focusKey = $derived(steps.length ? v.segmentIndex : (turnIndex ?? focusIndex));
 $effect(() => {
   void focusKey;
   const row = list?.querySelector('li.focus');
@@ -231,7 +243,7 @@ function togglePause() {
 // PC: Leertaste = Hauptaktion, P = Pause, Pfeil runter = Fokus (Doku 18, Bedienmuster).
 function onkey(e: KeyboardEvent) {
   // Fokussierte Knöpfe lösen selbst aus; gehaltene Tasten wiederholen nicht.
-  if (v.status === 'done' || menuOpen || e.repeat) return;
+  if (v.status === 'done' || menuOpen || flowOpen || e.repeat) return;
   // Vor der Knopf-Prüfung: nach einem Mausklick hat der Knopf den Fokus, Rücktaste soll trotzdem gehen.
   if (e.key === 'Backspace' && canUndo && !(e.target instanceof HTMLInputElement)) {
     e.preventDefault();
@@ -261,7 +273,13 @@ function onkey(e: KeyboardEvent) {
 {:else}
   <main class={['timer', { paused, rest: phase === 'rest' }]}>
     <header class="top">
-      <span class="heading">{module ? moduleHeading(module) : ''}</span>
+      {#if moduleCount > 1}
+        <button class="heading flow" aria-label={T.flowOf(heading, moduleIndex + 1, moduleCount)} aria-haspopup="dialog" onclick={() => (flowOpen = true)}>
+          <span class="cut">{heading}</span><Icon name="down" size={20} />
+        </button>
+      {:else}
+        <span class="heading cut">{heading}</span>
+      {/if}
       <span class="meta">
         {#if meta}<span>{meta}</span>{/if}
         {#if totalTime}<span class="total">{totalTime}</span>{/if}
@@ -276,6 +294,15 @@ function onkey(e: KeyboardEvent) {
         <Icon name="more" size={24} />
       </button>
     </header>
+
+    {#if moduleCount > 1}
+      <!-- Vorleser hören den Stand an der Taste darüber. -->
+      <div class="parts" aria-hidden="true">
+        {#each ctl.workout.modules as m, i (m.id)}
+          <span class={{ now: i === moduleIndex }}><i style:transform="scaleX({i < moduleIndex ? 1 : i === moduleIndex ? progress : 0})"></i></span>
+        {/each}
+      </div>
+    {/if}
 
     {#if schemaSteps.length}
       <ol class="steps" aria-label={T.schema}>
@@ -345,6 +372,10 @@ function onkey(e: KeyboardEvent) {
       {/if}
     </footer>
 
+    {#if flowOpen}
+      <FlowSheet workout={ctl.workout} current={moduleIndex} onclose={() => (flowOpen = false)} />
+    {/if}
+
     {#if menuOpen}
       <Sheet title={T.more} onclose={() => (menuOpen = false)}>
         <SoundChoice />
@@ -388,6 +419,17 @@ function onkey(e: KeyboardEvent) {
   .heading {
     flex: 1;
     min-width: 0;
+  }
+  .flow {
+    min-height: 48px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    text-align: left;
+  }
+  .cut {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -412,6 +454,27 @@ function onkey(e: KeyboardEvent) {
     border-radius: 50%;
     display: grid;
     place-items: center;
+  }
+  .parts {
+    display: flex;
+    gap: 6px;
+  }
+  .parts span {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--t-b2);
+  }
+  .parts .now {
+    flex: 2;
+  }
+  .parts i {
+    display: block;
+    height: 100%;
+    background: var(--t-fg);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
   .steps {
     list-style: none;
@@ -463,6 +526,7 @@ function onkey(e: KeyboardEvent) {
   }
   @media (prefers-reduced-motion: reduce) {
     .timer,
+    .parts i,
     .bar {
       transition: none;
     }

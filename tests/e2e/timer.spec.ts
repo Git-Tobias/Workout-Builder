@@ -110,3 +110,99 @@ test('wählt Übungen per Antippen und geht nach der Zeit-Übung von selbst weit
   await page.clock.fastForward(23_000);
   await expect(page.getByText('Runde 2 von 3')).toBeVisible();
 });
+
+/** Legt ein Workout mit diesen Modulen an und startet es; der Vorlauf (10 s) läuft dann. */
+async function startModules(page: Page, modules: readonly object[]) {
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    (modules) =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('workouts', 'readwrite');
+          tx.objectStore('workouts').put({ id: 'e2e-ablauf', name: 'Ablauf Test', status: 'saved', updatedAt: 1, v: 1, modules });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+    modules,
+  );
+  await page.goto('./#/start/e2e-ablauf');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+}
+
+const reps = (id: string, name: string, dose: object = { mode: 'fixed', value: 10 }) => ({ id, name, measure: 'reps', dose });
+const direct = { transition: { kind: 'direct' }, title: '' };
+const sprint = {
+  ...direct,
+  id: 'm1',
+  role: 'Buy-in',
+  title: 'Sprint',
+  format: { kind: 'intervals', workSec: 20, restSec: 10, rounds: 2, skipLastRest: true },
+  entries: [reps('a', 'Push-up', { mode: 'max' }), reps('b', 'Air Squat', { mode: 'max' })],
+};
+const amrap = { ...direct, id: 'm2', role: 'Hauptteil', format: { kind: 'amrap', durationSec: 60 }, entries: [reps('c', 'Burpee')] };
+const forTime = {
+  ...direct,
+  id: 'm3',
+  role: 'Finisher',
+  format: { kind: 'forTime', rounds: 3 },
+  schema: [21, 15, 9],
+  entries: [reps('d', 'Sit-up', { mode: 'schema', factor: 1 }), reps('e', 'Lunge')],
+};
+
+/** Füllung der Balken je Modul, 0 bis 1. */
+const bars = (page: Page) =>
+  page.locator('.parts i').evaluateAll((all) => all.map((x) => Number(/scaleX\((.+)\)/.exec((x as HTMLElement).style.transform)?.[1])));
+
+test('Ab zwei Modulen: Balken je Modul füllen sich, der Modulname öffnet den Ablauf (E-210)', async ({ page }) => {
+  await startModules(page, [sprint, amrap, forTime]);
+  await expect(page.getByText('Gleich geht’s los')).toBeVisible();
+  expect(await bars(page)).toEqual([0, 0, 0]);
+  // Intervalle: 50 s ohne die letzte Pause, danach das AMRAP.
+  await page.clock.runFor(35_000);
+  await expect(page.getByRole('button', { name: 'Buy-in · Sprint, Modul 1 von 3, Ablauf' })).toBeVisible();
+  expect((await bars(page))[0]).toBeCloseTo(0.5, 1);
+  await page.clock.runFor(55_000);
+  const name = page.getByRole('button', { name: 'Hauptteil, Modul 2 von 3, Ablauf' });
+  const half = await bars(page);
+  expect([half[0], half[2]]).toEqual([1, 0]);
+  expect(half[1]).toBeCloseTo(0.5, 1);
+
+  await name.click();
+  const flow = page.getByRole('dialog', { name: 'Ablauf' });
+  const items = flow.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0).getByRole('img', { name: 'Fertig' })).toBeVisible();
+  await expect(items.nth(0)).toContainText('Max Push-up · Max Air Squat');
+  await expect(items.nth(1)).toContainText('Jetzt');
+  await expect(items.nth(2)).toContainText('Finisher · For Time · 21-15-9');
+  await expect(items.nth(2)).toContainText('Sit-up · 10 Lunge');
+  // Die Uhr läuft weiter; auch das Blatt rückt mit.
+  await page.clock.runFor(31_000);
+  await expect(items.nth(2)).toContainText('Jetzt');
+  await page.goBack();
+  await expect(flow).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Runde fertig → 15' }).click();
+  expect((await bars(page))[2]).toBeCloseTo(1 / 3, 2);
+  await page.getByRole('button', { name: 'Runde zurück' }).click();
+  expect((await bars(page))[2]).toBe(0);
+});
+
+test('Ein einziges Modul: weder Balken noch Pfeil; Intervalle zeigen alle Übungen, in der Pause die nächste (E-210)', async ({ page }) => {
+  await startModules(page, [sprint]);
+  await page.clock.runFor(15_000);
+  await expect(page.getByText('Buy-in · Sprint')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ablauf/ })).toHaveCount(0);
+  await expect(page.locator('.parts')).toHaveCount(0);
+
+  const rows = page.getByRole('list', { name: 'Übungen dieser Runde' }).getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator('li.focus')).toContainText('Push-up');
+  await page.clock.runFor(18_000);
+  await expect(page.getByText('Pause · Gleich: Runde 2 von 2')).toBeVisible();
+  await expect(page.locator('li.focus')).toContainText('Air Squat');
+});
