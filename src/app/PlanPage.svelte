@@ -13,13 +13,14 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { progressOf } from './progress.svelte';
+import { progressOf, volumeOf } from './progress.svelte';
 import { type Route, router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
+import VolumeFacts from './VolumeFacts.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -102,6 +103,7 @@ async function remove(id: string) {
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
+  <VolumeFacts volume={volumeOf(date, 1)} />
   {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
 
   <ul class="days">

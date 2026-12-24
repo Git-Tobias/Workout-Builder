@@ -10,12 +10,13 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
 
-1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit Wochenzielen eine zweite Zeile: ATP-Name · „2/4 Einheiten“ (gemacht/Soll, E-193). Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
+1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
-5. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
+5. **Umfang und Belastung** der Woche in drei Kennzahlen (E-208, siehe unten). Fehlt ohne Gemachtes, Geplantes und Ziel.
+6. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
 
 | Element | Wirkung |
 |---|---|
@@ -34,24 +35,38 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 ## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
 
-Die eine Stelle für alles Genaue zu den Bewegungsmustern: wie viel, in welcher Richtung, in welcher Woche, mit welchen Workouts. Test: `tests/core/progress.test.ts`, `tests/e2e/progress.spec.ts`.
+Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegungsmuster (wie viel, in welcher Richtung, in welcher Woche, mit welchen Workouts). Test: `tests/core/progress.test.ts`, `tests/e2e/progress.spec.ts`.
 
 1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“; endet er nicht mit der aktuellen Woche, dahinter Link **„Diese Woche“**. Pfeile: ein Zeitraum früher/später.
 2. Umschalter wie in der Woche.
-3. **Karte „Bewegungsmuster“:** rechts der Chip mit dem Zeitraum (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4). Der Zeitraum endet immer mit der Woche des Tages in der Adresse. Je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
+3. **Chip mit dem Zeitraum** (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4); er gilt für alles darunter. Der Zeitraum endet immer mit der Woche des Tages in der Adresse.
+4. **Umfang und Belastung** des Zeitraums in drei Kennzahlen (siehe unten).
+5. **Karte „Je Woche“** mit Umschalter **Minuten | Belastung** (E-208): ein Balken je Woche wie „Wdh je Woche“ unten. Bei „Belastung“ steht darunter, was sie ist: „Belastung = Gesamt-RPE × Minuten“. Gibt es nichts: „In diesen 8 Wochen nichts gemacht.“ bzw. „Noch kein Workout mit Gesamt-RPE in diesen Wochen.“ Die Wahl bleibt, bis man die App schließt.
+6. **Karte „Bewegungsmuster“:** Je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
    - **Balken mit Ziel:** ein Feld je Einheit: gefüllt = gemacht, Rand = geplant, grau = fehlt zum Ziel. Ohne Ziel nur die Felder, die es gibt, in allen Zeilen gleich breit. Über 12 Wochen ein durchgehender Balken, in allen Zeilen im selben Maßstab. Legende darunter.
    - **Ziel** nur, wenn jede Woche des Zeitraums Ziele hat; es ist die Summe der Wochen. Sonst stünde Gemachtes aus Wochen ohne Ziel gegen ein zu kleines Soll.
    - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“.
-4. **Muster antippen** klappt es an Ort und Stelle auf, ein zweiter Tipp zu; offen ist immer nur eins. Darin steht nur, was die Zeile noch nicht sagt:
+7. **Muster antippen** klappt es an Ort und Stelle auf, ein zweiter Tipp zu; offen ist immer nur eins. Darin steht nur, was die Zeile noch nicht sagt:
    - **„Wdh je Woche“:** ein Balken je Woche mit Wert und Wochennummer, bei 1 und 4 Wochen die letzten acht Wochen (die des Zeitraums kräftig), sonst zwölf. Ohne Wdh stattdessen „Meter“, „Kilometer“ (ab 1000 m in einer Woche) oder „Minuten je Woche“. Werden die Zahlen für die Spalten zu breit, steht nur die an der höchsten Woche.
    - **Push und Pull** sind nach Richtung geteilt (H unten kräftig, V darüber hell), darunter je Richtung Einheiten (+geplant) und Menge.
    - **„Workouts“** des Zeitraums mit diesem Muster, neueste zuerst: Name, Tag, Menge bzw. „geplant“. Zuerst drei, dann „Alle 6 zeigen“. Ohne Workout im Zeitraum fehlt der Abschnitt; gibt es auch keine Balken, steht „In diesen 8 Wochen nichts gemacht.“
-5. Zeitraum, aufgeklapptes Muster und „Alle … zeigen“ bleiben, bis man die App schließt oder ein anderes Muster öffnet; Zurück aus einem Workout führt also an dieselbe Stelle (B-135). Beides ist kein eigener Schritt für Zurück.
+8. Zeitraum, aufgeklapptes Muster und „Alle … zeigen“ bleiben, bis man die App schließt oder ein anderes Muster öffnet; Zurück aus einem Workout führt also an dieselbe Stelle (B-135). Beides ist kein eigener Schritt für Zurück.
 
 | Element | Wirkung |
 |---|---|
 | Zeitraum-Chip | Blatt „Zeitraum“ mit den drei Wahlen; Antippen wählt und schließt |
 | Workout gemacht / geplant | Ergebnis-Seite / Briefing des Plans |
+
+## Umfang und Belastung (E-013, E-208)
+
+Drei Kennzahlen nebeneinander, gleich in Woche, Planen und Fortschritt. Test: `tests/core/volume.test.ts`, `tests/e2e/progress.spec.ts`.
+
+- **Einheiten:** gemachte Workouts, mit Ziel „2/4“ und ✓, wenn es erreicht ist; darunter „+2 geplant“.
+- **Minuten:** Brutto-Zeit der gemachten Workouts, erst die Summe wird gerundet; mit Ziel „75/120“ und ✓; darunter „≈ 40 geplant“, die geschätzte Dauer der Pläne.
+- **Belastung:** je Workout Gesamt-RPE × Brutto-Minuten, gerundet, dann die Summe. ≤5 zählt als 5. Workouts ohne Gesamt-RPE fehlen darin, und darunter steht, wie viele: „1 ohne RPE“. Hat keines eine, steht „–“. Ein Ziel gibt es nicht.
+- **Ziel** über mehrere Wochen: die Summe, nur wenn jede Woche eines hat; Einheiten und Minuten getrennt geprüft.
+- **Geplant** nur ab heute, wie bei den Mustern.
+- Die Ergebnis-Seite zeigt die Belastung des einen Workouts neben Brutto und Gesamt-RPE ([verlauf.md](verlauf.md)).
 
 ## Verlauf (`#/kalender/<tag>/verlauf`, Tab-Seite)
 
@@ -61,7 +76,7 @@ Siehe [verlauf.md](verlauf.md).
 
 Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist die Woche). Ist Planen die Startansicht und über den Tab geöffnet, führt „Fertig“ in die Woche, Zurück auf die Seite davor (E-190, E-199). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
 
-Darunter die **kurze Übersicht** der Muster wie in der Woche (ohne Kopf, nicht antippbar), damit man beim Planen sieht, was fehlt. Sie fehlt, wenn es weder Ziele noch Gemachtes oder Geplantes gibt.
+Darunter **Umfang und Belastung** und die **kurze Übersicht** der Muster wie in der Woche (ohne Kopf, nicht antippbar), damit man beim Planen sieht, was fehlt. Sie fehlt, wenn es weder Ziele noch Gemachtes oder Geplantes gibt.
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**.
 
@@ -94,4 +109,3 @@ Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, st
 
 - **Ziehen am PC** beim Planen (E-095).
 - **Auslassen:** ein vergangener, nicht gemachter Plan steht am Tag weiter als „geplant“ (bei den Mustern zählt er nicht mehr, E-203). [Annahme] Am Tag als „ausgelassen“ zeigen.
-- **Minuten Ist/Soll:** Minuten werden als Ziel gespeichert, aber noch nirgends mit dem Ist verglichen.

@@ -6,12 +6,15 @@ import { amountLabel, CAL, FAMILY_LABEL, num, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
-import { progressOf, progressView, SPANS, type Span } from './progress.svelte';
+import { progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
+import Segmented from './ui/Segmented.svelte';
+import VolumeFacts from './VolumeFacts.svelte';
+import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
 // Kalender „Fortschritt“ (E-203): je Muster, wie viel gemacht, geplant und zum Ziel offen ist. Antippen klappt auf, was die
 // Zeile nicht sagt; eine eigene Seite je Muster würde nur wiederholen.
@@ -28,6 +31,12 @@ const rows = $derived(progressOf(date, span));
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
 const solid = $derived(span > 4 || scale > MAX_FIELDS);
 let choosing = $state(false);
+
+const measure = $derived(progressView.measure);
+const bars = $derived.by(() => {
+  const n = Math.max(MIN_WEEKS, span);
+  return volumesOf(date, n).map((w, i) => ({ week: isoWeek(w.start).week, inSpan: i >= n - span, values: [w[measure]] }));
+});
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
 
@@ -57,13 +66,27 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.a
 
   <CalendarTabs view="fortschritt" {date} />
 
+  <button class="chip span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
+    {PROG.span(span)}<Icon name="down" size={16} />
+  </button>
+
+  <VolumeFacts volume={volumeOf(date, span)} />
   <section class="card">
     <div class="head">
-      <h2>{CAL.patterns}</h2>
-      <button class="chip" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
-        {PROG.span(span)}<Icon name="down" size={16} />
-      </button>
+      <h2>{PROG.each}</h2>
+      <Segmented
+        label={PROG.each}
+        options={[{ value: 'minutes', label: CAL.minutes }, { value: 'load', label: PROG.load }]}
+        value={measure}
+        onchange={(m) => (progressView.measure = m)}
+      />
     </div>
+    {#if bars.some((b) => b.values[0])}<WeekChart {bars} />{:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
+    {#if measure === 'load'}<p class="none">{PROG.loadHint}</p>{/if}
+  </section>
+
+  <section class="card">
+    <h2>{CAL.patterns}</h2>
     {#each rows as r (r.family)}
       {const open = $derived(progressView.open === r.family)}
       <div class="pattern">
@@ -124,12 +147,20 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.a
     inset: -15px -6px;
   }
   .head {
-    margin-bottom: 4px;
+    margin-bottom: 8px;
   }
   h2 {
     margin: 0;
     font-size: 16px;
     font-weight: 750;
+  }
+  .span {
+    align-self: flex-start;
+  }
+  .none {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--ink2);
   }
   .pattern + .pattern {
     border-top: 1px solid var(--line);

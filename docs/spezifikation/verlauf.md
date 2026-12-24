@@ -24,7 +24,7 @@ Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Ve
 1. Zurück · **„Bearbeiten“**.
 2. Name, darunter „Di 22. Dez 2026 · Home Gym · Rx“ (Ort nur, wenn es ihn noch gibt).
 3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die Zeiten je Runde, ohne die Pausen dazwischen (E-186). Je Modul, was geschafft ist, wie in [Danach](danach.md): „45 Front Squat“, „74 Push-up statt 80“ (E-205). „Bestes Ergebnis bisher“, wenn es so ist.
-4. Zwei Felder: **Brutto** und **Gesamt-RPE** (nur wenn eingetragen).
+4. Kennzahlen: **Brutto** und, wenn eingetragen, **Gesamt-RPE** und **Belastung** (Gesamt-RPE × Minuten, E-208).
 5. **Bewertung:** Sterne; je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“
 6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar.
 7. **„Nochmal machen“** → Briefing des heutigen Workouts; fehlt, wenn es das Workout nicht mehr gibt.

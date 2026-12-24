@@ -1,17 +1,19 @@
 <script lang="ts">
+import { loadOf } from '../core/calendar/volume';
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
-import { bestIds, mainResult, scoreOf, workedIn } from '../core/workout/history';
+import { bestIds, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { ratedRows } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabel, moduleHead, num, scaleLabel, scoreLabel } from '../i18n/de';
+import { DA, ED, EX, HL, kgLabel, moduleHead, num, PROG, scaleLabel, scoreLabel } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
+import Facts, { type Fact } from './ui/Facts.svelte';
 import Icon from './ui/Icon.svelte';
 import StarsView from './ui/StarsView.svelte';
 import WorkoutHistory from './WorkoutHistory.svelte';
@@ -45,6 +47,20 @@ const lib = $derived(library.byId);
 function done(r: ModuleResult) {
   const m = moduleOf(r);
   return entry && m ? doneEntries(m, lib, workedIn(entry, r.moduleIndex)) : [];
+}
+/** Mit Gesamt-RPE steht daneben, was daraus und aus der Zeit wird (E-208). */
+function facts(e: HistoryEntry): Fact[] {
+  const rpe = e.review?.sessionRpe;
+  const load = loadOf(e);
+  return [
+    { label: HL.gross, value: clock(e.grossMs) },
+    ...(rpe === undefined || load === undefined
+      ? []
+      : [
+          { label: DA.sessionRpe, value: num(rpe) },
+          { label: PROG.load, value: num(load) },
+        ]),
+  ];
 }
 const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) : []);
 </script>
@@ -80,10 +96,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {/each}
     </section>
 
-    <dl class="facts">
-      <div class="card"><dd>{clock(entry.grossMs)}</dd><dt>{HL.gross}</dt></div>
-      {#if review?.sessionRpe !== undefined}<div class="card"><dd>{num(review.sessionRpe)}</dd><dt>{DA.sessionRpe}</dt></div>{/if}
-    </dl>
+    <Facts items={facts(entry)} />
 
     <section class="card">
       <div class="line"><h2>{HL.review}</h2>{#if review}<StarsView value={review.stars} big />{/if}</div>
@@ -186,29 +199,6 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     background: var(--chip);
     font-size: 13px;
     font-weight: 700;
-  }
-  .facts {
-    display: flex;
-    gap: 12px;
-    margin: 0;
-  }
-  .facts div {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 12px;
-  }
-  dd {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-  }
-  dt {
-    font-size: 12px;
-    font-weight: 650;
-    color: var(--ink2);
   }
   .col {
     display: flex;

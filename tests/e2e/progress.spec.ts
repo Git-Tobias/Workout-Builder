@@ -31,25 +31,26 @@ async function seed(page: Page): Promise<void> {
               },
             ],
           });
-          const done = (date: string, w: ReturnType<typeof workout>) =>
+          const done = (date: string, w: ReturnType<typeof workout>, minutes = 1, sessionRpe?: number) =>
             tx.objectStore('history').put({
               id: `h-${date}`,
               workoutId: w.id,
               date,
               endedAt: 1,
-              grossMs: 60_000,
+              grossMs: minutes * 60_000,
               results: [{ moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [60_000], rounds: 0, capped: false, skipped: false }],
               workout: w,
+              ...(sessionRpe ? { review: { stars: 4, scale: 'rx', rpe: {}, extraReps: {}, sessionRpe } } : {}),
               v: 1,
             });
           done('2026-12-01', workout('Rudern A', 'ring-row', 30));
           done('2026-12-08', workout('Rudern B', 'ring-row', 40));
           done('2026-12-15', workout('Klimmzug A', 'pull-up', 25));
-          done('2026-12-21', workout('Klimmzug B', 'pull-up', 35));
-          done('2026-12-22', workout('Lauf', 'run', 5000, 'meters'));
+          done('2026-12-21', workout('Klimmzug B', 'pull-up', 35), 30, 8);
+          done('2026-12-22', workout('Lauf', 'run', 5000, 'meters'), 45);
           tx.objectStore('plans').put({ id: 'p', date: '2026-12-25', workout: workout('Rudern C', 'ring-row', 50), createdAt: 1, v: 1 });
           for (const week of ['2026-12-07', '2026-12-14', '2026-12-21'])
-            tx.objectStore('goals').put({ week, patterns: { pull: { units: 2 } }, v: 1 });
+            tx.objectStore('goals').put({ week, units: 3, minutes: 60, patterns: { pull: { units: 2 } }, v: 1 });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
@@ -77,7 +78,7 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Diese Woche“
   await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 \+1 geplant 35 Wdh$/);
   await page.getByRole('button', { name: 'Früher' }).click();
-  await expect(page.getByText(/Woche 51/)).toBeVisible();
+  await expect(page.getByText(/^Woche 51 · /)).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 25 Wdh$/);
   await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 0 zuletzt gestern');
   await page.getByRole('button', { name: 'Diese Woche' }).click();
@@ -122,6 +123,35 @@ test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die S
   await expect(page.getByRole('heading', { name: 'Kilometer je Woche' })).toHaveCount(0);
   await page.getByRole('button', { name: /^Squat/ }).click();
   await expect(page.getByText('In diesen 12 Wochen nichts gemacht.')).toBeVisible();
+});
+
+test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je Woche (E-208)', async ({ page }) => {
+  const facts = page.locator('dl > div');
+  const week = [/^2\/3 Einheiten \+1 geplant$/, /^75\/60 Ziel erreicht Minuten ≈ \d+ geplant$/, /^240 Belastung 1 ohne RPE$/];
+  const read = () =>
+    facts.evaluateAll((els) => els.map((e) => [...e.children].map((c) => c.textContent?.trim().replace(/\s+/g, ' ')).join(' ')));
+  const shows = async (want: RegExp[]) => {
+    await expect(facts).toHaveCount(3);
+    const got = await read();
+    for (const [i, w] of want.entries()) expect(got[i]).toMatch(w);
+  };
+  // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes.
+  await shows([/^5 Einheiten/, /^78 Minuten/, /^240 Belastung 4 ohne RPE$/]);
+  await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 75' })).toContainText('Woche 50: 1');
+  await page.getByRole('radio', { name: 'Belastung' }).click();
+  await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 240' })).toContainText('Woche 50: 0');
+  await expect(page.getByText('Belastung = Gesamt-RPE × Minuten')).toBeVisible();
+  await choose(page, '1 Woche');
+  await shows(week);
+
+  // Woche und Planen zeigen dasselbe, das Ergebnis seinen Teil.
+  for (const view of ['', '/planen']) {
+    await page.goto(`./#/kalender/2026-12-23${view}`);
+    await expect(page.getByRole('heading', { level: 1, name: /Woche 52/ })).toBeVisible();
+    await shows(week);
+  }
+  await page.goto('./#/kalender/ergebnis/h-2026-12-21');
+  await shows([/^30:00 Brutto$/, /^8 Gesamt-RPE$/, /^240 Belastung$/]);
 });
 
 test('Woche und Planen: ein offenes Wdh-Ziel passt bei 360 px in sein Feld (B-134)', async ({ page }) => {

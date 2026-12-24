@@ -11,13 +11,14 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { progressOf, progressView } from './progress.svelte';
+import { progressOf, progressView, volumeOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
+import VolumeFacts from './VolumeFacts.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
 // dann die kurze Übersicht der Muster (E-203). Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
@@ -37,7 +38,6 @@ const goal = $derived(goals.get(weekStart(day)));
 const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
 /** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
 const others = $derived(days.flatMap((d, i) => (d === day ? [] : (marks[i] ?? []).map((it) => ({ d, it })))));
-const weekDone = $derived(marks.flat().filter((x) => x.kind === 'done').length);
 const isThisWeek = $derived(weekStart(day) === weekStart(today));
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
@@ -71,7 +71,7 @@ function open(it: DayItem) {
           {CAL.range(days[0] ?? day, days[6] ?? day)}
           {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
         </span>
-        {#if goal?.atp || goal?.units}<span class="atp">{[goal.atp ?? '', CAL.unitsOf(weekDone, goal.units)].filter(Boolean).join(' · ')}</span>{/if}
+        {#if goal?.atp}<span class="atp">{goal.atp}</span>{/if}
       </p>
       <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
     </div>
@@ -112,6 +112,8 @@ function open(it: DayItem) {
       {/each}
     </section>
   {/if}
+
+  <VolumeFacts volume={volumeOf(day, 1)} />
 
   <section class="card">
     <div class="rhead">
