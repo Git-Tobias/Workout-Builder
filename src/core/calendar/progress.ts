@@ -6,7 +6,7 @@ import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
 import type { PatternGoal, WeekGoals } from './goals';
-import { countOf, type DayItem, itemsBetween, type PatternCounter } from './week';
+import { countedItems, countOf, type DayItem, type PatternCounter } from './week';
 
 export interface PartProgress {
   readonly pattern: Pattern;
@@ -59,10 +59,7 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
   const { plans, history, count, today } = src;
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const goals = Array.from({ length: weeks }, (_, i) => src.goals(addDays(from, 7 * i)));
-  // Verpasste Pläne decken kein Ziel mehr.
-  const items = itemsBetween(from, addDays(from, 7 * weeks - 1), plans, history).filter(
-    (it) => it.kind === 'done' || it.plan.date >= today,
-  );
+  const items = countedItems(from, addDays(from, 7 * weeks - 1), plans, history, today);
   const last = new Map<PatternFamily, string>();
   for (const h of history) for (const f of count.done(h).families) if (h.date > (last.get(f) ?? '')) last.set(f, h.date);
 

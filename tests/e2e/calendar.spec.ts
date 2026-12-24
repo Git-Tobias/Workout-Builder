@@ -105,7 +105,8 @@ test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, off
   await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).click();
 
-  await expect(page.getByText(/Base 2 · W3 · Build · 0\/2 Einheiten/)).toBeVisible();
+  await expect(page.getByText('Base 2 · W3 · Build', { exact: true })).toBeVisible();
+  await expect(page.locator('dl > div').first()).toHaveText(/^0\/2\s*Einheiten\s*$/);
   await expect(page.getByRole('button', { name: 'Pull fehlt 2' })).toBeVisible();
 
   // Mit Soll ist nur offen, was das Soll nicht deckt; Planen zeigt dieselbe Übersicht.

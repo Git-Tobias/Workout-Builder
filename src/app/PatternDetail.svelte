@@ -5,6 +5,7 @@ import { type DayItem, dateOf } from '../core/calendar/week';
 import { amountLabel, CAL, ED, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
 import { progressView, weeksOf } from './progress.svelte';
 import { router } from './router.svelte';
+import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
 // Aufgeklapptes Muster im Fortschritt (E-203): Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
 interface Props {
@@ -15,24 +16,13 @@ interface Props {
 let { row, date, span }: Props = $props();
 
 const FIRST = 3;
-const MIN_WEEKS = 8;
-const HEIGHT = 84;
 
 const n = $derived(Math.max(MIN_WEEKS, span));
 const weeks = $derived(weeksOf(row.family, date, n));
 const unit = $derived(chartUnit(weeks));
-const bars = $derived.by(() => {
-  if (!unit) return [];
-  return weeks.map((w, i) => {
-    const values = w.amounts.map((a) => inUnit(a, unit));
-    const sum = values.reduce((a, b) => a + b, 0);
-    return { week: isoWeek(w.start).week, inSpan: i >= n - span, values, sum, label: sum ? PROG.value(sum) : '' };
-  });
-});
-const max = $derived(Math.max(0, ...bars.map((b) => b.sum)));
-/** Passen nicht alle Zahlen über ihre Spalten, bleibt die der höchsten Woche. */
-const crowded = $derived(bars.some((b) => b.label.length > (n > MIN_WEEKS ? 3 : 5)));
-const top = $derived(bars.findLastIndex((b) => b.sum === max));
+const bars = $derived(
+  unit ? weeks.map((w, i) => ({ week: isoWeek(w.start).week, inSpan: i >= n - span, values: w.amounts.map((a) => inUnit(a, unit)) })) : [],
+);
 const shown = $derived(progressView.allWorkouts ? row.items : row.items.slice(0, FIRST));
 
 const id = (it: DayItem) => (it.kind === 'done' ? it.entry.id : it.plan.id);
@@ -45,18 +35,7 @@ function open(it: DayItem) {
 <div class="more">
   {#if unit}
     <h3>{PROG.perWeek[unit]}</h3>
-    <ol class={['chart', { many: n > MIN_WEEKS }]} style:grid-template-columns="repeat({n}, 1fr)">
-      {#each bars as b, i (i)}
-        <li class={{ in: b.inSpan }}>
-          <span class="sr">{PROG.weekValue(b.week, PROG.value(b.sum))}</span>
-          <span class="value" aria-hidden="true">{crowded && i !== top ? '' : b.label}</span>
-          <span class="stack" aria-hidden="true">
-            {#each b.values as v, k (k)}{#if v}<i class={{ second: k === 1 }} style:height="{(v / max) * HEIGHT}px"></i>{/if}{/each}
-          </span>
-          <span class="week" aria-hidden="true">{b.week}</span>
-        </li>
-      {/each}
-    </ol>
+    <WeekChart {bars} />
   {:else if !row.items.length}
     <p class="none">{PROG.noWeeks(n)}</p>
   {/if}
@@ -103,54 +82,13 @@ function open(it: DayItem) {
     font-size: 14px;
     font-weight: 750;
   }
-  ol,
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .chart {
-    display: grid;
-    align-items: end;
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .chart.many {
-    gap: 4px;
-  }
-  .chart li {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 650;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .chart .in {
-    font-weight: 800;
-    color: var(--ink);
-  }
-  /* H unten, V darüber. */
-  .stack {
-    width: 100%;
-    max-width: 28px;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 2px;
-    border-bottom: 1px solid var(--line2);
-  }
   i {
-    flex: none;
     background: var(--acc);
-  }
-  .stack i {
-    min-height: 2px;
-  }
-  .stack i:last-child {
-    border-radius: 4px 4px 0 0;
   }
   i.second {
     background: var(--acc-2);
@@ -180,8 +118,7 @@ function open(it: DayItem) {
     color: var(--ink);
     white-space: nowrap;
   }
-  .chart + h3,
-  .parts + h3 {
+  h3:not(:first-child) {
     margin-top: 14px;
   }
   .workouts button {

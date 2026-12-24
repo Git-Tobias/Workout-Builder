@@ -622,8 +622,10 @@ export const CAL = {
   goals: 'Ziele',
   goalsOpen: 'Wochenziele ansehen',
   setGoals: 'Ziele eintragen',
-  unitsOf: (done: number, units: number | undefined) =>
-    units ? `${num(done)}/${num(units)} ${units === 1 ? 'Einheit' : 'Einheiten'}` : '',
+  units: (n: number) => (n === 1 ? 'Einheit' : 'Einheiten'),
+  minutes: 'Minuten',
+  /** Geplante Minuten sind geschätzt. */
+  aboutPlanned: (n: number) => `≈ ${num(n)} geplant`,
   reached: 'Ziel erreicht',
   soll: (done: number, units: number) => `${num(done)}/${num(units)}`,
   repsOf: (reps: number, goal: number) => `${num(reps)}/${num(goal)} Wdh`,
@@ -648,6 +650,11 @@ export const PROG = {
   weekValue: (week: number, value: string) => `Woche ${num(week)}: ${value}`,
   noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
   workouts: 'Workouts',
+  load: 'Belastung',
+  loadHint: 'Belastung = Gesamt-RPE × Minuten',
+  unrated: (n: number) => `${num(n)} ohne RPE`,
+  noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
+  each: 'Je Woche',
 } as const;
 
 /** „225 Wdh“, „300 m · 2:00 min“; mit Wdh-Ziel „120/200 Wdh“. */

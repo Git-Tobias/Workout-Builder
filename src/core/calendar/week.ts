@@ -29,6 +29,15 @@ export function itemsBetween(from: string, to: string, plans: readonly PlannedWo
   return items.sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
 }
 
+/** Was für Ziele und Fortschritt zählt: Gemachtes und Pläne ab heute. Ein verpasster Plan deckt kein Ziel mehr (E-203). */
+export const countedItems = (
+  from: string,
+  to: string,
+  plans: readonly PlannedWorkout[],
+  history: readonly HistoryEntry[],
+  today: string,
+): DayItem[] => itemsBetween(from, to, plans, history).filter((it) => it.kind === 'done' || it.plan.date >= today);
+
 export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
   itemsBetween(date, date, plans, history);
 

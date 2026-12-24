@@ -26,6 +26,11 @@ export function setupPwa(): void {
       pending = () => void update(true);
       applyIfFree();
     },
+    // Zwischen „übernehmen“ und dem Neuladen kann Zeit liegen, weil der alte Service Worker erst fertig werden muss (B-161).
+    onNeedReload() {
+      pending = () => location.reload();
+      applyIfFree();
+    },
     // Der Browser sucht nur beim Öffnen nach Updates; eine installierte App liegt oft tagelang im Hintergrund (E-207).
     onRegisteredSW(_url, registration) {
       document.addEventListener('visibilitychange', () => {

@@ -54,6 +54,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | Wort | Meint | Statt |
 |---|---|---|
 | **Einheiten**, **Minuten** | Wochenziele: wie viele Workouts und wie viele Minuten in der Woche; je Bewegungsmuster, in wie vielen Workouts es vorkommt. Hat nichts mit den Einheiten einer Übung (Wdh, Kalorien, Meter) zu tun, die immer „Einheiten und Tempo“ heißen oder in den Details der Übung stehen | MC-Einheiten, MC-Minuten, MC (E-193) |
+| **Belastung** | Gesamt-RPE × Brutto-Minuten eines Workouts, je Woche zusammengezählt (E-208) | Session-Load, Load |
 | **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |
 | **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |

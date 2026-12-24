@@ -147,7 +147,7 @@ src/
     library/       Übungen: Steckbrief, Startübungen, Suche, Filter, Tags
     equipment/     Orte, Equipment, mögliche Lasten, Zusatz
     workout/       Workout bauen, prüfen, Text ⇄ Workout, Bilanz, Bewertung, Verlauf
-    calendar/      Woche, Ziele, Fortschritt
+    calendar/      Woche, Ziele, Fortschritt, Umfang
     rules/         Bereiche, Nuzzo, Tempo
   adapters/        Datenbank (mit Migrationen), Uhr, Töne, Wake Lock, PWA, laufende Sitzung
   app/             Svelte-Seiten, Stores und Bausteine (`ui/`)

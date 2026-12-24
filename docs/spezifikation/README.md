@@ -7,7 +7,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
 - **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
 - **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
-- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 24.12.2026 (Gesamtprüfung, B-145 bis B-160).
+- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 24.12.2026 (Gesamtprüfung, B-145 bis B-161).
 - Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
 
 ## Begriffe
@@ -71,12 +71,12 @@ Test: `tests/e2e/robust.spec.ts`, `tests/adapters/db.test.ts`.
 ## Updates und Speicher (E-124, E-207)
 
 - **Neue Versionen** sucht die App beim Öffnen und jedes Mal, wenn sie aus dem Hintergrund zurückkommt. Sie lädt sie im Hintergrund und startet sich dafür selbst neu.
-- **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach passiert er sofort.
+- **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach holt ihn die App nach. Liefert der Browser die neue Version erst später, gilt dieselbe Regel noch einmal (B-161).
 - **Dauerhafter Speicher:** Bei jedem Start bittet die App den Browser, ihre Daten auch bei vollem Gerät nicht zu löschen, bis er es zusagt. Eine Meldung dazu gibt es nicht. Löscht man die Browserdaten selbst, sind sie trotzdem weg.
 - **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy).
 - **Größe:** Der übertragene Code bleibt unter 200 kB. Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
 
-Test: `tests/e2e/build.spec.ts`, `tests/adapters/storage.test.ts`.
+Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/storage.test.ts`.
 
 ## Dateien
 
