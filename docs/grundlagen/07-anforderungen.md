@@ -65,7 +65,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-127 | **e1RM-Prüfung nach jedem Workout:** je benutzter Übung einmal aus Sätzen in Heavy/Moderate (1–12 Wdh, bei 1–2 Wdh mit Ist-RPE, E-126) das Estimated 1RM mit der Nuzzo-Tabelle (Wdh + RIR) berechnen; ist es höher, Hinweis mit „annehmen / ablehnen“; nur nach oben; Herkunft „aus Workout gelernt“; Arbeitsgewichte bleiben unberührt; Übungen mit „1RM nicht sinnvoll“ ausgenommen | M [E-075, E-076, E-077] |
 | FA-128 | **ATP-Wochenziele von Hand** je Woche eingeben: Planname/Mikrozyklus (optional), MC-Einheiten, MC-Minuten, Einheiten je Muster wie im ATP, optional Wdh-Ziel je Muster (E-088); „Vorwoche kopieren“; Soll für Gesamtbilanz, Wochenbilanz, Kalender und „Was passt heute?“ | M [E-083] |
 | FA-129 | Je Muster „zuletzt gemacht vor X Tagen“ und Wdh dieser Woche anzeigen (Editor, Bibliothek, Wochenbilanz) | M [E-083] |
-| FA-130 | **Lastmodus je Übung im Workout:** Arbeitsgewicht des passenden Bereichs (Standard) oder Ziel-RPE → Gewicht aus 1RM, Wdh-Bereich und Ziel-RPE (Nuzzo), nur wenn ein 1RM vorhanden ist; auf Ausstattung runden; Arbeitsgewichte bleiben unverändert | M [E-084] |
+| FA-130 | **Gewicht „Nach RPE“:** Arbeitsgewicht des passenden Bereichs (Standard) oder Gewicht aus 1RM, Wdh und Ziel-RPE (Nuzzo), nur wenn ein 1RM vorhanden ist; auf Ausstattung runden; Arbeitsgewichte bleiben unverändert | M [E-084, E-211] |
 
 ### Plan (ATP)
 
@@ -110,7 +110,7 @@ _Die Erzeugung aus Wochenzielen ruht (E-053). Wochenziele kommen von Hand in die
 | FA-62 | MC-Muster Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump; Regler „vereinheitlicht / individuell“ für Push und Pull in Auswertung und Steuerung; Zuordnung ATP-Gruppen → MC-Muster | M [E-021] |
 | FA-63 | Gemeinsame Kennzahl „Bodenkontakte“ (Jump + Gait) für Achillessehne/Wade | S [E-021] |
 | FA-36 | Mehrere Referenzwerte je Übung eintragen (1RM, Rep-Maxes, Max-Wdh, Haltezeiten, Pace …) mit Typ, Datum, Quelle; bei der Ziel-RPE alle vorhandenen Werte als Richtwerte anzeigen | M [E-018, E-022] |
-| FA-37 | Ziel-RPE je Übung: aus Referenzwert, Last und Wdh berechnen (Anzeige) oder vorgeben und die Last daraus berechnen (siehe FA-130) | M [E-017, E-084] |
+| FA-37 | Ziel-RPE je Übung: im Editor wählbar (ungefähre Richtung), im Timer sichtbar; auf Wunsch die Last daraus berechnen (siehe FA-130); ohne Wahl rechnet „Danach“ sie aus Last, Wdh und 1RM | M [E-017, E-084, E-211] |
 | FA-38 | Ist-RPE je Übung nach dem Workout erfassen, als **ein Regler** zusammen mit „zu leicht / passt / zu schwer“ (FA-125); Soll/Ist-Vergleich im Protokoll | M [E-017, E-085] |
 | FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur **höchstens einmal** zum Start importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen); danach pflegt die App ihre Bibliothek selbst | M [E-022, E-023, E-073] |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests (deckt sich mit FA-104) | S [F-14] |

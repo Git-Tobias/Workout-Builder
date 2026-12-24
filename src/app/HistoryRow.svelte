@@ -36,7 +36,7 @@ const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : familie
   <span class="res">
     {#each sets ?? [] as s (s.key)}
       {const detail = $derived([s.load.range ?? '', s.rpe === undefined ? '' : HL.rpe(s.rpe)].filter(Boolean).join(' · '))}
-      <b>{kgLabel(s.load)}</b>
+      {#if kgLabel(s.load)}<b>{kgLabel(s.load)}</b>{/if}
       {#if detail}<small>{detail}</small>{/if}
     {:else}
       {#if !sets}<b>{mainScoreLabel(entry)}</b>{/if}

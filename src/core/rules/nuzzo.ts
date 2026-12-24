@@ -41,6 +41,9 @@ export function percentFor(reps: number, rir: number): number {
   return 40;
 }
 
+/** Mehr Wdh samt Reserve kennt die Tabelle nicht: Auch mit 40 % schafft man im Mittel nur so viele am Stück. */
+export const MAX_REPS = 35.75;
+
 /** Startwerte aus dem 1RM (E-073): je Bereich typische Wdh mit 2 Wdh Reserve (Doku 12, Tabelle Arbeitsgewichte). */
 export const START_REPS: Record<Range, number> = { heavy: 5, moderate: 10, light: 15, volume: 22 };
 export const START_RIR = 2;

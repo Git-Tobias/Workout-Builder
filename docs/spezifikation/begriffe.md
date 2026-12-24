@@ -48,6 +48,8 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Arbeitsgewicht** | Last je Bereich einer Übung (Heavy · Moderate · Light · Volume) | – |
 | **BW** | Körpergewicht in einer Last („BW − 25 kg“); ausgeschrieben **Körpergewicht** in Titeln und im Profil | – |
 | **Ziel** | eingegebene Last vor dem Runden („24 kg ↓25“) | – |
+| **Ziel-RPE** | wie anstrengend eine Übung am Ende ungefähr sein soll, 6 moderat bis 10 maximal; bei Max kurz „bis RPE 8“ (E-211) | Ziel-RIR |
+| **Nach RPE** | Gewicht aus 1RM, Wdh und Ziel-RPE statt aus einem Arbeitsgewicht (E-211) | Lastmodus |
 
 ## Planen
 

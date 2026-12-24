@@ -12,21 +12,24 @@ import {
   isUnilateral,
   measureOfKind,
   measuresOf,
+  oneRmOf,
   targetKindsOf,
 } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { MAX_REPS, NUZZO_MEAN } from '../../src/core/rules/nuzzo';
 import { RANGES } from '../../src/core/rules/ranges';
 import { tempoAt } from '../../src/core/rules/tempo';
 import { roundCount, splitSides } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
-import type { DoseSpec, Entry, Module } from '../../src/core/timer/model';
+import { type DoseSpec, type Entry, type Module, TARGET_RPES } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
-import { keepRange } from '../../src/core/workout/body';
+import { bodyKg, keepRange } from '../../src/core/workout/body';
 import {
   atPlace,
   entryFrom,
   entryLoad,
   FORMAT_KINDS,
+  isOpenRpe,
   loadAt,
   mapEntry,
   moveEntry,
@@ -34,11 +37,17 @@ import {
   newWorkout,
   problems,
   ROLES,
+  rpeKg,
+  rpeLoad,
   targetKg,
+  typicalReps,
   withFormat,
+  withRpe,
   withSchema,
 } from '../../src/core/workout/edit';
-import { parseHistoryEntry, recordOf, workedIn } from '../../src/core/workout/history';
+import { exerciseHistory } from '../../src/core/workout/exercise-history';
+import { type HistoryEntry, parseHistoryEntry, recordOf, workedIn } from '../../src/core/workout/history';
+import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
 import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 import { random } from './random';
@@ -59,10 +68,12 @@ const newId = () => `i${ids++}`;
 /** Übungen mit allgemeinen Lasten (E-007): mal je Bereich, mal nur teilweise, mal gar nicht eingetragen. */
 const EXERCISES: readonly Exercise[] = START_EXERCISES.map((ex): Exercise => {
   if (!hasRanges(ex) || chance(0.3)) return ex;
+  const oneRm = { kg: hasWeights(ex) ? int(4, 80) * 2.5 : BODYWEIGHT + int(-8, 20) * 2.5, date: '2026-01-01' };
+  const max = chance(0.6) ? (hasWeights(ex) ? { oneRm } : { bwOneRm: oneRm }) : {};
   const chosen = RANGES.filter(() => chance(0.8));
   const kg = (r: (typeof RANGES)[number]) => (hasWeights(ex) ? 0 : BODYWEIGHT) + (4 - RANGES.indexOf(r)) * pick([2.5, 4, 5]);
   const values = Object.fromEntries(chosen.map((r) => [r, kg(r)]));
-  return hasWeights(ex) ? { ...ex, weights: values } : { ...ex, bwTotals: values };
+  return hasWeights(ex) ? { ...ex, ...max, weights: values } : { ...ex, ...max, bwTotals: values };
 });
 const lib = new Map(EXERCISES.map((e) => [e.id, e]));
 
@@ -119,6 +130,8 @@ function randomEntry(m: Module, loc: Location | undefined): Entry {
     const kind = pick(targetKindsOf(ex, undefined));
     if (kind) e = { ...e, target: { kind, per10: tempoAt(ex, measureOfKind(kind), 'light') } };
   }
+  if (chance(0.4)) e = withRpe(e, pick(TARGET_RPES), ex, m, loc, BODYWEIGHT);
+  if (hasRanges(ex) && rpeKg(ex, e, m) !== undefined && chance(0.4)) e = { ...e, load: rpeLoad(ex, e, m, loc, BODYWEIGHT) };
   if (!isUnilateral(ex) || chance(0.5)) return e;
   const { sides: _, ...both } = e;
   return chance(0.3) ? both : { ...e, sides: pick(['alternating', 'sequential', 'perRound'] as const) };
@@ -259,6 +272,65 @@ describe('Zufällige Workouts', () => {
         expect(Math.abs(reps - t.total)).toBeLessThanOrEqual(4);
       }
       expect(workoutSec(w, lib)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('Ziel-RPE: nur ein Ziel je Übung, „Nach RPE“ nie schwerer als die Tabelle, jede Zeile in „Danach“ passt (E-211)', () => {
+    for (const w of workouts) {
+      const results = w.modules.map((_, moduleIndex) => ({
+        moduleIndex,
+        startMs: 0,
+        endMs: 1,
+        splitsMs: [],
+        rounds: 1,
+        capped: false,
+        skipped: false,
+      }));
+      for (const m of w.modules)
+        for (const e of m.entries) {
+          const ex = lib.get(e.exerciseId ?? '') as Exercise;
+          expect(e.rpe !== undefined && e.target !== undefined).toBe(false);
+          if (e.rpe === undefined) expect(e.load?.byRpe).toBeUndefined();
+          const load = atPlace({ ...w, modules: [{ ...m, entries: [e] }] }, lib, undefined, label, BODYWEIGHT).modules[0]?.entries[0]?.load;
+          const reps = typicalReps(e, m);
+          if (!load?.byRpe || isOpenRpe(load) || reps === undefined || e.rpe === undefined) continue;
+          // Von der Last zurück: So viele Wdh gehen mit ihr im Mittel, mindestens die geplanten samt Reserve.
+          const moved = hasWeights(ex) ? (load.kg ?? 0) : bodyKg(ex, BODYWEIGHT) + (load.kind === 'assist' ? -1 : 1) * (load.kg ?? 0);
+          const pct = (moved / (oneRmOf(ex)?.kg ?? 0)) * 100;
+          const can = NUZZO_MEAN.find(([p]) => p <= pct + 1e-6)?.[1] ?? MAX_REPS;
+          expect(can, `${ex.id} ${JSON.stringify(e)}`).toBeGreaterThanOrEqual(reps + 10 - e.rpe - 1e-6);
+        }
+      const items = rateItems(w, results, lib, BODYWEIGHT);
+      expect(new Set(items.map((i) => i.key)).size).toBe(items.length);
+      const rpe = Object.fromEntries(items.map((i) => [i.key, int(5, 10)]));
+      const review = { stars: 3, rpe, targets: Object.fromEntries(items.map((i) => [i.key, i.targetRpe])) } as Review;
+      const rows = ratedRows(w, review);
+      expect(rows.map((r) => [r.key, r.name, r.rpe])).toEqual(items.map((i) => [i.key, i.name, rpe[i.key]]));
+      for (const [n, i] of items.entries()) {
+        const v = verdictOf(rpe[i.key] ?? 0, i.targetRpe);
+        expect(rows[n]?.verdict).toBe(v);
+        const offer = offerFor(i, v, [2, 4, 8, 16, 32, 64]);
+        if (i.verdictOnly || v === 'ok') expect(offer).toBeUndefined();
+      }
+      for (const e of w.modules.flatMap((m) => m.entries))
+        if (e.rpe !== undefined) expect(items.some((i) => i.exerciseId === e.exerciseId && i.targetRpe === e.rpe)).toBe(true);
+      // Der Verlauf je Übung zeigt genau die bewerteten RPE.
+      const past = {
+        id: 'h',
+        workoutId: 'w',
+        date: '2026-12-24',
+        endedAt: 1,
+        grossMs: 1,
+        results,
+        workout: w,
+        review,
+        v: 1,
+      } as HistoryEntry;
+      for (const id of new Set(items.map((i) => i.exerciseId))) {
+        const shown = exerciseHistory([past], id)[0]?.sets.flatMap((s) => (s.rpe === undefined ? [] : [s.rpe])) ?? [];
+        const rated = items.filter((i) => i.exerciseId === id).map((i) => rpe[i.key]);
+        expect(new Set(shown)).toEqual(new Set(rated));
+      }
     }
   });
 

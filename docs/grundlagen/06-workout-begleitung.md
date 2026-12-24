@@ -113,7 +113,7 @@ Läuft ein Modul **nur auf Zeit**, weiß die App genau, welche Übung gerade dra
 | Übung | KB Swing (Russian) |
 | Dosierung und Ziel | 15 Wdh · 8–12 Wdh (Bereich) · 40 s · 15 cal · Max Reps mit Soll-Schätzung „Ziel ≥ 14“ |
 | Last und Gerät | 32 kg · 2× 16 kg · Box 60 cm (aus der Ausstattung des Ortes, E-035) |
-| Ziel-RPE | @7 (E-017) |
+| Ziel-RPE | ohne; wählbar 6 bis 10 je Übung (E-211) |
 | Seite | LINKS / RECHTS bzw. „je Seite“ (E-028, E-037) |
 | Hinweise | dauerhafter Hinweis aus dem Steckbrief und Notiz nur für dieses Workout (E-049) |
 | Stand | Intervall 3/8 · Station 2/4 · Durchgang 1/3 |
@@ -178,7 +178,7 @@ Hat ein Modul ein Schema ([15](15-workout-editor-und-bibliothek.md#wiederholungs
 | Kalorien / Meter (Ergometer, Gait) | „20 cal Airbike“ | Wert |
 | **Max Reps** (je Übung, z. B. im AMRAP oder in Intervallen wie „Max Burpees in 40 s“) | „MAX Burpees“ | Wdh werden **eingetragen** (Tippen/Zählen oder nach dem Workout) |
 
-- **Max Reps und Planung [Annahme]:** Für Soll-Muster-Zahlen, Dauer-Schätzung und Session-Load schätzt die App die Wdh aus Referenzwert und Verlauf (z. B. „ca. 18“). Die Ziel-RPE ist bei Max Reps per Definition @10; die App zeigt das an, damit Max-Übungen bewusst eingesetzt werden.
+- **Max Reps und Planung [Annahme]:** Für Soll-Muster-Zahlen, Dauer-Schätzung und Session-Load schätzt die App die Wdh aus Referenzwert und Verlauf (z. B. „ca. 18“). Ohne Ziel-RPE heißt Max: so viele wie möglich. Mit Ziel-RPE sagt sie, wann Schluss ist („bis RPE 8“) [E-211].
 - **Eingabe der Ist-Wdh:** Nach dem Workout fragt die App bei jeder Max-Übung nach den geschafften Wdh (je Runde oder gesamt), vorausgefüllt mit der Schätzung.
 
 ## Erweiterungen aus der Timer-Recherche [E-044, E-045]

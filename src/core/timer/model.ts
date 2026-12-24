@@ -23,6 +23,9 @@ export interface Target {
   readonly per10: number;
 }
 
+/** Ziel-RPE zur Wahl (E-211). */
+export const TARGET_RPES = [6, 7, 8, 9, 10] as const;
+
 /** Equipment, das bei Körpergewichtsübungen Zusatz gibt (E-156): Gewicht am Körper oder Bänder als Hilfe. */
 export const EXTRA_TYPES = ['dipBelt', 'vest', 'backpack', 'carry', 'band'] as const;
 export type ExtraType = (typeof EXTRA_TYPES)[number];
@@ -41,6 +44,11 @@ export interface Load {
    * Körpergewicht. Fehlt bei allem, was von Hand oder als Text eingetragen ist.
    */
   readonly fromRange?: true;
+  /**
+   * „Nach RPE“ (E-211): Last aus 1RM, Wdh und Ziel-RPE; sie folgt allen dreien. Ohne Gewicht gibt es gerade nichts zu
+   * rechnen (Max, Zeit, kein 1RM).
+   */
+  readonly byRpe?: true;
   /** Gewicht je Gerät bzw. Hand. */
   readonly kg?: number;
   /** Gewicht in der Hand (Standard), am Körper dazu, Hilfe (Band) oder nur Körpergewicht mit Bereich („BW“, E-157). */
@@ -87,6 +95,8 @@ export interface Entry {
   readonly cue?: string;
   /** Ziel-Tempo aus dem Editor (E-160); nur dann zeigt der Timer eins. */
   readonly target?: Target;
+  /** Ziel-RPE (E-211): ungefähre Anstrengung am Ende. Nie zusammen mit einem Ziel-Tempo. */
+  readonly rpe?: number;
 }
 
 /**

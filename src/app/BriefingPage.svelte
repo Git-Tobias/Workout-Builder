@@ -13,6 +13,7 @@ import {
   FAMILY_LABEL,
   gapLines,
   gearParts,
+  goalLabel,
   kgLabel,
   minutes,
   moduleHead,
@@ -103,12 +104,8 @@ function start() {
 }
 
 /** Was nach der Last kommt; die Last selbst zeigt LoadText samt Rundung (E-162). */
-function after(m: Module, e: Module['entries'][number]): string {
-  return [e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : '']
-    .filter(Boolean)
-    .map((x) => ` · ${x}`)
-    .join('');
-}
+const after = (m: Module, e: Module['entries'][number]) =>
+  [goalLabel(e, m), e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : ''].filter(Boolean);
 
 /** „Hauptteil ≈ 9 min“, beim AMRAP mit geschätzten Runden. */
 function timing(i: number): string | undefined {
@@ -150,7 +147,7 @@ function timing(i: number): string | undefined {
         <div class="block">
           <h3>{moduleHead(m)}</h3>
           {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<LoadText load={e.load} />{/if}{after(m, e)}</span></p>
+            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<LoadText load={e.load} />{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}</span></p>
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}
@@ -281,6 +278,10 @@ function timing(i: number): string | undefined {
     margin: 0;
     font-size: 16px;
     line-height: 1.5;
+  }
+  /* „Ziel-RPE 7“ bricht nicht am Bindestrich. */
+  .part {
+    white-space: nowrap;
   }
   .wb b {
     min-width: 76px;

@@ -73,14 +73,15 @@ export const sameLoad = (a: Load | undefined, b: Load | undefined): boolean =>
   !!a && !!b && a.kind === b.kind && (a.want ?? a.kg) === (b.want ?? b.kg) && (a.count ?? 1) === (b.count ?? 1);
 
 /**
- * Last nach einer Änderung im Eintrag (E-176, E-189): Sie folgt dem Bereich im Steckbrief nur weiter, wenn sie gleich
- * geblieben ist. Sonst ist sie von Hand eingetragen und bleibt fest.
+ * Last nach einer Änderung im Eintrag (E-176, E-189, E-211): Sie folgt dem Bereich im Steckbrief bzw. der Ziel-RPE nur
+ * weiter, wenn sie gleich geblieben ist. Sonst ist sie von Hand eingetragen und bleibt fest.
  */
 export function keepRange(next: Load, before: Load | undefined): Load {
-  const { total: _, fromRange: __, ...rest } = next;
-  if (!before?.fromRange || !sameLoad(next, before)) return rest;
+  const { total: _, fromRange: __, byRpe: ___, ...rest } = next;
+  if (!(before?.fromRange || before?.byRpe) || !sameLoad(next, before)) return rest;
   const { range, total } = before;
-  return { ...rest, ...(range ? { range } : {}), fromRange: true, ...(total === undefined ? {} : { total }) };
+  const follows = before.byRpe ? { byRpe: true as const } : { fromRange: true as const };
+  return { ...rest, ...(range ? { range } : {}), ...follows, ...(total === undefined ? {} : { total }) };
 }
 
 /** Lasten aller Einträge mit bekannter Übung ändern. */

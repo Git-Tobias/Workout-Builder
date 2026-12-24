@@ -1,22 +1,28 @@
 <script lang="ts">
+import { TARGET_RPES } from '../../core/timer/model';
 import { RPE_MAX, RPE_MIN } from '../../core/workout/review';
 import { DA } from '../../i18n/de';
 
 // RPE als 6 runde Tasten „≤5 … 10“ statt eines dünnen Reglers (E-145): leicht zu treffen, die Ziel-RPE
 // ist umrandet und darunter beschriftet. Nicht angetippt = kein Wert.
+// Im Editor wählt dieselbe Reihe die Ziel-RPE (E-211): 6 bis 10, davor „Ohne“.
 interface Props {
   label: string;
   value: number | undefined;
   target?: number;
   onchange: (v: number) => void;
+  /** Taste „Ohne“ davor, für die Wahl der Ziel-RPE. */
+  none?: { readonly label: string; readonly onchoose: () => void };
 }
-let { label, value, target, onchange }: Props = $props();
+let { label, value, target, onchange, none }: Props = $props();
 
-const cells = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + i);
+const ALL = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + i);
+const cells = $derived(none ? TARGET_RPES : ALL);
 </script>
 
 <div class="wrap">
   <div class="cells" role="radiogroup" aria-label={label}>
+    {#if none}<button class="none" role="radio" aria-checked={value === undefined} onclick={none.onchoose}>{none.label}</button>{/if}
     {#each cells as n (n)}
       <button
         role="radio"
@@ -55,6 +61,11 @@ const cells = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + 
     content: "";
     position: absolute;
     inset: -2px 0;
+  }
+  .none {
+    flex: 1.5;
+    font-size: 14px;
+    font-weight: 700;
   }
   .target {
     box-shadow: inset 0 0 0 2px var(--ink2);

@@ -48,7 +48,7 @@ Dieselbe Karte **„Verlauf“** wie im Workout: „3× gemacht, zuletzt vor 7 T
 - **Ein Mal** ist ein gemachtes Workout mit dieser Übung. Kam ihr Modul nicht mehr dran, weil das Workout vorher beendet wurde, zählt es nicht.
 - **Links** Datum, darunter der Name des Workouts; dahinter „Scaled“ oder „Rx+“, wenn es nicht wie geplant gemacht wurde, denn dann kann die Last eine andere gewesen sein.
 - **Rechts** die Last von damals („60 kg“, „2 × 16 kg“, „BW + 10 kg“), darunter Bereich und Ist-RPE („Heavy · RPE 8“), soweit vorhanden. Mehrere Lasten in einem Workout stehen untereinander, gleiche nur einmal.
-- **Ohne Last** steht rechts nichts (Air Squat, Row). Gibt es im Verlauf auch Male mit Zusatz, steht dort „BW“, damit man vergleichen kann.
+- **Ohne Last** steht rechts nichts (Air Squat, Row), mit bewerteter Ziel-RPE nur „RPE 8“ (E-211). Gibt es im Verlauf auch Male mit Zusatz, steht dort „BW“, damit man vergleichen kann.
 - Antippen öffnet die Ergebnis-Seite; dort stehen auch Urteil und Notiz.
 
 ## Verlauf im Kalender (`#/kalender/<tag>/verlauf`, Tab-Seite)

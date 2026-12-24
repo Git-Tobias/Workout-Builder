@@ -1,6 +1,5 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { targetUnit } from '../core/rules/pace';
 import { isTimeDriven, nextTurn, resolveDose, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
@@ -12,10 +11,10 @@ import {
   entrySide,
   equipLabel,
   formatLabel,
+  goalLabel,
   kgLabel,
   moduleHeading,
   num,
-  PACE,
   sideLabel,
   stepLabel,
   T,
@@ -142,13 +141,6 @@ const progress = $derived(moduleProgress(ctl.workout, ctl.plan, v));
 // Was rechts schon steht („AMRAP 12:00“), wiederholt der Name links nicht.
 const heading = $derived(!module ? '' : module.role && `${meta} `.startsWith(`${module.title} `) ? module.role : moduleHeading(module));
 
-/** Ziel-Tempo nur, wenn es im Editor gewählt ist (E-160), zum Vergleich mit dem Display am Gerät. */
-function paceLabel(entry: Entry): string | undefined {
-  if (!entry.target) return undefined;
-  const t = targetUnit(entry.target);
-  return PACE.target(PACE.text(t.unit, t.measure, entry.target.per10));
-}
-
 // Intervalle: Die Übungen laufen reihum. In der Pause ist schon die nächste markiert (E-210).
 const turnIndex = $derived(kind === 'intervals' && module?.entries.length ? (showRound - 1) % module.entries.length : undefined);
 
@@ -159,7 +151,7 @@ const rows = $derived.by(() => {
     index,
     focus,
     dose: doseLabel(resolveDose(entry, module, round)),
-    equip: [equipLabel(entry), paceLabel(entry)].filter(Boolean).join(' · ') || undefined,
+    equip: [equipLabel(entry), goalLabel(entry, module)].filter(Boolean).join(' · ') || undefined,
     side: sideLabel(entry, round),
     // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
     sideFixed: entrySide(entry, round) !== undefined,

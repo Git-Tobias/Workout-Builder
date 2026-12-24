@@ -7,10 +7,34 @@ import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
 import { resolveDose, roundRest } from '../timer/dose';
 import { formatClock } from '../timer/format';
-import type { DoseSpec, Entry, ExtraType, Format, Load, Measure, Module, SideFlow, Target, TempoKind, Workout } from '../timer/model';
+import {
+  type DoseSpec,
+  type Entry,
+  type ExtraType,
+  type Format,
+  type Load,
+  type Measure,
+  type Module,
+  type SideFlow,
+  TARGET_RPES,
+  type Target,
+  type TempoKind,
+  type Workout,
+} from '../timer/model';
 import { align } from './align';
 import { keepRange, sameLoad } from './body';
-import { allowsSchema, defaultDose, defaultFormat, entryFrom, entryLoad, newModule, startRange, usesLoad } from './edit';
+import {
+  allowsSchema,
+  defaultDose,
+  defaultFormat,
+  entryFrom,
+  entryLoad,
+  isOpenRpe,
+  newModule,
+  startRange,
+  usesLoad,
+  withRpe,
+} from './edit';
 import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
 
 export interface TextOptions {
@@ -116,6 +140,22 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
   ],
 ];
 
+/** Andere Schreibweisen vom Whiteboard in die, die `FORMATS` liest (B-164). */
+const SPELLINGS: readonly (readonly [RegExp, string])[] = [
+  [/^(?:intervalle?|intervals?)\s+(?=\d)/i, ''],
+  // „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“; „5 Runden 15/12 cal Airbike“ ist eine Übung.
+  [
+    /^(\d+)\s*(?:[x×]|runden\b|rounds?\b(?:\s+of\b)?)\s*(\d+)\s*(?:s|sek|sec)?\s*\/\s*(\d+)(?:\s*(?:s|sek|sec)\b)?(?!\d|\s*(?:k?cal|kal|m|meter|kg|wdh|reps?)\b)/i,
+    '$1 x $2/$3',
+  ],
+  [/^(\d+)\s*(?:s|sek|sec)?\s*\/\s*(\d+)\s*(?:s|sek|sec)?\s*[x×]\s*(\d+)(?:\s*(?:runden|rounds?)\b)?/i, '$3 x $1/$2'],
+  [/^(\d+(?::\d{2})?)\s*(?:min(?:uten|utes?)?\b|['′])?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
+  [/^(amrap|emom)(?=\d)/i, '$1 '],
+  [/^rft\s*(\d+)/i, '$1 rft'],
+  [/^(\d+(?:-\d+)+)\s+for\s*time\b/i, 'For Time $1'],
+];
+const respelled = (s: string) => SPELLINGS.reduce((t, [re, to]) => t.replace(re, to), s);
+
 const ROUND_REST = new RegExp(
   String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min(?:uten)?|sek|sec|s)?\b(?:\s*(?:zwischen\s+den\s+runden|between\s+rounds))?`,
   'i',
@@ -143,11 +183,12 @@ function parseHeader(line: string): Header | undefined {
   }
   // Eigene Rolle vor dem Doppelpunkt („Timer: 8 x 20/10“), wenn danach ein Timer steht.
   const own = role ? undefined : rest.match(/^([a-zäöü][\w äöüß-]{0,23}):\s*/i);
-  const afterOwn = own ? rest.slice(own[0].length) : undefined;
+  const afterOwn = own ? respelled(rest.slice(own[0].length)) : undefined;
   if (own?.[1] && afterOwn !== undefined && FORMATS.some(([re]) => re.test(afterOwn))) {
     role = own[1].trim();
     rest = afterOwn;
   }
+  rest = respelled(rest);
   let format: Format | undefined;
   for (const [re, make] of FORMATS) {
     const m = rest.match(re);
@@ -220,6 +261,16 @@ function targetKind(unit: string): TempoKind {
   if (u.startsWith('cal')) return u.endsWith('/h') ? 'calHour' : 'calories';
   return u.startsWith('m') ? 'meters' : 'reps';
 }
+/** Ziel-RPE (E-211): „@ RPE 7“, „bis RPE 8“, „@ 7 RPE“, kurz „@7“, bei „RPE 7-8“ die kleinere; vor „kg“, „x“ oder „:“ ist es eine Last oder ein Tempo. */
+const RPE =
+  /\s*(?:(?:@|\bbis\b|\bziel-?)?\s*\b(rpe)\s*|@\s*)(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+)?(?:\s*rpe\b)?(?!\d|[.,]\d|\s*(?:[-–]\s*\d|[x×/:]|kg\b|cal|km\b|m\b|min\b|s\b))/i;
+/** Ohne das Wort „RPE“ zählt nur eine Zahl, die eine Ziel-RPE sein kann. */
+function rpeOf(m: RegExpMatchArray | null): number | undefined {
+  const shown = m?.[2] === undefined ? undefined : Math.round(num(m[2]));
+  const [min, max] = [TARGET_RPES[0], TARGET_RPES[TARGET_RPES.length - 1] ?? 10];
+  if (shown === undefined || (!m?.[1] && (shown < min || shown > max))) return undefined;
+  return clamp(shown, min, max);
+}
 const shownOf = (v: string) => (v.includes(':') ? Number(v.split(':')[0]) * 60 + Number(v.split(':')[1]) : num(v));
 
 /** Zusatz-Equipment hinter der Last (E-156, B-058): „+10kg Weight Vest“, „-25kg Band“. */
@@ -255,6 +306,7 @@ interface EntryText {
   readonly load?: Load;
   readonly sides?: SideFlow;
   readonly target?: { readonly kind: TempoKind; readonly shown: number };
+  readonly rpe?: number;
 }
 
 function parseEntryText(text: string): EntryText | undefined {
@@ -269,6 +321,9 @@ function parseEntryText(text: string): EntryText | undefined {
   const tg = t.match(TARGET);
   const target = tg?.[1] && tg[2] ? { kind: targetKind(tg[2]), shown: shownOf(tg[1]) } : undefined;
   if (tg) t = t.replace(tg[0], ' ');
+  const rm = t.match(RPE);
+  const rpe = rpeOf(rm);
+  if (rm && rpe !== undefined) t = t.replace(rm[0], ' ');
   // „w/ BW“ = nur Körpergewicht mit Bereich (E-157); der Bereich kommt wie bei Gewichten aus den Wdh.
   let load: Load | undefined = BODYWEIGHT.test(t) ? { kind: 'bodyweight' } : undefined;
   t = t.replace(BODYWEIGHT, ' ');
@@ -301,6 +356,7 @@ function parseEntryText(text: string): EntryText | undefined {
     ...(load ? { load } : {}),
     ...(sides ? { sides } : {}),
     ...(target ? { target } : {}),
+    ...(rpe === undefined ? {} : { rpe }),
   };
 }
 
@@ -355,7 +411,9 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   const { load: _, equipment: equip, ...rest } = draft;
   // Zusatz bei Körpergewichtsübungen gehört zur Beschriftung („Pull-up Bar + Dip Belt“, E-156).
   const label = ex ? o.equipLabel(ex, load) : equip;
-  return { entry: { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) }, module, known: !!ex };
+  const entry: Entry = { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) };
+  const goal = p.rpe === undefined ? entry : withRpe(entry, p.rpe, ex, module, o.location, o.bodyweight);
+  return { entry: goal, module, known: !!ex };
 }
 
 /** Eine Übung mit ihrem Modul und dem, was in ihrer Zeile steht. */
@@ -379,7 +437,11 @@ function untouched(now: Line, before: Line): Entry {
   const old = before.entry;
   const same = (part: keyof LineParts) => now.parts[part] === before.parts[part];
   const { measure, dose } = sameDose(now, before) ? old : now.entry;
-  const gear = same('load') ? old : { equipment, load: load && !load.fromRange ? keepRange(load, old.load) : load };
+  // Ohne Ziel-RPE gibt es kein „Nach RPE“ mehr (E-211): Das Gewicht im Text bleibt, aber fest.
+  const was = old.load?.byRpe && rest.rpe === undefined ? (isOpenRpe(old.load) ? undefined : keepRange(old.load, undefined)) : old.load;
+  const gear = same('load')
+    ? { equipment: old.equipment, load: was }
+    : { equipment, load: load && !load.fromRange ? keepRange(load, was) : load };
   const keptSides = same('sides') ? old.sides : sides;
   const keptTarget = same('target') ? old.target : target;
   return {
@@ -468,6 +530,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       dose: p.max || p.values.length ? all.dose : '',
       load: p.load ? all.load : '',
       target: all.target,
+      rpe: all.rpe,
       sides: p.sides ? all.sides : '',
     });
     const updated: Module = { ...module, entries: [...module.entries, entry] };
@@ -556,6 +619,7 @@ function loadText({ load: l }: Entry): string {
 }
 
 const targetText = ({ target: t }: Entry): string => (t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '');
+const rpeText = ({ rpe }: Entry): string => (rpe === undefined ? '' : ` @ RPE ${rpe}`);
 const sideText = (e: Entry): string => (e.sides ? SIDE_TEXT[e.sides] : '');
 
 /** Was in der Zeile um den Namen herum steht. */
@@ -563,18 +627,20 @@ interface LineParts {
   readonly dose: string;
   readonly load: string;
   readonly target: string;
+  readonly rpe: string;
   readonly sides: string;
 }
 const partsOf = (e: Entry, m: Module): LineParts => ({
   dose: doseText(e, m),
   load: loadText(e),
   target: targetText(e),
+  rpe: rpeText(e),
   sides: sideText(e),
 });
 
 function entryText(e: Entry, m: Module): string {
-  const { dose, load, target, sides } = partsOf(e, m);
-  return `- ${dose}${e.name}${load}${target}${sides}`;
+  const { dose, load, target, rpe, sides } = partsOf(e, m);
+  return `- ${dose}${e.name}${load}${target}${rpe}${sides}`;
 }
 
 const moduleText = (m: Module): string =>
