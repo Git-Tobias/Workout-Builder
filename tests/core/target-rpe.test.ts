@@ -17,7 +17,7 @@ import {
 } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import type { HistoryEntry } from '../../src/core/workout/history';
-import { draftOf, offerFor, ratedRows, rateItems, reviewOf } from '../../src/core/workout/review';
+import { draftOf, offerFor, ratedRows, rateItems, reviewOf, verdictOf } from '../../src/core/workout/review';
 import { parseStoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 import { goalHint, goalLabel } from '../../src/i18n/de';
@@ -297,6 +297,16 @@ describe('Danach', () => {
     ]);
     for (const it of items) expect(offerFor(it, 'heavy', [10, 20], 2.5)).toBeUndefined();
   });
+  it('gewählt ist nur eine Richtung: erst zwei Stufen daneben ist zu leicht oder zu schwer (E-212)', () => {
+    const load = { range: 'Moderate', kg: 60 } as const;
+    const [chosen] = rateItems(w(entry(squat, { load, rpe: 7 })), done, lib);
+    const [computed] = rateItems(w(entry(squat, { load })), done, lib);
+    if (!chosen || !computed) throw new Error('keine Zeile');
+    expect([5, 6, 7, 8, 9].map((ist) => verdictOf(ist, chosen))).toEqual(['light', 'ok', 'ok', 'ok', 'heavy']);
+    expect(verdictOf(computed.targetRpe + 1, computed)).toBe('heavy');
+    expect(offerFor(chosen, verdictOf(8, chosen), [40, 60, 70])).toBeUndefined();
+    expect(offerFor(chosen, verdictOf(9, chosen), [40, 60, 70])).toMatchObject({ to: 40 });
+  });
   it('„Nach RPE“ ändert kein Arbeitsgewicht (E-077)', () => {
     const [it] = rateItems(w(entry(squat, { rpe: 7, load: { byRpe: true, kg: 60 } })), done, lib);
     expect(it).toMatchObject({ kg: 60, moved: 60, targetRpe: 7 });
@@ -307,11 +317,11 @@ describe('Danach', () => {
     const workout = w(entry(squat, { load, rpe: 7 }), entry(squat, { load, rpe: 9 }), entry(bike, { measure: 'calories', rpe: 8 }));
     const items = rateItems(workout, done, lib);
     expect(items.map((i) => i.targetRpe)).toEqual([7, 9, 8]);
-    const rpe = Object.fromEntries(items.map((i, n) => [i.key, [8, 9, 8][n] as number]));
+    const rpe = Object.fromEntries(items.map((i, n) => [i.key, [5, 9, 8][n] as number]));
     const review = reviewOf({ ...draftOf(), stars: 4, rpe }, Object.fromEntries(items.map((i) => [i.key, i.targetRpe])), {});
     if (!review) throw new Error('keine Bewertung');
     expect(ratedRows(workout, review).map((r) => [r.name, r.load.kg, r.rpe, r.verdict])).toEqual([
-      ['Front Squat', 60, 8, 'heavy'],
+      ['Front Squat', 60, 5, 'light'],
       ['Front Squat', 60, 9, 'ok'],
       ['Airbike', undefined, 8, 'ok'],
     ]);
@@ -328,7 +338,7 @@ describe('Danach', () => {
     };
     const sets = (id: string) => exerciseHistory([past], id)[0]?.sets.map((s) => [s.load.kg, s.rpe]);
     expect(sets('front-squat')).toEqual([
-      [60, 8],
+      [60, 5],
       [60, 9],
     ]);
     expect(sets('airbike')).toEqual([[undefined, 8]]);

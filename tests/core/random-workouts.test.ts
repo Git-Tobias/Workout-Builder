@@ -307,7 +307,7 @@ describe('Zufällige Workouts', () => {
       const rows = ratedRows(w, review);
       expect(rows.map((r) => [r.key, r.name, r.rpe])).toEqual(items.map((i) => [i.key, i.name, rpe[i.key]]));
       for (const [n, i] of items.entries()) {
-        const v = verdictOf(rpe[i.key] ?? 0, i.targetRpe);
+        const v = verdictOf(rpe[i.key] ?? 0, i);
         expect(rows[n]?.verdict).toBe(v);
         const offer = offerFor(i, v, [2, 4, 8, 16, 32, 64]);
         if (i.verdictOnly || v === 'ok') expect(offer).toBeUndefined();

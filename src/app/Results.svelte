@@ -93,7 +93,7 @@ const offers = $derived(
   new Map(
     items.flatMap((it): [string, Offer][] => {
       const ist = rpe[it.key];
-      const o = ist === undefined ? undefined : offerFor(it, verdictOf(ist, it.targetRpe), loadsFor(it), stepFor(it));
+      const o = ist === undefined ? undefined : offerFor(it, verdictOf(ist, it), loadsFor(it), stepFor(it));
       return o ? [[it.key, o]] : [];
     }),
   ),
@@ -177,7 +177,7 @@ function noOffer(it: RateItem, up: boolean): string {
           <p class="hint">{DA.weightsHint}</p>
           {#each items as it (it.key)}
             {const ist = $derived(rpe[it.key])}
-            {const v = $derived(ist === undefined ? undefined : verdictOf(ist, it.targetRpe))}
+            {const v = $derived(ist === undefined ? undefined : verdictOf(ist, it))}
             {const o = $derived(offers.get(it.key))}
             <div class="ex">
               <div class="ex-head">

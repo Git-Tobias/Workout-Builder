@@ -178,10 +178,14 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
 
 export type Verdict = 'light' | 'ok' | 'heavy';
 
-/** „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE, ab einer ganzen RPE-Stufe Abstand (Doku 12, E-085). */
-export function verdictOf(ist: number, target: number): Verdict {
-  if (ist <= target - 1) return 'light';
-  if (ist >= target + 1) return 'heavy';
+/**
+ * „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE, ab einer ganzen RPE-Stufe Abstand (Doku 12, E-085). Eine
+ * selbst gewählte Ziel-RPE ist nur eine Richtung: dort ab zwei Stufen (E-212); sie steht im Schlüssel (`keyOf`).
+ */
+export function verdictOf(ist: number, { key, targetRpe }: Pick<RateItem, 'key' | 'targetRpe'>): Verdict {
+  const step = key.includes('|@') ? 2 : 1;
+  if (ist <= targetRpe - step) return 'light';
+  if (ist >= targetRpe + step) return 'heavy';
   return 'ok';
 }
 
@@ -412,7 +416,7 @@ export function ratedRows(w: Workout, review: Review): RatedRow[] {
     const row = rowOf(w, key);
     if (!row || ist === undefined) return [];
     const target = review.targets?.[key];
-    return [{ ...row, rpe: ist, ...(target === undefined ? {} : { verdict: verdictOf(ist, target) }) }];
+    return [{ ...row, rpe: ist, ...(target === undefined ? {} : { verdict: verdictOf(ist, { key, targetRpe: target }) }) }];
   });
 }
 
