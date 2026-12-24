@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -13,7 +13,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
-4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“
+4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215).
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
 5. **Umfang und Belastung** der Woche in drei Kennzahlen, darunter die Belastung gegen den eigenen Schnitt (E-208, E-214, siehe unten). Fehlt ohne Gemachtes, Geplantes und Ziel.
 6. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
@@ -24,6 +24,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 | Zeile gemacht | Ergebnis-Seite ([verlauf.md](verlauf.md), E-180) |
 | Monat | Monat dieses Tages |
 | Planen | Planen dieser Woche |
+| Nachtragen | Seite „Nachtragen“ für diesen Tag, siehe unten |
 | Feld eines Musters | Fortschritt bis zu dieser Woche, dieses Muster aufgeklappt |
 | Ziele / Ziele eintragen | Wochenziele dieser Woche |
 
@@ -45,7 +46,7 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 6. **Karte „Bewegungsmuster“:** Je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
    - **Balken mit Ziel:** ein Feld je Einheit: gefüllt = gemacht, Rand = geplant, grau = fehlt zum Ziel. Ohne Ziel nur die Felder, die es gibt, in allen Zeilen gleich breit. Über 12 Wochen ein durchgehender Balken, in allen Zeilen im selben Maßstab. Legende darunter.
    - **Ziel** nur, wenn jede Woche des Zeitraums Ziele hat; es ist die Summe der Wochen. Sonst stünde Gemachtes aus Wochen ohne Ziel gegen ein zu kleines Soll.
-   - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“.
+   - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“. Gemacht, aber ohne bekannte Menge (freies Training, E-215): „ohne Menge“, ebenso in der Liste der Workouts.
 7. **Muster antippen** klappt es an Ort und Stelle auf, ein zweiter Tipp zu; offen ist immer nur eins. Darin steht nur, was die Zeile noch nicht sagt:
    - **„Wdh je Woche“:** ein Balken je Woche mit Wert und Wochennummer, bei 1 und 4 Wochen die letzten acht Wochen (die des Zeitraums kräftig), sonst zwölf. Ohne Wdh stattdessen „Meter“, „Kilometer“ (ab 1000 m in einer Woche) oder „Minuten je Woche“. Werden die Zahlen für die Spalten zu breit, steht nur die an der höchsten Woche.
    - **Umschalter „Wdh | Belastung“** (E-214; statt Wdh auch Meter, Kilometer, Minuten): „Belastung je Woche“ zählt jedes Workout, in dem das Muster vorkam, mit seiner ganzen Belastung; darunter steht „Belastung aller Workouts mit Squat, nicht nur von Squat“. Aufgeteilt wird sie nicht, denn die Gesamt-RPE gilt für das ganze Workout. Nur da, wenn es Mengen und Belastung gibt; gibt es nur Belastung, steht nur sie. Die Wahl bleibt, bis man die App schließt.
@@ -62,8 +63,8 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 
 Drei Kennzahlen nebeneinander, gleich in Woche, Planen und Fortschritt. Test: `tests/core/volume.test.ts`, `tests/core/load.test.ts`, `tests/e2e/progress.spec.ts`, `tests/e2e/load.spec.ts`.
 
-- **Einheiten:** gemachte Workouts, mit Ziel „2/4“ und ✓, wenn es erreicht ist; darunter „+2 geplant“.
-- **Minuten:** Brutto-Zeit der gemachten Workouts, erst die Summe wird gerundet; mit Ziel „75/120“ und ✓; darunter „≈ 40 geplant“, die geschätzte Dauer der Pläne.
+- **Einheiten:** gemachte Workouts ohne freies Training (E-215), mit Ziel „2/4“ und ✓, wenn es erreicht ist; darunter „+2 geplant“.
+- **Minuten:** Brutto-Zeit der gemachten Workouts ohne freies Training, erst die Summe wird gerundet; mit Ziel „75/120“ und ✓; darunter „≈ 40 geplant“, die geschätzte Dauer der Pläne.
 - **Belastung:** je Workout Gesamt-RPE × Brutto-Minuten, gerundet, dann die Summe. ≤5 zählt als 5. Workouts ohne Gesamt-RPE fehlen darin, und darunter steht, wie viele: „1 ohne RPE“. Hat keines eine, steht „–“. Ein Ziel gibt es nicht. Darunter „≈ 240 geplant“, die geschätzte Belastung der Pläne (E-214).
 - **Geschätzte Belastung** eines noch nicht gemachten Workouts (E-214): geschätzte Dauer × erwartete Gesamt-RPE. Erwartet wird die RPE vom letzten Mal dieses Workouts, sonst der Schnitt der letzten zehn Workouts mit Gesamt-RPE. Gibt es noch keines, fehlt die Schätzung; die App erfindet keinen Wert.
 - **Eigener Schnitt** (E-214): Belastung je Woche im Mittel der letzten vier abgeschlossenen Wochen vor der gezeigten; die laufende Woche zählt nie mit. Eine Woche ohne Training zählt als 0, aber erst ab dem ersten gemachten Workout. Wochen mit einem Workout ohne Gesamt-RPE bleiben draußen, denn ihre Belastung ist unbekannt. Unter zwei solchen Wochen gibt es keinen Schnitt. Bei Minuten zählt jede Woche.
@@ -89,11 +90,35 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit
 | + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
 | Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
 
-**Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt. Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
+**Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
 
 In „Passt in die Woche“ steht je Workout unter dem Namen „≈ 20 min · Belastung ≈ 160“.
 
 Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffnet mit „Passt in die Woche“, wenn es Vorschläge gibt, sonst mit „Alle Workouts“, auch wenn die Bibliothek beim Antippen noch lädt (B-084).
+
+## Nachtragen (`#/kalender/<tag>/nachtragen`, Vollbild ohne Leiste)
+
+Für Training, das nicht über den Timer lief, z. B. ein Hyrox-Workout oder ein Lauf mit der Uhr (E-215). Test: `tests/core/logged.test.ts`, `tests/e2e/nachtragen.spec.ts`.
+
+Kopfzeile **Abbrechen** (verwirft) · „Nachtragen“ · **Speichern**; darunter der Tag („Do 17. Dez 2026“). Ein Tag in der Zukunft in der Adresse gilt als heute.
+
+1. Umschalter **Workout | Freies Training**. Was schon eingetragen ist, bleibt beim Wechsel stehen.
+2. **Workout:** Feld „Workout“, öffnet das Blatt „Welches Workout?“: oben, was an diesem Tag noch offen geplant ist („Für diesen Tag geplant“), darunter die Workout-Liste mit Suche (ohne Entwürfe). Ist an dem Tag genau ein Workout offen geplant, ist es schon gewählt. Wer ein geplantes Workout nachträgt, macht damit den Plan zu gemacht, auch wenn man es über die Liste wählt.
+3. **Freies Training:** Name (Pflicht, bis 80 Zeichen) und **Bewegungsmuster** (Auswahl wie im Steckbrief, mehrere möglich, keins ist erlaubt).
+4. **Minuten** (1–1440, −/+ in Fünferschritten oder eintippen; bei einem Workout steht darunter „geschätzt ≈ 35 min“) und **Gesamt-RPE** (≤5 bis 10). Beides ist Pflicht, denn daraus entsteht die Belastung.
+5. Nur bei einem Workout: je Modul (ohne Pausen) die Karte wie in [Danach](danach.md), ohne Zeiten, mit **„Anpassen“**. Beim AMRAP sind die Runden vorausgefüllt und als „geschätzt“ markiert, bis man sie ändert.
+6. **Mehr bewerten** (zugeklappt) wie in Danach, dazu die Sterne; alles freiwillig.
+
+**Speichern** legt den Eintrag in den Verlauf dieses Tages und führt zurück in die Woche. Fehlt etwas, steht oben „Es fehlt noch: Minuten, Gesamt-RPE“. Scheitert das Speichern, bleibt die Seite mit allen Eingaben offen.
+
+Regeln:
+
+- Ein nachgetragenes **Workout** zählt überall wie jedes gemachte: Einheiten, Minuten, Belastung, Muster, Wochenziele, eigener Schnitt.
+- Muster und Mengen eines nachgetragenen Workouts kommen aus dem Workout; ohne Anpassung gilt es als ganz geschafft, ein AMRAP nach der Schätzung vom Tag des Eintragens.
+- **Freies Training** zählt zur Belastung samt eigenem Schnitt, aber nicht zu den Einheiten und Minuten der Woche: Deren Ziele gelten den Workouts, ein langer Lauf soll sie nicht erfüllen. Unter beiden Kennzahlen steht es getrennt: „+1 freies Training“, „+70 freies Training“.
+- **Muster bei freiem Training:** je gewähltem Muster eine Einheit. Wdh, Meter und Zeit je Muster bleiben unbekannt, die App erfindet keine.
+- Angebote zu Gewicht und 1RM gibt es hier nicht, die gehören zu [Danach](danach.md).
+- Ansehen, bearbeiten und löschen: [verlauf.md](verlauf.md).
 
 ## Wochenziele (`#/kalender/<tag>/ziele`, Vollbild ohne Leiste)
 

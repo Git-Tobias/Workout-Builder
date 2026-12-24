@@ -1,0 +1,95 @@
+// Training ohne Timer nachtragen (E-215): ein Workout aus der Bibliothek oder freies Training mit Name und Mustern.
+import type { Exercise, Pattern } from '../library/exercise';
+import { roundCount } from '../timer/dose';
+import type { ModuleResult } from '../timer/engine';
+import type { Workout } from '../timer/model';
+import { estimatedRounds } from './balance';
+import type { HistoryEntry } from './history';
+import type { Review } from './review';
+
+const MINUTE = 60_000;
+export const MAX_MINUTES = 1440;
+
+export const minutesOf = (e: Pick<HistoryEntry, 'grossMs'>): number => Math.max(1, Math.round(e.grossMs / MINUTE));
+
+/** Alle Module ganz gemacht, ohne Zeiten; ein AMRAP mit den geschätzten Runden. */
+export const loggedResults = (w: Workout, lib: ReadonlyMap<string, Exercise>): ModuleResult[] =>
+  w.modules.flatMap((m, moduleIndex) =>
+    m.format.kind === 'rest'
+      ? []
+      : [
+          {
+            moduleIndex,
+            startMs: 0,
+            endMs: 0,
+            splitsMs: [],
+            rounds: roundCount(m) === undefined ? Math.round(estimatedRounds(w, moduleIndex, lib) ?? 0) : 0,
+            capped: false,
+            skipped: false,
+          },
+        ],
+  );
+
+/** Was zum Nachtragen noch fehlt, in der Reihenfolge der Felder. */
+export type Gap = 'workout' | 'name' | 'minutes' | 'rpe';
+
+/** Eingaben im Formular; Minuten und Gesamt-RPE sind Pflicht, bei freiem Training auch der Name. */
+interface LoggedForm {
+  readonly free: boolean;
+  readonly name: string;
+  readonly minutes: number | undefined;
+  readonly rpe: number | undefined;
+}
+export const loggedGaps = (f: LoggedForm, picked = true): Gap[] => [
+  ...(!f.free && !picked ? (['workout'] as const) : []),
+  ...(f.free && !f.name.trim() ? (['name'] as const) : []),
+  ...(f.minutes === undefined ? (['minutes'] as const) : []),
+  ...(f.rpe === undefined ? (['rpe'] as const) : []),
+];
+
+export interface LoggedInput {
+  readonly id: string;
+  readonly date: string;
+  readonly endedAt: number;
+  readonly minutes: number;
+  readonly review: Review;
+}
+
+/** Eintrag aus einem Workout der Bibliothek oder einem Plan. */
+export const loggedWorkout = (
+  { minutes, ...x }: LoggedInput,
+  workout: Workout,
+  results: readonly ModuleResult[],
+  planId: string | undefined,
+): HistoryEntry => ({
+  ...x,
+  workoutId: workout.id,
+  ...(planId ? { planId } : {}),
+  grossMs: minutes * MINUTE,
+  results,
+  workout,
+  logged: true,
+  v: 1,
+});
+
+/** Freies Training: ein Workout ohne Module, dafür mit Mustern. */
+export const loggedFree = ({ minutes, ...x }: LoggedInput, name: string, patterns: readonly Pattern[]): HistoryEntry => ({
+  ...x,
+  workoutId: x.id,
+  grossMs: minutes * MINUTE,
+  results: [],
+  workout: { id: x.id, name: name.trim(), modules: [] },
+  patterns,
+  logged: true,
+  v: 1,
+});
+
+/** Nachgetragenes hinterher ändern; Name und Muster nur bei freiem Training. */
+export const withLogged = (
+  e: HistoryEntry,
+  { name, patterns, minutes }: { readonly name: string; readonly patterns: readonly Pattern[]; readonly minutes: number | undefined },
+): HistoryEntry => ({
+  ...e,
+  ...(minutes === undefined ? {} : { grossMs: minutes * MINUTE }),
+  ...(e.patterns ? { patterns, workout: { ...e.workout, name: name.trim() } } : {}),
+});

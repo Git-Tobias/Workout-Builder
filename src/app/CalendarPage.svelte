@@ -4,7 +4,7 @@ import { relevant } from '../core/calendar/progress';
 import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
-import { CAL, dayOfMonth, ED, FAMILY_LABEL } from '../i18n/de';
+import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
@@ -103,6 +103,9 @@ function open(it: DayItem) {
     {:else}
       <p class="none">{CAL.nothing}</p>
     {/each}
+    {#if day <= today}
+      <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{LOG.title}</button>
+    {/if}
   </section>
 
   {#if others.length}
@@ -283,6 +286,18 @@ function open(it: DayItem) {
     margin: 0;
     font-size: 14px;
     color: var(--ink2);
+  }
+  .log {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    margin-bottom: -8px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--acc-ink);
   }
   .rhead {
     display: flex;

@@ -180,9 +180,9 @@ describe('e1RM-Prüfung', () => {
 });
 
 describe('Bewertung lesen', () => {
-  it('Sterne Pflicht, Werte geprüft', () => {
+  it('Werte geprüft; Sterne fehlen nur bei Nachgetragenem, das regelt reviewOf (E-215)', () => {
     expect(ReviewSchema.safeParse({ stars: 4, rpe: { a: 8 }, extraReps: { '0': 12 } }).success).toBe(true);
-    expect(ReviewSchema.safeParse({ rpe: {}, extraReps: {} }).success).toBe(false);
+    expect(ReviewSchema.safeParse({ rpe: {}, extraReps: {} }).success).toBe(true);
     expect(ReviewSchema.safeParse({ stars: 4, rpe: { a: 11 }, extraReps: {} }).success).toBe(false);
     expect(ReviewSchema.safeParse({ stars: 6, rpe: {}, extraReps: {} }).success).toBe(false);
   });

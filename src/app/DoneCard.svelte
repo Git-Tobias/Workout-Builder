@@ -8,7 +8,7 @@ import type { Module } from '../core/timer/model';
 import { type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
 import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
-import { workedOf } from '../core/workout/history';
+import { ownRounds, workedOf } from '../core/workout/history';
 import { adjustKey, offerLoads, type ReviewDraft } from '../core/workout/review';
 import { comparedToPlan, signedKg } from '../core/workout/used-load';
 import { amountOf, DA, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
@@ -27,8 +27,10 @@ interface Props {
   /** Ort des Workouts: Seine Gewichte sind die Stufen für −/+. */
   place: string | undefined;
   draft: ReviewDraft;
+  /** Ohne Timer nachgetragen (E-215): keine Zeiten, AMRAP-Runden geschätzt, bis man sie einträgt. */
+  logged?: boolean;
 }
-let { module: m, result: r, place, draft = $bindable() }: Props = $props();
+let { module: m, result: r, place, draft = $bindable(), logged = false }: Props = $props();
 
 const MAX = 9999;
 
@@ -50,7 +52,11 @@ function setRounds(n: number) {
   // Die angefangene Runde ist jetzt eine andere.
   if (all !== undefined && (draft.extraReps[i] ?? 0) > roundReps(m, n + 1, lib, worked.guess)) draft.extraReps[i] = 0;
 }
-const setExtra = (n: number) => (draft.extraReps[i] = n);
+function setExtra(n: number) {
+  draft.extraReps[i] = n;
+  // Wer die angefangene Runde einträgt, kennt auch die vollen.
+  if (logged) draft.rounds[i] ??= worked.rounds;
+}
 const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = n - d.full);
 
 /** Ohne Ort oder Equipment, wie im Editor. */
@@ -101,7 +107,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 </script>
 
 <section class="card">
-  <div class="head"><h2>{moduleHead(m)}</h2><span>{DA.fromTimer}</span></div>
+  <div class="head"><h2>{moduleHead(m)}</h2>{#if !logged}<span>{DA.fromTimer}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
   {#if all === undefined}
     <div class="two">
       <div class="count" role="group" aria-label={T.rounds}>
@@ -121,7 +127,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
         <small>{DA.extraReps}</small>
       </div>
     </div>
-  {:else}
+  {:else if !logged}
     <p class="value">
       {time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{:else if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}
     </p>

@@ -2,7 +2,7 @@
 // Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
 // „Danach“ ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
-import type { Exercise } from '../library/exercise';
+import { type Exercise, PATTERNS, type Pattern } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
@@ -41,6 +41,10 @@ const HistoryEntrySchema = z.object({
   workout: WorkoutSchema,
   /** Bewertung aus „Danach“ (E-085); fehlt bei Einträgen aus der Zeit davor. */
   review: z.exactOptional(ReviewSchema),
+  /** Von Hand nachgetragen, ohne Timer (E-215): `results` kennt keine Zeiten, AMRAP-Runden sind geschätzt. */
+  logged: z.exactOptional(z.literal(true)),
+  /** Muster eines freien Trainings; es hat keine Module. */
+  patterns: z.exactOptional(z.array(z.enum(PATTERNS))),
   v: z.literal(1),
 });
 
@@ -54,6 +58,8 @@ export interface HistoryEntry {
   readonly results: readonly ModuleResult[];
   readonly workout: Workout;
   readonly review?: Review;
+  readonly logged?: true;
+  readonly patterns?: readonly Pattern[];
   readonly v: 1;
 }
 
@@ -97,10 +103,14 @@ export type Score =
 
 const roundsKind = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
-/** Ergebnis eines Moduls; EMOM und Intervalle haben keins, ihre Zeit steht fest. */
+/** Hat jemand die Runden selbst eingetragen? Sonst sind sie bei Nachgetragenem nur geschätzt (E-215). */
+export const ownRounds = (e: { readonly review?: Pick<Review, 'rounds'> }, index: number): boolean =>
+  e.review?.rounds?.[index] !== undefined;
+
+/** Ergebnis eines Moduls; EMOM und Intervalle haben keins, ihre Zeit steht fest, Nachgetragenes kennt keine Zeiten (E-215). */
 export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
   const m = e.workout.modules[r.moduleIndex];
-  if (!m) return undefined;
+  if (!m || (e.logged && !(roundsKind(m) && ownRounds(e, r.moduleIndex)))) return undefined;
   if (roundsKind(m)) {
     const { rounds, extraReps = 0 } = workedIn(e, r.moduleIndex);
     return { kind: 'rounds', rounds, reps: extraReps };

@@ -64,7 +64,7 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 - Was der Timer gemessen hat (Zeiten, getippte Runden), bleibt unverändert gespeichert; die Korrektur steht daneben in der Bewertung.
 - **Tag des Ergebnisses** ist der Tag, an dem das Workout endete, nicht der, an dem man speichert (E-206). Er gilt für Verlauf, Kalender und das Datum eines angenommenen 1RM.
 - **Nichts passiert automatisch:** Übernommen wird erst beim Speichern und nur, was bestätigt ist.
-- Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, alle anderen Felder optional und geprüft). Dazu die Ziel-RPE je Übung (`targets`), damit das Urteil im Verlauf bleibt, auch wenn sich das 1RM ändert. Ansehen und nachträglich bearbeiten: [verlauf.md](verlauf.md) (E-180).
+- Gespeichert wird die Bewertung als Feld `review` am Verlaufseintrag (Sterne 1–5 Pflicht, außer bei [Nachgetragenem](kalender.md) (E-215), alle anderen Felder optional und geprüft). Dazu die Ziel-RPE je Übung (`targets`), damit das Urteil im Verlauf bleibt, auch wenn sich das 1RM ändert. Ansehen und nachträglich bearbeiten: [verlauf.md](verlauf.md) (E-180).
 
 ## Offen
 

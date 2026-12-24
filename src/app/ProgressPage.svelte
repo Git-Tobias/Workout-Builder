@@ -2,7 +2,7 @@
 import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
 import { type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
-import { amountLabel, CAL, FAMILY_LABEL, num, PROG } from '../i18n/de';
+import { CAL, doneAmountLabel, FAMILY_LABEL, num, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
@@ -55,7 +55,7 @@ function choose(id: string) {
   choosing = false;
 }
 
-const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.amount, r.goal?.reps) : PROG.last(r.last, today));
+const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(r.last, today));
 </script>
 
 <main class="page">

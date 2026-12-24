@@ -31,6 +31,11 @@ class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
     return this.list.find((e) => e.id === id);
   }
 
+  /** Training ohne Timer nachtragen (E-215). */
+  async add(entry: HistoryEntry): Promise<void> {
+    await saveFinished(this.db, entry, []);
+  }
+
   /** Ergebnis und Bewertung nachträglich ändern (E-180). */
   async update(id: string, change: (e: HistoryEntry) => HistoryEntry): Promise<void> {
     await updateHistoryEntry(this.db, id, change);

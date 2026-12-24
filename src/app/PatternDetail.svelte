@@ -3,7 +3,7 @@ import { isoWeek } from '../core/calendar/dates';
 import { chartUnit, inUnit, type PatternProgress } from '../core/calendar/progress';
 import { loadOf } from '../core/calendar/volume';
 import { type DayItem, dateOf } from '../core/calendar/week';
-import { amountLabel, CAL, ED, FAMILY_LABEL, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
+import { amountLabel, CAL, doneAmountLabel, ED, FAMILY_LABEL, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
 import { patternLoadsOf, progressView, weeksOf } from './progress.svelte';
 import { router } from './router.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -69,7 +69,7 @@ function open(it: DayItem) {
           <i class={{ second: k === 1 }} aria-hidden="true"></i>
           <b>{PATTERN_LABEL[p.pattern]}</b>
           <span>{PROG.units(p.done)}{p.planned ? `, ${CAL.plusPlanned(p.planned)}` : ''}</span>
-          <strong>{amountLabel(p.amount)}</strong>
+          <strong>{p.done ? doneAmountLabel(p.amount) : amountLabel(p.amount)}</strong>
         </li>
       {/each}
     </ul>
@@ -82,7 +82,7 @@ function open(it: DayItem) {
         <button onclick={() => open(x.item)}>
           <b>{x.item.workout.name || ED.untitled}</b>
           <small>{PROG.workoutSub(shortDate(dateOf(x.item)), x.item.kind === 'done' ? loadOf(x.item.entry) : undefined)}</small>
-          <span class="amount">{x.item.kind === 'done' ? amountLabel(x.amount) : CAL.planned}</span>
+          <span class="amount">{x.item.kind === 'done' ? doneAmountLabel(x.amount) : CAL.planned}</span>
         </button>
       {/each}
     </div>

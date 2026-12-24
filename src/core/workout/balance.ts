@@ -272,6 +272,8 @@ export interface Amount {
   readonly seconds: number;
 }
 export const NO_AMOUNT: Amount = { reps: 0, meters: 0, seconds: 0 };
+/** Freies Training und Cal haben keine Menge, die ein Muster zählt. */
+export const hasAmount = (a: Amount): boolean => a.reps + a.meters + a.seconds > 0;
 export const addAmount = (a: Amount, b: Amount): Amount => ({
   reps: a.reps + b.reps,
   meters: a.meters + b.meters,

@@ -1,0 +1,121 @@
+import { expect, type Page, test } from './test';
+
+// Nachtragen (E-215), Sätze aus docs/spezifikation/kalender.md und verlauf.md. Heute ist Mi 23. Dezember 2026.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-23T12:00:00+01:00'));
+  await page.goto('./#/kalender/2026-12-22');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+/** Plan für gestern, schreibt am Formular vorbei. */
+async function planYesterday(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('plans', 'readwrite');
+          const entries = [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }];
+          const format = { kind: 'amrap', durationSec: 1200 };
+          const workout = {
+            id: 'hyrox',
+            name: 'Hyrox',
+            modules: [{ id: 'm', role: 'Hauptteil', title: '', format, entries, transition: { kind: 'direct' } }],
+          };
+          tx.objectStore('plans').put({ id: 'p', date: '2026-12-22', workout, createdAt: 1, v: 1 });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+}
+
+const minutes = (page: Page) => page.getByRole('textbox', { name: 'Minuten' });
+const save = (page: Page) => page.getByRole('button', { name: 'Speichern', exact: true }).click();
+
+test('Freies Training: eintragen, zählt in der Woche, ansehen und ändern', async ({ page }) => {
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await expect(page.getByText('Di 22. Dez 2026')).toBeVisible();
+  await page.getByRole('radio', { name: 'Freies Training' }).click();
+  await save(page);
+  await expect(page.getByRole('alert')).toHaveText('Es fehlt noch: Name, Minuten, Gesamt-RPE');
+
+  await page.getByLabel('Name').fill('Lauf');
+  await page.getByRole('button', { name: /^Bewegungsmuster/ }).click();
+  await page.getByRole('checkbox', { name: 'Gait' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await minutes(page).fill('60');
+  await page.getByRole('radio', { name: 'RPE 6' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await save(page);
+
+  await expect(page.getByRole('button', { name: 'Lauf öffnen' })).toContainText('Brutto 60:00 · Gait');
+  await expect(page.locator('dl')).toContainText('360');
+  // Die Wochenziele gelten den Workouts, der Lauf steht daneben.
+  await expect(page.locator('dl')).toContainText('+60 freies Training');
+
+  await page.getByRole('button', { name: 'Lauf öffnen' }).click();
+  await expect(page.getByText('Di 22. Dez 2026 · nachgetragen')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verlauf' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Nochmal machen' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await minutes(page).fill('50');
+  await save(page);
+  await expect(page.locator('dl')).toContainText('300');
+
+  await page.goto('./#/kalender/2026-12-22/fortschritt');
+  await expect(page.getByRole('button', { name: /^Gait/ })).toContainText('ohne Menge');
+});
+
+test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async ({ page }) => {
+  await planYesterday(page);
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await expect(page.getByRole('button', { name: 'Workout: Hyrox' })).toBeVisible();
+  await expect(page.getByText('geschätzt ≈ 20 min')).toBeVisible();
+  // AMRAP: Runden geschätzt, bis man sie einträgt.
+  await expect(page.getByText('geschätzt', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Runden mehr' }).click();
+  await expect(page.getByText('geschätzt', { exact: true })).toHaveCount(0);
+  await minutes(page).fill('22');
+  await page.getByRole('radio', { name: 'RPE 8' }).click();
+  await save(page);
+  const row = page.getByRole('button', { name: 'Hyrox öffnen' });
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('Brutto 22:00 · Squat');
+  await row.click();
+  await expect(page.locator('.big')).toHaveText(/^\d+ Runden$/);
+});
+
+test('Workout aus der Liste wählen; Zurück führt nicht ins Formular', async ({ page }) => {
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await page.getByRole('button', { name: 'Workout: Workout wählen' }).click();
+  await page.getByRole('searchbox').fill('Cindy');
+  await page.getByRole('dialog').getByRole('button', { name: /Cindy/ }).first().click();
+  await expect(page.getByRole('button', { name: /^Workout: .*Cindy/ })).toBeVisible();
+  await minutes(page).fill('20');
+  await page.getByRole('radio', { name: 'RPE 9' }).click();
+  await save(page);
+  await expect(page.getByRole('button', { name: /Cindy öffnen/ })).toBeVisible();
+  await page.getByRole('button', { name: /Cindy öffnen/ }).click();
+  await expect(page.locator('.big')).toHaveText(/^≈ \d+ Runden$/);
+});
+
+test('Nur heute und davor; ein Tag in der Zukunft in der Adresse gilt als heute', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-24');
+  await expect(page.getByRole('heading', { name: /24\. Dez/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nachtragen' })).toHaveCount(0);
+  await page.goto('./#/kalender/2027-01-01/nachtragen');
+  await expect(page.getByText('Mi 23. Dez 2026')).toBeVisible();
+});
+
+test('Alles passt bei 360 px (P-12)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await planYesterday(page);
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  for (const kind of ['Workout', 'Freies Training']) {
+    await page.getByRole('radio', { name: kind }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
