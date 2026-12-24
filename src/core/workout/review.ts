@@ -9,6 +9,7 @@ import { type Exercise, extrasOf, followsBody, hasWeights, oneRmOf } from '../li
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
+import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { guessPerSet } from './balance';
 import { bodyKg, loadOfExtra, totalOf } from './body';
@@ -146,10 +147,13 @@ function ratedLoad(ex: Exercise, load: Load | undefined, bw: number | undefined)
 /** Schlüssel einer Übung mit ihrer Last, unter dem RPE und Ziel-RPE gespeichert sind. */
 export const keyOf = (exerciseId: string, load: Load) => `${exerciseId}|${load.kind ?? 'external'}|${load.kg ?? 0}`;
 
-/** Übungen mit Last aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war die Last?“). */
-export function rateItems(w: Workout, lib: Lib, bw?: number): RateItem[] {
+/**
+ * Übungen mit Last aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war die Last?“). Nur aus Modulen,
+ * die dran waren: Nach vorzeitigem Ende gibt es zum Rest nichts zu bewerten und nichts zu steigern (B-157).
+ */
+export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib, bw?: number): RateItem[] {
   const out = new Map<string, RateItem>();
-  for (const m of w.modules) {
+  for (const m of w.modules.filter((_, i) => results.some((r) => r.moduleIndex === i))) {
     for (const e of m.entries) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
       const rated = ex && ratedLoad(ex, e.load, bw);
@@ -410,7 +414,7 @@ export function ratedRows(w: Workout, review: Review): RatedRow[] {
  * Übungen, deren RPE sich beim Bearbeiten ändern lässt: die von damals (`targets` nennt alle, auch nicht bewertete).
  * Nur Einträge ohne diese Angabe fragen die heutige Bibliothek; schon Bewertetes bleibt immer dabei (B-099).
  */
-export function editRows(w: Workout, review: Review | undefined, lib: Lib, bw?: number): LoadRow[] {
-  const known = review?.targets ? Object.keys(review.targets) : rateItems(w, lib, bw).map((it) => it.key);
+export function editRows(w: Workout, results: readonly ModuleResult[], review: Review | undefined, lib: Lib, bw?: number): LoadRow[] {
+  const known = review?.targets ? Object.keys(review.targets) : rateItems(w, results, lib, bw).map((it) => it.key);
   return [...new Set([...known, ...Object.keys(review?.rpe ?? {})])].flatMap((key) => rowOf(w, key) ?? []);
 }

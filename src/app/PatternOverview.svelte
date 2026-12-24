@@ -31,7 +31,7 @@ function todo(r: PatternProgress): string {
   <span class="top">
     <Icon name={r.family} />
     <b>{FAMILY_LABEL[r.family]}</b>
-    <span class="todo" class:open={missing(r) > 0}>
+    <span class={['todo', { open: missing(r) > 0 }]}>
       {todo(r)}
       {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
     </span>

@@ -81,13 +81,13 @@ function open(it: DayItem) {
 
   <div class="strip" role="group" aria-label={CAL.days}>
     {#each days as d, i (d)}
-      {@const list = marks[i] ?? []}
-      {@const done = list.some((x) => x.kind === 'done')}
-      {@const planned = list.some((x) => x.kind === 'planned')}
-      <button class="day" class:today={d === today} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
+      {const list = $derived(marks[i] ?? [])}
+      {const done = $derived(list.some((x) => x.kind === 'done'))}
+      {const planned = $derived(list.some((x) => x.kind === 'planned'))}
+      <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
         <span class="wd">{CAL.weekday(i)}</span>
         <span class="num">{dayOfMonth(d)}</span>
-        <span class="mark" class:done class:planned={planned && !done} aria-hidden="true"></span>
+        <span class={['mark', { done, planned: planned && !done }]} aria-hidden="true"></span>
       </button>
     {/each}
   </div>

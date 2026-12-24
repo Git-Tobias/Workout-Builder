@@ -25,7 +25,7 @@ let { label, choices, value, onchoose }: Props = $props();
     <button class="row" role="radio" aria-checked={c.id === value} onclick={() => onchoose(c.id)}>
       <span class="dot" aria-hidden="true"></span>
       {#if c.icon}<Icon name={c.icon} size={24} />{/if}
-      <span class="text"><b>{c.name}</b>{#if c.sub}<small class:warn={c.warn}>{c.sub}</small>{/if}</span>
+      <span class="text"><b>{c.name}</b>{#if c.sub}<small class={{ warn: c.warn }}>{c.sub}</small>{/if}</span>
     </button>
   {/each}
 </div>

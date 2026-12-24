@@ -31,7 +31,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 }
 </script>
 
-<button class="rowbtn" class:dim={!!reasons} onclick={onopen}>
+<button class={['rowbtn', { dim: !!reasons }]} onclick={onopen}>
   <span class="text">
     <span class="top">
       <span class="name">{w.workout.name || ED.untitled}</span>

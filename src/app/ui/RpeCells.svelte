@@ -22,7 +22,7 @@ const cells = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + 
         role="radio"
         aria-checked={value === n}
         aria-label={DA.rpeCell(n, n === target)}
-        class:target={n === target}
+        class={{ target: n === target }}
         onclick={() => onchange(n)}>{n === RPE_MIN ? `≤${n}` : n}</button
       >
     {/each}

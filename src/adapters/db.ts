@@ -62,7 +62,12 @@ async function changeWorkouts(tx: Transaction, change: <W extends Workout>(w: W)
     });
 }
 
+/** Tabellen mit eigenen Daten; so nennt die Meldung, wo etwas fehlt. */
+export type DataTable = 'exercises' | 'locations' | 'bodyweights' | 'workouts' | 'history' | 'plans' | 'goals';
+
 export class WorkoutDb extends Dexie {
+  /** Zeilen, die sich nicht lesen lassen: Die Oberfläche sagt es, sonst fehlten sie unbemerkt (B-158). */
+  onUnreadable: (table: DataTable, count: number) => void = () => {};
   exercises!: EntityTable<Exercise, 'id'>;
   /** Orte mit eigenem Equipment, Scheiben-Sätzen und Bedingungen (E-154). */
   locations!: EntityTable<Location, 'id'>;
@@ -354,14 +359,15 @@ export class WorkoutDb extends Dexie {
   }
 }
 
-/** Liest Zeilen und prüft jede; Ungültiges wird gemeldet und ausgelassen, nie still übernommen (Doku 16). */
-function validRows<T>(rows: unknown[], parse: (x: unknown) => Parsed<T>, what: string): T[] {
+/** Liest Zeilen und prüft jede; Ungültiges bleibt gespeichert, wird ausgelassen und gemeldet, nie still übernommen (Doku 16, B-158). */
+function validRows<T>(db: WorkoutDb, table: DataTable, rows: unknown[], parse: (x: unknown) => Parsed<T>): T[] {
   const out: T[] = [];
   for (const row of rows) {
     const r = parse(row);
     if (r.ok) out.push(r.value);
-    else console.warn(`${what} in der Datenbank ist ungültig und wird ausgelassen:`, r.error);
+    else console.warn(`Unlesbare Zeile in „${table}“ wird ausgelassen:`, r.error);
   }
+  if (out.length < rows.length) db.onUnreadable(table, rows.length - out.length);
   return out;
 }
 
@@ -389,7 +395,7 @@ export async function addMissingStandard(db: WorkoutDb, start: readonly Exercise
 
 /** Liest alle Übungen und prüft jede gegen das Schema; Ungültiges wird gemeldet und ausgelassen, nie still übernommen. */
 export async function loadExercises(db: WorkoutDb): Promise<Exercise[]> {
-  return validRows(await db.exercises.toArray(), parseExercise, 'Übung');
+  return validRows(db, 'exercises', await db.exercises.toArray(), parseExercise);
 }
 
 export async function saveExercise(db: WorkoutDb, e: Exercise): Promise<void> {
@@ -426,11 +432,11 @@ export interface EquipmentData {
 
 export async function loadEquipment(db: WorkoutDb): Promise<EquipmentData> {
   const [rows, chip, bws] = await Promise.all([db.locations.toArray(), db.settings.get(FILTER_PLACE), db.bodyweights.toArray()]);
-  const locations = validRows(rows, parsePlace, 'Ort').sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const locations = validRows(db, 'locations', rows, parsePlace).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   return {
     locations,
     filterId: locations.some((l) => l.id === chip?.value) ? chip?.value : undefined,
-    bodyweights: validRows(bws, parseBodyweight, 'Körpergewicht'),
+    bodyweights: validRows(db, 'bodyweights', bws, parseBodyweight),
   };
 }
 
@@ -454,8 +460,8 @@ export async function updatePlace(db: WorkoutDb, id: string, change: (place: Loc
 /** Eigenes Equipment umbenennen samt Verweisen an allen Orten und in Übungen, in einer Transaktion (E-165, B-074). */
 export async function renameOwnGear(db: WorkoutDb, placeId: string, gearId: string, name: string): Promise<void> {
   await db.transaction('rw', db.locations, db.exercises, async () => {
-    const locs = validRows(await db.locations.toArray(), parsePlace, 'Ort');
-    const exs = validRows(await db.exercises.toArray(), parseExercise, 'Übung');
+    const locs = validRows(db, 'locations', await db.locations.toArray(), parsePlace);
+    const exs = validRows(db, 'exercises', await db.exercises.toArray(), parseExercise);
     const out = renameOwnEverywhere(locs, exs, placeId, gearId, name);
     if (!out.locations.length) throw new Error('Equipment nicht gefunden');
     await db.locations.bulkPut(out.locations.map((l) => checked(l, parsePlace, 'Ort')));
@@ -478,7 +484,7 @@ export async function saveBodyweight(db: WorkoutDb, b: Bodyweight): Promise<void
 
 /** Eigene Workouts, zuletzt geänderte zuerst. */
 export async function loadWorkouts(db: WorkoutDb): Promise<StoredWorkout[]> {
-  return validRows(await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout, 'Workout');
+  return validRows(db, 'workouts', await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout);
 }
 
 export async function saveWorkout(db: WorkoutDb, w: StoredWorkout): Promise<void> {
@@ -491,7 +497,7 @@ export async function deleteWorkout(db: WorkoutDb, id: string): Promise<void> {
 
 /** Verlauf, neueste Durchführung zuerst. */
 export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
-  return validRows(await db.history.orderBy('endedAt').reverse().toArray(), parseHistoryEntry, 'Verlaufseintrag');
+  return validRows(db, 'history', await db.history.orderBy('endedAt').reverse().toArray(), parseHistoryEntry);
 }
 
 /** Eine Durchführung und die dabei bestätigten Gewichte und 1RM: alles oder nichts, in einer Transaktion (B-142). */
@@ -517,7 +523,7 @@ export async function deleteHistoryEntry(db: WorkoutDb, id: string): Promise<voi
 
 /** Geplante Workouts nach Tag. */
 export async function loadPlans(db: WorkoutDb): Promise<PlannedWorkout[]> {
-  return validRows(await db.plans.orderBy('date').toArray(), parsePlannedWorkout, 'Geplantes Workout');
+  return validRows(db, 'plans', await db.plans.orderBy('date').toArray(), parsePlannedWorkout);
 }
 
 export async function savePlan(db: WorkoutDb, p: PlannedWorkout): Promise<void> {
@@ -538,7 +544,7 @@ export async function deletePlan(db: WorkoutDb, id: string): Promise<void> {
 }
 
 export async function loadGoals(db: WorkoutDb): Promise<WeekGoals[]> {
-  return validRows(await db.goals.toArray(), parseWeekGoals, 'Wochenziel');
+  return validRows(db, 'goals', await db.goals.toArray(), parseWeekGoals);
 }
 
 export async function saveGoals(db: WorkoutDb, g: WeekGoals): Promise<void> {

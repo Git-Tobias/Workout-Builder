@@ -100,7 +100,7 @@ async function save() {
     <section class="card">
       <div class="chead"><h2>{GOALS.patterns}</h2><span>{GOALS.patternsHint}</span></div>
       {#each PATTERN_FAMILIES as f (f)}
-        {@const g = draft.patterns[f]}
+        {const g = $derived(draft.patterns[f])}
         <div class="prow">
           <div class="step">
             <Stepper label={FAMILY_LABEL[f]} icon={f} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />

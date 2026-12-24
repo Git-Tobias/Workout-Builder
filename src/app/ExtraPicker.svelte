@@ -17,7 +17,7 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
 {#if noWeights && selected.length}<p class="callout">{EQ.asExtraNoWeights}</p>{/if}
 <div class="list" role="group" aria-label={EQ.asExtra}>
   {#each EXTRA_TYPES as t (t)}
-    {@const on = selected.includes(t)}
+    {const on = $derived(selected.includes(t))}
     <button class="row" aria-pressed={on} onclick={() => ontoggle(t)}>
       <span class="box" aria-hidden="true">{#if on}<Icon name="check" size={16} />{/if}</span>
       <span class="text"><b>{EXTRA_LABEL[t]}</b><small>{EXTRA_HINT[t]}</small></span>

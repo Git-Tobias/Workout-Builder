@@ -36,8 +36,8 @@ const rows = $derived(equipment.data.locations.map(rowOf));
       {#each rows as r (r.loc.id)}
         <li>
           <Icon name={r.icon} size={24} />
-          <span class="txt"><b>{r.loc.name}</b><small class:warn={!r.ok}>{r.text}</small></span>
-          <span class="mark" class:no={!r.ok} role="img" aria-label={r.ok ? EX.placeHas : EX.placeLacks}><Icon name={r.ok ? 'check' : 'close'} size={16} /></span>
+          <span class="txt"><b>{r.loc.name}</b><small class={{ warn: !r.ok }}>{r.text}</small></span>
+          <span class={['mark', { no: !r.ok }]} role="img" aria-label={r.ok ? EX.placeHas : EX.placeLacks}><Icon name={r.ok ? 'check' : 'close'} size={16} /></span>
         </li>
       {/each}
     </ul>

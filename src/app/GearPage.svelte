@@ -149,7 +149,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       <p>{equipment.status === 'ready' ? GEAR.notFound : '…'}</p>
     </div>
   {:else}
-    {@const l = gear.load}
+    {const l = $derived(gear.load)}
     <div class="head">
       <span class="sym"><Icon name={gear.icon} size={28} /></span>
       <div>
@@ -258,7 +258,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     onclose={close}
   />
 {:else if gear && sheet === 'base' && (gear.load.kind === 'plates' || gear.load.kind === 'stack')}
-  {@const l = gear.load}
+  {const l = $derived(gear.load)}
   <InputSheet
     title={GEAR.base}
     label={GEAR.base}
@@ -322,7 +322,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     onclose={close}
   />
 {:else if gear && pendingKind}
-  {@const kind = pendingKind}
+  {const kind = $derived(pendingKind)}
   <ConfirmSheet
     title={EQ.kindChange}
     text={EQ.kindAsk}

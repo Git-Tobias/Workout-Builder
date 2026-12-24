@@ -143,7 +143,7 @@ function timing(i: number): string | undefined {
     <section class="card">
       <div class="chead"><h2>{BR.flow}</h2></div>
       {#each w.modules as m, i (m.id)}
-        {@const prev = w.modules[i - 1]}
+        {const prev = $derived(w.modules[i - 1])}
         {#if prev}
           <p class="then">{prev.transition.kind === 'direct' ? '' : BR.afterwards(prev.transition)}</p>
         {/if}
@@ -164,7 +164,7 @@ function timing(i: number): string | undefined {
       {#if w.description}<p class="desc">{w.description}</p>{/if}
       <ul class="times">
         {#each w.modules as m, i (m.id)}
-          {@const t = timing(i)}
+          {const t = $derived(timing(i))}
           {#if t}<li>{t}</li>{/if}
         {/each}
       </ul>

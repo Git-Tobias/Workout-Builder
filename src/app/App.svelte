@@ -49,6 +49,7 @@ import { workouts as own } from './workouts.svelte';
 
 // Eine Datenbank für Bibliothek und Ausstattung.
 const db = new WorkoutDb();
+db.onUnreadable = (table, count) => notice.unreadable(table, count);
 library.init(db);
 equipment.init(db);
 own.init(db);
@@ -80,8 +81,14 @@ let resumable = $state.raw<Resumable | undefined>(
 /** Neues Workout, solange auf der Weiter-Karte noch eines wartet: erst nachfragen (E-206). */
 let asking = $state.raw<{ readonly workout: Workout; readonly planId: string | undefined }>();
 let ctl: TimerController | undefined = $state();
-// Updates nur einspielen, wenn kein Workout offen oder fortsetzbar ist.
-$effect(() => setAppBusy(!!ctl || !!resumable));
+/** Vollbild ohne Leiste: Beim Bearbeiten würde ein Tipp daneben Ungespeichertes verwerfen; Briefing und Planen haben eigene Tasten (E-095). */
+const fullPage = $derived(
+  (route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) ||
+    (route.tab === 'start' && route.view !== 'main') ||
+    (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten')),
+);
+// Ein Update lädt die App neu: nur, wenn kein Workout offen oder fortsetzbar ist und keine Eingabe verloren ginge (B-159).
+$effect(() => setAppBusy(!!ctl || !!resumable || fullPage || router.covered));
 
 function open(c: TimerController) {
   ctl?.destroy();
@@ -206,7 +213,7 @@ onDestroy(() => ctl?.destroy());
   {:else if route.tab === 'kalender' && route.view === 'ergebnis'}
     {#key route.id}<ResultPage id={route.id} samples={workouts} />{/key}
   {:else if route.tab === 'kalender' && route.view === 'bewerten'}
-    {@const entry = historyLog.get(route.id)}
+    {const entry = $derived(historyLog.get(route.id))}
     {#key route.id}{#if entry}<ResultEdit {entry} />{:else}<ResultPage id={route.id} samples={workouts} />{/if}{/key}
   {:else if route.tab === 'kalender' && route.view === 'ziele'}
     {#key route.date}<GoalsPage date={route.date} />{/key}
@@ -227,8 +234,7 @@ onDestroy(() => ctl?.destroy());
   {:else}
     <ProfilePage />
   {/if}
-  <!-- Beim Bearbeiten keine Leiste: ein Tipp daneben würde Ungespeichertes verwerfen. Briefing und Planen haben eigene Tasten (Vollbild, E-095). -->
-  {#if !((route.tab === 'bibliothek' && (route.view === 'bearbeiten' || route.view === 'bauen')) || (route.tab === 'start' && route.view !== 'main') || (route.tab === 'kalender' && (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten')))}<BottomNav />{/if}
+  {#if !fullPage}<BottomNav />{/if}
 {/if}
 
 <style>

@@ -130,7 +130,7 @@ function create() {
 </main>
 
 {#if drop}
-  {@const d = drop}
+  {const d = $derived(drop)}
   <ConfirmSheet
     title={EQ.drop}
     text={EQ.dropAsk(d.name)}

@@ -43,7 +43,7 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)
 
-- **Übungen mit Last** = Übungen mit Gewicht (E-159) und eingetragener Last, Körpergewichtsübungen mit Zusatz, und „nur BW“, wenn die Übung ein 1RM hat (E-177). Es zählt die genutzte Last, nicht das Ziel. Gleiche Übung + gleiche Last = eine Zeile; andere Last = eigene Zeile. Reihenfolge wie im Workout.
+- **Übungen mit Last** = Übungen mit Gewicht (E-159) und eingetragener Last, Körpergewichtsübungen mit Zusatz, und „nur BW“, wenn die Übung ein 1RM hat (E-177). Es zählt die genutzte Last, nicht das Ziel. Gleiche Übung + gleiche Last = eine Zeile; andere Last = eigene Zeile. Reihenfolge wie im Workout. **Nur aus Modulen, die dran waren:** Nach vorzeitigem Ende fehlen die übrigen, auch beim Angebot und beim 1RM-Hinweis (B-157).
 - **Körpergewicht:** Ziel-RPE und e1RM rechnen mit der Gesamtlast aus Körpergewicht von heute × Körperanteil ± Zusatz (E-177).
 - **Nicht angetippt** bleibt „noch offen“, wird nicht gespeichert und zählt nie als „passt“.
 - **Ziel-RPE:** mit 1RM, bewegter Last und typischen Wdh aus der Nuzzo-Tabelle, zwischen den Stufen gemittelt, auf 5–10 begrenzt; ohne 1RM oder ohne Körpergewicht im Profil @7.

@@ -1,12 +1,28 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+
+/** Content Security Policy (Doku 16): Die App lädt und spricht nur mit sich selbst. Nur im Build, weil der Entwicklungsserver mehr braucht. */
+const CSP = [
+  "default-src 'self'",
+  "img-src 'self' data:",
+  "style-src 'self' 'unsafe-inline'", // Balken und Farben setzen ihre Maße als style-Attribut.
+  "object-src 'none'",
+  "base-uri 'none'",
+].join('; ');
+const csp: Plugin = {
+  name: 'csp',
+  apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+};
 
 // GitHub Pages liefert die App unter /Workout-Builder/ aus (E-029).
 export default defineConfig({
   base: '/Workout-Builder/',
   plugins: [
     svelte(),
+    csp,
     // Installierbar wie eine App und offline nutzbar (E-030, E-124). Updates greifen erst, wenn kein Workout läuft (main.ts).
     VitePWA({
       registerType: 'prompt',
@@ -27,7 +43,11 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+        // Schriftteile für Sprachen, die die App nicht zeigt: Der Browser lädt sie nur, wenn ein Name so ein Zeichen enthält.
+        globIgnores: ['**/archivo-{latin-ext,vietnamese}*'],
+      },
     }),
   ],
   build: { target: 'es2022', sourcemap: true },

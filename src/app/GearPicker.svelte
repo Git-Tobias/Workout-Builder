@@ -26,11 +26,11 @@ let { items, selected, single = false, ontoggle }: Props = $props();
 
 <div class="list">
   {#each items as d (d.id)}
-    {@const on = selected.has(d.id)}
+    {const on = $derived(selected.has(d.id))}
     <button class="row" role={single ? 'radio' : 'checkbox'} aria-checked={on} aria-label={d.name} onclick={() => ontoggle(d.id)}>
       <span class="sym"><Icon name={d.icon} size={24} /></span>
       <span class="txt"><span class="name">{d.name}</span>{#if d.sub}<span class="sub">{d.sub}</span>{/if}</span>
-      <span class="box" class:on class:single aria-hidden="true">
+      <span class={['box', { on, single }]} aria-hidden="true">
         {#if on && !single}<Icon name="check" size={16} />{/if}
       </span>
     </button>
