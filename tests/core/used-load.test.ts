@@ -129,6 +129,9 @@ describe('Danach mit dem echten Gewicht (B-165)', () => {
     expect(it).toMatchObject({ kg: -20, moved: 60, planned: 10, load: { kind: 'assist', kg: 20 } });
     expect(it.load.via).toBeUndefined();
     expect(offerFor(it, 'ok', [-20, 0, 10])).toMatchObject({ from: 10, to: -20, direction: 'down' });
+    // Ohne Körpergewicht im Profil ließe sich die neue Gesamtlast nicht speichern: kein Angebot (B-166), nur BW geht immer.
+    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'added', kg: 5 } }), 'ok')).toBeUndefined();
+    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'bodyweight' } }), 'ok')).toMatchObject({ from: 10, to: 0 });
     // Zusatz weggelassen: Die Zeile bleibt, auch ohne 1RM.
     expect(row(planned, { [adjustKey(0, 'a')]: { kind: 'bodyweight' } }, 80)).toMatchObject({ kg: 0, moved: 80 });
   });

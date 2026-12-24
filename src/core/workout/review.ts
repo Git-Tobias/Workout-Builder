@@ -253,8 +253,14 @@ export function offerLoads(ex: Exercise, load: Load, loc: Location | undefined, 
  * Kettlebell mit 26,5 kg gibt es nicht (B-027). Bei Körpergewicht die nächste Stufe von Hilfe über nur BW bis Zusatzgewicht
  * (`signedLoads`, E-177). undefined, wenn es kein schwereres bzw. leichteres gibt.
  */
-export function nextLoad({ kg }: Pick<RateItem, 'kg'>, verdict: Verdict, loads?: readonly number[], step?: number): number | undefined {
-  if (verdict === 'ok') return kg;
+export function nextLoad(
+  { kg, moved }: Pick<RateItem, 'kg' | 'moved'>,
+  verdict: Verdict,
+  loads?: readonly number[],
+  step?: number,
+): number | undefined {
+  // Gespeichert wird bei Zusatz die Gesamtlast: ohne Körpergewicht im Profil geht nur „nur BW“ (B-166).
+  if (verdict === 'ok') return moved === undefined && kg !== 0 ? undefined : kg;
   const up = verdict === 'light';
   if (loads?.length) {
     const eps = 1e-6;

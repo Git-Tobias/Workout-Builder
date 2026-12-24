@@ -600,3 +600,44 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   await expect(page.getByText('Heavy · 60 kg')).toBeVisible();
   await expect(page.getByText('statt 60 kg')).toHaveCount(0);
 });
+
+test('Übung gelöscht: ein nachgetragenes Gewicht bleibt änderbar (B-167)', async ({ page }) => {
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('history', 'readwrite');
+          const entry = { id: 'e', exerciseId: 'weg', name: 'Alte Übung', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
+          const format = { kind: 'forTime', rounds: 1 };
+          const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } }];
+          tx.objectStore('history').put({
+            id: 'h',
+            workoutId: 'w',
+            date: '2026-12-01',
+            endedAt: 1,
+            grossMs: 60_000,
+            results: [{ moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [], rounds: 1, capped: false, skipped: false }],
+            workout: { id: 'w', name: 'Alt', modules },
+            review: { stars: 4, rpe: {}, extraReps: {}, loads: { '0|e': { kg: 40 } } },
+            v: 1,
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/kalender/ergebnis/h/bearbeiten');
+  await page.reload();
+  const done = page.getByRole('button', { name: /Anpassen$/ });
+  await expect(done).toContainText('5 Alte Übung · 40 kg');
+  await done.click();
+  const field = page.getByRole('dialog').getByRole('group', { name: 'Gewicht Alte Übung' }).getByRole('textbox');
+  await field.fill('45');
+  await field.press('Enter');
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('5 Alte Übung · 45 kg');
+});

@@ -58,18 +58,19 @@ const KG_STEP = 2.5;
 const loc = $derived(equipment.location(place));
 
 /** Zeile für das Gewicht bzw. den Zusatz einer Übung; undefined, wenn es dort nichts einzustellen gibt. */
-function loadRow({ entry }: DoneEntry): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
+function loadRow({ entry, load }: DoneEntry): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
   const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
   const plan = signedKg(entry.load);
-  const kind = entry.load?.kind ?? 'external';
-  // Ist die Übung gelöscht, sagt der Schnappschuss, was es war.
+  const now = signedKg(load);
+  const kind = load?.kind ?? 'external';
+  // Ist die Übung gelöscht, sagt das Ergebnis, was es war (B-167).
   const body = ex ? followsBody(ex) : kind !== 'external';
   if (body) {
     const stops = ex && loc ? signedLoads(loc, entry.load, extrasOf(ex)) : [];
     const can = loc ? stops.length > 1 : !!ex && extrasOf(ex).length > 0;
-    return plan || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
+    return plan || now || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
   }
-  if (plan === undefined && !(ex && hasWeights(ex))) return undefined;
+  if (plan === undefined && now === undefined && !(ex && hasWeights(ex))) return undefined;
   const at = (ex && offerLoads(ex, entry.load ?? {}, loc, undefined)) ?? [];
   // Ohne geplantes Gewicht führt − wieder zurück auf „nichts“.
   return { body, plan, stops: at.length && plan === undefined ? [0, ...at] : at };

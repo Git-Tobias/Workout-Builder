@@ -188,7 +188,7 @@ function noOffer(it: RateItem, up: boolean): string {
               </div>
               <p class="hint">{DA.target(it.targetRpe, it.verdictOnly ? undefined : RANGE_LABEL[it.range])}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
-              {#if v && !it.verdictOnly && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
+              {#if v && !it.verdictOnly && (v !== 'ok' || it.kg !== it.planned) && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
                 <p class="hint">{noOffer(it, v === 'light')}</p>
               {:else if o}
                 <div class="offer">
