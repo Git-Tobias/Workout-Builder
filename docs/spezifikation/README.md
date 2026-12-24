@@ -29,7 +29,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Selbst geschlossen zählt nicht mehr:** Ein Blatt, das man mit „Fertig“, „Abbrechen“, Tipp daneben oder Escape schließt, kommt bei Zurück nicht wieder. Escape schließt wie Zurück nur das oberste Blatt.
 - **Speichern, Löschen und Anlegen schließen, was damit erledigt ist** (P-13): Zurück führt nie in ein erledigtes Formular oder Blatt und nie auf eine Seite von etwas Gelöschtem.
 - **Kein eigener Schritt** ist, was nur die Anzeige ändert: Filter, Suche, ein anderer Tag, eine andere Woche, ein anderer Monat.
-- **Workout läuft** (P-11): Zurück öffnet das Menü „Mehr“, noch einmal schließt es. In „Danach“ fragt Zurück „Ergebnis verwerfen?“. Nach dem Workout steht man auf der Seite vor dem Briefing.
+- **Workout läuft** (P-11): Zurück öffnet das Menü „Mehr“, noch einmal schließt es. In „Danach“ fragt Zurück wie die Taste „Verwerfen“ nach: „Ergebnis verwerfen?“ (E-209). Nach dem Workout steht man auf der Seite vor dem Briefing.
 - **Link direkt geöffnet:** Ohne Seite davor führt der Pfeil auf die passende Übersicht; die Taste des Geräts verlässt die App.
 - Nach dem Neuladen ist ein offenes Blatt zu; die Schritte davor bleiben.
 

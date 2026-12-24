@@ -19,7 +19,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 |---|---|
 | Weiter-Karte „Fortsetzen“ | öffnet den Timer genau am gespeicherten Stand |
 | „Noch nicht gespeichert“ › **„Bewerten“** | öffnet [Danach](danach.md) mit dem Ergebnis und allem, was dort schon eingegeben war (E-206) |
-| Weiter-Karte „Verwerfen“ | löscht den gespeicherten Stand; nichts kommt in den Verlauf. Rote Schrift, weil etwas verloren geht (E-179) |
+| Weiter-Karte „Verwerfen“ | Rückfrage als Blatt: „Workout verwerfen?“ bzw. nach dem Ende „Ergebnis verwerfen?“ (E-209). Erst das löscht den gespeicherten Stand; nichts kommt in den Verlauf. Rote Schrift, weil etwas verloren geht (E-179) |
 | „Briefing und Start“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | „Workout wählen“ | öffnet den Tab Start |

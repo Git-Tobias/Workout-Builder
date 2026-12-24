@@ -449,3 +449,54 @@ test('Läuft die Zeit bei geschlossener App ab, bleibt das Ergebnis; ein neues W
   await ask.getByRole('button', { name: 'Verwerfen' }).click();
   await expect(page.getByText('Gleich geht’s los')).toBeVisible();
 });
+
+test('„Verwerfen“ fragt nach: Abbrechen behält alles, erst die Bestätigung verwirft (E-209)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T10:00:00') });
+  await openSquats(page, 'e2e-verwerfen', { kind: 'forTime', rounds: 1 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(15_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  const four = page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' });
+  await four.click();
+
+  const ask = page.getByRole('dialog', { name: 'Ergebnis verwerfen?' });
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(ask).toContainText('Es kommt nicht in den Verlauf.');
+  await ask.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(four).toBeChecked();
+
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await ask.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  await page.goto('./#/kalender/2026-12-23/verlauf');
+  await expect(page.getByText('Noch nichts gemacht.')).toBeVisible();
+});
+
+test('„Verwerfen“ auf der Weiter-Karte fragt nach (E-209)', async ({ page }) => {
+  await page.clock.install();
+  await openSquats(page, 'e2e-karte', { kind: 'amrap', durationSec: 60 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(12_000);
+  await page.getByRole('button', { name: 'Runde +1' }).click();
+  await page.reload();
+  await page.goto('./#/heute');
+  const card = page.getByRole('region', { name: 'Workout läuft noch' });
+  const ask = page.getByRole('dialog', { name: 'Workout verwerfen?' });
+  await card.getByRole('button', { name: 'Verwerfen' }).click();
+  await ask.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(card).toBeVisible();
+
+  await card.getByRole('button', { name: 'Verwerfen' }).click();
+  await ask.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(card).toHaveCount(0);
+  await expect(ask).toHaveCount(0);
+  // Kein Rest des Blatts in der Geschichte: Die Navigation geht weiter wie immer.
+  await page.getByRole('button', { name: 'Profil' }).click();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});

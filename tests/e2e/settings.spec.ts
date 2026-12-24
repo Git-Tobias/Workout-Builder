@@ -90,6 +90,7 @@ test('Endspurt: Hörprobe beim Einschalten, abschaltbar, klopft im Timer 10 Seku
     await page.getByRole('button', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Workout beenden' }).click();
     await page.getByRole('button', { name: 'Verwerfen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
     await expect(page.getByRole('navigation')).toBeVisible();
   };
   expect(await start()).toBe(0);
@@ -190,6 +191,7 @@ test('Vorlauf und Vorbereitung gelten ab dem nächsten Start (E-200)', async ({ 
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.getByRole('button', { name: 'Workout beenden' }).click();
   await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
   await expect(page.getByRole('navigation')).toBeVisible();
 
   // 0 = ohne Vorlauf: Das Workout läuft sofort.
