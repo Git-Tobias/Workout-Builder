@@ -16,7 +16,9 @@ async function planYesterday(page: Page): Promise<void> {
         r.onerror = () => rej(r.error);
         r.onsuccess = () => {
           const tx = r.result.transaction('plans', 'readwrite');
-          const entries = [{ id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }];
+          const entries = [
+            { id: 'a', exerciseId: 'air-squat', name: 'Kniebeuge von früher', measure: 'reps', dose: { mode: 'fixed', value: 20 } },
+          ];
           const format = { kind: 'amrap', durationSec: 1200 };
           const workout = {
             id: 'hyrox',
@@ -74,6 +76,8 @@ test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async 
   await page.getByRole('button', { name: 'Nachtragen' }).click();
   await expect(page.getByRole('button', { name: 'Workout: Hyrox' })).toBeVisible();
   await expect(page.getByText('geschätzt ≈ 20 min')).toBeVisible();
+  // Namen und Gewichte wie im Briefing nach dem Steckbrief von heute (E-189, B-168).
+  await expect(page.getByRole('button', { name: /Anpassen/ })).toContainText('Air Squat');
   // AMRAP: Runden geschätzt, bis man sie einträgt.
   await expect(page.getByText('geschätzt', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Runden mehr' }).click();

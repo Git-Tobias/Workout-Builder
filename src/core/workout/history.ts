@@ -7,7 +7,7 @@ import { type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
-import { brokenEntries, type Worked } from './balance';
+import { brokenEntries, moduleSecAt, type Worked } from './balance';
 import { adjustKey, type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 import { comparedToPlan } from './used-load';
@@ -185,11 +185,15 @@ function isShort(e: HistoryEntry, index: number): boolean {
   return !m || rounds < (roundCount(m) ?? 0) || m.entries.some((x) => (adjust?.(x.id) ?? 0) < 0);
 }
 
+const NO_LIB: ReadonlyMap<string, Exercise> = new Map();
+
 /** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */
 export function mainResult(e: HistoryEntry): ModuleResult | undefined {
   const all = e.results.filter((r) => (e.workout.modules[r.moduleIndex]?.format.kind ?? 'rest') !== 'rest');
   const main = all.find((r) => e.workout.modules[r.moduleIndex]?.role === 'Hauptteil');
-  return main ?? [...all].sort((a, b) => b.endMs - b.startMs - (a.endMs - a.startMs))[0];
+  // Nachgetragenes hat keine Zeiten: Dann zählt die Dauer aus dem Schnappschuss, ohne die Bibliothek von heute (P-25, B-169).
+  const length = (r: ModuleResult) => (e.logged ? (moduleSecAt(e.workout, r.moduleIndex, NO_LIB) ?? 0) : r.endMs - r.startMs);
+  return main ?? [...all].sort((a, b) => length(b) - length(a))[0];
 }
 
 /** Was in einem Modul zu tun ist: Timer, Schema, Übungen, Wdh und Seiten; Lasten (E-180) und Vorbereitung (E-200) bleiben außen vor. */

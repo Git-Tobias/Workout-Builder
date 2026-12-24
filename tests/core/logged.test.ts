@@ -80,6 +80,12 @@ describe('Workout nachtragen', () => {
     const less = log(amrap, 10, { rounds: { 0: 11 } }, 'b');
     expect([...bestIds([real, less, log(amrap, 10, {}, 'c')])]).toEqual(['a']);
   });
+  it('ohne Hauptteil steht das längste Modul für das Workout, auch ohne gemessene Zeiten (B-169)', () => {
+    const warmUp = { ...module('w', { kind: 'forTime', rounds: 1 }, 'squat', 10), role: 'Warm-up' };
+    const finisher = { ...module('f', { kind: 'amrap', durationSec: 600 }, 'push', 10), role: 'Finisher' };
+    const e = log({ id: 'w', name: 'W', modules: [warmUp, finisher] }, 15, { rounds: { 1: 12 } });
+    expect(mainResult(e)?.moduleIndex).toBe(1);
+  });
   it('ein nachgetragener Plan ist gemacht und steht nicht mehr als geplant da', () => {
     const plan = planWorkout(forTime, DAY, 'p', 1);
     expect(dayItems(DAY, [plan], [log(forTime, 45, {}, 'x', 'p')]).map((it) => it.kind)).toEqual(['done']);

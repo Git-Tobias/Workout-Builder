@@ -6,7 +6,7 @@ Quelle: E-180 (Tobi 22.12.2026: „eine Mischung aus A und B“), E-181, E-141, 
 
 Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.test.ts`.
 
-- Es zählt der **Hauptteil**; ohne Hauptteil das längste Modul (ohne Pausen).
+- Es zählt der **Hauptteil**; ohne Hauptteil das längste Modul (ohne Pausen), bei Nachgetragenem nach der geschätzten Dauer (B-169).
 - AMRAP (auch in der Restzeit): „6 Runden + 5“ (Runden + Wdh der angefangenen Runde; ohne Wdh „6 Runden“, „1 Runde“).
 - For Time: Zeit des Moduls „6:42“; „Cap erreicht“ bzw. „beendet nach 4:10“, wenn es nicht fertig wurde.
 - Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.

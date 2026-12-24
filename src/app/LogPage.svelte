@@ -5,12 +5,13 @@ import { dayItems } from '../core/calendar/week';
 import type { Pattern } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
 import { workoutSec } from '../core/workout/balance';
-import { linkExercises } from '../core/workout/edit';
+import { withLibrary } from '../core/workout/edit';
 import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/workout/logged';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
-import { CAL, ED, EX, HL, LOG, WL } from '../i18n/de';
+import { ED, EX, equipLabelAt, HL, LOG, WL } from '../i18n/de';
 import { CATALOG } from './catalog';
+import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import LogFields from './LogFields.svelte';
 import { library } from './library.svelte';
@@ -44,7 +45,13 @@ let chosen = $state.raw<{ readonly workout: Workout; readonly planId: string | u
 const only = $derived(open.length === 1 ? open[0] : undefined);
 const picked = $derived.by(() => {
   const from = chosen ?? (only && { workout: only.workout, planId: only.id });
-  return from && { ...from, workout: prepare(from.workout) };
+  if (!from) return undefined;
+  // Mit dem Stand von heute aus Steckbrief und Profil, wie im Briefing (E-189, B-168).
+  const { workout: w, planId } = from;
+  return {
+    workout: prepare(withLibrary(w, library.exercises, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg)),
+    planId,
+  };
 });
 
 let name = $state('');
@@ -60,8 +67,7 @@ const free = $derived(kind === 'free');
 /** Freies Training und „noch nichts gewählt“: keine Module, also keine Karten dazu. */
 const NOTHING: Workout = { id: '', name: '', modules: [] };
 const workout = $derived(free || !picked ? NOTHING : picked.workout);
-const linked = $derived(linkExercises(workout, library.exercises));
-const results = $derived(loggedResults(linked, library.byId));
+const results = $derived(loggedResults(workout, library.byId));
 const gaps = $derived(loggedGaps({ free, name, minutes, rpe: draft.sessionRpe }, !!picked));
 const message = $derived(error || (tried && gaps.length ? LOG.missing(gaps) : ''));
 
@@ -125,7 +131,7 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
     bind:patterns
     bind:minutes
     bind:rpe={draft.sessionRpe}
-    hint={workout.modules.length ? LOG.estimate(ED.estimate(workoutSec(linked, library.byId))) : undefined}
+    hint={workout.modules.length ? LOG.estimate(ED.estimate(workoutSec(workout, library.byId))) : undefined}
   />
   <ReviewForm {workout} {results} logged bind:draft />
 </main>
