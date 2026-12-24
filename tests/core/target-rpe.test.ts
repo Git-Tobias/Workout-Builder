@@ -231,6 +231,25 @@ describe('„Als Text“', () => {
     expect(gone?.load).toEqual({ kg: 60 });
     expect(edited((t) => t.replace('60kg', '65kg'))?.load).not.toHaveProperty('byRpe');
   });
+  it('Ziel-RPE im Text ergänzen rechnet das Gewicht wie im Blatt; „Ohne“ danach bleibt', () => {
+    const add = (e: Entry, from: string, to: string) => {
+      const w = { ...newWorkout('w', 'x', 0), modules: [{ ...m, entries: [e] }] };
+      const text = workoutToText(w);
+      expect(text).toContain(from);
+      const o = { exercises: ALL, equipLabel: () => undefined, newId: () => `i${n++}`, before: w.modules };
+      return parseWorkoutText(text.replace(from, to), o).modules[0]?.entries[0];
+    };
+    const line = '8x Front Squat';
+    expect(add(entry(squat), line, `${line} @ RPE 7`)?.load).toEqual({ byRpe: true, kg: 60 });
+    expect(add(entry(squat, { load: { range: 'Moderate', fromRange: true } }), line, `${line} @ RPE 7`)?.load).toEqual({
+      byRpe: true,
+      kg: 60,
+    });
+    expect(add(entry(squat, { load: { kg: 40 } }), '40kg', '40kg @ RPE 7')?.load).toEqual({ kg: 40 });
+    const without = add(entry(squat, { rpe: 7 }), 'RPE 7', 'RPE 8');
+    expect(without).toMatchObject({ rpe: 8 });
+    expect(without).not.toHaveProperty('load');
+  });
   it.each(['10 Air Squat @RPE 7-8', '10 Air Squat RPE 7–8', '10 Air Squat @ 7 RPE', '10 Air Squat (RPE 7)', '10 Air Squat, RPE 7.'])(
     'übliche Schreibweise: %s',
     (line) => expect(read(line)).toMatchObject({ name: 'Air Squat', rpe: 7 }),

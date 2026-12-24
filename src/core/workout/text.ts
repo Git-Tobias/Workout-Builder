@@ -32,6 +32,7 @@ import {
   isOpenRpe,
   newModule,
   startRange,
+  targetKg,
   usesLoad,
   withRpe,
 } from './edit';
@@ -439,9 +440,10 @@ function untouched(now: Line, before: Line): Entry {
   const { measure, dose } = sameDose(now, before) ? old : now.entry;
   // Ohne Ziel-RPE gibt es kein „Nach RPE“ mehr (E-211): Das Gewicht im Text bleibt, aber fest.
   const was = old.load?.byRpe && rest.rpe === undefined ? (isOpenRpe(old.load) ? undefined : keepRange(old.load, undefined)) : old.load;
-  const gear = same('load')
-    ? { equipment: old.equipment, load: was }
-    : { equipment, load: load && !load.fromRange ? keepRange(load, was) : load };
+  // Die erste Ziel-RPE rechnet auch hier ein fehlendes Gewicht aus, wie im Blatt „Übung“.
+  const first = old.rpe === undefined && load?.byRpe && targetKg(old.load) === undefined;
+  const kept = load && !load.fromRange && !first ? keepRange(load, was) : load;
+  const gear = same('load') && !first ? { equipment: old.equipment, load: was } : { equipment, load: kept };
   const keptSides = same('sides') ? old.sides : sides;
   const keptTarget = same('target') ? old.target : target;
   return {
