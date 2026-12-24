@@ -206,3 +206,26 @@ test('Ein einziges Modul: weder Balken noch Pfeil; Intervalle zeigen alle Übung
   await expect(page.getByText('Pause · Gleich: Runde 2 von 2')).toBeVisible();
   await expect(page.locator('li.focus')).toContainText('Air Squat');
 });
+
+test('Die große Uhr passt auch auf schmale Handys, bis über 100 Minuten (B-163, P-12)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await startModules(page, [{ ...amrap, format: { kind: 'amrap', durationSec: 7200 } }]);
+  await page.clock.runFor(11_000);
+  const clock = page.getByRole('region', { name: 'Uhr' }).locator('.big');
+  await expect(clock).toHaveText('119:59');
+  for (const text of [/^1\d\d:/, /^\d\d:/]) {
+    await expect(clock).toHaveText(text);
+    for (const width of [320, 360, 412]) {
+      await page.setViewportSize({ width, height: 700 });
+      const [left, right] = await clock.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const box = range.getBoundingClientRect();
+        return [box.left, box.right];
+      });
+      expect(left, `links bei ${width}`).toBeGreaterThanOrEqual(20);
+      expect(right, `rechts bei ${width}`).toBeLessThanOrEqual(width - 20);
+    }
+    await page.clock.fastForward(25 * 60_000);
+  }
+});

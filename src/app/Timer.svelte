@@ -313,7 +313,7 @@ function onkey(e: KeyboardEvent) {
     {/if}
 
     <section class="clock" aria-label={T.clock}>
-      <div class="big">{clock}</div>
+      <div class={['big', { long: clock.length > 5 }]}>{clock}</div>
       <div class="status" aria-live="polite">{paused ? T.paused : statusLine}</div>
     </section>
 
@@ -511,11 +511,15 @@ function onkey(e: KeyboardEvent) {
     padding: 18px 0 6px;
   }
   .big {
-    font-size: 156px;
+    /* „00:00“ ist 2,25-mal so breit wie die Schriftgröße, „000:00“ 2,75-mal; 40 px sind der Rand (B-163). */
+    font-size: min(156px, calc((100vw - 40px) / 2.25));
     line-height: 0.9;
     font-weight: 800;
     font-stretch: 75%;
     letter-spacing: -2px;
+  }
+  .big.long {
+    font-size: min(156px, calc((100vw - 40px) / 2.75));
   }
   .status {
     margin-top: 10px;
