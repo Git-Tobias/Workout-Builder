@@ -2,7 +2,7 @@
 import * as z from 'zod/mini';
 import { MAX_KG, MAX_TEMPO } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
-import { EXTRA_TYPES, TEMPO_KINDS, type Workout } from '../timer/model';
+import { EXTRA_TYPES, TARGET_RPES, TEMPO_KINDS, type Workout } from '../timer/model';
 
 /** Längste Gerätebeschriftung eines Eintrags (B-057). */
 export const EQUIP_LABEL_MAX = 240;
@@ -28,6 +28,7 @@ const DoseSchema = z.discriminatedUnion('mode', [
 const LoadSchema = z.object({
   range: z.exactOptional(z.enum(['Heavy', 'Moderate', 'Light', 'Volume'])),
   fromRange: z.exactOptional(z.literal(true)),
+  byRpe: z.exactOptional(z.literal(true)),
   kg: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
   kind: z.exactOptional(z.enum(['external', 'added', 'assist', 'bodyweight'])),
   count: z.exactOptional(z.number().check(z.int(), z.gte(1), z.lte(4))),
@@ -51,6 +52,7 @@ const EntrySchema = z.object({
   prepSec: z.exactOptional(sec),
   cue: z.exactOptional(z.string().check(z.maxLength(140))),
   target: z.exactOptional(z.object({ kind: z.enum(TEMPO_KINDS), per10: z.number().check(z.gt(0), z.lte(MAX_TEMPO)) })),
+  rpe: z.exactOptional(z.literal(TARGET_RPES)),
 });
 
 const FormatSchema = z.discriminatedUnion('kind', [

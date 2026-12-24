@@ -2,7 +2,7 @@
 import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
 import { type Exercise, isEndurance } from '../../core/library/exercise';
-import { entryPace, secondsFor, targetUnit } from '../../core/rules/pace';
+import { entryPace, secondsFor } from '../../core/rules/pace';
 import { roundRest } from '../../core/timer/dose';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
@@ -41,6 +41,7 @@ import {
   formatLabel,
   gapLines,
   gearParts,
+  goalLabel,
   kgLabel,
   minutes,
   num,
@@ -211,7 +212,14 @@ async function takeOriginal() {
 const SAME_STEP_MS = 1000;
 let lastStep: { key: string; at: number } | undefined;
 
-function change(next: StoredWorkout, key?: string) {
+/** Lasten „Nach RPE“ folgen Wdh, Schema, Timer und Ziel-RPE, egal wo man sie ändert (E-211). */
+const settled = (w: StoredWorkout): StoredWorkout =>
+  w.modules.some((m) => m.entries.some((e) => e.load?.byRpe))
+    ? atPlace(w, byId, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg)
+    : w;
+
+function change(changed: StoredWorkout, key?: string) {
+  const next = settled(changed);
   if (!doc || sameWorkout(doc, next)) return;
   const at = Date.now();
   const same = key !== undefined && lastStep?.key === key && at - lastStep.at < SAME_STEP_MS && past.length > 0;
@@ -513,14 +521,12 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
 };
 
 /** Angaben nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
-function details(e: Entry): string[] {
+function details(e: Entry, m: Module): string[] {
   const out: string[] = [];
   if (e.load?.range) out.push(e.load.range);
-  // Ziel-Tempo aus dem Editor (E-160) und bei Meter und Cal die geschätzte Zeit daraus bzw. aus dem Steckbrief: „≈ 1:50“.
-  if (e.target) {
-    const t = targetUnit(e.target);
-    out.push(PACE.target(PACE.text(t.unit, t.measure, e.target.per10)));
-  }
+  // Ziel (E-160, E-211) und bei Meter und Cal die geschätzte Zeit aus dem Tempo: „≈ 1:50“.
+  const goal = goalLabel(e, m);
+  if (goal) out.push(goal);
   const pace = e.dose.mode === 'fixed' ? entryPace(byId.get(e.exerciseId ?? ''), e) : undefined;
   if (pace && e.dose.mode === 'fixed') out.push(PACE.estimate(formatClock(Math.round(secondsFor(e.dose.value, pace.per10)) * 1000, false)));
   return out;
@@ -645,7 +651,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
               <span class="etext">
                 <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
                 <span class="edose"
-                  ><b>{entryDoseLabel(e, m)}</b>{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e) as d, di (di)}{` · ${d}`}{/each}</span
+                  ><b>{entryDoseLabel(e, m)}</b>{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
                 >
               </span>
               <Icon name="right" />

@@ -397,3 +397,91 @@ test('Pause zwischen den Runden: einstellen, im Briefing sehen, im Timer laufen 
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
   await expect(page.getByText('Runde 2 von 3', { exact: true })).toBeVisible();
 });
+
+test('Ziel-RPE: bei jeder Übung wählbar, Gewicht „Nach RPE“, im Timer und im Danach (E-211)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await page.clock.install();
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('exercises', 'readwrite');
+          const all = tx.objectStore('exercises');
+          const g = all.get('front-squat');
+          g.onsuccess = () => all.put({ ...g.result, oneRm: { kg: 80, date: '2026-01-01' } });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await fromText(page, ['# Ziel', 'AMRAP 12', '- 8 Front Squat', '- Max Pull-up', '- 12 cal Row @ 18cal/min']);
+  const row = page.locator('[data-entry]');
+  const goal = page.getByRole('radiogroup', { name: 'Ziel-RPE' });
+  const done = page.getByRole('button', { name: 'Fertig' });
+
+  // Gewicht aus dem 1RM, folgt den Wdh; von Hand bleibt es stehen.
+  await row.nth(0).click();
+  await expect(goal.getByRole('radio', { name: 'Ohne' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Nach RPE' })).toHaveCount(0);
+  await goal.getByRole('radio', { name: 'RPE 7' }).click();
+  await expect(page.getByText('Am Ende ungefähr: anstrengend')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nach RPE' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByText('Aus deinem 1RM (80 kg) für 8 Wdh, ausgeruht gerechnet. In späteren Runden fühlt es sich schwerer an.'),
+  ).toBeVisible();
+  await expect(row.nth(0)).toContainText('8 Wdh · 60 kg · Ziel-RPE 7');
+  const reps = page.getByRole('textbox', { name: 'Je Runde' });
+  await reps.fill('3');
+  await reps.press('Enter');
+  await expect(row.nth(0)).toContainText('3 Wdh · 70 kg · Ziel-RPE 7');
+  await done.click();
+
+  // Bei Max sagt sie, wann Schluss ist; beim Rudern löst sie das Ziel-Tempo ab.
+  await row.nth(1).click();
+  await goal.getByRole('radio', { name: 'RPE 8' }).click();
+  await expect(page.getByText('Aufhören bei ungefähr: hart')).toBeVisible();
+  await done.click();
+  await expect(row.nth(1)).toContainText('Max Wdh · bis RPE 8');
+  await expect(row.nth(2)).toContainText('Ziel 18 cal/min');
+  await row.nth(2).click();
+  await goal.getByRole('radio', { name: 'RPE 8' }).click();
+  await expect(page.getByText('Tempo frei wählen, am Ende ungefähr: hart')).toBeVisible();
+  await done.click();
+  await expect(row.nth(2)).toContainText('Ziel-RPE 8');
+  await expect(row.nth(2)).not.toContainText('cal/min');
+
+  // „Als Text“ öffnen und unverändert übernehmen lässt „Nach RPE“ stehen.
+  await page.getByRole('button', { name: 'Als Text' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workout als Text' });
+  await expect(sheet.getByRole('textbox')).toHaveValue(/3x Front Squat w\/ 70kg @ RPE 7/);
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await row.nth(0).click();
+  await expect(page.getByRole('button', { name: 'Nach RPE' })).toHaveAttribute('aria-pressed', 'true');
+  await done.click();
+
+  await page.getByRole('button', { name: /^(Starten|Briefing und Start)$/ }).click();
+  await expect(page.locator('.wb').nth(0)).toContainText('Front Squat · 70 kg · Ziel-RPE 7');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(12_000);
+  await expect(page.getByText('Barbell · Ziel-RPE 7')).toBeVisible();
+  await expect(page.getByText('Pull-up Bar · bis RPE 8')).toBeVisible();
+  await page.getByRole('button', { name: 'Runde +1' }).click();
+  await page.clock.fastForward(2_000);
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+
+  // Danach: Urteil gegen das gewählte Ziel, auch ohne Last, und kein Angebot zum Arbeitsgewicht.
+  await page.getByRole('radiogroup', { name: 'RPE Front Squat' }).getByRole('radio', { name: 'RPE 9' }).click();
+  await page
+    .getByRole('radiogroup', { name: 'RPE Row' })
+    .getByRole('radio', { name: /^RPE 8/ })
+    .click();
+  await expect(page.getByText('zu schwer', { exact: true })).toBeVisible();
+  await expect(page.getByText('passt', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ja' })).toHaveCount(0);
+});

@@ -21,7 +21,7 @@ Ohne Generator liegt die Klugheit in der **Unterstützung beim Bauen**, nicht im
 
 - **Live-Bilanz** während des Bauens: Wdh und Sätze je Muster (jedes Muster einer Übung voll, E-204), geschätzte Dauer und Brutto-Zeit, geschätzter Session-Load aus Ziel-RPE, Gesamtdauer mit Buy-in/Buy-out (E-040).
 - **Abgleich mit der Woche:** Was ist laut Belastungsprotokoll ([11](11-belastung-und-kalender.md)) diese Woche schon gemacht, was ist noch offen? Das Soll kommt aus den **von Hand eingegebenen ATP-Wochenzielen** [E-083]; dazu je Muster „zuletzt vor X Tagen“ und die Wdh dieser Woche.
-- **Ausstattungs-Check** für den gewählten Ort: Gibt es die nötigen Geräte in der nötigen Anzahl (E-035)? Lasten auf vorhandene Gewichte runden, Ziel-RPE neu anzeigen (E-017).
+- **Ausstattungs-Check** für den gewählten Ort: Gibt es die nötigen Geräte in der nötigen Anzahl (E-035)? Lasten auf vorhandene Gewichte runden (E-162).
 - **Hinweise statt Verbote:** Trainingsregeln aus [05](05-wod-generierung.md#beispiel-regeln-zur-diskussion-annahme) erscheinen als Hinweis („viel Hinge vor dem Ruck morgen“), blockieren aber nie.
 - **Ersetzen nach Muster:** Eine Übung tauschen und nur Übungen mit gleichem Muster angeboten bekommen, die am Ort möglich sind (E-041).
 
@@ -158,7 +158,7 @@ Workout: „KB AMRAP mit Airbike“          Ort: Home Gym      ≈ 34 min (brut
 ├─ ▾ BUY-IN · Tabata 20/10 × 8 · 1×                                 4:00
 │     └─ ⠿ Airbike · Max cal · @8
 ├─ ▾ HAUPTTEIL · AMRAP 20:00                                       20:00
-│     ├─ ⠿ KB Swing (Russian) · 15 Wdh · 32 kg · @7
+│     ├─ ⠿ KB Swing (Russian) · 15 Wdh · 32 kg · Ziel-RPE 7
 │     ├─ ⠿ Push-up · 10 Wdh
 │     ├─ ⠿ KB Goblet Squat · 12 Wdh · 20 kg
 │     └─ ＋ Übung hinzufügen  (oder hierher ziehen)

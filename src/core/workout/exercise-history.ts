@@ -28,6 +28,9 @@ function usedLoad(load: Load | undefined): Load | undefined {
   return isBody(load) ? { kind: 'bodyweight', ...(load?.range ? { range: load.range } : {}) } : undefined;
 }
 
+/** Ein und zwei Geräte sind verschiedene Lasten, teilen sich aber die RPE aus „Danach“ (B-100). */
+const loadKey = (load: Load) => `${keyOf('', load)}|${load.count ?? 1}`;
+
 /** Alle Male einer Übung in der Reihenfolge der Einträge. */
 export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: string): ExerciseTime[] {
   const times = entries.flatMap((entry) => {
@@ -40,14 +43,17 @@ export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: st
     const sets = new Map<string, ExerciseSet>();
     for (const x of own) {
       const bw: Load = { kind: 'bodyweight' };
-      const rpeOf = (load: Load) => entry.review?.rpe[keyOf(exerciseId, load)];
-      const load = usedLoad(x.load) ?? (withBody || rpeOf(bw) !== undefined ? bw : undefined);
+      const rpeOf = (load: Load) => entry.review?.rpe[keyOf(exerciseId, load, x.rpe)];
+      // Ohne Last zählt nur, was eine RPE bekam (Ziel-RPE, E-211).
+      const load = usedLoad(x.load) ?? (withBody ? bw : [bw, {}].find((l) => rpeOf(l) !== undefined));
       if (!load) continue;
-      // Ein und zwei Geräte sind verschiedene Lasten, teilen sich aber die RPE aus „Danach“ (B-100).
-      const key = `${keyOf(exerciseId, load)}|${load.count ?? 1}`;
       const rpe = rpeOf(load);
+      const key = `${loadKey(load)}|${rpe ?? ''}`;
       if (!sets.has(key)) sets.set(key, { key, load, ...(rpe === undefined ? {} : { rpe }) });
     }
-    return { entry, sets: [...sets.values()] };
+    // Gleiche Last mit zwei Zielen, nur eine bewertet: Die ohne RPE sagt nichts Neues.
+    const all = [...sets.values()];
+    const rated = new Set(all.filter((s) => s.rpe !== undefined).map((s) => loadKey(s.load)));
+    return { entry, sets: all.filter((s) => s.rpe !== undefined || !rated.has(loadKey(s.load))) };
   });
 }

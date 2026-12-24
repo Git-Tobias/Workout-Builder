@@ -209,12 +209,31 @@ describe('Als Text: gängige Schreibweisen (B-112)', () => {
     ['For Time 2 Runden', { kind: 'forTime', rounds: 2 }],
     ['For Time: 5 Runden, Cap 12', { kind: 'forTime', rounds: 5, capSec: 720 }],
     ['Tabata 6 Runden', { kind: 'intervals', workSec: 20, restSec: 10, rounds: 6, skipLastRest: true }],
+    // B-164
+    ['5 Runden 40/20', { kind: 'intervals', workSec: 40, restSec: 20, rounds: 5, skipLastRest: true }],
+    ['Hauptteil: 5 rounds of 40s/20s', { kind: 'intervals', workSec: 40, restSec: 20, rounds: 5, skipLastRest: true }],
+    ['5x40s/20s', { kind: 'intervals', workSec: 40, restSec: 20, rounds: 5, skipLastRest: true }],
+    ['Intervalle 40/20 x 5 Runden', { kind: 'intervals', workSec: 40, restSec: 20, rounds: 5, skipLastRest: true }],
+    ['Intervalle 5 x 40/20', { kind: 'intervals', workSec: 40, restSec: 20, rounds: 5, skipLastRest: true }],
+    ['15 min AMRAP', { kind: 'amrap', durationSec: 900 }],
+    ['15:00 AMRAP', { kind: 'amrap', durationSec: 900 }],
+    ['AMRAP15', { kind: 'amrap', durationSec: 900 }],
+    ['20 min EMOM', { kind: 'everyX', intervalSec: 60, rounds: 20 }],
+    ['20 min E2MOM', { kind: 'everyX', intervalSec: 120, rounds: 10 }],
+    ['EMOM12', { kind: 'everyX', intervalSec: 60, rounds: 12 }],
+    ['RFT 3', { kind: 'forTime', rounds: 3 }],
+    ['21-15-9 For Time', { kind: 'forTime', rounds: 3 }],
   ])('%s', (head, format) => {
     const p = read(`${head}\n10 Push-up`);
     expect(p.modules.map((m) => m.format)).toEqual([format]);
     expect(p.modules[0]?.entries.map((e) => e.name)).toEqual(['Push-up']);
     expect(p.unknown).toEqual([]);
   });
+});
+
+it('Als Text: eine Übung mit zwei Mengen in der Kopfzeile ist kein Intervall (B-164)', () => {
+  const [m] = read('5 Runden 15/12 cal Airbike').modules;
+  expect(m?.format).toEqual({ kind: 'forTime', rounds: 5 });
 });
 
 describe('Als Text: hin und zurück ändert nichts (B-113)', () => {

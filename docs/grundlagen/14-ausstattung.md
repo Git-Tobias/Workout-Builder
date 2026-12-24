@@ -87,7 +87,7 @@ Profil → **Orte und Ausstattung** (Entwurf im Design-Canvas):
 _Seit E-053 gilt das für den Editor (Ausstattungs-Check, Bibliotheksfilter) und „Was passt heute?“; ein späterer Generator nutzt dieselben Regeln._
 
 1. **Filter:** Mit dem Ort-Chip nur Übungen, deren Equipment am gewählten Ort vorhanden ist; einen aktiven Ort gibt es nicht [E-154].
-2. **Last runden:** Arbeitsgewicht bzw. eingetragene Last → vorhandenes Gewicht nach Rundungsregel. Die Ziel-RPE wird danach **neu berechnet und angezeigt**, damit sichtbar ist, was die Rundung bewirkt (z. B. „24 kg · @8 statt @7“) [Annahme].
+2. **Last runden:** Arbeitsgewicht bzw. eingetragene Last → vorhandenes Gewicht nach Rundungsregel. Was die Rundung bewirkt, zeigt der Pfeil mit dem Ziel („24 kg ↓25“) [E-162]; eine Ziel-RPE bleibt, wie sie gewählt ist [E-211].
 3. **Gleichzeitiger Bedarf:** In einem MC liegen mehrere Geräte zugleich bereit. Die App prüft, ob die **Anzahl** reicht (z. B. Double KB braucht 2 × 24 kg; KB Swing 24 kg und Goblet Squat 16 kg brauchen zwei verschiedene KBs) [Annahme].
 4. **Wenig Umbau:** Bevorzugt Kombinationen, die mit demselben Gerät oder Gewicht auskommen (keine Scheibenwechsel mitten im Sprint) [Annahme, passt zu „praktikable Übergänge“ in 05].
 

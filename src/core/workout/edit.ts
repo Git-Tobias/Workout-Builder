@@ -2,12 +2,13 @@
 import { type ExtraPick, extraGear, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { byId, type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, standardMeasureOf } from '../library/exercise';
+import { byId, type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, oneRmOf, standardMeasureOf } from '../library/exercise';
 import { findExercise } from '../library/match';
+import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
 import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
-import { loadFromTotal } from './body';
+import { bodyKg, loadFromTotal, totalOf } from './body';
 import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
@@ -124,13 +125,23 @@ const WORK_RANGE: Record<ReturnType<typeof rangeForReps>, WorkRange> = {
 /** Arbeitsgewicht-Bereich zu Wdh je Satz (E-071, E-126). */
 const workRangeFor = (reps: number): WorkRange => WORK_RANGE[rangeForReps(reps)];
 
+/** Wdh je Satz eines Eintrags: feste Dosis oder jeder Schemawert; Max Reps hat keine. */
+export function repsOf(e: Entry, m: Module): number[] {
+  if (e.measure !== 'reps' || e.dose.mode === 'max') return [];
+  if (e.dose.mode === 'fixed') return [e.dose.value];
+  const n = m.schema?.length ?? 0;
+  const out: number[] = [];
+  for (let r = 1; r <= n; r++) {
+    const v = resolveDose(e, m, r).value;
+    if (v !== undefined) out.push(v);
+  }
+  return out;
+}
+
 /** Typische Wdh eines Eintrags für den Arbeitsgewicht-Bereich: bei Schemas der Durchschnitt (Doku 15 „Last bei Schemas“). */
-export function typicalReps(entry: Entry, m: Module): number | undefined {
-  if (entry.measure !== 'reps') return undefined;
-  const d = entry.dose;
-  if (d.mode === 'fixed') return d.value;
-  if (d.mode === 'schema' && m.schema?.length) return (m.schema.reduce((a, b) => a + b, 0) / m.schema.length) * d.factor;
-  return undefined;
+export function typicalReps(e: Entry, m: Module): number | undefined {
+  const reps = repsOf(e, m);
+  return reps.length ? reps.reduce((a, b) => a + b, 0) / reps.length : undefined;
 }
 
 /** Hat die Übung eine Last je Bereich: Arbeitsgewichte oder BW-Gesamtlasten (E-157)? Dann bekommt ein neuer Eintrag eine. */
@@ -164,6 +175,58 @@ export function entryLoad(ex: Exercise, range: WorkRange, loc: Location | undefi
   if (target === undefined) return base;
   return withTarget(base, target, loc ? roundAt(loc, ex, ex.equipmentCount, target) : undefined);
 }
+
+/** Gewicht bzw. Gesamtlast nach Ziel-RPE (E-211), für einen ausgeruhten Satz; undefined ohne 1RM, Ziel-RPE oder feste Wdh, die am Stück gehen. */
+export function rpeKg(ex: Exercise, e: Entry, m: Module): number | undefined {
+  const oneRm = oneRmOf(ex)?.kg;
+  const reps = typicalReps(e, m);
+  if (oneRm === undefined || reps === undefined || e.rpe === undefined) return undefined;
+  const rir = 10 - e.rpe;
+  return reps + rir > MAX_REPS ? undefined : (oneRm * percentFor(reps, rir)) / 100;
+}
+
+/** Last „Nach RPE“ (E-211): auf 2,5 kg abgerundet, bei Körpergewicht der Zusatz (E-175), dann am Ort gerundet. */
+export function rpeLoad(ex: Exercise, e: Entry, m: Module, loc: Location | undefined, bw?: number): Load {
+  const kg = rpeKg(ex, e, m);
+  const open: Load = { byRpe: true };
+  if (kg === undefined) return open;
+  if (hasWeights(ex)) {
+    const target = roundDown(kg);
+    const base: Load = { ...open, ...(ex.equipmentCount > 1 ? { count: ex.equipmentCount } : {}) };
+    return target > 0 ? withTarget(base, target, loc && roundAt(loc, ex, ex.equipmentCount, target)) : open;
+  }
+  if (bw === undefined) return open;
+  const total = totalOf(ex, roundDown(kg - bodyKg(ex, bw)), bw);
+  const load = total === undefined ? open : loadFromTotal(ex, total, bw, loc, e.load);
+  // Ohne passenden Zusatz bliebe nur BW, und das ist nicht das gerechnete Gewicht.
+  return load.kind === 'bodyweight' && total !== bodyKg(ex, bw) ? open : { ...open, ...load };
+}
+
+/** „Nach RPE“, aber gerade nichts zu rechnen: gilt wie „Ohne“, bis es wieder geht. */
+export const isOpenRpe = (load: Load | undefined): boolean => !!load?.byRpe && targetKg(load) === undefined && load.kind === undefined;
+
+/**
+ * Ziel-RPE setzen oder entfernen (E-211); eine gewählte löst das Ziel-Tempo ab. Hat der Eintrag noch kein Gewicht, kommt es mit der
+ * ersten Wahl aus dem 1RM. Ein vorhandenes bleibt, ebenso „BW“ und ein „Ohne“ nach der Wahl.
+ */
+export function withRpe(
+  e: Entry,
+  rpe: number | undefined,
+  ex: Exercise | undefined,
+  m: Module,
+  loc: Location | undefined,
+  bw?: number,
+): Entry {
+  const { target, rpe: before, load, ...rest } = e;
+  if (rpe === undefined) return { ...rest, ...(target ? { target } : {}), ...(load && !load.byRpe ? { load } : {}) };
+  const next: Entry = { ...rest, rpe, ...(load ? { load } : {}) };
+  if (!ex) return next;
+  const open = before === undefined && hasWeights(ex) && targetKg(load) === undefined && (!load || rpeKg(ex, next, m) !== undefined);
+  return load?.byRpe || open ? { ...next, load: rpeLoad(ex, next, m, loc, bw) } : next;
+}
+
+/** Sagt die Ziel-RPE, wann Schluss ist? Bei Max, außer der Timer beendet den Satz (E-211). */
+export const stopsAtRpe = (e: Entry, m: Module): boolean => e.dose.mode === 'max' && m.format.kind !== 'intervals';
 
 /** Ziel-Gewicht einer Last (E-162): das gespeicherte Ziel, sonst das genutzte Gewicht. */
 export const targetKg = (load: Load | undefined): number | undefined => load?.want ?? load?.kg;
@@ -229,7 +292,7 @@ export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || lo
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
  * Equipment bleibt die Last, wie sie ist; nichts wird gesperrt. Lasten aus einem Bereich kommen neu aus dem Steckbrief,
- * mit dem aktuellen Körpergewicht `bw` (E-158, E-189).
+ * mit dem aktuellen Körpergewicht `bw` (E-158, E-189), Lasten „Nach RPE“ aus 1RM und Wdh (E-211).
  */
 export function atPlace<W extends Workout>(
   w: W,
@@ -245,8 +308,9 @@ export function atPlace<W extends Workout>(
       if (!ex) return e;
       const { equipment: _, load: stored, ...rest } = e;
       // Ohne Körpergewicht im Profil bleibt der Zusatz, wie er ist.
-      if (stored?.range && stored.fromRange && (hasWeights(ex) || (followsBody(ex) && bw !== undefined))) {
-        const load = entryLoad(ex, stored.range, loc, bw, stored);
+      const follows = hasWeights(ex) || (followsBody(ex) && bw !== undefined);
+      if (follows && (stored?.byRpe || (stored?.range && stored.fromRange))) {
+        const load = stored.range ? entryLoad(ex, stored.range, loc, bw, stored) : rpeLoad(ex, e, m, loc, bw);
         const name = label(ex, loc, load);
         return { ...rest, ...(name ? { equipment: name } : {}), load };
       }

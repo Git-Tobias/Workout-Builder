@@ -11,11 +11,13 @@ import {
   MAX_KG,
   measureOfKind,
   measuresOf,
+  oneRmOf,
   targetKindsOf,
 } from '../../core/library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
+import { roundCount } from '../../core/timer/dose';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { keepRange } from '../../core/workout/body';
 import {
@@ -25,10 +27,14 @@ import {
   entryLoad,
   extraOf,
   fitDose,
+  isOpenRpe,
   loadAt,
+  rpeKg,
+  rpeLoad,
   sideTurns,
   targetKg,
   typicalReps,
+  withRpe,
 } from '../../core/workout/edit';
 import {
   ED,
@@ -36,7 +42,9 @@ import {
   EXTRA_LABEL,
   entryDoseLabel,
   equipLabelAt,
+  GOAL,
   gearName,
+  goalHint,
   kgLabel,
   MEASURE_LABEL,
   num,
@@ -48,6 +56,7 @@ import {
 } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import NumberField from '../ui/NumberField.svelte';
+import RpeCells from '../ui/RpeCells.svelte';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import StepButton from '../ui/StepButton.svelte';
@@ -126,8 +135,26 @@ function setTarget(k: TempoKind | 'none') {
   const { target: _, ...rest } = e;
   if (k === 'none' || !ex) return onchange(rest);
   const range = entryRange?.toLowerCase() as Range | undefined;
-  onchange({ ...rest, target: { kind: k, per10: tempoAt(ex, measureOfKind(k), range) } });
+  // Es gilt nur ein Ziel, das zuletzt gewählte (E-211).
+  onchange({ ...withRpe(rest, undefined, ex, m, location), target: { kind: k, per10: tempoAt(ex, measureOfKind(k), range) } });
 }
+
+const setRpe = (rpe: number | undefined) => onchange(withLabel(withRpe(e, rpe, ex, m, location, bodyweight)));
+/** „Nach RPE“ gibt es nur, wenn es etwas zu rechnen gibt (E-211). */
+const byRpe = $derived.by(() => {
+  const reps = typicalReps(e, m);
+  const oneRm = ex && oneRmOf(ex)?.kg;
+  if (!ex || !oneRm || reps === undefined) return undefined;
+  const load = rpeLoad(ex, e, m, location, bodyweight);
+  if (isOpenRpe(load)) return undefined;
+  const average = e.dose.mode === 'schema' && new Set(m.schema).size > 1;
+  return { load, hint: GOAL.from(oneRm, reps, average, roundCount(m) !== 1) };
+});
+const noLoad = $derived(!e.load || isOpenRpe(e.load));
+/** 1RM, Ziel-RPE und Wdh sind da, aber zu viele am Stück für eine Rechnung. */
+const tooMany = $derived(
+  !!ex && hasWeights(ex) && !!ex.oneRm && noLoad && e.rpe !== undefined && typicalReps(e, m) !== undefined && rpeKg(ex, e, m) === undefined,
+);
 
 /** Stück gleichzeitig: Anzahl des Eintrags vor dem Steckbrief (B-081). */
 const count = $derived(e.load?.count ?? ex?.equipmentCount ?? 1);
@@ -277,6 +304,12 @@ const mismatch = $derived.by(() => {
   {#if e.dose.mode === 'schema'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
   {/if}
 
+  <div class="group">
+    <span class="label">{GOAL.title}</span>
+    <RpeCells label={GOAL.title} value={e.rpe} onchange={setRpe} none={{ label: GOAL.none, onchoose: () => setRpe(undefined) }} />
+    {#if e.rpe !== undefined}<p class="hint">{goalHint(e.rpe, e, m, ex)}</p>{/if}
+  </div>
+
   {#if targets.length}
     <div class="group" role="group" aria-label={ED.target}>
       <span class="label">{ED.target}</span>
@@ -306,13 +339,16 @@ const mismatch = $derived.by(() => {
       <span class="label">{ED.load}</span>
       <div class="chips">
         <!-- Der Standard zuerst, wie bei Ziel-Tempo und Zusatz; bei Körpergewicht heißt er BW (E-174). -->
-        <button class="chip" aria-pressed={!e.load} onclick={() => setRange('none')}>{ex && hasWeights(ex) ? ED.loadNone : ED.loadBody}</button>
+        <button class="chip" aria-pressed={noLoad} onclick={() => setRange('none')}>{ex && hasWeights(ex) ? ED.loadNone : ED.loadBody}</button>
         {#each WORK_RANGES as r (r)}
           <button class="chip" aria-pressed={e.load?.range === r} onclick={() => setRange(r)}>{r}</button>
         {/each}
+        {#if byRpe}
+          <button class="chip" aria-pressed={!!e.load?.byRpe} onclick={() => byRpe && onchange(withLabel({ ...e, load: byRpe.load }))}>{GOAL.load}</button>
+        {/if}
       </div>
     </div>
-    {#if e.load && ex && hasWeights(ex)}
+    {#if e.load && !noLoad && ex && hasWeights(ex)}
       <div class="line" role="group" aria-label={ED.kg}>
         <span class="label">{ED.kgUnit}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
         <span class="ctl">
@@ -323,6 +359,7 @@ const mismatch = $derived.by(() => {
       </div>
       {#if reason}<p class="hint">{reason}</p>{/if}
     {/if}
+    {#if byRpe && e.load?.byRpe}<p class="hint">{byRpe.hint}</p>{:else if tooMany}<p class="hint">{GOAL.tooMany}</p>{/if}
     {#if mismatch}
       <div class="callout mismatch" role="status">
         <p>{ED.rangeMismatch(mismatch.reps, mismatch.fits, mismatch.chosen)}</p>

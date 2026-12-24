@@ -75,7 +75,7 @@ Beispiel durchgehend: **KB Swing**.
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
 | Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |
 | Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
-| Standard-Ziel-RPE | @7 | Dosierung ohne Vorgabe | – |
+| Standard-Ziel-RPE | @7 | nur Vergleichswert in „Danach“, wenn keine gewählt ist und kein 1RM vorliegt | – |
 
 ### E. Referenzwerte und Arbeitsgewichte
 
@@ -187,17 +187,17 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 ## Ziel-RPE je Übung [E-017]
 
-**Planung:** Jede Übung im Workout bekommt eine **Ziel-RPE** bzw. **Ziel-RIR** (RIR = 10 − RPE, Skala wie im ATP @5–@10).
+**Planung [E-211]:** Jede Übung im Workout kann eine **Ziel-RPE** von 6 bis 10 bekommen. Sie gibt nur die ungefähre Richtung der Anstrengung an, denn zum Ende eines intensiven Workouts achtet man kaum noch auf genaue RIR. Auf Zeit bestimmt sie das Tempo, bei Max das Ende. Einzelheiten: [bibliothek.md](../spezifikation/bibliothek.md).
 
 Zwei Richtungen, wie im ATP:
-- **Wdh + Last gegeben → RPE berechnet:** z. B. Thruster 43 kg bei 1RM Thruster 80 kg (≈ 54 %) → Max-Wdh ca. 20–25 (Nuzzo, konservativ) → Satz mit 10 Wdh ≈ RIR 10+, also deutlich unter @7. Die App zeigt: „Ziel ca. @6, frisch“.
-- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM. _Bleibt als wählbarer Lastmodus je Übung im Workout [E-084]: nur wenn ein 1RM vorhanden ist; Standard ist das Arbeitsgewicht, und die gespeicherten Arbeitsgewichte ändern sich dadurch nicht (E-077)._
+- **Wdh + Last gegeben, keine Ziel-RPE gewählt → „Danach“ berechnet sie als Vergleichswert:** z. B. Thruster 43 kg bei 1RM Thruster 80 kg (≈ 54 %) → Max-Wdh ca. 20–25 (Nuzzo, konservativ) → Satz mit 10 Wdh ≈ RIR 10+, also deutlich unter @7.
+- **Ziel-RPE + Wdh gegeben → Last berechnet:** z. B. Deadlift 8 Wdh @7 → konservative Max-Wdh ≥ 11 → ca. 75 % 1RM. _Im Editor als „Nach RPE“ [E-084, E-211]: nur wenn ein 1RM vorhanden ist; Standard ist das Arbeitsgewicht, und die gespeicherten Arbeitsgewichte ändern sich dadurch nicht (E-077)._
 
-**Wichtige Einschränkung (ehrlich):** Die Nuzzo-Tabelle gilt für **einzelne, ausgeruhte Sätze**. Im MetCon mit kurzen Pausen und Vorermüdung liegt die tatsächliche RIR meist **niedriger** als berechnet, vor allem in späten Runden. Vorschlag [Annahme]:
-- Die App zeigt die berechnete RPE für Runde 1 und eine **geschätzte RPE für die letzte Runde** (Ermüdungsaufschlag, anfangs grob, später aus Tobis Ist-RPE gelernt).
+**Wichtige Einschränkung (ehrlich):** Die Nuzzo-Tabelle gilt für **einzelne, ausgeruhte Sätze**. Im MetCon mit kurzen Pausen und Vorermüdung liegt die tatsächliche RIR meist **niedriger** als berechnet, vor allem in späten Runden.
+- Die App rechnet „Nach RPE“ für einen ausgeruhten Satz und sagt das dazu; einen Abzug für mehrere Runden gibt es nicht, weil er nur geschätzt wäre [E-211, Tobi per Karte].
 - Bei Körpergewicht/fester Last ist „Max-Wdh unbroken“ ohnehin der bessere Bezug als %1RM.
 
-**Durchführung:** Während des Workouts wird die Ziel-RPE neben Wdh und Last angezeigt („10 Thruster · 43 kg · @7“).
+**Durchführung:** Während des Workouts steht die Ziel-RPE klein unter dem Namen („Barbell · Ziel-RPE 7“) [E-211].
 
 **Nach dem Workout – Ist-RPE:** Damit sichtbar wird, „wie die Sätze ausgeführt wurden“, erfasst Tobi die **tatsächliche RPE je Übung** (ein Wert je Übung, z. B. per Schieberegler) zusätzlich zur Session-RPE. **Ein Wert je Übung reicht** (E-022, beantwortet F-48). Dazu optional: „unbroken / mit Pausen“ je Übung.
 

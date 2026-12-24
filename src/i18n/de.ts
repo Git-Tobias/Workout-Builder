@@ -30,16 +30,17 @@ import {
   type Pattern,
   type PatternFamily,
   type TempoMeasure,
+  tempoMeasuresOf,
 } from '../core/library/exercise';
 import type { EquipTag } from '../core/library/tags';
-import { type PaceUnit, toPace } from '../core/rules/pace';
+import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import type { Amount, GearPart, Need } from '../core/workout/balance';
-import { extraOf, type FormatKind, roundingAt } from '../core/workout/edit';
+import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import { type Review, RPE_MIN } from '../core/workout/review';
@@ -258,10 +259,10 @@ export const DA = {
   rpeOf: (name: string) => `RPE ${name}`,
   rpeCell: (rpe: number, target: boolean) => `RPE ${num(rpe)}${target ? ', Ziel' : ''}`,
   targetMark: 'Ziel',
-  weights: 'Wie schwer war die Last?',
+  weights: 'Wie schwer war es?',
   weightsHint: 'Nicht angetippt bleibt offen.',
   verdict: { light: 'zu leicht', ok: 'passt', heavy: 'zu schwer', open: 'noch offen' },
-  target: (range: string, rpe: number) => `${range} · Ziel-RPE ${num(rpe)}`,
+  target: (rpe: number, range?: string) => [range, GOAL.rpe(rpe)].filter(Boolean).join(' · '),
   offerUp: (name: string) => `${name} steigern?`,
   offerDown: (name: string) => `${name} senken?`,
   offerLine: (range: string, from: string, to: string) => `${range} ${from} → ${to}`,
@@ -833,6 +834,39 @@ export const PACE = {
   target: (pace: string) => `Ziel ${pace}`,
   estimate: (clock: string) => `≈ ${clock}`,
 };
+
+/** Ziel-RPE (E-211): nur die ungefähre Richtung, darum ein Wort je Stufe und keine Reserve in Wdh. */
+export const GOAL = {
+  title: 'Ziel-RPE',
+  none: 'Ohne',
+  rpe: (n: number) => `Ziel-RPE ${num(n)}`,
+  stop: (n: number) => `bis RPE ${num(n)}`,
+  word: { 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
+  atEnd: (word: string) => `Am Ende ungefähr: ${word}`,
+  freePace: (word: string) => `Tempo frei wählen, am Ende ungefähr: ${word}`,
+  stopAt: (word: string) => `Aufhören bei ungefähr: ${word}`,
+  load: 'Nach RPE',
+  tooMany: 'Für so viele Wdh am Stück lässt sich kein Gewicht rechnen.',
+  /** Woher das Gewicht „Nach RPE“ kommt; `average` bei einem Schema, `rounds` bei mehr als einer Runde. */
+  from: (oneRm: number, reps: number, average: boolean, rounds: boolean) =>
+    `Aus deinem 1RM (${kg(oneRm)}) für ${average ? 'im Schnitt ' : ''}${num(Math.round(reps))} Wdh, ausgeruht gerechnet.${rounds ? ' In späteren Runden fühlt es sich schwerer an.' : ''}`,
+};
+
+/** Ziel eines Eintrags, klein in Editor, Briefing und Timer: das Tempo (E-160) oder die RPE (E-211). */
+export function goalLabel(e: Entry, m: Module): string | undefined {
+  if (e.rpe !== undefined) return stopsAtRpe(e, m) ? GOAL.stop(e.rpe) : GOAL.rpe(e.rpe);
+  if (!e.target) return undefined;
+  const t = targetUnit(e.target);
+  return PACE.target(PACE.text(t.unit, t.measure, e.target.per10));
+}
+
+/** Was die Ziel-RPE bei diesem Eintrag heißt (E-211). */
+export function goalHint(rpe: number, e: Entry, m: Module, ex: Exercise | undefined): string {
+  const word = GOAL.word[rpe] ?? '';
+  if (stopsAtRpe(e, m)) return GOAL.stopAt(word);
+  const open = e.measure !== 'reps' || e.dose.mode === 'max';
+  return open && ex && tempoMeasuresOf(ex).length ? GOAL.freePace(word) : GOAL.atEnd(word);
+}
 
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
 export const BWT = {
