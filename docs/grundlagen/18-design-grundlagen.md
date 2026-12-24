@@ -140,7 +140,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Symbol | jedes Zeichen der Oberfläche: Bedienung, Equipment, Muster [E-191] | `ui/Icon`, `ui/icons.ts` |
 | Runde Taste „+“ | neben dem Seitentitel, legt etwas Neues an: Bibliothek, Start [E-193] | `ui/PlusButton` |
 | Kennzahlen nebeneinander | zwei oder drei große Zahlen mit Wort darunter: Ergebnis-Seite, Umfang der Woche [E-208] | `ui/Facts` |
-| Balken je Woche | Verlauf über acht oder zwölf Wochen: Muster, Minuten, Belastung [E-203, E-208] | `WeekChart` |
+| Balken je Woche | Verlauf über acht oder zwölf Wochen: Muster, Minuten, Belastung; Rand = geplant, gestrichelte Linie = eigener Schnitt [E-203, E-208, E-214] | `WeekChart` |
+| Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |

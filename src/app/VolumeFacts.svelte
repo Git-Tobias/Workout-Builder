@@ -19,7 +19,12 @@ const items = $derived.by((): Fact[] => {
     fact(CAL.units(goal.units ?? done.units), done.units, goal.units, planned.units ? CAL.plusPlanned(planned.units) : ''),
     fact(CAL.minutes, done.minutes, goal.minutes, planned.minutes ? CAL.aboutPlanned(planned.minutes) : ''),
     // Hat kein Workout eine Gesamt-RPE, ist die Belastung unbekannt, nicht 0.
-    { label: PROG.load, value: unrated && !load ? '–' : num(load), note: unrated ? PROG.unrated(unrated) : '' },
+    {
+      label: PROG.load,
+      value: unrated && !load ? '–' : num(load),
+      note: planned.load ? CAL.aboutPlanned(planned.load) : '',
+      gap: unrated ? PROG.unrated(unrated) : '',
+    },
   ];
 });
 </script>

@@ -35,7 +35,7 @@ Von Tobi festgelegt:
 
 1. **Wiederholungen je Muster** (die neun MC-Muster aus [13](13-bewegungsmuster.md), Push/Pull wahlweise vereinheitlicht oder H/V getrennt)
 2. **Sätze je Muster** – Definition siehe unten [F-44]
-3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche in Woche, Planen und Fortschritt, je Workout auf der Ergebnis-Seite [E-208])
+3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche in Woche, Planen und Fortschritt, je Workout auf der Ergebnis-Seite [E-208]; für Geplantes geschätzt, gegen den eigenen Schnitt und je Muster [E-214])
 4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (Netto- und Bruttozeiten werden im Workout festgelegt) und wird an Intervals.icu geschrieben (E-011)
 
 **Tonnage** wird berechnet und angezeigt („interessant zum Sehen“), aber **nicht zur Steuerung** genutzt.
@@ -89,7 +89,9 @@ Der Generator nutzt das Protokoll für Regeln wie [Annahme, Evidenz jeweils anzu
 | Deload/Recovery erkennen | Mikrozyklus Deload → Load −30–50 % gegenüber Basiswoche | Expertenmeinung (Bell et al. 2023) |
 | Ist weicht stark vom Soll ab | AMRAP deutlich mehr Runden als geschätzt → Dosierung/Pace-Schätzung anpassen | Praxis |
 
-Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Sie sollten höchstens als Hinweis dienen, nicht als harte Regel [Annahme, Quelle in Phase 2 ergänzen].
+Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Impellizzeri u. a. (2020, [Training Load and Its Role in Injury Prevention, Part 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938)) raten davon ab, damit das Verletzungsrisiko zu steuern. Die App zeigt deshalb nur den eigenen Schnitt daneben, ohne Verhältniswert, Grenze oder Ampel [E-214].
+
+**Wie gut ist Gesamt-RPE × Minuten?** Etabliert (Session-RPE nach Foster) und für CrossFit-artiges Training geprüft: starker Zusammenhang mit einer Belastung aus der Herzfrequenz bei „Fran“ und „Fight Gone Bad“ (r = 0,83 bis 0,87, 13 Männer; [Tibana u. a. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6162408/)); in einer zweiten Studie trennte sie harte von lockeren Einheiten besser als die Herzfrequenz (8 Männer; [Falk Neto u. a. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7435063)). Grenzen: kleine Gruppen; sie misst das ganze Training, nicht einen Muskel oder ein Muster. Die RPE sank bis 30 Minuten nach dem Ende, deshalb immer etwa zum gleichen Zeitpunkt eintragen.
 
 ## Kritik und offene Punkte
 

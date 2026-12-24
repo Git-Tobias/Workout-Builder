@@ -13,14 +13,16 @@ import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { progressOf, volumeOf } from './progress.svelte';
+import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, progressOf, volumeOf } from './progress.svelte';
 import { type Route, router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
+import LoadBar from './ui/LoadBar.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
+import WeekLoad from './WeekLoad.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -40,6 +42,9 @@ let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
 
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
+/** Belastung je Tag, alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. */
+const loads = $derived(days.map(dayLoadOf));
+const hardest = $derived(Math.max(...loads.map((l) => l.done + l.planned)));
 const rows = $derived(progressOf(date, 1));
 const overview = $derived(relevant(rows));
 const openFams = $derived(openFamilies(rows, goals.get(weekStart(date))));
@@ -104,12 +109,14 @@ async function remove(id: string) {
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   <VolumeFacts volume={volumeOf(date, 1)} />
+  <WeekLoad volume={volumeOf(date, 1)} average={averageOf(date, 'load')} />
   {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
 
   <ul class="days">
     {#each days as d, i (d)}
       {const label = $derived(CAL.dayHead(d, i, d === today))}
       {const items = $derived(dayItems(d, plans.list, historyLog.list))}
+      {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
       <li class={['card day', { today: d === today }]}>
         <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
         <div class="chips">
@@ -120,6 +127,10 @@ async function remove(id: string) {
               <button class="chip planned" onclick={() => (moving = it.plan)}>{it.workout.name || ED.untitled}</button>
             {/if}
           {/each}
+          {#if l.done + l.planned}
+            {const text = $derived(CAL.dayLoad(l.done, l.planned))}
+            <div class="load"><LoadBar {...l} scale={hardest} /><span class="sr">{CAL.dayLoadSpoken(text)}</span><span aria-hidden="true">{text}</span></div>
+          {/if}
         </div>
         <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label)}>
           <Icon name="plus" size={20} />
@@ -131,6 +142,7 @@ async function remove(id: string) {
 
 {#if picking}
   <Sheet title={CAL.pickTitle(picking.label)} onclose={() => (picking = undefined)}>
+    {#each neighboursOf(picking.day) as n (n.side)}<p class="open">{CAL.neighbour(n)}</p>{/each}
     <Segmented
       label={CAL.pickTitle(picking.label)}
       options={[
@@ -144,7 +156,7 @@ async function remove(id: string) {
       {#if open.length}<p class="open">{CAL.openPatterns(open.join(', '))}</p>{/if}
       {#each suggestions as sg (sg.item.workout.id)}
         <button class="sug" onclick={() => pick(sg.item.workout)}>
-          <span class="top"><b>{sg.item.workout.name}</b><span>{ED.estimate(sg.item.sec)}</span></span>
+          <span class="top"><b>{sg.item.workout.name}</b><small>{CAL.withLoad(ED.estimate(sg.item.sec), expectedLoadOf(sg.item.workout))}</small></span>
           <span class="fams">
             {#each sg.item.families.slice(0, 4) as f (f)}
               <span class={['chip', { hit: sg.open.includes(f) }]}>{FAMILY_LABEL[f]}</span>
@@ -223,6 +235,17 @@ async function remove(id: string) {
     align-items: center;
     gap: 6px;
   }
+  .load {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: 1fr minmax(48px, auto);
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--ink2);
+  }
   .chip.planned {
     background: var(--acc-soft);
     color: var(--acc-ink);
@@ -267,11 +290,11 @@ async function remove(id: string) {
   }
   .sug .top {
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
+    gap: 2px;
     font-size: 16px;
   }
-  .sug .top span {
+  .sug small {
     font-size: 13px;
     font-weight: 700;
     color: var(--ink2);

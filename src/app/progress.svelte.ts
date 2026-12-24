@@ -1,8 +1,20 @@
 // Fortschritt je Muster aus den geladenen Daten (E-203) und was im Reiter „Fortschritt“ zuletzt gewählt war.
 
 import { cached } from '../core/cached';
-import { type PatternProgress, patternProgress, type WeekAmounts, weeklyAmounts } from '../core/calendar/progress';
-import { type Volume, volume, type WeekVolume, weeklyVolume } from '../core/calendar/volume';
+import { type Neighbour, neighbours } from '../core/calendar/neighbours';
+import { type PatternProgress, patternProgress, type WeekAmounts, weeklyAmounts, weeklyPatternLoad } from '../core/calendar/progress';
+import {
+  dayLoad,
+  expectedLoad,
+  type LoadSources,
+  rpeGuess,
+  type Volume,
+  type VolumeMeasure,
+  volume,
+  type WeekVolume,
+  weekAverage,
+  weeklyVolume,
+} from '../core/calendar/volume';
 import { type PatternCounter, patternCounter } from '../core/calendar/week';
 import { byId, type PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
@@ -25,7 +37,9 @@ class ProgressView {
   open = $state<PatternFamily | undefined>();
   allWorkouts = $state(false);
   /** Womit das Diagramm aller Workouts misst (E-208). */
-  measure = $state<'minutes' | 'load'>('minutes');
+  measure = $state<VolumeMeasure>('minutes');
+  /** Dasselbe im aufgeklappten Muster: Menge oder Belastung (E-214). */
+  patternMeasure = $state<'amount' | 'load'>('amount');
 
   show(f: PatternFamily | undefined): void {
     this.open = f;
@@ -48,8 +62,19 @@ const seconds = $derived.by(() => {
   return cached((w: Workout) => workoutSec(linkExercises(w, library.exercises), lib));
 });
 
-/** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */
-export const volumeOf = (date: string, weeks: number): Volume =>
-  volume(date, weeks, { plans: plans.list, history: historyLog.list, seconds, goals: (w) => goals.get(w), today: currentDay.iso });
+const rpe = $derived(rpeGuess(historyLog.list));
+const sources = $derived.by((): LoadSources => ({ plans: plans.list, history: historyLog.list, seconds, rpe, today: currentDay.iso }));
 
-export const volumesOf = (date: string, weeks: number): WeekVolume[] => weeklyVolume(date, weeks, historyLog.list);
+/** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */
+export const volumeOf = (date: string, weeks: number): Volume => volume(date, weeks, { ...sources, goals: (w) => goals.get(w) });
+
+export const volumesOf = (date: string, weeks: number): WeekVolume[] => weeklyVolume(date, weeks, sources);
+
+/** Eigener Schnitt je Woche, geschätzte und gemachte Belastung eines Tages, eines Workouts und der Nachbartage (E-214). */
+export const averageOf = (date: string, measure: VolumeMeasure): number | undefined =>
+  weekAverage(date, measure, historyLog.list, currentDay.iso);
+export const dayLoadOf = (date: string): { done: number; planned: number } => dayLoad(date, sources);
+export const expectedLoadOf = (w: Workout): number | undefined => expectedLoad(w, sources);
+export const neighboursOf = (date: string): Neighbour[] => neighbours(date, count, sources);
+export const patternLoadsOf = (family: PatternFamily, date: string, weeks: number): number[] =>
+  weeklyPatternLoad(family, date, weeks, historyLog.list, count);

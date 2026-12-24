@@ -278,8 +278,13 @@ export const addAmount = (a: Amount, b: Amount): Amount => ({
   seconds: a.seconds + b.seconds,
 });
 
-/** Mengen je Muster mit Richtung (E-203); Cal haben kein Muster, das sie zählt. */
-export function amounts(w: Workout, lib: Lib, worked: WorkedIn): Map<Pattern, Amount> {
+/** Vor dem Workout: so viele Runden, wie geschätzt gehen. */
+const asPlanned =
+  (w: Workout, lib: Lib): WorkedIn =>
+  (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 });
+
+/** Mengen je Muster mit Richtung (E-203), ohne `worked` geschätzt; Cal haben kein Muster, das sie zählt. */
+export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, Amount> {
   const out = new Map<Pattern, Amount>();
   eachSet(w, lib, worked, (ex, e, _, n) => {
     if (e.measure === 'calories') return;
@@ -295,7 +300,7 @@ export function amounts(w: Workout, lib: Lib, worked: WorkedIn): Map<Pattern, Am
  * Größtes Muster zuerst. Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt `worked` je Modul, was wirklich
  * gemacht wurde (`workedIn`, B-131).
  */
-export function balance(w: Workout, lib: Lib, worked: WorkedIn = (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 })): PatternTotal[] {
+export function balance(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): PatternTotal[] {
   const sums = new Map<PatternFamily, Map<Range, number>>();
   eachSet(w, lib, worked, (ex, e, perSetReps, n) => {
     if (e.measure !== 'reps') return;

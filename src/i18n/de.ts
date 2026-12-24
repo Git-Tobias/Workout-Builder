@@ -1,4 +1,5 @@
 import { daysBetween, weekdayIndex } from '../core/calendar/dates';
+import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
@@ -640,6 +641,26 @@ export const CAL = {
   minutes: 'Minuten',
   /** Geplante Minuten sind geschätzt. */
   aboutPlanned: (n: number) => `≈ ${num(n)} geplant`,
+  /** Belastung der Woche gegen den eigenen Schnitt (E-214). */
+  weekLoad: 'Belastung der Woche',
+  average: (n: number) => `Schnitt der 4 Wochen davor: ${num(n)}`,
+  /** Belastung eines Tages: „240 +≈ 160“, Gemachtes und Geschätztes getrennt (P-16). */
+  dayLoad: (done: number, planned: number) =>
+    [done ? num(done) : '', planned ? `${done ? '+' : ''}≈ ${num(planned)}` : ''].filter(Boolean).join(' '),
+  dayLoadSpoken: (text: string) => `Belastung ${text}`,
+  /** „≈ 20 min · Belastung ≈ 160“ */
+  withLoad: (time: string, load: number | undefined) => (load === undefined ? time : `${time} · Belastung ≈ ${num(load)}`),
+  /** „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“; Geplantes mit ≈. */
+  neighbour: (n: Neighbour) => {
+    const about = n.estimated ? '≈ ' : '';
+    const facts = [
+      ...n.patterns.map((p) => `${FAMILY_LABEL[p.family]} ${about}${amountLabel(p.amount)}`),
+      ...(n.load === undefined ? [] : [`Belastung ${about}${num(n.load)}`]),
+    ];
+    const names = n.names.map((x) => x || 'Ohne Namen').join(' + ');
+    const text = facts.length ? facts.map((f) => f.replaceAll(' ', '\u00a0')).join(' · ') : names;
+    return `${n.side === 'before' ? 'Am Tag davor' : 'Am Tag danach'}: ${text}`;
+  },
   reached: 'Ziel erreicht',
   soll: (done: number, units: number) => `${num(done)}/${num(units)}`,
   repsOf: (reps: number, goal: number) => `${num(reps)}/${num(goal)} Wdh`,
@@ -661,11 +682,17 @@ export const PROG = {
     string
   >,
   value: (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 }),
-  weekValue: (week: number, value: string) => `Woche ${num(week)}: ${value}`,
+  weekValue: (week: number, value: string, planned: string) => `Woche ${num(week)}: ${value}${planned ? `, ≈ ${planned} geplant` : ''}`,
+  about: (value: string) => `≈ ${value}`,
   noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
   workouts: 'Workouts',
   load: 'Belastung',
   loadHint: 'Belastung = Gesamt-RPE × Minuten',
+  /** Im aufgeklappten Muster (E-214). */
+  loadPerWeek: 'Belastung je Woche',
+  patternLoadHint: (fam: string) => `Belastung aller Workouts mit ${fam}, nicht nur von ${fam}`,
+  chartUnit: { reps: 'Wdh', meters: 'Meter', km: 'Kilometer', minutes: 'Minuten' } satisfies Record<ChartUnit, string>,
+  workoutSub: (day: string, load: number | undefined) => (load === undefined ? day : `${day} · Belastung ${num(load)}`),
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
   each: 'Je Woche',
