@@ -65,7 +65,7 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? amountLabel(r.a
       </button>
     </div>
     {#each rows as r (r.family)}
-      {@const open = progressView.open === r.family}
+      {const open = $derived(progressView.open === r.family)}
       <div class="pattern">
         <button class="row" aria-expanded={open} onclick={() => toggle(r.family)}>
           <Icon name={r.family} />

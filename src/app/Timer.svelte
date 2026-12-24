@@ -259,7 +259,7 @@ function onkey(e: KeyboardEvent) {
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
 {:else}
-  <main class="timer" class:paused class:rest={phase === 'rest'}>
+  <main class={['timer', { paused, rest: phase === 'rest' }]}>
     <header class="top">
       <span class="heading">{module ? moduleHeading(module) : ''}</span>
       <span class="meta">
@@ -293,7 +293,7 @@ function onkey(e: KeyboardEvent) {
     {#if steps.length}
       <ol class="round card" aria-label={T.steps} bind:this={list}>
         {#each steps as s (s.index)}
-          <li class:focus={s.now}>
+          <li class={{ focus: s.now }}>
             {#if s.now && stepProgress !== undefined}<span class="bar" style:transform="scaleX({stepProgress})" aria-hidden="true"></span>{/if}
             <button class="rowbtn" onclick={() => ctl.jumpTo(s.index)} disabled={!s.jumpable || s.now}>
               <span class="dose">{s.time}</span>
@@ -305,19 +305,19 @@ function onkey(e: KeyboardEvent) {
     {:else if rows.length}
       <ol class="round card" aria-label={T.roundList} bind:this={list}>
         {#each rows as r (r.entry.id)}
-          {@const timed = r.focus && holdProgress !== undefined}
-          <li class:focus={r.focus}>
+          {const timed = $derived(r.focus && holdProgress !== undefined)}
+          <li class={{ focus: r.focus }}>
             {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
             <!-- Die laufende Zeile ist gesperrt: ein Streifen mit nassen Fingern startet sonst die Haltezeit neu. -->
             <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect || r.focus}>
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name"
                 >{r.entry.name}{#if r.equip || r.side}<small class="equip"
-                    >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class="side" class:fixed={r.sideFixed} class:live={r.focus && r.sideFixed}>{r.side}</b>{/if}</small
+                    >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class={['side', { fixed: r.sideFixed, live: r.focus && r.sideFixed }]}>{r.side}</b>{/if}</small
                   >{/if}</span
               >
               {#if r.entry.load}
-                {@const kg = kgLabel(r.entry.load)}
+                {const kg = $derived(kgLabel(r.entry.load))}
                 <span class="load">
                   {#if kg}<b>{kg}</b>{/if}
                   {#if r.entry.load.range}<span>{r.entry.load.range}</span>{/if}

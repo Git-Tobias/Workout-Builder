@@ -16,7 +16,7 @@ const fields = $derived(Math.max(goal, done + planned));
 const kind = (i: number) => (i < done ? 'done' : i < done + planned ? 'planned' : 'open');
 </script>
 
-<span class="bar" class:thin class:free={!goal} style:--n={scale} aria-hidden="true">
+<span class={['bar', { thin, free: !goal }]} style:--n={scale} aria-hidden="true">
   {#if solid}
     {#if done}<i class="done" style:flex-grow={done}></i>{/if}
     {#if planned}<i class="planned" style:flex-grow={planned}></i>{/if}

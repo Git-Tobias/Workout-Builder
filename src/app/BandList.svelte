@@ -108,7 +108,7 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
 </section>
 
 {#if draft}
-  {@const d = draft}
+  {const d = $derived(draft)}
   <Sheet title={d.index === undefined ? GEAR.bandAdd : GEAR.bandEdit} onclose={() => (draft = undefined)}>
     <div class="colors" role="radiogroup" aria-label={GEAR.bandColor}>
       {#each BAND_COLORS as c (c)}

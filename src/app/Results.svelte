@@ -176,13 +176,13 @@ function noOffer(it: RateItem, up: boolean): string {
           <h3>{DA.weights}</h3>
           <p class="hint">{DA.weightsHint}</p>
           {#each items as it (it.key)}
-            {@const ist = rpe[it.key]}
-            {@const v = ist === undefined ? undefined : verdictOf(ist, it.targetRpe)}
-            {@const o = offers.get(it.key)}
+            {const ist = $derived(rpe[it.key])}
+            {const v = $derived(ist === undefined ? undefined : verdictOf(ist, it.targetRpe))}
+            {const o = $derived(offers.get(it.key))}
             <div class="ex">
               <div class="ex-head">
                 <span class="name">{it.name} <span class="kg">{kgLabel(it.load)}</span></span>
-                <span class="verdict" class:open={v === undefined}>{v ? DA.verdict[v] : DA.verdict.open}</span>
+                <span class={['verdict', { open: v === undefined }]}>{v ? DA.verdict[v] : DA.verdict.open}</span>
               </div>
               <p class="hint">{DA.target(RANGE_LABEL[it.range], it.targetRpe)}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />

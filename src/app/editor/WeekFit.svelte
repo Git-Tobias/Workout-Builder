@@ -31,7 +31,7 @@ const label = (fs: readonly (keyof typeof FAMILY_LABEL)[]) => fs.map((f) => FAMI
   <h3>{plan ? TODAY.week(isoWeek(day).week) : GOALS.weekFit}</h3>
   {#if open.length}
     <p>{GOALS.weekFitOpen(label(open))}</p>
-    <p class:strong={covers.length > 0}>{covers.length ? GOALS.weekFitCovers(label(covers)) : GOALS.weekFitNone}</p>
+    <p class={{ strong: covers.length > 0 }}>{covers.length ? GOALS.weekFitCovers(label(covers)) : GOALS.weekFitNone}</p>
   {:else}
     <p>{GOALS.weekFitDone}</p>
   {/if}

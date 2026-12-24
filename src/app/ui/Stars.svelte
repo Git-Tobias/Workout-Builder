@@ -13,10 +13,10 @@ interface Props {
 let { label, value, big = false, onchange }: Props = $props();
 </script>
 
-<div class="stars" class:big role="radiogroup" aria-label={label}>
+<div class={['stars', { big }]} role="radiogroup" aria-label={label}>
   {#each [1, 2, 3, 4, 5] as n (n)}
-    {@const on = value !== undefined && n <= value}
-    <button role="radio" aria-checked={value === n} aria-label={DA.starsOf(n)} class:on onclick={() => onchange(n)}>
+    {const on = $derived(value !== undefined && n <= value)}
+    <button role="radio" aria-checked={value === n} aria-label={DA.starsOf(n)} class={{ on }} onclick={() => onchange(n)}>
       <Icon name="star" size={big ? 28 : 20} filled={on} />
     </button>
   {/each}

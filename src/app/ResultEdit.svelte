@@ -76,7 +76,7 @@ const remove = () => {
         <section class="card">
           <h2>{DA.weights}</h2>
           {#each items as it (it.key)}
-            {@const target = targets?.[it.key]}
+            {const target = $derived(targets?.[it.key])}
             <div class="ex">
               <b>{it.name}</b>
               <p class="hint">{[it.range ?? '', kgLabel(it.load) ?? ''].filter(Boolean).join(' · ')}</p>

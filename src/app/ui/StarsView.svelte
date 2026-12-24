@@ -10,9 +10,9 @@ interface Props {
 let { value, big = false }: Props = $props();
 </script>
 
-<span class="stars" class:big role="img" aria-label={DA.starsOf(value)}>
+<span class={['stars', { big }]} role="img" aria-label={DA.starsOf(value)}>
   {#each [1, 2, 3, 4, 5] as n (n)}
-    <span class:on={n <= value}><Icon name="star" size={big ? 20 : 16} filled={n <= value} /></span>
+    <span class={{ on: n <= value }}><Icon name="star" size={big ? 20 : 16} filled={n <= value} /></span>
   {/each}
 </span>
 

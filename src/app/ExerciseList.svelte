@@ -75,7 +75,7 @@ function families(e: Exercise): string {
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>
     {#each shown as e (e.id)}
-      {@const at = places?.get(e.id)}
+      {const at = $derived(places?.get(e.id))}
       <li>
         <button
           class="rowbtn"

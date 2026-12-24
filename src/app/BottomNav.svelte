@@ -17,23 +17,23 @@ function go(t: Tab) {
 </script>
 
 <nav class="nav" aria-label={NAV.label}>
-  <button class="item" class:on={tab === 'heute'} aria-current={tab === 'heute' ? 'page' : undefined} onclick={() => go('heute')}>
+  <button class={['item', { on: tab === 'heute' }]} aria-current={tab === 'heute' ? 'page' : undefined} onclick={() => go('heute')}>
     <Icon name="home" size={24} />
     <span>{NAV.today}</span>
   </button>
-  <button class="item" class:on={tab === 'bibliothek'} aria-current={tab === 'bibliothek' ? 'page' : undefined} onclick={() => go('bibliothek')}>
+  <button class={['item', { on: tab === 'bibliothek' }]} aria-current={tab === 'bibliothek' ? 'page' : undefined} onclick={() => go('bibliothek')}>
     <Icon name="library" size={24} />
     <span>{NAV.library}</span>
   </button>
-  <button class="item start" class:on={tab === 'start'} aria-current={tab === 'start' ? 'page' : undefined} onclick={() => go('start')}>
+  <button class={['item start', { on: tab === 'start' }]} aria-current={tab === 'start' ? 'page' : undefined} onclick={() => go('start')}>
     <span class="disc"><Icon name="play" size={28} /></span>
     <span>{NAV.start}</span>
   </button>
-  <button class="item" class:on={tab === 'kalender'} aria-current={tab === 'kalender' ? 'page' : undefined} onclick={() => go('kalender')}>
+  <button class={['item', { on: tab === 'kalender' }]} aria-current={tab === 'kalender' ? 'page' : undefined} onclick={() => go('kalender')}>
     <Icon name="calendar" size={24} />
     <span>{NAV.calendar}</span>
   </button>
-  <button class="item" class:on={tab === 'profil'} aria-current={tab === 'profil' ? 'page' : undefined} onclick={() => go('profil')}>
+  <button class={['item', { on: tab === 'profil' }]} aria-current={tab === 'profil' ? 'page' : undefined} onclick={() => go('profil')}>
     <Icon name="profile" size={24} />
     <span>{NAV.profile}</span>
   </button>

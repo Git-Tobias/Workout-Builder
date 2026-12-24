@@ -21,7 +21,7 @@ let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
   {#if lead}<span class="lead">{@render lead()}</span>{/if}
   <span class="text">
     <span class="title">{title}{#if badge}<span class="badge">{badge}</span>{/if}</span>
-    {#if sub}<small class:warn>{sub}</small>{/if}
+    {#if sub}<small class={{ warn }}>{sub}</small>{/if}
   </span>
   {#if value}<span class="value">{value}</span>{/if}
   <Icon name="right" />

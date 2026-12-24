@@ -260,7 +260,7 @@ const mismatch = $derived.by(() => {
   {:else}
   <Segmented label={ED.dose} options={modes} value={mode} onchange={setMode} />
   {#if e.dose.mode === 'fixed'}
-    {@const d = e.dose}
+    {const d = $derived(e.dose)}
     <Stepper
       label={ED.value}
       unit={MEASURE_LABEL[e.measure]}
@@ -288,8 +288,8 @@ const mismatch = $derived.by(() => {
       </div>
     </div>
     {#if e.target}
-      {@const t = e.target}
-      {@const u = paceUnit(t.kind)}
+      {const t = $derived(e.target)}
+      {const u = $derived(paceUnit(t.kind))}
       <Stepper
         label={ED.targetValue}
         unit={PACE.unit(u, measureOfKind(t.kind))}

@@ -215,7 +215,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 
 {#snippet tempoSteppers(tempos: Tempos, set: (t: Tempos) => void)}
   {#each measures as m (m)}
-    {@const u = unitOf(m)}
+    {const u = $derived(unitOf(m))}
     <Stepper
       label={measures.length > 1 ? LT.tempoOf(MEASURE_LABEL[m]) : W.tempo}
       unit={PACE.unit(u, m)}
@@ -262,8 +262,8 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
         {#each measures as m (m)}<span class="num">{PACE.unit(unitOf(m), m)}</span>{/each}
       </div>
       {#each RANGES as r (r)}
-        {@const last = lastOf(r)}
-        {@const today = todayLabel(last)}
+        {const last = $derived(lastOf(r))}
+        {const today = $derived(todayLabel(last))}
         <button
           class="row"
           onclick={() => openRange(r)}
@@ -282,7 +282,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
         </div>
       {/if}
       {#if reps || oneRm}
-        {@const today = todayLabel(oneRm?.kg)}
+        {const today = $derived(todayLabel(oneRm?.kg))}
         <button class="row onerm" onclick={openOneRm}>
           <span class="name"><b>{W.oneRm}</b><small>{oneRm ? shortDate(oneRm.date) : W.oneRmNone}</small></span>
           <span class="kg">{oneRm ? kg(oneRm.kg) : W.empty}{#if today}<small>{today}</small>{/if}</span>
@@ -308,14 +308,14 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range' && kind === 'weights'}
-  {@const ed = editing}
+  {const ed = $derived(editing)}
   <InputSheet title={sheetTitle(ed.range)} label={W.weight} hint={W.weightHint} value={ed.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
     <!-- Speicherfehler stehen im offenen Blatt, sonst bliebe „Übernehmen“ ohne sichtbare Wirkung (B-065, P-19). -->
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range'}
-  {@const ed = editing}
+  {const ed = $derived(editing)}
   <Sheet title={sheetTitle(ed.range)} onclose={() => (editing = undefined)}>
     {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
@@ -325,7 +325,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     </div>
   </Sheet>
 {:else if editing?.kind === 'bwOneRm'}
-  {@const ed = editing}
+  {const ed = $derived(editing)}
   <Sheet title={W.oneRm} onclose={() => (editing = undefined)}>
     {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -337,7 +337,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     </div>
   </Sheet>
 {:else if editing?.kind === 'tempo'}
-  {@const ed = editing}
+  {const ed = $derived(editing)}
   <Sheet title={LT.tempoTitle} onclose={() => (editing = undefined)}>
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
     {#if error}<p class="error" role="alert">{error}</p>{/if}

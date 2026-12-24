@@ -106,9 +106,9 @@ async function remove(id: string) {
 
   <ul class="days">
     {#each days as d, i (d)}
-      {@const label = CAL.dayHead(d, i, d === today)}
-      {@const items = dayItems(d, plans.list, historyLog.list)}
-      <li class="card day" class:today={d === today}>
+      {const label = $derived(CAL.dayHead(d, i, d === today))}
+      {const items = $derived(dayItems(d, plans.list, historyLog.list))}
+      <li class={['card day', { today: d === today }]}>
         <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
         <div class="chips">
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
@@ -145,7 +145,7 @@ async function remove(id: string) {
           <span class="top"><b>{sg.item.workout.name}</b><span>{ED.estimate(sg.item.sec)}</span></span>
           <span class="fams">
             {#each sg.item.families.slice(0, 4) as f (f)}
-              <span class="chip" class:hit={sg.open.includes(f)}>{FAMILY_LABEL[f]}</span>
+              <span class={['chip', { hit: sg.open.includes(f) }]}>{FAMILY_LABEL[f]}</span>
             {/each}
           </span>
         </button>
@@ -159,7 +159,7 @@ async function remove(id: string) {
 {/if}
 
 {#if moving}
-  {@const p = moving}
+  {const p = $derived(moving)}
   <Sheet title={CAL.moveTitle(p.workout.name)} onclose={() => (moving = undefined)}>
     <div class="movedays">
       {#each days as d, i (d)}

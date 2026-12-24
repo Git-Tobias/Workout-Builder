@@ -65,14 +65,14 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
 
     <section class="card">
       {#if main}
-        {@const m = moduleOf(main)}
+        {const m = $derived(moduleOf(main))}
         {#if m}<h3>{moduleHead(m)}</h3>{/if}
         <p class="big">{label(main)}</p>
         {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
         {@render lapRow(main)}
       {/if}
       {#each rest as r (r.moduleIndex)}
-        {@const m = moduleOf(r)}
+        {const m = $derived(moduleOf(r))}
         <div class="module">
           <div class="line"><h3>{m ? moduleHead(m) : ''}</h3><b>{label(r)}</b></div>
           {@render lapRow(r)}
@@ -113,7 +113,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
 </main>
 
 {#snippet lapRow(r: ModuleResult)}
-  {@const list = laps(r)}
+  {const list = $derived(laps(r))}
   {#if list.length}<p class="laps">{#each list as l, i (i)}<span>{l}</span>{/each}</p>{/if}
   {#if done(r).length}<DoneList rows={done(r)} />{/if}
 {/snippet}

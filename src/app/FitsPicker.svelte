@@ -34,7 +34,7 @@ const groups = $derived([
     <span class="lbl">{g.label}</span>
     <div class="choices">
       {#each g.items as e (e)}
-        {@const on = e === locked || selected.includes(e)}
+        {const on = $derived(e === locked || selected.includes(e))}
         <button class="chip" aria-pressed={on} disabled={e === locked} onclick={() => ontoggle(e)}>
           {#if on}<Icon name="check" size={16} />{/if}{kindLabel(e)}
         </button>

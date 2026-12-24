@@ -213,7 +213,7 @@ onDestroy(() => ctl?.destroy());
   {:else if route.tab === 'kalender' && route.view === 'ergebnis'}
     {#key route.id}<ResultPage id={route.id} samples={workouts} />{/key}
   {:else if route.tab === 'kalender' && route.view === 'bewerten'}
-    {@const entry = historyLog.get(route.id)}
+    {const entry = $derived(historyLog.get(route.id))}
     {#key route.id}{#if entry}<ResultEdit {entry} />{:else}<ResultPage id={route.id} samples={workouts} />{/if}{/key}
   {:else if route.tab === 'kalender' && route.view === 'ziele'}
     {#key route.date}<GoalsPage date={route.date} />{/key}

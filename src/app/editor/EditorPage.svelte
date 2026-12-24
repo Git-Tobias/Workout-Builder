@@ -540,7 +540,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 
 <svelte:window onkeydown={pageKey} ondragend={() => (drop = undefined)} />
 
-<div class="layout" class:wide={wide.on}>
+<div class={['layout', { wide: wide.on }]}>
   {#if wide.on && doc}
     <aside class="lib" aria-label={ED.library}>
       <div class="colhead"><h2>{ED.library}</h2><span>{ED.searchKey}</span></div>
@@ -548,7 +548,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
       <p class="keys">{ED.libHint(target && `${target.role} · ${editorTitle(target)}`)}</p>
     </aside>
   {/if}
-<main class="page center" class:with-actionbar={!wide.on} ondragover={() => (drop = undefined)}>
+<main class={['page center', { 'with-actionbar': !wide.on }]} ondragover={() => (drop = undefined)}>
   <header class="bar">
     <button class="icon" aria-label={EX.back} onclick={() => router.back(home)}>
       <Icon name="left" size={24} />
@@ -601,7 +601,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     {/if}
 
     {#each doc.modules as m, i (m.id)}
-      {@const before = doc.modules[i - 1]}
+      {const before = $derived(doc.modules[i - 1])}
       {#if before}
         <button
           class="transition"
@@ -614,9 +614,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         </button>
       {/if}
       <section
-        class="card module"
-        class:bad={showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id)}
-        class:active={wide.on && target?.id === m.id}
+        class={['card module', { bad: showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id), active: wide.on && target?.id === m.id }]}
         aria-label="{m.role} · {editorTitle(m)}"
         ondragover={(ev) => dragOver(ev, m, m.entries.length)}
         ondrop={dropHere}
@@ -762,12 +760,12 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     />
   {/key}
 {:else if open?.kind === 'transition' && openModule}
-  {@const from = openModule}
+  {const from = $derived(openModule)}
   <TransitionSheet transition={from.transition} onchange={(transition) => setModule({ ...from, transition })} onclose={() => (open = undefined)} />
 {:else if open?.kind === 'entry' && openModule && openEntry}
-  {@const mid = openModule.id}
-  {@const eid = openEntry.id}
-  {@const idx = openModule.entries.indexOf(openEntry)}
+  {const mid = $derived(openModule.id)}
+  {const eid = $derived(openEntry.id)}
+  {const idx = $derived(openModule.entries.indexOf(openEntry))}
   <EntrySheet
     entry={openEntry}
     module={openModule}
@@ -805,8 +803,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     {/if}
   </Sheet>
 {:else if open?.kind === 'pick' && openModule}
-  {@const mid = openModule.id}
-  {@const added = open.added}
+  {const mid = $derived(openModule.id)}
+  {const added = $derived(open.added)}
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
     <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} places={placesIn(openModule)} />
     <div class="pickfoot">

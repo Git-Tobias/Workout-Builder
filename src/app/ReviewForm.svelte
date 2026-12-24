@@ -29,7 +29,7 @@ let moreOpen = $state(open);
 </script>
 
 {#each results as r (r.moduleIndex)}
-  {@const m = workout.modules[r.moduleIndex]}
+  {const m = $derived(workout.modules[r.moduleIndex])}
   <!-- Pausen-Module haben kein Ergebnis. -->
   {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} bind:draft />{/if}
 {/each}

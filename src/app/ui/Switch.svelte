@@ -14,7 +14,7 @@ let { label, checked, hint, onchange }: Props = $props();
     <span class="label">{label}</span>
     {#if hint}<small>{hint}</small>{/if}
   </span>
-  <span class="track" class:on={checked} aria-hidden="true"><span class="knob"></span></span>
+  <span class={['track', { on: checked }]} aria-hidden="true"><span class="knob"></span></span>
 </button>
 
 <style>

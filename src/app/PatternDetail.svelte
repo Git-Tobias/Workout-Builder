@@ -45,13 +45,13 @@ function open(it: DayItem) {
 <div class="more">
   {#if unit}
     <h3>{PROG.perWeek[unit]}</h3>
-    <ol class="chart" class:many={n > MIN_WEEKS} style:grid-template-columns="repeat({n}, 1fr)">
+    <ol class={['chart', { many: n > MIN_WEEKS }]} style:grid-template-columns="repeat({n}, 1fr)">
       {#each bars as b, i (i)}
-        <li class:in={b.inSpan}>
+        <li class={{ in: b.inSpan }}>
           <span class="sr">{PROG.weekValue(b.week, PROG.value(b.sum))}</span>
           <span class="value" aria-hidden="true">{crowded && i !== top ? '' : b.label}</span>
           <span class="stack" aria-hidden="true">
-            {#each b.values as v, k (k)}{#if v}<i class:second={k === 1} style:height="{(v / max) * HEIGHT}px"></i>{/if}{/each}
+            {#each b.values as v, k (k)}{#if v}<i class={{ second: k === 1 }} style:height="{(v / max) * HEIGHT}px"></i>{/if}{/each}
           </span>
           <span class="week" aria-hidden="true">{b.week}</span>
         </li>
@@ -65,7 +65,7 @@ function open(it: DayItem) {
     <ul class="parts">
       {#each row.parts as p, k (p.pattern)}
         <li>
-          <i class:second={k === 1} aria-hidden="true"></i>
+          <i class={{ second: k === 1 }} aria-hidden="true"></i>
           <b>{PATTERN_LABEL[p.pattern]}</b>
           <span>{PROG.units(p.done)}{p.planned ? `, ${CAL.plusPlanned(p.planned)}` : ''}</span>
           <strong>{amountLabel(p.amount)}</strong>

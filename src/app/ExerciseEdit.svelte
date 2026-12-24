@@ -257,7 +257,7 @@ function cancel() {
 {/if}
 
 {#if draft && picking}
-  {@const main = picking === 'equipment'}
+  {const main = $derived(picking === 'equipment')}
   <EquipmentSheet
     title={main ? EX.equipment : EX.second}
     none={NONE[picking]}
