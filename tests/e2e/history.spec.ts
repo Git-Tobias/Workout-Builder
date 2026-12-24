@@ -78,7 +78,7 @@ test('Heute: gemachtes Workout öffnet das Ergebnis; bearbeiten ändert Runden u
   await page.getByRole('button', { name: 'Squat Test öffnen' }).click();
   await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h1$/);
   await expect(page.getByRole('heading', { name: 'Squat Test', level: 1 })).toBeVisible();
-  await expect(page.getByText('Di 22. Dez 2026 · Rx')).toBeVisible();
+  await expect(page.getByText('Di 22. Dez 2026', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Bestes Ergebnis bisher')).toBeVisible();
   await expect(page.getByText('zu schwer')).toBeVisible();
   await expect(page.getByText('Ruhiger anfangen.')).toBeVisible();

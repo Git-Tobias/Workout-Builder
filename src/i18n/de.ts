@@ -71,6 +71,9 @@ export function kgLabel(load: Load): string | undefined {
   return load.count && load.count > 1 ? `${load.count} × ${kgText}` : kgText;
 }
 
+/** Mehrere Lasten: „60 kg · 50 kg“. */
+export const kgLabels = (loads: readonly Load[]): string => loads.flatMap((l) => kgLabel(l) ?? []).join(' · ');
+
 /** Kennzeichnung einer am Ort gerundeten Last (E-162): „↓25“, für Vorleser „abgerundet von 25 kg“. */
 export function roundMark(load: Load): { short: string; spoken: string } | undefined {
   if (load.want === undefined) return undefined;
@@ -243,12 +246,15 @@ export const DA = {
   guessed: 'geschätzt',
   less: (n: string) => `${n} weniger`,
   more: (n: string) => `${n} mehr`,
-  scale: 'Gemacht wie geplant',
-  scales: [
-    { value: 'scaled', label: 'Scaled' },
-    { value: 'rx', label: 'Rx' },
-    { value: 'rxplus', label: 'Rx+' },
-  ] as const,
+  /** Genutzte Last (E-213). */
+  weight: 'Gewicht (kg)',
+  weightOf: (name: string) => `Gewicht ${name}`,
+  extra: 'Zusatz',
+  extraFor: (name: string) => `Zusatz ${name}`,
+  asPlanned: (count: string) => ['wie geplant', count].filter(Boolean).join(', '),
+  lighter: (plan: string) => `leichter, geplant ${plan}`,
+  heavier: (plan: string) => `schwerer, geplant ${plan}`,
+  noPlan: 'nichts geplant',
   how: 'Wie war’s?',
   starsRequired: 'nur die Sterne sind Pflicht',
   stars: 'Sterne',
@@ -538,7 +544,9 @@ export function mainScoreLabel(e: HistoryEntry): string {
   return s ? scoreLabel(s) : CAL.gross(formatClock(e.grossMs, false));
 }
 
-export const scaleLabel = (scale: Review['scale']): string => DA.scales.find((s) => s.value === scale)?.label ?? '';
+/** Angabe älterer Einträge (vor E-213); neue zeigen das echte Gewicht. */
+export const scaleLabel = (scale: Review['scale']): string =>
+  scale === 'scaled' ? 'leichter als geplant' : scale === 'rxplus' ? 'schwerer als geplant' : '';
 
 const DATA_LABEL = {
   exercises: 'Übungen',

@@ -31,13 +31,8 @@ let moreOpen = $state(open);
 {#each results as r (r.moduleIndex)}
   {const m = $derived(workout.modules[r.moduleIndex])}
   <!-- Pausen-Module haben kein Ergebnis. -->
-  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} bind:draft />{/if}
+  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} place={workout.place} bind:draft />{/if}
 {/each}
-
-<section class="card row">
-  <span class="label">{DA.scale}</span>
-  <Segmented label={DA.scale} options={DA.scales} value={draft.scale} onchange={(v) => (draft.scale = v)} />
-</section>
 
 <section class="card">
   <div class="head"><h3>{DA.how}</h3>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
@@ -92,16 +87,6 @@ let moreOpen = $state(open);
   .word {
     font-size: 14px;
     font-weight: 750;
-  }
-  .row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 700;
   }
   .more h3 {
     white-space: nowrap;

@@ -14,6 +14,7 @@ import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
+import { type UsedLoad, withUsed } from './used-load';
 
 type Lib = ReadonlyMap<string, Exercise>;
 
@@ -153,6 +154,8 @@ export interface Worked {
   readonly adjust?: (entryId: string) => number;
   /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
   readonly guess?: (entryId: string) => number | undefined;
+  /** Genutzte Last je Eintrag, wenn sie nicht wie geplant war (E-213). */
+  readonly load?: (entryId: string) => UsedLoad | undefined;
 }
 
 type WorkedIn = (i: number) => Worked;
@@ -221,6 +224,8 @@ export interface DoneEntry {
   readonly done: number;
   /** Max: Die App kennt nur ihre Schätzung. */
   readonly guessed: boolean;
+  /** Genutzte Last; `entry.load` ist die geplante. */
+  readonly load?: Load;
 }
 
 export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
@@ -231,7 +236,8 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
   return m.entries.map((entry) => {
     const full = sum(before, entry.id);
     const done = sum(after, entry.id);
-    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0 };
+    const load = withUsed(entry.load, worked.load?.(entry.id));
+    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0, ...(load ? { load } : {}) };
   });
 }
 

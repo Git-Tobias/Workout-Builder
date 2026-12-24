@@ -123,10 +123,10 @@ describe('Bewertung ansehen und bearbeiten', () => {
   const w = wod(mod('Hauptteil', amrap));
   const key = 'front-squat|external|60';
   it('zeigt das Urteil von damals; ohne gespeichertes Ziel keins', () => {
-    expect(ratedRows(w, review({ rpe: { [key]: 9 }, targets: { [key]: 8 } }))).toEqual([
+    expect(ratedRows(w, [res(0, 12)], review({ rpe: { [key]: 9 }, targets: { [key]: 8 } }))).toEqual([
       { key, name: 'Front Squat', load: { kg: 60, range: 'Heavy' }, range: 'Heavy', rpe: 9, verdict: 'heavy' },
     ]);
-    expect(ratedRows(w, review({ rpe: { [key]: 9 } }))[0]).not.toHaveProperty('verdict');
+    expect(ratedRows(w, [res(0, 12)], review({ rpe: { [key]: 9 } }))[0]).not.toHaveProperty('verdict');
   });
   it('Bewertung → Eingaben → Bewertung bleibt gleich und besteht die Prüfung', () => {
     const r = review({

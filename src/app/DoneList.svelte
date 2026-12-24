@@ -1,9 +1,16 @@
 <script lang="ts">
 import type { DoneEntry } from '../core/workout/balance';
-import { amountOf, DA, sidedName } from '../i18n/de';
+import { signedKg } from '../core/workout/used-load';
+import { amountOf, DA, kgLabel, sidedName } from '../i18n/de';
 
-// Was je Übung geschafft ist (E-205): „45 Front Squat“, „74 Push-up statt 80“, bei Max „≈ 64“. In Danach und im Ergebnis.
+// Was je Übung geschafft ist (E-205): „45 Front Squat“, „74 Push-up statt 80“, bei Max „≈ 64“, mit der Last „50 kg statt
+// 60 kg“ (E-213). In Danach und im Ergebnis.
 let { rows }: { rows: readonly DoneEntry[] } = $props();
+
+const changed = (r: DoneEntry) => signedKg(r.load) !== signedKg(r.entry.load);
+/** „BW“ allein steht nur da, wenn etwas anderes geplant war. */
+const loadText = (r: DoneEntry) => (r.load && (r.load.kg !== undefined || changed(r)) ? kgLabel(r.load) : undefined);
+const planText = (r: DoneEntry) => (changed(r) && r.entry.load ? kgLabel(r.entry.load) : undefined);
 </script>
 
 <span class="rows">
@@ -12,6 +19,8 @@ let { rows }: { rows: readonly DoneEntry[] } = $props();
       <b>{r.guessed ? '≈ ' : ''}{amountOf(r.entry.measure, r.done)}</b>
       {sidedName(r.entry)}
       {#if r.done !== r.full}<small>{DA.insteadOf(amountOf(r.entry.measure, r.full))}</small>{/if}
+      {#if loadText(r)}· <b>{loadText(r)}</b>{/if}
+      {#if planText(r)}<small>{DA.insteadOf(planText(r) ?? '')}</small>{/if}
     </span>
   {/each}
 </span>

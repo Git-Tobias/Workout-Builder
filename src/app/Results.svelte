@@ -14,6 +14,7 @@ import {
   guessesOf,
   hasMore,
   inputOf,
+  nextLoad,
   type Offer,
   offerFor,
   offerLoads,
@@ -24,7 +25,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, kg, kgLabel, RANGE_LABEL, T, WL } from '../i18n/de';
+import { BWT, CAL, DA, kg, kgLabel, kgLabels, RANGE_LABEL, T, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -77,7 +78,7 @@ let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
 // —— Abgeleitet ——
 const lib = $derived(library.byId);
 const bodyweight = $derived(equipment.bodyweight?.kg);
-const items = $derived(rateItems(workout, view.results, lib, bodyweight));
+const items = $derived(rateItems(workout, view.results, lib, bodyweight, draft.loads));
 
 // Samt Schätzung bei Max: Eine Korrektur ist die Abweichung davon, ein neues Tempo darf sie nicht ändern (B-136).
 $effect(() => onkeep({ review: inputOf(draft, guessesOf(workout, lib)), offers: { ...offerSaid }, hints: { ...hintSaid } }));
@@ -145,6 +146,7 @@ async function save() {
   }
 }
 
+const chipOf = (it: RateItem) => kgLabels([it.load, ...(it.also ?? [])]);
 const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
 const isBody = (id: string) => {
   const ex = lib.get(id);
@@ -181,12 +183,12 @@ function noOffer(it: RateItem, up: boolean): string {
             {const o = $derived(offers.get(it.key))}
             <div class="ex">
               <div class="ex-head">
-                <span class="name">{it.name}{#if kgLabel(it.load)}{' '}<span class="kg">{kgLabel(it.load)}</span>{/if}</span>
+                <span class="name">{it.name}{#if chipOf(it)}{' '}<span class="kg">{chipOf(it)}</span>{/if}</span>
                 <span class={['verdict', { open: v === undefined }]}>{v ? DA.verdict[v] : DA.verdict.open}</span>
               </div>
               <p class="hint">{DA.target(it.targetRpe, it.verdictOnly ? undefined : RANGE_LABEL[it.range])}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
-              {#if v && v !== 'ok' && !o && !it.verdictOnly}
+              {#if v && !it.verdictOnly && (v !== 'ok' || it.kg !== it.planned) && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
                 <p class="hint">{noOffer(it, v === 'light')}</p>
               {:else if o}
                 <div class="offer">

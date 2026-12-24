@@ -7,6 +7,7 @@ import {
   type Exercise,
   extrasOf,
   familyOf,
+  followsBody,
   hasRanges,
   hasWeights,
   isUnilateral,
@@ -21,9 +22,9 @@ import { RANGES } from '../../src/core/rules/ranges';
 import { tempoAt } from '../../src/core/rules/tempo';
 import { roundCount, splitSides } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
-import { type DoseSpec, type Entry, type Module, TARGET_RPES } from '../../src/core/timer/model';
+import { type DoseSpec, type Entry, type Load, type Module, TARGET_RPES } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
-import { bodyKg, keepRange } from '../../src/core/workout/body';
+import { bodyKg, keepRange, loadOfExtra } from '../../src/core/workout/body';
 import {
   atPlace,
   entryFrom,
@@ -47,9 +48,10 @@ import {
 } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, recordOf, workedIn } from '../../src/core/workout/history';
-import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
+import { adjustKey, offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
 import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
+import { kgLabels } from '../../src/i18n/de';
 import { random } from './random';
 
 // Zufällige, aber wiederholbare Workouts mit allem, was sich im Editor einstellen lässt, gegen Regeln, die immer gelten
@@ -304,7 +306,7 @@ describe('Zufällige Workouts', () => {
       expect(new Set(items.map((i) => i.key)).size).toBe(items.length);
       const rpe = Object.fromEntries(items.map((i) => [i.key, int(5, 10)]));
       const review = { stars: 3, rpe, targets: Object.fromEntries(items.map((i) => [i.key, i.targetRpe])) } as Review;
-      const rows = ratedRows(w, review);
+      const rows = ratedRows(w, results, review);
       expect(rows.map((r) => [r.key, r.name, r.rpe])).toEqual(items.map((i) => [i.key, i.name, rpe[i.key]]));
       for (const [n, i] of items.entries()) {
         const v = verdictOf(rpe[i.key] ?? 0, i);
@@ -314,6 +316,22 @@ describe('Zufällige Workouts', () => {
       }
       for (const e of w.modules.flatMap((m) => m.entries))
         if (e.rpe !== undefined) expect(items.some((i) => i.exerciseId === e.exerciseId && i.targetRpe === e.rpe)).toBe(true);
+      // Zufällig leichter oder schwerer gemacht (E-213): Zeilen, Schlüssel und Ziel bleiben, gezeigt wird die genutzte Last.
+      const loads = Object.fromEntries(
+        w.modules.flatMap((m, i) =>
+          m.entries.flatMap((e) => {
+            const ex = lib.get(e.exerciseId ?? '') as Exercise;
+            if (int(0, 1) || !(hasWeights(ex) || followsBody(ex))) return [];
+            return [[adjustKey(i, e.id), hasWeights(ex) ? { kg: int(1, 40) } : loadOfExtra(int(-30, 30))]];
+          }),
+        ),
+      );
+      const used = rateItems(w, results, lib, BODYWEIGHT, loads);
+      const targets = new Map(used.map((i) => [i.key, i.targetRpe]));
+      for (const i of items) expect(targets.get(i.key)).toBe(i.targetRpe);
+      const all = { ...review, loads, rpe: Object.fromEntries(used.map((i) => [i.key, 8])) };
+      const labels = (r: { load: Load; also?: readonly Load[] }) => kgLabels([r.load, ...(r.also ?? [])]);
+      expect(ratedRows(w, results, all).map(labels)).toEqual(used.map(labels));
       // Der Verlauf je Übung zeigt genau die bewerteten RPE.
       const past = {
         id: 'h',

@@ -121,11 +121,6 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   await page.setViewportSize({ width: 360, height: 740 });
   const last = await page.getByRole('radiogroup', { name: 'Stimulus' }).getByRole('radio').last().boundingBox();
   expect((last?.x ?? 999) + (last?.width ?? 0)).toBeLessThanOrEqual(360 - 36);
-  // Gewählt ist fett und damit am breitesten; der Text bleibt in seinem Feld (B-156).
-  for (const radio of await page.getByRole('radiogroup', { name: 'Gemacht wie geplant' }).getByRole('radio').all()) {
-    await radio.click();
-    expect(await radio.evaluate((e) => e.scrollWidth - e.clientWidth), await radio.innerText()).toBe(0);
-  }
   if (size) await page.setViewportSize(size);
   // Ziel-RPE aus 1RM 70 kg und 60 kg × 5 ist @8; @7 ist „zu leicht“.
   await page.getByRole('radiogroup', { name: 'RPE Front Squat' }).getByRole('radio', { name: 'RPE 7', exact: true }).click();
@@ -307,8 +302,8 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   await done.click();
   const sheet = page.getByRole('dialog', { name: 'Geschafft' });
   // Die Runden stehen schon auf der Karte.
-  await expect(sheet.getByRole('group')).toHaveCount(2);
-  const row = sheet.getByRole('group', { name: 'Ring Row' });
+  await expect(sheet.getByRole('group', { name: 'Runden' })).toHaveCount(0);
+  const row = sheet.getByRole('group', { name: 'Ring Row', exact: true });
   await expect(row).toContainText('aus den Runden');
   for (let i = 0; i < 2; i++) await row.getByRole('button', { name: 'Ring Row weniger' }).click();
   await expect(row).toContainText('2 weniger');
@@ -499,4 +494,156 @@ test('„Verwerfen“ auf der Weiter-Karte fragt nach (E-209)', async ({ page })
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   await expect(card).toHaveCount(0);
+});
+
+test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebnis und Steckbrief nehmen es (E-213, B-165)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['exercises', 'workouts'], 'readwrite');
+          const ex = tx.objectStore('exercises');
+          const g = ex.get('front-squat');
+          g.onsuccess = () => ex.put({ ...g.result, weights: { heavy: 60 } });
+          const entry = (id: string, name: string, load?: object) => ({
+            id,
+            exerciseId: id,
+            name,
+            measure: 'reps',
+            dose: { mode: 'fixed', value: 5 },
+            ...(load ? { load } : {}),
+          });
+          tx.objectStore('workouts').put({
+            id: 'e2e-gewicht',
+            name: 'Squat Test',
+            status: 'saved',
+            updatedAt: 1,
+            v: 1,
+            modules: [
+              {
+                id: 'm',
+                role: 'Hauptteil',
+                title: '',
+                format: { kind: 'forTime', rounds: 1 },
+                entries: [entry('front-squat', 'Front Squat', { range: 'Heavy', kg: 60 }), entry('pull-up', 'Pull-up')],
+                transition: { kind: 'direct' },
+              },
+            ],
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/start/e2e-gewicht');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(15_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByText('Gemacht wie geplant')).toHaveCount(0);
+
+  const done = page.getByRole('button', { name: /Anpassen$/ });
+  await expect(done).toContainText('5 Front Squat · 60 kg');
+  await done.click();
+  const sheet = page.getByRole('dialog', { name: 'Geschafft' });
+  const weight = sheet.getByRole('group', { name: 'Gewicht Front Squat' });
+  await expect(weight).toContainText('wie geplant');
+  await weight.getByRole('button', { name: 'Gewicht Front Squat weniger' }).click();
+  await expect(weight.getByRole('textbox')).toHaveValue('57,5');
+  await weight.getByRole('textbox').fill('50');
+  await weight.getByRole('textbox').press('Enter');
+  await expect(weight).toContainText('leichter, geplant 60 kg');
+  const extra = sheet.getByRole('group', { name: 'Zusatz Pull-up' });
+  await expect(extra).toContainText('BW');
+  for (let i = 0; i < 4; i++) await extra.getByRole('button', { name: 'Zusatz Pull-up mehr' }).click();
+  await expect(extra).toContainText('BW + 10 kg');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('5 Front Squat · 50 kg statt 60 kg');
+  await expect(done).toContainText('5 Pull-up · BW + 10 kg');
+
+  // Ohne 1RM ist das Ziel @7: Mit 50 kg passt es, also senken; nie „60 → 62,5 kg“.
+  const rpe = page.getByRole('radiogroup', { name: 'RPE Front Squat' });
+  await rpe.getByRole('radio', { name: 'RPE 7, Ziel' }).click();
+  await expect(page.getByText('Front Squat senken?')).toBeVisible();
+  await expect(page.getByText('Heavy 60 kg → 50 kg')).toBeVisible();
+  await rpe.getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  await expect(page.getByText('Heavy 60 kg → 52,5 kg')).toBeVisible();
+  await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+
+  await page.goto('./#/bibliothek/uebung/front-squat');
+  await expect(page.getByText('52,5 kg').first()).toBeVisible();
+  await page.getByRole('button', { name: /Squat Test.*50 kg/ }).click();
+  await expect(page.getByText('5 Front Squat · 50 kg statt 60 kg')).toBeVisible();
+  await expect(page.getByText('Heavy · 50 kg')).toBeVisible();
+
+  // Zurück auf den Plan: die Abweichung ist weg.
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await done.click();
+  await weight.getByRole('textbox').fill('60');
+  await weight.getByRole('textbox').press('Enter');
+  await expect(weight).toContainText('wie geplant');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Heavy · 60 kg')).toBeVisible();
+  await expect(page.getByText('statt 60 kg')).toHaveCount(0);
+});
+
+test('Übung gelöscht oder umgestellt: das Gewicht von damals bleibt ein Gewicht und änderbar (B-167)', async ({ page }) => {
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('history', 'readwrite');
+          const entry = { id: 'e', exerciseId: 'weg', name: 'Alte Übung', measure: 'reps', dose: { mode: 'fixed', value: 5 } };
+          // Heute eine Übung mit Körpergewicht, damals mit Gewicht in der Hand.
+          const changed = { ...entry, id: 'p', exerciseId: 'pull-up', name: 'Pull-up', load: { kg: 20 } };
+          const format = { kind: 'forTime', rounds: 1 };
+          const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries: [entry, changed], transition: { kind: 'direct' } }];
+          tx.objectStore('history').put({
+            id: 'h',
+            workoutId: 'w',
+            date: '2026-12-01',
+            endedAt: 1,
+            grossMs: 60_000,
+            results: [{ moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [], rounds: 1, capped: false, skipped: false }],
+            workout: { id: 'w', name: 'Alt', modules },
+            review: { stars: 4, rpe: {}, extraReps: {}, loads: { '0|e': { kg: 40 } } },
+            v: 1,
+          });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.goto('./#/kalender/ergebnis/h/bearbeiten');
+  await page.reload();
+  const done = page.getByRole('button', { name: /Anpassen$/ });
+  await expect(done).toContainText('5 Alte Übung · 40 kg');
+  await done.click();
+  const field = page.getByRole('dialog').getByRole('group', { name: 'Gewicht Alte Übung' }).getByRole('textbox');
+  await field.fill('45');
+  await field.press('Enter');
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('5 Alte Übung · 45 kg');
+  await done.click();
+  await page.getByRole('button', { name: 'Gewicht Pull-up mehr' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(done).toContainText('5 Pull-up · 22,5 kg statt 20 kg');
 });

@@ -21,8 +21,8 @@ interface Props {
 }
 let { entry, best = false, families, sets, current = false }: Props = $props();
 const name = $derived(entry.workout.name || ED.untitled);
-/** „Rx“ ist der Normalfall; nur wenn es anders war, kann die Last abweichen. */
-const scale = $derived(entry.review?.scale === 'rx' ? '' : scaleLabel(entry.review?.scale));
+/** Ältere Einträge sagen nur, dass die Last eine andere war (E-213). */
+const scale = $derived(scaleLabel(entry.review?.scale));
 const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : families);
 </script>
 

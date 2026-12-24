@@ -10,6 +10,7 @@ import type { Module, Workout } from '../timer/model';
 import { brokenEntries, type Worked } from './balance';
 import { adjustKey, type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
+import { comparedToPlan } from './used-load';
 
 const ms = z.number().check(z.gte(0));
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -109,7 +110,7 @@ export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
 }
 
 /** Korrekturen aus „Danach“ (E-205). */
-export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust' | 'guesses'>>;
+export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust' | 'guesses' | 'loads'>>;
 
 /** Runden nach dem Timer: bei AMRAP die getippten, sonst alle; nach Cap oder vorzeitigem Ende nur die abgeschlossenen. */
 function timedRounds(m: Module, r: ModuleResult): number {
@@ -138,6 +139,7 @@ export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
     ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
     ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),
+    ...(c.loads ? { load: (id: string) => c.loads?.[adjustKey(r.moduleIndex, id)] } : {}),
     ...(c.guesses ? { guess: (id: string) => c.guesses?.[adjustKey(r.moduleIndex, id)] } : {}),
   };
 }
@@ -187,11 +189,21 @@ const taskOf = (m: Module) => [
   m.entries.map((x) => [x.exerciseId ?? x.name, x.measure, x.dose, x.side ?? null, x.sides ?? null]),
 ];
 
-/** Gleiche Aufgabe, gleiche Skalierung. Ein AMRAP in der Restzeit hängt auch am Modul, dessen Cap er teilt (B-098). */
+/** War es leichter oder schwerer als geplant (E-213)? Ältere Einträge sagen es selbst; war etwas leichter, zählt das. */
+function effortOf(e: HistoryEntry, indexes: readonly number[]): NonNullable<Review['scale']> {
+  if (e.review?.scale) return e.review.scale;
+  const all = indexes.flatMap((i) =>
+    (e.workout.modules[i]?.entries ?? []).map((x) => comparedToPlan(x.load, e.review?.loads?.[adjustKey(i, x.id)])),
+  );
+  return all.includes(-1) ? 'scaled' : all.includes(1) ? 'rxplus' : 'rx';
+}
+
+/** Gleiche Aufgabe, gleich schwer im Vergleich zum Plan. Ein AMRAP in der Restzeit hängt auch am Modul, dessen Cap er teilt (B-098). */
 function comparableKey(e: HistoryEntry, index: number): string {
   const owner = capOwner(e.workout, index);
-  const modules = [index, ...(owner === undefined ? [] : [owner])].flatMap((i) => e.workout.modules[i] ?? []);
-  return JSON.stringify([e.workoutId, modules.map(taskOf), e.review?.scale ?? 'rx']);
+  const indexes = [index, ...(owner === undefined ? [] : [owner])];
+  const modules = indexes.flatMap((i) => e.workout.modules[i] ?? []);
+  return JSON.stringify([e.workoutId, modules.map(taskOf), effortOf(e, indexes)]);
 }
 
 /** Kennungen der besten Male, je Gruppe vergleichbarer Male; ein einzelnes Mal ist kein Bestes. */
