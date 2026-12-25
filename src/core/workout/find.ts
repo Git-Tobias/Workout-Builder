@@ -7,7 +7,7 @@ import { allTags, type EquipFilter, equipTagOf, fitsFocus, hasTags, mainFocusOf,
 import type { Workout } from '../timer/model';
 import { workoutFamilies, workoutSec } from './balance';
 import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersOf } from './category';
-import { entryNeeds, linkExercises } from './edit';
+import { entryNeeds, linkExercises, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
 
 /** Herkunft, zugleich die Abschnitte der Liste in dieser Reihenfolge. */
@@ -58,11 +58,11 @@ export const isFilteredWorkouts = (f: WorkoutFilter): boolean =>
 /** Kurz genug, gerechnet mit der Zahl, die in der Zeile steht: „≈ 20 min“ passt in 20 Minuten (B-192). */
 export const fitsMinutes = (sec: number, minutes: number): boolean => Math.round(sec / 60) <= minutes;
 
-/** Dauer und Muster wie im Briefing, mit dem Tempo aus den Steckbriefen; einmal je Liste gerechnet. */
-export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[]): LibraryWorkout[] {
+/** Wie im Briefing, mit dem heutigen Stand von Steckbrief und Körpergewicht `bw` (P-29, B-196), aber ohne Ort; einmal je Liste gerechnet. */
+export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[], bw?: number): LibraryWorkout[] {
   const lib = byId(exercises);
   return list.map(({ workout, source }) => {
-    const linked = linkExercises(workout, exercises);
+    const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
     const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
     const names = [
       workout.name,

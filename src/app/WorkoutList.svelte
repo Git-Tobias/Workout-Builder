@@ -46,7 +46,7 @@ interface Props {
 }
 let { own, catalog, onstart, page }: Props = $props();
 
-const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises));
+const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises, equipment.bodyweight?.kg));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let filter = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
 $effect(() => {

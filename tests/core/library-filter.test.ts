@@ -82,6 +82,28 @@ describe('„No Equipment“ (E-244)', () => {
   });
 });
 
+describe('Die Liste folgt dem Steckbrief wie das Briefing (B-196, P-29)', () => {
+  const from = { range: 'Moderate', fromRange: true } as const;
+  const one = (name: string, load: Load, x: Partial<Exercise>, bw?: number) => {
+    const known = LIB.map((e) => (e.name === name ? { ...e, ...x } : e));
+    const [w] = describeWorkouts([wod('W', [mod([[name, 5, { load }]])])], known, bw);
+    if (!w) throw new Error('Workout fehlt');
+    return w;
+  };
+  it('kommt im Bereich ein Zusatzgewicht dazu, ist es kein „No Equipment“ mehr', () => {
+    const open: Load = { ...from, kind: 'bodyweight' };
+    expect(one('Air Squat', open, {}, 80).equip).toContain('none');
+    expect(one('Air Squat', open, { extras: ['vest'], bwTotals: { moderate: 90 } }, 80).equip).not.toContain('none');
+  });
+  it('fällt der Zusatz im Bereich weg, ist es wieder „No Equipment“', () => {
+    expect(one('Air Squat', { ...from, kind: 'added', kg: 10, total: 90 }, { extras: ['vest'] }, 80).equip).toContain('none');
+  });
+  it('eine geänderte Anzahl gleichzeitig zählt auch für den Ort', () => {
+    const { needs } = one('KB Swing', { ...from, kg: 20, count: 2 }, { equipmentCount: 1, weights: { moderate: 20 } });
+    expect(needs.map((n) => n.equipmentCount)).toEqual([1]);
+  });
+});
+
 describe('Kategorie eines Workouts (E-244)', () => {
   const RUN: Row = ['Run', 400, { measure: 'meters' }];
   const cases: [string, Module[], Category[]][] = [

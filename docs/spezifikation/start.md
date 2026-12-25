@@ -27,7 +27,7 @@ Tab-Seite mit Leiste. Aufbau:
 | **Timer** | For Time · AMRAP · EMOM · Intervalle, einer | kommt in mindestens einem Modul vor. EMOM meint jedes feste Intervall („Alle 3:00“), „AMRAP in der Restzeit“ zählt als AMRAP |
 | **Body Focus** | Upper · Lower · Full · Core | für **jeden** gewählten gibt es eine Übung (Upper + Core = eine Upper- und eine Core-Übung). Es zählt nur der **Hauptfokus**, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Upper + Lower findet auch Workouts mit einer Full-Übung (Karen: nur Wall Balls), mit Core dazu ebenso (E-195) |
 
-- **Kategorien** folgen aus Übungen und Mengen, man pflegt sie nicht. Ein Workout kann in keiner oder in mehreren stehen. Eine Übung, die es in der Bibliothek nicht gibt, passt nie zu „nur …“. Test: `tests/core/library-filter.test.ts`.
+- **Kategorien** folgen aus Übungen und Mengen, man pflegt sie nicht. Wie das Briefing rechnen alle Filter mit dem heutigen Steckbrief und Körpergewicht (P-29, B-196). Ein Workout kann in keiner oder in mehreren stehen. Eine Übung, die es in der Bibliothek nicht gibt, passt nie zu „nur …“. Test: `tests/core/library-filter.test.ts`.
   - **Hybrid:** Laufen oder Ergometer und dazu andere Übungen (Helen, Murph, Jackie).
   - **Ausdauer:** nur Laufen oder Ergometer.
   - **Power:** nur Übungen mit Gewicht oder Zusatzgewicht, eher schwer: höchstens 12 Wdh je Satz (beim Schema zählt der größte) und nicht im Bereich Light oder Volume (DT). Wo es keine Wdh gibt (Max, Meter, Zeit), muss der Bereich Heavy oder Moderate sein.
