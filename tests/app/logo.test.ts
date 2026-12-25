@@ -19,3 +19,23 @@ test('Browser-Tab und iPhone haben ein Symbol', () => {
   expect(links.map((l) => l[1]).sort()).toEqual(['apple-touch-icon', 'icon']);
   for (const [, , file] of links) expect(existsSync(`public/${file}`), file).toBe(true);
 });
+
+test('Die Ladeanimation zeigt dasselbe Logo (E-230)', () => {
+  const splash = read('index.html');
+  const logo = [...read('public/icons/logo.svg').matchAll(/<path[^>]* d="([^"]+)"/g)].map((m) => m[1] ?? '');
+  // Körper und Griff; Gesicht ist geteilt, weil die Augen blinzeln, der Ring, weil er vollläuft.
+  const [body = '', handle = '', face = ''] = logo.slice(-3);
+  for (const shape of [body, handle, ...face.split(/(?=M9\.1 )/)]) expect(splash).toContain(`d="${shape}"`);
+});
+
+test('Die Ladeanimation bewegt nur, was ohne den Code der App weiterläuft (E-230)', () => {
+  const frames = [...read('index.html').matchAll(/@keyframes (\S+) \{(.*?)\n {6}\}/gs)];
+  expect(frames.map((f) => f[1])).toContain('splash-rep');
+  for (const [, name, body = ''] of frames) {
+    const props = [...body.matchAll(/([a-z-]+): /g)].map((m) => m[1]);
+    expect(
+      [...new Set(props)].filter((p) => !['transform', 'opacity', 'animation-timing-function'].includes(p ?? '')),
+      name,
+    ).toEqual([]);
+  }
+});

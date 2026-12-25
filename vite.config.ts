@@ -1,20 +1,30 @@
+import { createHash } from 'node:crypto';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 /** Content Security Policy (Doku 16): Die App lädt und spricht nur mit sich selbst. Nur im Build, weil der Entwicklungsserver mehr braucht. */
-const CSP = [
-  "default-src 'self'",
-  "img-src 'self' data:",
-  "style-src 'self' 'unsafe-inline'", // Balken und Farben setzen ihre Maße als style-Attribut.
-  "object-src 'none'",
-  "base-uri 'none'",
-].join('; ');
+const policy = (inlineScripts: readonly string[]) =>
+  [
+    "default-src 'self'",
+    // Das kleine Skript in index.html (E-230) ist nur mit genau diesem Inhalt erlaubt.
+    `script-src 'self' ${inlineScripts.map((code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`).join(' ')}`,
+    "img-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'", // Balken und Farben setzen ihre Maße als style-Attribut.
+    "object-src 'none'",
+    "base-uri 'none'",
+  ].join('; ');
 const csp: Plugin = {
   name: 'csp',
   apply: 'build',
-  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => {
+      const inline = [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1] ?? '');
+      return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy(inline) }, injectTo: 'head-prepend' }];
+    },
+  },
 };
 
 // GitHub Pages liefert die App unter /Workout-Builder/ aus (E-029).
