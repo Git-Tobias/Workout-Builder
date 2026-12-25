@@ -270,3 +270,21 @@ button:focus-visible {
 .with-actionbar {
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
+
+/* Weiche Übergänge (E-229). Seiten nur über die Deckkraft: Verschoben verlöre die feste Aktionsleiste darin ihren Platz. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Von unten herein; `translate` lässt `transform` frei, mit dem das Blatt dem Finger folgt. */
+@keyframes rise {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: appear 0.15s ease-out;
+  }
+}

@@ -66,6 +66,15 @@ Test: `tests/e2e/sheet.spec.ts`.
 
 Test: `tests/e2e/undo.spec.ts`.
 
+## Übergänge (E-229)
+
+- Eine Seite, die man öffnet oder zu der man zurückgeht, blendet kurz ein (0,15 s), auch Timer und Danach. Ein Blatt schiebt sich von unten herein und die Seite dahinter wird weich dunkel (0,2 s); die Leiste „Rückgängig“ ebenso von unten.
+- Bedienen lässt sich alles sofort, niemand wartet auf eine Bewegung. Schließen geht ohne Verzögerung.
+- Wechselt nur das Datum auf derselben Kalender-Seite, blendet nichts ein.
+- Mit „Bewegung reduzieren“ (Einstellung des Geräts) bewegt sich nichts.
+
+Test: `tests/e2e/motion.spec.ts`.
+
 ## Kurzbefehle am App-Symbol (E-227)
 
 - Wer am Handy lange auf das Symbol von MetCon Buddy drückt (am PC: Rechtsklick), bekommt drei Sprünge: **Start** (Tab Start), **Planen** (Planen dieser Woche) und **Nachtragen** (Nachtragen für heute). Mehr als drei zeigt Android nicht.
@@ -115,11 +124,11 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | Datei | Inhalt | Stand |
 |---|---|---|
 | [heute.md](heute.md) | Tab Heute | 25.12.2026 |
-| [start.md](start.md) | Tab Start, Briefing | 24.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing | 25.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
-| [timer.md](timer.md) | Modus Timer | 24.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 24.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 24.12.2026 |
+| [timer.md](timer.md) | Modus Timer | 25.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 25.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 25.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 24.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 24.12.2026 |
-| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 24.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 25.12.2026 |
+| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 25.12.2026 |

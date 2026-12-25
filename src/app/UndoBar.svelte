@@ -44,6 +44,13 @@ import { undo } from './undo.svelte';
     font-weight: 650;
     pointer-events: auto;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      animation:
+        rise 0.2s ease-out,
+        appear 0.2s ease-out;
+    }
+  }
   span {
     min-width: 0;
     overflow-wrap: break-word;

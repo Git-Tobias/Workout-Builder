@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 interface Point {
   readonly x: number;
@@ -27,3 +27,6 @@ export async function drag(page: Page, from: Point, to: Point, { slow = true, re
   if (cdp) await send('touchEnd');
   else await page.mouse.up();
 }
+
+/** Wartet, bis etwas an seinem Platz steht: Blätter und Seiten kommen kurz in Bewegung an (E-229). */
+export const atRest = (l: Locator) => l.evaluate(async (el) => void (await Promise.all(el.getAnimations().map((a) => a.finished))));

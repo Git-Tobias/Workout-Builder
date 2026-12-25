@@ -96,10 +96,6 @@ async function onrelease(e: PointerEvent) {
     border-radius: 28px 28px 0 0;
     background: var(--surf);
     color: var(--ink);
-    transition: transform 0.15s ease-out;
-  }
-  .held {
-    transition: none;
   }
   /* Im Blatt scrollt das Blatt, nicht der Inhalt: nichts darf schrumpfen (sonst werden Chip-Reihen abgeschnitten). */
   .sheet > :global(*) {
@@ -132,9 +128,15 @@ async function onrelease(e: PointerEvent) {
     font-size: 18px;
     font-weight: 750;
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scrim {
+      animation: appear 0.2s ease-out;
+    }
     .sheet {
-      transition: none;
+      animation: rise 0.2s ease-out;
+    }
+    .sheet:not(.held) {
+      transition: transform 0.15s ease-out;
     }
   }
 </style>

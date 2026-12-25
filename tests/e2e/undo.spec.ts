@@ -1,3 +1,4 @@
+import { atRest } from './finger';
 import { expect, type Page, test } from './test';
 
 /** Legt Fran auf heute und öffnet Planen. */
@@ -36,6 +37,7 @@ test('Die Leiste bleibt beim Wechsel der Seite, ist kein Schritt und verschwinde
   await page.goBack();
   await expect(page.getByRole('navigation')).toBeVisible();
   // Über der Leiste unten: Beides bleibt antippbar.
+  await atRest(bar(page).locator('.bar'));
   const undo = await bar(page).getByRole('button', { name: 'Rückgängig' }).boundingBox();
   const nav = await page.getByRole('navigation').getByRole('button', { name: 'Start' }).boundingBox();
   expect((undo?.y ?? 0) + (undo?.height ?? 0)).toBeLessThanOrEqual(nav?.y ?? 0);
