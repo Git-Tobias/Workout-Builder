@@ -55,8 +55,8 @@ test('Freies Training: eintragen, zählt in der Woche, ansehen und ändern', asy
 
   await expect(page.getByRole('button', { name: 'Lauf öffnen' })).toContainText('Brutto 60:00 · Gait');
   await expect(page.locator('dl')).toContainText('360');
-  // Die Wochenziele gelten den Workouts, der Lauf steht daneben.
-  await expect(page.locator('dl')).toContainText('+60 freies Training');
+  // Zählt wie jedes Workout für die Woche (E-216).
+  await expect(page.locator('dl > div').filter({ hasText: 'Minuten' }).locator('.value')).toHaveText('60');
 
   await page.getByRole('button', { name: 'Lauf öffnen' }).click();
   await expect(page.getByText('Di 22. Dez 2026 · nachgetragen')).toBeVisible();

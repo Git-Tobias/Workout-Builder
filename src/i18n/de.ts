@@ -546,7 +546,7 @@ export const LOG = {
   chooseTitle: 'Welches Workout?',
   plannedFor: 'Für diesen Tag geplant',
   name: 'Name',
-  namePlaceholder: 'z. B. Lauf',
+  namePlaceholder: 'z. B. Hyrox',
   minutes: 'Minuten',
   estimate: (time: string) => `geschätzt ${time}`,
   missing: (gaps: readonly Gap[]) => `Es fehlt noch: ${gaps.map((g) => GAP_LABEL[g]).join(', ')}`,
@@ -721,8 +721,6 @@ export const PROG = {
   patternLoadHint: (fam: string) => `Belastung aller Workouts mit ${fam}, nicht nur von ${fam}`,
   chartUnit: { reps: 'Wdh', meters: 'Meter', km: 'Kilometer', minutes: 'Minuten' } satisfies Record<ChartUnit, string>,
   workoutSub: (day: string, load: number | undefined) => (load === undefined ? day : `${day} · Belastung ${num(load)}`),
-  /** Steht neben den Einheiten und Minuten der Workouts (E-215). */
-  free: (n: number) => `+${num(n)} freies Training`,
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
   each: 'Je Woche',
