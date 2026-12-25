@@ -56,26 +56,3 @@ export function openCounts(rows: readonly Counted[], goals: WeekGoals | undefine
   const want = patternGoals(goals);
   return new Map(rows.map((r) => [r.family, (want.get(r.family)?.units ?? 0) - r.done - r.planned] as const).filter(([, n]) => n > 0));
 }
-
-/**
- * Umfang je ATP-Wochentyp gegenüber einer normalen Woche (Doku 11): Der letzte bekannte Typ im Namen zählt, denn dort steht er
- * („Base 2 · W3 · Deload“).
- */
-const WEEK_SHARE: ReadonlyMap<string, number> = new Map([
-  ['intro', 0.6],
-  ['base', 1],
-  ['build', 1],
-  ['overload', 1.2],
-  ['peak', 1],
-  ['race', 0.4],
-  ['taper', 0.5],
-  ['deload', 0.6],
-  ['recovery', 0.4],
-  ['test', 0.6],
-  ['transition', 0.5],
-]);
-export const weekShare = (atp = ''): number =>
-  atp
-    .toLowerCase()
-    .split(/[^a-zäöüß]+/)
-    .reduce((share, word) => WEEK_SHARE.get(word) ?? share, 1);

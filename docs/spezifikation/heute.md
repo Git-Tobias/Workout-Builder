@@ -36,7 +36,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 
 ## Welches Workout passt (E-063, E-217, E-218)
 
-Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) und „Passt in die Woche“. Gesucht wird nicht das beste Workout für einen Tag, sondern **die beste Woche**: Die App wählt alle Vorschläge der Woche zusammen aus. Warum so, mit Studien und Grenzen: [Doku 11](../grundlagen/11-belastung-und-kalender.md#vorschläge-für-heute-und-die-woche-e-218). Code: `core/calendar/fit.ts` (Punkte), `suggest.ts` (Auswahl). Test: `tests/core/fit.test.ts`, `tests/core/suggest.test.ts`.
+Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) und „Passt in die Woche“. Gesucht wird nicht das beste Workout für einen Tag, sondern **die beste Woche**: Die App wählt alle Vorschläge der Woche zusammen aus. Warum so, mit Studien und Grenzen: [Doku 11](../grundlagen/11-belastung-und-kalender.md#vorschläge-für-heute-und-die-woche-e-218). Code: `core/calendar/fit.ts` (Punkte), `suggest.ts` (Auswahl). Tests: `tests/core/fit.test.ts`, `suggest.test.ts`, `suggest-rules.test.ts`.
 
 **Zur Wahl** stehen gespeicherte eigene Workouts und der Katalog. Kein Vorschlag wird, was
 
@@ -54,16 +54,41 @@ Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) un
 | **Lange nicht dran** | Muster, das diese Woche noch fehlt, Push und Pull je Richtung: voll ab 14 Tagen Pause oder wenn noch nie gemacht, vorher anteilig | bis +0,3 je Muster |
 | **Erholung je Muster** | Dasselbe Muster an zwei Tagen hintereinander (oder am selben Tag); mit einem Tag dazwischen rund ein Drittel. Anteilig, wenn in einem der Workouts weniger als 3 min Arbeit steckt | −0,5 bzw. −0,175 je Muster |
 | **Erholung insgesamt** | Zwei Tage hintereinander zusammen über zwei üblichen Einheiten (Schnitt der Belastung der letzten zehn, ab drei) | −0,5 je Einheit darüber |
-| **Umfang der Woche** | Mehr als 10 % neben dem Soll. Soll ist das Minuten-Ziel, sonst die übliche Belastung je Einheit, höchstens 15 % über dem [eigenen Schnitt](kalender.md#umfang-und-belastung-e-013-e-208), mal dem Anteil des ATP-Wochentyps. Verpasstes holt eine Einheit höchstens bis zum Anderthalbfachen nach | −1 je Einheit daneben |
+| **Umfang der Woche** | Mehr als 10 % neben dem Soll. Soll ist das Minuten-Ziel, sonst die übliche Belastung je Einheit, höchstens 15 % über dem [eigenen Schnitt](kalender.md#umfang-und-belastung-e-013-e-208). Verpasstes holt eine Einheit höchstens bis zum Anderthalbfachen nach | −1 je Einheit daneben |
 | **Sprünge** | Mehr als 10 % über dem Meisten aus einem Workout der letzten 30 Tage, in der Dauer oder der Arbeitszeit eines Musters. Mindestens gelten 20 min und 4 min als gewohnt, auch ohne Verlauf | bis −1,5, ab dem 2,1-Fachen voll |
 | **Zeitbereiche** | Kurz (unter 10 min), mittel (bis 20), lang (über 20), gezählt über die Vorwoche und diese: Der erste zählt ganz, jeder weitere halb so viel wie der davor | +0,5 für den ersten |
 | **Andere Übungen** | Dieselben Übungen in weniger als sieben Tagen, je näher und je mehr davon | bis −0,2 |
 | **Nicht zu früh wieder** | Dasselbe Workout in weniger als 21 Tagen (E-219), je kürzer her | bis −0,4 |
 | **Vorlieben** | Sterne beim letzten Mal, ohne Sterne zählt es wie drei; eigene Workouts | ±0,1 je Stern; +0,2 |
 
-- **ATP-Wochentyp:** das letzte passende Wort im ATP-Namen der [Wochenziele](kalender.md) („Base 2 · W3 · Deload“): Overload 120 % · Base, Build, Peak und ohne Typ 100 % · Intro, Deload, Test 60 % · Taper, Transition 50 % · Race, Recovery 40 %. Er gilt nur ohne Minuten-Ziel, denn das sagt schon alles.
 - **Unbekanntes:** Ohne Gesamt-RPE rechnet die App hier mit 7. Ein Muster ohne bekannte Menge (freies Training) zählt als genug Arbeit. Gibt es weder Minuten-Ziel noch drei bewertete Workouts, zählt der Umfang nicht.
-- **Heute** ist der erste Tag; dazu denkt sich die App so viele weitere Tage, wie zum Ziel fehlen, verteilt wie in Planen. Jedes Workout steht so weit oben, wie die beste Woche wert ist, die mit ihm heute noch möglich ist. Ort und Dauer von Heute gelten nur für heute, für die anderen Tage die Dauer aus dem Profil.
+- **Heute** ist der erste Tag; dazu denkt sich die App die weiteren Tage, die Planen vorschlagen würde, genauso verteilt (B-173). Jedes Workout steht so weit oben, wie die beste Woche wert ist, die mit ihm heute noch möglich ist. Ort und Dauer von Heute gelten nur für heute, für die anderen Tage die Dauer aus dem Profil.
+
+### Feste Regeln (E-220)
+
+Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` prüft jede an zufälligen Kalendern mit allem, was die App kennt.
+
+| Nr | Regel |
+|---|---|
+| R-01 | Nur vorhandene Workouts, höchstens so lang wie gewählt und mit dem Equipment machbar. |
+| R-02 | Nichts, was diese Woche schon gemacht oder geplant ist, nichts mit „Wieder machen?“ Nein, nichts ohne Übungen, keines zweimal. |
+| R-03 | Vorschläge gibt es nur an freien Tagen ab heute, die im Profil gewählt sind. |
+| R-04 | Das Ziel der Einheiten wird ganz verplant, außer Tage oder Workouts reichen nicht. |
+| R-05 | Ohne dieses Ziel gibt es so viele Vorschläge, bis Muster, Wdh und Minuten der Woche erreicht sind oder mehr Tage nichts davon voranbringen ([Planen](kalender.md)). |
+| R-06 | Jeder Grund unter einem Vorschlag stimmt, und keiner fehlt. |
+| R-07 | Gleiche Daten, gleiche Vorschläge: In welcher Reihenfolge etwas eingetragen wurde, ist egal. |
+| R-08 | Es zählen Wochentag und Abstand in Tagen, nie das Datum: Jahreswechsel, Schalttag und Zeitumstellung ändern nichts. |
+| R-09 | Nie zählen: Name der ATP-Woche (auch nicht Deload oder Taper), Name des Workouts, Gewichte, Spaß, Reiz, Ablauf, Skalierung, Notiz. |
+| R-10 | Nach „Einplanen“ bleiben die anderen Tage stehen, bei einem Ziel der Einheiten und bei „Freie Tage“. Ist alles eingeplant, kommt nichts mehr dazu. |
+| R-11 | Für einen Tag steht jedes erlaubte Workout genau einmal in der Liste. |
+| R-12 | Bei gleicher Auswahl steht auf Heute vorn, was Planen für den ersten Tag vorschlägt. |
+
+**Kommt etwas dazu** (Timer, Messart, Muster, Ziel, Einstellung, neue Quelle wie Intervals.icu) oder ändern sich Punkte:
+
+1. Hier zuerst: Zählt es, bekommt es eine Zeile in der Punktetabelle, sonst steht es in R-09.
+2. In den Zufalls-Kalendern ergänzen (`tests/core/random-week.ts`, Workouts in `random-workout.ts`); neue Felder meldet die Typprüfung.
+3. „So wählt die App aus“ im [Profil](profil.md) nachziehen.
+4. Einmal gründlich prüfen: `RANDOM_WEEKS=1500 npx vitest run tests/core/suggest-rules.test.ts --testTimeout 200000`. Der Güte-Test in `suggest.test.ts` trainiert dazu ein halbes Jahr nach den Vorschlägen; wird er rot, macht die Änderung sie schlechter.
 
 ## Gründe
 

@@ -1,11 +1,13 @@
 // „Was passt heute?“ und Vorschläge in Planen (E-063, E-217, E-218), Sätze aus docs/spezifikation/heute.md und kalender.md.
 import { describe, expect, it } from 'vitest';
+import { addDays, weekStart } from '../../src/core/calendar/dates';
 import { candidate, chooser, lastTimes, weekOf } from '../../src/core/calendar/fit';
 import type { WeekGoals } from '../../src/core/calendar/goals';
-import { doable, type SuggestSources, spread, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
+import { doable, type SuggestSources, spread, suggestDay, suggestWeek, wishFor } from '../../src/core/calendar/suggest';
 import type { CountedPatterns } from '../../src/core/calendar/week';
 import type { Gear, Location } from '../../src/core/equipment/location';
-import { PATTERNS, type Pattern, type PatternFamily } from '../../src/core/library/exercise';
+import { PATTERN_FAMILIES, PATTERNS, type Pattern, type PatternFamily } from '../../src/core/library/exercise';
+import { WEEKDAYS } from '../../src/core/settings';
 import type { LibraryWorkout, WorkoutSource } from '../../src/core/workout/find';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { random } from './random';
@@ -245,6 +247,17 @@ describe('Vorschläge der Woche', () => {
     // Ohne Musterziele zählt jedes Muster einmal: a, c und d decken alles ab, was es gibt.
     expect(suggestWeek(MO, { free: DAYS }, sources(lib)).size).toBe(3);
   });
+  it('ohne Zahl auch, bis Minuten und Wdh der Woche zu 90 % erreicht sind (B-172)', () => {
+    const n = (goals: Partial<WeekGoals>) => suggestWeek(MO, { free: DAYS }, sources(lib, {}, goals)).size;
+    expect(n({ ...goal({ hinge: 1 }), minutes: 60 })).toBe(4);
+    expect(n({ ...goal({ hinge: 1 }), minutes: 50 })).toBe(3);
+    expect(n({ ...goal({ hinge: 1 }), minutes: 15 })).toBe(1);
+    // Je Workout 60 Wdh.
+    const pull = (reps: number) =>
+      suggestWeek(MO, { free: DAYS }, sources({ a: full('pull'), b: full('pull') }, {}, { patterns: { pull: { units: 1, reps } } })).size;
+    expect(pull(60)).toBe(1);
+    expect(pull(120)).toBe(2);
+  });
   it('gleiche Muster liegen nicht an zwei Tagen hintereinander, wenn es anders geht', () => {
     const x: Lib = { squat1: full('squat'), squat2: full('squat'), push1: full('push') };
     const src = sources(x, { history: [done('squat1', '2026-12-20')] }, goal({ squat: 1, push: 1 }));
@@ -252,18 +265,6 @@ describe('Vorschläge der Woche', () => {
       ['21', 'push1'],
       ['22', 'squat2'],
     ]);
-  });
-  it('in einer Deload-Woche kürzer', () => {
-    const x: Lib = Object.fromEntries(
-      [8, 15, 22].flatMap((m) => ['a', 'b', 'c'].map((k) => [`${k}${m}`, { ...full('push', 'squat'), minutes: m }])),
-    );
-    const history = ['2026-12-01', '2026-12-04', '2026-12-08', '2026-12-11', '2026-12-15', '2026-12-18'].map((d) => done('alt', d));
-    const minutes = (atp: string) =>
-      [...suggestWeek(MO, { free: DAYS, count: 2 }, sources(x, { history }, { atp, units: 2 })).values()].reduce(
-        (n, s) => n + s.item.sec / 60,
-        0,
-      );
-    expect(minutes('Base 2 · W4 · Deload')).toBeLessThan(minutes('Base 2 · W3 · Build') * 0.8);
   });
 });
 
@@ -349,5 +350,64 @@ describe('Gründe', () => {
   it('wann zuletzt', () => {
     expect(why('push', { history: [done('push', '2026-12-10')] })?.last).toBe('2026-12-10');
     expect(why('push', {})).not.toHaveProperty('last');
+  });
+});
+
+// Wird es schlechter als hier, ist eine Änderung an den Punkten schuld: erst verstehen, nicht die Grenze verschieben.
+describe('Güte: ein halbes Jahr nach den Vorschlägen trainiert, ab und zu fällt eines aus (P-35)', () => {
+  function halfYear(goals: Partial<WeekGoals>) {
+    const r = random(1);
+    const lib: Lib = Object.fromEntries(
+      Array.from({ length: 40 }, (_, i) => {
+        const families = PATTERN_FAMILIES.filter(() => r() < 0.33);
+        const work = Object.fromEntries((families.length ? families : ['core']).map((f) => [f, 90 + Math.floor(r() * 210)]));
+        return [`w${i}`, { work, minutes: 7 + Math.floor(r() * 20), exercises: [`x${Math.floor(r() * 12)}`, `y${i % 20}`] }];
+      }),
+    );
+    const history: HistoryEntry[] = [];
+    for (const today of Array.from({ length: 26 * 7 }, (_, i) => addDays(MO, i))) {
+      const src = sources(lib, { today, history }, goals);
+      const next = suggestWeek(today, wishFor(today, { suggestMode: 'goal', suggestDays: WEEKDAYS }, src), src).get(today);
+      if (!next || r() < 0.03) continue;
+      const { workout, sec } = { ...next.item };
+      const review = { sessionRpe: 6 + Math.floor(r() * 4), stars: 2 + Math.floor(r() * 4) };
+      history.push({ ...done(workout.id, today, review), grossMs: sec * 1000 });
+    }
+    // Die ersten vier Wochen fehlt noch der eigene Schnitt.
+    const weeks = Array.from({ length: 22 }, (_, i) => history.filter((e) => weekStart(e.date) === addDays(MO, 7 * (i + 4))));
+    const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+    const families = (es: readonly HistoryEntry[]) => es.flatMap((e) => Object.keys(lib[e.workoutId]?.work ?? {}));
+    const loads = weeks.map((w) => sum(w.map((e) => (e.grossMs / 60_000) * (e.review?.sessionRpe ?? 0))));
+    const wanted = Object.entries(goals.patterns ?? {}).flatMap(([f, g]) =>
+      weeks.map((w) => [families(w).filter((x) => x === f).length, g.units]),
+    );
+    return {
+      patterns: sum(wanted.map(([n = 0, goal = 0]) => Math.min(n, goal))) / Math.max(1, sum(wanted.map(([, goal = 0]) => goal))),
+      nextDay:
+        sum(
+          weeks.flat().map((e) => {
+            const after = families(history.filter((x) => x.date === addDays(e.date, 1)));
+            return families([e]).filter((f) => after.includes(f)).length;
+          }),
+        ) / weeks.length,
+      minutesOff: sum(weeks.map((w) => Math.abs(sum(w.map((e) => e.grossMs / 60_000)) / (goals.minutes ?? 1) - 1))) / weeks.length,
+      rise: Math.max(...loads.slice(4).map((x, i) => x / (sum(loads.slice(i, i + 4)) / 4))),
+    };
+  }
+  const each = (units: Partial<Record<PatternFamily, number>>) =>
+    Object.fromEntries(Object.entries(units).map(([f, n]) => [f, { units: n }]));
+  const four = { squat: 2, hinge: 2, push: 2, pull: 2 };
+
+  it.each<[string, Partial<WeekGoals>]>([
+    ['3 Einheiten, 50 min', { units: 3, minutes: 50 }],
+    ['4 Einheiten, Muster', { units: 4, patterns: each({ ...four, core: 1, gait: 1 }) }],
+    ['5 Einheiten, 85 min, Muster', { units: 5, minutes: 85, patterns: each({ ...four, jump: 1 }) }],
+    ['60 min, Muster', { minutes: 60, patterns: each({ squat: 1, hinge: 1, push: 2, pull: 2, carry: 1 }) }],
+  ])('%s: Muster geschafft, kaum eines an zwei Tagen hintereinander, Minuten getroffen, keine Sprünge', (_, goals) => {
+    const x = halfYear(goals);
+    if (goals.patterns) expect(x.patterns).toBeGreaterThan(0.94);
+    expect(x.nextDay).toBeLessThan(0.6);
+    if (goals.minutes) expect(x.minutesOff).toBeLessThan(0.12);
+    expect(x.rise).toBeLessThan(1.45);
   });
 });
