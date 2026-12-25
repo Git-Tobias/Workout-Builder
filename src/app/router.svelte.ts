@@ -145,14 +145,22 @@ const TRAVEL_MS = 1000;
 /** Was man öffnet, beginnt oben (E-187). Nur Zurück und Vor lassen den Browser die alte Stelle wiederherstellen. */
 const toTop = (): void => scrollTo(0, 0);
 
-/** Nach dem Workout beginnt auch die Seite oben, auf die man zurückkommt (E-187): erst stellt der Browser die alte Stelle her, dann nach oben. */
-export const landOnTop = (): void => void requestAnimationFrame(toTop);
+/**
+ * Oben beginnen nach einem Weg durch die Geschichte: nach dem Workout (E-187) und beim Wechsel des Tabs (E-223).
+ * Der Browser stellt die alte Stelle erst her, wenn die Seite vermessen ist. Das Lesen von `scrollY` erzwingt das;
+ * sonst käme er nach `toTop` und gewänne (B-175).
+ */
+export const landOnTop = (): void =>
+  void requestAnimationFrame(() => {
+    if (scrollY > 0) toTop();
+  });
 
 /** Dieselbe Kalender-Seite mit anderem Datum: ein Wechsel darin ist kein Öffnen, sie bleibt stehen. */
 const onlyDateChanges = (a: Route, b: Route): boolean => a.tab === 'kalender' && b.tab === 'kalender' && a.view === b.view && !('id' in b);
 
 /**
  * Jede Seite und jedes offene Blatt ist ein Eintrag der Browser-Geschichte: Zurück schließt immer nur den letzten Schritt (E-190).
+ * Nur die Leiste unten wechselt, statt zu öffnen (`tab`, E-223).
  *
  * Neue Einträge entstehen nur nach einem Tipp. Chrome überspringt sonst bei der Zurück-Taste alle Schritte der App
  * (history manipulation intervention). Fehlt der Tipp, holt `#match` den Eintrag beim nächsten nach.
@@ -210,18 +218,58 @@ class Router {
   }
 
   /** Öffnet eine Seite. Aus einem Blatt heraus nimmt sie dessen Platz ein: Zurück führt auf die Seite darunter. */
-  go(r: Route, hint?: Router['hint'] | 'tab'): void {
+  go(r: Route, hint?: Router['hint']): void {
     const hash = routeHash(r);
     this.#idle(() => {
       if (location.hash === hash) return;
       this.#travel(Math.max(0, here().layers - 1), () => {
         const { pages, layers } = here();
-        const step: Step = { pages: [...pages, location.hash], layers: 0, fromTab: hint === 'tab' };
+        const step: Step = { pages: [...pages, location.hash], layers: 0 };
         if (layers) history.replaceState(step, '', hash);
         else history.pushState(step, '', hash);
-        this.#show(r, hint === 'tab' ? undefined : hint);
+        this.#show(r, hint);
         toTop();
       });
+    });
+  }
+
+  /**
+   * Wechselt den Tab über die Leiste: kein Schritt, darunter liegt immer nur Heute (E-223).
+   * Der neue Tab nimmt den Platz des ersten Schritts ein, statt nach dem Zurückgehen neu angehängt zu werden:
+   * Das wäre ein Eintrag ohne Tipp, und Chrome überspränge Heute.
+   */
+  tab(r: Route): void {
+    this.#idle(() => {
+      const hash = routeHash(r);
+      const home = routeHash(HOME);
+      const { pages, layers } = here();
+      const depth = pages.length + layers;
+      const step: Step = { pages: [home], layers: 0, fromTab: true };
+      const base = () => history.replaceState({ pages: [], layers: 0 } satisfies Step, '', home);
+      const show = () => {
+        this.#show(r);
+        landOnTop();
+      };
+      const take = () => {
+        history.replaceState(step, '', hash);
+        show();
+      };
+      if (hash === home)
+        this.#travel(depth, () => {
+          base();
+          show();
+        });
+      else if (!depth) {
+        base();
+        history.pushState(step, '', hash);
+        show();
+      } else if (pages[0] === home) this.#travel(depth - 1, take);
+      // Über einen Link geöffnet: erst Heute darunterlegen, dann wieder einen Schritt vor.
+      else
+        this.#travel(depth, () => {
+          base();
+          this.#travel(-1, take);
+        });
     });
   }
 
@@ -281,9 +329,9 @@ class Router {
     };
   }
 
-  /** Geht `n` Einträge zurück und macht dort weiter. */
+  /** Geht `n` Einträge zurück (negativ: vor) und macht dort weiter. */
   #travel(n: number, then: () => void): void {
-    if (n <= 0) {
+    if (!n) {
       then();
       return;
     }

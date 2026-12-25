@@ -21,7 +21,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 | **Karte** | ein abgerundeter Kasten auf einer Seite |
 | **Blatt** | schiebt sich von unten über die Seite (Auswahl, Bearbeiten) |
 
-## Öffnen und Zurück (E-187, E-190)
+## Öffnen und Zurück (E-187, E-190, E-223)
 
 **Zurück schließt immer nur den letzten Schritt.** Das gilt überall gleich für die Zurück-Taste und -Geste des Handys, die Zurück-Taste des Browsers und den Pfeil oben links. Ein Schritt ist alles, was man geöffnet hat: jede Seite, jeder Reiter (Workouts/Übungen, Woche/Monat/Fortschritt/Verlauf) und jedes Blatt, auch ein Blatt über einem Blatt.
 
@@ -30,6 +30,9 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Speichern, Löschen und Anlegen schließen, was damit erledigt ist** (P-13): Zurück führt nie in ein erledigtes Formular oder Blatt und nie auf eine Seite von etwas Gelöschtem.
 - **Kein eigener Schritt** ist, was nur die Anzeige ändert: Filter, Suche, ein anderer Tag, eine andere Woche, ein anderer Monat.
 - **Workout läuft** (P-11): Zurück öffnet das Menü „Mehr“, noch einmal schließt es. In „Danach“ fragt Zurück wie die Taste „Verwerfen“ nach: „Ergebnis verwerfen?“ (E-209). Nach dem Workout steht man auf der Seite vor dem Briefing.
+- **Zurück bleibt im Tab** (E-223): Ein Tipp in der Leiste unten ist ein Wechsel, kein Schritt. Zurück geht nur durch das, was man seit diesem Tipp geöffnet hat, dann zu Heute, und von Heute aus verlässt die Taste des Geräts die App. Beispiel: Bibliothek › Übung, dann Kalender › Monat, dann Profil: Zurück führt zu Heute, das nächste Zurück aus der App.
+- **Der Tab, in dem man schon ist,** führt an seinen Anfang und nach oben, egal wie tief man darin war.
+- **Was man auf einer Seite antippt, bleibt ein Schritt,** auch wenn es zu einem anderen Tab gehört: Vom Wochenblock auf Heute führt Zurück zu Heute, von der Übung über ein Workout zurück zur Übung.
 - **Link direkt geöffnet:** Ohne Seite davor führt der Pfeil auf die passende Übersicht; die Taste des Geräts verlässt die App.
 - Nach dem Neuladen ist ein offenes Blatt zu; die Schritte davor bleiben.
 

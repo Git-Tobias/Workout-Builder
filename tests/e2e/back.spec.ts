@@ -4,6 +4,7 @@ import { expect, type Page, test } from './test';
 // `goBack` ist die Zurück-Taste bzw. -Geste des Handys; der Pfeil in der App tut dasselbe.
 const name = (page: Page) => page.getByRole('textbox', { name: 'Name des Workouts' });
 const workoutList = (page: Page) => page.getByRole('heading', { name: 'Bibliothek', level: 1 });
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const pickSheet = (page: Page) => page.getByRole('dialog', { name: 'Übung hinzufügen' });
 
 async function openSample(page: Page) {
@@ -195,7 +196,78 @@ test('Timer: Zurück öffnet das Menü statt das Workout zu verlassen; in Danach
   await ask.getByRole('button', { name: 'Verwerfen' }).click();
   // Nach dem Workout auf die Seite vor dem Briefing (E-148); von dort ist kein Rest des Timers übrig.
   await expect(workoutList(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Profil' }).click();
+  await tab(page, 'Profil').click();
   await page.goBack();
+  await expect(page).toHaveURL(/#\/heute$/);
+});
+
+test('Tabs der Leiste sind kein Schritt: Zurück bleibt im Tab, dann Heute (E-223)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await expect(tab(page, 'Heute')).toBeVisible();
+  const start = await page.evaluate(() => history.length);
+  await tab(page, 'Bibliothek').click();
+  await page
+    .getByRole('button', { name: /^Wall Ball/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Wall Ball', level: 1 })).toBeVisible();
+  await tab(page, 'Profil').click();
+  await expect(page).toHaveURL(/#\/profil$/);
+  await tab(page, 'Kalender').click();
+  await expect(page).toHaveURL(/#\/kalender$/);
+  await page.getByRole('radio', { name: 'Monat' }).click();
+  await expect(page).toHaveURL(/monat$/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/kalender$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/heute$/);
+  // Beim Wechseln wächst die Geschichte nicht: Vor Heute liegt nur, was vor der App war.
+  for (const name of ['Bibliothek', 'Start', 'Kalender', 'Profil', 'Heute'] as const) {
+    await tab(page, name).click();
+    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
+  }
+  expect(await page.evaluate(() => history.state.pages)).toEqual([]);
+  expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(start + 2);
+});
+
+test('Der offene Tab führt an seinen Anfang und nach oben (E-223)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await tab(page, 'Bibliothek').click();
+  const wallBall = page.getByRole('button', { name: /^Wall Ball/ }).first();
+  await wallBall.click();
+  await expect(page.getByRole('heading', { name: 'Wall Ball', level: 1 })).toBeVisible();
+  await tab(page, 'Bibliothek').click();
   await expect(workoutList(page)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await wallBall.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  await tab(page, 'Bibliothek').click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/heute$/);
+});
+
+test('Link in einen Tab geöffnet: Nach einem Wechsel liegt auch dort Heute darunter (E-223)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('radio', { name: /^Übungen/ }).click();
+  await expect(page).toHaveURL(/uebungen$/);
+  await tab(page, 'Profil').click();
+  await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/profil$/);
+  await page.reload();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+});
+
+test('Was man auf einer Seite antippt, bleibt ein Schritt, auch in einen anderen Tab (E-223)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await page.getByRole('button', { name: 'Alle Workouts' }).click();
+  await expect(page).toHaveURL(/#\/start$/);
+  await page.getByRole('button', { name: /Cindy/ }).first().click();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/start$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/heute$/);
 });
