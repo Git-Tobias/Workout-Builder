@@ -2,11 +2,16 @@
 import { weekdayIndex } from '../../core/calendar/dates';
 import { CAL, dayOfMonth } from '../../i18n/de';
 
-// Tag links in einer Zeile: Wochentag klein über dem Datum (Verlauf, übrige Tage der Woche).
-let { date }: { date: string } = $props();
+// Tag links in einer Zeile: Wochentag klein über dem Datum (Verlauf, übrige Tage der Woche, Umplanen).
+interface Props {
+  date: string;
+  /** Heute im Kreis, wie in der Tagesleiste. */
+  today?: boolean;
+}
+let { date, today = false }: Props = $props();
 </script>
 
-<span class="day"><small>{CAL.weekday(weekdayIndex(date))}</small><b>{dayOfMonth(date)}</b></span>
+<span class="day"><small>{CAL.weekday(weekdayIndex(date))}</small><b class={{ today }}>{dayOfMonth(date)}</b></span>
 
 <style>
   .day {
@@ -24,5 +29,13 @@ let { date }: { date: string } = $props();
   b {
     font-size: 16px;
     font-weight: 800;
+  }
+  .today {
+    width: 28px;
+    line-height: 28px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--acc);
+    text-align: center;
+    color: var(--acc-ink);
   }
 </style>

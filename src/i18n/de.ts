@@ -643,7 +643,9 @@ const WEEKDAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
 /** Kalender (E-095, E-142). */
 export const CAL = {
   title: (week: number) => `Woche ${num(week)}`,
-  range: (from: string, to: string) => `${shortDate(from).replace(/ .*/, '')}–${shortDate(to)}`,
+  /** „21.–27. Dez“, über den Monatswechsel „28. Dez – 3. Jan“. */
+  range: (from: string, to: string) =>
+    from.slice(0, 7) === to.slice(0, 7) ? `${dayOfMonth(from)}.–${shortDate(to)}` : `${shortDate(from)} – ${shortDate(to)}`,
   prev: 'Vorige Woche',
   next: 'Nächste Woche',
   thisWeek: 'Diese Woche',
@@ -689,7 +691,12 @@ export const CAL = {
   openPatterns: (fams: string) => `offen: ${fams}`,
   noOpen: 'Alle Muster sind diese Woche schon dabei.',
   noFit: 'Kein Workout passt. Unter „Alle Workouts“ findest du den Rest.',
-  move: 'Verschieben',
+  /** Umplanen (E-237). */
+  weekHead: (week: number, current: boolean) => `Woche ${num(week)}${current ? ' · diese Woche' : ''}`,
+  free: 'frei',
+  here: 'bisher',
+  toHere: 'Hierhin',
+  movedTo: (day: string) => `Auf ${day} verschoben`,
   moveTo: (day: string) => `Auf ${day} legen`,
   goals: 'Ziele',
   goalsOpen: 'Wochenziele ansehen',
@@ -1402,7 +1409,7 @@ export function entryDoseLabel(e: Entry, m: Module): string {
 export const minutes = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 
 /** „Do 24. Dez“. */
-const planDay = (iso: string) => CAL.dayHead(iso, weekdayIndex(iso), false);
+export const planDay = (iso: string) => CAL.dayHead(iso, weekdayIndex(iso), false);
 
 export const ED = {
   ladder: '1 bis 10',
@@ -1599,7 +1606,7 @@ export const BR = {
   },
   adjust: 'Anpassen',
   replan: 'Umplanen',
-  adapted: (iso: string) => `Für ${planDay(iso)} · weicht vom Original ab`,
+  plannedFor: (iso: string, today: boolean) => `Geplant für ${today ? 'heute, ' : ''}${planDay(iso)}`,
   start: 'Starten',
   notFound: 'Dieses Workout gibt es nicht mehr.',
 } as const;

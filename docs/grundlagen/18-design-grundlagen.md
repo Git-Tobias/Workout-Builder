@@ -124,7 +124,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Farbe | Frage | Form, immer dieselbe | Wo | Nie |
 |---|---|---|---|---|
 | **Blau** | Was kann ich tun, was ist gewählt, was steht an? | Taste, Auswahl, Akzent-Fläche, Punkte und Balken im Kalender | überall | – |
-| **Grün** | Was ist erledigt? | runder **Haken** (`ui/DoneMark`), in Chips nur das ✓ | gemachtes Workout (Heute, Tag im Kalender, Planen), Bereitgelegtes, „Geschafft“ | Karten, Tasten, Text, Balken, Punkte, Ziele, Auswahl |
+| **Grün** | Was ist erledigt? | runder **Haken** (`ui/DoneMark`), klein neben einem Namen nur das ✓ | gemachtes Workout (Heute, Tag im Kalender, Planen, Umplanen), Bereitgelegtes, „Geschafft“ | Karten, Tasten, Text, Balken, Punkte, Ziele, Auswahl |
 | **Bronze** | Was sollte ich wissen, obwohl ich weitermachen kann? | Kasten mit **Dreieck** (`.callout`), im Steckbrief das ✕ am Ort | „Am Ort fehlt …“, Wdh passen nicht zum Bereich, unbekannte Übung im Text | Entwurf, Erklärungen |
 | **Rot** | Wo geht es so nicht weiter, oder was geht verloren? | Kasten mit **Kreis und !** (`.error`), Feld mit rotem Rand, Taste mit roter Schrift, rote Fläche nur in der Rückfrage | „Zum Starten fehlt noch …“, ungültige Zahl, Speichern ging nicht, Löschen, Verwerfen | hohe RPE, „zu schwer“, verpasste Tage |
 
@@ -146,7 +146,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Leiste „Rückgängig“ | nach kleinen Schritten statt einer Rückfrage; dunkel auf hell und umgekehrt, 8 Sekunden [E-225] | `UndoBar`, `undo.svelte.ts` |
-| Tasten je Tag | ein Workout auf einen Tag legen, mit Punkt für Tage, an denen schon etwas liegt [E-228] | `DayButtons`, `DayMark` |
+| Tasten je Tag | ein Workout nach langem Drücken einplanen, mit Punkt für Tage, an denen schon etwas liegt [E-228] | `DayButtons`, `DayMark` |
+| Woche zum Umplanen | ein geplantes Workout auf einen anderen Tag legen: je Tag eine Zeile mit Inhalt, Belastung und „Hierhin“ [E-237] | `ReplanSheet` |
 | Gesten | waagerecht wischen, lange drücken: immer nur Abkürzung zu etwas Sichtbarem [E-226, E-228] | `ui/swipe.ts`, `ui/hold.ts` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |
@@ -154,7 +155,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
 | Nummer im Kreis | Schritte in fester Reihenfolge, verbunden durch eine Linie [E-185] | Editor |
-| Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
+| Tag links in der Zeile (heute im Kreis), Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
 | Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182]; in „Passt in die Woche“ mit allen Mustern als kleinen Feldern [E-236] | `WorkoutRow`, `SuggestRow` |
 | Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |
 | Karte „Verlauf“ | Male eines Workouts oder einer Übung, immer ganz unten [E-180, E-181] | `HistoryCard` |

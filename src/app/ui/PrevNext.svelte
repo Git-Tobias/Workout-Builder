@@ -7,12 +7,14 @@ interface Props {
   nextLabel: string;
   onprev: () => void;
   onnext: () => void;
+  /** Weiter zurück geht es nicht. */
+  first?: boolean;
 }
-let { prevLabel, nextLabel, onprev, onnext }: Props = $props();
+let { prevLabel, nextLabel, onprev, onnext, first = false }: Props = $props();
 </script>
 
 <div class="arrows">
-  <button aria-label={prevLabel} onclick={onprev}>
+  <button aria-label={prevLabel} disabled={first} onclick={onprev}>
     <Icon name="left" />
   </button>
   <button aria-label={nextLabel} onclick={onnext}>
@@ -36,6 +38,10 @@ let { prevLabel, nextLabel, onprev, onnext }: Props = $props();
     background: var(--surf);
     color: var(--ink);
     border: 1.5px solid var(--line2);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
   button::after {
     content: "";

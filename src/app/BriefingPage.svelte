@@ -24,7 +24,9 @@ import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
-import { router } from './router.svelte';
+import ReplanSheet from './ReplanSheet.svelte';
+import { router, shows } from './router.svelte';
+import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -58,6 +60,7 @@ const loc = $derived(equipment.location(override ?? base?.place));
 // mit dem Steckbrief (B-047).
 const w = $derived(base && withLibrary(base, library.exercises, loc, equipLabelAt, equipment.bodyweight?.kg));
 let placing = $state(false);
+let replanning = $state(false);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
@@ -117,14 +120,15 @@ function timing(i: number): string | undefined {
   <BackBar
     backLabel={EX.back}
     onback={() => router.back({ tab: 'start', view: 'main' })}
-    action={planned ? { label: BR.replan, onclick: () => router.go({ tab: 'kalender', view: 'planen', date: planned.date }) } : undefined}
+    action={planned ? { label: BR.replan, onclick: () => (replanning = true) } : undefined}
   />
   {#if !w}
     <p class="card note">{own.status === 'ready' ? BR.notFound : '…'}</p>
   {:else}
     <div>
+      {#if planned}<p class="when">{BR.plannedFor(planned.date, planned.date === currentDay.iso)}</p>{/if}
       <h1 class="name">{w.name || ED.untitled}</h1>
-      {#if planned && adapted}<p class="page-sub adapted">{BR.adapted(planned.date)}</p>{/if}
+      {#if adapted}<p class="page-sub adapted">{ED.planDiffers}</p>{/if}
       <p class="meta">
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
@@ -182,6 +186,13 @@ function timing(i: number): string | undefined {
   {/if}
 </main>
 
+{#if replanning && planned}
+  <ReplanSheet
+    plan={planned}
+    onclose={() => (replanning = false)}
+    onremoved={() => router.back({ tab: 'start', view: 'main' }, shows(id))}
+  />
+{/if}
 {#if placing}
   <ChoiceSheet
     title={BR.placeTitle}
@@ -194,6 +205,12 @@ function timing(i: number): string | undefined {
 {/if}
 
 <style>
+  .when {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--acc-ink);
+  }
   .adapted {
     margin-top: 4px;
   }
