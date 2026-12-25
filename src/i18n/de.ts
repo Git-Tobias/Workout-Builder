@@ -1,6 +1,7 @@
 import { daysBetween, weekdayIndex } from '../core/calendar/dates';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
+import type { Suggestion } from '../core/calendar/suggest';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
@@ -618,12 +619,18 @@ export const FIT = {
   noLimit: 'ohne Grenze',
   noLimitTitle: 'Ohne Grenze',
   day: { before: 'Gestern', after: 'Morgen' } satisfies Record<Neighbour['side'], string>,
+  isOpen: 'offen',
   open: (fams: readonly string[]) => `${fams.join(', ')} offen`,
   reps: (fam: string, missing: number) => `${fam}: ${num(missing)} Wdh fehlen`,
   jump: (fam: string) => `ungewohnt viel ${fam}`,
   longer: 'ungewohnt lang',
   near: (fam: string, side: Neighbour['side'], today: boolean) =>
     today ? `${fam} auch ${side === 'before' ? 'gestern' : 'morgen'}` : `${fam} auch am Tag ${side === 'before' ? 'davor' : 'danach'}`,
+  /** Was an einem Vorschlag auffällt: Muster der Nachbartage, ungewohnt viel. */
+  hints(s: Suggestion, today: boolean): string[] {
+    const near = s.near.map((n) => this.near(FAMILY_LABEL[n.family], n.side, today));
+    return s.jump ? [...near, s.jump === 'minutes' ? this.longer : this.jump(FAMILY_LABEL[s.jump])] : near;
+  },
   never: 'noch nie gemacht',
   suggestion: 'Vorschlag',
   accept: 'Einplanen',
