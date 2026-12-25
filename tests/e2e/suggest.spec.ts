@@ -241,6 +241,7 @@ for (const width of [360, 390]) {
       expect(cut).toBe(0);
       // „Einplanen“ steht flach neben „Vorschlag“ und über dem Namen (E-234).
       for (const p of await page.locator('.proposal').all()) {
+        await p.evaluate((e) => e.scrollIntoView({ block: 'center' }));
         const accept = await p.locator('.accept').boundingBox();
         const label = await p.getByText('Vorschlag', { exact: true }).boundingBox();
         const title = await p.locator('b').boundingBox();
@@ -248,6 +249,13 @@ for (const width of [360, 390]) {
         expect(accept.height).toBeLessThanOrEqual(32);
         expect(accept.y + accept.height).toBeLessThanOrEqual(title.y + 1);
         expect(accept.x).toBeGreaterThan(label.x);
+        // Die Tippfläche wächst nach oben, der Name darunter gehört zum Vorschlag (B-179).
+        const x = accept.x + accept.width / 2;
+        const hits = await p.evaluate((_, points) => points.map(([px, py]) => !!document.elementFromPoint(px, py)?.closest('.accept')), [
+          [x, accept.y - 14],
+          [x, title.y + 1],
+        ] as const);
+        expect(hits).toEqual([true, false]);
       }
     }
   });
