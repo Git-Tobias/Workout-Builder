@@ -148,6 +148,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Leiste „Rückgängig“ | nach kleinen Schritten statt einer Rückfrage; dunkel auf hell und umgekehrt, 8 Sekunden [E-225] | `UndoBar`, `undo.svelte.ts` |
 | Wochenliste | ein Workout auf einen Tag legen, beim Umplanen und beim Einplanen nach langem Drücken: je Tag eine Zeile mit Inhalt, Belastung und „Hierhin“ [E-237, E-238] | `DayPicker` |
 | Kleine Taste im Umriss | eine Aktion neben einem Text: „Einplanen“, „Hierhin“, „Zu heute“; so liest sie sich nicht als Beschriftung [E-234, B-183] | `.chip.act` in `theme.css` |
+| Angaben mit „·“ | Kopfzeilen und Werte in einer Zeile; bricht nur am Punkt um [B-190] | `ui/Parts` |
 | Gesten | waagerecht wischen, lange drücken: immer nur Abkürzung zu etwas Sichtbarem [E-226, E-228] | `ui/swipe.ts`, `ui/hold.ts` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |

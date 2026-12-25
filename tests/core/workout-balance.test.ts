@@ -27,6 +27,66 @@ const sw = (value: number, over: Partial<Entry> = {}): Entry => ({
 });
 const wo = (...modules: Module[]) => ({ ...newWorkout('w', 'x', 0), name: 'T', modules });
 
+describe('Pausenanteil (E-099, E-243)', () => {
+  const row: Exercise = {
+    ...swing,
+    id: 'row',
+    name: 'Row',
+    patterns: [],
+    tempi: ['calHour', 'split500'],
+    equipment: 'rower',
+    tempo: { calories: 3, meters: 40 },
+  };
+  const carry: Exercise = { ...swing, id: 'carry', name: 'Farmer Carry', patterns: ['carry'], tempi: ['meters'], tempo: { meters: 10 } };
+  const all = new Map([...lib, ['row', row], ['carry', carry]]);
+  const meters = (id: string, value: number, over: Partial<Entry> = {}): Entry => ({
+    ...sw(value),
+    id,
+    exerciseId: id,
+    name: id,
+    measure: 'meters',
+    ...over,
+  });
+  const forTime = (...entries: Entry[]): Module => ({
+    ...newModule('m', 'Hauptteil', 'forTime'),
+    format: { kind: 'forTime', rounds: 1 },
+    entries,
+  });
+
+  it('Rudern dauert so lange wie sein Tempo, auch mit Ziel-Tempo; Wdh und Tragen brauchen Pausen (B-186)', () => {
+    expect(moduleSec(forTime(meters('row', 2000)), all)).toBeCloseTo(500);
+    expect(moduleSec(forTime(meters('row', 2000, { target: { kind: 'split500', per10: 50 } })), all)).toBeCloseTo(400);
+    expect(moduleSec(forTime(meters('row', 30, { measure: 'calories' })), all)).toBeCloseTo(100);
+    expect(moduleSec(forTime(meters('carry', 60)), all)).toBeCloseTo(100);
+    // Gemischt: 400 s Rudern + 30 Swings in 60 s mit 40 % Pause = 100 s.
+    expect(moduleSec(forTime(meters('row', 1600), sw(30)), all)).toBeCloseTo(500);
+  });
+  it('im AMRAP genauso', () => {
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'amrap'),
+      format: { kind: 'amrap', durationSec: 1000 },
+      entries: [meters('row', 1600), sw(30)],
+    };
+    expect(estimatedRounds(wo(m), 0, all)).toBeCloseTo(2);
+  });
+});
+
+describe('Bereitlegen (E-103)', () => {
+  it('was in der größeren Zahl schon enthalten ist, steht nicht noch einmal da (B-189)', () => {
+    const load = (kg: number, count: number): Partial<Entry> => ({ load: { kg, count } });
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      entries: [sw(1, load(24, 1)), sw(2, load(24, 2)), sw(3, load(20, 2)), sw(4, load(16, 1))],
+    };
+    const loads = needs(wo(m), (e) => [{ name: 'Kettlebell', ...(e.load ? { load: e.load } : {}) }])[0]?.loads;
+    expect(loads?.map((l) => [l.count, l.kg])).toEqual([
+      [1, 16],
+      [2, 20],
+      [2, 24],
+    ]);
+  });
+});
+
 describe('Arbeitszeit je Muster (E-218)', () => {
   it('Menge ÷ Tempo ohne Pausen, Zeit-Übungen mit ihrer Dauer, je Muster ganz; Cal haben kein Muster', () => {
     const both: Exercise = { ...swing, id: 'both', patterns: ['squat', 'pushV'] };
@@ -60,7 +120,7 @@ describe('Bilanz: Dauer', () => {
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [run] };
     expect(moduleSec(ft, lib)).toBeCloseTo(100);
   });
-  it('Tempo je Messart (B-024, E-159): 1000 m Rudern ≈ 8 min, nicht 55 min mit 3 Cal je 10 s', () => {
+  it('Tempo je Messart (B-024, E-159): 1000 m Rudern unter 10 min, nicht 55 min mit 3 Cal je 10 s', () => {
     const row: Exercise = {
       ...swing,
       id: 'row',
@@ -73,12 +133,10 @@ describe('Bilanz: Dauer', () => {
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [rows] };
     const both = new Map([['row', row]]);
     expect(moduleSec(ft, both)).toBeLessThan(10 * 60);
-    // In Cal gilt das eigene Tempo: 30 Cal bei 3 je 10 s = 100 s Arbeit.
-    expect(moduleSec({ ...ft, entries: [{ ...rows, measure: 'calories', dose: { mode: 'fixed', value: 30 } }] }, both)).toBeCloseTo(
-      100 / 0.6,
-    );
+    // In Cal gilt das eigene Tempo: 30 Cal bei 3 je 10 s = 100 s, ohne Pausenanteil (E-243).
+    expect(moduleSec({ ...ft, entries: [{ ...rows, measure: 'calories', dose: { mode: 'fixed', value: 30 } }] }, both)).toBeCloseTo(100);
   });
-  it('Ziel-Tempo aus dem Editor geht vor dem Steckbrief (E-160): 1000 m bei 2:00 /500 m = 4 min Arbeit', () => {
+  it('Ziel-Tempo aus dem Editor geht vor dem Steckbrief (E-160): 1000 m bei 2:00 /500 m = 4 min', () => {
     const row: Exercise = { ...swing, id: 'row', name: 'Row', tempi: ['calories', 'split500'], tempo: { calories: 3, meters: 35 } };
     const rows: Entry = {
       id: 'r',
@@ -89,7 +147,7 @@ describe('Bilanz: Dauer', () => {
       target: { kind: 'split500', per10: 5000 / 120 },
     };
     const ft: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 1 }, entries: [rows] };
-    expect(moduleSec(ft, new Map([['row', row]]))).toBeCloseTo(240 / 0.6);
+    expect(moduleSec(ft, new Map([['row', row]]))).toBeCloseTo(240);
   });
   it('Restzeit-AMRAP füllt das Cap; der Übergang dorthin läuft in derselben Uhr (B-105)', () => {
     const ft: Module = {

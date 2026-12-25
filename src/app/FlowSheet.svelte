@@ -2,6 +2,7 @@
 import type { Workout } from '../core/timer/model';
 import { BR, entriesLine, moduleHead, T } from '../i18n/de';
 import DoneMark from './ui/DoneMark.svelte';
+import Parts from './ui/Parts.svelte';
 import Sheet from './ui/Sheet.svelte';
 
 // Blatt „Ablauf“ im Timer (E-210): alle Module des Workouts, nur zum Ansehen.
@@ -19,7 +20,7 @@ let { workout, current, onclose }: Props = $props();
     {#each workout.modules as m, i (m.id)}
       <li class={{ now: i === current }} aria-current={i === current ? 'step' : undefined}>
         <span class="head">
-          {moduleHead(m)}
+          <span><Parts text={moduleHead(m)} /></span>
           {#if i < current}<span role="img" aria-label={T.moduleDone}><DoneMark size={24} /></span>{:else if i === current}<span>{T.moduleNow}</span>{/if}
         </span>
         {#if m.entries.length}

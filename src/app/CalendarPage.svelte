@@ -1,7 +1,7 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { relevant } from '../core/calendar/progress';
-import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, isMissed, patternCounter } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
@@ -50,7 +50,7 @@ function meta(it: DayItem): string {
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f]);
   if (it.kind === 'done') return [CAL.gross(formatClock(it.entry.grossMs, false)), ...fam].join(' · ');
-  return fam.join(' · ');
+  return [isMissed(it, today) ? CAL.missed : '', ...fam].filter(Boolean).join(' · ');
 }
 
 function openPattern(f: PatternFamily) {
@@ -70,7 +70,7 @@ function open(it: DayItem) {
     <h1 class="page-title">{CAL.title(kw.week)}</h1>
     <div class="sub">
       <p class="page-sub lines">
-        <span>{CAL.range(days[0] ?? day, days[6] ?? day)}</span>
+        <span>{CAL.range(days[0] ?? day, days[6] ?? day)}{isThisWeek ? ` ${CAL.thisWeek}` : ''}</span>
         {#if goal?.atp}<span class="atp">{goal.atp}</span>{/if}
       </p>
       {#if !isThisWeek}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
@@ -153,12 +153,10 @@ function open(it: DayItem) {
     flex: 1;
     min-width: 0;
   }
-  .lines span {
+  .atp {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .atp {
     font-weight: 700;
     color: var(--ink);
   }

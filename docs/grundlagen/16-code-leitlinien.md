@@ -36,7 +36,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 **Eigene Prüfungen:**
 - **Schichtenregel:** Der Kern darf nichts aus App, Adaptern oder dem Browser importieren (Biome-Regel).
 - **Keine festen Texte in Komponenten:** Oberflächentexte nur aus `i18n/de.ts`.
-- **Keine persönlichen Daten:** Testdaten und Beispiele dürfen nur Laststufen enthalten, keine echten kg-Werte aus Tobis Profil (E-007).
+- **Keine persönlichen Daten:** Testdaten und Beispiele dürfen nur Laststufen enthalten, keine echten kg-Werte aus Tobis Profil (E-007). Die Testdaten im Profil nutzen ausgedachte, runde Werte (E-241).
 - **Kein `{@html}` und kein `innerHTML`** mit Daten (Schutz vor eingeschleustem Code).
 
 ### Effizienz und Performance

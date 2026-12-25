@@ -43,12 +43,12 @@ import {
   gearParts,
   goalLabel,
   kgLabel,
-  minutes,
   num,
   PACE,
   placeSummary,
   shortSchema,
   shortTitle,
+  sideAmount,
 } from '../../i18n/de';
 import { CATALOG_WORKOUTS } from '../catalog';
 import ExerciseList from '../ExerciseList.svelte';
@@ -61,6 +61,7 @@ import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Icon from '../ui/Icon.svelte';
 import LoadText from '../ui/LoadText.svelte';
+import Parts from '../ui/Parts.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
@@ -537,8 +538,10 @@ function moduleMeta(m: Module, i: number): string {
   if (!doc) return '';
   const f = m.format;
   const s = moduleSecAt(doc, i, byId);
-  if (f.kind !== 'forTime') return s === undefined ? '' : minutes(s);
-  return [s === undefined ? '' : ED.estimate(s), f.capSec ? capLabel(f.capSec) : ''].filter(Boolean).map(unbroken).join(' · ');
+  return [s === undefined ? '' : ED.moduleTime(m, s), f.kind === 'forTime' && f.capSec ? capLabel(f.capSec) : '']
+    .filter(Boolean)
+    .map(unbroken)
+    .join(' · ');
 }
 /** „Cap 45:00“ bricht nicht mitten um. */
 const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
@@ -630,7 +633,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         <button class="mhead" aria-haspopup="dialog" onclick={() => (open = { kind: 'module', id: m.id })}>
           <span class="mtext">
             <small>{m.role}{m.title && m.title !== shortTitle(m.format) ? ` · ${m.title}` : ''}</small>
-            <b>{editorTitle(m)}{#if m.schema?.length}{' '}<span class="schema">{shortSchema(m.schema)}</span>{/if}</b>
+            <b><Parts text={editorTitle(m)} />{#if m.schema?.length}{' '}<span class="schema">{shortSchema(m.schema)}</span>{/if}</b>
           </span>
           <span class="mmeta">{moduleMeta(m, i)}</span>
           <Icon name="right" />
@@ -651,7 +654,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
               <span class="etext">
                 <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
                 <span class="edose"
-                  ><b>{entryDoseLabel(e, m)}</b>{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
+                  ><b>{entryDoseLabel(e, m)}</b>{#if sideAmount(e)}{` · ${sideAmount(e)}`}{/if}{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
                 >
               </span>
               <Icon name="right" />

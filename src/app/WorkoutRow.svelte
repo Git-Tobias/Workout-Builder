@@ -26,15 +26,16 @@ let { w, draft, reasons, onopen, kicker, children, onhold }: Props = $props();
 const usage = $derived(historyLog.usage.get(w.workout.id));
 const m = $derived(meta(w));
 
-/** Muster (höchstens drei), Formate und Dauer; die Dauer bricht nie zwischen Zahl und „min“ um (P-12). */
-function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } {
+/** Ein Zeilenumbruch kommt nur nach „·“ oder „+“, nie in „E3MOM × 5“ (P-12, B-190). */
+const tied = (text: string) => text.replaceAll(' ', '\u00a0').replaceAll('·\u00a0', '· ');
+
+/** Muster (höchstens drei), Formate und Dauer. */
+function meta(w: LibraryWorkout): { pat: string; rest: string } {
+  const formats = w.workout.modules.map((m) => tied(formatLabel(m.format))).join('\u00a0+ ');
+  const patterns = w.families.slice(0, 3).map((f) => FAMILY_LABEL[f]);
   return {
-    pat: w.families
-      .slice(0, 3)
-      .map((f) => FAMILY_LABEL[f])
-      .join(' · '),
-    formats: w.workout.modules.map((m) => formatLabel(m.format)).join(' + '),
-    est: w.sec > 0 ? ED.estimate(w.sec) : '',
+    pat: tied(patterns.join(' · ')),
+    rest: [formats, w.sec > 0 ? tied(ED.estimate(w.sec)) : ''].filter(Boolean).join('\u00a0· '),
   };
 }
 </script>
@@ -51,9 +52,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
       {#each reasons as line (line)}<span class="meta">{line}</span>{/each}
     {:else if children}{@render children()}
     {:else}
-      <span class="meta"
-        >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
-      >
+      <span class="meta">{#if m.pat}<span class="pat">{m.pat}</span>{m.rest && '\u00a0· '}{/if}{m.rest}</span>
     {/if}
   </span>
   <Icon name="right" />
@@ -120,9 +119,6 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
   .meta {
     font-size: 13px;
     color: var(--ink2);
-  }
-  .est {
-    white-space: nowrap;
   }
   .pat {
     color: var(--acc-ink);

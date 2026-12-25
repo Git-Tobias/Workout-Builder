@@ -113,11 +113,16 @@ describe('Monat (E-143)', () => {
   it('Dezember 2026: sechs Wochenzeilen ab Mo 30. Nov, Zahlen nur aus dem Monat', () => {
     const plans = [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)];
     const history = [entry(get('Cindy'), '2026-11-30'), entry(get('Fran'), '2026-12-01')];
-    const weeks = monthWeeks('2026-12-17', plans, history);
+    const weeks = monthWeeks('2026-12-17', plans, history, '2026-12-17');
     expect(weeks.map((w) => w.week)).toEqual([49, 50, 51, 52, 53]);
     expect(weeks[0]).toMatchObject({ start: '2026-11-30', done: 1, planned: 0 });
     expect(weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
     expect(weeks[2]).toMatchObject({ planned: 1 });
+  });
+  it('ein verpasster Plan zählt nicht als geplant, sein Tag bleibt markiert (B-184)', () => {
+    const weeks = monthWeeks('2026-12-17', [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], [], '2026-12-19');
+    expect(weeks[2]).toMatchObject({ done: 0, planned: 0 });
+    expect(weeks[2]?.days[4]?.mark).toBe('planned');
   });
 });
 

@@ -204,7 +204,7 @@ test('Vorlauf und Vorbereitung gelten ab dem nächsten Start (E-200)', async ({ 
 
 test('Neue Workouts beginnen mit dem gewählten Ort (E-200)', async ({ page }) => {
   await page.goto('./#/profil');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Vorschläge', 'Timer', 'App']);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Vorschläge', 'Timer', 'App', 'Testdaten']);
   const row = page.getByRole('button', { name: /^Ort für neue Workouts/ });
   await expect(row).toHaveCount(0);
   await page.getByRole('button', { name: /^Orte und Equipment/ }).click();

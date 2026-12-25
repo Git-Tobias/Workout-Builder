@@ -28,6 +28,7 @@ const today = $derived(currentDay.iso);
 const span = $derived(progressView.span);
 const to = $derived(weekStart(date));
 const from = $derived(addDays(to, -7 * (span - 1)));
+const isCurrent = $derived(to === weekStart(today));
 const rows = $derived(progressOf(date, span));
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
 const solid = $derived(span > 4 || scale > MAX_FIELDS);
@@ -64,9 +65,10 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel
     <h1 class="page-title">{CAL.progress}</h1>
     <div class="sub">
       <p class="page-sub">
-        {span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}
+        <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}</span>
+        {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
       </p>
-      {#if to !== weekStart(today)}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
+      {#if !isCurrent}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
       <PrevNext prevLabel={PROG.earlier} nextLabel={PROG.later} onprev={() => show(addDays(date, -7 * span))} onnext={() => show(addDays(date, 7 * span))} />
     </div>
   </div>

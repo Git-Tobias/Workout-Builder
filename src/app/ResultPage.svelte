@@ -16,6 +16,7 @@ import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Facts, { type Fact } from './ui/Facts.svelte';
 import Icon from './ui/Icon.svelte';
+import Parts from './ui/Parts.svelte';
 import StarsView from './ui/StarsView.svelte';
 import WorkoutHistory from './WorkoutHistory.svelte';
 import { workouts as own } from './workouts.svelte';
@@ -91,7 +92,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {/if}
       {#if main}
         {const m = $derived(moduleOf(main))}
-        {#if m}<h3>{moduleHead(m)}</h3>{/if}
+        {#if m}<h3><Parts text={moduleHead(m)} /></h3>{/if}
         {#if label(main)}<p class="big">{label(main)}</p>{/if}
         {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
         {@render lapRow(main)}
@@ -99,7 +100,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {#each rest as r (r.moduleIndex)}
         {const m = $derived(moduleOf(r))}
         <div class="module">
-          <div class="line"><h3>{m ? moduleHead(m) : ''}</h3><b>{label(r)}</b></div>
+          <div class="line"><h3>{#if m}<Parts text={moduleHead(m)} />{/if}</h3><b>{label(r)}</b></div>
           {@render lapRow(r)}
         </div>
       {/each}
@@ -188,6 +189,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     gap: 12px;
   }
   .line b {
+    white-space: nowrap;
     font-size: 16px;
     font-weight: 750;
   }
