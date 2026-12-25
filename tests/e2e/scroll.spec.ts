@@ -19,6 +19,34 @@ test('Seite öffnen beginnt oben, Zurück führt an die alte Stelle der Liste (B
   await expect.poll(() => scrollY(page)).toBe(before);
 });
 
+for (const { url, title, query, row } of [
+  { url: 'bibliothek/uebungen', title: 'Bibliothek', query: 'press', row: /Press/ },
+  { url: 'bibliothek/workouts', title: 'Bibliothek', query: 'cindy', row: /Cindy/ },
+  { url: 'start', title: 'Start', query: 'cindy', row: /Cindy/ },
+])
+  test(`${url}: Suche und Filter bleiben bei Zurück, neu geöffnet ist die Liste ganz (B-176, E-171)`, async ({ page }) => {
+    await page.goto(`./#/${url}`);
+    const heading = page.getByRole('heading', { name: title, level: 1 });
+    const search = page.getByRole('searchbox');
+    const push = page.getByRole('group', { name: 'Bewegungsmuster' }).getByRole('button', { name: 'Push', exact: true });
+    await search.fill(query);
+    await push.click();
+    await page.getByRole('listitem').getByRole('button', { name: row }).first().click();
+    await expect(heading).toHaveCount(0);
+    await page.goBack();
+    await expect(heading).toBeVisible();
+    await expect(search).toHaveValue(query);
+    await expect(push).toHaveAttribute('aria-pressed', 'true');
+
+    const nav = page.getByRole('navigation');
+    await nav.getByRole('button', { name: 'Profil', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
+    await nav.getByRole('button', { name: title, exact: true }).click();
+    if (url === 'bibliothek/workouts') await page.getByRole('radio', { name: /^Workouts/ }).click();
+    await expect(search).toHaveValue('');
+    await expect(push).toHaveAttribute('aria-pressed', 'false');
+  });
+
 test('Ersetzte Seite beginnt oben: neue Übung nach dem Speichern (B-118)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Der kurze Steckbrief passt am PC ganz auf den Bildschirm');
   await page.goto('./#/bibliothek/uebung/neu');

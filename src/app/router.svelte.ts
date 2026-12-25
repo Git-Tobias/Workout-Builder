@@ -169,6 +169,8 @@ class Router {
   route = $state<Route>(parseRoute(location.hash));
   /** Wie die Seite geöffnet wurde: Start abgewiesen, der Editor zeigt sofort, was fehlt (B-102); oder frische Kopie eines Beispiels. */
   hint: 'rejected' | 'copy' | undefined;
+  /** Kam man über Zurück auf diese Seite? Dann stehen Listen wieder so da, wie man sie verlassen hat (B-176). */
+  returned = false;
   #layers: readonly Layer[] = $state.raw([]);
   /** Stand vor dem nächsten `popstate`: So weiß die App, wie viele Blätter die Zurück-Taste schließt. */
   #last = { hash: location.hash, layers: here().layers };
@@ -308,6 +310,7 @@ class Router {
 
   #show(r: Route, hint?: Router['hint']): void {
     this.hint = hint;
+    this.returned = false;
     this.route = parseRoute(routeHash(r));
     this.#remember();
   }
@@ -352,6 +355,7 @@ class Router {
     this.#remember();
     if (location.hash !== hash) {
       this.hint = undefined;
+      this.returned = true;
       this.route = parseRoute(location.hash);
     }
     if (arrive) arrive();

@@ -39,7 +39,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 Test: `tests/e2e/back.spec.ts`.
 
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
-- **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste.
+- **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste. **Suche und Filter** der Liste stehen noch da (B-176); auch nach einem Workout. Wer die Seite neu öffnet, sieht wieder die ganze Liste (E-171).
 - **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
 - **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat) öffnet nichts: Die Seite bleibt stehen.
 - „Modul duplizieren“ öffnet das Blatt der Kopie, also oben.
