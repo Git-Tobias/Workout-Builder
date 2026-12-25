@@ -14,7 +14,7 @@ interface Spec {
   readonly focus?: readonly BodyFocus[];
   readonly eq?: Equipment;
   readonly count?: number;
-  /** Weiteres Equipment ohne Gewicht (E-165). */
+  /** Weiteres Equipment ohne Gewicht (E-165), auch beim Körpergewicht (E-245). */
   readonly second?: Equipment;
   readonly sides?: SideFlow;
   /** Grundtempo in der Standard-Messart je 10 s; Sekunden haben keins. */
@@ -128,7 +128,7 @@ const SPECS: readonly Spec[] = [
   { name: 'Push-up', patterns: ['pushH'], focus: ['upper', 'core'], tempo: 4, extras: VEST, pct: 65 },
   { name: 'Hand Release Push-up', patterns: ['pushH'], focus: ['upper', 'core'], tempo: 3, extras: VEST, pct: 65 },
   { name: 'Burpee', patterns: ['pushH', 'jump'], tempo: 2, extras: VEST },
-  { name: 'Bar Facing Burpee', patterns: ['pushH', 'jump'], tempo: 1.5, extras: VEST },
+  { name: 'Bar Facing Burpee', patterns: ['pushH', 'jump'], second: 'barbell', tempo: 1.5, extras: VEST },
   { name: 'Burpee Box Jump Over', patterns: ['pushH', 'jump'], eq: 'box', tempo: 1.2, extras: VEST },
   { name: 'Bench Press', patterns: ['pushH'], eq: 'barbell', second: 'bench', tempo: 3 },
   { name: 'DB Bench Press', patterns: ['pushH'], eq: 'dumbbell', count: 2, second: 'bench', tempo: 3 },

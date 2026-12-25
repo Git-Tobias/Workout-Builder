@@ -84,9 +84,9 @@ test('Blatt über Blatt: Zurück und Escape schließen nur das oberste', async (
   await page.goto('./#/bibliothek/workouts');
   await newWorkout(page, 'Zurück Filter');
   await page.getByRole('button', { name: 'Übung', exact: true }).click();
-  const filter = page.getByRole('dialog', { name: 'Body Focus' });
+  const filter = page.getByRole('dialog', { name: 'Filter' });
   for (const close of [() => page.goBack(), () => page.keyboard.press('Escape')]) {
-    await pickSheet(page).getByRole('button', { name: 'Body Focus' }).click();
+    await pickSheet(page).getByRole('button', { name: 'Filter' }).click();
     await expect(filter).toBeVisible();
     await close();
     await expect(filter).toHaveCount(0);

@@ -34,7 +34,7 @@ import {
   type TempoMeasure,
   tempoMeasuresOf,
 } from '../core/library/exercise';
-import type { EquipTag } from '../core/library/tags';
+import type { EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
@@ -43,6 +43,7 @@ import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need } from '../core/workout/balance';
+import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
 import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
@@ -372,6 +373,8 @@ export const EQUIP_TAG_LABEL: Record<EquipTag, string> = {
   oddObject: 'Odd Object',
   erg: 'Erg',
 };
+/** Zur Wahl beim Filtern (E-244). */
+export const EQUIP_FILTER_LABEL: Record<EquipFilter, string> = { none: 'No Equipment', ...EQUIP_TAG_LABEL };
 
 /** Arten der Übungen, englisch wie die Übungsnamen (E-154). */
 const EQUIPMENT_LABEL: Record<Equipment, string> = EQUIPMENT_NAME;
@@ -404,10 +407,9 @@ const counted = (e: Pick<Exercise, 'equipmentCount'>, name: string) => (e.equipm
 /** Weiteres Equipment hinten an: „Dumbbell + Plyo Box“ (E-165). */
 const withSecond = (base: string, second: string | undefined) => (second ? `${base} + ${second}` : base);
 
-/** Gerät in Listen: „Kettlebell“, „2 × Kettlebell“, „Dumbbell + Plyo Box“, ohne Gerät „Körpergewicht“ (E-127, E-165). */
+/** Gerät in Listen: „Kettlebell“, „2 × Kettlebell“, „Dumbbell + Plyo Box“, ohne Gerät „Körpergewicht“ oder „Körpergewicht + Barbell“ (E-127, E-165, E-245). */
 export function exerciseEquipLabel(e: Exercise): string {
-  if (!e.equipment) return LIB.bodyweight;
-  return withSecond(counted(e, kindLabel(e.equipment)), e.second && kindLabel(e.second));
+  return withSecond(e.equipment ? counted(e, kindLabel(e.equipment)) : LIB.bodyweight, e.second && kindLabel(e.second));
 }
 
 /** Gerät einer Übung an einem Ort (E-154): das automatisch genutzte, sonst die Art; dahinter weiteres und Zusatz. */
@@ -473,10 +475,19 @@ export const LIB = {
   loadError: 'Die Bibliothek ließ sich nicht laden.',
   patterns: 'Bewegungsmuster',
   focus: 'Body Focus',
-  or: ' oder ',
   equip: 'Equipment',
   filters: 'Filter',
   done: 'Fertig',
+  filterCount: (n: number) => (n ? `Filter · ${num(n)}` : 'Filter'),
+  active: 'Aktive Filter',
+  removeFilter: (name: string) => `${name} entfernen`,
+  reset: 'Zurücksetzen',
+  show: (n: number) => (n === 1 ? '1 Übung zeigen' : `${num(n)} Übungen zeigen`),
+  /** Unter der Gruppe, sobald es gewählt ist: was genau dazugehört (E-244). */
+  equipHint: {
+    none: 'No Equipment: geht überall, auch Laufen zählt dazu.',
+    bodyweight: 'Bodyweight: auch mit Stange, Ringen oder Box.',
+  } as Readonly<Partial<Record<EquipFilter, string>>>,
   place: 'Ort',
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
@@ -487,12 +498,24 @@ export const LIB = {
 /** Workout-Bibliothek (E-141). */
 export const WL = {
   search: 'Workout suchen',
-  sources: 'Herkunft',
+  sources: 'Sammlung',
   source: { own: 'Eigene', sample: 'Beispiele', kb: 'KB-Komplexe', girls: 'The Girls', heroes: 'Heroes' } satisfies Record<
     WorkoutSource,
     string
   >,
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
+  show: (n: number) => (n === 1 ? '1 Workout zeigen' : `${num(n)} Workouts zeigen`),
+  duration: 'Dauer bis … min',
+  category: 'Kategorie',
+  categories: { hybrid: 'Hybrid', endurance: 'Ausdauer', power: 'Power', bodyweight: 'Bodyweight' } satisfies Record<Category, string>,
+  categoryHint: {
+    hybrid: 'Hybrid: Laufen oder Ergometer und dazu andere Übungen.',
+    endurance: 'Ausdauer: nur Laufen oder Ergometer.',
+    power: 'Power: nur Übungen mit Gewicht, eher schwer, höchstens 12 Wdh je Satz.',
+    bodyweight: 'Bodyweight: kein Gewicht in der Hand, auch mit Stange, Ringen oder Box.',
+  } satisfies Record<Category, string>,
+  timer: 'Timer',
+  timers: { forTime: 'For Time', amrap: 'AMRAP', everyX: 'EMOM', intervals: 'Intervalle' } satisfies Record<TimerFilter, string>,
   /** Steckbrief einer Übung (E-182). */
   inWorkouts: (n: number) => (n === 1 ? 'In 1 Workout' : `In ${num(n)} Workouts`),
   notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,

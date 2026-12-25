@@ -1,6 +1,6 @@
 # Tab Start und Briefing
 
-Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken), E-237 (Umplanen).
+Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken), E-237 (Umplanen), E-244 (Filter).
 
 ## Tab Start – `#/start`
 
@@ -13,13 +13,27 @@ Tab-Seite mit Leiste. Aufbau:
 ### Workout-Liste (geteilt mit Bibliothek › Workouts)
 
 - **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118).
-- **Suche:** jedes Suchwort muss im Namen, einem Modultitel oder einem Übungsnamen vorkommen („fran thruster“); Groß/Klein, Leer- und Satzzeichen egal („pullup“ findet „Pull-up“, `norm`). Die Beschreibung wird nicht durchsucht.
-- **Ort-Chip** (E-151) als erster Chip, nur wenn es Orte gibt: aus „Ort ▾“, an „Home Gym ▾“ (Akzent). Antippen → Blatt: „Alle Orte“ (Filter aus, Standard) und je Ort eine Zeile mit „12 Equipment“. Die Wahl bleibt gespeichert, bis sie geändert wird. Machbare Workouts (Regel in [profil.md](profil.md#regeln)) stehen wie gewohnt oben; darunter folgt der Abschnitt **„Hier nicht machbar · n“** mit den übrigen, ausgegraut (Text gedimmt, weiter antippbar), je Zeile statt der Muster je Grund eine Zeile wie im Briefing: „Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig: Rower · Airbike“ (E-063, E-166). Ein Entwurf ohne Übungen gilt als machbar.
-- **Herkunft-Chips** (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) nur, wenn es mehr als eine Herkunft gibt; ein Chip auf einmal, nochmal tippen hebt auf.
-- **Tag-Chips** „Body Focus ▾“ und „Equipment ▾“ (E-169) nach dem Ort-Chip, wie bei den [Übungen](bibliothek.md#übungen): mehrere wählbar; für **jeden** gewählten Tag muss das Workout mindestens eine Übung haben (Upper + Core = eine Upper- und eine Core-Übung). Beim Body Focus zählt nur der **Hauptfokus** jeder Übung, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Upper + Lower findet auch Workouts mit einer Full-Übung (Karen: nur Wall Balls), mit Core dazu ebenso, wie bei den Übungen (E-195). Der Chip zeigt die Wahl mit „+“ („Upper + Core“).
-- **Chips Bewegungsmuster** (alle neun Familien, je Symbol und Name, E-191): mehrere wählbar, ein Workout muss **alle** gewählten Muster enthalten. Es zählen alle Muster einer Übung (E-204); „Core“ findet keine Workouts, in denen nur KB Swings vorkommen, denn die sind Hinge.
-- Zähler „N von M Workouts“, nur mit Filter (E-174); mit Ort-Chip zählt N nur die machbaren, dahinter „· machbar in Home Gym“.
-- Ohne Filter: Abschnitte je Herkunft mit Überschrift. Mit Filter: eine Liste. Nichts gefunden: „Kein Workout passt …“ mit „Filter zurücksetzen“ (setzt auch den Ort-Chip auf „Alle Orte“).
+- **Suche und Filter** stehen in [bibliothek.md](bibliothek.md#suche-und-filter-e-244), für beide Listen gleich. Die Suche geht über Name, Modultitel und Übungen mit ihren weiteren Namen („fran thruster“, „hspu“). Die Beschreibung wird nicht durchsucht.
+- **Bewegungsmuster:** Das Workout muss **alle** gewählten enthalten. Es zählen alle Muster einer Übung (E-204); „Core“ findet keine Workouts, in denen nur KB Swings vorkommen, denn die sind Hinge.
+- **Gruppen im Blatt „Filter“**, in dieser Reihenfolge (E-244):
+
+| Gruppe | Zur Wahl | Regel |
+|---|---|---|
+| **Ort** | die eigenen Orte, einer | gespeichert, bis man ihn ändert; siehe unten |
+| **Equipment** | No Equipment · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg | für **jedes** gewählte gibt es im Workout eine Übung. **No Equipment**: keine einzige Übung braucht etwas, auch kein Zusatzgewicht; Laufen zählt dazu. Es steht allein und wählt anderes ab. „Bodyweight“ steht bei den Kategorien, weil es hier das ganze Workout meint |
+| **Dauer bis … min** | 10 · 15 · 20 · 30 · 45 · 60, eine | geschätzte Dauer, gerechnet mit den Minuten, die in der Zeile stehen: „≈ 20 min“ passt in 20 (B-192). Ein leerer Entwurf hat noch keine Dauer |
+| **Kategorie** | Hybrid · Ausdauer · Power · Bodyweight, eine | gilt immer für das ganze Workout, siehe unten |
+| **Sammlung** | Eigene · Beispiele · KB-Komplexe · The Girls · Heroes | eine der gewählten reicht: The Girls + Heroes zeigt alle Benchmarks |
+| **Timer** | For Time · AMRAP · EMOM · Intervalle, einer | kommt in mindestens einem Modul vor. EMOM meint jedes feste Intervall („Alle 3:00“), „AMRAP in der Restzeit“ zählt als AMRAP |
+| **Body Focus** | Upper · Lower · Full · Core | für **jeden** gewählten gibt es eine Übung (Upper + Core = eine Upper- und eine Core-Übung). Es zählt nur der **Hauptfokus**, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Upper + Lower findet auch Workouts mit einer Full-Übung (Karen: nur Wall Balls), mit Core dazu ebenso (E-195) |
+
+- **Kategorien** folgen aus Übungen und Mengen, man pflegt sie nicht. Ein Workout kann in keiner oder in mehreren stehen. Eine Übung, die es in der Bibliothek nicht gibt, passt nie zu „nur …“. Test: `tests/core/library-filter.test.ts`.
+  - **Hybrid:** Laufen oder Ergometer und dazu andere Übungen (Helen, Murph, Jackie).
+  - **Ausdauer:** nur Laufen oder Ergometer.
+  - **Power:** nur Übungen mit Gewicht oder Zusatzgewicht, eher schwer: höchstens 12 Wdh je Satz (beim Schema zählt der größte) und nicht im Bereich Light oder Volume (DT). Wo es keine Wdh gibt (Max, Meter, Zeit), muss der Bereich Heavy oder Moderate sein.
+  - **Bodyweight:** nur Übungen ohne eigenes Gewicht, auch mit Stange, Ringen oder Box (Cindy, Angie); nur Laufen ist Ausdauer.
+- **Mit Ort** (E-151): Machbare Workouts (Regel in [profil.md](profil.md#regeln)) stehen wie gewohnt oben; darunter folgt der Abschnitt **„Hier nicht machbar · n“** mit den übrigen, ausgegraut (Text gedimmt, weiter antippbar), je Zeile statt der Muster je Grund eine Zeile wie im Briefing: „Am Ort fehlt: Barbell · 2 × Kettlebell“, „Nur eins gleichzeitig: Rower · Airbike“ (E-063, E-166). Ein Entwurf ohne Übungen gilt als machbar. Der Zähler „N von M Workouts“ zählt nur die machbaren.
+- Ohne Filter: Abschnitte je Sammlung mit Überschrift. Mit Filter: eine Liste.
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt; ab einem Monat „am 24. Okt“, in einem anderen Jahr „am 27. Dez 2025“, B-185); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
 - **Antippen:** Entwurf → Editor; sonst → Briefing.
 - **Lange drücken** (E-228; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen des Workouts, um etwas zu tun, ohne es zu öffnen. Nur eine Abkürzung, alles geht auch auf dem normalen Weg. Sie gibt es auf Start und in der Bibliothek, nicht in Blättern, in denen man ein Workout auswählt. Test: `tests/e2e/hold.spec.ts`.

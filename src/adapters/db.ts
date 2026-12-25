@@ -356,6 +356,18 @@ export class WorkoutDb extends Dexie {
             ref.value = withoutFactors(e);
           }),
       );
+    // E-245: Beim Bar Facing Burpee springt man über eine Langhantel; vorher galt er als Übung ohne Equipment (B-193).
+    this.version(24)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('exercises')
+          .where('id')
+          .equals('bar-facing-burpee')
+          .modify((e: { equipment?: string; second?: string }) => {
+            if (!e.equipment) e.second ??= 'barbell';
+          }),
+      );
   }
 }
 

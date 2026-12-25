@@ -10,7 +10,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 |---|---|---|
 | **Ort** | wo man trainiert, mit eigenem Equipment (Home Gym, Box) | – |
 | **Equipment** | ein Ding an einem Ort (Kettlebell im Home Gym) und das, was eine Übung braucht (Kettlebell bei KB Swing). **Standard-Equipment** liefert die App, **eigenes Equipment** legt man an | Gerät, Ausstattung, Art, Übungsart |
-| **Weiteres Equipment** | zweites Equipment einer Übung, ohne Gewicht (Plyo Box beim DB Step-up) | – |
+| **Weiteres Equipment** | zweites Equipment einer Übung, ohne Gewicht (Plyo Box beim DB Step-up), auch bei Körpergewicht (Barbell beim Bar Facing Burpee) | – |
 | **Anzahl gleichzeitig** | wie viele Stück eine Übung zugleich braucht (2 bei Double KB) | Anzahl (allein) |
 | **Anzahl Stück** | wie viele Stück es am Ort gibt (Equipment ohne Gewichte, mit Scheiben) | – |
 | **Gewichte** | womit ein Equipment wiegt: **Keine · Einzeln · Scheiben je Seite · Scheiben an einer Stelle · Bänder** | Gewichtsart, Mit Gewichten, Fest, Stapel |
@@ -23,7 +23,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Equipment am Ort** | Anzeige im Steckbrief: je Ort ✓ oder ✕ mit dem, was fehlt | Je Ort, Equipment je Ort |
 | **Bedingung** „Nur eins gleichzeitig“ | Equipment eines Ortes, das sich nicht zugleich nutzen lässt | – |
 | **Am Ort fehlt** | Hinweis, was für das Workout am Ort fehlt; sperrt nichts | – |
-| **Hier nicht machbar** | Workouts, die mit dem Ort-Chip am Ort nicht gehen, mit Grund | – |
+| **Hier nicht machbar** | Workouts, die am gewählten Ort nicht gehen, mit Grund | – |
 | **Bereitlegen** | was vor dem Start hingelegt wird | – |
 
 ## Übungen
@@ -37,8 +37,12 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Geschafft**, **Anpassen** | die Menge und die Last je Übung, die es nach dem Workout wirklich war (E-213), und die Taste, um beides zu korrigieren (E-205). „Anpassen“ heißt auch die Taste, die ein geplantes Workout für seinen Tag ändert (E-183); beide ändern nur dieses eine Mal | – |
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
 | **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
+| **Filter** | die Taste und das Blatt mit allem, wonach man Übungen oder Workouts eingrenzt (E-244) | – |
+| **No Equipment** | Übung oder ganzes Workout, für das man nichts braucht; Laufen zählt dazu (E-244). Enger als **Bodyweight** | – |
 | **Body Focus** | Upper · Lower · Full · Core; mehrere je Übung, der wichtigste heißt **Hauptfokus** (E-193) | – |
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
+| **Kategorie:** **Hybrid · Ausdauer · Power · Bodyweight** | was für ein Workout es als Ganzes ist (E-244): Laufen oder Ergometer mit anderen Übungen · nur Laufen oder Ergometer · nur schwere Gewichte mit wenigen Wdh · nur Übungen ohne eigenes Gewicht | – |
+| **Sammlung** | woher ein Workout kommt: Eigene, Beispiele, KB-Komplexe, The Girls, Heroes (E-244) | Herkunft |
 
 ## Last
 

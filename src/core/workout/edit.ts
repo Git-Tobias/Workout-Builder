@@ -347,7 +347,7 @@ export function entryNeeds(w: Workout, lib: ReadonlyMap<string, Exercise>): Exer
   for (const m of w.modules)
     for (const e of m.entries) {
       const ex = lib.get(e.exerciseId ?? '');
-      if (!ex?.equipment) continue;
+      if (!ex?.equipment && !ex?.second) continue;
       const n = e.load?.count ?? ex.equipmentCount;
       out.set(`${ex.id}:${n}`, n === ex.equipmentCount ? ex : { ...ex, equipmentCount: n });
     }

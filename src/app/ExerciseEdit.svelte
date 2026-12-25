@@ -85,9 +85,9 @@ const NONE = {
 function setEquipment(v: Kind | undefined) {
   if (!draft) return;
   const { equipment: _, second: __, ownWeights: ___, ...rest } = draft;
-  // Ohne Gerät kein weiteres Equipment; das weitere ist nie das Gerät selbst.
-  const keep = v && draft.second && draft.second !== v ? { second: draft.second } : {};
-  draft = v ? { ...rest, equipment: v, ...keep } : { ...rest, equipmentCount: 1 };
+  // Das weitere ist nie das Gerät selbst.
+  const keep = draft.second && draft.second !== v ? { second: draft.second } : {};
+  draft = v ? { ...rest, equipment: v, ...keep } : { ...rest, equipmentCount: 1, ...keep };
 }
 
 function setSecond(v: Kind | undefined) {
@@ -215,12 +215,10 @@ function cancel() {
     <section class="card">
       <h2>{EX.equipment}</h2>
       {@render gear(EX.equipment, draft.equipment, 'equipment')}
-      {#if draft.equipment}
-        {#if isCountable(draft)}
-          <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
-        {/if}
-        {@render gear(EX.second, draft.second, 'second')}
+      {#if draft.equipment && isCountable(draft)}
+        <Stepper label={EX.count} value={draft.equipmentCount} step={1} min={1} max={4} onchange={(v) => update({ equipmentCount: v })} />
       {/if}
+      {@render gear(EX.second, draft.second, 'second')}
       {#if !isEndurance(draft)}
         <Switch label={EX.sides} hint={EX.sidesHint} checked={draft.unilateral} onchange={(v) => update({ unilateral: v })} />
       {/if}

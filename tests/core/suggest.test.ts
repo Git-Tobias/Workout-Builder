@@ -24,6 +24,8 @@ const item = (
   families,
   focus: [],
   equip: [],
+  categories: [],
+  timers: [],
   words: [],
   needs: [],
   ...extra,

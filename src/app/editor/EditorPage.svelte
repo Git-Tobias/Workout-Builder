@@ -816,7 +816,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   {const added = $derived(open.added)}
   <Sheet title={ED.pickTitle} onclose={() => (open = undefined)}>
     <ExerciseList exercises={library.exercises} onpick={(ex) => addEntry(mid, ex)} places={placesIn(openModule)} />
-    <div class="pickfoot">
+    <div class="sheetfoot">
       {#if added.length}
         <p role="status">{ED.picked(added.length, added.at(-1) ?? '')}</p>
         <button class="icon" aria-label={ED.undo} onclick={undoAdded}><Icon name="undo" size={24} /></button>
@@ -1188,30 +1188,17 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   .between > :global(svg) {
     color: var(--ink2);
   }
-  /* Bleibt unten stehen, während die Liste scrollt. */
-  .pickfoot {
-    position: sticky;
-    bottom: calc(-20px - env(safe-area-inset-bottom));
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
-    padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
-    background: var(--surf);
-    border-top: 1px solid var(--line);
-  }
-  .pickfoot p {
+  .sheetfoot p {
     flex: 1;
     min-width: 0;
     margin: 0;
     font-size: 14px;
     font-weight: 650;
   }
-  .pickfoot .pill {
+  .sheetfoot .pill {
     flex: 1;
   }
-  .pickfoot p ~ .pill {
+  .sheetfoot p ~ .pill {
     flex: none;
     padding: 0 28px;
   }

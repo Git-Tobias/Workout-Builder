@@ -35,7 +35,7 @@ describe('Workout-Bibliothek: Suche und Filter (E-141)', () => {
     expect(names({ query: 'zzz' })).toEqual([]);
   });
   it('Herkunft und Muster: alle gewählten Muster müssen vorkommen', () => {
-    expect(names({ source: 'heroes' })).toEqual(['Murph', 'Nate', 'DT', 'JT']);
+    expect(names({ sources: ['heroes'] })).toEqual(['Murph', 'Nate', 'DT', 'JT']);
     const pullSquat = names({ families: ['pull', 'squat'] });
     expect(pullSquat).toContain('Cindy');
     expect(pullSquat).not.toContain('Annie');
