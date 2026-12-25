@@ -249,7 +249,7 @@ for (const width of [360, 390]) {
         expect(accept.height).toBeLessThanOrEqual(32);
         expect(accept.y + accept.height).toBeLessThanOrEqual(title.y + 1);
         expect(accept.x).toBeGreaterThan(label.x);
-        // Die Tippfläche wächst nach oben, der Name darunter gehört zum Vorschlag (B-179).
+        // Die Tippfläche wächst nach oben, der Name darunter gehört zum Vorschlag (B-180).
         const x = accept.x + accept.width / 2;
         const hits = await p.evaluate((_, points) => points.map(([px, py]) => !!document.elementFromPoint(px, py)?.closest('.accept')), [
           [x, accept.y - 14],

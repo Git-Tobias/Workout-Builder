@@ -272,7 +272,7 @@ async function remove(p: PlannedWorkout) {
     color: var(--acc-ink);
     font-weight: 750;
   }
-  /* 48 px Tippfläche nach oben: Darunter steht der Name, der öffnet das Blatt (B-179). */
+  /* 48 px Tippfläche nach oben: Darunter steht der Name, der öffnet das Blatt (B-180). */
   .accept::after {
     inset: -17.5px 0 -1.5px;
   }
