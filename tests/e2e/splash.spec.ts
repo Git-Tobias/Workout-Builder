@@ -2,6 +2,9 @@ import { expect, type Page, test } from './test';
 
 // Start der App (E-230), Sätze aus docs/spezifikation/README.md.
 
+// Der Service Worker liefert den Code beim zweiten Öffnen selbst aus; dann hielte `openHeld` ihn nicht mehr zurück.
+test.use({ serviceWorkers: 'block' });
+
 /** Öffnet die App, hält aber ihren Code zurück; `release()` lässt ihn laden. */
 async function openHeld(page: Page) {
   let release = () => {};

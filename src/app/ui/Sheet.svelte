@@ -2,7 +2,7 @@
 import { onDestroy, type Snippet } from 'svelte';
 import { type Layer, router } from '../router.svelte';
 import { Drag } from './drag';
-import { calm } from './motion';
+import { leave } from './leave';
 
 // Blatt von unten (E-100 „Auswählen, wo es wirkt“). Schließt mit Tipp daneben, Wischen nach unten am Kopf (E-221), Escape oder Zurück (E-190).
 // Die Seite darunter steht so lange fest (theme.css).
@@ -27,6 +27,13 @@ let sheet: HTMLElement;
 /** Der Finger am Kopf. */
 let drag = $state.raw<Drag | undefined>();
 let pulled = $state(0);
+/** Wie weit das Blatt schon hinaus ist, 0 bis 1: So weit ist auch der Hintergrund wieder hell. */
+let out = $state(0);
+
+function pull(px: number) {
+  pulled = Math.max(0, px);
+  out = Math.min(1, pulled / sheet.offsetHeight);
+}
 
 function ongrab(e: PointerEvent & { currentTarget: HTMLElement }) {
   if (!e.isPrimary || e.button) return;
@@ -37,23 +44,26 @@ function ongrab(e: PointerEvent & { currentTarget: HTMLElement }) {
 function onpull(e: PointerEvent) {
   if (!drag || !e.isPrimary) return;
   drag.move(e.clientY, e.timeStamp);
-  pulled = Math.max(0, drag.distance);
+  pull(drag.distance);
 }
 
-async function onrelease(e: PointerEvent) {
+function onrelease(e: PointerEvent) {
   if (!drag || !e.isPrimary) return;
   const close = e.type === 'pointerup' && pulled > 0 && drag.counts(e.timeStamp, CLOSE_PX);
   drag = undefined;
-  if (close) {
-    await sheet.animate({ transform: 'translateY(100%)' }, { duration: calm() ? 0 : 150, easing: 'ease-out' }).finished;
-    if (router.isTop(layer)) onclose();
-  }
-  pulled = 0;
+  if (close) onclose();
+  else pull(0);
 }
 </script>
 
 <svelte:window onkeydown={onkey} />
-<div class="scrim" role="presentation" onclick={onclose}></div>
+<div
+  class={['scrim', { held: drag }]}
+  role="presentation"
+  onclick={onclose}
+  style:opacity={out ? 1 - out : null}
+  {@attach leave({ opacity: 0 })}
+></div>
 <div
   bind:this={sheet}
   class={['sheet', { held: drag }]}
@@ -61,6 +71,7 @@ async function onrelease(e: PointerEvent) {
   aria-modal="true"
   aria-label={title}
   style:transform={pulled ? `translateY(${pulled}px)` : null}
+  {@attach leave({ transform: 'translateY(100%)' })}
 >
   <!-- Wischen ist nur eine Abkürzung: Tipp daneben, Escape und Zurück tun dasselbe. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -135,8 +146,10 @@ async function onrelease(e: PointerEvent) {
     .sheet {
       animation: rise 0.2s ease-out;
     }
-    .sheet:not(.held) {
-      transition: transform 0.15s ease-out;
+    .sheet:not(.held),
+    .scrim:not(.held) {
+      transition: 0.15s ease-out;
+      transition-property: transform, opacity;
     }
   }
 </style>
