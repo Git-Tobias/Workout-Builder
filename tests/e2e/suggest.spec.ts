@@ -142,6 +142,22 @@ test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Pla
   await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toHaveCount(0);
 });
 
+test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, dazu wie oft und was auffällt (E-236)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-23/planen');
+  await page.getByRole('button', { name: /^Workout hinzufügen · Mi 23/ }).click();
+  const row = (name: string) => page.getByRole('dialog').getByRole('listitem').filter({ hasText: name });
+  await expect(row('Push und Pull').locator('.fam.open')).toHaveText(['Push offen', 'Pull offen']);
+  await expect(row('Push und Pull')).toContainText('1× · vor 10 Tagen');
+  await expect(row('Push und Pull')).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
+  // In jeder Zeile stehen die offenen vorn, danach die übrigen. Nur Push und Pull fehlen diese Woche.
+  for (const r of await page.getByRole('dialog').getByRole('listitem').all()) {
+    const fams = await r.locator('.fam').allTextContents();
+    const open = fams.filter((f) => f.endsWith(' offen'));
+    expect(fams.slice(0, open.length)).toEqual(open);
+    expect(['Push offen', 'Pull offen']).toEqual(expect.arrayContaining(open));
+  }
+});
+
 test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-23/planen');
   const day = (text: string) => page.locator('li.day').filter({ hasText: text });
@@ -167,9 +183,9 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
   const sheet = page.getByRole('dialog');
   for (const open of [what, day('26.').getByRole('button', { name: /^Workout hinzufügen/ })]) {
     await open.click();
-    await expect(sheet.locator('.sug')).toHaveCount(5);
-    await expect(sheet.locator('.sug').first().locator('b')).toHaveText(name);
-    await expect(sheet.locator('.sug').first()).toContainText('Vorschlag');
+    await expect(sheet.locator('.rowbtn')).toHaveCount(5);
+    await expect(sheet.locator('.rowbtn').first().locator('.name')).toHaveText(name);
+    await expect(sheet.locator('.rowbtn').first()).toContainText('Vorschlag');
     await expect(sheet.getByText('Vorschlag', { exact: true })).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveCount(0);

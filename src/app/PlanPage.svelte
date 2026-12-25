@@ -13,6 +13,7 @@ import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
 import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, progressOf, volumeOf } from './progress.svelte';
 import { type Route, router } from './router.svelte';
+import SuggestRow from './SuggestRow.svelte';
 import SuggestText from './SuggestText.svelte';
 import { openIn, picksFor, weekSuggestions } from './suggest.svelte';
 import { currentDay } from './today.svelte';
@@ -161,19 +162,16 @@ async function remove(p: PlannedWorkout) {
     />
     {#if tab === 'suggest'}
       <p class="open">{open.length ? CAL.openPatterns(open.join(', ')) : CAL.noOpen}</p>
-      {#each suggestions as sg (sg.item.workout.id)}
-        <button class="sug" onclick={() => pick(sg.item.workout)}>
-          <span class="top"
-            >{#if sg === picking.proposal}<span class="kicker">{FIT.suggestion}</span>{/if}<b>{sg.item.workout.name}</b><small>{CAL.withLoad(ED.estimate(sg.item.sec), expectedLoadOf(sg.item.workout))}</small></span>
-          <span class="fams">
-            {#each sg.item.families as f (f)}
-              <span class={['chip', { hit: sg.open.includes(f) }]}>{FAMILY_LABEL[f]}</span>
-            {/each}
-          </span>
-        </button>
+      {#if suggestions.length}
+        {const p = $derived(picking)}
+        <ul class="card list" aria-label={CAL.suggest}>
+          {#each suggestions as sg (sg.item.workout.id)}
+            <li><SuggestRow s={sg} day={p.day} proposed={sg === p.proposal} onopen={() => pick(sg.item.workout)} /></li>
+          {/each}
+        </ul>
       {:else}
         <p class="open">{CAL.noFit}</p>
-      {/each}
+      {/if}
     {:else}
       <WorkoutList catalog={CATALOG} own={saved} onstart={pick} />
     {/if}
@@ -343,35 +341,11 @@ async function remove(p: PlannedWorkout) {
     font-size: 13px;
     color: var(--ink2);
   }
-  .sug {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px 14px;
-    border-radius: var(--r-card);
-    background: var(--bg);
-    text-align: left;
-    color: var(--ink);
+  .list {
+    list-style: none;
+    margin: 0;
   }
-  .sug .top {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 16px;
-  }
-  .sug small {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .fams {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .fams .chip.hit {
-    background: var(--acc-soft);
-    color: var(--acc-ink);
+  .list li + li {
+    border-top: 1px solid var(--line);
   }
 </style>

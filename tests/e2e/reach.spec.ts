@@ -38,7 +38,7 @@ test('Planen: am leeren Tag öffnet die ganze Karte die Auswahl, sonst nur das +
   const sheet = page.getByRole('dialog', { name: 'Workout für Mo 14. Dez' });
   await middle();
   await expect(sheet).toBeVisible();
-  await sheet.locator('.sug').first().click();
+  await sheet.locator('.rowbtn').first().click();
   await expect(monday.locator('.chip.planned')).toBeVisible();
   await middle();
   await expect(page.getByRole('dialog')).toHaveCount(0);

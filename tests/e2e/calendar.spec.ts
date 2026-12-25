@@ -63,8 +63,8 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await page.getByRole('button', { name: /^Workout hinzufügen · Mo 14/ }).click();
   const sheet = page.getByRole('dialog');
   // Leere Woche: alles ist offen, Vorschläge decken die meisten Muster ab.
-  const first = sheet.locator('.sug').first();
-  const name = (await first.locator('b').textContent()) ?? '';
+  const first = sheet.locator('.rowbtn').first();
+  const name = (await first.locator('.name').textContent()) ?? '';
   await first.click();
   const chip = page.getByRole('button', { name, exact: true });
   await expect(chip).toBeVisible();
@@ -139,7 +139,7 @@ test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläg
   await page.goto('./#/kalender/2026-12-17/planen');
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('radio', { name: 'Passt in die Woche' })).toBeChecked();
-  await expect(sheet.locator('.sug').first()).toBeVisible();
+  await expect(sheet.locator('.rowbtn').first()).toBeVisible();
 });
 
 for (const width of [360, 390]) {

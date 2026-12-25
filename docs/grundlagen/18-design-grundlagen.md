@@ -155,7 +155,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
 | Nummer im Kreis | Schritte in fester Reihenfolge, verbunden durch eine Linie [E-185] | Editor |
 | Tag links in der Zeile, Sterne zum Lesen | Zeilen mit gemachten oder geplanten Workouts | `ui/DayCell`, `ui/StarsView`, `HistoryRow` |
-| Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182] | `WorkoutRow` |
+| Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182]; in „Passt in die Woche“ mit allen Mustern als kleinen Feldern [E-236] | `WorkoutRow`, `SuggestRow` |
 | Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |
 | Karte „Verlauf“ | Male eines Workouts oder einer Übung, immer ganz unten [E-180, E-181] | `HistoryCard` |
 | Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |

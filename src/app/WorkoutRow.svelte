@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from 'svelte';
 import type { LibraryWorkout } from '../core/workout/find';
 import { ED, FAMILY_LABEL, formatLabel, WL } from '../i18n/de';
 import { historyLog } from './history.svelte';
@@ -6,17 +7,21 @@ import { currentDay } from './today.svelte';
 import { hold } from './ui/hold';
 import Icon from './ui/Icon.svelte';
 
-// Ein Workout als Zeile: in der Bibliothek, auf Start, beim Planen und im Steckbrief „In Workouts“ (E-141, E-182).
+// Ein Workout als Zeile: in der Bibliothek, auf Start, beim Planen und im Steckbrief „In Workouts“ (E-141, E-182, E-236).
 interface Props {
   w: LibraryWorkout;
   draft: boolean;
   /** Am gewählten Ort nicht machbar: Name wie Nebentext, darunter der Grund, weiter antippbar (E-166). */
   reasons?: readonly string[] | undefined;
   onopen: () => void;
+  /** Klein über dem Namen, z. B. „Vorschlag“ (E-231). */
+  kicker?: string | undefined;
+  /** Ersetzt die Zeile mit Mustern, Formaten und Dauer (E-236). */
+  children?: Snippet;
   /** Lange drücken (E-228). */
   onhold?: (() => void) | undefined;
 }
-let { w, draft, reasons, onopen, onhold }: Props = $props();
+let { w, draft, reasons, onopen, kicker, children, onhold }: Props = $props();
 
 const usage = $derived(historyLog.usage.get(w.workout.id));
 const m = $derived(meta(w));
@@ -36,6 +41,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 
 <button class={['rowbtn', { dim: !!reasons }]} onclick={onopen} {@attach onhold && hold(onhold)}>
   <span class="text">
+    {#if kicker}<span class="kicker">{kicker}</span>{/if}
     <span class="top">
       <span class="name">{w.workout.name || ED.untitled}</span>
       {#if draft}<span class="badge">{ED.draft}</span>
@@ -43,6 +49,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     </span>
     {#if reasons}
       {#each reasons as line (line)}<span class="meta">{line}</span>{/each}
+    {:else if children}{@render children()}
     {:else}
       <span class="meta"
         >{#if m.pat}<span class="pat">{m.pat}</span>{#if m.formats || m.est}{' · '}{/if}{/if}{m.formats}{#if m.est}{m.formats ? ' · ' : ''}<span class="est">{m.est}</span>{/if}</span
@@ -76,6 +83,11 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--acc-ink);
   }
   .top {
     display: flex;
