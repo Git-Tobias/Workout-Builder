@@ -130,7 +130,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 | Zurück | schließt zuerst ein offenes Blatt, dann den Editor (E-190); der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
 | Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
 | Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
-| + Übung | öffnet die Übungsauswahl; ab 40 Übungen im Modul ausgeblendet |
+| + Übung | die ganze Zeile, nicht nur Symbol und Wort (E-233), öffnet die Übungsauswahl; ab 40 Übungen im Modul ausgeblendet |
 | Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout und führt auf die letzte Seite davor, die nicht dieses Workout zeigt, sonst zur Liste (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
 | Verlassen eines leeren Entwurfs | ein Entwurf ohne Name und ohne Übungen wird beim Verlassen still gelöscht: Er ließe sich ohne Name ohnehin nicht starten, und so sammeln sich keine leeren Entwürfe (B-031) |
 

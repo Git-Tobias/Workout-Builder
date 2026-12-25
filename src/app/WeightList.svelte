@@ -119,7 +119,6 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     inset: -8px;
   }
   .add {
-    align-self: flex-start;
     display: flex;
     align-items: center;
     gap: 8px;

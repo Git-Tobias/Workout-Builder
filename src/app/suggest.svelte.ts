@@ -53,12 +53,12 @@ class TodayFit {
 }
 export const todayFit = new TodayFit();
 
-/** „Passt in die Woche“ für einen Tag, der angetippte Vorschlag zuerst. */
+/** „Passt in die Woche“ für einen Tag, der Vorschlag dieses Tages zuerst. */
 const PICKS = 5;
-export function picksFor(day: string, tapped: Suggestion | undefined): Suggestion[] {
+export function picksFor(day: string, proposal: Suggestion | undefined): Suggestion[] {
   const src = sources();
-  const others = suggestDay(day, src.pool, wish(day), src).filter((s) => s.item.workout.id !== tapped?.item.workout.id);
-  return [...(tapped ? [tapped] : []), ...others].slice(0, PICKS);
+  const others = suggestDay(day, src.pool, wish(day), src).filter((s) => s.item.workout.id !== proposal?.item.workout.id);
+  return [...(proposal ? [proposal] : []), ...others].slice(0, PICKS);
 }
 
 /** Vorschläge an den freien Tagen der Woche, je nach Wahl im Profil. */

@@ -276,7 +276,6 @@ function open(it: DayItem) {
     color: var(--ink2);
   }
   .log {
-    align-self: flex-start;
     display: flex;
     align-items: center;
     gap: 6px;

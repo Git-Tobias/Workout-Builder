@@ -1157,7 +1157,6 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     color: var(--ink2);
   }
   .add {
-    align-self: flex-start;
     display: flex;
     align-items: center;
     gap: 12px;
