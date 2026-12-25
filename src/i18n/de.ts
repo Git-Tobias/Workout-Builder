@@ -659,6 +659,8 @@ export const CAL = {
   finish: 'Fertig',
   pickTitle: (day: string) => `Workout für ${day}`,
   remove: (name: string) => `${name} aus dem Plan nehmen`,
+  removed: (name: string) => `${name} entfernt`,
+  plannedFor: (day: string) => `Für ${day} geplant`,
   add: 'Workout hinzufügen',
   saveError: 'Der Plan ließ sich nicht speichern:',
   views: 'Ansicht',
@@ -1219,6 +1221,8 @@ export const SET = {
   finalPush: 'Endspurt',
   finalPushHint: 'Klopfen 10 Sekunden vor Ende der Arbeit',
   soundOff: 'Die Klänge sind aus.',
+  vibration: 'Vibration',
+  vibrationHint: 'Bei jedem Tipp, bei Start, Wechsel und Ende',
   calendar: 'Kalender öffnet mit',
   calendars: [
     { value: 'woche', label: 'Woche' },

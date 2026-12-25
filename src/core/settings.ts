@@ -1,4 +1,4 @@
-// Was sich im Profil einstellen lässt (E-199..E-201). Gilt nur auf diesem Gerät.
+// Was sich im Profil einstellen lässt (E-199..E-201, E-224). Gilt nur auf diesem Gerät.
 
 const THEMES = ['auto', 'light', 'dark'] as const;
 const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
@@ -21,6 +21,8 @@ export interface Settings {
   readonly sound: SoundLevel;
   /** Endspurt: Klopfen 10 Sekunden vor Ende der Arbeit (E-201). */
   readonly finalPush: boolean;
+  /** Vibration im Timer, wo das Gerät es kann (E-224). */
+  readonly vibration: boolean;
   /** Was der Tab Kalender öffnet (E-095). */
   readonly calendarStart: CalendarStart;
   /** Vorlauf vor dem Workout in Sekunden, 0 = keiner. */
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto',
   sound: 'normal',
   finalPush: true,
+  vibration: true,
   calendarStart: 'woche',
   leadInSec: 10,
   holdPrepSec: 3,
@@ -52,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export const MAX_SEC = { leadInSec: 60, holdPrepSec: 10 } as const;
 
 const oneOf = <T extends string | number>(values: readonly T[], x: unknown, fallback: T): T => values.find((v) => v === x) ?? fallback;
+const onOff = (x: unknown, fallback: boolean): boolean => (typeof x === 'boolean' ? x : fallback);
 const seconds = (x: unknown, max: number, fallback: number): number =>
   typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max ? x : fallback;
 /** Leer ist erlaubt: dann gibt es an keinem Tag einen Vorschlag. */
@@ -71,7 +75,8 @@ export function parseSettings(raw: string | null): Settings {
   return {
     theme: oneOf(THEMES, s.theme, d.theme),
     sound: oneOf(SOUND_LEVELS, s.sound, d.sound),
-    finalPush: typeof s.finalPush === 'boolean' ? s.finalPush : d.finalPush,
+    finalPush: onOff(s.finalPush, d.finalPush),
+    vibration: onOff(s.vibration, d.vibration),
     calendarStart: oneOf(CALENDAR_STARTS, s.calendarStart, d.calendarStart),
     leadInSec: seconds(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
     holdPrepSec: seconds(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),

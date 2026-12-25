@@ -1,10 +1,12 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
 **Startansicht** (E-095, E-199): Der Tab Kalender in der Leiste öffnet die Ansicht aus Profil › App › „Kalender öffnet mit“: Woche (Standard), Monat oder Planen, immer für heute. Test: `tests/e2e/settings.spec.ts`.
+
+**Wischen** (E-226): In Woche, Monat und Fortschritt wechselt ein waagerechter Wisch irgendwo auf der Seite den Zeitraum, genau wie die Pfeile: nach links weiter, nach rechts zurück. Die Seite folgt dem Finger; ab 60 px oder nach einem kurzen schnellen Wisch kommt der neue Zeitraum von der Seite herein, sonst springt sie zurück. Senkrecht scrollt wie immer, und was unter dem Finger liegt, wird beim Wischen nicht angetippt. Die Pfeile bleiben, denn sie sieht man; die Maus am PC wischt nicht. Mit „Bewegung reduzieren“ wechselt der Zeitraum ohne Bewegung. Ein Wisch ist kein Schritt für Zurück. Test: `tests/e2e/swipe.spec.ts`.
 
 ## Woche (`#/kalender[/<tag>]`, Tab-Seite)
 
@@ -97,7 +99,7 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit
 | „Einplanen“ | legt eine Kopie auf den Tag, wie die Auswahl über + |
 | Vorschlag antippen | öffnet das Blatt von +, dieser Vorschlag steht oben, darunter andere |
 | + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = die fünf passendsten Workouts nach derselben Regel (E-218), darüber die offenen Muster („offen: Push, Hinge“, Treffer hervorgehoben) oder „Alle Muster sind diese Woche schon dabei.“; passt keines, ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
-| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
+| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt; Punkt wie in der Tagesleiste, wo schon etwas liegt, E-228) und **„Name aus dem Plan nehmen“**: ohne Rückfrage, dafür steht unten kurz „Name entfernt“ mit [Rückgängig](README.md#rückgängig-e-225) (E-225) |
 
 **Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
 

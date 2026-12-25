@@ -1,33 +1,17 @@
 import type { Locator } from '@playwright/test';
+import { atRest, drag } from './finger';
 import { expect, type Page, test } from './test';
 
 // Offenes Blatt: Die Seite darunter steht fest, und Wischen am Kopf nach unten schließt es (E-221, B-174, P-36).
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
 
 /** Zieht den Kopf des Blattes senkrecht um `by`: am Handy mit dem Finger, am PC mit der Maus. */
-async function pull(page: Page, sheet: Locator, by: number, { slow = true, release = true } = {}) {
+async function pull(page: Page, sheet: Locator, by: number, how?: Parameters<typeof drag>[3]) {
   const box = await sheet.getByRole('heading').first().boundingBox();
   if (!box) throw new Error('Kopf des Blattes fehlt');
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-  const cdp = touch ? await page.context().newCDPSession(page) : undefined;
-  const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', to: number) =>
-    cdp?.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: to }] });
-  if (cdp) await at('touchStart', y);
-  else {
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-  }
-  const steps = slow ? 5 : 2;
-  for (let i = 1; i <= steps; i++) {
-    if (slow) await page.waitForTimeout(60);
-    if (cdp) await at('touchMove', y + (by * i) / steps);
-    else await page.mouse.move(x, y + (by * i) / steps);
-  }
-  if (!release) return;
-  if (cdp) await at('touchEnd', y + by);
-  else await page.mouse.up();
+  await drag(page, { x, y }, { x, y: y + by }, how);
 }
 
 async function openModule(page: Page) {
@@ -36,6 +20,7 @@ async function openModule(page: Page) {
   await page.getByRole('button', { name: /Modul/ }).first().click();
   const sheet = page.getByRole('dialog', { name: 'Modul' });
   await expect(sheet).toBeVisible();
+  await atRest(sheet);
   return sheet;
 }
 
@@ -44,6 +29,7 @@ async function openDuration(page: Page) {
   await page.getByRole('button', { name: /^Dauer/ }).click();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();
+  await atRest(sheet);
   return sheet;
 }
 
@@ -115,8 +101,10 @@ test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page
   await page.getByRole('button', { name: 'Neues Workout' }).click();
   await page.getByRole('button', { name: 'Übung', exact: true }).click();
   const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+  await atRest(pick);
   await pick.getByRole('button', { name: 'Body Focus' }).click();
   const focus = page.getByRole('dialog', { name: 'Body Focus' });
+  await atRest(focus);
   // Auch das untere Blatt steht fest, neben und auf dem oberen (P-36).
   const size = page.viewportSize();
   if (!size) throw new Error('Größe fehlt');
@@ -140,6 +128,7 @@ test('Wischen übernimmt eine getippte Zahl wie „Fertig“ (E-184, E-221)', as
   const swing = page.locator('[data-entry]').filter({ hasText: 'KB Swing' }).first();
   await swing.click();
   const sheet = page.getByRole('dialog');
+  await atRest(sheet);
   const field = sheet.getByRole('textbox').first();
   await field.fill('17');
   await pull(page, sheet, 200);

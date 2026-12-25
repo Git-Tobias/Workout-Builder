@@ -1,6 +1,7 @@
 // Zeichnet das Logo (E-196) und schreibt alle App-Symbole nach public/icons. Nach einer Änderung hier: node scripts/logo.mjs
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { GLYPHS, SOLID } from '../src/app/ui/icons.ts';
 
 const BLUE = '#3D3FF5';
 const OUT = new URL('../public/icons/', import.meta.url);
@@ -50,4 +51,10 @@ await png('icon-512.png', 512, rounded);
 await png('apple-touch-icon.png', 180, svg(LOGO));
 // Android schneidet bis auf einen Kreis mit 80 % Durchmesser zu; der Ring bleibt mit etwas Luft darin.
 await png('maskable-512.png', 512, svg(LOGO, { scale: 0.86 }));
+// Kurzbefehle am App-Symbol (E-227): dieselben Zeichen wie in der App auf einer blauen Scheibe.
+for (const [name, glyph] of Object.entries({ start: 'play', planen: 'calendar', nachtragen: 'plus' })) {
+  const fill = SOLID.has(glyph) ? '#fff' : 'none';
+  const sign = `<path fill="${fill}" stroke="#fff" stroke-width="2" d="${GLYPHS[glyph]}"/>`;
+  await png(`shortcut-${name}.png`, 192, svg(sign, { radius: 12, scale: 0.5 }));
+}
 await browser.close();

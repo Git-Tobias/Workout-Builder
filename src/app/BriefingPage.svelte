@@ -2,7 +2,7 @@
 import { roundRest } from '../core/timer/dose';
 import type { Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
-import { gapsOf, linkExercises, problems, withLibrary } from '../core/workout/edit';
+import { gapsOf, problems, withLibrary } from '../core/workout/edit';
 import { sameWorkout } from '../core/workout/plan';
 import {
   BR,
@@ -19,6 +19,7 @@ import {
   moduleHead,
   placeSummary,
 } from '../i18n/de';
+import { adjustWorkout } from './adjust';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -78,18 +79,12 @@ function toggle(i: number) {
 }
 
 async function adjust() {
-  if (!w) return;
   if (planned) {
     router.go(planRoute(planned.id));
     return;
   }
-  if (stored) {
-    router.go(editRoute(stored.id));
-    return;
-  }
   try {
-    const c = await own.copy(linkExercises(base ?? w, library.exercises), ED.copyName(w.name));
-    router.go(editRoute(c.id), 'copy');
+    if (base) await adjustWorkout(base);
   } catch (e) {
     error = `${EX.saveError} ${String(e)}`;
   }

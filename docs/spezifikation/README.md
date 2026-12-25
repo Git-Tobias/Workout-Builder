@@ -41,7 +41,7 @@ Test: `tests/e2e/back.spec.ts`.
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
 - **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste. **Suche und Filter** der Liste stehen noch da (B-176); auch nach einem Workout. Wer die Seite neu öffnet, sieht wieder die ganze Liste (E-171).
 - **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
-- **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat) öffnet nichts: Die Seite bleibt stehen.
+- **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat), mit Pfeil oder Wisch (E-226), öffnet nichts: Die Seite bleibt stehen.
 - „Modul duplizieren“ öffnet das Blatt der Kopie, also oben.
 
 Test: `tests/e2e/scroll.spec.ts`.
@@ -55,6 +55,34 @@ Test: `tests/e2e/scroll.spec.ts`.
 - Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
 
 Test: `tests/e2e/sheet.spec.ts`.
+
+## Rückgängig (E-225)
+
+- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts ([kalender.md](kalender.md)).
+- „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste.
+- Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
+- Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.
+- Solange die Leiste steht, wartet ein Update der App.
+
+Test: `tests/e2e/undo.spec.ts`.
+
+## Übergänge (E-229)
+
+- Eine Seite, die man öffnet oder zu der man zurückgeht, blendet kurz ein (0,15 s), auch Timer und Danach. Ein Blatt schiebt sich von unten herein und die Seite dahinter wird weich dunkel (0,2 s); die Leiste „Rückgängig“ ebenso von unten.
+- Bedienen lässt sich alles sofort, niemand wartet auf eine Bewegung. Schließen geht ohne Verzögerung.
+- Wechselt nur das Datum auf derselben Kalender-Seite, blendet nichts ein.
+- Mit „Bewegung reduzieren“ (Einstellung des Geräts) bewegt sich nichts.
+
+Test: `tests/e2e/motion.spec.ts`.
+
+## Kurzbefehle am App-Symbol (E-227)
+
+- Wer am Handy lange auf das Symbol von MetCon Buddy drückt (am PC: Rechtsklick), bekommt drei Sprünge: **Start** (Tab Start), **Planen** (Planen dieser Woche) und **Nachtragen** (Nachtragen für heute). Mehr als drei zeigt Android nicht.
+- Dafür steht `heute` in der Adresse für den heutigen Tag: `#/kalender/heute/planen`.
+- Läuft gerade ein Workout, bleibt der Timer offen; die Seite wartet darunter. Der gesicherte Stand bleibt in jedem Fall (P-11).
+- Es gibt sie nur in der installierten App. Eine schon installierte übernimmt sie von selbst, meist in ein bis zwei Tagen (Android prüft höchstens einmal am Tag und aktualisiert beim Laden im WLAN). Safari am iPhone kennt sie nicht.
+
+Test: `tests/e2e/shortcuts.spec.ts`, Symbole `tests/app/logo.test.ts`.
 
 ## Name der App (E-197, E-198)
 
@@ -71,7 +99,7 @@ Test: `tests/app/name.test.ts`.
 - **Im Browser-Tab** steht die Kettlebell ohne Ring, weil das Gesicht bei 16 px sonst verschwimmt.
 - Hell und dunkel sind gleich.
 
-Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`.
+Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`, auch die Symbole der Kurzbefehle (E-227): das Zeichen aus der App, weiß auf einer Scheibe in Akzentblau.
 
 ## Wenn etwas nicht lädt
 
@@ -96,11 +124,11 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | Datei | Inhalt | Stand |
 |---|---|---|
 | [heute.md](heute.md) | Tab Heute | 25.12.2026 |
-| [start.md](start.md) | Tab Start, Briefing | 24.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing | 25.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
-| [timer.md](timer.md) | Modus Timer | 24.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 24.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 24.12.2026 |
+| [timer.md](timer.md) | Modus Timer | 25.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 25.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 25.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 24.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 24.12.2026 |
-| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 24.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 25.12.2026 |
+| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 25.12.2026 |

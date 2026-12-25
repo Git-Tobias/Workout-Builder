@@ -1,6 +1,8 @@
 <script lang="ts">
 import { onDestroy, type Snippet } from 'svelte';
 import { type Layer, router } from '../router.svelte';
+import { Drag } from './drag';
+import { calm } from './motion';
 
 // Blatt von unten (E-100 „Auswählen, wo es wirkt“). Schließt mit Tipp daneben, Wischen nach unten am Kopf (E-221), Escape oder Zurück (E-190).
 // Die Seite darunter steht so lange fest (theme.css).
@@ -19,43 +21,31 @@ function onkey(e: KeyboardEvent) {
   if (e.key === 'Escape' && router.isTop(layer)) onclose();
 }
 
-/** So weit ziehen schließt; ein schneller Wisch (px je ms) schon ab `FLICK_PX`. */
 const CLOSE_PX = 80;
-const FLICK_PX = 20;
-const FLICK_SPEED = 0.5;
-const FLICK_MS = 80;
 
 let sheet: HTMLElement;
-/** Wo der Finger den Kopf gefasst hat. */
-let grab: number | undefined = $state();
+/** Der Finger am Kopf. */
+let drag = $state.raw<Drag | undefined>();
 let pulled = $state(0);
-/** Tempo der letzten Bewegung und wann sie war: Wer vor dem Loslassen stehen bleibt, wischt nicht mehr. */
-let speed = 0;
-let movedAt = 0;
 
 function ongrab(e: PointerEvent & { currentTarget: HTMLElement }) {
   if (!e.isPrimary || e.button) return;
   e.currentTarget.setPointerCapture(e.pointerId);
-  grab = e.clientY;
-  speed = 0;
-  movedAt = e.timeStamp;
+  drag = new Drag(e.clientY, e.timeStamp);
 }
 
 function onpull(e: PointerEvent) {
-  if (grab === undefined || !e.isPrimary) return;
-  const next = Math.max(0, e.clientY - grab);
-  speed = (next - pulled) / Math.max(1, e.timeStamp - movedAt);
-  movedAt = e.timeStamp;
-  pulled = next;
+  if (!drag || !e.isPrimary) return;
+  drag.move(e.clientY, e.timeStamp);
+  pulled = Math.max(0, drag.distance);
 }
 
 async function onrelease(e: PointerEvent) {
-  if (grab === undefined || !e.isPrimary) return;
-  const flick = pulled > FLICK_PX && speed > FLICK_SPEED && e.timeStamp - movedAt < FLICK_MS;
-  grab = undefined;
-  if (e.type === 'pointerup' && (pulled > CLOSE_PX || flick)) {
-    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150;
-    await sheet.animate({ transform: 'translateY(100%)' }, { duration, easing: 'ease-out' }).finished;
+  if (!drag || !e.isPrimary) return;
+  const close = e.type === 'pointerup' && pulled > 0 && drag.counts(e.timeStamp, CLOSE_PX);
+  drag = undefined;
+  if (close) {
+    await sheet.animate({ transform: 'translateY(100%)' }, { duration: calm() ? 0 : 150, easing: 'ease-out' }).finished;
     if (router.isTop(layer)) onclose();
   }
   pulled = 0;
@@ -66,7 +56,7 @@ async function onrelease(e: PointerEvent) {
 <div class="scrim" role="presentation" onclick={onclose}></div>
 <div
   bind:this={sheet}
-  class={['sheet', { held: grab !== undefined }]}
+  class={['sheet', { held: drag }]}
   role="dialog"
   aria-modal="true"
   aria-label={title}
@@ -106,10 +96,6 @@ async function onrelease(e: PointerEvent) {
     border-radius: 28px 28px 0 0;
     background: var(--surf);
     color: var(--ink);
-    transition: transform 0.15s ease-out;
-  }
-  .held {
-    transition: none;
   }
   /* Im Blatt scrollt das Blatt, nicht der Inhalt: nichts darf schrumpfen (sonst werden Chip-Reihen abgeschnitten). */
   .sheet > :global(*) {
@@ -142,9 +128,15 @@ async function onrelease(e: PointerEvent) {
     font-size: 18px;
     font-weight: 750;
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scrim {
+      animation: appear 0.2s ease-out;
+    }
     .sheet {
-      transition: none;
+      animation: rise 0.2s ease-out;
+    }
+    .sheet:not(.held) {
+      transition: transform 0.15s ease-out;
     }
   }
 </style>

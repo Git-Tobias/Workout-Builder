@@ -7,6 +7,7 @@ import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import { CATALOG } from './catalog';
+import DayButtons from './DayButtons.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
@@ -20,6 +21,7 @@ import Icon from './ui/Icon.svelte';
 import LoadBar from './ui/LoadBar.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
+import { undo } from './undo.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekLoad from './WeekLoad.svelte';
 import WorkoutList from './WorkoutList.svelte';
@@ -87,10 +89,11 @@ async function plan(w: Workout, day: string) {
   }
 }
 
-async function remove(id: string) {
+async function remove(p: PlannedWorkout) {
   moving = undefined;
   try {
-    await plans.remove(id);
+    await plans.remove(p.id);
+    undo.offer(CAL.removed(p.workout.name), () => plans.restore(p));
   } catch (e) {
     error = `${CAL.saveError} ${String(e)}`;
   }
@@ -179,14 +182,8 @@ async function remove(id: string) {
 {#if moving}
   {const p = $derived(moving)}
   <Sheet title={CAL.moveTitle(p.workout.name)} onclose={() => (moving = undefined)}>
-    <div class="movedays">
-      {#each days as d, i (d)}
-        <button class="pill outline" disabled={d === p.date} aria-label={CAL.moveTo(CAL.dayHead(d, i, d === today))} onclick={() => move(p, d)}>
-          <span class="wd">{CAL.weekday(i)}</span>{dayOfMonth(d)}.
-        </button>
-      {/each}
-    </div>
-    <button class="pill outline danger" onclick={() => remove(p.id)}>{CAL.remove(p.workout.name)}</button>
+    <DayButtons {days} taken={p.date} onpick={(day) => move(p, day)} />
+    <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove(p.workout.name)}</button>
   </Sheet>
 {/if}
 
@@ -337,17 +334,5 @@ async function remove(id: string) {
   .fams .chip.hit {
     background: var(--acc-soft);
     color: var(--acc-ink);
-  }
-  .movedays {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-  .movedays .pill {
-    min-height: 56px;
-    gap: 4px;
-  }
-  .movedays .pill:disabled {
-    opacity: 0.45;
   }
 </style>

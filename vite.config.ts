@@ -42,6 +42,20 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Lange auf das App-Symbol drücken (E-227). Android zeigt höchstens drei, in dieser Reihenfolge.
+        shortcuts: [
+          { name: 'Start', url: './#/start', icons: [{ src: 'icons/shortcut-start.png', sizes: '192x192', type: 'image/png' }] },
+          {
+            name: 'Planen',
+            url: './#/kalender/heute/planen',
+            icons: [{ src: 'icons/shortcut-planen.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Nachtragen',
+            url: './#/kalender/heute/nachtragen',
+            icons: [{ src: 'icons/shortcut-nachtragen.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],

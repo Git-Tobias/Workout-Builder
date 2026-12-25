@@ -7,6 +7,7 @@ describe('Einstellungen lesen (E-199)', () => {
       theme: 'auto',
       sound: 'normal',
       finalPush: true,
+      vibration: true,
       calendarStart: 'woche',
       leadInSec: 10,
       holdPrepSec: 3,
@@ -22,6 +23,7 @@ describe('Einstellungen lesen (E-199)', () => {
       theme: 'dark',
       sound: 'off',
       finalPush: false,
+      vibration: false,
       calendarStart: 'planen',
       leadInSec: 0,
       holdPrepSec: 5,
@@ -34,7 +36,10 @@ describe('Einstellungen lesen (E-199)', () => {
   });
 
   it('ein unbekannter Wert fällt allein auf den Standard zurück', () => {
-    expect(parseSettings('{"theme":"rosa","sound":"loud","finalPush":"nein"}')).toEqual({ ...DEFAULT_SETTINGS, sound: 'loud' });
+    expect(parseSettings('{"theme":"rosa","sound":"loud","finalPush":"nein","vibration":1}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      sound: 'loud',
+    });
   });
 
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {

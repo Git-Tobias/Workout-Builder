@@ -5,7 +5,7 @@ import Switch from './ui/Switch.svelte';
 
 // Eine Einstellung mit An und Aus: Name mit Erklärung, rechts der Schalter (E-201).
 interface Props {
-  name: 'finalPush';
+  name: 'finalPush' | 'vibration';
   label: string;
   hint: string;
   onpick?: (on: boolean) => void;

@@ -8,6 +8,7 @@ import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import PrevNext from './ui/PrevNext.svelte';
+import { swipe } from './ui/swipe';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
 // antippen öffnet sie.
@@ -36,7 +37,7 @@ function openWeek(w: MonthWeek) {
 }
 </script>
 
-<main class="page">
+<main class="page" {@attach swipe(shift)}>
   <div>
     <h1 class="page-title">{CAL.monthName(date)}</h1>
     <div class="sub">

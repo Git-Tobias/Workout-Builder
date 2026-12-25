@@ -1,5 +1,6 @@
 import { play, unlockAudio } from '../adapters/audio';
 import { now } from '../adapters/clock';
+import { vibrate } from '../adapters/haptics';
 import { type Session, saveSession } from '../adapters/session-store';
 import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
@@ -13,7 +14,7 @@ const TICK_MS = 50;
 
 type Action = Exclude<TimerEvent['type'], 'start' | 'undo' | 'jump'>;
 
-/** Verbindet die reine Engine mit Uhr, Klang, Wake Lock und Autosave. */
+/** Verbindet die reine Engine mit Uhr, Klang, Vibration, Wake Lock und Autosave. */
 export class TimerController {
   readonly workout: Workout;
   readonly prepMs: number;
@@ -61,8 +62,12 @@ export class TimerController {
 
   #tick(): void {
     const next = this.#compute();
-    const { sound, finalPush } = settings.data;
-    for (const cue of cuesBetween(this.view, next)) if (cue !== 'finalPush' || finalPush) play(cue, sound);
+    const { sound, finalPush, vibration } = settings.data;
+    for (const cue of cuesBetween(this.view, next)) {
+      if (cue === 'finalPush' && !finalPush) continue;
+      play(cue, sound);
+      if (vibration) vibrate(cue);
+    }
     const changed = next.status !== this.view.status;
     this.view = next;
     if (changed) this.#sync();
@@ -100,6 +105,7 @@ export class TimerController {
   act(type: Action): void {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
+    if (settings.data.vibration) vibrate('tap');
     this.#push({ type, at: now() });
   }
 

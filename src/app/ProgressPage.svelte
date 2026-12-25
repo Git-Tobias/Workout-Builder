@@ -13,6 +13,7 @@ import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
+import { swipe } from './ui/swipe';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
@@ -58,7 +59,7 @@ function choose(id: string) {
 const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(r.last, today));
 </script>
 
-<main class="page">
+<main class="page" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
   <div>
     <h1 class="page-title">{CAL.progress}</h1>
     <div class="sub">
