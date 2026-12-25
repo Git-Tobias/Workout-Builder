@@ -277,6 +277,18 @@ describe('Ein Tag', () => {
     expect(ids(today).sort()).toEqual(['a', 'b', 'c', 'd']);
     expect(today[0]?.item.workout.id).toBe(suggestWeek(MO, wish, src).get(MO)?.item.workout.id);
   });
+  it('auch eines, das an jedem späteren Tag besser passt (B-171)', () => {
+    const ids = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const lib: Lib = Object.fromEntries(ids.map((id) => [id, { work: { squat: 300 } }]));
+    const all = itemsOf(lib);
+    const names = (items: LibraryWorkout[]) =>
+      suggestDay(MO, items, { free: DAYS, count: 7 }, sources(lib))
+        .map((s) => s.item.workout.id)
+        .sort();
+    expect(names(all)).toEqual(ids);
+    // Nur eines ist heute machbar, gewählt wird es trotzdem.
+    for (const one of all) expect(names([one])).toEqual([one.workout.id]);
+  });
   it('auch wenn das Ziel erreicht oder kein anderer Tag frei ist', () => {
     const src = sources(lib);
     expect(suggestDay(MO, src.pool, { free: [], count: 0 }, src)).toHaveLength(4);

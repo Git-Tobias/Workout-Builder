@@ -79,9 +79,21 @@ function bestWeeks(days: readonly string[], first: readonly Unit[], rest: readon
 
   let open = [empty];
   for (const i of others) open = sorted(open.flatMap((c) => fill(c, i))).slice(0, WIDTH);
-  const full = sorted(first.flatMap((u) => best(open.filter((c) => !has(c, u)).map((c) => put(c, 0, u))) ?? []));
 
   const build = (units: Choice['units']) => units.reduce((c, u, i) => (u ? put(c, i, u) : c), empty);
+  /** `u` am ersten Tag; stand es dort schon später, kommt an die Stelle das nächstbeste (B-171). */
+  const start = (c: Choice, u: Unit): Choice => {
+    const i = c.units.findIndex((x) => x?.id === u.id);
+    if (i < 0) return put(c, 0, u);
+    const moved = build(c.units.with(i, undefined).with(0, u));
+    return best(fill(moved, i)) ?? moved;
+  };
+  const full = sorted(
+    first.map((u) => {
+      const without = open.filter((c) => !has(c, u));
+      return best((without.length ? without : open.slice(0, 1)).map((c) => start(c, u))) ?? put(empty, 0, u);
+    }),
+  );
   /** Tauscht einzelne Workouts und Tage, solange es besser wird; der erste Tag bleibt. */
   const polished = (from: Choice): Choice => {
     const { units } = from;
