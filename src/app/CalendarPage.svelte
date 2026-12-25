@@ -70,12 +70,10 @@ function open(it: DayItem) {
     <h1 class="page-title">{CAL.title(kw.week)}</h1>
     <div class="sub">
       <p class="page-sub lines">
-        <span>
-          {CAL.range(days[0] ?? day, days[6] ?? day)}
-          {#if !isThisWeek}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
-        </span>
+        <span>{CAL.range(days[0] ?? day, days[6] ?? day)}</span>
         {#if goal?.atp}<span class="atp">{goal.atp}</span>{/if}
       </p>
+      {#if !isThisWeek}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
       <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
     </div>
   </div>
@@ -152,6 +150,7 @@ function open(it: DayItem) {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1;
     min-width: 0;
   }
   .lines span {

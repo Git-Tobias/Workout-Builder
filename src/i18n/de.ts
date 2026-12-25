@@ -648,7 +648,7 @@ export const CAL = {
     from.slice(0, 7) === to.slice(0, 7) ? `${dayOfMonth(from)}.–${shortDate(to)}` : `${shortDate(from)} – ${shortDate(to)}`,
   prev: 'Vorige Woche',
   next: 'Nächste Woche',
-  thisWeek: 'Diese Woche',
+  toToday: 'Zu heute',
   plan: 'Planen',
   days: 'Tage der Woche',
   weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
@@ -736,7 +736,8 @@ export const CAL = {
 /** Reiter „Fortschritt“ (E-203). */
 export const PROG = {
   weeks: (from: number, to: number) => `Woche ${num(from)} bis ${num(to)}`,
-  week: (week: number, range: string) => `Woche ${num(week)} · ${range}`,
+  /** Umbruch nur am Punkt (P-12). */
+  week: (week: number, range: string) => [`Woche ${num(week)}`, range].map((t) => t.replaceAll(' ', '\u00a0')).join(' · '),
   /** Freies Training nennt nur das Muster (E-215). */
   noAmount: 'ohne Menge',
   earlier: 'Früher',

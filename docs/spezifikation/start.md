@@ -23,7 +23,7 @@ Tab-Seite mit Leiste. Aufbau:
 - **Zeile:** Name (ohne Name „Ohne Namen“), rechts „Entwurf“ oder „3× · vor 2 Tagen“ (wie oft, wann zuletzt); darunter bis zu drei Muster · Formate („AMRAP 20 + For Time“) · geschätzte Dauer („≈ 24 min“, bricht nie um, P-12).
 - **Antippen:** Entwurf → Editor; sonst → Briefing.
 - **Lange drücken** (E-228; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen des Workouts, um etwas zu tun, ohne es zu öffnen. Nur eine Abkürzung, alles geht auch auf dem normalen Weg. Sie gibt es auf Start und in der Bibliothek, nicht in Blättern, in denen man ein Workout auswählt. Test: `tests/e2e/hold.spec.ts`.
-  - **Einplanen:** eine Taste je Tag, heute und die nächsten sechs; der Punkt darunter zeigt wie in der Woche, wo schon etwas gemacht oder geplant ist. Ein Tipp legt eine Kopie auf den Tag und schließt das Blatt; unten steht „Für Sa 26. Dez geplant“ mit [Rückgängig](README.md#rückgängig-e-225). Fehlt bei Entwürfen, denn die lassen sich nicht planen.
+  - **Einplanen:** die Wochenliste wie beim [Umplanen](kalender.md#umplanen-e-237) (E-238): je Tag, was dort schon liegt, die Belastung und „Hierhin“, mit Pfeilen für spätere Wochen; sie beginnt mit der aktuellen Woche. Ein Tipp legt eine Kopie auf den Tag und schließt das Blatt; unten steht „Für Sa 26. Dez geplant“ mit [Rückgängig](README.md#rückgängig-e-225). Fehlt bei Entwürfen, denn die lassen sich nicht planen.
   - **Anpassen:** wie im Briefing (eigenes → Editor, sonst Kopie → deren Editor).
   - **Workout löschen:** nur bei eigenen, mit derselben Rückfrage wie im Editor.
   - Wer den Finger bewegt, scrollt; dann öffnet sich nichts. Loslassen tippt nichts an. Zurück schließt das Blatt (E-190).

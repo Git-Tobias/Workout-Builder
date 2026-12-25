@@ -106,6 +106,7 @@ const meta = (it: DayItem) =>
   }
   /* Geplant = Akzent-Fläche (E-093), die Taste darauf weiß. */
   .planned {
+    position: relative;
     background: var(--acc);
     color: var(--on-acc);
   }
@@ -115,6 +116,13 @@ const meta = (it: DayItem) =>
   .planned .pill {
     background: var(--on-acc);
     color: var(--acc);
+  }
+  /* Die Tippfläche der Taste ist die ganze Karte (E-239). */
+  .planned .pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-card);
   }
   /* Gemacht bleibt ruhig: nur der Haken rechts ist grün (E-179); die ganze Karte öffnet das Ergebnis (E-180). */
   .done {

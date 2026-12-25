@@ -12,7 +12,7 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
 
-1. Titel **„Woche 51“**, darunter „14.–20. Dez“ (über den Monatswechsel „28. Dez – 3. Jan“, B-182) und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
+1. Titel **„Woche 51“**, darunter „14.–20. Dez“ (über den Monatswechsel „28. Dez – 3. Jan“, B-182); ist es nicht die aktuelle Woche, steht vor den Pfeilen die Taste **„Zu heute“** (B-183). Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
 4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215), über die ganze Breite der Karte antippbar (E-233).
@@ -40,7 +40,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegungsmuster (wie viel, in welcher Richtung, in welcher Woche, mit welchen Workouts). Test: `tests/core/progress.test.ts`, `tests/e2e/progress.spec.ts`.
 
-1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“; endet er nicht mit der aktuellen Woche, dahinter Link **„Diese Woche“**. Pfeile: ein Zeitraum früher/später.
+1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“; endet er nicht mit der aktuellen Woche, steht vor den Pfeilen die Taste **„Zu heute“** wie in der Woche. Pfeile: ein Zeitraum früher/später.
 2. Umschalter wie in der Woche.
 3. **Chip mit dem Zeitraum** (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4); er gilt für alles darunter. Der Zeitraum endet immer mit der Woche des Tages in der Adresse.
 4. **Umfang und Belastung** des Zeitraums in drei Kennzahlen (siehe unten).
@@ -113,7 +113,7 @@ Ein Blatt für ein geplantes Workout, immer dasselbe: aus dem [Briefing](start.m
 
 1. **Titel** ist nur der Name des Workouts, auch lange Namen stehen ganz da (E-232).
 2. **Woche:** „Woche 52 · diese Woche“, darunter „21.–27. Dez“, rechts die Pfeile. Es beginnt mit der Woche des Plans; liegt sie schon zurück, mit der aktuellen. Weiter zurück als die aktuelle Woche geht es nicht, der Pfeil ist dort gesperrt.
-3. **Je Tag eine Zeile:** Wochentag und Datum (heute im Kreis), die Workouts des Tages (Gemachtes mit grünem ✓), ohne eines „frei“; darunter die Belastung des Tages wie in Planen, alle Tage der Woche im selben Maßstab. Lange Namen kürzen mit „…“.
+3. **Je Tag eine Zeile** (dieselbe Wochenliste wie beim [Einplanen nach langem Drücken](start.md#workout-liste-geteilt-mit-bibliothek--workouts), E-238): Wochentag und Datum (heute im Kreis), die Workouts des Tages (Gemachtes mit grünem ✓), ohne eines „frei“; darunter die Belastung des Tages wie in Planen, alle Tage der Woche im selben Maßstab. Lange Namen kürzen mit „…“.
    - **Tage ab heute:** rechts **„Hierhin“**. Antippbar ist die ganze Zeile.
    - **Der Tag, an dem es liegt:** rechts „bisher“, nicht antippbar.
    - **Vergangene Tage** sind blass und nicht antippbar. Was man schon gemacht hat, trägt man [nach](#nachtragen-kalendertagnachtragen-vollbild-ohne-leiste).

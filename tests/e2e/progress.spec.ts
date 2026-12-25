@@ -67,7 +67,7 @@ async function choose(page: Page, span: string): Promise<void> {
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Diese Woche“', async ({ page }) => {
+test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', async ({ page }) => {
   await expect(page.getByText('Woche 49 bis 52')).toBeVisible();
   // Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
   await expect(pull(page)).toHaveAccessibleName(/^Pull 4 \+1 geplant 130 Wdh$/);
@@ -78,10 +78,10 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Diese Woche“
   await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 \+1 geplant 35 Wdh$/);
   await page.getByRole('button', { name: 'Früher' }).click();
-  await expect(page.getByText(/^Woche 51 · /)).toBeVisible();
+  await expect(page.getByText('Woche 51 · 14.–20. Dez')).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 25 Wdh$/);
   await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 0 zuletzt gestern');
-  await page.getByRole('button', { name: 'Diese Woche' }).click();
+  await page.getByRole('button', { name: 'Zu heute' }).click();
   await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
 });
 

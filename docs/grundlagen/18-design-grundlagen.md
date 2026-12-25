@@ -146,8 +146,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |
 | Rückfrage | vor allem, was sich nicht rückgängig machen lässt | `ui/ConfirmSheet` |
 | Leiste „Rückgängig“ | nach kleinen Schritten statt einer Rückfrage; dunkel auf hell und umgekehrt, 8 Sekunden [E-225] | `UndoBar`, `undo.svelte.ts` |
-| Tasten je Tag | ein Workout nach langem Drücken einplanen, mit Punkt für Tage, an denen schon etwas liegt [E-228] | `DayButtons`, `DayMark` |
-| Woche zum Umplanen | ein geplantes Workout auf einen anderen Tag legen: je Tag eine Zeile mit Inhalt, Belastung und „Hierhin“ [E-237] | `ReplanSheet` |
+| Wochenliste | ein Workout auf einen Tag legen, beim Umplanen und beim Einplanen nach langem Drücken: je Tag eine Zeile mit Inhalt, Belastung und „Hierhin“ [E-237, E-238] | `DayPicker` |
+| Kleine Taste im Umriss | eine Aktion neben einem Text: „Einplanen“, „Hierhin“, „Zu heute“; so liest sie sich nicht als Beschriftung [E-234, B-183] | `.chip.act` in `theme.css` |
 | Gesten | waagerecht wischen, lange drücken: immer nur Abkürzung zu etwas Sichtbarem [E-226, E-228] | `ui/swipe.ts`, `ui/hold.ts` |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |
