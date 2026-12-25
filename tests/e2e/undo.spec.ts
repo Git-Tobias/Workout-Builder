@@ -16,7 +16,7 @@ const chip = (page: Page) => page.locator('li.today').getByRole('button', { name
 
 async function removeFran(page: Page) {
   await chip(page).click();
-  await page.getByRole('button', { name: 'Fran aus dem Plan nehmen' }).click();
+  await page.getByRole('button', { name: 'Aus dem Plan nehmen' }).click();
   await expect(chip(page)).toHaveCount(0);
 }
 const bar = (page: Page) => page.getByRole('status').filter({ hasText: 'Fran entfernt' });

@@ -38,7 +38,7 @@ let { date }: Props = $props();
 const today = $derived(currentDay.iso);
 const days = $derived(weekDays(date));
 const kw = $derived(isoWeek(date));
-let picking = $state<{ day: string; label: string; tapped?: Suggestion | undefined } | undefined>();
+let picking = $state.raw<{ day: string; label: string; proposal: Suggestion | undefined } | undefined>();
 let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
 
@@ -51,14 +51,14 @@ const overview = $derived(relevant(rows));
 const open = $derived(openIn(date).map((f) => FAMILY_LABEL[f]));
 /** Je freiem Tag höchstens einer; zählt nirgends mit, bis er eingeplant ist. */
 const proposed = $derived(weekSuggestions(date));
-const suggestions = $derived(picking ? picksFor(picking.day, picking.tapped) : []);
+const suggestions = $derived(picking ? picksFor(picking.day, picking.proposal) : []);
 /** Gewählter Reiter; ohne Wahl die Vorschläge, sobald es welche gibt (auch wenn die Bibliothek erst danach lädt, B-084). */
 let chosen = $state<'suggest' | 'all' | undefined>();
 const tab = $derived(chosen ?? (suggestions.length ? 'suggest' : 'all'));
 
-function choose(day: string, label: string, tapped?: Suggestion) {
+function choose(day: string, label: string, proposal: Suggestion | undefined) {
   chosen = undefined;
-  picking = { day, label, tapped };
+  picking = { day, label, proposal };
 }
 
 async function move(p: PlannedWorkout, day: string) {
@@ -118,7 +118,7 @@ async function remove(p: PlannedWorkout) {
       {const items = $derived(dayItems(d, plans.list, historyLog.list))}
       {const s = $derived(proposed.get(d))}
       {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
-      <li class={['card day', { today: d === today }]}>
+      <li class={['card day', { today: d === today, free: !s && !items.length }]}>
         <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
         <div class="chips">
           {#if s}
@@ -129,9 +129,9 @@ async function remove(p: PlannedWorkout) {
           {/if}
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
-              <span class="chip done">{it.workout.name || ED.untitled} <Icon name="check" size={16} /></span>
+              <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><Icon name="check" size={16} /></span>
             {:else}
-              <button class="chip planned" onclick={() => (moving = it.plan)}>{it.workout.name || ED.untitled}</button>
+              <button class="chip planned" onclick={() => (moving = it.plan)}><span class="name">{it.workout.name || ED.untitled}</span></button>
             {/if}
           {/each}
           {#if l.done + l.planned}
@@ -139,7 +139,7 @@ async function remove(p: PlannedWorkout) {
             <div class="load"><LoadBar {...l} scale={hardest} /><span class="sr">{CAL.dayLoadSpoken(text)}</span><span aria-hidden="true">{text}</span></div>
           {/if}
         </div>
-        <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label)}>
+        <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
           <Icon name="plus" size={20} />
         </button>
       </li>
@@ -163,7 +163,8 @@ async function remove(p: PlannedWorkout) {
       <p class="open">{open.length ? CAL.openPatterns(open.join(', ')) : CAL.noOpen}</p>
       {#each suggestions as sg (sg.item.workout.id)}
         <button class="sug" onclick={() => pick(sg.item.workout)}>
-          <span class="top"><b>{sg.item.workout.name}</b><small>{CAL.withLoad(ED.estimate(sg.item.sec), expectedLoadOf(sg.item.workout))}</small></span>
+          <span class="top"
+            >{#if sg === picking.proposal}<span class="kicker">{FIT.suggestion}</span>{/if}<b>{sg.item.workout.name}</b><small>{CAL.withLoad(ED.estimate(sg.item.sec), expectedLoadOf(sg.item.workout))}</small></span>
           <span class="fams">
             {#each sg.item.families as f (f)}
               <span class={['chip', { hit: sg.open.includes(f) }]}>{FAMILY_LABEL[f]}</span>
@@ -181,9 +182,10 @@ async function remove(p: PlannedWorkout) {
 
 {#if moving}
   {const p = $derived(moving)}
-  <Sheet title={CAL.moveTitle(p.workout.name)} onclose={() => (moving = undefined)}>
+  <Sheet title={p.workout.name || ED.untitled} onclose={() => (moving = undefined)}>
+    <h3>{CAL.move}</h3>
     <DayButtons {days} taken={p.date} onpick={(day) => move(p, day)} />
-    <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove(p.workout.name)}</button>
+    <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove}</button>
   </Sheet>
 {/if}
 
@@ -272,6 +274,13 @@ async function remove(p: PlannedWorkout) {
     text-align: right;
     color: var(--ink2);
   }
+  .chips .chip {
+    max-width: 100%;
+  }
+  .chip .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .chip.planned {
     background: var(--acc-soft);
     color: var(--acc-ink);
@@ -298,6 +307,23 @@ async function remove(p: PlannedWorkout) {
     content: "";
     position: absolute;
     inset: -4px;
+  }
+  /* Leerer Tag: Hier gibt es nur das Hinzufügen, also gehört die ganze Karte dazu (E-233). */
+  .day.free {
+    position: relative;
+  }
+  .free .add {
+    position: static;
+  }
+  .free .add::after {
+    inset: 0;
+    border-radius: var(--r-card);
+  }
+  h3 {
+    margin: 0 0 -4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
   }
   .open {
     margin: 0;

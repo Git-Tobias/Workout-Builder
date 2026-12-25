@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-233, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -15,7 +15,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 1. Titel **„Woche 51“**, darunter „14.–20. Dez“ und, wenn nicht die aktuelle Woche, Link **„Diese Woche“**. Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
-4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215).
+4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215), über die ganze Breite der Karte antippbar (E-233).
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
 5. **Umfang und Belastung** der Woche in drei Kennzahlen, darunter die Belastung gegen den eigenen Schnitt (E-208, E-214, siehe unten). Fehlt ohne Gemachtes, Geplantes und Ziel.
 6. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
@@ -85,7 +85,7 @@ Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist 
 
 Darunter **Umfang und Belastung** und die **kurze Übersicht** der Muster wie in der Woche (ohne Kopf, nicht antippbar), damit man beim Planen sieht, was fehlt. Sie fehlt, wenn es weder Ziele noch Gemachtes oder Geplantes gibt.
 
-Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**. Darunter die Belastung des Tages als schmaler Balken mit Zahl („240“, geplant „≈ 160“, beides „240 +≈ 160“), alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. Ein Tag ohne Belastung hat keinen Balken; Vergangenes, das nur geplant war, zählt nicht.
+Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**. Ein langer Name kürzt mit „…“, bevor er das + erreicht (B-178). Darunter die Belastung des Tages als schmaler Balken mit Zahl („240“, geplant „≈ 160“, beides „240 +≈ 160“), alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. Ein Tag ohne Belastung hat keinen Balken; Vergangenes, das nur geplant war, zählt nicht.
 
 **Vorschläge an freien Tagen** (E-217, E-218): ein gestrichelter Kasten „Vorschlag“ mit Name, Grund und „≈ 16 min · Belastung ≈ 112“ wie auf [Heute](heute.md), darunter **„Einplanen“**. Er zählt nirgends mit, bis er eingeplant ist. Test: `tests/core/suggest.test.ts`, `tests/e2e/suggest.spec.ts`.
 
@@ -97,9 +97,9 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit
 | Element | Wirkung |
 |---|---|
 | „Einplanen“ | legt eine Kopie auf den Tag, wie die Auswahl über + |
-| Vorschlag antippen | öffnet das Blatt von +, dieser Vorschlag steht oben, darunter andere |
-| + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = die fünf passendsten Workouts nach derselben Regel (E-218), darüber die offenen Muster („offen: Push, Hinge“, Treffer hervorgehoben) oder „Alle Muster sind diese Woche schon dabei.“; passt keines, ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
-| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt; Punkt wie in der Tagesleiste, wo schon etwas liegt, E-228) und **„Name aus dem Plan nehmen“**: ohne Rückfrage, dafür steht unten kurz „Name entfernt“ mit [Rückgängig](README.md#rückgängig-e-225) (E-225) |
+| Vorschlag antippen | öffnet das Blatt von + |
+| + | an einem leeren Tag ohne Vorschlag die ganze Karte (E-233). Hat der Tag einen Vorschlag, steht dieser oben und trägt über dem Namen klein „Vorschlag“ (E-231), darunter andere. Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = die fünf passendsten Workouts nach derselben Regel (E-218), darüber die offenen Muster („offen: Push, Hinge“, Treffer hervorgehoben) oder „Alle Muster sind diese Woche schon dabei.“; passt keines, ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
+| Chip geplant | Blatt mit dem Namen des Workouts als Titel (E-232), auch lange Namen stehen ganz da. Darunter **„Verschieben“** mit einer Taste je Wochentag (eigener Tag gesperrt; Punkt wie in der Tagesleiste, wo schon etwas liegt, E-228) und **„Aus dem Plan nehmen“**: ohne Rückfrage, dafür steht unten kurz „Name entfernt“ mit [Rückgängig](README.md#rückgängig-e-225) (E-225) |
 
 **Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
 
