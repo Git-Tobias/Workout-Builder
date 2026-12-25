@@ -22,6 +22,11 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   // Zurück auf Heute: der Plan steht dort, Start über das Briefing.
   await expect(page.getByRole('heading', { name: 'Fran', level: 2 })).toBeVisible();
   await expect(page.getByText(/^1 geplant$/)).toBeVisible();
+  // Antippbar ist die ganze Karte (E-239), auch links oben neben „Geplant“.
+  const card = page.locator('section', { has: page.getByRole('heading', { name: 'Fran', level: 2 }) });
+  await card.click({ position: { x: 20, y: 20 } });
+  await expect(page.getByRole('button', { name: 'Umplanen' })).toBeVisible();
+  await page.goBack();
   await page.getByRole('button', { name: 'Briefing und Start' }).click();
   await expect(page.getByRole('button', { name: 'Umplanen' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
@@ -52,7 +57,7 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   // Andere Woche: Tag in der Adresse, Zurück zur aktuellen Woche.
   await page.getByRole('button', { name: 'Nächste Woche' }).click();
   await expect(page.getByText('Nichts geplant.')).toBeVisible();
-  await page.getByRole('button', { name: 'Diese Woche' }).click();
+  await page.getByRole('button', { name: 'Zu heute' }).click();
   await expect(page.getByRole('button', { name: 'Fran öffnen' })).toBeVisible();
 });
 

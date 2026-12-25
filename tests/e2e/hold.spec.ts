@@ -23,8 +23,10 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
   const sheet = page.getByRole('dialog', { name: 'Fran' });
   await expect(sheet).toBeVisible();
   await expect(page).toHaveURL(/#\/start$/);
-  // Heute und die nächsten sechs Tage; ein Beispiel lässt sich nicht löschen.
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(7);
+  // Dieselbe Wochenliste wie beim Umplanen (E-238): Ziele sind die Tage ab heute; ein Beispiel lässt sich nicht löschen.
+  await expect(sheet.getByRole('heading', { name: 'Woche 52 · diese Woche' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(3);
+  await expect(sheet.getByText('bisher')).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: 'Auf Fr 25. Dez · heute legen' })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Workout löschen' })).toHaveCount(0);
 
@@ -35,10 +37,18 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
   await expect(page.getByRole('status')).toBeEmpty();
 
   await hold(page, row(page, 'Fran'));
+  await sheet.getByRole('button', { name: 'Nächste Woche' }).click();
   await sheet.getByRole('button', { name: 'Auf Mo 28. Dez legen' }).click();
   await expect(sheet).toHaveCount(0);
   await page.goto('./#/kalender/2026-12-28');
   await expect(page.getByRole('button', { name: 'Fran öffnen' })).toHaveCount(1);
+  // Beim nächsten Einplanen sieht man, dass dort schon etwas liegt.
+  await page.goto('./#/start');
+  await hold(page, row(page, 'Cindy'));
+  const next = page.getByRole('dialog', { name: 'Cindy' });
+  await next.getByRole('button', { name: 'Nächste Woche' }).click();
+  await expect(next.getByRole('listitem').filter({ hasText: 'Mo28' })).toContainText('Fran');
+  await page.keyboard.press('Escape');
   await page.goto('./#/kalender/2026-12-26');
   await expect(page.getByRole('button', { name: /^Fran öffnen/ })).toHaveCount(0);
 });
@@ -63,7 +73,7 @@ test('Lange drücken: eigenes Workout anpassen und löschen, Entwurf ohne Einpla
 
   await hold(page, row(page, 'Mein Fran'));
   const sheet = page.getByRole('dialog', { name: 'Mein Fran' });
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(7);
+  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ }).first()).toBeVisible();
   await sheet.getByRole('button', { name: 'Workout löschen' }).click();
   await page.getByRole('dialog', { name: 'Workout löschen' }).getByRole('button', { name: 'Löschen', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

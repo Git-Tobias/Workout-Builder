@@ -9,7 +9,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
-   - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
+   - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); antippbar ist die ganze Karte, nicht nur die Taste (E-239); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
 4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist:
    - je eine Zeile „Gestern: Squat 180 Wdh · Push 60 Wdh · Belastung 720“ und „Morgen: …“, wenn dort etwas gemacht oder geplant ist (Inhalt wie die [Nachbartage](kalender.md) in Planen),
    - Chips **Ort** (nur wenn es Orte gibt; dieselbe Wahl wie auf [Start](start.md)) und **Dauer** („Dauer ▾“, gewählt „bis 30 min ▾“),
@@ -26,7 +26,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 | Weiter-Karte „Fortsetzen“ | öffnet den Timer genau am gespeicherten Stand |
 | „Noch nicht gespeichert“ › **„Bewerten“** | öffnet [Danach](danach.md) mit dem Ergebnis und allem, was dort schon eingegeben war (E-206) |
 | Weiter-Karte „Verwerfen“ | Rückfrage als Blatt: „Workout verwerfen?“ bzw. nach dem Ende „Ergebnis verwerfen?“ (E-209). Erst das löscht den gespeicherten Stand; nichts kommt in den Verlauf. Rote Schrift, weil etwas verloren geht (E-179) |
-| „Briefing und Start“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
+| „Briefing und Start“ und die ganze Karte „geplant“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | Vorschlag | öffnet das Briefing dieses Workouts; Zurück führt auf Heute, die Liste ist so lang wie vorher |
 | Chip „Dauer“ | Blatt „Wie lang höchstens?“: Ohne Grenze · 10 · 15 · 20 · 30 · 45 · 60 min. Gilt nur heute; am nächsten Tag und nach dem Neuladen gilt wieder die Dauer aus dem [Profil](profil.md) |

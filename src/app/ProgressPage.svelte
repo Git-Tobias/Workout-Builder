@@ -65,8 +65,8 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel
     <div class="sub">
       <p class="page-sub">
         {span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}
-        {#if to !== weekStart(today)}· <button class="link" onclick={() => show(today)}>{CAL.thisWeek}</button>{/if}
       </p>
+      {#if to !== weekStart(today)}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
       <PrevNext prevLabel={PROG.earlier} nextLabel={PROG.later} onprev={() => show(addDays(date, -7 * span))} onnext={() => show(addDays(date, 7 * span))} />
     </div>
   </div>
@@ -145,16 +145,8 @@ const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel
     justify-content: space-between;
     gap: 12px;
   }
-  .link {
-    position: relative;
-    font: inherit;
-    font-weight: 750;
-    color: var(--acc-ink);
-  }
-  .link::after {
-    content: "";
-    position: absolute;
-    inset: -15px -6px;
+  .sub p {
+    flex: 1;
   }
   .head {
     margin-bottom: 8px;

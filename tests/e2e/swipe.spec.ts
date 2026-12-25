@@ -45,6 +45,32 @@ test.describe('Wischen im Kalender (E-226)', () => {
     await expect(page.getByText('Woche 52 bis 2')).toBeVisible();
   });
 
+  test('Eine andere Woche heißt nie „Diese Woche“; „Zu heute“ führt zurück (B-183)', async ({ page }, info) => {
+    test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
+    await page.setViewportSize({ width: 360, height: 740 });
+    const back = page.getByRole('button', { name: 'Zu heute' });
+    for (const [path, now, before] of [
+      ['', 'Woche 51', 'Woche 50'],
+      ['/fortschritt', 'Woche 48 bis 51', 'Woche 44 bis 47'],
+    ] as const) {
+      await page.goto(`./#/kalender/2026-12-17${path}`);
+      await expect(page.getByText(now, { exact: true })).toBeVisible();
+      await expect(back).toHaveCount(0);
+      const tabs = page.getByRole('radio', { name: 'Monat' });
+      const y = (await tabs.boundingBox())?.y;
+      await swipe(page, 150);
+      await expect(page.getByText(before, { exact: true })).toBeVisible();
+      await settled(page);
+      await expect(page.getByText(/diese Woche/i)).toHaveCount(0);
+      // Die Taste kommt dazu, ohne dass darunter etwas springt oder rechts übersteht.
+      expect((await tabs.boundingBox())?.y).toBe(y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await back.click();
+      await expect(page.getByText(now, { exact: true })).toBeVisible();
+      await expect(back).toHaveCount(0);
+    }
+  });
+
   test('Kurz ziehen springt zurück, ein kurzer schneller Wisch wechselt', async ({ page }, info) => {
     test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
     await page.goto('./#/kalender/2026-12-17');

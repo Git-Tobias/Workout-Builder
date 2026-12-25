@@ -247,6 +247,13 @@ button:focus-visible {
   background: var(--acc);
   color: var(--on-acc);
 }
+/* Kleine Taste im Umriss neben einem Text (E-234, B-183): Die helle Fläche gehört Geplantem. */
+.chip.act {
+  border: 1.5px solid var(--line2);
+  background: none;
+  color: var(--acc-ink);
+  font-weight: 750;
+}
 
 /* Feste Aktionsleiste unten (Editor, Briefing; Entwurf S-Editor, P-Briefing): rechte Taste ist die Hauptaktion. */
 .actionbar {
