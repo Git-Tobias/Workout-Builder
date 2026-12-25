@@ -103,7 +103,7 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit
 
 **Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
 
-In „Passt in die Woche“ steht je Workout unter dem Namen „≈ 20 min · Belastung ≈ 160“.
+In „Passt in die Woche“ steht je Workout unter dem Namen „≈ 20 min · Belastung ≈ 160“. Darunter steht je Muster des Workouts ein Feld: offene hervorgehoben, die übrigen grau (E-236).
 
 Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffnet mit „Passt in die Woche“, wenn es Vorschläge gibt, sonst mit „Alle Workouts“, auch wenn die Bibliothek beim Antippen noch lädt (B-084).
 
