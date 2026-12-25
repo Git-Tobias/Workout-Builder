@@ -70,7 +70,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Ergebnis** | was ein gemachtes Workout gebracht hat: Runden + Wdh oder Zeit je Modul | Score |
 | **Bestes** | das beste vergleichbare Mal eines Workouts | PR, Rekord |
 | **Nachtragen**, **nachgetragen** | ein Training, das nicht über den Timer lief, von Hand in den Verlauf legen (E-215) | Loggen, Manuell |
-| **Freies Training** | nachgetragenes Training ohne Workout aus der Bibliothek, z. B. ein Lauf: Name, Minuten, Gesamt-RPE, Bewegungsmuster; zählt nicht zu Einheiten und Minuten der Woche (E-215) | Sonstiges, Aktivität |
+| **Freies Training** | nachgetragenes Training ohne Workout aus der Bibliothek, z. B. ein Hyrox-Workout: Name, Minuten, Gesamt-RPE, Bewegungsmuster; zählt wie jedes Workout in der Woche (E-215, E-216) | Sonstiges, Aktivität |
 | **Brutto** | Zeit vom ersten Modul bis zum Ende, mit Pausen aus dem Plan, ohne die Pause-Taste | – |
 
 ## Profil

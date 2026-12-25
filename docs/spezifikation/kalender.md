@@ -63,8 +63,8 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 
 Drei Kennzahlen nebeneinander, gleich in Woche, Planen und Fortschritt. Test: `tests/core/volume.test.ts`, `tests/core/load.test.ts`, `tests/e2e/progress.spec.ts`, `tests/e2e/load.spec.ts`.
 
-- **Einheiten:** gemachte Workouts ohne freies Training (E-215), mit Ziel „2/4“ und ✓, wenn es erreicht ist; darunter „+2 geplant“.
-- **Minuten:** Brutto-Zeit der gemachten Workouts ohne freies Training, erst die Summe wird gerundet; mit Ziel „75/120“ und ✓; darunter „≈ 40 geplant“, die geschätzte Dauer der Pläne.
+- **Einheiten:** gemachte Workouts, auch nachgetragene und freies Training (E-216), mit Ziel „2/4“ und ✓, wenn es erreicht ist; darunter „+2 geplant“.
+- **Minuten:** Brutto-Zeit derselben Workouts, erst die Summe wird gerundet; mit Ziel „75/120“ und ✓; darunter „≈ 40 geplant“, die geschätzte Dauer der Pläne.
 - **Belastung:** je Workout Gesamt-RPE × Brutto-Minuten, gerundet, dann die Summe. ≤5 zählt als 5. Workouts ohne Gesamt-RPE fehlen darin, und darunter steht, wie viele: „1 ohne RPE“. Hat keines eine, steht „–“. Ein Ziel gibt es nicht. Darunter „≈ 240 geplant“, die geschätzte Belastung der Pläne (E-214).
 - **Geschätzte Belastung** eines noch nicht gemachten Workouts (E-214): geschätzte Dauer × erwartete Gesamt-RPE. Erwartet wird die RPE vom letzten Mal dieses Workouts, sonst der Schnitt der letzten zehn Workouts mit Gesamt-RPE. Gibt es noch keines, fehlt die Schätzung; die App erfindet keinen Wert.
 - **Eigener Schnitt** (E-214): Belastung je Woche im Mittel der letzten vier abgeschlossenen Wochen vor der gezeigten; die laufende Woche zählt nie mit. Eine Woche ohne Training zählt als 0, aber erst ab dem ersten gemachten Workout. Wochen mit einem Workout ohne Gesamt-RPE bleiben draußen, denn ihre Belastung ist unbekannt. Unter zwei solchen Wochen gibt es keinen Schnitt. Bei Minuten zählt jede Woche.
@@ -98,7 +98,7 @@ Entwürfe lassen sich nicht planen (nur gespeicherte Workouts). Das Blatt öffne
 
 ## Nachtragen (`#/kalender/<tag>/nachtragen`, Vollbild ohne Leiste)
 
-Für Training, das nicht über den Timer lief, z. B. ein Hyrox-Workout oder ein Lauf mit der Uhr (E-215). Test: `tests/core/logged.test.ts`, `tests/e2e/nachtragen.spec.ts`.
+Für Training, das nicht über den Timer lief, z. B. ein Hyrox-Workout mit der Uhr (E-215). Test: `tests/core/logged.test.ts`, `tests/e2e/nachtragen.spec.ts`.
 
 Kopfzeile **Abbrechen** (verwirft) · „Nachtragen“ · **Speichern**; darunter der Tag („Do 17. Dez 2026“). Ein Tag in der Zukunft in der Adresse gilt als heute.
 
@@ -115,7 +115,7 @@ Regeln:
 
 - Ein nachgetragenes **Workout** zählt überall wie jedes gemachte: Einheiten, Minuten, Belastung, Muster, Wochenziele, eigener Schnitt.
 - Muster und Mengen eines nachgetragenen Workouts kommen aus dem Workout; ohne Anpassung gilt es als ganz geschafft, ein AMRAP nach der Schätzung vom Tag des Eintragens.
-- **Freies Training** zählt zur Belastung samt eigenem Schnitt, aber nicht zu den Einheiten und Minuten der Woche: Deren Ziele gelten den Workouts, ein langer Lauf soll sie nicht erfüllen. Unter beiden Kennzahlen steht es getrennt: „+1 freies Training“, „+70 freies Training“.
+- **Freies Training** zählt genauso (E-216): Einheiten, Minuten, Belastung, Wochenziele, eigener Schnitt. Nachgetragen werden MetCons und ähnliche Einheiten.
 - **Muster bei freiem Training:** je gewähltem Muster eine Einheit. Wdh, Meter und Zeit je Muster bleiben unbekannt, die App erfindet keine.
 - Angebote zu Gewicht und 1RM gibt es hier nicht, die gehören zu [Danach](danach.md).
 - Ansehen, bearbeiten und löschen: [verlauf.md](verlauf.md).

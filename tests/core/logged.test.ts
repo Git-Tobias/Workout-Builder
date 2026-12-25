@@ -100,7 +100,7 @@ describe('Freies Training', () => {
     expect(rows.find((r) => r.family === 'gait')).toMatchObject({ done: 1, amount: { reps: 0, meters: 0, seconds: 0 }, last: DAY });
     expect(rows.filter((r) => r.done > 0)).toHaveLength(1);
   });
-  it('zählt zur Belastung, aber nicht für die Wochenziele der Workouts', () => {
+  it('zählt wie jedes Workout zu Einheiten, Minuten und Belastung der Woche (E-216)', () => {
     const v = volume(TODAY, 1, {
       plans: [],
       history: [run, log(forTime)],
@@ -109,7 +109,7 @@ describe('Freies Training', () => {
       rpe: () => undefined,
       goals: () => undefined,
     });
-    expect(v).toMatchObject({ done: { units: 1, minutes: 45 }, free: { units: 1, minutes: 60 }, load: 720, unrated: 0 });
+    expect(v).toMatchObject({ done: { units: 2, minutes: 105 }, load: 720, unrated: 0 });
   });
   it('Push H und Push V sind ein Push', () => {
     expect(count.done(loggedFree(input('g', 30), 'Kraft', ['pushH', 'pushV'])).families).toEqual(['push']);
