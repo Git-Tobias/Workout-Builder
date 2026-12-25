@@ -7,9 +7,11 @@ import SettingError from './SettingError.svelte';
 import { settings } from './settings.svelte';
 import { currentDay } from './today.svelte';
 import LinkRow from './ui/LinkRow.svelte';
+import Sheet from './ui/Sheet.svelte';
 
-// Karte „Vorschläge“ im Profil (E-217): wie viele in Planen, an welchen Wochentagen, wie lang höchstens.
+// Karte „Vorschläge“ im Profil (E-217): wie viele in Planen, an welchen Wochentagen, wie lang höchstens; dazu die Regel in Kürze (E-218).
 let timing = $state(false);
+let explaining = $state(false);
 const mode = $derived(settings.data.suggestMode);
 const days = $derived(settings.data.suggestDays);
 const toggle = (d: number) =>
@@ -37,6 +39,7 @@ const toggle = (d: number) =>
       onclick={() => (timing = true)}
     />
     <SettingError name="suggestMinutes" />
+    <LinkRow title={SET.suggestHow} onclick={() => (explaining = true)} />
   </div>
 </section>
 
@@ -46,6 +49,17 @@ const toggle = (d: number) =>
     onchoose={(n) => settings.set('suggestMinutes', n)}
     onclose={() => (timing = false)}
   />
+{/if}
+
+{#if explaining}
+  <Sheet title={SET.suggestHow} onclose={() => (explaining = false)}>
+    <p>{SET.suggestIntro}</p>
+    <dl>
+      {#each SET.suggestRules as [name, text] (name)}
+        <div><dt>{name}</dt><dd>{text}</dd></div>
+      {/each}
+    </dl>
+  </Sheet>
 {/if}
 
 <style>
@@ -71,6 +85,25 @@ const toggle = (d: number) =>
   /* Die Zeile bringt oben und unten schon Luft mit. */
   .max {
     margin: -12px 0;
+  }
+  p,
+  dl,
+  dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink2);
+  }
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  dt {
+    margin-bottom: 2px;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--ink);
   }
   .days {
     display: grid;

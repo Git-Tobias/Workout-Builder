@@ -17,6 +17,7 @@ Vier Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Train
    - **In Planen:** Bis Wochenziel (Standard) · Freie Tage · Aus. Darunter ein Satz zur Wahl: „So viele, wie zum Ziel der Einheiten fehlen.“, „An jedem freien Tag einer.“, „Planen zeigt keine Vorschläge.“
    - **An diesen Tagen:** sieben Tasten Mo bis So, Standard alle an. Fehlt bei „Aus“.
    - **Dauer** „ohne Grenze“ (Standard) → Blatt „Wie lang höchstens?“ wie auf Heute. Gilt in Planen und als Anfang auf Heute.
+   - **So wählt die App aus** (E-218) → Blatt mit der Regel in sechs kurzen Punkten: fehlende Muster, Erholung, Umfang, keine großen Sprünge, Abwechslung, Vorlieben. Es zeigt nur, was unter [Welches Workout passt](heute.md#welches-workout-passt-e-063-e-217-e-218) steht.
 4. Karte **Timer**:
    - **Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
    - **Endspurt** „Klopfen 10 Sekunden vor Ende der Arbeit“: Schalter, Standard an (E-201; wann genau, steht in [timer.md](timer.md)). Einschalten spielt das Klopfen einmal vor. Stehen die Klänge auf „Aus“, steht darunter „Die Klänge sind aus.“

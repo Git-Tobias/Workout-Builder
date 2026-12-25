@@ -296,6 +296,17 @@ export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, li
   return out;
 }
 
+/** Arbeitszeit je Muster in s, Menge ÷ Tempo: macht Wdh, Meter und Zeit vergleichbar (E-218). */
+export function workTime(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, number> {
+  const out = new Map<Pattern, number>();
+  eachSet(w, lib, worked, (ex, e, _, n) => {
+    if (e.measure === 'calories') return;
+    const sec = e.measure === 'seconds' ? n : (n / tempoOf(e, lib)) * 10;
+    for (const p of countedPatterns(ex)) out.set(p, (out.get(p) ?? 0) + sec);
+  });
+  return out;
+}
+
 /**
  * Wdh je Muster und Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
  * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh.

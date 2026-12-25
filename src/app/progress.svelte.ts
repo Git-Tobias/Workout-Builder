@@ -10,6 +10,7 @@ import {
   rpeGuess,
   type Volume,
   type VolumeMeasure,
+  type VolumeSources,
   volume,
   type WeekVolume,
   weekAverage,
@@ -65,8 +66,9 @@ const seconds = $derived.by(() => {
 const rpe = $derived(rpeGuess(historyLog.list));
 const sources = $derived.by((): LoadSources => ({ plans: plans.list, history: historyLog.list, seconds, rpe, today: currentDay.iso }));
 
+export const volumeSources = (): VolumeSources => ({ ...sources, goals: (w) => goals.get(w) });
 /** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */
-export const volumeOf = (date: string, weeks: number): Volume => volume(date, weeks, { ...sources, goals: (w) => goals.get(w) });
+export const volumeOf = (date: string, weeks: number): Volume => volume(date, weeks, volumeSources());
 
 export const volumesOf = (date: string, weeks: number): WeekVolume[] => weeklyVolume(date, weeks, sources);
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
 import type { Entry, Module } from '../../src/core/timer/model';
-import { balance, estimatedRounds, moduleSec, needs, workoutSec } from '../../src/core/workout/balance';
+import { balance, estimatedRounds, moduleSec, needs, workoutSec, workTime } from '../../src/core/workout/balance';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
 
 const swing: Exercise = {
@@ -26,6 +26,25 @@ const sw = (value: number, over: Partial<Entry> = {}): Entry => ({
   ...over,
 });
 const wo = (...modules: Module[]) => ({ ...newWorkout('w', 'x', 0), name: 'T', modules });
+
+describe('Arbeitszeit je Muster (E-218)', () => {
+  it('Menge ÷ Tempo ohne Pausen, Zeit-Übungen mit ihrer Dauer, je Muster ganz; Cal haben kein Muster', () => {
+    const both: Exercise = { ...swing, id: 'both', patterns: ['squat', 'pushV'] };
+    const all = new Map([...lib, ['both', both]]);
+    const e = (id: string, over: Partial<Entry>): Entry => ({ ...sw(10), id, exerciseId: 'both', ...over });
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 3 },
+      entries: [sw(30), e('t', { measure: 'seconds', dose: { mode: 'fixed', value: 20 } }), e('c', { measure: 'calories' })],
+    };
+    expect([...workTime(wo(m), all)]).toEqual([
+      ['hinge', 180],
+      ['squat', 60],
+      ['pushV', 60],
+    ]);
+    expect([...workTime(wo(m), all, () => ({ rounds: 1 }))][0]).toEqual(['hinge', 60]);
+  });
+});
 
 describe('Bilanz: Dauer', () => {
   it('feste Formate rechnen genau, For Time aus Tempo mit 40 % Pause, gedeckelt', () => {
