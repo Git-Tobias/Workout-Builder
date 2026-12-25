@@ -5,7 +5,6 @@ import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from 
 import type { Workout } from '../timer/model';
 import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
-import type { LibraryWorkout } from '../workout/find';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, isoWeek, weekDays, weekStart } from './dates';
@@ -95,31 +94,6 @@ export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
 export const countOf = (it: DayItem, count: PatternCounter): CountedPatterns =>
   it.kind === 'done' ? count.done(it.entry) : count.planned(it.workout);
 export const familiesOf = (it: DayItem, count: PatternCounter): readonly PatternFamily[] => countOf(it, count).families;
-
-export interface Suggestion {
-  readonly item: LibraryWorkout;
-  /** Muster des Workouts, die diese Woche noch offen sind (weder gemacht noch geplant). */
-  readonly open: readonly PatternFamily[];
-}
-
-/**
- * „Passt in die Woche“ (Entwurf KW-Planen, E-063): Workouts, die offene Muster abdecken, zuerst die mit den
- * meisten, bei Gleichstand das, was länger nicht gemacht wurde. Nichts wird erzeugt, nur sortiert. Was offen
- * ist, sagt `openFamilies` (goals.ts) mit oder ohne Wochenziele.
- */
-export function suggestForWeek(
-  items: readonly LibraryWorkout[],
-  open: readonly PatternFamily[],
-  lastDone: (workoutId: string) => string | undefined,
-  limit = 5,
-): Suggestion[] {
-  const want = new Set(open);
-  return items
-    .map((item) => ({ item, open: item.families.filter((f) => want.has(f)) }))
-    .filter((s) => s.open.length > 0)
-    .sort((a, b) => b.open.length - a.open.length || (lastDone(a.item.workout.id) ?? '').localeCompare(lastDone(b.item.workout.id) ?? ''))
-    .slice(0, limit);
-}
 
 export interface MonthWeek {
   /** Montag der Woche. */

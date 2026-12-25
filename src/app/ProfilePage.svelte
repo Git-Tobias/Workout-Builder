@@ -10,12 +10,13 @@ import SettingError from './SettingError.svelte';
 import SettingNumber from './SettingNumber.svelte';
 import SettingSwitch from './SettingSwitch.svelte';
 import SoundChoice from './SoundChoice.svelte';
+import SuggestSettings from './SuggestSettings.svelte';
 import { settings } from './settings.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Profil (E-098, Entwurf O-Koerpergewicht): drei Karten nach Wirkung: Training, Timer, App (E-200).
+// Profil (E-098, Entwurf O-Koerpergewicht): vier Karten nach Wirkung: Training, Vorschläge, Timer, App (E-200, E-217).
 let editing = $state(false);
 let placing = $state(false);
 let error = $state('');
@@ -60,6 +61,7 @@ async function save(t: string) {
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <SettingError name="newWorkoutPlace" />
   </section>
+  <SuggestSettings />
   <section class="card settings">
     <h2>{SET.timer}</h2>
     <SoundChoice onpick={(level) => void preview('go', level)} />

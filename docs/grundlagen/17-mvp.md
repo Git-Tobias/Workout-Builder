@@ -58,7 +58,7 @@ Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minu
 |---|---|---|
 | Intervals.icu | Kalendereintrag, Rückschreiben, eigene Aktivität ohne Uhr; Verschieben und Löschen aus Intervals übernehmen [E-106]; andere Einheiten als graue Zeile im Kalender [E-108] | FA-28, FA-49, FA-60, FA-69, FA-73 |
 | Schneller bauen | Text-Schnelleingabe, Modul-Bibliothek, Varianten Scaled/Rx/Rx+, Einschub „alle X min“ | FA-102, FA-106, FA-112, FA-121, FA-76 |
-| Finden | „Was passt heute?“, Filterprofile, Ausstattungs-Check mit Anzahl | FA-105, FA-118, FA-119 |
+| Finden | „Was passt heute?“ ✓ (E-217), Filterprofile, Ausstattungs-Check mit Anzahl | FA-105, FA-118, FA-119 |
 | Timer | Death By, Ladder, Chipper-Details, eigene Sequenz; Klänge anpassen und importieren; Ansagen (deutsch mit Fachbegriffen, abschaltbar [E-113]), Pacer, Splits, Übergänge | FA-40 (Rest), FA-45, FA-80 bis FA-83, FA-90, FA-91 |
 | Auswertung | Belastungsüberblick mit Verläufen und Heatmap, CT-Regionen, Bodenkontakte | FA-55, FA-56, FA-63 |
 | Lernen | „Nächstes Mal“-Vorschlag, Referenzwerte aus Workouts, Hinweis „1RM älter als 12 Wochen“ [E-109] | FA-122, FA-39 (Teil) |

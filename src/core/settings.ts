@@ -4,6 +4,13 @@ const THEMES = ['auto', 'light', 'dark'] as const;
 const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
 const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
 
+/** Vorschläge in Planen (E-217): bis zum Ziel der Einheiten, an jedem freien Tag oder keine. */
+const SUGGEST_MODES = ['goal', 'free', 'off'] as const;
+/** Längste Dauer eines Vorschlags in Minuten, 0 = ohne Grenze. */
+export const MAX_MINUTES_CHOICES = [0, 10, 15, 20, 30, 45, 60] as const;
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+
+export type SuggestMode = (typeof SUGGEST_MODES)[number];
 export type Theme = (typeof THEMES)[number];
 export type SoundLevel = (typeof SOUND_LEVELS)[number];
 export type CalendarStart = (typeof CALENDAR_STARTS)[number];
@@ -22,6 +29,10 @@ export interface Settings {
   readonly holdPrepSec: number;
   /** Ort neuer Workouts (Kennung), leer = kein Ort. Den Ort kann es nicht mehr geben. */
   readonly newWorkoutPlace: string;
+  readonly suggestMode: SuggestMode;
+  /** Wochentage mit Vorschlägen, 0 = Montag. */
+  readonly suggestDays: readonly number[];
+  readonly suggestMinutes: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,14 +43,20 @@ export const DEFAULT_SETTINGS: Settings = {
   leadInSec: 10,
   holdPrepSec: 3,
   newWorkoutPlace: '',
+  suggestMode: 'goal',
+  suggestDays: WEEKDAYS,
+  suggestMinutes: 0,
 };
 
 /** Größte Sekundenzahl; kleinste ist immer 0. */
 export const MAX_SEC = { leadInSec: 60, holdPrepSec: 10 } as const;
 
-const oneOf = <T extends string>(values: readonly T[], x: unknown, fallback: T): T => values.find((v) => v === x) ?? fallback;
+const oneOf = <T extends string | number>(values: readonly T[], x: unknown, fallback: T): T => values.find((v) => v === x) ?? fallback;
 const seconds = (x: unknown, max: number, fallback: number): number =>
   typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max ? x : fallback;
+/** Leer ist erlaubt: dann gibt es an keinem Tag einen Vorschlag. */
+const weekdays = (x: unknown, fallback: readonly number[]): readonly number[] =>
+  Array.isArray(x) && x.every((d) => WEEKDAYS.some((w) => w === d)) ? WEEKDAYS.filter((w) => x.includes(w)) : fallback;
 
 /** Liest Gespeichertes. Jeder unbekannte Wert fällt für sich auf den Standard zurück, die anderen bleiben. */
 export function parseSettings(raw: string | null): Settings {
@@ -59,5 +76,8 @@ export function parseSettings(raw: string | null): Settings {
     leadInSec: seconds(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
     holdPrepSec: seconds(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),
     newWorkoutPlace: typeof s.newWorkoutPlace === 'string' ? s.newWorkoutPlace : d.newWorkoutPlace,
+    suggestMode: oneOf(SUGGEST_MODES, s.suggestMode, d.suggestMode),
+    suggestDays: weekdays(s.suggestDays, d.suggestDays),
+    suggestMinutes: oneOf(MAX_MINUTES_CHOICES, s.suggestMinutes, 0),
   };
 }

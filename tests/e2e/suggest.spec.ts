@@ -1,0 +1,186 @@
+import { expect, type Page, test } from './test';
+
+// „Was passt heute?“ und Vorschläge in Planen (E-217), Sätze aus docs/spezifikation/heute.md, kalender.md und profil.md.
+// Heute ist Mi 23. Dezember 2026, Woche 52. Gestern Squats; offen sind Push und Hinge je einmal, dazu eine Einheit Pull.
+const module = (exerciseId: string, name: string, value: number, minutes: number) => ({
+  id: `m-${exerciseId}`,
+  role: 'Hauptteil',
+  title: '',
+  format: { kind: 'amrap', durationSec: minutes * 60 },
+  entries: [{ id: `e-${exerciseId}`, exerciseId, name, measure: 'reps', dose: { mode: 'fixed', value } }],
+  transition: { kind: 'direct' },
+});
+const PUSH = { id: 'w-push', name: 'Push kurz', modules: [module('push-up', 'Push-up', 10, 10)] };
+const LONG = { id: 'w-lang', name: 'Push lang', modules: [module('push-up', 'Push-up', 10, 40)] };
+const PULL = { id: 'w-pull', name: 'Pull kurz', modules: [module('pull-up', 'Pull-up', 5, 10)] };
+const BOTH = { id: 'w-beides', name: 'Push und Pull', modules: [module('push-up', 'Push-up', 10, 8), module('pull-up', 'Pull-up', 5, 8)] };
+const SQUAT = {
+  id: 'w-squat',
+  name: 'Squat und Push',
+  modules: [module('air-squat', 'Air Squat', 30, 10), module('push-up', 'Push-up', 5, 5)],
+};
+const LEGS = { id: 'w-beine', name: 'Beine', modules: [module('air-squat', 'Air Squat', 20, 15)] };
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-23T12:00:00+01:00'));
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(
+    ({ saved, legs, both }) =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['history', 'workouts', 'goals', 'plans'], 'readwrite');
+          const done = (id: string, workout: { id: string; modules: unknown[] }, date: string) =>
+            tx.objectStore('history').put({
+              id,
+              workoutId: workout.id,
+              date,
+              endedAt: Date.parse(date),
+              grossMs: 900_000,
+              results: workout.modules.map((_, moduleIndex) => ({
+                moduleIndex,
+                startMs: 0,
+                endMs: 60_000,
+                splitsMs: [],
+                rounds: 9,
+                capped: false,
+                skipped: false,
+              })),
+              workout,
+              review: { stars: 4, rpe: {}, extraReps: {}, sessionRpe: 8 },
+              v: 1,
+            });
+          done('h1', legs, '2026-12-22');
+          done('h2', both, '2026-12-13');
+          // Am Montag verpasst: zählt nicht mehr als geplant und darf wieder vorgeschlagen werden.
+          tx.objectStore('plans').put({ id: 'p1', date: '2026-12-21', workout: both, createdAt: 1, v: 1 });
+          for (const w of [...saved, legs]) tx.objectStore('workouts').put({ ...w, status: 'saved', updatedAt: 1, v: 1 });
+          tx.objectStore('goals').put({ week: '2026-12-21', units: 3, patterns: { push: { units: 1 }, pull: { units: 1 } }, v: 1 });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+    { saved: [PUSH, LONG, PULL, BOTH, SQUAT], legs: LEGS, both: BOTH },
+  );
+  await page.reload();
+});
+
+const fits = (page: Page) => page.getByRole('list', { name: 'Was passt heute?' }).getByRole('listitem');
+
+test('Heute: drei Vorschläge mit Grund, weitere anzeigen, ins Briefing und zurück an dieselbe Stelle', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
+  await expect(page.getByText(/^Gestern: Squat\s180\sWdh · Belastung\s120$/)).toBeVisible();
+  await expect(fits(page)).toHaveCount(3);
+  await expect(fits(page).nth(0)).toContainText('Push und Pull');
+  await expect(fits(page).nth(0)).toContainText('Push, Pull offen');
+  await expect(fits(page).nth(0)).toContainText('zuletzt vor 10 Tagen');
+  await expect(fits(page).nth(0)).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
+  // Was gestern dran war, steht hinter allem anderen, das Offenes abdeckt; „Beine“ gab es diese Woche schon.
+  await expect(fits(page).filter({ hasText: 'Squat und Push' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Weitere anzeigen' }).click();
+  await expect(fits(page)).toHaveCount(6);
+  await expect(fits(page).nth(0)).toContainText('Push und Pull');
+  await fits(page).nth(1).getByRole('button').click();
+  await expect(page.getByRole('button', { name: 'Starten', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(fits(page)).toHaveCount(6);
+
+  while (await page.getByRole('button', { name: 'Weitere anzeigen' }).count())
+    await page.getByRole('button', { name: 'Weitere anzeigen' }).click();
+  await expect(fits(page).filter({ hasText: 'Squat und Push' })).toContainText('Squat auch gestern');
+  await expect(fits(page).filter({ hasText: 'Beine' })).toHaveCount(0);
+});
+
+test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Plan', async ({ page }) => {
+  const chip = page.getByRole('button', { name: 'Dauer', exact: true });
+  await chip.click();
+  await page.getByRole('dialog').getByRole('radio', { name: 'bis 10 min' }).click();
+  await expect(page.getByRole('button', { name: 'bis 10 min' })).toBeVisible();
+  await expect(fits(page).filter({ hasText: 'Push und Pull' })).toHaveCount(0);
+  await expect(fits(page).nth(0)).toContainText(/Push kurz|Pull kurz/);
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00+01:00'));
+  await page.reload();
+  await expect(chip).toBeVisible();
+
+  await page.getByRole('button', { name: 'Woche planen' }).click();
+  await page.getByRole('button', { name: /einplanen · Do 24/ }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toHaveCount(0);
+});
+
+test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-23/planen');
+  const day = (text: string) => page.locator('li.day').filter({ hasText: text });
+  const proposals = page.getByText('Vorschlag', { exact: true });
+  // Ziel 3, gemacht 1: zwei Vorschläge. Am weitesten weg von Di 22. liegt So 27., danach Do 24. (gleich weit wie Fr 25., aber früher).
+  await expect(proposals).toHaveCount(2);
+  await expect(day('24.')).toContainText('Push und Pull');
+  await expect(day('27.')).toContainText('noch nie gemacht');
+  await expect(page.locator('dl')).not.toContainText('geplant');
+
+  await page.getByRole('button', { name: 'Push und Pull einplanen · Do 24. Dez' }).click();
+  await expect(day('24.').getByRole('button', { name: 'Push und Pull', exact: true })).toBeVisible();
+  await expect(page.locator('dl')).toContainText('+1 geplant');
+  await expect(proposals).toHaveCount(1);
+
+  // Antippen zeigt andere, der Vorschlag steht oben.
+  const what = day('27.').locator('.what');
+  const name = (await what.locator('b').textContent()) ?? '';
+  await what.click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.locator('.sug').first()).toContainText(name);
+  await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
+  await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('Pull kurz');
+  await sheet.getByText('Pull kurz', { exact: true }).click();
+  await expect(day('27.').getByRole('button', { name: 'Pull kurz', exact: true })).toBeVisible();
+  await expect(proposals).toHaveCount(0);
+});
+
+test('Profil: wie viele, an welchen Tagen, wie lang höchstens', async ({ page }) => {
+  await page.goto('./#/profil');
+  await expect(page.getByText('So viele, wie zum Ziel der Einheiten fehlen.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Freie Tage' }).click();
+  await page.getByRole('button', { name: 'Do', exact: true }).click();
+  await page.getByRole('button', { name: 'Fr', exact: true }).click();
+  await page.getByRole('button', { name: /^Dauer/ }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: 'bis 10 min' }).click();
+  await expect(page.getByRole('button', { name: /^Dauer/ })).toContainText('bis 10 min');
+
+  await page.goto('./#/kalender/2026-12-23/planen');
+  const proposals = page.locator('li.day').filter({ hasText: 'Vorschlag' });
+  await expect(proposals).toHaveCount(3);
+  await expect(proposals.filter({ hasText: /2[45]\./ })).toHaveCount(0);
+  await expect(proposals.filter({ hasText: 'Push und Pull' })).toHaveCount(0);
+  await page.goto('./#/heute');
+  await expect(page.getByRole('button', { name: 'bis 10 min' })).toBeVisible();
+
+  await page.goto('./#/profil');
+  await page.getByRole('radiogroup', { name: 'In Planen' }).getByRole('radio', { name: 'Aus' }).click();
+  await expect(page.getByText('An diesen Tagen')).toHaveCount(0);
+  await page.goto('./#/kalender/2026-12-23/planen');
+  await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
+  await expect(proposals).toHaveCount(0);
+});
+
+for (const width of [360, 390]) {
+  test(`Karte, Vorschläge und Einstellungen passen bei ${width} px (P-12)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    for (const [hash, text] of [
+      ['heute', 'Was passt heute?'],
+      ['kalender/2026-12-23/planen', 'Vorschlag'],
+      ['profil', 'An diesen Tagen'],
+    ] as const) {
+      await page.goto(`./#/${hash}`);
+      await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const cut = await page
+        .locator('.what, .fit, .days .chip[aria-pressed], .proposal .pill')
+        .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+      expect(cut).toBe(0);
+    }
+  });
+}

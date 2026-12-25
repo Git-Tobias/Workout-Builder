@@ -3,6 +3,7 @@ import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
+import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -14,7 +15,7 @@ import { currentDay } from './today.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 
-// Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, darunter der Wochenblock,
+// Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, sonst was passt (E-217), darunter der Wochenblock,
 // der in die Kalender-Woche führt.
 interface Props {
   resumable: Resumable | undefined;
@@ -64,13 +65,7 @@ const meta = (it: DayItem) =>
       </section>
     {/if}
   {:else}
-    <section class="card today">
-      <h2>{TODAY.nothingPlanned}</h2>
-      <div class="pair">
-        <button class="pill outline" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: today })}>{TODAY.planWeek}</button>
-        <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'main' })}>{TODAY.choose}</button>
-      </div>
-    </section>
+    <FitCard />
   {/each}
 
   <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
@@ -138,13 +133,6 @@ const meta = (it: DayItem) =>
   .dname {
     font-size: 22px;
     font-weight: 750;
-  }
-  .pair {
-    display: flex;
-    gap: 10px;
-  }
-  .pair .pill {
-    flex: 1;
   }
   .weekblock {
     display: flex;

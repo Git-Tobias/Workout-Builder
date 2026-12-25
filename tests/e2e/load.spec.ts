@@ -70,7 +70,7 @@ test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag
   const day = (text: string) => page.locator('li.day').filter({ hasText: text });
   await expect(day('22.')).toContainText('Belastung 720');
   await expect(day('25.')).toContainText('Belastung ≈ 160');
-  await expect(day('24.')).not.toContainText('Belastung');
+  await expect(day('24.').locator('.load')).toHaveCount(0);
 
   // Zwischen Hyrox gestern und dem Plan am Freitag.
   await page.getByRole('button', { name: 'Workout hinzufügen · Mi 23. Dez · heute' }).click();
@@ -80,7 +80,7 @@ test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Workout hinzufügen · Do 24. Dez' }).click();
   await expect(sheet.getByText(/^Am Tag danach: Squat\s≈\s\d+\sWdh · Push\s≈\s\d+\sWdh · Belastung\s≈\s160$/)).toBeVisible();
-  await expect(sheet.getByText(/^≈ \d+ min · Belastung ≈ \d+$/).first()).toBeVisible();
+  await expect(sheet.getByText(/^≈\s\d+\smin · Belastung\s≈\s\d+$/).first()).toBeVisible();
 });
 
 test('Fortschritt: Schnitt und Geplantes im Diagramm, Belastung je Muster', async ({ page }) => {

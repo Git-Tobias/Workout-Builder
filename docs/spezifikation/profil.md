@@ -7,19 +7,23 @@ Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingab
 ## Profil (`#/profil`, Tab-Seite)
 
 1. Titel „Profil“.
-Drei Karten, sortiert nach dem, worauf sie wirken (E-200): erst das Training, dann der Timer, dann die App selbst. Das Wort „Einstellungen“ steht nirgends: Jede Karte nennt, was sie einstellt.
+Vier Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Training, dann die Vorschläge, dann der Timer, dann die App selbst. Das Wort „Einstellungen“ steht nirgends: Jede Karte nennt, was sie einstellt.
 
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
    - **Ort für neue Workouts** „Home Gym“ bzw. „kein Ort“ (Standard) → Blatt mit „Kein Ort“ und allen Orten; Antippen wählt und schließt. Ein Workout, das über **+** entsteht, hat diesen Ort von Anfang an; ändern geht dort wie immer. Vorhandene Workouts, Beispiele und Kopien bleiben, wie sie sind. Die Zeile fehlt, solange es keinen Ort gibt; wird der gewählte Ort gelöscht, gilt wieder „kein Ort“.
-3. Karte **Timer**:
+3. Karte **Vorschläge** (E-217; was sie bewirken, steht unter [Planen](kalender.md) und [Heute](heute.md)):
+   - **In Planen:** Bis Wochenziel (Standard) · Freie Tage · Aus. Darunter ein Satz zur Wahl: „So viele, wie zum Ziel der Einheiten fehlen.“, „An jedem freien Tag einer.“, „Planen zeigt keine Vorschläge.“
+   - **An diesen Tagen:** sieben Tasten Mo bis So, Standard alle an. Fehlt bei „Aus“.
+   - **Dauer** „ohne Grenze“ (Standard) → Blatt „Wie lang höchstens?“ wie auf Heute. Gilt in Planen und als Anfang auf Heute.
+4. Karte **Timer**:
    - **Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
    - **Endspurt** „Klopfen 10 Sekunden vor Ende der Arbeit“: Schalter, Standard an (E-201; wann genau, steht in [timer.md](timer.md)). Einschalten spielt das Klopfen einmal vor. Stehen die Klänge auf „Aus“, steht darunter „Die Klänge sind aus.“
    - **Vorlauf** „Sekunden bis zum Start“: Zähler 0–60 in Fünferschritten, Standard 10. Bei 0 beginnt das Workout sofort.
    - **Vorbereitung** „Sekunden vor Zeit-Übungen wie Plank“: Zähler 0–10, Standard 3 (E-123). Bei 0 beginnt die Zeit sofort.
    - Vorlauf und Vorbereitung gelten ab dem nächsten Start; ein laufendes oder unterbrochenes Workout behält seine.
-4. Karte **App**:
+5. Karte **App**:
    - **Darstellung:** System (Standard) · Hell · Dunkel. Gilt sofort für die ganze App, auch für Timer und Danach, und schon beim Öffnen der App. Bei System steht darunter „Wie am Handy oder PC eingestellt.“; stellt das Handy um, folgt die App ohne Neuladen.
    - **Kalender öffnet mit:** Woche (Standard) · Monat · Planen (E-095). Gilt für den Tab Kalender in der Leiste ([kalender.md](kalender.md)). Links wie der Wochenblock auf Heute führen weiter genau dorthin, was sie nennen.
 

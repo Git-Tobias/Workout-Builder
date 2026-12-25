@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -85,9 +85,18 @@ Darunter **Umfang und Belastung** und die **kurze Übersicht** der Muster wie in
 
 Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: antippbar), rechts **+**. Darunter die Belastung des Tages als schmaler Balken mit Zahl („240“, geplant „≈ 160“, beides „240 +≈ 160“), alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. Ein Tag ohne Belastung hat keinen Balken; Vergangenes, das nur geplant war, zählt nicht.
 
+**Vorschläge an freien Tagen** (E-217): ein gestrichelter Kasten „Vorschlag“ mit Name, Grund und „≈ 16 min · Belastung ≈ 112“ wie auf [Heute](heute.md), darunter **„Einplanen“**. Er zählt nirgends mit, bis er eingeplant ist. Test: `tests/core/suggest.test.ts`, `tests/e2e/suggest.spec.ts`.
+
+- **Frei** ist ein Tag ab heute, an dem nichts gemacht und nichts geplant ist und der im [Profil](profil.md) gewählt ist.
+- **Wie viele** (Profil): „Bis Wochenziel“ (Standard) = so viele, wie zum Ziel der Einheiten fehlen, gemacht und geplant abgezogen; ohne dieses Ziel so viele, bis jedes offene Muster dabei ist. „Freie Tage“ = an jedem freien Tag. „Aus“ = keine.
+- **Welche Tage:** so verteilt, dass der kleinste Abstand zum nächsten Training möglichst groß ist, auch über die Woche hinaus; bei Gleichstand mehr Abstand insgesamt, dann die früheren Tage. Gibt es weniger freie Tage, kommen weniger Vorschläge.
+- **Welches Workout:** Tag für Tag von vorn, nach der Regel auf [Heute](heute.md#welches-workout-passt-e-063-e-217), mit den Nachbartagen dieses Tages. Vorschläge derselben Woche zählen füreinander mit: Kein Workout zweimal, und was einer abdeckt, ist für den nächsten nicht mehr offen.
+
 | Element | Wirkung |
 |---|---|
-| + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = gespeicherte eigene Workouts und Katalog, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
+| „Einplanen“ | legt eine Kopie auf den Tag, wie die Auswahl über + |
+| Vorschlag antippen | öffnet das Blatt von +, dieser Vorschlag steht oben, darunter andere |
+| + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = bis zu fünf Workouts nach derselben Regel, die offene Muster der Woche abdecken (offene Muster als Zeile darüber, Treffer hervorgehoben); ohne offene Muster oder ohne Treffer ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
 | Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
 
 **Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
