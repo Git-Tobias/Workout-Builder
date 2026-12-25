@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
-import { BR, CAL, ED, EX, FIT, planDay } from '../i18n/de';
+import { BR, CAL, ED, EX, FIT, failure, planDay } from '../i18n/de';
 import { adjustWorkout } from './adjust';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
@@ -27,7 +27,7 @@ async function attempt(message: string, act: () => Promise<void>) {
   try {
     await act();
   } catch (e) {
-    error = `${message} ${String(e)}`;
+    error = failure(message, e);
   }
 }
 

@@ -597,6 +597,18 @@ export function mainScoreLabel(e: HistoryEntry): string {
   return s ? scoreLabel(s) : CAL.gross(formatClock(e.grossMs, false));
 }
 
+/**
+ * Meldung „was nicht ging: warum“ (P-19). Der häufigste Grund steht in klaren Worten, alles andere im Wortlaut, aber nur einmal:
+ * Dexie hängt denselben Satz oft noch einmal an (B-203).
+ */
+export function failure(what: string, e: unknown): string {
+  const cause = e instanceof Error && 'inner' in e ? String(e.inner) : '';
+  if (`${String(e)} ${cause}`.includes('QuotaExceeded')) return `${what} Kein Speicherplatz mehr frei.`;
+  return `${what} ${String(e)
+    .split('\n')[0]
+    ?.replace(/^Error: /, '')}`;
+}
+
 /** Angabe älterer Einträge (vor E-213); neue zeigen das echte Gewicht. */
 export const scaleLabel = (scale: Review['scale']): string =>
   scale === 'scaled' ? 'leichter als geplant' : scale === 'rxplus' ? 'schwerer als geplant' : '';

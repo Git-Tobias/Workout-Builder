@@ -126,7 +126,8 @@ Kopfzeile Zurück · **„Fertig“**. Titel = Name des Satzes („50 mm“), da
 
 ## Regeln
 
-- Fehler beim Speichern stehen unter dem Inhalt der Seite bzw. im Blatt (P-19).
+- Fehler beim Speichern stehen im offenen Blatt (Name, Körpergewicht, Kopieren …), sonst auf der Seite ([README](README.md#wenn-etwas-nicht-speichert-oder-lädt)).
+- Jede Änderung am Equipment eines Ortes ändert nur ihr eigenes Feld auf dem gespeicherten Stand: Schnell nacheinander Getipptes überschreibt sich nicht (B-067, B-202).
 - Zahlen und Texte nur über `num`/`kg`/`shortDate` und `de.ts` (P-14).
 - **Namen englisch** wie die Übungen (E-154), Liste und Gruppen oben unter „Equipment auswählen“. Begriffe der Oberfläche: [begriffe.md](begriffe.md). Arten für Übungen ebenso (Laufen = „Running“). Deutsch nur klein in der Auswahl.
 - **Jede Übung funktioniert immer** (E-154), mit oder ohne Equipment, mit oder ohne Ort. Equipment und Orte schränken nie ein, sie liefern nur Gewichte zum Runden, Bereitlegen und den Ortsfilter.

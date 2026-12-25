@@ -1,5 +1,5 @@
 <script lang="ts">
-import { TEST } from '../i18n/de';
+import { failure, TEST } from '../i18n/de';
 import { testDataStore } from './test-data.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 
@@ -16,7 +16,7 @@ async function run(action: () => Promise<void>, failed: string) {
     await action();
     asking = false;
   } catch (e) {
-    error = `${failed} ${String(e)}`;
+    error = failure(failed, e);
   } finally {
     busy = false;
   }

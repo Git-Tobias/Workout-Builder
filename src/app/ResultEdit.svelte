@@ -2,7 +2,7 @@
 import type { HistoryEntry } from '../core/workout/history';
 import { loggedGaps, minutesOf, withLogged } from '../core/workout/logged';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
-import { DA, ED, EX, HL, kgLabels, LOG } from '../i18n/de';
+import { DA, ED, EX, failure, HL, kgLabels, LOG } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import LogFields from './LogFields.svelte';
@@ -38,7 +38,7 @@ async function attempt(f: () => Promise<void>, then: () => void) {
     await f();
     then();
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
   busy = false;
 }

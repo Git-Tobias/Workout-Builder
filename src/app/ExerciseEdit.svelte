@@ -25,7 +25,7 @@ import {
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf, toggleFocus } from '../core/library/tags';
 import type { TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { EDIT_PROBLEM, EX, FOCUS_LABEL, failure, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -109,7 +109,7 @@ async function save() {
     await library.save(clean);
     done(clean.id);
   } catch (err) {
-    error = `${EX.saveError} ${String(err)}`;
+    error = failure(EX.saveError, err);
   }
 }
 
@@ -125,7 +125,7 @@ async function remove() {
     // Steckbrief und Formular gibt es nicht mehr: zurück auf die Seite davor (P-13).
     router.back({ tab: 'bibliothek', view: 'uebungen' }, shows(id));
   } catch (err) {
-    error = `${EX.saveError} ${String(err)}`;
+    error = failure(EX.saveError, err);
   }
 }
 

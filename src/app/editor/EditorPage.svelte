@@ -38,6 +38,7 @@ import {
   entryDoseLabel,
   equipLabelAt,
   FAMILY_LABEL,
+  failure,
   formatLabel,
   gapLines,
   gearParts,
@@ -156,10 +157,13 @@ const target = $derived.by(() => {
 let timer: ReturnType<typeof setTimeout> | undefined;
 function persist(w: StoredWorkout) {
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    store(w).catch((e: unknown) => {
-      error = `${EX.saveError} ${String(e)}`;
-    });
+  timer = setTimeout(async () => {
+    try {
+      await store(w);
+      error = '';
+    } catch (e) {
+      error = failure(EX.saveError, e);
+    }
   }, 300);
 }
 // Beim Verlassen sichern; ein Entwurf ohne Name und ohne Übungen ist nichts wert und wird gelöscht (B-031).
@@ -188,7 +192,7 @@ async function removeWorkout() {
     router.back(home, shows(id));
   } catch (e) {
     asking = false;
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
@@ -205,7 +209,7 @@ async function takeOriginal() {
     await workouts.save(takeOver(ownOriginal, doc, Date.now()));
     asking = false;
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
@@ -427,19 +431,18 @@ function entryKey(ev: KeyboardEvent, mid: string, eid: string) {
   }
 }
 
-/** Strg/Cmd+Z, Strg+Umschalt+Z bzw. Strg+Y; „/“ sucht in der Bibliothek. Nicht beim Tippen und nicht bei offenem Blatt. */
+/** Strg/Cmd+Z, Strg+Umschalt+Z bzw. Strg+Y; „/“ sucht in der Bibliothek. Nicht beim Tippen und nicht bei offenem Blatt (B-201). */
 function pageKey(ev: KeyboardEvent) {
-  if (open || (ev.target as HTMLElement | null)?.closest('input, textarea')) return;
+  if ((ev.target as HTMLElement | null)?.closest('input, textarea')) return;
   const mod = ev.ctrlKey || ev.metaKey;
   const key = ev.key.toLowerCase();
-  if (mod && key === 'z') {
+  if (mod && (key === 'z' || key === 'y')) {
+    // Immer abfangen: Sonst nimmt der Browser selbst das zuletzt Getippte zurück, auch hinter einem Blatt.
     ev.preventDefault();
-    if (ev.shiftKey) redo();
+    if (router.covered) return;
+    if (key === 'y' || ev.shiftKey) redo();
     else undo();
-  } else if (mod && key === 'y') {
-    ev.preventDefault();
-    redo();
-  } else if (ev.key === '/' && wide.on) {
+  } else if (ev.key === '/' && wide.on && !router.covered) {
     ev.preventDefault();
     document.querySelector<HTMLInputElement>('.lib input[type="search"]')?.focus();
   }
@@ -470,7 +473,7 @@ async function save() {
     // Eine Kopie steht jetzt in der Liste; das Briefing des Originals darunter ist erledigt (B-023).
     router.back(home, (r) => r.tab === 'start' && r.view === 'briefing' && r.id !== id);
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
@@ -496,7 +499,7 @@ async function start() {
     untouchedCopy = false;
     onstart(planned ? { ...doc, id } : doc);
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
@@ -591,8 +594,9 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     ></textarea>
     <p class="meta">
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
-      <span>{[ED.modules(doc.modules.length), saveState].filter(Boolean).join(' · ')}</span>
+      <span>{[ED.modules(doc.modules.length), error ? '' : saveState].filter(Boolean).join(' · ')}</span>
     </p>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
       <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
@@ -705,7 +709,6 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         <button onclick={askTakeOver}>{ED.takeOver}</button>
       {/if}
     </div>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     {#if wide.on}
       <button class="pill outline addmod" disabled={full} onclick={addModule}>

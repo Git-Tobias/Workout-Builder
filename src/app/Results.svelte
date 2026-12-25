@@ -25,7 +25,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, kg, kgLabel, kgLabels, RANGE_LABEL, T, WL } from '../i18n/de';
+import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, RANGE_LABEL, T, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -141,7 +141,7 @@ async function save() {
     await onsave({ results: view.results, review, exercises });
   } catch (e) {
     console.error('Durchführung ließ sich nicht speichern:', e);
-    error = `${WL.saveError} ${String(e)}`;
+    error = failure(WL.saveError, e);
     saving = false;
   }
 }

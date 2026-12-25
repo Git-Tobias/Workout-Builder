@@ -218,6 +218,17 @@ button:focus-visible {
   background: currentColor;
   mask: var(--sign) center / contain no-repeat;
 }
+/* Die Meldung einer Seite bleibt im Bild, egal wo sie steht und wie weit gescrollt ist (P-19, B-198), über der Leiste bzw. den
+   Aktionstasten. Nur die Liste im Editor, die man abarbeitet, steht fest an ihrem Platz. */
+.page > .error:not(.missing) {
+  position: sticky;
+  z-index: 5;
+  top: 8px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+body:has(.nav, .actionbar) .page > .error:not(.missing) {
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
 .page-sub {
   margin: 0;
   font-size: 14px;

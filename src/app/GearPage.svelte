@@ -6,7 +6,7 @@ import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import { type Kind, MAX_KG, ownKind, standardFor } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
+import { EQ, EX, EXTRA_LABEL, failure, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
 import BandList from './BandList.svelte';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
@@ -57,17 +57,16 @@ async function run(f: () => Promise<void>) {
   try {
     await f();
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
-const put = (next: Gear) => run(() => equipment.saveGear(locId, next));
-const setLoad = (l: Load) => gear && put({ ...gear, load: l });
+// Jede Änderung rechnet auf dem gespeicherten Stand, damit schnelles Tippen nichts überschreibt (B-067, B-202).
+const store = (f: (g: Gear) => Gear) => equipment.changeGear(locId, gearId, f);
+const change = (f: (g: Gear) => Gear) => run(() => store(f));
 
 /** Gewichte und Bänder: Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
-const saveLoad = async (l: Load) => {
-  if (gear) await equipment.saveGear(locId, { ...gear, load: l });
-};
+const saveLoad = (load: Load) => store((g) => ({ ...g, load }));
 async function setItems(items: WeightCount[]) {
   const l = gear?.load;
   if (l?.kind === 'fixed') await saveLoad({ ...l, items });
@@ -79,7 +78,8 @@ function setSource(v: string) {
   const l = gear?.load;
   if (l?.kind !== 'plates' && l?.kind !== 'stack') return;
   const { own: _, set: __, ...rest } = l;
-  setLoad(v === 'own' ? { ...rest, own: [] } : { ...rest, set: v });
+  const load = v === 'own' ? { ...rest, own: [] } : { ...rest, set: v };
+  change((g) => ({ ...g, load }));
 }
 
 const sourceValue = (l: Extract<Load, { kind: 'plates' | 'stack' }>) =>
@@ -112,7 +112,7 @@ async function setCombine(on: boolean) {
   await saveLoad(on ? rest : { ...rest, combine: false });
 }
 
-const setKind = (kind: Gear['load']['kind']) => gear && put({ ...gear, load: loadFor(kind, gear.type) });
+const setKind = (kind: Gear['load']['kind']) => change((g) => ({ ...g, load: loadFor(kind, g.type) }));
 
 const readKg = (t: string) => {
   const v = parseDecimal(t);
@@ -129,8 +129,6 @@ const lockedFit = $derived.by(() => {
   return gear.name ? (standardFor(gear.name) ?? ownKind(gear.name)) : undefined;
 });
 const ownKinds = $derived(ownKindsIn(equipment.data.locations));
-// Chips rechnen auf dem gespeicherten Stand, damit schnelles Mehrfachtippen nichts verliert (B-067).
-const change = (f: (g: Gear) => Gear) => gear && run(() => equipment.changeGear(locId, gearId, f));
 function toggleFit(e: Kind) {
   change((g) => {
     const now = fitsOf(g);
@@ -177,7 +175,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((error = ''), (sheet = 'kind'))} />
       {#if l.kind === 'none' || l.kind === 'plates' || l.kind === 'stack'}
         <div class="field">
-          <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => put({ ...gear, count })} />
+          <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => change((g) => ({ ...g, count }))} />
         </div>
       {/if}
       {#if l.kind === 'plates' || l.kind === 'stack'}
@@ -234,7 +232,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
               { value: 'up', label: GEAR.roundingUp },
             ]}
             value={gear.rounding}
-            onchange={(rounding) => put({ ...gear, rounding })}
+            onchange={(rounding) => change((g) => ({ ...g, rounding }))}
           />
         </div>
         <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
@@ -267,7 +265,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     numeric
     read={readKg}
     onsave={async (t) => {
-      await equipment.saveGear(locId, { ...gear, load: { ...l, base: parseDecimal(t) ?? 0 } });
+      await saveLoad({ ...l, base: parseDecimal(t) ?? 0 });
       sheet = undefined;
     }}
     onclose={close}
@@ -277,7 +275,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     <IconGrid
       value={gear.icon}
       onchange={(icon) => run(async () => {
-        await equipment.saveGear(locId, { ...gear, icon });
+        await store((g) => ({ ...g, icon }));
         sheet = undefined;
       })}
     />
@@ -329,7 +327,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     confirmLabel={EQ.kindChange}
     {error}
     onconfirm={() => run(async () => {
-      await equipment.saveGear(locId, { ...gear, load: loadFor(kind, gear.type) });
+      await store((g) => ({ ...g, load: loadFor(kind, g.type) }));
       pendingKind = undefined;
     })}
     onclose={close}

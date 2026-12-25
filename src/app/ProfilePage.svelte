@@ -3,7 +3,7 @@ import { preview } from '../adapters/audio';
 import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { ED, EX, kg, NAV, num, PROFILE, placeSummary, SET, shortDate, W } from '../i18n/de';
+import { ED, kg, NAV, num, PROFILE, placeSummary, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
@@ -21,7 +21,6 @@ import LinkRow from './ui/LinkRow.svelte';
 // Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
 let editing = $state(false);
 let placing = $state(false);
-let error = $state('');
 
 const bw = $derived(equipment.bodyweight);
 const newPlace = $derived(equipment.location(settings.data.newWorkoutPlace));
@@ -33,13 +32,8 @@ const read = (t: string) => {
 };
 
 async function save(t: string) {
-  error = '';
-  try {
-    await equipment.saveBodyweight({ date: todayIso(), kg: parseDecimal(t) as number });
-    editing = false;
-  } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
-  }
+  await equipment.saveBodyweight({ date: todayIso(), kg: parseDecimal(t) as number });
+  editing = false;
 }
 </script>
 
@@ -60,7 +54,6 @@ async function save(t: string) {
     {#if equipment.data.locations.length}
       <LinkRow title={SET.newPlace} value={newPlace?.name ?? ED.noPlace} onclick={() => (placing = true)} />
     {/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
     <SettingError name="newWorkoutPlace" />
   </section>
   <SuggestSettings />
@@ -158,8 +151,5 @@ async function save(t: string) {
   }
   li b {
     color: var(--ink);
-  }
-  .error {
-    margin-top: 8px;
   }
 </style>

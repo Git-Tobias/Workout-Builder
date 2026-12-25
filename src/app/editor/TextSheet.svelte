@@ -3,7 +3,7 @@ import { newId } from '../../adapters/ids';
 import type { Module } from '../../core/timer/model';
 import type { StoredWorkout } from '../../core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../core/workout/text';
-import { ED, equipLabelAt } from '../../i18n/de';
+import { ED, equipLabelAt, failure } from '../../i18n/de';
 import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
 import Sheet from '../ui/Sheet.svelte';
@@ -50,7 +50,7 @@ async function copy() {
     await navigator.clipboard.writeText(text);
     copied = true;
   } catch (e) {
-    error = `${ED.copyError} ${String(e)}`;
+    error = failure(ED.copyError, e);
   }
 }
 </script>

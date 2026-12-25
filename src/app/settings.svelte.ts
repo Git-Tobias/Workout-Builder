@@ -1,6 +1,6 @@
 import { applyTheme, loadSettings, saveSettings } from '../adapters/settings-store';
 import type { Settings } from '../core/settings';
-import { EX } from '../i18n/de';
+import { EX, failure } from '../i18n/de';
 
 /** Was im Profil eingestellt ist (E-199, E-200): gilt sofort und bleibt auf diesem Gerät. */
 class SettingsStore {
@@ -20,7 +20,7 @@ class SettingsStore {
       saveSettings(this.data);
       this.error = undefined;
     } catch (e) {
-      this.error = { name, text: `${EX.saveError} ${String(e)}` };
+      this.error = { name, text: failure(EX.saveError, e) };
     }
   }
 }

@@ -9,7 +9,7 @@ import { withLibrary } from '../core/workout/edit';
 import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/workout/logged';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
-import { ED, EX, equipLabelAt, HL, LOG, WL } from '../i18n/de';
+import { ED, EX, equipLabelAt, failure, HL, LOG, WL } from '../i18n/de';
 import { CATALOG } from './catalog';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -93,7 +93,7 @@ async function save() {
     await historyLog.add(free ? loggedFree(input, name, patterns) : loggedWorkout(input, workout, results, picked?.planId));
     back();
   } catch (e) {
-    error = `${WL.saveError} ${String(e)}`;
+    error = failure(WL.saveError, e);
   }
   busy = false;
 }
