@@ -117,6 +117,15 @@ test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page
   const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   await pick.getByRole('button', { name: 'Body Focus' }).click();
   const focus = page.getByRole('dialog', { name: 'Body Focus' });
+  // Auch das untere Blatt steht fest, neben und auf dem oberen (P-36).
+  const size = page.viewportSize();
+  if (!size) throw new Error('Größe fehlt');
+  for (const y of [size.height / 2, size.height - 60]) {
+    await page.mouse.move(size.width / 2, y);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(150);
+    expect(await pick.evaluate((el) => el.scrollTop)).toBe(0);
+  }
   await pull(page, focus, 200);
   await expect(focus).toHaveCount(0);
   await expect(pick).toBeVisible();
