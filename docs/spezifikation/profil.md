@@ -40,6 +40,7 @@ Damit man alles ausprobieren kann, ohne wochenlang zu trainieren. Eine Karte mit
 
 - **„Testdaten laden“** (darüber „Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren. Was du selbst angelegt hast, bleibt.“) legt alles auf einmal an, passend zum heutigen Tag. Danach steht dort „Geladen am 25. Dez.“ und die Taste **„Testdaten entfernen“**.
 - **„Testdaten entfernen“** fragt nach und nimmt alles wieder weg, auch was man daran geändert hat, und Pläne und Ergebnisse, die zu einem Test-Workout gehören. Eigenes bleibt. Kopien, die man selbst angelegt hat, sind Eigenes.
+- Sind schon welche da, etwa aus einem zweiten Fenster, ändert erneutes Laden nichts.
 - Wer Testdaten für einen neuen Tag will, entfernt sie und lädt sie neu.
 - Klappt es nicht, ist nichts davon gespeichert, und der Grund steht in der Karte bzw. im Blatt (P-19).
 

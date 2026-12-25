@@ -5,7 +5,7 @@ import {
   countedPatterns,
   type Exercise,
   familyOf,
-  kindOf,
+  isEndurance,
   measureOfKind,
   type Pattern,
   type PatternFamily,
@@ -28,14 +28,14 @@ const MAX_ROUNDS = 1000;
 /** Sätze je Einsatz: beide Seiten zählen doppelt; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
 const sidesOf = (e: Entry, m: Module) =>
   (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
-/** Laufen, Rudern, Rad und SkiErg: Ihr Tempo gilt für die ganze Strecke, nicht für einen Satz (E-243). */
-const steady = (e: Entry, lib: Lib): boolean => {
+/**
+ * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
+ * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
+ */
+function restShare(e: Entry, m: Module, lib: Lib): number {
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  const kind = (ex && kindOf(ex, e.measure)) ?? e.target?.kind ?? e.measure;
-  return kind !== 'reps' && kind !== 'meters' && kind !== 'seconds';
-};
-/** Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). */
-const restShare = (e: Entry, m: Module, lib: Lib) => (isTimeDriven(m) || steady(e, lib) ? 0 : REST_SHARE);
+  return isTimeDriven(m) || (ex && isEndurance(ex)) ? 0 : REST_SHARE;
+}
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {

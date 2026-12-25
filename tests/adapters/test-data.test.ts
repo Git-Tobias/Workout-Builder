@@ -83,4 +83,12 @@ describe('Testdaten in der Datenbank', () => {
     await removeTestData(db);
     expect(await all(db)).toEqual(before);
   });
+
+  it('zweimal geladen, zum Beispiel in zwei Fenstern, gehen sie trotzdem ganz wieder', async () => {
+    const db = await fresh();
+    const before = await all(db);
+    await Promise.all([load(db), load(db)]);
+    await removeTestData(db);
+    expect(await all(db)).toEqual(before);
+  });
 });

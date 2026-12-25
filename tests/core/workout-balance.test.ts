@@ -58,6 +58,9 @@ describe('Pausenanteil (E-099, E-243)', () => {
     expect(moduleSec(forTime(meters('row', 2000, { target: { kind: 'split500', per10: 50 } })), all)).toBeCloseTo(400);
     expect(moduleSec(forTime(meters('row', 30, { measure: 'calories' })), all)).toBeCloseTo(100);
     expect(moduleSec(forTime(meters('carry', 60)), all)).toBeCloseTo(100);
+    // Es zählt, was man macht, nicht in welcher Einheit das Tempo steht.
+    const timed = new Map([...all, ['carry', { ...carry, tempi: ['split500' as const] }]]);
+    expect(moduleSec(forTime(meters('carry', 60)), timed)).toBeCloseTo(100);
     // Gemischt: 400 s Rudern + 30 Swings in 60 s mit 40 % Pause = 100 s.
     expect(moduleSec(forTime(meters('row', 1600), sw(30)), all)).toBeCloseTo(500);
   });
@@ -127,6 +130,7 @@ describe('Bilanz: Dauer', () => {
       name: 'Row',
       patterns: [],
       tempi: ['calories', 'split500'],
+      equipment: 'rower',
       tempo: { calories: 3 },
     };
     const rows: Entry = { id: 'r', exerciseId: 'row', name: 'Row', measure: 'meters', dose: { mode: 'fixed', value: 1000 } };
@@ -137,7 +141,14 @@ describe('Bilanz: Dauer', () => {
     expect(moduleSec({ ...ft, entries: [{ ...rows, measure: 'calories', dose: { mode: 'fixed', value: 30 } }] }, both)).toBeCloseTo(100);
   });
   it('Ziel-Tempo aus dem Editor geht vor dem Steckbrief (E-160): 1000 m bei 2:00 /500 m = 4 min', () => {
-    const row: Exercise = { ...swing, id: 'row', name: 'Row', tempi: ['calories', 'split500'], tempo: { calories: 3, meters: 35 } };
+    const row: Exercise = {
+      ...swing,
+      id: 'row',
+      name: 'Row',
+      tempi: ['calories', 'split500'],
+      equipment: 'rower',
+      tempo: { calories: 3, meters: 35 },
+    };
     const rows: Entry = {
       id: 'r',
       exerciseId: 'row',

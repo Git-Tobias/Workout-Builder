@@ -46,9 +46,13 @@ export const testDataDate = async (db: WorkoutDb): Promise<string | undefined> =
 
 const tables = (db: WorkoutDb) => [db.locations, db.exercises, db.bodyweights, db.workouts, db.history, db.plans, db.goals, db.settings];
 
-/** Legt alles in einer Transaktion an. Eigene Ziele, Gewichte und Körpergewichte haben Vorrang. */
+/**
+ * Legt alles in einer Transaktion an. Eigene Ziele, Gewichte und Körpergewichte haben Vorrang. Sind schon Testdaten da (zweites
+ * Fenster), bleibt es dabei, sonst wüsste niemand mehr, was dazukam.
+ */
 export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Promise<void> {
   await db.transaction('rw', tables(db), async () => {
+    if (await readLog(db)) return;
     const weeks = new Set<unknown>(await db.goals.toCollection().primaryKeys());
     const goals = rows.goals.filter((g) => !weeks.has(g.week));
     const bodyweights = (await db.bodyweights.count()) ? [] : rows.bodyweights;
