@@ -163,11 +163,18 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
   await expect(proposals).toHaveCount(1);
   await expect(what.locator('b')).toHaveText(name);
 
-  // Antippen zeigt andere, der Vorschlag steht oben.
-  await what.click();
+  // Antippen zeigt andere, der Vorschlag steht oben und ist als einziger so benannt (E-231), über das + genauso.
   const sheet = page.getByRole('dialog');
-  await expect(sheet.locator('.sug').first()).toContainText(name);
-  await expect(sheet.locator('.sug')).toHaveCount(5);
+  for (const open of [what, day('26.').getByRole('button', { name: /^Workout hinzufügen/ })]) {
+    await open.click();
+    await expect(sheet.locator('.sug')).toHaveCount(5);
+    await expect(sheet.locator('.sug').first().locator('b')).toHaveText(name);
+    await expect(sheet.locator('.sug').first()).toContainText('Vorschlag');
+    await expect(sheet.getByText('Vorschlag', { exact: true })).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+  }
+  await what.click();
   await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
   await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('Pull kurz');
   await sheet.getByText('Pull kurz', { exact: true }).click();
