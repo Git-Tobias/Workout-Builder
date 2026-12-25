@@ -1,4 +1,10 @@
+<script module lang="ts">
+/** Letzte Suche und Filter je Seite, für den Weg zurück (B-176). */
+const kept = new Map<string, WorkoutFilter>();
+</script>
+
 <script lang="ts">
+import { untrack } from 'svelte';
 import { BODY_FOCUS, PATTERN_FAMILIES } from '../core/library/exercise';
 import { EQUIP_TAGS, hasTags, toggled } from '../core/library/tags';
 import type { Workout } from '../core/timer/model';
@@ -30,12 +36,17 @@ interface Props {
   /** Beispiele und Startbestand, fest mit der App ausgeliefert. */
   catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
+  /** Seite, auf der die Liste steht: Zurück bringt dort Suche und Filter wieder. In Blättern beginnt sie immer ohne. */
+  page?: 'start' | 'bibliothek';
 }
-let { own, catalog, onstart }: Props = $props();
+let { own, catalog, onstart, page }: Props = $props();
 
 const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
-let filter = $state<WorkoutFilter>(NO_WORKOUT_FILTER);
+let filter = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
+$effect(() => {
+  if (page) kept.set(page, filter);
+});
 const place = $derived(equipment.filterPlace);
 const matched = $derived(filterWorkouts(items, filter));
 // Mit Ort-Chip: machbare oben, die übrigen ausgegraut mit Grund darunter (E-063, E-166).

@@ -24,5 +24,5 @@ let { catalog, resumable, onstart, onresume, ondiscard }: Props = $props();
     <NewWorkoutButton />
   </div>
   {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
-  <WorkoutList {catalog} own={own.list} {onstart} />
+  <WorkoutList page="start" {catalog} own={own.list} {onstart} />
 </main>

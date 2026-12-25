@@ -1,4 +1,10 @@
+<script module lang="ts">
+/** Letzte Suche und Filter in der Bibliothek, für den Weg zurück (B-176). */
+let kept: ExerciseFilter = NO_FILTER;
+</script>
+
 <script lang="ts">
+import { untrack } from 'svelte';
 import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
@@ -28,7 +34,11 @@ function dragStart(ev: DragEvent, e: Exercise) {
   if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copy';
 }
 
-let filter = $state<ExerciseFilter>(NO_FILTER);
+// Mit `onpick` ist es die Auswahl im Editor: Sie beginnt immer ohne Filter.
+let filter = $state.raw<ExerciseFilter>(untrack(() => (!onpick && router.returned ? kept : NO_FILTER)));
+$effect(() => {
+  if (!onpick) kept = filter;
+});
 const place = $derived(equipment.filterPlace);
 const shown = $derived(filterExercises(exercises, { ...filter, place }));
 const filtered = $derived(filter.query !== '' || hasTags(filter) || !!place);

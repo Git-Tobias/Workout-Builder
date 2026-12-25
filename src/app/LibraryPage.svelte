@@ -39,7 +39,7 @@ let { view, catalog, onstart }: Props = $props();
   />
 
   {#if view === 'workouts'}
-    <WorkoutList {catalog} own={own.list} {onstart} />
+    <WorkoutList page="bibliothek" {catalog} own={own.list} {onstart} />
   {:else if library.status === 'error'}
     <p class="card note">{LIB.loadError}</p>
   {:else if library.status === 'loading'}
