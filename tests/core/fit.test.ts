@@ -1,7 +1,23 @@
 // Punkte der Vorschläge (E-218), Sätze und Zahlen aus der Tabelle „Welches Workout passt“ in docs/spezifikation/heute.md.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chooser, type FitSources, type Unit, type Week, weekOf } from '../../src/core/calendar/fit';
-import { weekShare } from '../../src/core/calendar/goals';
+import {
+  AGAIN_DAYS,
+  CATCH_UP,
+  chooser,
+  DEFAULT_RPE,
+  ENOUGH_SEC,
+  type FitSources,
+  MAX_RISE,
+  PEAK,
+  POINTS,
+  RESTED_DAYS,
+  type Unit,
+  USUAL,
+  VOLUME_SLACK,
+  type Week,
+  weekOf,
+} from '../../src/core/calendar/fit';
 import { type CountedPatterns, patternCounter } from '../../src/core/calendar/week';
 import { type Exercise, familyOf, type Pattern, type PatternFamily } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
@@ -26,8 +42,8 @@ const week = (x: Partial<Week> = {}): Week => ({
   goals: new Map(),
   rested: new Map(),
   peak: { minutes: 20, work: new Map() },
-  target: () => undefined,
-  targetBy: 'load',
+  asked: false,
+  load: () => undefined,
   durations: [99, 99, 99],
   times: new Map(),
   ...x,
@@ -103,8 +119,7 @@ describe('Erholung', () => {
 
 describe('Umfang', () => {
   const min = (minutes: number) => unit(`${minutes}`, {}, { minutes });
-  const goal = (minutes: number, x: Partial<Week> = {}) =>
-    week({ target: () => minutes, targetBy: 'minutes', peak: { minutes: 99, work: new Map() }, ...x });
+  const goal = (minutes: number, x: Partial<Week> = {}) => week({ minutes, peak: { minutes: 99, work: new Map() }, ...x });
   it('bis 10 % daneben zählt nicht, darüber −1 je Einheit', () => {
     expect(points(goal(40), [MO, min(20)], [DO, min(21)])).toBeCloseTo(0);
     expect(points(goal(40), [MO, min(16)], [DO, min(15)])).toBeCloseTo(-5 / 20);
@@ -115,12 +130,6 @@ describe('Umfang', () => {
     const w = goal(60, { units: [min(10), min(10)] });
     expect(points(w, [DO, min(30)])).toBeCloseTo(0);
     expect(points(w, [DO, min(40)])).toBeCloseTo(-4 / 20);
-  });
-  it('ATP-Wochentyp: das letzte bekannte Wort im Namen', () => {
-    expect(['Base 2 · W3 · Deload', 'Base 2 · W3 · Build', 'KW 7 Overload', 'TAPER', 'Urlaub', '', 'constructor'].map(weekShare)).toEqual([
-      0.6, 1, 1.2, 0.5, 1, 1, 1,
-    ]);
-    expect(weekShare()).toBe(1);
   });
 });
 
@@ -235,16 +244,16 @@ describe('Die Woche aus Verlauf, Plan und Zielen', () => {
     expect(w.peak.minutes).toBe(45);
     expect([w.peak.work.get('squat'), w.peak.work.get('push')]).toEqual([400, 240]);
   });
-  it('Soll: Minuten-Ziel, sonst übliche Belastung je Einheit, höchstens 15 % über dem eigenen Schnitt, mal ATP-Wochentyp', () => {
+  it('Soll: Minuten-Ziel, sonst übliche Belastung je Einheit, höchstens 15 % über dem eigenen Schnitt', () => {
     const goal = (x: object) => src({ goals: () => ({ week: MO, patterns: {}, v: 1, ...x }), history });
     // Zwei volle Wochen mit je zwei Einheiten zu 80: Schnitt 160.
     const history = ['2026-12-08', '2026-12-10', '2026-12-15', '2026-12-17'].map((d) => entry('squat', d));
-    expect(weekOf(MI, goal({ minutes: 90, atp: 'Deload' })).target(3)).toBe(90);
+    expect(weekOf(MI, goal({ minutes: 90 })).minutes).toBe(90);
+    expect(weekOf(MI, goal({ minutes: 0 })).minutes).toBeUndefined();
     expect(weekOf(MI, goal({})).usual).toBe(80);
-    expect(weekOf(MI, goal({})).target(1)).toBeCloseTo(80);
-    expect(weekOf(MI, goal({})).target(3)).toBeCloseTo(1.15 * 160);
-    expect(weekOf(MI, goal({ atp: 'Base 1 · Deload' })).target(3)).toBeCloseTo(0.6 * 1.15 * 160);
-    expect(weekOf(MI, src({ history: history.slice(0, 2) })).target(3)).toBeUndefined();
+    expect(weekOf(MI, goal({})).load(1)).toBeCloseTo(80);
+    expect(weekOf(MI, goal({})).load(3)).toBeCloseTo(1.15 * 160);
+    expect(weekOf(MI, src({ history: history.slice(0, 2) })).load(3)).toBeUndefined();
   });
   it('freies Training ohne Mengen zählt als genug Arbeit; Push und Pull zählen beide Richtungen zusammen', () => {
     const real = patternCounter([] as Exercise[]);
@@ -255,5 +264,46 @@ describe('Die Woche aus Verlauf, Plan und Zielen', () => {
       ['push', { sec: 180, reps: 0 }],
     ]);
     expect(weekOf(MI, src({ history: [entry('beides', MO)] })).units[0]?.work.get('push')).toEqual({ sec: 800, reps: 100 });
+  });
+});
+
+describe('Spezifikation und Code nennen dieselben Zahlen (E-220)', () => {
+  const spec = readFileSync('docs/spezifikation/heute.md', 'utf8');
+  const rows = new Map([...spec.matchAll(/^\| \*\*(.+?)\*\* \| (.+) \|$/gm)].map(([, name = '', text = '']) => [name, text]));
+  // Fehlt hier ein neuer Teil der Punkte, meldet es die Typprüfung.
+  const points: Record<keyof typeof POINTS, readonly [row: string, sign: string]> = {
+    present: ['Fehlende Muster', ''],
+    rested: ['Lange nicht dran', '+'],
+    sameNextDay: ['Erholung je Muster', '−'],
+    sameAfterNext: ['Erholung je Muster', '−'],
+    hardDays: ['Erholung insgesamt', '−'],
+    volume: ['Umfang der Woche', '−'],
+    jump: ['Sprünge', '−'],
+    duration: ['Zeitbereiche', '+'],
+    sameExercises: ['Andere Übungen', '−'],
+    again: ['Nicht zu früh wieder', '−'],
+    star: ['Vorlieben', '±'],
+    own: ['Vorlieben', '+'],
+  };
+  it('Punkte', () => {
+    for (const [k, [row, sign]] of Object.entries(points) as [keyof typeof POINTS, readonly [string, string]][])
+      expect(` ${rows.get(row)} `, k).toMatch(new RegExp(`[ (]${sign.replace('+', '\\+')}${String(POINTS[k]).replace('.', ',')}(?!,?\\d)`));
+    expect(new Set(Object.values(points).map(([row]) => row))).toEqual(new Set(rows.keys()));
+  });
+  it('Grenzen', () => {
+    const percent = (x: number) => `${Math.round(100 * x)} %`;
+    expect(rows.get('Fehlende Muster')).toContain(`bis ${ENOUGH_SEC / 60} min`);
+    expect(rows.get('Lange nicht dran')).toContain(`ab ${RESTED_DAYS} Tagen`);
+    expect(rows.get('Erholung insgesamt')).toContain('der letzten zehn, ab drei');
+    expect(USUAL).toEqual({ most: 10, least: 3 });
+    expect(rows.get('Umfang der Woche')).toContain(`Mehr als ${percent(VOLUME_SLACK)} neben`);
+    expect(rows.get('Umfang der Woche')).toContain(`höchstens ${percent(MAX_RISE - 1)} über`);
+    expect(rows.get('Umfang der Woche')).toContain('bis zum Anderthalbfachen');
+    expect(CATCH_UP).toBe(1.5);
+    expect(rows.get('Sprünge')).toContain(`Mehr als ${percent(PEAK.free - 1)} über`);
+    expect(rows.get('Sprünge')).toContain(`der letzten ${PEAK.days} Tage`);
+    expect(rows.get('Sprünge')).toContain(`${PEAK.minutes} min und ${PEAK.sec / 60} min`);
+    expect(rows.get('Nicht zu früh wieder')).toContain(`weniger als ${AGAIN_DAYS} Tagen`);
+    expect(spec).toContain(`Ohne Gesamt-RPE rechnet die App hier mit ${DEFAULT_RPE}.`);
   });
 });

@@ -5,10 +5,10 @@ const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
 const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
 
 /** Vorschläge in Planen (E-217): bis zum Ziel der Einheiten, an jedem freien Tag oder keine. */
-const SUGGEST_MODES = ['goal', 'free', 'off'] as const;
+export const SUGGEST_MODES = ['goal', 'free', 'off'] as const;
 /** Längste Dauer eines Vorschlags in Minuten, 0 = ohne Grenze. */
 export const MAX_MINUTES_CHOICES = [0, 10, 15, 20, 30, 45, 60] as const;
-const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export type SuggestMode = (typeof SUGGEST_MODES)[number];
 export type Theme = (typeof THEMES)[number];

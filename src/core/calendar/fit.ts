@@ -5,12 +5,12 @@ import { familyOf, PATTERN_FAMILIES, PATTERNS, type Pattern, type PatternFamily 
 import type { Workout } from '../timer/model';
 import type { HistoryEntry } from '../workout/history';
 import { addDays, daysBetween, weekStart } from './dates';
-import { type PatternGoal, patternGoals, type WeekGoals, weekShare } from './goals';
+import { type PatternGoal, patternGoals } from './goals';
 import { expectedLoad, loadOf, loadOfItem, type VolumeSources, weekAverage } from './volume';
 import { type CountedPatterns, countedItems, countOf, type DayItem, dateOf, type PatternCounter } from './week';
 
 /** 1 Punkt = eine fehlende Einheit eines Musters mit genug Arbeit; die anderen Teile sind dagegen abgewogen. */
-const POINTS = {
+export const POINTS = {
   /** Anteil des Punktes, den es schon gibt, sobald das Muster überhaupt dabei ist. */
   present: 0.4,
   rested: 0.3,
@@ -27,23 +27,23 @@ const POINTS = {
 } as const;
 
 /** Mehr Arbeit an einem Muster bringt danach kaum noch etwas dazu, s. */
-const ENOUGH_SEC = 180;
+export const ENOUGH_SEC = 180;
 /** Nach so vielen Tagen ohne Training gilt ein Muster als ganz ausgeruht. */
-const RESTED_DAYS = 14;
+export const RESTED_DAYS = 14;
 /** So lange nach dem letzten Mal ist ein Workout wieder wie neu. */
-const AGAIN_DAYS = 21;
+export const AGAIN_DAYS = 21;
 /** Der Vergleich für Sprünge: das Längste der letzten 30 Tage, ohne Verlauf mindestens diese Arbeit und Dauer. */
-const PEAK = { days: 30, sec: 240, minutes: 20, free: 1.1 } as const;
+export const PEAK = { days: 30, sec: 240, minutes: 20, free: 1.1 } as const;
 /** Üblich ist der Schnitt der letzten zehn Einheiten; darunter braucht es mindestens drei. */
-const USUAL = { most: 10, least: 3 } as const;
+export const USUAL = { most: 10, least: 3 } as const;
 /** Höchstens so viel über dem eigenen Wochenschnitt, wie die Warnschwelle im ATP. */
-const MAX_RISE = 1.15;
+export const MAX_RISE = 1.15;
 /** So weit darf der Umfang daneben liegen, ohne dass es zählt. */
-const VOLUME_SLACK = 0.1;
+export const VOLUME_SLACK = 0.1;
 /** Verpasstes holt eine Einheit höchstens bis zum Anderthalbfachen nach. */
-const CATCH_UP = 1.5;
+export const CATCH_UP = 1.5;
 /** Ohne jede Gesamt-RPE: so anstrengend ist ein MetCon ungefähr. */
-const DEFAULT_RPE = 7;
+export const DEFAULT_RPE = 7;
 const UNRATED = 3;
 
 /** Ein Workout, wie die Vorschläge es sehen. */
@@ -127,14 +127,17 @@ export interface Week {
   /** Davon in dieser Woche. */
   readonly units: readonly Unit[];
   readonly goals: ReadonlyMap<PatternFamily, PatternGoal>;
+  /** Musterziele selbst eingetragen; sonst ist „jedes einmal“ nur eine Richtung. */
+  readonly asked: boolean;
   /** Muster, die diese Woche noch nicht dabei sind: 0 (gestern) bis 1 (lange nicht dran). */
   readonly rested: ReadonlyMap<Pattern, number>;
   readonly peak: { readonly minutes: number; readonly work: ReadonlyMap<PatternFamily, number> };
   /** Übliche Belastung einer Einheit. */
   readonly usual?: number;
-  /** Soll der ganzen Woche: Minuten-Ziel, sonst Belastung für so viele Einheiten. */
-  readonly target: (units: number) => number | undefined;
-  readonly targetBy: 'minutes' | 'load';
+  /** Minuten-Ziel der ganzen Woche; ohne gilt `load`. */
+  readonly minutes?: number;
+  /** Übliche Belastung für so viele Einheiten. */
+  readonly load: (units: number) => number | undefined;
   /** Einheiten je Zeitbereich, mit der Woche davor. */
   readonly durations: readonly number[];
   readonly times: ReadonlyMap<string, LastTime>;
@@ -180,7 +183,7 @@ export function weekOf(date: string, src: FitSources): Week {
     unit: placedUnit(it, src),
   }));
   const units = placed.filter((p) => p.date >= start && p.date <= end).map((p) => p.unit);
-  const goals: WeekGoals | undefined = src.goals(start);
+  const goals = src.goals(start);
   const recent = countedItems(addDays(src.today, -PEAK.days), src.today, [], src.history, src.today).map((it) => placedUnit(it, src));
   const usual = usualLoad(src.history);
   const average = weekAverage(date, 'load', src.history, src.today);
@@ -188,13 +191,12 @@ export function weekOf(date: string, src: FitSources): Week {
     placed,
     units,
     goals: patternGoals(goals),
+    asked: Object.values(goals?.patterns ?? {}).some((g) => g.units || g.reps),
     rested: restedPatterns(start, units, src),
     peak: peakOf(recent),
     ...(usual === undefined ? {} : { usual }),
-    target: (n) =>
-      goals?.minutes ||
-      (usual === undefined ? undefined : Math.min(usual * n, average ? MAX_RISE * average : Infinity) * weekShare(goals?.atp)),
-    targetBy: goals?.minutes ? 'minutes' : 'load',
+    ...(goals?.minutes ? { minutes: goals.minutes } : {}),
+    load: (n) => (usual === undefined ? undefined : Math.min(usual * n, average ? MAX_RISE * average : Infinity)),
     durations: DURATIONS.map((k) => placed.filter((p) => p.date <= end && durationOf(p.unit.minutes) === k).length),
     times: lastTimes(src.history),
   };
@@ -282,9 +284,9 @@ function together(week: Week, days: number): (picks: Sum, count: number) => numb
   });
   const rested = PATTERNS.map((p) => POINTS.rested * (week.rested.get(p) ?? 0));
   const units = week.units.length + days;
-  const target = week.target(units);
+  const target = week.minutes ?? week.load(units);
   const each = (target ?? 0) / units;
-  const size = SIZE[week.targetBy];
+  const size = week.minutes ? SIZE.minutes : SIZE.load;
   const left = Math.min(Math.max(0, (target ?? 0) - of(done, size)), CATCH_UP * each * days);
 
   return (picks, count) => {

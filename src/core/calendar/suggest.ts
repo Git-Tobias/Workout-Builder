@@ -2,9 +2,24 @@
 // ausgewählt: Gesucht ist die beste Woche, nicht das beste Workout je Tag. Regeln: docs/spezifikation/heute.md.
 import { feasibleAt, type Location } from '../equipment/location';
 import type { PatternFamily } from '../library/exercise';
+import type { Settings } from '../settings';
 import type { LibraryWorkout } from '../workout/find';
-import { addDays, daysBetween, weekStart } from './dates';
-import { type Choice, candidate, chooser, doseOf, type FitSources, jumpOf, type Placed, type Unit, type Week, weekOf } from './fit';
+import { addDays, daysBetween, weekDays, weekdayIndex, weekStart } from './dates';
+import {
+  type Choice,
+  candidate,
+  chooser,
+  doseOf,
+  type FitSources,
+  jumpOf,
+  type Placed,
+  type Unit,
+  VOLUME_SLACK,
+  type Week,
+  weekOf,
+} from './fit';
+import { type VolumeSources, volume } from './volume';
+import { countedItems, dateOf } from './week';
 
 /** Ein Muster, das am Tag davor oder danach auch dran ist, beide Male mit nennenswerter Arbeit. */
 export interface Near {
@@ -33,6 +48,14 @@ export function doable(item: LibraryWorkout, places: readonly Location[], chosen
   const at = own.length ? own : known;
   return !at.length || at.some((p) => feasibleAt(item.needs, p));
 }
+
+/** Zur Wahl: kurz genug (0 = ohne Grenze) und mit dem Equipment machbar. */
+export const fitting = (
+  items: readonly LibraryWorkout[],
+  minutes: number,
+  places: readonly Location[],
+  chosen?: Location,
+): LibraryWorkout[] => items.filter((x) => (!minutes || x.sec <= minutes * 60) && doable(x, places, chosen));
 
 /** Alle Auswahlen von `n` Tagen, die früheren zuerst; bei sieben Tagen höchstens 35. */
 function choices(days: readonly string[], n: number): string[][] {
@@ -118,6 +141,20 @@ export interface Wish {
   readonly count?: number;
 }
 
+/** Freie Tage der Woche und wie viele davon ein Workout brauchen, je nach Wahl im Profil; bei „Aus“ für Heute wie „Bis Wochenziel“. */
+export function wishFor(
+  date: string,
+  { suggestMode, suggestDays }: Pick<Settings, 'suggestMode' | 'suggestDays'>,
+  src: VolumeSources,
+): Wish {
+  const days = weekDays(date);
+  const taken = new Set(countedItems(days[0] ?? date, days[6] ?? date, src.plans, src.history, src.today).map(dateOf));
+  const free = days.filter((d) => d >= src.today && !taken.has(d) && suggestDays.includes(weekdayIndex(d)));
+  if (suggestMode === 'free') return { free, count: free.length };
+  const { done, planned, goal } = volume(date, 1, src);
+  return goal.units ? { free, count: Math.max(0, goal.units - done.units - planned.units) } : { free };
+}
+
 /** Was zur Wahl steht. Nie dabei: ohne Übungen, schon in dieser Woche oder „Wieder machen?“ Nein. */
 function candidates(items: readonly LibraryWorkout[], week: Week, src: FitSources): Map<Unit, LibraryWorkout> {
   const here = new Set(week.units.map((u) => u.id));
@@ -176,18 +213,33 @@ interface Plan {
   readonly weeks: readonly Choice[];
 }
 
-/** Mit Zahl genau so viele Tage; ohne so viele, bis alles Offene dabei ist oder ein Tag mehr nichts davon abdeckt. */
-function grow(from: number, most: number, count: number | undefined, week: Week, at: (n: number) => Plan): Plan {
-  if (count !== undefined) return at(Math.max(from, Math.min(count, most)));
-  const left = ({ weeks }: Plan) => {
-    const units = (weeks[0]?.units ?? []).flatMap((u) => u ?? []);
-    return [...missing(week, units).values()].reduce((a, b) => a + b, 0);
+/** Was mit `picks` noch zum Wochenziel fehlt: Einheiten je Muster, dazu Wdh und Minuten als Anteil (B-172). */
+function short(week: Week, picks: readonly Unit[]): number {
+  const all = [...week.units, ...picks];
+  const share = (goal: number | undefined, of: (u: Unit) => number) => {
+    const part = goal ? 1 - all.reduce((n, u) => n + of(u), 0) / goal : 0;
+    return part > VOLUME_SLACK ? part : 0;
   };
-  let best = at(from);
-  for (let n = from + 1; n <= most; n++) {
+  const units = [...missing(week, picks).values()].reduce((a, b) => a + b, 0);
+  const reps = [...week.goals].reduce((n, [f, g]) => n + share(g.reps, (u) => u.work.get(f)?.reps ?? 0), 0);
+  return units + reps + share(week.minutes, (u) => u.minutes);
+}
+
+/**
+ * Ohne Ziel der Einheiten so viele Tage, bis alles erreicht ist oder ein Tag mehr nichts davon voranbringt; bei eigenen Musterzielen
+ * die wenigsten, mit denen am wenigsten offen bleibt (B-172).
+ */
+function grow(most: number, week: Week, at: (n: number) => Plan): Plan {
+  const left = ({ weeks }: Plan) =>
+    short(
+      week,
+      (weeks[0]?.units ?? []).flatMap((u) => u ?? []),
+    );
+  let best = at(0);
+  for (let n = 1; n <= most && left(best) > 0; n++) {
     const next = at(n);
-    if (left(next) >= left(best)) break;
-    best = next;
+    if (left(next) < left(best)) best = next;
+    else if (!week.asked) break;
   }
   return best;
 }
@@ -198,10 +250,12 @@ export function suggestWeek(date: string, { free, count }: Wish, src: SuggestSou
   const items = candidates(src.pool, week, src);
   const pool = [...items.keys()];
   const taken = [...new Set(week.placed.map((p) => p.date))];
-  const { days, weeks } = grow(0, Math.min(free.length, pool.length), count, week, (n) => {
+  const most = Math.min(free.length, pool.length);
+  const at = (n: number): Plan => {
     const days = spread(free, taken, n);
     return { days, weeks: days.length ? bestWeeks(days, pool, pool, week) : [] };
-  });
+  };
+  const { days, weeks } = count === undefined ? grow(most, week, at) : at(Math.min(count, most));
   const picks = days.flatMap((date, i) => {
     const unit = weeks[0]?.units[i];
     return unit ? [{ date, unit }] : [];
@@ -216,17 +270,16 @@ export function suggestWeek(date: string, { free, count }: Wish, src: SuggestSou
 }
 
 /** Alle `items` für einen Tag, das passendste zuerst: Jedes zählt mit der besten Woche, die mit ihm noch möglich ist. */
-export function suggestDay(day: string, items: readonly LibraryWorkout[], { free, count }: Wish, src: SuggestSources): Suggestion[] {
+export function suggestDay(day: string, items: readonly LibraryWorkout[], wish: Wish, src: SuggestSources): Suggestion[] {
   const week = weekOf(day, src);
   const first = candidates(items, week, src);
   const rest = [...candidates(src.pool, week, src).keys()];
-  const others = free.filter((d) => d !== day);
+  const others = wish.free.filter((d) => d !== day);
   const taken = [...new Set([...week.placed.map((p) => p.date), day])];
-  const { weeks } = grow(1, 1 + Math.min(others.length, Math.max(0, rest.length - 1)), count, week, (n) => {
-    const days = [day, ...spread(others, taken, n - 1)];
-    return { days, weeks: bestWeeks(days, [...first.keys()], rest, week) };
-  });
-  return weeks.flatMap(({ units: [unit] }) => {
+  const count = wish.count ?? suggestWeek(day, wish, src).size;
+  const more = Math.max(0, Math.min(count, rest.length, 1 + others.length) - 1);
+  const days = [day, ...spread(others, taken, more)];
+  return bestWeeks(days, [...first.keys()], rest, week).flatMap(({ units: [unit] }) => {
     const item = unit && first.get(unit);
     return item ? [explain(item, unit, day, [], week.placed, week)] : [];
   });
