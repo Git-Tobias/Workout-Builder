@@ -4,7 +4,7 @@ import { equipTagOf, needsNothing } from '../library/tags';
 import { RANGE_REPS } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { Entry, Module, Workout } from '../timer/model';
-import type { FormatKind } from './edit';
+import { type FormatKind, targetKg } from './edit';
 
 export const CATEGORIES = ['hybrid', 'endurance', 'power', 'bodyweight'] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -65,6 +65,6 @@ export function categoriesOf(w: Workout, lib: Lib): Category[] {
   return CATEGORIES.filter((c) => is[c]);
 }
 
-/** Geht das ganze Workout ohne Equipment (E-244)? Auch eine Weste ist Equipment. */
+/** Geht das ganze Workout ohne Equipment (E-244)? Auch eine Weste ist Equipment, selbst wenn der Ort keine hat (B-195). */
 export const goesWithNothing = (w: Workout, lib: Lib): boolean =>
-  usedIn(w, lib).every((u) => !!u.ex && needsNothing(u.ex) && !u.entry.load?.kg);
+  usedIn(w, lib).every((u) => !!u.ex && needsNothing(u.ex) && !targetKg(u.entry.load));

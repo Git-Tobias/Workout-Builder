@@ -21,7 +21,7 @@ let { groups, show, error, onreset, onclose }: Props = $props();
     <section>
       <h3>{g.title}</h3>
       <div class="options" role="group" aria-label={g.title}>
-        {#each g.options as o (o.label)}
+        {#each g.options as o (o.key)}
           <button class="chip" aria-pressed={o.on} aria-label={o.active} disabled={!o.on && !o.leads()} onclick={o.pick}>{o.label}</button>
         {/each}
       </div>

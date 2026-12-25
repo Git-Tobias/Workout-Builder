@@ -46,6 +46,7 @@ async function setPlace(id: string | undefined) {
 const places = $derived<FilterGroup>({
   title: LIB.place,
   options: equipment.data.locations.map((l) => ({
+    key: `${LIB.place}:${l.id}`,
     label: l.name,
     active: l.name,
     on: l === place,
@@ -77,7 +78,7 @@ function reset() {
 
 {#if active.length}
   <div class="chips active" role="group" aria-label={LIB.active}>
-    {#each active as o (o.active)}
+    {#each active as o (o.key)}
       <button class="chip" aria-pressed="true" aria-label={LIB.removeFilter(o.active)} onclick={o.pick}>
         <span class="name">{o.active}</span><Icon name="close" size={16} />
       </button>

@@ -69,6 +69,11 @@ describe('„No Equipment“ (E-244)', () => {
     ];
     expect(found(list, { equip: ['none'] })).toEqual(['Hotel']);
   });
+  it('ein Zusatzgewicht zählt auch, wenn der Ort des Workouts es nicht hat', () => {
+    // Dort gilt nur BW, das Ziel bleibt (E-163).
+    const weste = wod('Weste', [mod([['Air Squat', 5, { load: { want: 10, kind: 'added' } }]])]);
+    expect(found([weste], { equip: ['none'] })).toEqual([]);
+  });
   it('steht bei Workouts allein: es wählt anderes Equipment ab und umgekehrt', () => {
     expect(toggleEquip(['kettlebell', 'erg'], 'none')).toEqual(['none']);
     expect(toggleEquip(['none'], 'kettlebell')).toEqual(['kettlebell']);

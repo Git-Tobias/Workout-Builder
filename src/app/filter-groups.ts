@@ -2,6 +2,8 @@
 import { toggled } from '../core/library/tags';
 
 export interface FilterOption {
+  /** Eindeutig über alle Gruppen: Zwei Orte dürfen gleich heißen, und einer darf „Power“ heißen (B-194). */
+  readonly key: string;
   readonly label: string;
   /** Text des Chips über der Liste, wenn die Beschriftung ohne ihre Überschrift nicht reicht („bis 20 min“). */
   readonly active: string;
@@ -18,7 +20,7 @@ export interface FilterGroup {
   readonly hint?: string | undefined;
 }
 
-interface Spec<T> {
+interface Spec<T extends string | number> {
   readonly title: string;
   readonly options: readonly T[];
   readonly label: (x: T) => string;
@@ -33,7 +35,7 @@ interface Spec<T> {
   readonly any?: boolean;
 }
 
-export function filterGroup<T>({
+export function filterGroup<T extends string | number>({
   title,
   options,
   label,
@@ -49,6 +51,7 @@ export function filterGroup<T>({
     title,
     hint: chosen.flatMap((x) => hint?.(x) ?? []).join(' ') || undefined,
     options: options.map((x) => ({
+      key: `${title}:${x}`,
       label: label(x),
       active: active(x),
       on: chosen.includes(x),

@@ -194,6 +194,27 @@ test('Ort im Blatt „Filter“: Machbares oben, Rest ausgegraut mit Grund (E-15
   await expect(page.getByRole('button', { name: 'Home Gym entfernen' })).toHaveCount(0);
 });
 
+test('Blatt „Filter“: gleichnamige Orte und ein Ort namens „Power“ bleiben getrennt (E-244)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const name of ['Power', 'Power']) await createPlace(page, name);
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  const places = sheet.getByRole('group', { name: 'Ort' }).getByRole('button', { name: 'Power' });
+  await expect(places).toHaveCount(2);
+  await sheet.getByRole('group', { name: 'Kategorie' }).getByRole('button', { name: 'Power' }).click();
+  await places.last().click();
+  await expect(places.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(places.first()).toHaveAttribute('aria-pressed', 'false');
+  await sheet.getByRole('button', { name: /zeigen$/ }).click();
+  await expect(page.getByRole('button', { name: 'Power entfernen' })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Power entfernen' }).first().click();
+  await expect(page.getByRole('button', { name: 'Filter · 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Power entfernen' })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('Eigenes Equipment am Ort: mehrere Arten, Fehler im Blatt, entfernen (E-152, B-044, P-13)', async ({ page }) => {
   await createPlace(page, 'Home Gym');
   await page.getByRole('button', { name: 'Equipment auswählen' }).click();
