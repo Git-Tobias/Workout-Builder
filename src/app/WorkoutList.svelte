@@ -5,12 +5,15 @@ const kept = new Map<string, WorkoutFilter>();
 
 <script lang="ts">
 import { untrack } from 'svelte';
-import { BODY_FOCUS, PATTERN_FAMILIES } from '../core/library/exercise';
-import { EQUIP_TAGS, hasTags, toggled } from '../core/library/tags';
+import { BODY_FOCUS } from '../core/library/exercise';
+import { EQUIP_FILTERS, only, toggleEquip } from '../core/library/tags';
+import { MAX_MINUTES_CHOICES } from '../core/settings';
 import type { Workout } from '../core/timer/model';
+import { CATEGORIES, TIMERS } from '../core/workout/category';
 import {
   describeWorkouts,
   filterWorkouts,
+  isFilteredWorkouts,
   type LibraryWorkout,
   NO_WORKOUT_FILTER,
   type SourcedWorkout,
@@ -19,18 +22,16 @@ import {
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { EQUIP_TAG_LABEL, EX, FAMILY_LABEL, FOCUS_LABEL, gapLines, LIB, WL } from '../i18n/de';
+import { EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, LIB, num, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import FilterBar from './FilterBar.svelte';
+import { filterGroup } from './filter-groups';
 import { library } from './library.svelte';
-import PlaceChip from './PlaceChip.svelte';
 import { router } from './router.svelte';
-import TagChip from './TagChip.svelte';
-import Icon from './ui/Icon.svelte';
-import SearchField from './ui/SearchField.svelte';
 import WorkoutMenu from './WorkoutMenu.svelte';
 import WorkoutRow from './WorkoutRow.svelte';
 
-// Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
+// Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche und Filter wie bei den Übungen (E-244); ohne Filter
 // in Abschnitten. Antippen öffnet das Briefing, dort geht es zu Start oder Anpassen; Entwürfe öffnen den Editor.
 interface Props {
   own: readonly StoredWorkout[];
@@ -45,7 +46,7 @@ interface Props {
 }
 let { own, catalog, onstart, page }: Props = $props();
 
-const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises));
+const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises, equipment.bodyweight?.kg));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let filter = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
 $effect(() => {
@@ -58,18 +59,75 @@ const split = $derived(place ? splitAtPlace(matched, place) : undefined);
 const shown = $derived(split ? split.ok : matched);
 const blocked = $derived(split?.not.map((x) => x.item) ?? []);
 const why = $derived(new Map(place ? (split?.not ?? []).map((x) => [x.item.workout.id, gapLines(x.gaps, place)] as const) : []));
-const filtered = $derived(filter.query.trim() !== '' || filter.source !== undefined || hasTags(filter) || !!place);
+const filtered = $derived(isFilteredWorkouts({ ...filter, place }));
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
 
-/** Setzt auch den Ort-Chip auf „Alle Orte“ (Spezifikation Start). */
-let resetError = $state('');
+const EQUIP = EQUIP_FILTERS.filter((x) => x !== 'bodyweight');
+const MINUTES = MAX_MINUTES_CHOICES.filter((n) => n > 0);
 
-function reset() {
-  filter = NO_WORKOUT_FILTER;
-  resetError = '';
-  if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
-}
+const set = (change: Partial<WorkoutFilter>) => (filter = { ...filter, ...change });
+// Ohne Ort: Was dort nicht geht, steht weiter unten in der Liste.
+const hits = (change: Partial<WorkoutFilter>) => filterWorkouts(items, { ...filter, ...change }).length > 0;
+// Zuerst, was von außen vorgegeben ist (Equipment, Zeit), dann worauf man Lust hat.
+const groups = $derived([
+  filterGroup({
+    title: LIB.equip,
+    options: EQUIP,
+    label: (x) => EQUIP_FILTER_LABEL[x],
+    hint: (x) => LIB.equipHint[x],
+    chosen: filter.equip,
+    onchange: (equip) => set({ equip }),
+    hits: (equip) => hits({ equip }),
+    toggle: toggleEquip,
+  }),
+  filterGroup({
+    title: WL.duration,
+    options: MINUTES,
+    label: num,
+    active: FIT.upTo,
+    chosen: MINUTES.filter((n) => n === filter.minutes),
+    onchange: ([minutes]) => set({ minutes }),
+    hits: ([minutes]) => hits({ minutes }),
+    toggle: only,
+  }),
+  filterGroup({
+    title: WL.category,
+    options: CATEGORIES,
+    label: (x) => WL.categories[x],
+    hint: (x) => WL.categoryHint[x],
+    chosen: CATEGORIES.filter((x) => x === filter.category),
+    onchange: ([category]) => set({ category }),
+    hits: ([category]) => hits({ category }),
+    toggle: only,
+  }),
+  filterGroup({
+    title: WL.sources,
+    options: sources,
+    label: (x) => WL.source[x],
+    chosen: filter.sources,
+    onchange: (list) => set({ sources: list }),
+    hits: (list) => hits({ sources: list }),
+    any: true,
+  }),
+  filterGroup({
+    title: WL.timer,
+    options: TIMERS,
+    label: (x) => WL.timers[x],
+    chosen: TIMERS.filter((x) => x === filter.timer),
+    onchange: ([timer]) => set({ timer }),
+    hits: ([timer]) => hits({ timer }),
+    toggle: only,
+  }),
+  filterGroup({
+    title: LIB.focus,
+    options: BODY_FOCUS,
+    label: (x) => FOCUS_LABEL[x],
+    chosen: filter.focus,
+    onchange: (focus) => set({ focus }),
+    hits: (focus) => hits({ focus }),
+  }),
+]);
 
 /** Lange gedrücktes Workout. */
 let menu = $state.raw<Workout | undefined>();
@@ -81,28 +139,19 @@ function open(w: LibraryWorkout) {
 }
 </script>
 
-<SearchField value={filter.query} label={WL.search} oninput={(query) => (filter = { ...filter, query })} />
-
-<div class="chips" role="group" aria-label={LIB.filters}>
-  <PlaceChip />
-  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} onchange={(focus) => (filter = { ...filter, focus })} />
-  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} onchange={(equip) => (filter = { ...filter, equip })} />
-  <!-- Herkunft im selben Band, für Vorleser als eigene Gruppe. -->
-  <div class="sources" role="group" aria-label={WL.sources}>
-    {#each sources.length > 1 ? sources : [] as s (s)}
-      <button class="chip" aria-pressed={filter.source === s} onclick={() => (filter = { ...filter, source: filter.source === s ? undefined : s })}>
-        {WL.source[s]}
-      </button>
-    {/each}
-  </div>
-</div>
-<div class="chips" role="group" aria-label={LIB.patterns}>
-  {#each PATTERN_FAMILIES as f (f)}
-    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}><Icon name={f} />{FAMILY_LABEL[f]}</button>
-  {/each}
-</div>
-
-{#if filtered}<p class="count">{WL.count(shown.length, items.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>{/if}
+<FilterBar
+  search={WL.search}
+  query={filter.query}
+  onquery={(query) => set({ query })}
+  families={filter.families}
+  onfamilies={(families) => set({ families })}
+  {groups}
+  {filtered}
+  none={shown.length || blocked.length ? undefined : WL.none}
+  count={WL.count(shown.length, items.length)}
+  show={WL.show(shown.length)}
+  onreset={() => (filter = NO_WORKOUT_FILTER)}
+/>
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
@@ -112,13 +161,7 @@ function open(w: LibraryWorkout) {
   </ul>
 {/snippet}
 
-{#if !shown.length && !blocked.length}
-  <div class="card empty">
-    <p>{WL.none}</p>
-    <button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>
-    {#if resetError}<p class="error" role="alert">{resetError}</p>{/if}
-  </div>
-{:else if filtered}
+{#if filtered}
   {#if shown.length}{@render list(shown, WL.search)}{/if}
   {#if blocked.length}
     <h2 class="section">{WL.notHere(blocked.length)}</h2>
@@ -136,23 +179,6 @@ function open(w: LibraryWorkout) {
 {#if menu}<WorkoutMenu w={menu} draft={drafts.has(menu.id)} onclose={() => (menu = undefined)} />{/if}
 
 <style>
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 8px 20px;
-    margin: -8px -20px;
-    scrollbar-width: none;
-  }
-  .sources {
-    display: flex;
-    gap: 8px;
-  }
-  .count {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .section {
     margin: 8px 0 -4px;
     font-size: 13px;
@@ -170,15 +196,5 @@ function open(w: LibraryWorkout) {
   }
   li:last-child {
     border-bottom: 0;
-  }
-  .empty {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .empty p {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>

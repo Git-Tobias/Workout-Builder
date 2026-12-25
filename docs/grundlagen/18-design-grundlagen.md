@@ -137,6 +137,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer; am Kopf nach unten wischen schließt [E-221] | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
+| Suche und Filter | über jeder Liste von Übungen oder Workouts: Suchfeld, „Filter“ mit den Mustern, darunter jede Wahl mit ×; alles Übrige in einem Blatt mit Gruppen und mitzählender Taste [E-244] | `FilterBar`, `FilterSheet`, `filter-groups.ts` |
+| Fuß eines Blatts | bleibt unten stehen, während der Inhalt scrollt: Übungsauswahl, Filter [E-186, E-244] | `.sheetfoot` in `theme.css` |
 | Symbol | jedes Zeichen der Oberfläche: Bedienung, Equipment, Muster [E-191] | `ui/Icon`, `ui/icons.ts` |
 | Runde Taste „+“ | neben dem Seitentitel, legt etwas Neues an: Bibliothek, Start [E-193] | `ui/PlusButton` |
 | Kennzahlen nebeneinander | zwei oder drei große Zahlen mit Wort darunter: Ergebnis-Seite, Umfang der Woche [E-208] | `ui/Facts` |

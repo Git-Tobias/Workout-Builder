@@ -102,9 +102,9 @@ test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page
   await page.getByRole('button', { name: 'Übung', exact: true }).click();
   const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
   await atRest(pick);
-  await pick.getByRole('button', { name: 'Body Focus' }).click();
-  const focus = page.getByRole('dialog', { name: 'Body Focus' });
-  await atRest(focus);
+  await pick.getByRole('button', { name: 'Filter' }).click();
+  const filter = page.getByRole('dialog', { name: 'Filter' });
+  await atRest(filter);
   // Auch das untere Blatt steht fest, neben und auf dem oberen (P-36).
   const size = page.viewportSize();
   if (!size) throw new Error('Größe fehlt');
@@ -114,8 +114,8 @@ test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page
     await page.waitForTimeout(150);
     expect(await pick.evaluate((el) => el.scrollTop)).toBe(0);
   }
-  await pull(page, focus, 200);
-  await expect(focus).toHaveCount(0);
+  await pull(page, filter, 200);
+  await expect(filter).toHaveCount(0);
   await expect(pick).toBeVisible();
   await pull(page, pick, 200);
   await expect(page.getByRole('dialog')).toHaveCount(0);

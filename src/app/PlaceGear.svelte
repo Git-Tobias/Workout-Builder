@@ -1,6 +1,6 @@
 <script lang="ts">
 import { iconOf } from '../core/equipment/catalog';
-import { gearFor, type Location, missingKinds } from '../core/equipment/location';
+import { autoGear, gearFor, type Location, missingKinds } from '../core/equipment/location';
 import type { Exercise } from '../core/library/exercise';
 import { EX, gearName, missingLabel, placeGearSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
@@ -11,14 +11,16 @@ interface Props {
   exercise: Exercise;
 }
 let { exercise: e }: Props = $props();
+/** Ohne Gerät (Bar Facing Burpee) zählt das weitere Equipment (E-245). */
+const kind = $derived(e.equipment ?? e.second);
 
 function rowOf(loc: Location) {
-  const g = gearFor(loc, e);
+  const g = gearFor(loc, e) ?? (kind && autoGear(loc, kind));
   const missing = missingKinds(loc, e);
   return {
     loc,
     ok: !missing.length,
-    icon: g?.icon ?? (e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'generic'),
+    icon: g?.icon ?? (kind ? iconOf(equipment.data.locations, kind) : 'generic'),
     text: missing.length
       ? EX.placeMissing(missing.map(missingLabel).join(' · '))
       : g
@@ -29,7 +31,7 @@ function rowOf(loc: Location) {
 const rows = $derived(equipment.data.locations.map(rowOf));
 </script>
 
-{#if e.equipment && rows.length}
+{#if kind && rows.length}
   <section class="card">
     <h2>{EX.placeGear}</h2>
     <ul>

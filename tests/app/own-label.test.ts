@@ -16,4 +16,9 @@ describe('Beschriftung mit eigenem und weiterem Equipment (E-165)', () => {
     expect(equipLabelAt(stepUp, loc)).toBe('2 × Dumbbell + Holzkiste');
     expect(equipLabelAt({ ...stepUp, equipment: ownKind('Sled'), equipmentCount: 1 }, newPlace('p', 'Park'))).toBe('Sled + Plyo Box');
   });
+
+  it('nur weiteres Equipment: Körpergewicht steht davor (E-245)', () => {
+    const { equipment: _, ...hop } = { ...stepUp, equipmentCount: 1, second: 'barbell' as const };
+    expect(exerciseEquipLabel(hop)).toBe('Körpergewicht + Barbell');
+  });
 });

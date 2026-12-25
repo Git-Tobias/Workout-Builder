@@ -4,8 +4,8 @@ import { equipment } from './equipment.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 
-// Ort-Chip in Workouts und Übungen (E-151, E-154): zeigt nur, was am gewählten Ort machbar ist. Standard „Alle Orte“;
-// die Wahl bleibt gespeichert. Ohne Orte gibt es keinen Chip.
+// Ort-Chip auf Heute (E-217), derselbe Ort wie im Blatt „Filter“ der Bibliothek (E-151, E-244): nur, was dort machbar ist.
+// Standard „Alle Orte“; die Wahl bleibt gespeichert. Ohne Orte gibt es keinen Chip.
 let open = $state(false);
 let error = $state('');
 const current = $derived(equipment.filterPlace);

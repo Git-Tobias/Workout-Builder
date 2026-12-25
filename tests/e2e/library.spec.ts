@@ -40,13 +40,15 @@ test('behält eigene Daten nach dem Neuladen (Datenbank)', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('KB Swing');
 });
 
-test('Workout-Bibliothek: Klassiker, Herkunft, Suche über Übungen (E-141)', async ({ page }) => {
+test('Workout-Bibliothek: Klassiker, Sammlung, Suche über Übungen (E-141)', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
   await expect(page.getByRole('list', { name: 'Heroes' })).toContainText('Murph');
-  const sources = page.getByRole('group', { name: 'Herkunft' });
-  await sources.getByRole('button', { name: 'Heroes' }).click();
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  await sheet.getByRole('group', { name: 'Sammlung' }).getByRole('button', { name: 'Heroes' }).click();
+  await sheet.getByRole('button', { name: '4 Workouts zeigen' }).click();
   await expect(page.getByText(/^4 von \d+ Workouts$/)).toBeVisible();
-  await sources.getByRole('button', { name: 'Heroes' }).click();
+  await page.getByRole('button', { name: 'Heroes entfernen' }).click();
 
   await page.getByRole('searchbox', { name: 'Workout suchen' }).fill('thruster pullup');
   const hits = page.getByRole('list', { name: 'Workout suchen' });
@@ -55,6 +57,38 @@ test('Workout-Bibliothek: Klassiker, Herkunft, Suche über Übungen (E-141)', as
   await page.getByText('Fran', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Fran', level: 1 })).toBeVisible();
   await expect(page.getByText(/gemacht/)).toHaveCount(0);
+});
+
+test('Blatt „Filter“: No Equipment, Kategorie, Sackgassen gesperrt, einzeln entfernen und zurücksetzen (E-244)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebungen');
+  const open = page.getByRole('button', { name: /^Filter( · \d+)?$/ });
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  await open.click();
+  await sheet.getByRole('button', { name: 'No Equipment' }).click();
+  await sheet.getByRole('button', { name: /^\d+ Übungen zeigen$/ }).click();
+  const list = page.getByRole('list', { name: 'Übungen' });
+  await expect(list).toContainText('Air Squat');
+  await expect(list).toContainText('Shuttle Run');
+  await expect(list).not.toContainText('Pull-up');
+  await expect(list).not.toContainText('Bar Facing Burpee');
+
+  await page.goto('./#/bibliothek/workouts');
+  await open.click();
+  await sheet.getByRole('group', { name: 'Kategorie' }).getByRole('button', { name: 'Hybrid' }).click();
+  await sheet.getByRole('button', { name: 'bis 20 min' }).click();
+  await expect(sheet.getByText('Hybrid: ', { exact: false })).toBeVisible();
+  // Was mit der Wahl nichts mehr findet, ist gesperrt; Gewähltes bleibt abwählbar.
+  await expect(sheet.getByRole('button', { name: 'No Equipment' })).toBeDisabled();
+  await sheet.getByRole('button', { name: /^\d+ Workouts? zeigen$/ }).click();
+  const hits = page.getByRole('list', { name: 'Workout suchen' });
+  await expect(hits).toContainText('Helen');
+  await expect(hits).not.toContainText('Cindy');
+  await expect(hits).not.toContainText('Murph');
+  await page.getByRole('button', { name: 'bis 20 min entfernen' }).click();
+  await expect(hits).toContainText('Murph');
+  await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
+  await expect(open).toHaveText('Filter');
+  await expect(page.getByRole('list', { name: 'The Girls' })).toContainText('Cindy');
 });
 
 test('Start: „+“ legt ein Workout an und öffnet den Editor, der Entwurf steht danach auf Start (E-193)', async ({ page }) => {

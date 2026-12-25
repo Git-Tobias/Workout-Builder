@@ -77,24 +77,20 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Kettlebell']);
 
   await page.goto('./#/bibliothek/uebungen');
-  const pick = async (category: string, tag: string) => {
-    await page.getByRole('button', { name: category, exact: true }).click();
-    const sheet = page.getByRole('dialog', { name: category });
-    await sheet.getByRole('button', { name: tag }).click();
-    await sheet.getByRole('button', { name: 'Fertig' }).click();
+  const pick = async (...tags: string[]) => {
+    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filter' });
+    for (const name of tags) await sheet.getByRole('button', { name, exact: true }).click();
+    await sheet.getByRole('button', { name: /zeigen$/ }).click();
   };
-  await pick('Body Focus', 'Upper');
-  await page.getByRole('button', { name: 'Body Focus: Upper' }).click();
-  await page.getByRole('dialog', { name: 'Body Focus' }).getByRole('button', { name: 'Lower' }).click();
-  await page.getByRole('dialog', { name: 'Body Focus' }).getByRole('button', { name: 'Fertig' }).click();
-  await pick('Equipment', 'Kettlebell');
+  await pick('Upper', 'Lower', 'Kettlebell');
   const list = page.getByRole('list', { name: 'Übungen' });
   await expect(list).toContainText('KB Swing');
   await expect(list).not.toContainText('Goblet Squat');
-  await expect(page.getByRole('button', { name: 'Body Focus: Upper + Lower' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Filter · 3' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('./#/bibliothek/workouts');
-  await pick('Equipment', 'Barbell');
+  await pick('Barbell');
   const hits = page.getByRole('list', { name: 'Workout suchen' });
   await expect(hits).toContainText('Fran');
   await expect(hits).not.toContainText('Cindy');

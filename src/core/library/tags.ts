@@ -1,6 +1,6 @@
 // Tags zum Filtern (E-169): Body Focus und Equipment neben den Mustern. Beide folgen aus dem Steckbrief, damit nichts
 // doppelt gepflegt wird: Equipment aus dem Gerät, Body Focus aus den Mustern (überschreibbar mit `focus`).
-import { type BodyFocus, type Exercise, loadKindOf, type Pattern, type PatternFamily } from './exercise';
+import { type BodyFocus, type Exercise, kindKey, loadKindOf, type Pattern, type PatternFamily } from './exercise';
 
 /** Tag-Kategorie „Equipment“: grobe Gruppen, das genaue Equipment steht im Steckbrief. */
 export const EQUIP_TAGS = ['bodyweight', 'kettlebell', 'dumbbell', 'barbell', 'ball', 'oddObject', 'erg'] as const;
@@ -15,6 +15,14 @@ export function equipTagOf(e: Pick<Exercise, 'equipment' | 'ownWeights'>): Equip
   // Sandbag, Sled und eigenes Equipment mit Gewichten.
   return 'oddObject';
 }
+
+/** Zur Wahl beim Filtern: „No Equipment“ und die Tags (E-244). */
+export const EQUIP_FILTERS = ['none', ...EQUIP_TAGS] as const;
+export type EquipFilter = (typeof EQUIP_FILTERS)[number];
+
+/** Geht ohne jedes Equipment, auch auf Reisen (E-244). Laufen zählt dazu: „Running“ ist eine Strecke, kein Ding zum Mitnehmen. */
+export const needsNothing = (e: Pick<Exercise, 'equipment' | 'second'>): boolean =>
+  (!e.equipment || kindKey(e.equipment) === 'run') && !e.second;
 
 const REGION: Record<Pattern, BodyFocus> = {
   squat: 'lower',
@@ -46,7 +54,7 @@ export const mainFocusOf = (e: FocusFields): BodyFocus | undefined => focusOf(e)
 export interface TagFilter {
   readonly families: readonly PatternFamily[];
   readonly focus: readonly BodyFocus[];
-  readonly equip: readonly EquipTag[];
+  readonly equip: readonly EquipFilter[];
 }
 export const NO_TAGS: TagFilter = { families: [], focus: [], equip: [] };
 export const hasTags = (t: TagFilter): boolean => t.families.length + t.focus.length + t.equip.length > 0;
@@ -54,14 +62,23 @@ export const hasTags = (t: TagFilter): boolean => t.families.length + t.focus.le
 /** An- oder abwählen. */
 export const toggled = <T>(list: readonly T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
-/** Body Focus einer Übung an- oder abwählen: Full steht allein, es wählt die anderen ab und umgekehrt (E-193). */
-export function toggleFocus(list: readonly BodyFocus[], f: BodyFocus): BodyFocus[] {
-  if (f === 'full') return list.includes(f) ? [] : [f];
-  return toggled(
-    list.filter((x) => x !== 'full'),
-    f,
-  );
-}
+/** An- oder abwählen, wo nur eines gewählt sein kann. */
+export const only = <T>(list: readonly T[], x: T): T[] => (list.includes(x) ? [] : [x]);
+
+/** An- oder abwählen, wobei `alone` allein steht: Es wählt die anderen ab und umgekehrt. */
+const toggledAlone =
+  <T>(alone: T) =>
+  (list: readonly T[], x: T): T[] =>
+    x === alone
+      ? only(list, x)
+      : toggled(
+          list.filter((y) => y !== alone),
+          x,
+        );
+/** Body Focus einer Übung: Full schließt die anderen ein (E-193). */
+export const toggleFocus = toggledAlone<BodyFocus>('full');
+/** Equipment eines Workouts: „No Equipment“ schließt jedes andere aus (E-244). */
+export const toggleEquip = toggledAlone<EquipFilter>('none');
 
 /** Jeder gewählte Tag kommt vor: in der Übung selbst bzw. in mindestens einer Übung des Workouts (E-058, E-193). */
 export const allTags = <T>(chosen: readonly T[], has: readonly T[]): boolean => chosen.every((x) => has.includes(x));

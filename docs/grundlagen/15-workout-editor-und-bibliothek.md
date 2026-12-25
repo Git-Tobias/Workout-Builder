@@ -231,7 +231,7 @@ Buy-out: 20 cal Airbike
 
 ## Übungen filtern [E-058, E-171]
 
-Tobi baut seine Workouts aus der ganzen Bibliothek ([12](12-bewegungsbibliothek.md)) über **Filter**. Was zu seinem Equipment passt, zeigt der Ort-Chip; eine von Hand gepflegte Auswahl gibt es nicht. Beispiel: Diese Woche sollen Hinge und Push dran sein, also filtert er nach diesen Mustern und befüllt die Module mit den passenden Übungen.
+Tobi baut seine Workouts aus der ganzen Bibliothek ([12](12-bewegungsbibliothek.md)) über **Filter**. Was zu seinem Equipment passt, zeigt der Ort im Blatt „Filter“ [E-244]; eine von Hand gepflegte Auswahl gibt es nicht. Beispiel: Diese Woche sollen Hinge und Push dran sein, also filtert er nach diesen Mustern und befüllt die Module mit den passenden Übungen.
 
 - **Mehrfachfilter:** Muster lassen sich kombinieren (Hinge **und** Push zeigt beide Gruppen, nach Muster gegliedert). Dazu Equipment am Ort, Favoriten, unilateral, Suche.
 - **Filter merken [Annahme]:** Der zuletzt genutzte Filter bleibt stehen, bis man ihn ändert, damit man für eine ganze Woche „Hinge + Push“ nicht jedes Mal neu wählen muss.
@@ -267,13 +267,13 @@ Jedes gespeicherte Workout ist eine **Vorlage**.
 | Automatisch berechnet | Module und Timer, Gesamtdauer und Brutto-Zeit, Muster-Profil (Wdh/Sätze je Muster), Equipment-Liste mit Anzahl, an welchen Orten machbar, geschätzter Session-Load |
 | Verlauf | wie oft gemacht, zuletzt am, Ergebnisse, Bestergebnis, Bewertungen und Notizen jeder Durchführung |
 
-**Finden:** Suche und Filter nach Muster, Dauer, Timer-Art, Ort/Equipment, Tags, Bewertung, „lange nicht gemacht“. Sortieren nach Bewertung, zuletzt gemacht, Dauer.
+**Finden:** Suche und Filter nach Muster, Ort, Equipment (auch No Equipment), Dauer, Kategorie (Hybrid, Ausdauer, Power, Bodyweight), Sammlung, Timer und Body Focus ✓ [E-244]. Offen: Bewertung, „lange nicht gemacht“, Sortieren nach Bewertung, zuletzt gemacht, Dauer.
 
 **Duplizieren und Varianten:** Eine Vorlage kopieren und ändern (z. B. „mit 24 kg statt 32 kg“, „E2MOM statt E3MOM“). Die Kopie merkt sich, woher sie stammt [Annahme].
 
 **Startbestand [E-118, E-141]:** KB-Komplexe (Humane Burpee), The Girls (Cindy, Chelsea, Helen, Eva, Fran, Karen, Angie, Barbara, Annie, Mary, Jackie, Nancy) und Heroes (Murph, Nate, DT, JT) kommen mit der App, mit den öffentlichen Rx-Lasten ([Beispiel-Workouts](../referenzen/beispiel-workouts.md), E-036). Sie sind in der Text-Schreibweise geschrieben (E-140) und werden beim Start gelesen. Tobis eigene Workouts kommen nicht ins öffentliche Repo (E-007); er tippt sie als Text ein.
 
-**So sieht die Liste aus [E-141]:** Suche über Name, Modultitel und Übungen; Chips für die Herkunft (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) und für Muster (alle gewählten müssen vorkommen). Ohne Filter steht die Liste in Abschnitten. Jede Zeile: Name, „3× · vor 2 Tagen“, darunter Muster, Timer und geschätzte Dauer. Antippen öffnet das Briefing; dort geht es zu Starten oder Anpassen. Entwürfe öffnen den Editor.
+**So sieht die Liste aus [E-141]:** Suche über Name, Modultitel und Übungen; Chips für Muster (alle gewählten müssen vorkommen), alles Übrige im Blatt „Filter“, darunter die Sammlungen (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) [E-244]. Ohne Filter steht die Liste in Abschnitten. Jede Zeile: Name, „3× · vor 2 Tagen“, darunter Muster, Timer und geschätzte Dauer. Antippen öffnet das Briefing; dort geht es zu Starten oder Anpassen. Entwürfe öffnen den Editor.
 
 **Verlauf [E-141]:** „Speichern“ nach dem Workout legt die Durchführung mit Datum, Brutto-Zeit, Ergebnissen je Modul und einem Schnappschuss des Workouts ab; „Verwerfen“ nicht. Liste und Briefing zeigen, wie oft und wann zuletzt. Ergebnis und Bewertung kommen aus „Danach“ (E-145); ansehen, vergleichen und nachträglich bearbeiten: [Spezifikation Verlauf](../spezifikation/verlauf.md) [E-180].
 

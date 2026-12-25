@@ -1,7 +1,7 @@
 // Suche und Filter der Übungsliste (FA-31, E-064). Rein und ohne Browser, damit sie testbar ist.
 import { hasGear, type Location } from '../equipment/location';
 import { type Exercise, familyOf } from './exercise';
-import { allTags, equipTagOf, fitsFocus, focusOf, NO_TAGS, type TagFilter } from './tags';
+import { allTags, equipTagOf, fitsFocus, focusOf, hasTags, NO_TAGS, needsNothing, type TagFilter } from './tags';
 
 export interface ExerciseFilter extends TagFilter {
   readonly query: string;
@@ -14,19 +14,35 @@ export const NO_FILTER: ExerciseFilter = { query: '', ...NO_TAGS };
 /** Groß-/Kleinschreibung, Bindestriche und Leerzeichen zählen nicht: „pullup“ findet „Pull-up“. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
 
-export function matches(e: Exercise, f: ExerciseFilter): boolean {
+/** Suchwörter; Satzzeichen und Leerzeichen allein sind keine Suche (B-191). */
+export const searchWords = (query: string): string[] => query.split(/\s+/).map(norm).filter(Boolean);
+
+export const isFiltered = (f: ExerciseFilter): boolean => searchWords(f.query).length > 0 || hasTags(f) || !!f.place;
+
+const namesOf = (e: Exercise): string[] => [e.name, ...(e.aliases ?? [])].map(norm);
+
+/** Jedes Suchwort steht in einem der Namen, egal in welcher Reihenfolge, wie bei den Workouts: „swing kb“ (B-191). */
+export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.query)): boolean {
   if (f.place && !hasGear(f.place, e)) return false;
   if (!allTags(f.families, e.patterns.map(familyOf)) || !fitsFocus(f.focus, focusOf(e))) return false;
-  // Jede Übung hat genau einen Equipment-Tag, darum reicht hier einer der gewählten (E-193).
-  if (f.equip.length && !f.equip.includes(equipTagOf(e))) return false;
-  const q = norm(f.query);
-  if (!q) return true;
-  return [e.name, ...(e.aliases ?? [])].some((n) => norm(n).includes(q));
+  // Jede Übung hat genau einen Equipment-Tag, darum reicht hier eines der gewählten (E-193).
+  if (f.equip.length && !f.equip.some((t) => (t === 'none' ? needsNothing(e) : t === equipTagOf(e)))) return false;
+  if (!words.length) return true;
+  const names = namesOf(e);
+  return words.every((w) => names.some((n) => n.includes(w)));
 }
 
-/** Treffer nach Name sortiert; Namen, die mit der Suche beginnen, zuerst. */
+/** Treffer nach Name sortiert; zuerst Namen, die mit der Suche beginnen, dann die mit der Suche am Stück („l sit“ vor Wall Sit). */
 export function filterExercises(all: readonly Exercise[], f: ExerciseFilter): Exercise[] {
-  const q = norm(f.query);
-  const starts = (e: Exercise) => (q && norm(e.name).startsWith(q) ? 0 : 1);
-  return all.filter((e) => matches(e, f)).sort((a, b) => starts(a) - starts(b) || a.name.localeCompare(b.name, 'en'));
+  const words = searchWords(f.query);
+  const q = words.join('');
+  const rank = (e: Exercise) => {
+    if (!q || norm(e.name).startsWith(q)) return 0;
+    return namesOf(e).some((n) => n.includes(q)) ? 1 : 2;
+  };
+  return all
+    .filter((e) => matches(e, f, words))
+    .map((e) => ({ e, r: rank(e) }))
+    .sort((a, b) => a.r - b.r || a.e.name.localeCompare(b.e.name, 'en'))
+    .map((x) => x.e);
 }

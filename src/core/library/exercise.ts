@@ -160,7 +160,7 @@ export const ExerciseSchema = z.object({
   /** Eigene Wahl des Body Focus (E-169), Hauptfokus zuerst (E-193); fehlt = Vorschlag aus den Mustern (`focusOf`). */
   focus: z.exactOptional(z.array(z.enum(BODY_FOCUS)).check(z.refine(validFocus, 'Body Focus ohne Doppelte, Full nur allein.'))),
   equipment: z.optional(KindSchema),
-  /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165). */
+  /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165), Barbell beim Bar Facing Burpee (E-245). */
   second: z.exactOptional(KindSchema),
   /** Nur bei eigenem Equipment als Gerät: hat es Gewichte? Folgt dem Schalter „Mit Gewichten“ (E-165). */
   ownWeights: z.exactOptional(z.boolean()),

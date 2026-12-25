@@ -255,6 +255,20 @@ button:focus-visible {
   font-weight: 750;
 }
 
+/* Fuß eines Blatts: bleibt unten stehen, während der Inhalt scrollt (E-186, E-244). */
+.sheetfoot {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--surf);
+  border-top: 1px solid var(--line);
+}
+
 /* Feste Aktionsleiste unten (Editor, Briefing; Entwurf S-Editor, P-Briefing): rechte Taste ist die Hauptaktion. */
 .actionbar {
   position: fixed;

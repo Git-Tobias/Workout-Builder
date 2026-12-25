@@ -3,7 +3,7 @@
 import { feasibleAt, type Location } from '../equipment/location';
 import type { PatternFamily } from '../library/exercise';
 import type { Settings } from '../settings';
-import type { LibraryWorkout } from '../workout/find';
+import { fitsMinutes, type LibraryWorkout } from '../workout/find';
 import { addDays, daysBetween, weekDays, weekdayIndex, weekStart } from './dates';
 import {
   type Choice,
@@ -55,7 +55,7 @@ export const fitting = (
   minutes: number,
   places: readonly Location[],
   chosen?: Location,
-): LibraryWorkout[] => items.filter((x) => (!minutes || x.sec <= minutes * 60) && doable(x, places, chosen));
+): LibraryWorkout[] => items.filter((x) => (!minutes || fitsMinutes(x.sec, minutes)) && doable(x, places, chosen));
 
 /** Alle Auswahlen von `n` Tagen, die früheren zuerst; bei sieben Tagen höchstens 35. */
 function choices(days: readonly string[], n: number): string[][] {

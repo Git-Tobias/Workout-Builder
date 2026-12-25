@@ -1,0 +1,201 @@
+// Filter der Bibliothek (E-244), Sätze aus docs/spezifikation/bibliothek.md und start.md. Feste Testdaten statt Startbestand (P-09).
+import { describe, expect, it } from 'vitest';
+import { fitting } from '../../src/core/calendar/suggest';
+import { builtinGear, newPlace, withGear } from '../../src/core/equipment/catalog';
+import { feasibleAt } from '../../src/core/equipment/location';
+import { blankExercise } from '../../src/core/library/edit';
+import type { Exercise } from '../../src/core/library/exercise';
+import { filterExercises, isFiltered, NO_FILTER } from '../../src/core/library/filter';
+import { needsNothing, only, toggleEquip } from '../../src/core/library/tags';
+import type { Entry, Load, Module } from '../../src/core/timer/model';
+import type { Category } from '../../src/core/workout/category';
+import { newModule, newWorkout } from '../../src/core/workout/edit';
+import {
+  describeWorkouts,
+  filterWorkouts,
+  fitsMinutes,
+  isFilteredWorkouts,
+  NO_WORKOUT_FILTER,
+  type SourcedWorkout,
+  type WorkoutFilter,
+} from '../../src/core/workout/find';
+
+const ex = (name: string, x: Partial<Exercise> = {}): Exercise => ({ ...blankExercise(name), name, ...x });
+const LIB: Exercise[] = [
+  ex('Air Squat', { patterns: ['squat'] }),
+  ex('Handstand Push-up', { patterns: ['pushV'], aliases: ['HSPU'] }),
+  ex('Pull-up', { patterns: ['pullV'], equipment: 'pullupBar' }),
+  ex('Run', { patterns: ['gait'], equipment: 'run', tempi: ['pace'] }),
+  ex('Row', { equipment: 'rower', tempi: ['split500'] }),
+  ex('KB Swing', { patterns: ['hinge'], equipment: 'kettlebell', aliases: ['Russian Swing'] }),
+  ex('Deadlift', { patterns: ['hinge'], equipment: 'barbell' }),
+  ex('Bar Hop', { patterns: ['jump'], second: 'barbell' }),
+];
+
+type Row = [name: string, value?: number | 'max', more?: { load?: Load; measure?: Entry['measure'] }];
+const entry = ([name, value = 5, more = {}]: Row, i: number): Entry => ({
+  id: `${i}`,
+  name,
+  exerciseId: name,
+  measure: more.measure ?? 'reps',
+  dose: value === 'max' ? { mode: 'max' } : { mode: 'fixed', value },
+  ...(more.load ? { load: more.load } : {}),
+});
+const mod = (rows: Row[], x: Partial<Module> = {}): Module => ({ ...newModule('m'), entries: rows.map(entry), ...x });
+const wod = (name: string, modules: Module[], source: SourcedWorkout['source'] = 'own'): SourcedWorkout => ({
+  source,
+  workout: { ...newWorkout(name, 'm', 0), name, modules },
+});
+const describeOne = (...modules: Module[]) => {
+  const [w] = describeWorkouts([wod('W', modules)], LIB);
+  if (!w) throw new Error('Workout fehlt');
+  return w;
+};
+const found = (list: SourcedWorkout[], f: Partial<WorkoutFilter>) =>
+  filterWorkouts(describeWorkouts(list, LIB), { ...NO_WORKOUT_FILTER, ...f }).map((w) => w.workout.name);
+
+describe('„No Equipment“ (E-244)', () => {
+  it('Übungen ohne Gerät und Laufen, nicht an der Stange und nicht mit weiterem Equipment', () => {
+    const names = filterExercises(LIB, { ...NO_FILTER, equip: ['none'] }).map((e) => e.name);
+    expect(names).toEqual(['Air Squat', 'Handstand Push-up', 'Run']);
+    expect(needsNothing(ex('Bar Hop', { second: 'barbell' }))).toBe(false);
+  });
+  it('Workouts nur, wenn keine Übung etwas braucht', () => {
+    const list = [
+      wod('Hotel', [mod([['Air Squat'], ['Run', 400, { measure: 'meters' }]])]),
+      wod('Stange', [mod([['Air Squat'], ['Pull-up']])]),
+      wod('Weste', [mod([['Air Squat', 5, { load: { kg: 5, kind: 'added' } }]])]),
+      wod('Unbekannt', [mod([['Air Squat'], ['Gelöscht']])]),
+    ];
+    expect(found(list, { equip: ['none'] })).toEqual(['Hotel']);
+  });
+  it('ein Zusatzgewicht zählt auch, wenn der Ort des Workouts es nicht hat', () => {
+    // Dort gilt nur BW, das Ziel bleibt (E-163).
+    const weste = wod('Weste', [mod([['Air Squat', 5, { load: { want: 10, kind: 'added' } }]])]);
+    expect(found([weste], { equip: ['none'] })).toEqual([]);
+  });
+  it('steht bei Workouts allein: es wählt anderes Equipment ab und umgekehrt', () => {
+    expect(toggleEquip(['kettlebell', 'erg'], 'none')).toEqual(['none']);
+    expect(toggleEquip(['none'], 'kettlebell')).toEqual(['kettlebell']);
+    expect(toggleEquip(['kettlebell'], 'erg')).toEqual(['kettlebell', 'erg']);
+    expect(toggleEquip(['none'], 'none')).toEqual([]);
+  });
+});
+
+describe('Die Liste folgt dem Steckbrief wie das Briefing (B-196, P-29)', () => {
+  const from = { range: 'Moderate', fromRange: true } as const;
+  const one = (name: string, load: Load, x: Partial<Exercise>, bw?: number) => {
+    const known = LIB.map((e) => (e.name === name ? { ...e, ...x } : e));
+    const [w] = describeWorkouts([wod('W', [mod([[name, 5, { load }]])])], known, bw);
+    if (!w) throw new Error('Workout fehlt');
+    return w;
+  };
+  it('kommt im Bereich ein Zusatzgewicht dazu, ist es kein „No Equipment“ mehr', () => {
+    const open: Load = { ...from, kind: 'bodyweight' };
+    expect(one('Air Squat', open, {}, 80).equip).toContain('none');
+    expect(one('Air Squat', open, { extras: ['vest'], bwTotals: { moderate: 90 } }, 80).equip).not.toContain('none');
+  });
+  it('fällt der Zusatz im Bereich weg, ist es wieder „No Equipment“', () => {
+    expect(one('Air Squat', { ...from, kind: 'added', kg: 10, total: 90 }, { extras: ['vest'] }, 80).equip).toContain('none');
+  });
+  it('eine geänderte Anzahl gleichzeitig zählt auch für den Ort', () => {
+    const { needs } = one('KB Swing', { ...from, kg: 20, count: 2 }, { equipmentCount: 1, weights: { moderate: 20 } });
+    expect(needs.map((n) => n.equipmentCount)).toEqual([1]);
+  });
+});
+
+describe('Kategorie eines Workouts (E-244)', () => {
+  const RUN: Row = ['Run', 400, { measure: 'meters' }];
+  const cases: [string, Module[], Category[]][] = [
+    ['Laufen und Stationen', [mod([RUN, ['KB Swing', 21]])], ['hybrid']],
+    ['Ergometer und Stationen, in getrennten Modulen', [mod([['Row', 500, { measure: 'meters' }]]), mod([['Air Squat', 50]])], ['hybrid']],
+    ['nur Laufen und Rudern', [mod([RUN, ['Row', 500, { measure: 'meters' }]])], ['endurance']],
+    ['nur Laufen ist kein Bodyweight', [mod([RUN])], ['endurance']],
+    ['nur Körpergewicht, auch an der Stange', [mod([['Air Squat', 15], ['Pull-up']])], ['bodyweight']],
+    ['schwer mit wenigen Wdh', [mod([['Deadlift', 12]])], ['power']],
+    ['Klimmzug mit Zusatzgewicht', [mod([['Deadlift'], ['Pull-up', 5, { load: { kg: 10, kind: 'added' } }]])], ['power']],
+    ['mehr als 12 Wdh', [mod([['Deadlift', 13]])], []],
+    ['wenige Wdh, aber leichter Bereich', [mod([['Deadlift', 5, { load: { range: 'Light' } }]])], []],
+    ['ein Teil ohne Gewicht: Power gilt nur für das ganze Workout', [mod([['Deadlift'], ['Air Squat']])], []],
+    ['Max ohne Bereich ist nicht sicher schwer', [mod([['Deadlift', 'max']])], []],
+    ['Max im schweren Bereich', [mod([['Deadlift', 'max', { load: { range: 'Heavy' } }]])], ['power']],
+    ['unbekannte Übung passt nie zu „nur …“', [mod([['Air Squat'], ['Gelöscht']])], []],
+    ['noch ohne Übungen', [mod([])], []],
+  ];
+  it.each(cases)('%s', (_, modules, categories) => {
+    expect(describeOne(...modules).categories).toEqual(categories);
+  });
+  it('im Schema zählt der größte Satz', () => {
+    const at = (schema: number[]) =>
+      describeOne(
+        mod([], {
+          format: { kind: 'forTime', rounds: schema.length },
+          schema,
+          entries: [{ ...entry(['Deadlift'], 0), dose: { mode: 'schema', factor: 1 } }],
+        }),
+      ).categories;
+    expect(at([9, 6, 3])).toEqual(['power']);
+    expect(at([21, 15, 9])).toEqual([]);
+  });
+});
+
+describe('Dauer, Timer und Sammlung (E-244)', () => {
+  it('Dauer rechnet mit den gerundeten Minuten der Zeile, auch in den Vorschlägen (B-192)', () => {
+    expect(fitsMinutes(20 * 60 + 29, 20)).toBe(true);
+    expect(fitsMinutes(20 * 60 + 30, 20)).toBe(false);
+    const item = { ...describeOne(mod([['Air Squat']])), sec: 20 * 60 + 10 };
+    expect(fitting([item], 20, [])).toEqual([item]);
+    expect(fitting([item], 15, [])).toEqual([]);
+  });
+  it('ein leerer Entwurf hat noch keine Dauer und passt zu keiner', () => {
+    expect(found([wod('Leer', [])], { minutes: 60 })).toEqual([]);
+  });
+  it('Timer: jedes Format im Workout zählt, die Restzeit als AMRAP, eine Pause nicht', () => {
+    const w = describeOne(
+      mod([['Air Squat']], { format: { kind: 'forTime', rounds: 3 } }),
+      mod([], { format: { kind: 'rest', durationSec: 60 } }),
+      mod([['Air Squat']], { format: { kind: 'amrapUntilCap' } }),
+    );
+    expect(w.timers).toEqual(['forTime', 'amrap']);
+  });
+  it('mehrere Sammlungen: eine davon reicht', () => {
+    const list = [wod('A', [mod([['Air Squat']])]), wod('B', [mod([['Air Squat']])], 'girls'), wod('C', [mod([['Air Squat']])], 'heroes')];
+    expect(found(list, { sources: ['girls', 'heroes'] })).toEqual(['B', 'C']);
+    expect(found(list, { sources: ['girls', 'heroes'], category: 'bodyweight', timer: 'amrap' })).toEqual(['B', 'C']);
+    expect(found(list, { sources: ['girls'], category: 'hybrid' })).toEqual([]);
+  });
+  it('wo nur eines gewählt sein kann, ersetzt die neue Wahl die alte', () => {
+    expect(only([10], 20)).toEqual([20]);
+    expect(only([20], 20)).toEqual([]);
+  });
+});
+
+describe('Suche (B-191)', () => {
+  const names = (query: string) => filterExercises(LIB, { ...NO_FILTER, query }).map((e) => e.name);
+  it('Übungen: Reihenfolge der Wörter und weitere Namen egal, jedes Wort muss vorkommen', () => {
+    expect(names('swing kb')).toEqual(['KB Swing']);
+    expect(names('kb russian')).toEqual(['KB Swing']);
+    expect(names('swing squat')).toEqual([]);
+  });
+  it('zuerst Namen, die so beginnen, dann am Stück, dann nur mit allen Wörtern', () => {
+    const lib = [ex('Alpha Sit L'), ex('Wall Sit'), ex('L Sit')];
+    expect(filterExercises(lib, { ...NO_FILTER, query: 'l sit' }).map((e) => e.name)).toEqual(['L Sit', 'Wall Sit', 'Alpha Sit L']);
+  });
+  it('Workouts finden sich auch über weitere Namen ihrer Übungen', () => {
+    expect(found([wod('A', [mod([['Handstand Push-up']])]), wod('B', [mod([['Air Squat']])])], { query: 'hspu' })).toEqual(['A']);
+  });
+  it('Leerzeichen und Satzzeichen allein sind keine Suche', () => {
+    expect(names(' - ')).toHaveLength(LIB.length);
+    expect(isFiltered({ ...NO_FILTER, query: ' ' })).toBe(false);
+    expect(isFilteredWorkouts({ ...NO_WORKOUT_FILTER, query: ' ' })).toBe(false);
+  });
+});
+
+describe('Weiteres Equipment ohne Gerät (E-245, B-193)', () => {
+  it('zählt am Ort: ohne Barbell nicht machbar', () => {
+    const { needs } = describeOne(mod([['Bar Hop']]));
+    const park = withGear(newPlace('p', 'Park'), builtinGear('kettlebell'));
+    expect(feasibleAt(needs, park)).toBe(false);
+    expect(feasibleAt(needs, withGear(park, builtinGear('barbell')))).toBe(true);
+  });
+});

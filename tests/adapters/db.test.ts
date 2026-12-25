@@ -458,6 +458,24 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(after.get('eigene')).not.toHaveProperty('secondary');
   });
 
+  it('Update auf v24 (E-245, B-193): Bar Facing Burpee braucht eine Barbell, eigenes Equipment bleibt', async () => {
+    const standard = START_EXERCISES.find((e) => e.id === 'bar-facing-burpee');
+    if (!standard) throw new Error('bar-facing-burpee fehlt');
+    const { second: _, ...before } = standard;
+    const upgraded = async (e: object) => {
+      const name = `test-${++n}`;
+      const old = new Dexie(name);
+      old.version(23).stores({ ...V6, gear: 'id' });
+      await old.table('exercises').bulkPut([e, { ...before, id: 'eigene', name: 'Eigene' }]);
+      old.close();
+      return new Map((await loadExercises(new WorkoutDb(name))).map((x) => [x.id, x]));
+    };
+    const updated = await upgraded(before);
+    expect(updated.get('bar-facing-burpee')).toEqual(standard);
+    expect(updated.get('eigene')?.second).toBeUndefined();
+    expect((await upgraded({ ...before, equipment: 'dumbbell' })).get('bar-facing-burpee')?.second).toBeUndefined();
+  });
+
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);

@@ -5,18 +5,17 @@ let kept: ExerciseFilter = NO_FILTER;
 
 <script lang="ts">
 import { untrack } from 'svelte';
-import { BODY_FOCUS, type Exercise, familyOf, PATTERN_FAMILIES } from '../core/library/exercise';
-import { type ExerciseFilter, filterExercises, NO_FILTER } from '../core/library/filter';
+import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
+import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
-import { EQUIP_TAGS, hasTags, toggled, toggleFocus } from '../core/library/tags';
-import { ED, EQUIP_TAG_LABEL, EX, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
+import { EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
+import { ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
-import PlaceChip from './PlaceChip.svelte';
+import FilterBar from './FilterBar.svelte';
+import { filterGroup } from './filter-groups';
 import { router } from './router.svelte';
-import TagChip from './TagChip.svelte';
 import Icon from './ui/Icon.svelte';
-import SearchField from './ui/SearchField.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
@@ -39,24 +38,38 @@ let filter = $state.raw<ExerciseFilter>(untrack(() => (!onpick && router.returne
 $effect(() => {
   if (!onpick) kept = filter;
 });
-const place = $derived(equipment.filterPlace);
-const shown = $derived(filterExercises(exercises, { ...filter, place }));
-const filtered = $derived(filter.query !== '' || hasTags(filter) || !!place);
+const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
+const shown = $derived(filterExercises(exercises, current));
+
+const set = (change: Partial<ExerciseFilter>) => (filter = { ...filter, ...change });
+const hits = (change: Partial<ExerciseFilter>) => exercises.some((e) => matches(e, { ...current, ...change }));
+const groups = $derived([
+  filterGroup({
+    title: LIB.equip,
+    options: EQUIP_FILTERS,
+    label: (x) => EQUIP_FILTER_LABEL[x],
+    hint: (x) => LIB.equipHint[x],
+    chosen: filter.equip,
+    onchange: (equip) => set({ equip }),
+    hits: (equip) => hits({ equip }),
+    any: true,
+  }),
+  filterGroup({
+    title: LIB.focus,
+    options: BODY_FOCUS,
+    label: (x) => FOCUS_LABEL[x],
+    chosen: filter.focus,
+    onchange: (focus) => set({ focus }),
+    hits: (focus) => hits({ focus }),
+    toggle: toggleFocus,
+  }),
+]);
 
 /** Gerät hinter den Mustern; steckt es schon im Namen (Airbike), steht „ohne Muster“ (E-027, E-127). */
 function meta(e: Exercise): string {
   const equip = exerciseEquipLabel(e);
   if (!e.patterns.length) return sameName(equip, e.name) ? LIB.noPattern : equip;
   return ` · ${equip}`;
-}
-
-let resetError = $state('');
-
-/** Setzt auch den Ort-Chip zurück (Spezifikation Bibliothek). */
-function reset() {
-  filter = NO_FILTER;
-  resetError = '';
-  if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
 }
 
 /** Muster einmal je Familie; Ergometer haben keins (E-027). */
@@ -66,21 +79,19 @@ function families(e: Exercise): string {
 }
 </script>
 
-<SearchField value={filter.query} label={LIB.search} oninput={(query) => (filter = { ...filter, query })} />
-
-<div class="chips" role="group" aria-label={LIB.filters}>
-  <PlaceChip />
-  <TagChip title={LIB.focus} labels={FOCUS_LABEL} options={BODY_FOCUS} selected={filter.focus} toggle={toggleFocus} onchange={(focus) => (filter = { ...filter, focus })} />
-  <TagChip title={LIB.equip} labels={EQUIP_TAG_LABEL} options={EQUIP_TAGS} selected={filter.equip} any onchange={(equip) => (filter = { ...filter, equip })} />
-</div>
-<div class="chips" role="group" aria-label={LIB.patterns}>
-  {#each PATTERN_FAMILIES as f (f)}
-    <button class="chip" aria-pressed={filter.families.includes(f)} onclick={() => (filter = { ...filter, families: toggled(filter.families, f) })}><Icon name={f} />{FAMILY_LABEL[f]}</button>
-  {/each}
-</div>
-
-<!-- Ohne Filter steht die Zahl schon im Reiter (E-174). -->
-{#if filtered}<p class="count">{LIB.count(shown.length, exercises.length)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>{/if}
+<FilterBar
+  search={LIB.search}
+  query={filter.query}
+  onquery={(query) => set({ query })}
+  families={filter.families}
+  onfamilies={(families) => set({ families })}
+  {groups}
+  filtered={isFiltered(current)}
+  none={shown.length ? undefined : LIB.none}
+  count={LIB.count(shown.length, exercises.length)}
+  show={LIB.show(shown.length)}
+  onreset={() => (filter = NO_FILTER)}
+/>
 
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>
@@ -107,30 +118,9 @@ function families(e: Exercise): string {
       </li>
     {/each}
   </ul>
-{:else}
-  <div class="card empty">
-    <p>{LIB.none}</p>
-    {#if filtered}
-      <button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>
-      {#if resetError}<p class="error" role="alert">{resetError}</p>{/if}
-    {/if}
-  </div>
 {/if}
 
 <style>
-  .chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 8px 20px;
-    margin: -8px -20px;
-    scrollbar-width: none;
-  }
-  .count {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .list {
     list-style: none;
     margin: 0;
@@ -187,15 +177,5 @@ function families(e: Exercise): string {
   .pat {
     color: var(--acc-ink);
     font-weight: 650;
-  }
-  .empty {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .empty p {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>
