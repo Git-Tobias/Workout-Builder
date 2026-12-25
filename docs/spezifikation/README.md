@@ -66,6 +66,15 @@ Test: `tests/e2e/sheet.spec.ts`.
 
 Test: `tests/e2e/undo.spec.ts`.
 
+## Kurzbefehle am App-Symbol (E-227)
+
+- Wer am Handy lange auf das Symbol von MetCon Buddy drückt (am PC: Rechtsklick), bekommt drei Sprünge: **Start** (Tab Start), **Planen** (Planen dieser Woche) und **Nachtragen** (Nachtragen für heute). Mehr als drei zeigt Android nicht.
+- Dafür steht `heute` in der Adresse für den heutigen Tag: `#/kalender/heute/planen`.
+- Läuft gerade ein Workout, bleibt der Timer offen; die Seite wartet darunter. Der gesicherte Stand bleibt in jedem Fall (P-11).
+- Es gibt sie nur in der installierten App. Eine schon installierte übernimmt sie von selbst, meist in ein bis zwei Tagen (Android prüft höchstens einmal am Tag und aktualisiert beim Laden im WLAN). Safari am iPhone kennt sie nicht.
+
+Test: `tests/e2e/shortcuts.spec.ts`, Symbole `tests/app/logo.test.ts`.
+
 ## Name der App (E-197, E-198)
 
 - Die App heißt **MetCon Buddy**. So steht es im Browser-Tab, beim Installieren und unter dem Symbol auf dem Startbildschirm.
@@ -81,7 +90,7 @@ Test: `tests/app/name.test.ts`.
 - **Im Browser-Tab** steht die Kettlebell ohne Ring, weil das Gesicht bei 16 px sonst verschwimmt.
 - Hell und dunkel sind gleich.
 
-Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`.
+Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`, auch die Symbole der Kurzbefehle (E-227): das Zeichen aus der App, weiß auf einer Scheibe in Akzentblau.
 
 ## Wenn etwas nicht lädt
 

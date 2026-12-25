@@ -6,7 +6,8 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 test('Symbole aus dem Manifest haben die genannte Größe', () => {
   const icons = [...read('vite.config.ts').matchAll(/src: '(icons\/[^']+\.png)', sizes: '(\d+)x(\d+)'/g)];
-  expect(icons).toHaveLength(3);
+  // App-Symbol in drei Fassungen und je Kurzbefehl eines (E-227).
+  expect(icons).toHaveLength(6);
   for (const [, src, width, height] of icons) {
     const png = readFileSync(`public/${src}`);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)], src).toEqual([Number(width), Number(height)]);

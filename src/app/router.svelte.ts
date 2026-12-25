@@ -1,5 +1,6 @@
 // Eine Adresse je Seite (#/bibliothek/uebungen …): Zurück-Taste und Wischgeste am Handy funktionieren wie erwartet.
 
+import { todayIso } from '../adapters/clock';
 import { isDay } from '../core/calendar/dates';
 
 export type Tab = 'heute' | 'bibliothek' | 'start' | 'kalender' | 'profil';
@@ -71,7 +72,8 @@ function parseRoute(hash: string): Route {
       return sub ? { tab, view: id === 'anpassen' ? 'anpassen' : 'briefing', id: sub } : { tab, view: 'main' };
     case 'kalender': {
       if (sub === 'ergebnis' && id) return { tab, view: mode === 'bearbeiten' ? 'bewerten' : 'ergebnis', id };
-      const date = sub && isDay(sub) ? sub : undefined;
+      // „heute“ kommt nur von außen: Die Kurzbefehle am App-Symbol kennen den Tag nicht (E-227).
+      const date = sub === 'heute' ? todayIso() : sub && isDay(sub) ? sub : undefined;
       if (date && (id === 'planen' || id === 'monat' || id === 'ziele' || id === 'fortschritt' || id === 'verlauf' || id === 'nachtragen'))
         return { tab, view: id, date };
       return date ? { tab, view: 'woche', date } : { tab, view: 'woche' };
