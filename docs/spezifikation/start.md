@@ -1,6 +1,6 @@
 # Tab Start und Briefing
 
-Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken).
+Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken), E-237 (Umplanen).
 
 ## Tab Start – `#/start`
 
@@ -35,7 +35,7 @@ Vollbild-Unterseite ohne Leiste, Aktionen unten. `<id>` ist ein eigenes Workout,
 Aufbau:
 
 1. Zurück (zur vorigen Seite, sonst Start).
-2. Name; bei einem Plan, der vom Original abweicht, darunter „Für Do 24. Dez · weicht vom Original ab“ (E-183); dann **Ort-Chip** mit dem Ort des Workouts bzw. „kein Ort“ (E-154). Antippen → Blatt „Ort für diesen Start“ („Kein Ort“ und je Ort eine Zeile): gilt **nur für diesen Start**, das Workout behält seinen Ort; Last, Runden und Bereitlegen rechnen sofort neu. Fehlt am gewählten Ort Equipment oder reicht die Anzahl gleichzeitig nicht, steht unter dem Chip „Am Ort fehlt: Barbell · 2 × Kettlebell“; verletzt das Workout eine Bedingung, „Nur eins gleichzeitig: Rower · Airbike“ (Hinweis in Bronze, Starten bleibt möglich, E-166). Daneben „≈ Dauer · bis zu vier Muster“.
+2. Bei einem Plan über dem Namen, für welchen Tag er gilt: „Geplant für Do 24. Dez“, am selben Tag „Geplant für heute, Do 24. Dez“, egal von welcher Seite man kommt (E-237). Dann der Name; weicht der Plan vom Original ab, darunter „weicht vom Original ab“ (E-183); dann **Ort-Chip** mit dem Ort des Workouts bzw. „kein Ort“ (E-154). Antippen → Blatt „Ort für diesen Start“ („Kein Ort“ und je Ort eine Zeile): gilt **nur für diesen Start**, das Workout behält seinen Ort; Last, Runden und Bereitlegen rechnen sofort neu. Fehlt am gewählten Ort Equipment oder reicht die Anzahl gleichzeitig nicht, steht unter dem Chip „Am Ort fehlt: Barbell · 2 × Kettlebell“; verletzt das Workout eine Bedingung, „Nur eins gleichzeitig: Rower · Airbike“ (Hinweis in Bronze, Starten bleibt möglich, E-166). Daneben „≈ Dauer · bis zu vier Muster“.
 3. **Ablauf** wie am Whiteboard: je Modul Kopfzeile „Rolle · Titel/Timer · Schema“ (For Time ohne Schema: „· 3 Runden“, B-117), je Übung „Dosis Name · Last · Ziel · je Seite · je Runde“ (Ziel nur, wenn im Editor gewählt: Ziel-Tempo oder Ziel-RPE wie im Timer, E-211); zwischen Modulen „dann Pause 1:00“ / „dann Countdown 0:10“ (bei „direkt“ nichts). Unter den Übungen „Zwischen den Runden: Pause 1:00“, wenn eingestellt (E-186). Modul ohne Übungen: „nur Timer, ohne Übungen“ (nicht bei Pause-Modulen).
    Lasten im Briefing: mit dem Ort gerundet, vom Ziel aus und gekennzeichnet wie im Editor („24 kg ↓25“, E-162); Lasten aus einem Bereich, Name und Equipment kommen immer aus dem heutigen Steckbrief (E-189); bei Körpergewichtsübungen mit Last aus einem Bereich rechnet das Briefing den Zusatz aus dem aktuellen Körpergewicht im Profil neu, von Hand eingetragener Zusatz bleibt fest (E-158, E-176, siehe Bibliothek „Gesamtlast im Eintrag“).
 4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“ (AMRAP zusätzlich „≈ 4 Runden“), Hinweis „Geschätzt aus deinem Tempo je Übung und Gewicht.“ (Tempo je Messart und Bereich aus dem Steckbrief, E-159; ohne Übung oder Wert der Vorschlag der Messart)
@@ -48,7 +48,7 @@ Aufbau:
 | Anpassen (eigenes Workout) | öffnet den Editor; Zurück führt wieder ins Briefing (E-190) |
 | Anpassen (Beispiel/Startbestand) | legt eine Kopie „Name (Kopie)“ an und öffnet deren Editor. Zurück führt wieder ins Briefing des Originals (E-190); eine unveränderte Kopie verschwindet dabei (P-20). „Speichern“ führt auf die Seite vor dem Briefing, z. B. in die Liste, in der die Kopie jetzt steht (B-023) |
 | Anpassen (Plan) | öffnet den Editor nur für diesen Tag, siehe [unten](#geplantes-workout-anpassen-startidanpassen-e-183) |
-| Umplanen (Plan) | öffnet Planen der Woche des Plans |
+| Umplanen (Plan) | öffnet über dem Briefing das [Blatt „Umplanen“](kalender.md#umplanen-e-237): Ein Tipp auf einen Tag legt das Workout dorthin, das Briefing bleibt offen und zeigt oben den neuen Tag. „Aus dem Plan nehmen“ führt auf die Seite vor dem Briefing |
 | Starten | unvollständiges eigenes oder geplantes Workout → sein Editor, dort steht sofort die rote Box mit dem, was fehlt (B-102); sonst Timer mit dem Ort aus dem Chip (Lasten, Danach-Angebote); bei einem Plan mit dessen Kennung (danach zählt der Plan als gemacht). Wartet auf der Weiter-Karte noch ein Workout, kommt erst die Rückfrage „Ergebnis verwerfen?“ („„Fran“ ist noch nicht gespeichert. Nach dem Verwerfen startet das neue Workout.“) mit **Verwerfen** und Abbrechen (E-206). Nach dem Workout steht man auf der Seite vor Briefing und Editor (E-148, B-022) |
 
 Regeln:

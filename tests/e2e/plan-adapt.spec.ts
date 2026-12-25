@@ -63,7 +63,7 @@ test('Anpassen gilt nur für den Tag; Original und andere Tage bleiben', async (
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page).toHaveURL(/#\/start\/p1$/);
-  await expect(page.getByText('Für Do 24. Dez · weicht vom Original ab')).toBeVisible();
+  await expect(page.getByText('weicht vom Original ab', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hauptteil · AMRAP 8:00' })).toBeVisible();
   await page.goto('./#/start/p2');
   await expect(page.getByRole('heading', { name: 'Hauptteil · AMRAP 12:00' })).toBeVisible();

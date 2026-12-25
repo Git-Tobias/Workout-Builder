@@ -70,10 +70,11 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await expect(chip).toBeVisible();
 
   await chip.click();
-  // Oben nur der Name, die Aktionen darunter ohne ihn (E-232).
-  await expect(page.getByRole('dialog', { name, exact: true }).getByRole('heading', { name: 'Verschieben' })).toBeVisible();
-  await page.getByRole('button', { name: /^Auf Mi 16/ }).click();
-  await expect(page.locator('li', { hasText: 'Mi' }).filter({ has: page.getByRole('button', { name, exact: true }) })).toHaveCount(1);
+  // Oben nur der Name (E-232).
+  await expect(page.getByRole('dialog', { name, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Auf Fr 18/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('li', { hasText: 'Fr' }).filter({ has: page.getByRole('button', { name, exact: true }) })).toHaveCount(1);
   await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('button', { name: 'Aus dem Plan nehmen' }).click();
   await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);

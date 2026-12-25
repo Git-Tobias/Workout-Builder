@@ -75,7 +75,7 @@ describe('P-21: Begriffe der Oberfläche', () => {
 
 // P-24 (E-179): Jede Signalfarbe hat genau einen Platz. Grün = Haken „erledigt“, Bronze und Rot = die Kästen in theme.css.
 const COLOR_HOME: readonly [RegExp, readonly string[]][] = [
-  [/var\(--done-/, ['ui/DoneMark.svelte', 'PlanPage.svelte']],
+  [/var\(--done-/, ['ui/DoneMark.svelte']],
   [/var\(--warn-bg\)/, ['PlaceGear.svelte']],
   [/var\(--err-soft\)/, []],
 ];

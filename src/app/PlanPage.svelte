@@ -7,30 +7,30 @@ import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import { CATALOG } from './catalog';
-import DayButtons from './DayButtons.svelte';
+import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
 import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, progressOf, volumeOf } from './progress.svelte';
+import ReplanSheet from './ReplanSheet.svelte';
 import { type Route, router } from './router.svelte';
 import SuggestRow from './SuggestRow.svelte';
 import SuggestText from './SuggestText.svelte';
 import { openIn, picksFor, weekSuggestions } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
+import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
-import LoadBar from './ui/LoadBar.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
-import { undo } from './undo.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekLoad from './WeekLoad.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Woche planen (Entwurf KW-Planen, E-095, E-096, E-142, E-143): „+“ öffnet die Auswahl mit „Passt in die Woche“
-// (E-218) und allen Workouts, freie Tage zeigen einen Vorschlag (E-217); es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
-// verschiebt oder entfernt den Plan.
+// (E-218) und allen Workouts, freie Tage zeigen einen Vorschlag (E-217); es landet eine Kopie auf dem Tag (E-061). Ein Chip öffnet
+// das Umplanen (E-237).
 interface Props {
   date: string;
 }
@@ -62,15 +62,6 @@ function choose(day: string, label: string, proposal: Suggestion | undefined) {
   picking = { day, label, proposal };
 }
 
-async function move(p: PlannedWorkout, day: string) {
-  moving = undefined;
-  try {
-    await plans.move(p, day);
-  } catch (e) {
-    error = `${CAL.saveError} ${String(e)}`;
-  }
-}
-
 const week: Route = $derived({ tab: 'kalender', view: 'woche', date });
 const back = () => router.back(week);
 /** Als Startansicht des Kalenders gibt es davor keine Woche: Fertig führt dorthin (E-199). */
@@ -85,16 +76,6 @@ function pick(w: Workout) {
 async function plan(w: Workout, day: string) {
   try {
     await plans.add(w, day);
-  } catch (e) {
-    error = `${CAL.saveError} ${String(e)}`;
-  }
-}
-
-async function remove(p: PlannedWorkout) {
-  moving = undefined;
-  try {
-    await plans.remove(p.id);
-    undo.offer(CAL.removed(p.workout.name), () => plans.restore(p));
   } catch (e) {
     error = `${CAL.saveError} ${String(e)}`;
   }
@@ -130,14 +111,13 @@ async function remove(p: PlannedWorkout) {
           {/if}
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
-              <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><Icon name="check" size={16} /></span>
+              <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><DoneMark size={16} /></span>
             {:else}
               <button class="chip planned" onclick={() => (moving = it.plan)}><span class="name">{it.workout.name || ED.untitled}</span></button>
             {/if}
           {/each}
           {#if l.done + l.planned}
-            {const text = $derived(CAL.dayLoad(l.done, l.planned))}
-            <div class="load"><LoadBar {...l} scale={hardest} /><span class="sr">{CAL.dayLoadSpoken(text)}</span><span aria-hidden="true">{text}</span></div>
+            <div class="load"><DayLoad {...l} scale={hardest} /></div>
           {/if}
         </div>
         <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
@@ -178,14 +158,7 @@ async function remove(p: PlannedWorkout) {
   </Sheet>
 {/if}
 
-{#if moving}
-  {const p = $derived(moving)}
-  <Sheet title={p.workout.name || ED.untitled} onclose={() => (moving = undefined)}>
-    <h3>{CAL.move}</h3>
-    <DayButtons {days} taken={p.date} onpick={(day) => move(p, day)} />
-    <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove}</button>
-  </Sheet>
-{/if}
+{#if moving}<ReplanSheet plan={moving} onclose={() => (moving = undefined)} />{/if}
 
 <style>
   .title {
@@ -276,14 +249,6 @@ async function remove(p: PlannedWorkout) {
   }
   .load {
     flex-basis: 100%;
-    display: grid;
-    grid-template-columns: 1fr minmax(48px, auto);
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: right;
-    color: var(--ink2);
   }
   .chips .chip {
     max-width: 100%;
@@ -298,9 +263,6 @@ async function remove(p: PlannedWorkout) {
   }
   .chip.done {
     color: var(--ink2);
-  }
-  .chip.done :global(svg) {
-    color: var(--done-ink);
   }
   /* Symbolknopf 40 px sichtbar, Tippfläche 48 px (E-097). */
   .add {
@@ -329,12 +291,6 @@ async function remove(p: PlannedWorkout) {
   .free .add::after {
     inset: 0;
     border-radius: var(--r-card);
-  }
-  h3 {
-    margin: 0 0 -4px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
   }
   .open {
     margin: 0;

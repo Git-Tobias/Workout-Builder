@@ -4,20 +4,18 @@ import { CAL, dayOfMonth } from '../i18n/de';
 import DayMark from './DayMark.svelte';
 import { currentDay } from './today.svelte';
 
-// Eine Taste je Tag, um ein Workout darauf zu legen: verschieben in Planen, einplanen nach langem Drücken (E-228).
+// Eine Taste je Tag, um ein Workout darauf einzuplanen, nach langem Drücken (E-228).
 interface Props {
   days: readonly string[];
-  /** Hier liegt es schon. */
-  taken?: string;
   onpick: (day: string) => void;
 }
-let { days, taken, onpick }: Props = $props();
+let { days, onpick }: Props = $props();
 </script>
 
 <div class="days">
   {#each days as d (d)}
     {const i = $derived(weekdayIndex(d))}
-    <button class="pill outline" disabled={d === taken} aria-label={CAL.moveTo(CAL.dayHead(d, i, d === currentDay.iso))} onclick={() => onpick(d)}>
+    <button class="pill outline" aria-label={CAL.moveTo(CAL.dayHead(d, i, d === currentDay.iso))} onclick={() => onpick(d)}>
       <span class="day"><span class="wd">{CAL.weekday(i)}</span>{dayOfMonth(d)}.</span>
       <DayMark date={d} />
     </button>
@@ -34,9 +32,6 @@ let { days, taken, onpick }: Props = $props();
     flex-direction: column;
     gap: 2px;
     padding-top: 8px;
-  }
-  .pill:disabled {
-    opacity: 0.45;
   }
   .day {
     display: flex;
