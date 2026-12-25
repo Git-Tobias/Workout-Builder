@@ -35,11 +35,13 @@ async function serve() {
   };
 }
 
-test('die App bleibt klein: unter 200 kB Code, wie er übertragen wird', () => {
+test('die App bleibt klein: unter 250 kB Code, wie er übertragen wird', () => {
   const code = readdirSync('dist/assets').filter((f) => f.endsWith('.js'));
   const size = code.reduce((sum, f) => sum + gzipSync(readFileSync(`dist/assets/${f}`)).length, 0);
   expect(size).toBeGreaterThan(0);
-  expect(size).toBeLessThan(200_000);
+  expect(size).toBeLessThan(250_000);
+  // Vorwarnung (E-222): erst Tobi Bescheid geben, danach diese Zahl anheben.
+  expect(size, 'Größengrenze fast erreicht: Tobi Bescheid geben (E-222)').toBeLessThan(240_000);
 });
 
 test('die App lädt nur eigenen Code, und die Regel dafür sperrt nichts, was sie braucht', async ({ page }) => {

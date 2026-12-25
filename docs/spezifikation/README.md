@@ -26,7 +26,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 **Zurück schließt immer nur den letzten Schritt.** Das gilt überall gleich für die Zurück-Taste und -Geste des Handys, die Zurück-Taste des Browsers und den Pfeil oben links. Ein Schritt ist alles, was man geöffnet hat: jede Seite, jeder Reiter (Workouts/Übungen, Woche/Monat/Fortschritt/Verlauf) und jedes Blatt, auch ein Blatt über einem Blatt.
 
 - Beispiel: Bibliothek › Workout › Anpassen › Modul. Zurück schließt das Modul, dann den Editor, dann das Briefing und landet in der Bibliothek.
-- **Selbst geschlossen zählt nicht mehr:** Ein Blatt, das man mit „Fertig“, „Abbrechen“, Tipp daneben oder Escape schließt, kommt bei Zurück nicht wieder. Escape schließt wie Zurück nur das oberste Blatt.
+- **Selbst geschlossen zählt nicht mehr:** Ein Blatt, das man mit „Fertig“, „Abbrechen“, Tipp daneben, Wischen nach unten oder Escape schließt, kommt bei Zurück nicht wieder. Escape schließt wie Zurück nur das oberste Blatt.
 - **Speichern, Löschen und Anlegen schließen, was damit erledigt ist** (P-13): Zurück führt nie in ein erledigtes Formular oder Blatt und nie auf eine Seite von etwas Gelöschtem.
 - **Kein eigener Schritt** ist, was nur die Anzeige ändert: Filter, Suche, ein anderer Tag, eine andere Woche, ein anderer Monat.
 - **Workout läuft** (P-11): Zurück öffnet das Menü „Mehr“, noch einmal schließt es. In „Danach“ fragt Zurück wie die Taste „Verwerfen“ nach: „Ergebnis verwerfen?“ (E-209). Nach dem Workout steht man auf der Seite vor dem Briefing.
@@ -42,6 +42,16 @@ Test: `tests/e2e/back.spec.ts`.
 - „Modul duplizieren“ öffnet das Blatt der Kopie, also oben.
 
 Test: `tests/e2e/scroll.spec.ts`.
+
+## Blatt (E-221)
+
+- **Offenes Blatt, feste Seite:** Solange ein Blatt offen ist, scrollt die Seite darunter nicht, egal wo man wischt. Ist das Blatt länger als sein Platz, scrollt nur das Blatt; an seinem Ende bleibt es stehen.
+- **Der Kopf** (Griff und Titel) bleibt beim Scrollen oben im Blatt stehen.
+- **Nach unten wischen schließt:** Wer den Kopf nach unten zieht, zieht das Blatt mit. Ab 80 px oder nach einem kurzen schnellen Wisch schließt es, sonst springt es zurück. Am PC geht dasselbe mit der Maus.
+- Wischen tut genau dasselbe wie Tipp daneben: Getippte Zahlen sind übernommen, eine Rückfrage ist abgebrochen, bei Blatt über Blatt schließt nur das obere.
+- Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
+
+Test: `tests/e2e/sheet.spec.ts`.
 
 ## Name der App (E-197, E-198)
 
@@ -74,7 +84,7 @@ Test: `tests/e2e/robust.spec.ts`, `tests/adapters/db.test.ts`.
 - **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach holt ihn die App nach. Liefert der Browser die neue Version erst später, gilt dieselbe Regel noch einmal (B-161).
 - **Dauerhafter Speicher:** Bei jedem Start bittet die App den Browser, ihre Daten auch bei vollem Gerät nicht zu löschen, bis er es zusagt. Eine Meldung dazu gibt es nicht. Löscht man die Browserdaten selbst, sind sie trotzdem weg.
 - **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy).
-- **Größe:** Der übertragene Code bleibt unter 200 kB. Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
+- **Größe:** Der übertragene Code bleibt unter 250 kB (E-222). Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
 
 Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/storage.test.ts`.
 
