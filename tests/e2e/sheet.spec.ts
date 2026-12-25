@@ -1,33 +1,17 @@
 import type { Locator } from '@playwright/test';
+import { drag } from './finger';
 import { expect, type Page, test } from './test';
 
 // Offenes Blatt: Die Seite darunter steht fest, und Wischen am Kopf nach unten schließt es (E-221, B-174, P-36).
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
 
 /** Zieht den Kopf des Blattes senkrecht um `by`: am Handy mit dem Finger, am PC mit der Maus. */
-async function pull(page: Page, sheet: Locator, by: number, { slow = true, release = true } = {}) {
+async function pull(page: Page, sheet: Locator, by: number, how?: Parameters<typeof drag>[3]) {
   const box = await sheet.getByRole('heading').first().boundingBox();
   if (!box) throw new Error('Kopf des Blattes fehlt');
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-  const cdp = touch ? await page.context().newCDPSession(page) : undefined;
-  const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', to: number) =>
-    cdp?.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: to }] });
-  if (cdp) await at('touchStart', y);
-  else {
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-  }
-  const steps = slow ? 5 : 2;
-  for (let i = 1; i <= steps; i++) {
-    if (slow) await page.waitForTimeout(60);
-    if (cdp) await at('touchMove', y + (by * i) / steps);
-    else await page.mouse.move(x, y + (by * i) / steps);
-  }
-  if (!release) return;
-  if (cdp) await at('touchEnd', y + by);
-  else await page.mouse.up();
+  await drag(page, { x, y }, { x, y: y + by }, how);
 }
 
 async function openModule(page: Page) {

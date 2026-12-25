@@ -1,0 +1,29 @@
+import type { Page } from '@playwright/test';
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Zieht von `from` nach `to`: am Handy mit dem Finger, am PC mit der Maus. `slow` = kein schneller Wisch. */
+export async function drag(page: Page, from: Point, to: Point, { slow = true, release = true } = {}) {
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const cdp = touch ? await page.context().newCDPSession(page) : undefined;
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Point) =>
+    cdp?.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at.x, y: at.y }] : [] });
+  if (cdp) await send('touchStart', from);
+  else {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+  }
+  const steps = slow ? 5 : 2;
+  for (let i = 1; i <= steps; i++) {
+    if (slow) await page.waitForTimeout(60);
+    const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps };
+    if (cdp) await send('touchMove', at);
+    else await page.mouse.move(at.x, at.y);
+  }
+  if (!release) return;
+  if (cdp) await send('touchEnd');
+  else await page.mouse.up();
+}

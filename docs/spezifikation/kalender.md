@@ -1,10 +1,12 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`. Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
 **Startansicht** (E-095, E-199): Der Tab Kalender in der Leiste öffnet die Ansicht aus Profil › App › „Kalender öffnet mit“: Woche (Standard), Monat oder Planen, immer für heute. Test: `tests/e2e/settings.spec.ts`.
+
+**Wischen** (E-226): In Woche, Monat und Fortschritt wechselt ein waagerechter Wisch irgendwo auf der Seite den Zeitraum, genau wie die Pfeile: nach links weiter, nach rechts zurück. Die Seite folgt dem Finger; ab 60 px oder nach einem kurzen schnellen Wisch kommt der neue Zeitraum von der Seite herein, sonst springt sie zurück. Senkrecht scrollt wie immer, und was unter dem Finger liegt, wird beim Wischen nicht angetippt. Die Pfeile bleiben, denn sie sieht man; die Maus am PC wischt nicht. Mit „Bewegung reduzieren“ wechselt der Zeitraum ohne Bewegung. Ein Wisch ist kein Schritt für Zurück. Test: `tests/e2e/swipe.spec.ts`.
 
 ## Woche (`#/kalender[/<tag>]`, Tab-Seite)
 

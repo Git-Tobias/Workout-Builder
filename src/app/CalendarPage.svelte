@@ -18,6 +18,7 @@ import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import PrevNext from './ui/PrevNext.svelte';
+import { swipe } from './ui/swipe';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekLoad from './WeekLoad.svelte';
 
@@ -63,7 +64,7 @@ function open(it: DayItem) {
 }
 </script>
 
-<main class="page">
+<main class="page" {@attach swipe((n) => show(addDays(day, 7 * n)))}>
   <div>
     <h1 class="page-title">{CAL.title(kw.week)}</h1>
     <div class="sub">
