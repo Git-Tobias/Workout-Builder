@@ -119,6 +119,9 @@ export function withHoldPrep(workout: Workout, prepSec: number): Workout {
   };
 }
 
+/** Gibt die Uhr die Dauer vor (AMRAP, EMOM, Intervalle, Pause)? Bei For Time und AMRAP in der Restzeit ist sie geschätzt. */
+export const isFixedTime = (m: Pick<Module, 'format'>): boolean => m.format.kind !== 'forTime' && m.format.kind !== 'amrapUntilCap';
+
 /**
  * Läuft das Modul nur über Zeit? Dann wählt der Timer die Übungen selbst nacheinander aus.
  * Intervalle sowieso; sonst, wenn jede Übung eine feste Zeit hat. Mit Wdh-Übungen wählt man selbst.

@@ -28,6 +28,9 @@ export function itemsBetween(from: string, to: string, plans: readonly PlannedWo
   return items.sort((a, b) => dateOf(a).localeCompare(dateOf(b)));
 }
 
+/** Geplant für einen Tag vor heute und nicht gemacht (B-184). */
+export const isMissed = (it: DayItem, today: string): boolean => it.kind === 'planned' && it.plan.date < today;
+
 /** Was für Ziele und Fortschritt zählt: Gemachtes und Pläne ab heute. Ein verpasster Plan deckt kein Ziel mehr (E-203). */
 export const countedItems = (
   from: string,
@@ -35,7 +38,7 @@ export const countedItems = (
   plans: readonly PlannedWorkout[],
   history: readonly HistoryEntry[],
   today: string,
-): DayItem[] => itemsBetween(from, to, plans, history).filter((it) => it.kind === 'done' || it.plan.date >= today);
+): DayItem[] => itemsBetween(from, to, plans, history).filter((it) => !isMissed(it, today));
 
 export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
   itemsBetween(date, date, plans, history);
@@ -122,7 +125,7 @@ export interface MonthWeek {
 }
 
 /** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag gemacht schlägt geplant, je Woche die Zahlen. */
-export function monthWeeks(month: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): MonthWeek[] {
+export function monthWeeks(month: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[], today: string): MonthWeek[] {
   const m = month.slice(0, 7);
   const out: MonthWeek[] = [];
   for (let start = weekStart(`${m}-01`); start.slice(0, 7) <= m; start = addDays(start, 7)) {
@@ -137,7 +140,7 @@ export function monthWeeks(month: string, plans: readonly PlannedWorkout[], hist
       week: isoWeek(start).week,
       days: days.map(({ date, inMonth: m, mark }) => ({ date, inMonth: m, mark })),
       done: inMonth.filter((i) => i.kind === 'done').length,
-      planned: inMonth.filter((i) => i.kind === 'planned').length,
+      planned: inMonth.filter((i) => i.kind === 'planned' && !isMissed(i, today)).length,
     });
   }
   return out;

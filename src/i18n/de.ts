@@ -38,7 +38,7 @@ import type { EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
-import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
+import { isFixedTime, type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
@@ -183,7 +183,8 @@ export function moduleHead(m: Module): string {
   // Runden eines For Time ohne Schema; die anderen Timer nennen sie selbst (B-117).
   const rounds = m.format.kind === 'forTime' && m.format.rounds > 1 ? ED.roundsCount(m.format.rounds) : '';
   const how = m.schema?.length ? m.schema.join('-') : t.includes(rounds) ? '' : rounds;
-  return [m.role, ...name, how].filter(Boolean).join(' · ');
+  // „Pause · Pause 2:00“ sagt es doppelt.
+  return [f.startsWith(m.role) ? '' : m.role, ...name, how].filter(Boolean).join(' · ');
 }
 
 export const T = {
@@ -503,12 +504,14 @@ export const WL = {
   saveError: 'Das Workout ließ sich nicht im Verlauf speichern:',
 } as const;
 
-/** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum. */
+/** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum, in einem anderen Jahr mit Jahr (B-185). */
 function ago(iso: string, today: string): string {
   const d = daysBetween(iso, today);
   if (d <= 0) return 'heute';
   if (d === 1) return 'gestern';
-  return d <= 30 ? `vor ${num(d)} Tagen` : `am ${shortDate(iso)}`;
+  if (d <= 30) return `vor ${num(d)} Tagen`;
+  const year = iso.slice(0, 4);
+  return `am ${shortDate(iso)}${today.startsWith(year) ? '' : ` ${year}`}`;
 }
 
 /** Verlauf: gemachte Workouts ansehen (E-180). */
@@ -594,6 +597,7 @@ export const NOTICE = {
     goals: 'Die Wochenziele ließen sich nicht laden:',
     history: 'Der Verlauf ließ sich nicht laden:',
     equipment: 'Orte und Equipment ließen sich nicht laden:',
+    testData: 'Ob Testdaten da sind, ließ sich nicht laden:',
   },
   /** Einzelne Zeilen sind unlesbar; der Rest ist da (B-158). */
   unreadable: (parts: readonly (readonly [keyof typeof DATA_LABEL, number])[]) =>
@@ -603,9 +607,11 @@ export const NOTICE = {
 export const TODAY = {
   planWeek: 'Woche planen',
   week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
-  /** „2 gemacht · 1 geplant“ im Wochenblock; geplant = noch offen. */
-  weekDone: (done: number, open: number) =>
-    [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : ''].filter(Boolean).join(' · ') || 'noch nichts geplant',
+  /** „2 gemacht · 1 geplant · 1 verpasst“ im Wochenblock; geplant = noch offen ab heute (B-184). */
+  weekDone: (done: number, open: number, missed: number) =>
+    [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : '', missed ? `${num(missed)} ${CAL.missed}` : '']
+      .filter(Boolean)
+      .join(' · ') || 'noch nichts geplant',
 } as const;
 
 /** „Was passt heute?“ und Vorschläge in Planen (E-217). */
@@ -649,6 +655,8 @@ export const CAL = {
   prev: 'Vorige Woche',
   next: 'Nächste Woche',
   toToday: 'Zu heute',
+  /** Hinweis hinter dem Datum der aktuellen Woche; Umbruch nur vor dem Punkt (E-240). */
+  thisWeek: '· diese\u00a0Woche',
   plan: 'Planen',
   days: 'Tage der Woche',
   weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
@@ -656,6 +664,8 @@ export const CAL = {
   nothing: 'Nichts geplant.',
   done: 'gemacht',
   planned: 'geplant',
+  /** War für einen Tag vor heute geplant und ist nicht gemacht (B-184). */
+  missed: 'verpasst',
   /** Vorlesetext einer Zeile; bei Workouts anderer Tage mit Datum, damit sie sich unterscheiden. */
   open: (name: string, day?: string) => `${name || 'Ohne Namen'} öffnen${day ? ` · ${shortDate(day)}` : ''}`,
   gross: (clock: string) => `Brutto ${clock}`,
@@ -692,7 +702,7 @@ export const CAL = {
   noOpen: 'Alle Muster sind diese Woche schon dabei.',
   noFit: 'Kein Workout passt. Unter „Alle Workouts“ findest du den Rest.',
   /** Umplanen (E-237). */
-  weekHead: (week: number, current: boolean) => `Woche ${num(week)}${current ? ' · diese Woche' : ''}`,
+  weekHead: (week: number, current: boolean) => `Woche ${num(week)}${current ? ` ${CAL.thisWeek}` : ''}`,
   free: 'frei',
   here: 'bisher',
   toHere: 'Hierhin',
@@ -740,6 +750,8 @@ export const PROG = {
   week: (week: number, range: string) => [`Woche ${num(week)}`, range].map((t) => t.replaceAll(' ', '\u00a0')).join(' · '),
   /** Freies Training nennt nur das Muster (E-215). */
   noAmount: 'ohne Menge',
+  /** Hinweis hinter einem Zeitraum, der mit der aktuellen Woche endet (E-240). */
+  current: '· aktuell',
   earlier: 'Früher',
   later: 'Später',
   spanTitle: 'Zeitraum',
@@ -810,6 +822,10 @@ export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
   alternating: 'abwechselnd',
   perRound: 'Seite je Runde',
 };
+
+/** Hinter der Menge einer einseitigen Übung: Sie gilt je Seite; wechselt die Seite mit der Runde, macht eine Runde nur eine (B-187). */
+export const sideAmount = (e: Pick<Entry, 'sides'>): string =>
+  e.sides === 'perRound' ? SIDE_FLOW_LABEL.perRound : e.sides ? 'je Seite' : '';
 
 /** Zahlen deutsch: „0,5“. */
 export const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -941,7 +957,7 @@ export const PACE = {
   value: (u: PaceUnit, shown: number): string => (u.kind === 'split' ? formatClock(shown * 1000, false) : num(shown)),
   text: (u: PaceUnit, m: TempoMeasure, per10: number): string => `${PACE.value(u, toPace(u, per10))} ${PACE.unit(u, m)}`,
   target: (pace: string) => `Ziel ${pace}`,
-  estimate: (clock: string) => `≈ ${clock}`,
+  estimate: (clock: string) => `≈\u00a0${clock}`,
 };
 
 /** Ziel-RPE (E-211): nur die ungefähre Richtung, darum ein Wort je Stufe und keine Reserve in Wdh. */
@@ -1184,6 +1200,21 @@ export const PROFILE = {
   places: 'Orte und Equipment',
   placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : n === 1 ? '1 Ort' : `${num(n)} Orte`),
   history: 'Verlauf',
+} as const;
+
+/** Testdaten im Profil (E-241). */
+export const TEST = {
+  title: 'Testdaten',
+  hint: 'Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren. Was du selbst angelegt hast, bleibt.',
+  load: 'Testdaten laden',
+  loading: 'Lädt …',
+  loaded: (iso: string) => `Geladen am ${shortDate(iso)}.`,
+  remove: 'Testdaten entfernen',
+  removeTitle: 'Testdaten entfernen?',
+  removeText: 'Auch was du daran geändert hast und Ergebnisse von Test-Workouts sind dann weg. Eigenes bleibt.',
+  removeConfirm: 'Entfernen',
+  loadError: 'Laden ging nicht:',
+  removeError: 'Entfernen ging nicht:',
 } as const;
 
 /** Was sich im Profil einstellen lässt (E-199, E-200). */
@@ -1447,6 +1478,8 @@ export const ED = {
   addEntry: 'Übung',
   start: 'Starten',
   estimate: (sec: number) => `≈ ${minutes(sec)}`,
+  /** Dauer eines Moduls: Was die Uhr vorgibt, ist keine Schätzung (B-188). */
+  moduleTime: (m: Module, sec: number) => (isFixedTime(m) ? minutes(sec) : `≈ ${minutes(sec)}`),
   pickTitle: 'Übung hinzufügen',
   /** Fuß der Übungsauswahl, die für mehrere Übungen offen bleibt (E-186). */
   picked: (n: number, last: string) => `${num(n)} hinzugefügt, zuletzt ${last}`,
@@ -1598,7 +1631,6 @@ export const BR = {
   readyCount: (done: number, all: number) => `${done} von ${all}`,
   firstIn: (role: string) => `erst im ${role}`,
   perRound: 'je Runde',
-  perSide: 'je Seite',
   timerOnly: 'nur Timer, ohne Übungen',
   afterwards: (t: Transition) => (t.kind === 'direct' ? 'dann direkt' : `dann ${t.kind === 'rest' ? 'Pause' : 'Countdown'} ${min(t.sec)}`),
   rounds: (n: number) => {

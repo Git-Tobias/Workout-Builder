@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -12,10 +12,10 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 
 Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne Tag gilt heute.
 
-1. Titel **„Woche 51“**, darunter „14.–20. Dez“ (über den Monatswechsel „28. Dez – 3. Jan“, B-182); ist es nicht die aktuelle Woche, steht vor den Pfeilen die Taste **„Zu heute“** (B-183). Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
+1. Titel **„Woche 51“**, darunter „14.–20. Dez“ (über den Monatswechsel „28. Dez – 3. Jan“, B-182). In der aktuellen Woche steht dahinter **„· diese Woche“**, ein Hinweis als reiner Text in derselben Schrift, nicht antippbar (E-240). In jeder anderen Woche fehlt er, dafür steht vor den Pfeilen die Taste **„Zu heute“** (B-183). Mit ATP-Name in den Wochenzielen steht er als zweite Zeile darunter. Rechts Pfeile vorige/nächste Woche (gleicher Wochentag).
 2. Umschalter **Woche | Monat | Fortschritt | Verlauf** (E-180, E-203), auf allen vier Seiten gleich, auch bei 360 px ganz zu lesen. Jeder Wechsel ist ein Schritt für Zurück (E-190).
 3. **Tagesleiste:** sieben Tasten (Wochentag, Datum, Punkt: gefüllt = gemacht, Ring = geplant); heute hervorgehoben, gewählter Tag gedrückt. Antippen wählt den Tag (ersetzt die Adresse, keine neue Seite).
-4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215), über die ganze Breite der Karte antippbar (E-233).
+4. **Karte des Tages:** Kopf „Do 17. Dez · heute“, rechts Link **„Planen“**; je Workout eine Zeile (Name; gemacht: „Brutto 24:10 · Muster“, geplant: Muster; verpasst, also geplant für einen Tag vor heute: „verpasst · Muster“, B-184) mit grünem Haken bzw. ▶. Leer: „Nichts geplant.“ Darunter, an heutigen und vergangenen Tagen, **„+ Nachtragen“** (E-215), über die ganze Breite der Karte antippbar (E-233).
    **Außerdem in dieser Woche:** Karte mit den Workouts der übrigen Tage (Wochentag, Tag, Name, Muster, ✓ bzw. ▶), damit man in jeder Woche alles Gemachte und Geplante auf einen Blick sieht (E-180). Fehlt, wenn es nichts gibt.
 5. **Umfang und Belastung** der Woche in drei Kennzahlen, darunter die Belastung gegen den eigenen Schnitt (E-208, E-214, siehe unten). Fehlt ohne Gemachtes, Geplantes und Ziel.
 6. **Karte „Bewegungsmuster“**, die kurze Übersicht (E-203): je Muster mit Ziel, Gemachtem oder Geplantem ein Feld, zwei nebeneinander: Symbol, Name, schmaler Balken (Felder wie im Fortschritt). Rechts steht nur, was noch zu tun ist: **„fehlt 1“** (Soll ohne Gemachtes und Geplantes), sonst mit offenem Wdh-Ziel „120/200 Wdh“, sonst „+1 geplant“; ✓, wenn das Ziel erreicht ist. Passt das nicht neben den Namen, steht es darunter (B-134). Kopf rechts Link **„Ziele“**, ohne Ziele **„Ziele eintragen“** (E-174). Leer: „Noch nichts gemacht oder geplant.“ Alles Genaue steht im Fortschritt.
@@ -32,15 +32,15 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 ## Monat (`#/kalender/<tag>/monat`, Tab-Seite)
 
-1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.).
+1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.). In jedem anderen als dem aktuellen Monat steht vor den Pfeilen die Taste **„Zu heute“** wie in der Woche (E-242).
 2. Umschalter wie in der Woche. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
-3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
+3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant; wie überall zählen Pläne nur ab heute, B-184), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
 
 ## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
 
 Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegungsmuster (wie viel, in welcher Richtung, in welcher Woche, mit welchen Workouts). Test: `tests/core/progress.test.ts`, `tests/e2e/progress.spec.ts`.
 
-1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“; endet er nicht mit der aktuellen Woche, steht vor den Pfeilen die Taste **„Zu heute“** wie in der Woche. Pfeile: ein Zeitraum früher/später.
+1. Titel **„Fortschritt“**, darunter der Zeitraum: „Woche 49 bis 52“, bei einer Woche „Woche 52 · 21.–27. Dez“. Endet er mit der aktuellen Woche, steht dahinter als Text „· aktuell“, bei einer Woche „· diese Woche“ (E-240); sonst steht vor den Pfeilen die Taste **„Zu heute“** wie in der Woche. Pfeile: ein Zeitraum früher/später.
 2. Umschalter wie in der Woche.
 3. **Chip mit dem Zeitraum** (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4); er gilt für alles darunter. Der Zeitraum endet immer mit der Woche des Tages in der Adresse.
 4. **Umfang und Belastung** des Zeitraums in drei Kennzahlen (siehe unten).

@@ -15,9 +15,9 @@ import {
   gearParts,
   goalLabel,
   kgLabel,
-  minutes,
   moduleHead,
   placeSummary,
+  sideAmount,
 } from '../i18n/de';
 import { adjustWorkout } from './adjust';
 import ReadyList from './editor/ReadyList.svelte';
@@ -31,6 +31,7 @@ import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import LoadText from './ui/LoadText.svelte';
+import Parts from './ui/Parts.svelte';
 import WorkoutHistory from './WorkoutHistory.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -103,17 +104,18 @@ function start() {
 
 /** Was nach der Last kommt; die Last selbst zeigt LoadText samt Rundung (E-162). */
 const after = (m: Module, e: Module['entries'][number]) =>
-  [goalLabel(e, m), e.sides ? BR.perSide : '', e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : ''].filter(Boolean);
+  [goalLabel(e, m), sideAmount(e), e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : ''].filter(Boolean);
 
-/** „Hauptteil ≈ 9 min“, beim AMRAP mit geschätzten Runden. */
+/** „Hauptteil ≈ 9 min“ bzw. „Hauptteil 12 min“, beim AMRAP mit geschätzten Runden. */
 function timing(i: number): string | undefined {
   if (!w) return undefined;
   const m = w.modules[i];
   const sec = moduleSecAt(w, i, lib);
   if (!m || sec === undefined || m.format.kind === 'rest') return undefined;
   const r = m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap' ? estimatedRounds(w, i, lib) : undefined;
-  return [`${m.role} ≈ ${minutes(sec)}`, r === undefined ? '' : BR.rounds(r)].filter(Boolean).join(' · ');
+  return [`${m.role} ${ED.moduleTime(m, sec)}`, r === undefined ? '' : BR.rounds(r)].filter(Boolean).join(' · ');
 }
+const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
 </script>
 
 <main class="page with-actionbar">
@@ -144,9 +146,9 @@ function timing(i: number): string | undefined {
           <p class="then">{prev.transition.kind === 'direct' ? '' : BR.afterwards(prev.transition)}</p>
         {/if}
         <div class="block">
-          <h3>{moduleHead(m)}</h3>
+          <h3><Parts text={moduleHead(m)} /></h3>
           {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<LoadText load={e.load} />{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}</span></p>
+            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<span class="part"><LoadText load={e.load} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}</span></p>
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}
@@ -159,12 +161,9 @@ function timing(i: number): string | undefined {
       <h2>{BR.plan}</h2>
       {#if w.description}<p class="desc">{w.description}</p>{/if}
       <ul class="times">
-        {#each w.modules as m, i (m.id)}
-          {const t = $derived(timing(i))}
-          {#if t}<li>{t}</li>{/if}
-        {/each}
+        {#each times as t, i (i)}<li>{t}</li>{/each}
       </ul>
-      <p class="hint">{BR.planHint}</p>
+      {#if times.some((t) => t.includes('≈'))}<p class="hint">{BR.planHint}</p>{/if}
     </section>
 
     {#if ready.length}

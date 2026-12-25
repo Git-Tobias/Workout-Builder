@@ -18,7 +18,7 @@ interface Props {
 let { date }: Props = $props();
 
 const today = $derived(currentDay.iso);
-const weeks = $derived(monthWeeks(date, plans.list, historyLog.list));
+const weeks = $derived(monthWeeks(date, plans.list, historyLog.list, today));
 const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
 const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));
 
@@ -42,6 +42,7 @@ function openWeek(w: MonthWeek) {
     <h1 class="page-title">{CAL.monthName(date)}</h1>
     <div class="sub">
       <p class="page-sub">{CAL.monthSub(date, done, planned)}</p>
+      {#if date.slice(0, 7) !== today.slice(0, 7)}<button class="chip act" onclick={() => router.replace({ tab: 'kalender', view: 'monat', date: today })}>{CAL.toToday}</button>{/if}
       <PrevNext prevLabel={CAL.prevMonth} nextLabel={CAL.nextMonth} onprev={() => shift(-1)} onnext={() => shift(1)} />
     </div>
   </div>

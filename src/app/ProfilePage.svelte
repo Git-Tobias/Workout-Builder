@@ -13,11 +13,12 @@ import SettingSwitch from './SettingSwitch.svelte';
 import SoundChoice from './SoundChoice.svelte';
 import SuggestSettings from './SuggestSettings.svelte';
 import { settings } from './settings.svelte';
+import TestDataCard from './TestDataCard.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
-// Profil (E-098, Entwurf O-Koerpergewicht): vier Karten nach Wirkung: Training, Vorschläge, Timer, App (E-200, E-217).
+// Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
 let editing = $state(false);
 let placing = $state(false);
 let error = $state('');
@@ -85,6 +86,7 @@ async function save(t: string) {
     <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
     <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
   </section>
+  <TestDataCard />
 </main>
 
 {#if editing}

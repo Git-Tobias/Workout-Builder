@@ -1,13 +1,13 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
 ## Profil (`#/profil`, Tab-Seite)
 
 1. Titel „Profil“.
-Vier Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Training, dann die Vorschläge, dann der Timer, dann die App selbst. Das Wort „Einstellungen“ steht nirgends: Jede Karte nennt, was sie einstellt.
+Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Training, dann die Vorschläge, dann der Timer, dann die App selbst, zuletzt die Testdaten. Das Wort „Einstellungen“ steht nirgends: Jede Karte nennt, was sie einstellt.
 
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
@@ -28,10 +28,35 @@ Vier Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Train
 5. Karte **App**:
    - **Darstellung:** System (Standard) · Hell · Dunkel. Gilt sofort für die ganze App, auch für Timer und Danach, und schon beim Öffnen der App. Bei System steht darunter „Wie am Handy oder PC eingestellt.“; stellt das Handy um, folgt die App ohne Neuladen.
    - **Kalender öffnet mit:** Woche (Standard) · Monat · Planen (E-095). Gilt für den Tab Kalender in der Leiste ([kalender.md](kalender.md)). Links wie der Wochenblock auf Heute führen weiter genau dorthin, was sie nennen.
+6. Karte **Testdaten** (E-241), siehe [unten](#testdaten-e-241).
 
 Was hier gewählt wird, gilt nur auf diesem Gerät. Unlesbare gespeicherte Werte fallen einzeln auf den Standard zurück. Lässt sich etwas nicht speichern, steht der Fehler direkt darunter (P-19).
 
 Test: `tests/core/settings.test.ts`, `tests/e2e/settings.spec.ts`.
+
+## Testdaten (E-241)
+
+Damit man alles ausprobieren kann, ohne wochenlang zu trainieren. Eine Karte mit einem Satz und einer Taste. Test: `tests/app/test-data.test.ts`, `tests/adapters/test-data.test.ts`, `tests/e2e/test-data.spec.ts`.
+
+- **„Testdaten laden“** (darüber „Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren. Was du selbst angelegt hast, bleibt.“) legt alles auf einmal an, passend zum heutigen Tag. Danach steht dort „Geladen am 25. Dez.“ und die Taste **„Testdaten entfernen“**.
+- **„Testdaten entfernen“** fragt nach und nimmt alles wieder weg, auch was man daran geändert hat, und Pläne und Ergebnisse, die zu einem Test-Workout gehören. Eigenes bleibt. Kopien, die man selbst angelegt hat, sind Eigenes.
+- Sind schon welche da, etwa aus einem zweiten Fenster, ändert erneutes Laden nichts.
+- Wer Testdaten für einen neuen Tag will, entfernt sie und lädt sie neu.
+- Klappt es nicht, ist nichts davon gespeichert, und der Grund steht in der Karte bzw. im Blatt (P-19).
+
+**Was kommt:**
+
+| Was | Inhalt |
+|---|---|
+| Workouts | rund 20 eigene mit verschiedenen Namen: jeder Timer, jede Rolle, Seiten, Zeit, Meter, Kalorien, Zusatz und Band, Ziel-RPE, „Nach RPE“, Ziel-Tempo, eine Übung, die es nicht in der Bibliothek gibt, ein sehr langer Name, eins ohne Übungen, eins, das am Ort nicht geht, zwei Entwürfe |
+| Verlauf | die letzten zwölf Wochen mit zwei bis fünf Einheiten, eine davon ganz ohne, dazu einzelne bis zum Vorjahr. Mit und ohne Bewertung, Cap erreicht, vorzeitig beendet, leichter als geplant, angepasst, nachgetragen, freies Training, mehrere Male dasselbe Workout |
+| Pläne | heute eins, morgen frei, übermorgen zwei, dazu in den nächsten Wochen; in der letzten Woche ein verpasstes |
+| Wochenziele | die letzten fünf Wochen, diese und die nächsten zwei; davor und danach keine |
+| Orte | Garage, Box und Park mit Equipment, Scheiben und einer Bedingung |
+| Gewichte | Arbeitsgewichte und 1RM für die Übungen darin, allgemeine Werte (E-007) |
+| Körpergewicht | vier Einträge |
+
+**Eigenes hat Vorrang:** Eine Übung, die schon ein Gewicht oder 1RM hat, behält es. Eine Woche mit eigenen Zielen behält sie. Körpergewicht kommt nur dazu, wenn noch keines eingetragen ist.
 
 ## Orte (`#/profil/orte`, Unterseite)
 

@@ -15,6 +15,7 @@ import { amountOf, DA, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, 
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
+import Parts from './ui/Parts.svelte';
 import Sheet from './ui/Sheet.svelte';
 import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -107,7 +108,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 </script>
 
 <section class="card">
-  <div class="head"><h2>{moduleHead(m)}</h2>{#if !logged}<span>{DA.fromTimer}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
+  <div class="head"><h2><Parts text={moduleHead(m)} /></h2>{#if !logged}<span>{DA.fromTimer}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
   {#if all === undefined}
     <div class="two">
       <div class="count" role="group" aria-label={T.rounds}>

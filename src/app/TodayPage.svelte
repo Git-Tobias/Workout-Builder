@@ -1,6 +1,6 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesOf, patternCounter } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, isMissed, patternCounter } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
 import FitCard from './FitCard.svelte';
@@ -29,7 +29,8 @@ const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(today, plans.list, historyLog.list));
 const week = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
 const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
-const weekPlanned = $derived(week.filter((i) => i.kind === 'planned').length);
+const weekMissed = $derived(week.filter((i) => isMissed(i, today)).length);
+const weekPlanned = $derived(week.length - weekDone - weekMissed);
 
 const meta = (it: DayItem) =>
   familiesOf(it, count)
@@ -71,7 +72,7 @@ const meta = (it: DayItem) =>
   <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
     <span class="text">
       <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
-      <span class="meta">{TODAY.weekDone(weekDone, weekPlanned)}</span>
+      <span class="meta">{TODAY.weekDone(weekDone, weekPlanned, weekMissed)}</span>
     </span>
     <Icon name="right" />
   </button>

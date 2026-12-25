@@ -17,7 +17,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    - **„Weitere anzeigen“**, solange es mehr gibt: je Tipp bis zu drei dazu, die alten bleiben stehen,
    - **„Woche planen“** und **„Alle Workouts“**.
    Passt keines: „Kein Workout passt zu Ort und Dauer.“
-5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“.
+5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“. Verpasstes steht getrennt dahinter: „3 gemacht · 3 geplant · 1 verpasst“ (B-184).
 
 ## Bedienung
 
@@ -103,8 +103,8 @@ Unter jedem Vorschlag steht, was davon zutrifft, in dieser Reihenfolge:
 ## Regeln
 
 - **Gemacht schlägt geplant:** Ein Plan, der über das Briefing gestartet und gespeichert wurde, erscheint genau einmal, als „gemacht“ (B-026, P-16). Test: `calendar.test.ts` (dayItems), Endtest Kalender.
-- **Wochenblock zählt getrennt:** „gemacht“ = gespeicherte Durchführungen der Woche, „geplant“ = noch offene Pläne. Nie eine Zahl für beides (P-16).
-- **Weiter-Karte** erscheint nur, wenn der gespeicherte Stand zu einem vorhandenen Workout gehört und nach dem Nachrechnen noch läuft oder ein Ergebnis hat, auch wenn die Zeit erst bei geschlossener App abgelaufen ist (B-143); sonst wird er beim Öffnen der App still gelöscht. Sie bleibt, bis man speichert oder verwirft. Dieselbe Karte steht auch auf Start.
+- **Wochenblock zählt getrennt:** „gemacht“ = gespeicherte Durchführungen der Woche, „geplant“ = noch offene Pläne ab heute, „verpasst“ = offene Pläne vor heute (B-184), wie in der Kalender-Woche. Nie eine Zahl für beides (P-16).
+- **Weiter-Karte** erscheint nur, wenn der gespeicherte Stand sein Workout kennt (auch wenn es inzwischen gelöscht ist, damit kein Ergebnis verloren geht) und nach dem Nachrechnen noch läuft oder ein Ergebnis hat, auch wenn die Zeit erst bei geschlossener App abgelaufen ist (B-143); sonst wird er beim Öffnen der App still gelöscht. Sie bleibt, bis man speichert oder verwirft. Dieselbe Karte steht auch auf Start.
 - Woche = ISO-Woche, Montag bis Sonntag (E-142).
 - **Der Tag springt mit:** „heute“ kommt für die ganze App aus einer Quelle (`src/app/today.svelte.ts`). Bleibt die App über Mitternacht offen, wechseln Datum, Karten und Wochenblock um Mitternacht von selbst, spätestens beim Zurückkehren in die App (B-028, P-17). Endtest `heute.spec.ts`.
 - Wochenname im Wochenblock 18 px (Skala E-097, Test `type-scale.test.ts`).

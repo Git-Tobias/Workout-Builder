@@ -4,11 +4,9 @@ import { now } from '../adapters/clock';
 import { WorkoutDb } from '../adapters/db';
 import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
-import { splitSides, withHoldPrep } from '../core/timer/dose';
 import { buildPlan, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
-import { type StoredWorkout, toWorkout } from '../core/workout/schema';
-import { NOTICE, shortTitle, T } from '../i18n/de';
+import { NOTICE, T } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
@@ -34,6 +32,7 @@ import PlateSetPage from './PlateSetPage.svelte';
 import ProfilePage from './ProfilePage.svelte';
 import ProgressPage from './ProgressPage.svelte';
 import { plans } from './plans.svelte';
+import { prepared } from './prepared';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
 import type { Resumable } from './resumable';
@@ -43,6 +42,7 @@ import StartPage from './StartPage.svelte';
 import { settings } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
+import { testDataStore } from './test-data.svelte';
 import { TimerController } from './timer-controller.svelte';
 import UndoBar from './UndoBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
@@ -59,17 +59,12 @@ own.init(db);
 historyLog.init(db);
 plans.init(db);
 goals.init(db);
+testDataStore.init(db);
 const route = $derived(router.route);
 
 const saved = loadSession();
-// Standards aus den Einstellungen gelten überall, wo das Workout nichts Eigenes vorgibt.
-// „Nacheinander“ wird zu zwei Zeilen Links/Rechts (E-128). Module ohne Titel heißen wie ihr Timer.
-// Eigene Workouts kommen als StoredWorkout; toWorkout lässt Status und Zeitstempel weg.
-function prepare(w: Workout): Workout {
-  const plain = 'status' in w ? toWorkout(w as StoredWorkout) : w;
-  const titled = { ...plain, modules: plain.modules.map((m) => (m.title ? m : { ...m, title: shortTitle(m.format) })) };
-  return splitSides(withHoldPrep(titled, settings.data.holdPrepSec));
-}
+/** Mit den Standards aus den Einstellungen, wo das Workout nichts Eigenes vorgibt. */
+const prepare = (w: Workout) => prepared(w, settings.data.holdPrepSec);
 const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
 const savedWorkout = saved && (saved.workout ?? (savedSample && prepare(savedSample)));

@@ -5,6 +5,7 @@ import {
   countedPatterns,
   type Exercise,
   familyOf,
+  isEndurance,
   measureOfKind,
   type Pattern,
   type PatternFamily,
@@ -27,8 +28,14 @@ const MAX_ROUNDS = 1000;
 /** Sätze je Einsatz: beide Seiten zählen doppelt; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
 const sidesOf = (e: Entry, m: Module) =>
   (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
-/** Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). */
-const restShare = (m: Module) => (isTimeDriven(m) ? 0 : REST_SHARE);
+/**
+ * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
+ * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
+ */
+function restShare(e: Entry, m: Module, lib: Lib): number {
+  const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
+  return isTimeDriven(m) || (ex && isEndurance(ex)) ? 0 : REST_SHARE;
+}
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
@@ -61,12 +68,12 @@ function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
 export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =>
   e.dose.mode === 'max' ? perSet(e, m, 1, lib) : undefined;
 
-/** Arbeitszeit einer Runde in s aus Dosis und Tempo; Zeit-Übungen zählen mit ihrer Dauer. */
-function roundWorkSec(m: Module, round: number, lib: Lib): number {
+/** Dauer einer Runde in s aus Dosis, Tempo und Pausenanteil; Zeit-Übungen zählen mit ihrer Dauer. */
+function roundSec(m: Module, round: number, lib: Lib): number {
   let sec = 0;
   for (const e of entriesIn(m, round)) {
     const v = perSet(e, m, round, lib) * sidesOf(e, m);
-    sec += e.measure === 'seconds' ? v : (v / tempoOf(e, lib)) * 10;
+    sec += (e.measure === 'seconds' ? v : (v / tempoOf(e, lib)) * 10) / (1 - restShare(e, m, lib));
   }
   return sec;
 }
@@ -86,9 +93,8 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
       return undefined;
     case 'forTime': {
       const rounds = roundCount(m) ?? 1;
-      let work = 0;
-      for (let r = 1; r <= rounds; r++) work += roundWorkSec(m, r, lib);
-      const total = work / (1 - restShare(m)) + roundRest(m) * (rounds - 1);
+      let total = roundRest(m) * (rounds - 1);
+      for (let r = 1; r <= rounds; r++) total += roundSec(m, r, lib);
       return f.capSec ? Math.min(total, f.capSec) : total;
     }
   }
@@ -132,7 +138,7 @@ export function estimatedRounds(w: Workout, i: number, lib: Lib): number | undef
   if (avail === undefined || !m.entries.length) return undefined;
   let left = avail;
   for (let r = 1; r <= MAX_ROUNDS; r++) {
-    const one = roundWorkSec(m, r, lib) / (1 - restShare(m));
+    const one = roundSec(m, r, lib);
     if (one >= left) return r - 1 + left / one;
     left -= one;
   }
@@ -372,6 +378,10 @@ export interface Need {
   readonly from: number;
 }
 
+/** Alles, was in einer größeren Zahl gleicher Stücke schon enthalten ist, fällt weg: 24 kg neben 2 × 24 kg (B-189). */
+const withoutIncluded = (loads: readonly Load[]): Load[] =>
+  loads.filter((l) => !loads.some((x) => x.kind === l.kind && x.kg === l.kg && (x.count ?? 1) > (l.count ?? 1)));
+
 /** `partsOf` nennt die Teile eines Eintrags, am Ort mit den Namen von dort (i18n liefert sie). */
 export function needs(w: Workout, partsOf: (e: Entry) => readonly GearPart[]): Need[] {
   type Acc = { equipment?: string; loads: Map<string, Load>; meters?: number; names: Set<string>; from: number };
@@ -399,7 +409,7 @@ export function needs(w: Workout, partsOf: (e: Entry) => readonly GearPart[]): N
   });
   return [...byKey.values()].map((n) => ({
     ...(n.equipment ? { equipment: n.equipment } : {}),
-    loads: [...n.loads.values()].sort((a, b) => (a.count ?? 1) - (b.count ?? 1) || (a.kg ?? 0) - (b.kg ?? 0)),
+    loads: withoutIncluded([...n.loads.values()]).sort((a, b) => (a.count ?? 1) - (b.count ?? 1) || (a.kg ?? 0) - (b.kg ?? 0)),
     ...(n.meters ? { meters: n.meters } : {}),
     names: [...n.names],
     from: n.from,
