@@ -118,19 +118,19 @@ test('Kalender öffnet mit Monat oder Planen (E-095, E-199)', async ({ page }) =
   await tab.click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-17\/monat$/);
 
-  await page.goBack();
+  await page.getByRole('navigation').getByRole('button', { name: 'Profil' }).click();
   await choose(page, 'Kalender öffnet mit', 'Planen');
   await tab.click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-17\/planen$/);
-  // Fertig führt in die Woche, auch nach dem Neuladen (B-129); Zurück von dort dahin, wo man vorher war (P-13, P-30).
+  // Fertig führt in die Woche, auch nach dem Neuladen (B-129); Zurück von dort und aus Planen zu Heute (P-13, E-223).
   await page.reload();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-17$/);
   await page.goBack();
-  await expect(page).toHaveURL(/#\/profil$/);
+  await expect(page).toHaveURL(/#\/heute$/);
   await tab.click();
   await page.getByRole('button', { name: 'Zurück' }).click();
-  await expect(page).toHaveURL(/#\/profil$/);
+  await expect(page).toHaveURL(/#\/heute$/);
 
   // Links nennen ihr Ziel und führen weiter dorthin: Woche planen von Heute kommt nach Heute zurück.
   await page.goto('./#/heute');

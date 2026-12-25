@@ -11,8 +11,8 @@ const tab = $derived(router.route.tab);
 /** Der Kalender öffnet mit der Ansicht aus den Einstellungen (E-095, E-199). */
 function go(t: Tab) {
   const view = settings.data.calendarStart;
-  if (t === 'kalender' && view !== 'woche') router.go({ tab: t, view, date: currentDay.iso }, 'tab');
-  else router.go(tabHome(t));
+  if (t === 'kalender' && view !== 'woche') router.tab({ tab: t, view, date: currentDay.iso });
+  else router.tab(tabHome(t));
 }
 </script>
 
