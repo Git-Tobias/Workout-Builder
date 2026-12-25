@@ -660,6 +660,7 @@ export const CAL = {
   pickTitle: (day: string) => `Workout für ${day}`,
   remove: (name: string) => `${name} aus dem Plan nehmen`,
   removed: (name: string) => `${name} entfernt`,
+  plannedFor: (day: string) => `Für ${day} geplant`,
   add: 'Workout hinzufügen',
   saveError: 'Der Plan ließ sich nicht speichern:',
   views: 'Ansicht',

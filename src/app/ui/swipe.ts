@@ -68,15 +68,14 @@ export const swipe =
       slide(step * el.offsetWidth + distance);
     };
 
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    const listening = new AbortController();
+    const options = { signal: listening.signal };
+    el.addEventListener('pointerdown', down, options);
+    el.addEventListener('pointermove', move, options);
+    el.addEventListener('pointerup', end, options);
+    el.addEventListener('pointercancel', end, options);
     return () => {
       settle();
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', end);
-      el.removeEventListener('pointercancel', end);
+      listening.abort();
     };
   };

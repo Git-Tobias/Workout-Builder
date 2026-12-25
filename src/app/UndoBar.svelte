@@ -37,7 +37,7 @@ import { undo } from './undo.svelte';
     gap: 12px;
     min-height: 56px;
     padding: 4px 8px 4px 20px;
-    border-radius: 999px;
+    border-radius: 28px;
     background: var(--ink);
     color: var(--bg);
     font-size: 14px;
@@ -46,9 +46,7 @@ import { undo } from './undo.svelte';
   }
   span {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   button {
     flex-shrink: 0;

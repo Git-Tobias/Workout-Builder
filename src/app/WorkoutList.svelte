@@ -27,6 +27,7 @@ import { router } from './router.svelte';
 import TagChip from './TagChip.svelte';
 import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
+import WorkoutMenu from './WorkoutMenu.svelte';
 import WorkoutRow from './WorkoutRow.svelte';
 
 // Workout-Bibliothek (Entwurf W-Workouts, E-141): Suche, Herkunft und Muster wie bei den Übungen; ohne Filter
@@ -36,7 +37,10 @@ interface Props {
   /** Beispiele und Startbestand, fest mit der App ausgeliefert. */
   catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
-  /** Seite, auf der die Liste steht: Zurück bringt dort Suche und Filter wieder. In Blättern beginnt sie immer ohne. */
+  /**
+   * Seite, auf der die Liste steht: Zurück bringt dort Suche und Filter wieder, und langes Drücken öffnet das Menü (E-228).
+   * In Blättern wählt man nur aus, und die Liste beginnt immer ohne Filter.
+   */
   page?: 'start' | 'bibliothek';
 }
 let { own, catalog, onstart, page }: Props = $props();
@@ -66,6 +70,9 @@ function reset() {
   resetError = '';
   if (place) equipment.setFilter(undefined).catch((e: unknown) => (resetError = `${EX.saveError} ${String(e)}`));
 }
+
+/** Lange gedrücktes Workout. */
+let menu = $state.raw<Workout | undefined>();
 
 /** Entwürfe sind noch nicht fertig: der Editor zeigt, was fehlt (Doku 15). */
 function open(w: LibraryWorkout) {
@@ -100,7 +107,7 @@ function open(w: LibraryWorkout) {
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
     {#each ws as w (w.workout.id)}
-      <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} /></li>
+      <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} onhold={page && (() => (menu = w.workout))} /></li>
     {/each}
   </ul>
 {/snippet}
@@ -125,6 +132,8 @@ function open(w: LibraryWorkout) {
     {/if}
   {/each}
 {/if}
+
+{#if menu}<WorkoutMenu w={menu} draft={drafts.has(menu.id)} onclose={() => (menu = undefined)} />{/if}
 
 <style>
   .chips {

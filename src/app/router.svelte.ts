@@ -183,7 +183,8 @@ class Router {
 
   constructor() {
     addEventListener('popstate', () => this.#sync());
-    for (const type of ['click', 'keydown'])
+    // `pointerup`: Nach langem Drücken kommt kein Klick (E-228).
+    for (const type of ['click', 'keydown', 'pointerup'])
       addEventListener(
         type,
         () => {

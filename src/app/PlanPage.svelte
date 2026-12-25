@@ -7,6 +7,7 @@ import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import { CATALOG } from './catalog';
+import DayButtons from './DayButtons.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
@@ -181,13 +182,7 @@ async function remove(p: PlannedWorkout) {
 {#if moving}
   {const p = $derived(moving)}
   <Sheet title={CAL.moveTitle(p.workout.name)} onclose={() => (moving = undefined)}>
-    <div class="movedays">
-      {#each days as d, i (d)}
-        <button class="pill outline" disabled={d === p.date} aria-label={CAL.moveTo(CAL.dayHead(d, i, d === today))} onclick={() => move(p, d)}>
-          <span class="wd">{CAL.weekday(i)}</span>{dayOfMonth(d)}.
-        </button>
-      {/each}
-    </div>
+    <DayButtons {days} taken={p.date} onpick={(day) => move(p, day)} />
     <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove(p.workout.name)}</button>
   </Sheet>
 {/if}
@@ -339,17 +334,5 @@ async function remove(p: PlannedWorkout) {
   .fams .chip.hit {
     background: var(--acc-soft);
     color: var(--acc-ink);
-  }
-  .movedays {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-  .movedays .pill {
-    min-height: 56px;
-    gap: 4px;
-  }
-  .movedays .pill:disabled {
-    opacity: 0.45;
   }
 </style>

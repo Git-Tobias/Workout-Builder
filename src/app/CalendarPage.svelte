@@ -6,6 +6,7 @@ import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
+import DayMark from './DayMark.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -83,13 +84,10 @@ function open(it: DayItem) {
 
   <div class="strip" role="group" aria-label={CAL.days}>
     {#each days as d, i (d)}
-      {const list = $derived(marks[i] ?? [])}
-      {const done = $derived(list.some((x) => x.kind === 'done'))}
-      {const planned = $derived(list.some((x) => x.kind === 'planned'))}
       <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
         <span class="wd">{CAL.weekday(i)}</span>
         <span class="num">{dayOfMonth(d)}</span>
-        <span class={['mark', { done, planned: planned && !done }]} aria-hidden="true"></span>
+        <DayMark date={d} />
       </button>
     {/each}
   </div>
@@ -218,17 +216,6 @@ function open(it: DayItem) {
     background: var(--acc);
     color: var(--on-acc);
     box-shadow: none;
-  }
-  .mark {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-  .mark.done {
-    background: var(--acc);
-  }
-  .mark.planned {
-    box-shadow: inset 0 0 0 2px var(--acc);
   }
   .card {
     display: flex;

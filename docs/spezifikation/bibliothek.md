@@ -18,6 +18,7 @@ Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Le
 Die Liste ist dieselbe wie auf Start ([start.md](start.md)): Suche, Herkunft, Bewegungsmuster, Abschnitte, „3× · vor 2 Tagen“.
 
 - Antippen eines fertigen Workouts → Briefing. Antippen eines **Entwurfs** (Abzeichen „Entwurf“) → Editor.
+- Lange drücken öffnet ein Blatt zum Einplanen, Anpassen und Löschen (E-228, [start.md](start.md)).
 - Eigene Workouts stehen unter „Eigene“, Entwürfe dort mit Abzeichen.
 
 ## Übungen

@@ -3,6 +3,7 @@ import type { LibraryWorkout } from '../core/workout/find';
 import { ED, FAMILY_LABEL, formatLabel, WL } from '../i18n/de';
 import { historyLog } from './history.svelte';
 import { currentDay } from './today.svelte';
+import { hold } from './ui/hold';
 import Icon from './ui/Icon.svelte';
 
 // Ein Workout als Zeile: in der Bibliothek, auf Start, beim Planen und im Steckbrief „In Workouts“ (E-141, E-182).
@@ -12,8 +13,10 @@ interface Props {
   /** Am gewählten Ort nicht machbar: Name wie Nebentext, darunter der Grund, weiter antippbar (E-166). */
   reasons?: readonly string[] | undefined;
   onopen: () => void;
+  /** Lange drücken (E-228). */
+  onhold?: (() => void) | undefined;
 }
-let { w, draft, reasons, onopen }: Props = $props();
+let { w, draft, reasons, onopen, onhold }: Props = $props();
 
 const usage = $derived(historyLog.usage.get(w.workout.id));
 const m = $derived(meta(w));
@@ -31,7 +34,7 @@ function meta(w: LibraryWorkout): { pat: string; formats: string; est: string } 
 }
 </script>
 
-<button class={['rowbtn', { dim: !!reasons }]} onclick={onopen}>
+<button class={['rowbtn', { dim: !!reasons }]} onclick={onopen} {@attach onhold && hold(onhold)}>
   <span class="text">
     <span class="top">
       <span class="name">{w.workout.name || ED.untitled}</span>
