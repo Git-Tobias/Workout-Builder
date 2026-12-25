@@ -10,8 +10,14 @@ if (!target) throw new Error('#app fehlt in index.html');
 mount(App, { target });
 
 // Die Seite steht und ist bedienbar; die Ladeanimation aus index.html blendet nur noch aus (E-230).
+// War ihr Logo noch nicht zu sehen, geht sie sofort, sonst blitzte es jetzt erst auf (B-179).
 const splash = document.getElementById('splash');
-splash?.animate({ opacity: 0 }, { duration: calm() ? 0 : 150, fill: 'forwards' }).addEventListener('finish', () => splash.remove());
+const logo = splash?.querySelector('svg');
+if (splash && logo) {
+  const unseen = getComputedStyle(logo).opacity === '0';
+  const fade = splash.animate({ opacity: 0 }, { duration: unseen || calm() ? 0 : 150, fill: 'forwards' });
+  fade.addEventListener('finish', () => splash.remove());
+}
 
 setupPwa();
 void keepStorage();

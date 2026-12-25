@@ -55,6 +55,23 @@ test('Im Browser erscheint das Logo nach 0,2 s, in der installierten App sofort'
   expect(await style(page, '#splash svg', 'animationDelay')).toBe('0s');
 });
 
+test('Ist die App da, bevor das Logo erscheint, blitzt es nicht mehr auf (B-179)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const later = new CSSStyleSheet();
+    later.replaceSync('#splash { --wait: 60s !important }');
+    document.adoptedStyleSheets = [later];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (this.id === 'splash') document.documentElement.dataset.fade = String((options as KeyframeAnimationOptions).duration);
+      return animate.call(this, frames, options);
+    };
+  });
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-fade', '0');
+  await expect(page.locator('#splash')).toHaveCount(0);
+});
+
 test('„Bewegung reduzieren“: Das Logo steht still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openHeld(page);

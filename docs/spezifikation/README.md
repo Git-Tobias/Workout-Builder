@@ -79,7 +79,7 @@ Test: `tests/e2e/motion.spec.ts`.
 
 - Beim Öffnen steht das Logo in der Mitte, bis die App da ist: Der Timer-Ring läuft voll, die Kettlebell macht dabei eine Wiederholung und landet genau, wenn der Ring voll ist; dann blinzelt sie. Dauert das Laden länger, beginnt es alle 1,6 s von vorn.
 - **Der Start wird dadurch nicht länger:** Sobald die erste Seite steht, ist sie bedienbar, und das Logo blendet in 0,15 s aus. Eine Mindestdauer gibt es nicht.
-- Die Bewegung beginnt beim stehenden Logo. In der installierten App ist es sofort da, denn das Handy zeigt davor selbst das App-Symbol. Im Browser erscheint es erst nach 0,2 s, damit bei einem schnellen Start nichts aufblitzt.
+- Die Bewegung beginnt beim stehenden Logo. In der installierten App ist es sofort da, denn das Handy zeigt davor selbst das App-Symbol. Im Browser erscheint es erst nach 0,2 s, damit bei einem schnellen Start nichts aufblitzt; ist die App früher da, erscheint es gar nicht (B-179).
 - Der Hintergrund ist der der App, hell oder dunkel wie im Profil gewählt, vom ersten Bild an.
 - Mit „Bewegung reduzieren“ steht das Logo still.
 - Nur beim Öffnen und Neuladen der App, nie zwischen Tabs, Seiten und Blättern: Dort liegt alles schon auf dem Gerät.
