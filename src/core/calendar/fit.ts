@@ -31,7 +31,7 @@ const ENOUGH_SEC = 180;
 /** Nach so vielen Tagen ohne Training gilt ein Muster als ganz ausgeruht. */
 const RESTED_DAYS = 14;
 /** So lange nach dem letzten Mal ist ein Workout wieder wie neu. */
-const AGAIN_DAYS = 28;
+const AGAIN_DAYS = 21;
 /** Der Vergleich für Sprünge: das Längste der letzten 30 Tage, ohne Verlauf mindestens diese Arbeit und Dauer. */
 const PEAK = { days: 30, sec: 240, minutes: 20, free: 1.1 } as const;
 /** Üblich ist der Schnitt der letzten zehn Einheiten; darunter braucht es mindestens drei. */

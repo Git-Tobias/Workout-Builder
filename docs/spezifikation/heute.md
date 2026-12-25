@@ -58,7 +58,7 @@ Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) un
 | **Sprünge** | Mehr als 10 % über dem Meisten aus einem Workout der letzten 30 Tage, in der Dauer oder der Arbeitszeit eines Musters. Mindestens gelten 20 min und 4 min als gewohnt, auch ohne Verlauf | bis −1,5, ab dem 2,1-Fachen voll |
 | **Zeitbereiche** | Kurz (unter 10 min), mittel (bis 20), lang (über 20), gezählt über die Vorwoche und diese: Der erste zählt ganz, jeder weitere halb so viel wie der davor | +0,5 für den ersten |
 | **Andere Übungen** | Dieselben Übungen in weniger als sieben Tagen, je näher und je mehr davon | bis −0,2 |
-| **Nicht zu früh wieder** | Dasselbe Workout in weniger als 28 Tagen, je kürzer her | bis −0,4 |
+| **Nicht zu früh wieder** | Dasselbe Workout in weniger als 21 Tagen (E-219), je kürzer her | bis −0,4 |
 | **Vorlieben** | Sterne beim letzten Mal, ohne Sterne zählt es wie drei; eigene Workouts | ±0,1 je Stern; +0,2 |
 
 - **ATP-Wochentyp:** das letzte passende Wort im ATP-Namen der [Wochenziele](kalender.md) („Base 2 · W3 · Deload“): Overload 120 % · Base, Build, Peak und ohne Typ 100 % · Intro, Deload, Test 60 % · Taper, Transition 50 % · Race, Recovery 40 %. Er gilt nur ohne Minuten-Ziel, denn das sagt schon alles.

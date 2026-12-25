@@ -1192,9 +1192,12 @@ export const SET = {
   suggestRules: [
     ['Fehlende Muster', 'Zuerst zählt, was zum Wochenziel fehlt, mit genug Wdh. Ohne Ziele: jedes Muster einmal.'],
     ['Erholung', 'Gleiche Muster möglichst nicht an zwei Tagen hintereinander, nach harten Tagen leichter.'],
-    ['Umfang', 'So viele Minuten wie dein Wochenziel, sonst so viel Belastung wie zuletzt. In Deload- und Taper-Wochen weniger.'],
+    [
+      'Umfang',
+      'So viele Minuten wie dein Wochenziel, sonst so viel Belastung wie zuletzt. Ohne Minuten-Ziel weniger, wenn die ATP-Woche Deload oder Taper heißt.',
+    ],
     ['Keine großen Sprünge', 'Nicht viel länger und nicht viel mehr von einem Muster als in den letzten 30 Tagen.'],
-    ['Abwechslung', 'Kurz, mittel und lang, andere Übungen, dasselbe Workout möglichst erst nach vier Wochen wieder.'],
+    ['Abwechslung', 'Kurz, mittel und lang, andere Übungen, dasselbe Workout möglichst erst nach drei Wochen wieder.'],
     ['Deine Vorlieben', 'Gut bewertete und eigene Workouts eher. „Wieder machen? Nein“ kommt nie.'],
   ],
   leadIn: 'Vorlauf',
