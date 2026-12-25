@@ -36,6 +36,7 @@ import {
 import type { EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
+import type { SuggestMode } from '../core/settings';
 import { type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
@@ -599,13 +600,32 @@ export const NOTICE = {
 } as const;
 
 export const TODAY = {
-  nothingPlanned: 'Heute ist nichts geplant.',
-  choose: 'Workout wählen',
   planWeek: 'Woche planen',
   week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
   /** „2 gemacht · 1 geplant“ im Wochenblock; geplant = noch offen. */
   weekDone: (done: number, open: number) =>
     [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : ''].filter(Boolean).join(' · ') || 'noch nichts geplant',
+} as const;
+
+/** „Was passt heute?“ und Vorschläge in Planen (E-217). */
+export const FIT = {
+  title: 'Was passt heute?',
+  none: 'Kein Workout passt zu Ort und Dauer.',
+  more: 'Weitere anzeigen',
+  duration: 'Dauer',
+  howLong: 'Wie lang höchstens?',
+  upTo: (min: number) => `bis ${num(min)} min`,
+  noLimit: 'ohne Grenze',
+  noLimitTitle: 'Ohne Grenze',
+  day: { before: 'Gestern', after: 'Morgen' } satisfies Record<Neighbour['side'], string>,
+  open: (fams: readonly string[]) => `${fams.join(', ')} offen`,
+  near: (fam: string, side: Neighbour['side'], today: boolean) =>
+    today ? `${fam} auch ${side === 'before' ? 'gestern' : 'morgen'}` : `${fam} auch am Tag ${side === 'before' ? 'davor' : 'danach'}`,
+  never: 'noch nie gemacht',
+  suggestion: 'Vorschlag',
+  accept: 'Einplanen',
+  /** Für Vorleser, damit sich die Tasten mehrerer Tage unterscheiden. */
+  acceptFor: (name: string, day: string) => `${name || 'Ohne Namen'} einplanen · ${day}`,
 } as const;
 
 const WEEKDAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] as const;
@@ -656,6 +676,7 @@ export const CAL = {
   all: 'Alle Workouts',
   openPatterns: (fams: string) => `offen: ${fams}`,
   noOpen: 'Alle Muster sind diese Woche schon dabei. Unter „Alle Workouts“ findest du den Rest.',
+  noFit: 'Kein Workout passt. Unter „Alle Workouts“ findest du den Rest.',
   moveTitle: (name: string) => `${name} verschieben`,
   moveTo: (day: string) => `Auf ${day} legen`,
   goals: 'Ziele',
@@ -672,10 +693,11 @@ export const CAL = {
   dayLoad: (done: number, planned: number) =>
     [done ? num(done) : '', planned ? `${done ? '+' : ''}≈ ${num(planned)}` : ''].filter(Boolean).join(' '),
   dayLoadSpoken: (text: string) => `Belastung ${text}`,
-  /** „≈ 20 min · Belastung ≈ 160“ */
-  withLoad: (time: string, load: number | undefined) => (load === undefined ? time : `${time} · Belastung ≈ ${num(load)}`),
+  /** „≈ 20 min · Belastung ≈ 160“, Umbruch nur am Punkt (P-12). */
+  withLoad: (time: string, load: number | undefined) =>
+    [time, ...(load === undefined ? [] : [`Belastung ≈ ${num(load)}`])].map((t) => t.replaceAll(' ', '\u00a0')).join(' · '),
   /** „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“; Geplantes mit ≈. */
-  neighbour: (n: Neighbour) => {
+  neighbour: (n: Neighbour, day: Record<Neighbour['side'], string> = { before: 'Am Tag davor', after: 'Am Tag danach' }) => {
     const about = n.estimated ? '≈ ' : '';
     const facts = [
       ...n.patterns.map((p) =>
@@ -685,7 +707,7 @@ export const CAL = {
     ];
     const names = n.names.map((x) => x || 'Ohne Namen').join(' + ');
     const text = facts.length ? facts.map((f) => f.replaceAll(' ', '\u00a0')).join(' · ') : names;
-    return `${n.side === 'before' ? 'Am Tag davor' : 'Am Tag danach'}: ${text}`;
+    return `${day[n.side]}: ${text}`;
   },
   reached: 'Ziel erreicht',
   soll: (done: number, units: number) => `${num(done)}/${num(units)}`,
@@ -1148,6 +1170,20 @@ export const PROFILE = {
 export const SET = {
   timer: 'Timer',
   app: 'App',
+  suggest: 'Vorschläge',
+  suggestIn: 'In Planen',
+  suggestModes: [
+    { value: 'goal', label: 'Bis Wochenziel' },
+    { value: 'free', label: 'Freie Tage' },
+    { value: 'off', label: 'Aus' },
+  ],
+  suggestHint: {
+    goal: 'So viele, wie zum Ziel der Einheiten fehlen.',
+    free: 'An jedem freien Tag einer.',
+    off: 'Planen zeigt keine Vorschläge.',
+  } satisfies Record<SuggestMode, string>,
+  suggestDays: 'An diesen Tagen',
+  suggestMax: 'Dauer',
   leadIn: 'Vorlauf',
   leadInUnit: 'Sekunden bis zum Start',
   holdPrep: 'Vorbereitung',

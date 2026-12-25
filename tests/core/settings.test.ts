@@ -11,6 +11,9 @@ describe('Einstellungen lesen (E-199)', () => {
       leadInSec: 10,
       holdPrepSec: 3,
       newWorkoutPlace: '',
+      suggestMode: 'goal',
+      suggestDays: [0, 1, 2, 3, 4, 5, 6],
+      suggestMinutes: 0,
     });
   });
 
@@ -23,6 +26,9 @@ describe('Einstellungen lesen (E-199)', () => {
       leadInSec: 0,
       holdPrepSec: 5,
       newWorkoutPlace: 'h',
+      suggestMode: 'free',
+      suggestDays: [0, 2],
+      suggestMinutes: 30,
     } as const;
     expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });
@@ -34,6 +40,12 @@ describe('Einstellungen lesen (E-199)', () => {
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {
     for (const bad of [-1, 61, 2.5, '10', null]) expect(parseSettings(JSON.stringify({ leadInSec: bad })).leadInSec).toBe(10);
     expect(parseSettings('{"holdPrepSec":11}').holdPrepSec).toBe(3);
+  });
+
+  it('Tage der Vorschläge: nur Mo bis So, keiner ist erlaubt; Dauer nur aus der Liste (E-217)', () => {
+    expect(parseSettings('{"suggestDays":[]}').suggestDays).toEqual([]);
+    for (const bad of [[7], ['Mo'], 3, null]) expect(parseSettings(JSON.stringify({ suggestDays: bad })).suggestDays).toHaveLength(7);
+    expect(parseSettings('{"suggestMinutes":17}').suggestMinutes).toBe(0);
   });
 
   it.each(['', '{', 'null', '5', '[]', '"dark"'])('Unlesbares (%s) ergibt die Standards', (raw) => {

@@ -414,7 +414,7 @@ test('App in Danach geschlossen: Ergebnis und Eingaben sind noch da und zählen 
   await expect(page.getByText(/23\. Dez/).first()).toBeVisible();
   await page.reload();
   await page.goto('./#/heute');
-  await expect(page.getByText('Heute ist nichts geplant.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
   await expect(page.getByText('Noch nicht gespeichert')).toHaveCount(0);
 });
 

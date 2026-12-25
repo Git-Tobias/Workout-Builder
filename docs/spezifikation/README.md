@@ -82,7 +82,7 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 
 | Datei | Inhalt | Stand |
 |---|---|---|
-| [heute.md](heute.md) | Tab Heute | 24.12.2026 |
+| [heute.md](heute.md) | Tab Heute | 25.12.2026 |
 | [start.md](start.md) | Tab Start, Briefing | 24.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 24.12.2026 |

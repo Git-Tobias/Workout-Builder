@@ -1,20 +1,19 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { openFamilies } from '../core/calendar/goals';
 import { relevant } from '../core/calendar/progress';
-import { dayItems, suggestForWeek } from '../core/calendar/week';
+import type { Suggestion } from '../core/calendar/suggest';
+import { dayItems } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { describeWorkouts } from '../core/workout/find';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL } from '../i18n/de';
+import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import { CATALOG } from './catalog';
-import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
-import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
 import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, progressOf, volumeOf } from './progress.svelte';
 import { type Route, router } from './router.svelte';
+import SuggestText from './SuggestText.svelte';
+import { openIn, picksFor, weekSuggestions } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -27,7 +26,7 @@ import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Woche planen (Entwurf KW-Planen, E-095, E-096, E-142, E-143): „+“ öffnet die Auswahl mit „Passt in die Woche“
-// (offene Muster zuerst) und allen Workouts; es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
+// (offene Muster zuerst) und allen Workouts, freie Tage zeigen einen Vorschlag (E-217); es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
 // verschiebt oder entfernt den Plan.
 interface Props {
   date: string;
@@ -37,7 +36,7 @@ let { date }: Props = $props();
 const today = $derived(currentDay.iso);
 const days = $derived(weekDays(date));
 const kw = $derived(isoWeek(date));
-let picking = $state<{ day: string; label: string } | undefined>();
+let picking = $state<{ day: string; label: string; tapped?: Suggestion | undefined } | undefined>();
 let moving = $state<PlannedWorkout | undefined>();
 let error = $state('');
 
@@ -47,22 +46,17 @@ const loads = $derived(days.map(dayLoadOf));
 const hardest = $derived(Math.max(...loads.map((l) => l.done + l.planned)));
 const rows = $derived(progressOf(date, 1));
 const overview = $derived(relevant(rows));
-const openFams = $derived(openFamilies(rows, goals.get(weekStart(date))));
-const open = $derived(openFams.map((f) => FAMILY_LABEL[f]));
-const suggestions = $derived(
-  suggestForWeek(
-    describeWorkouts([...saved.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG], library.exercises),
-    openFams,
-    (id) => historyLog.usage.get(id)?.last,
-  ),
-);
+const open = $derived(openIn(date).map((f) => FAMILY_LABEL[f]));
+/** Je freiem Tag höchstens einer; zählt nirgends mit, bis er eingeplant ist. */
+const proposed = $derived(weekSuggestions(date));
+const suggestions = $derived(picking ? picksFor(picking.day, picking.tapped) : []);
 /** Gewählter Reiter; ohne Wahl die Vorschläge, sobald es welche gibt (auch wenn die Bibliothek erst danach lädt, B-084). */
 let chosen = $state<'suggest' | 'all' | undefined>();
 const tab = $derived(chosen ?? (suggestions.length ? 'suggest' : 'all'));
 
-function choose(day: string, label: string) {
+function choose(day: string, label: string, tapped?: Suggestion) {
   chosen = undefined;
-  picking = { day, label };
+  picking = { day, label, tapped };
 }
 
 async function move(p: PlannedWorkout, day: string) {
@@ -79,10 +73,13 @@ const back = () => router.back(week);
 /** Als Startansicht des Kalenders gibt es davor keine Woche: Fertig führt dorthin (E-199). */
 const finish = () => (router.fromTab ? router.replace(week) : back());
 
-async function pick(w: Workout) {
+function pick(w: Workout) {
   const day = picking?.day;
   picking = undefined;
-  if (!day) return;
+  if (day) void plan(w, day);
+}
+
+async function plan(w: Workout, day: string) {
   try {
     await plans.add(w, day);
   } catch (e) {
@@ -116,10 +113,17 @@ async function remove(id: string) {
     {#each days as d, i (d)}
       {const label = $derived(CAL.dayHead(d, i, d === today))}
       {const items = $derived(dayItems(d, plans.list, historyLog.list))}
+      {const s = $derived(proposed.get(d))}
       {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
       <li class={['card day', { today: d === today }]}>
         <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
         <div class="chips">
+          {#if s}
+            <div class="proposal">
+              <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
+              <button class="pill outline" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
+            </div>
+          {/if}
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
             {#if it.kind === 'done'}
               <span class="chip done">{it.workout.name || ED.untitled} <Icon name="check" size={16} /></span>
@@ -164,7 +168,7 @@ async function remove(id: string) {
           </span>
         </button>
       {:else}
-        <p class="open">{CAL.noOpen}</p>
+        <p class="open">{open.length ? CAL.noFit : CAL.noOpen}</p>
       {/each}
     {:else}
       <WorkoutList catalog={CATALOG} own={saved} onstart={pick} />
@@ -234,6 +238,31 @@ async function remove(id: string) {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .proposal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 14px 12px;
+    border: 1.5px dashed var(--acc);
+    border-radius: 18px;
+  }
+  .what {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    text-align: left;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--acc-ink);
+  }
+  .proposal .pill {
+    min-height: 48px;
   }
   .load {
     flex-basis: 100%;

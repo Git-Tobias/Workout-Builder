@@ -3,7 +3,7 @@ import { expect, test } from './test';
 test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)', async ({ page }) => {
   await page.clock.install();
   await page.goto('./#/heute');
-  await expect(page.getByText('Heute ist nichts geplant.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
   await page.getByRole('button', { name: 'Woche planen' }).click();
   await expect(page.getByRole('heading', { name: /^Woche \d+ planen$/ })).toBeVisible();
 

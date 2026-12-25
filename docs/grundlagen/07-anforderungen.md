@@ -41,7 +41,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S |
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S |
 | FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S |
-| FA-105 | „Was passt heute?“: gespeicherte Workouts nach Ort, Zeit, offenen Mustern und Bewertung sortieren, nicht machbare ausgrauen (kein Zufall, nichts Neues) | S [E-063] |
+| FA-105 | „Was passt heute?“: gespeicherte Workouts nach Ort, Zeit, offenen Mustern und Bewertung sortieren, nicht machbare weglassen (kein Zufall, nichts Neues); dazu Vorschläge an freien Tagen in Planen | S ✓ [E-063, E-217] |
 | FA-106 | **Schnelleingabe als Text** in Tobis Schreibweise („AMRAP 20: 15x KB Swing w/ 32kg …“) einfügen oder tippen, App baut Module und Übungen mit Vorschau zur Korrektur; Export als Text | S [E-067] |
 | FA-107 | **Übung im Fokus** bei zeitgesteuerten Modulen: aktuelle Übung wechselt automatisch mit dem Intervall, Fokus-Karte mit allen vorhandenen Variablen (Dosierung/Ziel, Last und Gerät, Ziel-RPE, Seite, Hinweise, Stand); in der Pause Vorschau der nächsten Übung; Zuordnung Intervall → Übung reihum/blockweise/eigene Reihenfolge | M [E-054] |
 | FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] |

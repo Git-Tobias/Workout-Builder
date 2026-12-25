@@ -43,14 +43,13 @@ export function copyGoals(from: WeekGoals, week: string): WeekGoals {
 /** Gibt es für die Woche überhaupt ein Soll je Muster? */
 const hasPatternGoals = (g: WeekGoals | undefined): g is WeekGoals => !!g && Object.values(g.patterns).some((p) => (p?.units ?? 0) > 0);
 
+type Counted = { readonly family: PatternFamily; readonly done: number; readonly planned: number };
+
 /**
- * Offene Muster der Woche: mit Wochenzielen die, deren Soll noch nicht durch Gemachtes und Geplantes gedeckt
- * ist; ohne Wochenziele jedes Muster ohne Einheit (E-143).
+ * Offene Muster der Woche und wie viele Einheiten fehlen: mit Wochenzielen die, deren Soll noch nicht durch Gemachtes und
+ * Geplantes gedeckt ist; ohne Wochenziele jedes Muster ohne Einheit (E-143).
  */
-export function openFamilies(
-  rows: readonly { readonly family: PatternFamily; readonly done: number; readonly planned: number }[],
-  goals: WeekGoals | undefined,
-): PatternFamily[] {
-  if (!hasPatternGoals(goals)) return rows.filter((r) => r.done + r.planned === 0).map((r) => r.family);
-  return rows.filter((r) => (goals.patterns[r.family]?.units ?? 0) > r.done + r.planned).map((r) => r.family);
+export function openCounts(rows: readonly Counted[], goals: WeekGoals | undefined): Map<PatternFamily, number> {
+  const want = (r: Counted) => (hasPatternGoals(goals) ? (goals.patterns[r.family]?.units ?? 0) : 1);
+  return new Map(rows.map((r) => [r.family, want(r) - r.done - r.planned] as const).filter(([, n]) => n > 0));
 }
