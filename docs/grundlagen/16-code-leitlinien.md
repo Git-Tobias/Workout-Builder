@@ -57,7 +57,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar |
 | Timer-Abweichung über 60 min | unter 0,1 s (Zeit aus `performance.now()`, nie aus gezählten Ticks) |
 | Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
-| Bundle | unter 200 kB komprimierter Code, geprüft in jeder CI (E-207). Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
+| Bundle | unter 250 kB komprimierter Code, geprüft in jeder CI (E-207, E-222); ab 240 kB Tobi Bescheid geben. Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
 
 **Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Messarten, Gewichtsarten und Schemas sind je ein Eintrag in einer Tabelle mit festem Typ, ein neuer kommt ohne Umbau dazu. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
 
@@ -264,7 +264,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 - **Claude merged nur grüne PRs** (E-008), mit deutscher Beschreibung und Verweis auf die betroffenen Entscheidungen (E-xxx) und Anforderungen (FA-xxx).
 - **Kleine PRs:** eine Funktion bzw. ein Thema je PR.
 - **Veröffentlichung:** Merge auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages. Die App holt die neue Version selbst und lädt nie mitten im Training oder bei offenem Formular neu (B-159).
-- **Größenbudget:** unter 200 kB komprimierter Code, damit die App am Handy sofort startet (`tests/e2e/build.spec.ts`).
+- **Größenbudget:** unter 250 kB komprimierter Code (E-222), damit die App am Handy sofort startet (`tests/e2e/build.spec.ts`).
 
 ## Sicherheit und Datenschutz
 

@@ -78,6 +78,17 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Offenes Blatt: Die Seite darunter steht fest (E-221). Der Platz für den Scrollbalken bleibt am PC immer frei, damit nichts springt;
+   nur der Timer füllt den ganzen Bildschirm, und in einem schmalen Fenster zählt jeder Pixel (P-12). */
+html:has([aria-modal="true"]) {
+  overflow: hidden;
+}
+@media (min-width: 600px) {
+  html:not(:has(.timer)) {
+    scrollbar-gutter: stable;
+  }
+}
+
 button {
   font: inherit;
   color: inherit;

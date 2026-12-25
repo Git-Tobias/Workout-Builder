@@ -1,0 +1,148 @@
+import type { Locator } from '@playwright/test';
+import { expect, type Page, test } from './test';
+
+// Offenes Blatt: Die Seite darunter steht fest, und Wischen am Kopf nach unten schließt es (E-221, B-174, P-36).
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+/** Zieht den Kopf des Blattes senkrecht um `by`: am Handy mit dem Finger, am PC mit der Maus. */
+async function pull(page: Page, sheet: Locator, by: number, { slow = true, release = true } = {}) {
+  const box = await sheet.getByRole('heading').first().boundingBox();
+  if (!box) throw new Error('Kopf des Blattes fehlt');
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const cdp = touch ? await page.context().newCDPSession(page) : undefined;
+  const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', to: number) =>
+    cdp?.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: to }] });
+  if (cdp) await at('touchStart', y);
+  else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+  }
+  const steps = slow ? 5 : 2;
+  for (let i = 1; i <= steps; i++) {
+    if (slow) await page.waitForTimeout(60);
+    if (cdp) await at('touchMove', y + (by * i) / steps);
+    else await page.mouse.move(x, y + (by * i) / steps);
+  }
+  if (!release) return;
+  if (cdp) await at('touchEnd', y + by);
+  else await page.mouse.up();
+}
+
+async function openModule(page: Page) {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: /Modul/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Modul' });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+async function openDuration(page: Page) {
+  await page.goto('./#/profil');
+  await page.getByRole('button', { name: /^Dauer/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+test('Offenes Blatt: Die Seite darunter scrollt nicht, danach wieder (B-174)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const sheet = await openDuration(page);
+  const before = await scrollY(page);
+  // Neben dem Blatt und auf dem Blatt, das selbst nichts zu scrollen hat.
+  for (const y of [20, 670])
+    for (const by of [300, -300]) {
+      await page.mouse.move(195, y);
+      await page.mouse.wheel(0, by);
+      await page.waitForTimeout(150);
+      expect(await scrollY(page)).toBe(before);
+    }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await page.mouse.wheel(0, before > 200 ? -200 : 200);
+  await expect.poll(() => scrollY(page)).not.toBe(before);
+});
+
+test('Langes Blatt scrollt selbst, sein Kopf bleibt oben, am Ende scrollt nicht die Seite (B-174)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  const sheet = await openModule(page);
+  const before = await scrollY(page);
+  const title = sheet.getByRole('heading', { name: 'Modul', exact: true });
+  const top = (await title.boundingBox())?.y;
+  await page.mouse.move(195, 400);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 600);
+  await expect.poll(() => sheet.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  expect((await title.boundingBox())?.y).toBe(top);
+  expect(await scrollY(page)).toBe(before);
+
+  await pull(page, sheet, 200);
+  await expect(sheet).toHaveCount(0);
+});
+
+test('Am Kopf nach unten wischen schließt das Blatt, Zurück öffnet es nicht wieder (E-221)', async ({ page }) => {
+  const sheet = await openModule(page);
+  await pull(page, sheet, 200);
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Bibliothek', level: 1 })).toBeVisible();
+});
+
+test('Ein kurzer schneller Wisch schließt auch, ein kurzes Ziehen oder Wischen nach oben nicht (E-221)', async ({ page }) => {
+  const sheet = await openDuration(page);
+  const top = (await sheet.boundingBox())?.y ?? 0;
+  await pull(page, sheet, 40);
+  await expect.poll(async () => (await sheet.boundingBox())?.y).toBe(top);
+  await pull(page, sheet, -100);
+  await expect.poll(async () => (await sheet.boundingBox())?.y).toBe(top);
+
+  await pull(page, sheet, 60, { slow: false });
+  await expect(sheet).toHaveCount(0);
+});
+
+test('Das Blatt folgt dem Finger (E-221)', async ({ page }) => {
+  const sheet = await openDuration(page);
+  const top = (await sheet.boundingBox())?.y ?? 0;
+  await pull(page, sheet, 60, { release: false });
+  await expect.poll(async () => (await sheet.boundingBox())?.y).toBeCloseTo(top + 60, 0);
+});
+
+test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Am PC steht die Übungsauswahl neben dem Workout statt im Blatt');
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: 'Übung', exact: true }).click();
+  const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+  await pick.getByRole('button', { name: 'Body Focus' }).click();
+  const focus = page.getByRole('dialog', { name: 'Body Focus' });
+  // Auch das untere Blatt steht fest, neben und auf dem oberen (P-36).
+  const size = page.viewportSize();
+  if (!size) throw new Error('Größe fehlt');
+  for (const y of [size.height / 2, size.height - 60]) {
+    await page.mouse.move(size.width / 2, y);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(150);
+    expect(await pick.evaluate((el) => el.scrollTop)).toBe(0);
+  }
+  await pull(page, focus, 200);
+  await expect(focus).toHaveCount(0);
+  await expect(pick).toBeVisible();
+  await pull(page, pick, 200);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Wischen übernimmt eine getippte Zahl wie „Fertig“ (E-184, E-221)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByText('KB Hinge & Push', { exact: true }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  const swing = page.locator('[data-entry]').filter({ hasText: 'KB Swing' }).first();
+  await swing.click();
+  const sheet = page.getByRole('dialog');
+  const field = sheet.getByRole('textbox').first();
+  await field.fill('17');
+  await pull(page, sheet, 200);
+  await expect(sheet).toHaveCount(0);
+  await expect(swing).toContainText('17');
+});
