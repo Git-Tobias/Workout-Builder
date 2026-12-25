@@ -2,7 +2,7 @@ import { test as base } from '@playwright/test';
 
 export { expect, type Page } from '@playwright/test';
 
-/** Blätter und Timer sind Schritte der Browser-Geschichte (E-190). `goto` wartet, bis alle Blätter hinausgeglitten sind (E-230) und die App angekommen ist. */
+/** Blätter und Timer sind Schritte der Browser-Geschichte (E-190). `goto` wartet, bis alle Blätter hinausgeglitten sind (E-235) und die App angekommen ist. */
 export const test = base.extend({
   page: async ({ page }, use) => {
     const goto = page.goto.bind(page);

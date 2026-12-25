@@ -4,7 +4,7 @@ import { calm } from './motion';
 const LEAVE_MS = 200;
 
 /**
- * Weich hinaus (E-230): Was über der Seite lag, gleitet nach dem Schließen noch zu `to`, egal wodurch es schloss.
+ * Weich hinaus (E-235): Was über der Seite lag, gleitet nach dem Schließen noch zu `to`, egal wodurch es schloss.
  * Zu diesem Zeitpunkt ist es für die App, für Zurück und für Vorleser schon weg; nur sein Bild kommt für die Bewegung zurück.
  * So wartet niemand, und die neue Seite darunter lässt sich sofort bedienen.
  */

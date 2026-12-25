@@ -56,7 +56,7 @@ const recordLeaving = (page: Page) =>
 const left = (page: Page) => page.evaluate(() => (window as unknown as { left: string[] }).left.splice(0).sort());
 const GONE = ['scrim {"opacity":0}', 'sheet {"transform":"translateY(100%)"}'];
 
-test('Ein Blatt schließt auf jedem Weg gleich: es gleitet hinaus, der Hintergrund wird mit hell (E-230, B-179)', async ({ page }) => {
+test('Ein Blatt schließt auf jedem Weg gleich: es gleitet hinaus, der Hintergrund wird mit hell (E-235, B-181)', async ({ page }) => {
   await recordLeaving(page);
   const sheet = page.getByRole('dialog');
   const ways: Record<string, () => Promise<unknown>> = {
@@ -89,7 +89,7 @@ test('Ein Blatt schließt auf jedem Weg gleich: es gleitet hinaus, der Hintergru
   }
 });
 
-test('Beim Ziehen wird der Hintergrund mit dem Finger heller und beim Zurückspringen wieder dunkel (E-230)', async ({ page }) => {
+test('Beim Ziehen wird der Hintergrund mit dem Finger heller und beim Zurückspringen wieder dunkel (E-235)', async ({ page }) => {
   await openDuration(page);
   const sheet = page.getByRole('dialog');
   await atRest(sheet);
@@ -106,7 +106,7 @@ test('Beim Ziehen wird der Hintergrund mit dem Finger heller und beim Zurückspr
   await expect.poll(opacity).toBeCloseTo(0.5, 1);
 });
 
-test('Wechselt die Seite aus einem Blatt heraus, gleitet das Blatt über der neuen Seite hinaus (E-230)', async ({ page }) => {
+test('Wechselt die Seite aus einem Blatt heraus, gleitet das Blatt über der neuen Seite hinaus (E-235)', async ({ page }) => {
   await recordLeaving(page);
   await page.goto('./#/start');
   await page.getByRole('main').getByRole('button', { name: /^Fran/ }).click({ button: 'right' });
@@ -117,7 +117,7 @@ test('Wechselt die Seite aus einem Blatt heraus, gleitet das Blatt über der neu
   await expect(page.locator('.sheet, .scrim')).toHaveCount(0);
 });
 
-test('„Bewegung reduzieren“: Ein Blatt ist sofort ganz weg (E-230)', async ({ page }) => {
+test('„Bewegung reduzieren“: Ein Blatt ist sofort ganz weg (E-235)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordLeaving(page);
   await openDuration(page);
