@@ -66,10 +66,12 @@ Test: `tests/e2e/sheet.spec.ts`.
 
 Test: `tests/e2e/undo.spec.ts`.
 
-## Übergänge (E-229)
+## Übergänge (E-229, E-230)
 
 - Eine Seite, die man öffnet oder zu der man zurückgeht, blendet kurz ein (0,15 s), auch Timer und Danach. Ein Blatt schiebt sich von unten herein und die Seite dahinter wird weich dunkel (0,2 s); die Leiste „Rückgängig“ ebenso von unten.
-- Bedienen lässt sich alles sofort, niemand wartet auf eine Bewegung. Schließen geht ohne Verzögerung.
+- **Was hereinkommt, geht auf demselben Weg hinaus** (E-230): Ein Blatt gleitet beim Schließen nach unten, und der dunkle Hintergrund wird zugleich wieder hell (0,2 s). Das ist immer gleich, egal wie es schließt: Wischen, Zurück, Tipp daneben, Escape, „Fertig“, eine Auswahl oder der Wechsel auf eine andere Seite. Die Leiste „Rückgängig“ geht ebenso nach unten weg.
+- **Beim Ziehen am Kopf** wird der Hintergrund mit dem Finger heller; beim Loslassen geht es von dort weiter, ohne Sprung.
+- Bedienen lässt sich alles sofort, niemand wartet auf eine Bewegung: Ein Blatt ist mit dem Tipp geschlossen, das Hinausgleiten ist nur noch ein Bild davon.
 - Wechselt nur das Datum auf derselben Kalender-Seite, blendet nichts ein.
 - Mit „Bewegung reduzieren“ (Einstellung des Geräts) bewegt sich nichts.
 

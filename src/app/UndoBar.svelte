@@ -1,6 +1,7 @@
 <script lang="ts">
 import { ED } from '../i18n/de';
 import Icon from './ui/Icon.svelte';
+import { leave } from './ui/leave';
 import { undo } from './undo.svelte';
 
 // Leiste „Fran entfernt · Rückgängig“ (E-225). Der Rahmen steht immer da, damit Vorleseprogramme den neuen Text ansagen.
@@ -8,7 +9,7 @@ import { undo } from './undo.svelte';
 
 <div class="place" role="status">
   {#if undo.offered}
-    <div class="bar">
+    <div class="bar" {@attach leave({ translate: '0 100%', opacity: 0 })}>
       <span>{undo.offered.text}</span>
       <button onclick={() => undo.take()}><Icon name="undo" />{ED.undo}</button>
     </div>
