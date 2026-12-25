@@ -8,8 +8,162 @@
     <link rel="apple-touch-icon" href="/Workout-Builder/icons/apple-touch-icon.png" />
     <meta name="description" content="MetCon Buddy: MetCons bauen und mit Timer durchführen." />
     <title>MetCon Buddy</title>
+    <script>
+      // Darstellung aus dem Profil vor dem ersten Bild, damit die Ladeanimation nicht in der falschen Farbe beginnt (E-230).
+      // Schlüssel und Attribut wie in src/adapters/settings-store.ts; ohne lesbare Einstellung entscheidet das System.
+      try {
+        document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('wb.settings.v1')).theme ?? 'auto';
+      } catch {}
+    </script>
+    <style>
+      /* Ladeanimation (E-230): nur transform und opacity, sonst bliebe sie stehen, während der Code der App startet.
+         1,6 s je Runde: Bis 75 % läuft der Ring voll, dann blasst er aus. Sie beginnt bei 51,6 %, dort sieht sie aus wie das Logo. */
+      #splash {
+        --wait: 0.2s;
+        --from: calc(var(--wait) - 0.826s);
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        pointer-events: none;
+      }
+      /* Installierte App: Das Handy zeigt davor schon das App-Symbol, also ohne Lücke weiter. */
+      @media (display-mode: standalone) {
+        #splash {
+          --wait: 0s;
+        }
+      }
+      #splash svg {
+        width: 128px;
+        height: 128px;
+        border-radius: 22.5%;
+        animation: splash-show 1ms var(--wait) backwards;
+      }
+      @keyframes splash-show {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #splash g {
+          animation: 1.6s linear var(--from) infinite;
+        }
+        #splash .first,
+        #splash .second {
+          transform-origin: 12px 12px;
+        }
+        #splash .fill {
+          animation-name: splash-fill;
+        }
+        #splash .first {
+          animation-name: splash-first;
+        }
+        #splash .second {
+          animation-name: splash-second;
+        }
+        #splash .bell {
+          transform-origin: 12px 18.2px;
+          animation-name: splash-rep;
+        }
+        #splash .eyes {
+          transform-origin: 12px 13.35px;
+          animation-name: splash-blink;
+        }
+      }
+      @keyframes splash-fill {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        4%,
+        86% {
+          opacity: 1;
+        }
+      }
+      /* Der Ring besteht aus zwei Bögen, die sich nacheinander hinter ihrem Ausschnitt hervordrehen. */
+      @keyframes splash-first {
+        0% {
+          transform: rotate(-133deg);
+        }
+        37.5%,
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes splash-second {
+        0%,
+        32.7% {
+          transform: rotate(-150deg);
+        }
+        75%,
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes splash-rep {
+        0%,
+        51.6% {
+          transform: none;
+          animation-timing-function: ease-out;
+        }
+        56% {
+          transform: scale(1.05, 0.93);
+          animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+        }
+        65% {
+          transform: translateY(-1.9px);
+          animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+        }
+        75% {
+          transform: none;
+          animation-timing-function: ease-out;
+        }
+        79% {
+          transform: scale(1.05, 0.93);
+          animation-timing-function: ease-in-out;
+        }
+        87%,
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes splash-blink {
+        0%,
+        76%,
+        87%,
+        100% {
+          transform: none;
+        }
+        81% {
+          transform: scaleY(0.32);
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <clipPath id="splash-right"><path d="M12 12 24 .81V24H11.5z" /></clipPath>
+        <clipPath id="splash-left"><path d="M12 12V24H0V0H5.9z" /></clipPath>
+        <rect width="24" height="24" fill="#3D3FF5" stroke="none" />
+        <path opacity=".4" d="M18.582 5.862A9 9 0 1 1 5.418 5.862" />
+        <g class="fill">
+          <path d="M18.582 5.862v0" />
+          <g clip-path="url(#splash-right)"><g class="first"><path d="M18.582 5.862A9 9 0 0 1 12 21" /></g></g>
+          <g clip-path="url(#splash-left)"><g class="second"><path d="M12 21A9 9 0 0 1 5.418 5.862" /></g></g>
+        </g>
+        <g class="bell">
+          <g transform="translate(12 10.7) scale(0.72) translate(-12 -11.6)">
+            <path fill="#fff" stroke="none" d="M8.4 21.4A7.8 7.8 0 1 1 15.6 21.4Q14.9 21.8 14 21.8H10Q9.1 21.8 8.4 21.4z" />
+            <path stroke-width="2.5" d="M8 9.3 7.2 5.1A2.15 2.15 0 0 1 9.3 2.5h5.4a2.15 2.15 0 0 1 2.1 2.6L16 9.3" />
+            <g class="eyes"><path stroke="#3D3FF5" stroke-width="1.75" d="M9.35 12.9v.9M14.65 12.9v.9" /></g>
+            <path stroke="#3D3FF5" stroke-width="1.75" d="M9.1 16.6a3.75 3.75 0 0 0 5.8 0" />
+          </g>
+        </g>
+      </svg>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

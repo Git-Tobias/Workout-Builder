@@ -99,7 +99,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Sterne [E-192] | **Auswahl:** fünf Sterne auf einer Schiene in `--chip`, wie der Umschalter, damit sie als ein Bedienelement wirken; bei der Gesamtwertung steht das Wort dazu oben rechts. **Zum Lesen:** dieselbe Form ohne Schiene. Vergeben = gefüllt im Akzent, leer = Umriss in `--ink2`, damit die Bewertung auch ohne Farbe lesbar ist |
 | Symbole [E-191] | Eigene Zeichnungen aus **einer** Quelle (`ui/icons.ts`, Bauteil `ui/Icon.svelte`), Regeln unter [Symbole](#symbole-e-191). Je Bedeutung genau eine Form; bei Hauptaktionen immer mit Beschriftung |
 | Bilder | **Zusatz, nie Voraussetzung** [E-092]: jeder Bildschirm ist ohne Übungsbild vollständig und ausgewogen; Entwürfe werden zuerst ohne Bild gebaut |
-| Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten, Wischen folgt dem Finger [E-229]; „Bewegung reduzieren“ des Systems wird beachtet |
+| Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten, Wischen folgt dem Finger [E-229]; einzige Ausnahme ist das Logo beim Öffnen der App [E-230]; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
 
 ## Farben und Bausteine der App [E-178]
@@ -194,8 +194,9 @@ Kettlebell mit Gesicht (wie das Symbol Profil, aber **gefüllt**) in einem Timer
 | Immer in der blauen Kachel, hell wie dunkel | gleicher Wiedererkennungswert, kein zweiter Farbsatz |
 | Für Android steht das Logo etwas kleiner (`maskable-512.png`) | das Handy schneidet das Symbol rund zu, der Ring bleibt ganz |
 | Nicht als Symbol **in** der App | dort gelten die Linien-Symbole oben |
+| Beim Öffnen bewegt es sich (Ring läuft voll, eine Wiederholung), 128 px, nur mit `transform` und `opacity` [E-230] | so läuft es weiter, während das Handy den Code der App startet; jede andere Eigenschaft bliebe dabei stehen |
 
-Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Einen Schriftzug gibt es nicht: Der Name „MetCon Buddy“ [E-197, E-198] steht im Browser-Tab und unter dem Symbol, nicht auf den Seiten der App.
+Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Nur die bewegte Fassung steht in `index.html`, weil sie vor dem Code der App da sein muss; ein Test vergleicht ihre Formen mit `logo.svg`. Einen Schriftzug gibt es nicht: Der Name „MetCon Buddy“ [E-197, E-198] steht im Browser-Tab und unter dem Symbol, nicht auf den Seiten der App.
 
 ## Offen im Design
 
