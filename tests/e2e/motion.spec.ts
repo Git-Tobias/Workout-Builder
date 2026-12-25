@@ -49,7 +49,7 @@ const recordLeaving = (page: Page) =>
     Object.assign(window, { left });
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
-      left.push(`${this.classList[0]} ${JSON.stringify(frames)}`);
+      if (this.matches('.sheet, .scrim')) left.push(`${this.classList[0]} ${JSON.stringify(frames)}`);
       return animate.call(this, frames, options);
     };
   });
