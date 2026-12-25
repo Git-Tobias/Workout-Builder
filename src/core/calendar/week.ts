@@ -3,7 +3,7 @@
 import { cached } from '../cached';
 import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
-import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies } from '../workout/balance';
+import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies, workTime } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
@@ -42,12 +42,16 @@ export const dayItems = (date: string, plans: readonly PlannedWorkout[], history
 
 export type Mark = 'done' | 'planned' | undefined;
 
-/** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung, dazu die Menge je Muster. */
+/** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung, dazu Menge und Arbeitszeit je Muster. */
 export interface CountedPatterns {
   readonly families: readonly PatternFamily[];
   readonly patterns: readonly Pattern[];
   /** Vor dem Workout geschätzt. */
   readonly amounts: ReadonlyMap<Pattern, Amount>;
+  /** In s; fehlt ein Muster, ist seine Menge unbekannt. */
+  readonly work: ReadonlyMap<Pattern, number>;
+  /** Kennungen der Übungen, ohne Kennung ihr Name. */
+  readonly exercises: ReadonlySet<string>;
 }
 
 /** Eine Zählung für die ganze App: vor dem Workout nach Plan, danach nach dem Ergebnis (B-131). */
@@ -56,17 +60,28 @@ export interface PatternCounter {
   readonly done: (e: HistoryEntry) => CountedPatterns;
 }
 
+const exercisesIn = (w: Workout): Set<string> => new Set(w.modules.flatMap((m) => m.entries.map((e) => e.exerciseId ?? e.name)));
+
 /** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
 export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
   const lib = byId(exercises);
   return {
     planned: cached((x: Workout): CountedPatterns => {
       const w = linkExercises(x, exercises);
-      return { families: workoutFamilies(w, lib), patterns: patternsIn(w, lib), amounts: amounts(w, lib) };
+      return {
+        families: workoutFamilies(w, lib),
+        patterns: patternsIn(w, lib),
+        amounts: amounts(w, lib),
+        work: workTime(w, lib),
+        exercises: exercisesIn(w),
+      };
     }),
     done: cached((e: HistoryEntry): CountedPatterns => {
       // Freies Training (E-215): Muster ja, Mengen unbekannt.
-      if (e.patterns) return { families: [...new Set(e.patterns.map(familyOf))], patterns: e.patterns, amounts: new Map() };
+      if (e.patterns) {
+        const families = [...new Set(e.patterns.map(familyOf))];
+        return { families, patterns: e.patterns, amounts: new Map(), work: new Map(), exercises: new Set() };
+      }
       const w = linkExercises(e.workout, exercises);
       const worked = (i: number) => workedIn(e, i);
       // Module, die nicht mehr dran waren, zählen auch keine Einheit (wie im Verlauf einer Übung, E-181).
@@ -85,6 +100,8 @@ export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
         families: workoutFamilies(reached, lib, balance(w, lib, worked)),
         patterns: patternsIn(reached, lib),
         amounts: amounts(w, lib, worked),
+        work: workTime(w, lib, worked),
+        exercises: exercisesIn(reached),
       };
     }),
   };

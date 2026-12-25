@@ -1,20 +1,24 @@
-// „Was passt heute?“ und Vorschläge in Planen (E-063, E-217), Sätze aus docs/spezifikation/heute.md und kalender.md.
+// „Was passt heute?“ und Vorschläge in Planen (E-063, E-217, E-218), Sätze aus docs/spezifikation/heute.md und kalender.md.
 import { describe, expect, it } from 'vitest';
-import { doable, type LastTime, lastTimes, nearDays, rank, suggestWeek, type WeekSituation } from '../../src/core/calendar/suggest';
+import { candidate, chooser, lastTimes, weekOf } from '../../src/core/calendar/fit';
+import type { WeekGoals } from '../../src/core/calendar/goals';
+import { doable, type SuggestSources, spread, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
+import type { CountedPatterns } from '../../src/core/calendar/week';
 import type { Gear, Location } from '../../src/core/equipment/location';
-import type { PatternFamily } from '../../src/core/library/exercise';
+import { PATTERNS, type Pattern, type PatternFamily } from '../../src/core/library/exercise';
 import type { LibraryWorkout, WorkoutSource } from '../../src/core/workout/find';
 import type { HistoryEntry } from '../../src/core/workout/history';
+import { random } from './random';
 
 const item = (
   id: string,
-  families: PatternFamily[],
+  families: PatternFamily[] = [],
   source: WorkoutSource = 'own',
   extra: Partial<LibraryWorkout> = {},
 ): LibraryWorkout => ({
   workout: { id, name: id, modules: [] },
   source,
-  sec: 600,
+  sec: 900,
   families,
   focus: [],
   equip: [],
@@ -22,41 +26,73 @@ const item = (
   needs: [],
   ...extra,
 });
-const NEVER = new Map<string, LastTime>();
-const ids = (xs: readonly { item: LibraryWorkout }[]) => xs.map((x) => x.item.workout.id);
-const now = (open: PatternFamily[], near: PatternFamily[] = [], skip: string[] = []) => ({
-  open: new Set(open),
-  near: near.map((family) => ({ side: 'before' as const, family })),
-  skip: new Set(skip),
-});
 
-describe('Reihenfolge der Vorschläge', () => {
-  it('erst offene Muster, dann ohne das Hauptmuster von gestern, dann eigene, dann mehr offene Muster', () => {
-    const items = [
-      item('nichts offen', ['core']),
-      item('gestern', ['squat', 'push', 'pull']),
-      item('Katalog', ['push', 'pull', 'hinge'], 'girls'),
-      item('eins', ['push']),
-      item('zwei', ['push', 'pull']),
-    ];
-    const r = rank(items, now(['push', 'pull', 'hinge'], ['squat']), NEVER);
-    expect(ids(r)).toEqual(['zwei', 'eins', 'Katalog', 'gestern', 'nichts offen']);
-    expect(r[3]).toMatchObject({ open: ['push', 'pull'], near: [{ side: 'before', family: 'squat' }] });
+/** Eine kleine Bibliothek: je Workout Arbeitszeit je Muster in s, dazu 1 Wdh je 3 s; Push und Pull waagerecht. */
+type Lib = Record<string, { work: Partial<Record<PatternFamily, number>>; minutes?: number; exercises?: readonly string[] }>;
+const patternOf = (f: string): Pattern => (f === 'push' ? 'pushH' : f === 'pull' ? 'pullH' : (f as Pattern));
+const itemsOf = (lib: Lib) =>
+  Object.entries(lib).map(([id, x]) => item(id, Object.keys(x.work) as PatternFamily[], 'own', { sec: (x.minutes ?? 15) * 60 }));
+
+// Woche 52: Mo 21. bis So 27. Dezember 2026.
+const DAYS = ['21', '22', '23', '24', '25', '26', '27'].map((d) => `2026-12-${d}`);
+const [MO = '', DI = '', MI = '', DO = '', FR = '', SA = '', SO = ''] = DAYS;
+
+function sources(lib: Lib, x: Partial<SuggestSources> = {}, goals?: Partial<WeekGoals>): SuggestSources {
+  const counted = (id: string): CountedPatterns => {
+    const work = Object.entries(lib[id]?.work ?? {}).map(([f, sec]) => [patternOf(f), sec] as const);
+    return {
+      families: Object.keys(lib[id]?.work ?? {}) as PatternFamily[],
+      patterns: work.map(([p]) => p),
+      amounts: new Map(work.map(([p, sec]) => [p, { reps: sec / 3, meters: 0, seconds: 0 }])),
+      work: new Map(work),
+      exercises: new Set(lib[id]?.exercises ?? [`Übung ${id}`]),
+    };
+  };
+  return {
+    plans: [],
+    history: [],
+    today: MO,
+    seconds: (w) => (lib[w.id]?.minutes ?? 15) * 60,
+    rpe: () => 8,
+    goals: (week) => (goals ? { week, patterns: {}, v: 1, ...goals } : undefined),
+    count: { planned: (w) => counted(w.id), done: (e) => counted(e.workoutId) },
+    pool: itemsOf(lib),
+    ...x,
+  };
+}
+const done = (id: string, date: string, review: Partial<NonNullable<HistoryEntry['review']>> = {}): HistoryEntry => ({
+  id: `${id}-${date}`,
+  workoutId: id,
+  date,
+  endedAt: Date.parse(date),
+  grossMs: 900_000,
+  results: [],
+  workout: { id, name: id, modules: [] },
+  review: { stars: 3, rpe: {}, extraReps: {}, sessionRpe: 8, ...review },
+  v: 1,
+});
+const planned = (id: string, date: string) =>
+  ({ id: `p-${id}`, date, workout: { id, name: id, modules: [] }, createdAt: 1, v: 1 }) as const;
+const shown = (s: ReturnType<typeof suggestWeek>) => [...s].map(([d, x]) => [d.slice(-2), x.item.workout.id]);
+const ids = (xs: readonly { item: LibraryWorkout }[]) => xs.map((x) => x.item.workout.id);
+
+describe('Zur Wahl', () => {
+  const lib: Lib = {
+    schon: { work: { push: 180 } },
+    nein: { work: { push: 180 } },
+    geplant: { work: { push: 180 } },
+    verpasst: { work: { push: 180 } },
+    ja: { work: { push: 180 } },
+    timer: { work: {}, exercises: [] },
+  };
+  const history = [done('schon', MO), done('nein', '2026-12-01', { again: false })];
+  const src = sources(lib, { today: MI, history, plans: [planned('geplant', SA), planned('verpasst', DI)] });
+  it('nicht dabei: diese Woche gemacht oder geplant, „Wieder machen?“ Nein, ohne Übungen; ein verpasster Plan schon', () => {
+    expect(ids(suggestDay(MI, src.pool, { free: [], count: 1 }, src)).sort()).toEqual(['ja', 'verpasst']);
   });
-  it('bei gleichen Mustern bessere Sterne, ohne Sterne wie drei, dann länger her', () => {
-    const items = ['vier', 'neulich', 'nie', 'lange her', 'zwei'].map((id) => item(id, ['push']));
-    const times = new Map<string, LastTime>([
-      ['vier', { date: '2026-12-20', stars: 4 }],
-      ['neulich', { date: '2026-12-19' }],
-      ['lange her', { date: '2026-12-01', stars: 3 }],
-      ['zwei', { date: '2026-11-01', stars: 2 }],
-    ]);
-    expect(ids(rank(items, now(['push']), times))).toEqual(['vier', 'nie', 'lange her', 'neulich', 'zwei']);
-  });
-  it('nicht dabei: schon in dieser Woche oder „Wieder machen?“ Nein', () => {
-    const items = ['schon', 'nein', 'ja'].map((id) => item(id, ['push']));
-    const times = new Map<string, LastTime>([['nein', { date: '2026-12-01', again: false }]]);
-    expect(ids(rank(items, now(['push'], [], ['schon']), times))).toEqual(['ja']);
+  it('für den Tag zählt, was dort zur Wahl steht, für die anderen Tage die ganze Auswahl', () => {
+    const only = src.pool.filter((x) => x.workout.id === 'ja');
+    expect(ids(suggestDay(MI, only, { free: [DO, FR], count: 3 }, src))).toEqual(['ja']);
   });
   it('vom letzten Mal zählen Datum und die letzte Bewertung, egal wie der Verlauf sortiert ist', () => {
     const e = (date: string, review?: HistoryEntry['review']) =>
@@ -92,97 +128,214 @@ describe('Machbar', () => {
   });
 });
 
-describe('Vorschläge an freien Tagen', () => {
-  // Woche 52: Mo 21. bis So 27. Dezember 2026, heute Mi 23.; Di gemacht, Sa geplant.
-  const FREE = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-27'];
-  const items = [item('a', ['hinge', 'push']), item('b', ['pull']), item('c', ['squat', 'pull']), item('d', ['core'])];
-  const week = (x: Partial<WeekSituation>): WeekSituation => ({
-    free: FREE,
-    taken: ['2026-12-22', '2026-12-26'],
-    open: new Map(),
-    main: (d) => (d === '2026-12-22' ? ['squat'] : []),
-    skip: new Set(),
-    ...x,
-  });
-  const plan = (x: Partial<WeekSituation>) => [...suggestWeek(items, week(x), NEVER)].map(([d, s]) => [d.slice(-2), s.item.workout.id]);
-
-  it('so viele wie gewünscht, möglichst weit verteilt, das beste Workout zuerst, keines zweimal', () => {
-    // Do 24. liegt zwei Tage von Di und Sa entfernt, alle anderen freien Tage einen.
-    const open = new Map<PatternFamily, number>([
-      ['hinge', 1],
-      ['push', 1],
-      ['pull', 1],
-    ]);
-    expect(plan({ count: 1, open })).toEqual([['24', 'a']]);
-    expect(plan({ count: 2, open })).toEqual([
-      ['24', 'a'],
-      ['27', 'b'],
-    ]);
-    expect(plan({ count: 0, open })).toEqual([]);
-  });
-  it('leere Woche: gleichmäßig verteilt, je nach Zahl der Einheiten', () => {
-    const free = ['14', '15', '16', '17', '18', '19', '20'].map((d) => `2026-12-${d}`);
-    const many = free.map((d) => item(d, ['push']));
-    const days = (count: number) => [...suggestWeek(many, week({ free, taken: [], count }), NEVER).keys()].map((d) => d.slice(-2));
-    expect(days(1)).toEqual(['14']);
-    expect(days(2)).toEqual(['14', '20']);
-    expect(days(3)).toEqual(['14', '17', '20']);
-    expect(days(4)).toEqual(['14', '16', '18', '20']);
+describe('Welche Tage', () => {
+  const days = (n: number, free = DAYS, taken: string[] = []) => spread(free, taken, n).map((d) => d.slice(-2));
+  it('leere Woche: möglichst viel Pause, die Woche zählt als Kreis', () => {
+    expect(days(0)).toEqual([]);
+    expect(days(1)).toEqual(['21']);
+    expect(days(2)).toEqual(['21', '24']);
+    expect(days(3)).toEqual(['21', '23', '25']);
+    expect(days(4)).toEqual(['21', '22', '24', '26']);
+    // Drei Tage, Pause, zwei Tage, Pause: nie vier hintereinander.
+    expect(days(5)).toEqual(['21', '22', '23', '25', '26']);
     expect(days(7)).toHaveLength(7);
   });
-  it('gibt es weniger Workouts als gewünscht, verteilt sich der Rest über die ganze Woche (B-170)', () => {
-    const free = ['14', '15', '16', '17', '18', '19', '20'].map((d) => `2026-12-${d}`);
-    const two = suggestWeek(items.slice(0, 2), week({ free, taken: [], count: 7 }), NEVER);
-    expect([...two.keys()]).toEqual(['2026-12-14', '2026-12-20']);
+  it('Gemachtes, Geplantes und die Nachbarwochen zählen mit', () => {
+    expect(days(1, DAYS, ['2026-12-20'])).toEqual(['23']);
+    expect(days(1, [SA, SO], ['2026-12-28'])).toEqual(['26']);
+    expect(days(1, [MI, DO, FR, SO], [DI, SA])).toEqual(['24']);
   });
-  it('was ein Vorschlag abdeckt, ist für den nächsten nicht mehr offen, außer es fehlen zwei Einheiten', () => {
-    const second = (n: number) => suggestWeek(items, week({ count: 2, open: new Map([['pull', n]]) }), NEVER).get('2026-12-27');
-    expect(second(1)?.open).toEqual([]);
-    expect(second(2)?.open).toEqual(['pull']);
+  it('nimmt man einen Vorschlag an, bleiben die anderen Tage stehen', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const r = random(seed);
+      const free = DAYS.filter(() => r() < 0.8);
+      const taken = ['2026-12-19', '2026-12-20', '2026-12-28', ...DAYS.filter((d) => !free.includes(d))].filter(() => r() < 0.5);
+      const all = spread(free, taken, Math.min(free.length, 1 + Math.floor(r() * 5)));
+      for (const d of all)
+        expect(
+          spread(
+            free.filter((x) => x !== d),
+            [...taken, d],
+            all.length - 1,
+          ),
+        ).toEqual(all.filter((x) => x !== d));
+    }
   });
-  it('ohne Zahl, bis jedes offene Muster dabei ist, auch wenn eines nirgends vorkommt', () => {
+});
+
+const must = <T>(x: T | undefined): T => {
+  if (x === undefined) throw new Error('fehlt');
+  return x;
+};
+const weekUnits = (items: readonly LibraryWorkout[], src: SuggestSources) =>
+  new Map(items.map((x) => [x.workout.id, candidate(x.workout, true, src)]));
+
+describe('Vorschläge der Woche', () => {
+  const full = (...fs: PatternFamily[]) => ({ work: Object.fromEntries(fs.map((f) => [f, 180])) });
+  const lib: Lib = { a: full('hinge', 'push'), b: full('pull'), c: full('squat', 'pull'), d: full('core') };
+  const goal = (units: Partial<Record<PatternFamily, number>>): Partial<WeekGoals> => ({
+    patterns: Object.fromEntries(Object.entries(units).map(([f, n]) => [f, { units: n }])),
+  });
+
+  it('sucht die beste Woche, nicht Tag für Tag das beste Workout', () => {
+    // „viel“ deckt am ersten Tag am meisten ab, danach bliebe aber nur eines, das Squat und Push am Folgetag wiederholt.
+    const greedy: Lib = {
+      viel: full('squat', 'push', 'hinge'),
+      links: full('squat', 'push', 'jump'),
+      rechts: full('hinge', 'pull', 'core'),
+    };
+    const src = sources(greedy, {}, goal({ squat: 1, push: 1, hinge: 1, jump: 1, pull: 1, core: 1 }));
     expect(
-      plan({
-        open: new Map([
-          ['hinge', 1],
-          ['core', 1],
-        ]),
-      }),
-    ).toHaveLength(2);
-    expect(plan({ open: new Map([['carry', 1]]) })).toEqual([]);
-    expect(plan({})).toEqual([]);
+      shown(suggestWeek(MO, { free: [MO, DI], count: 2 }, src))
+        .map(([, id]) => id)
+        .sort(),
+    ).toEqual(['links', 'rechts']);
   });
-  it('an jedem freien Tag, höchstens so viele wie Workouts', () => {
-    expect(plan({ count: 4 })).toHaveLength(4);
-    expect(plan({ count: 9 })).toHaveLength(4);
-    expect(suggestWeek(items.slice(0, 1), week({ count: 4 }), NEVER).size).toBe(1);
+  it('findet auch mit wenigen Zwischenständen fast immer die beste Kombination', () => {
+    let exact = 0;
+    for (let seed = 1; seed <= 25; seed++) {
+      const r = random(seed);
+      const some = Object.fromEntries(
+        Array.from({ length: 12 }, (_, i) => {
+          const work = Object.fromEntries(
+            PATTERNS.filter(() => r() < 0.3).map((p) => [p.replace(/[HV]$/, ''), 40 + Math.floor(r() * 300)]),
+          );
+          return [`w${i}`, { work, minutes: 6 + Math.floor(r() * 25), exercises: [`x${Math.floor(r() * 5)}`, `y${i}`] }] as const;
+        }),
+      );
+      const src = sources(
+        some,
+        { history: [done('w1', '2026-12-18'), done('w2', '2026-12-20')] },
+        { minutes: 50, units: 3, ...goal({ squat: 2, push: 1, pull: 1, hinge: 1 }) },
+      );
+      const days = [MO, MI, FR];
+      const found = suggestWeek(MO, { free: days, count: 3 }, src);
+      const { empty, put } = chooser(days, weekOf(MO, src));
+      const units = suggestDay(MO, src.pool, { free: [], count: 1 }, src).map(({ item }) => item);
+      const candidates = weekUnits(units, src);
+      const value = (picks: readonly string[]) => picks.reduce((c, id, i) => put(c, i, must(candidates.get(id))), empty).points;
+      let best = Number.NEGATIVE_INFINITY;
+      const all = [...candidates.keys()];
+      for (const a of all)
+        for (const b of all) for (const c of all) if (a !== b && b !== c && a !== c) best = Math.max(best, value([a, b, c]));
+      const mine = value([...found.values()].map((s) => s.item.workout.id));
+      expect(mine).toBeGreaterThan(best - 0.1);
+      if (mine > best - 1e-9) exact++;
+    }
+    expect(exact).toBeGreaterThanOrEqual(23);
   });
-  it('ein leerer Kalender beginnt am ersten freien Tag, der letzte liegt am weitesten weg', () => {
-    expect(plan({ taken: [], count: 2 }).map(([d]) => d)).toEqual(['23', '27']);
+  it('so viele wie gewünscht, keines zweimal, nur an freien Tagen', () => {
+    const src = sources(lib, { today: MI, history: [done('d', DI)], plans: [planned('c', SA)] }, goal({ hinge: 1, push: 1, pull: 1 }));
+    const wish = { free: [MI, DO, FR, SO] };
+    expect(shown(suggestWeek(MI, { ...wish, count: 0 }, src))).toEqual([]);
+    expect(shown(suggestWeek(MI, { ...wish, count: 1 }, src))).toEqual([['24', 'a']]);
+    // „d“ und „c“ gibt es diese Woche schon: mehr als zwei Workouts bleiben nicht.
+    expect(shown(suggestWeek(MI, { ...wish, count: 4 }, src))).toHaveLength(2);
   });
-  it('Vorschläge sind füreinander Nachbartage', () => {
-    const only = ['2026-12-24', '2026-12-25'];
-    const twins = [item('x', ['pull', 'push']), item('y', ['pull', 'hinge']), item('z', ['push', 'hinge'])];
-    const s = suggestWeek(
-      twins,
-      week({
-        free: only,
-        taken: [],
-        count: 2,
-        open: new Map([
-          ['pull', 2],
-          ['push', 1],
-          ['hinge', 1],
-        ]),
-      }),
-      NEVER,
-    );
-    expect(ids([...s.values()])).toEqual(['x', 'z']);
+  it('gibt es weniger Workouts als gewünscht, verteilt sich der Rest über die ganze Woche (B-170)', () => {
+    const two = sources({ a: full('push'), b: full('pull') });
+    expect([...suggestWeek(MO, { free: DAYS, count: 7 }, two).keys()]).toEqual([MO, DO]);
   });
-  it('Hauptmuster der Nachbartage je einmal', () => {
-    expect(nearDays('2026-12-23', (d) => (d === '2026-12-22' ? ['squat', 'squat'] : d === '2026-12-24' ? ['pull'] : ['core']))).toEqual([
-      { side: 'before', family: 'squat' },
-      { side: 'after', family: 'pull' },
+  it('ohne Zahl, bis jedes offene Muster dabei ist oder ein Tag mehr keines dazubringt', () => {
+    const n = (units: Partial<Record<PatternFamily, number>>) => suggestWeek(MO, { free: DAYS }, sources(lib, {}, goal(units))).size;
+    expect(n({ hinge: 1 })).toBe(1);
+    expect(n({ hinge: 1, core: 1 })).toBe(2);
+    expect(n({ hinge: 1, carry: 1 })).toBe(1);
+    expect(n({ carry: 1 })).toBe(0);
+    // Ohne Musterziele zählt jedes Muster einmal: a, c und d decken alles ab, was es gibt.
+    expect(suggestWeek(MO, { free: DAYS }, sources(lib)).size).toBe(3);
+  });
+  it('gleiche Muster liegen nicht an zwei Tagen hintereinander, wenn es anders geht', () => {
+    const x: Lib = { squat1: full('squat'), squat2: full('squat'), push1: full('push') };
+    const src = sources(x, { history: [done('squat1', '2026-12-20')] }, goal({ squat: 1, push: 1 }));
+    expect(shown(suggestWeek(MO, { free: [MO, DI], count: 2 }, src))).toEqual([
+      ['21', 'push1'],
+      ['22', 'squat2'],
     ]);
+  });
+  it('in einer Deload-Woche kürzer', () => {
+    const x: Lib = Object.fromEntries(
+      [8, 15, 22].flatMap((m) => ['a', 'b', 'c'].map((k) => [`${k}${m}`, { ...full('push', 'squat'), minutes: m }])),
+    );
+    const history = ['2026-12-01', '2026-12-04', '2026-12-08', '2026-12-11', '2026-12-15', '2026-12-18'].map((d) => done('alt', d));
+    const minutes = (atp: string) =>
+      [...suggestWeek(MO, { free: DAYS, count: 2 }, sources(x, { history }, { atp, units: 2 })).values()].reduce(
+        (n, s) => n + s.item.sec / 60,
+        0,
+      );
+    expect(minutes('Base 2 · W4 · Deload')).toBeLessThan(minutes('Base 2 · W3 · Build') * 0.8);
+  });
+});
+
+describe('Ein Tag', () => {
+  const full = (...fs: PatternFamily[]) => ({ work: Object.fromEntries(fs.map((f) => [f, 180])) });
+  const lib: Lib = { a: full('hinge', 'push'), b: full('pull'), c: full('squat', 'pull'), d: full('core') };
+  it('zeigt jedes Workout, das passendste ist dasselbe wie in Planen', () => {
+    const src = sources(lib);
+    const wish = { free: DAYS, count: 3 };
+    const today = suggestDay(MO, src.pool, wish, src);
+    expect(ids(today).sort()).toEqual(['a', 'b', 'c', 'd']);
+    expect(today[0]?.item.workout.id).toBe(suggestWeek(MO, wish, src).get(MO)?.item.workout.id);
+  });
+  it('auch wenn das Ziel erreicht oder kein anderer Tag frei ist', () => {
+    const src = sources(lib);
+    expect(suggestDay(MO, src.pool, { free: [], count: 0 }, src)).toHaveLength(4);
+    expect(suggestDay(MO, src.pool, { free: [] }, src)).toHaveLength(4);
+    expect(suggestDay(MO, [], { free: DAYS, count: 3 }, src)).toEqual([]);
+  });
+});
+
+describe('Gründe', () => {
+  const lib: Lib = {
+    beides: { work: { push: 180, squat: 180 } },
+    push: { work: { push: 180 } },
+    wenig: { work: { squat: 60 } },
+    viel: { work: { squat: 400 } },
+    lang: { work: { core: 180 }, minutes: 40 },
+  };
+  const why = (id: string, x: Partial<SuggestSources>, goals?: Partial<WeekGoals>) => {
+    const src = sources(lib, { today: MI, ...x }, goals);
+    return suggestDay(MI, src.pool, { free: [], count: 1 }, src).find((s) => s.item.workout.id === id);
+  };
+  it('offene Muster; an späteren Tagen ohne das, was ein früherer Vorschlag schon abdeckt', () => {
+    const goals = { patterns: { push: { units: 1 }, squat: { units: 1 } } };
+    expect(why('beides', {}, goals)?.open).toEqual(['push', 'squat']);
+    const src = sources({ beides: lib.beides ?? { work: {} }, push: { work: { push: 180 } } }, {}, goals);
+    const week = [...suggestWeek(MO, { free: DAYS, count: 2 }, src).values()];
+    expect(week.map((s) => [s.item.workout.id, s.open])).toEqual([
+      ['beides', ['push', 'squat']],
+      ['push', []],
+    ]);
+  });
+  it('fehlende Wdh, wenn die Einheiten schon reichen', () => {
+    const goals = { patterns: { push: { units: 1, reps: 130 } } };
+    expect(why('push', {}, goals)).toMatchObject({ open: ['push'], reps: [] });
+    expect(why('beides', { history: [done('push', MO)] }, goals)).toMatchObject({ open: [], reps: [{ family: 'push', missing: 70 }] });
+  });
+  it('dasselbe Muster gestern oder morgen, nur mit nennenswerter Arbeit in beiden', () => {
+    const x = { history: [done('viel', DI)], plans: [planned('push', DO)] };
+    expect(why('beides', x)?.near).toEqual([
+      { side: 'before', family: 'squat' },
+      { side: 'after', family: 'push' },
+    ]);
+    expect(why('beides', { history: [done('wenig', DI)] })?.near).toEqual([{ side: 'before', family: 'squat' }]);
+    expect(why('wenig', { history: [done('wenig', DI)] })).toBeUndefined();
+    expect(why('beides', { history: [done('viel', MO)] })?.near).toEqual([]);
+    // Vorschläge sind füreinander Nachbartage.
+    const two = sources({ a: { work: { push: 180 } }, b: { work: { push: 180 } } });
+    expect([...suggestWeek(MO, { free: [MO, DI], count: 2 }, two).values()].map((s) => s.near)).toEqual([
+      [{ side: 'after', family: 'push' }],
+      [{ side: 'before', family: 'push' }],
+    ]);
+  });
+  it('ungewohnt viel oder lang ab dem 1,5-Fachen der letzten 30 Tage', () => {
+    expect(why('viel', {})?.jump).toBe('squat');
+    expect(why('lang', {})?.jump).toBe('minutes');
+    expect(why('beides', {})?.jump).toBeUndefined();
+    expect(why('viel', { history: [done('viel', '2026-12-10')] })?.jump).toBeUndefined();
+  });
+  it('wann zuletzt', () => {
+    expect(why('push', { history: [done('push', '2026-12-10')] })?.last).toBe('2026-12-10');
+    expect(why('push', {})).not.toHaveProperty('last');
   });
 });

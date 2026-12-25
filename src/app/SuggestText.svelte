@@ -15,9 +15,11 @@ const today = $derived(day === currentDay.iso);
   <small>{CAL.withLoad(ED.estimate(s.item.sec), expectedLoadOf(s.item.workout))}</small>
   <span class="why">
     {#if s.open.length}<span class="open"><Icon name="check" size={16} />{FIT.open(s.open.map((f) => FAMILY_LABEL[f]))}</span>{/if}
+    {#each s.reps as r (r.family)}<span class="open"><Icon name="check" size={16} />{FIT.reps(FAMILY_LABEL[r.family], r.missing)}</span>{/each}
     {#each s.near as n (n.side + n.family)}<span>{FIT.near(FAMILY_LABEL[n.family], n.side, today)}</span>{/each}
+    {#if s.jump}<span>{s.jump === 'minutes' ? FIT.longer : FIT.jump(FAMILY_LABEL[s.jump])}</span>{/if}
     {#if s.last}<span>{PROG.last(s.last, currentDay.iso)}</span>
-    {:else if !s.open.length && !s.near.length}<span>{FIT.never}</span>{/if}
+    {:else if !s.open.length && !s.reps.length && !s.near.length && !s.jump}<span>{FIT.never}</span>{/if}
   </span>
 </span>
 

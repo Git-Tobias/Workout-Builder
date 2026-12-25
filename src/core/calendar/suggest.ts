@@ -1,12 +1,12 @@
-// „Was passt heute?“ und die Vorschläge in Planen (E-063, E-217): eine Regel für beide. Nichts wird erzeugt, nur ausgewählt
-// und sortiert. Die genaue Reihenfolge steht in docs/spezifikation/heute.md.
+// „Was passt heute?“ und die Vorschläge in Planen (E-063, E-217, E-218): eine Regel für beide. Nichts wird erzeugt, nur
+// ausgewählt: Gesucht ist die beste Woche, nicht das beste Workout je Tag. Regeln: docs/spezifikation/heute.md.
 import { feasibleAt, type Location } from '../equipment/location';
 import type { PatternFamily } from '../library/exercise';
 import type { LibraryWorkout } from '../workout/find';
-import type { HistoryEntry } from '../workout/history';
-import { addDays, daysBetween } from './dates';
+import { addDays, daysBetween, weekStart } from './dates';
+import { type Choice, candidate, chooser, doseOf, type FitSources, jumpOf, type Placed, type Unit, type Week, weekOf } from './fit';
 
-/** Ein Muster, das am Tag davor oder danach das Hauptmuster ist und hier wieder vorkommt. */
+/** Ein Muster, das am Tag davor oder danach auch dran ist, beide Male mit nennenswerter Arbeit. */
 export interface Near {
   readonly side: 'before' | 'after';
   readonly family: PatternFamily;
@@ -16,31 +16,13 @@ export interface Suggestion {
   readonly item: LibraryWorkout;
   /** Muster des Workouts, die diese Woche noch offen sind (weder gemacht noch geplant). */
   readonly open: readonly PatternFamily[];
+  /** Muster mit genug Einheiten, denen zum Wdh-Ziel noch etwas fehlt. */
+  readonly reps: readonly { readonly family: PatternFamily; readonly missing: number }[];
   readonly near: readonly Near[];
+  /** Deutlich mehr als in den letzten 30 Tagen: ein Muster oder die ganze Dauer. */
+  readonly jump?: PatternFamily | 'minutes';
   /** Letzter Tag; fehlt = noch nie gemacht. */
   readonly last?: string;
-}
-
-/** Was vom letzten Mal zählt. */
-export interface LastTime {
-  readonly date: string;
-  readonly stars?: number;
-  readonly again?: boolean;
-}
-
-/** Je Workout das letzte Mal; Sterne und „Wieder machen?“ von der letzten Bewertung, die sie nennt. */
-export function lastTimes(history: readonly HistoryEntry[]): Map<string, LastTime> {
-  const out = new Map<string, LastTime>();
-  for (const e of [...history].sort((a, b) => a.endedAt - b.endedAt)) {
-    const { stars, again } = e.review ?? {};
-    out.set(e.workoutId, {
-      ...out.get(e.workoutId),
-      date: e.date,
-      ...(stars === undefined ? {} : { stars }),
-      ...(again === undefined ? {} : { again }),
-    });
-  }
-  return out;
 }
 
 /** Am gewählten Ort machbar; ohne Wahl am Ort des Workouts, sonst irgendwo. Orte ohne Equipment sagen noch nichts. */
@@ -52,110 +34,188 @@ export function doable(item: LibraryWorkout, places: readonly Location[], chosen
   return !at.length || at.some((p) => feasibleAt(item.needs, p));
 }
 
-export interface Situation {
-  readonly open: ReadonlySet<PatternFamily>;
-  readonly near: readonly Near[];
-  /** Schon in dieser Woche: kein zweites Mal. */
-  readonly skip: ReadonlySet<string>;
-}
-
-/** Ohne Sterne steht ein Workout in der Mitte. */
-const UNRATED = 3;
-
-export function rank(items: readonly LibraryWorkout[], now: Situation, times: ReadonlyMap<string, LastTime>): Suggestion[] {
-  return items
-    .filter(({ workout }) => !now.skip.has(workout.id) && times.get(workout.id)?.again !== false)
-    .map((item) => {
-      const time = times.get(item.workout.id);
-      const s: Suggestion = {
-        item,
-        open: item.families.filter((f) => now.open.has(f)),
-        near: now.near.filter((n) => item.families.includes(n.family)),
-        ...(time ? { last: time.date } : {}),
-      };
-      // Kleiner = weiter oben; der erste Unterschied entscheidet.
-      const keys = [s.open.length ? 0 : 1, s.near.length ? 1 : 0, item.source === 'own' ? 0 : 1, -s.open.length, -(time?.stars ?? UNRATED)];
-      return { s, keys };
-    })
-    .sort((a, b) => {
-      const i = a.keys.findIndex((k, n) => k !== b.keys[n]);
-      return i < 0 ? (a.s.last ?? '').localeCompare(b.s.last ?? '') : (a.keys[i] ?? 0) - (b.keys[i] ?? 0);
-    })
-    .map((x) => x.s);
-}
-
-/** Hauptmuster der Nachbartage; `main` nennt je Tag die Hauptmuster seiner Workouts. */
-export const nearDays = (day: string, main: (day: string) => readonly PatternFamily[]): Near[] =>
-  ([-1, 1] as const).flatMap((step) =>
-    [...new Set(main(addDays(day, step)))].map((family) => ({ side: step < 0 ? ('before' as const) : ('after' as const), family })),
-  );
-
-export interface WeekSituation {
-  /** Tage, die einen Vorschlag bekommen dürfen, der früheste zuerst. */
-  readonly free: readonly string[];
-  /** Tage mit Training, auch aus den Wochen daneben. */
-  readonly taken: readonly string[];
-  /** Wie viele Vorschläge; fehlt = bis jedes offene Muster dabei ist. */
-  readonly count?: number;
-  /** Je offenem Muster, wie viele Einheiten fehlen. */
-  readonly open: ReadonlyMap<PatternFamily, number>;
-  readonly main: (day: string) => readonly PatternFamily[];
-  readonly skip: ReadonlySet<string>;
-}
-
 /** Alle Auswahlen von `n` Tagen, die früheren zuerst; bei sieben Tagen höchstens 35. */
 function choices(days: readonly string[], n: number): string[][] {
   if (n === 0) return [[]];
   return days.flatMap((d, i) => choices(days.slice(i + 1), n - 1).map((more) => [d, ...more]));
 }
 
-/** `n` freie Tage mit möglichst viel Abstand zu allem Training. */
-function spread({ free, taken }: WeekSituation, n: number): string[] {
-  let best: { days: string[]; least: number; sum: number } | undefined;
+/** Zwei Trainingstage hintereinander kosten viermal so viel wie einer Pause dazwischen; ab zwei Tagen Pause kosten sie nichts. */
+const closeness = (gap: number): number => (gap === 1 ? 1 : gap === 2 ? 0.25 : 0);
+
+/**
+ * `n` freie Tage mit möglichst viel Pause zwischen allen Trainingstagen, bei Gleichstand die früheren. Die Woche zählt als Kreis,
+ * denn auf So folgt wieder Mo: Drei Einheiten liegen auf Mo, Mi und Fr.
+ */
+export function spread(free: readonly string[], taken: readonly string[], n: number): string[] {
+  const cost = (a: string, b: string) => {
+    const gap = Math.abs(daysBetween(a, b));
+    return closeness(weekStart(a) === weekStart(b) ? Math.min(gap, 7 - gap) : gap);
+  };
+  let best: { days: string[]; sum: number } | undefined;
   for (const days of choices(free, n)) {
-    const gaps = days.map((d) => Math.min(...[...taken, ...days].filter((t) => t !== d).map((t) => Math.abs(daysBetween(t, d)))));
-    const least = Math.min(...gaps);
-    const sum = gaps.reduce((a, b) => a + b, 0);
-    if (!best || least > best.least || (least === best.least && sum > best.sum)) best = { days, least, sum };
+    const sum = days.reduce((all, d, i) => [...taken, ...days.slice(0, i)].reduce((s, t) => s + cost(d, t), all), 0);
+    if (!best || sum < best.sum) best = { days, sum };
   }
   return best?.days ?? [];
 }
 
-/** Je Tag das passendste Workout; jeder Vorschlag rechnet die vorigen mit ein. */
-function fill(items: readonly LibraryWorkout[], days: readonly string[], week: WeekSituation, times: ReadonlyMap<string, LastTime>) {
-  const out = new Map<string, Suggestion>();
-  const missing = new Map(week.open);
-  const skip = new Set(week.skip);
-  const main = (day: string) => out.get(day)?.item.families.slice(0, 1) ?? week.main(day);
-  for (const day of days) {
-    const best = rank(items, { open: new Set(missing.keys()), near: nearDays(day, main), skip }, times)[0];
-    if (!best) break;
-    out.set(day, best);
-    skip.add(best.item.workout.id);
-    for (const f of best.open) {
-      const left = (missing.get(f) ?? 0) - 1;
-      if (left > 0) missing.set(f, left);
-      else missing.delete(f);
-    }
-  }
-  return { out, missing: missing.size };
+/** Suche: so viele Zwischenstände und so viele Ergebnisse, die noch gefeilt werden. */
+const WIDTH = 20;
+const POLISH = 8;
+
+/**
+ * Je Workout am ersten Tag die beste Woche dazu, die besten zuerst. Alle Kombinationen durchzuprobieren dauerte zu lange: Die
+ * anderen Tage werden der Reihe nach belegt und nur die besten Zwischenstände behalten; danach wird getauscht, bis nichts mehr
+ * besser wird.
+ */
+function bestWeeks(days: readonly string[], first: readonly Unit[], rest: readonly Unit[], week: Week): Choice[] {
+  const { empty, put } = chooser(days, week);
+  const sorted = (choices: Choice[]) => choices.sort((a, b) => b.points - a.points);
+  const best = (choices: readonly Choice[]) => choices.reduce<Choice | undefined>((a, b) => (a && a.points >= b.points ? a : b), undefined);
+  const has = (c: Choice, u: Unit) => c.units.some((x) => x?.id === u.id);
+  const others = days.slice(1).map((_, i) => i + 1);
+  const fill = (c: Choice, i: number) => rest.filter((u) => !has(c, u)).map((u) => put(c, i, u));
+
+  let open = [empty];
+  for (const i of others) open = sorted(open.flatMap((c) => fill(c, i))).slice(0, WIDTH);
+  const full = sorted(first.flatMap((u) => best(open.filter((c) => !has(c, u)).map((c) => put(c, 0, u))) ?? []));
+
+  const build = (units: Choice['units']) => units.reduce((c, u, i) => (u ? put(c, i, u) : c), empty);
+  /** Tauscht einzelne Workouts und Tage, solange es besser wird; der erste Tag bleibt. */
+  const polished = (from: Choice): Choice => {
+    const { units } = from;
+    const tries = others.flatMap((i) => [
+      ...fill(build(units.with(i, undefined)), i),
+      ...others.filter((j) => j > i).map((j) => build(units.with(i, units[j]).with(j, units[i]))),
+    ]);
+    const top = best(tries);
+    return top && top.points > from.points + 1e-9 ? polished(top) : from;
+  };
+  return sorted([...full.slice(0, POLISH).map(polished), ...full.slice(POLISH)]);
 }
 
-/** Vorschläge an freien Tagen, je Tag höchstens einer (E-217). Reichen die Tage nicht, werden es weniger. */
-export function suggestWeek(
-  items: readonly LibraryWorkout[],
-  week: WeekSituation,
-  times: ReadonlyMap<string, LastTime>,
-): Map<string, Suggestion> {
-  let last = { out: new Map<string, Suggestion>(), missing: week.open.size };
-  for (let n = 1; n <= Math.min(week.count ?? week.free.length, week.free.length); n++) {
-    // Ohne Zahl hört es auf, sobald alles Offene dabei ist oder ein weiterer Tag nichts Offenes mehr abdeckt.
-    if (week.count === undefined && !last.missing) break;
-    const next = fill(items, spread(week, n), week, times);
-    // Gehen die Workouts aus, bleibt die letzte Verteilung, die ganz belegt war (B-170).
-    if (next.out.size < n) break;
-    if (week.count === undefined && [...next.out.values()].some((s) => !s.open.length)) break;
-    last = next;
+export interface SuggestSources extends FitSources {
+  /** Zur Wahl für alle Tage der Woche: machbar und kurz genug. */
+  readonly pool: readonly LibraryWorkout[];
+}
+
+/** Welche Tage der Woche einen Vorschlag bekommen dürfen, der früheste zuerst, und wie viele; ohne Zahl bis nichts mehr offen ist. */
+export interface Wish {
+  readonly free: readonly string[];
+  readonly count?: number;
+}
+
+/** Was zur Wahl steht. Nie dabei: ohne Übungen, schon in dieser Woche oder „Wieder machen?“ Nein. */
+function candidates(items: readonly LibraryWorkout[], week: Week, src: FitSources): Map<Unit, LibraryWorkout> {
+  const here = new Set(week.units.map((u) => u.id));
+  const free = items.filter(({ workout }) => !here.has(workout.id) && week.times.get(workout.id)?.again !== false);
+  return new Map(
+    free.map((item) => [candidate(item.workout, item.source === 'own', src), item] as const).filter(([u]) => u.exercises.size),
+  );
+}
+
+/** Fehlende Einheiten je Muster, wenn `more` dazukommt. */
+function missing(week: Week, more: readonly Unit[]): Map<PatternFamily, number> {
+  const all = [...week.units, ...more];
+  const left = [...week.goals].map(([f, g]) => [f, g.units - all.filter((u) => u.work.has(f)).length] as const);
+  return new Map(left.filter(([, n]) => n > 0));
+}
+
+/** Ab dieser Arbeit in beiden Workouts (je die Hälfte von genug) lohnt der Hinweis auf den Nachbartag. */
+const NEAR_FROM = 0.25;
+/** Ab hier heißt es „ungewohnt viel“. */
+const JUMP_FROM = 1.5;
+
+/** Warum dieses Workout an diesem Tag: `before` = Vorschläge an früheren Tagen, `around` = alles, was sonst in der Nähe liegt. */
+function explain(
+  item: LibraryWorkout,
+  unit: Unit,
+  day: string,
+  before: readonly Unit[],
+  around: readonly Placed[],
+  week: Week,
+): Suggestion {
+  const left = missing(week, before);
+  const has = [...unit.work.keys()];
+  const repsLeft = (f: PatternFamily) =>
+    (week.goals.get(f)?.reps ?? 0) - [...week.units, ...before].reduce((n, u) => n + (u.work.get(f)?.reps ?? 0), 0);
+  const near = ([-1, 1] as const).flatMap((step) => {
+    const units = around.filter((p) => p.date === addDays(day, step)).map((p) => p.unit);
+    const heavy = (f: PatternFamily) => units.some((u) => doseOf(unit, f) * doseOf(u, f) >= NEAR_FROM);
+    return has.filter(heavy).map((family) => ({ side: step < 0 ? ('before' as const) : ('after' as const), family }));
+  });
+  const jump = jumpOf(unit, week);
+  const last = week.times.get(unit.id)?.date;
+  return {
+    item,
+    open: item.families.filter((f) => left.has(f)),
+    reps: has
+      .filter((f) => !left.has(f) && unit.work.get(f)?.reps && repsLeft(f) > 0)
+      .map((family) => ({ family, missing: Math.round(repsLeft(family)) })),
+    near,
+    ...(jump.ratio >= JUMP_FROM ? { jump: jump.by } : {}),
+    ...(last ? { last } : {}),
+  };
+}
+
+interface Plan {
+  readonly days: readonly string[];
+  readonly weeks: readonly Choice[];
+}
+
+/** Mit Zahl genau so viele Tage; ohne so viele, bis alles Offene dabei ist oder ein Tag mehr nichts davon abdeckt. */
+function grow(from: number, most: number, count: number | undefined, week: Week, at: (n: number) => Plan): Plan {
+  if (count !== undefined) return at(Math.max(from, Math.min(count, most)));
+  const left = ({ weeks }: Plan) => {
+    const units = (weeks[0]?.units ?? []).flatMap((u) => u ?? []);
+    return [...missing(week, units).values()].reduce((a, b) => a + b, 0);
+  };
+  let best = at(from);
+  for (let n = from + 1; n <= most; n++) {
+    const next = at(n);
+    if (left(next) >= left(best)) break;
+    best = next;
   }
-  return last.out;
+  return best;
+}
+
+/** Vorschläge an freien Tagen, je Tag höchstens einer (E-217). Reichen Tage oder Workouts nicht, werden es weniger (B-170). */
+export function suggestWeek(date: string, { free, count }: Wish, src: SuggestSources): Map<string, Suggestion> {
+  const week = weekOf(date, src);
+  const items = candidates(src.pool, week, src);
+  const pool = [...items.keys()];
+  const taken = [...new Set(week.placed.map((p) => p.date))];
+  const { days, weeks } = grow(0, Math.min(free.length, pool.length), count, week, (n) => {
+    const days = spread(free, taken, n);
+    return { days, weeks: days.length ? bestWeeks(days, pool, pool, week) : [] };
+  });
+  const picks = days.flatMap((date, i) => {
+    const unit = weeks[0]?.units[i];
+    return unit ? [{ date, unit }] : [];
+  });
+  return new Map(
+    picks.flatMap(({ date, unit }, i) => {
+      const item = items.get(unit);
+      const before = picks.slice(0, i).map((p) => p.unit);
+      return item ? [[date, explain(item, unit, date, before, [...week.placed, ...picks], week)]] : [];
+    }),
+  );
+}
+
+/** Alle `items` für einen Tag, das passendste zuerst: Jedes zählt mit der besten Woche, die mit ihm noch möglich ist. */
+export function suggestDay(day: string, items: readonly LibraryWorkout[], { free, count }: Wish, src: SuggestSources): Suggestion[] {
+  const week = weekOf(day, src);
+  const first = candidates(items, week, src);
+  const rest = [...candidates(src.pool, week, src).keys()];
+  const others = free.filter((d) => d !== day);
+  const taken = [...new Set([...week.placed.map((p) => p.date), day])];
+  const { weeks } = grow(1, 1 + Math.min(others.length, Math.max(0, rest.length - 1)), count, week, (n) => {
+    const days = [day, ...spread(others, taken, n - 1)];
+    return { days, weeks: bestWeeks(days, [...first.keys()], rest, week) };
+  });
+  return weeks.flatMap(({ units: [unit] }) => {
+    const item = unit && first.get(unit);
+    return item ? [explain(item, unit, day, [], week.placed, week)] : [];
+  });
 }

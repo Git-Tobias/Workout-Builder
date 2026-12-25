@@ -26,7 +26,7 @@ import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Woche planen (Entwurf KW-Planen, E-095, E-096, E-142, E-143): „+“ öffnet die Auswahl mit „Passt in die Woche“
-// (offene Muster zuerst) und allen Workouts, freie Tage zeigen einen Vorschlag (E-217); es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
+// (E-218) und allen Workouts, freie Tage zeigen einen Vorschlag (E-217); es landet eine Kopie auf dem Tag (E-061). Ein Chip antippen
 // verschiebt oder entfernt den Plan.
 interface Props {
   date: string;
@@ -157,18 +157,18 @@ async function remove(id: string) {
       onchange={(v) => (chosen = v)}
     />
     {#if tab === 'suggest'}
-      {#if open.length}<p class="open">{CAL.openPatterns(open.join(', '))}</p>{/if}
+      <p class="open">{open.length ? CAL.openPatterns(open.join(', ')) : CAL.noOpen}</p>
       {#each suggestions as sg (sg.item.workout.id)}
         <button class="sug" onclick={() => pick(sg.item.workout)}>
           <span class="top"><b>{sg.item.workout.name}</b><small>{CAL.withLoad(ED.estimate(sg.item.sec), expectedLoadOf(sg.item.workout))}</small></span>
           <span class="fams">
-            {#each sg.item.families.slice(0, 4) as f (f)}
+            {#each sg.item.families as f (f)}
               <span class={['chip', { hit: sg.open.includes(f) }]}>{FAMILY_LABEL[f]}</span>
             {/each}
           </span>
         </button>
       {:else}
-        <p class="open">{open.length ? CAL.noFit : CAL.noOpen}</p>
+        <p class="open">{CAL.noFit}</p>
       {/each}
     {:else}
       <WorkoutList catalog={CATALOG} own={saved} onstart={pick} />

@@ -40,16 +40,42 @@ export function copyGoals(from: WeekGoals, week: string): WeekGoals {
   return { ...from, week };
 }
 
-/** Gibt es für die Woche überhaupt ein Soll je Muster? */
-const hasPatternGoals = (g: WeekGoals | undefined): g is WeekGoals => !!g && Object.values(g.patterns).some((p) => (p?.units ?? 0) > 0);
+/** Soll je Muster: die Wochenziele, ein Wdh-Ziel allein steht für eine Einheit; ohne Musterziele jedes Muster einmal (E-143). */
+export function patternGoals(goals: WeekGoals | undefined): Map<PatternFamily, PatternGoal> {
+  const set = PATTERN_FAMILIES.flatMap((f) => {
+    const g = goals?.patterns[f];
+    return g?.units || g?.reps ? [[f, { ...g, units: g.units || 1 }] as const] : [];
+  });
+  return new Map(set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1 }]));
+}
 
 type Counted = { readonly family: PatternFamily; readonly done: number; readonly planned: number };
 
-/**
- * Offene Muster der Woche und wie viele Einheiten fehlen: mit Wochenzielen die, deren Soll noch nicht durch Gemachtes und
- * Geplantes gedeckt ist; ohne Wochenziele jedes Muster ohne Einheit (E-143).
- */
+/** Offene Muster der Woche und wie viele Einheiten fehlen, weil ihr Soll noch nicht durch Gemachtes und Geplantes gedeckt ist. */
 export function openCounts(rows: readonly Counted[], goals: WeekGoals | undefined): Map<PatternFamily, number> {
-  const want = (r: Counted) => (hasPatternGoals(goals) ? (goals.patterns[r.family]?.units ?? 0) : 1);
-  return new Map(rows.map((r) => [r.family, want(r) - r.done - r.planned] as const).filter(([, n]) => n > 0));
+  const want = patternGoals(goals);
+  return new Map(rows.map((r) => [r.family, (want.get(r.family)?.units ?? 0) - r.done - r.planned] as const).filter(([, n]) => n > 0));
 }
+
+/**
+ * Umfang je ATP-Wochentyp gegenüber einer normalen Woche (Doku 11): Der letzte bekannte Typ im Namen zählt, denn dort steht er
+ * („Base 2 · W3 · Deload“).
+ */
+const WEEK_SHARE: ReadonlyMap<string, number> = new Map([
+  ['intro', 0.6],
+  ['base', 1],
+  ['build', 1],
+  ['overload', 1.2],
+  ['peak', 1],
+  ['race', 0.4],
+  ['taper', 0.5],
+  ['deload', 0.6],
+  ['recovery', 0.4],
+  ['test', 0.6],
+  ['transition', 0.5],
+]);
+export const weekShare = (atp = ''): number =>
+  atp
+    .toLowerCase()
+    .split(/[^a-zäöüß]+/)
+    .reduce((share, word) => WEEK_SHARE.get(word) ?? share, 1);

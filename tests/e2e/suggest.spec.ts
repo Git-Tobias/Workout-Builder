@@ -1,6 +1,7 @@
 import { expect, type Page, test } from './test';
 
-// „Was passt heute?“ und Vorschläge in Planen (E-217), Sätze aus docs/spezifikation/heute.md, kalender.md und profil.md.
+// „Was passt heute?“ und Vorschläge in Planen (E-217, E-218), Sätze aus docs/spezifikation/heute.md, kalender.md und profil.md.
+// Welches Workout wo steht, prüfen die Tests im Kern; hier hängt nichts vom Katalog ab (P-09).
 // Heute ist Mi 23. Dezember 2026, Woche 52. Gestern Squats; offen sind Push und Hinge je einmal, dazu eine Einheit Pull.
 const module = (exerciseId: string, name: string, value: number, minutes: number) => ({
   id: `m-${exerciseId}`,
@@ -67,31 +68,59 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
+const showAll = async (page: Page) => {
+  const more = page.getByRole('button', { name: 'Weitere anzeigen' });
+  while (await more.count()) await more.click();
+};
 const fits = (page: Page) => page.getByRole('list', { name: 'Was passt heute?' }).getByRole('listitem');
 
 test('Heute: drei Vorschläge mit Grund, weitere anzeigen, ins Briefing und zurück an dieselbe Stelle', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
   await expect(page.getByText(/^Gestern: Squat\s180\sWdh · Belastung\s120$/)).toBeVisible();
   await expect(fits(page)).toHaveCount(3);
-  await expect(fits(page).nth(0)).toContainText('Push und Pull');
-  await expect(fits(page).nth(0)).toContainText('Push, Pull offen');
-  await expect(fits(page).nth(0)).toContainText('zuletzt vor 10 Tagen');
-  await expect(fits(page).nth(0)).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
-  // Was gestern dran war, steht hinter allem anderen, das Offenes abdeckt; „Beine“ gab es diese Woche schon.
-  await expect(fits(page).filter({ hasText: 'Squat und Push' })).toHaveCount(0);
+  const names = () => fits(page).locator('b').allTextContents();
+  const three = await names();
+  for (const row of await fits(page).all()) await expect(row).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
+  // Was fehlt, zählt am meisten: Der erste deckt etwas Offenes ab.
+  await expect(fits(page).nth(0)).toContainText(/(Push|Pull|Push, Pull|Pull, Push) offen/);
 
   await page.getByRole('button', { name: 'Weitere anzeigen' }).click();
   await expect(fits(page)).toHaveCount(6);
-  await expect(fits(page).nth(0)).toContainText('Push und Pull');
+  expect((await names()).slice(0, 3)).toEqual(three);
   await fits(page).nth(1).getByRole('button').click();
   await expect(page.getByRole('button', { name: 'Starten', exact: true })).toBeVisible();
   await page.goBack();
   await expect(fits(page)).toHaveCount(6);
 
-  while (await page.getByRole('button', { name: 'Weitere anzeigen' }).count())
-    await page.getByRole('button', { name: 'Weitere anzeigen' }).click();
+  await showAll(page);
+  const both = fits(page).filter({ hasText: 'Push und Pull' });
+  await expect(both).toContainText('Push, Pull offen');
+  await expect(both).toContainText('zuletzt vor 10 Tagen');
   await expect(fits(page).filter({ hasText: 'Squat und Push' })).toContainText('Squat auch gestern');
+  await expect(fits(page).filter({ hasText: 'Push lang' })).toContainText('ungewohnt viel Push');
+  // „Beine“ gab es diese Woche schon.
   await expect(fits(page).filter({ hasText: 'Beine' })).toHaveCount(0);
+  // Gestern Squat: Was ihn wiederholt, steht hinter dem, was dasselbe ohne ihn abdeckt.
+  const all = await names();
+  expect(all.indexOf('Push kurz')).toBeLessThan(all.indexOf('Squat und Push'));
+});
+
+test('Heute und Planen: fehlt nur noch etwas zum Wdh-Ziel, steht es dabei', async ({ page }) => {
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onsuccess = () => {
+          const tx = r.result.transaction('goals', 'readwrite');
+          tx.objectStore('goals').put({ week: '2026-12-21', units: 3, patterns: { squat: { units: 1, reps: 250 } }, v: 1 });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await showAll(page);
+  await expect(fits(page).filter({ hasText: 'Squat und Push' })).toContainText(/Squat: 70\sWdh fehlen/);
 });
 
 test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Plan', async ({ page }) => {
@@ -99,8 +128,9 @@ test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Pla
   await chip.click();
   await page.getByRole('dialog').getByRole('radio', { name: 'bis 10 min' }).click();
   await expect(page.getByRole('button', { name: 'bis 10 min' })).toBeVisible();
+  await showAll(page);
+  await expect(fits(page).filter({ hasText: 'Push kurz' })).toHaveCount(1);
   await expect(fits(page).filter({ hasText: 'Push und Pull' })).toHaveCount(0);
-  await expect(fits(page).nth(0)).toContainText(/Push kurz|Pull kurz/);
   await page.clock.setFixedTime(new Date('2026-12-24T12:00:00+01:00'));
   await page.reload();
   await expect(chip).toBeVisible();
@@ -116,28 +146,49 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
   await page.goto('./#/kalender/2026-12-23/planen');
   const day = (text: string) => page.locator('li.day').filter({ hasText: text });
   const proposals = page.getByText('Vorschlag', { exact: true });
-  // Ziel 3, gemacht 1: zwei Vorschläge. Am weitesten weg von Di 22. liegt So 27., danach Do 24. (gleich weit wie Fr 25., aber früher).
+  // Ziel 3, gemacht 1: zwei Vorschläge. Nach Di 22. liegt am meisten Pause bei Do 24. und Sa 26.
   await expect(proposals).toHaveCount(2);
-  await expect(day('24.')).toContainText('Push und Pull');
-  await expect(day('27.')).toContainText('noch nie gemacht');
+  await expect(day('24.')).toContainText('offen');
   await expect(page.locator('dl')).not.toContainText('geplant');
 
-  await page.getByRole('button', { name: 'Push und Pull einplanen · Do 24. Dez' }).click();
-  await expect(day('24.').getByRole('button', { name: 'Push und Pull', exact: true })).toBeVisible();
+  const what = day('26.').locator('.what');
+  const name = (await what.locator('b').textContent()) ?? '';
+  const first = (await day('24.').locator('.what b').textContent()) ?? '';
+  await day('24.')
+    .getByRole('button', { name: `${first} einplanen · Do 24. Dez` })
+    .click();
+  await expect(day('24.').getByRole('button', { name: first, exact: true })).toBeVisible();
   await expect(page.locator('dl')).toContainText('+1 geplant');
+  // Der andere bleibt, wo er war.
   await expect(proposals).toHaveCount(1);
+  await expect(what.locator('b')).toHaveText(name);
 
   // Antippen zeigt andere, der Vorschlag steht oben.
-  const what = day('27.').locator('.what');
-  const name = (await what.locator('b').textContent()) ?? '';
   await what.click();
   const sheet = page.getByRole('dialog');
   await expect(sheet.locator('.sug').first()).toContainText(name);
+  await expect(sheet.locator('.sug')).toHaveCount(5);
   await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
   await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('Pull kurz');
   await sheet.getByText('Pull kurz', { exact: true }).click();
-  await expect(day('27.').getByRole('button', { name: 'Pull kurz', exact: true })).toBeVisible();
+  await expect(day('26.').getByRole('button', { name: 'Pull kurz', exact: true })).toBeVisible();
   await expect(proposals).toHaveCount(0);
+});
+
+test('Profil: So wählt die App aus', async ({ page }) => {
+  await page.goto('./#/profil');
+  await page.getByRole('button', { name: 'So wählt die App aus' }).click();
+  const sheet = page.getByRole('dialog', { name: 'So wählt die App aus' });
+  await expect(sheet.getByRole('term')).toHaveText([
+    'Fehlende Muster',
+    'Erholung',
+    'Umfang',
+    'Keine großen Sprünge',
+    'Abwechslung',
+    'Deine Vorlieben',
+  ]);
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
 });
 
 test('Profil: wie viele, an welchen Tagen, wie lang höchstens', async ({ page }) => {

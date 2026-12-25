@@ -95,7 +95,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet, vor jeder Migration automatische lokale Sicherung, Export jederzeit möglich (FA-53).
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
-6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen (gedrosseltes Handy, 600 gemachte Workouts: Start rund 0,6 s, 24.12.2026).
+6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen (gedrosseltes Handy, 600 gemachte Workouts: Start rund 0,6 s, 24.12.2026; „Woche planen“ öffnet rund 0,1 s, mit 600 gemachten und 110 zur Wahl stehenden Workouts rund 0,2 bis 0,4 s, beim ersten Mal bis 1 s, 25.12.2026).
 
 ## Technik-Stack
 

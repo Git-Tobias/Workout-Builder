@@ -32,8 +32,8 @@ _Status: Entwurf v0.2 – Persona jetzt auf Basis des ATP-Kontexts; Zielgruppe �
 4. Gesamtbilanz prüfen (Dauer, Muster, Session-Load, Ausstattung) → speichern.
 
 ### S2 – „Was passt heute?“ [E-063]
-1. Ort und verfügbare Zeit wählen oder ein Filterprofil.
-2. Die App sortiert die gespeicherten Workouts (offene Muster, Bewertung, zuletzt gemacht).
+1. Ort und verfügbare Zeit wählen (Filterprofile folgen).
+2. Die App schlägt vorhandene Workouts vor, die am besten in die Woche passen, mit Grund (E-218).
 3. Workout wählen, für heute anpassen (Kopie, E-061), starten oder einplanen.
 
 _Frühere Szenarien „Vorschlag aus dem ATP“ und „Gib mir ein WOD“ ruhen mit dem Generator (E-053)._

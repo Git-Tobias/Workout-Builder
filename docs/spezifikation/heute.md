@@ -1,6 +1,6 @@
 # Tab Heute
 
-Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, Entwurf M-Heute.
+Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, Entwurf M-Heute.
 
 ## Aufbau (von oben)
 
@@ -10,10 +10,10 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
    - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
-4. **Karte „Was passt heute?“** (E-063, E-217), wenn heute nichts geplant und nichts gemacht ist:
+4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist:
    - je eine Zeile „Gestern: Squat 180 Wdh · Push 60 Wdh · Belastung 720“ und „Morgen: …“, wenn dort etwas gemacht oder geplant ist (Inhalt wie die [Nachbartage](kalender.md) in Planen),
    - Chips **Ort** (nur wenn es Orte gibt; dieselbe Wahl wie auf [Start](start.md)) und **Dauer** („Dauer ▾“, gewählt „bis 30 min ▾“),
-   - **drei Vorschläge**, der passendste zuerst: Name, „≈ 16 min · Belastung ≈ 112“, darunter der Grund: „✓ Push, Hinge offen“, „Squat auch gestern“, „zuletzt vor 10 Tagen“; was nicht zutrifft, fehlt; bleibt nichts übrig, steht „noch nie gemacht“,
+   - **drei Vorschläge**, der passendste zuerst: Name, „≈ 16 min · Belastung ≈ 112“, darunter der [Grund](#gründe),
    - **„Weitere anzeigen“**, solange es mehr gibt: je Tipp bis zu drei dazu, die alten bleiben stehen,
    - **„Woche planen“** und **„Alle Workouts“**.
    Passt keines: „Kein Workout passt zu Ort und Dauer.“
@@ -34,27 +34,46 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 | Wochenblock | öffnet die Kalender-Woche (aktuelle Woche) |
 | Karte „gemacht“ | öffnet die Ergebnis-Seite ([verlauf.md](verlauf.md), E-180) |
 
-## Welches Workout passt (E-063, E-217)
+## Welches Workout passt (E-063, E-217, E-218)
 
-Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) und „Passt in die Woche“. Test: `tests/core/suggest.test.ts`.
+Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) und „Passt in die Woche“. Gesucht wird nicht das beste Workout für einen Tag, sondern **die beste Woche**: Die App wählt alle Vorschläge der Woche zusammen aus. Warum so, mit Studien und Grenzen: [Doku 11](../grundlagen/11-belastung-und-kalender.md#vorschläge-für-heute-und-die-woche-e-218). Code: `core/calendar/fit.ts` (Punkte), `suggest.ts` (Auswahl). Test: `tests/core/fit.test.ts`, `tests/core/suggest.test.ts`.
 
 **Zur Wahl** stehen gespeicherte eigene Workouts und der Katalog. Kein Vorschlag wird, was
 
 - in derselben Woche schon gemacht oder noch geplant ist (ein verpasster Plan zählt nicht, E-203: Das Workout darf man nachholen),
 - beim letzten Mal bei „Wieder machen?“ ein Nein bekam,
 - länger dauert als gewählt (geschätzte Dauer),
+- keine Übung enthält (nur ein Timer),
 - mit dem Equipment nicht machbar ist: am gewählten Ort; ohne Wahl am Ort des Workouts, sonst an irgendeinem Ort. Orte ohne Equipment zählen nur, wenn man sie selbst gewählt hat. Ohne Orte ist alles machbar.
 
-**Reihenfolge:** Es entscheidet der erste Punkt, in dem sich zwei Workouts unterscheiden.
+**Punkte:** Die Woche mit den meisten Punkten gewinnt. Ein Punkt ist eine fehlende Einheit eines Musters mit genug Arbeit. Gemachtes und Geplantes zählt überall mit.
 
-1. Es deckt ein offenes Muster der Woche ab.
-2. Es wiederholt nicht das Hauptmuster von gestern oder morgen (je Workout dieser Tage das Muster mit der größten Menge).
-3. Eigene vor dem Katalog.
-4. Es deckt mehr offene Muster ab.
-5. Bessere Sterne beim letzten Mal; ohne Sterne zählt es wie drei.
-6. Es ist länger her oder noch nie gemacht.
+| Teil | Regel | Punkte |
+|---|---|---|
+| **Fehlende Muster** | Je Muster bis zum Soll der Woche; ohne Musterziele ist das Soll jedes Muster einmal. 0,4 gibt es, sobald das Muster dabei ist, den Rest für die Arbeitszeit bis 3 min (≈ 60 bis 90 Wdh). Mit Wdh-Ziel zählen statt der Arbeitszeit die Wdh der Woche | bis +1 je Einheit |
+| **Lange nicht dran** | Muster, das diese Woche noch fehlt, Push und Pull je Richtung: voll ab 14 Tagen Pause oder wenn noch nie gemacht, vorher anteilig | bis +0,3 je Muster |
+| **Erholung je Muster** | Dasselbe Muster an zwei Tagen hintereinander (oder am selben Tag); mit einem Tag dazwischen rund ein Drittel. Anteilig, wenn in einem der Workouts weniger als 3 min Arbeit steckt | −0,5 bzw. −0,175 je Muster |
+| **Erholung insgesamt** | Zwei Tage hintereinander zusammen über zwei üblichen Einheiten (Schnitt der Belastung der letzten zehn, ab drei) | −0,5 je Einheit darüber |
+| **Umfang der Woche** | Mehr als 10 % neben dem Soll. Soll ist das Minuten-Ziel, sonst die übliche Belastung je Einheit, höchstens 15 % über dem [eigenen Schnitt](kalender.md#umfang-und-belastung-e-013-e-208), mal dem Anteil des ATP-Wochentyps. Verpasstes holt eine Einheit höchstens bis zum Anderthalbfachen nach | −1 je Einheit daneben |
+| **Sprünge** | Mehr als 10 % über dem Meisten aus einem Workout der letzten 30 Tage, in der Dauer oder der Arbeitszeit eines Musters. Mindestens gelten 20 min und 4 min als gewohnt, auch ohne Verlauf | bis −1,5, ab dem 2,1-Fachen voll |
+| **Zeitbereiche** | Kurz (unter 10 min), mittel (bis 20), lang (über 20), gezählt über die Vorwoche und diese: Der erste zählt ganz, jeder weitere halb so viel wie der davor | +0,5 für den ersten |
+| **Andere Übungen** | Dieselben Übungen in weniger als sieben Tagen, je näher und je mehr davon | bis −0,2 |
+| **Nicht zu früh wieder** | Dasselbe Workout in weniger als 28 Tagen, je kürzer her | bis −0,4 |
+| **Vorlieben** | Sterne beim letzten Mal, ohne Sterne zählt es wie drei; eigene Workouts | ±0,1 je Stern; +0,2 |
 
-Die Belastung steht dabei, sortiert aber nicht: Ob heute viel oder wenig richtig ist, entscheidet der Trainingsplan (E-214).
+- **ATP-Wochentyp:** das letzte passende Wort im ATP-Namen der [Wochenziele](kalender.md) („Base 2 · W3 · Deload“): Overload 120 % · Base, Build, Peak und ohne Typ 100 % · Intro, Deload, Test 60 % · Taper, Transition 50 % · Race, Recovery 40 %. Er gilt nur ohne Minuten-Ziel, denn das sagt schon alles.
+- **Unbekanntes:** Ohne Gesamt-RPE rechnet die App hier mit 7. Ein Muster ohne bekannte Menge (freies Training) zählt als genug Arbeit. Gibt es weder Minuten-Ziel noch drei bewertete Workouts, zählt der Umfang nicht.
+- **Heute** ist der erste Tag; dazu denkt sich die App so viele weitere Tage, wie zum Ziel fehlen, verteilt wie in Planen. Jedes Workout steht so weit oben, wie die beste Woche wert ist, die mit ihm heute noch möglich ist. Ort und Dauer von Heute gelten nur für heute, für die anderen Tage die Dauer aus dem Profil.
+
+## Gründe
+
+Unter jedem Vorschlag steht, was davon zutrifft, in dieser Reihenfolge:
+
+- „✓ Push, Hinge offen“: Diese Muster fehlen diese Woche noch.
+- „✓ Push: 70 Wdh fehlen“: Die Einheiten reichen, das Wdh-Ziel noch nicht.
+- „Squat auch gestern“ bzw. „auch morgen“ (in Planen „auch am Tag davor“): in beiden Workouts mit nennenswerter Arbeit.
+- „ungewohnt viel Squat“ bzw. „ungewohnt lang“: ab dem 1,5-Fachen der letzten 30 Tage.
+- „zuletzt vor 10 Tagen“; trifft gar nichts zu, „noch nie gemacht“.
 
 ## Regeln
 
