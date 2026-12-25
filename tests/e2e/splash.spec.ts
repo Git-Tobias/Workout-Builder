@@ -1,0 +1,75 @@
+import { expect, type Page, test } from './test';
+
+// Start der App (E-230), Sätze aus docs/spezifikation/README.md.
+
+/** Öffnet die App, hält aber ihren Code zurück; `release()` lässt ihn laden. */
+async function openHeld(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route(/\/assets\/index-.*\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('./#/heute', { waitUntil: 'commit' });
+  await page.locator('#splash').waitFor();
+  return release;
+}
+const style = (page: Page, selector: string, name: 'animationName' | 'animationDelay' | 'backgroundColor') =>
+  page.locator(selector).evaluate((el, key) => getComputedStyle(el)[key], name);
+
+test('Das Logo steht da, bis die App da ist, und geht dann von selbst', async ({ page }) => {
+  const release = await openHeld(page);
+  await expect(page.locator('#splash svg')).toBeVisible();
+  await expect(page.locator('#splash svg')).toHaveCSS('opacity', '1');
+  expect(await style(page, '#splash .bell', 'animationName')).toBe('splash-rep');
+  release();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.locator('#splash')).toHaveCount(0);
+});
+
+test('Die App ist bedienbar, während das Logo noch ausblendet', async ({ page }) => {
+  // Das Ausblenden dauert hier viel länger als sonst: Der Tipp darf nicht darauf warten.
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      return animate.call(this, frames, this.id === 'splash' ? 60_000 : options);
+    };
+  });
+  await page.goto('./#/heute');
+  await page.getByRole('button', { name: 'Profil', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
+  await expect(page.locator('#splash')).toHaveCount(1);
+});
+
+test('Im Browser erscheint das Logo nach 0,2 s, in der installierten App sofort', async ({ page }) => {
+  await openHeld(page);
+  expect(await style(page, '#splash svg', 'animationDelay')).toBe('0.2s');
+  // Der Testbrowser kann „installiert“ nicht nachstellen, deshalb gilt die Regel dafür hier für jeden Bildschirm.
+  await page.evaluate(() => {
+    const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]);
+    const installed = rules.find((r) => r instanceof CSSMediaRule && r.conditionText === '(display-mode: standalone)');
+    (installed as CSSMediaRule).media.mediaText = 'all';
+  });
+  expect(await style(page, '#splash svg', 'animationDelay')).toBe('0s');
+});
+
+test('„Bewegung reduzieren“: Das Logo steht still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openHeld(page);
+  await expect(page.locator('#splash svg')).toBeVisible();
+  for (const part of ['.fill', '.first', '.second', '.bell', '.eyes']) {
+    expect(await style(page, `#splash ${part}`, 'animationName'), part).toBe('none');
+  }
+});
+
+test('Der Hintergrund folgt der Darstellung aus dem Profil, bevor der Code der App da ist', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('./#/profil');
+  await page.getByText('Dunkel', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('about:blank');
+  await openHeld(page);
+  expect(await style(page, '#splash', 'backgroundColor')).toBe('rgb(15, 16, 18)');
+});
