@@ -97,7 +97,7 @@ Je Tag eine Karte: „Do 17.“; Chips der Workouts (gemacht: „Name ✓“ mit
 | „Einplanen“ | legt eine Kopie auf den Tag, wie die Auswahl über + |
 | Vorschlag antippen | öffnet das Blatt von +, dieser Vorschlag steht oben, darunter andere |
 | + | Blatt „Workout für Do 17. Dez“: oben die Nachbartage (siehe unten), dann Umschalter **Passt in die Woche \| Alle Workouts**. Passt in die Woche = die fünf passendsten Workouts nach derselben Regel (E-218), darüber die offenen Muster („offen: Push, Hinge“, Treffer hervorgehoben) oder „Alle Muster sind diese Woche schon dabei.“; passt keines, ein Hinweis. Alle Workouts = die Workout-Liste mit Suche. Antippen legt eine **Kopie** samt Ort auf den Tag (E-061, B-101) und schließt das Blatt |
-| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“** |
+| Chip geplant | Blatt „Name verschieben“: je Wochentag eine Taste (eigener Tag gesperrt) und **„Name aus dem Plan nehmen“**: ohne Rückfrage, dafür steht unten kurz „Name entfernt“ mit [Rückgängig](README.md#rückgängig-e-225) (E-225) |
 
 **Nachbartage** (E-214): je eine Zeile für den Tag davor und danach, wenn dort etwas gemacht oder noch geplant ist: „Am Tag davor: Squat 180 Wdh · Push 60 Wdh · Belastung 720“, bei Geplantem mit „≈“ vor jeder Zahl. Genannt werden die zwei Muster mit der größten Menge (Wdh vor Metern vor Zeit), Mengen eines Tages zusammengezählt; ein Muster ohne bekannte Menge steht hinter den anderen nur mit Namen („Gait · Belastung 270“, E-215). Ohne Muster steht nur die Belastung, ohne beides der Name des Workouts. Die Zeile sagt nur, was war; „zu viel“ sagt sie nicht. Test: `tests/core/load.test.ts`.
 

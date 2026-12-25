@@ -56,6 +56,16 @@ Test: `tests/e2e/scroll.spec.ts`.
 
 Test: `tests/e2e/sheet.spec.ts`.
 
+## Rückgängig (E-225)
+
+- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts ([kalender.md](kalender.md)).
+- „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste.
+- Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
+- Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.
+- Solange die Leiste steht, wartet ein Update der App.
+
+Test: `tests/e2e/undo.spec.ts`.
+
 ## Name der App (E-197, E-198)
 
 - Die App heißt **MetCon Buddy**. So steht es im Browser-Tab, beim Installieren und unter dem Symbol auf dem Startbildschirm.

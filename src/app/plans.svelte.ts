@@ -38,6 +38,11 @@ class PlanStore extends LiveStore<readonly PlannedWorkout[]> {
   async remove(id: string): Promise<void> {
     await deletePlan(this.db, id);
   }
+
+  /** Legt einen entfernten Plan genau so wieder hin (E-225). */
+  async restore(p: PlannedWorkout): Promise<void> {
+    await savePlan(this.db, p);
+  }
 }
 
 export const plans = new PlanStore();

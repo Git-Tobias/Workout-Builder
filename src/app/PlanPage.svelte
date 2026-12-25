@@ -20,6 +20,7 @@ import Icon from './ui/Icon.svelte';
 import LoadBar from './ui/LoadBar.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
+import { undo } from './undo.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekLoad from './WeekLoad.svelte';
 import WorkoutList from './WorkoutList.svelte';
@@ -87,10 +88,11 @@ async function plan(w: Workout, day: string) {
   }
 }
 
-async function remove(id: string) {
+async function remove(p: PlannedWorkout) {
   moving = undefined;
   try {
-    await plans.remove(id);
+    await plans.remove(p.id);
+    undo.offer(CAL.removed(p.workout.name), () => plans.restore(p));
   } catch (e) {
     error = `${CAL.saveError} ${String(e)}`;
   }
@@ -186,7 +188,7 @@ async function remove(id: string) {
         </button>
       {/each}
     </div>
-    <button class="pill outline danger" onclick={() => remove(p.id)}>{CAL.remove(p.workout.name)}</button>
+    <button class="pill outline danger" onclick={() => remove(p)}>{CAL.remove(p.workout.name)}</button>
   </Sheet>
 {/if}
 

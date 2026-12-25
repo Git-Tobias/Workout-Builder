@@ -44,8 +44,10 @@ import { settings } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
 import { TimerController } from './timer-controller.svelte';
+import UndoBar from './UndoBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
+import { undo } from './undo.svelte';
 import { workouts as own } from './workouts.svelte';
 
 // Eine Datenbank für Bibliothek und Ausstattung.
@@ -90,7 +92,7 @@ const fullPage = $derived(
       (route.view === 'planen' || route.view === 'ziele' || route.view === 'bewerten' || route.view === 'nachtragen')),
 );
 // Ein Update lädt die App neu: nur, wenn kein Workout offen oder fortsetzbar ist und keine Eingabe verloren ginge (B-159).
-$effect(() => setAppBusy(!!ctl || !!resumable || fullPage || router.covered));
+$effect(() => setAppBusy(!!ctl || !!resumable || fullPage || router.covered || !!undo.offered));
 
 function open(c: TimerController) {
   ctl?.destroy();
@@ -238,6 +240,7 @@ onDestroy(() => ctl?.destroy());
   {:else}
     <ProfilePage />
   {/if}
+  <UndoBar />
   {#if !fullPage}<BottomNav />{/if}
 {/if}
 
