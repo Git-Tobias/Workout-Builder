@@ -152,6 +152,8 @@ export function suggestWeek(
     // Ohne Zahl hört es auf, sobald alles Offene dabei ist oder ein weiterer Tag nichts Offenes mehr abdeckt.
     if (week.count === undefined && !last.missing) break;
     const next = fill(items, spread(week, n), week, times);
+    // Gehen die Workouts aus, bleibt die letzte Verteilung, die ganz belegt war (B-170).
+    if (next.out.size < n) break;
     if (week.count === undefined && [...next.out.values()].some((s) => !s.open.length)) break;
     last = next;
   }

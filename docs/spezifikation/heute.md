@@ -40,7 +40,7 @@ Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) un
 
 **Zur Wahl** stehen gespeicherte eigene Workouts und der Katalog. Kein Vorschlag wird, was
 
-- in derselben Woche schon gemacht oder geplant ist,
+- in derselben Woche schon gemacht oder noch geplant ist (ein verpasster Plan zählt nicht, E-203: Das Workout darf man nachholen),
 - beim letzten Mal bei „Wieder machen?“ ein Nein bekam,
 - länger dauert als gewählt (geschätzte Dauer),
 - mit dem Equipment nicht machbar ist: am gewählten Ort; ohne Wahl am Ort des Workouts, sonst an irgendeinem Ort. Orte ohne Equipment zählen nur, wenn man sie selbst gewählt hat. Ohne Orte ist alles machbar.

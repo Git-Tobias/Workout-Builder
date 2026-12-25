@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
         const r = indexedDB.open('workout-builder');
         r.onerror = () => rej(r.error);
         r.onsuccess = () => {
-          const tx = r.result.transaction(['history', 'workouts', 'goals'], 'readwrite');
+          const tx = r.result.transaction(['history', 'workouts', 'goals', 'plans'], 'readwrite');
           const done = (id: string, workout: { id: string; modules: unknown[] }, date: string) =>
             tx.objectStore('history').put({
               id,
@@ -54,6 +54,8 @@ test.beforeEach(async ({ page }) => {
             });
           done('h1', legs, '2026-12-22');
           done('h2', both, '2026-12-13');
+          // Am Montag verpasst: zählt nicht mehr als geplant und darf wieder vorgeschlagen werden.
+          tx.objectStore('plans').put({ id: 'p1', date: '2026-12-21', workout: both, createdAt: 1, v: 1 });
           for (const w of [...saved, legs]) tx.objectStore('workouts').put({ ...w, status: 'saved', updatedAt: 1, v: 1 });
           tx.objectStore('goals').put({ week: '2026-12-21', units: 3, patterns: { push: { units: 1 }, pull: { units: 1 } }, v: 1 });
           tx.oncomplete = () => res();

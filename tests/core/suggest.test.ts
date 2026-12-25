@@ -130,6 +130,11 @@ describe('Vorschläge an freien Tagen', () => {
     expect(days(4)).toEqual(['14', '16', '18', '20']);
     expect(days(7)).toHaveLength(7);
   });
+  it('gibt es weniger Workouts als gewünscht, verteilt sich der Rest über die ganze Woche (B-170)', () => {
+    const free = ['14', '15', '16', '17', '18', '19', '20'].map((d) => `2026-12-${d}`);
+    const two = suggestWeek(items.slice(0, 2), week({ free, taken: [], count: 7 }), NEVER);
+    expect([...two.keys()]).toEqual(['2026-12-14', '2026-12-20']);
+  });
   it('was ein Vorschlag abdeckt, ist für den nächsten nicht mehr offen, außer es fehlen zwei Einheiten', () => {
     const second = (n: number) => suggestWeek(items, week({ count: 2, open: new Map([['pull', n]]) }), NEVER).get('2026-12-27');
     expect(second(1)?.open).toEqual([]);
