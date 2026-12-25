@@ -79,12 +79,14 @@ body {
 }
 
 /* Offenes Blatt: Die Seite darunter steht fest (E-221). Der Platz für den Scrollbalken bleibt am PC immer frei, damit nichts springt;
-   nur der Timer füllt den ganzen Bildschirm. */
+   nur der Timer füllt den ganzen Bildschirm, und in einem schmalen Fenster zählt jeder Pixel (P-12). */
 html:has([aria-modal="true"]) {
   overflow: hidden;
 }
-html:not(:has(.timer)) {
-  scrollbar-gutter: stable;
+@media (min-width: 600px) {
+  html:not(:has(.timer)) {
+    scrollbar-gutter: stable;
+  }
 }
 
 button {

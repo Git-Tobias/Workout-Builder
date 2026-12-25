@@ -45,7 +45,7 @@ Test: `tests/e2e/scroll.spec.ts`.
 
 ## Blatt (E-221)
 
-- **Offenes Blatt, feste Seite:** Solange ein Blatt offen ist, scrollt die Seite darunter nicht, egal wo man wischt. Ist das Blatt länger als sein Platz, scrollt nur das Blatt; an seinem Ende bleibt es stehen.
+- **Offenes Blatt, feste Seite:** Solange ein Blatt offen ist, scrollt die Seite darunter nicht, egal wo man wischt. Ist das Blatt länger als sein Platz, scrollt nur das Blatt; an seinem Ende bleibt es stehen. Am PC springt die Seite beim Öffnen nicht zur Seite (Fenster ab 600 px).
 - **Der Kopf** (Griff und Titel) bleibt beim Scrollen oben im Blatt stehen.
 - **Nach unten wischen schließt:** Wer den Kopf nach unten zieht, zieht das Blatt mit. Ab 80 px oder nach einem kurzen schnellen Wisch schließt es, sonst springt es zurück. Am PC geht dasselbe mit der Maus.
 - Wischen tut genau dasselbe wie Tipp daneben: Getippte Zahlen sind übernommen, eine Rückfrage ist abgebrochen, bei Blatt über Blatt schließt nur das obere.
