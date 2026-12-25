@@ -236,9 +236,27 @@ for (const width of [360, 390]) {
       await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const cut = await page
-        .locator('.what, .fit, .days .chip[aria-pressed], .proposal .pill')
+        .locator('.what, .fit, .days .chip[aria-pressed], .proposal .accept')
         .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
       expect(cut).toBe(0);
+      // „Einplanen“ steht flach neben „Vorschlag“ und über dem Namen (E-234).
+      for (const p of await page.locator('.proposal').all()) {
+        await p.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        const accept = await p.locator('.accept').boundingBox();
+        const label = await p.getByText('Vorschlag', { exact: true }).boundingBox();
+        const title = await p.locator('b').boundingBox();
+        if (!accept || !label || !title) throw new Error('Vorschlag unvollständig');
+        expect(accept.height).toBeLessThanOrEqual(32);
+        expect(accept.y + accept.height).toBeLessThanOrEqual(title.y + 1);
+        expect(accept.x).toBeGreaterThan(label.x);
+        // Die Tippfläche wächst nach oben, der Name darunter gehört zum Vorschlag (B-180).
+        const x = accept.x + accept.width / 2;
+        const hits = await p.evaluate((_, points) => points.map(([px, py]) => !!document.elementFromPoint(px, py)?.closest('.accept')), [
+          [x, accept.y - 14],
+          [x, title.y + 1],
+        ] as const);
+        expect(hits).toEqual([true, false]);
+      }
     }
   });
 }

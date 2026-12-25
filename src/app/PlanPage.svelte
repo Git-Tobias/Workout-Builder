@@ -124,7 +124,7 @@ async function remove(p: PlannedWorkout) {
           {#if s}
             <div class="proposal">
               <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
-              <button class="pill outline" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
+              <button class="chip accept" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
             </div>
           {/if}
           {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
@@ -239,16 +239,15 @@ async function remove(p: PlannedWorkout) {
     gap: 6px;
   }
   .proposal {
+    position: relative;
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px 14px 12px;
+    padding: 8px 14px 12px;
     border: 1.5px dashed var(--acc);
     border-radius: 18px;
   }
   .what {
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -260,8 +259,22 @@ async function remove(p: PlannedWorkout) {
     font-weight: 700;
     color: var(--acc-ink);
   }
-  .proposal .pill {
-    min-height: 48px;
+  /* In der Zeile von „Vorschlag“, damit der Kasten flach bleibt. Nur Umriss: Die helle Fläche gehört Geplantem (E-234). */
+  .proposal .kicker {
+    line-height: 32px;
+  }
+  .accept {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 1.5px solid var(--line2);
+    background: none;
+    color: var(--acc-ink);
+    font-weight: 750;
+  }
+  /* 48 px Tippfläche nach oben: Darunter steht der Name, der öffnet das Blatt (B-180). */
+  .accept::after {
+    inset: -17.5px 0 -1.5px;
   }
   .load {
     flex-basis: 100%;
