@@ -153,9 +153,11 @@ describe('Sprünge, Abwechslung, Vorlieben', () => {
     // Freies Training hat keine Übungen.
     expect(points(placed(MO, u('frei')), [DO, u('a', 'Burpee')])).toBeCloseTo(0);
   });
-  it('dasselbe Workout erst nach 28 Tagen ohne Abzug; Sterne und eigene', () => {
+  it('dasselbe Workout erst nach 21 Tagen ohne Abzug (E-219); Sterne und eigene', () => {
     const w = (date: string, stars?: number) => week({ times: new Map([['a', { date, ...(stars ? { stars } : {}) }]]) });
-    expect(points(w('2026-12-07'), [MO, unit('a')])).toBeCloseTo(-0.2);
+    expect(points(w('2026-12-14'), [MO, unit('a')])).toBeCloseTo(-0.4 * (2 / 3));
+    expect(points(w('2026-12-01'), [MO, unit('a')])).toBeCloseTo(-0.4 / 21);
+    expect(points(w('2026-11-30'), [MO, unit('a')])).toBeCloseTo(0);
     expect(points(w('2026-11-20'), [MO, unit('a')])).toBeCloseTo(0);
     expect(points(w('2026-11-20', 5), [MO, unit('a')])).toBeCloseTo(0.2);
     expect(points(w('2026-11-20', 1), [MO, unit('a')])).toBeCloseTo(-0.2);
