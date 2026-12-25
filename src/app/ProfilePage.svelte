@@ -1,6 +1,7 @@
 <script lang="ts">
 import { preview } from '../adapters/audio';
 import { todayIso } from '../adapters/clock';
+import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { ED, EX, kg, NAV, num, PROFILE, placeSummary, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
@@ -72,6 +73,9 @@ async function save(t: string) {
         hint={settings.data.sound === 'off' ? SET.soundOff : SET.finalPushHint}
         onpick={(on) => on && void preview('finalPush', settings.data.sound)}
       />
+      {#if canVibrate()}
+        <SettingSwitch name="vibration" label={SET.vibration} hint={SET.vibrationHint} onpick={(on) => on && vibrate('go')} />
+      {/if}
       <SettingNumber name="leadInSec" label={SET.leadIn} unit={SET.leadInUnit} step={5} />
       <SettingNumber name="holdPrepSec" label={SET.holdPrep} unit={SET.holdPrepUnit} step={1} />
     </div>

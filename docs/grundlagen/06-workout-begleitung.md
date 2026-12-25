@@ -201,7 +201,7 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 - **Vorwarnung vor jeder Runde [E-050]:** In den letzten 3 Sekunden vor **jedem zeitgesteuerten Runden- oder Intervallstart** ein kurzer, leiser Piep je Sekunde (3-2-1), dann ein deutlicherer Startton. Gilt für den Vorlauf, jedes EMOM-/EXMOM-Fenster, Tabata- und Intervall-Runden, das Ende jeder Pause, Übergänge zwischen Teilen (E-040) und Einschübe (E-042). Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es keine Rundenvorwarnung, aber dieselbe 3-2-1-Vorwarnung vor Start und Ende der Uhr [Annahme]. Dauer (Standard 3 s), Lautstärke und Ton sind einstellbar (FA-86).
 - Optional Sprachansagen („Noch 10 Sekunden“, „Runde 4“, „Nächste Übung: Burpees“) – Sprache Deutsch/Englisch.
 - Musik anderer Apps leiser stellen statt stoppen.
-- Vibration als Zusatzsignal.
+- **Vibration** als zweites Signal [Entschieden E-224]: beim Tippen kurz, bei Start, Wechsel und Ende deutlicher, im Profil abschaltbar. Was wann vibriert: [Spezifikation Timer](../spezifikation/timer.md#ablauf).
 
 ### Klangschema: jedes Ereignis klingt anders [E-051]
 
@@ -224,14 +224,14 @@ Details und Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md
 | Time Cap erreicht | tiefer Buzzer | Abbruch, klar anders als „fertig“ |
 | **Workout-Ende** (fertig) | langer Buzzer + kurze Fanfare | Abschluss |
 | Haltezeit beginnt / ist um [E-122] | ein heller Ton / zwei fallende kurze Töne | gleiche Logik wie Runde, aber kürzer |
-| Tippen (Runde gezählt), Pause/Fortsetzen | leiser Klick + Vibration | Rückmeldung, stört nicht |
+| Tippen (Runde gezählt), Pause/Fortsetzen | nur Vibration [Entschieden E-224] | Rückmeldung, stört nicht |
 
 **Gestaltungsregeln [Annahme]:**
 - **Unterscheidbar über Tonhöhe und Muster**, nicht nur über Klangfarbe – Handy-Lautsprecher geben Klangfarbe schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig.
 - **Nie zwei Klänge gleichzeitig:** Fallen Ereignisse zusammen, spielt nur der wichtigere (Reihenfolge: Ende > Start > Warnung > Hinweis).
 - **Sprachansagen als zweite Schicht** über den Tönen (FA-82), einzeln abschaltbar; Ton kommt zuerst, Ansage danach.
 - **Klangpakete** zur Auswahl (z. B. „Gym-Buzzer“, „Boxglocke“, „Dezent“), dazu **je Ereignis** Klang, Lautstärke und an/aus einstellbar, mit Vorhören-Taste (FA-86).
-- Musik anderer Apps wird für den Klang kurz leiser (nicht gestoppt); Vibration am Handy als Zusatzkanal.
+- Musik anderer Apps wird für den Klang kurz leiser (nicht gestoppt).
 - **Technik:** Im Browser dürfen Klänge erst nach einem Tippen abgespielt werden – die Start-Taste schaltet den Ton frei; die App macht vorher einen kurzen Tontest. Klänge werden über die Web-Audio-Uhr **im Voraus eingeplant**, damit sie auf die Zehntelsekunde pünktlich kommen. Klänge selbst erzeugen (Synthese) oder freie Klänge (CC0) nutzen, damit es keine Lizenzfragen gibt.
 
 ## Brutto-Zeit und Ablauf der Einheit

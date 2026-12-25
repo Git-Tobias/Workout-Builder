@@ -242,3 +242,62 @@ test('Neue Workouts beginnen mit dem gewählten Ort (E-200)', async ({ page }) =
   await create();
   await expect(page.getByRole('button', { name: 'kein Ort', exact: true })).toBeVisible();
 });
+
+/** Merkt sich jede Vibration als Gesamtdauer in Millisekunden. */
+const recordVibration = (page: Page) =>
+  page.addInitScript(() => {
+    const buzzes: number[] = [];
+    Object.assign(window, { buzzes });
+    navigator.vibrate = (pattern) => {
+      buzzes.push([pattern].flat().reduce((sum: number, ms) => sum + Number(ms), 0));
+      return true;
+    };
+  });
+const buzzes = (page: Page) => page.evaluate(() => (window as unknown as { buzzes: number[] }).buzzes);
+
+test('Vibration: Probe beim Einschalten, im Timer bei Start, Tipp und Ende, abschaltbar (E-224)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Der PC vibriert nicht');
+  await recordVibration(page);
+  await page.clock.install();
+  await page.goto('./#/profil');
+  const vibration = page.getByRole('switch', { name: /^Vibration/ });
+  await expect(vibration).toBeChecked();
+  await vibration.click();
+  expect(await buzzes(page)).toEqual([]);
+  await vibration.click();
+  expect(await buzzes(page)).toHaveLength(1);
+
+  const start = async () => {
+    await page.goto('./#/start');
+    await page.getByText('Cindy', { exact: true }).click();
+    await page.getByRole('button', { name: 'Starten', exact: true }).click();
+    const before = (await buzzes(page)).length;
+    await page.clock.runFor(11_000);
+    const go = (await buzzes(page)).slice(before);
+    await page.getByRole('button', { name: 'Runde +1' }).click();
+    const tap = (await buzzes(page)).slice(before + go.length);
+    await page.getByRole('button', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Workout beenden' }).click();
+    const end = (await buzzes(page)).slice(before + go.length + tap.length);
+    await page.getByRole('button', { name: 'Verwerfen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
+    await expect(page.getByRole('navigation')).toBeVisible();
+    return { go, tap, end };
+  };
+  const { go, tap, end } = await start();
+  expect(go).toHaveLength(1);
+  expect(tap).toHaveLength(1);
+  expect(tap[0]).toBeLessThan(go[0] ?? 0);
+  expect(end.at(-1)).toBeGreaterThan(go[0] ?? 0);
+
+  await page.goto('./#/profil');
+  await vibration.click();
+  expect(await start()).toEqual({ go: [], tap: [], end: [] });
+});
+
+test('Vibration: Am PC gibt es die Einstellung nicht (E-224)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'Nur ohne Finger');
+  await page.goto('./#/profil');
+  await expect(page.getByRole('switch', { name: /^Endspurt/ })).toBeVisible();
+  await expect(page.getByRole('switch', { name: /^Vibration/ })).toHaveCount(0);
+});

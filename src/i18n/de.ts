@@ -1219,6 +1219,8 @@ export const SET = {
   finalPush: 'Endspurt',
   finalPushHint: 'Klopfen 10 Sekunden vor Ende der Arbeit',
   soundOff: 'Die Klänge sind aus.',
+  vibration: 'Vibration',
+  vibrationHint: 'Bei jedem Tipp, bei Start, Wechsel und Ende',
   calendar: 'Kalender öffnet mit',
   calendars: [
     { value: 'woche', label: 'Woche' },

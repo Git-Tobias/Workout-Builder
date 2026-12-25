@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -21,6 +21,7 @@ Vier Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Train
 4. Karte **Timer**:
    - **Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
    - **Endspurt** „Klopfen 10 Sekunden vor Ende der Arbeit“: Schalter, Standard an (E-201; wann genau, steht in [timer.md](timer.md)). Einschalten spielt das Klopfen einmal vor. Stehen die Klänge auf „Aus“, steht darunter „Die Klänge sind aus.“
+   - **Vibration** „Bei jedem Tipp, bei Start, Wechsel und Ende“: Schalter, Standard an (E-224; was wann vibriert, steht in [timer.md](timer.md)). Einschalten vibriert einmal zur Probe. Die Zeile fehlt auf Geräten, die nicht vibrieren können: PC und iPhone (Safari kann es nicht).
    - **Vorlauf** „Sekunden bis zum Start“: Zähler 0–60 in Fünferschritten, Standard 10. Bei 0 beginnt das Workout sofort.
    - **Vorbereitung** „Sekunden vor Zeit-Übungen wie Plank“: Zähler 0–10, Standard 3 (E-123). Bei 0 beginnt die Zeit sofort.
    - Vorlauf und Vorbereitung gelten ab dem nächsten Start; ein laufendes oder unterbrochenes Workout behält seine.
