@@ -1,15 +1,15 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { relevant } from '../core/calendar/progress';
-import { type DayItem, dayItems, familiesOf, isMissed, patternCounter } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
+import { counter } from './counted.svelte';
 import DayMark from './DayMark.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
-import { library } from './library.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
 import { averageOf, progressOf, progressView, volumeOf } from './progress.svelte';
@@ -34,7 +34,6 @@ const today = $derived(currentDay.iso);
 const day = $derived(date ?? today);
 const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
-const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
 const rows = $derived(relevant(progressOf(day, 1)));
 const goal = $derived(goals.get(weekStart(day)));
@@ -46,7 +45,7 @@ const isThisWeek = $derived(weekStart(day) === weekStart(today));
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
 
 function meta(it: DayItem): string {
-  const fam = familiesOf(it, count)
+  const fam = familiesOf(it, counter())
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f]);
   if (it.kind === 'done') return [CAL.gross(formatClock(it.entry.grossMs, false)), ...fam].join(' · ');

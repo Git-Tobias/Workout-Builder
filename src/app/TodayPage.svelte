@@ -1,12 +1,12 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesOf, isMissed, patternCounter } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
+import { counter } from './counted.svelte';
 import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
-import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import type { Resumable } from './resumable';
@@ -25,7 +25,6 @@ interface Props {
 let { resumable, onresume, ondiscard }: Props = $props();
 
 const today = $derived(currentDay.iso);
-const count = $derived(patternCounter(library.exercises));
 const items = $derived(dayItems(today, plans.list, historyLog.list));
 const week = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
 const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
@@ -33,7 +32,7 @@ const weekMissed = $derived(week.filter((i) => isMissed(i, today)).length);
 const weekPlanned = $derived(week.length - weekDone - weekMissed);
 
 const meta = (it: DayItem) =>
-  familiesOf(it, count)
+  familiesOf(it, counter())
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f])
     .join(' · ');

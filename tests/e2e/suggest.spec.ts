@@ -91,6 +91,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const showAll = async (page: Page) => {
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
   const more = page.getByRole('button', { name: 'Weitere anzeigen' });
   while (await more.count()) await more.click();
 };

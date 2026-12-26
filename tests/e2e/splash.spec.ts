@@ -32,6 +32,47 @@ test('Das Logo steht da, bis die App da ist, und geht dann von selbst', async ({
   await expect(page.locator('#splash')).toHaveCount(0);
 });
 
+/** Alles, was seit dem Öffnen auf der Seite stand, Bild für Bild. */
+const watchPage = (page: Page) =>
+  page.addInitScript(() => {
+    const seen = new Set<string>();
+    Object.assign(window, { seen });
+    const look = () => {
+      const text = document.querySelector('main')?.textContent;
+      if (text) seen.add(text);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+
+test('Die erste Seite steht gleich mit allen Daten da: nie kurz „noch nichts geplant“ (B-226)', async ({ page }) => {
+  await page.goto('./#/kalender/heute/planen');
+  await page.getByRole('button', { name: /^Workout hinzufügen · .* · heute$/ }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
+  await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('fran');
+  await sheet.getByText('Fran', { exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await watchPage(page);
+  await page.goto('about:blank');
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { name: 'Fran', level: 2 })).toBeVisible();
+  const seen = await page.evaluate(() => [...(window as typeof window & { seen: Set<string> }).seen]);
+  expect(seen).toHaveLength(1);
+  expect(seen[0]).toContain('Fran');
+});
+
+test('Hängt der Speicher, kommt die Seite nach 3 s trotzdem (B-226)', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => ({}) as IDBOpenDBRequest;
+  });
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.locator('#splash')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Profil', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
+});
+
 test('Die App ist bedienbar, während das Logo noch ausblendet', async ({ page }) => {
   // Das Ausblenden dauert hier viel länger als sonst: Der Tipp darf nicht darauf warten.
   await page.addInitScript(() => {

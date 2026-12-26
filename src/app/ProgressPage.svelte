@@ -6,7 +6,7 @@ import { CAL, doneAmountLabel, FAMILY_LABEL, num, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
-import { averageOf, progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
+import { averageOf, lastDayOf, progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -57,7 +57,8 @@ function choose(id: string) {
   choosing = false;
 }
 
-const amount = (r: PatternProgress) => (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(r.last, today));
+const amount = (r: PatternProgress) =>
+  r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(lastDayOf(r.family), today);
 </script>
 
 <main class="page" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>

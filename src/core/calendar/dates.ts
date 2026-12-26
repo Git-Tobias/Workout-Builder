@@ -3,7 +3,7 @@
 
 const DAY = 86_400_000;
 
-function utc(iso: string): number {
+export function utc(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number);
   return Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1);
 }

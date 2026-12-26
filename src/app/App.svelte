@@ -51,17 +51,28 @@ import Icon from './ui/Icon.svelte';
 import { undo } from './undo.svelte';
 import { workouts as own } from './workouts.svelte';
 
+/** `onready`: Die erste Seite steht. */
+let { onready }: { onready: () => void } = $props();
+
 // Eine Datenbank für alles, was gespeichert wird.
 const db = new WorkoutDb();
 db.onUnreadable = (table, count) => notice.unreadable(table, count);
 onDestroy(notice.watch());
-library.init(db);
-equipment.init(db);
-own.init(db);
-historyLog.init(db);
-plans.init(db);
-goals.init(db);
-testDataStore.init(db);
+const stores = [library, equipment, own, historyLog, plans, goals, testDataStore];
+for (const store of stores) store.init(db);
+
+/** Ohne die Daten stünde beim Öffnen kurz „noch nichts geplant“ da, und die Vorschläge wechselten mehrmals (B-226). Hängt der Speicher, kommt die Seite trotzdem. */
+const LONGEST_WAIT = 3000;
+let waited = $state(false);
+const wait = setTimeout(() => {
+  waited = true;
+}, LONGEST_WAIT);
+onDestroy(() => clearTimeout(wait));
+const ready = $derived(waited || stores.every((store) => store.status !== 'loading'));
+$effect(() => {
+  if (ready) onready();
+});
+
 const route = $derived(router.route);
 
 const saved = loadSession();
@@ -174,7 +185,7 @@ onDestroy(() => ctl?.destroy());
 <svelte:boundary onerror={(e) => console.error(e)}>
   {#if ctl}
     <Timer {ctl} onsave={save} onexit={exit} />
-  {:else}
+  {:else if ready}
     <!-- Fehler, die eine Seite überleben müssen, stehen oben auf jeder Seite (nie verschluckt, P-19). -->
     {#if notice.text}
       <div class="notice" role="alert">
@@ -242,7 +253,7 @@ onDestroy(() => ctl?.destroy());
   {/if}
   {#snippet failed(error, reset)}<ErrorPage {error} {reset} inWorkout={!!ctl} />{/snippet}
 </svelte:boundary>
-{#if !ctl}
+{#if !ctl && ready}
   <UndoBar />
   {#if !fullPage}<BottomNav />{/if}
 {/if}
