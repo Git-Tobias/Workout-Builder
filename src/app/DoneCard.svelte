@@ -51,9 +51,17 @@ const own = $derived(draft.times[i]);
 /** Nach Cap oder vorzeitigem Ende stehen die Runden gleich auf der Karte. */
 const early = $derived((r.capped || r.skipped) && own === undefined);
 const time = (ms: number) => formatClock(ms, false);
+/** Zeit im offenen Blatt: Auf dem Weg zu 0:45 stehen Minuten und Sekunden kurz auf 0, das ist noch keine Rücknahme. */
+let typed = $state<number | undefined>();
 /** Ganze Sekunden, wie sie dastehen; ohne Timer und ohne Eintrag keine. */
-const seconds = $derived(own === undefined && logged ? undefined : Math.floor((own ?? measuredMs(r)) / 1000));
+const seconds = $derived(typed ?? (own === undefined && logged ? undefined : Math.floor((own ?? measuredMs(r)) / 1000)));
+const minutes = $derived(seconds === undefined ? undefined : Math.floor(seconds / 60));
 const maxSec = $derived((m.format.kind === 'forTime' && m.format.capSec) || MAX_TIME_MS / 1000);
+
+function show() {
+  typed = undefined;
+  open = true;
+}
 
 /** 0:00 und die Zeit aus dem Timer heißen: nichts eingetragen. */
 function setTime(sec: number) {
@@ -63,6 +71,7 @@ function setTime(sec: number) {
     delete draft.extraReps[i];
   }
   const next = Math.min(sec, maxSec);
+  typed = next;
   if (next <= 0 || (!logged && next === Math.floor(measuredMs(r) / 1000))) delete draft.times[i];
   else draft.times[i] = next * 1000;
 }
@@ -161,7 +170,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     {#if early}<div class="lines">{@render roundLines(all)}</div>{/if}
   {/if}
   {#if rows.length || timed}
-    <button class="done" aria-haspopup="dialog" onclick={() => (open = true)}>
+    <button class="done" aria-haspopup="dialog" onclick={show}>
       <DoneList {rows} />
       <span class="go">{DA.adjust}</span>
     </button>
@@ -172,8 +181,8 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
   <Sheet title={DA.done} onclose={() => (open = false)}>
     <div class="lines">
       {#if timed}
-        <Stepper label={DA.timeMin} value={seconds === undefined ? undefined : Math.floor(seconds / 60)} step={1} min={0} max={Math.floor(maxSec / 60)} onchange={(n) => setTime(n * 60 + ((seconds ?? 0) % 60))} />
-        <Stepper label={DA.timeSec} value={seconds === undefined ? undefined : seconds % 60} step={5} min={0} max={59} onchange={(n) => setTime(Math.floor((seconds ?? 0) / 60) * 60 + n)} />
+        <Stepper label={DA.timeMin} value={minutes} step={1} min={0} max={Math.floor(maxSec / 60)} onchange={(n) => setTime(n * 60 + ((seconds ?? 0) % 60))} />
+        <Stepper label={DA.timeSec} value={seconds === undefined ? undefined : seconds % 60} step={5} min={0} max={Math.min(59, maxSec - 60 * (minutes ?? 0))} onchange={(n) => setTime(60 * (minutes ?? 0) + n)} />
       {/if}
       {#if all !== undefined && all > 1 && !early}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
