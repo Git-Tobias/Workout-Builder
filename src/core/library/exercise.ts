@@ -1,6 +1,7 @@
 // Übungs-Steckbrief (Doku 12, E-047, E-048).
 import * as z from 'zod/mini';
 import { cached } from '../cached';
+import { daysBetween } from '../calendar/dates';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
@@ -268,6 +269,13 @@ export const followsBody = (e: LoadOf): boolean => loadKindOf(e) === 'body';
 
 /** 1RM der Übung: je Hand bzw. Stück, bei Körpergewicht die Gesamtlast (E-175). */
 export const oneRmOf = (e: LoadOf & Pick<Exercise, 'oneRm' | 'bwOneRm'>): Exercise['oneRm'] => (hasWeights(e) ? e.oneRm : e.bwOneRm);
+
+/** Ein 1RM gilt zwölf Wochen, danach fragt der Steckbrief nach (E-109). */
+export const isOldOneRm = (date: string, today: string): boolean => daysBetween(date, today) > 84;
+
+/** 1RM nach „Übernehmen“: Derselbe Wert behält sein Datum; war er veraltet, ist er damit bestätigt und zählt ab heute (E-258). */
+export const oneRmFrom = (old: Exercise['oneRm'], kg: number, today: string): NonNullable<Exercise['oneRm']> =>
+  old?.kg === kg && !isOldOneRm(old.date, today) ? old : { kg, date: today };
 
 /** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
 export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');

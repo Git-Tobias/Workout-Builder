@@ -14,6 +14,10 @@ import { START_GROUPS } from './start-workouts';
 export const WORKOUT_SOURCES = ['own', 'sample', ...START_GROUPS] as const;
 export type WorkoutSource = (typeof WORKOUT_SOURCES)[number];
 
+/** Andere Reihenfolge der Liste (FA-97, E-258): lange nicht gemacht oder am besten bewertet zuerst. */
+export const ORDERS = ['longAgo', 'best'] as const;
+export type Order = (typeof ORDERS)[number];
+
 /** Ein Workout mit seiner Herkunft, so wie die Liste es bekommt. */
 export interface SourcedWorkout {
   readonly workout: Workout;
@@ -46,6 +50,7 @@ export interface WorkoutFilter extends TagFilter {
   readonly minutes?: number | undefined;
   readonly category?: Category | undefined;
   readonly timer?: TimerFilter | undefined;
+  readonly order?: Order | undefined;
   /** Nur am Ort machbare Workouts (E-151); fehlt = alle Orte. */
   readonly place?: Location | undefined;
 }
@@ -53,7 +58,7 @@ export interface WorkoutFilter extends TagFilter {
 export const NO_WORKOUT_FILTER: WorkoutFilter = { query: '', sources: [], ...NO_TAGS };
 
 export const isFilteredWorkouts = (f: WorkoutFilter): boolean =>
-  searchWords(f.query).length > 0 || f.sources.length > 0 || !!(f.minutes || f.category || f.timer || f.place) || hasTags(f);
+  searchWords(f.query).length > 0 || f.sources.length > 0 || !!(f.minutes || f.category || f.timer || f.order || f.place) || hasTags(f);
 
 /** Kurz genug, gerechnet mit der Zahl, die in der Zeile steht: „≈ 20 min“ passt in 20 Minuten (B-192). */
 export const fitsMinutes = (sec: number, minutes: number): boolean => Math.round(sec / 60) <= minutes;
@@ -121,4 +126,19 @@ export function splitAtPlace(
 export function filterWorkouts(all: readonly LibraryWorkout[], f: WorkoutFilter): LibraryWorkout[] {
   const search = searchWords(f.query);
   return all.filter((w) => matchesWorkout(w, f, search));
+}
+
+/** Nach jedem Datum. */
+const NEVER = '~';
+
+/** Ordnet um, ohne etwas auszublenden: Was dafür keinen Wert hat, steht am Ende in der bisherigen Reihenfolge (E-258). */
+export function sortWorkouts(
+  list: readonly LibraryWorkout[],
+  order: Order,
+  lastTime: (id: string) => { readonly date: string; readonly stars?: number } | undefined,
+): LibraryWorkout[] {
+  const rank = new Map(list.map((w) => [w, lastTime(w.workout.id)]));
+  const stars = (w: LibraryWorkout) => (order === 'best' && rank.get(w)?.stars) || 0;
+  const days = (w: LibraryWorkout) => rank.get(w)?.date ?? NEVER;
+  return list.toSorted((a, b) => stars(b) - stars(a) || (days(a) < days(b) ? -1 : days(a) > days(b) ? 1 : 0));
 }

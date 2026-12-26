@@ -210,10 +210,19 @@ test('Leerer Entwurf verschwindet beim Verlassen, eigenes Workout lässt sich l�
 });
 
 test('Workout kopieren: ein zweites eigenes mit allem, das Original bleibt (E-252, B-219)', async ({ page }) => {
+  const name = page.getByRole('textbox', { name: 'Name des Workouts' });
+  await page.goto('./#/start');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await expect(name).toBeVisible();
+  // An einem leeren Workout gibt es nichts zu kopieren.
+  await expect(page.getByRole('button', { name: 'Workout kopieren' })).toHaveCount(0);
+  await name.fill('X');
+  await expect(page.getByRole('button', { name: 'Workout kopieren' })).toBeVisible();
+  await name.fill('');
+
   await page.goto('./#/bibliothek/workouts');
   await page.getByText('KB Hinge & Push', { exact: true }).click();
   await page.getByRole('button', { name: 'Anpassen' }).click();
-  const name = page.getByRole('textbox', { name: 'Name des Workouts' });
   await name.fill('Montag');
   await page.getByRole('textbox', { name: 'So läuft es gut' }).fill('Ruhig anfangen');
   await page.getByRole('button', { name: 'Speichern' }).click();

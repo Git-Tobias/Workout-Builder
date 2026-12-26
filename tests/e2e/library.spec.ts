@@ -1,4 +1,4 @@
-import { expect, test } from './test';
+import { expect, putRows, test } from './test';
 
 test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page }) => {
   await page.goto('./');
@@ -89,6 +89,45 @@ test('Blatt „Filter“: No Equipment, Kategorie, Sackgassen gesperrt, einzeln 
   await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(open).toHaveText('Filter');
   await expect(page.getByRole('list', { name: 'The Girls' })).toContainText('Cindy');
+});
+
+test('Sortieren: lange nicht gemacht und beste zuerst, mit Filtern verbindbar, einzeln entfernen (FA-97, E-258)', async ({ page }) => {
+  await page.goto('./#/start');
+  const open = page.getByRole('button', { name: /^Filter( · \d+)?$/ });
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  const sort = sheet.getByRole('group', { name: 'Sortieren' });
+  // Ohne Verlauf gibt es nichts zu sortieren.
+  await open.click();
+  await expect(sort.getByRole('button', { name: 'Beste zuerst' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  const workout = (id: string, name: string) => ({ id, name, modules: [], v: 1 });
+  const done = (name: string, date: string, stars?: number) => ({
+    id: `e-${name}`,
+    workoutId: `std-${name.toLowerCase()}`,
+    date,
+    endedAt: Date.parse(date),
+    grossMs: 600_000,
+    results: [],
+    workout: workout(`std-${name.toLowerCase()}`, name),
+    ...(stars ? { review: { stars, rpe: {}, extraReps: {} } } : {}),
+    v: 1,
+  });
+  await putRows(page, 'history', [done('Fran', '2026-06-01', 3), done('Cindy', '2026-07-01', 5), done('Helen', '2026-05-01')]);
+  await page.reload();
+  const names = page.getByRole('list', { name: 'Workout suchen' }).locator('.name');
+  await open.click();
+  await sort.getByRole('button', { name: 'Lange nicht gemacht' }).click();
+  await sheet.getByRole('button', { name: /^\d+ Workouts zeigen$/ }).click();
+  expect((await names.allTextContents()).slice(0, 3)).toEqual(['Helen', 'Fran', 'Cindy']);
+  await open.click();
+  await sort.getByRole('button', { name: 'Beste zuerst' }).click();
+  await sheet.getByRole('button', { name: 'bis 15 min' }).click();
+  await sheet.getByRole('button', { name: /^\d+ Workouts zeigen$/ }).click();
+  expect((await names.allTextContents()).slice(0, 2)).toEqual(['Fran', 'Helen']);
+  await page.getByRole('button', { name: 'Beste zuerst entfernen' }).click();
+  await page.getByRole('button', { name: 'bis 15 min entfernen' }).click();
+  await expect(page.getByRole('list', { name: 'The Girls' })).toBeVisible();
 });
 
 test('Start: „+“ legt ein Workout an und öffnet den Editor, der Entwurf steht danach auf Start (E-193)', async ({ page }) => {

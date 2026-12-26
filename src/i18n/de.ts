@@ -45,7 +45,7 @@ import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, T
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
-import type { WorkoutSource } from '../core/workout/find';
+import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Gap } from '../core/workout/logged';
 import { type Review, RPE_MIN } from '../core/workout/review';
@@ -539,6 +539,8 @@ export const WL = {
   >,
   count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
   show: (n: number) => (n === 1 ? '1 Workout zeigen' : `${num(n)} Workouts zeigen`),
+  sort: 'Sortieren',
+  orders: { longAgo: 'Lange nicht gemacht', best: 'Beste zuerst' } satisfies Record<Order, string>,
   duration: 'Dauer bis … min',
   category: 'Kategorie',
   categories: { hybrid: 'Hybrid', endurance: 'Ausdauer', power: 'Power', bodyweight: 'Bodyweight' } satisfies Record<Category, string>,
@@ -978,6 +980,8 @@ export const W = {
   empty: '–',
   oneRm: '1RM',
   oneRmNone: 'nicht eingetragen',
+  oneRmOld: 'älter als 12 Wochen',
+  oneRmConfirm: 'Älter als 12 Wochen: neu testen oder mit „Übernehmen“ bestätigen.',
   oneRmHint: 'je Hand bzw. Stück; ändert die Arbeitsgewichte nicht',
   weight: 'Gewicht',
   weightHint: 'kg je Hand bzw. Stück',

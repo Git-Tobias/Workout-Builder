@@ -166,14 +166,15 @@ function persist(w: StoredWorkout) {
     }
   }, 300);
 }
-// Beim Verlassen sichern; ein Entwurf ohne Name und ohne Übungen ist nichts wert und wird gelöscht (B-031).
+/** Ein Entwurf ohne Name und ohne Übungen: Beim Verlassen verschwindet er (B-031), und zu kopieren gibt es nichts. */
+const isBlank = (w: StoredWorkout) => w.status === 'draft' && !w.name.trim() && w.modules.every((m) => m.entries.length === 0);
+// Beim Verlassen sichern, was mehr ist als ein leerer Entwurf.
 // Fehler überleben die Seite als Meldung oben (P-19).
 onDestroy(() => {
   clearTimeout(timer);
   if (!doc || deleted) return;
-  const empty = !planned && doc.status === 'draft' && !doc.name.trim() && doc.modules.every((m) => m.entries.length === 0);
   const touched = past.length > 0 || future.length > 0;
-  const drop = empty || (untouchedCopy && !touched);
+  const drop = (!planned && isBlank(doc)) || (untouchedCopy && !touched);
   // Nur ansehen legt nichts fest, auch kein Arbeitsgewicht (E-188).
   if (!drop && !touched) return;
   (drop ? workouts.remove(doc.id) : store(doc)).catch((e: unknown) => notice.report(EX.saveError, e));
@@ -717,7 +718,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         {ED.text}
       </button>
       {#if !planned}
-        <button onclick={copy}>{ED.copyWorkout}</button>
+        {#if !isBlank(doc)}<button onclick={copy}>{ED.copyWorkout}</button>{/if}
         <button class="danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
       {:else if ownOriginal && differs}
         <button onclick={askTakeOver}>{ED.takeOver}</button>

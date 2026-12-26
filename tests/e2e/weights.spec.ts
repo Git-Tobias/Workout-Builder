@@ -36,6 +36,26 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   await expect(page.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toHaveCount(0);
 });
 
+test('Ein 1RM älter als 12 Wochen sagt das; denselben Wert übernehmen bestätigt es (E-109, E-258)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-09-17T12:00:00+02:00') });
+  await page.goto('./#/bibliothek/uebung/front-squat');
+  const row = page.getByRole('button', { name: /^1RM/ });
+  const sheet = page.getByRole('dialog', { name: '1RM' });
+  await row.click();
+  await sheet.getByRole('textbox').fill('100');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(row).toHaveText(/^1RM ?17\. Sept? ?100 kg$/);
+
+  await page.clock.setSystemTime(new Date('2026-12-11T12:00:00+01:00'));
+  await page.reload();
+  await expect(row).toContainText('17. Sept · älter als 12 Wochen');
+  await row.click();
+  await expect(sheet.getByText('Älter als 12 Wochen: neu testen oder mit „Übernehmen“ bestätigen.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(row).toContainText('11. Dez');
+  await expect(row).not.toContainText('älter');
+});
+
 test('Körpergewicht: Zusatz, ohne Zusatz nur Tempo (E-157, E-159)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/push-up');
   await expect(page.getByRole('heading', { name: 'Push-up', level: 1 })).toBeVisible();
