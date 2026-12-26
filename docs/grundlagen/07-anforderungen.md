@@ -127,7 +127,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 
 | ID | Anforderung | Prio | Stand |
 |---|---|---|---|
-| FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] | teils: EMOM im Wechsel, Death By als Vorlage und Zählrichtung später |
+| FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] | teils: Zählrichtung umschalten später |
 | FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M | ✓ |
 | FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock (Bildschirm bleibt im Training an, Handy und PC); 3-2-1-Piep vor jedem zeitgesteuerten Runden-/Intervallstart | M [E-033, E-050] | ✓ |
 | FA-43 | Runden freiwillig per Tippen (Handy) bzw. Klick/Taste (PC) hochzählen, inkl. Splits und Rückgängig | M [E-043] | ✓ |

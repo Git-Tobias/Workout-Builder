@@ -198,6 +198,7 @@ export const WORKOUTS = {
     place: 'garage',
   },
   zug: { text: '# Zug um Zug\nEMOM x 12\n- 4x Pull-up w/ -15kg Band\n- 6x V-up', place: 'garage' },
+  wechsel: { text: '# Mal dies, mal das\nEMOM x 16 im Wechsel\n- 12x Wall Ball\n- 12 cal Row', place: 'box' },
   gefuehl: { text: '# Nach Gefühl\nE2MOM x 6\n- 3x Deadlift @ RPE 8\n- 6x Strict Press @ RPE 7', place: 'box', byRpe: true },
   sonntag: {
     text: '# Langer Sonntag mit Weste, Rudern und Laufen und allem, was sonst zu kurz kommt\nAMRAP 40\n- 400 m Run w/ +10kg Weight Vest\n- 500 m Row\n- 20x Walking Lunge alternating\n- 10x Ring Row',

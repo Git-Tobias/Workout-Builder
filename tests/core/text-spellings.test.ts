@@ -262,6 +262,46 @@ describe('Kopf eines Moduls (E-246)', () => {
     expect(r.modules[0]?.schema).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(r).toMatchObject(clean);
   });
+  it('EMOM im Wechsel: „ungerade … gerade …“, „Min 1: …“ und „im Wechsel“ (E-255)', () => {
+    const turns = { kind: 'everyX', intervalSec: 60, rounds: 16, turns: true };
+    const both = [['12 Wall Ball', '8 Pull-up']];
+    for (const lines of [
+      ['EMOM 16: ungerade 12 Wall Balls, gerade 8 Pull-ups'],
+      ['EMOM 16', 'Ungerade: 12 Wall Balls', 'Gerade: 8 Pull-ups'],
+      ['EMOM 16', 'ungerade Minuten 12 Wall Balls und gerade Minuten 8 Pull-ups'],
+      ['EMOM 16', 'Odd: 12 Wall Balls', 'Even: 8 Pull-ups'],
+      ['EMOM 16', 'Odd minutes - 12 Wall Balls', 'Even minutes - 8 Pull-ups'],
+      ['EMOM 16', 'Min 1: 12 Wall Balls', 'Min 2: 8 Pull-ups'],
+      ['EMOM 16', '- Minute 1: 12 Wall Balls', '- Minute 2: 8 Pull-ups'],
+      ['EMOM 16', '1. Minute: 12 Wall Balls', '2. Minute: 8 Pull-ups'],
+      ['EMOM 16', 'Min 1+3: 12 Wall Balls', 'Min 2+4: 8 Pull-ups'],
+      ['EMOM 16 im Wechsel', '12 Wall Balls', '8 Pull-ups'],
+      ['EMOM 16, abwechselnd:', '12 Wall Balls', '8 Pull-ups'],
+      ['Alternating EMOM 16', '12 Wall Balls', '8 Pull-ups'],
+      ['16 min EMOM (alternating)', '12 Wall Balls', '8 Pull-ups'],
+    ]) {
+      const r = read(...lines);
+      expect(
+        r.modules.map((m) => m.format),
+        lines.join(),
+      ).toEqual([turns]);
+      expect(entries(r), lines.join()).toEqual(both);
+      expect(r, lines.join()).toMatchObject(clean);
+    }
+  });
+  it('EMOM im Wechsel: Was in kein Fenster passt, wird gemeldet; ohne Fenster bleibt es bei allen Übungen', () => {
+    const r = read('EMOM 12', 'Min 1: 12 cal Row', 'Min 2: 10 KB Swings + 5 Burpees', 'Min 3: Rest', 'Min 4: 1 min Plank');
+    expect(entries(r)).toEqual([['12cal Row', '60s Plank']]);
+    expect(r.unread).toEqual([
+      { line: 3, text: '10 KB Swings + 5 Burpees' },
+      { line: 4, text: 'Rest' },
+    ]);
+    expect(read('EMOM 12', '10 KB Snatch alternating', '5 Burpees').modules.map((m) => m.format)).toEqual([
+      { kind: 'everyX', intervalSec: 60, rounds: 12 },
+    ]);
+    // Beim AMRAP gibt es keine Fenster.
+    expect(read('AMRAP 12', 'Min 1: 12 cal Row').unknown).toHaveLength(1);
+  });
   it('Strecken-Intervalle mit Pause sind Runden auf Zeit mit Pause dazwischen', () => {
     for (const line of ['5 x 500 m Row, 2 min Pause', '5x500m Row, Pause 2 min', '5 x 500 m Row with 2:00 rest']) {
       const r = read(line);

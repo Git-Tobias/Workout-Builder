@@ -1,4 +1,4 @@
-import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundRest, roundSide } from './dose';
+import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundRest, roundSide, takesTurns, turnIndex, turnOf } from './dose';
 import type { Module, Side, Workout } from './model';
 
 // Timer-Engine als reine Funktion über ein Ereignisprotokoll (Doku 16, Architektur):
@@ -227,10 +227,11 @@ function skipFirst<P extends Part>(list: readonly P[], skip: boolean): P[] {
   return list.map((p, i) => (i === 0 && skip ? { ...p, prepMs: 0 } : p));
 }
 
-/** Alle Haltezeiten der Runde nacheinander. */
+/** Alle Haltezeiten der Runde nacheinander, reihum nur die eine. */
 function slots(m: Module, round: number, skipFirstPrep: boolean): Slot[] {
+  const turn = turnIndex(m, round);
   const all = m.entries.flatMap((e, entry) => {
-    const h = entryHold(e, m, round);
+    const h = turn === undefined || turn === entry ? entryHold(e, m, turnOf(m, round)) : undefined;
     return h ? [{ ...h, entry }] : [];
   });
   return skipFirst(all, skipFirstPrep);
@@ -279,7 +280,7 @@ function focusHold(m: Module, seg: Segment, c: Cursor): Part | undefined {
   const e = m.entries[c.focus];
   if (!e) return undefined;
   // Im AMRAP zählen die getippten Runden: Schema-Stufe und Seite je Runde.
-  const round = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : seg.round;
+  const round = isCycling(m) ? (c.rounds.get(seg.moduleIndex) ?? 0) + 1 : turnOf(m, seg.round);
   const h = entryHold(e, m, round);
   return h && c.focusAt === c.segStart && c.afterCountdown ? { ...h, prepMs: 0 } : h;
 }
@@ -395,16 +396,16 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     const prev = plan[c.index];
     const seg = plan[index];
     if (inModule(prev) && (!inModule(seg) || seg.moduleIndex !== prev.moduleIndex)) endModule(prev.moduleIndex, at, false, false);
+    const m = seg?.kind === 'work' ? workout.modules[seg.moduleIndex] : undefined;
     c.index = index;
     c.segStart = at;
-    c.focus = 0;
+    c.focus = (seg && m && turnIndex(m, seg.round)) ?? 0;
     c.focusAt = at;
     c.windowDone = false;
     c.afterCountdown = false;
     c.seqShift = 0;
     c.jumpAt = undefined;
     if (inModule(seg) && !c.moduleStart.has(seg.moduleIndex)) c.moduleStart.set(seg.moduleIndex, at);
-    const m = seg?.kind === 'work' ? workout.modules[seg.moduleIndex] : undefined;
     if (seg && m && roundRest(m) > 0) note(c.roundStarts, seg.moduleIndex, at);
   };
 
@@ -462,13 +463,13 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     return h ? c.focusAt + h.prepMs + h.durationMs : undefined;
   };
 
-  /** Nächste Übung der Runde, nach der letzten die nächste Runde. */
+  /** Nächste Übung der Runde, nach der letzten die nächste Runde; reihum hat die Runde nur eine. */
   const autoStep = (at: number) => {
     const seg = plan[c.index];
     const m = seg ? workout.modules[seg.moduleIndex] : undefined;
     if (!seg || !m) return;
     c.autoSteps++;
-    if (c.focus < m.entries.length - 1) {
+    if (c.focus < m.entries.length - 1 && !takesTurns(m)) {
       c.focus++;
       c.focusAt = at;
     } else {
@@ -558,7 +559,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       case 'focus': {
         const m = seg ? workout.modules[seg.moduleIndex] : undefined;
         const n = m?.entries.length ?? 0;
-        if (seg?.kind !== 'work' || !m || n === 0 || m.format.kind === 'intervals') break;
+        if (seg?.kind !== 'work' || !m || n === 0 || takesTurns(m)) break;
         const target = ev.index ?? (c.focus + 1) % n;
         if (!Number.isInteger(target) || target < 0 || target >= n) break;
         if (isTimeDriven(m)) {
@@ -631,7 +632,7 @@ function focusState(
   const sinceSeg = activeMs - c.segStart;
   // Intervalle: je Runde eine Übung, die Haltezeit ist der Arbeitsabschnitt selbst.
   if (m.format.kind === 'intervals') {
-    const index = m.entries.length ? (seg.round - 1) % m.entries.length : 0;
+    const index = turnIndex(m, seg.round) ?? 0;
     const hold: Hold | undefined =
       seg.durationMs === undefined
         ? undefined

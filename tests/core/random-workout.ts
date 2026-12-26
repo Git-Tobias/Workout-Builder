@@ -139,7 +139,8 @@ export function workoutMaker(seed: number) {
         },
       };
     if (kind === 'amrap') m = { ...m, format: { kind, durationSec: int(1, 80) * 30 } };
-    if (kind === 'everyX') m = { ...m, format: { kind, intervalSec: int(1, 16) * 15, rounds: int(1, 15) } };
+    if (kind === 'everyX')
+      m = { ...m, format: { kind, intervalSec: int(1, 16) * 15, rounds: int(1, 15), ...(chance(0.4) ? { turns: true } : {}) } };
     if (kind === 'intervals')
       m = { ...m, format: { kind, workSec: int(1, 12) * 5, restSec: int(0, 12) * 5, rounds: int(1, 12), skipLastRest: chance(0.5) } };
     if (kind === 'rest') return m;

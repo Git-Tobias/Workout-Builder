@@ -278,6 +278,7 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
     '$2 Runden $1',
   ],
   [/^(\d+(?::\d{2})?)\s*(?:min\b)?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
+  [/^(?:alternating|abwechselndes)\s+(e[\d:]*mom(?:\s*[x×]?\s*\d+(?:\s*min\b)?)?)/i, '$1 im Wechsel'],
   [/^(amrap|emom)(?=\d)/i, '$1 '],
   [/^(\d+(?:-\d+)+)(?:\s*(?:reps?|wdh))?(?:\s+for\s*time\b|(?=[\s,(]*cap\b))/i, 'For Time $1'],
 ];
@@ -322,6 +323,17 @@ const steps = (schema: string) =>
 
 /** Hinter „8-10“ steht eine Übung und nicht der Rest der Kopfzeile. */
 const NAME_AFTER = /^\s+(?!(?:time|cap|tc|zeitlimit|for|pause|rest)\b)[a-zäöü]/i;
+
+/** „EMOM 12 im Wechsel“, direkt hinter dem Timer; „10 KB Snatch alternating“ meint die Seiten (E-255). */
+const TURNS = /^[\s,(–-]*(?:im\s+wechsel|abwechselnd|reihum|alternating)\b\)?/i;
+/** Fenster eines EMOM vor der Übung: „ungerade“, „Odd minutes -“, „Min 1:“, „Min 1+3:“, „2. Minute:“. */
+const WINDOW =
+  /(?:^[-•*–\s]*|[\s,;|]+(?:und\s+|and\s+)?)(?:(?:(?:un)?gerade|odd|even)(?:\s+min(?:uten?|utes?)?\b)?|min(?:uten?|utes?)?\.?\s*\d+(?:\s*[/+&,]\s*\d+)*|\d+\.\s*min(?:ute)?)(?![\wäöü-])\s*[:–-]?\s*/i;
+/** Teile hinter den Fenstern, wenn die Zeile mit einem beginnt. */
+function windowsIn(raw: string): readonly string[] {
+  const [before, ...parts] = raw.split(WINDOW);
+  return before ? [] : parts.map((p) => p.trim());
+}
 
 const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*(?::|of\b|von\b)?\s*${T}${UNIT_T}`, 'i');
 const ROUND_REST = new RegExp(String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min|s)?\b(?:\s*${BETWEEN})?`, 'i');
@@ -390,6 +402,10 @@ function parseHeader(line: string): Header | undefined {
     }
   }
   if (!role && !format) return undefined;
+  if (format?.kind === 'everyX' && TURNS.test(rest)) {
+    format = { ...format, turns: true };
+    rest = rest.replace(TURNS, '');
+  }
   const found = rest.match(/\b(\d+(?:-\d+)+)\b(?:\s*(?:reps?|wdh)\b)?/);
   const schemaMatch =
     found?.[1] && isRange(steps(found[1])) && NAME_AFTER.test(rest.slice((found.index ?? 0) + found[0].length)) ? null : found;
@@ -822,12 +838,32 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     });
   };
 
+  /** Übungen einer Zeile: eine oder mehrere, von denen jede gelesen ist. */
+  const entriesIn = (raw: string): readonly EntryText[] => {
+    const whole = read(raw);
+    const parts = whole && known(whole.name) ? [] : several(raw);
+    return parts.length ? parts : whole ? [whole] : [];
+  };
+
+  /** Fenster eines EMOM im Wechsel haben je eine Übung, eine Pause als Fenster gibt es nicht (E-255). */
+  const addWindows = (line: number, windows: readonly string[]) => {
+    for (const w of windows) {
+      const [found, more] = /^(?:pause|rest)\b/i.test(w) ? [] : entriesIn(w);
+      const m = last();
+      if (!found || more || m?.format.kind !== 'everyX' || m.entries.length >= MAX_ENTRIES) unread.push({ line, text: w });
+      else {
+        putLast({ ...m, format: { ...m.format, turns: true } });
+        addEntry(line, found);
+      }
+    }
+  };
+
   /** Eine Zeile kommt ganz an oder wird gemeldet. Trenner wie „---“ sagen nichts. */
   const addEntries = (line: number, raw: string) => {
     under = undefined;
-    const whole = read(raw);
-    const parts = whole && known(whole.name) ? [] : several(raw);
-    const found = parts.length ? parts : whole ? [whole] : [];
+    const windows = last()?.format.kind === 'everyX' ? windowsIn(raw) : [];
+    if (windows.length) return addWindows(line, windows);
+    const found = entriesIn(raw);
     const room = last()?.format.kind === 'rest' ? 0 : MAX_ENTRIES - (last()?.entries.length ?? 0);
     listed = found.length > 0 && found.length <= room;
     if (listed) for (const p of found) addEntry(line, p);
@@ -889,7 +925,8 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     if (raw.startsWith('#')) name ??= raw.replace(/^#+\s*/, '').slice(0, MAX_NAME) || undefined;
     else if (!readDetail(line, raw)) {
       // „A) EMOM 10“, „1. AMRAP 12“
-      const h = parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, ''));
+      const inWindow = last()?.format.kind === 'everyX' && windowsIn(raw).length > 0;
+      const h = inWindow ? undefined : (parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, '')));
       if (h) readHeader(line, h);
       else if (name === undefined && !modules.length && isName(raw)) {
         const [title, timer] = titleAndTimer(raw) ?? [raw];
@@ -933,7 +970,7 @@ function formatText(m: Module): string {
     case 'amrapUntilCap':
       return `AMRAP in der Restzeit${schema}`;
     case 'everyX':
-      return `${f.intervalSec % 60 === 0 ? `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM` : `Alle ${f.intervalSec} s`} x ${f.rounds}${schema}`;
+      return `${f.intervalSec % 60 === 0 ? `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM` : `Alle ${f.intervalSec} s`} x ${f.rounds}${f.turns ? ' im Wechsel' : ''}${schema}`;
     case 'intervals':
       return `${f.rounds} x ${f.workSec}/${f.restSec}${schema}`;
     case 'rest':

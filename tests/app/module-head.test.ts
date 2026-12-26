@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Entry, Module } from '../../src/core/timer/model';
-import { boardDose, entriesLine, moduleHead, shortSchema, TODAY, WL } from '../../src/i18n/de';
+import { boardDose, ED, editorTitle, entriesLine, moduleHead, shortSchema, TODAY, WL } from '../../src/i18n/de';
 
 const m = (over: Partial<Module>): Module => ({
   id: 'm',
@@ -24,6 +24,18 @@ it('Kopfzeile in Briefing und Danach nennt die Runden eines For Time (B-117)', (
   expect(moduleHead(m({ format: { kind: 'amrap', durationSec: 720 } }))).toBe('Hauptteil · AMRAP 12:00');
   // „Pause · Pause 2:00“ sagt es doppelt.
   expect(moduleHead(m({ role: 'Pause', format: { kind: 'rest', durationSec: 120 } }))).toBe('Pause 2:00');
+});
+
+it('EMOM im Wechsel heißt überall so, darunter steht, wie oft jede Übung drankommt (E-255)', () => {
+  const emom = m({ format: { kind: 'everyX', intervalSec: 60, rounds: 16, turns: true } });
+  expect(moduleHead(emom)).toBe('Hauptteil · EMOM × 16 im Wechsel');
+  expect(editorTitle(emom)).toBe('EMOM × 16 im Wechsel');
+  expect(ED.takeTurns(16, 2)).toBe('Reihum: jede Übung 8×.');
+  expect(ED.takeTurns(16, 3)).toBe('Reihum: die erste 6×, die anderen je 5×.');
+  expect(ED.takeTurns(8, 3)).toBe('Reihum: die ersten 2 je 3×, die andere 2×.');
+  expect(ED.takeTurns(10, 4)).toBe('Reihum: die ersten 2 je 3×, die anderen je 2×.');
+  expect(ED.takeTurns(1, 3)).toBe('Reihum: nur die erste von 3 kommt dran.');
+  expect(ED.takeTurns(2, 3)).toBe('Reihum: nur die ersten 2 von 3 kommen dran.');
 });
 
 it('Leitern mit gleichem Schritt stehen ab sechs Stufen kurz da, alle anderen ganz (E-254)', () => {

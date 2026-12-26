@@ -12,7 +12,7 @@ import {
 } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
-import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries } from '../timer/dose';
+import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries, takesTurns, turnIndex, turnOf } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
@@ -51,18 +51,24 @@ function tempoOf(e: Entry, lib: Lib): number {
   return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];
 }
 
-/** Intervalle machen je Runde eine Übung bzw. Seite (reihum, wie der Timer); alle anderen Formate die ganze Runde. */
+/** Das Modul mit den Zeilen des Timers; beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140). */
+const withRows = (m: Module): Module => ({
+  ...m,
+  entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
+});
+
+/** Reihum macht jede Runde eine Übung bzw. Seite, wie im Timer; sonst alle. */
 function entriesIn(m: Module, round: number): readonly Entry[] {
-  if (m.format.kind !== 'intervals' || !m.entries.length) return m.entries;
-  // Beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140).
-  const list = m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id })));
-  const e = list[(round - 1) % list.length];
+  if (!takesTurns(m)) return m.entries;
+  const rows = withRows(m);
+  const e = rows.entries[turnIndex(rows, round) ?? 0];
   return e ? [e] : [];
 }
 
 /** Menge je Satz und Seite; Max im Intervall aus Tempo und Arbeitszeit, sonst der Standard der Messart. */
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
-  const v = resolveDose(e, m, round).value;
+  // Reihum zählt jede Übung ihre eigenen Einsätze: beim dritten die dritte Stufe (E-255).
+  const v = resolveDose(e, m, m.schema && takesTurns(m) ? turnOf(withRows(m), round) : round).value;
   if (v !== undefined) return v;
   if (e.dose.mode === 'max' && m.format.kind === 'intervals') return (tempoOf(e, lib) * m.format.workSec) / 10;
   return DEFAULT_VALUE[e.measure];

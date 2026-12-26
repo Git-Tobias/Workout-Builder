@@ -6,7 +6,7 @@ import { byId, type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, 
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
-import { resolveDose, roundCount, splitEntries, turnOf } from '../timer/dose';
+import { resolveDose, roundCount, splitEntries, takesTurns, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
 import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
@@ -460,7 +460,7 @@ export function copyModule(w: StoredWorkout, moduleId: string, newId: () => stri
 export function sideTurns(e: Entry, m: Module): number | undefined {
   const rounds = roundCount(m);
   if (e.sides !== 'perRound' || rounds === undefined) return undefined;
-  if (m.format.kind !== 'intervals') return rounds;
+  if (!takesTurns(m)) return rounds;
   const rows = splitEntries(m);
   const at = rows.findIndex((x) => x.id === e.id);
   return rounds <= at ? 0 : turnOf({ ...m, entries: rows }, rounds - at);
