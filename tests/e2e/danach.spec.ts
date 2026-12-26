@@ -411,6 +411,16 @@ test('For Time unter einer Minute eintragen, auch wenn der Timer genau 1:00 zeig
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(card).toContainText('0:45');
   await expect(card).toContainText('Timer 1:00');
+
+  // Auch neu geladen kommen die Runden wieder, wenn man die Zeit zurücknimmt.
+  await page.reload();
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+  await expect(card).toContainText('60 Air Squat');
+  await card.getByRole('button', { name: /Anpassen$/ }).click();
+  await sec.fill('0');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(card).toContainText('1:00 · Cap erreicht');
+  await expect(card).toContainText('21 Air Squat');
 });
 
 test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen; der zweite Versuch speichert einmal (B-142)', async ({

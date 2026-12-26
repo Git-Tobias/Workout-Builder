@@ -94,8 +94,10 @@ describe('Eingetragene Zeit bei For Time (E-043, E-257)', () => {
     expect(workedIn(at('a', { capped: true }), 0).rounds).toBe(2);
     expect(mainScoreLabel(forgotten)).toBe('12:05');
     expect(workedIn(forgotten, 0).rounds).toBe(3);
-    // Wer danach weniger Runden einträgt, behält sie.
-    expect(workedIn(at('a', {}, { times: { 0: 725_000 }, rounds: { 0: 2 } }), 0).rounds).toBe(2);
+    // Zum Abbruch eingetragene Runden bleiben gespeichert, zählen aber erst wieder ohne die Zeit.
+    const stopped = { rounds: { 0: 1 }, extraReps: { 0: 7 } };
+    expect(workedIn(at('a', { capped: true }, stopped), 0)).toMatchObject({ rounds: 1, extraReps: 7 });
+    expect(workedIn(at('a', { capped: true }, { ...stopped, times: { 0: 725_000 } }), 0)).toEqual({ rounds: 3 });
   });
   it('zählt für „Bestes“', () => {
     expect([...bestIds([at('b', { endMs: 800_000 }), forgotten])]).toEqual(['a']);

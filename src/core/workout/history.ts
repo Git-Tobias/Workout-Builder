@@ -168,8 +168,9 @@ function timedRounds(m: Module, r: ModuleResult): number {
  */
 export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
   const all = roundCount(m) ?? Number.POSITIVE_INFINITY;
-  const finished = ownMs(m, r, c) === undefined ? undefined : all;
-  const rounds = Math.min(all, c.rounds?.[r.moduleIndex] ?? finished ?? timedRounds(m, r));
+  // Wer eine Zeit einträgt, ist fertig geworden; zum Abbruch eingetragene Runden zählen erst wieder ohne sie (E-257).
+  const finished = ownMs(m, r, c) !== undefined;
+  const rounds = finished ? all : Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
   return {
     rounds,
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
