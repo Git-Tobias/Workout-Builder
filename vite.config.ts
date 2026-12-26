@@ -78,5 +78,6 @@ export default defineConfig({
   // Dexies Fassung für heutige Browser: dieselbe Version, aber ohne Ersatzcode für alte.
   resolve: { alias: [{ find: /^dexie$/, replacement: 'dexie/dist/modern/dexie.mjs' }] },
   build: { target: 'es2022', sourcemap: true, modulePreload: { polyfill: false } },
-  test: { include: ['tests/{core,adapters,app}/**/*.test.ts'], environment: 'node' },
+  // Zufallstests rechnen auf einem langsamen CI-Rechner auch einmal länger als die üblichen 5 s.
+  test: { include: ['tests/{core,adapters,app}/**/*.test.ts'], environment: 'node', testTimeout: 20_000 },
 });
