@@ -68,7 +68,25 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 - **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
 - **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
 - **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
-- **[später]** Heatmap der Muster und CT-Regionen.
+- **[später]** Belastung je Körperregion als Figur, siehe unten.
+
+### Figur: Belastung je Körperregion [E-263] [später]
+
+Von vorn und hinten. Im Profil stellt man ein, ob die männliche oder die weibliche Figur erscheint, je nachdem, wer die App nutzt; zu sehen ist immer nur eine. Je kräftiger die Farbe, desto mehr Wdh in der Woche; die Zahl kommt beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat immer dieselbe Farbe:
+
+| Region | Muster |
+|---|---|
+| Brust, Schultern, Trizeps | Push |
+| oberer Rücken, Bizeps | Pull |
+| Bauch | Core |
+| Oberschenkel vorn | Squat, Lunge |
+| Gesäß | Squat, Lunge, Hinge |
+| Oberschenkel hinten, unterer Rücken | Hinge |
+| Waden | Jump, Gait |
+| Unterarme, Nacken | Carry |
+
+- **Erst mit Liftosaur und Intervals:** Ohne schwere Krafteinheiten und Läufe sähe die Rückseite ausgeruht aus, obwohl sie es nicht ist.
+- **Zeichnung:** aus dem Paket `react-native-body-highlighter` 3.2.0 von Hicham Elabbassi, MIT, beide Figuren. Nur die Pfade kommen in die App, unverändert: Vereinfachte oder verschmolzene Umrisse sahen schlechter aus. Urheber und Lizenztext müssen mit der App ausgeliefert werden. Beide Figuren sind gepackt 39 kB groß, sie laden also erst, wenn man sie öffnet (E-222).
 
 ## Vorschläge für heute und die Woche [E-218]
 
@@ -112,7 +130,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 
 ## Belastungssteuerung: was noch fehlt und wie genau sie ist
 
-**[später]** Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und ein Pausenanteil, der aus eigenen Ergebnissen lernt (E-099).
+**[später]** Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und ein Pausenanteil, der aus eigenen Ergebnissen lernt [E-263].
 
 Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Impellizzeri u. a. (2020, [Training Load and Its Role in Injury Prevention, Part 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938)) raten davon ab, damit das Verletzungsrisiko zu steuern. Die App zeigt deshalb nur den eigenen Schnitt daneben, ohne Verhältniswert, Grenze oder Ampel [E-214].
 

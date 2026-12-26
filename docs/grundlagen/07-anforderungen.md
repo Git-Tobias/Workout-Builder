@@ -154,12 +154,12 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-50 | Ergebnis speichern (Zeit, Runden+Reps, Last, Rx/Scaled, RPE, Notiz) | M | ✓ echtes Gewicht statt Rx/Scaled (E-213) |
 | FA-54 | Eigener MC-Kalender (Tag/Woche/Monat) mit Status geplant/durchgeführt/ausgelassen/verschoben und ATP-Wochenkopf | M [E-010] | ✓ geplant, gemacht, verpasst |
 | FA-55 | Belastungsprotokoll je Workout automatisch aus Soll und Ist; Kernkennzahlen Wdh und Sätze je Muster, Session-Load (RPE × min), Brutto-Zeit (E-013); zusätzlich je CT-Region inkl. Sprungkontakten (keine Muskelgruppen, E-048); Tonnage nur Anzeige | M [E-010, E-013] | teils: ohne CT-Regionen und Sprungkontakte |
-| FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muster/CT-Regionen | M [E-010, E-048] | teils: ohne Heatmap |
+| FA-56 | Belastungsüberblick: Wochenbilanz Soll/verplant/durchgeführt/offen, Verläufe, Heatmap Muster/CT-Regionen | M [E-010, E-048] | teils: Körperregionen als Figur später (E-263) |
 | FA-57 | Belastungsprotokoll beim Bauen und Auswählen anzeigen (gemacht/offen je Muster); automatische Steuerung durch den Generator zurückgestellt (siehe [11](11-belastung-und-kalender.md)) | M [E-010, E-053] | ✓ |
 | FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] | später |
 | FA-51 | Verlauf und Statistik (Zonen, Formate, Volumen) – siehe FA-56 | S | ✓ |
 | FA-52 | Fortschritt bei Benchmarks und 1RMs | S | teils: bestes Ergebnis je Workout ✓, Verlauf der 1RM nicht |
-| FA-53 | Export (z. B. CSV/JSON) | S | später, von Tobi zurückgestellt |
+| FA-53 | Workouts und Übungen als Datei an andere weitergeben, mit Auswahl, was hineinkommt (E-263) | S | später; ein Workout geht schon „Als Text“ |
 
 ## Nicht-funktionale Anforderungen
 

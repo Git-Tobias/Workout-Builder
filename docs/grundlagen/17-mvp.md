@@ -49,19 +49,19 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 | **Planen** | Workout auf einen Tag legen (Kopie, E-061), einfacher Kalender (Woche/Liste), sofort starten | FA-99 (ohne Intervals), FA-54 (einfach) |
 | **Timer** | For Time, AMRAP, EMOM/EXMOM, Tabata/Intervalle, Pause; Buy-in/Buy-out als eigene Module; Time Cap; Vorlauf, 3-2-1-Piep, eigener Klang je Ereignis (festes Klangschema), Wake Lock; Pause/Fortsetzen, Übersicht, Finish; Runden tippen; **Fokus-Karte**; Seitenlogik; Briefing; Autosave mit Fortsetzen nach Absturz | FA-40 (Teil), FA-41, FA-42, FA-43, FA-72, FA-77, FA-78, FA-79, FA-84, FA-107, FA-109, FA-120 |
 | **Danach** | Ergebnis je Modul (vorausgefüllt), Gesamt-RPE, **RPE je Übung** (≤5 bis 10), Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; Steigern/Senken anbieten; e1RM-Hinweis | FA-50, FA-100, FA-125, FA-127, FA-38 [E-085] |
-| **Daten** | lokal zuerst, Sync über das private GitHub-Daten-Repo, Export als Datei | FA-65, FA-67, FA-68, FA-53 |
+| **Daten** | lokal zuerst, Sync über das private GitHub-Daten-Repo, Workouts und Übungen als Datei weitergeben [E-263] | FA-65, FA-67, FA-68, FA-53 |
 | **Qualität** | offline, Timer-Genauigkeit, Lesbarkeit aus 3 m, große Tipp-Ziele, schnelle Live-Bilanz, deutsche Oberfläche | NFA-01 bis NFA-05, NFA-07, NFA-08 |
 
 **Tabata Timer als Mindeststandard (E-052):** Die Kernfunktionen (Arbeits-/Pausenzeiten, Runden, Zyklen, Vorlauf, Klänge, Bildschirm an) sind im MVP. Ansagen kommen später (Liste unten), eigene Klänge nicht [E-259].
 
 ### Beschlossen, aber noch nicht gebaut (Stufe 2)
 
-Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Bei „offen“ hatte er eine Frage. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
+Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
 
-| Was | Beschluss | Heute stattdessen | Tobi [E-259] |
+| Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
 | **Editor und Timer** | | | |
-| Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | offen |
+| Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | **bauen** |
 | Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
 | Pacer: vor oder hinter Plan | E-045, FA-80 | Zeit je Runde nach dem Workout | später |
 | Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | später |
@@ -71,19 +71,19 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
 | Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
 | **Übungen** | | | |
-| Max-Wdh je Übung (ohne Haltezeit und Pace, die ließen sich in der App schlecht messen) | E-022, FA-36 | nur 1RM; ohne 1RM keine Last nach Ziel-RPE | offen: bauen oder später |
+| Max-Wdh je Übung (ohne Haltezeit und Pace, die ließen sich in der App schlecht messen) | E-022, FA-36 | nur 1RM; ohne 1RM keine Last nach Ziel-RPE | **bauen** |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
 | Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |
 | Bewegungsstandard, Beschreibung und Video je Übung | FA-35 | ein Hinweis je Übung, auch im Timer | später |
 | **Nach dem Workout** | | | |
-| Pausenanteil aus Ergebnissen lernen | E-099 | fester Anteil von 40 % | offen |
-| Belastung je Körperregion als Figur, dazu Bodenkontakte und Gewebebelastung über alle Sportarten | FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | offen |
+| Pausenanteil aus Ergebnissen lernen (nur aus dem Endergebnis, ab drei Workouts) | E-099, E-263 | fester Anteil von 40 % | **bauen** |
+| Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
 | „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
 | Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |
 | **Daten** | | | |
 | Sync über das private Daten-Repo | E-029, M3.3 | jedes Gerät hat seine eigenen Daten | später |
-| Export als Datei | E-117, M3.4 | – | offen: entfällt vielleicht mit dem Sync |
+| Workouts und Übungen an andere weitergeben: Datei, in der man auswählt, was hineinkommt | E-263, E-117, M3.4 | ein Workout über „Als Text“ kopieren, der andere fügt es dort ein (E-140); eigene Übungen legt er selbst an | später |
 | Intervals.icu: Kalender, Ergebnis anhängen, andere Einheiten grau | E-011, E-026, E-032, E-034, E-106, E-108 | von Hand; hängt am CORS-Test (F-62) | später |
 | Liftosaur: 1RM holen, auch wenn die Namen abweichen, und die Muster absolvierter Krafteinheiten für die Planung | E-259, FA-39 | von Hand eintragen; Krafttage fehlen in der Planung | später |
 
@@ -129,12 +129,11 @@ Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
 | M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Wdh und echtes Gewicht je Übung anpassen (E-205, E-213), Sterne (Pflicht), Gesamt-RPE, RPE je Übung mit Gewicht oder Zusatz (E-177) und Angebot direkt darunter, 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
 | M3.2b Verlauf ✓ | Ergebnis ansehen, bearbeiten, löschen; Verlauf im Workout mit bestem Ergebnis; Reiter „Verlauf“ im Kalender; vergangene Wochen mit allen Workouts (E-180); Reiter „Fortschritt“ je Bewegungsmuster (E-203), Einheiten, Minuten und Belastung je Woche (E-208), Belastung geplant, gegen den eigenen Schnitt und je Muster (E-214), Training ohne Timer nachtragen (E-215); Verlauf je Übung im Steckbrief (E-181) | ein gemachtes Workout im Monat, in der Woche und im Verlauf gefunden |
 | M3.3 Sync | Daten-Repo auf GitHub, Token nur für dieses Repo | Handy und PC zeigen denselben Stand |
-| M3.4 Export | Verlauf und Bibliothek als Datei | Datei lässt sich wieder einlesen |
+| M3.4 Weitergeben | ausgewählte Workouts und Übungen als Datei (E-263); die Sicherung ist der Sync | ein anderer liest die Datei ein und hat dieselben Workouts |
 
 ## Kritik (ehrlich)
 
-- **Größter Schwachpunkt sind die Daten:** Ohne Sync und Export liegt alles nur auf einem Gerät. Geht es verloren oder räumt der Browser auf, sind Workouts, Verlauf und Gewichte weg. Tobi hat beides bewusst nach hinten gestellt; vor der ersten echten Trainingsplanung sollte wenigstens der Export stehen.
+- **Größter Schwachpunkt sind die Daten:** Ohne Sync liegt alles nur auf einem Gerät. Geht es verloren oder räumt der Browser auf, sind Workouts, Verlauf und Gewichte weg. Tobi hat ihn bewusst nach hinten gestellt; vor der ersten echten Trainingsplanung sollte er stehen.
 - **Die Startbibliothek ist noch ungeprüft.** Claude hat rund 100 Steckbriefe befüllt (E-048); Tobi will sie vor der ersten vollständigen Version gemeinsam durchgehen.
-- **Die Liste oben ist lang.** Etwa ein Drittel schlägt Claude zum Streichen vor. Jeder gestrichene Punkt macht die App klarer und spart Pflege.
 - **Ohne Intervals im MVP** pflegt Tobi den Intervals-Kalender eine Zeit lang weiter von Hand. Das ist bewusst so: Die Intervals-Anbindung hängt am CORS-Test (F-62) und soll das MVP nicht aufhalten.
 - **Wochenziele von Hand** sind doppelte Pflege zum ATP. Tobi will das so (E-119); „Vorwoche kopieren“ hält den Aufwand klein.
