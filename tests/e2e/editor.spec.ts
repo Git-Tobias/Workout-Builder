@@ -357,7 +357,7 @@ test('Schema gilt auch für vorhandene Übungen und geht wieder weg, ohne zu blo
   await expect(row.first()).toContainText('21-15-9');
 });
 
-test('EMOM: „Im Wechsel“ erst ab zwei Übungen, „Death By“ setzt Runden und Schema (E-255)', async ({ page }) => {
+test('EMOM: „Im Wechsel“ erst ab zwei Übungen, „Death By“ setzt Minuten, Runden und Schema (E-255)', async ({ page }) => {
   await fromText(page, ['# Wechsel', 'EMOM x 16', '- 12 Wall Balls', '- 8 Pull-ups']);
   const mod = page.getByRole('dialog', { name: 'Modul' });
   await page.getByRole('button', { name: /Hauptteil.*EMOM/ }).click();
@@ -369,11 +369,19 @@ test('EMOM: „Im Wechsel“ erst ab zwei Übungen, „Death By“ setzt Runden 
   await fromText(page, ['# Eine', 'EMOM x 10', '- 8 Pull-ups']);
   await page.getByRole('button', { name: /Hauptteil.*EMOM/ }).click();
   await expect(mod.getByRole('switch', { name: /Im Wechsel/ })).toHaveCount(0);
-  await mod.getByRole('button', { name: 'Death By' }).click();
-  await expect(mod.getByRole('button', { name: 'Death By' })).toHaveAttribute('aria-pressed', 'true');
   await mod.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('button', { name: /EMOM × 20 1-2-3 … 20/ })).toBeVisible();
-  await expect(page.locator('[data-entry]')).toContainText('1-2-3 … 20 Wdh');
+
+  // Death By heißt jede Minute eine mehr, auch aus einem E2MOM im Wechsel heraus.
+  await fromText(page, ['# Tod', 'E2MOM x 5 im Wechsel', '- 8 Pull-ups', '- 8 Burpees']);
+  await page.getByRole('button', { name: /Hauptteil.*E2MOM × 5 im Wechsel/ }).click();
+  const deathBy = mod.getByRole('button', { name: 'Death By' });
+  await expect(deathBy).toHaveAttribute('aria-pressed', 'false');
+  await deathBy.click();
+  await expect(deathBy).toHaveAttribute('aria-pressed', 'true');
+  await expect(mod.getByRole('switch', { name: /Im Wechsel/ })).toHaveAttribute('aria-checked', 'false');
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /Hauptteil.*EMOM × 20 1-2-3 … 20/ })).toBeVisible();
+  await expect(page.locator('[data-entry]').first()).toContainText('1-2-3 … 20 Wdh');
 });
 
 test('Speichern mit Lücke bleibt Entwurf; was fehlt, öffnet sich per Tipp (B-115, B-116)', async ({ page }) => {

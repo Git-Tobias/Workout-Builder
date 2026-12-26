@@ -172,7 +172,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 - **Timer wechseln:** Zu Intervallen wird aus Schema und Zeit „Max“, zurück aus „Max“ wieder die Standardmenge. Zu Pause fallen Übungen und Schema weg.
 - **Intervalle mit mehreren Übungen** laufen reihum, je Runde eine. Darunter steht, wie oft jede drankommt („Reihum: jede Übung 4×.“).
 - **EMOM im Wechsel** (E-255): Ein EMOM hat in jedem Fenster alle Übungen (E-039). Ab zwei Übungen schaltet „Im Wechsel“ auf eine je Fenster, reihum: ungerade Minuten A, gerade B. Darunter steht wie bei Intervallen, wie oft jede drankommt. „Nacheinander“ sind auch hier zwei Zeilen, also zwei Fenster (E-128). Ein Schema zählt je Übung: Beim dritten Einsatz gilt die dritte Stufe. Die Karte nennt es: „EMOM × 16 im Wechsel“.
-- **Death By** (E-255): Die Vorlage setzt 20 Runden und das Schema 1 bis 20, also jede Minute eine Wdh mehr. Schafft man es nicht mehr, beendet man von Hand.
+- **Death By** (E-255): Die Vorlage setzt EMOM, 20 Runden und das Schema 1 bis 20, also jede Minute eine Wdh mehr, auch aus einem E2MOM oder „Im Wechsel“ heraus. Schafft man es nicht mehr, beendet man von Hand.
 
 **Blatt „Zwischen den Modulen“** (E-185, über die Taste zwischen zwei Karten): direkt · Pause · Countdown, dazu die Sekunden. Der Übergang gehört zum Modul davor und wandert mit ihm.
 
@@ -229,7 +229,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer oder Schema dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“, „Fran: 21-15-9 Thrusters and Pull-ups“ |
   | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „AMRAP (12 min)“, „As many rounds as possible in 20 minutes of:“ |
   | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“, „Alle 90 s, 8 mal“; „E2MOM“ und „Alle 2 min“ ohne Zahl sind 10 Runden |
-  | EMOM im Wechsel | „EMOM 16: ungerade 12 Wall Balls, gerade 8 Pull-ups“, „EMOM 12 im Wechsel“ oder „alternating EMOM 12“, je Übung eine Zeile, auch „Min 1: 12 cal Row“, „Odd: 10 Burpees“ |
+  | EMOM im Wechsel | „EMOM 16: ungerade 12 Wall Balls, gerade 8 Pull-ups“, „EMOM 12 im Wechsel“ oder „alternating EMOM 12“, je Übung eine Zeile, auch „Min 1: 12 cal Row“, „Odd: 10 Burpees“. Es zählen die Nummern, nicht die Reihenfolge der Zeilen: „Min 1+2: Row, Min 3: Burpees“ sind Row, Row, Burpees. Fehlt ein Fenster, ist eines doppelt belegt, eine Pause oder hat es zwei Übungen, wird es gemeldet |
   | Death By | „Death By Burpees“: EMOM mit 20 Runden, jede Minute eine Wdh mehr; „Death By 10 m Run“: je 10 m mehr. Beendet wird von Hand |
   | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „For Time x 3“, „RFT 3“, „3x:“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
   | Intervalle | „Tabata 6 Runden“, „Tabata 4x“, „Tabata 4 min“ (= 8 Runden), „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ und „5 Stationen à 40/20, 3 Runden“ (= 15 Intervalle) |

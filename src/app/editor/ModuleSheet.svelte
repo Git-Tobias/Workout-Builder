@@ -1,4 +1,5 @@
 <script lang="ts">
+import { sameContent } from '../../core/same';
 import { roundCount, splitEntries } from '../../core/timer/dose';
 import type { Format, Module } from '../../core/timer/model';
 import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
@@ -46,12 +47,13 @@ const PRESETS: readonly string[] = [
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1).join('-');
 const LADDER = upTo(10);
 /** Death By: jede Minute eine Wdh mehr, so viele Runden wie Stufen; beendet wird von Hand (E-255). */
-const DEATH_BY = { rounds: 20, schema: upTo(20) };
+const DEATH_BY = { schema: upTo(20), format: { kind: 'everyX', intervalSec: 60, rounds: 20 } } as const;
 const presets = $derived(f.kind !== 'forTime' ? [LADDER, ...PRESETS.slice(0, 4)] : PRESETS);
 
 // svelte-ignore state_referenced_locally
 let schemaText = $state(m.schema?.join('-') ?? '');
 let schemaError = $state(false);
+const isDeathBy = $derived(schemaText === DEATH_BY.schema && sameContent(f, DEATH_BY.format));
 
 function setKind(k: FormatKind) {
   if (f.kind === k) return;
@@ -95,10 +97,10 @@ function applySchema(text: string) {
   if (ok) onchange(withSchema(m, parts));
 }
 
-function applyDeathBy(every: Extract<Format, { kind: 'everyX' }>) {
+function applyDeathBy() {
   schemaText = DEATH_BY.schema;
   schemaError = false;
-  onchange(withSchema({ ...m, format: { ...every, rounds: DEATH_BY.rounds } }, DEATH_BY.schema.split('-').map(Number)));
+  onchange(withSchema({ ...m, format: DEATH_BY.format }, DEATH_BY.schema.split('-').map(Number)));
 }
 </script>
 
@@ -198,7 +200,7 @@ function applyDeathBy(every: Extract<Format, { kind: 'everyX' }>) {
       {#each presets as p (p)}
         <button class="chip" aria-pressed={schemaText === p} onclick={() => applySchema(p)}>{p === LADDER ? ED.ladder : p}</button>
         {#if p === LADDER && f.kind === 'everyX'}
-          <button class="chip" aria-pressed={schemaText === DEATH_BY.schema && f.rounds === DEATH_BY.rounds} onclick={() => applyDeathBy(f)}>{ED.deathBy}</button>
+          <button class="chip" aria-pressed={isDeathBy} onclick={applyDeathBy}>{ED.deathBy}</button>
         {/if}
       {/each}
     </div>

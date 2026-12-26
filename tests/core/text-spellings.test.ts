@@ -275,6 +275,10 @@ describe('Kopf eines Moduls (E-246)', () => {
       ['EMOM 16', '- Minute 1: 12 Wall Balls', '- Minute 2: 8 Pull-ups'],
       ['EMOM 16', '1. Minute: 12 Wall Balls', '2. Minute: 8 Pull-ups'],
       ['EMOM 16', 'Min 1+3: 12 Wall Balls', 'Min 2+4: 8 Pull-ups'],
+      ['EMOM 16', 'Min 1 und 3: 12 Wall Balls', 'Min 2 und 4: 8 Pull-ups'],
+      ['EMOM 16', 'Odd:', '12 Wall Balls', 'Even:', '8 Pull-ups'],
+      ['EMOM 16', 'Even: 8 Pull-ups', 'Odd: 12 Wall Balls'],
+      ['EMOM 16: Min 2 8 Pull-ups, Min 1 12 Wall Balls'],
       ['EMOM 16 im Wechsel', '12 Wall Balls', '8 Pull-ups'],
       ['EMOM 16, abwechselnd:', '12 Wall Balls', '8 Pull-ups'],
       ['Alternating EMOM 16', '12 Wall Balls', '8 Pull-ups'],
@@ -293,14 +297,54 @@ describe('Kopf eines Moduls (E-246)', () => {
     const r = read('EMOM 12', 'Min 1: 12 cal Row', 'Min 2: 10 KB Swings + 5 Burpees', 'Min 3: Rest', 'Min 4: 1 min Plank');
     expect(entries(r)).toEqual([['12cal Row', '60s Plank']]);
     expect(r.unread).toEqual([
-      { line: 3, text: '10 KB Swings + 5 Burpees' },
-      { line: 4, text: 'Rest' },
+      { line: 3, text: 'Min 2: 10 KB Swings + 5 Burpees' },
+      { line: 4, text: 'Min 3: Rest' },
     ]);
     expect(read('EMOM 12', '10 KB Snatch alternating', '5 Burpees').modules.map((m) => m.format)).toEqual([
       { kind: 'everyX', intervalSec: 60, rounds: 12 },
     ]);
+    const under = read('EMOM 12', 'Min 1:', '12 cal Row', '5 Burpees', 'Min 2: 1 min Plank');
+    expect(entries(under)).toEqual([['12cal Row', '60s Plank']]);
+    expect(under.unread).toEqual([{ line: 4, text: '5 Burpees' }]);
     // Beim AMRAP gibt es keine Fenster.
     expect(read('AMRAP 12', 'Min 1: 12 cal Row').unknown).toHaveLength(1);
+  });
+  it('EMOM im Wechsel: Die Nummern der Fenster zählen, nicht die Reihenfolge der Zeilen', () => {
+    const [row, burpees] = ['12cal Row', '10 Burpee'];
+    for (const [lines, expected] of [
+      [
+        ['EMOM 12', 'Min 1+2: 12 cal Row', 'Min 3: 10 Burpees'],
+        [row, row, burpees],
+      ],
+      [
+        ['EMOM 12', 'Min 3: 10 Burpees', 'Min 1/2: 12 cal Row'],
+        [row, row, burpees],
+      ],
+      [
+        ['EMOM 5', 'Min 1, 3, 5: 12 cal Row', 'Min 2, 4: 10 Burpees'],
+        [row, burpees],
+      ],
+      [
+        ['EMOM 10', 'Min 1, 3, 5: 12 cal Row', 'Min 2, 4: 10 Burpees'],
+        [row, burpees, row, burpees, row],
+      ],
+    ] as const) {
+      const r = read(...lines);
+      expect(entries(r), lines.join()).toEqual([expected]);
+      expect(r, lines.join()).toMatchObject(clean);
+    }
+    expect(read('EMOM 12', 'Min 1+2: 12 Foo', 'Min 3: 10 Burpees').unknown).toHaveLength(1);
+    // Fehlt ein Fenster oder ist eines doppelt belegt, geht es nicht reihum.
+    for (const lines of [
+      ['Min 1: 12 cal Row', 'Min 3: 10 Burpees'],
+      ['Min 1: 12 cal Row', 'Min 1: 10 Burpees', 'Min 2: 8 Pull-ups'],
+      ['Odd: 12 cal Row'],
+      ['Min 50: 12 cal Row'],
+    ]) {
+      const r = read('EMOM 60', ...lines);
+      expect(entries(r), lines.join()).toEqual([[]]);
+      expect(r.unread, lines.join()).toEqual(lines.map((text, i) => ({ line: i + 2, text })));
+    }
   });
   it('Strecken-Intervalle mit Pause sind Runden auf Zeit mit Pause dazwischen', () => {
     for (const line of ['5 x 500 m Row, 2 min Pause', '5x500m Row, Pause 2 min', '5 x 500 m Row with 2:00 rest']) {
