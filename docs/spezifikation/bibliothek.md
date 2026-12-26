@@ -239,7 +239,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
   | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“, „15/10 Pull-ups“: Es gilt der erste |
   | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
-  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor. „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“; „KB Clean and Press and Pull-ups“ sind zwei |
+  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor; zählt eine der beiden Sekunden, Meter oder Kalorien, gilt die Vorbelegung („7 Burpees, Plank“). „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“; „KB Clean and Press and Pull-ups“ sind zwei |
   | Listen | „- …“, „1. …“, „2) …“, auch vor einem Timer: „A) EMOM 10“ |
 
 - **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, eine Anzahl, die zu keinem Timer passt („AMRAP 10, 3 Runden“), und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ Zählwörter wie „Runden“ werden nie zu einer Übung (B-225). „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.

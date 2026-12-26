@@ -326,6 +326,9 @@ describe('Zeile einer Übung (E-246, B-205)', () => {
     expect(entries(read('AMRAP 10', '10 KB Swings und Burpees'))).toEqual([['10 KB Swing', '10 Burpee']]);
     expect(entries(read('AMRAP 10', '10 KB Swings, 5 Burpees and Pull-ups'))).toEqual([['10 KB Swing', '5 Burpee', '5 Pull-up']]);
     expect(entries(read('AMRAP 10', '400 m Run und 10 Burpees'))).toEqual([['400m Run', '10 Burpee']]);
+    // Auch ohne genannte Einheit: Plank zählt Sekunden, Row Kalorien.
+    expect(entries(read('AMRAP 10', '7 Burpees, Plank und Push-ups'))).toEqual([['7 Burpee', '30s Plank', '7 Push-up']]);
+    expect(entries(read('AMRAP 10', '7 Row, Burpees'))).toEqual([['7cal Row', '10 Burpee']]);
     // Meter gelten nicht für Wdh; „Clean and Press“ ist eine Übung, Unbekanntes bleibt ganz.
     expect(entries(read('AMRAP 10', '400 m Run, Burpees'))[0]?.[1]).not.toContain('400');
     expect(entries(read('AMRAP 10', '10 KB Clean and Press und Pull-ups'))).toEqual([['10 KB Clean & Press', '10 Pull-up']]);

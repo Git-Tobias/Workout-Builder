@@ -598,6 +598,10 @@ function factorFor(values: readonly number[], measure: Measure, m: Module): numb
 }
 
 /** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
+/** Die genannte Einheit, sonst Wdh, außer die Übung zählt keine (Plank, Row). */
+const measureOf = (p: EntryText, ex: Exercise | undefined): Measure =>
+  p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
+
 function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;
@@ -614,7 +618,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
         measure: 'reps',
         dose: defaultDose('reps', module),
       };
-  const measure: Measure = p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
+  const measure = measureOf(p, ex);
   const first = values[0];
   let dose: DoseSpec = defaultDose(measure, module);
   if (p.max || (first === undefined && module.format.kind === 'intervals')) dose = { mode: 'max' };
@@ -809,11 +813,12 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       const parts = raw.split(NEXT_ENTRY).map(read);
       return parts.length > 1 && parts.every((p) => p !== undefined) ? parts : [];
     }
-    // „10 KB Swings und Burpees“ sind je 10.
+    // „10 KB Swings und Burpees“ sind je 10; eine Übung in Sekunden oder Kalorien erbt nichts und vererbt nichts.
     let amount: Pick<EntryText, 'max' | 'values'> | undefined;
     return names.map((p) => {
-      if (p.max || p.values.length) amount = (p.measure ?? 'reps') === 'reps' ? p : undefined;
-      return amount ? { ...p, max: amount.max, values: amount.values } : p;
+      const reps = measureOf(p, findExercise(p.name, o.exercises)) === 'reps';
+      if (p.max || p.values.length) amount = reps ? p : undefined;
+      return amount && reps ? { ...p, max: amount.max, values: amount.values } : p;
     });
   };
 
