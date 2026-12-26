@@ -1,4 +1,4 @@
-import { daysBetween, weekdayIndex } from '../core/calendar/dates';
+import { daysBetween, utc, weekdayIndex } from '../core/calendar/dates';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import type { Suggestion } from '../core/calendar/suggest';
@@ -52,6 +52,27 @@ import { type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
+
+// Ein Format je Schreibweise, einmal gebaut: `toLocaleString` baut es bei jedem Aufruf neu und bremst lange Listen (E-256).
+const digits = (maximumFractionDigits: number) => {
+  const format = new Intl.NumberFormat('de-DE', { maximumFractionDigits });
+  return (n: number) => format.format(n);
+};
+/** Tage „JJJJ-MM-TT“ sind Kalendertage, keine Zeitpunkte: Gerechnet und geschrieben wird in UTC, so stimmen sie auch auf Reisen. */
+const dayText = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('de-DE', { ...options, timeZone: 'UTC' });
+  return (iso: string) => format.format(utc(iso));
+};
+
+/** Zahlen deutsch: „0,5“. */
+export const num = digits(2);
+
+const dayAndMonth = dayText({ day: 'numeric', month: 'short' });
+/** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
+export const shortDate = (iso: string): string => dayAndMonth(iso).replace(/\.$/, '');
+
+/** „Donnerstag, 17. Dezember“ (Kopf von Heute). */
+export const longDate = dayText({ weekday: 'long', day: 'numeric', month: 'long' });
 
 const UNIT: Record<ResolvedDose['measure'], string> = { reps: '', seconds: ' s', calories: ' cal', meters: ' m' };
 
@@ -737,8 +758,7 @@ export const CAL = {
   progress: 'Fortschritt',
   history: 'Verlauf',
   others: 'Außerdem in dieser Woche',
-  monthName: (iso: string) =>
-    new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1).toLocaleDateString('de-DE', { month: 'long' }),
+  monthName: dayText({ month: 'long' }),
   monthSub: (iso: string, done: number, planned: number) =>
     [iso.slice(0, 4), done ? `${num(done)} gemacht` : '', planned ? `${num(planned)} geplant` : ''].filter(Boolean).join(' · '),
   prevMonth: 'Voriger Monat',
@@ -813,7 +833,7 @@ export const PROG = {
     ChartUnit,
     string
   >,
-  value: (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 }),
+  value: digits(1),
   weekValue: (week: number, value: string, planned: string) => `Woche ${num(week)}: ${value}${planned ? `, ≈ ${planned} geplant` : ''}`,
   about: (value: string) => `≈ ${value}`,
   noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
@@ -881,9 +901,6 @@ const PER_SIDE = 'je\u00a0Seite';
 /** Hinter der Menge einer einseitigen Übung: Sie gilt je Seite; wechselt die Seite mit der Runde, macht eine Runde nur eine (B-187). */
 export const sideAmount = (e: Pick<Entry, 'sides'>): string =>
   e.sides === 'perRound' ? SIDE_FLOW_LABEL.perRound : e.sides ? PER_SIDE : '';
-
-/** Zahlen deutsch: „0,5“. */
-export const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 
 export const EX = {
   back: 'Zurück',
@@ -1232,23 +1249,11 @@ export const EQ = {
   nameInvalid: 'Bitte einen Namen eingeben (höchstens 40 Zeichen).',
 } as const;
 
-/** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
-export function shortDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
-}
-
 /** „Cap 20:00“ im Modulkopf und im Timer. */
 export const capLabel = (sec: number): string => `Cap ${formatClock(sec * 1000, false)}`;
 
 /** Tag im Monat aus „JJJJ-MM-TT“ („17“), für Tagesleisten und Raster. */
 export const dayOfMonth = (iso: string): string => num(Number(iso.slice(8)));
-
-/** „Donnerstag, 17. Dezember“ (Kopf von Heute). */
-export function longDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-}
 
 export const PROFILE = {
   training: 'Training',

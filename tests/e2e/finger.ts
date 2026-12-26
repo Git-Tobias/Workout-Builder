@@ -7,6 +7,8 @@ interface Point {
 
 /** Zieht von `from` nach `to`: am Handy mit dem Finger, am PC mit der Maus. `slow` = kein schneller Wisch. */
 export async function drag(page: Page, from: Point, to: Point, { slow = true, release = true } = {}) {
+  // Anders als ein Klick wartet eine Berührung nicht von selbst, bis die Seite da ist.
+  await page.locator('main').first().waitFor();
   const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
   const cdp = touch ? await page.context().newCDPSession(page) : undefined;
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Point) =>

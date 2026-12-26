@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { neighbours } from '../../src/core/calendar/neighbours';
-import { patternProgress } from '../../src/core/calendar/progress';
+import { lastDay, patternProgress } from '../../src/core/calendar/progress';
 import { loadOf, volume } from '../../src/core/calendar/volume';
 import { dayItems, patternCounter } from '../../src/core/calendar/week';
 import { byId, type Exercise, type Pattern } from '../../src/core/library/exercise';
@@ -97,7 +97,8 @@ describe('Freies Training', () => {
   it('zählt je Muster eine Einheit, Mengen bleiben unbekannt', () => {
     expect(run.workout.name).toBe('Lauf');
     const rows = patternProgress(TODAY, 1, { plans: [], history: [run], count, goals: () => undefined, today: TODAY });
-    expect(rows.find((r) => r.family === 'gait')).toMatchObject({ done: 1, amount: { reps: 0, meters: 0, seconds: 0 }, last: DAY });
+    expect(rows.find((r) => r.family === 'gait')).toMatchObject({ done: 1, amount: { reps: 0, meters: 0, seconds: 0 } });
+    expect(lastDay('gait', [run], count)).toBe(DAY);
     expect(rows.filter((r) => r.done > 0)).toHaveLength(1);
   });
   it('zählt wie jedes Workout zu Einheiten, Minuten und Belastung der Woche (E-216)', () => {

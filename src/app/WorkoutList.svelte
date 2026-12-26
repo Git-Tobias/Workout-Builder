@@ -11,7 +11,6 @@ import { MAX_MINUTES_CHOICES } from '../core/settings';
 import type { Workout } from '../core/timer/model';
 import { CATEGORIES, TIMERS } from '../core/workout/category';
 import {
-  describeWorkouts,
   filterWorkouts,
   isFilteredWorkouts,
   type LibraryWorkout,
@@ -23,11 +22,12 @@ import {
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
 import { EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, LIB, num, WL } from '../i18n/de';
+import { described } from './counted.svelte';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
-import { library } from './library.svelte';
 import { router } from './router.svelte';
+import { growing } from './ui/growing.svelte';
 import WorkoutMenu from './WorkoutMenu.svelte';
 import WorkoutRow from './WorkoutRow.svelte';
 
@@ -46,7 +46,7 @@ interface Props {
 }
 let { own, catalog, onstart, page }: Props = $props();
 
-const items = $derived(describeWorkouts([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog], library.exercises, equipment.bodyweight?.kg));
+const items = $derived(described([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog]));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let filter = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
 $effect(() => {
@@ -62,6 +62,7 @@ const why = $derived(new Map(place ? (split?.not ?? []).map((x) => [x.item.worko
 const filtered = $derived(isFilteredWorkouts({ ...filter, place }));
 const sections = $derived(sources.map((s) => ({ source: s, list: shown.filter((w) => w.source === s) })));
 const drafts = $derived(new Set(own.filter((w) => w.status === 'draft').map((w) => w.id)));
+const rows = growing(() => items.length);
 
 const EQUIP = EQUIP_FILTERS.filter((x) => x !== 'bodyweight');
 const MINUTES = MAX_MINUTES_CHOICES.filter((n) => n > 0);
@@ -155,7 +156,7 @@ function open(w: LibraryWorkout) {
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
-    {#each ws as w (w.workout.id)}
+    {#each ws.slice(0, rows.count) as w (w.workout.id)}
       <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} onhold={page && (() => (menu = w.workout))} /></li>
     {/each}
   </ul>

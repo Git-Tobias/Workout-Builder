@@ -58,31 +58,30 @@ export const isFilteredWorkouts = (f: WorkoutFilter): boolean =>
 /** Kurz genug, gerechnet mit der Zahl, die in der Zeile steht: „≈ 20 min“ passt in 20 Minuten (B-192). */
 export const fitsMinutes = (sec: number, minutes: number): boolean => Math.round(sec / 60) <= minutes;
 
-/** Wie im Briefing, mit dem heutigen Stand von Steckbrief und Körpergewicht `bw` (P-29, B-196), aber ohne Ort; einmal je Liste gerechnet. */
-export function describeWorkouts(list: readonly SourcedWorkout[], exercises: readonly Exercise[], bw?: number): LibraryWorkout[] {
+/** Wie im Briefing, mit dem heutigen Stand von Steckbrief und Körpergewicht `bw` (P-29, B-196), aber ohne Ort. */
+export function describeWorkout(workout: Workout, exercises: readonly Exercise[], bw?: number): Omit<LibraryWorkout, 'source'> {
   const lib = byId(exercises);
-  return list.map(({ workout, source }) => {
-    const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
-    const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
-    const names = [
-      workout.name,
-      ...linked.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)]),
-      ...used.flatMap((e) => e.aliases ?? []),
-    ];
-    return {
-      workout,
-      source,
-      sec: workoutSec(linked, lib),
-      families: workoutFamilies(linked, lib),
-      focus: [...new Set(used.flatMap((e) => mainFocusOf(e) ?? []))],
-      equip: [...(goesWithNothing(linked, lib) ? (['none'] as const) : []), ...new Set(used.map(equipTagOf))],
-      categories: categoriesOf(linked, lib),
-      timers: timersOf(linked),
-      words: [...new Set(names.map(norm))].filter(Boolean),
-      needs: entryNeeds(linked, lib),
-    };
-  });
+  const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
+  const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
+  const names = [
+    workout.name,
+    ...linked.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)]),
+    ...used.flatMap((e) => e.aliases ?? []),
+  ];
+  return {
+    workout,
+    sec: workoutSec(linked, lib),
+    families: workoutFamilies(linked, lib),
+    focus: [...new Set(used.flatMap((e) => mainFocusOf(e) ?? []))],
+    equip: [...(goesWithNothing(linked, lib) ? (['none'] as const) : []), ...new Set(used.map(equipTagOf))],
+    categories: categoriesOf(linked, lib),
+    timers: timersOf(linked),
+    words: [...new Set(names.map(norm))].filter(Boolean),
+    needs: entryNeeds(linked, lib),
+  };
 }
+export const describeWorkouts = (list: readonly SourcedWorkout[], exercises: readonly Exercise[], bw?: number): LibraryWorkout[] =>
+  list.map(({ workout, source }) => ({ ...describeWorkout(workout, exercises, bw), source }));
 
 /** Alle Workouts mit dieser Übung, Reihenfolge bleibt (Steckbrief „In Workouts“, E-182). */
 export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonly Exercise[], exerciseId: string): SourcedWorkout[] {

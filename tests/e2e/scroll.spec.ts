@@ -1,4 +1,4 @@
-import { expect, type Page, test } from './test';
+import { expect, type Page, putRows, test } from './test';
 
 // Was man öffnet, beginnt oben; Zurück behält die Stelle (E-187, B-118, P-28).
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
@@ -16,6 +16,37 @@ test('Seite öffnen beginnt oben, Zurück führt an die alte Stelle der Liste (B
 
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(wallBall).toBeInViewport();
+  await expect.poll(() => scrollY(page)).toBe(before);
+});
+
+test('Lange Liste: der erste Bildschirm steht sofort, der Rest folgt, Zurück findet die Stelle (E-256, E-187)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  const entries = [{ id: 'e', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } }];
+  const modules = [
+    { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'amrap', durationSec: 600 }, entries, transition: { kind: 'direct' } },
+  ];
+  const rows = Array.from({ length: 300 }, (_, i) => ({ id: `w${i}`, name: `Nummer ${i}`, status: 'saved', updatedAt: i, v: 1, modules }));
+  await putRows(page, 'workouts', rows);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+
+  const start = page.getByRole('navigation').getByRole('button', { name: 'Start', exact: true });
+  const atOnce = await start.evaluate((button) => {
+    (button as HTMLElement).click();
+    return new Promise<number>((done) => requestAnimationFrame(() => done(document.querySelectorAll('main li').length)));
+  });
+  expect(atOnce).toBeGreaterThan(10);
+  expect(atOnce).toBeLessThan(200);
+  await expect(page.getByRole('list', { name: 'Eigene' }).getByRole('listitem')).toHaveCount(300);
+
+  const oldest = page.getByRole('button', { name: /^Nummer 0\b/ });
+  await oldest.scrollIntoViewIfNeeded();
+  const before = await scrollY(page);
+  await oldest.click();
+  await expect(page.getByRole('heading', { name: 'Nummer 0', level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(oldest).toBeInViewport();
   await expect.poll(() => scrollY(page)).toBe(before);
 });
 

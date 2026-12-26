@@ -40,6 +40,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 Test: `tests/e2e/back.spec.ts`.
 
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
+- **Lange Listen antworten sofort** (E-256): Workouts und Übungen zeigen die ersten 30 Zeilen gleich, der Rest folgt von selbst darunter, ohne dass etwas springt.
 - **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste. **Suche und Filter** der Liste stehen noch da (B-176); auch nach einem Workout. Wer die Seite neu öffnet, sieht wieder die ganze Liste (E-171).
 - **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
 - **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat), mit Pfeil oder Wisch (E-226), öffnet nichts: Die Seite bleibt stehen.
@@ -103,6 +104,7 @@ Test: `tests/e2e/motion.spec.ts`.
 
 - Beim Öffnen steht das Logo in der Mitte, bis die App da ist: Der Timer-Ring läuft voll, die Kettlebell macht dabei eine Wiederholung und landet genau, wenn der Ring voll ist; dann blinzelt sie. Dauert das Laden länger, beginnt es alle 1,6 s von vorn.
 - **Der Start wird dadurch nicht länger:** Sobald die erste Seite steht, ist sie bedienbar, und das Logo blendet in 0,15 s aus. Eine Mindestdauer gibt es nicht.
+- **Die erste Seite ist gleich richtig** (E-256): Sie kommt, sobald die gespeicherten Daten gelesen sind, nie erst mit „noch nichts geplant“ und wechselnden Vorschlägen (B-226). Hängt der Speicher, kommt sie nach 3 s trotzdem.
 - Die Bewegung beginnt beim stehenden Logo. In der installierten App ist es sofort da, denn das Handy zeigt davor selbst das App-Symbol. Im Browser erscheint es erst nach 0,2 s, damit bei einem schnellen Start nichts aufblitzt; ist die App früher da, erscheint es gar nicht (B-179).
 - Der Hintergrund ist der der App, hell oder dunkel wie im Profil gewählt, vom ersten Bild an.
 - Mit „Bewegung reduzieren“ steht das Logo still.

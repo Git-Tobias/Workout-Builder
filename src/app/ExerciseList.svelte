@@ -15,6 +15,7 @@ import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
 import { router } from './router.svelte';
+import { growing } from './ui/growing.svelte';
 import Icon from './ui/Icon.svelte';
 
 interface Props {
@@ -40,6 +41,7 @@ $effect(() => {
 });
 const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
 const shown = $derived(filterExercises(exercises, current));
+const rows = growing(() => exercises.length);
 
 const set = (change: Partial<ExerciseFilter>) => (filter = { ...filter, ...change });
 const hits = (change: Partial<ExerciseFilter>) => exercises.some((e) => matches(e, { ...current, ...change }));
@@ -95,7 +97,7 @@ function families(e: Exercise): string {
 
 {#if shown.length}
   <ul class="card list" aria-label={LIB.exercises}>
-    {#each shown as e (e.id)}
+    {#each shown.slice(0, rows.count) as e (e.id)}
       {const at = $derived(places?.get(e.id))}
       <li>
         <button

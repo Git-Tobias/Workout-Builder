@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../../src/core/calendar/dates';
 import { emptyGoals, type WeekGoals } from '../../src/core/calendar/goals';
-import { chartUnit, inUnit, missing, patternProgress, reached, weeklyAmounts } from '../../src/core/calendar/progress';
+import { chartUnit, inUnit, lastDay, missing, patternProgress, reached, weeklyAmounts } from '../../src/core/calendar/progress';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise, Pattern } from '../../src/core/library/exercise';
 import type { Measure, Workout } from '../../src/core/timer/model';
@@ -73,7 +73,7 @@ describe('Zeitraum und Einheiten', () => {
     expect(run(1, history)('hinge')).toMatchObject({ done: 2, amount: { reps: 21 } });
     expect(run(4, history)('hinge')).toMatchObject({ done: 3, amount: { reps: 36 } });
     expect(run(12, history)('hinge')).toMatchObject({ done: 4, amount: { reps: 45 } });
-    expect(run(1, history, { date: '2026-12-14' })('hinge')).toMatchObject({ done: 0, last: '2026-12-27' });
+    expect(run(1, history, { date: '2026-12-14' })('hinge')).toMatchObject({ done: 0 });
     expect(run(4, history)('squat')).toEqual({
       family: 'squat',
       done: 0,
@@ -82,6 +82,13 @@ describe('Zeitraum und Einheiten', () => {
       parts: [],
       items: [],
     });
+  });
+  it('letzter Tag eines Musters im ganzen Verlauf, egal in welcher Reihenfolge; ohne Training keiner', () => {
+    for (const list of [history, history.toReversed()]) {
+      expect(lastDay('hinge', list, count)).toBe('2026-12-27');
+      expect(lastDay('squat', list, count)).toBeUndefined();
+    }
+    expect(lastDay('hinge', [done('2026-12-27', ['row', 5]), ...history.slice(0, 2)], count)).toBe('2026-11-30');
   });
   it('Push und Pull nach Richtung; ein Workout mit beiden ist eine Einheit Pull, aber je Richtung eine', () => {
     const pull = run(1, [done('2026-12-21', ['row', 12], ['pullup', 5]), done('2026-12-22', ['pullup', 10])])('pull');

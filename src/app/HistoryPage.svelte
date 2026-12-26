@@ -1,11 +1,10 @@
 <script lang="ts">
-import { patternCounter } from '../core/calendar/week';
 import { byMonth } from '../core/workout/history';
 import { FAMILY_LABEL, HL } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
+import { counter } from './counted.svelte';
 import HistoryRow from './HistoryRow.svelte';
 import { historyLog } from './history.svelte';
-import { library } from './library.svelte';
 import { currentDay } from './today.svelte';
 
 // Kalender „Verlauf“ (E-180): alle gemachten Workouts, neueste zuerst, je Monat eine Karte.
@@ -14,7 +13,6 @@ let { date }: { date: string } = $props();
 const STEP = 6;
 let limit = $state(STEP);
 const months = $derived(byMonth(historyLog.list));
-const count = $derived(patternCounter(library.exercises));
 const year = $derived(currentDay.iso.slice(0, 4));
 </script>
 
@@ -30,7 +28,7 @@ const year = $derived(currentDay.iso.slice(0, 4));
       <h2>{HL.month(m.month, m.entries.length, year)}</h2>
       <div class="card list">
         {#each m.entries as e (e.id)}
-          <HistoryRow entry={e} families={count.done(e).families.slice(0, 3).map((f) => FAMILY_LABEL[f]).join(' · ')} />
+          <HistoryRow entry={e} families={counter().done(e).families.slice(0, 3).map((f) => FAMILY_LABEL[f]).join(' · ')} />
         {/each}
       </div>
     </section>

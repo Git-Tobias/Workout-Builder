@@ -1,7 +1,8 @@
 <script lang="ts">
-import { describeWorkouts, workoutsWith } from '../core/workout/find';
+import { workoutsWith } from '../core/workout/find';
 import { WL } from '../i18n/de';
 import { CATALOG } from './catalog';
+import { described } from './counted.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import ListCard from './ui/ListCard.svelte';
@@ -12,7 +13,7 @@ import { workouts as own } from './workouts.svelte';
 let { exerciseId }: { exerciseId: string } = $props();
 
 const all = $derived([...own.list.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG]);
-const items = $derived(describeWorkouts(workoutsWith(all, library.exercises, exerciseId), library.exercises));
+const items = $derived(described(workoutsWith(all, library.exercises, exerciseId)));
 const isDraft = (id: string) => own.get(id)?.status === 'draft';
 
 /** Wie in der Bibliothek: Entwürfe öffnen den Editor, fertige das Briefing. */

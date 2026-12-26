@@ -176,23 +176,22 @@ const NEAR_FROM = 0.25;
 /** Ab hier heißt es „ungewohnt viel“. */
 const JUMP_FROM = 1.5;
 
-/** Warum dieses Workout an diesem Tag: `before` = Vorschläge an früheren Tagen, `around` = alles, was sonst in der Nähe liegt. */
-function explain(
-  item: LibraryWorkout,
-  unit: Unit,
-  day: string,
-  before: readonly Unit[],
-  around: readonly Placed[],
-  week: Week,
-): Suggestion {
+/** Was am Tag davor und am Tag danach liegt; einmal je Tag gesucht, nicht je Workout. */
+const besides = (day: string, around: readonly Placed[]) =>
+  (['before', 'after'] as const).map((side) => {
+    const date = addDays(day, side === 'before' ? -1 : 1);
+    return { side, units: around.filter((p) => p.date === date).map((p) => p.unit) };
+  });
+
+/** Warum dieses Workout an diesem Tag: `before` = Vorschläge an früheren Tagen, `beside` = was an den Tagen daneben liegt. */
+function explain(item: LibraryWorkout, unit: Unit, before: readonly Unit[], beside: ReturnType<typeof besides>, week: Week): Suggestion {
   const left = missing(week, before);
   const has = [...unit.work.keys()];
   const repsLeft = (f: PatternFamily) =>
     (week.goals.get(f)?.reps ?? 0) - [...week.units, ...before].reduce((n, u) => n + (u.work.get(f)?.reps ?? 0), 0);
-  const near = ([-1, 1] as const).flatMap((step) => {
-    const units = around.filter((p) => p.date === addDays(day, step)).map((p) => p.unit);
+  const near = beside.flatMap(({ side, units }) => {
     const heavy = (f: PatternFamily) => units.some((u) => doseOf(unit, f) * doseOf(u, f) >= NEAR_FROM);
-    return has.filter(heavy).map((family) => ({ side: step < 0 ? ('before' as const) : ('after' as const), family }));
+    return has.filter(heavy).map((family) => ({ side, family }));
   });
   const jump = jumpOf(unit, week);
   const last = week.times.get(unit.id)?.date;
@@ -264,7 +263,7 @@ export function suggestWeek(date: string, { free, count }: Wish, src: SuggestSou
     picks.flatMap(({ date, unit }, i) => {
       const item = items.get(unit);
       const before = picks.slice(0, i).map((p) => p.unit);
-      return item ? [[date, explain(item, unit, date, before, [...week.placed, ...picks], week)]] : [];
+      return item ? [[date, explain(item, unit, before, besides(date, [...week.placed, ...picks]), week)]] : [];
     }),
   );
 }
@@ -279,8 +278,9 @@ export function suggestDay(day: string, items: readonly LibraryWorkout[], wish: 
   const count = wish.count ?? suggestWeek(day, wish, src).size;
   const more = Math.max(0, Math.min(count, rest.length, 1 + others.length) - 1);
   const days = [day, ...spread(others, taken, more)];
+  const beside = besides(day, week.placed);
   return bestWeeks(days, [...first.keys()], rest, week).flatMap(({ units: [unit] }) => {
     const item = unit && first.get(unit);
-    return item ? [explain(item, unit, day, [], week.placed, week)] : [];
+    return item ? [explain(item, unit, [], beside, week)] : [];
   });
 }

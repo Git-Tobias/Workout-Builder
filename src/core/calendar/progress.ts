@@ -24,8 +24,6 @@ export interface PatternProgress {
   readonly amount: Amount;
   /** Summe der Wochenziele, nur wenn jede Woche welche hat. */
   readonly goal?: PatternGoal;
-  /** Letzter Tag mit diesem Muster im ganzen Verlauf. */
-  readonly last?: string;
   /** Push und Pull nach Richtung, sonst leer. */
   readonly parts: readonly PartProgress[];
   /** Workouts mit diesem Muster, neueste zuerst. */
@@ -61,8 +59,6 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const goals = Array.from({ length: weeks }, (_, i) => src.goals(addDays(from, 7 * i)));
   const items = countedItems(from, addDays(from, 7 * weeks - 1), plans, history, today);
-  const last = new Map<PatternFamily, string>();
-  for (const h of history) for (const f of count.done(h).families) if (h.date > (last.get(f) ?? '')) last.set(f, h.date);
 
   const sum = (patterns: readonly Pattern[]) => {
     const mine = items
@@ -77,7 +73,6 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
     const patterns = patternsOf(family);
     const { mine, done, planned, amount } = sum(patterns);
     const goal = goalOf(family, goals);
-    const l = last.get(family);
     const parts =
       patterns.length < 2
         ? []
@@ -85,9 +80,13 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
             const { done, planned, amount } = sum([pattern]);
             return { pattern, done, planned, amount };
           });
-    return { family, done, planned, amount, ...(goal ? { goal } : {}), ...(l ? { last: l } : {}), parts, items: mine.toReversed() };
+    return { family, done, planned, amount, ...(goal ? { goal } : {}), parts, items: mine.toReversed() };
   });
 }
+
+/** Letzter Tag mit diesem Muster im ganzen Verlauf; nur für Zeilen, die ihn zeigen, denn er zählt Training um Training zurück (E-256). */
+export const lastDay = (family: PatternFamily, history: readonly HistoryEntry[], count: PatternCounter): string | undefined =>
+  history.toSorted((a, b) => (a.date < b.date ? 1 : -1)).find((h) => count.done(h).families.includes(family))?.date;
 
 /** Für die kurze Übersicht: Muster mit Ziel, Gemachtem oder Geplantem. */
 export const relevant = (rows: readonly PatternProgress[]): PatternProgress[] => rows.filter((r) => r.goal || r.done + r.planned > 0);

@@ -2,7 +2,14 @@
 
 import { cached } from '../core/cached';
 import { type Neighbour, neighbours } from '../core/calendar/neighbours';
-import { type PatternProgress, patternProgress, type WeekAmounts, weeklyAmounts, weeklyPatternLoad } from '../core/calendar/progress';
+import {
+  lastDay,
+  type PatternProgress,
+  patternProgress,
+  type WeekAmounts,
+  weeklyAmounts,
+  weeklyPatternLoad,
+} from '../core/calendar/progress';
 import {
   dayLoad,
   expectedLoad,
@@ -16,12 +23,12 @@ import {
   weekAverage,
   weeklyVolume,
 } from '../core/calendar/volume';
-import { type PatternCounter, patternCounter } from '../core/calendar/week';
 import { byId, type PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
 import { workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
 import type { PlannedWorkout } from '../core/workout/plan';
+import { counter } from './counted.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -49,14 +56,20 @@ class ProgressView {
 }
 export const progressView = new ProgressView();
 
-const count = $derived.by((): PatternCounter => patternCounter(library.exercises));
-
 /** `weeks` Wochen bis zur Woche von `date`; ohne den Plan, der gerade angepasst wird, zählt `list`. */
 export const progressOf = (date: string, weeks: number, list: readonly PlannedWorkout[] = plans.list): PatternProgress[] =>
-  patternProgress(date, weeks, { plans: list, history: historyLog.list, count, goals: (w) => goals.get(w), today: currentDay.iso });
+  patternProgress(date, weeks, {
+    plans: list,
+    history: historyLog.list,
+    count: counter(),
+    goals: (w) => goals.get(w),
+    today: currentDay.iso,
+  });
+
+export const lastDayOf = (family: PatternFamily): string | undefined => lastDay(family, historyLog.list, counter());
 
 export const weeksOf = (family: PatternFamily, date: string, weeks: number): WeekAmounts[] =>
-  weeklyAmounts(family, date, weeks, historyLog.list, count);
+  weeklyAmounts(family, date, weeks, historyLog.list, counter());
 
 const seconds = $derived.by(() => {
   const lib = byId(library.exercises);
@@ -77,6 +90,6 @@ export const averageOf = (date: string, measure: VolumeMeasure): number | undefi
   weekAverage(date, measure, historyLog.list, currentDay.iso);
 export const dayLoadOf = (date: string): { done: number; planned: number } => dayLoad(date, sources);
 export const expectedLoadOf = (w: Workout): number | undefined => expectedLoad(w, sources);
-export const neighboursOf = (date: string): Neighbour[] => neighbours(date, count, sources);
+export const neighboursOf = (date: string): Neighbour[] => neighbours(date, counter(), sources);
 export const patternLoadsOf = (family: PatternFamily, date: string, weeks: number): number[] =>
-  weeklyPatternLoad(family, date, weeks, historyLog.list, count);
+  weeklyPatternLoad(family, date, weeks, historyLog.list, counter());

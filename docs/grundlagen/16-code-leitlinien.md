@@ -44,10 +44,10 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 | Leitlinie | Übertragung |
 |---|---|
-| Algorithmische Komplexität | Gilt. Bibliothek, Filter und Live-Bilanz arbeiten über Maps/Sets und Indizes (O(n) statt O(n²)). Die Datenmengen sind klein (Hunderte Übungen, Tausende Durchführungen); wichtiger als Mikrooptimierung ist, dass **der Timer nie blockiert**: keine Aufgabe auf dem Hauptthread über 50 ms während des Trainings. |
+| Algorithmische Komplexität | Gilt. Bibliothek, Filter und Live-Bilanz arbeiten über Maps/Sets und Indizes (O(n) statt O(n²)). Die Datenmengen sind klein (Hunderte Übungen, Tausende Durchführungen); wichtiger als Mikrooptimierung ist, dass **der Timer nie blockiert**: keine Aufgabe auf dem Hauptthread über 50 ms während des Trainings. Alle Rechnungen für Listen, Kalender und Vorschläge laufen in `tests/core/scale.test.ts` mit 3.000 Workouts und 3.000 Trainings [E-256]. |
 | Streams statt alles laden | Für Export und Sync **[später]**. Sonst liegen die Listen (Übungen, Workouts, Verlauf) im Speicher: Es sind höchstens einige Tausend kleine Einträge, und so ist jede Ansicht sofort da. |
 | Ressourcen schließen | Im Browser: IndexedDB-Transaktionen kurz halten, **AbortController** für Listener und Netzaufrufe, Wake Lock und AudioContext freigeben, Event-Listener und Intervalle beim Verlassen einer Ansicht entfernen (sonst Speicherlecks im langen Training). |
-| N+1 vermeiden | IndexedDB mit Sammelabfragen, in Schleifen Maps (`byId`) statt `find`. Beim Sync **[später]** keine Anfrage je Datei, sondern geänderte Dateien gebündelt in **einem Commit** (Git-Daten-API) und Änderungen über einen Vergleich der Baumstruktur. |
+| N+1 vermeiden | IndexedDB mit Sammelabfragen, in Schleifen Maps (`byId`) statt `find`. Was mehrere Seiten aus allen Workouts oder Trainings rechnen, steht in `src/app/counted.svelte.ts` und wird je Stück einmal gerechnet [E-256]. Beim Sync **[später]** keine Anfrage je Datei, sondern geänderte Dateien gebündelt in **einem Commit** (Git-Daten-API) und Änderungen über einen Vergleich der Baumstruktur. |
 | Asynchron, nicht blockierend | Gilt; alle Netz- und Speicherzugriffe asynchron. |
 | Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, Web Crypto, `structuredClone`, `<dialog>`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), **Zod** (strikte Schemas), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
 
@@ -96,7 +96,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Export (FA-53) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
-6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen (gedrosseltes Handy, 600 gemachte Workouts: Start rund 0,6 s, 24.12.2026; „Woche planen“ öffnet rund 0,1 s, mit 600 gemachten und 110 zur Wahl stehenden Workouts rund 0,2 bis 0,4 s, beim ersten Mal bis 1 s, 25.12.2026).
+6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen, mit über Jahre verteilten Daten. Stand 26.12.2026, Browser vierfach gebremst, 1.000 Trainings: Beim Öffnen der App steht „Heute“ nach rund 0,5 s da (200 eigene Workouts, bei 1.000 nach 0,7 s, ohne Daten nach 0,3 s), der Tab „Start“ antwortet nach 0,1 bis 0,2 s (beim ersten Mal bis 0,4 s) [E-256].
 
 ## Technik-Stack
 
