@@ -16,7 +16,12 @@ function tokens(s: string): string[] {
     .map((t) => (t.length >= 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));
 }
 
-const key = (s: string) => tokens(s).join('');
+/** „Clean and Press“ = „Clean & Press“. */
+const AND = new Set(['and', 'und']);
+const key = (s: string) =>
+  tokens(s)
+    .filter((t) => !AND.has(t))
+    .join('');
 
 /** Gleicher Name, egal wie geschrieben („Airbike“ = „Air Bike“). */
 export const sameName = (a: string, b: string): boolean => key(a) === key(b);

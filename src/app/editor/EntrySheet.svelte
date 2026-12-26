@@ -51,6 +51,7 @@ import {
   PACE,
   roundReason,
   SIDE_FLOW_LABEL,
+  sequence,
   setsTime,
   TEMPO_KIND_LABEL,
 } from '../../i18n/de';
@@ -274,7 +275,7 @@ const mismatch = $derived.by(() => {
 </script>
 
 <Sheet title={e.name} {onclose}>
-  <p class="sub">{m.role}{m.schema?.length ? ` · ${m.schema.join('-')}` : ''}</p>
+  <p class="sub">{m.role}{m.schema?.length ? ` · ${sequence(m.schema)}` : ''}</p>
 
   {#if measures.length}
     <div class="line">

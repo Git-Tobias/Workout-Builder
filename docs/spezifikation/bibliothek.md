@@ -147,7 +147,7 @@ Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ bzw
 
 **Klickbarkeit** (E-185): Was ein Blatt öffnet, trägt einen Pfeil nach rechts, was einen Wert wählt, einen Pfeil nach unten. Angaben in Zeilen stehen als Text, nicht als Chips; Chips sind nur, was man einzeln antippt.
 
-Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schema: „Tabata 8 × 20/10“, „For Time · 5 Runden“, „For Time 21-15-9“, ab zehn Stufen kurz „1-2-3 … 10“; rechts ≈ Dauer und Cap) → Blatt Modul. Je Übung eine Zeile mit **Nummer** im Kreis (E-185: Reihenfolge wie im Timer, je Modul ab 1, eine Linie verbindet sie bis zu „+ Übung“ als nächstem Schritt), Name · Equipment, darunter Dosis (einseitig mit „je Seite“ bzw. „Seite je Runde“, B-187) · Gewicht · Bereich, bei Meter und Kalorien mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 min/500 m“, E-160) oder die Ziel-RPE („Ziel-RPE 7“, bei Max „bis RPE 8“, E-211), darunter die Notiz der Übung (E-049) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste. Hat das Modul eine Pause zwischen den Runden, steht sie ganz unten als Zeile „Zwischen den Runden: Pause 1:00“ → Blatt Modul (E-186).
+Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schema: „Tabata 8 × 20/10“, „For Time · 5 Runden“, „For Time 21-15-9“, ab zehn Stufen kurz „1-2-3 … 10“; rechts ≈ Dauer und Cap; eine Leiter mit gleichem Schritt steht ab sechs Stufen überall kurz, auch bei der Übung: „10-9-8 … 1“) → Blatt Modul. Je Übung eine Zeile mit **Nummer** im Kreis (E-185: Reihenfolge wie im Timer, je Modul ab 1, eine Linie verbindet sie bis zu „+ Übung“ als nächstem Schritt), Name · Equipment, darunter Dosis (einseitig mit „je Seite“ bzw. „Seite je Runde“, B-187) · Gewicht · Bereich, bei Meter und Kalorien mit fester Menge dazu die geschätzte Zeit („≈ 1:50“, aus dem Ziel-Tempo, sonst aus dem Steckbrief, E-159) und das Ziel-Tempo („Ziel 2:00 min/500 m“, E-160) oder die Ziel-RPE („Ziel-RPE 7“, bei Max „bis RPE 8“, E-211), darunter die Notiz der Übung (E-049) → Blatt Eintrag. „+ Übung“ → Blatt mit der Übungsliste. Hat das Modul eine Pause zwischen den Runden, steht sie ganz unten als Zeile „Zwischen den Runden: Pause 1:00“ → Blatt Modul (E-186).
 
 | Element | Wirkung |
 |---|---|
@@ -220,26 +220,27 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), Ziel-RPE als „8x Front Squat @ RPE 7“ oder kurz „@7“ (unter 6 gilt 6, über 10 gilt 10, „@“ allein nur mit 6 bis 10; bei „RPE 7-8“ gilt 7; steht auch ein Ziel-Tempo da, gilt die RPE), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 - **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
-- **Übliche Schreibweisen** (B-112, B-164, E-246), deutsch und englisch, auch gemischt:
+- **Übliche Schreibweisen** (B-112, B-164, E-246, B-224), deutsch und englisch, auch gemischt:
 
   | Was | Zum Beispiel |
   |---|---|
-  | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“ |
-  | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „As many rounds as possible in 20 minutes of:“ |
-  | EMOM | „EMOM 12 min“, „EMOM x 10“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“ |
-  | For Time | „For Time 2 Runden“, „RFT 3“, „5 rds for time“, „3 Runden auf Zeit“ |
-  | Intervalle | „Tabata 6 Runden“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“ |
-  | Schema | „21-15-9 For Time“, „For Time: 21-15-9 reps of:“ oder „21-15-9“ allein in einer Zeile, vor oder nach dem Timer |
-  | Cap | „Cap 12“, „Time Cap: 15:00“, „TC 15“, „(20 min cap)“, im Kopf oder in einer eigenen Zeile |
-  | Pause zwischen den Runden | „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186), „Rest 1 min between rounds“ in einer eigenen Zeile |
-  | Pause als Modul | „Pause 2“, „2 min rest“ |
+  | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer oder Schema dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“, „Fran: 21-15-9 Thrusters and Pull-ups“ |
+  | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „AMRAP (12 min)“, „As many rounds as possible in 20 minutes of:“ |
+  | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“; „Alle 2 min“ ohne Zahl sind 10 Runden |
+  | Death By | „Death By Burpees“: EMOM mit 20 Runden, jede Minute eine Wdh mehr; „Death By 10 m Run“: je 10 m mehr. Beendet wird von Hand |
+  | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „RFT 3“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
+  | Intervalle | „Tabata 6 Runden“, „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ (= 15 Intervalle) |
+  | Schema | „21-15-9 For Time“, „For Time: 21-15-9 reps of:“ oder „21-15-9“ allein in einer Zeile, vor oder nach dem Timer; ohne Timer ist es For Time, auch mit Übung dahinter („21-15-9 KB Thrusters“). „10 bis 1“ und „10-9-8-…-1“ sind alle Stufen dazwischen, aufwärts nur ab 1. „8 bis 10 Push-ups“ und „8-10 Push-ups“ sind ein Bereich, es gilt die erste Zahl |
+  | Cap | „Cap 12“, „Time Cap: 15:00“, „TC 15“, „(20 min cap)“, auch hinter dem Schema („21-15-9, Cap 12“), im Kopf oder in einer eigenen Zeile. Eine Zeit allein neben For Time ist das Cap: „RFT 20 min“, „For Time (20:00)“, „20 min for time“ |
+  | Pause zwischen den Runden | „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186), „4 Runden, 2 min Pause“, „Rest 1 min between rounds“ in einer eigenen Zeile; auch „1 min Pause“ als letzte Zeile direkt unter den Übungen der Runden. „5 x 500 m Row, 2 min Pause“ sind 5 Runden For Time mit Pause. Bei „1-2 min Pause“ gilt die erste Zahl |
+  | Pause als Modul | „Pause 2“, „2 min rest“, allein oder vor dem nächsten Timer |
   | Rolle | „Buy-in: …“, „Cash-out: …“ (= Buy-out) oder allein in einer Zeile vor dem Timer |
   | Menge | vorn oder hinten: „15x KB Swing“, „KB Swing x 15“, „400 m Run“, „Run 400 m“, „2k Row“, „1 mile Run“ (1600 m), „50 ft Handstand Walk“ (15 m), „0:30 Plank“ |
   | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
   | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“: Es gilt der erste |
   | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
-  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, wenn jede mit einer Menge beginnt |
-  | Listen | „- …“, „1. …“, „2) …“ |
+  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor. „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“ |
+  | Listen | „- …“, „1. …“, „2) …“, auch vor einem Timer: „A) EMOM 10“ |
 
 - **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.

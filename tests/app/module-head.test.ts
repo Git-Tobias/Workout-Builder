@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Entry, Module } from '../../src/core/timer/model';
-import { entriesLine, moduleHead, TODAY, WL } from '../../src/i18n/de';
+import { boardDose, entriesLine, moduleHead, shortSchema, TODAY, WL } from '../../src/i18n/de';
 
 const m = (over: Partial<Module>): Module => ({
   id: 'm',
@@ -24,6 +24,25 @@ it('Kopfzeile in Briefing und Danach nennt die Runden eines For Time (B-117)', (
   expect(moduleHead(m({ format: { kind: 'amrap', durationSec: 720 } }))).toBe('Hauptteil · AMRAP 12:00');
   // „Pause · Pause 2:00“ sagt es doppelt.
   expect(moduleHead(m({ role: 'Pause', format: { kind: 'rest', durationSec: 120 } }))).toBe('Pause 2:00');
+});
+
+it('Leitern mit gleichem Schritt stehen ab sechs Stufen kurz da, alle anderen ganz (E-254)', () => {
+  const head = (schema: number[]) => moduleHead(m({ schema })).split(' · ').at(-1);
+  const up = Array.from({ length: 20 }, (_, i) => i + 1);
+  expect(head(up)).toBe('1-2-3 … 20');
+  expect(head([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])).toBe('10-9-8 … 1');
+  expect(head([12, 10, 8, 6, 4, 2])).toBe('12-10-8 … 2');
+  for (const all of [
+    [50, 40, 30, 20, 10],
+    [1, 2, 3, 4, 5, 4, 3, 2, 1],
+    [10, 10, 10, 10, 10, 10],
+    [21, 18, 15, 12, 9, 6, 2],
+  ])
+    expect(head(all)).toBe(all.join('-'));
+  const run: Entry = { id: 'r', name: 'Run', measure: 'meters', dose: { mode: 'schema', factor: 10 } };
+  expect(boardDose(run, m({ schema: up }))).toBe('10-20-30 … 200 m');
+  // Im Titel des Editors ab zehn Stufen immer, denn bei der Übung steht es ganz.
+  expect(shortSchema([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])).toBe('1-2-3 … 1');
 });
 
 it('Blatt „Ablauf“ lässt die Menge nur weg, wenn das Schema sie genau so nennt (E-210, B-162)', () => {

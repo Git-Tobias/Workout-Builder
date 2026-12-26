@@ -78,12 +78,94 @@ describe('Kopf eines Moduls (E-246)', () => {
     ['5 RFT, 1 min rest between rounds', { kind: 'forTime', rounds: 5, roundRestSec: 60 }],
     ['30 sec on, 30 sec off x 10', { kind: 'intervals', rounds: 10, workSec: 30, restSec: 30, skipLastRest: true }],
     ['40s Arbeit 20s Pause x 5', { kind: 'intervals', rounds: 5, workSec: 40, restSec: 20, skipLastRest: true }],
+    // B-224: Klammern, Doppelpunkt, Zahl und Einheit in anderer Reihenfolge.
+    ['AMRAP (12 min)', { kind: 'amrap', durationSec: 720 }],
+    ['AMRAP of 12 minutes', { kind: 'amrap', durationSec: 720 }],
+    ["AMRAP 12'", { kind: 'amrap', durationSec: 720 }],
+    ['AMRAP 1 h', { kind: 'amrap', durationSec: 3600 }],
+    ['EMOM (12 min)', { kind: 'everyX', intervalSec: 60, rounds: 12 }],
+    ['EMOM: 10 Runden', { kind: 'everyX', intervalSec: 60, rounds: 10 }],
+    // Wie bei „EMOM 20“ sind es Minuten; mit „x“ und wenn es nicht aufgeht, Runden.
+    ['E2MOM 20', { kind: 'everyX', intervalSec: 120, rounds: 10 }],
+    ['E3MOM 15:', { kind: 'everyX', intervalSec: 180, rounds: 5 }],
+    ['E2MOM x 20', { kind: 'everyX', intervalSec: 120, rounds: 20 }],
+    ['E2MOM 5', { kind: 'everyX', intervalSec: 120, rounds: 5 }],
+    ['Jede Minute 10 Runden', { kind: 'everyX', intervalSec: 60, rounds: 10 }],
+    ['A) EMOM 10', { kind: 'everyX', intervalSec: 60, rounds: 10 }],
+    ['Alle 2 min:', { kind: 'everyX', intervalSec: 120, rounds: 10 }],
+    ['Every 2 minutes for 5 sets', { kind: 'everyX', intervalSec: 120, rounds: 5 }],
+    ['Every 1:30 x 8', { kind: 'everyX', intervalSec: 90, rounds: 8 }],
+    ['RFT', { kind: 'forTime', rounds: 1 }],
+    ['RFT 3', { kind: 'forTime', rounds: 3 }],
+    ['RFT: 3', { kind: 'forTime', rounds: 3 }],
+    ['RFT x 3', { kind: 'forTime', rounds: 3 }],
+    ['3RFT', { kind: 'forTime', rounds: 3 }],
+    ['For time - 3 rounds', { kind: 'forTime', rounds: 3 }],
+    ['Rounds for time', { kind: 'forTime', rounds: 1 }],
+    ['Runden auf Zeit:', { kind: 'forTime', rounds: 1 }],
+    ['For time: 3 rounds', { kind: 'forTime', rounds: 3 }],
+    ['For Time, 3 Runden', { kind: 'forTime', rounds: 3 }],
+    ['3 Sätze', { kind: 'forTime', rounds: 3 }],
+    ['3 sets for time', { kind: 'forTime', rounds: 3 }],
+    ['5 rounds, each for time, of:', { kind: 'forTime', rounds: 5 }],
+    // Eine Zeit allein neben For Time ist das Cap.
+    ['RFT 20 min', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ["RFT 20'", { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['20 min RFT', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['20:00 for time', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['20 Minuten auf Zeit', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['For Time 20:00', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['For Time (20 min)', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['For time in 20 min', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['For Time with a 20 min cap', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['For Time, time cap of 20 min', { kind: 'forTime', rounds: 1, capSec: 1200 }],
+    ['3 RFT 20 min', { kind: 'forTime', rounds: 3, capSec: 1200 }],
+    ['3 RFT / 20 min', { kind: 'forTime', rounds: 3, capSec: 1200 }],
+    ['3 rounds for time, 20 min', { kind: 'forTime', rounds: 3, capSec: 1200 }],
+    ['For Time 3 Runden, 20 min', { kind: 'forTime', rounds: 3, capSec: 1200 }],
+    ['4 Runden, 2 min Pause', { kind: 'forTime', rounds: 4, roundRestSec: 120 }],
+    ['4 Runden mit jeweils 90 s Pause', { kind: 'forTime', rounds: 4, roundRestSec: 90 }],
+    ['4 Runden mit 2 min Pause zwischen den Runden', { kind: 'forTime', rounds: 4, roundRestSec: 120 }],
+    ['5 RFT, 1:30 rest, 20 min cap', { kind: 'forTime', rounds: 5, roundRestSec: 90, capSec: 1200 }],
+    ['5 x 3:00/1:00', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    ['5 x 3 min / 1 min', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    ['5 Runden 3/1 min', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    ['5 x 1 min/30 s', { kind: 'intervals', rounds: 5, workSec: 60, restSec: 30, skipLastRest: true }],
+    ['5 x 60 s / 30 s Pause', { kind: 'intervals', rounds: 5, workSec: 60, restSec: 30, skipLastRest: true }],
+    ['5 x 3 min, 1 min Pause', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    ['5 x 3 min mit 1 min Pause', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    ['10 x 1 min on 1 min off', { kind: 'intervals', rounds: 10, workSec: 60, restSec: 60, skipLastRest: true }],
+    ['4 x 4 min on, 2 min off', { kind: 'intervals', rounds: 4, workSec: 240, restSec: 120, skipLastRest: true }],
+    ['3 min Arbeit, 1 min Pause, 5 Runden', { kind: 'intervals', rounds: 5, workSec: 180, restSec: 60, skipLastRest: true }],
+    // Reihum, also 3 × 5 Intervalle.
+    ['3 Runden, 5 Stationen, 40/20 s', { kind: 'intervals', rounds: 15, workSec: 40, restSec: 20, skipLastRest: true }],
+    ['30 on 30 off x 8', { kind: 'intervals', rounds: 8, workSec: 30, restSec: 30, skipLastRest: true }],
+    ['Tabata: 6 Runden', { kind: 'intervals', rounds: 6, workSec: 20, restSec: 10, skipLastRest: true }],
+    ['Tabata x 4', { kind: 'intervals', rounds: 4, workSec: 20, restSec: 10, skipLastRest: true }],
+    ['Tabata 8 × 20/10', { kind: 'intervals', rounds: 8, workSec: 20, restSec: 10, skipLastRest: true }],
+    ['Tabata 20/10', { kind: 'intervals', rounds: 8, workSec: 20, restSec: 10, skipLastRest: true }],
   ];
   it.each(FORMATS)('%s', (head, format) => {
     const r = read(head, '10 Push-up');
     expect(r.modules.map((m) => m.format)).toEqual([format]);
     expect(entries(r)).toEqual([['10 Push-up']]);
     expect(r).toMatchObject(clean);
+  });
+  it('Steht der Timer vor dem Doppelpunkt, ist er keine Rolle; ein eigenes Wort schon', () => {
+    expect(read('EMOM: 10 Runden', '10 Push-up').modules[0]?.role).toBe('Hauptteil');
+    expect(read('Kraftausdauer: EMOM 10', '10 Push-up').modules[0]?.role).toBe('Kraftausdauer');
+  });
+  it('Übung direkt hinter dem Timer, auch mit „of“; eine Zeit vor der Übung ist deren Menge, kein Cap', () => {
+    expect(read('5 rounds of 10 KB Swings and 5 Burpees')).toMatchObject({
+      modules: [{ format: { kind: 'forTime', rounds: 5 } }],
+      ...clean,
+    });
+    expect(entries(read('5 rounds of 10 KB Swings and 5 Burpees'))).toEqual([['10 KB Swing', '5 Burpee']]);
+    expect(read('For Time 20 min: 50 Burpees').modules[0]?.format).toEqual({ kind: 'forTime', rounds: 1, capSec: 1200 });
+    expect(entries(read('5 Runden à 10 Burpees'))).toEqual([['10 Burpee']]);
+    const plank = read('For Time: 1 min Plank, 50 Burpees');
+    expect(plank.modules[0]?.format).toEqual({ kind: 'forTime', rounds: 1 });
+    expect(entries(plank)).toEqual([['60s Plank', '50 Burpee']]);
   });
   it('Rolle, Schema und Timer in eigenen Zeilen ergeben ein Modul, in jeder Reihenfolge', () => {
     for (const head of [
@@ -102,6 +184,42 @@ describe('Kopf eines Moduls (E-246)', () => {
     expect(format('(1 min rest between rounds)')).toEqual([{ kind: 'forTime', rounds: 5, roundRestSec: 60 }]);
     for (const line of ['Cap 0', 'Time Cap: 0:00', 'Rest 0 between rounds'])
       expect(format(line), line).toEqual([{ kind: 'forTime', rounds: 5 }]);
+  });
+  it('„For Time“ und die Runden in zwei Zeilen sind ein Modul, das Cap bleibt', () => {
+    for (const head of [
+      ['For Time (20 min cap)', '5 rounds of:'],
+      ['5 Runden', 'For Time, Cap 20'],
+    ])
+      expect(read(...head, '10 Burpees').modules, head.join()).toMatchObject([
+        { format: { kind: 'forTime', rounds: 5, capSec: 1200 }, entries: [{ name: 'Burpee' }] },
+      ]);
+    // Mit eigener Rolle ist es ein zweites Modul.
+    expect(read('For Time', 'Finisher: 3 Runden', '10 Burpees').modules).toHaveLength(2);
+  });
+  it('Pause als letzte Zeile einer Runde liegt zwischen den Runden; vor einem weiteren Modul bleibt sie ein Modul', () => {
+    const lines = ['3 Runden', '1 min Wall Ball', '1 min Row', '1 min rest'];
+    expect(read(...lines).modules.map((m) => m.format)).toEqual([{ kind: 'forTime', rounds: 3, roundRestSec: 60 }]);
+    expect(read(...lines, 'AMRAP 5', '10 Burpees').modules.map((m) => m.format.kind)).toEqual(['forTime', 'rest', 'amrap']);
+    expect(read(...lines, 'Cap 20').modules.map((m) => m.format)).toEqual([{ kind: 'forTime', rounds: 3, capSec: 1200, roundRestSec: 60 }]);
+    const more = read(...lines, '10 Burpees');
+    expect(more.modules.map((m) => m.format.kind)).toEqual(['forTime', 'rest']);
+    expect(more.unread).toEqual([{ line: 5, text: '10 Burpees' }]);
+    // So schreibt die App selbst: Nach einer Leerzeile ist die Pause ein eigenes Modul.
+    expect(read('3 Runden', '10 Burpees', '', 'Pause 1').modules.map((m) => m.format.kind)).toEqual(['forTime', 'rest']);
+  });
+  it('„Death By Burpees“ ist ein EMOM, jede Minute eine Wdh mehr', () => {
+    const r = read('Death By Burpees');
+    expect(r.modules).toMatchObject([{ format: { kind: 'everyX', intervalSec: 60, rounds: 20 }, entries: [{ name: 'Burpee' }] }]);
+    expect(r.modules[0]?.schema).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(r).toMatchObject(clean);
+  });
+  it('Strecken-Intervalle mit Pause sind Runden auf Zeit mit Pause dazwischen', () => {
+    for (const line of ['5 x 500 m Row, 2 min Pause', '5x500m Row, Pause 2 min', '5 x 500 m Row with 2:00 rest']) {
+      const r = read(line);
+      expect(r.modules.map((m) => m.format)).toEqual([{ kind: 'forTime', rounds: 5, roundRestSec: 120 }]);
+      expect(entries(r)).toEqual([['500m Row']]);
+      expect(r).toMatchObject(clean);
+    }
   });
   it('Pause mit der Zeit vorn ist ein Pausen-Modul', () => {
     expect(read('AMRAP 5', '10 Burpees', '2 min rest', 'AMRAP 5', '10 Thrusters').modules.map((m) => m.format)).toEqual([
@@ -154,6 +272,16 @@ describe('Zeile einer Übung (E-246, B-205)', () => {
     expect(entries(r)).toEqual([['15 KB Swing 32kg', '10 Push-up', '200m Run']]);
     expect(entries(read('AMRAP 10', 'Thruster, 10 Wdh, 40 kg'))).toEqual([['10 Thruster 40kg']]);
   });
+  it('mehrere bekannte Übungen mit „und“, „and“ oder Komma; Wdh ohne Zahl sind die der Übung davor (B-224)', () => {
+    expect(entries(read('AMRAP 10', '10 KB Swings und Burpees'))).toEqual([['10 KB Swing', '10 Burpee']]);
+    expect(entries(read('AMRAP 10', '10 KB Swings, 5 Burpees and Pull-ups'))).toEqual([['10 KB Swing', '5 Burpee', '5 Pull-up']]);
+    expect(entries(read('AMRAP 10', '400 m Run und 10 Burpees'))).toEqual([['400m Run', '10 Burpee']]);
+    // Meter gelten nicht für Wdh; „Clean and Press“ ist eine Übung, Unbekanntes bleibt ganz.
+    expect(entries(read('AMRAP 10', '400 m Run, Burpees'))[0]?.[1]).not.toContain('400');
+    expect(entries(read('AMRAP 10', '10 KB Clean and Press und Pull-ups'))).toEqual([['10 KB Clean & Press', '10 Pull-up']]);
+    expect(entries(read('AMRAP 10', '10 KB Clean & Press'))).toEqual([['10 KB Clean & Press']]);
+    expect(read('AMRAP 10', '10 Quatsch und Unsinn').unknown.map((u) => u.name)).toEqual(['Quatsch und Unsinn']);
+  });
   it('eine Übung, deren Name auf eine Zahl endet, behält ihn', () => {
     const own = { ...START_EXERCISES[0], id: 'own', name: 'Sprint 100', aliases: [] } as (typeof START_EXERCISES)[number];
     const r = parseWorkoutText('AMRAP 10\n5x Sprint 100', { exercises: [own], equipLabel: () => undefined, newId: () => `i${n++}` });
@@ -163,6 +291,64 @@ describe('Zeile einer Übung (E-246, B-205)', () => {
     for (const name of ['1-Arm KB Row', 'One Arm KB Rows', "Single-Arm KB Row's"])
       expect(findExercise(name, START_EXERCISES)?.name).toBe('Single Arm KB Row');
     expect(entries(read('AMRAP 10', '12 1-Arm KB Rows'))).toEqual([['12 Single Arm KB Row']]);
+  });
+});
+
+describe('Schema mit Übungen in derselben Zeile (B-224)', () => {
+  const KB = [['Schema KB Thruster', 'Schema Pull-up']];
+  it.each([
+    ['21-15-9 KB Thrusters und Pull-ups'],
+    ['21-15-9 KB Thrusters\nPull-ups'],
+    ['21-15-9\nKB Thrusters\nPull-ups'],
+    ['For Time: 21-15-9 KB Thrusters, Pull-ups'],
+    ['RFT 21-15-9\nKB Thrusters\nPull-ups'],
+  ])('%s ist For Time', (text) => {
+    const r = read(text);
+    expect(r.modules).toHaveLength(1);
+    expect(r.modules[0]).toMatchObject({ format: { kind: 'forTime', rounds: 3 }, schema: [21, 15, 9] });
+    expect(entries(r)).toEqual(KB);
+    expect(r).toMatchObject(clean);
+  });
+  it('Schema und Cap in einer Zeile sind For Time', () => {
+    for (const head of ['21-15-9, 12 min Cap', '21-15-9 Cap 12', '21-15-9 reps (12 min cap)'])
+      expect(read(head, 'Burpees').modules, head).toMatchObject([
+        { format: { kind: 'forTime', rounds: 3, capSec: 720 }, schema: [21, 15, 9] },
+      ]);
+  });
+  it('Name, Schema und Übungen in einer Zeile', () => {
+    const r = read('Fran: 21-15-9 Thrusters and Pull-ups');
+    expect(r).toMatchObject({ name: 'Fran', modules: [{ format: { kind: 'forTime', rounds: 3 }, schema: [21, 15, 9] }], ...clean });
+    expect(entries(r)).toEqual([['Schema Thruster', 'Schema Pull-up']]);
+  });
+  it.each([
+    ['10 bis 1: KB Swings und Burpees', [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]],
+    ['10 to 1 KB Swings and Burpees', [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]],
+    ['10-9-8-…-1 KB Swings, Burpees', [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]],
+    ['1 bis 5: KB Swings und Burpees', [1, 2, 3, 4, 5]],
+    ['2-4-6-...-12 KB Swings und Burpees', [2, 4, 6, 8, 10, 12]],
+    ['For Time 5 bis 1: KB Swings und Burpees', [5, 4, 3, 2, 1]],
+    // Zwei Zahlen mit Strich bleiben zwei Stufen: So schreibt die App selbst.
+    ['10-1 KB Swings und Burpees', [10, 1]],
+  ])('%s', (line, schema) => {
+    const r = read(line);
+    expect(r.modules.map((m) => [m.format.kind, m.schema])).toEqual([['forTime', schema]]);
+    expect(entries(r)).toEqual([['Schema KB Swing', 'Schema Burpee']]);
+    expect(r).toMatchObject(clean);
+  });
+  it('„8 bis 10 Push-ups“ und „1-3 min Pause“ sind keine Leitern, es gilt die erste Zahl', () => {
+    for (const line of ['8 bis 10 Push-ups', '8-10 Push-ups', '8 to 10 Push-ups']) {
+      const r = read('AMRAP 10', line);
+      expect(r.modules[0]?.schema).toBeUndefined();
+      expect(entries(r)).toEqual([['8 Push-up']]);
+      expect(r).toMatchObject(clean);
+    }
+    expect(entries(read('AMRAP 10', '200-400 m Run'))).toEqual([['200m Run']]);
+    for (const line of ['1 bis 3 min Pause', '1-3 min Pause'])
+      expect(read('AMRAP 10', '10 Push-ups', line, 'AMRAP 5').modules.map((m) => [m.format.kind, m.schema])).toEqual([
+        ['amrap', undefined],
+        ['rest', undefined],
+        ['amrap', undefined],
+      ]);
   });
 });
 

@@ -113,7 +113,7 @@ Man baut **von oben nach unten**: Module untereinander, die Übungen darin.
 - **Vollständigkeits-Check:** Speichern geht auch mit Lücken; erst zum Starten zeigt die App, was fehlt, und springt dorthin.
 - **Tastatur am PC:** suchen, einfügen, verschieben, löschen, zurücknehmen ohne Maus.
 
-### Schnelleingabe als Text [E-067, E-140, E-246]
+### Schnelleingabe als Text [E-067, E-140, E-246, E-254]
 
 Ein Workout lässt sich **als Text eintippen oder einfügen**, in Tobis Schreibweise oder so, wie Workouts im Netz stehen. Umgekehrt lässt sich jedes als Text kopieren.
 

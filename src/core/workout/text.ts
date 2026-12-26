@@ -107,24 +107,41 @@ function seconds(v: string, unit: string | undefined, fallback: 'min' | 's'): nu
 }
 
 const T = String.raw`(\d+(?::\d{2}|[.,]\d+)?)`;
-const ROUNDS = 'rounds?|runden|rds?';
+const ROUNDS = 'rounds?|runden?|rds?|sets?|sätze|satz';
+/** „40/20“ in Sekunden, „3:00/1:00“, „3/1 min“, „40 s/20 s“ */
+const WORK_REST = String.raw`${T}\s*(min|s)?\s*\/\s*${T}(?:\s*(min|s)\b)?`;
 const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] = [
   [
-    new RegExp(String.raw`^tabata\b(?:\s*[x×:,]?\s*(\d+)\s*(?:${ROUNDS})\b)?`, 'i'),
-    (m) => ({ kind: 'intervals', workSec: 20, restSec: 10, rounds: rounds(m[1], 8), skipLastRest: true }),
+    new RegExp(String.raw`^tabata\b(?:\s*[:,]?\s*(?:[x×]\s*(\d+)|(\d+)\s*(?:${ROUNDS}))\b)?`, 'i'),
+    (m) => ({ kind: 'intervals', workSec: 20, restSec: 10, rounds: rounds(m[1] ?? m[2], 8), skipLastRest: true }),
   ],
   [/^amrap\s+in\s+der\s+restzeit\b/i, () => ({ kind: 'amrapUntilCap' })],
   [
-    new RegExp(String.raw`^amrap\b(?:\s*${T}\s*(min|s|['′])?)?`, 'i'),
+    new RegExp(String.raw`^amrap\b(?:\s*${T}\s*(min|s)?)?`, 'i'),
     (m) => (m[1] ? { kind: 'amrap', durationSec: duration(seconds(m[1], m[2], 'min')) } : defaultFormat('amrap')),
   ],
   [new RegExp(String.raw`^x\s*(?:${ROUNDS})\b`, 'i'), () => defaultFormat('amrap')],
-  [new RegExp(String.raw`^(\d+)\s*(?:${ROUNDS}|rft)\b(?:\s*for\s*time)?`, 'i'), (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) })],
-  [new RegExp(String.raw`^for\s*time\b(?:\s*:?\s*(\d+)\s*(?:${ROUNDS})\b)?`, 'i'), (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) })],
   [
-    // „EMOM x 12“ = 12 Fenster, „E2MOM 20 min“ = 20 Minuten, also 10 Fenster (B-112).
-    new RegExp(String.raw`^e(\d*(?::\d{2})?)mom\b(?:\s*[x×]?\s*(\d+)(?:\s*(min|${ROUNDS})\b)?)?`, 'i'),
-    (m) => everyX(seconds(m[1] || '1', 'min', 'min'), m[2], m[3]),
+    // „3 Runden, 5 Stationen, 40/20 s“ sind reihum 15 Intervalle.
+    new RegExp(
+      String.raw`^(?:(\d+)\s*(?:${ROUNDS})\b\s*(?:[,:/]|of\b|à|mit\b)?\s*)?(\d+)\s*station(?:en|s)?\b\s*[,:]?\s*${WORK_REST}`,
+      'i',
+    ),
+    (m) => intervals(rounds(m[1], 1) * rounds(m[2], 1), m.slice(3)),
+  ],
+  [new RegExp(String.raw`^(\d+)\s*(?:${ROUNDS})\b(?:\s*for\s*time)?`, 'i'), (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) })],
+  [
+    new RegExp(String.raw`^for\s*time\b(?:\s*[:,–-]?\s*(\d+)\s*(?:${ROUNDS})\b)?`, 'i'),
+    (m) => ({ kind: 'forTime', rounds: rounds(m[1], 1) }),
+  ],
+  [
+    // „E2MOM x 12“ = 12 Fenster, „E2MOM 20 min“ und „E2MOM 20“ = 20 Minuten, also 10 Fenster (B-112).
+    new RegExp(String.raw`^e(\d*(?::\d{2})?)mom\b(?:\s*([x×])?\s*(\d+)(?:\s*(min|${ROUNDS})\b)?)?`, 'i'),
+    (m) => {
+      const sec = seconds(m[1] || '1', 'min', 'min');
+      const inMinutes = !m[2] && (num(m[3] ?? '0') * 60) % sec === 0;
+      return everyX(sec, m[3], m[4] ?? (inMinutes ? 'min' : undefined));
+    },
   ],
   [
     // „Alle 90 s x 8“, „Every 2 min for 20 min“, „Alle 2 min, 10 Runden“
@@ -134,21 +151,28 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
     ),
     (m) => everyX(seconds(m[1] ?? '60', m[2], 's'), m[3] ?? m[4], m[5]),
   ],
+  // „Alle 2 min“ ohne Zahl
   [
-    /^(\d+)\s*[x×]\s*(\d+)\s*\/\s*(\d+)/,
-    (m) => ({
-      kind: 'intervals',
-      rounds: rounds(m[1], 8),
-      workSec: duration(num(m[2] ?? '20')),
-      restSec: clamp(num(m[3] ?? '10'), 0, MAX_SEC),
-      skipLastRest: true,
-    }),
+    /^(?:alle|every)\s*(\d+(?::\d{2}|(?:[.,]\d+)?(?=\s*(?:min|s)\b)))\s*(min|s)?\s*:?$/i,
+    (m) => everyX(seconds(m[1] ?? '60', m[2], 's'), undefined, undefined),
   ],
+  [new RegExp(String.raw`^(\d+)\s*[x×]\s*${WORK_REST}`, 'i'), (m) => intervals(rounds(m[1], 8), m.slice(2))],
   [
     new RegExp(String.raw`^(?:pause|rest)\b(?:\s*:?\s*${T}\s*(s|min)?)?`, 'i'),
     (m) => ({ kind: 'rest', durationSec: m[1] ? duration(seconds(m[1], m[2], 'min')) : 120 }),
   ],
 ];
+
+/** `parts`: was `WORK_REST` gelesen hat; ohne eigene Einheit gilt für die Arbeit die der Pause. */
+function intervals(count: number, [work = '20', workUnit, rest = '10', unit]: readonly (string | undefined)[]): Format {
+  return {
+    kind: 'intervals',
+    rounds: clamp(count, 1, MAX_ROUNDS),
+    workSec: duration(seconds(work, workUnit ?? unit, 's')),
+    restSec: clamp(seconds(rest, unit, 's'), 0, MAX_SEC),
+    skipLastRest: true,
+  };
+}
 
 /** Alle `sec` ein Fenster, `count` Mal oder `count` Minuten lang. */
 function everyX(sec: number, count: string | undefined, unit: string | undefined): Format {
@@ -162,49 +186,118 @@ function everyX(sec: number, count: string | undefined, unit: string | undefined
 }
 
 const BETWEEN = String.raw`(?:zwischen\s+den\s+runden|nach\s+jeder\s+runde|between\s+rounds|after\s+each\s+round)`;
+/** Dauer mit oder ohne Einheit; „20:00“ oder „20 min“ ist auch ohne Zusammenhang eine Zeit. */
+const TIME = String.raw`\d+(?::\d{2})?(?:\s*(?:min|s)\b)?`;
+const CLOCK = String.raw`\d+:\d{2}|\d+\s*min\b`;
 
-/** Andere Schreibweisen vom Whiteboard und aus dem Netz in die, die `FORMATS` liest (B-164, E-246). */
+/** Andere Schreibweisen vom Whiteboard und aus dem Netz in die, die `FORMATS` liest (B-164, E-246, B-224), der Reihe nach. */
 const SPELLINGS: readonly (readonly [RegExp, string])[] = [
-  [/(\d)\s*-?\s*(?:minutes?|minuten?|mins?)(?![a-zäöü])\.?/gi, '$1 min'],
+  [/(\d)\s*(?:-?\s*(?:minutes?|minuten?|mins?)(?![a-zäöü])\.?|['′])/gi, '$1 min'],
   [/(\d)\s*-?\s*(?:seconds?|sekunden?|sec|sek|s)(?![a-zäöü])\.?/gi, '$1 s'],
+  [/\b1\s*(?:h|std|stunde|hour)(?![a-zäöü])\.?/i, '60 min'],
+  // „AMRAP (12 min)“, „For Time (3 Runden)“
+  [/^(amrap|e[\d:]*mom|tabata|for\s*time|rft)\s*\((\d[^()]*)\)/i, '$1 $2'],
   // „Complete as many rounds as possible in 20 minutes of:“, „AMRAP: 12 min“; „AMRAP: 15 KB Swings“ nennt schon die Übung.
   [/^(?:complete\s+)?as\s+many\s+(?:rounds|reps)(?:\s+and\s+reps)?\s+as\s+possible\b/i, 'AMRAP'],
-  [/^every\s+minute(?:\s+on\s+the\s+minute)?\b/i, 'EMOM'],
+  [/^(?:every|jede)\s+minute(?:\s+on\s+the\s+minute)?\b/i, 'EMOM'],
   [/^(amrap|e[\d:]*mom)\s+(?:in|for|für)\s+(?=\d)/i, '$1 '],
-  [/^(amrap|e[\d:]*mom)\s*[:–-]\s*(?=\d+(?::\d{2}|\s*min)(?![\da-zäöü]))/i, '$1 '],
+  [new RegExp(String.raw`^(amrap|e[\d:]*mom)\s*(?:[:–-]|of\b)\s*(?=\d+(?::\d{2}|\s*(?:min|${ROUNDS}))(?![\da-zäöü]))`, 'i'), '$1 '],
+  // „RFT 3“, „RFT: 3 Runden“; „RFT 20 min“ nennt keine Runden, „RFT 21-15-9“ ein Schema.
   [/\bauf\s+zeit\b/i, 'for time'],
-  [/\s+of\s*:?\s*$/i, ''],
-  [/(\d+:\d{2}|\d+\s*min)\s*(?:time[\s-]*)?(?:cap|limit)\b/i, 'Cap $1'],
-  // „1 min Pause zwischen den Runden“, „2 min rest“
-  [new RegExp(String.raw`(\d+(?::\d{2})?(?:\s*(?:min|s))?)\s+(?:pause|rest)\s+${BETWEEN}`, 'i'), 'Pause $1'],
-  [/^(\d+(?::\d{2})?(?:\s*(?:min|s))?)\s+(?:pause|rest)\b/i, 'Pause $1'],
+  [/(\d)rft\b/i, '$1 rft'],
+  [/\brft\b/i, 'rounds for time'],
+  [/,?\s+each\s+(?=for\s*time\b)/i, ' '],
+  [
+    new RegExp(String.raw`^(?:rounds|runden)\s+for\s*time\s*[:x×]?\s*(\d+)(?![\d:-]|\s*(?:min|s)\b)(?:\s*(?:${ROUNDS})\b)?`, 'i'),
+    '$1 rounds for time',
+  ],
+  [/^(?:rounds|runden)\s+for\s*time\b/i, 'For Time'],
+  [new RegExp(String.raw`^(${CLOCK})\s+(?:rounds\s+)?for\s*time\b`, 'i'), 'For Time $1'],
+  [/\s+(?:of|von)\s*:?\s*$/i, ''],
+  [new RegExp(String.raw`(?:\b(?:with|mit)\s+(?:(?:an?|einem)\s+)?)?(${CLOCK})\s*(?:time[\s-]*)?(?:cap|limit)\b`, 'i'), 'Cap $1'],
+  // Eine Zeit allein neben For Time ist das Cap: „3 RFT 20 min“, „For Time in 20:00“; „For Time: 1 min Plank“ nennt schon die Übung.
+  [
+    new RegExp(
+      String.raw`^((?:\d+\s*(?:${ROUNDS})\s+)?for\s*time(?:\s*[:,]?\s*\d+\s*(?:${ROUNDS})\b)?)[\s:,/(–-]*(?:in\s+)?(${CLOCK})\)?(?=\s*(?:[:;,\d]|$))`,
+      'i',
+    ),
+    '$1, Cap $2',
+  ],
   [/^(?:intervalle?|intervals?)\s+(?=\d)/i, ''],
-  [/(\d+)\s*s\s*(?:arbeit|work|on|an)\s*[,/]?\s*(\d+)\s*s\s*(?:pause|rest|off|aus)\b/i, '$1/$2'],
+  [new RegExp(String.raw`(${TIME})\s*(?:arbeit|work|on|an)\s*[,/]?\s*(${TIME})\s*(?:pause|rest|off|aus)\b`, 'i'), '$1/$2'],
+  [new RegExp(String.raw`^(\d+\s*[x×]\s*(?:${CLOCK}|\d+\s*s\b))\s*(?:[,/]|mit|with)\s*(${TIME})\s+(?:pause|rest)\b`, 'i'), '$1/$2'],
+  // „5 x 500 m Row, 2 min Pause“: Strecken brauchen keine Uhr, die Pause steht zwischen den Runden.
+  [/^(\d+)\s*[x×]\s*(?=\d+(?:[.,]\d+)?\s*(?:k?m|meters?|k?cal|kal)\b.*\b(?:pause|rest)\b)/i, '$1 rounds for time '],
+  // „2 min rest“, „1-2 min rest“, „4 Runden, 2 min Pause“, „mit jeweils 90 s Pause“, „1 min Pause zwischen den Runden“
+  [new RegExp(String.raw`^(${TIME})\s+(?:pause|rest)\b`, 'i'), 'Pause $1'],
+  [/^(\d+)\s*(?:-|bis|to)\s*\d+\s*(min|s)\s+(?:pause|rest)\b/i, 'Pause $1 $2'],
+  [new RegExp(String.raw`(?:,|\s(?:mit|with|jeweils|je))+\s+(${TIME})\s+(?:pause|rest)\b`, 'i'), ', Pause $1'],
+  [new RegExp(String.raw`(${TIME})\s+(?:pause|rest)\s+${BETWEEN}`, 'i'), 'Pause $1'],
+  // „Tabata 8 x 20/10“ sagt dasselbe zweimal.
+  [new RegExp(String.raw`^tabata\s*[:,]?\s*(?=\d+\s*[x×]\s*${TIME}\s*\/)`, 'i'), ''],
+  [/^tabata\s*[:,]?\s*20(?:\s*s)?\s*\/\s*10(?:\s*s)?\b/i, 'Tabata'],
   // „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“; „5 Runden 15/12 cal Airbike“ ist eine Übung.
   [
     new RegExp(
-      String.raw`^(\d+)\s*(?:[x×]|(?:${ROUNDS})\b(?:\s+of\b)?)\s*(\d+)\s*s?\s*\/\s*(\d+)(?:\s*s\b)?(?!\d|\s*(?:k?cal|kal|m|meter|kg|wdh|reps?)\b)`,
+      String.raw`^(\d+)\s*(?:[x×]|(?:${ROUNDS})\b(?:\s+of\b)?)\s*:?\s*(${TIME})\s*\/\s*(${TIME})(?![\d:]|\s*(?:k?cal|kal|m|meter|kg|wdh|reps?)\b)`,
       'i',
     ),
     '$1 x $2/$3',
   ],
-  [new RegExp(String.raw`^(\d+)\s*s?\s*\/\s*(\d+)\s*s?\s*[x×]\s*(\d+)(?:\s*(?:${ROUNDS})\b)?`, 'i'), '$3 x $1/$2'],
-  [/^(\d+(?::\d{2})?)\s*(?:min\b|['′])?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
+  [
+    new RegExp(
+      String.raw`^(${TIME})\s*\/\s*(${TIME})\s*(?:[x×]\s*(\d+)(?:\s*(?:${ROUNDS})\b)?|(?:,|for|für)?\s*(\d+)\s*(?:${ROUNDS})\b)`,
+      'i',
+    ),
+    '$3$4 x $1/$2',
+  ],
+  [/^(\d+(?::\d{2})?)\s*(?:min\b)?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
   [/^(amrap|emom)(?=\d)/i, '$1 '],
-  [/^rft\s*(\d+)/i, '$1 rft'],
-  [/^(\d+(?:-\d+)+)(?:\s*reps?)?\s+for\s*time\b/i, 'For Time $1'],
+  [/^(\d+(?:-\d+)+)(?:\s*(?:reps?|wdh))?(?:\s+for\s*time\b|(?=[\s,(]*cap\b))/i, 'For Time $1'],
 ];
 const respelled = (s: string) => SPELLINGS.reduce((t, [re, to]) => t.replace(re, to), s);
 
+const LADDER = /\b(\d{1,3})\s*(?:bis|(?:down\s+)?to)\s*(\d{1,3})\b(?!\s*(?:-|min|s\b|se[ck]|kg|rounds|runden|rpe))/i;
+const DOTS = /\b(\d+)-(\d+)((?:-\d+)*)\s*-?\s*(?:…|\.{2,})\s*-?\s*(\d+)\b/;
+/** Alle Stufen von `from` bis `to`, wenn sie aufgehen und ins Schema passen. */
+function ladder(from: number, to: number, step: number): string | undefined {
+  const n = (to - from) / step;
+  return Number.isInteger(n) && n > 0 && n < MAX_SCHEMA ? Array.from({ length: n + 1 }, (_, i) => from + i * step).join('-') : undefined;
+}
+/** „10 bis 1“ und „10-9-8-…-1“ sind alle Stufen dazwischen (B-224). Aufwärts nur ab 1: „8 bis 10 Push-ups“ ist ein Bereich. */
+const allSteps = (line: string) =>
+  line
+    .replace(DOTS, (all, a: string, b: string, _more, end: string) => ladder(+a, +end, +b - +a) ?? all)
+    .replace(LADDER, (all, a: string, b: string) =>
+      +a > +b || (+a === 1 && +b > 2) ? (ladder(+a, +b, +a > +b ? -1 : 1) ?? all) : `${a}-${b}`,
+    );
+/** „8-10 Push-ups“ ohne Schema ist ein Bereich, es gilt die erste Zahl; „10-8“ sind zwei Stufen. */
+const isRange = (values: readonly number[]) => values.length === 2 && (values[0] ?? 0) < (values[1] ?? 0);
+
+const DEATH_BY_ROUNDS = 20;
+/** „Death By Burpees“: EMOM, jede Minute eine Wdh mehr, bei „10 m Run“ je 10 m (E-102); beendet wird von Hand. */
+function deathBy(line: string): readonly string[] | undefined {
+  const m = line.match(/^death\s+by\b\s*:?\s*(?:(\d+)\s*-?\s*(?:meters?|m)\s+)?(?=$|[a-zäöü])(.*)$/i);
+  if (!m) return undefined;
+  const step = Number(m[1] ?? 1);
+  const amounts = ladder(step, step * DEATH_BY_ROUNDS, step);
+  return m[1] ? [`EMOM x ${DEATH_BY_ROUNDS}`, `${amounts} m ${m[2]}`] : [`EMOM x ${DEATH_BY_ROUNDS} ${amounts}`, m[2] ?? ''];
+}
+
 /** „21-15-9“ oder „21-15-9 reps for time of:“ allein in einer Zeile (B-204). */
 const SCHEMA_LINE = /^(\d+(?:\s*-\s*\d+)+)(?:\s*(?:reps?|wdh))?(?:\s+(?:for\s*time|auf\s+zeit))?(?:\s+of)?\s*:?$/i;
+/** Schema mit Übungen dahinter: „21-15-9 KB Thrusters und Pull-ups“ (B-224). */
+const SCHEMA_START = /^\d+(?:-\d+)+\s*:?\s+[a-z]/i;
 const steps = (schema: string) =>
   schema
     .split('-')
     .slice(0, MAX_SCHEMA)
     .map((v) => clamp(Number(v), 1, MAX_STEP));
 
-const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*:?\s*${T}\s*(min|s)?`, 'i');
+/** Hinter „8-10“ steht eine Übung und nicht der Rest der Kopfzeile. */
+const NAME_AFTER = /^\s+(?!(?:time|cap|tc|zeitlimit|for|pause|rest)\b)[a-zäöü]/i;
+
+const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*(?::|of\b|von\b)?\s*${T}\s*(min|s)?`, 'i');
 const ROUND_REST = new RegExp(String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min|s)?\b(?:\s*${BETWEEN})?`, 'i');
 /** Dasselbe allein in einer Zeile. */
 const CAP_LINE = new RegExp(`^${CAP.source}$`, 'i');
@@ -235,6 +328,12 @@ function withLimits(f: Format, cap: RegExpMatchArray | null, pause: RegExpMatchA
   };
 }
 
+/** „For Time (20 min cap)“ und darunter „5 rounds of:“ sind ein Timer (B-224); zwei Rundenzahlen sind zwei. */
+function sameForTime(a: Format, b: Format): Format | undefined {
+  if (a.kind !== 'forTime' || b.kind !== 'forTime' || Math.min(a.rounds, b.rounds) > 1) return undefined;
+  return { ...a, ...b, rounds: Math.max(a.rounds, b.rounds) };
+}
+
 /** Kopfzeile eines Moduls: Rolle und/oder Timer am Anfang, Schema und Cap irgendwo dahinter. */
 function parseHeader(line: string): Header | undefined {
   let rest = line.trim();
@@ -247,12 +346,12 @@ function parseHeader(line: string): Header | undefined {
       break;
     }
   }
-  // Eigene Rolle vor dem Doppelpunkt („Timer: 8 x 20/10“), wenn danach ein Timer steht.
+  // Eigene Rolle vor dem Doppelpunkt („Timer: 8 x 20/10“), wenn danach ein Timer steht; „EMOM: 10 Runden“ ist selbst einer.
   const own = role ? undefined : rest.match(/^([a-zäöü][\w äöüß-]{0,23}):\s*/i);
-  const afterOwn = own ? respelled(rest.slice(own[0].length)) : undefined;
-  if (own?.[1] && afterOwn !== undefined && FORMATS.some(([re]) => re.test(afterOwn))) {
+  const isTimer = (s: string) => FORMATS.some(([re]) => re.test(respelled(s)));
+  if (own?.[1] && !isTimer(own[1]) && isTimer(rest.slice(own[0].length))) {
     role = own[1].trim();
-    rest = afterOwn;
+    rest = rest.slice(own[0].length);
   }
   rest = respelled(rest);
   let format: Format | undefined;
@@ -265,7 +364,9 @@ function parseHeader(line: string): Header | undefined {
     }
   }
   if (!role && !format) return undefined;
-  const schemaMatch = rest.match(/\b\d+(?:-\d+)+\b(?:\s*(?:reps?|wdh)\b)?/);
+  const found = rest.match(/\b(\d+(?:-\d+)+)\b(?:\s*(?:reps?|wdh)\b)?/);
+  const schemaMatch =
+    found?.[1] && isRange(steps(found[1])) && NAME_AFTER.test(rest.slice((found.index ?? 0) + found[0].length)) ? null : found;
   if (schemaMatch) rest = rest.replace(schemaMatch[0], '');
   const cap = rest.match(CAP);
   if (cap) rest = rest.replace(cap[0], '');
@@ -274,10 +375,10 @@ function parseHeader(line: string): Header | undefined {
   const pause = format?.kind === 'forTime' ? rest.match(ROUND_REST) : null;
   if (pause) rest = rest.replace(pause[0], '');
   let f = withLimits(format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 }), cap, pause);
-  const inline = rest.replace(/^[\s:,;\-–()]+|[\s:,;]+$/g, '');
+  const inline = rest.replace(/^[\s:,;\-–()]+(?:of\s+|(?:à|a|je)\s+(?=\d))?|[\s:,;]+$/gi, '');
   // Eine Zahl allein hinter dem Timer ist ein Schema mit einer Stufe (B-146); „5 Runden For Time 10“ bleibt bei 5 Runden.
   const single = format && !(f.kind === 'forTime' && f.rounds > 1) && /^\d+$/.test(inline) ? inline : undefined;
-  const written = allowsSchema(f.kind) ? (schemaMatch?.[0].match(/[\d-]+/)?.[0] ?? single) : undefined;
+  const written = allowsSchema(f.kind) ? (schemaMatch?.[1] ?? single) : undefined;
   const schema = written ? steps(written) : undefined;
   if (f.kind === 'forTime' && schema) f = { ...f, rounds: schema.length };
   const named = role !== undefined;
@@ -377,7 +478,9 @@ const SIDES: readonly (readonly [RegExp, SideFlow])[] = [
 /** „10/10 DB Snatch“ = 10 je Seite (E-031). */
 const BOTH = /^(\d+)\s*\/\s*\1(?=\s+[a-zäöü])/i;
 /** „10 Burpees, 15 KB Swings, 200 m Run“: Hinter dem Trennzeichen steht wieder eine Menge, keine Last (E-246). */
-const NEXT_ENTRY = /(?:\s*[,;]|\s\+)\s+(?=(?:max\b|\d)(?!\d*(?:[.,]\d+)?\s*kg\b))/i;
+const NEXT_ENTRY = /(?:\s*[,;]|\s(?:\+|und|and))\s+(?=(?:max\b|\d)(?!\d*(?:[.,]\d+)?\s*kg\b))/i;
+/** Zwischen bekannten Übungen reicht das Wort; „and“ zuletzt, denn „Clean and Jerk“ ist eine (B-224). */
+const NEXT_NAME = [/(?:\s*[,;]|\s(?:\+|und))\s+/i, /(?:\s*[,;]|\s(?:\+|und|and))\s+/i];
 
 interface EntryText {
   readonly name: string;
@@ -615,7 +718,8 @@ function titleAndTimer(line: string): readonly [string, string] | undefined {
     if (!/\d|for\s*time/i.test(timer)) return undefined;
     const h = parseHeader(timer);
     const title = words.slice(0, i).join(' ');
-    if (SCHEMA_LINE.test(timer) || (h?.timed && h.format.kind !== 'rest')) return [title.replace(/[\s:(|,–-]+$/, ''), timer];
+    if (SCHEMA_LINE.test(timer) || SCHEMA_START.test(timer) || (h?.timed && h.format.kind !== 'rest'))
+      return [title.replace(/[\s:(|,–-]+$/, ''), timer];
   }
   return undefined;
 }
@@ -630,13 +734,19 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   let name: string | undefined;
   /** Dem letzten Modul fehlt noch der Timer: Bisher steht nur Rolle oder Schema da. */
   let untimed = false;
+  /** Die Zeile direkt darüber war eine Übung. */
+  let listed = false;
+  /** Pause direkt unter den Übungen; folgt nichts mehr, liegt sie zwischen den Runden (B-224). */
+  let under: Module | undefined;
 
   const last = () => modules[modules.length - 1];
   const putLast = (m: Module) => void modules.splice(-1, 1, m);
   const known = (n: string) => !!findExercise(n, o.exercises) || before.some((m) => m.entries.some((e) => e.name === n));
 
-  const addEntry = (line: number, p: EntryText) => {
-    const m = last() ?? newModule(o.newId());
+  const addEntry = (line: number, text: EntryText) => {
+    const p = isRange(text.values) && !last()?.schema?.length ? { ...text, values: text.values.slice(0, 1) } : text;
+    // „21-15-9 KB Thrusters“ ohne Timer ist For Time (B-224).
+    const m = last() ?? newModule(o.newId(), 'Hauptteil', p.values.length > 1 ? 'forTime' : 'amrap');
     const { entry, module, known } = buildEntry(p, m, o);
     const all = partsOf(entry, module);
     // Nur was wirklich dasteht, nicht die Vorbelegung.
@@ -651,15 +761,32 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     if (!known) unknown.push({ line, name: p.name, suggestions: similarExercises(p.name, o.exercises).map((e) => e.name) });
   };
 
+  const read = (s: string) => parseEntryText(s, known);
+  const readAll = (raw: string, next: RegExp): EntryText[] => {
+    const parts = raw.split(next).map(read);
+    return parts.length > 1 && parts.every((p) => p !== undefined) ? parts : [];
+  };
+  /** Mehrere Übungen in einer Zeile, nur wenn jeder Teil eine nennt; „Thruster, 10 Wdh“ ist eine. */
+  const several = (raw: string): EntryText[] => {
+    const names = NEXT_NAME.map((next) => readAll(raw, next)).find((parts) => parts.length && parts.every((p) => known(p.name)));
+    if (!names) return readAll(raw, NEXT_ENTRY);
+    // „10 KB Swings und Burpees“ sind je 10.
+    let amount: Pick<EntryText, 'max' | 'values'> | undefined;
+    return names.map((p) => {
+      if (p.max || p.values.length) amount = (p.measure ?? 'reps') === 'reps' ? p : undefined;
+      return amount ? { ...p, max: amount.max, values: amount.values } : p;
+    });
+  };
+
   /** Eine Zeile kommt ganz an oder wird gemeldet. Trenner wie „---“ sagen nichts. */
   const addEntries = (line: number, raw: string) => {
-    const read = (s: string) => parseEntryText(s, known);
+    under = undefined;
     const whole = read(raw);
-    const parts = whole && known(whole.name) ? [whole] : raw.split(NEXT_ENTRY).map(read);
-    // Nur trennen, wenn jeder Teil eine Übung nennt; „Thruster, 10 Wdh“ ist eine.
-    const found = parts.every((p) => p !== undefined) ? parts : whole ? [whole] : [];
+    const parts = whole && known(whole.name) ? [] : several(raw);
+    const found = parts.length ? parts : whole ? [whole] : [];
     const room = last()?.format.kind === 'rest' ? 0 : MAX_ENTRIES - (last()?.entries.length ?? 0);
-    if (found.length && found.length <= room) for (const p of found) addEntry(line, p);
+    listed = found.length > 0 && found.length <= room;
+    if (listed) for (const p of found) addEntry(line, p);
     else if (found.length || /\d/.test(raw)) unread.push({ line, text: raw });
   };
 
@@ -670,6 +797,15 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     modules.push(withSchema({ ...newModule(o.newId()), format: { kind: 'forTime', rounds: 1 } }, schema));
   };
 
+  /** „3 Runden“, Übungen und zuletzt „1 min Pause“ sind ein Modul. So wie die App schreibt, steht die Pause allein. */
+  const closeRound = () => {
+    const [m, rest] = modules.slice(-2);
+    const f = m?.format;
+    if (m && f?.kind === 'forTime' && f.rounds > 1 && !f.roundRestSec && rest === under && rest?.format.kind === 'rest')
+      modules.splice(-2, 2, { ...m, format: { ...f, roundRestSec: rest.format.durationSec } });
+    under = undefined;
+  };
+
   /** Schema, Cap oder Pause zwischen den Runden allein in einer Zeile: gehört zum Modul darüber (B-204). */
   const readDetail = (line: number, raw: string): boolean => {
     const detail = raw.replace(/^\((.*)\)$/, '$1');
@@ -678,6 +814,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     const cap = respelled(detail).match(CAP_LINE);
     const pause = detail.match(ROUND_REST_LINE);
     if (!cap && !pause) return !!schema;
+    closeRound();
     const m = last();
     if (m?.format.kind === 'forTime') putLast({ ...m, format: withLimits(m.format, cap, pause) });
     else unread.push({ line, text: raw });
@@ -686,11 +823,14 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
 
   const readHeader = (line: number, h: Header) => {
     const m = last();
-    const open = untimed && m && !m.entries.length && !h.named && h.format.kind !== 'rest' ? m : undefined;
+    const both = m && sameForTime(m.format, h.format);
+    const open = (untimed || both) && m && !m.entries.length && !h.named && h.format.kind !== 'rest' ? m : undefined;
     untimed = !h.timed;
-    const next = withSchema({ ...(open ?? newModule(o.newId(), h.role)), format: h.format }, h.schema ?? open?.schema);
+    const next = withSchema({ ...(open ?? newModule(o.newId(), h.role)), format: (open && both) || h.format }, h.schema ?? open?.schema);
     if (open) putLast(next);
     else modules.push(next);
+    under = listed && h.format.kind === 'rest' ? next : undefined;
+    listed = false;
     if (h.inline) addEntries(line, h.inline);
   };
 
@@ -704,7 +844,8 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     // „# Name“ wie in Notizen; weitere Überschriften sind nur Gliederung.
     if (raw.startsWith('#')) name ??= raw.replace(/^#+\s*/, '').slice(0, MAX_NAME) || undefined;
     else if (!readDetail(line, raw)) {
-      const h = parseHeader(raw);
+      // „A) EMOM 10“, „1. AMRAP 12“
+      const h = parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, ''));
       if (h) readHeader(line, h);
       else if (name === undefined && !modules.length && isName(raw)) {
         const [title, timer] = titleAndTimer(raw) ?? [raw];
@@ -716,9 +857,15 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
 
   text.split(/\r?\n/).forEach((raw, i) => {
     // Aus Webseiten und PDFs kommt „21–15–9“ mit langem Strich.
-    const line = raw.trim().replace(/(\d)[–‑](?=\d)/g, '$1-');
-    if (line) readLine(i + 1, line);
+    const line = allSteps(raw.trim().replace(/(\d)[–‑](?=\d)/g, '$1-'));
+    const death = deathBy(line);
+    if (death && !modules.length) name ??= line.slice(0, MAX_NAME);
+    for (const l of death ?? [line]) if (l) readLine(i + 1, l);
+    if (line) return;
+    closeRound();
+    listed = false;
   });
+  closeRound();
   const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written);
   return { ...(name ? { name } : {}), modules: kept, unknown, unread };
 }
