@@ -93,7 +93,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 1. **Definition of Done** je PR: Tests grün, Typen und Lint sauber, Randfälle genannt, Doku und Entscheidungen nachgezogen, auf Handy- und PC-Größe geprüft, keine neue Abhängigkeit ohne Begründung.
 2. **Barrierefreiheit** als feste Regel (Tastatur, Kontrast, Farbe nie allein, NFA-10); ein Endtest prüft sie auf jeder Seite [E-248].
-3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Export (FA-53) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
+3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Sync (FA-65) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
 6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen, mit über Jahre verteilten Daten. Stand 26.12.2026, Browser vierfach gebremst, 1.000 Trainings: Beim Öffnen der App steht „Heute“ nach rund 0,5 s da (200 eigene Workouts, bei 1.000 nach 0,7 s, ohne Daten nach 0,3 s), der Tab „Start“ antwortet nach 0,1 bis 0,2 s (beim ersten Mal bis 0,4 s) [E-256].
