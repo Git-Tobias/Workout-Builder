@@ -170,4 +170,4 @@ Gespeichert wird erst mit „Speichern“. Die Felder gibt es erst, wenn die ges
 
 ## Offen
 
-Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Ziehen am PC, Wochenvorlagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Wochenvorlagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).

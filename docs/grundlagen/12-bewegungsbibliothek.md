@@ -25,7 +25,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 | **Zusatz** und **Körperanteil** bei Körpergewicht (E-157) | – | Zusatzgewicht oder Hilfe, Gesamtlast |
 | **Hinweis**, dauerhaft (E-049) | „Hüfte explosiv strecken“ | klein im Timer |
 
-**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (E-112, [19](19-uebungsbilder.md)) · Bewegungsstandard, Beschreibung und Video (FA-35) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten. Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
+**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (gestrichen, E-259) · Bewegungsstandard, Beschreibung und Video (FA-35) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten (gestrichen, E-259). Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
 
 **Was eine Übung bekommt, folgt nur aus ihrem Equipment**, ohne Ausnahme für einzelne Übungen [E-125, E-159, E-174]:
 
@@ -41,7 +41,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 
 ## Referenzwerte
 
-**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum und dem Hinweis „älter als 12 Wochen“ (E-109, E-258). **[später]:** Weitere Arten (Max-Wdh, Haltezeit, Pace) hat Tobi beschlossen, bisher braucht sie keine Rechnung der App.
+**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum und dem Hinweis „älter als 12 Wochen“ (E-109, E-258). **[später]:** Max-Wdh am Stück. Haltezeit und Pace kommen nicht, sie ließen sich in der App schlecht messen [E-259].
 
 ### 1RM eingeben und Estimated 1RM nach jedem Workout prüfen [E-075]
 
@@ -123,7 +123,7 @@ Eine Studie mit Selbstangaben kommt auf ähnliche Werte (Fran Ø 4:10 bei Männe
 - **Startübungen** stehen als Datendatei in `src/core/library/start-exercises.ts` und in der App in der lokalen Datenbank. Neue kommen bei einem Update dazu, eigene Änderungen bleiben.
 - **Eigene Übungen** lassen sich jederzeit anlegen, direkt aus Editor und Text heraus.
 - **Namen wie in Liftosaur [E-023]:** etablierte englische Bezeichnungen, dazu weitere Namen für Suche und Text.
-- **[später]** 1RM einmal aus Liftosaur übernehmen (E-023, E-073). Danach pflegt die App ihre Werte selbst.
+- **[später]** 1RM einmal aus Liftosaur übernehmen (E-023, E-073), auch wenn eine Übung dort anders heißt [E-259]. Danach pflegt die App ihre Werte selbst.
 
 ## Kritik und offene Punkte
 

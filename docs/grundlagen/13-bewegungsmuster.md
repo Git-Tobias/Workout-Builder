@@ -17,7 +17,7 @@ _Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204] und gebaut. H
 | **Jump** | Absprung und Landung | Box Jump, Broad Jump, Burpee-Sprung, Double und Single Unders | Jump |
 
 - **Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge: Entscheidend ist, ob Knie oder Hüfte führt [Annahme].
-- **Push und Pull** werden immer mit Richtung gespeichert. Gezählt werden beide Richtungen als **ein** Muster, in den Wochenzielen genauso; der Fortschritt zeigt darunter, wie sich die Menge auf horizontal und vertikal verteilt [E-203]. Ein Umschalter für getrennte Ziele [E-021] fehlt **[später]**.
+- **Push und Pull** werden immer mit Richtung gespeichert. Gezählt werden beide Richtungen als **ein** Muster, in den Wochenzielen genauso; der Fortschritt zeigt darunter, wie sich die Menge auf horizontal und vertikal verteilt [E-203]. Getrennte Ziele je Richtung gibt es nicht [E-259].
 
 ## Zählregeln [E-202, E-204]
 

@@ -44,7 +44,7 @@ Von Tobi festgelegt:
 Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Bereich** (Heavy · Moderate · Light · Volume): im Editor als Bilanz, in der Planung gegen die Wochenziele und nach dem Workout im Protokoll. Beispiel: Hinge 45 Wdh = 0 Heavy · 30 Moderate · 15 Light · 0 Volume.
 
 - **Übungen mit Arbeitsgewichten:** Der Bereich ist der gewählte Arbeitsgewicht-Bereich. Passen Wdh und Bereich nicht zusammen (15 Wdh „Heavy“), gilt trotzdem der gewählte Bereich, und der Editor zeigt den Hinweis aus E-103.
-- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, für alle Übungen gleich (je Übung verschiebbar: **[später]**, E-126). 25 Push-ups am Stück zählen als Volume.
+- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, für alle Übungen gleich [E-259]. 25 Push-ups am Stück zählen als Volume.
 - **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche).
 - **Zeit und Strecke** (Plank, Run) haben keine Wdh und deshalb keinen Bereich; sie stehen als Meter und Zeit beim Muster [E-250]. Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
 
@@ -105,7 +105,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 
 **Grenzen, ehrlich:**
 - Einen bewiesenen „besten“ Algorithmus gibt es nicht. Die Simulation zeigt, dass die Wochen den Regeln besser folgen, nicht, dass jemand fitter wird.
-- Die App kennt Krafttraining (Liftosaur) und Ausdauer (Intervals.icu) nicht. Ein schwerer Deadlift-Tag gestern fehlt in der Rechnung, bis Intervals angebunden ist (F-62).
+- Die App kennt Krafttraining (Liftosaur) und Ausdauer (Intervals.icu) nicht. Ein schwerer Deadlift-Tag gestern fehlt in der Rechnung, bis Intervals angebunden ist (F-62) und die Muster der Krafteinheiten aus Liftosaur kommen [E-259] **[später]**.
 - Gesteigert wird nicht von selbst: Der Umfang bleibt stetig. Mehr entsteht über Runden, Gewicht oder ein höheres Minuten-Ziel, also in Tobis Hand.
 - **Bewusst nicht dabei:** Tonnage (E-013), Acute:Chronic Workload Ratio und Fitness-Ermüdungs-Modelle nach Banister (zu unsicher für einzelne Personen), Muskelgruppen (E-048), Sonderregeln je Übung (E-174), Zufall (E-063), Deload oder Taper aus dem Namen der ATP-Woche (E-220: zu individuell).
 - **Damit das so bleibt** [E-220]: zwölf feste Regeln in der [Spezifikation](../spezifikation/heute.md#feste-regeln-e-220), jede an zufälligen Kalendern geprüft, dazu ein Güte-Test über ein halbes Jahr nach den Vorschlägen.
