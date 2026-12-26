@@ -121,11 +121,12 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat 
 |---|---|---|
 | Vorwarnung 3-2-1 | drei kurze, hohe Pieps | ✓ |
 | Arbeit beginnt | **ein** klarer Ton, einmal je Runde | ✓ |
-| Pause oder Übergang beginnt | fallender Ton | ✓ |
+| Pause oder Übergang beginnt | zwei gleiche, tiefere Töne | ✓ |
 | Endspurt: 10 s vor Ende der Arbeit [E-201] | drei kurze, tiefe Klopfer | ✓ |
 | Vorbereitung, Beginn und Ende einer Haltezeit [E-122] | leiser Pieper, heller Ton, fallender Ton | ✓ |
 | Workout-Ende | Schlusston | ✓ |
-| Letzte Runde, Einschub | je eigener Klang; Halbzeit und Seitenwechsel bekommen keinen [E-259] | **[später]** |
+| Letzte Runde beginnt [E-260] | statt des Starttons **zwei** Töne nach oben, der zweite lang | ✓ |
+| Einschub | eigener Klang; Halbzeit und Seitenwechsel bekommen keinen [E-259] | **[später]** |
 | Tippen, Pause, Fortsetzen | nur Vibration [E-224] | ✓ |
 
 **Regeln:** Unterscheidbar über Tonhöhe und Muster, nicht über Klangfarbe, denn die geben Handy-Lautsprecher schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig. Nie zwei Klänge gleichzeitig; der wichtigere gewinnt. Alle Klänge entstehen im Browser (Web Audio) und werden im Voraus eingeplant, damit sie pünktlich kommen; so gibt es auch keine Lizenzfragen.

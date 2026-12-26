@@ -5,6 +5,7 @@ import type { Cue } from '../core/timer/cues';
 const PATTERNS: Partial<Record<Cue, readonly number[]>> & { readonly tap: readonly number[] } = {
   tap: [30],
   go: [300],
+  lastRound: [300, 100, 300],
   rest: [150, 100, 150],
   holdStart: [200],
   holdEnd: [100, 80, 200],
