@@ -1619,10 +1619,12 @@ export const ED = {
   keys: 'Alt+↑/↓ verschiebt · Entf löscht · Strg+Z rückgängig, Strg+Umschalt+Z wiederholt · / sucht',
   text: 'Als Text',
   textTitle: 'Workout als Text',
-  textHint: 'Z. B. „AMRAP 20“, darunter „15x KB Swing w/ 24kg“. Übernehmen ersetzt die Module, Rückgängig holt sie zurück.',
+  textHint: 'Z. B. „AMRAP 20“, darunter „15x KB Swing w/ 24kg“. „Rückgängig“ nimmt das Übernehmen zurück.',
   textPreview: (modules: number, entries: number, unknown: number) =>
     `${modules === 1 ? '1 Modul' : `${num(modules)} Module`} · ${entries === 1 ? '1 Übung' : `${num(entries)} Übungen`}${unknown ? ` · ${num(unknown)} unbekannt` : ''}`,
-  textUnknown: (line: number, name: string) => `Zeile ${num(line)}: „${name}“ kenne ich nicht. Meintest du …`,
+  textUnknown: (line: number, name: string, similar: boolean) =>
+    `Zeile ${num(line)}: „${name}“ kenne ich nicht.${similar ? ' Meintest du …' : ''}`,
+  textUnread: (line: number, text: string) => `Zeile ${num(line)}: „${text}“ fehlt im Workout.`,
   textApply: 'Übernehmen',
   copy: 'Kopieren',
   copied: 'Kopiert',

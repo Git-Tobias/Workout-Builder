@@ -3,12 +3,14 @@
 import type { Exercise } from './exercise';
 
 /** Zusätze, die eine Übung nicht zu einer anderen machen („KB Snatch (Single Arm)“ = „KB Snatch“). */
-const MODIFIERS = new Set(['single', 'arm', 'one', 'sa', 'alternating', 'alt', 'abwechselnd', 'strict', 'unbroken']);
+const MODIFIERS = new Set(['single', 'arm', 'sa', 'alternating', 'alt', 'abwechselnd', 'strict', 'unbroken']);
 
-/** Wörter klein, ohne Satzzeichen, Mehrzahl-s weg („Pull Ups“ → pull, up). */
+/** Wörter klein, ohne Satzzeichen, Mehrzahl-s weg („Pull Ups“ → pull, up; „Farmer's“ → farmer; „1-Arm“ → single, arm). */
 function tokens(s: string): string[] {
   return s
     .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/\b(?:1|one)[\s-]*(?=(?:arm|leg)\b)/g, 'single ')
     .split(/[^a-z0-9äöüß]+/)
     .filter(Boolean)
     .map((t) => (t.length >= 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));

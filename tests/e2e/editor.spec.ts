@@ -173,6 +173,21 @@ test('Workout als Text einfügen, Vorschlag für Unbekanntes, übernehmen und r�
   await expect(page.locator('[data-entry]')).toHaveCount(0);
 });
 
+test('Als Text: Was fehlt, steht mit seiner Zeile da; „Meintest du“ nur mit Vorschlag (B-206, B-207)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  await page.getByRole('button', { name: 'Als Text' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workout als Text' });
+  await sheet.getByRole('textbox').fill(['Fran', '21-15-9', 'Thruster 43 kg, 5 Xyz', 'Pause 2', '10 Pull-ups'].join('\n'));
+  await expect(sheet).toContainText('2 Module · 2 Übungen · 1 unbekannt');
+  await expect(sheet).toContainText('Zeile 5: „10 Pull-ups“ fehlt im Workout.');
+  await expect(sheet).toContainText('Zeile 3: „Xyz“ kenne ich nicht.');
+  await expect(sheet).not.toContainText('Meintest du');
+  await sheet.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('Fran');
+  await expect(page.locator('[data-entry]').first()).toContainText('21-15-9');
+});
+
 test('Leerer Entwurf verschwindet beim Verlassen, eigenes Workout lässt sich löschen (B-031)', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
   await page.getByRole('button', { name: 'Neues Workout' }).click();
