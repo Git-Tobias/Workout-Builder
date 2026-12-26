@@ -72,7 +72,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 
 ### Figur: Belastung je Körperregion [E-263] [später]
 
-Von vorn und hinten, männlich oder weiblich (Wahl im Profil). Je kräftiger die Farbe, desto mehr Wdh in der Woche; die Zahl kommt beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat immer dieselbe Farbe:
+Von vorn und hinten. Im Profil stellt man ein, ob die männliche oder die weibliche Figur erscheint, je nachdem, wer die App nutzt; zu sehen ist immer nur eine. Je kräftiger die Farbe, desto mehr Wdh in der Woche; die Zahl kommt beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat immer dieselbe Farbe:
 
 | Region | Muster |
 |---|---|
