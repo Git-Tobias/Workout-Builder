@@ -213,7 +213,7 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
   if (change === 0) return sets;
   // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
   const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
-  const by = change + sidesInRow(entry) * Math.round(total / sidesInRow(entry)) - total;
+  const by = change + Math.round(total) - total;
   if (by > 0) return [...sets, { entry, perSet: sets.find((s) => s.entry.id === entry.id)?.perSet ?? size, n: by }];
   let missing = -by;
   const out = [...sets];
@@ -232,6 +232,8 @@ export interface DoneEntry {
   readonly entry: Entry;
   /** Nach Runden und „+ Wdh“, ohne Anpassung. */
   readonly full: number;
+  /** Dasselbe in einzelnen Wdh, beide Seiten zusammen: Davon weicht `adjust` ab. */
+  readonly single: number;
   readonly done: number;
   /** Max: Die App kennt nur ihre Schätzung. */
   readonly guessed: boolean;
@@ -241,20 +243,21 @@ export interface DoneEntry {
 
 export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
   const { adjust: _, ...plain } = worked;
-  const sum = (sets: readonly WorkedSet[], e: Entry) =>
-    Math.round(sets.filter((s) => s.entry.id === e.id).reduce((n, s) => n + s.n, 0) / sidesInRow(e));
+  const sum = (sets: readonly WorkedSet[], id: string) => sets.filter((s) => s.entry.id === id).reduce((n, s) => n + s.n, 0);
   const before = setsIn(m, lib, plain);
   const after = setsIn(m, lib, worked);
   return m.entries.map((entry) => {
-    const full = sum(before, entry);
-    const done = sum(after, entry);
+    const all = sum(before, entry.id);
+    const full = Math.round(all / sidesInRow(entry));
+    const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
+    const guessed = entry.dose.mode === 'max' && done === full && full > 0;
     const load = withUsed(entry.load, worked.load?.(entry.id));
-    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0, ...(load ? { load } : {}) };
+    return { entry, full, single: Math.round(all), done, guessed, ...(load ? { load } : {}) };
   });
 }
 
 /** Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. */
-export const adjustTo = (d: DoneEntry, n: number): number => (n - d.full) * sidesInRow(d.entry);
+export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 : n * sidesInRow(d.entry) - d.single);
 
 /**
  * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei
@@ -343,9 +346,12 @@ export function balance(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, li
   const out: PatternTotal[] = [];
   for (const [family, sum] of sums) {
     const byRange: Partial<Record<Range, number>> = {};
+    let exact = 0;
     let reps = 0;
     for (const [r, n] of sum.byRange) {
-      const v = Math.round(n);
+      exact += n;
+      // Gerundet wird die laufende Summe: So ergeben die Bereiche zusammen die Zahl, die auch der Fortschritt zeigt (B-223).
+      const v = Math.round(exact) - reps;
       if (v === 0) continue;
       byRange[r] = v;
       reps += v;

@@ -233,6 +233,19 @@ describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
     const two = splitSides(wo({ ...newModule('m', 'Hauptteil', 'amrap'), entries: [sw(10, { sides: 'sequential' })] }));
     expect(balance(two, lib, () => ({ rounds: 3 }))[0]?.amount).toEqual(repsOnly(30));
   });
+  it('Die Bereiche ergeben zusammen die Summe, auch wenn halbe Wdh zu runden sind (B-223)', () => {
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 3 },
+      schema: [21, 15, 9],
+      entries: [sw(0, { dose: { mode: 'schema', factor: 1 }, sides: 'perRound' })],
+    };
+    const [total] = balance(wo(m), lib);
+    // 45 Wdh auf zwei Seiten sind 22,5.
+    expect(total?.amount.reps).toBe(23);
+    expect(Object.values(total?.byRange ?? {}).reduce((a, b) => a + b, 0)).toBe(23);
+    expect(Object.keys(total?.byRange ?? {}).length).toBeGreaterThan(1);
+  });
   it('Für Dauer und Arbeitszeit zählen beide Seiten', () => {
     const one = (over: Partial<Entry> = {}): Module => ({
       ...newModule('m', 'Hauptteil', 'forTime'),

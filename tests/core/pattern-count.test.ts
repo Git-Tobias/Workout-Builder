@@ -204,13 +204,13 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     ['AMRAP', { kind: 'amrap', durationSec: 600 }],
   ];
   const sides = [undefined, 'sequential', 'alternating', 'perRound'] as const;
-  const doses = [{ mode: 'fixed', value: 6 }, { mode: 'schema', factor: 1 }, { mode: 'max' }] as const;
+  const doses = [{ mode: 'fixed', value: 5 }, { mode: 'schema', factor: 1 }, { mode: 'max' }] as const;
   const cases = formats.flatMap(([name, f]) =>
     sides.flatMap((s) => doses.map((d) => [name, s ?? 'ohne Seiten', d.mode, f, s, d] as const)),
   );
   it.each(cases)('Karte und Fortschritt zeigen dieselbe Zahl: %s, %s, %s (B-140, B-141)', (_n, _s, _d, format, s, dose) => {
     const own = (id: string, ex: Exercise): Entry => reps(id, 5, { exerciseId: ex.id, dose, ...(s ? { sides: s } : {}) });
-    const m = mod(format, [own('a', swing), own('b', press), own('c', swing)], dose.mode === 'schema' ? { schema: [20, 14, 8] } : {});
+    const m = mod(format, [own('a', swing), own('b', press), own('c', swing)], dose.mode === 'schema' ? { schema: [21, 15, 9] } : {});
     const lib = new Map([swing, press].map((x) => [x.id, { ...x, tempo: { reps: 3 } } as Exercise]));
     const counter = patternCounter([...lib.values()]);
     const base = done([m], [result({ rounds: 3, endMs: 600_000 })]);
@@ -228,7 +228,9 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
       const shown = rows(start);
       const sum = (id: string) => shown.filter((d) => d.entry.exerciseId === id).reduce((n, d) => n + d.done, 0);
       const amounts = counter.done(start).amounts;
-      expect([amounts.get('hinge')?.reps ?? 0, amounts.get('pushV')?.reps ?? 0]).toEqual([sum('swing'), sum('press')]);
+      expect(amounts.get('pushV')?.reps ?? 0).toBe(sum('press'));
+      // Zwei Zeilen „Seite je Runde“ mit je 2,5 Wdh runden jede für sich.
+      expect(Math.abs((amounts.get('hinge')?.reps ?? 0) - sum('swing'))).toBeLessThanOrEqual(s === 'perRound' ? 1 : 0);
     }
   });
   it('auf 0 korrigierte Runden zählen nicht als Einheit; ein nicht getippter Timer schon (B-137)', () => {
@@ -293,5 +295,19 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     expect(rows('alternating', -6)).toMatchObject([{ full: 40, done: 37 }]);
     // Seite je Runde: 2 × links, 2 × rechts.
     expect(rows('perRound')).toMatchObject([{ full: 20, done: 20 }]);
+  });
+  it('Gespeicherte Anpassungen gelten weiter: 5 Wdh in einer Runde „Seite je Runde“, auf 0 korrigiert, zählen nicht (B-223)', () => {
+    const m = mod({ kind: 'forTime', rounds: 1 }, [reps('press', 5, { sides: 'perRound' })]);
+    const e = (adjust: number): HistoryEntry => ({
+      ...done([m], [result({ rounds: 1 })]),
+      review: { stars: 4, rpe: {}, extraReps: {}, adjust: { '0|press': adjust } },
+    });
+    expect(count.done(e(-5)).families).toEqual([]);
+    expect(repsOf(e(-5))).toEqual({});
+    const [row] = doneEntries(m, new Map([[press.id, press]]), workedIn(e(0), 0));
+    if (!row) return;
+    expect(row).toMatchObject({ full: 3, done: 3 });
+    // Zurück auf dem Ausgangswert ist nichts angepasst; auf 0 bleibt nichts übrig.
+    expect([adjustTo(row, 3), adjustTo(row, 0)]).toEqual([0, -5]);
   });
 });
