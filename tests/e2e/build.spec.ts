@@ -31,7 +31,10 @@ async function serve() {
   return {
     url: `http://localhost:${(server.address() as AddressInfo).port}/Workout-Builder/`,
     release: () => version++,
-    close: () => server.close(),
+    close: () => {
+      server.close();
+      server.closeAllConnections();
+    },
   };
 }
 
@@ -63,6 +66,24 @@ test('die App lädt nur eigenen Code, und die Regel dafür sperrt nichts, was si
   );
   expect(foreign).toBe('gesperrt');
   expect(blocked.length).toBeGreaterThan(0);
+});
+
+test('ohne Netz öffnet sich die App ganz: jede Seite, mit Schrift und Bildern', async ({ page }) => {
+  const app = await serve();
+  try {
+    await page.goto(app.url);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+  } finally {
+    app.close();
+  }
+  const missing: string[] = [];
+  page.on('requestfailed', (r) => missing.push(r.url()));
+  await page.reload();
+  for (const at of ['heute', 'bibliothek', 'start', 'kalender', 'profil']) {
+    await page.goto(`${app.url}#/${at}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(missing).toEqual([]);
 });
 
 test('ein Update wartet, bis ein offenes Formular zu ist (B-159), und wird beim Zurückkehren gefunden', async ({ page }) => {
