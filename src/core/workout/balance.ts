@@ -1,5 +1,6 @@
 // Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
+import { cached } from '../cached';
 import {
   countedFamilies,
   countedPatterns,
@@ -75,11 +76,13 @@ function tempoOf(e: Entry, lib: Lib): number {
   return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];
 }
 
-/** Das Modul mit den Zeilen des Timers; beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140). */
-const withRows = (m: Module): Module => ({
-  ...m,
-  entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
-});
+/** Das Modul mit den Zeilen des Timers; beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140). Gefragt wird je Satz. */
+const withRows = cached(
+  (m: Module): Module => ({
+    ...m,
+    entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
+  }),
+);
 
 /** Der wievielte Einsatz es in dieser Runde ist: Reihum zählt jede Übung ihre eigenen (E-255). */
 const turnIn = (m: Module, round: number): number => (takesTurns(m) ? turnOf(withRows(m), round) : round);
