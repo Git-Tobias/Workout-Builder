@@ -57,7 +57,7 @@ describe('Timer', () => {
     const w = timed(moduleOf('2 Runden For Time', '- 5x Pull-up', '- 10x Burpee alle 1 min'));
     expect(at(w, 60, [30, 'round'], [60, 'round']).results[0]?.inserts ?? 0).toBe(0);
     expect(at(w, 60, [30, 'round'], [60, 'finish']).results[0]?.inserts ?? 0).toBe(0);
-    expect(at(w, 60, [60, 'round'])).toMatchObject({ round: 2, insert: { no: 1, now: true } });
+    expect(at(w, 60, [60, 'round'])).toMatchObject({ segmentIndex: 1, insert: { no: 1, now: true } });
   });
   it('dauert so lange wie die Menge beim Tempo der Übung, höchstens bis 5 s vor dem nächsten', () => {
     const sec = (line: string) => insertOf(timed(moduleOf('AMRAP 20', '- 5x Pull-up', line)).modules[0] as Module)?.insert.sec;
