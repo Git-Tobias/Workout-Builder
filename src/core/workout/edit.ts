@@ -13,6 +13,7 @@ import {
   MAX_KG,
   oneRmOf,
   standardMeasureOf,
+  takesMaxReps,
 } from '../library/exercise';
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
@@ -32,6 +33,7 @@ import {
 import type { DoseSpec, Entry, Format, Load, Measure, Module, RampStep, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
 import { MAX_ENTRIES, MAX_MODULES, MAX_ROUNDS, MAX_STEPS, type StoredWorkout } from './schema';
+import { signedKg } from './used-load';
 
 export { MAX_ENTRIES, MAX_MODULES };
 
@@ -224,6 +226,13 @@ export function repsOf(e: Entry, m: Module): number[] {
     if (v !== undefined) out.push(v);
   }
   return out;
+}
+
+/** Größter Satz und Max-Wdh der Übung, daraus die RPE ausgeruht (E-267); undefined, wenn sich beides nicht vergleichen lässt. */
+export function restedSet(e: Entry, m: Module, ex: Exercise | undefined): { readonly reps: number; readonly max: number } | undefined {
+  if (!ex?.maxReps || !takesMaxReps(ex) || signedKg(e.load) || e.ramp) return undefined;
+  const sets = repsOf(e, m);
+  return sets.length ? { reps: Math.max(...sets), max: ex.maxReps.reps } : undefined;
 }
 
 /** Typische Wdh eines Eintrags für den Arbeitsgewicht-Bereich: bei Schemas der Durchschnitt (Doku 15 „Last bei Schemas“). */

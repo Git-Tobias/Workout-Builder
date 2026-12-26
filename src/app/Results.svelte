@@ -14,6 +14,8 @@ import {
   guessesOf,
   hasMore,
   inputOf,
+  type MaxHint,
+  maxHints,
   nextLoad,
   type Offer,
   offerFor,
@@ -25,7 +27,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, RANGE_LABEL, T, WL } from '../i18n/de';
+import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, RANGE_LABEL, T, W, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
@@ -72,6 +74,7 @@ const rpe = $derived(draft.rpe);
 /** Ja/Nein je Angebot und je 1RM-Hinweis. Der Schlüssel enthält das neue Gewicht: Steht ein anderes da, fragt es neu (B-144). */
 const offerKey = (row: string, o: Offer) => `${row}→${o.to}`;
 const hintKey = (h: E1rmHint) => `${h.exerciseId}→${h.to}`;
+const maxKey = (h: MaxHint) => `${h.exerciseId}→${h.to} Wdh`;
 let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
 let hintSaid = $state<Record<string, boolean>>({ ...kept?.hints });
 
@@ -109,7 +112,9 @@ const hints = $derived(
   ),
 );
 
-// Bestätigte Gewichte, 1RM und der Eintrag im Verlauf werden zusammen gespeichert; scheitert etwas, ist nichts gespeichert
+const newMax = $derived(maxHints(workout, view.results, lib, draft));
+
+// Bestätigte Gewichte, 1RM, Max-Wdh und der Eintrag im Verlauf werden zusammen gespeichert; scheitert etwas, ist nichts gespeichert
 // und die Seite bleibt mit Meldung offen (B-030, B-142). Während des Speicherns ist alles gesperrt, was hinausführt.
 let error = $state('');
 
@@ -117,23 +122,16 @@ async function save() {
   const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
   const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
-  const taken = [...offers].filter(([k, o]) => offerSaid[offerKey(k, o)] === true).map(([, o]) => o);
-  const takenHints = hints.filter((h) => hintSaid[hintKey(h)] === true);
-  const ids = new Set([...taken.map((o) => o.exerciseId), ...takenHints.map((h) => h.exerciseId)]);
+  const taken = {
+    offers: [...offers].flatMap(([k, o]) => (offerSaid[offerKey(k, o)] ? [o] : [])),
+    oneRms: hints.filter((h) => hintSaid[hintKey(h)]),
+    maxReps: newMax.filter((h) => hintSaid[maxKey(h)]),
+  };
+  const ids = new Set(Object.values(taken).flatMap((list) => list.map((x) => x.exerciseId)));
   const date = todayIso(new Date(view.endedAt ?? now()));
   const exercises = [...ids].flatMap((id) => {
     const ex = lib.get(id);
-    return ex
-      ? [
-          withAccepted(
-            ex,
-            taken,
-            takenHints.find((h) => h.exerciseId === id),
-            date,
-            bodyweight,
-          ),
-        ]
-      : [];
+    return ex ? [withAccepted(ex, taken, date, bodyweight)] : [];
   });
   saving = true;
   error = '';
@@ -147,7 +145,7 @@ async function save() {
 }
 
 const chipOf = (it: RateItem) => kgLabels([it.load, ...(it.also ?? [])]);
-const nameOf = (h: E1rmHint) => lib.get(h.exerciseId)?.name ?? '';
+const nameOf = (h: { readonly exerciseId: string }) => lib.get(h.exerciseId)?.name ?? '';
 const isBody = (id: string) => {
   const ex = lib.get(id);
   return !!ex && followsBody(ex);
@@ -166,6 +164,21 @@ function noOffer(it: RateItem, up: boolean): string {
   return bodyweight === undefined ? BWT.noBodyweight : DA.noExtra(up);
 }
 </script>
+
+<!-- Annehmen oder ablehnen, danach die Wahl mit „Ändern“. -->
+{#snippet said(key: string)}
+  {#if hintSaid[key] === undefined}
+    <div class="yn">
+      <button class="pill soft" onclick={() => (hintSaid[key] = true)}>{DA.accept}</button>
+      <button class="pill outline" onclick={() => (hintSaid[key] = false)}>{DA.reject}</button>
+    </div>
+  {:else}
+    <div class="said">
+      <span>{hintSaid[key] ? DA.takenYes : DA.takenNo}</span>
+      <button class="link" onclick={() => delete hintSaid[key]}>{DA.change}</button>
+    </div>
+  {/if}
+{/snippet}
 
 <main class="results with-actionbar">
   <h1><DoneMark />{T.done}</h1>
@@ -216,18 +229,18 @@ function noOffer(it: RateItem, up: boolean): string {
         <section class="card">
           <div class="head"><h2>{DA.e1rm(nameOf(h))}</h2><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
           <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
-          {#if hintSaid[hintKey(h)] === undefined}
-            <div class="yn">
-              <button class="pill soft" onclick={() => (hintSaid[hintKey(h)] = true)}>{DA.accept}</button>
-              <button class="pill outline" onclick={() => (hintSaid[hintKey(h)] = false)}>{DA.reject}</button>
-            </div>
-          {:else}
-            <div class="said">
-              <span>{hintSaid[hintKey(h)] ? DA.takenYes : DA.takenNo}</span>
-              <button class="link" onclick={() => delete hintSaid[hintKey(h)]}>{DA.change}</button>
-            </div>
-          {/if}
+          {@render said(hintKey(h))}
           <p class="hint">{DA.weightsStay}</p>
+        </section>
+      {/each}
+
+      {#each newMax as h (h.exerciseId)}
+        <section class="card">
+          <h2>{DA.newMax(nameOf(h))}</h2>
+          {#if h.sets > 1}<p class="hint">{DA.maxFrom(h.total, h.sets, h.to)}</p>{/if}
+          <p class="e1rm"><span class="big">{W.reps(h.to)}</span> <span class="hint">{DA.maxBefore(h.from)}</span></p>
+          {@render said(maxKey(h))}
+          <p class="hint">{DA.maxRule}</p>
         </section>
       {/each}
     {/snippet}

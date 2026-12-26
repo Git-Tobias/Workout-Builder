@@ -41,7 +41,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 
 ## Referenzwerte
 
-**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum und dem Hinweis „älter als 12 Wochen“ (E-109, E-258). **[später]:** Max-Wdh am Stück [E-263]: Daraus zeigt der Editor die RPE der gewählten Wdh ausgeruht (12 am Stück: 10 Wdh sind RPE 8), und wer bei „Max“ mehr schafft, bekommt den neuen Bestwert angeboten. Haltezeit und Pace kommen nicht, sie ließen sich in der App schlecht messen [E-259].
+**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum und dem Hinweis „älter als 12 Wochen“ (E-109, E-258). Dazu bei Körpergewicht die **Max-Wdh** am Stück [E-267]: Daraus zeigt der Editor die RPE der gewählten Wdh ausgeruht (12 am Stück: 10 Wdh sind RPE 8), und wer bei „Max“ mehr schafft, bekommt den neuen Wert angeboten. Haltezeit und Pace kommen nicht, sie ließen sich in der App schlecht messen [E-259].
 
 ### 1RM eingeben und Estimated 1RM nach jedem Workout prüfen [E-075]
 

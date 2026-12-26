@@ -72,10 +72,10 @@ Damit man alles ausprobieren kann, ohne wochenlang zu trainieren. Eine Karte mit
 | Pläne | heute eins, morgen frei, übermorgen zwei, dazu in den nächsten Wochen; in der letzten Woche ein verpasstes |
 | Wochenziele | die letzten fünf Wochen, diese und die nächsten zwei; davor und danach keine |
 | Orte | Garage, Box und Park mit Equipment, Scheiben und einer Bedingung |
-| Gewichte | Arbeitsgewichte und 1RM für die Übungen darin, allgemeine Werte (E-007) |
+| Gewichte | Arbeitsgewichte, 1RM und Max-Wdh für die Übungen darin, allgemeine Werte (E-007) |
 | Körpergewicht | vier Einträge |
 
-**Eigenes hat Vorrang:** Eine Übung, die schon ein Gewicht oder 1RM hat, behält es. Eine Woche mit eigenen Zielen behält sie. Körpergewicht kommt nur dazu, wenn noch keines eingetragen ist.
+**Eigenes hat Vorrang:** Eine Übung, die schon ein Gewicht, 1RM oder Max-Wdh hat, behält alles, wie es ist. Eine Woche mit eigenen Zielen behält sie. Körpergewicht kommt nur dazu, wenn noch keines eingetragen ist.
 
 ## Orte (`#/profil/orte`, Unterseite)
 

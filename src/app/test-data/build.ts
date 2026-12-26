@@ -5,7 +5,7 @@ import { addDays, weekdayIndex, weekStart } from '../../core/calendar/dates';
 import type { WeekGoals } from '../../core/calendar/goals';
 import { builtinGear, builtinId, newPlace, newSet } from '../../core/equipment/catalog';
 import type { Bodyweight, Builtin, Load, Location } from '../../core/equipment/location';
-import { byId, type Exercise, hasWeights } from '../../core/library/exercise';
+import { byId, type Exercise, hasWeights, takesMaxReps } from '../../core/library/exercise';
 import { startWeights } from '../../core/rules/nuzzo';
 import { buildPlan, replay, type TimerEvent, type TimerView } from '../../core/timer/engine';
 import type { Entry, Module, Workout } from '../../core/timer/model';
@@ -26,6 +26,7 @@ import {
   AHEAD,
   BARBELL_1RM,
   BODY_1RM,
+  BODY_MAX_REPS,
   BODYWEIGHTS,
   type FreeRun,
   GOALS,
@@ -94,15 +95,17 @@ function place(key: PlaceKey): Location {
 
 /** Übung mit Arbeitsgewichten und 1RM; undefined, wenn sie schon eigene hat oder hier keine bekommt. */
 function weighted(ex: Exercise, date: string, bw: number): Exercise | undefined {
-  if (ex.weights || ex.oneRm || ex.bwTotals || ex.bwOneRm) return undefined;
+  if (ex.weights || ex.oneRm || ex.bwTotals || ex.bwOneRm || ex.maxReps) return undefined;
   const max = BARBELL_1RM[ex.id];
   if (max && hasWeights(ex)) return { ...ex, oneRm: { kg: max, date }, weights: startWeights(max) };
   const kg = WEIGHTS[ex.id];
   if (kg && hasWeights(ex)) return { ...ex, weights: { heavy: kg[0], moderate: kg[1], light: kg[2], volume: kg[3] } };
   const total = BODY_1RM[ex.id] === undefined || hasWeights(ex) ? undefined : totalOf(ex, BODY_1RM[ex.id] ?? 0, bw);
-  if (total === undefined) return undefined;
+  const reps = takesMaxReps(ex) ? BODY_MAX_REPS[ex.id] : undefined;
+  const maxReps = reps === undefined ? {} : { maxReps: { reps, date } };
+  if (total === undefined) return reps === undefined ? undefined : { ...ex, ...maxReps };
   const bwTotals = startTotals(ex, total, bw);
-  return { ...ex, bwOneRm: { kg: total, date }, ...(bwTotals ? { bwTotals } : {}) };
+  return { ...ex, bwOneRm: { kg: total, date }, ...(bwTotals ? { bwTotals } : {}), ...maxReps };
 }
 
 /** Sekunden je Runde nach der Schätzung der App; mit Schema dauern große Stufen länger. */

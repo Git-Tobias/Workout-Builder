@@ -50,6 +50,8 @@ export const WEIGHTS: Readonly<Record<string, readonly [number, number, number, 
 
 /** 1RM bei Körpergewicht als Zusatz. */
 export const BODY_1RM: Readonly<Record<string, number>> = { 'pull-up': 30, 'chin-up': 32.5, dip: 40 };
+/** Max-Wdh am Stück (E-267). */
+export const BODY_MAX_REPS: Readonly<Record<string, number>> = { 'pull-up': 12, 'chin-up': 13, dip: 18, 'push-up': 35, 'air-squat': 60 };
 
 export interface PlaceSpec {
   readonly name: string;

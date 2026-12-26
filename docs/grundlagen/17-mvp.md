@@ -70,7 +70,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
 | Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
 | **Übungen** | | | |
-| Max-Wdh je Übung (ohne Haltezeit und Pace, die ließen sich in der App schlecht messen) | E-022, FA-36 | nur 1RM; ohne 1RM keine Last nach Ziel-RPE | **bauen** |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
 | Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |

@@ -28,6 +28,7 @@ import {
   type Exercise,
   isOwnKind,
   type Kind,
+  MAX_REPS_LIMIT,
   ownName,
   type Pattern,
   type PatternFamily,
@@ -354,6 +355,11 @@ export const DA = {
   accept: 'Annehmen',
   reject: 'Ablehnen',
   weightsStay: 'Arbeitsgewichte bleiben, wie sie sind.',
+  newMax: (name: string) => `${name}: neue Max-Wdh?`,
+  maxBefore: (reps: number) => `bisher ${num(reps)}`,
+  maxFrom: (total: number, sets: number, reps: number) =>
+    `${num(total)} Wdh in ${num(sets)} Sätzen, also mindestens einer mit ${num(reps)}.`,
+  maxRule: 'Zählt nur am Stück, ohne Pause dazwischen.',
   rateMore: 'Mehr bewerten',
   moreSub: 'Spaß, Stimulus, Ablauf, Notiz',
   moreSubLogged: 'Sterne, Spaß, Notiz …',
@@ -1009,6 +1015,10 @@ export const W = {
   oneRmOld: 'älter als 12 Wochen',
   oneRmConfirm: 'Älter als 12 Wochen: neu testen oder mit „Übernehmen“ bestätigen.',
   oneRmHint: 'je Hand bzw. Stück; ändert die Arbeitsgewichte nicht',
+  maxReps: 'Max-Wdh',
+  maxRepsHint: (perSide: boolean) => `am Stück${perSide ? ' je Seite' : ''}, nur mit Körpergewicht`,
+  maxRepsInvalid: `Bitte eine ganze Zahl von 1 bis ${MAX_REPS_LIMIT} eingeben.`,
+  reps: (n: number) => `${num(n)} Wdh`,
   weight: 'Gewicht',
   weightHint: 'kg je Hand bzw. Stück',
   tempo: 'Tempo',
@@ -1075,7 +1085,8 @@ export const GOAL = {
   none: 'Ohne',
   rpe: (n: number) => `Ziel-RPE ${num(n)}`,
   stop: (n: number) => `bis RPE ${num(n)}`,
-  word: { 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
+  /** 5 heißt „≤5“ und ist nie ein Ziel. */
+  word: { 5: 'leicht', 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
   atEnd: (word: string) => `Am Ende ungefähr: ${word}`,
   freePace: (word: string) => `Tempo frei wählen, am Ende ungefähr: ${word}`,
   stopAt: (word: string) => `Aufhören bei ungefähr: ${word}`,
@@ -1100,6 +1111,14 @@ export function goalHint(rpe: number, e: Entry, m: Module, ex: Exercise | undefi
   if (stopsAtRpe(e, m)) return GOAL.stopAt(word);
   const open = e.measure !== 'reps' || e.dose.mode === 'max';
   return open && ex && tempoMeasuresOf(ex).length ? GOAL.freePace(word) : GOAL.atEnd(word);
+}
+
+/** Wie schwer ein Satz ausgeruht wäre, aus den Max-Wdh (E-267). */
+export function restedLabel({ reps, max }: { readonly reps: number; readonly max: number }): string {
+  const yours = `Du schaffst ${num(max)} am Stück`;
+  if (reps > max) return `${yours}: ${num(reps)} gehen nur mit Pause.`;
+  const rpe = Math.max(RPE_MIN, 10 - (max - reps));
+  return `${yours}: ${num(reps)} sind ausgeruht ${HL.rpe(rpe)}, ${GOAL.word[rpe]}.`;
 }
 
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */

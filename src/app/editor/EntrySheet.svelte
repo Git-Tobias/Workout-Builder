@@ -42,6 +42,7 @@ import {
   loadsOver,
   rampSize,
   rampStart,
+  restedSet,
   rpeKg,
   rpeLoad,
   sideTurns,
@@ -65,6 +66,7 @@ import {
   MEASURE_LABEL,
   num,
   PACE,
+  restedLabel,
   roundReason,
   SIDE_FLOW_LABEL,
   sequence,
@@ -187,6 +189,8 @@ const noLoad = $derived(!e.load || isOpenRpe(e.load));
 const tooMany = $derived(
   !!ex && hasWeights(ex) && !!ex.oneRm && noLoad && e.rpe !== undefined && typicalReps(e, m) !== undefined && rpeKg(ex, e, m) === undefined,
 );
+
+const rested = $derived(restedSet(e, m, ex));
 
 /** Stück gleichzeitig: Anzahl des Eintrags vor dem Steckbrief (B-081). */
 const count = $derived(e.load?.count ?? ex?.equipmentCount ?? 1);
@@ -375,6 +379,7 @@ const mismatch = $derived.by(() => {
   {/if}
   <!-- Beim Schema die ausgerechneten Mengen; eine feste Zahl zeigt schon der Zähler (E-174). -->
   {#if e.dose.mode === 'schema'}<Preview text={entryDoseLabel(e, m)} />{/if}
+  {#if rested}<p class="hint">{restedLabel(rested)}</p>{/if}
   {/if}
 
   <div class="group">

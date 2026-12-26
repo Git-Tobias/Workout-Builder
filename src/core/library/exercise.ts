@@ -141,6 +141,8 @@ const SIDE_FLOWS = ['sequential', 'alternating', 'perRound'] as const satisfies 
 /** Schwerste Last, die sich eintragen lässt; gilt überall gleich. */
 export const MAX_KG = 500;
 const kg = z.number().check(z.gt(0), z.lte(MAX_KG));
+export const MAX_REPS_LIMIT = 999;
+const maxReps = z.number().check(z.int(), z.gte(1), z.lte(MAX_REPS_LIMIT));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
 /** Größtes speicherbares Tempo je 10 s. */
@@ -188,6 +190,8 @@ export const ExerciseSchema = z.object({
   bwTotals: z.exactOptional(perRange(kg)),
   /** 1RM bei Körpergewicht als Gesamtlast (E-175); eigenes Feld, damit ein Wechsel des Equipments es nicht umdeutet. */
   bwOneRm: z.exactOptional(z.object({ kg, date: z.string() })),
+  /** Max-Wdh am Stück nur mit Körpergewicht, bei einseitigen Übungen je Seite (E-267). */
+  maxReps: z.exactOptional(z.object({ reps: maxReps, date: z.string() })),
   source: z.enum(['standard', 'own']),
   /** Schema-Version des gespeicherten Objekts (Doku 16, Regeln fürs Modell). */
   v: z.literal(1),
@@ -270,15 +274,22 @@ export const followsBody = (e: LoadOf): boolean => loadKindOf(e) === 'body';
 /** 1RM der Übung: je Hand bzw. Stück, bei Körpergewicht die Gesamtlast (E-175). */
 export const oneRmOf = (e: LoadOf & Pick<Exercise, 'oneRm' | 'bwOneRm'>): Exercise['oneRm'] => (hasWeights(e) ? e.oneRm : e.bwOneRm);
 
-/** Ein 1RM gilt zwölf Wochen, danach fragt der Steckbrief nach (E-109). */
-export const isOldOneRm = (date: string, today: string): boolean => daysBetween(date, today) > 84;
+/** Ein 1RM und Max-Wdh gelten zwölf Wochen, danach fragt der Steckbrief nach (E-109, E-267). */
+export const isOld = (date: string, today: string): boolean => daysBetween(date, today) > 84;
 
-/** 1RM nach „Übernehmen“: Derselbe Wert behält sein Datum; war er veraltet, ist er damit bestätigt und zählt ab heute (E-258). */
+/** Wert nach „Übernehmen“: Derselbe behält sein Datum; war er veraltet, ist er damit bestätigt und zählt ab heute (E-258). */
+const dated = <T extends { readonly date: string }>(old: T | undefined, next: T, same: boolean): T =>
+  old && same && !isOld(old.date, next.date) ? old : next;
 export const oneRmFrom = (old: Exercise['oneRm'], kg: number, today: string): NonNullable<Exercise['oneRm']> =>
-  old?.kg === kg && !isOldOneRm(old.date, today) ? old : { kg, date: today };
+  dated(old, { kg, date: today }, old?.kg === kg);
+export const maxRepsFrom = (old: Exercise['maxReps'], reps: number, today: string): NonNullable<Exercise['maxReps']> =>
+  dated(old, { reps, date: today }, old?.reps === reps);
 
 /** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
 export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');
+
+/** Hat die Übung Max-Wdh? Mit Gewicht hingen sie am Gewicht, das sagt das 1RM (E-267). */
+export const takesMaxReps = (e: LoadOf & Pick<Exercise, 'tempi'>): boolean => followsBody(e) && countsReps(e);
 
 /** Liest unbekannte Daten als Übung; Ungültiges wird gemeldet statt still übernommen. */
 export const parseExercise = (x: unknown): Parsed<Exercise> => parseWith(ExerciseSchema, x);

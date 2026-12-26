@@ -390,6 +390,27 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
   });
 }
 
+/**
+ * Bester Satz eines Eintrags mit Max, je Seite (E-267): Bekannt ist nur die eingetragene Menge, mindestens ein Satz hatte dann
+ * den Schnitt, aufgerundet. undefined, solange die Menge nur geschätzt ist.
+ */
+export function bestMax(
+  m: Module,
+  entry: Entry,
+  lib: Lib,
+  worked: Worked,
+): { readonly reps: number; readonly total: number; readonly sets: number } | undefined {
+  if (entry.dose.mode !== 'max' || entry.measure !== 'reps' || !worked.adjust?.(entry.id)) return undefined;
+  const mine = (w: Worked) => setsIn(m, lib, w).filter((s) => s.entry.id === entry.id && s.n > 0);
+  const { adjust: _, ...plain } = worked;
+  const before = mine(plain);
+  // Der AMRAP endet mitten in einer Runde: Was davon schon gemacht war, steckt in der Menge.
+  const open = roundCount(m) === undefined && !worked.extraReps && !entry.insert && before.length ? 1 : 0;
+  const sets = Math.max(1, before.length + open) * (before[0] ? sidesOf(before[0].entry, m) : sidesInRow(entry));
+  const total = Math.round(mine(worked).reduce((n, s) => n + s.n, 0));
+  return { reps: Math.ceil(total / sets), total, sets };
+}
+
 /** Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. */
 export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 : n * sidesInRow(d.entry) - d.single);
 
