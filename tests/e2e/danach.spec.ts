@@ -326,6 +326,57 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   await expect(done).toContainText('18 Ring Row statt 20');
 });
 
+test('For Time: Ende nicht getippt, die Zeit unter „Anpassen“ eintragen; sie gilt überall und lässt sich zurücknehmen (E-043, E-257)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
+  await openSquats(page, 'e2e-zeit', { kind: 'forTime', rounds: 3, capSec: 900 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  // Längst fertig, aber nichts getippt: Der Timer läuft bis zum Cap.
+  await page.clock.fastForward(915_000);
+  const card = page.locator('section.card').first();
+  await expect(card).toContainText('15:00 · Cap erreicht');
+  await expect(card).toContainText('0 Air Squat');
+
+  await card.getByRole('button', { name: /Anpassen$/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Geschafft' });
+  const min = sheet.getByRole('textbox', { name: 'Zeit (min)' });
+  const sec = sheet.getByRole('textbox', { name: 'Zeit (s)' });
+  await expect(min).toHaveValue('15');
+  await expect(sheet.getByRole('button', { name: 'Zeit (min) mehr' })).toBeDisabled();
+  await min.fill('12');
+  await sec.fill('5');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(card).toContainText('12:05');
+  await expect(card).toContainText('Timer 15:00');
+  await expect(card).not.toContainText('Cap erreicht');
+  await expect(card).toContainText('60 Air Squat');
+  await expect(page.getByText('Squat Test · Brutto 12:05')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Auch neu geladen, bevor es gespeichert ist (E-206).
+  await page.reload();
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+  await expect(card).toContainText('12:05');
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  await page.goto('./#/kalender/2026-12-23');
+  await page.getByRole('button', { name: /^Squat Test Brutto 12:05/ }).click();
+  await expect(page.locator('p.big')).toHaveText('12:05');
+  await expect(page.locator('dl')).toContainText('12:05');
+
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await card.getByRole('button', { name: /Anpassen$/ }).click();
+  await min.fill('0');
+  await sec.fill('0');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(card).toContainText('15:00 · Cap erreicht');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('p.big')).toHaveText('Cap erreicht');
+});
+
 test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen; der zweite Versuch speichert einmal (B-142)', async ({
   page,
 }) => {

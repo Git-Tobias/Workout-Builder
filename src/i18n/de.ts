@@ -46,7 +46,7 @@ import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } f
 import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
-import { type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
+import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Gap } from '../core/workout/logged';
 import { type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
@@ -269,6 +269,10 @@ export const T = {
 // „Danach“ (E-085, E-145).
 export const DA = {
   fromTimer: 'aus dem Timer',
+  /** Zeit eines For Time selbst eintragen (E-257). */
+  timerSaid: (time: string) => `Timer ${time}`,
+  timeMin: 'Zeit (min)',
+  timeSec: 'Zeit (s)',
   extraReps: '+ Wdh',
   /** Geschafftes anpassen (E-205). */
   done: 'Geschafft',
@@ -624,7 +628,7 @@ export function scoreLabel(s: Score): string {
 export function mainScoreLabel(e: HistoryEntry): string {
   const r = mainResult(e);
   const s = r && scoreOf(e, r);
-  return s ? scoreLabel(s) : CAL.gross(formatClock(e.grossMs, false));
+  return s ? scoreLabel(s) : CAL.gross(formatClock(grossOf(e), false));
 }
 
 /**

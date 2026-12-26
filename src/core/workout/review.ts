@@ -37,6 +37,9 @@ const usedLoad = z.object({
   kg: z.exactOptional(z.number().check(z.gte(0), z.lte(MAX_KG))),
 });
 
+/** Längste Zeit, die sich eintragen lässt: ein Tag, wie beim Nachtragen. */
+export const MAX_TIME_MS = 24 * 3_600_000;
+
 const moduleKey = z.string().check(z.regex(/^\d{1,2}$/));
 
 export const ReviewSchema = z.object({
@@ -57,6 +60,8 @@ export const ReviewSchema = z.object({
   extraReps: z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999))),
   /** Korrigierte Runden je Modul (E-205); fehlt = wie im Timer. */
   rounds: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(0), z.lte(9999)))),
+  /** Selbst eingetragene Zeit eines For Time in ms, je Modul (E-257); fehlt = wie im Timer. */
+  times: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(1000), z.lte(MAX_TIME_MS)))),
   /** Abweichung je Übung im Modul (E-205), Schlüssel `adjustKey`: −6 = sechs weniger als nach den Runden. */
   adjust: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(80)), z.number().check(z.int()))),
   /** Genutzte Last je Übung im Modul (E-213), Schlüssel `adjustKey`; fehlt = wie geplant. */
@@ -345,6 +350,8 @@ export const adjustKey = (moduleIndex: number, entryId: string) => `${moduleInde
 export interface ReviewDraft {
   /** Korrigierte Runden je Modul. */
   rounds: Record<string, number>;
+  /** Eingetragene Zeit je For Time in ms (E-257). */
+  times: Record<string, number>;
   extraReps: Record<string, number>;
   /** Abweichung je Übung im Modul, Schlüssel `adjustKey`. */
   adjust: Record<string, number>;
@@ -371,6 +378,7 @@ const defined = <T>(r: Partial<Record<string, T>>): Record<string, T> =>
 export function draftOf(review?: ReviewInput['review']): ReviewDraft {
   return {
     rounds: defined(review?.rounds ?? {}),
+    times: defined(review?.times ?? {}),
     extraReps: defined(review?.extraReps ?? {}),
     adjust: defined(review?.adjust ?? {}),
     guesses: defined(review?.guesses ?? {}),
@@ -410,6 +418,7 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
     rpe: { ...d.rpe },
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
     ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
+    ...(Object.keys(d.times).length ? { times: { ...d.times } } : {}),
     ...(Object.keys(adjust).length ? { adjust } : {}),
     ...(Object.keys(d.loads).length ? { loads: { ...d.loads } } : {}),
     ...(Object.keys(guesses).length ? { guesses } : {}),

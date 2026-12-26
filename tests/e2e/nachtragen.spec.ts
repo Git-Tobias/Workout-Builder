@@ -105,7 +105,7 @@ test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async 
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Brutto 22:00 · Squat');
   await row.click();
-  await expect(page.locator('.big')).toHaveText(/^\d+ Runden$/);
+  await expect(page.locator('p.big')).toHaveText(/^\d+ Runden$/);
 });
 
 test('Workout aus der Liste wählen; Zurück führt nicht ins Formular', async ({ page }) => {
@@ -119,7 +119,28 @@ test('Workout aus der Liste wählen; Zurück führt nicht ins Formular', async (
   await save(page);
   await expect(page.getByRole('button', { name: /Cindy/ })).toBeVisible();
   await page.getByRole('button', { name: /Cindy/ }).click();
-  await expect(page.locator('.big')).toHaveText(/^≈ \d+ Runden$/);
+  await expect(page.locator('p.big')).toHaveText(/^≈ \d+ Runden$/);
+});
+
+test('For Time mit der eigenen Uhr: Die Zeit lässt sich eintragen und steht im Ergebnis (E-257)', async ({ page }) => {
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await page.getByRole('button', { name: 'Workout: Workout wählen' }).click();
+  await page.getByRole('searchbox').fill('Fran');
+  await page.getByRole('dialog').getByRole('button', { name: /^Fran/ }).first().click();
+  await minutes(page).fill('12');
+  await page.getByRole('radio', { name: 'RPE 9' }).click();
+  await page.getByRole('button', { name: /Anpassen$/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Geschafft' });
+  // Nichts vorausgefüllt: Die App hat keine Zeit gemessen.
+  await expect(sheet.getByRole('textbox', { name: 'Zeit (min)' })).toHaveValue('');
+  await sheet.getByRole('textbox', { name: 'Zeit (min)' }).fill('6');
+  await sheet.getByRole('textbox', { name: 'Zeit (s)' }).fill('4');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('section.card', { has: page.getByRole('button', { name: /Anpassen$/ }) })).toContainText('6:04');
+  await save(page);
+  await page.getByRole('button', { name: /^Fran/ }).click();
+  await expect(page.locator('p.big')).toHaveText('6:04');
+  await expect(page.locator('dl')).toContainText('12:00');
 });
 
 test('Nur heute und davor; ein Tag in der Zukunft in der Adresse gilt als heute', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Umfang und Belastung je Woche (E-013, E-208): Einheiten, Minuten und Gesamt-RPE × Minuten, für Geplantes geschätzt und
 // gegen den eigenen Schnitt (E-214). Kurz in Woche und Planen, über mehrere Wochen im Reiter „Fortschritt“. Minuten sind Brutto, wie überall in der App (P-05).
 import type { Workout } from '../timer/model';
-import type { HistoryEntry } from '../workout/history';
+import { grossOf, type HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
 import type { WeekGoals } from './goals';
@@ -10,9 +10,9 @@ import { countedItems, type DayItem } from './week';
 const MINUTE = 60_000;
 
 /** Belastung eines Workouts nach Foster: Gesamt-RPE × Minuten. Ohne Gesamt-RPE unbekannt, nicht 0. */
-export function loadOf(e: Pick<HistoryEntry, 'grossMs' | 'review'>): number | undefined {
+export function loadOf(e: HistoryEntry): number | undefined {
   const rpe = e.review?.sessionRpe;
-  return rpe === undefined ? undefined : Math.round((rpe * e.grossMs) / MINUTE);
+  return rpe === undefined ? undefined : Math.round((rpe * grossOf(e)) / MINUTE);
 }
 
 /** So viele Workouts mit Gesamt-RPE sagen, wie anstrengend ein neues wohl wird. */
@@ -66,7 +66,7 @@ export interface VolumeSources extends LoadSources {
 }
 
 const minutesOf = (ms: readonly number[]): number => Math.round(ms.reduce((a, b) => a + b, 0) / MINUTE);
-const grossMinutes = (es: readonly HistoryEntry[]): number => minutesOf(es.map((e) => e.grossMs));
+const grossMinutes = (es: readonly HistoryEntry[]): number => minutesOf(es.map(grossOf));
 const loadSum = (es: readonly HistoryEntry[]): number => es.reduce((n, e) => n + (loadOf(e) ?? 0), 0);
 const plannedSum = (ws: readonly Workout[], est: Estimate) => ({
   minutes: minutesOf(ws.map((w) => est.seconds(w) * 1000)),

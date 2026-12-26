@@ -39,7 +39,8 @@ describe('Belastung eines Workouts', () => {
   });
   it('ist ohne Gesamt-RPE und ohne Bewertung unbekannt, nicht 0', () => {
     expect(loadOf(done(TODAY, 30))).toBeUndefined();
-    expect(loadOf({ grossMs: 60_000 })).toBeUndefined();
+    const { review: _, ...unrated } = done(TODAY, 30);
+    expect(loadOf(unrated)).toBeUndefined();
   });
 });
 
@@ -55,6 +56,21 @@ describe('Woche', () => {
         ['2026-12-21', '2026-12-22', '2026-12-23'].map((d) => done(d, 10 + 1 / 3)),
       ).done.minutes,
     ).toBe(31);
+  });
+  it('rechnet mit der eingetragenen Zeit eines For Time weiter (E-257)', () => {
+    const late = done(TODAY, 20, 8);
+    const entry: HistoryEntry = {
+      ...late,
+      workout: {
+        ...w,
+        modules: [
+          { id: 'm', role: 'Hauptteil', title: '', format: { kind: 'forTime', rounds: 3 }, entries: [], transition: { kind: 'direct' } },
+        ],
+      },
+      results: [{ moduleIndex: 0, startMs: 0, endMs: 15 * 60_000, rounds: 3, splitsMs: [], capped: false, skipped: false }],
+      review: { rpe: {}, extraReps: {}, ...late.review, times: { 0: 9 * 60_000 } },
+    };
+    expect(run(1, [entry])).toMatchObject({ done: { units: 1, minutes: 14 }, load: 8 * 14 });
   });
   it('Geplantes steht getrennt, Verpasstes zählt nicht', () => {
     expect(run(1, [], { plans: ['2026-12-22', '2026-12-23', '2026-12-26'] })).toMatchObject({

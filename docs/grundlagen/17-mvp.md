@@ -98,7 +98,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | **Nach dem Workout** | | | |
 | Pausenanteil aus Ergebnissen lernen | E-099 | fester Anteil von 40 % | bauen: macht alle Zeiten persönlich |
 | „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
-| Zeit bei For Time korrigieren | E-043, FA-78 | die Zeit kommt aus dem Timer; Runden und Wdh sind änderbar | bauen, klein |
 | Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |
 | Heatmap, CT-Regionen, Bodenkontakte, Gewebebelastung über alle Sportarten | FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
 | **Daten** | | | |

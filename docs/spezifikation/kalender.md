@@ -134,7 +134,7 @@ Kopfzeile **Abbrechen** · „Nachtragen“ · **Speichern** ([Formulare](README
 2. **Workout:** Feld „Workout“, öffnet das Blatt „Welches Workout?“: oben, was an diesem Tag noch offen geplant ist („Für diesen Tag geplant“), darunter die Workout-Liste mit Suche (ohne Entwürfe). Ist an dem Tag genau ein Workout offen geplant, ist es schon gewählt. Wer ein geplantes Workout nachträgt, macht damit den Plan zu gemacht, auch wenn man es über die Liste wählt. Namen und Gewichte stehen wie im Briefing nach dem Steckbrief von heute da (B-168).
 3. **Freies Training:** Name (Pflicht, bis 80 Zeichen) und **Bewegungsmuster** (Auswahl wie im Steckbrief, mehrere möglich, keins ist erlaubt).
 4. **Minuten** (1–1440, −/+ in Fünferschritten oder eintippen; bei einem Workout steht darunter „geschätzt ≈ 35 min“) und **Gesamt-RPE** (≤5 bis 10). Beides ist Pflicht, denn daraus entsteht die Belastung.
-5. Nur bei einem Workout: je Modul (ohne Pausen) die Karte wie in [Danach](danach.md), ohne Zeiten, mit **„Anpassen“**. Beim AMRAP sind die Runden vorausgefüllt und als „geschätzt“ markiert, bis man sie ändert.
+5. Nur bei einem Workout: je Modul (ohne Pausen) die Karte wie in [Danach](danach.md), ohne Zeiten, mit **„Anpassen“**. Beim AMRAP sind die Runden vorausgefüllt und als „geschätzt“ markiert, bis man sie ändert. Beim For Time lässt sich dort die Zeit eintragen, freiwillig (E-257); sie steht dann groß auf der Karte und zählt als Ergebnis.
 6. **Mehr bewerten** (zugeklappt) wie in Danach, dazu die Sterne; alles freiwillig.
 
 **Speichern** legt den Eintrag in den Verlauf dieses Tages und führt zurück in die Woche. Fehlt etwas, steht oben „Es fehlt noch: Minuten, Gesamt-RPE“. Scheitert das Speichern, bleibt die Seite mit allen Eingaben offen.

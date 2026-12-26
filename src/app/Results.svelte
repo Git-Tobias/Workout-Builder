@@ -5,7 +5,7 @@ import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
-import { shortIds } from '../core/workout/history';
+import { grossOf, shortIds } from '../core/workout/history';
 import {
   BARBELL_STEP_KG,
   draftOf,
@@ -169,7 +169,7 @@ function noOffer(it: RateItem, up: boolean): string {
 
 <main class="results with-actionbar">
   <h1><DoneMark />{T.done}</h1>
-  <p class="sub">{workout.name} · {CAL.gross(time(view.workoutMs))}</p>
+  <p class="sub">{workout.name} · {CAL.gross(time(grossOf({ workout, grossMs: view.workoutMs, results: view.results, review: draft })))}</p>
 
   <ReviewForm {workout} results={view.results} bind:draft open={hasMore(kept?.review)}>
     {#snippet weights()}

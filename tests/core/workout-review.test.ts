@@ -276,6 +276,7 @@ describe('Eingaben vor dem Speichern sichern (E-206)', () => {
     const x = {
       rounds: { 0: 3 },
       extraReps: { 0: 5 },
+      times: { 1: 725_000 },
       adjust: { '0:a': -6 },
       rpe: { a: 7 },
       again: 'no',

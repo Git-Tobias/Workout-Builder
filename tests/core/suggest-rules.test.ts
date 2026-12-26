@@ -25,6 +25,11 @@ function counted(life: Life, date: string) {
   const planned = life.plans.filter((p) => inWeek(p) && p.date >= life.today && !kept.has(p.id));
   return { done, planned, all: [...done, ...planned], goal: life.goals.find((g) => g.week === from) };
 }
+/** Minuten von Gemachtem: Eine eingetragene Zeit bei For Time ersetzt die gemessene (E-257). */
+const minutesOf = (h: HistoryEntry) => {
+  const own = h.workout.modules.map((m, i) => (m.format.kind === 'forTime' && !h.logged ? h.review?.times?.[i] : undefined));
+  return (h.grossMs + h.results.reduce((n, r) => n + (own[r.moduleIndex] ?? r.endMs - r.startMs) - (r.endMs - r.startMs), 0)) / 60_000;
+};
 const last = (life: Life, id: string) => life.history.filter((h) => h.workoutId === id).sort((a, b) => b.endedAt - a.endedAt);
 /** Was in der Woche von `date` zur Wahl steht, ohne Ort und Dauer. */
 function allowed(life: Life, date: string) {
@@ -49,7 +54,7 @@ function short(life: Life, picks: readonly Suggestion[]): number {
   const counts = [...all.map(countOf), ...picks.map((s) => maker.count.planned(s.item.workout))];
   const share = (have: number, goal: number) => (goal && have < 0.9 * goal ? 1 - have / goal : 0);
   const minutes =
-    done.reduce((n, h) => n + h.grossMs / 60_000, 0) +
+    done.reduce((n, h) => n + minutesOf(h), 0) +
     [...planned.map((p) => p.workout), ...picks.map((s) => s.item.workout)].reduce((n, w) => n + maker.seconds(w) / 60, 0);
   return [...want(life)].reduce(
     (n, [f, g]) =>
@@ -156,7 +161,7 @@ describe('Vorschläge der Woche', () => {
       const before: CountedPatterns[] = here.map(countOf);
       const recent = life.history.filter((h) => h.date <= life.today && h.date >= addDays(life.today, -30));
       const peak = (f: PatternFamily) => Math.max(240, ...recent.map((h) => secIn(countOf(h), f)));
-      const longest = Math.max(20, ...recent.map((h) => h.grossMs / 60_000));
+      const longest = Math.max(20, ...recent.map(minutesOf));
       for (const [day, s] of map) {
         const { workout } = s.item;
         const c = maker.count.planned(workout);
