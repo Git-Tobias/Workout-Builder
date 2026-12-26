@@ -306,6 +306,9 @@ export interface DoneLoad {
   readonly load?: Load;
 }
 
+/** War der Eintrag dran? Ein Einschub nur, wenn einer kam oder von Hand eingetragen ist (E-264, B-241). */
+export const wasOn = (e: Entry, worked: Worked): boolean => !e.insert || !!worked.inserts || (worked.adjust?.(e.id) ?? 0) > 0;
+
 /** Vergangenes kommt nur aus dem Schnappschuss (P-25): Mengen, die eine Bibliothek schätzt, zählen dann mit dem Standard. */
 export const NO_LIB: Lib = new Map();
 

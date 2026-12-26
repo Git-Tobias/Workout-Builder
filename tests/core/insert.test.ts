@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { cuesBetween } from '../../src/core/timer/cues';
@@ -7,6 +8,7 @@ import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine'
 import type { Entry, Module, Workout } from '../../src/core/timer/model';
 import { balance, doneEntries, estimatedInserts, estimatedRounds, moduleSec, withInsertSec } from '../../src/core/workout/balance';
 import { asInsert, moveEntry, newWorkout, problems, withFormat, withInsertLast, withSchema } from '../../src/core/workout/edit';
+import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { bestIds, type HistoryEntry } from '../../src/core/workout/history';
 import { loggedResults } from '../../src/core/workout/logged';
 import { rateItems } from '../../src/core/workout/review';
@@ -288,6 +290,27 @@ describe('Danach und Verlauf', () => {
       );
     expect(rated(0)).toEqual([]);
     expect(rated(1)).toEqual(['Deadlift']);
+  });
+  it('er fehlt dann auch im Verlauf der Übung und zählt keine Einheit; von Hand eingetragen war er dran (B-241)', () => {
+    const w = wo(moduleOf('AMRAP 8', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min'));
+    const id = insertOf(w.modules[0] as Module)?.id;
+    const entry = (inserts?: number, adjust?: number): HistoryEntry => ({
+      id: 'h',
+      workoutId: 'w',
+      date: '2026-12-01',
+      endedAt: 1,
+      grossMs: 1,
+      results: [
+        { moduleIndex: 0, startMs: 0, endMs: 1, splitsMs: [], rounds: 3, ...(inserts ? { inserts } : {}), capped: false, skipped: true },
+      ],
+      workout: w,
+      ...(adjust ? { review: { stars: 3, rpe: {}, extraReps: {}, adjust: { [`0|${id}`]: adjust } } } : {}),
+      v: 1,
+    });
+    const times = (e: HistoryEntry) => exerciseHistory([e], 'deadlift').length;
+    expect([entry(), entry(1), entry(undefined, 5)].map(times)).toEqual([0, 1, 1]);
+    const count = patternCounter(START_EXERCISES);
+    expect([entry(), entry(1), entry(undefined, 5)].map((e) => count.done(e).families.includes('hinge'))).toEqual([false, true, true]);
   });
   it('mit anderem Abstand ist es eine andere Aufgabe, die geschätzte Dauer ändert nichts (B-237)', () => {
     const best = (a: Module, b: Module) => {
