@@ -57,6 +57,8 @@ test('Die erste Seite steht gleich mit allen Daten da: nie kurz „noch nichts g
   await page.goto('about:blank');
   await page.goto('./#/heute');
   await expect(page.getByRole('heading', { name: 'Fran', level: 2 })).toBeVisible();
+  // Erst nach dem nächsten Bild steht das Sichtbare auch in der Liste.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const seen = await page.evaluate(() => [...(window as typeof window & { seen: Set<string> }).seen]);
   expect(seen).toHaveLength(1);
   expect(seen[0]).toContain('Fran');

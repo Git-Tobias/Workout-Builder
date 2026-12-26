@@ -39,7 +39,9 @@ Ein **Modul** hat einen eigenen Timer aus dem [Timer-Katalog](06-workout-begleit
 
 **Was als Ergebnis zählt**, folgt dem Timer: AMRAP Runden und Wdh, For Time die Zeit (beim Cap die geschafften Runden), EMOM die geschafften Runden, Intervalle die Wdh bei Max.
 
-**[später]:** Einschub „alle X Minuten“ (E-042) · Module speichern und in andere Workouts einsetzen.
+**Einschub** [E-042, E-264]: Eine Übung kommt alle X Minuten statt in jeder Runde, während das Modul weiterläuft; je Modul höchstens eine.
+
+**[später]:** Module speichern und in andere Workouts einsetzen.
 
 ### Eine Ebene: Module mit Runden untereinander [E-062]
 

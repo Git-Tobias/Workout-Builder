@@ -26,11 +26,12 @@ import {
 import { fromPace, paceStepper, paceUnit, toPace } from '../../core/rules/pace';
 import { type Range, rangeForReps } from '../../core/rules/ranges';
 import { tempoAt } from '../../core/rules/tempo';
-import { roundCount } from '../../core/timer/dose';
+import { allowsInsert, insertOf, roundCount } from '../../core/timer/dose';
 import type { Entry, Measure, Module, TempoKind, WorkRange } from '../../core/timer/model';
 import { keepRange } from '../../core/workout/body';
 import {
   AMOUNT_STEP,
+  asInsert,
   DEFAULT_VALUE,
   defaultDose,
   entryLoad,
@@ -48,6 +49,7 @@ import {
   typicalReps,
   withRpe,
 } from '../../core/workout/edit';
+import { MIN_INSERT_SEC } from '../../core/workout/schema';
 import {
   ED,
   EX,
@@ -57,6 +59,7 @@ import {
   GOAL,
   gearName,
   goalHint,
+  INSERT,
   kgLabel,
   loadLabel,
   MEASURE_LABEL,
@@ -133,6 +136,14 @@ function setMode(k: Mode) {
               fitDose(e, m, { ...m, schema: [] }).dose
             : { mode: 'fixed' as const, value: DEFAULT_VALUE[e.measure] };
   onchange({ ...e, dose });
+}
+
+// —— Einschub (E-264): höchstens einer je Modul ——
+const canInsert = $derived(allowsInsert(m.format.kind) && (!!e.insert || !insertOf(m)));
+const WHEN = (['round', 'insert'] as const).map((value) => ({ value, label: INSERT.when[value] }));
+function setWhen(when: 'round' | 'insert') {
+  const { insert: _, ...rest } = e;
+  onchange(when === 'insert' ? asInsert(rest, m) : rest);
 }
 
 /** Einheiten der Tempi der Übung und immer Zeit (E-160); eine ältere Wahl bleibt sichtbar. */
@@ -276,7 +287,7 @@ type Way = keyof typeof ED.rampWays;
 const WAYS = Object.keys(ED.rampWays) as Way[];
 const way = $derived<Way>(!e.ramp ? 'same' : e.ramp.by > 0 ? 'up' : 'down');
 const from = $derived(ranged && !(ex && hasWeights(ex) && noLoad) ? rampStart(e.load, ex) : undefined);
-const canRamp = $derived(from !== undefined && rampSize(e, m) !== 1);
+const canRamp = $derived(from !== undefined && rampSize(e, m) !== 1 && !e.insert);
 
 /** Abstand zum nächsten Gewicht am Ort in dieser Richtung, sonst 2,5 kg. */
 function gapTo(w: Way): number {
@@ -327,14 +338,30 @@ const mismatch = $derived.by(() => {
     </div>
   {/if}
 
+  {#if canInsert}
+    <Segmented label={INSERT.title} options={WHEN} value={e.insert ? 'insert' : 'round'} onchange={setWhen} />
+    {#if e.insert}
+      <Stepper
+        label={INSERT.step}
+        value={e.insert.everySec}
+        step={30}
+        min={MIN_INSERT_SEC}
+        max={3600}
+        format={INSERT.clock}
+        onchange={(everySec) => onchange({ ...e, insert: { everySec } })}
+      />
+      <p class="hint">{INSERT.hint(e.insert)}</p>
+    {/if}
+  {/if}
+
   {#if setsTime(e, m)}
     <p class="preview">{ED.setTime(entryDoseLabel(e, m))}</p>
   {:else}
-  <Segmented label={ED.dose} options={modes} value={mode} onchange={setMode} />
+  {#if !e.insert}<Segmented label={ED.dose} options={modes} value={mode} onchange={setMode} />{/if}
   {#if e.dose.mode === 'fixed'}
     {const d = $derived(e.dose)}
     <Stepper
-      label={ED.value}
+      label={e.insert ? INSERT.value : ED.value}
       unit={MEASURE_LABEL[e.measure]}
       value={d.value}
       step={AMOUNT_STEP[e.measure]}
@@ -473,7 +500,7 @@ const mismatch = $derived.by(() => {
       <span class="label">{ED.sides}</span>
       <div class="chips">
         {#each ['sequential', 'alternating', 'perRound'] as const as s (s)}
-          <button class="chip" aria-pressed={e.sides === s} onclick={() => onchange({ ...e, sides: s })}>{SIDE_FLOW_LABEL[s]}</button>
+          <button class="chip" aria-pressed={e.sides === s} onclick={() => onchange({ ...e, sides: s })}>{e.insert && s === 'perRound' ? INSERT.sides : SIDE_FLOW_LABEL[s]}</button>
         {/each}
         {#if !ex || !isUnilateral(ex)}
           <button class="chip" aria-pressed={!e.sides} onclick={bilateral}>{EX.bilateral}</button>

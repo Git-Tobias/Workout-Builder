@@ -9,11 +9,13 @@ import type { TimerView } from './engine';
  * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
  * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (E-122)
  * - finalPush: Endspurt, 10 Sekunden Arbeit übrig (E-201)
+ * - insertSoon: gleich ist ein Einschub dran (E-264)
  * - done: Workout fertig
  */
-export type Cue = 'tick' | 'go' | 'lastRound' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'finalPush' | 'done';
+export type Cue = 'tick' | 'go' | 'lastRound' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'finalPush' | 'insertSoon' | 'done';
 
 const FINAL_PUSH_SEC = 10;
+const INSERT_SOON_SEC = 5;
 /** Bei kürzerer Arbeit käme der Endspurt schon zur Halbzeit (Tabata). */
 const FINAL_PUSH_MIN_WORK_MS = 30_000;
 
@@ -23,6 +25,7 @@ const secondsLeft = (ms: number | undefined) => (ms === undefined ? undefined : 
 export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   if (next.status === 'done') return prev.status === 'done' ? [] : ['done'];
   if (next.status !== 'running') return [];
+  if (startsSoon(prev, next)) return ['insertSoon'];
   const out: Cue[] = [];
   const changed = prev.segmentIndex !== next.segmentIndex || prev.status === 'idle';
   if (changed && next.segment) {
@@ -35,6 +38,13 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   out.push(...holdCues(prev, next, changed));
   if (!out.length && startsFinalPush(prev, next)) out.push('finalPush');
   return out;
+}
+
+/** Der Einschub kommt überraschend, alles andere sieht man kommen: Fällt etwas zusammen, klingt nur er. */
+function startsSoon(prev: TimerView, next: TimerView): boolean {
+  const due = (v: TimerView) => secondsLeft(v.insert?.dueInMs) ?? Number.POSITIVE_INFINITY;
+  const left = due(next);
+  return left >= 1 && left <= INSERT_SOON_SEC && due(prev) > INSERT_SOON_SEC;
 }
 
 /** Wie „Runde 5 von 5“ in der Statuszeile; ein AMRAP kennt keine letzte Runde, und eine einzige ist keine „letzte“. */
@@ -64,6 +74,8 @@ function holdCues(prev: TimerView, next: TimerView, segmentChanged: boolean): Cu
   if (!h) return ended ? ['holdEnd'] : [];
   const p = prev.hold?.key === h.key ? prev.hold : undefined;
   if (!p) {
+    // Nach einem Einschub läuft sie dort weiter, wo sie stand.
+    if (prev.insert?.now) return h.elapsedMs < h.prepMs ? ['holdTick'] : h.elapsedMs < h.prepMs + h.durationMs ? ['holdStart'] : [];
     if (ended || h.auto) return h.prepMs > 0 ? ['holdEnd'] : ['holdStart'];
     return h.elapsedMs < h.prepMs ? ['holdTick'] : ['holdStart'];
   }

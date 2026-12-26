@@ -260,7 +260,7 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
     }
     const planId = run.planned && plan(run.source, date);
     const source = sourceOf(run.source);
-    const now = prepared(withLibrary(source, all, placeOf(source), equipLabelAt, bw), holdPrepSec);
+    const now = prepared(withLibrary(source, all, placeOf(source), equipLabelAt, bw), holdPrepSec, lib);
     const was = run.was;
     const then = !was
       ? now

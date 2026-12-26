@@ -11,7 +11,7 @@ import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Load, Workout } from '../timer/model';
-import { doneLoads, guessPerSet } from './balance';
+import { doneLoads, guessPerSet, wasOn } from './balance';
 import { bodyKg, loadOfExtra, totalOf } from './body';
 import { repsOf, typicalReps } from './edit';
 import { adjustKey, signedKg, type UsedLoad } from './used-load';
@@ -180,7 +180,9 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
     for (const e of m?.entries ?? []) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
       if (!m || !ex) continue;
-      const done = doneLoads(m, e, workedOf(m, result, corrections));
+      const worked = workedOf(m, result, corrections);
+      if (!wasOn(e, worked)) continue;
+      const done = doneLoads(m, e, worked);
       const planned = ratedLoad(ex, e.load, bw);
       const key = keyOf(ex.id, (planned ?? noLoad(ex)).load, e.rpe);
       if (e.rpe !== undefined || done.some((l) => ratedLoad(ex, l.plan, bw) || ratedLoad(ex, l.load, bw))) shown.add(key);

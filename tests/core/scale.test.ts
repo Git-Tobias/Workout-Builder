@@ -9,7 +9,7 @@ import { dayItems, monthWeeks, patternCounter } from '../../src/core/calendar/we
 import { byId, PATTERN_FAMILIES } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
 import { workoutSec } from '../../src/core/workout/balance';
-import { linkExercises } from '../../src/core/workout/edit';
+import { linkExercises, problems } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
 import { bestIds, byMonth, usageByWorkout } from '../../src/core/workout/history';
@@ -22,7 +22,7 @@ const TRAININGS = 3000;
 const LIMIT_MS = 1500;
 
 const { EXERCISES, randomWorkout, played } = workoutMaker(256);
-const some = Array.from({ length: 200 }, randomWorkout);
+const some = Array.from({ length: 300 }, randomWorkout).filter((w) => !problems(w).length);
 // Eigene Objekte, sonst rechnete der Zwischenspeicher nur einmal.
 const workouts = Array.from(
   { length: WORKOUTS },

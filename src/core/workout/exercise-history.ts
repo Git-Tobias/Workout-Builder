@@ -1,7 +1,7 @@
 // Verlauf einer Übung (E-181): in welchen gemachten Workouts sie dran war, mit Last und Ist-RPE je Mal.
 // Gelesen wird nur der Schnappschuss (P-25).
 import type { Entry, Load } from '../timer/model';
-import { doneLoads } from './balance';
+import { doneLoads, wasOn } from './balance';
 import { type HistoryEntry, workedIn } from './history';
 import { keyOf } from './review';
 
@@ -26,15 +26,16 @@ interface DoneTime {
   readonly more: readonly Load[];
 }
 
-/** Einträge der Übung in Modulen, die dran waren; nach vorzeitigem Ende fehlen die übrigen Module im Ergebnis. */
+/** Einträge der Übung, die dran waren; nach vorzeitigem Ende fehlen die übrigen Module im Ergebnis. */
 const entriesOf = (e: HistoryEntry, exerciseId: string): DoneTime[] =>
   e.results.flatMap(({ moduleIndex: i }) => {
     const m = e.workout.modules[i];
     if (!m) return [];
+    const worked = workedIn(e, i);
     return m.entries
-      .filter((x) => x.exerciseId === exerciseId)
+      .filter((x) => x.exerciseId === exerciseId && wasOn(x, worked))
       .map((entry) => {
-        const [first, ...more] = doneLoads(m, entry, workedIn(e, i)).map((l) => l.load);
+        const [first, ...more] = doneLoads(m, entry, worked).map((l) => l.load);
         return { entry, used: first, more: more.flatMap((l) => shownLoad(l) ?? []) };
       });
   });

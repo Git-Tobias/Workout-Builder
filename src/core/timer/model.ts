@@ -86,6 +86,12 @@ export interface Ramp {
   readonly steps: readonly RampStep[];
 }
 
+/** Einschub (E-264): alle `everySec` ab Beginn des Moduls statt in jeder Runde; `sec` = geschätzte Dauer, erst beim Start gesetzt. */
+export interface Insert {
+  readonly everySec: number;
+  readonly sec?: number;
+}
+
 export interface Entry {
   readonly id: string;
   /** Übung aus der Bibliothek; fehlt bei Beispielen und Text ohne Treffer. */
@@ -97,6 +103,8 @@ export interface Entry {
   readonly load?: Load;
   /** Jede Runde schwerer oder leichter; `load` ist dann die erste. */
   readonly ramp?: Ramp;
+  /** Höchstens einer je Modul, immer der letzte Eintrag; Runden kommen nur aus `roundModule`. */
+  readonly insert?: Insert;
   /** Gerät aus dem Steckbrief (E-127): steht immer unter dem Namen, sobald die Übung eins hat. */
   readonly equipment?: string;
   /** Nur bei einseitigen Übungen (Steckbrief „unilateral“); fehlt = beidseitig. */

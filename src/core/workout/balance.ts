@@ -14,9 +14,14 @@ import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import {
   entryIn,
+  type InsertEntry,
+  insertOf,
+  insertSec,
+  insertsIn,
   isTimeDriven,
   resolveDose,
   roundCount,
+  roundModule,
   roundRest,
   splitEntries,
   stepOf,
@@ -71,9 +76,12 @@ const withRows = (m: Module): Module => ({
 /** Der wievielte Einsatz es in dieser Runde ist: Reihum zählt jede Übung ihre eigenen (E-255). */
 const turnIn = (m: Module, round: number): number => (takesTurns(m) ? turnOf(withRows(m), round) : round);
 
-/** Reihum macht jede Runde eine Übung bzw. Seite, wie im Timer; sonst alle. Jede mit dem Gewicht dieser Runde (E-262). */
+/**
+ * Reihum macht jede Runde eine Übung bzw. Seite, wie im Timer; sonst alle, ohne den Einschub. Jede mit dem Gewicht dieser Runde
+ * (E-262).
+ */
 function entriesIn(m: Module, round: number): readonly Entry[] {
-  if (!takesTurns(m)) return m.entries.map((e) => entryIn(e, m, round));
+  if (!takesTurns(m)) return roundModule(m).entries.map((e) => entryIn(e, m, round));
   const rows = withRows(m);
   const e = rows.entries[turnIndex(rows, round) ?? 0];
   return e ? [entryIn(e, m, turnOf(rows, round))] : [];
@@ -94,11 +102,47 @@ export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =
 /** Dauer einer Runde in s aus Dosis, Tempo und Pausenanteil; Zeit-Übungen zählen mit ihrer Dauer. */
 function roundSec(m: Module, round: number, lib: Lib): number {
   let sec = 0;
-  for (const e of entriesIn(m, round)) {
-    const v = perSet(e, m, round, lib) * sidesOf(e, m);
-    sec += (e.measure === 'seconds' ? v : (v / tempoOf(e, lib)) * 10) / (1 - restShare(e, m, lib));
-  }
+  for (const e of entriesIn(m, round)) sec += workSec(e, m, round, lib) / (1 - restShare(e, m, lib));
   return sec;
+}
+
+/** Reine Arbeitszeit eines Satzes in s, beide Seiten zusammen. */
+function workSec(e: Entry, m: Module, round: number, lib: Lib): number {
+  const v = perSet(e, m, round, lib) * sidesOf(e, m);
+  return e.measure === 'seconds' ? v : (v / tempoOf(e, lib)) * 10;
+}
+
+/** Geschätzte Dauer jedes Einschubs, so lange steht im Timer „jetzt“ (E-264): ohne Pausenanteil, ein kurzer Satz geht am Stück. */
+export const withInsertSec = (w: Workout, lib: Lib): Workout => ({
+  ...w,
+  modules: w.modules.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => (e.insert ? { ...e, insert: { ...e.insert, sec: insertSec(e.insert, workSec(e, m, 1, lib)) } } : e)),
+  })),
+});
+
+/** Zeit, die ein Einschub der Runde nimmt, mit Pausenanteil wie jede Übung. */
+const insertCost = (e: InsertEntry, m: Module, lib: Lib): number => insertSec(e.insert, workSec(e, m, 1, lib) / (1 - restShare(e, m, lib)));
+
+/**
+ * Dauer eines For Time ohne Cap: Ein Einschub hält die Runde auf, die feste Pause zwischen den Runden läuft weiter (B-242). Erst
+ * was von ihm nach der Pause übrig ist, verschiebt die nächste Runde.
+ */
+function forTimeSec(m: Module, lib: Lib): number {
+  const rounds = roundCount(m) ?? 1;
+  const e = insertOf(m);
+  const cost = e ? insertCost(e, m, lib) : 0;
+  let k = 1;
+  const next = () => (e && k <= MAX_ROUNDS ? k * e.insert.everySec : Number.POSITIVE_INFINITY);
+  let at = 0;
+  for (let r = 1; r <= rounds; r++) {
+    at += roundSec(m, r, lib);
+    for (; next() < at; k++) at += cost;
+    if (r === rounds) break;
+    const start = at + roundRest(m);
+    for (at = start; next() < start; k++) at = Math.max(start, next() + cost);
+  }
+  return at;
 }
 
 /** Geschätzte Dauer eines Moduls für sich in s; bei For Time aus Tempo und Rundenpausen, gedeckelt durch das Cap. */
@@ -115,9 +159,7 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
     case 'amrapUntilCap':
       return undefined;
     case 'forTime': {
-      const rounds = roundCount(m) ?? 1;
-      let total = roundRest(m) * (rounds - 1);
-      for (let r = 1; r <= rounds; r++) total += roundSec(m, r, lib);
+      const total = forTimeSec(m, lib);
       return f.capSec ? Math.min(total, f.capSec) : total;
     }
   }
@@ -158,14 +200,22 @@ export function estimatedRounds(w: Workout, i: number, lib: Lib): number | undef
   const fixed = roundCount(m);
   if (fixed !== undefined) return fixed;
   const avail = moduleSecAt(w, i, lib);
-  if (avail === undefined || !m.entries.length) return undefined;
-  let left = avail;
+  if (avail === undefined || !roundModule(m).entries.length) return undefined;
+  const insert = insertOf(m);
+  let left = avail - (insert ? insertsIn(insert, avail) * insertCost(insert, m, lib) : 0);
   for (let r = 1; r <= MAX_ROUNDS; r++) {
     const one = roundSec(m, r, lib);
     if (one >= left) return r - 1 + left / one;
     left -= one;
   }
   return MAX_ROUNDS;
+}
+
+/** Einschübe des Moduls an Stelle i, geschätzt wie seine Dauer (E-264). */
+export function estimatedInserts(w: Workout, i: number, lib: Lib): number {
+  const m = w.modules[i];
+  const insert = m && insertOf(m);
+  return insert ? insertsIn(insert, moduleSecAt(w, i, lib) ?? 0) : 0;
 }
 
 export interface PatternTotal {
@@ -180,6 +230,8 @@ export interface PatternTotal {
 export interface Worked {
   readonly rounds: number;
   readonly extraReps?: number;
+  /** Einschübe, die dran waren (E-264). */
+  readonly inserts?: number;
   /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
   readonly adjust?: (entryId: string) => number;
   /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
@@ -207,7 +259,7 @@ export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['gu
   Math.floor(repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0));
 
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
-function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: Worked): WorkedSet[] {
+function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjust, guess }: Worked): WorkedSet[] {
   const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
   const step = (e: Entry, r: number) => stepOf(e, m, e.ramp ? turnIn(m, r) : r);
   const out: WorkedSet[] = [];
@@ -217,6 +269,11 @@ function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: W
       const v = size(e, r);
       out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share, step: step(e, r) });
     }
+  }
+  const insert = insertOf(m);
+  if (insert) {
+    const v = size(insert, 1);
+    for (let k = 0; k < inserts; k++) out.push({ entry: insert, perSet: v, n: v * sidesOf(insert, m), step: 1 });
   }
   let left = extraReps;
   for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
@@ -256,6 +313,9 @@ export interface DoneLoad {
   readonly plan?: Load;
   readonly load?: Load;
 }
+
+/** War der Eintrag dran? Ein Einschub nur, wenn einer kam oder von Hand eingetragen ist (E-264, B-241). */
+export const wasOn = (e: Entry, worked: Worked): boolean => !e.insert || !!worked.inserts || (worked.adjust?.(e.id) ?? 0) > 0;
 
 /** Vergangenes kommt nur aus dem Schnappschuss (P-25): Mengen, die eine Bibliothek schätzt, zählen dann mit dem Standard. */
 export const NO_LIB: Lib = new Map();
@@ -343,7 +403,7 @@ export const addAmount = (a: Amount, b: Amount): Amount => ({
 /** Vor dem Workout: so viele Runden, wie geschätzt gehen. */
 const asPlanned =
   (w: Workout, lib: Lib): WorkedIn =>
-  (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0 });
+  (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0, inserts: estimatedInserts(w, i, lib) });
 
 /** Mengen je Muster mit Richtung (E-203), ohne `worked` geschätzt; Cal haben kein Muster, das sie zählt. */
 export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, Amount> {

@@ -27,6 +27,11 @@ const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
     { f: 440, at: 0.12, dur: 0.06 },
     { f: 440, at: 0.24, dur: 0.06 },
   ],
+  // Tief, lang und steigend: Gleich beginnt etwas anderes, nicht die nächste Runde (E-264).
+  insertSoon: [
+    { f: 330, at: 0, dur: 0.35 },
+    { f: 495, at: 0.42, dur: 0.45 },
+  ],
   done: [
     { f: 880, at: 0, dur: 0.18 },
     { f: 1100, at: 0.22, dur: 0.18 },

@@ -53,8 +53,44 @@ const ROUND_REST: Workout = {
   ],
 };
 
+/** Einschub in jedem Timer, der ihn kennt, mit Pause, Cap und Haltezeiten (E-264); kein Beispiel hat das. */
+const burpee = (everySec: number, sec: number) =>
+  ({ id: 'i', name: 'Burpee', measure: 'reps', dose: { mode: 'fixed', value: 5 }, insert: { everySec, sec } }) as const;
+const plank = { id: 'p', name: 'Plank', measure: 'seconds', dose: { mode: 'fixed', value: 25 } } as const;
+const pushUp = { id: 'u', name: 'Push-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } } as const;
+const WITH_INSERT: Workout = {
+  id: 'einschub',
+  name: 'Einschub',
+  modules: [
+    {
+      id: 'a',
+      role: 'Buy-in',
+      title: '',
+      format: { kind: 'forTime', rounds: 3, roundRestSec: 20, capSec: 100 },
+      transition: { kind: 'direct' },
+      entries: [plank, pushUp, burpee(30, 25)],
+    },
+    {
+      id: 'b',
+      role: 'Hauptteil',
+      title: '',
+      format: { kind: 'amrap', durationSec: 120 },
+      transition: { kind: 'rest', sec: 20 },
+      entries: [plank, burpee(30, 12)],
+    },
+    {
+      id: 'c',
+      role: 'Hauptteil',
+      title: '',
+      format: { kind: 'forTime', rounds: 2, roundRestSec: 10 },
+      transition: { kind: 'direct' },
+      entries: [plank, burpee(45, 15)],
+    },
+  ],
+};
+
 describe('Grundregeln bei zufälligen Bedienfolgen', () => {
-  for (const raw of [...SAMPLE_WORKOUTS, ROUND_REST]) {
+  for (const raw of [...SAMPLE_WORKOUTS, ROUND_REST, WITH_INSERT]) {
     it(raw.name, () => {
       const w = splitSides(withHoldPrep(raw, 3));
       const plan = buildPlan(w, 10_000);
@@ -76,6 +112,13 @@ describe('Grundregeln bei zufälligen Bedienfolgen', () => {
           if (v.status !== 'done' && !v.segment) problems.add('laufend ohne Abschnitt');
           if (v.results.some((r) => r.endMs < r.startMs || r.rounds < 0)) problems.add('Ergebnis ungültig');
           if (v.results.some((r) => lapsOf(r).some((lap) => lap < 0))) problems.add('Rundenzeit negativ');
+          if (v.insert?.now && v.hold) problems.add('Haltezeit läuft während des Einschubs');
+          if ((v.insert?.dueInMs ?? 1) < 0) problems.add('Einschub überfällig');
+          for (const r of v.results) {
+            const every = w.modules[r.moduleIndex]?.entries.find((e) => e.insert)?.insert?.everySec;
+            const most = every ? Math.ceil((r.endMs - r.startMs) / every / 1000) : 0;
+            if ((r.inserts ?? 0) > most) problems.add('mehr Einschübe als Abstände');
+          }
           if (!ended && v.results.some((r) => r.skipped)) problems.add('„vorzeitig“ ohne Modul- oder Workout-Ende');
           cuesBetween(prev, v);
           prev = v;

@@ -41,7 +41,7 @@ import type { SuggestMode } from '../core/settings';
 import { isFixedTime, type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
+import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
@@ -178,6 +178,8 @@ export function entrySide(entry: Entry, round: number): Side | undefined {
 export function sideLabel(entry: Entry, round: number): string | undefined {
   const side = entrySide(entry, round);
   if (side) return SIDE[side];
+  // Ein Einschub hat auch bei „nacheinander“ nur eine Zeile.
+  if (entry.insert && entry.sides === 'sequential') return PER_SIDE;
   return entry.sides === 'alternating' ? 'je Seite, abwechselnd' : undefined;
 }
 
@@ -928,8 +930,8 @@ export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
 
 const PER_SIDE = 'je\u00a0Seite';
 /** Hinter der Menge einer einseitigen Übung: Sie gilt je Seite; wechselt die Seite mit der Runde, macht eine Runde nur eine (B-187). */
-export const sideAmount = (e: Pick<Entry, 'sides'>): string =>
-  e.sides === 'perRound' ? SIDE_FLOW_LABEL.perRound : e.sides ? PER_SIDE : '';
+export const sideAmount = (e: Pick<Entry, 'sides' | 'insert'>): string =>
+  e.sides === 'perRound' ? (e.insert ? INSERT.sides : SIDE_FLOW_LABEL.perRound) : e.sides ? PER_SIDE : '';
 
 export const EX = {
   back: 'Zurück',
@@ -1536,7 +1538,7 @@ export function entryDoseLabel(e: Entry, m: Module): string {
   const d = e.dose;
   if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)} ${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max ${unit}`;
-  if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length ? ' je Runde' : ''}`;
+  if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length && !e.insert ? ' je Runde' : ''}`;
   const seq = amounts(e, m);
   if (!seq) return `Schema ${unit}`;
   return d.factor === 1 ? `${seq} ${unit}` : `× ${num(d.factor)} → ${seq}`;
@@ -1711,6 +1713,23 @@ export const ED = {
   copyError: 'Kopieren ging nicht:',
 } as const;
 
+/** Einschub: alle X Minuten eine Übung, während das Modul weiterläuft (E-264). */
+export const INSERT = {
+  title: 'Wann',
+  when: { round: 'in jeder Runde', insert: 'alle X Minuten' },
+  step: 'Alle (min)',
+  value: 'Je Einschub',
+  clock: min,
+  hint: ({ everySec }: Insert) => `Erster Einschub nach ${min(everySec)}. Die Uhr läuft weiter.`,
+  /** „alle 4:00“ in Editor, Briefing, Ablauf und Danach. */
+  every: ({ everySec }: Insert) => `alle\u00a0${min(everySec)}`,
+  /** Unter dem Namen im Timer. */
+  row: ({ everySec }: Insert) => `Einschub, alle\u00a0${min(everySec)}`,
+  now: 'jetzt',
+  /** „Seite je Runde“: Hier wechselt sie mit jedem Einschub. */
+  sides: 'Seite je Einschub',
+} as const;
+
 /** Menge wie am Whiteboard: Wdh ohne Einheit („21-15-9“, „8“), sonst mit („200 m“, „30 s“). */
 export function boardDose(e: Entry, m: Module): string {
   const d = e.dose;
@@ -1727,7 +1746,7 @@ export const entriesLine = (m: Module): string =>
   m.entries
     .map((e) => {
       const dose = e.measure === 'reps' && e.dose.mode === 'schema' && e.dose.factor === 1 && m.schema?.length ? '' : boardDose(e, m);
-      return [dose, e.name, e.side && `(${SIDE[e.side]})`, loadLabel(e, m)].filter(Boolean).join(' ');
+      return [dose, e.name, e.side && `(${SIDE[e.side]})`, loadLabel(e, m), e.insert && INSERT.every(e.insert)].filter(Boolean).join(' ');
     })
     .join(' · ');
 

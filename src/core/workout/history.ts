@@ -23,6 +23,7 @@ const ModuleResultSchema = z.object({
   roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(1000))),
   rounds: z.number().check(z.int(), z.gte(0)),
   windowsDone: z.exactOptional(z.number().check(z.int(), z.gte(0))),
+  inserts: z.exactOptional(z.number().check(z.int(), z.gte(0))),
   capped: z.boolean(),
   skipped: z.boolean(),
 });
@@ -177,11 +178,11 @@ export function mainResult(e: HistoryEntry): ModuleResult | undefined {
   return main ?? [...all].sort((a, b) => length(b) - length(a))[0];
 }
 
-/** Was in einem Modul zu tun ist: Timer, Schema, Übungen, Wdh und Seiten; Lasten (E-180) und Vorbereitung (E-200) bleiben außen vor. */
+/** Was in einem Modul zu tun ist: Timer, Schema, Übungen, Wdh, Seiten und Abstand eines Einschubs; Lasten (E-180) und Vorbereitung (E-200) bleiben außen vor. */
 const taskOf = (m: Module) => [
   m.format,
   m.schema ?? null,
-  m.entries.map((x) => [x.exerciseId ?? x.name, x.measure, x.dose, x.side ?? null, x.sides ?? null]),
+  m.entries.map((x) => [x.exerciseId ?? x.name, x.measure, x.dose, x.side ?? null, x.sides ?? null, x.insert?.everySec ?? null]),
 ];
 
 /** War es leichter oder schwerer als geplant (E-213)? Ältere Einträge sagen es selbst; war etwas leichter, zählt das. */

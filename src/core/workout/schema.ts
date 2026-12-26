@@ -48,6 +48,10 @@ const RampSchema = z.object({
   steps: z.array(z.object({ load: LoadSchema, equipment })).check(z.maxLength(MAX_STEPS)),
 });
 
+/** Kürzer wäre neben der Runde kein Platz (E-264). */
+export const MIN_INSERT_SEC = 30;
+const InsertSchema = z.object({ everySec: z.number().check(z.gte(MIN_INSERT_SEC), z.lte(3600)), sec: z.exactOptional(sec) });
+
 const EntrySchema = z.object({
   id,
   exerciseId: z.exactOptional(id),
@@ -56,6 +60,7 @@ const EntrySchema = z.object({
   dose: DoseSchema,
   load: z.exactOptional(LoadSchema),
   ramp: z.exactOptional(RampSchema),
+  insert: z.exactOptional(InsertSchema),
   equipment,
   sides: z.exactOptional(z.enum(['sequential', 'alternating', 'perRound'])),
   side: z.exactOptional(z.enum(['L', 'R'])),
