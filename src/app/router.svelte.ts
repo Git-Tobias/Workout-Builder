@@ -198,9 +198,13 @@ class Router {
     this.#match();
   }
 
-  /** Meldet ein offenes Blatt an; die Rückgabe meldet es ab. Auch aus einem Effekt heraus: Er hängt nicht an den anderen Blättern. */
+  /**
+   * Meldet ein offenes Blatt an; die Rückgabe meldet es ab. Auch aus einem Effekt heraus: Er hängt nicht an den anderen Blättern.
+   * Was bei Zurück offen bleibt, gehört zur Seite und liegt unter jedem Blatt, auch wenn es erst danach dazukommt (B-216).
+   */
   open(layer: Layer): () => void {
-    this.#layers = [...untrack(() => this.#layers), layer];
+    const now = untrack(() => this.#layers);
+    this.#layers = layer.stays ? [layer, ...now] : [...now, layer];
     queueMicrotask(() => this.#match());
     return () => {
       this.#layers = this.#layers.filter((l) => l !== layer);

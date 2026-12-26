@@ -70,3 +70,28 @@ test('Wer seine Änderung zurücknimmt, wird nicht mehr gefragt (E-249)', async 
   await expect(page).toHaveURL(/#\/bibliothek\/uebung\/back-squat$/);
   await expect(page.getByRole('heading', { name: 'Back Squat', level: 1 })).toBeVisible();
 });
+
+test('Wer zuerst in einem Blatt etwas ändert, schließt mit Escape und Zurück trotzdem erst das Blatt (B-216)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await page.goto('./#/bibliothek/uebung/back-squat/bearbeiten');
+  const sheet = page.getByRole('dialog', { name: 'Bewegungsmuster' });
+  const ask = page.getByRole('dialog', { name: 'Änderungen verwerfen?' });
+  const change = async (pattern: RegExp) => {
+    await page.getByRole('button', { name: /^Bewegungsmuster/ }).click();
+    await sheet.getByRole('checkbox', { name: pattern }).click();
+  };
+  await change(/^Hinge/);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(ask).toHaveCount(0);
+
+  await page.goBack();
+  await ask.getByRole('button', { name: 'Verwerfen' }).click();
+  await page.goto('./#/bibliothek/uebung/back-squat/bearbeiten');
+  await change(/^Hinge/);
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(ask).toHaveCount(0);
+  await page.goBack();
+  await expect(ask).toBeVisible();
+});

@@ -61,7 +61,7 @@ Test: `tests/e2e/sheet.spec.ts`.
 Übung bearbeiten, Nachtragen, Ergebnis bearbeiten und Wochenziele gelten erst mit „Speichern“. Überall sonst (Editor, Orte, Equipment, Einstellungen) ist jede Änderung sofort gespeichert.
 
 - **Kopf:** Abbrechen · Titel · **Speichern**, auf allen vieren gleich. Ein langer Titel endet mit „…“.
-- **Nichts geht mit einem Tipp verloren:** Ist etwas geändert, fragen „Abbrechen“ und Zurück erst nach: „Änderungen verwerfen?“ („Was du eingetragen hast, wird nicht gespeichert.“) mit Abbrechen und **Verwerfen**. Noch einmal Zurück schließt nur die Rückfrage. Abbrechen im Blatt lässt alles stehen.
+- **Nichts geht mit einem Tipp verloren:** Ist etwas geändert, fragen „Abbrechen“ und Zurück erst nach: „Änderungen verwerfen?“ („Was du eingetragen hast, wird nicht gespeichert.“) mit Abbrechen und **Verwerfen**. Noch einmal Zurück schließt nur die Rückfrage. Abbrechen im Blatt lässt alles stehen. Ist auf der Seite noch ein Blatt offen, schließt Zurück erst dieses.
 - **Ohne Änderung keine Frage,** auch nicht, wenn man sie selbst zurückgenommen hat. Beim Nachtragen zählt die Wahl des Workouts nicht als Änderung, die ist mit einem Tipp wieder da.
 
 Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
