@@ -292,7 +292,7 @@ Test: `tests/core/insert.test.ts`, Endtest `einschub.spec.ts`.
 
 ## Regeln
 
-- **Schätzung der Dauer und Wdh** (E-184): Jede Runde zählt mit ihrer eigenen Menge (Leiter „1 bis 10“, B-103); Zeit-Übungen und Intervalle haben keinen geschätzten Pausenanteil; im Intervall zählt eine einseitige Übung einfach (B-104). Beim „AMRAP in der Restzeit“ läuft der Übergang davor in der gemeinsamen Uhr (B-105).
+- **Schätzung der Dauer und Wdh** (E-184): Jede Runde zählt mit ihrer eigenen Menge (Leiter „1 bis 10“, B-103); Zeit-Übungen, auch neben Wdh im selben Modul (B-244), und Intervalle haben keinen geschätzten Pausenanteil; im Intervall zählt eine einseitige Übung einfach (B-104). Beim „AMRAP in der Restzeit“ läuft der Übergang davor in der gemeinsamen Uhr (B-105).
 - „Seite je Runde“ wechselt in Intervallen jedes Mal, wenn die Übung drankommt, nicht nach der Rundennummer (B-106).
 - Kein Speicherfehler nur in der Konsole (P-19): Fehler beim Sichern stehen im Editor unter dem Namen; schlägt das Sichern beim Verlassen fehl, steht die Meldung oben auf der nächsten Seite.
 - Zahlen und Daten nur über `num`, `kg`, `shortDate` (P-14), auch Zähler wie „Workouts · 42“ und das 1RM-Datum („17. Dez“).

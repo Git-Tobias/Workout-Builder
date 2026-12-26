@@ -69,6 +69,11 @@ describe('Anteil aus einem Ergebnis', () => {
     const amrap = named('Cindy');
     expect(share(amrap, { rounds: 3, review: { rounds: { 0: 12 }, extraReps: {} } })).toBe(49);
   });
+  it('Zeit-Übungen haben auch neben Wdh keinen, in der Schätzung wie im Ergebnis', () => {
+    const [reps, both] = [wod('For Time', '- 100x Burpee'), wod('For Time', '- 100x Burpee', '- 30 s Plank')];
+    expect(workoutSec(both, lib) - workoutSec(reps, lib)).toBe(30);
+    expect(share(both, { result: { endMs: (workoutSec(reps, withRestShare(lib, 0)) * 2 + 30) * 1000 } })).toBe(50);
+  });
   it('schneller als das Tempo zählt als 0 %', () => {
     expect(share(named('Fran'), { time: '2:30' })).toBe(0);
   });

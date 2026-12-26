@@ -49,20 +49,21 @@ export const REST_SHARE = 0.4;
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
 
+/** Beide Seiten in einem Einsatz? */
+const bothSides = (e: Entry) => e.sides === 'sequential' || e.sides === 'alternating';
 /** Sätze je Einsatz: beide Seiten brauchen doppelt so lang; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
-const sidesOf = (e: Entry, m: Module) =>
-  (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
+const sidesOf = (e: Entry, m: Module) => (bothSides(e) && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1);
 /** Eine Zeile für beide Seiten; „nacheinander“ hat im Timer zwei Zeilen (E-128). */
 const sidesInRow = (e: Entry) => (e.sides ? 2 : 1);
 /** Was für ein Muster zählt, ist die Menge je Seite: 10/10 sind 10 Wdh, nicht 20 (E-031, E-037, B-223). */
 const perSide = (e: Entry, n: number) => (e.sides || e.side ? n / 2 : n);
 /**
- * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
- * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
+ * Zeit-Übungen dauern so lange, wie sie dauern, auch neben Wdh (B-244); läuft das Modul von selbst, gilt das auch für seinen
+ * Einschub (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das Tempo für die ganze Strecke, nicht für einen Satz (E-243).
  */
 function hasRest(e: Entry, m: Module, lib: Lib): boolean {
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  return !isTimeDriven(m) && !(ex && isEndurance(ex));
+  return !isTimeDriven(m) && e.measure !== 'seconds' && !(ex && isEndurance(ex));
 }
 const restShare = (e: Entry, m: Module, lib: Lib): number => (hasRest(e, m, lib) ? (lib.restShare ?? REST_SHARE) : 0);
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
@@ -409,7 +410,7 @@ export function bestMax(
   const before = mine(plain);
   // Der AMRAP endet mitten in einer Runde: Was davon schon gemacht war, steckt in der Menge.
   const open = roundCount(m) === undefined && !worked.extraReps && !entry.insert && before.length ? 1 : 0;
-  const sets = Math.max(1, before.length + open) * (before[0] ? sidesOf(before[0].entry, m) : sidesInRow(entry));
+  const sets = Math.max(sidesInRow(entry), (before.length + open) * (before[0] && bothSides(before[0].entry) ? 2 : 1));
   const total = Math.round(mine(worked).reduce((n, s) => n + s.n, 0));
   return { reps: Math.ceil(total / sets), total, sets };
 }

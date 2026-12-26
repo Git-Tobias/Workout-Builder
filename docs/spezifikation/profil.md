@@ -45,7 +45,7 @@ So viel der Zeit verschnauft man in For Time und AMRAP. Die App lernt ihn aus de
 
 **Was als Ergebnis zählt:**
 - Nur das Modul, das für das Workout steht ([verlauf.md](verlauf.md)), und davon nur das Endergebnis: bei For Time die Zeit, bei AMRAP die Runden und Wdh. Zeiten je Runde und Tipps auf Übungen spielen keine Rolle. Wer das Ergebnis korrigiert, korrigiert den Anteil mit.
-- **Rechnung:** Anteil = 1 − Arbeitszeit ÷ Zeit. Arbeitszeit ist die gemachte Menge beim Tempo der Übung; Rundenpausen und Laufen, Rudern, Rad und SkiErg sind vorher abgezogen. Beispiel Fran: 3:20 Arbeit in 6:25 sind 48 %.
+- **Rechnung:** Anteil = 1 − Arbeitszeit ÷ Zeit. Arbeitszeit ist die gemachte Menge beim Tempo der Übung; Rundenpausen, Zeit-Übungen wie Plank und Laufen, Rudern, Rad und SkiErg sind vorher abgezogen. Beispiel Fran: 3:20 Arbeit in 6:25 sind 48 %.
 - Es gelten die letzten **zehn** Ergebnisse, davon der mittlere Wert (Median), auf ganze Prozent. Ein Ausreißer ändert fast nichts. Schneller als das Tempo der Übungen zählt als 0 %.
 - **Zählt nicht:** vorzeitig beendet, am Cap geendet, ein AMRAP ohne Runden, Nachgetragenes ohne eigenes Ergebnis, Übungen mit „Max“ (die Menge ist nur geschätzt), nur Zeit-Übungen, nur Ausdauer, und mehr als 80 % (dann fehlen getippte Runden).
 

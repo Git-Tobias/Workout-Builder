@@ -117,6 +117,10 @@ describe('Neue Max-Wdh nach dem Workout', () => {
     const sides = mod({ entries: [entry({ dose: { mode: 'max' }, sides: 'sequential' })] });
     expect(hints([sides], [28], [20])).toMatchObject([{ to: 14, sets: 2 }]);
     expect(hints([intervals(2, { sides: 'sequential' })], [28], [20])).toMatchObject([{ to: 14, sets: 2 }]);
+    for (const sides of ['alternating', 'sequential'] as const) {
+      expect(hints([intervals(1, { sides })], [28], [10])).toMatchObject([{ to: 14, sets: 2 }]);
+    }
+    expect(hints([intervals(2, { sides: 'alternating' })], [56], [20])).toMatchObject([{ to: 14, sets: 4 }]);
   });
   it('beim AMRAP zählt die angefangene Runde als Satz mit', () => {
     const amrap = mod({ format: { kind: 'amrap', durationSec: 600 }, entries: [max] });
