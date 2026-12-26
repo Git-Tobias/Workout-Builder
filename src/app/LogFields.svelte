@@ -25,7 +25,7 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
   {#if free}
     <label class="field">
       <span>{LOG.name}</span>
-      <input bind:value={name} maxlength="80" autocomplete="off" placeholder={LOG.namePlaceholder} />
+      <input class="box" bind:value={name} maxlength="80" autocomplete="off" placeholder={LOG.namePlaceholder} />
     </label>
     <PatternField value={patterns} onchange={(p) => (patterns = p)} />
   {/if}
@@ -49,20 +49,6 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
     gap: 6px;
     font-size: 14px;
     color: var(--ink2);
-  }
-  input {
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 48px;
-    padding: 10px 14px;
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
   }
   .label {
     font-size: 16px;

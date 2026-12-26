@@ -11,7 +11,7 @@ interface Props {
 let { date, today = false }: Props = $props();
 </script>
 
-<span class="day"><small>{CAL.weekday(weekdayIndex(date))}</small><b class={{ today }}>{dayOfMonth(date)}</b></span>
+<span class="day"><small>{CAL.weekday(weekdayIndex(date))}</small><b class={{ today }}>{dayOfMonth(date)}</b>{#if today}<span class="sr">{CAL.isToday}</span>{/if}</span>
 
 <style>
   .day {

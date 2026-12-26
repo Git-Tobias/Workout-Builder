@@ -77,7 +77,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await chip.click();
   // Oben nur der Name (E-232).
   await expect(page.getByRole('dialog', { name, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /^Auf Fr 18/ }).click();
+  await page.getByRole('button', { name: /^Fr 18 .*Hierhin$/ }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.locator('li', { hasText: 'Fr' }).filter({ has: page.getByRole('button', { name, exact: true }) })).toHaveCount(1);
   await page.getByRole('button', { name, exact: true }).click();

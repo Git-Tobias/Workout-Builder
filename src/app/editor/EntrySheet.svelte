@@ -129,6 +129,12 @@ const measures = $derived.by(() => {
   return all.length > 1 ? all.map((x) => ({ value: x, label: MEASURE_LABEL[x] })) : [];
 });
 
+/** Notiz nur für dieses Workout (E-049); leer gibt es keine. */
+function setNote(text: string) {
+  const { note: _, ...rest } = e;
+  onchange(text.trim() ? { ...rest, note: text } : rest);
+}
+
 /** Ziel-Tempo (E-160): genau eins der Tempi der Übung, die nicht Wdh sind; vorbelegt aus dem Steckbrief. */
 const targets = $derived(targetKindsOf(ex, e.target?.kind));
 function setTarget(k: TempoKind | 'none') {
@@ -421,6 +427,11 @@ const mismatch = $derived.by(() => {
     {#if turns !== undefined && turns % 2 === 1}<p class="callout" role="note">{ED.oddSides(turns)}</p>{/if}
   {/if}
 
+  <label class="group label">
+    <span>{ED.entryNote}<small>{ED.entryNoteHint}</small></span>
+    <textarea class="box" rows="2" maxlength="140" value={e.note ?? ''} oninput={(ev) => setNote(ev.currentTarget.value)}></textarea>
+  </label>
+
   <div class="actions">
     <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}><Icon name="arrowUp" /></button>
     <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}><Icon name="arrowDown" /></button>
@@ -502,6 +513,9 @@ const mismatch = $derived.by(() => {
     align-self: flex-start;
     padding: 0 16px;
     border: 2px solid currentColor;
+  }
+  textarea {
+    font-weight: 500;
   }
   .actions {
     display: flex;

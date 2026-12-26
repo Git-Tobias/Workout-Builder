@@ -65,6 +65,10 @@ const min = (sec: number) => formatClock(sec * 1000, false);
 
 const BW = 'BW';
 
+const COPY = ' (Kopie)';
+/** Name einer Kopie: Der Zusatz bleibt lesbar, auch wenn der Name die Grenze ausschöpft; ohne Namen bleibt sie ohne (E-252). */
+const copyName = (name: string, max: number) => (name.trim() ? `${name.slice(0, max - COPY.length).trimEnd()}${COPY}` : '');
+
 /** Last kurz: „24 kg“, Double „2 × 16 kg“ (E-127), bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“ (E-157). */
 export function kgLabel(load: Load): string | undefined {
   if (load.kind === 'bodyweight') return BW;
@@ -746,8 +750,9 @@ export const CAL = {
   free: 'frei',
   here: 'bisher',
   toHere: 'Hierhin',
+  /** Nur für Vorleser: Heute ist sonst am Kreis um das Datum zu erkennen. */
+  isToday: 'heute',
   movedTo: (day: string) => `Auf ${day} verschoben`,
-  moveTo: (day: string) => `Auf ${day} legen`,
   goals: 'Ziele',
   goalsOpen: 'Ziele der Woche ansehen',
   setGoals: 'Ziele eintragen',
@@ -1333,7 +1338,7 @@ export const PLACES = {
   namePlaceholder: 'z. B. Home Gym',
   rename: 'Umbenennen',
   copy: 'Kopieren',
-  copyOf: (name: string) => `${name} (Kopie)`.slice(0, 40),
+  copyOf: (name: string) => copyName(name, 40),
   remove: 'Ort löschen',
   removeAsk: (name: string) =>
     `„${name}“ mit Equipment, Scheiben und Bedingungen löschen? Workouts mit diesem Ort haben danach keinen Ort.`,
@@ -1579,6 +1584,8 @@ export const ED = {
   extraKg: (kind: 'added' | 'assist') => (kind === 'added' ? 'Zusatzgewicht' : 'Hilfe'),
   kg: 'Gewicht',
   kgUnit: 'Gewicht in kg',
+  entryNote: 'Notiz',
+  entryNoteHint: 'nur für dieses Workout',
   sides: 'Seiten',
   /** „Seite je Runde“ mit ungerader Zahl (E-127). */
   oddSides: (n: number) => (n === 1 ? 'Nur einmal dran: rechts fehlt.' : `${num(n)}-mal dran: links einmal öfter als rechts.`),
@@ -1604,7 +1611,8 @@ export const ED = {
     schemaWithoutSchema: 'ein Schema im Modul, weil eine Übung dem Schema folgt',
   },
   newWorkout: 'Neues Workout',
-  copyName: (n: string) => `${n} (Kopie)`.slice(0, 80),
+  copyName: (n: string) => copyName(n, 80),
+  copyWorkout: 'Workout kopieren',
   draft: 'Entwurf',
   removeWorkout: 'Workout löschen',
   removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen? Pläne und Verlauf bleiben. Das lässt sich nicht rückgängig machen.`,

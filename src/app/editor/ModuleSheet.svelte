@@ -161,6 +161,7 @@ function applySchema(text: string) {
     <label class="field">
       <span>{ED.schema}<small>{ED.schemaHint}</small></span>
       <input
+        class="box"
         inputmode="numeric"
         autocomplete="off"
         placeholder={ED.schemaNone}
@@ -181,7 +182,7 @@ function applySchema(text: string) {
 
   <label class="field">
     <span>{ED.ownTitle}<small>{ED.ownTitleHint}</small></span>
-    <input autocomplete="off" maxlength="60" value={m.title} oninput={(e) => onchange({ ...m, title: e.currentTarget.value })} />
+    <input class="box" autocomplete="off" maxlength="60" value={m.title} oninput={(e) => onchange({ ...m, title: e.currentTarget.value })} />
   </label>
 
   <div class="actions">
@@ -233,22 +234,8 @@ function applySchema(text: string) {
     font-size: 12px;
   }
   input {
-    font: inherit;
     font-size: 18px;
     font-weight: 700;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 48px;
-    padding: 8px 14px;
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
-  }
-  input[aria-invalid="true"] {
-    border-color: var(--err);
   }
   .sheetinfo {
     margin: 0;

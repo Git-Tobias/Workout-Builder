@@ -3,7 +3,8 @@ import { findExercise, similarExercises } from '../../src/core/library/match';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry } from '../../src/core/timer/model';
 import { SAMPLE_WORKOUTS } from '../../src/core/timer/samples';
-import { linkExercises, newModule } from '../../src/core/workout/edit';
+import { linkExercises, newModule, newWorkout } from '../../src/core/workout/edit';
+import { parseStoredWorkout } from '../../src/core/workout/schema';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 
@@ -196,6 +197,39 @@ describe('Zusatz im Text (E-156, B-058)', () => {
     const text = workoutToText({ id: 'w', name: 'Test', modules: r.modules });
     expect(text).toContain('5x Pull-up w/ BW');
     expect(parseWorkoutText(text, opts).modules[0]?.entries[0]?.load).toEqual({ range: 'Heavy', kind: 'bodyweight' });
+  });
+});
+
+describe('Notiz je Übung (E-049, B-220)', () => {
+  const noted = parseWorkoutText('# Notizen\nAMRAP 12\n- 15x KB Swing\n- 10x Push-up\n- 5x Burpee', opts).modules.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => ({ ...e, note: `Notiz zu ${e.name}` })),
+  }));
+  const notes = (text: string) =>
+    parseWorkoutText(text, { ...opts, before: noted }).modules.flatMap((m) => m.entries.map((e) => [e.name, e.note]));
+
+  it('steht nicht im Text und bleibt beim Übernehmen an ihrer Übung, auch mit neuer Menge und an anderer Stelle', () => {
+    expect(workoutToText({ id: 'w', name: 'Notizen', modules: noted })).not.toContain('Notiz zu');
+    expect(notes('AMRAP 12\n- 5x Burpee\n- 20x KB Swing\n- 10x Push-up')).toEqual([
+      ['Burpee', 'Notiz zu Burpee'],
+      ['KB Swing', 'Notiz zu KB Swing'],
+      ['Push-up', 'Notiz zu Push-up'],
+    ]);
+  });
+  it('eine andere Übung an derselben Stelle bekommt sie nicht', () => {
+    expect(notes('AMRAP 12\n- 15x Sit-up\n- 10x Push-up')).toEqual([
+      ['Sit-up', undefined],
+      ['Push-up', 'Notiz zu Push-up'],
+    ]);
+  });
+  it('passt mit bis zu 140 Zeichen in ein gespeichertes Workout', () => {
+    const stored = (note: string) =>
+      parseStoredWorkout({
+        ...newWorkout('w', 'm', 0),
+        modules: noted.map((m) => ({ ...m, entries: m.entries.map((e) => ({ ...e, note })) })),
+      });
+    expect(stored('x'.repeat(140))).toMatchObject({ ok: true });
+    expect(stored('x'.repeat(141))).toMatchObject({ ok: false });
   });
 });
 

@@ -209,6 +209,69 @@ test('Leerer Entwurf verschwindet beim Verlassen, eigenes Workout lässt sich l�
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveCount(0);
 });
 
+test('Workout kopieren: ein zweites eigenes mit allem, das Original bleibt (E-252, B-219)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByText('KB Hinge & Push', { exact: true }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  const name = page.getByRole('textbox', { name: 'Name des Workouts' });
+  await name.fill('Montag');
+  await page.getByRole('textbox', { name: 'So läuft es gut' }).fill('Ruhig anfangen');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  const list = page.getByRole('list', { name: 'Eigene' });
+  await list.getByRole('button', { name: /^Montag/ }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(name).toHaveValue('Montag');
+  const rows = await page.locator('[data-entry]').allInnerTexts();
+  await page.getByRole('button', { name: 'Workout kopieren' }).click();
+  await expect(name).toHaveValue('Montag (Kopie)');
+  await expect(page.getByRole('textbox', { name: 'So läuft es gut' })).toHaveValue('Ruhig anfangen');
+  expect(await page.locator('[data-entry]').allInnerTexts()).toEqual(rows);
+  // Sie steht an Stelle des Originals: Zurück führt vor dessen Editor. Auch ohne Änderung bleibt sie, als Entwurf.
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page.getByRole('heading', { name: 'Montag', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(list.getByRole('button', { name: /^Montag/ })).toHaveCount(2);
+  await expect(list.getByRole('button', { name: /^Montag \(Kopie\)/ })).toContainText('Entwurf');
+
+  // Die Kopie ist unabhängig: Umbenennen und leeren ändert das Original nicht.
+  await list.getByRole('button', { name: /^Montag \(Kopie\)/ }).click();
+  await name.fill('Dienstag');
+  await page.locator('[data-entry]').first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Entfernen' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(list.getByRole('button', { name: /^Dienstag/ })).not.toContainText('Entwurf');
+  await list.getByRole('button', { name: /^Montag/ }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await expect(page.locator('[data-entry]')).toHaveText(rows.map((r) => new RegExp(r.split('\n')[1] ?? '')));
+});
+
+test('Notiz je Übung: nur für dieses Workout, im Editor, im Briefing und im Timer (E-049, B-220)', async ({ page }) => {
+  await page.clock.install();
+  await fromText(page, ['# Mit Notiz', 'AMRAP 12', '- 10 KB Swing', '- 8 Push-up']);
+  const row = page.locator('[data-entry]').nth(1);
+  await row.click();
+  const note = page.getByRole('dialog', { name: 'Push-up' }).getByRole('textbox', { name: /^Notiz/ });
+  await note.pressSequentially('Ellbogen eng');
+  await page.getByRole('dialog', { name: 'Push-up' }).getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('Ellbogen eng');
+  // Ein getippter Satz ist ein Schritt für Rückgängig (B-114).
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(row).not.toContainText('Ell');
+  await expect(row).toContainText('Push-up');
+  await page.getByRole('button', { name: 'Wiederholen' }).click();
+  await expect(row).toContainText('Ellbogen eng');
+
+  await page.getByRole('button', { name: /^(Starten|Briefing und Start)$/ }).click();
+  await expect(page.locator('.wb', { hasText: 'Push-up' })).toContainText('Ellbogen eng');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(12_000);
+  // Die Übung im Fokus ist KB Swing; die Notiz steht trotzdem da.
+  const round = page.getByRole('list', { name: 'Übungen dieser Runde' });
+  await expect(round.getByRole('listitem').nth(1)).toContainText('Ellbogen eng');
+  await expect(round.getByRole('listitem').first()).not.toContainText('Ellbogen eng');
+});
+
 test('Ziel-Tempo: im Eintrag wählbar, im Editor sichtbar, sonst ohne (E-160)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
   await page.goto('./#/bibliothek/workouts');

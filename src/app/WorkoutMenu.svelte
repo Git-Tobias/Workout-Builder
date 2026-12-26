@@ -1,15 +1,16 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
 import { BR, CAL, ED, EX, FIT, failure, planDay } from '../i18n/de';
-import { adjustWorkout } from './adjust';
+import { adjustWorkout, copyWorkout } from './adjust';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
+import { router } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Sheet from './ui/Sheet.svelte';
 import { undo } from './undo.svelte';
 import { workouts as own } from './workouts.svelte';
 
-// Lange auf ein Workout drücken (E-228): einplanen, anpassen oder löschen, ohne es zu öffnen. Nur eine Abkürzung.
+// Lange auf ein Workout drücken (E-228): einplanen, anpassen, kopieren oder löschen, ohne es zu öffnen. Nur eine Abkürzung.
 interface Props {
   w: Workout;
   /** Entwürfe lassen sich nicht planen. */
@@ -53,6 +54,7 @@ const remove = () =>
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
   <button class="pill outline" onclick={() => attempt(EX.saveError, () => adjustWorkout(w))}>{BR.adjust}</button>
   {#if own.get(w.id)}
+    <button class="pill outline" onclick={() => attempt(EX.saveError, async () => router.go(await copyWorkout(w)))}>{ED.copyWorkout}</button>
     <button class="pill outline danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
   {/if}
 </Sheet>

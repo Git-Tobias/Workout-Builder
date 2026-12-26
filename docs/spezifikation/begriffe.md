@@ -35,6 +35,8 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Im Editor vorgewählt** | Einheit, mit der neue Einträge starten | Standard |
 | **Einseitig** | Seiten einzeln; der Ablauf (nacheinander · abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
 | **Geschafft**, **Anpassen** | die Menge und die Last je Übung, die es nach dem Workout wirklich war (E-213), und die Taste, um beides zu korrigieren (E-205). „Anpassen“ heißt auch die Taste, die ein geplantes Workout für seinen Tag ändert (E-183); beide ändern nur dieses eine Mal | – |
+| **Hinweis** | dauerhafter Satz im Steckbrief; steht im Timer bei der Übung im Fokus (E-049) | Cue |
+| **Notiz** | eigener Satz für ein einziges Workout: im Editor zu einer Übung (E-049), in „Danach“ zum gemachten Workout | Kommentar |
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
 | **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
 | **Filter** | die Taste und das Blatt mit allem, wonach man Übungen oder Workouts eingrenzt (E-244) | – |
@@ -65,6 +67,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Vorschlag** | ein vorhandenes Workout, das am besten in die Woche passt; die App erfindet keines und plant nichts von selbst (E-217, E-218) | Empfehlung, Tipp |
 | **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |
 | **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
+| **Workout kopieren** | macht daraus ein zweites, unabhängiges eigenes Workout, um ein ähnliches zu bauen (E-252). Module und Übungen im Editor werden **dupliziert** | – |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |
 
 ## Verlauf

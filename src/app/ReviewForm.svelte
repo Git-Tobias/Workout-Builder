@@ -57,7 +57,7 @@ let moreOpen = $state(open);
     <div class="rate"><span>{DA.stimulus}</span><Stars label={DA.stimulus} value={draft.stimulus} onchange={(v) => (draft.stimulus = v)} /></div>
     <div class="rate"><span>{DA.flow}</span><Stars label={DA.flow} value={draft.flow} onchange={(v) => (draft.flow = v)} /></div>
     <div class="rate"><span>{DA.again}</span><Segmented label={DA.again} options={DA.againOptions} value={draft.again} onchange={(v) => (draft.again = v)} /></div>
-    <label class="note-field"><span>{DA.note}</span><textarea maxlength="1000" placeholder={DA.notePlaceholder} bind:value={draft.note}></textarea></label>
+    <label class="note-field"><span>{DA.note}</span><textarea class="box" maxlength="1000" placeholder={DA.notePlaceholder} bind:value={draft.note}></textarea></label>
   {/if}
 </section>
 
@@ -124,16 +124,8 @@ let moreOpen = $state(open);
   }
   textarea {
     min-height: 72px;
-    border: 0;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    padding: 12px 14px;
-    font: inherit;
-    font-size: 16px;
     font-weight: 500;
     line-height: 1.4;
-    color: var(--ink);
-    resize: vertical;
   }
   .hint {
     display: flex;

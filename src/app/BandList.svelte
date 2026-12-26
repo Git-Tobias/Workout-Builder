@@ -121,11 +121,11 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     </div>
     <label class="field">
       <span>{GEAR.bandName}<small>{GEAR.bandNameHint}</small></span>
-      <input autocomplete="off" placeholder={BAND_COLOR_LABEL[d.color]} value={d.name} oninput={(e) => ((d.name = e.currentTarget.value), (error = ''))} />
+      <input class="box big" autocomplete="off" placeholder={BAND_COLOR_LABEL[d.color]} value={d.name} oninput={(e) => ((d.name = e.currentTarget.value), (error = ''))} />
     </label>
     <label class="field">
       <span>{GEAR.bandKg}</span>
-      <input inputmode="decimal" autocomplete="off" value={d.kg} aria-invalid={!!error} oninput={(e) => ((d.kg = e.currentTarget.value), (error = ''))} />
+      <input class="box big" inputmode="decimal" autocomplete="off" value={d.kg} aria-invalid={!!error} oninput={(e) => ((d.kg = e.currentTarget.value), (error = ''))} />
     </label>
     <Stepper label={GEAR.count} value={d.count} step={1} min={1} max={99} onchange={(v) => (d.count = v)} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -270,27 +270,6 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     display: flex;
     flex-direction: column;
     gap: 2px;
-  }
-  input {
-    font: inherit;
-    font-size: 22px;
-    font-weight: 750;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 56px;
-    padding: 8px 14px;
-  }
-  input::placeholder {
-    color: var(--ink2);
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
-  }
-  input[aria-invalid="true"] {
-    border-color: var(--err);
   }
   .pair {
     display: flex;

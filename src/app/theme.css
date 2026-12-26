@@ -271,6 +271,38 @@ body:has(.nav, .actionbar) .page > .error:not(.missing) {
   font-weight: 750;
 }
 
+/* Textfeld: überall derselbe Kasten, im Fokus mit Rand in der Hauptfarbe, bei falscher Eingabe rot. `big` für die eine Angabe eines Blatts. */
+:where(input, textarea).box {
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line2);
+  border-radius: var(--r-inner);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.box.big {
+  min-height: 56px;
+  padding: 8px 14px;
+  font-size: 22px;
+  font-weight: 750;
+}
+.box::placeholder {
+  color: var(--ink2);
+}
+.box:focus {
+  outline: 0;
+  border-color: var(--acc-ink);
+}
+.box[aria-invalid="true"] {
+  border-color: var(--err);
+}
+textarea.box {
+  resize: vertical;
+}
+
 /* Fuß eines Blatts: bleibt unten stehen, während der Inhalt scrollt (E-186, E-244). */
 .sheetfoot {
   position: sticky;

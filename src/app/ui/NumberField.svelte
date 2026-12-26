@@ -39,6 +39,7 @@ onDestroy(commit);
 </script>
 
 <input
+  class="box"
   bind:this={el}
   aria-label={label}
   inputmode={whole ? 'numeric' : 'decimal'}
@@ -53,19 +54,9 @@ onDestroy(commit);
 <style>
   input {
     width: 72px;
-    min-height: 48px;
     padding: 0 4px;
     text-align: center;
-    font: inherit;
     font-size: 18px;
     font-weight: 750;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
   }
 </style>

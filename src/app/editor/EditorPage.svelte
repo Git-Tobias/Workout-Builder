@@ -50,6 +50,7 @@ import {
   shortTotal,
   sideAmount,
 } from '../../i18n/de';
+import { copyWorkout } from '../adjust';
 import { CATALOG_WORKOUTS } from '../catalog';
 import ExerciseList from '../ExerciseList.svelte';
 import { equipment } from '../equipment.svelte';
@@ -195,6 +196,16 @@ async function removeWorkout() {
   }
 }
 
+/** Die Kopie steht an Stelle des Originals: Zurück führt vor dessen Editor (E-252). */
+async function copy() {
+  if (!doc) return;
+  try {
+    router.replace(await copyWorkout(doc));
+  } catch (e) {
+    error = failure(EX.saveError, e);
+  }
+}
+
 /** Ins Original kommt nur, was sich auch starten lässt. */
 function askTakeOver() {
   error = '';
@@ -254,8 +265,9 @@ function redo() {
   persist(next);
 }
 
-/** Gleich bis auf Zahlen und getippten Titel: zählt beim schnellen Ändern als derselbe Schritt, eine Auswahl nie. */
-const shape = (x: Module | Entry) => JSON.stringify(x, (k, v) => (typeof v === 'number' || k === 'title' ? 0 : v));
+/** Gleich bis auf Zahlen und getippten Text: zählt beim schnellen Ändern als derselbe Schritt, eine Auswahl nie. */
+const shape = (x: Module | Entry) =>
+  JSON.stringify(x, (k, v) => (k === 'note' ? undefined : typeof v === 'number' || k === 'title' ? 0 : v));
 
 function setModule(m: Module) {
   const before = doc?.modules.find((x) => x.id === m.id);
@@ -601,7 +613,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
       <button class="stats" aria-haspopup="dialog" onclick={() => (open = { kind: 'balance' })}>
         <span class="sr">{ED.balance}</span>
         <b>{ED.estimate(total)}</b>
-        <span>{totals.slice(0, 3).map(shortTotal).join(' · ')}</span>
+        <span><Parts text={totals.slice(0, 3).map(shortTotal).join(' · ')} /></span>
         <Icon name="right" />
       </button>
     {/if}
@@ -660,6 +672,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
                 <span class="edose"
                   ><b>{entryDoseLabel(e, m)}</b>{#if sideAmount(e)}{` · ${sideAmount(e)}`}{/if}{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
                 >
+                {#if e.note}<span class="enote">{e.note}</span>{/if}
               </span>
               <Icon name="right" />
             </button>
@@ -704,6 +717,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         {ED.text}
       </button>
       {#if !planned}
+        <button onclick={copy}>{ED.copyWorkout}</button>
         <button class="danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
       {:else if ownOriginal && differs}
         <button onclick={askTakeOver}>{ED.takeOver}</button>
@@ -1155,6 +1169,10 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   .edose b {
     font-weight: 650;
     color: var(--ink);
+  }
+  .enote {
+    font-size: 14px;
+    font-weight: 500;
   }
   .empty {
     margin: 0;

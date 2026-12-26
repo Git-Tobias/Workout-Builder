@@ -118,6 +118,7 @@ export function workoutMaker(seed: number) {
     }
     if (chance(0.4)) e = withRpe(e, pick(TARGET_RPES), ex, m, loc, BODYWEIGHT);
     if (hasRanges(ex) && rpeKg(ex, e, m) !== undefined && chance(0.4)) e = { ...e, load: rpeLoad(ex, e, m, loc, BODYWEIGHT) };
+    if (chance(0.2)) e = { ...e, note: pick(['sauber bleiben', 'heute 10 % leichter', '3 Atemzüge, dann weiter']) };
     if (!isUnilateral(ex) || chance(0.5)) return e;
     const { sides: _, ...both } = e;
     return chance(0.3) ? both : { ...e, sides: pick(['alternating', 'sequential', 'perRound'] as const) };

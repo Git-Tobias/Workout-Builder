@@ -57,7 +57,7 @@ async function copy() {
 
 <Sheet title={ED.textTitle} {onclose}>
   <p class="hint">{ED.textHint}</p>
-  <textarea aria-label={ED.textTitle} rows="12" spellcheck="false" bind:value={text}></textarea>
+  <textarea class="box" aria-label={ED.textTitle} rows="12" spellcheck="false" bind:value={text}></textarea>
   <p class="preview" aria-live="polite">{ED.textPreview(parsed.modules.length, count, parsed.unknown.length)}</p>
   {#each parsed.unread as u, i (i)}<p class="callout">{ED.textUnread(u.line, u.text)}</p>{/each}
   {#each parsed.unknown as u, i (i)}
@@ -93,20 +93,8 @@ async function copy() {
     color: var(--ink);
   }
   textarea {
-    resize: vertical;
     min-height: 220px;
-    padding: 12px 14px;
-    border-radius: var(--r-inner);
-    border: 1.5px solid var(--line2);
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-    font-size: 16px;
     line-height: 1.45;
-  }
-  textarea:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
   }
   .unknown {
     display: flex;

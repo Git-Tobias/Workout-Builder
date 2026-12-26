@@ -45,6 +45,7 @@ describe('Testdaten', () => {
     );
     expect(new Set(modules.map((m) => m.role))).toEqual(new Set(['Warm-up', 'Buy-in', 'Hauptteil', 'Finisher', 'Pause', 'Timer']));
     expect(new Set(entries.map((e) => e.measure))).toEqual(new Set(['reps', 'calories', 'meters', 'seconds']));
+    expect(entries.some((e) => e.note)).toBe(true);
     expect(new Set(entries.map((e) => e.sides ?? 'none'))).toEqual(new Set(['none', 'alternating', 'sequential', 'perRound']));
     const saved = [...data.workouts.filter((w) => w.name), ...CATALOG_WORKOUTS].map((w) => w.name);
     expect(new Set(saved).size).toBe(saved.length);
