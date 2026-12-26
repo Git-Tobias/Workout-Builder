@@ -4,13 +4,14 @@ import type { TimerView } from './engine';
  * Klangereignisse (Klangschema in Doku 06, E-050, E-051):
  * - tick: 3-2-1 in den letzten drei Sekunden eines zeitgesteuerten Abschnitts
  * - go: Arbeit beginnt (einmal je Runde bzw. Fenster)
+ * - lastRound: statt go, wenn die letzte von mehreren Runden beginnt (E-260)
  * - rest: Pause oder Übergang beginnt
  * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
  * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (E-122)
  * - finalPush: Endspurt, 10 Sekunden Arbeit übrig (E-201)
  * - done: Workout fertig
  */
-export type Cue = 'tick' | 'go' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'finalPush' | 'done';
+export type Cue = 'tick' | 'go' | 'lastRound' | 'rest' | 'holdTick' | 'holdStart' | 'holdEnd' | 'finalPush' | 'done';
 
 const FINAL_PUSH_SEC = 10;
 /** Bei kürzerer Arbeit käme der Endspurt schon zur Halbzeit (Tabata). */
@@ -25,7 +26,7 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   const out: Cue[] = [];
   const changed = prev.segmentIndex !== next.segmentIndex || prev.status === 'idle';
   if (changed && next.segment) {
-    if (next.segment.kind === 'work') out.push('go');
+    if (next.segment.kind === 'work') out.push(startsLastRound(next) ? 'lastRound' : 'go');
     else if (next.segment.kind === 'rest' || next.segment.kind === 'between') out.push('rest');
   }
   const before = changed ? undefined : secondsLeft(prev.segmentRemainingMs);
@@ -35,6 +36,10 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   if (!out.length && startsFinalPush(prev, next)) out.push('finalPush');
   return out;
 }
+
+/** Wie „Runde 5 von 5“ in der Statuszeile; ein AMRAP kennt keine letzte Runde, und eine einzige ist keine „letzte“. */
+const startsLastRound = ({ totalRounds, segment }: TimerView): boolean =>
+  totalRounds !== undefined && totalRounds > 1 && segment?.round === totalRounds;
 
 /** Restzeit der laufenden Arbeit, wenn der Endspurt für sie gilt: bis der Abschnitt endet, bei For Time bis zum Cap. */
 function workLeft(v: TimerView): number | undefined {

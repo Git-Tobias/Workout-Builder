@@ -63,7 +63,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | **Editor und Timer** | | | |
 | Einschub: alle X Minuten eine Übung, während das Workout weiterläuft | E-042, FA-76 | geht nicht | **bauen** |
 | Gewicht je Runde steigern oder senken | E-102, E-125 | Mengen je Runde über das Schema; Gewicht nur mit einem Modul je Stufe | **bauen** |
-| Eigener Klang zu Beginn der letzten Runde (nicht für Halbzeit und Seitenwechsel) | E-051, FA-90 | Start, Pause, 3-2-1, Endspurt, Haltezeit und Ende klingen verschieden | **bauen** |
 | PC-Timer quer: große Uhr links, Runde rechts | E-103 | derselbe Aufbau wie am Handy, 640 px breit | **bauen**, Entwurf vorher |
 | Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | offen |
 | Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |

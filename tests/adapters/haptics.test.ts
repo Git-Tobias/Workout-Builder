@@ -21,11 +21,13 @@ describe('Vibration (E-224)', () => {
   it('ein Tipp ist kürzer als alles, was der Timer selbst meldet', () => {
     const tap = lengthOf('tap');
     expect(tap).toBeGreaterThan(0);
-    for (const cue of ['go', 'rest', 'holdStart', 'holdEnd', 'finalPush', 'done'] as const) expect(lengthOf(cue)).toBeGreaterThan(tap * 3);
+    for (const cue of ['go', 'lastRound', 'rest', 'holdStart', 'holdEnd', 'finalPush', 'done'] as const)
+      expect(lengthOf(cue)).toBeGreaterThan(tap * 3);
   });
 
   it('das Ende dauert am längsten, 3-2-1 und Vorbereitung vibrieren nicht', () => {
-    for (const cue of ['go', 'rest', 'holdStart', 'holdEnd', 'finalPush'] as const) expect(lengthOf('done')).toBeGreaterThan(lengthOf(cue));
+    for (const cue of ['go', 'lastRound', 'rest', 'holdStart', 'holdEnd', 'finalPush'] as const)
+      expect(lengthOf('done')).toBeGreaterThan(lengthOf(cue));
     expect(lengthOf('tick')).toBe(0);
     expect(lengthOf('holdTick')).toBe(0);
   });

@@ -6,6 +6,11 @@ import type { Cue } from '../core/timer/cues';
 const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
   tick: [{ f: 880, at: 0, dur: 0.12 }],
   go: [{ f: 1320, at: 0, dur: 0.5 }],
+  // Wie der Startton, aber zweistufig nach oben: sofort als Start erkennbar und doch anders (E-260).
+  lastRound: [
+    { f: 1320, at: 0, dur: 0.15 },
+    { f: 1760, at: 0.2, dur: 0.5 },
+  ],
   rest: [
     { f: 660, at: 0, dur: 0.15 },
     { f: 660, at: 0.22, dur: 0.15 },
