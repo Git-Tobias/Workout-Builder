@@ -54,7 +54,7 @@ Ob eine Übung **einseitig** ist, steht im Steckbrief ([12](12-bewegungsbiblioth
 ## Geräte im Training [E-016]
 
 - **Smartphone:** Hochformat, ein Blick = eine Information.
-- **PC oder Laptop mit großem Bildschirm:** aus 3–5 m lesbar, Bedienung mit Leertaste, Tastatur oder Maus. Heute derselbe Aufbau wie am Handy in größer; Querformat mit großer Uhr links und Runde rechts: **[später]** (E-103).
+- **PC oder Laptop mit großem Bildschirm:** aus 3–5 m lesbar, Bedienung mit Leertaste, Tastatur oder Maus. Im Querformat stehen Uhr und Tasten links und die Runde rechts, das ganze Fenster zeigt die Farbe von Arbeit oder Pause [E-103, E-261].
 
 Die App zeichnet **keine Herzfrequenz** auf und verbindet **keinen Pulsgurt** [E-026]; das macht die Uhr.
 
@@ -162,5 +162,4 @@ Ergebnis je Modul ist aus den Tipps vorausgefüllt (Runden und Wdh änderbar; di
 ## Kritik und offene Punkte
 
 - **Tippen je Runde** liefert wertvolle Daten, ist aber eine Zusatzaufgabe mitten im Workout. Es bleibt freiwillig.
-- **Große Bildschirme** sind zweitrangig umgesetzt: Der Timer nutzt am PC nur einen Streifen in der Mitte.
 - **Death By** geht nur von Hand: Die App weiß nicht, wann man es nicht mehr schafft, und wertet dann „vorzeitig beendet“.

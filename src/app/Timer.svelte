@@ -241,7 +241,7 @@ function togglePause() {
 
 // PC: Leertaste = Hauptaktion, P = Pause, Pfeil runter = Fokus (Doku 18, Bedienmuster).
 /** Mit Tab zu einer Taste gegangen: Dann löst die Leertaste diese aus. Nach einem Mausklick gehört sie wieder der Hauptaktion (B-210). */
-let byTab = false;
+let byTab = $state(false);
 function onkey(e: KeyboardEvent) {
   if (e.key === 'Tab') byTab = true;
   // Gehaltene Tasten wiederholen nicht.
@@ -273,7 +273,7 @@ function onkey(e: KeyboardEvent) {
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
 {:else}
-  <main class={['timer', { paused, rest: phase === 'rest' }]}>
+  <main class={['timer', { paused, rest: phase === 'rest', 'by-tab': byTab }]}>
     <h1 class="sr">{ctl.workout.name || ED.untitled}</h1>
     <header class="top">
       {#if moduleCount > 1}
@@ -371,7 +371,9 @@ function onkey(e: KeyboardEvent) {
       {#if timeDriven && isWork && !paused}
         <p class="main auto">{T.auto}</p>
       {:else}
-        <button class="main" onclick={main.run} disabled={main.disabled}>{main.label}</button>
+        <button class="main" onclick={main.run} disabled={main.disabled} aria-keyshortcuts="Space"
+          >{main.label}<kbd aria-hidden="true">{T.spaceKey}</kbd></button
+        >
       {/if}
     </footer>
 
@@ -711,5 +713,163 @@ function onkey(e: KeyboardEvent) {
     color: var(--t-fg2);
     font-size: 16px;
     font-weight: 800;
+  }
+  kbd {
+    display: none;
+  }
+  /* Querformat am PC (E-261): Uhr und Tasten links, die Runde rechts, aus ein paar Metern lesbar. */
+  @media (min-width: 1000px) and (min-height: 560px) and (orientation: landscape) {
+    .timer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      gap: 20px 56px;
+      max-width: none;
+      padding: 20px 48px 40px;
+    }
+    .top,
+    .parts {
+      grid-column: 1 / -1;
+    }
+    .top,
+    .main,
+    .main.auto {
+      font-size: 22px;
+    }
+    .meta {
+      flex-direction: row;
+      gap: 24px;
+      margin-right: 12px;
+      font-size: 18px;
+    }
+    .parts {
+      grid-row: 2;
+    }
+    .parts span {
+      height: 10px;
+    }
+    .steps {
+      grid-row: 3;
+    }
+    .steps li {
+      height: 60px;
+      font-size: 22px;
+    }
+    .steps .now {
+      font-size: 30px;
+    }
+    .clock {
+      grid-row: 4;
+      padding: 0;
+      display: grid;
+      align-content: center;
+      container-type: size;
+    }
+    .big,
+    .big.long {
+      /* Breite wie oben (B-163); in der Höhe bleibt Platz für zwei Zeilen Status. */
+      font-size: min(300px, calc(100cqi / var(--digits)), calc((100cqb - 96px) / 0.9));
+      --digits: 2.25;
+    }
+    .big.long {
+      --digits: 2.75;
+    }
+    .status {
+      margin-top: 24px;
+      font-size: 22px;
+    }
+    .round {
+      grid-area: 3 / 2 / 6 / 3;
+      align-self: center;
+      max-height: 100%;
+    }
+    .rowbtn {
+      min-height: 72px;
+      gap: 16px;
+    }
+    .dose {
+      min-width: 88px;
+      font-size: 30px;
+    }
+    .name,
+    .load b {
+      font-size: 22px;
+    }
+    .name {
+      line-height: 1.2;
+    }
+    .equip,
+    .note,
+    .load,
+    .cue {
+      font-size: 16px;
+    }
+    .cue {
+      margin-left: 104px;
+    }
+    .controls {
+      position: static;
+      grid-area: 5 / 1;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      grid-template-columns: 80px 1fr;
+      gap: 14px;
+    }
+    .round-btn {
+      width: 80px;
+      height: 80px;
+    }
+    .main {
+      height: 80px;
+    }
+  }
+  @media (min-width: 1280px) and (min-height: 560px) and (orientation: landscape) {
+    .status,
+    .name,
+    .load b {
+      font-size: 30px;
+    }
+    .rowbtn {
+      min-height: 92px;
+      gap: 20px;
+    }
+    .round li {
+      padding: 0 20px;
+    }
+    .round li + li::before {
+      left: 20px;
+      right: 20px;
+    }
+    .dose {
+      min-width: 128px;
+      font-size: 40px;
+    }
+    .equip,
+    .note,
+    .load,
+    .cue {
+      font-size: 18px;
+    }
+    .cue {
+      margin-left: 148px;
+    }
+  }
+  /* „Leertaste“ steht nur da, solange sie diese Taste auslöst (B-210). */
+  @media (min-width: 1000px) and (min-height: 560px) and (orientation: landscape) and (hover: hover) {
+    .main:enabled kbd {
+      display: inline-block;
+      margin-left: 16px;
+      padding: 4px 12px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      vertical-align: 4px;
+    }
+    .by-tab:has(button:focus:not(.main)) kbd {
+      visibility: hidden;
+    }
   }
 </style>

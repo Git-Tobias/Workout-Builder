@@ -22,7 +22,7 @@ Es legt fest, **wonach** wir gestalten: Ziele, Nutzungssituationen, Aufbau der A
 | Workout bauen unterwegs | Handy, hoch | eine Hand, kurze Zeitfenster, Unterbrechungen | Daumenzone unten, Autosave, Bottom Sheets statt neuer Seiten |
 | Workout bauen am Schreibtisch | PC | Maus und Tastatur, viel Platz | Bibliothek und Workout nebeneinander, Drag & Drop, Tastaturkürzel |
 | Training | Handy am Boden oder an der Wand, hoch oder quer | 1–3 m Abstand, Schweiß, Puls hoch | riesige Zeit, große Tipp-Flächen, dunkel, kein Kleingedrucktes nötig |
-| Training | PC/Laptop oder Bildschirm | 3–5 m Abstand, Tastatur in Reichweite | Leertaste = Runde; Querformat mit der Übungsliste daneben **[später]** (E-103) |
+| Training | PC/Laptop oder Bildschirm | 3–5 m Abstand, Tastatur in Reichweite | Leertaste = Runde; Querformat mit der Übungsliste daneben [E-261] |
 | Direkt danach | Handy | erschöpft, will fertig werden | eine Seite, vorausgefüllt, RPE je Übung, Sterne (E-085) |
 | Woche planen | Handy oder PC | ruhig, Überblick | Wochenziele, Soll/Ist je Muster, Kalender |
 
@@ -85,13 +85,13 @@ Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Lis
 | Status-Farben | Im Kalender **gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]. **Grün, Bronze und Rot haben je eine feste Aufgabe**, siehe „Feste Aufgabe je Farbe“ [E-179] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben (zu viele sind nicht unterscheidbar), sondern ein Symbol neben dem Wort [E-191]. |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
-| Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt. Die Zeit im Training ist so groß, wie es die Breite erlaubt, höchstens 156 px [E-094, B-163] |
+| Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt. Die Zeit im Training ist so groß, wie es die Breite erlaubt, höchstens 156 px, am PC im Querformat 300 px [E-094, B-163, E-261] |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
 | Seitenarten | Die fünf **Tab-Seiten** (Heute, Bibliothek, Start, Kalender, Profil) haben den breiten Seitentitel (40 px) und die Leiste unten. **Unterseiten** (Steckbrief, Orte, Equipment) haben eine Kopfzeile mit Zurück und ruhigem Titel (30 px), die Leiste bleibt. **Vollbild-Seiten** (Editor, Briefing, Planen, Wochenziele, Übung bearbeiten) haben keine Leiste; Speichern oder Fertig steht oben rechts, die Hauptaktion bei Editor und Briefing unten in einer festen Leiste |
 | Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis, Suchfelder als Pille; Eingabe- und Auswahlfelder mit Radius 16 [E-178]. **Sichtbare Größe und Tippfläche sind getrennt** [E-097]: Zähler +/− sichtbar **32 px**, Symbolknöpfe (Zurück/Weiter, Neu) sichtbar **40 px**, die Tippfläche ist immer mindestens 48 × 48 px (unsichtbarer Rand). Größere Formen nur beim Mittelknopf, den Timer-Tasten (64 px) und in der unteren Aktionsleiste (56 px) |
 | Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite (kleiner nur, wenn der Bildschirm schmaler ist oder ab 100 Minuten), gleiche Abstände und Positionen; nur die Farben wechseln. Die Zeit hat in jeder Phase dieselbe Größe [E-122]. Fokus-Rahmen in Karten konzentrisch: Innenradius = Kartenradius − Abstand (24 − 6 = 18) |
 | Größen | Tippflächen ≥ 48 × 48 px, auch wenn die Form kleiner ist [E-097]. Steht eine Taste allein in ihrer Zeile einer Karte, ist die ganze Zeile antippbar [E-233]. Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
-| Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer 300 **[später]**, E-103). Andere Größen gibt es nicht |
+| Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer 300, E-261). Andere Größen gibt es nicht |
 | Raster | 4-px-Raster für Abstände: Seitenrand 20, Abstand zwischen Karten 12, Innenabstand der Karten 16. Innerhalb einer Zeile sind auch 2, 6 und 10 px erlaubt (Symbol und Text, Titel und Unterzeile) |
 | Radien [E-178] | **Karte 24** (`--r-card`), **Fläche oder Feld darin 16** (`--r-inner`), Blatt 28 oben, alles Runde 999. Konzentrisch im Rand einer Karte 18 (24 − 6: Fokus-Zeile im Timer, Woche im Monat) |
 | Überschriften | Karte mit eigenem Inhalt: Titel **in** der Karte (18 px). Liste gleicher Dinge (Orte, Equipment): kleine Überschrift in Großbuchstaben **über** der Karte (13 px) |
@@ -209,7 +209,7 @@ Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Nur die bewegt
 
 | Punkt | Stand |
 |---|---|
-| Ansichten am PC außer Editor | noch die Handy-Breite in der Mitte, auch im Timer (E-103); Entwurf fehlt |
+| Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte; Entwurf fehlt. Der Timer nutzt das ganze Fenster (E-261) |
 | Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |
 | Referenzen für Kalender, Auswertung und PC-Listen | fehlen; bisher nur Referenzen für Editor, Timer und Karten |
 
