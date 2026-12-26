@@ -61,7 +61,7 @@ Nicht ins Daten-Repo: der Token selbst und reine Gerätezustände.
 **Ergänzungen [Annahme]:**
 - **Dauerhafter Speicher:** Browser dürfen lokale Daten bei Speichermangel löschen. Die App fordert deshalb dauerhaften Speicher an (`navigator.storage.persist()`); das Daten-Repo bleibt trotzdem die eigentliche Sicherung.
 - **Token-Ablauf:** Fein granulierte Token haben in der Regel ein Ablaufdatum. Die App zeigt rechtzeitig vorher einen Hinweis und erklärt, wie man den Token erneuert.
-- **Zweite Sicherung:** Export aller Daten als eine Datei (und Import) in den Einstellungen, unabhängig von GitHub.
+- **Datei zum Weitergeben [E-263] [später]:** ausgewählte Workouts und Übungen für jemand anderen. Als Sicherung ist sie nicht gedacht, das ist das Daten-Repo mit allen früheren Ständen.
 - **Sichtbarkeit:** Die öffentliche Seite zeigt ohne Token nur eine leere App. Die Daten sind privat, aber nicht Ende-zu-Ende-verschlüsselt: GitHub (Microsoft) speichert sie wie jedes andere private Repo.
 
 **Grenzen und Risiken:**

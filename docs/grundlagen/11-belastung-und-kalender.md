@@ -68,7 +68,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 - **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
 - **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
 - **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
-- **[später]** Heatmap der Muster und CT-Regionen.
+- **[später]** Belastung je Körperregion als Figur von vorn und hinten [E-263]: je kräftiger die Farbe, desto mehr Wdh in der Woche, die Zahl beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Sie kommt erst mit Liftosaur und Intervals: Ohne schwere Krafteinheiten und Läufe sähe die Rückseite ausgeruht aus, obwohl sie es nicht ist. Die Zeichnung stammt aus react-native-body-highlighter (MIT); beim Einbauen kommt der Lizenztext mit.
 
 ## Vorschläge für heute und die Woche [E-218]
 
@@ -112,7 +112,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 
 ## Belastungssteuerung: was noch fehlt und wie genau sie ist
 
-**[später]** Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und ein Pausenanteil, der aus eigenen Ergebnissen lernt (E-099).
+**[später]** Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und ein Pausenanteil, der aus eigenen Ergebnissen lernt [E-263].
 
 Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Impellizzeri u. a. (2020, [Training Load and Its Role in Injury Prevention, Part 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938)) raten davon ab, damit das Verletzungsrisiko zu steuern. Die App zeigt deshalb nur den eigenen Schnitt daneben, ohne Verhältniswert, Grenze oder Ampel [E-214].
 
