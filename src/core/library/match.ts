@@ -1,5 +1,6 @@
 // Übungen über ihren Namen finden (Text-Schnelleingabe E-067, Beispiele verknüpfen): fehlertolerant,
 // aber ohne zu raten. Unklare Namen bleiben unbekannt und bekommen ähnliche Vorschläge.
+import { cached } from '../cached';
 import type { Exercise } from './exercise';
 
 /** Zusätze, die eine Übung nicht zu einer anderen machen („KB Snatch (Single Arm)“ = „KB Snatch“). */
@@ -16,7 +17,12 @@ function tokens(s: string): string[] {
     .map((t) => (t.length >= 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));
 }
 
-const key = (s: string) => tokens(s).join('');
+/** „Clean and Press“ = „Clean & Press“. */
+const AND = new Set(['and', 'und']);
+const key = (s: string) =>
+  tokens(s)
+    .filter((t) => !AND.has(t))
+    .join('');
 
 /** Gleicher Name, egal wie geschrieben („Airbike“ = „Air Bike“). */
 export const sameName = (a: string, b: string): boolean => key(a) === key(b);
@@ -24,25 +30,32 @@ const bag = (s: string) => [...new Set(tokens(s))].sort().join(' ');
 
 const namesOf = (e: Exercise) => [e.name, ...(e.aliases ?? [])];
 
+/** Alle Namen einer Liste, schon zerlegt: „Als Text“ sucht bei jedem Tastendruck in jeder Zeile. Der erste Treffer zählt. */
+const indexOf = cached((all: readonly Exercise[]) => {
+  const names = all.flatMap((e) => namesOf(e).map((n) => ({ e, words: tokens(n), key: key(n), bag: bag(n) })));
+  const first = (by: 'key' | 'bag') => new Map(names.map((n) => [n[by], n.e] as const).reverse());
+  return { names, byKey: first('key'), byBag: first('bag') };
+});
+
 /**
  * Übung zum Namen: gleich geschrieben (ohne Leer- und Bindestriche, Mehrzahl egal), gleiche Wörter in
  * anderer Reihenfolge, oder ein Name plus bekannte Zusätze. Bei mehreren Treffern der längste Name.
  */
 export function findExercise(name: string, all: readonly Exercise[]): Exercise | undefined {
   const k = key(name);
-  const b = bag(name);
   if (!k) return undefined;
-  const exact = all.find((e) => namesOf(e).some((n) => key(n) === k)) ?? all.find((e) => namesOf(e).some((n) => bag(n) === b));
+  const { names, byKey, byBag } = indexOf(all);
+  const exact = byKey.get(k) ?? byBag.get(bag(name));
   if (exact) return exact;
-  const words = new Set(tokens(name));
+  const given = new Set(tokens(name));
   let best: { e: Exercise; len: number } | undefined;
-  for (const e of all)
-    for (const n of namesOf(e)) {
-      const own = tokens(n);
-      const rest = [...words].filter((w) => !own.includes(w));
-      if (own.every((w) => words.has(w)) && rest.every((w) => MODIFIERS.has(w)) && (!best || own.length > best.len))
-        best = { e, len: own.length };
-    }
+  for (const { e, words } of names)
+    if (
+      (!best || words.length > best.len) &&
+      words.every((w) => given.has(w)) &&
+      [...given].every((w) => words.includes(w) || MODIFIERS.has(w))
+    )
+      best = { e, len: words.length };
   return best?.e;
 }
 

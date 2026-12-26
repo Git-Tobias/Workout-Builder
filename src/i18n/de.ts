@@ -187,7 +187,7 @@ export function moduleHead(m: Module): string {
   const name = !t || f.startsWith(t) ? [f] : t.includes(f) ? [t] : [t, f];
   // Runden eines For Time ohne Schema; die anderen Timer nennen sie selbst (B-117).
   const rounds = m.format.kind === 'forTime' && m.format.rounds > 1 ? ED.roundsCount(m.format.rounds) : '';
-  const how = m.schema?.length ? m.schema.join('-') : t.includes(rounds) ? '' : rounds;
+  const how = m.schema?.length ? sequence(m.schema) : t.includes(rounds) ? '' : rounds;
   // „Pause · Pause 2:00“ sagt es doppelt.
   return [f.startsWith(m.role) ? '' : m.role, ...name, how].filter(Boolean).join(' · ');
 }
@@ -1448,8 +1448,17 @@ export const FORMAT_KIND_LABEL: Record<FormatKind, string> = {
   amrapUntilCap: 'AMRAP in der Restzeit',
 };
 
-/** Schema im Modultitel; ab zehn Stufen kurz („1-2-3 … 10“), weil es in jeder Übung ausgeschrieben steht. */
-export const shortSchema = (s: readonly number[]): string => (s.length < 10 ? s.join('-') : `${s.slice(0, 3).join('-')} … ${s.at(-1)}`);
+const ends = (s: readonly number[]) => `${s.slice(0, 3).map(num).join('-')} … ${num(s.at(-1) ?? 0)}`;
+/** Mengen je Stufe, „21-15-9“; bei einer Leiter mit gleichem Schritt sagt „1-2-3 … 20“ dasselbe kürzer (E-254). */
+export function sequence(s: readonly number[]): string {
+  const step = (s[1] ?? 0) - (s[0] ?? 0);
+  const even = step !== 0 && s.every((v, i) => i === 0 || v - (s[i - 1] ?? 0) === step);
+  return even && s.length > 5 ? ends(s) : s.map(num).join('-');
+}
+/** Schema im Titel eines Moduls im Editor; ab zehn Stufen immer kurz, denn bei der Übung steht es ganz. */
+export const shortSchema = (s: readonly number[]): string => (s.length < 10 ? sequence(s) : ends(s));
+/** Mengen einer Übung in jeder Stufe des Schemas. */
+const amounts = (e: Entry, m: Module) => sequence((m.schema ?? []).map((_, i) => resolveDose(e, m, i + 1).value ?? 0));
 
 /** Titel eines Moduls im Editor: „Tabata 8 × 20/10“, „For Time · 5 Runden“; die Cap steht rechts, das Schema daneben. */
 export function editorTitle(m: Module): string {
@@ -1487,7 +1496,7 @@ export function entryDoseLabel(e: Entry, m: Module): string {
   if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)} ${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max ${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length ? ' je Runde' : ''}`;
-  const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
+  const seq = amounts(e, m);
   if (!seq) return `Schema ${unit}`;
   return d.factor === 1 ? `${seq} ${unit}` : `× ${num(d.factor)} → ${seq}`;
 }
@@ -1658,7 +1667,7 @@ export function boardDose(e: Entry, m: Module): string {
   if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)}${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)}${unit}`;
-  const seq = (m.schema ?? []).map((_, i) => num(resolveDose(e, m, i + 1).value ?? 0)).join('-');
+  const seq = amounts(e, m);
   return seq ? `${seq}${unit}` : '–';
 }
 
