@@ -13,6 +13,7 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
    - **Ort für neue Workouts** „Home Gym“ bzw. „kein Ort“ (Standard) → Blatt mit „Kein Ort“ und allen Orten; Antippen wählt und schließt. Ein Workout, das über **+** entsteht, hat diesen Ort von Anfang an; ändern geht dort wie immer. Vorhandene Workouts, Beispiele und Kopien bleiben, wie sie sind. Die Zeile fehlt, solange es keinen Ort gibt; wird der gewählte Ort gelöscht, gilt wieder „kein Ort“.
+   - **Pausenanteil** „49 %, aus Ergebnissen“, „40 %, üblich“ bzw. „45 %, eigener Wert“ → Blatt, siehe [unten](#pausenanteil-e-099-e-266).
 3. Karte **Vorschläge** (E-217; was sie bewirken, steht unter [Planen](kalender.md) und [Heute](heute.md)):
    - **In Planen:** Bis Wochenziel (Standard) · Freie Tage · Aus. Darunter ein Satz zur Wahl: „So viele, wie zum Ziel der Einheiten fehlen.“, „An jedem freien Tag einer.“, „Planen zeigt keine Vorschläge.“
    - **An diesen Tagen:** sieben Tasten Mo bis So, Standard alle an. Fehlt bei „Aus“.
@@ -33,6 +34,24 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
 Was hier gewählt wird, gilt nur auf diesem Gerät. Unlesbare gespeicherte Werte fallen einzeln auf den Standard zurück. Lässt sich etwas nicht speichern, steht der Fehler direkt darunter (P-19).
 
 Test: `tests/core/settings.test.ts`, `tests/e2e/settings.spec.ts`.
+
+## Pausenanteil (E-099, E-266)
+
+So viel der Zeit verschnauft man in For Time und AMRAP. Die App lernt ihn aus den Ergebnissen, damit Dauer und Runden zu einem passen. Üblich sind 40 %.
+
+**Blatt „Pausenanteil“:** der Satz „So viel der Zeit verschnaufst du in For Time und AMRAP. Damit schätzt die App Dauer und Runden.“, darunter der Umschalter **Aus Ergebnissen** (Standard) | **Eigener Wert**.
+- **Aus Ergebnissen:** der Wert, darunter „Mittlerer Wert der letzten 5 Ergebnisse:“ und je Ergebnis eine Zeile Workout · Datum · Anteil, neueste zuerst. Unter drei Ergebnissen steht statt des Werts, wie viele noch fehlen: „Noch 2 For Times oder AMRAPs, dann rechnet die App mit deinem Wert. Bis dahin mit 40 %, üblich für die meisten.“
+- **Eigener Wert:** Zähler „Anteil in %“, 0 bis 80 in 5er-Schritten, vorbelegt mit dem Wert, der gerade gilt.
+
+**Was als Ergebnis zählt:**
+- Nur das Modul, das für das Workout steht ([verlauf.md](verlauf.md)), und davon nur das Endergebnis: bei For Time die Zeit, bei AMRAP die Runden und Wdh. Zeiten je Runde und Tipps auf Übungen spielen keine Rolle. Wer das Ergebnis korrigiert, korrigiert den Anteil mit.
+- **Rechnung:** Anteil = 1 − Arbeitszeit ÷ Zeit. Arbeitszeit ist die gemachte Menge beim Tempo der Übung; Rundenpausen und Laufen, Rudern, Rad und SkiErg sind vorher abgezogen. Beispiel Fran: 3:20 Arbeit in 6:25 sind 48 %.
+- Es gelten die letzten **zehn** Ergebnisse, davon der mittlere Wert (Median), auf ganze Prozent. Ein Ausreißer ändert fast nichts. Schneller als das Tempo der Übungen zählt als 0 %.
+- **Zählt nicht:** vorzeitig beendet, am Cap geendet, ein AMRAP ohne Runden, Nachgetragenes ohne eigenes Ergebnis, Übungen mit „Max“ (die Menge ist nur geschätzt), nur Zeit-Übungen, nur Ausdauer, und mehr als 80 % (dann fehlen getippte Runden).
+
+**Wirkt überall, wo die App Zeit, Runden oder Wdh vor dem Workout schätzt:** Editor, Briefing, Bibliothek, Kalender, Vorschläge und Nachtragen. Vergangenes ändert sich nicht.
+
+Test: `tests/core/rest-share.test.ts`, Endtest `settings.spec.ts`.
 
 ## Testdaten (E-241)
 

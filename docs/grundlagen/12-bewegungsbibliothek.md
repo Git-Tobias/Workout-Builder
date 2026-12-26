@@ -81,8 +81,8 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 | Prüfen, ob ein EMOM-Fenster reicht | Arbeit ≈ 45 s, bleiben ≈ 15 s Pause |
 
 - **Startwerte [E-251]:** je Übung ein Wert für „Light“; Heavy × 0,8, Moderate × 0,9, Volume × 1,05 [Annahme]. Wer langsamer oder schneller ist, stellt sein Tempo im Steckbrief ein.
-- **Pausenanteil:** In AMRAP und For Time braucht man Atempausen und wird müde. Die App rechnet dort mit **40 %** der Zeit [Annahme]. Er gilt nur für Übungen mit Wdh, Tragen und Schieben. Laufen, Rudern, Rad und SkiErg haben keinen: Ihr Tempo ist schon das einer ganzen Strecke [E-243].
-- **[später] Lernen [E-099, E-263]:** Der Pausenanteil lässt sich aus jedem AMRAP- und For-Time-Ergebnis berechnen und damit persönlich machen. Es zählt nur das Endergebnis (Zeit oder Runden), das man nach dem Workout korrigieren kann, nie das Mittippen im Timer. Genommen wird der mittlere Wert der letzten Workouts, erst ab drei Ergebnissen; er steht im Profil und lässt sich dort fest einstellen.
+- **Pausenanteil:** In AMRAP und For Time braucht man Atempausen und wird müde. Die App rechnet dort mit **40 %** der Zeit [Annahme], bis sie den eigenen Wert kennt. Er gilt nur für Übungen mit Wdh, Tragen und Schieben. Laufen, Rudern, Rad und SkiErg haben keinen: Ihr Tempo ist schon das einer ganzen Strecke [E-243].
+- **Lernen [E-099, E-266]:** Aus jedem Ergebnis bei For Time und AMRAP rechnet die App zurück, wie viel der Zeit Pause war. Es zählt nur das Endergebnis (Zeit oder Runden), das man nach dem Workout korrigieren kann, nie das Mittippen im Timer. Genommen wird der mittlere Wert der letzten zehn, erst ab drei; er steht im [Profil](../spezifikation/profil.md#pausenanteil-e-099-e-266), dort geht auch ein eigener Wert. Was der Anteil auffängt, ist mehr als Pause: Wer mit seinem Tempo im Steckbrief zu schnell liegt, bekommt einen höheren Anteil, und die Schätzung stimmt trotzdem.
 - **Ehrlich:** Ein Tempo-Wert für alle Lagen ist eine Vereinfachung. Der 10-Sekunden-Test (E-100) ist deshalb zum Streichen vorgeschlagen: Eine Wdh mehr oder weniger macht dort schon 25 bis 30 % aus.
 
 ### Eichung der Start-Tempi [E-251]

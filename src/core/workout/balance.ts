@@ -35,10 +35,15 @@ import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
 
-type Lib = ReadonlyMap<string, Exercise>;
+/** Übungen nach Kennung und, womit sonst geschätzt wird. */
+export interface Lib extends ReadonlyMap<string, Exercise> {
+  /** Eigener Pausenanteil (E-266); fehlt = `REST_SHARE`. */
+  readonly restShare?: number;
+}
+export const withRestShare = (lib: ReadonlyMap<string, Exercise>, restShare: number): Lib => Object.assign(new Map(lib), { restShare });
 
-/** Anteil der Zeit, in dem man in AMRAP und For Time verschnauft (E-099); für alle gleich, nicht gelernt. */
-const REST_SHARE = 0.4;
+/** Anteil der Zeit, in dem man in AMRAP und For Time verschnauft (E-099), solange es keinen eigenen gibt. */
+export const REST_SHARE = 0.4;
 
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
@@ -54,10 +59,11 @@ const perSide = (e: Entry, n: number) => (e.sides || e.side ? n / 2 : n);
  * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
  * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
  */
-function restShare(e: Entry, m: Module, lib: Lib): number {
+function hasRest(e: Entry, m: Module, lib: Lib): boolean {
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  return isTimeDriven(m) || (ex && isEndurance(ex)) ? 0 : REST_SHARE;
+  return !isTimeDriven(m) && !(ex && isEndurance(ex));
 }
+const restShare = (e: Entry, m: Module, lib: Lib): number => (hasRest(e, m, lib) ? (lib.restShare ?? REST_SHARE) : 0);
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
@@ -319,6 +325,17 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
     out[i] = { ...s, n: s.n - gone };
   }
   return out;
+}
+
+/** Reine Arbeit in s, die gemacht wurde: `rested` mit Pausen dazwischen, `steady` ohne (Ausdauer, Zeit-Übungen). */
+export function workedSec(m: Module, lib: Lib, worked: Worked): { readonly rested: number; readonly steady: number } {
+  let [rested, steady] = [0, 0];
+  for (const { entry, n } of setsIn(m, lib, worked)) {
+    const sec = entry.measure === 'seconds' ? n : (n / tempoOf(entry, lib)) * 10;
+    if (hasRest(entry, m, lib)) rested += sec;
+    else steady += sec;
+  }
+  return { rested, steady };
 }
 
 /** Geplante und genutzte Last eines Eintrags; steigt das Gewicht je Runde, je Schritt eine (E-262). */

@@ -76,7 +76,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |
 | Bewegungsstandard, Beschreibung und Video je Übung | FA-35 | ein Hinweis je Übung, auch im Timer | später |
 | **Nach dem Workout** | | | |
-| Pausenanteil aus Ergebnissen lernen (nur aus dem Endergebnis, ab drei Workouts) | E-099, E-263 | fester Anteil von 40 % | **bauen** |
 | Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
 | „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
 | Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |

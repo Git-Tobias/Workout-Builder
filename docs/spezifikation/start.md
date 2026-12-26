@@ -72,7 +72,7 @@ Aufbau:
 Regeln:
 
 - Dauer und Muster rechnen mit den Übungen der Bibliothek, auch bei Beispielen, die ihre Übungen nur beim Namen kennen (Verknüpfen über den Namen).
-- Die Dauer ist eine Schätzung (For Time mit 40 % Pausenanteil, E-099). Laufen, Rudern, Rad und SkiErg (nach dem Equipment der Übung) zählen ohne Pausenanteil: 5.000 m Row dauern so lange, wie das Tempo sagt (E-243, B-186).
+- Die Dauer ist eine Schätzung (For Time mit dem Pausenanteil aus dem [Profil](profil.md#pausenanteil-e-099-e-266), E-099). Laufen, Rudern, Rad und SkiErg (nach dem Equipment der Übung) zählen ohne Pausenanteil: 5.000 m Row dauern so lange, wie das Tempo sagt (E-243, B-186).
 - Angaben brechen nur am Punkt um, nie zwischen Zahl und Einheit („2 × 20 kg“) oder im Schema (P-12, B-190).
 - Existiert `<id>` nicht (mehr): „Dieses Workout gibt es nicht mehr.“
 

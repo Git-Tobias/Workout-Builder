@@ -301,3 +301,39 @@ test('Vibration: Am PC gibt es die Einstellung nicht (E-224)', async ({ page }, 
   await expect(page.getByRole('switch', { name: /^Endspurt/ })).toBeVisible();
   await expect(page.getByRole('switch', { name: /^Vibration/ })).toHaveCount(0);
 });
+
+test('Pausenanteil: üblich, eigener Wert wirkt auf Zeiten, aus Ergebnissen gelernt (E-266)', async ({ page }) => {
+  const row = page.getByRole('button', { name: /^Pausenanteil/ });
+  const sheet = page.getByRole('dialog', { name: 'Pausenanteil' });
+  /** Geschätzte Dauer von Karen in der Bibliothek. */
+  const karen = async () => {
+    await page.goto('./#/bibliothek/workouts');
+    const item = page.getByRole('button', { name: /^Karen/ });
+    await expect(item).toBeVisible();
+    return (await item.textContent())?.match(/≈\s(\d+)\smin/)?.[1];
+  };
+  await page.goto('./#/profil');
+  await expect(row).toContainText('40 %, üblich');
+  await row.click();
+  await expect(sheet.getByText('Noch 3 For Times oder AMRAPs, dann rechnet die App mit deinem Wert.')).toBeVisible();
+  await sheet.getByRole('radio', { name: 'Eigener Wert' }).click();
+  const share = sheet.getByRole('textbox', { name: 'Anteil in %' });
+  await expect(share).toHaveValue('40');
+  await share.fill('60');
+  await share.press('Enter');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('60 %, eigener Wert');
+  expect(await karen()).toBe('14');
+
+  // Mit Verlauf lernt die App selbst; die Testdaten bringen genug mit.
+  await page.goto('./#/profil');
+  await row.click();
+  await sheet.getByRole('radio', { name: 'Aus Ergebnissen' }).click();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('40 %, üblich');
+  await page.getByRole('button', { name: 'Testdaten laden' }).click();
+  await expect(row).toContainText('aus Ergebnissen');
+  await row.click();
+  await expect(sheet.getByText('Mittlerer Wert der letzten 10 Ergebnisse:')).toBeVisible();
+  await expect(sheet.getByRole('list', { name: 'Ergebnisse' }).getByRole('listitem')).toHaveCount(10);
+});

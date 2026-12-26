@@ -33,6 +33,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Einheiten und Tempo** | womit eine Übung im Editor gezählt wird (Wdh, Kalorien, Meter) und wie schnell sie geht; Zeit geht immer | Tempi, Messarten |
 | **Tempo** | wie schnell eine Übung geht: **Wdh/10 s · cal/min · cal/h · m/10 s · min/500 m · min/1000 m · min/km** | Pace, Split, „je 10 s“ |
 | **Im Editor vorgewählt** | Einheit, mit der neue Einträge starten | Standard |
+| **Pausenanteil** | wie viel der Zeit man in For Time und AMRAP verschnauft; damit schätzt die App Dauer und Runden (E-266) | Ausruhanteil, Pause (allein) |
 | **Einseitig** | Seiten einzeln; der Ablauf (nacheinander · abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
 | **Geschafft**, **Anpassen** | die Menge und die Last je Übung, die es nach dem Workout wirklich war (E-213), und die Taste, um beides zu korrigieren (E-205). „Anpassen“ heißt auch die Taste, die ein geplantes Workout für seinen Tag ändert (E-183); beide ändern nur dieses eine Mal | – |
 | **Hinweis** | dauerhafter Satz im Steckbrief; steht im Timer bei der Übung im Fokus (E-049) | Cue |

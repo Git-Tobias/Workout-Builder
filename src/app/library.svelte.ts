@@ -2,16 +2,27 @@
 import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, type WorkoutDb } from '../adapters/db';
 import { withOwnWeights } from '../core/equipment/catalog';
 import { byId, type Exercise } from '../core/library/exercise';
+import { REST_SHARE, withRestShare } from '../core/workout/balance';
+import { learnedRest, restResults } from '../core/workout/rest-share';
 import { NOTICE } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { historyLog } from './history.svelte';
 import { LiveStore } from './live-store.svelte';
+import { settings } from './settings.svelte';
 
 class Library extends LiveStore<readonly Exercise[]> {
   /** Übungen mit eigenem Equipment als Gerät folgen dessen Schalter „Mit Gewichten“ (E-165). */
   readonly exercises = $derived(withOwnWeights(this.data, equipment.data.locations));
 
-  /** Dieselben Übungen nach Kennung, einmal je Stand. */
-  readonly byId = $derived(byId(this.exercises));
+  /** Ergebnisse, aus denen der Pausenanteil gelernt wird, neueste zuerst (E-266). */
+  readonly restResults = $derived(restResults(historyLog.list, this.exercises));
+  /** Pausenanteil in Prozent, mit dem die App schätzt: fest eingestellt, gelernt oder der übliche. */
+  readonly restPercent = $derived(
+    settings.data.restPercent === 'auto' ? (learnedRest(this.restResults) ?? REST_SHARE * 100) : settings.data.restPercent,
+  );
+
+  /** Dieselben Übungen nach Kennung, einmal je Stand, mit dem Pausenanteil für Schätzungen. */
+  readonly byId = $derived(withRestShare(byId(this.exercises), this.restPercent / 100));
 
   constructor() {
     super([], loadExercises, NOTICE.loadError.exercises);

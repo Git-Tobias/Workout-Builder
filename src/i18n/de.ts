@@ -1299,6 +1299,27 @@ export const PROFILE = {
   history: 'Verlauf',
 } as const;
 
+export const percent = (n: number): string => `${num(n)}\u00a0%`;
+
+/** Pausenanteil im Profil (E-266). */
+export const REST = {
+  title: 'Pausenanteil',
+  intro: 'So viel der Zeit verschnaufst du in For Time und AMRAP. Damit schätzt die App Dauer und Runden.',
+  ways: [
+    { value: 'auto', label: 'Aus Ergebnissen' },
+    { value: 'fixed', label: 'Eigener Wert' },
+  ],
+  /** Woher der Wert kommt, neben ihm in der Zeile. */
+  value: (n: number, from: 'fixed' | 'learned' | 'usual') =>
+    `${percent(n)}, ${{ fixed: 'eigener Wert', learned: 'aus Ergebnissen', usual: 'üblich' }[from]}`,
+  share: 'Anteil in %',
+  missing: (n: number) =>
+    `Noch ${n === 1 ? 'ein For Time oder AMRAP' : `${num(n)} For Times oder AMRAPs`}, dann rechnet die App mit deinem Wert.`,
+  until: (n: number) => `Bis dahin mit ${percent(n)}, üblich für die meisten.`,
+  from: (n: number) => `Mittlerer Wert der letzten ${num(n)} Ergebnisse:`,
+  results: 'Ergebnisse',
+} as const;
+
 /** Testdaten im Profil (E-241). */
 export const TEST = {
   title: 'Testdaten',

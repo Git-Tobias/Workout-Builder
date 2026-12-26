@@ -3,8 +3,11 @@ import { preview } from '../adapters/audio';
 import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { ED, kg, NAV, num, PROFILE, placeSummary, SET, shortDate, W } from '../i18n/de';
+import { learnedRest } from '../core/workout/rest-share';
+import { ED, kg, NAV, num, PROFILE, placeSummary, REST, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { library } from './library.svelte';
+import RestSheet from './RestSheet.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
 import SettingError from './SettingError.svelte';
@@ -21,9 +24,13 @@ import LinkRow from './ui/LinkRow.svelte';
 // Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
 let editing = $state(false);
 let placing = $state(false);
+let resting = $state(false);
 
 const bw = $derived(equipment.bodyweight);
 const newPlace = $derived(equipment.location(settings.data.newWorkoutPlace));
+const restFrom = $derived(
+  settings.data.restPercent !== 'auto' ? 'fixed' : learnedRest(library.restResults) === undefined ? 'usual' : 'learned',
+);
 const history = $derived([...equipment.data.bodyweights].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5));
 
 const read = (t: string) => {
@@ -55,6 +62,7 @@ async function save(t: string) {
       <LinkRow title={SET.newPlace} value={newPlace?.name ?? ED.noPlace} onclick={() => (placing = true)} />
     {/if}
     <SettingError name="newWorkoutPlace" />
+    <LinkRow title={REST.title} value={REST.value(library.restPercent, restFrom)} onclick={() => (resting = true)} />
   </section>
   <SuggestSettings />
   <section class="card settings">
@@ -100,6 +108,8 @@ async function save(t: string) {
     {/if}
   </InputSheet>
 {/if}
+
+{#if resting}<RestSheet onclose={() => (resting = false)} />{/if}
 
 {#if placing}
   <ChoiceSheet

@@ -31,6 +31,8 @@ export interface Settings {
   readonly holdPrepSec: number;
   /** Ort neuer Workouts (Kennung), leer = kein Ort. Den Ort kann es nicht mehr geben. */
   readonly newWorkoutPlace: string;
+  /** Pausenanteil in Prozent, „auto“ = aus den Ergebnissen gelernt (E-266). */
+  readonly restPercent: number | 'auto';
   readonly suggestMode: SuggestMode;
   /** Wochentage mit Vorschlägen, 0 = Montag. */
   readonly suggestDays: readonly number[];
@@ -46,17 +48,21 @@ export const DEFAULT_SETTINGS: Settings = {
   leadInSec: 10,
   holdPrepSec: 3,
   newWorkoutPlace: '',
+  restPercent: 'auto',
   suggestMode: 'goal',
   suggestDays: WEEKDAYS,
   suggestMinutes: 0,
 };
+
+/** Mehr Pausenanteil gibt es nicht: Dann fehlen im Ergebnis Runden, die niemand getippt hat (E-266). */
+export const MAX_REST_PERCENT = 80;
 
 /** Größte Sekundenzahl; kleinste ist immer 0. */
 export const MAX_SEC = { leadInSec: 60, holdPrepSec: 10 } as const;
 
 const oneOf = <T extends string | number>(values: readonly T[], x: unknown, fallback: T): T => values.find((v) => v === x) ?? fallback;
 const onOff = (x: unknown, fallback: boolean): boolean => (typeof x === 'boolean' ? x : fallback);
-const seconds = (x: unknown, max: number, fallback: number): number =>
+const wholeUpTo = <T>(x: unknown, max: number, fallback: T): number | T =>
   typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max ? x : fallback;
 /** Leer ist erlaubt: dann gibt es an keinem Tag einen Vorschlag. */
 const weekdays = (x: unknown, fallback: readonly number[]): readonly number[] =>
@@ -73,13 +79,14 @@ export function parseSettings(raw: string | null): Settings {
   const s: Partial<Record<keyof Settings, unknown>> = typeof x === 'object' && x !== null ? x : {};
   const d = DEFAULT_SETTINGS;
   return {
+    restPercent: s.restPercent === 'auto' ? 'auto' : wholeUpTo(s.restPercent, MAX_REST_PERCENT, d.restPercent),
     theme: oneOf(THEMES, s.theme, d.theme),
     sound: oneOf(SOUND_LEVELS, s.sound, d.sound),
     finalPush: onOff(s.finalPush, d.finalPush),
     vibration: onOff(s.vibration, d.vibration),
     calendarStart: oneOf(CALENDAR_STARTS, s.calendarStart, d.calendarStart),
-    leadInSec: seconds(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
-    holdPrepSec: seconds(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),
+    leadInSec: wholeUpTo(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
+    holdPrepSec: wholeUpTo(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),
     newWorkoutPlace: typeof s.newWorkoutPlace === 'string' ? s.newWorkoutPlace : d.newWorkoutPlace,
     suggestMode: oneOf(SUGGEST_MODES, s.suggestMode, d.suggestMode),
     suggestDays: weekdays(s.suggestDays, d.suggestDays),

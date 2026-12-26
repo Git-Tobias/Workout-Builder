@@ -23,7 +23,7 @@ import {
   weekAverage,
   weeklyVolume,
 } from '../core/calendar/volume';
-import { byId, type PatternFamily } from '../core/library/exercise';
+import type { PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
 import { workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
@@ -72,7 +72,7 @@ export const weeksOf = (family: PatternFamily, date: string, weeks: number): Wee
   weeklyAmounts(family, date, weeks, historyLog.list, counter());
 
 const seconds = $derived.by(() => {
-  const lib = byId(library.exercises);
+  const lib = library.byId;
   return cached((w: Workout) => workoutSec(linkExercises(w, library.exercises), lib));
 });
 

@@ -3,7 +3,7 @@
 import { cached } from '../cached';
 import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
-import { type Amount, amounts, balance, doneEntries, patternsIn, workoutFamilies, workTime } from '../workout/balance';
+import { type Amount, amounts, balance, doneEntries, type Lib, patternsIn, workoutFamilies, workTime } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
@@ -66,8 +66,7 @@ export interface PatternCounter {
 const exercisesIn = (w: Workout): Set<string> => new Set(w.modules.flatMap((m) => m.entries.map((e) => e.exerciseId ?? e.name)));
 
 /** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
-export function patternCounter(exercises: readonly Exercise[]): PatternCounter {
-  const lib = byId(exercises);
+export function patternCounter(exercises: readonly Exercise[], lib: Lib = byId(exercises)): PatternCounter {
   return {
     planned: cached((x: Workout): CountedPatterns => {
       const w = linkExercises(x, exercises);
