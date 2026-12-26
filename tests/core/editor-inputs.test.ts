@@ -46,11 +46,11 @@ describe('Bilanz: Schätzungen', () => {
   it('AMRAP mit Leiter zählt jede Stufe mit ihrer Menge, nicht alle wie die erste (B-103)', () => {
     const m = mod({ kind: 'amrap', durationSec: 720 }, { schema: LADDER });
     const w = wo({ ...m, entries: [from('Push-up', m)] });
-    // 12 min bei 4 Wdh je 10 s und 40 % Pause ergeben rund 173 Wdh; vorher standen dort 940.
+    // 12 min bei 6 Wdh je 10 s und 40 % Pause ergeben rund 259 Wdh; vorher war es ein Vielfaches.
     const total = balance(w, lib).find((t) => t.family === 'push')?.amount.reps ?? 0;
-    expect(total).toBeGreaterThan(165);
-    expect(total).toBeLessThan(180);
-    expect(estimatedRounds(w, 0, lib)).toBeLessThan(40);
+    expect(total).toBeGreaterThan(250);
+    expect(total).toBeLessThan(270);
+    expect(estimatedRounds(w, 0, lib)).toBeLessThan(60);
   });
   it('Max im Intervall zählt eine einseitige Übung nicht doppelt (B-104)', () => {
     const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: true });

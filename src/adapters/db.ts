@@ -4,7 +4,7 @@ import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
 import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
-import { byId, type Exercise, parseExercise } from '../core/library/exercise';
+import { byId, type Exercise, parseExercise, type TempoMeasure } from '../core/library/exercise';
 import { type WithFactors, withoutFactors } from '../core/library/migrate';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
@@ -45,6 +45,32 @@ const V18_EXTRAS: readonly string[] = [
   'v-up',
   'wall-sit',
 ];
+
+/** Wdh je 10 s der Startübungen bis E-251, nach Wert: Wer sie nie geändert hat, bekommt die neuen. */
+const V24_REPS: readonly (readonly [number, string])[] = [
+  [1, 'ring-muscle-up'],
+  [1.2, 'burpee-box-jump-over'],
+  [1.5, 'bar-facing-burpee bar-muscle-up sandbag-over-shoulder'],
+  [
+    2,
+    'box-jump-over broad-jump burpee handstand-push-up kb-clean-and-press pistol power-clean power-snatch renegade-row single-arm-kb-clean-and-press squat-clean',
+  ],
+  [2.5, 'box-jump dip hang-power-clean overhead-squat push-jerk ring-dip single-leg-rdl'],
+  [
+    3,
+    'back-squat bench-press bent-over-row bulgarian-split-squat chest-to-bar-pull-up chin-up db-bench-press db-push-press db-snatch db-step-up deadlift double-kb-front-squat front-squat ghd-hip-extension ghd-sit-up good-morning hand-release-push-up kb-clean kb-front-rack-lunge kb-gorilla-row kb-push-press kb-snatch kb-thruster knees-to-elbows med-ball-slam pike-push-up pull-up push-press romanian-deadlift strict-press sumo-deadlift-high-pull thruster toes-to-bar tuck-jump v-up wall-ball',
+  ],
+  [3.5, 'american-kb-swing db-row db-walking-lunge double-kb-swing goblet-squat kb-high-pull ring-row single-arm-kb-row step-up'],
+  [4, 'jumping-lunge kb-deadlift kb-swing push-up reverse-lunge single-arm-kb-swing sit-up walking-lunge'],
+  [5, 'air-squat hollow-rock russian-twist'],
+  [20, 'double-under'],
+];
+const V24_TEMPO: ReadonlyMap<string, Exercise['tempo']> = new Map<string, Exercise['tempo']>([
+  ...V24_REPS.flatMap(([reps, ids]) => ids.split(' ').map((id) => [id, { reps }] as const)),
+  ['row', { calories: 3, meters: 35 }],
+  ['skierg', { calories: 3, meters: 30 }],
+  ['bikeerg', { calories: 3.5, meters: 75 }],
+]);
 
 /** Umstellung für eigene und geplante Workouts zugleich; der Verlauf bleibt immer, wie er war. */
 async function changeWorkouts(tx: Transaction, change: <W extends Workout>(w: W) => W): Promise<void> {
@@ -368,6 +394,21 @@ export class WorkoutDb extends Dexie {
             if (!e.equipment) e.second ??= 'barbell';
           }),
       );
+    // E-251: neue Start-Tempi; ein selbst eingestelltes Tempo bleibt, je Einheit für sich.
+    this.version(25)
+      .stores({})
+      .upgrade((tx) => {
+        const start = byId(START_EXERCISES);
+        return tx
+          .table('exercises')
+          .where('id')
+          .anyOf([...V24_TEMPO.keys()])
+          .modify((e: { id: string; tempo?: Exercise['tempo'] }) => {
+            const [was, now] = [V24_TEMPO.get(e.id), start.get(e.id)?.tempo];
+            const next = ([m, v]: [string, number]) => [m, v === was?.[m as TempoMeasure] ? now?.[m as TempoMeasure] : v];
+            e.tempo = Object.fromEntries(Object.entries(e.tempo ?? {}).map(next));
+          });
+      });
   }
 }
 

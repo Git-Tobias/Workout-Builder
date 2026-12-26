@@ -71,7 +71,7 @@ Beispiel durchgehend: **KB Swing**.
 | **Einheiten und Tempo** [E-125, E-160, E-169] | Wdh: Wdh/10 s · Kalorien: cal/min oder cal/h · Meter: m/10 s, min/500 m, min/1000 m oder min/km; je Einheit höchstens ein Tempo, eine Einheit ist im Editor vorgewählt (Row: cal/min und min/500 m; Run: min/km; Plank: keine = nur Zeit) | legt fest, welche Einheiten der Editor anbietet, und schätzt aus der Menge die Zeit; Zeit geht immer; im Editor optional ein Ziel-Tempo | ja |
 | **Body Focus** [E-169, E-193] | Upper · Lower · Full · Core, ein Hauptfokus und weitere, Vorschlag aus den Mustern | Tag zum Filtern von Übungen und Workouts | nein |
 | Vorbereitung bei Zeit-Übungen [E-123] | leer = Standard aus den Einstellungen (3 s) | kurze Vorbereitung vor der Haltezeit | – |
-| **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 3, Light 4 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
+| **Tempo** in **Wdh je 10 s** (bzw. Cal oder m je 10 s), Schritt 0,5, **je Messart** und, wo es eine Tabelle gibt, **je Arbeitsgewicht-Bereich**; ohne Tabelle ein Wert je Messart; Test-Taste daneben [E-099, E-100, E-159] | KB Swing Heavy 5, Light 6 je 10 s | Wdh in zeitgesteuerten Modulen schätzen, Dauer und Runden, EMOM-Prüfung, Pacer ([Tempo](#tempo-je-übung-und-arbeitsgewicht-e-099)) | ja (Standardwert) |
 | Übergangszeit (Gerät holen, einstellen) | 5 s | Dauer-Schätzung | – |
 | Standard-Dosis im MC | 15 (aus Tobis Beispielen) | Startwert für den Generator | – |
 | Sinnvoller Wdh-Bereich im MC (min–max) | 10–30 | Plausibilität | – |
@@ -172,18 +172,41 @@ _Echte Lasten stehen nur in den Projektdateien (E-007)._
 
 | Wofür | Beispiel |
 |---|---|
-| Wdh in zeitgesteuerten Modulen schätzen | Tabata 8 × 20 s KB Swing Light (4 je 10 s) ≈ 8 Wdh je Intervall |
-| Dauer und Runden schätzen (Gesamtbilanz, For Time, AMRAP) | AMRAP 20 mit 15/10/10: Arbeit ≈ 107 s je Runde, mit Pausenanteil ≈ 6 bis 7 Runden |
+| Wdh in zeitgesteuerten Modulen schätzen | Tabata 8 × 20 s KB Swing Light (6 je 10 s) ≈ 12 Wdh je Intervall |
+| Dauer und Runden schätzen (Gesamtbilanz, For Time, AMRAP) | AMRAP 20 mit 15 KB Swings, 10 Push-ups, 10 Goblet Squats: Arbeit ≈ 67 s je Runde, mit Pausenanteil ≈ 11 Runden |
 | EMOM/EXMOM prüfen | Arbeit dauert ≈ 45 s, bleiben ≈ 15 s Pause im Fenster |
 | Max Reps vorbelegen (E-049) und Pacer (Stufe 2) | Soll „ca. 18“ |
 
 - **Eingabe:** im Steckbrief bei jedem Arbeitsgewicht als „Wdh je 10 s“, von Hand oder per **Test-Taste direkt daneben** [E-100]. Alles ist anpassbar.
 - **Tempo-Test [E-100]:** Die Taste startet einen 10-Sekunden-Timer im Timer-Design: **Vorbereitung 5 s** mit Piep bei 3, 2, 1 (Länge wie die Timer-Standards), dann 10 s mit langem Endton, danach „Wie viele Wdh?“ mit Zähler (Schritt 0,5), Vergleich bisher/neu, „Nochmal“ oder „Übernehmen“. Bei zwei Tests nimmt die App den Schnitt.
-- **Startwerte:** Claude füllt je Übung einen Standardwert für „Light“; Heavy ≈ 80 %, Moderate ≈ 90 %, Volume ≈ 105 % davon [Annahme, grob].
+- **Startwerte [E-251]:** Claude füllt je Übung einen Standardwert für „Light“; Heavy ≈ 80 %, Moderate ≈ 90 %, Volume ≈ 105 % davon [Annahme, grob]. Die Standardwerte sind an echten Ergebnissen geeicht ([Tabelle](#eichung-der-start-tempi-e-251)). Wer langsamer oder schneller ist, stellt sein Tempo im Steckbrief ein.
 - **Lernen:** Wo Zeit und Wdh einer Übung eindeutig sind (Tabata, Intervalle, Max Reps in fester Zeit, Einzelübung im EMOM), rechnet die App das tatsächliche Tempo aus. Weicht es um mehr als 15 % ab, bietet sie nach dem Workout an, es zu übernehmen (wie beim e1RM, nichts ändert sich still).
 - **Pausenanteil:** In Modulen über etwa 2 Minuten (AMRAP, For Time, lange EMOMs) braucht man Atempausen und wird müde. Die App rechnet dort mit einem **persönlichen Pausenanteil**, anfangs 40 % der Zeit [Annahme]. Ihn lernt sie aus jedem AMRAP- und For-Time-Ergebnis, denn dafür reicht die Gesamtzeit. Er gilt nur für Übungen mit Wdh, Tragen und Schieben. Laufen, Rudern, Rad und SkiErg haben keinen: Ihr Tempo ist schon das einer ganzen Strecke, und ein Ziel-Tempo wäre sonst nie erfüllt [E-243].
 - **Ehrlich zur Messung:** 10 Sekunden sind kurz. Bei langsamen Übungen macht eine Wdh mehr oder weniger schon 25 bis 30 % aus; deshalb halbe Wdh und Schnitt aus zwei Tests. Außerdem ist man in 10 s frisch und schneller als im Workout; das fängt der Pausenanteil auf.
 - **Ehrlich:** Ein Tempo-Wert für alle Lagen ist eine Vereinfachung. Aus AMRAP und For Time lernt die App deshalb nur den Pausenanteil, nicht das Tempo je Übung; das ginge erst mit Splits (Stufe 2).
+
+### Eichung der Start-Tempi [E-251]
+
+**Je Übung:** Vorlage sind gemessene Zeiten je Wdh ([Cycle Speed von Zoar Fitness](https://zoarfitness.com/post/cycle-speed/)), gewählt zwischen „hybrid“ (mehrere Runden zügig) und „sustainable“ (langsam, aber ohne Pause): Thruster 1,8 bis 2,4 s, Wall Ball 1,8 bis 2,8 s, Deadlift 1,8 bis 2,8 s, Box Jump 2,5 bis 3,1 s, Bar Facing Burpee 3,4 bis 4,0 s, Double Under 0,56 bis 0,62 s. Übungen ohne Messwert richten sich nach der ähnlichsten [Annahme].
+
+**Gegenprobe:** Mit diesen Tempi und 40 % Pausenanteil schätzt die App die Klassiker auf etwa 10 % so, wie geübte Athleten sie schaffen ([WODprep, „intermediate“](https://wodprep.com/blog/crossfit-benchmark-workouts-girls-best-times/)):
+
+| Workout | bis E-251 | jetzt | üblich |
+|---|---|---|---|
+| Fran | 8:20 | 5:33 | 6–7 min |
+| Helen | 14:03 | 11:07 | 11–14 min |
+| Karen | 13:53 | 9:16 | 8–11 min |
+| Annie | 12:30 | 10:47 | 8–10 min |
+| Jackie | 12:10 | 9:06 | 7–10 min |
+| Nancy | 17:51 | 14:44 | 13–16 min |
+| Angie | 28:42 | 20:38 | 21–25 min |
+| Barbara | 59:27 | 46:55 | 40–49 min |
+| Cindy | 10,0 | 14,2 | 13–17 Runden |
+| Mary | 5,8 | 9,4 | 9–12 Runden |
+
+Eine Studie mit Selbstangaben kommt auf ähnliche Werte (Fran Ø 4:10 bei Männern, 5:31 bei Frauen; [Mangine u. a. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6102159/)).
+
+**Ergometer:** Kalorien und Strecke gehören zusammen, denn das Gerät rechnet beides aus derselben Leistung: Watt = 2,8 ÷ (s je m)³ ([Concept2](https://www.concept2.com/training/watts-calculator)), cal/h = Watt × 4 × 0,8604 + 300 ([row-360](https://row-360.com/tools/erg-watts)); am BikeErg entspricht dieselbe Zahl 1000 statt 500 m ([Concept2](https://www.concept2.com/blog/benefits-of-cycling-the-bikeerg-for-rowers)). Row 15 cal/min = 2:05 min/500 m, SkiErg 12 cal/min = 2:20 min/500 m, BikeErg 15 cal/min = 2:05 min/1000 m. Das Airbike hat keine veröffentlichte Formel; dort bleiben 18 cal/min und 3:02 min/1000 m [Annahme].
 
 ## Ziel-RPE je Übung [E-017]
 

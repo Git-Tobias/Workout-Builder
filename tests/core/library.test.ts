@@ -53,9 +53,9 @@ describe('Das Gerät entscheidet über Last und Zusatz (E-159)', () => {
     expect(extrasOf(byId('pull-up'))).toEqual(['dipBelt', 'vest', 'band']);
   });
   it('Startübungen: Tempo je Messart, Sekunden ohne Tempo', () => {
-    expect(byId('row').tempo).toEqual({ calories: 3, meters: 35 });
+    expect(byId('row').tempo).toEqual({ calories: 2.5, meters: 40 });
     expect(byId('plank').tempo).toEqual({});
-    expect(byId('kb-swing').tempo).toEqual({ reps: 4 });
+    expect(byId('kb-swing').tempo).toEqual({ reps: 6 });
   });
 });
 

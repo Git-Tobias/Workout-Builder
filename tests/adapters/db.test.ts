@@ -21,6 +21,7 @@ import {
 import { newPlace, toggleBuiltin } from '../../src/core/equipment/catalog';
 import { newGear } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
+import { byId, type Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 let n = 0;
@@ -238,7 +239,7 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
       return { ...rest, measures };
     };
     await old.table('exercises').bulkPut([
-      { ...std('kb-swing', ['reps']), withWeights: true, tempo: 4, tempoByRange: { heavy: 2.5 } },
+      { ...std('kb-swing', ['reps']), withWeights: true, tempo: 4.5, tempoByRange: { heavy: 2.5 } },
       { ...std('row', ['calories', 'meters']), withWeights: false, tempo: 3.5 },
       { ...std('plank', ['seconds']), withWeights: false, tempo: 10 },
       { ...std('pull-up', ['meters', 'reps']), id: 'own', name: 'Own', source: 'own', withWeights: true, tempo: 20 },
@@ -246,8 +247,9 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     ]);
     old.close();
     const byId = new Map((await loadExercises(new WorkoutDb(name))).map((e) => [e.id, e]));
-    expect(byId.get('kb-swing')).toMatchObject({ tempo: { reps: 4 }, tempoByRange: { reps: { heavy: 2.5 } } });
-    expect(byId.get('row')?.tempo).toEqual({ calories: 3.5, meters: 35 });
+    const startRow = START_EXERCISES.find((e) => e.id === 'row')?.tempo;
+    expect(byId.get('kb-swing')).toMatchObject({ tempo: { reps: 4.5 }, tempoByRange: { reps: { heavy: 2.5 } } });
+    expect(byId.get('row')?.tempo).toEqual({ calories: 3.5, meters: startRow?.meters });
     expect(byId.get('plank')?.tempo).toEqual({});
     expect(byId.get('own')?.tempo).toEqual({ meters: 20 });
     expect(byId.get('kb-swing')).not.toHaveProperty('withWeights');
@@ -474,6 +476,33 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(updated.get('bar-facing-burpee')).toEqual(standard);
     expect(updated.get('eigene')?.second).toBeUndefined();
     expect((await upgraded({ ...before, equipment: 'dumbbell' })).get('bar-facing-burpee')?.second).toBeUndefined();
+  });
+
+  it('Update auf v25 (E-251): neue Start-Tempi, ein selbst eingestelltes bleibt', async () => {
+    const start = byId(START_EXERCISES);
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(24).stores({ ...V6, gear: 'id' });
+    const put = (id: string, tempo: Exercise['tempo'], more = {}) => ({ ...start.get(id), tempo, ...more });
+    await old
+      .table('exercises')
+      .bulkPut([
+        put('air-squat', { reps: 5 }),
+        put('burpee-box-jump-over', { reps: 1.2 }),
+        put('push-up', { reps: 7 }),
+        put('kb-swing', { reps: 4 }, { tempoByRange: { reps: { heavy: 3.5 } } }),
+        put('row', { calories: 3, meters: 41 }),
+        put('run', { meters: 35 }),
+        put('air-squat', { reps: 5 }, { id: 'eigene', name: 'Eigene', source: 'own' }),
+      ]);
+    old.close();
+    const after = byId(await loadExercises(new WorkoutDb(name)));
+    // Unveränderte Startübungen sind danach wieder genau der Startbestand.
+    for (const id of ['air-squat', 'burpee-box-jump-over', 'run']) expect(after.get(id)).toEqual(start.get(id));
+    expect(after.get('push-up')?.tempo).toEqual({ reps: 7 });
+    expect(after.get('kb-swing')).toMatchObject({ tempo: start.get('kb-swing')?.tempo, tempoByRange: { reps: { heavy: 3.5 } } });
+    expect(after.get('row')?.tempo).toEqual({ calories: start.get('row')?.tempo.calories, meters: 41 });
+    expect(after.get('eigene')?.tempo).toEqual({ reps: 5 });
   });
 
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {
