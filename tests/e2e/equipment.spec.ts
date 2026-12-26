@@ -260,6 +260,9 @@ test('Standard-Equipment: eigene Art bleibt, Zusatz-Equipment ohne „Nutzbar al
   await page.getByRole('button', { name: /^Als Zusatz/ }).click();
   const extra = page.getByRole('dialog', { name: 'Als Zusatz' });
   await expect(extra.getByRole('button', { name: /^Carry/ })).toContainText('In der Hand oder auf der Schulter');
+  // Die Marke bleibt klein und rund, sie ist kein Textfeld (B-222).
+  const mark = extra.getByRole('button', { name: /^Carry/ }).locator('span[aria-hidden="true"]');
+  expect(await mark.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])).toEqual([24, 24]);
   await extra.getByRole('button', { name: /^Backpack/ }).click();
   await expect(extra.getByRole('button', { name: /^Backpack/ })).toHaveAttribute('aria-pressed', 'true');
   await extra.getByRole('button', { name: 'Fertig' }).click();

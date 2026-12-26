@@ -272,7 +272,7 @@ body:has(.nav, .actionbar) .page > .error:not(.missing) {
 }
 
 /* Textfeld: überall derselbe Kasten, im Fokus mit Rand in der Hauptfarbe, bei falscher Eingabe rot. `big` für die eine Angabe eines Blatts. */
-.box {
+:where(input, textarea).box {
   min-width: 0;
   min-height: 48px;
   padding: 10px 14px;

@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from './test';
 
 test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) => {
@@ -148,6 +149,23 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await page.getByRole('button', { name: 'Übung löschen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).not.toContainText('Sandbag Clean');
+});
+
+test('Haken und Punkte in Auswahllisten bleiben rund und klein (B-222)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebungen');
+  await page.getByRole('button', { name: 'Neue Übung' }).click();
+  const markOf = (row: Locator) =>
+    row
+      .locator('span[aria-hidden="true"]')
+      .last()
+      .evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
+  await page.getByRole('button', { name: 'Bewegungsmuster: Keins' }).click();
+  const patterns = page.getByRole('dialog', { name: 'Bewegungsmuster' });
+  expect(await markOf(patterns.getByRole('checkbox', { name: 'Hinge' }))).toEqual([28, 28]);
+  await patterns.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: /^Equipment:/ }).click();
+  const gear = page.getByRole('dialog', { name: 'Equipment' });
+  expect(await markOf(gear.getByRole('radio', { name: 'Sandbag' }))).toEqual([24, 24]);
 });
 
 test('Bewegungsmuster: mehrere im Blatt wählen, Feld und Tags zeigen sie gleichwertig (E-204)', async ({ page }) => {
