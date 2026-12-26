@@ -58,7 +58,8 @@ describe('Zufällige Workouts', () => {
         newId,
         before: w.modules,
       });
-      expect(back.unknown, text).toEqual([]);
+      // Auch gemeldet wird nichts: Der eigene Text der App ist immer lesbar (B-206).
+      expect([...back.unknown, ...back.unread], text).toEqual([]);
       expect(content(back.modules), text).toBe(content(w.modules));
     }
   });

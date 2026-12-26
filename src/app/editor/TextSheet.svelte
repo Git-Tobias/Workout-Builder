@@ -59,9 +59,10 @@ async function copy() {
   <p class="hint">{ED.textHint}</p>
   <textarea aria-label={ED.textTitle} rows="12" spellcheck="false" bind:value={text}></textarea>
   <p class="preview" aria-live="polite">{ED.textPreview(parsed.modules.length, count, parsed.unknown.length)}</p>
-  {#each parsed.unknown as u (u.line)}
+  {#each parsed.unread as u, i (i)}<p class="callout">{ED.textUnread(u.line, u.text)}</p>{/each}
+  {#each parsed.unknown as u, i (i)}
     <div class="callout unknown">
-      <span>{ED.textUnknown(u.line, u.name)}</span>
+      <span>{ED.textUnknown(u.line, u.name, u.suggestions.length > 0)}</span>
       {#if u.suggestions.length}
         <div class="chips">
           {#each u.suggestions as s (s)}<button class="chip" onclick={() => replace(u.line, u.name, s)}>{s}</button>{/each}

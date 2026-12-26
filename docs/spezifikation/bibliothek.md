@@ -215,7 +215,28 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), Ziel-RPE als „8x Front Squat @ RPE 7“ oder kurz „@7“ (unter 6 gilt 6, über 10 gilt 10, „@“ allein nur mit 6 bis 10; bei „RPE 7-8“ gilt 7; steht auch ein Ziel-Tempo da, gilt die RPE), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 - **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
-- **Übliche Schreibweisen** (B-112): „EMOM 12 min“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „For Time 2 Runden“, „RFT 3“, „21-15-9 For Time“, „Tabata 6 Runden“, „15 min AMRAP“, „20 min EMOM“, Intervalle als „5 Runden 40/20“, „5x40s/20s“ oder „40/20 x 5“ (B-164); Pause zwischen den Runden als „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186).
+- **Übliche Schreibweisen** (B-112, B-164, E-246), deutsch und englisch, auch gemischt:
+
+  | Was | Zum Beispiel |
+  |---|---|
+  | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“ |
+  | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „As many rounds as possible in 20 minutes of:“ |
+  | EMOM | „EMOM 12 min“, „EMOM x 10“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“ |
+  | For Time | „For Time 2 Runden“, „RFT 3“, „5 rds for time“, „3 Runden auf Zeit“ |
+  | Intervalle | „Tabata 6 Runden“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“ |
+  | Schema | „21-15-9 For Time“, „For Time: 21-15-9 reps of:“ oder „21-15-9“ allein in einer Zeile, vor oder nach dem Timer |
+  | Cap | „Cap 12“, „Time Cap: 15:00“, „TC 15“, „(20 min cap)“, im Kopf oder in einer eigenen Zeile |
+  | Pause zwischen den Runden | „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186), „Rest 1 min between rounds“ in einer eigenen Zeile |
+  | Pause als Modul | „Pause 2“, „2 min rest“ |
+  | Rolle | „Buy-in: …“, „Cash-out: …“ (= Buy-out) oder allein in einer Zeile vor dem Timer |
+  | Menge | vorn oder hinten: „15x KB Swing“, „KB Swing x 15“, „400 m Run“, „Run 400 m“, „2k Row“, „1 mile Run“ (1600 m), „50 ft Handstand Walk“ (15 m), „0:30 Plank“ |
+  | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
+  | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“: Es gilt der erste |
+  | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
+  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, wenn jede mit einer Menge beginnt |
+  | Listen | „- …“, „1. …“, „2) …“ |
+
+- **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht. Bei offenem Blatt, auch bei Ort, Löschen und Übernehmen, gelten Strg+Z, Strg+Y und „/“ nicht (B-201).
