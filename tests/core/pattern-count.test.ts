@@ -4,7 +4,7 @@ import { countedFamilies, countedPatterns, type Exercise, familyOf, type Pattern
 import { splitSides } from '../../src/core/timer/dose';
 import { buildPlan, type ModuleResult, replay, type TimerEvent } from '../../src/core/timer/engine';
 import type { Entry, Format, Module, Workout } from '../../src/core/timer/model';
-import { adjustTo, doneEntries } from '../../src/core/workout/balance';
+import { adjustTo, brokenEntries, doneEntries } from '../../src/core/workout/balance';
 import { type HistoryEntry, parseHistoryEntry, recordOf, workedIn } from '../../src/core/workout/history';
 
 // Zählung je Muster (E-202, E-204, B-131, B-132): was gemacht wurde, nicht was geschätzt war.
@@ -309,5 +309,10 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     expect(row).toMatchObject({ full: 3, done: 3 });
     // Zurück auf dem Ausgangswert ist nichts angepasst; auf 0 bleibt nichts übrig.
     expect([adjustTo(row, 3), adjustTo(row, 0)]).toEqual([0, -5]);
+    // Eine einzelne fehlende Wdh verschwindet in der gerundeten Zahl, der Satz gilt trotzdem als nicht geschafft (B-138).
+    const both = mod({ kind: 'forTime', rounds: 1 }, [reps('press', 5, { sides: 'alternating' })]);
+    const lib = new Map([[press.id, press]]);
+    expect(brokenEntries(both, lib, { rounds: 1, adjust: () => -1 }, 1).map((x) => x.id)).toEqual(['press']);
+    expect(brokenEntries(both, lib, { rounds: 1, adjust: () => 0 }, 1)).toEqual([]);
   });
 });

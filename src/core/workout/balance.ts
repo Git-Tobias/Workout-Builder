@@ -250,7 +250,7 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
     const all = sum(before, entry.id);
     const full = Math.round(all / sidesInRow(entry));
     const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
-    const guessed = entry.dose.mode === 'max' && done === full && full > 0;
+    const guessed = entry.dose.mode === 'max' && full > 0 && !worked.adjust?.(entry.id);
     const load = withUsed(entry.load, worked.load?.(entry.id));
     return { entry, full, single: Math.round(all), done, guessed, ...(load ? { load } : {}) };
   });
@@ -264,12 +264,12 @@ export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 :
  * 5 Wdh waren es nur 3 (B-138). `rounds` sind die geplanten Runden.
  */
 export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: number): Entry[] {
-  const { adjust: _, ...plain } = worked;
+  const { adjust, ...plain } = worked;
   const planned = setsIn(m, lib, { ...plain, rounds, extraReps: 0 });
   const whole = setsIn(m, lib, plain).filter((s) => s.n >= s.perSet * sidesOf(s.entry, m));
-  const less = new Set(doneEntries(m, lib, worked).flatMap((d) => (d.done < d.full ? [d.entry.id] : [])));
   return m.entries.filter(
-    ({ id }) => less.has(id) || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
+    ({ id }) =>
+      (adjust?.(id) ?? 0) < 0 || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
   );
 }
 
