@@ -1,6 +1,6 @@
 # Vergleich: Workouts erstellen in anderen Apps – und Review unseres Konzepts
 
-_Stand: 15.12.2026 · Anlass: Tobis Frage, ob Inhalt und Aufbau Sinn ergeben, verglichen mit anderen Apps, dem etablierten Weg und Liftosaur. Vorschläge sind [Annahme], bis Tobi sie bestätigt._
+_Stand: 15.12.2026 · Anlass: Tobis Frage, ob Inhalt und Aufbau Sinn ergeben, verglichen mit anderen Apps, dem etablierten Weg und Liftosaur. Was aus den Vorschlägen wurde, steht jeweils dabei._
 
 ## Maßstab: Tobis Leitbild [E-065]
 
@@ -38,15 +38,15 @@ Bauen (alle Variablen + Gesamtbilanz) → Starten → geführt durchs Workout �
 | **Timer direkt aus dem Modul** (Fokus-Karte, E-054) | nein: Logbücher und Timer sind sonst getrennte Apps | **unser größter Vorteil** |
 | **Muster- und ausstattungsbewusste Filter, Filterprofile** (E-058, E-064) | kaum | **zweiter Vorteil** |
 
-## Lücken im Vergleich (Vorschläge)
+## Lücken im Vergleich und was daraus wurde
 
-1. **Wertungsart je Modul** (wie Wodify). Jedes Modul bekommt eine Wertung mit sinnvollem Standard nach Timer: AMRAP → Runden + Wdh, For Time → Zeit (beim Cap: geschaffte Wdh), EMOM/EXMOM → geschafft je Runde, Tabata/Intervalle → Wdh je Intervall (Summe und niedrigster Wert), Last → schwerste Last, Buy-in/Warm-up → keine Wertung. Damit sind Bestergebnis, Verlauf und Vergleich je Modul eindeutig. **Als klare Lücke direkt eingetragen** ([15](../grundlagen/15-workout-editor-und-bibliothek.md#module), FA-120).
-2. **Rx / Scaled je Übung im Editor.** Stand bisher nur beim zurückgestellten Generator (FA-06). Vorschlag: je Übung optional eine leichtere Variante hinterlegen (Last, Wdh oder Ersatzübung), im Timer umschaltbar; Ergebnis merkt sich Rx/Scaled [F-79].
-3. **Schnelleingabe als Text** (wie Liftosaur und das Whiteboard): „AMRAP 20: 15x KB Swing w/ 32kg, 10x Push-up …“ tippen oder einfügen, die App baut daraus Module und Übungen. Ergänzt Drag & Drop und ist am Handy oft schneller. Bisher Kann (FA-106); Vorschlag: auf Soll heben [F-80].
-4. **„Nächstes Mal“-Vorschlag** (abgeleitet von Liftosaurs Progression, ohne etwas zu erzeugen): Nach „zu leicht“ oder einem Bestergebnis schlägt die App für die nächste Durchführung eine Anpassung vor (z. B. +4 kg, +1 Runde, kürzeres Cap); Tobi nimmt an oder nicht [F-81].
-5. **Programme/Wochenvorlagen** (wie Hevy-Programme, Liftosaur-Wochen): mehrere gespeicherte Workouts als Woche zusammenfassen und mit einem Klick in den Kalender legen. Eher später [F-82].
-6. **Ordner zusätzlich zu Tags?** Hevy zeigt, dass Ordner am Handy einfacher sind als Tags. Vorschlag: bei Tags bleiben und die Filterprofile (E-064) als „intelligente Ordner“ nutzen; keine eigene Ordnerebene [Annahme].
+1. **Wertungsart je Modul** (wie Wodify). Jedes Modul bekommt eine Wertung mit sinnvollem Standard nach Timer: AMRAP → Runden + Wdh, For Time → Zeit (beim Cap: geschaffte Wdh), EMOM/EXMOM → geschafft je Runde, Tabata/Intervalle → Wdh je Intervall (Summe und niedrigster Wert), Last → schwerste Last, Buy-in/Warm-up → keine Wertung. Damit sind Bestergebnis, Verlauf und Vergleich je Modul eindeutig. **→ Gebaut**, fest nach Timer ([15](../grundlagen/15-workout-editor-und-bibliothek.md#module), FA-120).
+2. **Rx / Scaled je Übung im Editor.** Je Übung optional eine leichtere Variante hinterlegen (Last, Wdh oder Ersatzübung), im Timer umschaltbar; Ergebnis merkt sich Rx/Scaled. **→ Beschlossen [E-066], [später]**; gebaut ist das echte Gewicht nach dem Workout [E-213].
+3. **Schnelleingabe als Text** (wie Liftosaur und das Whiteboard): „AMRAP 20: 15x KB Swing w/ 32kg, 10x Push-up …“ tippen oder einfügen, die App baut daraus Module und Übungen. Ergänzt Drag & Drop und ist am Handy oft schneller. **→ Gebaut** als „Als Text“ [E-067, E-140, E-246].
+4. **„Nächstes Mal“-Vorschlag** (abgeleitet von Liftosaurs Progression, ohne etwas zu erzeugen): Nach „zu leicht“ oder einem Bestergebnis schlägt die App für die nächste Durchführung eine Anpassung vor (z. B. +4 kg, +1 Runde, kürzeres Cap); Tobi nimmt an oder nicht. **→ Gebaut für das Gewicht je Übung** [E-068], Runden und Wdh **[später]**.
+5. **Programme/Wochenvorlagen** (wie Hevy-Programme, Liftosaur-Wochen): mehrere gespeicherte Workouts als Woche zusammenfassen und mit einem Klick in den Kalender legen. **→ Stufe 2** [E-111], **[später]**.
+6. **Ordner zusätzlich zu Tags?** Hevy zeigt, dass Ordner am Handy einfacher sind als Tags. **→ Keine Ordner und keine Tags für Workouts:** Kategorien wie Benchmark, Hybrid und Power erkennt der Filter selbst [E-244].
 
 ## Kritik (ehrlich)
 
-- **Leitbild-Check des Editors:** „Alle Variablen sehen“ und „übersichtlich“ ziehen gegeneinander. Lösung im Konzept: in der Übungszeile nur das Wichtigste (Dosierung, Last, Ziel-RPE), alles Weitere aufklappbar; die Gesamtbilanz immer sichtbar (PC rechts, Handy als einklappbare Leiste oben).
+- **Leitbild-Check des Editors:** „Alle Variablen sehen“ und „übersichtlich“ ziehen gegeneinander. Gelöst: In der Übungszeile steht nur das Wichtigste (Dosierung, Last, Ziel-RPE), alles Weitere im Blatt der Übung; die Bilanz steht am PC rechts, am Handy einen Tipp entfernt.

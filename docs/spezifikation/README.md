@@ -7,7 +7,8 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
 - **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
 - **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
-- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 26.12.2026 (Gesamtprüfung, B-197 bis B-215).
+- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 26.12.2026 (Gesamtprüfung, B-197 bis B-222).
+- **Beschlossen, aber noch nicht gebaut** steht nicht hier, sondern in [einer Liste in Doku 17](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2). Diese Dateien beschreiben nur, was die App heute tut.
 - Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
 
 ## Begriffe

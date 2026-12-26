@@ -1,6 +1,6 @@
 # Referenz: CrossFit-Timer im Vergleich
 
-_Status: v0.1, 15.12.2026, auf Tobis Wunsch recherchiert. Vorschläge sind [Annahme], bis Tobi sie bestätigt. Quellen: Store- und Testseiten, Stand Dezember 2026; die Apps selbst wurden nicht getestet._
+_Recherche vom 15.12.2026, auf Tobis Wunsch. Tobi hat alle Vorschläge eingeplant [E-045]; was davon gebaut ist, steht in der Spalte „Stand“ der [Anforderungen](../grundlagen/07-anforderungen.md). Quellen: Store- und Testseiten, Stand Dezember 2026; die Apps selbst wurden nicht getestet._
 
 ## Angeschaute Timer
 

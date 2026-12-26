@@ -1,15 +1,15 @@
 # 16 – Code-Leitlinien
 
-_Status: gilt seit Phase 3 (E-120) für jeden PR: Grundlagen fürs Programmieren [E-069], Tobis Code-Leitlinien [E-078], Prüfungen vor dem Merge [E-082]. Was ohne Entscheidungsverweis steht, ist [Annahme]. Die genauen Versionen stehen in `package.json`._
+_Status: gilt seit Phase 3 (E-120) für jeden PR: Grundlagen fürs Programmieren [E-069], Tobis Code-Leitlinien [E-078], Prüfungen vor dem Merge [E-082]. Was ohne Entscheidungsverweis steht, ist [Annahme]. Die genauen Versionen stehen in `package.json`. **[später]** = gilt, sobald Sync, Export oder die Anbindungen gebaut werden ([Liste](17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2))._
 
 ## Wozu dieses Dokument
 
-Es legt fest, **wie** der Code der App aussieht: Technik, Aufbau, Datenmodell, Regeln, Tests, Qualität und Sicherheit. Maßstab ist das Leitbild (E-065): ein klarer Editor, ein zuverlässiger Timer, nichts geht verloren. Da Claude den Großteil des Codes schreiben wird, müssen die Regeln so klar sein, dass jede spätere Session sie ohne Rückfrage befolgen kann.
+Es legt fest, **wie** der Code der App aussieht: Technik, Aufbau, Datenmodell, Regeln, Tests, Qualität und Sicherheit. Maßstab ist das Leitbild (E-065): ein klarer Editor, ein zuverlässiger Timer, nichts geht verloren. Da Claude den Code schreibt, müssen die Regeln so klar sein, dass jede spätere Session sie ohne Rückfrage befolgen kann.
 
 ## Grundsätze
 
 1. **Fachkern zuerst.** Alle Rechenregeln (Muster-Bilanz, Dauer, Session-Load, Lastrundung, Nuzzo, e1RM), die Timer-Logik und der Text-Parser liegen in einem **Kern ohne Oberfläche und ohne Browser**. Er ist vollständig getestet.
-2. **Local-first und offline.** Die App arbeitet immer mit Daten auf dem Gerät und synchronisiert im Hintergrund (E-029). Ohne Netz funktioniert alles außer Sync und Integrationen.
+2. **Local-first und offline.** Die App arbeitet immer mit Daten auf dem Gerät und braucht nach dem ersten Öffnen kein Netz. Der Sync läuft später im Hintergrund daneben (E-029) **[später]**.
 3. **Nichts geht verloren.** Jede Eingabe im Editor und jedes Ereignis im Timer wird sofort lokal gespeichert (FA-85, FA-114). Absturz oder neu geladene Seite setzen genau dort fort.
 4. **Zeit aus Zeitstempeln.** Der Timer zählt nie Ticks, sondern rechnet aus Start- und Pausenzeitpunkten (NFA-02).
 5. **Einfach vor clever.** Wenige Abhängigkeiten, keine Architektur „für später“. Neue Bibliotheken nur mit Begründung im PR.
@@ -34,21 +34,22 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | **Passende Sprache** | ja | **TypeScript überall:** Kern, Oberfläche, Tests, Build-Skripte und ein eventueller Vermittler für Intervals.icu (F-62, z. B. als Serverless-Funktion). Eine Sprache für alles ist hier das Beste; Python, Rust oder WebAssembly bringen für diese Datenmengen keinen Vorteil. |
 
 **Eigene Prüfungen:**
-- **Schichtenregel:** Der Kern darf nichts aus App, Adaptern oder dem Browser importieren (Biome-Regel).
-- **Keine festen Texte in Komponenten:** Oberflächentexte nur aus `i18n/de.ts`.
+- **Schichtenregel:** Der Kern darf nichts aus App, Adaptern oder dem Browser nutzen. Browser-Zugriffe meldet Biome, falsche Importe sowie Uhr und Zufall im Kern meldet `tests/app/layers.test.ts`.
+- **Keine festen Texte in Komponenten:** Oberflächentexte nur aus `i18n/de.ts`, ersetzte Wörter kommen nicht zurück (`tests/app/terms.test.ts`).
 - **Keine persönlichen Daten:** Testdaten und Beispiele dürfen nur Laststufen enthalten, keine echten kg-Werte aus Tobis Profil (E-007). Die Testdaten im Profil nutzen ausgedachte, runde Werte (E-241).
-- **Kein `{@html}` und kein `innerHTML`** mit Daten (Schutz vor eingeschleustem Code).
+- **Kein `{@html}`, `innerHTML` oder `eval`** (Schutz vor eingeschleustem Code; `tests/app/layers.test.ts`).
+- **Doku stimmt mit sich überein:** Links, Anker, Nummern (E-, F-, B-, P-, FA-) und genannte Dateien gibt es wirklich (`tests/app/docs.test.ts`).
 
 ### Effizienz und Performance
 
 | Leitlinie | Übertragung |
 |---|---|
 | Algorithmische Komplexität | Gilt. Bibliothek, Filter und Live-Bilanz arbeiten über Maps/Sets und Indizes (O(n) statt O(n²)). Die Datenmengen sind klein (Hunderte Übungen, Tausende Durchführungen); wichtiger als Mikrooptimierung ist, dass **der Timer nie blockiert**: keine Aufgabe auf dem Hauptthread über 50 ms während des Trainings. |
-| Streams statt alles laden | Gilt für Export/Import und Sync-Listen; sonst lädt die App nur, was die Ansicht braucht (Seitenweise, Indizes). |
-| Ressourcen schließen | Im Browser: IndexedDB-Transaktionen kurz halten, **AbortController** für jeden Netzaufruf, Wake Lock und AudioContext freigeben, Event-Listener und Intervalle beim Verlassen einer Ansicht entfernen (sonst Speicherlecks im langen Training). |
-| N+1 vermeiden | Gilt doppelt: IndexedDB mit Sammelabfragen (`bulkGet`), und **GitHub-Sync nicht als eine Anfrage je Datei**, sondern geänderte Dateien gebündelt in **einem Commit** (Git-Daten-API) und Änderungen über einen Vergleich der Baumstruktur holen. |
+| Streams statt alles laden | Für Export und Sync **[später]**. Sonst liegen die Listen (Übungen, Workouts, Verlauf) im Speicher: Es sind höchstens einige Tausend kleine Einträge, und so ist jede Ansicht sofort da. |
+| Ressourcen schließen | Im Browser: IndexedDB-Transaktionen kurz halten, **AbortController** für Listener und Netzaufrufe, Wake Lock und AudioContext freigeben, Event-Listener und Intervalle beim Verlassen einer Ansicht entfernen (sonst Speicherlecks im langen Training). |
+| N+1 vermeiden | IndexedDB mit Sammelabfragen, in Schleifen Maps (`byId`) statt `find`. Beim Sync **[später]** keine Anfrage je Datei, sondern geänderte Dateien gebündelt in **einem Commit** (Git-Daten-API) und Änderungen über einen Vergleich der Baumstruktur. |
 | Asynchron, nicht blockierend | Gilt; alle Netz- und Speicherzugriffe asynchron. |
-| Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, `crypto.randomUUID`, Web Crypto, `structuredClone`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), **Zod** (strikte Schemas), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
+| Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, Web Crypto, `structuredClone`, `<dialog>`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), **Zod** (strikte Schemas), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
 
 **Leistungsziele [E-105]** (in der CI gemessen, ein Verstoß ist ein Fehler):
 
@@ -59,7 +60,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
 | Bundle | unter 250 kB komprimierter Code, geprüft in jeder CI (E-207, E-222); ab 240 kB Tobi Bescheid geben. Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
 
-**Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Messarten, Gewichtsarten und Schemas sind je ein Eintrag in einer Tabelle mit festem Typ, ein neuer kommt ohne Umbau dazu. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
+**Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Einheiten, Arten von Gewichten, Schemas, Equipment, Filter und Symbole sind je ein Eintrag in einer Tabelle mit festem Typ; fehlt irgendwo ein Fall, meldet es der Compiler. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
 
 **Zusammenarbeit [E-105]:** Claude baut und pflegt den Code, Tobi testet die App. Bei größeren Änderungen erklärt der PR in wenigen deutschen Sätzen, was sich ändert und warum.
 
@@ -67,10 +68,10 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 | Leitlinie | Übertragung |
 |---|---|
-| Zero Trust bei Eingaben | Gilt: Alles von außen wird mit **Zod**-Schemas geprüft – Sync-Daten aus dem Daten-Repo, Importe, Text-Eingabe (E-067), URL-Parameter, Antworten von GitHub, Intervals.icu und Liftosaur. |
+| Zero Trust bei Eingaben | Gilt: Alles von außen wird geprüft: jede Zeile aus der lokalen Datenbank und der laufende Timer-Stand (**Zod**), Text-Eingabe (E-067) und Adressen. Sync-Daten, Importe und Antworten von GitHub, Intervals.icu und Liftosaur **[später]** genauso. |
 | Injektionsschutz | Es gibt keine SQL-Datenbank. Gegenstück im Browser: **kein HTML aus Strings**, kein `eval`, strikte **Content Security Policy**. IndexedDB-Abfragen laufen über Schlüssel, nie über zusammengesetzte Texte. |
-| Geheimnisse und Konfiguration | **Wichtig:** Alles, was in den Build einer statischen Web-App kommt, ist öffentlich. Deshalb gibt es **keine Geheimnisse im Build und keine Umgebungsvariablen mit Schlüsseln.** Der GitHub-Token wird zur Laufzeit eingegeben und nur lokal gespeichert. Falls Intervals.icu OAuth verlangt, dann mit PKCE ohne Client-Geheimnis. Beim Start prüft die App ihre Einstellungen (Fail-Fast) und zeigt fehlende klar an. |
-| Kryptografie und Rechte | Keine eigenen Passwörter, keine eigene Kryptografie. Rechte setzt GitHub durch: Token nur mit Lese-/Schreibrecht auf das eine Daten-Repo (Least Privilege). Ehrlich: Den Token im Browser zu verschlüsseln bringt nichts, solange der Schlüssel daneben liegt; Schutz ist das gesperrte Gerät. Option „Token nicht dauerhaft speichern“ [Annahme]. |
+| Geheimnisse und Konfiguration | **Wichtig:** Alles, was in den Build einer statischen Web-App kommt, ist öffentlich. Deshalb gibt es **keine Geheimnisse im Build und keine Umgebungsvariablen mit Schlüsseln.** Heute hat die App keine. Der GitHub-Token **[später]** wird zur Laufzeit eingegeben und nur lokal gespeichert; verlangt Intervals.icu OAuth, dann mit PKCE ohne Client-Geheimnis. |
+| Kryptografie und Rechte | Keine eigenen Passwörter, keine eigene Kryptografie. Beim Sync **[später]** setzt GitHub die Rechte durch: Token nur mit Lese-/Schreibrecht auf das eine Daten-Repo (Least Privilege). Ehrlich: Den Token im Browser zu verschlüsseln bringt nichts, solange der Schlüssel daneben liegt; Schutz ist das gesperrte Gerät. Option „Token nicht dauerhaft speichern“ [Annahme]. |
 
 ### Robustheit und Fehlertoleranz
 
@@ -79,14 +80,14 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Strikte Typisierung | Gilt: `strict`, kein `any`, kein `as unknown as`; unklare Daten sind `unknown` und werden geprüft. |
 | Explizite Fehlerbehandlung | Gilt: Kein leeres `catch`. Jeder Fehler steht sichtbar dort, wo er entstand (P-19), ein unerwarteter oben auf der Seite; ein gespeichertes Fehlerprotokoll gibt es nicht (YAGNI). **Im Training gilt: Ein Fehler in einer Anzeige darf den Timer nie stoppen.** Um die Ansichten liegt deshalb eine Fehlergrenze (`svelte:boundary` in `App.svelte`, B-208), die Timer-Engine rechnet getrennt davon aus Zeitstempeln. |
 | Edge Cases | Gilt: leere Module, 0 Runden, Division durch null (Session-Load bei 0 min, %1RM ohne 1RM), fehlende Ausstattung. **Zeit:** Zeitpunkte intern in **UTC**, aber der **Trainingstag** wird als lokales Datum mit Zeitzone gespeichert, sonst landet ein Workout um 23:30 auf Reisen am falschen Tag. **Zahlen:** Gewichte über eine zentrale Rundungsfunktion, damit 0,1 + 0,2 nie als Last erscheint. |
-| Resilienz bei externen Systemen | Gilt: Timeouts, Wiederholung mit exponentiellem Backoff und Zufallsanteil. **Idempotenz:** GitHub schützt Schreibvorgänge über die Dateiversion (SHA); bei Intervals.icu sendet die App eine eigene eindeutige ID mit und prüft vor dem Anlegen, ob es den Eintrag schon gibt (passt zu E-034, keine Doppel-Aktivitäten). |
-| Nebenläufigkeit | Im Browser real: **zwei offene Tabs** oder Handy und PC gleichzeitig. Lösung: unveränderliche Daten, IndexedDB-Transaktionen, **Web Locks** (nur ein Tab synchronisiert), Konflikterkennung über die Dateiversion beim Sync. |
+| Resilienz bei externen Systemen | **[später]**, heute spricht die App mit keinem: Timeouts, Wiederholung mit exponentiellem Backoff und Zufallsanteil. **Idempotenz:** GitHub schützt Schreibvorgänge über die Dateiversion (SHA); bei Intervals.icu sendet die App eine eigene eindeutige ID mit und prüft vor dem Anlegen, ob es den Eintrag schon gibt (passt zu E-034, keine Doppel-Aktivitäten). |
+| Nebenläufigkeit | Im Browser real: **zwei offene Tabs** oder Handy und PC gleichzeitig. Zwei Tabs: unveränderliche Daten, IndexedDB-Transaktionen, jede Liste folgt der Datenbank (`LiveStore`). Zwei Geräte **[später]**: **Web Locks** (nur ein Tab synchronisiert), Konflikte über die Dateiversion. |
 
 ### Architektur, Doku und Arbeitsweise
 
-- **Trennung von Fachlogik, Datenzugriff und Oberfläche** und **reine Funktionen**: entspricht der [Architektur](#architektur) oben.
+- **Trennung von Fachlogik, Datenzugriff und Oberfläche** und **reine Funktionen**: entspricht der [Architektur](#architektur) unten.
 - **Kommentare nur fürs Warum**, auf Deutsch; Fachregeln verweisen auf ihre Entscheidung (E-xxx) und Quelle (E-006).
-- **Vor jedem Code (in jedem PR):** kurze Analyse von Randfällen, Sicherheitsrisiken und Engpässen; vollständiger Code ohne Platzhalter; am Ende Annahmen und nötige Einstellungen. Das wird die **PR-Vorlage** des Repos.
+- **Vor jedem Code (in jedem PR):** kurze Analyse von Randfällen, Sicherheitsrisiken und Engpässen; vollständiger Code ohne Platzhalter; am Ende Annahmen und nötige Einstellungen. So ist die **PR-Vorlage** des Repos aufgebaut.
 
 ### Ergänzungen
 
@@ -111,7 +112,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
 | Barrierefreiheit | **axe-core** (nur in den Endtests) [E-248] | 4.14 | Prüft Kontrast, Namen und Überschriften auf jeder Seite, statt sie von Hand zu suchen | – |
 | Lint + Format | **Biome** | 2.6 | Ein Werkzeug statt ESLint + Prettier, schnell | ESLint 10 + Prettier |
-| Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] | 2.6 | Verbietet im Kern Browser-Zugriffe (window, document, localStorage, performance) | dependency-cruiser 18.9, falls Importregeln nötig werden |
+| Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] und ein eigener Test | 2.6 | Biome verbietet im Kern Browser-Zugriffe (z. B. window, fetch, setTimeout), der Test falsche Importe, Uhr und Zufall | dependency-cruiser |
 | Node (nur zum Bauen) | **Node** LTS | 26 [E-247] | Aktuelle Langzeit-Fassung, gepflegt bis April 2029; `.nvmrc` nennt sie, die CI nutzt sie | – |
 | CI | **GitHub Actions** | – | Prüft jeden PR und `main`; auf `main` geht danach genau der geprüfte Build auf GitHub Pages [E-247] | – |
 | Sync | **GitHub REST API** (Contents) | – | Privates Daten-Repo, eine Datei je Objekt (E-029) | – |
@@ -122,23 +123,23 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 ```
 ┌──────────────────────────── App (Svelte) ────────────────────────────┐
-│  Ansichten: Bibliothek · Editor · Timer · Kalender · Einstellungen   │
-│  Zustand je Ansicht (Stores), keine Fachlogik in Komponenten         │
+│  Heute · Bibliothek · Start · Kalender · Profil · Editor · Timer     │
+│  Datenlisten (Stores) und Seiten, keine Fachlogik in Komponenten     │
 └───────────────┬───────────────────────────────────────┬──────────────┘
                 │ ruft auf                              │ nutzt
 ┌───────────────▼──────────────┐        ┌───────────────▼──────────────┐
 │ Kern (reines TypeScript)     │        │ Adapter (Browser, Netz)      │
-│ · Datenmodell + Schemas (Zod)│◄───────│ · Speicher (Dexie)           │
-│ · Rechenregeln               │ Ports  │ · Sync (GitHub-API)          │
-│ · Timer-Engine               │        │ · Audio (Web Audio), Wake Lock│
-│ · Text-Parser (E-067)        │        │ · Uhr (Zeitquelle)           │
-│ · Validierung, Migrationen   │        │ · Intervals.icu, Liftosaur   │
+│ · Datenmodell + Schemas (Zod)│◄───────│ · Datenbank (Dexie)          │
+│ · Rechenregeln               │ Ports  │ · Töne, Vibration, Wake Lock │
+│ · Timer-Engine               │        │ · Uhr (Zeitquelle)           │
+│ · Text-Parser (E-067)        │        │ · PWA: offline, Updates      │
+│ · Umstellung alter Daten     │        │ · [später] Sync, Intervals   │
 └──────────────────────────────┘        └──────────────────────────────┘
 ```
 
-- **Abhängigkeitsregel:** Der Kern importiert **nichts** aus App oder Adaptern, auch nicht aus dem Browser (`window`, `Date.now()`). Zeit, Speicher und Zufall kommen über Schnittstellen („Ports“) herein. Eine Lint-Regel prüft das automatisch.
-- **Timer-Engine als Zustandsmaschine:** Aus den Modulen eines Workouts wird ein Ablaufplan aus Segmenten (Vorlauf, Arbeit, Pause, Übergang, Einschub). Die Engine bekommt Ereignisse (Start, Pause, Runde, Fokus weiter, Finish) und eine Zeitquelle und liefert den aktuellen Zustand: Uhr, Segment, Übung im Fokus, nächste Klänge. Die Oberfläche zeigt nur an.
-- **Ereignisprotokoll im Timer:** Jede Durchführung speichert ihre Ereignisse mit Zeitstempel. Ergebnis, Splits und Pausenzeiten werden daraus berechnet, und nach einem Neuladen wird der Zustand daraus wiederhergestellt.
+- **Abhängigkeitsregel:** Der Kern importiert **nichts** aus App oder Adaptern, auch nicht aus dem Browser (`window`, `Date.now()`). Zeit, Speicher und Zufall kommen über Schnittstellen („Ports“) oder als Wert herein. Lint-Regel und Test prüfen das automatisch.
+- **Timer-Engine als Zustandsmaschine:** Aus den Modulen eines Workouts wird ein Ablaufplan aus Segmenten (Vorlauf, Arbeit, Pause, Übergang). Die Engine bekommt Ereignisse (Start, Pause, Runde, Fokus weiter, Finish) und eine Zeitquelle und liefert den aktuellen Zustand: Uhr, Segment, Übung im Fokus, nächste Klänge. Die Oberfläche zeigt nur an.
+- **Ereignisprotokoll im Timer:** Das laufende Workout speichert jedes Ereignis mit Zeitstempel. Uhr, Runden und Ergebnis werden daraus berechnet, und nach einem Neuladen steht der Timer dort, wo er wäre. In den Verlauf kommt nur das Ergebnis, nicht das Protokoll.
 
 ### Ordnerstruktur
 
@@ -146,13 +147,13 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 src/
   core/            Fachkern, keine Browser-Abhängigkeit
     timer/         Modell, Ablaufplan, Zustandsmaschine
-    library/       Übungen: Steckbrief, Startübungen, Suche, Filter, Tags
-    equipment/     Orte, Equipment, mögliche Lasten, Zusatz
+    library/       Übungen: Steckbrief, Startübungen, Suche, Filter, Tags, Umstellung alter Stände
+    equipment/     Orte, Equipment, mögliche Lasten, Zusatz, Umstellung alter Stände
     workout/       Workout bauen, prüfen, Text ⇄ Workout, Bilanz, Bewertung, Verlauf
-    calendar/      Woche, Ziele, Fortschritt, Umfang
+    calendar/      Woche, Ziele, Fortschritt, Umfang, Vorschläge
     rules/         Bereiche, Nuzzo, Tempo
   adapters/        Datenbank (mit Migrationen), Uhr, Töne, Wake Lock, PWA, laufende Sitzung
-  app/             Svelte-Seiten, Stores und Bausteine (`ui/`)
+  app/             Svelte-Seiten und Stores; `ui/` Bausteine, `editor/`, `test-data/`
   i18n/de.ts       alle Oberflächentexte
 tests/
   core/ adapters/ app/   Vitest
@@ -161,35 +162,39 @@ tests/
 
 ## Datenmodell
 
-Nur die Hauptobjekte und ihre Beziehungen; die Felder stehen in den Schemas im Kern (`src/core/**`). Filterprofile, Varianten je Übung und der Bezug zu Intervals sind noch nicht gebaut.
+Die Hauptobjekte und ihre Beziehungen; alle Felder stehen in den Schemas im Kern (`src/core/**`). In Klammern der Name im Code.
 
 ```
-Übung (Steckbrief, E-047) ──┬── Muster (eins oder mehrere, E-204)
-  │                         ├── Varianten Scaled/Rx/Rx+ (E-066)
-  │                         ├── 4 Arbeitsgewichte Heavy/Moderate/Light/Volume (E-071, E-074) + Verlauf
-  │                         └── Referenzwerte: 1RM, e1RM, xRM, Max-Wdh … mit Datum und Herkunft (E-022, E-075)
-  │
-Ort ── Geräte mit Last-Setup (E-035)
-  │
-Workout (gespeichert, „Vorlage“) ── Module[] (Titel, Rolle, Timer, Runden, Wertung) ── Übungseinträge[]
-  │                                                                     (Übung, Dosierung, Last/Bereich, Stufe, Notiz)
-  ▼ Planen/Starten = Kopie (E-061)
-Durchführung ── Ereignisprotokoll ── Ergebnis je Modul/Runde ── Bewertung (E-059) ── je Übung „zu leicht/passt/zu schwer“ (E-072)
-  │
-Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)        Einstellungen (Timer, Klänge)
+Übung (Exercise) ── ein oder mehrere Muster (E-204), Body Focus, Einheiten mit Tempo, Equipment, Hinweis
+  └── 1RM mit Datum (oneRm), Arbeitsgewichte (weights) Heavy/Moderate/Light/Volume, bei Körpergewicht als Gesamtlast
+
+Ort (Location) ── Equipment (Gear) mit Gewichten, Scheiben-Sätze, Bedingungen „nur eins gleichzeitig“
+
+Workout (StoredWorkout) ── Module (Module): Rolle, Titel, Timer, Schema, Übergang
+  │                          └── Einträge (Entry): Übung, Menge, Last, Seiten, Ziel, Notiz
+  ▼ Planen = Kopie (E-061)
+Geplantes Workout (PlannedWorkout): Tag, Kopie samt Ort
+  ▼ Starten = Kopie
+laufendes Workout (Session): Kopie, Ereignisse mit Zeitstempel ── in localStorage, übersteht einen Absturz
+  ▼ Speichern in „Danach“
+Verlauf (HistoryEntry): Kopie, Tag, Brutto-Zeit, Ergebnis je Modul, Bewertung (Review) mit RPE, Gewicht, Wdh je Übung
+
+Wochenziele (WeekGoals) je Woche · Körpergewicht (Bodyweight) je Tag · Einstellungen (Settings)
 ```
+
+Später dazu kommen Filterprofile (E-064) und der Bezug zu Intervals.icu (E-011).
 
 **Regeln fürs Modell:**
-- **IDs:** zufällige, sortierbare IDs (z. B. ULID), nie fortlaufende Nummern; so entstehen auf Handy und PC offline keine Kollisionen.
-- **Einheiten intern einheitlich:** Gewicht in kg, Strecke in m, Zeit in ms, Datum als ISO-Text. Umrechnung (lb, ft) nur in der Anzeige (NFA-09).
-- **Schema-Version** in jedem gespeicherten Objekt; Änderungen nur mit Migration im Kern, die getestet ist.
+- **IDs:** zufällig und nach Zeit sortierbar (`adapters/ids.ts`), nie fortlaufend; so entstehen auf Handy und PC offline keine Kollisionen.
+- **Einheiten intern einheitlich:** Gewicht in kg, Strecke in m, Zeit in ms, Datum als ISO-Text. Andere Einheiten rechnet nur das Lesen von Text um (lb, ft, Meilen, E-246).
+- **Versionen:** Jedes gespeicherte Objekt trägt seine Version (`v`); die Datenbank hat eine eigene und stellt alte Stände beim Öffnen um (`adapters/db.ts`). Jede Umstellung ist getestet und bleibt für immer im Code, weil ein Gerät lange nicht geöffnet worden sein kann.
 - **Kopien statt Verweise für Geschichte:** Eine Durchführung enthält das Workout so, wie es gelaufen ist (E-061), inklusive der damaligen Lasten.
-- **Daten von außen gelten als unsicher:** Alles aus Sync, Import oder Text wird beim Einlesen gegen das Schema geprüft.
+- **Gelesenes gilt als unsicher:** Jede Zeile wird beim Lesen gegen das Schema geprüft. Was nicht passt, bleibt gespeichert, wird ausgelassen und oben auf der Seite gemeldet (B-158).
 
 ## Regeln für den Code
 
 **Sprache [E-080]:**
-- Bezeichner im Code **englisch** (`Exercise`, `Module`, `WorkingWeight`), weil Bibliotheken und Beispiele englisch sind. Eine **Begriffstabelle** in der Doku ordnet jeden Fachbegriff genau einem Code-Namen zu (Modul → `Module`, Durchführung → `Session`, Arbeitsgewicht → `WorkingWeight`, Heavy/Moderate/Light/Volume bleiben wörtlich).
+- Bezeichner im Code **englisch** (`Exercise`, `Module`, `Entry`), weil Bibliotheken und Beispiele englisch sind. Die **Begriffstabelle** unten ordnet jeden Fachbegriff genau einem Code-Namen zu.
 - **ATP-Kürzel bleiben wörtlich** (E-004): `MC`, `S`, `H`, `P`, `R`, `CT`, Zonen `Z3+4`.
 - **Kommentare, Commit-Nachrichten und PR-Beschreibungen auf Deutsch** (CLAUDE.md).
 - **Oberflächentexte** nur in `i18n/de.ts`, nie fest in Komponenten (NFA-08).
@@ -199,25 +204,26 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Doku | Code |
 |---|---|
 | Übung | `Exercise` |
-| Workout (gespeichert) | `Workout` |
+| Workout · gespeichert | `Workout` · `StoredWorkout` |
 | Modul | `Module` |
 | Übungseintrag im Modul | `Entry` |
 | Durchführung im Verlauf · laufender Stand des Timers | `HistoryEntry` · `Session` |
-| Arbeitsgewicht · Heavy/Moderate/Light/Volume | `WorkingWeight` · `heavy`/`moderate`/`light`/`volume` |
-| Varianten Scaled/Rx/Rx+ | `scaled`/`rx`/`rxPlus` |
+| 1RM · Arbeitsgewicht · Bereich | `oneRm` · `weights` (bei Körpergewicht `bwTotals`) · `Range` `heavy`/`moderate`/`light`/`volume` |
 | Muster (eins oder mehrere) | `Pattern` (`patterns`) |
-| Ort · Geräteart (der Übung) · Gerät am Ort | `Location` · `Equipment` · `Gear` |
-| Gewichtsart Fest/Scheiben · 2 Seiten/Scheiben · 1 Seite/Bänder · Scheiben des Ortes | `Load` mit `kind` `fixed`/`plates`/`stack`/`bands` · `Location.plates` |
+| Ort · Equipment, das eine Übung braucht · Equipment am Ort | `Location` · `Equipment` · `Gear` |
+| Gewichte Keine/Einzeln/Scheiben je Seite/Scheiben an einer Stelle/Bänder · Scheiben-Satz | `Load` mit `kind` `none`/`fixed`/`plates`/`stack`/`bands` · `PlateSet` |
+| Zusatz | `ExtraType` |
 | Körpergewicht | `Bodyweight` |
 | Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
-| Briefing (= Skizze) | `BriefingPage` |
+| Briefing | `BriefingPage` |
 | Workout-Bibliothek · Herkunft · Startbestand | `LibraryWorkout` · `WorkoutSource` · `startWorkouts` |
-| Geplantes Workout · Muster der Woche · Wochenziele | `PlannedWorkout` · `weekPatterns` → `PatternRow` · `WeekGoals` |
+| Geplantes Workout · Fortschritt je Muster · Wochenziele | `PlannedWorkout` · `patternProgress` → `PatternProgress` · `WeekGoals` |
+| Belastung · Vorschlag | `loadOf` · `suggestWeek` |
 | Bewertung nach dem Workout · Übung zum Bewerten · Steigern/Senken · 1RM-Hinweis | `Review` · `RateItem` · `Offer` · `E1rmHint` |
 
 **TypeScript:**
 - `strict` an, kein `any`; unklare Daten sind `unknown` und werden geprüft.
-- Timer-Arten, Rollen, Wertungen als **unterscheidbare Typen** (discriminated unions), damit der Compiler fehlende Fälle meldet.
+- Timer-Formate, Mengen und Lasten als **unterscheidbare Typen** (discriminated unions), damit der Compiler fehlende Fälle meldet.
 - Kern-Funktionen sind **rein** (gleiche Eingabe → gleiche Ausgabe) und ändern ihre Eingaben nicht.
 - Rundung und Gewichtsberechnung nur über die Kern-Funktionen, nie in Komponenten.
 
@@ -228,14 +234,14 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 
 **Fehler:**
 - Kein stilles Verschlucken: Fehler werden angezeigt (P-19); in der Konsole stehen sie ohne persönliche Daten.
-- Sync-Fehler blockieren nie das Training; die App arbeitet lokal weiter und versucht es später erneut.
+- Sync-Fehler **[später]** blockieren nie das Training; die App arbeitet lokal weiter und versucht es erneut.
 
 ## Tests
 
 | Ebene | Was | Wie |
 |---|---|---|
 | Kern | jede Rechenregel (Nuzzo, e1RM, Rundung je Setup, Muster-Bilanz, Dauer, Session-Load) | Vitest, Beispiele mit Quelle; Grenzfälle (6/7 Wdh, 12/13, 19/20) |
-| Timer | jeder Timer-Typ, Pause, Einschub, Fokus, Klangereignisse, 60 min ohne Drift | Vitest mit **künstlicher Uhr** (die Zeit wird im Test vorgespult) |
+| Timer | jeder Timer-Typ, Pause, Fokus, Klangereignisse, 60 min ohne Drift | Vitest mit **künstlicher Uhr** (die Zeit wird im Test vorgespult) |
 | Parser | Text → Workout → Text ergibt dasselbe | Goldstandard-Workouts als Testfälle |
 | **Goldstandard** | Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks (E-036) | als Testdaten **nur mit Laststufen**, keine echten kg (E-007) |
 | Zufall | speichern, „Als Text“, Ort wechseln, ganzes Workout durchspielen | 400 zufällige Workouts je Lauf, mit `RANDOM_WORKOUTS=20000` gründlicher |
@@ -251,7 +257,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 
 | Stufe | Was | Wer/Wie | Pflicht |
 |---|---|---|---|
-| 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Unit-Tests, Build, Ende-zu-Ende | GitHub Actions bei jedem PR, kostenlos. Lokal führt Claude nur die betroffenen Tests aus, bei Meilensteinen oder wenn nötig alle [E-153] | Ja: rot = kein Merge |
+| 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Links und Nummern der Doku, Unit-Tests, Build, Ende-zu-Ende | GitHub Actions bei jedem PR, kostenlos. Lokal führt Claude nur die betroffenen Tests aus, bei Meilensteinen oder wenn nötig alle [E-153] | Ja: rot = kein Merge |
 | 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien, unnötiger Code) | Codex als Prüfer nach `AGENTS.md` [E-150]; Claude liest die Befunde vor dem Merge und behebt bestätigte gesammelt in einer Runde [E-153]. Kein zusätzliches Review durch Claude, außer bei Meilensteinen oder wenn nötig | Ja, vor jedem Merge |
 | 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 1–6/7–12/13–19/20+ (E-071, E-126), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | Claude mit der Spezifikation, dem Entscheidungslog und den Prüfregeln im [Fehlerlog](../fehlerlog.md); dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
 
@@ -271,11 +277,11 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 
 ## Sicherheit und Datenschutz
 
-- **Token:** nur ein fein granulierter GitHub-Token mit Zugriff auf das eine private Daten-Repo (E-029). Er liegt lokal auf dem Gerät, nie im Code, nie in Logs.
+- **Token [später]:** nur ein fein granulierter GitHub-Token mit Zugriff auf das eine private Daten-Repo (E-029). Er liegt lokal auf dem Gerät, nie im Code, nie in Logs.
 - **Keine Tracker, keine Analyse-Dienste, keine Werbung.**
 - **Content Security Policy:** Die App lädt nur eigenen Code und spricht nur mit sich selbst (Plugin in `vite.config.ts`, E-207). Kommen Sync, Intervals.icu oder Liftosaur dazu, wird genau diese Adresse dort freigegeben.
 - **Abhängigkeiten:** wenige, mit verträglicher Lizenz (MIT, Apache, BSD). **Kein Code aus Liftosaur** (AGPL, E-035), nur das Modell als Vorbild. Automatische Update-Hinweise über Dependabot; neue Hauptversionen von TypeScript und den Node-Typen bleiben ausgenommen, solange `svelte-check` und `.nvmrc` sie nicht mitmachen.
-- **Lizenz des Repos [Entschieden E-081]:** Keine Lizenzdatei, alle Rechte bleiben bei Tobi. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert; die Trainingsdaten liegen im privaten Daten-Repo (E-029). Folge für den Code: Fremdcode nur aus Abhängigkeiten mit verträglicher Lizenz (MIT, Apache, BSD) und mit deren Lizenzhinweis im Build; keine kopierten Code-Schnipsel unklarer Herkunft. Im README steht ein Satz „Alle Rechte vorbehalten“, damit die Lage klar ist.
+- **Lizenz des Repos [Entschieden E-081]:** Keine Lizenzdatei, alle Rechte bleiben bei Tobi. Das Repo bleibt öffentlich, damit GitHub Pages ohne Bezahlplan funktioniert; die Trainingsdaten liegen nur auf dem Gerät, später im privaten Daten-Repo (E-029). Folge für den Code: Fremdcode nur aus Abhängigkeiten mit verträglicher Lizenz (MIT, Apache, BSD) und mit deren Lizenzhinweis im Build; keine kopierten Code-Schnipsel unklarer Herkunft. Im README steht ein Satz „Alle Rechte vorbehalten“, damit die Lage klar ist.
 
 ## Kritik (ehrlich)
 

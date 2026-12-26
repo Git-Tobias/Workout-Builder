@@ -60,7 +60,6 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 
 Keine bekannten (behoben B-037: die Pause-Taste hieß für Vorleser im pausierten Zustand „Weiter“ statt „Fortsetzen“, Rundenzahlen und „Cap“ liefen an `num()`/`de.ts` vorbei).
 
-## Offen (bekannt, noch nicht gebaut)
+## Offen
 
-- Ansagen (deutsch mit Fachbegriffen, abschaltbar, E-113) und eigene Klänge: Stufe 2.
-- Death By als Vorlage (E-102; Ladder gibt es als Schema „1 bis 10“) und PC-Timer quer mit 300 px Uhr (E-103).
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Einschub, Ansagen, Death By, PC-Timer quer), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
