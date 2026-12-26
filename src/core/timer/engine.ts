@@ -563,8 +563,8 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
     }
   };
 
-  /** Läuft bis `t` weiter; true, wenn das Workout dabei endet. */
-  const advanceTo = (t: number): boolean => {
+  /** Läuft bis `t` weiter; true, wenn das Workout dabei endet. Vor einem Tipp wartet ein Einschub, der genau dann fällig ist (B-234). */
+  const advanceTo = (t: number, beforeTap = false): boolean => {
     for (;;) {
       if (c.index >= plan.length) {
         doneAt = c.segStart;
@@ -576,7 +576,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
       const auto = autoAt();
       // Fällt der Einschub mit dem Ende einer Runde zusammen, endet zuerst die Runde (E-264).
       const insert = insertStep();
-      if (insert !== undefined && insert <= t && insert < Math.min(e?.at ?? Infinity, auto ?? Infinity)) {
+      if (insert !== undefined && (beforeTap ? insert < t : insert <= t) && insert < Math.min(e?.at ?? Infinity, auto ?? Infinity)) {
         if (c.insertAt === undefined) startInsert(plan[c.index]?.moduleIndex ?? 0, insert);
         else endInsert(insert);
         continue;
@@ -619,7 +619,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
     if (status === 'idle') continue;
     const a = active(ev.at);
     lastAt = ev.at;
-    if (advanceTo(a)) break;
+    if (advanceTo(a, true)) break;
     const seg = plan[c.index];
     switch (ev.type) {
       case 'pause':

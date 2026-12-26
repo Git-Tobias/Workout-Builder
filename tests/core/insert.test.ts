@@ -53,6 +53,12 @@ describe('Timer', () => {
     expect(at(w, 1100).insert).toEqual({ no: 5, now: false });
     expect(at(w, 1300).results[0]?.inserts).toBe(4);
   });
+  it('endet die letzte Runde genau dann, kommt keiner mehr, sonst gleich danach (B-234)', () => {
+    const w = timed(moduleOf('2 Runden For Time', '- 5x Pull-up', '- 10x Burpee alle 1 min'));
+    expect(at(w, 60, [30, 'round'], [60, 'round']).results[0]?.inserts ?? 0).toBe(0);
+    expect(at(w, 60, [30, 'round'], [60, 'finish']).results[0]?.inserts ?? 0).toBe(0);
+    expect(at(w, 60, [60, 'round'])).toMatchObject({ round: 2, insert: { no: 1, now: true } });
+  });
   it('dauert so lange wie die Menge beim Tempo der Übung, höchstens bis 5 s vor dem nächsten', () => {
     const sec = (line: string) => insertOf(timed(moduleOf('AMRAP 20', '- 5x Pull-up', line)).modules[0] as Module)?.insert.sec;
     const ten = sec('- 10x Burpee alle 4 min') ?? 0;

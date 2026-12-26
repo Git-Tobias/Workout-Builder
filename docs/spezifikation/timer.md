@@ -67,7 +67,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
   - **Man muss nichts antippen:** „jetzt“ steht so lange da, wie die Menge beim Tempo der Übung dauert, mindestens 5 Sekunden und höchstens bis 5 Sekunden vor dem nächsten. Dann geht es an derselben Stelle weiter.
   - **Früher weiter:** „Runde +1“ bzw. „Runde fertig“ zählt die Runde wie immer und beendet das „jetzt“. Ein Tipp auf die Übung, bei der man war, oder ↓ beendet es ohne Wechsel, ein Tipp auf eine andere wechselt dorthin.
   - **Haltezeiten warten:** Läuft gerade eine, bleibt sie stehen und läuft danach weiter, auch wenn der Timer selbst durch Haltezeiten führt.
-  - Fällt er mit dem Ende einer Runde zusammen, endet zuerst die Runde. Er zählt nie als Runde.
+  - Fällt er mit dem Ende einer Runde zusammen, endet zuerst die Runde, auch wenn man sie antippt. Er zählt nie als Runde.
 - Keine Uhr unter 0, keine rückwärts laufende Zeit, kein „vorzeitig“ ohne Ende-Taste, kein Balken über seine Grenzen (P-07, `tests/core/invariants.test.ts`).
 - Brutto = Start bis Ende ohne Pause-Taste und ohne Vorlauf (P-05).
 - Zahlen über `num()`, Texte (auch Vorleser-Beschriftungen) in `de.ts` (P-14).
