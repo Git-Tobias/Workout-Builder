@@ -377,13 +377,18 @@ test('For Time: Ende nicht getippt, die Zeit unter „Anpassen“ eintragen; sie
   await expect(page.locator('p.big')).toHaveText('Cap erreicht');
 });
 
-test('For Time unter einer Minute eintragen, auch wenn der Timer genau 1:00 zeigt (E-257)', async ({ page }) => {
+test('For Time unter einer Minute eintragen, auch wenn der Timer genau 1:00 zeigt; Runden bleiben, bis eine Zeit dasteht (E-257)', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date('2026-12-23T12:00:00+01:00') });
   await openSquats(page, 'e2e-kurz', { kind: 'forTime', rounds: 3, capSec: 60 });
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(75_000);
   const card = page.locator('section.card').first();
   await expect(card).toContainText('1:00 · Cap erreicht');
+  await card.getByRole('button', { name: 'Runden mehr' }).click();
+  await card.getByRole('button', { name: '+ Wdh in Runde 2 mehr' }).click();
+  await expect(card).toContainText('21 Air Squat');
   await card.getByRole('button', { name: /Anpassen$/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Geschafft' });
   const min = sheet.getByRole('textbox', { name: 'Zeit (min)' });
@@ -391,10 +396,18 @@ test('For Time unter einer Minute eintragen, auch wenn der Timer genau 1:00 zeig
   // Länger als das Cap geht nicht.
   await expect(sheet.getByRole('button', { name: 'Zeit (s) mehr' })).toBeDisabled();
   await min.fill('0');
+  await min.press('Enter');
+  await expect(card).toContainText('21 Air Squat');
   await sec.fill('45');
   await sec.press('Enter');
   await expect(min).toHaveValue('0');
   await expect(sec).toHaveValue('45');
+  await expect(card).toContainText('60 Air Squat');
+  await sec.fill('0');
+  await sec.press('Enter');
+  await expect(card).toContainText('1:00 · Cap erreicht');
+  await expect(card).toContainText('21 Air Squat');
+  await sec.fill('45');
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(card).toContainText('0:45');
   await expect(card).toContainText('Timer 1:00');

@@ -63,17 +63,32 @@ function show() {
   open = true;
 }
 
-/** 0:00 und die Zeit aus dem Timer heißen: nichts eingetragen. */
-function setTime(sec: number) {
-  // Fertig geworden: Was zum Abbruch eingetragen war, gilt nicht mehr.
-  if (early) {
-    delete draft.rounds[i];
-    delete draft.extraReps[i];
+/** Zum Abbruch eingetragene Runden: Wer seine Zeit zurücknimmt, bekommt sie wieder. */
+let stopped: { rounds: number | undefined; extraReps: number | undefined } | undefined;
+function setStopped(to: typeof stopped) {
+  for (const key of ['rounds', 'extraReps'] as const) {
+    const v = to?.[key];
+    if (v === undefined) delete draft[key][i];
+    else draft[key][i] = v;
   }
+}
+
+function setTime(sec: number) {
   const next = Math.min(sec, maxSec);
   typed = next;
-  if (next <= 0 || (!logged && next === Math.floor(measuredMs(r) / 1000))) delete draft.times[i];
-  else draft.times[i] = next * 1000;
+  // 0:00 und die Zeit aus dem Timer heißen: nichts eingetragen.
+  if (next <= 0 || (!logged && next === Math.floor(measuredMs(r) / 1000))) {
+    delete draft.times[i];
+    if (stopped) setStopped(stopped);
+    stopped = undefined;
+    return;
+  }
+  // Fertig geworden: Was zum Abbruch eingetragen war, gilt nicht mehr.
+  if (early) {
+    stopped = { rounds: draft.rounds[i], extraReps: draft.extraReps[i] };
+    setStopped(undefined);
+  }
+  draft.times[i] = next * 1000;
 }
 
 function setRounds(n: number) {
