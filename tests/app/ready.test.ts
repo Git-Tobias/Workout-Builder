@@ -11,7 +11,7 @@ import { equipLabelAt, exerciseEquipLabel, gearParts, needLabel } from '../../sr
 
 const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
 const ready = (w: Workout, loc?: Location) =>
-  needs(atPlace(linkExercises(w, START_EXERCISES), lib, loc, equipLabelAt), (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)).map(
+  needs(atPlace(linkExercises(w, START_EXERCISES), lib, loc, equipLabelAt), lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)).map(
     (n) => `${needLabel(n)}: ${n.names.join(', ')}`,
   );
 const text = (t: string): Workout => ({

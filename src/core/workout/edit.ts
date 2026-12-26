@@ -1,15 +1,26 @@
 // Workout bauen (Doku 15): reine Funktionen, die ein Workout verändern und prüfen; die Bilanz steht in balance.ts.
-import { type ExtraPick, extraGear, roundExtra } from '../equipment/extra';
+import { type ExtraPick, extraGear, extraKind, roundExtra } from '../equipment/extra';
 import { around, loadsOf, roundAt } from '../equipment/loads';
 import { type Gaps, type Gear, gapsAt, gearFor, type Location } from '../equipment/location';
-import { byId, type Exercise, followsBody, hasRanges, hasWeights, isUnilateral, oneRmOf, standardMeasureOf } from '../library/exercise';
+import {
+  byId,
+  type Exercise,
+  extrasOf,
+  followsBody,
+  hasRanges,
+  hasWeights,
+  isUnilateral,
+  MAX_KG,
+  oneRmOf,
+  standardMeasureOf,
+} from '../library/exercise';
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
-import { resolveDose, roundCount, splitEntries, takesTurns, turnOf } from '../timer/dose';
-import type { DoseSpec, Entry, Format, Load, Measure, Module, Transition, Workout, WorkRange } from '../timer/model';
+import { entryIn, resolveDose, roundCount, splitEntries, takesTurns, turnOf } from '../timer/dose';
+import type { DoseSpec, Entry, Format, Load, Measure, Module, RampStep, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
-import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, MAX_STEPS, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
 
@@ -288,6 +299,95 @@ export type EquipLabel = (ex: Exercise, loc: Location | undefined, load?: Load) 
 /** Zusatz bei Körpergewichtsübungen (E-156): „added“ oder „assist“, sonst undefined. */
 export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || load?.kind === 'assist' ? load.kind : undefined);
 
+// —— Gewicht je Runde (E-262) ——
+
+/** Im AMRAP steht die Rundenzahl nicht fest: so viele Gewichte im Voraus. */
+const OPEN_STEPS = 20;
+
+/** Wie oft ein Eintrag drankommt; reihum zählt jede Übung ihre eigenen Einsätze. Fehlt ohne feste Rundenzahl (AMRAP). */
+export function turnsFor(e: Entry, m: Module): number | undefined {
+  const rounds = roundCount(m);
+  if (rounds === undefined || !takesTurns(m)) return rounds;
+  const rows = m.entries.flatMap((x) => splitEntries({ ...m, entries: [x] }).map((s) => ({ ...s, id: x.id })));
+  const at = rows.findIndex((x) => x.id === e.id);
+  return rounds <= at ? 0 : turnOf({ ...m, entries: rows }, rounds - at);
+}
+
+/** Wie viele Gewichte ein Eintrag haben kann: je Stufe des Schemas eins, sonst je Einsatz; undefined im AMRAP. */
+export function rampSize(e: Entry, m: Module): number | undefined {
+  const turns = turnsFor(e, m);
+  const stages = m.schema?.length;
+  return stages ? Math.min(stages, turns ?? stages) : turns;
+}
+
+/** Lasten eines Eintrags über alle Runden; im AMRAP die im Voraus bekannten. */
+export function loadsOver(e: Entry, m: Module): Load[] {
+  const n = rampSize(e, m) ?? (e.ramp?.steps.length ?? 0) + 1;
+  return Array.from({ length: Math.max(1, n) }, (_, i) => entryIn(e, m, i + 1).load ?? { kind: 'bodyweight' });
+}
+
+/** Ziel mit Vorzeichen (Hilfe negativ, nur BW 0), von dem aus gesteigert wird; undefined ohne Gewicht. */
+export function rampStart(load: Load | undefined, ex: Exercise | undefined): number | undefined {
+  if (load?.kind === 'bodyweight' || (!load && ex && !hasWeights(ex) && extrasOf(ex).length)) return 0;
+  const kg = targetKg(load);
+  return kg !== undefined && load?.kind === 'assist' ? -kg : kg;
+}
+
+/**
+ * Der Bereich wandert mit: der, dessen Arbeitsgewicht der Last am nächsten liegt, bei Gleichstand der nähere am ersten; `by` > 0
+ * nie in einen leichteren, sonst nie in einen schwereren.
+ */
+function rangeNear(ex: Exercise, load: Load, start: WorkRange, by: number, bw: number | undefined): WorkRange {
+  const known = hasWeights(ex) ? ex.weights : ex.bwTotals;
+  const own = hasWeights(ex) ? undefined : bw === undefined ? undefined : bodyKg(ex, bw);
+  const now = hasWeights(ex) ? load.kg : own === undefined ? undefined : own + (rampStart({ ...load, want: load.kg ?? 0 }, ex) ?? 0);
+  if (now === undefined || !Object.keys(known ?? {}).length) return start;
+  const ranges = Object.values(WORK_RANGE);
+  const from = ranges.indexOf(start);
+  return ranges
+    .flatMap((range, i) => {
+      const kg = known?.[range.toLowerCase() as keyof typeof known] ?? own;
+      return kg === undefined || (by > 0 ? i > from : i < from) ? [] : [{ range, off: Math.abs(kg - now), away: Math.abs(i - from) }];
+    })
+    .reduce((a, b) => (b.off < a.off - 1e-6 || (b.off < a.off + 1e-6 && b.away < a.away) ? b : a), {
+      range: start,
+      off: Number.POSITIVE_INFINITY,
+      away: 0,
+    }).range;
+}
+
+/** Last mit dem Ziel `kg` (mit Vorzeichen) nach dem Muster der ersten Runde; undefined, wenn es so etwas nicht gibt. */
+function stepLoad(first: Load, kg: number, ex: Exercise | undefined, loc: Location | undefined): Load | undefined {
+  if (Math.abs(kg) > MAX_KG) return undefined;
+  const { count, via, gearId } = first;
+  if (ex ? hasWeights(ex) : !first.kind || first.kind === 'external') {
+    const base: Load = count === undefined ? {} : { count };
+    return kg <= 0 ? undefined : ex ? loadAt(ex, loc, base, kg) : { ...base, kg };
+  }
+  const kind = kg > 0 ? 'added' : 'assist';
+  if (kg === 0 || (ex && !extrasOf(ex).some((t) => extraKind(t) === kind))) return { kind: 'bodyweight' };
+  const pick = via && extraKind(via) === kind ? { via, ...(gearId ? { gearId } : {}) } : {};
+  return ex ? loadAt(ex, loc, { kind, ...pick }, Math.abs(kg)) : { kind, ...pick, kg: Math.abs(kg) };
+}
+
+/** Rechnet die Gewichte je Runde neu, vom Ziel der ersten Runde aus und am Ort gerundet. */
+export function withSteps(e: Entry, m: Module, ex: Exercise | undefined, loc: Location | undefined, label: EquipLabel, bw?: number): Entry {
+  if (!e.ramp) return e;
+  const { by } = e.ramp;
+  const first = e.load ?? { kind: 'bodyweight' };
+  const start = rampStart(e.load, ex);
+  const n = start === undefined ? 1 : Math.min(MAX_STEPS + 1, rampSize(e, m) ?? OPEN_STEPS);
+  const steps: RampStep[] = [];
+  for (let i = 1; i < n; i++) {
+    const at = stepLoad(first, Math.round(((start ?? 0) + i * by) * 100) / 100, ex, loc);
+    if (!at) break;
+    const load = first.range ? { range: ex ? rangeNear(ex, at, first.range, by, bw) : first.range, ...at } : at;
+    const equipment = ex ? label(ex, loc, load) : e.equipment;
+    steps.push({ load, ...(equipment ? { equipment } : {}) });
+  }
+  return { ...e, ramp: { by, steps } };
+}
+
 /**
  * Workout an einem Ort (E-154): setzt den Ort, rundet jede eingetragene Last auf das, was das Equipment der Übung dort
  * hergibt, und beschriftet das Gerät so, wie es dort genutzt wird (Bereitlegen, B-049). Ohne Ort oder ohne passendes
@@ -305,20 +405,20 @@ export function atPlace<W extends Workout>(
     ...m,
     entries: m.entries.map((e) => {
       const ex = lib.get(e.exerciseId ?? '');
-      if (!ex) return e;
+      if (!ex) return withSteps(e, m, undefined, loc, label);
       const { equipment: _, load: stored, ...rest } = e;
       // Ohne Körpergewicht im Profil bleibt der Zusatz, wie er ist.
       const follows = hasWeights(ex) || (followsBody(ex) && bw !== undefined);
       if (follows && (stored?.byRpe || (stored?.range && stored.fromRange))) {
         const load = stored.range ? entryLoad(ex, stored.range, loc, bw, stored) : rpeLoad(ex, e, m, loc, bw);
         const name = label(ex, loc, load);
-        return { ...rest, ...(name ? { equipment: name } : {}), load };
+        return withSteps({ ...rest, ...(name ? { equipment: name } : {}), load }, m, ex, loc, label, bw);
       }
       // Immer vom Ziel aus runden (E-162); ohne Ort gilt wieder das Ziel.
       const kg = targetKg(stored);
       const load = stored && kg !== undefined ? loadAt(ex, loc, stored, kg) : stored;
       const name = label(ex, loc, load);
-      return { ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) };
+      return withSteps({ ...rest, ...(name ? { equipment: name } : {}), ...(load ? { load } : {}) }, m, ex, loc, label, bw);
     }),
   }));
   const out: { -readonly [K in keyof W]: W[K] } = { ...w, modules };
@@ -458,12 +558,7 @@ export function copyModule(w: StoredWorkout, moduleId: string, newId: () => stri
  * Fehlt ohne feste Rundenzahl (AMRAP) und bei anderen Seitenabläufen.
  */
 export function sideTurns(e: Entry, m: Module): number | undefined {
-  const rounds = roundCount(m);
-  if (e.sides !== 'perRound' || rounds === undefined) return undefined;
-  if (!takesTurns(m)) return rounds;
-  const rows = splitEntries(m);
-  const at = rows.findIndex((x) => x.id === e.id);
-  return rounds <= at ? 0 : turnOf({ ...m, entries: rows }, rounds - at);
+  return e.sides === 'perRound' ? turnsFor(e, m) : undefined;
 }
 
 // —— Prüfen (Vollständigkeits-Check, Doku 15) ——

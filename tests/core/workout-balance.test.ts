@@ -83,7 +83,7 @@ describe('Bereitlegen (E-103)', () => {
       ...newModule('m', 'Hauptteil', 'forTime'),
       entries: [sw(1, load(24, 1)), sw(2, load(24, 2)), sw(3, load(20, 2)), sw(4, load(16, 1))],
     };
-    const loads = needs(wo(m), (e) => [{ name: 'Kettlebell', ...(e.load ? { load: e.load } : {}) }])[0]?.loads;
+    const loads = needs(wo(m), new Map(), (e) => [{ name: 'Kettlebell', ...(e.load ? { load: e.load } : {}) }])[0]?.loads;
     expect(loads?.map((l) => [l.count, l.kg])).toEqual([
       [1, 16],
       [2, 20],
@@ -325,7 +325,7 @@ describe('Bilanz: Bereitlegen', () => {
         },
       ],
     };
-    expect(needs(wo(a, b), (e) => (e.equipment ? [{ name: e.equipment, ...(e.load ? { load: e.load } : {}) }] : []))).toEqual([
+    expect(needs(wo(a, b), new Map(), (e) => (e.equipment ? [{ name: e.equipment, ...(e.load ? { load: e.load } : {}) }] : []))).toEqual([
       { equipment: 'Kettlebell', loads: [{ kg: 16 }, { kg: 24 }], names: ['KB Swing', 'Goblet Squat'], from: 0 },
       { loads: [], meters: 200, names: ['Run'], from: 0 },
       { equipment: 'Klimmzugstange', loads: [], names: ['Pull-up'], from: 0 },

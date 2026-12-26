@@ -1,5 +1,14 @@
 <script lang="ts">
-import { type ExtraType, extraGear, extraGearsAt, extraKind, extraLoad, extraLoads, extrasAt } from '../../core/equipment/extra';
+import {
+  type ExtraType,
+  extraGear,
+  extraGearsAt,
+  extraKind,
+  extraLoad,
+  extraLoads,
+  extrasAt,
+  signedLoads,
+} from '../../core/equipment/extra';
 import { loadsOf } from '../../core/equipment/loads';
 import { gearFor, type Location } from '../../core/equipment/location';
 import {
@@ -29,6 +38,9 @@ import {
   fitDose,
   isOpenRpe,
   loadAt,
+  loadsOver,
+  rampSize,
+  rampStart,
   rpeKg,
   rpeLoad,
   sideTurns,
@@ -46,6 +58,7 @@ import {
   gearName,
   goalHint,
   kgLabel,
+  loadLabel,
   MEASURE_LABEL,
   num,
   PACE,
@@ -258,6 +271,27 @@ function setRange(r: WorkRange | 'none') {
   }
 }
 
+// —— Gewicht je Runde (E-262) ——
+type Way = keyof typeof ED.rampWays;
+const WAYS = Object.keys(ED.rampWays) as Way[];
+const way = $derived<Way>(!e.ramp ? 'same' : e.ramp.by > 0 ? 'up' : 'down');
+const from = $derived(ranged && !(ex && hasWeights(ex) && noLoad) ? rampStart(e.load, ex) : undefined);
+const canRamp = $derived(from !== undefined && rampSize(e, m) !== 1);
+
+/** Abstand zum nächsten Gewicht am Ort in dieser Richtung, sonst 2,5 kg. */
+function gapTo(w: Way): number {
+  const kg = from ?? 0;
+  const stops = ex && hasWeights(ex) ? loads : location ? signedLoads(location, e.load, allowed) : [];
+  const next = w === 'down' ? stops.findLast((x) => x < kg - 1e-6) : stops.find((x) => x > kg + 1e-6);
+  return next === undefined ? 2.5 : Math.round(Math.abs(next - kg) * 100) / 100;
+}
+/** Die Gewichte selbst rechnet der Editor, mit Ort, Runden und Schema. */
+function setRamp(w: Way, kg = gapTo(w)) {
+  const { ramp: _, ...rest } = e;
+  onchange(w === 'same' ? rest : { ...rest, ramp: { by: w === 'down' ? -kg : kg, steps: [] } });
+}
+const rampRounded = $derived(!!location && loadsOver(e, m).some((l) => l.want !== undefined));
+
 function bilateral() {
   const { sides: _, ...rest } = e;
   onchange(rest);
@@ -270,7 +304,7 @@ const turns = $derived(sideTurns(e, m));
 const mismatch = $derived.by(() => {
   const reps = typicalReps(e, m);
   const chosen = e.load?.range;
-  if (reps === undefined || !chosen || !ex) return undefined;
+  if (reps === undefined || !chosen || !ex || e.ramp) return undefined;
   const fitsKey = rangeForReps(reps);
   const fits = (fitsKey.charAt(0).toUpperCase() + fitsKey.slice(1)) as WorkRange;
   if (fits === chosen) return undefined;
@@ -413,6 +447,23 @@ const mismatch = $derived.by(() => {
       {#if reason}<p class="hint">{reason}</p>{/if}
     {:else if reason}
       <p class="hint">{reason}</p>
+    {/if}
+  {/if}
+
+  {#if canRamp}
+    <div class="group" role="group" aria-label={ED.ramp}>
+      <span class="label">{ED.ramp}</span>
+      <div class="chips">
+        {#each WAYS as w (w)}
+          <button class="chip" aria-pressed={way === w} onclick={() => w !== way && setRamp(w)}>{ED.rampWays[w]}</button>
+        {/each}
+      </div>
+    </div>
+    {#if e.ramp}
+      {const step = $derived(gapTo(way))}
+      <Stepper label={ED.rampKg} value={Math.abs(e.ramp.by)} {step} min={Math.min(0.5, step)} max={MAX_KG} onchange={(kg) => setRamp(way, kg)} />
+      <p class="preview">{loadLabel(e, m)}</p>
+      {#if rampRounded}<p class="hint">{ED.rampRounded(location?.name ?? '')}</p>{/if}
     {/if}
   {/if}
 

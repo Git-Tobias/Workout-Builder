@@ -13,6 +13,8 @@ export const MAX_ENTRIES = 40;
 export const MAX_SCHEMA = 50;
 export const MAX_ROUNDS = 200;
 export const MAX_NAME = 80;
+/** So viele Gewichte je Runde kennt ein Eintrag; danach bleibt es beim letzten. */
+export const MAX_STEPS = 50;
 
 const id = z.string().check(z.minLength(1), z.maxLength(64));
 const sec = z.number().check(z.int(), z.gte(0), z.lte(24 * 3600));
@@ -38,6 +40,14 @@ const LoadSchema = z.object({
   want: z.exactOptional(z.number().check(z.gt(0), z.lte(MAX_KG))),
 });
 
+/** Gerät samt Zusatz, z. B. „Pull-up Bar + Rot + Gelb“ (E-156); länger kürzt die Beschriftung (B-057). */
+const equipment = z.exactOptional(z.string().check(z.maxLength(EQUIP_LABEL_MAX)));
+
+const RampSchema = z.object({
+  by: z.number().check(z.gte(-MAX_KG), z.lte(MAX_KG)),
+  steps: z.array(z.object({ load: LoadSchema, equipment })).check(z.maxLength(MAX_STEPS)),
+});
+
 const EntrySchema = z.object({
   id,
   exerciseId: z.exactOptional(id),
@@ -45,8 +55,8 @@ const EntrySchema = z.object({
   measure,
   dose: DoseSchema,
   load: z.exactOptional(LoadSchema),
-  /** Gerät samt Zusatz, z. B. „Pull-up Bar + Rot + Gelb“ (E-156); länger kürzt die Beschriftung (B-057). */
-  equipment: z.exactOptional(z.string().check(z.maxLength(EQUIP_LABEL_MAX))),
+  ramp: z.exactOptional(RampSchema),
+  equipment,
   sides: z.exactOptional(z.enum(['sequential', 'alternating', 'perRound'])),
   side: z.exactOptional(z.enum(['L', 'R'])),
   prepSec: z.exactOptional(sec),

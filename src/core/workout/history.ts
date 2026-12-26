@@ -7,10 +7,11 @@ import { DaySchema, type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
-import { brokenEntries, moduleSecAt, type Worked } from './balance';
-import { adjustKey, type Review, ReviewSchema } from './review';
+import { brokenEntries, doneLoads, moduleSecAt, NO_LIB, type Worked } from './balance';
+import { type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 import { comparedToPlan } from './used-load';
+import { type Corrections, measuredMs, ownMs, roundsKind, type Times, workedOf } from './worked';
 
 const ms = z.number().check(z.gte(0));
 
@@ -100,15 +101,6 @@ export type Score =
   | { readonly kind: 'rounds'; readonly rounds: number; readonly reps: number }
   | { readonly kind: 'time'; readonly ms: number; readonly end: 'finished' | 'capped' | 'skipped' };
 
-/** Zeit eines Moduls, wie der Timer sie gemessen hat. */
-export const measuredMs = (r: ModuleResult): number => r.endMs - r.startMs;
-
-type Times = Pick<Review, 'times'>;
-
-/** Die selbst eingetragene Zeit (E-257). Es gibt sie nur bei For Time: Dort steht fest, wie viele Runden dann geschafft sind. */
-const ownMs = (m: Module | undefined, r: ModuleResult, c: Times | undefined): number | undefined =>
-  m?.format.kind === 'forTime' ? c?.times?.[r.moduleIndex] : undefined;
-
 /** Lässt sich die Zeit eintragen? Bei For Time, außer ein „AMRAP in der Restzeit“ danach hing von ihr ab (E-257). */
 export const canSetTime = (w: Workout, index: number): boolean =>
   w.modules[index]?.format.kind === 'forTime' && capOwner(w, index + 1) !== index;
@@ -121,8 +113,6 @@ export function grossOf(
   const more = (r: ModuleResult) => (ownMs(e.workout.modules[r.moduleIndex], r, e.review) ?? measuredMs(r)) - measuredMs(r);
   return e.results.reduce((ms, r) => ms + more(r), e.grossMs);
 }
-
-const roundsKind = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
 /** Hat jemand die Runden selbst eingetragen? Sonst sind sie bei Nachgetragenem nur geschätzt (E-215). */
 export const ownRounds = (e: { readonly review?: Pick<Review, 'rounds'> }, index: number): boolean =>
@@ -142,43 +132,6 @@ export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
   // Wer eine Zeit einträgt, ist fertig geworden, auch wenn der Timer bis zum Cap lief.
   if (own !== undefined) return { kind: 'time', ms: own, end: 'finished' };
   return e.logged ? undefined : { kind: 'time', ms: measuredMs(r), end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
-}
-
-/** Korrekturen aus „Danach“ (E-205). */
-export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'times' | 'adjust' | 'guesses' | 'loads'>>;
-
-/** Runden nach dem Timer: bei AMRAP die getippten, sonst alle; nach Cap oder vorzeitigem Ende nur die abgeschlossenen. */
-function timedRounds(m: Module, r: ModuleResult): number {
-  if (roundsKind(m)) return r.rounds;
-  const all = roundCount(m) ?? 0;
-  if (!r.capped && !r.skipped) return all;
-  if (r.windowsDone !== undefined) return r.windowsDone;
-  // Ältere Einträge kennen nur die Zeit.
-  const f = m.format;
-  const sec = measuredMs(r) / 1000;
-  if (f.kind === 'everyX') return Math.min(all, Math.floor(sec / f.intervalSec));
-  // Die Pause nach der Arbeit gehört nicht mehr zur Runde.
-  if (f.kind === 'intervals') return Math.min(all, Math.floor((sec + f.restSec) / (f.workSec + f.restSec)));
-  return Math.min(all, r.splitsMs.length);
-}
-
-/**
- * Wie weit ein Modul wirklich lief (B-131): Runden aus dem Timer oder von Hand korrigiert, dazu Wdh der angefangenen Runde und
- * Abweichungen je Übung (E-205).
- */
-export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
-  const all = roundCount(m) ?? Number.POSITIVE_INFINITY;
-  // Wer eine Zeit einträgt, ist fertig geworden; zum Abbruch eingetragene Runden zählen erst wieder ohne sie (E-257).
-  const finished = ownMs(m, r, c) !== undefined;
-  const rounds = finished ? all : Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
-  return {
-    rounds,
-    // Ist keine Runde mehr offen, gibt es auch keine angefangene.
-    ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
-    ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),
-    ...(c.loads ? { load: (id: string) => c.loads?.[adjustKey(r.moduleIndex, id)] } : {}),
-    ...(c.guesses ? { guess: (id: string) => c.guesses?.[adjustKey(r.moduleIndex, id)] } : {}),
-  };
 }
 
 /** Dasselbe für einen Eintrag im Verlauf; nicht erreichte Module: 0. */
@@ -212,8 +165,6 @@ function isShort(e: HistoryEntry, index: number): boolean {
   return !m || rounds < (roundCount(m) ?? 0) || m.entries.some((x) => (adjust?.(x.id) ?? 0) < 0);
 }
 
-const NO_LIB: ReadonlyMap<string, Exercise> = new Map();
-
 /** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */
 export function mainResult(e: HistoryEntry): ModuleResult | undefined {
   const all = e.results.filter((r) => (e.workout.modules[r.moduleIndex]?.format.kind ?? 'rest') !== 'rest');
@@ -236,9 +187,10 @@ const taskOf = (m: Module) => [
 /** War es leichter oder schwerer als geplant (E-213)? Ältere Einträge sagen es selbst; war etwas leichter, zählt das. */
 function effortOf(e: HistoryEntry, indexes: readonly number[]): NonNullable<Review['scale']> {
   if (e.review?.scale) return e.review.scale;
-  const all = indexes.flatMap((i) =>
-    (e.workout.modules[i]?.entries ?? []).map((x) => comparedToPlan(x.load, e.review?.loads?.[adjustKey(i, x.id)])),
-  );
+  const all = indexes.flatMap((i) => {
+    const m = e.workout.modules[i];
+    return m ? m.entries.flatMap((x) => doneLoads(m, x, workedIn(e, i)).map((l) => comparedToPlan(l.plan, l.load))) : [];
+  });
   return all.includes(-1) ? 'scaled' : all.includes(1) ? 'rxplus' : 'rx';
 }
 

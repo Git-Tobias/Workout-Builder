@@ -30,7 +30,7 @@ let asking = $state(false);
 let busy = $state(false);
 
 const lib = $derived(library.byId);
-const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg, draft.loads));
+const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg, draft));
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);
 

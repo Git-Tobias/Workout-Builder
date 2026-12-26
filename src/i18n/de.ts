@@ -44,7 +44,7 @@ import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
-import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
+import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Gap } from '../core/workout/logged';
@@ -103,6 +103,26 @@ export function kgLabel(load: Load): string | undefined {
 
 /** Mehrere Lasten: „60 kg · 50 kg“. */
 export const kgLabels = (loads: readonly Load[]): string => loads.flatMap((l) => kgLabel(l) ?? []).join(' · ');
+
+/**
+ * Gewichte je Runde (E-262): „60-70-80 kg“, „2 × 16-20-24 kg“, „BW + 0-5-10 kg“, viele kurz „60-65-70 … 95 kg“; mit offenem
+ * Ende (AMRAP) „16-20-24 … kg“. Gleiche stehen einmal da, Hilfe und Zusatzgewicht gemischt einzeln.
+ */
+export function rampLabel(loads: readonly Load[], open = false): string | undefined {
+  const [first] = loads;
+  if (!first || loads.every((l) => kgLabel(l) === kgLabel(first))) return first && kgLabel(first);
+  const kgs = loads.map((l) => l.kg ?? 0);
+  const row = open ? `${kgs.slice(0, 3).map(num).join('-')} …` : kgs.length > 5 ? ends(kgs) : kgs.map(num).join('-');
+  const signs = new Set(loads.flatMap((l) => (extraOf(l) && l.kg !== undefined ? [l.kind === 'assist' ? '−' : '+'] : [])));
+  if (signs.size > 1) return kgLabels(loads);
+  const [sign] = signs;
+  if (sign) return `${BW} ${sign} ${row} kg`;
+  return `${first.count && first.count > 1 ? `${first.count} × ` : ''}${row} kg`;
+}
+
+/** Last eines Eintrags, bei Gewicht je Runde alle. */
+export const loadLabel = (e: Entry, m: Module): string | undefined =>
+  e.ramp?.steps.length ? rampLabel(loadsOver(e, m), rampSize(e, m) === undefined) : e.load && kgLabel(e.load);
 
 /** Kennzeichnung einer am Ort gerundeten Last (E-162): „↓25“, für Vorleser „abgerundet von 25 kg“. */
 export function roundMark(load: Load): { short: string; spoken: string } | undefined {
@@ -289,6 +309,8 @@ export const DA = {
   more: (n: string) => `${n} mehr`,
   /** Genutzte Last (E-213). */
   weight: 'Gewicht (kg)',
+  /** Gewicht je Runde (E-262); mit Schema gehört es zur Stufe. */
+  inStep: (label: string, step: number, schema: boolean) => `${label}, ${schema ? 'Stufe' : 'Runde'}\u00a0${num(step)}`,
   weightOf: (name: string) => `Gewicht ${name}`,
   extra: 'Zusatz',
   extraFor: (name: string) => `Zusatz ${name}`,
@@ -1616,6 +1638,11 @@ export const ED = {
   extraKg: (kind: 'added' | 'assist') => (kind === 'added' ? 'Zusatzgewicht' : 'Hilfe'),
   kg: 'Gewicht',
   kgUnit: 'Gewicht in kg',
+  /** Gewicht je Runde (E-262). */
+  ramp: 'Gewicht je Runde',
+  rampWays: { same: 'gleich', up: 'schwerer', down: 'leichter' },
+  rampKg: 'kg je Runde',
+  rampRounded: (place: string) => `Gerundet auf Gewichte am Ort ${place}.`,
   entryNote: 'Notiz',
   entryNoteHint: 'nur für dieses Workout',
   sides: 'Seiten',
@@ -1700,7 +1727,7 @@ export const entriesLine = (m: Module): string =>
   m.entries
     .map((e) => {
       const dose = e.measure === 'reps' && e.dose.mode === 'schema' && e.dose.factor === 1 && m.schema?.length ? '' : boardDose(e, m);
-      return [dose, e.name, e.side && `(${SIDE[e.side]})`, e.load && kgLabel(e.load)].filter(Boolean).join(' ');
+      return [dose, e.name, e.side && `(${SIDE[e.side]})`, loadLabel(e, m)].filter(Boolean).join(' ');
     })
     .join(' · ');
 

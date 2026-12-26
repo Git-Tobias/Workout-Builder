@@ -12,7 +12,18 @@ import {
 } from '../library/exercise';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
-import { isTimeDriven, resolveDose, roundCount, roundRest, splitEntries, takesTurns, turnIndex, turnOf } from '../timer/dose';
+import {
+  entryIn,
+  isTimeDriven,
+  resolveDose,
+  roundCount,
+  roundRest,
+  splitEntries,
+  stepOf,
+  takesTurns,
+  turnIndex,
+  turnOf,
+} from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
@@ -57,18 +68,20 @@ const withRows = (m: Module): Module => ({
   entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
 });
 
-/** Reihum macht jede Runde eine Übung bzw. Seite, wie im Timer; sonst alle. */
+/** Der wievielte Einsatz es in dieser Runde ist: Reihum zählt jede Übung ihre eigenen (E-255). */
+const turnIn = (m: Module, round: number): number => (takesTurns(m) ? turnOf(withRows(m), round) : round);
+
+/** Reihum macht jede Runde eine Übung bzw. Seite, wie im Timer; sonst alle. Jede mit dem Gewicht dieser Runde (E-262). */
 function entriesIn(m: Module, round: number): readonly Entry[] {
-  if (!takesTurns(m)) return m.entries;
+  if (!takesTurns(m)) return m.entries.map((e) => entryIn(e, m, round));
   const rows = withRows(m);
   const e = rows.entries[turnIndex(rows, round) ?? 0];
-  return e ? [e] : [];
+  return e ? [entryIn(e, m, turnOf(rows, round))] : [];
 }
 
 /** Menge je Satz und Seite; Max im Intervall aus Tempo und Arbeitszeit, sonst der Standard der Messart. */
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
-  // Reihum zählt jede Übung ihre eigenen Einsätze: beim dritten die dritte Stufe (E-255).
-  const v = resolveDose(e, m, m.schema && takesTurns(m) ? turnOf(withRows(m), round) : round).value;
+  const v = resolveDose(e, m, m.schema ? turnIn(m, round) : round).value;
   if (v !== undefined) return v;
   if (e.dose.mode === 'max' && m.format.kind === 'intervals') return (tempoOf(e, lib) * m.format.workSec) / 10;
   return DEFAULT_VALUE[e.measure];
@@ -171,8 +184,8 @@ export interface Worked {
   readonly adjust?: (entryId: string) => number;
   /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
   readonly guess?: (entryId: string) => number | undefined;
-  /** Genutzte Last je Eintrag, wenn sie nicht wie geplant war (E-213). */
-  readonly load?: (entryId: string) => UsedLoad | undefined;
+  /** Genutzte Last je Eintrag, wenn sie nicht wie geplant war (E-213); mit `step`, wenn das Gewicht je Runde steigt. */
+  readonly load?: (entryId: string, step?: number) => UsedLoad | undefined;
 }
 
 type WorkedIn = (i: number) => Worked;
@@ -183,6 +196,8 @@ interface WorkedSet {
   readonly perSet: number;
   /** Gemacht, beide Seiten zusammen. */
   readonly n: number;
+  /** Schritt des Gewichts (E-262). */
+  readonly step: number;
 }
 
 const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
@@ -194,12 +209,13 @@ export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['gu
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: Worked): WorkedSet[] {
   const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
+  const step = (e: Entry, r: number) => stepOf(e, m, e.ramp ? turnIn(m, r) : r);
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {
     const share = Math.min(1, rounds - (r - 1));
     for (const e of entriesIn(m, r)) {
       const v = size(e, r);
-      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share });
+      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share, step: step(e, r) });
     }
   }
   let left = extraReps;
@@ -207,7 +223,7 @@ function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, adjust, guess }: W
     for (const e of repsIn(m, r)) {
       const v = size(e, r);
       const n = Math.min(left, v * sidesOf(e, m));
-      out.push({ entry: e, perSet: v, n });
+      out.push({ entry: e, perSet: v, n, step: step(e, r) });
       left -= n;
     }
   }
@@ -220,7 +236,7 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
   // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
   const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
   const by = change + Math.round(total) - total;
-  if (by > 0) return [...sets, { entry, perSet: sets.find((s) => s.entry.id === entry.id)?.perSet ?? size, n: by }];
+  if (by > 0) return [...sets, { step: 1, entry, perSet: size, ...sets.find((s) => s.entry.id === entry.id), n: by }];
   let missing = -by;
   const out = [...sets];
   for (let i = out.length - 1; i >= 0 && missing > 0; i--) {
@@ -233,6 +249,28 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
   return out;
 }
 
+/** Geplante und genutzte Last eines Eintrags; steigt das Gewicht je Runde, je Schritt eine (E-262). */
+export interface DoneLoad {
+  /** Fehlt, wenn das Gewicht in allen Runden gleich ist. */
+  readonly step?: number;
+  readonly plan?: Load;
+  readonly load?: Load;
+}
+
+/** Vergangenes kommt nur aus dem Schnappschuss (P-25): Mengen, die eine Bibliothek schätzt, zählen dann mit dem Standard. */
+export const NO_LIB: Lib = new Map();
+
+/** Lasten eines Eintrags in den Runden, die wirklich dran waren (P-34), mindestens die der ersten. Nur aus dem Schnappschuss. */
+export function doneLoads(m: Module, entry: Entry, worked: Worked): DoneLoad[] {
+  const of = (plan: Load | undefined, step?: number): DoneLoad => {
+    const load = withUsed(plan, worked.load?.(entry.id, step));
+    return { ...(step === undefined ? {} : { step }), ...(plan ? { plan } : {}), ...(load ? { load } : {}) };
+  };
+  if (!entry.ramp?.steps.length) return [of(entry.load)];
+  const steps = setsIn(m, NO_LIB, worked).flatMap((s) => (s.entry.id === entry.id && s.n > 0 ? [s.step] : []));
+  return (steps.length ? [...new Set(steps)] : [1]).map((step) => of(entryIn(entry, m, step).load, step));
+}
+
 /** Was von einem Eintrag über das ganze Modul gemacht ist (E-205), bei einseitigen Übungen je Seite (E-031). */
 export interface DoneEntry {
   readonly entry: Entry;
@@ -243,8 +281,7 @@ export interface DoneEntry {
   readonly done: number;
   /** Max: Die App kennt nur ihre Schätzung. */
   readonly guessed: boolean;
-  /** Genutzte Last; `entry.load` ist die geplante. */
-  readonly load?: Load;
+  readonly loads: readonly DoneLoad[];
 }
 
 export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
@@ -257,8 +294,7 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
     const full = Math.round(all / sidesInRow(entry));
     const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
     const guessed = entry.dose.mode === 'max' && full > 0 && !worked.adjust?.(entry.id);
-    const load = withUsed(entry.load, worked.load?.(entry.id));
-    return { entry, full, single: Math.round(all), done, guessed, ...(load ? { load } : {}) };
+    return { entry, full, single: Math.round(all), done, guessed, loads: doneLoads(m, entry, worked) };
   });
 }
 
@@ -405,12 +441,20 @@ export interface Need {
 const withoutIncluded = (loads: readonly Load[]): Load[] =>
   loads.filter((l) => !loads.some((x) => x.kind === l.kind && x.kg === l.kg && (x.count ?? 1) > (l.count ?? 1)));
 
-/** `partsOf` nennt die Teile eines Eintrags, am Ort mit den Namen von dort (i18n liefert sie). */
-export function needs(w: Workout, partsOf: (e: Entry) => readonly GearPart[]): Need[] {
+/**
+ * `partsOf` nennt die Teile eines Eintrags, am Ort mit den Namen von dort (i18n liefert sie). Steigt das Gewicht je Runde, liegt
+ * jedes bereit, im AMRAP für die geschätzten Runden (E-262).
+ */
+export function needs(w: Workout, lib: Lib, partsOf: (e: Entry) => readonly GearPart[]): Need[] {
   type Acc = { equipment?: string; loads: Map<string, Load>; meters?: number; names: Set<string>; from: number };
   const byKey = new Map<string, Acc>();
   w.modules.forEach((m, i) => {
-    for (const e of m.entries) {
+    const all = m.entries.flatMap((e) => {
+      const known = (e.ramp?.steps.length ?? 0) + 1;
+      const n = known > 1 && roundCount(m) === undefined ? Math.min(known, Math.ceil(estimatedRounds(w, i, lib) ?? known)) : known;
+      return Array.from({ length: Math.max(1, n) }, (_, k) => entryIn(e, m, k + 1));
+    });
+    for (const e of all) {
       const parts = partsOf(e);
       const at = (key: string): Acc => {
         const need = byKey.get(key) ?? { ...(key ? { equipment: key } : {}), loads: new Map(), names: new Set(), from: i };

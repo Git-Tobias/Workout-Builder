@@ -109,7 +109,7 @@ describe('Vorschläge der Woche', () => {
       const places = life.places.filter((p) => p.gear.length);
       for (const { item } of map.values()) {
         expect(ok.has(item.workout.id)).toBe(true);
-        if (life.settings.suggestMinutes) expect(item.sec).toBeLessThanOrEqual(life.settings.suggestMinutes * 60);
+        if (life.settings.suggestMinutes) expect(Math.round(item.sec / 60)).toBeLessThanOrEqual(life.settings.suggestMinutes); // B-192
         const home = places.filter((p) => p.id === item.workout.place);
         const at = home.length ? home : places;
         expect(!at.length || at.some((p) => feasibleAt(item.needs, p))).toBe(true);

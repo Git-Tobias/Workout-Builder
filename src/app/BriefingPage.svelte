@@ -15,7 +15,7 @@ import {
   gapLines,
   gearParts,
   goalLabel,
-  kgLabel,
+  loadLabel,
   moduleHead,
   placeSummary,
   sideAmount,
@@ -69,7 +69,7 @@ const placeChoices = $derived([
 ]);
 const total = $derived(w ? workoutSec(w, lib) : 0);
 const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
-const ready = $derived(w ? needs(w, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
+const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
 let done = $state(new Set<number>());
 let error = $state('');
@@ -149,7 +149,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <div class="block">
           <h3><Parts text={moduleHead(m)} /></h3>
           {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<span class="part"><LoadText load={e.load} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
+            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if loadLabel(e, m)}{' · '}<span class="part"><LoadText entry={e} module={m} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}

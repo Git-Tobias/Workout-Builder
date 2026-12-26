@@ -599,3 +599,48 @@ test('Ziel-RPE: bei jeder Übung wählbar, Gewicht „Nach RPE“, im Timer und 
   await expect(page.getByText('passt', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ja' })).toHaveCount(0);
 });
+
+test('Gewicht je Runde: im Blatt wählen, im Editor alle sehen, im Timer das der Runde (E-262)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
+  await page.clock.install();
+  await fromText(page, ['# Schwerer', '3 Runden For Time', '- 5x Deadlift w/ 60kg', '- 8x Burpee']);
+  const row = page.locator('[data-entry]').first();
+  await row.click();
+  const entry = page.getByRole('dialog', { name: 'Deadlift' });
+  const way = entry.getByRole('group', { name: 'Gewicht je Runde' });
+  // Ohne Ort 2,5 kg je Runde.
+  await way.getByRole('button', { name: 'schwerer' }).click();
+  await expect(entry.getByText('60-62,5-65 kg')).toBeVisible();
+  const by = entry.getByRole('textbox', { name: 'kg je Runde' });
+  await by.fill('10');
+  await by.press('Enter');
+  await expect(entry.getByText('60-70-80 kg')).toBeVisible();
+  await way.getByRole('button', { name: 'leichter' }).click();
+  await way.getByRole('button', { name: 'gleich' }).click();
+  await expect(by).toHaveCount(0);
+  await way.getByRole('button', { name: 'schwerer' }).click();
+  await by.fill('10');
+  await by.press('Enter');
+  await entry.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText('60-70-80 kg');
+
+  await page.getByRole('button', { name: 'Starten' }).click();
+  await expect(page.getByRole('heading', { name: 'Ablauf' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('60-70-80 kg');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(11_000);
+  const list = page.locator('.timer li', { hasText: 'Deadlift' });
+  for (const kg of ['60 kg', '70 kg', '80 kg']) {
+    await expect(list).toContainText(kg);
+    await page.clock.runFor(5_000);
+    await page.locator('.timer button.main').click();
+  }
+
+  // „Danach“: je Runde eine Zeile, eine Korrektur gilt nur für ihre (E-262).
+  await page.clock.runFor(1_000);
+  await expect(page.locator('main')).toContainText('60-70-80 kg');
+  await page.getByRole('button', { name: /Anpassen$/ }).click();
+  await page.getByRole('button', { name: /^Gewicht Deadlift, Runde.3 weniger/ }).click();
+  await expect(page.getByRole('textbox', { name: /^Gewicht Deadlift, Runde.3/ })).toHaveValue('77,5');
+  await expect(page.getByRole('textbox', { name: /^Gewicht Deadlift, Runde.2/ })).toHaveValue('70');
+});

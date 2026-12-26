@@ -29,10 +29,10 @@ function sub(n: Need): string {
       {#if ontoggle}
         <button class="row" role="checkbox" aria-checked={done?.has(i) ?? false} onclick={() => ontoggle?.(i)}>
           {#if done?.has(i)}<DoneMark size={24} />{:else}<span class="tick" aria-hidden="true"></span>{/if}
-          <span class="txt"><b class={{ off: done?.has(i) }}>{needLabel(n)}</b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span>
+          <span class="txt"><b class={{ off: done?.has(i) }}><Parts text={needLabel(n)} /></b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span>
         </button>
       {:else}
-        <span class="row"><span class="txt"><b>{needLabel(n)}</b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span></span>
+        <span class="row"><span class="txt"><b><Parts text={needLabel(n)} /></b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span></span>
       {/if}
     </li>
   {/each}

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ExerciseSet } from '../core/workout/exercise-history';
 import type { HistoryEntry } from '../core/workout/history';
-import { ED, HL, kgLabel, mainScoreLabel, scaleLabel } from '../i18n/de';
+import { ED, HL, kgLabel, mainScoreLabel, rampLabel, scaleLabel } from '../i18n/de';
 import { router } from './router.svelte';
 import DayCell from './ui/DayCell.svelte';
 import StarsView from './ui/StarsView.svelte';
@@ -36,8 +36,10 @@ const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : familie
   </span>
   <span class="res">
     {#each sets ?? [] as s (s.key)}
-      {const detail = $derived([s.load.range ?? '', s.rpe === undefined ? '' : HL.rpe(s.rpe)].filter(Boolean).join(' · '))}
-      {#if kgLabel(s.load)}<b>{kgLabel(s.load)}</b>{/if}
+      {const label = $derived(s.also ? rampLabel([s.load, ...s.also]) : kgLabel(s.load))}
+      <!-- Steigt das Gewicht je Runde, wandert der Bereich mit: Einer allein stimmt dann nicht. -->
+      {const detail = $derived([(!s.also && s.load.range) || '', s.rpe === undefined ? '' : HL.rpe(s.rpe)].filter(Boolean).join(' · '))}
+      {#if label}<b>{label}</b>{/if}
       {#if detail}<small>{detail}</small>{/if}
     {:else}
       {#if !sets}<b>{mainScoreLabel(entry)}</b>{/if}

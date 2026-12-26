@@ -220,6 +220,17 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 - **Kennzeichnung:** Zeile im Editor und Ablauf im Briefing zeigen das genutzte Gewicht mit Pfeil und Ziel: „24 kg ↓25“ (abgerundet) bzw. „28 kg ↑25“ (aufgerundet), für Vorleser „24 kg, abgerundet von 25 kg“. Im Blatt Eintrag unter dem Gewicht die Begründung: „Ziel 25 kg · Home Gym: Kettlebell 24 oder 28 kg, abgerundet“; liegt das Ziel außerhalb: „… Kettlebell höchstens 28 kg“ bzw. „mindestens 8 kg“. Timer, Bereitlegen und Danach zeigen nur das genutzte Gewicht.
 - „Als Text“ schreibt das Ziel; beim Übernehmen rundet der Editor am Ort des Workouts. Der Text nennt beim Zusatz nur die Art („Dip Belt“), nicht das einzelne Equipment des Ortes, damit er an jedem Ort gilt. Bleibt der Zusatz im Text gleich, bleibt auch das gewählte Equipment (B-147); bei einem neuen Zusatz gilt das erste dieser Art.
 
+**Gewicht je Runde** (E-102, E-125, E-262): Eine Übung kann jede Runde schwerer oder leichter werden, z. B. Deadlift 60, 70, 80 kg.
+- Zeile **„Gewicht je Runde“** im Blatt Eintrag unter dem Gewicht: gleich (Standard) · schwerer · leichter. Gewählt → Zähler **„kg je Runde“**, vorbelegt mit dem Abstand zum nächsten Gewicht am Ort (ohne Ort 2,5 kg), darunter alle Gewichte: „60-70-80 kg“. Die Zeile fehlt ohne Gewicht und bei nur einer Runde. Ist etwas am Ort gerundet, steht es darunter.
+- **Welche Runde:** Mit Schema gehört jedes Gewicht zu seiner Stufe (5-3-1 mit 60-70-80 kg), auch wenn das Schema im AMRAP von vorn beginnt. Ohne Schema zählt die Runde, im AMRAP die getippte (P-04), in Intervallen und im EMOM im Wechsel jeder Einsatz der Übung.
+- **Jedes Gewicht** kommt vom Ziel der ersten Runde aus und wird am Ort gerundet wie jede Last; ändert sich das erste, der Ort oder die Rundenzahl, ändern sich alle mit. Gibt es nichts Schwereres oder Leichteres, bleibt es beim letzten.
+- **Körpergewicht:** schwerer heißt mehr Zusatz oder weniger Hilfe, über null hinweg, soweit der Zusatz zur Übung passt: „BW + 0-5-10 kg“.
+- **Der Bereich wandert mit:** Jede Runde zählt in der Bilanz für den Bereich, dessen Arbeitsgewicht ihrem Gewicht am nächsten liegt; schwerer nie in einen leichteren Bereich als den der ersten Runde, leichter nie in einen schwereren. Ein Hinweis, dass Wdh und Bereich nicht passen, erscheint hier nicht.
+- **Anzeige:** Editor, Briefing und Blatt „Ablauf“ zeigen alle Gewichte, ab sechs kurz „60-65-70 … 95 kg“, im AMRAP ohne Schema offen „16-20-24 … kg“. Bereitlegen nennt jedes, im AMRAP so viele, wie Runden geschätzt sind. Den Bereich nennt die Zeile im Editor nur, wenn er in allen Runden gleich ist.
+- **Als Text:** „5x Deadlift w/ 60kg +10kg je Runde“, leichter „-10kg je Runde“. Gelesen wird auch „w/ 60-70-80kg“. Bei ungleichen Schritten oder nur zwei Zahlen („16-24 kg“ ist oft ein Bereich) wird die Zeile gemeldet (B-206).
+
+Test: `tests/core/ramp.test.ts`, Endtest `editor.spec.ts`.
+
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), Ziel-RPE als „8x Front Squat @ RPE 7“ oder kurz „@7“ (unter 6 gilt 6, über 10 gilt 10, „@“ allein nur mit 6 bis 10; bei „RPE 7-8“ gilt 7; steht auch ein Ziel-Tempo da, gilt die RPE), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 - **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
 - **Übliche Schreibweisen** (B-112, B-164, E-246, B-224), deutsch und englisch, auch gemischt:
@@ -239,7 +250,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   | Pause als Modul | „Pause 2“, „2 min rest“: in einem eigenen Absatz, wie die App es schreibt, oder ohne Leerzeile direkt vor dem nächsten Timer |
   | Rolle | „Buy-in: …“, „Cash-out: …“ (= Buy-out) oder allein in einer Zeile vor dem Timer |
   | Menge | vorn oder hinten: „15x KB Swing“, „KB Swing x 15“, „400 m Run“, „Run 400 m“, „2k Row“, „1 mile Run“ (1600 m), „50 ft Handstand Walk“ (15 m), „0:30 Plank“ |
-  | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
+  | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg), je Runde anders „60-70-80kg“, „60kg +10kg je Runde“ |
   | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“, „15/10 Pull-ups“: Es gilt der erste |
   | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
   | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor; zählt eine der beiden Sekunden, Meter oder Kalorien, gilt die Vorbelegung („7 Burpees, Plank“). „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“; „KB Clean and Press and Pull-ups“ sind zwei |

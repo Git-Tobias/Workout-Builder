@@ -36,6 +36,7 @@ import {
   usesLoad,
   withRpe,
   withSchema,
+  withSteps,
 } from './edit';
 import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
 
@@ -488,6 +489,18 @@ const POUNDS = /(\d+(?:[.,]\d+)?)\s*-?\s*(?:lbs?|pounds?|#)(?![a-zäöü])\.?/gi
 const toKg = (_: string, pounds: string) => `${Math.round(num(pounds) * 0.9072) / 2} kg`;
 const LOAD =
   /\s*(?:w\/|with|mit|@)?\s*([+\-−])?\s*(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*kg\b(?:\s+(dip[\s-]*belt|dip-gürtel|weight\s*vest|vest|weste|backpack|rucksack|carry|tragen|bands?))?/i;
+/** Gewicht je Runde (E-262): „+10kg je Runde“, „-4 kg per round“; mehr Gewicht heißt bei Bändern weniger Hilfe. */
+const RAMP = /\s*([+\-−])\s*(\d+(?:[.,]\d+)?)\s*kg\s*(?:je|pro|per|each|every|\/)\s*(?:runde|round|rd)\b\.?/i;
+/** „60-70-80 kg“: jede Runde ein Gewicht, bei Hilfe mit Minus davor. */
+const LOAD_ROW = /([-−]\s*)?(\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)+)(?=\s*kg\b)/i;
+/** Erstes Gewicht und Schritt einer Reihe; ungleiche Schritte kennt die App nicht, zwei Zahlen sind meist ein Bereich. */
+function rampOf(row: string): { readonly first: string; readonly by: number } | undefined {
+  const [first = '', ...rest] = row.split('-').map((x) => x.trim());
+  const kgs = [first, ...rest].map(num);
+  const by = Math.round(((kgs[1] ?? 0) - (kgs[0] ?? 0)) * 100) / 100;
+  const even = kgs.every((kg, i) => i === 0 || Math.abs(kg - (kgs[i - 1] ?? 0) - by) < 1e-6);
+  return kgs.length > 2 && even ? { first, by } : undefined;
+}
 /** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“, „@ 3/10s“; auch „min/500 m“, „Wdh/10 s“. */
 const TARGET =
   /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*((?:min\s*)?\/\s*(?:km|500\s*m|1\.?000\s*m)|cal\s*\/\s*(?:min|h)|m\s*\/\s*10\s*s|(?:wdh\s*)?\/\s*10\s*s)/i;
@@ -560,6 +573,8 @@ interface EntryText {
   readonly max: boolean;
   readonly values: readonly number[];
   readonly load?: Load;
+  /** Gewicht je Runde in kg. */
+  readonly ramp?: number;
   readonly sides?: SideFlow;
   readonly target?: { readonly kind: TempoKind; readonly shown: number };
   readonly rpe?: number;
@@ -582,6 +597,16 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
   const target = tg?.[1] && tg[2] ? { kind: targetKind(tg[2]), shown: shownOf(tg[1]) } : undefined;
   if (tg) t = t.replace(tg[0], ' ');
   t = t.replace(PAIR, '$1').replace(POUNDS, toKg);
+  const rise = t.match(RAMP);
+  let ramp = rise?.[2] ? num(rise[2]) * (rise[1] === '+' ? 1 : -1) : 0;
+  if (rise) t = t.replace(rise[0], ' ');
+  const row = t.match(LOAD_ROW);
+  if (row?.[2]) {
+    const steps = rampOf(row[2]);
+    if (!steps) return undefined;
+    ramp = row[1] ? -steps.by : steps.by;
+    t = t.replace(row[2], steps.first);
+  }
   if (BOTH.test(t)) sides ??= 'sequential';
   t = t.replace(PAIR_REPS, (all, a: string, b: string) => (+a < +b ? all : a));
   const rm = t.match(RPE);
@@ -625,6 +650,7 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
           ? [seconds(amount, undefined, 's')]
           : amount.split('-').map((v) => (per === 1 ? num(v) : Math.round(num(v) * per))),
     ...(load ? { load } : {}),
+    ...(ramp ? { ramp: clamp(ramp, -MAX_KG, MAX_KG) } : {}),
     ...(sides ? { sides } : {}),
     ...(target ? { target } : {}),
     ...(rpe === undefined ? {} : { rpe }),
@@ -672,7 +698,8 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   // Ziel-Tempo nur, wenn die Übung dieses Tempo hat (E-160).
   const per10 = p.target && ex?.tempi.includes(p.target.kind) ? fromPace(paceUnit(p.target.kind), p.target.shown) : undefined;
   const target = p.target && per10 && per10 > 0 && per10 <= MAX_TEMPO ? { kind: p.target.kind, per10 } : undefined;
-  const draft: Entry = { ...base, measure, dose, ...(p.sides ? { sides: p.sides } : {}), ...(target ? { target } : {}) };
+  const ramp = p.ramp ? { ramp: { by: p.ramp, steps: [] } } : {};
+  const draft: Entry = { ...base, measure, dose, ...ramp, ...(p.sides ? { sides: p.sides } : {}), ...(target ? { target } : {}) };
   const range = ex && startRange(ex, draft, module);
   let load = base.load;
   if (p.load) {
@@ -708,7 +735,7 @@ function sameDose(a: Line, b: Line): boolean {
 
 /** Teile der Zeile, die gleich dastehen, behalten ihren Wert: Der Text rundet und nennt nicht alles (Bereich, Equipment des Ortes, Notiz). */
 function untouched(now: Line, before: Line): Entry {
-  const { load, equipment, sides, target, ...rest } = now.entry;
+  const { load, equipment, sides, target, ramp, ...rest } = now.entry;
   const old = before.entry;
   const same = (part: keyof LineParts) => now.parts[part] === before.parts[part];
   const { measure, dose } = sameDose(now, before) ? old : now.entry;
@@ -720,12 +747,14 @@ function untouched(now: Line, before: Line): Entry {
   const gear = same('load') && !first ? { equipment: old.equipment, load: was } : { equipment, load: kept };
   const keptSides = same('sides') ? old.sides : sides;
   const keptTarget = same('target') ? old.target : target;
+  const keptRamp = same('ramp') ? old.ramp : ramp;
   return {
     ...rest,
     measure,
     dose,
     ...(gear.equipment ? { equipment: gear.equipment } : {}),
     ...(gear.load ? { load: gear.load } : {}),
+    ...(keptRamp ? { ramp: keptRamp } : {}),
     ...(keptSides ? { sides: keptSides } : {}),
     ...(keptTarget ? { target: keptTarget } : {}),
     ...(old.note ? { note: old.note } : {}),
@@ -832,6 +861,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     written.set(entry.id, {
       dose: p.max || p.values.length ? all.dose : '',
       load: p.load ? all.load : '',
+      ramp: all.ramp,
       target: all.target,
       rpe: all.rpe,
       sides: p.sides ? all.sides : '',
@@ -991,7 +1021,14 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   closeWindows();
   closeRound();
   const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written);
-  return { ...(name ? { name } : {}), modules: kept, unknown, unread: unread.sort((a, b) => a.line - b.line) };
+  // Schema und Runden stehen erst jetzt fest, und mit ihnen, wie viele Gewichte es gibt (E-262).
+  const byId = new Map(o.exercises.map((x) => [x.id, x]));
+  const label = (ex: Exercise, _: Location | undefined, load?: Load) => o.equipLabel(ex, load);
+  const ready = kept.map((m) => ({
+    ...m,
+    entries: m.entries.map((e) => withSteps(e, m, byId.get(e.exerciseId ?? ''), o.location, label, o.bodyweight)),
+  }));
+  return { ...(name ? { name } : {}), modules: ready, unknown, unread: unread.sort((a, b) => a.line - b.line) };
 }
 
 // —— Schreiben ——
@@ -1049,6 +1086,7 @@ function loadText({ load: l }: Entry): string {
   return ` w/ ${count}${sign}${de(kg)}kg${l.via ? ` ${VIA_TEXT[l.via]}` : ''}`;
 }
 
+const rampText = ({ ramp }: Entry): string => (ramp ? ` ${ramp.by < 0 ? '-' : '+'}${de(Math.abs(ramp.by))}kg je Runde` : '');
 const targetText = ({ target: t }: Entry): string => (t ? ` @ ${targetValue(t)}${TARGET_TEXT[t.kind]}` : '');
 const rpeText = ({ rpe }: Entry): string => (rpe === undefined ? '' : ` @ RPE ${rpe}`);
 const sideText = (e: Entry): string => (e.sides ? SIDE_TEXT[e.sides] : '');
@@ -1057,6 +1095,7 @@ const sideText = (e: Entry): string => (e.sides ? SIDE_TEXT[e.sides] : '');
 interface LineParts {
   readonly dose: string;
   readonly load: string;
+  readonly ramp: string;
   readonly target: string;
   readonly rpe: string;
   readonly sides: string;
@@ -1064,14 +1103,15 @@ interface LineParts {
 const partsOf = (e: Entry, m: Module): LineParts => ({
   dose: doseText(e, m),
   load: loadText(e),
+  ramp: rampText(e),
   target: targetText(e),
   rpe: rpeText(e),
   sides: sideText(e),
 });
 
 function entryText(e: Entry, m: Module): string {
-  const { dose, load, target, rpe, sides } = partsOf(e, m);
-  return `- ${dose}${e.name}${load}${target}${rpe}${sides}`;
+  const { dose, load, ramp, target, rpe, sides } = partsOf(e, m);
+  return `- ${dose}${e.name}${load}${ramp}${target}${rpe}${sides}`;
 }
 
 const moduleText = (m: Module): string =>
