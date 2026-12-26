@@ -62,6 +62,7 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 |---|---|---|---|
 | **Editor und Timer** | | | |
 | Einschub: alle X Minuten eine Übung, während das Workout weiterläuft | E-042, FA-76 | geht nicht | bauen, dafür gibt es keinen Ersatz |
+| EMOM im Wechsel: ungerade Minuten A, gerade Minuten B | E-012, FA-40 | jedes Fenster eine ganze Runde (E-039); im Wechsel nur als „Intervalle 16 × 60/0“ | bauen, steht so in Tobis Trainingsplan |
 | Gewicht je Runde steigern oder senken | E-102, E-125 | Mengen je Runde über das Schema; Gewicht nur mit einem Modul je Stufe | bauen |
 | Death By als Vorlage | E-102, FA-40 | EMOM mit Schema „1 bis 10“, von Hand beenden, wenn es nicht mehr geht | bauen, klein |
 | Klang für letzte Runde, Halbzeit und Seitenwechsel | E-051, FA-90 | Start, Pause, 3-2-1, Endspurt, Haltezeit und Ende klingen verschieden | nur die letzte Runde |
@@ -73,6 +74,10 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | streichen |
 | Wdh-Bereich als Dosis (8–12) | FA-108 | eine Zahl, oder Max mit Ziel-RPE | streichen |
 | Übungen im Intervall blockweise oder in eigener Folge | E-054, FA-107 | reihum; blockweise mit zwei Modulen | streichen |
+| Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | streichen |
+| Nur eine Seite einer einseitigen Übung | E-028, FA-66 | „Seite je Runde“ oder eine Notiz an der Übung | streichen |
+| Module einklappen und am PC als Ganzes ziehen | FA-110 | ↑ ↓ im Blatt des Moduls | streichen |
+| Pacing-Tipp im Briefing | E-045, FA-79 | geschätzte Zeit und Runden je Modul, Beschreibung des Workouts | streichen |
 | Beschreibung je Modul | FA-101 | Titel des Moduls, Notiz je Übung, Beschreibung des Workouts | streichen |
 | **Finden und planen** | | | |
 | Workouts sortieren (lange nicht gemacht, beste) | FA-97 | „3× · vor 2 Tagen“ in jeder Zeile, Filter (E-244) | bauen, klein |

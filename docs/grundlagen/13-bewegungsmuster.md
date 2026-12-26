@@ -32,7 +32,7 @@ _Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204] und gebaut. H
   - Push V + Pull V: Bar Muscle-up, Ring Muscle-up
   - Lunge + Jump: Jumping Lunge
 - Alle übrigen haben eins, z. B. KB Swing (Hinge), Power Clean und Snatches (Hinge: Die Last wird nicht gedrückt und nicht in der Hocke gefangen), Push Press und Push Jerk (Push V: Die Beine geben nur Schwung), Farmer Carry (Carry), Toes-to-Bar (Core).
-- **Einseitige Übungen:** Die Wdh beider Seiten zählen zusammen, in der Einheit zählt das Muster einmal.
+- **Einseitige Übungen** zählen mit der Menge je Seite: 10/10 sind 10 Wdh, nicht 20 (E-031, E-037), und ein Satz wie im ATP.
 
 ## Row, Bike und Ski haben kein Muster [E-025, E-027, F-57]
 

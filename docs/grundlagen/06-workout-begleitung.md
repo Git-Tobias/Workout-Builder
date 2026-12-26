@@ -27,7 +27,8 @@ Alle gängigen CrossFit-Formate aus fünf Timern:
 |---|---|
 | **For Time**, RFT, Chipper | For Time mit Runden oder Schema, Cap auf Wunsch, Pause zwischen den Runden auf Wunsch (E-186) |
 | **AMRAP** | AMRAP mit Dauer, oder in der Restzeit des Moduls davor (E-102) |
-| **EMOM**, E2MOM, „Alle 3:00“, Every X for Y | EMOM mit Intervall und Runden |
+| **EMOM**, E2MOM, „Alle 3:00“, Every X for Y | EMOM mit Intervall und Runden, in jedem Fenster alle Übungen (E-039) |
+| **EMOM im Wechsel** (ungerade Minuten A, gerade B) | **[später]** (E-012); heute Intervalle ohne Pause, „16 × 60/0“ |
 | **Tabata**, Intervalle, Stationen | Intervalle mit Arbeit, Pause und Runden; die letzte Pause lässt sich weglassen |
 | **Pause** | eigenes Modul |
 | **Ladder** | Schema „1 bis 10“ oder 21-15-9 bei For Time, AMRAP oder EMOM (E-102) |
@@ -47,7 +48,7 @@ Ob eine Übung **einseitig** ist, steht im Steckbrief ([12](12-bewegungsbiblioth
 | **abwechselnd** | eine Zeile „je Seite, abwechselnd“ |
 | **Seite je Runde** | Runde 1 links, Runde 2 rechts …; bei ungerader Rundenzahl weist der Editor darauf hin |
 
-- Startseite ist links. Zeit-Übungen zählen mit beiden Seiten.
+- Startseite ist links. Zeit-Übungen zählen mit beiden Seiten. „Nur eine Seite“ (E-028): **[später]**.
 - **Zählung:** 10/10 sind **10 Wdh** und **ein Satz** (wie im ATP) [E-031]. Die doppelte Arbeitszeit steckt in der Dauer und damit im Session-Load.
 
 ## Geräte im Training [E-016]

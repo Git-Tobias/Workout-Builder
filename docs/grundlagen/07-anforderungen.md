@@ -48,7 +48,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-107 | **Übung im Fokus** bei zeitgesteuerten Modulen: aktuelle Übung wechselt automatisch mit dem Intervall, Fokus-Karte mit allen vorhandenen Variablen (Dosierung/Ziel, Last und Gerät, Ziel-RPE, Seite, Hinweise, Stand); in der Pause Vorschau der nächsten Übung; Zuordnung Intervall → Übung reihum/blockweise/eigene Reihenfolge | M [E-054] | teils: nur reihum |
 | FA-108 | Dosierung als **Wiederholungsbereich** (z. B. 8–12 Wdh) zusätzlich zu festen Werten (E-049) | S [E-054] | später |
 | FA-109 | In selbstgesteuerten Modulen (AMRAP, For Time, EXMOM-Runde) Fokus per Tippen/Taste freiwillig zur nächsten Übung weiterschalten bzw. jede Übung direkt antippen; ganze Runde bleibt sichtbar, lange Listen scrollen; nach einer selbst gewählten Zeit-Übung geht es von selbst weiter (nächste Übung bzw. Runde) | M [E-055, E-127] | ✓ |
-| FA-110 | Editor als **Baum von oben nach unten**: Module (Kopf mit Rolle, Timer, Runden/Zeit/Cap in einer Zeile, einklappbar) und darunter verschachtelt die Übungen; Felder je nach Timer-Art | M [E-056] | ✓ als Karten untereinander, Felder im Blatt |
+| FA-110 | Editor als **Baum von oben nach unten**: Module (Kopf mit Rolle, Timer, Runden/Zeit/Cap in einer Zeile, einklappbar) und darunter verschachtelt die Übungen; Felder je nach Timer-Art | M [E-056] | ✓ als Karten untereinander, Felder im Blatt; einklappen später |
 | FA-111 | **Bibliothek neben dem Workout** mit Filtern (Muster, Favoriten, Equipment am Ort, unilateral, Suche); Übungen per **Drag & Drop** (PC) oder **Antippen/Auswahl** (Handy) ins aktive Modul; Übungen und Module am Griff umsortieren, auch zwischen Modulen | M [E-056] | ✓ |
 | FA-112 | Module aus der Modul-Bibliothek und Vorlagen aus der Workout-Bibliothek als Startpunkt hineinziehen | S [E-056] | später |
 | FA-113 | Vorbelegung neu eingefügter Übungen (Standard-Dosierung aus dem Steckbrief oder letzte Werte; Last auf Ausstattung gerundet) | S [E-056] | teils: feste Startmenge je Einheit, Gewicht aus dem Bereich |
@@ -127,7 +127,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 
 | ID | Anforderung | Prio | Stand |
 |---|---|---|---|
-| FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] | teils: Death By als Vorlage und Zählrichtung später |
+| FA-40 | Alle CrossFit-Timer laut Timer-Katalog (For Time/RFT/Chipper, AMRAP, EMOM/EXMOM, EXOY, Tabata, Intervalle, Death By, Ladder, Pause, eigene Sequenz), jeweils mit Time Cap, umschaltbarer Zählrichtung und Presets | M [E-012] | teils: EMOM im Wechsel, Death By als Vorlage und Zählrichtung später |
 | FA-41 | Anzeige von aktueller/nächster Übung mit Variablen, Runde, Zeit | M | ✓ |
 | FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock (Bildschirm bleibt im Training an, Handy und PC); 3-2-1-Piep vor jedem zeitgesteuerten Runden-/Intervallstart | M [E-033, E-050] | ✓ |
 | FA-43 | Runden freiwillig per Tippen (Handy) bzw. Klick/Taste (PC) hochzählen, inkl. Splits und Rückgängig | M [E-043] | ✓ |
