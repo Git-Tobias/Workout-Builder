@@ -106,3 +106,23 @@ test('Briefing und Editor: Seite je Runde, feste Zeiten ohne „≈“, Umbruch 
     expect(lines, part).toBe(1);
   }
 });
+
+test('Einseitige Übungen stehen im Ergebnis mit der Menge je Seite (E-031, B-223)', async ({ page }) => {
+  await load(page);
+  await page.goto('./#/kalender/2026-12-25/verlauf');
+  // AMRAP mit 3 Runden + 16: 8 je Seite nacheinander, 5 mit der Seite je Runde, 12 abwechselnd, 20 m je Seite.
+  await page
+    .getByRole('button', { name: /Links, rechts, links/ })
+    .filter({ hasText: '3 Runden + 16' })
+    .click();
+  const main = page.getByRole('main');
+  for (const line of [
+    '32 Single Arm KB Swing · L',
+    '32 Single Arm KB Swing · R',
+    '8 Single Arm KB Clean & Press · je Seite',
+    '36 KB Front Rack Lunge · je Seite',
+    '60 m Suitcase Carry · L',
+    '60 m Suitcase Carry · R',
+  ])
+    await expect(main).toContainText(line);
+});

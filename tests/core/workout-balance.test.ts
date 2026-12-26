@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { splitSides } from '../../src/core/timer/dose';
 import type { Entry, Module } from '../../src/core/timer/model';
 import { balance, estimatedRounds, moduleSec, needs, workoutSec, workTime } from '../../src/core/workout/balance';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
@@ -217,20 +218,44 @@ describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
     const two: Module = { ...t, entries: [sw(10, { id: 'a' }), sw(20, { id: 'b' })] };
     expect(balance(wo(two), lib)[0]?.amount.reps).toBe(4 * 10 + 4 * 20);
   });
-  it('einseitig nacheinander zählt beide Seiten; Zeit steht neben den Wdh, Unverknüpftes zählt nicht', () => {
+  it('Einseitige Übungen zählen mit der Menge je Seite, auch in Metern und Zeit (E-031, E-037, B-223)', () => {
+    const count = (rounds: number, ...entries: Entry[]) =>
+      balance(wo({ ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds }, entries }), lib)[0];
+    // 10/10 sind 10 Wdh, „7 alternating“ sind 7; der Bereich folgt der Menge je Seite.
+    expect(count(1, sw(10, { sides: 'sequential' }))).toMatchObject({ amount: repsOnly(10), byRange: { moderate: 10 } });
+    expect(count(1, sw(7, { sides: 'alternating' }))?.amount).toEqual(repsOnly(7));
+    // Zwei Runden „Seite je Runde“ sind einmal beide Seiten.
+    expect(count(2, sw(10, { sides: 'perRound' }))?.amount).toEqual(repsOnly(10));
+    expect(
+      count(1, sw(30, { measure: 'seconds', sides: 'sequential' }), sw(40, { measure: 'meters', sides: 'alternating' }))?.amount,
+    ).toEqual({ reps: 0, meters: 40, seconds: 30 });
+    // Im Timer sind „nacheinander“ zwei Zeilen: Das Ergebnis zählt wie der Plan (E-128).
+    const two = splitSides(wo({ ...newModule('m', 'Hauptteil', 'amrap'), entries: [sw(10, { sides: 'sequential' })] }));
+    expect(balance(two, lib, () => ({ rounds: 3 }))[0]?.amount).toEqual(repsOnly(30));
+  });
+  it('Für Dauer und Arbeitszeit zählen beide Seiten', () => {
+    const one = (over: Partial<Entry> = {}): Module => ({
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 1 },
+      entries: [sw(10, over)],
+    });
+    expect(moduleSec(one({ sides: 'alternating' }), lib)).toBeCloseTo(2 * (moduleSec(one(), lib) ?? 0));
+    expect(workTime(wo(one({ sides: 'sequential' })), lib).get('hinge')).toBe(40);
+  });
+  it('Zeit steht neben den Wdh, Unverknüpftes zählt nicht', () => {
     const m: Module = {
       ...newModule('m', 'Hauptteil', 'forTime'),
       format: { kind: 'forTime', rounds: 1 },
       entries: [
-        sw(10, { sides: 'sequential' }),
+        sw(10),
         sw(30, { id: 'p', measure: 'seconds' }),
         { id: 'x', name: 'Unbekannt', measure: 'reps', dose: { mode: 'fixed', value: 50 } },
       ],
     };
     expect(balance(wo(m), lib)[0]).toEqual({
       family: 'hinge',
-      amount: { reps: 20, meters: 0, seconds: 30 },
-      byRange: { moderate: 20 },
+      amount: { reps: 10, meters: 0, seconds: 30 },
+      byRange: { moderate: 10 },
     });
   });
   it('Meter und Zeit stehen in der Bilanz, nach den Mustern mit Wdh; Kalorien zählt kein Muster (E-250)', () => {

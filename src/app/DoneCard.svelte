@@ -5,13 +5,13 @@ import { roundCount } from '../core/timer/dose';
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Module } from '../core/timer/model';
-import { type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
+import { adjustTo, type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
 import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
 import { ownRounds, workedOf } from '../core/workout/history';
 import { adjustKey, offerLoads, type ReviewDraft } from '../core/workout/review';
 import { comparedToPlan, signedKg } from '../core/workout/used-load';
-import { amountOf, DA, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
+import { amountOf, DA, doneName, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -58,7 +58,7 @@ function setExtra(n: number) {
   // Wer die angefangene Runde einträgt, kennt auch die vollen.
   if (logged) draft.rounds[i] ??= worked.rounds;
 }
-const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = n - d.full);
+const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = adjustTo(d, n));
 
 /** Ohne Ort oder Equipment, wie im Editor. */
 const KG_STEP = 2.5;
@@ -154,7 +154,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
       {#each rows as d (d.entry.id)}
         {const load = $derived(loadRow(d))}
         <div class="ex">
-          <Stepper label={sidedName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+          <Stepper label={doneName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
           {#if load?.body}
             <Stepper
               label={DA.extra}

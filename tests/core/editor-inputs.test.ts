@@ -52,14 +52,14 @@ describe('Bilanz: Schätzungen', () => {
     expect(total).toBeLessThan(270);
     expect(estimatedRounds(w, 0, lib)).toBeLessThan(60);
   });
-  it('Max im Intervall zählt eine einseitige Übung nicht doppelt (B-104)', () => {
+  it('Max im Intervall ist alles, was in die Zeit passt: einseitig je Seite die Hälfte (B-104, E-031)', () => {
     const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: true });
     const reps = (sides?: Entry['sides']) => {
       const { sides: _, ...e } = from('Push-up', m, { dose: { mode: 'max' } });
-      return balance(wo({ ...m, entries: [sides ? { ...e, sides } : e] }), lib)[0]?.amount.reps;
+      return balance(wo({ ...m, entries: [sides ? { ...e, sides } : e] }), lib)[0]?.amount.reps ?? 0;
     };
-    expect(reps('sequential')).toBe(reps());
-    expect(reps('alternating')).toBe(reps());
+    expect(reps('sequential')).toBe(reps() / 2);
+    expect(reps('alternating')).toBe(reps() / 2);
   });
   it('AMRAP in der Restzeit: eine Pause davor zählt in die gemeinsame Uhr (B-105)', () => {
     const ft = mod({ kind: 'forTime', rounds: 1, capSec: 600 }, { id: 'a', transition: { kind: 'rest', sec: 60 } });
