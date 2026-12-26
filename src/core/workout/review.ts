@@ -180,7 +180,10 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
     for (const e of m?.entries ?? []) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
       if (!m || !ex) continue;
-      const done = doneLoads(m, e, workedOf(m, result, corrections));
+      const worked = workedOf(m, result, corrections);
+      // Ein Einschub, der nie dran war (E-264).
+      if (e.insert && !worked.inserts) continue;
+      const done = doneLoads(m, e, worked);
       const planned = ratedLoad(ex, e.load, bw);
       const key = keyOf(ex.id, (planned ?? noLoad(ex)).load, e.rpe);
       if (e.rpe !== undefined || done.some((l) => ratedLoad(ex, l.plan, bw) || ratedLoad(ex, l.load, bw))) shown.add(key);

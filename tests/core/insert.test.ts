@@ -7,7 +7,9 @@ import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine'
 import type { Entry, Module, Workout } from '../../src/core/timer/model';
 import { balance, doneEntries, estimatedInserts, estimatedRounds, moduleSec, withInsertSec } from '../../src/core/workout/balance';
 import { asInsert, moveEntry, newWorkout, problems, withFormat, withInsertLast, withSchema } from '../../src/core/workout/edit';
+import { bestIds, type HistoryEntry } from '../../src/core/workout/history';
 import { loggedResults } from '../../src/core/workout/logged';
+import { rateItems } from '../../src/core/workout/review';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 import { workedOf } from '../../src/core/workout/worked';
 import { entriesLine, entryDoseLabel } from '../../src/i18n/de';
@@ -249,5 +251,36 @@ describe('Als Text', () => {
     [['10 Burpees alle 4 min']],
   ])('meldet, was nicht passt: %s', (lines) => {
     expect(read(lines).unread.map((u) => u.text)).toEqual([lines.at(-1)]);
+  });
+});
+
+describe('Danach und Verlauf', () => {
+  it('ein Einschub, der nie dran war, wird nicht bewertet (B-236)', () => {
+    const w = wo(moduleOf('AMRAP 8', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min'));
+    const rated = (inserts: number) =>
+      rateItems(w, [{ moduleIndex: 0, startMs: 0, endMs: 1, splitsMs: [], rounds: 3, inserts, capped: false, skipped: true }], lib).map(
+        (x) => x.name,
+      );
+    expect(rated(0)).toEqual([]);
+    expect(rated(1)).toEqual(['Deadlift']);
+  });
+  it('mit anderem Abstand ist es eine andere Aufgabe, die geschätzte Dauer ändert nichts (B-237)', () => {
+    const best = (a: Module, b: Module) => {
+      const entry = (m: Module, id: string, rounds: number): HistoryEntry => ({
+        id,
+        workoutId: 'w',
+        date: '2026-12-01',
+        endedAt: 1,
+        grossMs: 1,
+        results: [{ moduleIndex: 0, startMs: 0, endMs: 1, splitsMs: [], rounds, capped: false, skipped: false }],
+        workout: wo(m),
+        v: 1,
+      });
+      return [...bestIds([entry(a, 'a', 5), entry(b, 'b', 9)])];
+    };
+    const every = (line: string) => moduleOf('AMRAP 20', '- 5x Pull-up', line);
+    expect(best(every('- 10x Burpee alle 4 min'), timed(every('- 10x Burpee alle 4 min')).modules[0] as Module)).toEqual(['b']);
+    expect(best(every('- 10x Burpee alle 1 min'), every('- 10x Burpee alle 4 min'))).toEqual([]);
+    expect(best(every('- 10x Burpee'), every('- 10x Burpee alle 4 min'))).toEqual([]);
   });
 });

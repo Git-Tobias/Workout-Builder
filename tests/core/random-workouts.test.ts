@@ -107,6 +107,7 @@ describe('Zufällige Workouts', () => {
         endMs: 1,
         splitsMs: [],
         rounds: 1,
+        inserts: 1,
         capped: false,
         skipped: false,
       }));
