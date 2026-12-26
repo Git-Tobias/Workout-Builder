@@ -107,24 +107,28 @@ function seconds(v: string, unit: string | undefined, fallback: 'min' | 's'): nu
 }
 
 const T = String.raw`(\d+(?::\d{2}|[.,]\d+)?)`;
+/** Einheit einer Zeit; „10 Sit-ups“ sind keine 10 s (B-225). */
+const UNIT_T = String.raw`(?:\s*(min|s)(?![a-zäöü]))?`;
 const ROUNDS = 'rounds?|runden?|rds?|sets?|sätze|satz';
+const TIMES = `${ROUNDS}|mal|times`;
 /** „40/20“ in Sekunden, „3:00/1:00“, „3/1 min“, „40 s/20 s“ */
-const WORK_REST = String.raw`${T}\s*(min|s)?\s*\/\s*${T}(?:\s*(min|s)\b)?`;
+const WORK_REST = String.raw`${T}\s*(min|s)?\s*\/\s*${T}${UNIT_T}`;
 const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] = [
   [
-    new RegExp(String.raw`^tabata\b(?:\s*[:,]?\s*(?:[x×]\s*(\d+)|(\d+)\s*(?:${ROUNDS}))\b)?`, 'i'),
-    (m) => ({ kind: 'intervals', workSec: 20, restSec: 10, rounds: rounds(m[1] ?? m[2], 8), skipLastRest: true }),
+    // Eine Runde Tabata sind 30 s.
+    /^tabata\b(?:\s*[x×]\s*(\d+)|\s*[:,]?\s*(\d+)\s*min\b)?/i,
+    (m) => ({ kind: 'intervals', workSec: 20, restSec: 10, rounds: rounds(m[1], m[2] ? 2 * num(m[2]) : 8), skipLastRest: true }),
   ],
   [/^amrap\s+in\s+der\s+restzeit\b/i, () => ({ kind: 'amrapUntilCap' })],
   [
-    new RegExp(String.raw`^amrap\b(?:\s*${T}\s*(min|s)?)?`, 'i'),
+    new RegExp(String.raw`^amrap\b(?:\s*${T}${UNIT_T})?`, 'i'),
     (m) => (m[1] ? { kind: 'amrap', durationSec: duration(seconds(m[1], m[2], 'min')) } : defaultFormat('amrap')),
   ],
   [new RegExp(String.raw`^x\s*(?:${ROUNDS})\b`, 'i'), () => defaultFormat('amrap')],
   [
     // „3 Runden, 5 Stationen, 40/20 s“ sind reihum 15 Intervalle.
     new RegExp(
-      String.raw`^(?:(\d+)\s*(?:${ROUNDS})\b\s*(?:[,:/]|of\b|à|mit\b)?\s*)?(\d+)\s*station(?:en|s)?\b\s*[,:]?\s*${WORK_REST}`,
+      String.raw`^(?:(\d+)\s*(?:${ROUNDS})\b\s*(?:[,:/]|of\b|à|mit\b)?\s*)?(\d+)\s*station(?:en|s)?\b\s*(?:[,:(]|à|je\b|jeweils\b|mit\b|of\b|at\b)?\s*${WORK_REST}`,
       'i',
     ),
     (m) => intervals(rounds(m[1], 1) * rounds(m[2], 1), m.slice(3)),
@@ -158,7 +162,7 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
   ],
   [new RegExp(String.raw`^(\d+)\s*[x×]\s*${WORK_REST}`, 'i'), (m) => intervals(rounds(m[1], 8), m.slice(2))],
   [
-    new RegExp(String.raw`^(?:pause|rest)\b(?:\s*:?\s*${T}\s*(s|min)?)?`, 'i'),
+    new RegExp(String.raw`^(?:pause|rest)\b(?:\s*:?\s*${T}${UNIT_T})?`, 'i'),
     (m) => ({ kind: 'rest', durationSec: m[1] ? duration(seconds(m[1], m[2], 'min')) : 120 }),
   ],
 ];
@@ -197,6 +201,14 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
   [/\b1\s*(?:h|std|stunde|hour)(?![a-zäöü])\.?/i, '60 min'],
   // „AMRAP (12 min)“, „For Time (3 Runden)“
   [/^(amrap|e[\d:]*mom|tabata|for\s*time|rft)\s*\((\d[^()]*)\)/i, '$1 $2'],
+  // „Tabata, 4 Runden“, „Tabata 4x“, „EMOM (10 mal)“, „Alle 90 s, 8 Sätze“ (B-225)
+  [
+    new RegExp(
+      String.raw`^(tabata|e[\d:]*mom|(?:alle|every)\s*${TIME})[\s,:(–-]*(?:for\s+|für\s+|[x×]\s*)?(\d+)\s*(?:[x×]\s*(?=:?$)|(?:${TIMES})\b)\)?`,
+      'i',
+    ),
+    '$1 x $2',
+  ],
   // „Complete as many rounds as possible in 20 minutes of:“, „AMRAP: 12 min“; „AMRAP: 15 KB Swings“ nennt schon die Übung.
   [/^(?:complete\s+)?as\s+many\s+(?:rounds|reps)(?:\s+and\s+reps)?\s+as\s+possible\b/i, 'AMRAP'],
   [/^(?:every|jede)\s+minute(?:\s+on\s+the\s+minute)?\b/i, 'EMOM'],
@@ -207,6 +219,12 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
   [/(\d)rft\b/i, '$1 rft'],
   [/\brft\b/i, 'rounds for time'],
   [/,?\s+each\s+(?=for\s*time\b)/i, ' '],
+  // „For Time x 3“, „For Time 3 mal“, „3x:“
+  [
+    new RegExp(String.raw`^for\s*time\s*[,:(–-]?\s*(?:[x×]\s*(\d+)(?:\s*(?:${TIMES})\b)?|(\d+)\s*(?:mal|times)\b)\)?`, 'i'),
+    '$1$2 rounds for time',
+  ],
+  [/^(\d+)\s*(?:[x×]|mal|times)\s*:$/i, '$1 rounds for time'],
   [
     new RegExp(String.raw`^(?:rounds|runden)\s+for\s*time\s*[:x×]?\s*(\d+)(?![\d:-]|\s*(?:min|s)\b)(?:\s*(?:${ROUNDS})\b)?`, 'i'),
     '$1 rounds for time',
@@ -235,7 +253,7 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
   [new RegExp(String.raw`(${TIME})\s+(?:pause|rest)\s+${BETWEEN}`, 'i'), 'Pause $1'],
   // „Tabata 8 x 20/10“ sagt dasselbe zweimal.
   [new RegExp(String.raw`^tabata\s*[:,]?\s*(?=\d+\s*[x×]\s*${TIME}\s*\/)`, 'i'), ''],
-  [/^tabata\s*[:,]?\s*20(?:\s*s)?\s*\/\s*10(?:\s*s)?\b/i, 'Tabata'],
+  [/^tabata\s*[:,]?\s*20(?:\s*s)?\s*\/\s*10(?:\s*s)?(?![\da-zäöü])/i, 'Tabata'],
   // „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“; „5 Runden 15/12 cal Airbike“ ist eine Übung.
   [
     new RegExp(
@@ -246,10 +264,18 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
   ],
   [
     new RegExp(
-      String.raw`^(${TIME})\s*\/\s*(${TIME})\s*(?:[x×]\s*(\d+)(?:\s*(?:${ROUNDS})\b)?|(?:,|for|für)?\s*(\d+)\s*(?:${ROUNDS})\b)`,
+      String.raw`^(${TIME})\s*\/\s*(${TIME})[\s,:(–-]*(?:[x×]\s*(\d+)(?:\s*(?:${TIMES})\b)?|(?:for|für)?\s*(\d+)\s*(?:${TIMES})\b)\)?`,
       'i',
     ),
     '$3$4 x $1/$2',
+  ],
+  // „5 Stationen, 40/20, 3 Runden“
+  [
+    new RegExp(
+      String.raw`^(\d+\s*station(?:en|s)?\b\D*${TIME}\s*\/\s*${TIME})[\s,:(–-]*(?:for\s+|für\s+|[x×]\s*)?(\d+)\s*(?:${TIMES})\b\)?`,
+      'i',
+    ),
+    '$2 Runden $1',
   ],
   [/^(\d+(?::\d{2})?)\s*(?:min\b)?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
   [/^(amrap|emom)(?=\d)/i, '$1 '],
@@ -297,7 +323,7 @@ const steps = (schema: string) =>
 /** Hinter „8-10“ steht eine Übung und nicht der Rest der Kopfzeile. */
 const NAME_AFTER = /^\s+(?!(?:time|cap|tc|zeitlimit|for|pause|rest)\b)[a-zäöü]/i;
 
-const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*(?::|of\b|von\b)?\s*${T}\s*(min|s)?`, 'i');
+const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*(?::|of\b|von\b)?\s*${T}${UNIT_T}`, 'i');
 const ROUND_REST = new RegExp(String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min|s)?\b(?:\s*${BETWEEN})?`, 'i');
 /** Dasselbe allein in einer Zeile. */
 const CAP_LINE = new RegExp(`^${CAP.source}$`, 'i');
@@ -375,7 +401,7 @@ function parseHeader(line: string): Header | undefined {
   const pause = format?.kind === 'forTime' ? rest.match(ROUND_REST) : null;
   if (pause) rest = rest.replace(pause[0], '');
   let f = withLimits(format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 }), cap, pause);
-  const inline = rest.replace(/^[\s:,;\-–()]+(?:of\s+|(?:à|a|je)\s+(?=\d))?|[\s:,;]+$/gi, '');
+  const inline = rest.replace(/^\s*\(([^()]*)\)\s*:?\s*$/, '$1').replace(/^[\s:,;\-–()]+(?:of\s+|(?:à|a|je)\s+(?=\d))?|[\s:,;]+$/gi, '');
   // Eine Zahl allein hinter dem Timer ist ein Schema mit einer Stufe (B-146); „5 Runden For Time 10“ bleibt bei 5 Runden.
   const single = format && !(f.kind === 'forTime' && f.rounds > 1) && /^\d+$/.test(inline) ? inline : undefined;
   const written = allowsSchema(f.kind) ? (schemaMatch?.[1] ?? single) : undefined;
@@ -475,8 +501,9 @@ const SIDES: readonly (readonly [RegExp, SideFlow])[] = [
   [/\b(?:alternating|abwechselnd)\b/i, 'alternating'],
   [/\b(?:(?:je|pro|each|per)\s+(?:seite|side|arm|bein|leg)|nacheinander)\b/i, 'sequential'],
 ];
-/** „10/10 DB Snatch“ = 10 je Seite (E-031). */
+/** „10/10 DB Snatch“ = 10 je Seite (E-031), „15/10 Pull-ups“ für Männer/Frauen; „1/2 Mile“ ist ein Bruch. */
 const BOTH = /^(\d+)\s*\/\s*\1(?=\s+[a-zäöü])/i;
+const PAIR_REPS = /^(\d+)\s*\/\s*(\d+)(?=\s+[a-zäöü])/i;
 /** „10 Burpees, 15 KB Swings, 200 m Run“: Hinter dem Trennzeichen steht wieder eine Menge, keine Last (E-246). */
 const NEXT_ENTRY = /(?:\s*[,;]|\s(?:\+|und|and))\s+(?=(?:max\b|\d)(?!\d*(?:[.,]\d+)?\s*kg\b))/i;
 /** Zwischen bekannten Übungen reicht das Wort (B-224). In Klammern, damit das Trennzeichen beim Teilen stehen bleibt. */
@@ -494,6 +521,9 @@ interface EntryText {
 }
 
 /** `known`: So heißt eine Übung wirklich; Zahlen am Ende gehören dann zum Namen („Sprint 100“). */
+/** „Runden“, „for 3 sets“, „3 mal“: zählt etwas, das im Kopf nicht aufging (B-225). */
+const ONLY_COUNT = new RegExp(String.raw`^[\s(–-]*(?:(?:for|für)\s+)?\d*\s*(?:${TIMES}|min(?:uten?|utes?|s)?|s)\)?$`, 'i');
+
 function parseEntryText(text: string, known: (name: string) => boolean): EntryText | undefined {
   let t = text.replace(/^\s*(?:[-•*–]|\d+[.)](?=\s))\s*/, '').trim();
   let sides: SideFlow | undefined;
@@ -507,10 +537,8 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
   const target = tg?.[1] && tg[2] ? { kind: targetKind(tg[2]), shown: shownOf(tg[1]) } : undefined;
   if (tg) t = t.replace(tg[0], ' ');
   t = t.replace(PAIR, '$1').replace(POUNDS, toKg);
-  if (BOTH.test(t)) {
-    sides ??= 'sequential';
-    t = t.replace(BOTH, '$1');
-  }
+  if (BOTH.test(t)) sides ??= 'sequential';
+  t = t.replace(PAIR_REPS, (all, a: string, b: string) => (+a < +b ? all : a));
   const rm = t.match(RPE);
   const rpe = rpeOf(rm);
   if (rm && rpe !== undefined) t = t.replace(rm[0], ' ');
@@ -537,8 +565,8 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
     .replace(/\s+/g, ' ')
     .replace(/^[\s,.;:]+|[\s,.;:]+$/g, '')
     .slice(0, MAX_NAME);
-  // „x 5“ nennt keine Übung.
-  if (!/[a-zäöü]{2}/i.test(name) && !(name && known(name))) return undefined;
+  // „x 5“ nennt keine Übung, ein Zählwort allein auch nicht.
+  if ((!/[a-zäöü]{2}/i.test(name) || ONLY_COUNT.test(name)) && !(name && known(name))) return undefined;
   const clock = amount?.includes(':');
   const [measure, per] = clock ? (['seconds', 1] as const) : unit ? unitOf(unit) : [undefined, 1];
   return {

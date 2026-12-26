@@ -226,10 +226,10 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   |---|---|
   | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer oder Schema dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“, „Fran: 21-15-9 Thrusters and Pull-ups“ |
   | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „AMRAP (12 min)“, „As many rounds as possible in 20 minutes of:“ |
-  | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“; „E2MOM“ und „Alle 2 min“ ohne Zahl sind 10 Runden |
+  | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“, „Alle 90 s, 8 mal“; „E2MOM“ und „Alle 2 min“ ohne Zahl sind 10 Runden |
   | Death By | „Death By Burpees“: EMOM mit 20 Runden, jede Minute eine Wdh mehr; „Death By 10 m Run“: je 10 m mehr. Beendet wird von Hand |
-  | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „RFT 3“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
-  | Intervalle | „Tabata 6 Runden“, „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ (= 15 Intervalle) |
+  | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „For Time x 3“, „RFT 3“, „3x:“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
+  | Intervalle | „Tabata 6 Runden“, „Tabata 4x“, „Tabata 4 min“ (= 8 Runden), „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ und „5 Stationen à 40/20, 3 Runden“ (= 15 Intervalle) |
   | Schema | „21-15-9 For Time“, „For Time: 21-15-9 reps of:“ oder „21-15-9“ allein in einer Zeile, vor oder nach dem Timer; ohne Timer ist es For Time, auch mit Übung dahinter („21-15-9 KB Thrusters“). „10 bis 1“ und „10-9-8-…-1“ sind alle Stufen dazwischen, aufwärts nur ab 1. „8 bis 10 Push-ups“ und „8-10 Push-ups“ sind ein Bereich, es gilt die erste Zahl |
   | Cap | „Cap 12“, „Time Cap: 15:00“, „TC 15“, „(20 min cap)“, auch hinter dem Schema („21-15-9, Cap 12“), im Kopf oder in einer eigenen Zeile. Eine Zeit allein neben For Time ist das Cap: „RFT 20 min“, „For Time (20:00)“, „20 min for time“ |
   | Pause zwischen den Runden | „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186), „4 Runden, 2 min Pause“, „Rest 1 min between rounds“ in einer eigenen Zeile; auch „1 min Pause“ als letzte Zeile im Absatz der Runden, direkt unter den Übungen. „5 x 500 m Row, 2 min Pause“ sind 5 Runden For Time mit Pause. Bei „1-2 min Pause“ gilt die erste Zahl |
@@ -237,12 +237,12 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   | Rolle | „Buy-in: …“, „Cash-out: …“ (= Buy-out) oder allein in einer Zeile vor dem Timer |
   | Menge | vorn oder hinten: „15x KB Swing“, „KB Swing x 15“, „400 m Run“, „Run 400 m“, „2k Row“, „1 mile Run“ (1600 m), „50 ft Handstand Walk“ (15 m), „0:30 Plank“ |
   | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
-  | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“: Es gilt der erste |
+  | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“, „15/10 Pull-ups“: Es gilt der erste |
   | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
   | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor. „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“; „KB Clean and Press and Pull-ups“ sind zwei |
   | Listen | „- …“, „1. …“, „2) …“, auch vor einem Timer: „A) EMOM 10“ |
 
-- **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.
+- **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, eine Anzahl, die zu keinem Timer passt („AMRAP 10, 3 Runden“), und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ Zählwörter wie „Runden“ werden nie zu einer Übung (B-225). „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht. Bei offenem Blatt, auch bei Ort, Löschen und Übernehmen, gelten Strg+Z, Strg+Y und „/“ nicht (B-201).

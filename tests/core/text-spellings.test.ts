@@ -146,12 +146,54 @@ describe('Kopf eines Moduls (E-246)', () => {
     ['Tabata x 4', { kind: 'intervals', rounds: 4, workSec: 20, restSec: 10, skipLastRest: true }],
     ['Tabata 8 × 20/10', { kind: 'intervals', rounds: 8, workSec: 20, restSec: 10, skipLastRest: true }],
     ['Tabata 20/10', { kind: 'intervals', rounds: 8, workSec: 20, restSec: 10, skipLastRest: true }],
+    // Die Anzahl hinter dem Timer, gleich wie sie dasteht (B-225).
+    ...['Tabata x 4 Runden', 'Tabata 4x', 'Tabata (4 rounds)', 'Tabata for 4 rounds:', 'Tabata, 4 mal', 'Tabata 2 min'].map(
+      (head): [string, Format] => [head, { kind: 'intervals', rounds: 4, workSec: 20, restSec: 10, skipLastRest: true }],
+    ),
+    ...['EMOM x 10 mal', 'EMOM 10 times', 'EMOM – 10 rounds', 'EMOM (10 Sätze)', 'EMOM, 10 Runden'].map((head): [string, Format] => [
+      head,
+      { kind: 'everyX', intervalSec: 60, rounds: 10 },
+    ]),
+    ...['For Time x 3', 'For Time x 3 Runden', 'For Time 3 mal', '3x:', '3 mal:'].map((head): [string, Format] => [
+      head,
+      { kind: 'forTime', rounds: 3 },
+    ]),
+    ...['Alle 90 s, 8 mal', 'Alle 90 s (8 Runden)', 'Every 90 s x 8 times'].map((head): [string, Format] => [
+      head,
+      { kind: 'everyX', intervalSec: 90, rounds: 8 },
+    ]),
+    ...['40/20 (5 Runden)', '40/20 - 5 rounds', '40/20 x 5 mal', '5 x 40/20 Runden', '5 Stationen à 40/20', '5 stations of 40/20'].map(
+      (head): [string, Format] => [head, { kind: 'intervals', rounds: 5, workSec: 40, restSec: 20, skipLastRest: true }],
+    ),
+    ...['5 Stationen 40/20, 3 Runden', '5 Stationen, 40 s Arbeit, 20 s Pause, 3 Runden', '3 Runden: 5 Stationen (40/20)'].map(
+      (head): [string, Format] => [head, { kind: 'intervals', rounds: 15, workSec: 40, restSec: 20, skipLastRest: true }],
+    ),
   ];
   it.each(FORMATS)('%s', (head, format) => {
     const r = read(head, '10 Push-up');
     expect(r.modules.map((m) => m.format)).toEqual([format]);
     expect(entries(r)).toEqual([['10 Push-up']]);
     expect(r).toMatchObject(clean);
+  });
+  it('„s“ ist nur allein eine Sekunde: „AMRAP 10 Sit-ups“ dauert 10 min (B-225)', () => {
+    const r = read('AMRAP 10 Sit-ups');
+    expect(r.modules[0]?.format).toEqual({ kind: 'amrap', durationSec: 600 });
+    expect(entries(r)).toEqual([['10 Sit-up']]);
+    expect(read('For Time, Cap 10', '10 Sit-ups').modules[0]?.format).toMatchObject({ capSec: 600 });
+    expect(entries(read('For Time, Cap 10 Sit-ups'))).toEqual([['10 Sit-up']]);
+    expect(read('AMRAP 90 s', '10 Sit-ups').modules[0]?.format).toEqual({ kind: 'amrap', durationSec: 90 });
+  });
+  it('Zählwörter sind nie eine Übung; eine Anzahl, die zu keinem Timer passt, wird gemeldet (B-225)', () => {
+    for (const [head, left] of [
+      ['AMRAP 10, 3 Runden', '3 Runden'],
+      ['EMOM x 10 for 3 sets', 'for 3 sets'],
+      ['AMRAP 10 (3 mal)', '3 mal'],
+    ] as const) {
+      const r = read(head, '10 Push-up');
+      expect(entries(r)).toEqual([['10 Push-up']]);
+      expect(r.unread.map((u) => u.text)).toEqual([left]);
+    }
+    for (const head of ['EMOM Runden', 'AMRAP Minuten']) expect(entries(read(head, '10 Push-up'))).toEqual([['10 Push-up']]);
   });
   it('Steht der Timer vor dem Doppelpunkt, ist er keine Rolle; ein eigenes Wort schon', () => {
     expect(read('EMOM: 10 Runden', '10 Push-up').modules[0]?.role).toBe('Hauptteil');
@@ -257,6 +299,7 @@ describe('Zeile einer Übung (E-246, B-205)', () => {
     ['KB Swing 24/16 kg', '10 KB Swing 24kg'],
     ['10 DB Snatch 2x22,5kg', '10 DB Snatch 2x22.5kg'],
     ['15/12 cal Airbike', '15cal Airbike'],
+    ['15/10 Pull-ups', '15 Pull-up'],
     ['KB Swing: 15', '15 KB Swing'],
     ['Run 400m', '400m Run'],
     ['1,5 km Run', '1500m Run'],
