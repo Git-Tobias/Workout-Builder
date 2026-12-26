@@ -39,7 +39,7 @@ Ein **Modul** hat einen eigenen Timer aus dem [Timer-Katalog](06-workout-begleit
 
 **Was als Ergebnis zählt**, folgt dem Timer: AMRAP Runden und Wdh, For Time die Zeit (beim Cap die geschafften Runden), EMOM die geschafften Runden, Intervalle die Wdh bei Max.
 
-**[später]:** Einschub „alle X Minuten“ (E-042) · Module speichern und in andere Workouts einsetzen · Beschreibung je Modul · andere Reihenfolge als reihum im Intervall (E-054).
+**[später]:** Einschub „alle X Minuten“ (E-042) · Module speichern und in andere Workouts einsetzen.
 
 ### Eine Ebene: Module mit Runden untereinander [E-062]
 
@@ -130,7 +130,7 @@ Freitext ist mehrdeutig. Deshalb zeigt die App immer, was sie verstanden hat und
 
 ### Varianten Scaled / Rx / Rx+ [E-066]
 
-**[später]**, von Claude zum Streichen vorgeschlagen: je Übung eine leichtere und eine schwerere Fassung. Seit E-213 trägt man nach dem Workout das echte Gewicht und die echten Wdh ein; „Bestes“ vergleicht nur Male, die gleich schwer waren. Für eine dauerhaft leichtere Fassung gibt es „Workout kopieren“ [E-252].
+**[später]** [E-259]: je Übung eine leichtere und eine schwerere Fassung. Seit E-213 trägt man nach dem Workout das echte Gewicht und die echten Wdh ein; „Bestes“ vergleicht nur Male, die gleich schwer waren. Für eine dauerhaft leichtere Fassung gibt es „Workout kopieren“ [E-252].
 
 ## Filter [E-058, E-244]
 
@@ -143,7 +143,7 @@ Tobi baut aus der ganzen Übungsbibliothek. Er filtert z. B. nach Hinge und Push
 - **Jedes Workout** hat Name, Beschreibung („So läuft es gut“) und einen Verlauf: wie oft, zuletzt, bestes Ergebnis, Sterne. Dauer, Muster, Belastung und Equipment rechnet die App.
 - **Startbestand [E-118]:** KB-Komplexe, The Girls und Heroes mit den öffentlichen Rx-Lasten ([Beispiel-Workouts](../referenzen/beispiel-workouts.md)). Tobis eigene kommen nicht ins öffentliche Repo (E-007).
 - **Kopieren [E-065, E-252]:** Jedes eigene Workout lässt sich kopieren und weiterentwickeln; „Anpassen“ bei einem Beispiel macht dasselbe.
-- Sortieren nach „lange nicht gemacht“ und Sternen im Blatt „Filter“ [E-258]. **[später]** Tags, Favorit, Archiv.
+- Sortieren nach „lange nicht gemacht“ und Sternen im Blatt „Filter“ [E-258].
 
 ## Planen und Starten
 

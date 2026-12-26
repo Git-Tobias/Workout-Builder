@@ -34,7 +34,7 @@ Alle gängigen CrossFit-Formate aus fünf Timern:
 | **Ladder** | Schema „1 bis 10“ oder 21-15-9 bei For Time, AMRAP oder EMOM (E-102) |
 | **Death By** | EMOM mit steigendem Schema (E-102), als Vorlage „Death By“ mit 20 Runden (E-255) |
 
-**Zählrichtung [E-014]:** Der Standard folgt der CrossFit-Konvention: For Time zählt hoch, AMRAP, Intervalle und Pausen zählen herunter. Umschalten je Timer: **[später]**.
+**Zählrichtung [E-014]:** Der Standard folgt der CrossFit-Konvention: For Time zählt hoch, AMRAP, Intervalle und Pausen zählen herunter. Umschalten lässt sie sich nicht [E-259].
 
 Für alle Timer gilt: Vorlauf (Standard 10 s, einstellbar), 3-2-1 vor jedem Start, Pause und Fortsetzen, vorzeitig beenden, Runden zählen per Tippen, automatisch gespeichert nach jedem Tipp (FA-84).
 
@@ -48,7 +48,7 @@ Ob eine Übung **einseitig** ist, steht im Steckbrief ([12](12-bewegungsbiblioth
 | **abwechselnd** | eine Zeile „je Seite, abwechselnd“ |
 | **Seite je Runde** | Runde 1 links, Runde 2 rechts …; bei ungerader Rundenzahl weist der Editor darauf hin |
 
-- Startseite ist links. Zeit-Übungen zählen mit beiden Seiten. „Nur eine Seite“ (E-028): **[später]**.
+- Startseite ist links. Zeit-Übungen zählen mit beiden Seiten. Wer nur eine Seite trainieren will, schreibt es als Notiz an die Übung [E-259].
 - **Zählung:** 10/10 sind **10 Wdh** und **ein Satz** (wie im ATP) [E-031], „7 alternating“ sind 7 [E-037]. Bei „Seite je Runde“ ergeben zwei Runden einmal beide Seiten. Nur die Wertung am Whiteboard („+ 12 Wdh“) zählt jede Wdh einzeln. Die doppelte Arbeitszeit steckt in der Dauer und damit im Session-Load.
 
 ## Geräte im Training [E-016]
@@ -66,7 +66,7 @@ Priorität von oben nach unten: **Zeit** sehr groß · **Runde x von y** · **Ü
 
 ### Übung im Fokus bei zeitgesteuerten Modulen [E-054]
 
-Läuft ein Modul **nur auf Zeit** (Tabata, Intervalle, EMOM nur mit Zeit-Übungen), weiß die App, welche Übung dran ist, und rückt sie von selbst in den Vordergrund. In der Pause steht schon die **nächste** im Fokus, damit man Gerät und Gewicht greifen kann. Die Übungen laufen **reihum**; blockweise oder in eigener Reihenfolge: **[später]**, heute mit zwei Modulen.
+Läuft ein Modul **nur auf Zeit** (Tabata, Intervalle, EMOM nur mit Zeit-Übungen), weiß die App, welche Übung dran ist, und rückt sie von selbst in den Vordergrund. In der Pause steht schon die **nächste** im Fokus, damit man Gerät und Gewicht greifen kann. Die Übungen laufen **reihum**; blockweise geht mit zwei Modulen [E-259].
 
 **Selbstgesteuerte Module (AMRAP, For Time, Runde im EMOM-Fenster) [E-055]:** Hier weiß die App nicht, wann eine Übung fertig ist. Die ganze Runde bleibt sichtbar, der Fokus springt **freiwillig** per Tippen weiter. Ein automatischer Wechsel nach geschätzter Zeit wäre ungenau und würde stören.
 
@@ -113,7 +113,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat 
 
 - **3-2-1 vor jedem zeitgesteuerten Start** [E-050], dann der Startton. Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es 3-2-1 nur vor Start und Ende der Uhr.
 - **Vibration** als zweites Signal: kurz beim Tippen, deutlicher bei Start, Wechsel und Ende.
-- Lautstärke in vier Stufen, Endspurt und Vibration abschaltbar. Eigene Klänge: **[später]** (E-052).
+- Lautstärke in vier Stufen, Endspurt und Vibration abschaltbar. Eigene Klangdateien gibt es nicht [E-259].
 
 ### Klangschema: jedes Ereignis klingt anders [E-051]
 
@@ -125,7 +125,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat 
 | Endspurt: 10 s vor Ende der Arbeit [E-201] | drei kurze, tiefe Klopfer | ✓ |
 | Vorbereitung, Beginn und Ende einer Haltezeit [E-122] | leiser Pieper, heller Ton, fallender Ton | ✓ |
 | Workout-Ende | Schlusston | ✓ |
-| Letzte Runde, Halbzeit, Seitenwechsel, Einschub | je eigener Klang | **[später]** |
+| Letzte Runde, Einschub | je eigener Klang; Halbzeit und Seitenwechsel bekommen keinen [E-259] | **[später]** |
 | Tippen, Pause, Fortsetzen | nur Vibration [E-224] | ✓ |
 
 **Regeln:** Unterscheidbar über Tonhöhe und Muster, nicht über Klangfarbe, denn die geben Handy-Lautsprecher schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig. Nie zwei Klänge gleichzeitig; der wichtigere gewinnt. Alle Klänge entstehen im Browser (Web Audio) und werden im Voraus eingeplant, damit sie pünktlich kommen; so gibt es auch keine Lizenzfragen.

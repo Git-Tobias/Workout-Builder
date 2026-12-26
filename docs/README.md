@@ -4,7 +4,7 @@ Hier steht, was für die App festgelegt ist. Die Dokumente zeigen den **aktuelle
 
 **Stand:** Phase 3, Bauen (seit 16.12.2026, E-120). Die Meilensteine 1 (Timer) und 2 (Bibliothek, Editor, Planen) sind gebaut, von Meilenstein 3 fehlen noch Sync und Export. Was sonst beschlossen, aber noch nicht gebaut ist, steht in [einer Liste](grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
 
-**Womit anfangen?** Was die App genau tut: [Spezifikation](spezifikation/README.md). Warum sie so ist: Grundlagen 01 bis 19. Was schiefging und wie wir es verhindern: [Fehlerlog](fehlerlog.md).
+**Womit anfangen?** Was die App genau tut: [Spezifikation](spezifikation/README.md). Warum sie so ist: Grundlagen 01 bis 18. Was schiefging und wie wir es verhindern: [Fehlerlog](fehlerlog.md).
 
 ## Inhalt
 
@@ -33,7 +33,6 @@ Hier steht, was für die App festgelegt ist. Die Dokumente zeigen den **aktuelle
 | [16 Code-Leitlinien](grundlagen/16-code-leitlinien.md) | Grundsätze, Tobis Leitlinien übertragen, Stack, Architektur, Datenmodell, Tests, Qualität, Sicherheit (E-069, E-078) | gültig |
 | [17 MVP](grundlagen/17-mvp.md) | Erste nutzbare Version: Umfang, Meilensteine, Erfolgskriterien und die Liste „beschlossen, noch nicht gebaut“ (E-086) | gültig |
 | [18 Design-Grundlagen](grundlagen/18-design-grundlagen.md) | Design-Ziele, Aufbau der App, Bedienmuster, Gestaltungsregeln, Farben und Bausteine, Symbole, Logo, Schrift, Prüfregeln | gültig |
-| [19 Übungsbilder](grundlagen/19-uebungsbilder.md) | Standard ohne Bild; optional eigene Figur (Regeln) oder eigenes Bild (Vorgaben) (E-091, E-092) | später (E-112) |
 | [ATP-Kontext](referenzen/atp-kontext.md) | Snapshot von Tobis ATP-Konzept (ohne persönliche Daten) | 15.12.2026 |
 | [Beispiel-Workouts](referenzen/beispiel-workouts.md) | Goldstandard für Tests, Text-Parser und Startbestand: Tobis Workouts, KB-Komplexe, Benchmarks, Heroes (E-036) | v0.1 |
 | [The WOD Generator](referenzen/thewodgenerator.md) | Auswertung der App als Referenz: Funktionen, Vergleich, Übernahmen (E-041) | v0.1 |
