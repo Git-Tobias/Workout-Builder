@@ -25,9 +25,13 @@ const REST_SHARE = 0.4;
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
 
-/** Sätze je Einsatz: beide Seiten zählen doppelt; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
+/** Sätze je Einsatz: beide Seiten brauchen doppelt so lang; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
 const sidesOf = (e: Entry, m: Module) =>
   (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
+/** Eine Zeile für beide Seiten; „nacheinander“ hat im Timer zwei Zeilen (E-128). */
+const sidesInRow = (e: Entry) => (e.sides ? 2 : 1);
+/** Was für ein Muster zählt, ist die Menge je Seite: 10/10 sind 10 Wdh, nicht 20 (E-031, E-037, B-223). */
+const perSide = (e: Entry, n: number) => (e.sides || e.side ? n / 2 : n);
 /**
  * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
  * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
@@ -223,11 +227,13 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
   return out;
 }
 
-/** Was von einem Eintrag über das ganze Modul gemacht ist (E-205). */
+/** Was von einem Eintrag über das ganze Modul gemacht ist (E-205), bei einseitigen Übungen je Seite (E-031). */
 export interface DoneEntry {
   readonly entry: Entry;
   /** Nach Runden und „+ Wdh“, ohne Anpassung. */
   readonly full: number;
+  /** Dasselbe in einzelnen Wdh, beide Seiten zusammen: Davon weicht `adjust` ab. */
+  readonly single: number;
   readonly done: number;
   /** Max: Die App kennt nur ihre Schätzung. */
   readonly guessed: boolean;
@@ -237,28 +243,33 @@ export interface DoneEntry {
 
 export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
   const { adjust: _, ...plain } = worked;
-  const sum = (sets: readonly WorkedSet[], id: string) => Math.round(sets.filter((s) => s.entry.id === id).reduce((n, s) => n + s.n, 0));
+  const sum = (sets: readonly WorkedSet[], id: string) => sets.filter((s) => s.entry.id === id).reduce((n, s) => n + s.n, 0);
   const before = setsIn(m, lib, plain);
   const after = setsIn(m, lib, worked);
   return m.entries.map((entry) => {
-    const full = sum(before, entry.id);
-    const done = sum(after, entry.id);
+    const all = sum(before, entry.id);
+    const full = Math.round(all / sidesInRow(entry));
+    const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
+    const guessed = entry.dose.mode === 'max' && full > 0 && !worked.adjust?.(entry.id);
     const load = withUsed(entry.load, worked.load?.(entry.id));
-    return { entry, full, done, guessed: entry.dose.mode === 'max' && done === full && full > 0, ...(load ? { load } : {}) };
+    return { entry, full, single: Math.round(all), done, guessed, ...(load ? { load } : {}) };
   });
 }
+
+/** Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. */
+export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 : n * sidesInRow(d.entry) - d.single);
 
 /**
  * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei
  * 5 Wdh waren es nur 3 (B-138). `rounds` sind die geplanten Runden.
  */
 export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: number): Entry[] {
-  const { adjust: _, ...plain } = worked;
+  const { adjust, ...plain } = worked;
   const planned = setsIn(m, lib, { ...plain, rounds, extraReps: 0 });
   const whole = setsIn(m, lib, plain).filter((s) => s.n >= s.perSet * sidesOf(s.entry, m));
-  const less = new Set(doneEntries(m, lib, worked).flatMap((d) => (d.done < d.full ? [d.entry.id] : [])));
   return m.entries.filter(
-    ({ id }) => less.has(id) || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
+    ({ id }) =>
+      (adjust?.(id) ?? 0) < 0 || planned.some((p) => p.entry.id === id && !whole.some((s) => s.entry.id === id && s.perSet === p.perSet)),
   );
 }
 
@@ -297,7 +308,7 @@ export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, li
   const out = new Map<Pattern, Amount>();
   eachSet(w, lib, worked, (ex, e, _, n) => {
     if (e.measure === 'calories') return;
-    for (const p of countedPatterns(ex)) out.set(p, addAmount(out.get(p) ?? NO_AMOUNT, { ...NO_AMOUNT, [e.measure]: n }));
+    for (const p of countedPatterns(ex)) out.set(p, addAmount(out.get(p) ?? NO_AMOUNT, { ...NO_AMOUNT, [e.measure]: perSide(e, n) }));
   });
   for (const [p, a] of out) out.set(p, { reps: Math.round(a.reps), meters: Math.round(a.meters), seconds: Math.round(a.seconds) });
   return out;
@@ -328,16 +339,19 @@ export function balance(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, li
     for (const f of countedFamilies(ex)) {
       const sum = sums.get(f) ?? { byRange: new Map<Range, number>(), meters: 0, seconds: 0 };
       sums.set(f, sum);
-      if (e.measure === 'reps') sum.byRange.set(range, (sum.byRange.get(range) ?? 0) + n);
-      else sum[e.measure] += n;
+      if (e.measure === 'reps') sum.byRange.set(range, (sum.byRange.get(range) ?? 0) + perSide(e, n));
+      else sum[e.measure] += perSide(e, n);
     }
   });
   const out: PatternTotal[] = [];
   for (const [family, sum] of sums) {
     const byRange: Partial<Record<Range, number>> = {};
+    let exact = 0;
     let reps = 0;
     for (const [r, n] of sum.byRange) {
-      const v = Math.round(n);
+      exact += n;
+      // Gerundet wird die laufende Summe: So ergeben die Bereiche zusammen die Zahl, die auch der Fortschritt zeigt (B-223).
+      const v = Math.round(exact) - reps;
       if (v === 0) continue;
       byRange[r] = v;
       reps += v;

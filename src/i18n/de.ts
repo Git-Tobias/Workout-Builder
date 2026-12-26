@@ -872,9 +872,10 @@ export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
   perRound: 'Seite je Runde',
 };
 
+const PER_SIDE = 'je\u00a0Seite';
 /** Hinter der Menge einer einseitigen Übung: Sie gilt je Seite; wechselt die Seite mit der Runde, macht eine Runde nur eine (B-187). */
 export const sideAmount = (e: Pick<Entry, 'sides'>): string =>
-  e.sides === 'perRound' ? SIDE_FLOW_LABEL.perRound : e.sides ? 'je Seite' : '';
+  e.sides === 'perRound' ? SIDE_FLOW_LABEL.perRound : e.sides ? PER_SIDE : '';
 
 /** Zahlen deutsch: „0,5“. */
 export const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -1467,6 +1468,8 @@ export function shortTitle(f: Format): string {
 
 /** Übung mit fester Seite wie im Timer: „Single Arm KB Press · L“; „nacheinander“ sind zwei Zeilen (E-128). */
 export const sidedName = (e: Entry) => (e.side ? `${e.name}\u00a0·\u00a0${e.side}` : e.name);
+/** Dieselbe Übung neben ihrer Menge im Ergebnis: „40 KB Snatch · je Seite“ (E-031). */
+export const doneName = (e: Entry) => (e.sides ? `${e.name}\u00a0· ${PER_SIDE}` : sidedName(e));
 
 /** Menge mit Einheit: „45“ (Wdh), „400 m“. */
 export const amountOf = (measure: Measure, n: number): string => (measure === 'reps' ? num(n) : `${num(n)} ${MEASURE_UNIT[measure]}`);

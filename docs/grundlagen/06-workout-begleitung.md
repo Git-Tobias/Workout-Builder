@@ -49,7 +49,7 @@ Ob eine Übung **einseitig** ist, steht im Steckbrief ([12](12-bewegungsbiblioth
 | **Seite je Runde** | Runde 1 links, Runde 2 rechts …; bei ungerader Rundenzahl weist der Editor darauf hin |
 
 - Startseite ist links. Zeit-Übungen zählen mit beiden Seiten. „Nur eine Seite“ (E-028): **[später]**.
-- **Zählung:** 10/10 sind **10 Wdh** und **ein Satz** (wie im ATP) [E-031]. Die doppelte Arbeitszeit steckt in der Dauer und damit im Session-Load.
+- **Zählung:** 10/10 sind **10 Wdh** und **ein Satz** (wie im ATP) [E-031], „7 alternating“ sind 7 [E-037]. Bei „Seite je Runde“ ergeben zwei Runden einmal beide Seiten. Nur die Wertung am Whiteboard („+ 12 Wdh“) zählt jede Wdh einzeln. Die doppelte Arbeitszeit steckt in der Dauer und damit im Session-Load.
 
 ## Geräte im Training [E-016]
 
