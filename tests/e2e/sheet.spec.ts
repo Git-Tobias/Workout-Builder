@@ -189,3 +189,17 @@ test('Auswahl mit der Tastatur: ein Halt je Gruppe, Pfeiltasten gehen hindurch, 
   await page.keyboard.press('Tab');
   await expect(start.getByRole('radio', { name: 'Woche' })).toBeFocused();
 });
+
+test('Kommt in einer Auswahl etwas dazu oder fällt weg, bleibt genau ein Halt für Tab (B-217)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/neu');
+  const tags = page.getByRole('group', { name: 'Body Focus' });
+  const main = page.getByRole('radiogroup', { name: 'Hauptfokus' });
+  const halts = main.locator('[role="radio"][tabindex="0"]');
+  for (const name of ['Upper', 'Core', 'Lower']) await tags.getByRole('button', { name }).click();
+  await expect(main.getByRole('radio')).toHaveCount(3);
+  await expect(halts).toHaveCount(1);
+  // „Upper“ war Hauptfokus und damit der Halt.
+  await tags.getByRole('button', { name: 'Upper' }).click();
+  await expect(main.getByRole('radio')).toHaveCount(2);
+  await expect(halts).toHaveCount(1);
+});

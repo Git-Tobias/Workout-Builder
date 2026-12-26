@@ -24,9 +24,13 @@ export const radios: Attachment<HTMLElement> = (group) => {
     all.at((at + step) % all.length)?.focus();
   };
   halt();
+  // Kommen Auswahlen dazu oder fallen weg, wäre sonst keine oder mehr als eine der Halt (B-217).
+  const changes = new MutationObserver(() => halt(options().find((o) => o === document.activeElement)));
+  changes.observe(group, { childList: true, subtree: true });
   group.addEventListener('focusin', onfocus);
   group.addEventListener('keydown', onkey);
   return () => {
+    changes.disconnect();
     group.removeEventListener('focusin', onfocus);
     group.removeEventListener('keydown', onkey);
   };
