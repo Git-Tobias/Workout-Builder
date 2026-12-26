@@ -4,7 +4,7 @@ import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../
 import type { ExtraType } from '../core/equipment/extra';
 import type { Builtin, Gear, Icon } from '../core/equipment/location';
 import { type Kind, ownKind, standardFor } from '../core/library/exercise';
-import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
+import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, failure, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
@@ -58,7 +58,7 @@ async function save(f: () => Promise<void>, inSheet = false) {
   try {
     await f();
   } catch (e) {
-    const msg = `${EX.saveError} ${String(e)}`;
+    const msg = failure(EX.saveError, e);
     if (inSheet) sheetError = msg;
     else error = msg;
   }

@@ -1,8 +1,9 @@
 <script lang="ts">
-import { W } from '../../i18n/de';
+import { EX, failure, W } from '../../i18n/de';
 import Sheet from './Sheet.svelte';
 
-// Ein Eingabefeld im Blatt von unten: Name, kg, Gewichtsliste. `read` prüft und liefert den Wert oder eine Fehlermeldung.
+// Ein Eingabefeld im Blatt von unten: Name oder kg. `read` prüft und liefert eine Fehlermeldung, wenn etwas nicht stimmt.
+// `onsave` wirft, wenn Speichern nicht geht: Der Grund steht dann hier im Blatt, das offen bleibt (P-19, B-197).
 interface Props {
   title: string;
   label: string;
@@ -30,7 +31,7 @@ async function save() {
   try {
     await onsave(text);
   } catch (e) {
-    error = String(e);
+    error = failure(EX.saveError, e);
   }
 }
 </script>

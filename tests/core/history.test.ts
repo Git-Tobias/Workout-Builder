@@ -53,6 +53,10 @@ describe('Ergebnis in einer Zeile', () => {
     expect(mainResult(e)?.moduleIndex).toBe(1);
     expect(mainScoreLabel(e)).toBe('6 Runden + 5');
   });
+  it('zählt bei mehreren Hauptteilen den ersten', () => {
+    const w = wod(mod('Hauptteil', forTime), mod('Hauptteil', amrap));
+    expect(mainResult(entry('a', '2026-12-22', w, [res(0, 4), res(1, 12, { rounds: 6 })]))?.moduleIndex).toBe(0);
+  });
   it('nimmt ohne Hauptteil das längste Modul, nie eine Pause', () => {
     const w = wod(mod('Buy-in', forTime), mod('Pause', { kind: 'rest', durationSec: 900 }), mod('Finisher', forTime));
     expect(mainScoreLabel(entry('a', '2026-12-22', w, [res(0, 4), res(1, 15), res(2, 6.7)]))).toBe('6:42');

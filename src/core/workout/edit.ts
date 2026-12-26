@@ -13,7 +13,7 @@ import { MAX_ENTRIES, MAX_MODULES, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
 
-/** Rollen eines Moduls zur Wahl (Doku 15, Tabelle Module). Die Rolle ist Anzeige, keine Logik. */
+/** Rollen eines Moduls zur Wahl (Doku 15, Tabelle Module). Reine Anzeige, nur der erste „Hauptteil“ steht für das Ergebnis (verlauf.md). */
 export const ROLES = ['Warm-up', 'Buy-in', 'Hauptteil', 'Finisher', 'Buy-out', 'Cool-down'] as const;
 /** Rolle, die genau der Timer „Pause“ hat (B-109). */
 const REST_ROLE = 'Pause';

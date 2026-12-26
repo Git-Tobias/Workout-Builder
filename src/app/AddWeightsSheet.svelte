@@ -1,7 +1,7 @@
 <script lang="ts">
 import { readKg, weightRange } from '../core/equipment/loads';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EX, GEAR, kg, num, W } from '../i18n/de';
+import { EX, failure, GEAR, kg, num, W } from '../i18n/de';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -41,7 +41,7 @@ async function add(weights: number[]): Promise<boolean> {
     return true;
   } catch (e) {
     added = '';
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
     return false;
   } finally {
     busy = false;

@@ -5,7 +5,7 @@ import type { Suggestion } from '../core/calendar/suggest';
 import { dayItems } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
+import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT, failure } from '../i18n/de';
 import { CATALOG } from './catalog';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
@@ -77,7 +77,7 @@ async function plan(w: Workout, day: string) {
   try {
     await plans.add(w, day);
   } catch (e) {
-    error = `${CAL.saveError} ${String(e)}`;
+    error = failure(CAL.saveError, e);
   }
 }
 </script>

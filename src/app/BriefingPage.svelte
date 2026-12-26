@@ -11,6 +11,7 @@ import {
   EX,
   equipLabelAt,
   FAMILY_LABEL,
+  failure,
   gapLines,
   gearParts,
   goalLabel,
@@ -90,7 +91,7 @@ async function adjust() {
   try {
     if (base) await adjustWorkout(base);
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 
@@ -125,7 +126,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     action={planned ? { label: BR.replan, onclick: () => (replanning = true) } : undefined}
   />
   {#if !w}
-    <p class="card note">{own.status === 'ready' ? BR.notFound : '…'}</p>
+    <p class="card note">{own.status === 'ready' && plans.status === 'ready' ? BR.notFound : '…'}</p>
   {:else}
     <div>
       {#if planned}<p class="when">{BR.plannedFor(planned.date, planned.date === currentDay.iso)}</p>{/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { readKg } from '../core/equipment/loads';
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
-import { BAND_COLOR_LABEL, bandName, EX, GEAR, kg, num, W } from '../i18n/de';
+import { BAND_COLOR_LABEL, bandName, EX, failure, GEAR, kg, num, W } from '../i18n/de';
 import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
 import StepButton from './ui/StepButton.svelte';
@@ -44,7 +44,7 @@ async function attempt(f: () => Promise<void>): Promise<boolean> {
     await f();
     return true;
   } catch (e) {
-    const msg = `${EX.saveError} ${String(e)}`;
+    const msg = failure(EX.saveError, e);
     if (draft) error = msg;
     else cardError = msg;
     return false;

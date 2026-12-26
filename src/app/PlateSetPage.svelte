@@ -1,7 +1,7 @@
 <script lang="ts">
 import { withoutSet, withSet } from '../core/equipment/catalog';
 import type { PlateSet, WeightCount } from '../core/equipment/location';
-import { EX, GEAR, PLACES } from '../i18n/de';
+import { EX, failure, GEAR, PLACES } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -27,7 +27,7 @@ async function run(f: () => Promise<void>) {
   try {
     await f();
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 

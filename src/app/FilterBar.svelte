@@ -1,7 +1,7 @@
 <script lang="ts">
 import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
 import { toggled } from '../core/library/tags';
-import { EX, FAMILY_LABEL, LIB } from '../i18n/de';
+import { EX, FAMILY_LABEL, failure, LIB } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import FilterSheet from './FilterSheet.svelte';
 import type { FilterGroup } from './filter-groups';
@@ -39,7 +39,7 @@ async function setPlace(id: string | undefined) {
   try {
     await equipment.setFilter(id);
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 

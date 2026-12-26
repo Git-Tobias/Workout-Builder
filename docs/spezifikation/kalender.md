@@ -154,7 +154,7 @@ Kopfzeile Zurück (verwirft) · **„Speichern“** (speichert, zurück). Titel 
 
 Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), Einheiten 0–21, Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; Karte **Bewegungsmuster**: je Musterfamilie (mit Symbol) Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
 
-Gespeichert wird erst mit „Speichern“; bis die Datenbank geantwortet hat, steht „wird geladen“ (sonst würde ein leerer Entwurf gespeicherte Ziele überdecken).
+Gespeichert wird erst mit „Speichern“. Felder und „Speichern“ gibt es erst, wenn die gespeicherten Ziele geladen sind; bis dahin steht „…“. Lassen sie sich nicht laden, steht der Grund oben, und es gibt kein Formular: Ein leeres würde sonst vorhandene Ziele überschreiben (B-200).
 
 ## Regeln
 

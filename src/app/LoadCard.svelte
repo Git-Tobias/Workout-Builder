@@ -17,7 +17,7 @@ import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
 import { bodyKg, loadOfExtra, startTotals, totalOf } from '../core/workout/body';
-import { BWT, EX, EXTRA_LABEL, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
+import { BWT, EX, EXTRA_LABEL, failure, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import InputSheet from './ui/InputSheet.svelte';
@@ -60,7 +60,7 @@ async function store(change: (x: Exercise) => Exercise): Promise<boolean> {
     await library.update(e.id, change);
     return true;
   } catch (err) {
-    error = `${EX.saveError} ${String(err)}`;
+    error = failure(EX.saveError, err);
     return false;
   }
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { mergeWeights } from '../core/equipment/loads';
 import type { WeightCount } from '../core/equipment/location';
-import { EX, GEAR, kg } from '../i18n/de';
+import { EX, failure, GEAR, kg } from '../i18n/de';
 import AddWeightsSheet from './AddWeightsSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import StepButton from './ui/StepButton.svelte';
@@ -26,7 +26,7 @@ async function save(next: WeightCount[]) {
   try {
     await onchange(next);
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 const setCount = (i: number, c: number) => save(items.map((w, j) => (j === i ? { ...w, count: Math.max(1, Math.min(99, c)) } : w)));

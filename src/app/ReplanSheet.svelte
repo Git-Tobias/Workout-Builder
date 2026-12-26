@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, ED, planDay } from '../i18n/de';
+import { CAL, ED, failure, planDay } from '../i18n/de';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -23,7 +23,7 @@ async function attempt(act: () => Promise<void>) {
   try {
     await act();
   } catch (e) {
-    error = `${CAL.saveError} ${String(e)}`;
+    error = failure(CAL.saveError, e);
   }
 }
 

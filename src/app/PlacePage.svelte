@@ -2,7 +2,7 @@
 import { newId } from '../adapters/ids';
 import { newSet, withSet } from '../core/equipment/catalog';
 import type { Gear } from '../core/equipment/location';
-import { EX, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
+import { EX, failure, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearPicker from './GearPicker.svelte';
 import { router } from './router.svelte';
@@ -36,7 +36,6 @@ let sheet = $state<'rename' | 'copy' | 'set' | 'rule' | 'remove' | undefined>();
 let picked = $state(new Set<string>());
 let ruleIndex = $state<number | undefined>();
 let setName = $state('');
-let error = $state('');
 let sheetError = $state('');
 
 const readName = (t: string) =>
@@ -44,22 +43,13 @@ const readName = (t: string) =>
 const back = () => router.back({ tab: 'profil', view: 'orte' });
 const openGear = (g: Gear) => router.go({ tab: 'profil', view: 'geraet', id, gear: g.id });
 
-async function run(f: () => Promise<void>) {
-  error = '';
-  try {
-    await f();
-  } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
-  }
-}
-
 /** Speichern aus einem offenen Blatt: der Fehler steht im Blatt, nicht dahinter (P-19, B-043). */
 async function runSheet(f: () => Promise<void>) {
   sheetError = '';
   try {
     await f();
   } catch (e) {
-    sheetError = `${EX.saveError} ${String(e)}`;
+    sheetError = failure(EX.saveError, e);
   }
 }
 
@@ -79,18 +69,17 @@ function startRule(index?: number) {
 }
 
 function saveRule(remove = false) {
-  if (!place) return;
   const group = hereItems.filter((x) => picked.has(x.id)).map((x) => x.id);
   if (!remove && group.length < 2) {
     sheetError = PLACES.ruleMin;
     return;
   }
-  const rules = [...place.rules];
-  if (ruleIndex === undefined) rules.push(group);
-  else if (remove) rules.splice(ruleIndex, 1);
-  else rules[ruleIndex] = group;
+  const at = ruleIndex;
   runSheet(async () => {
-    await equipment.update(id, (p) => ({ ...p, rules }));
+    await equipment.update(id, (p) => {
+      if (at === undefined) return { ...p, rules: [...p.rules, group] };
+      return { ...p, rules: remove ? p.rules.filter((_, i) => i !== at) : p.rules.map((r, i) => (i === at ? group : r)) };
+    });
     sheet = undefined;
   });
 }
@@ -183,7 +172,6 @@ function saveSet() {
     {/if}
     <button class="pill outline" disabled={hereItems.length < 2} onclick={() => startRule()}>{PLACES.ruleCreate}</button>
     {#if hereItems.length < 2}<p class="hint">{PLACES.ruleTooFew}</p>{/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <button class="pill outline" onclick={() => (sheet = 'copy')}>{PLACES.copy}</button>
     <button
@@ -202,10 +190,10 @@ function saveSet() {
     label={PLACES.name}
     value={place.name}
     read={readName}
-    onsave={(t) => run(async () => {
+    onsave={async (t) => {
       await equipment.update(id, (p) => ({ ...p, name: t.trim() }));
       sheet = undefined;
-    })}
+    }}
     onclose={() => (sheet = undefined)}
   />
 {:else if place && sheet === 'copy'}
@@ -214,11 +202,11 @@ function saveSet() {
     label={PLACES.name}
     value={PLACES.copyOf(place.name)}
     read={readName}
-    onsave={(t) => run(async () => {
+    onsave={async (t) => {
       const copy = await equipment.create(t.trim(), place);
       sheet = undefined;
       router.replace({ tab: 'profil', view: 'ort', id: copy.id });
-    })}
+    }}
     onclose={() => (sheet = undefined)}
   />
 {:else if place && sheet === 'set'}

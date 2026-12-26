@@ -1,5 +1,5 @@
 <script lang="ts">
-import { EX, LIB, placeSummary } from '../i18n/de';
+import { EX, failure, LIB, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -20,7 +20,7 @@ async function choose(id: string) {
     await equipment.setFilter(id || undefined);
     open = false;
   } catch (e) {
-    error = `${EX.saveError} ${String(e)}`;
+    error = failure(EX.saveError, e);
   }
 }
 </script>

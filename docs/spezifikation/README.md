@@ -114,13 +114,18 @@ Test: `tests/app/name.test.ts`.
 
 Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien in `public/icons/`, auch die Symbole der Kurzbefehle (E-227): das Zeichen aus der App, weiß auf einer Scheibe in Akzentblau.
 
-## Wenn etwas nicht lädt
+## Wenn etwas nicht speichert oder lädt
 
+- **Geht Speichern nicht** (z. B. Speicher voll), steht dort, wo man gerade ist, was nicht ging und warum: bei offenem Blatt im Blatt, sonst auf der Seite (P-19, B-197). Eingetragenes bleibt stehen, man kann es noch einmal versuchen. Ist das Handy voll, steht da „Kein Speicherplatz mehr frei.“; anderes nennt den Grund im Wortlaut des Browsers (B-203).
+- **Die Meldung bleibt im Bild,** egal wie weit die Seite gescrollt ist (B-198).
+- **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, bis man sie schließt.
+- **Solange etwas lädt,** steht „…“ oder „wird geladen“, nie „gibt es nicht mehr“ (B-199).
 - **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
 - **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158).
+- **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
 - **Unlesbare Adressen** (vertippt, abgeschnitten, unmöglicher Tag) führen auf die nächste passende Seite, nie auf eine leere App; Kalendertage gelten von 2000 bis 2099 (B-155).
 
-Test: `tests/e2e/robust.spec.ts`, `tests/adapters/db.test.ts`.
+Test: `tests/e2e/robust.spec.ts`, `tests/app/failure.test.ts`, `tests/adapters/db.test.ts`.
 
 ## Updates und Speicher (E-124, E-207)
 
@@ -140,8 +145,8 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | [start.md](start.md) | Tab Start, Briefing | 25.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 25.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 25.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 25.12.2026 |
-| [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 24.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 25.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 26.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 26.12.2026 |
+| [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 26.12.2026 |
 | [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 25.12.2026 |

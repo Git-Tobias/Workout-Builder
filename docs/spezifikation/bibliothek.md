@@ -130,14 +130,14 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Bewegungsmuster**
 
 | Element | Wirkung |
 |---|---|
-| Speichern (oben und als Taste unten; unten bei einer neuen Übung „Übung anlegen“) | prüft; Fehler stehen als Liste über den Tasten. Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
+| Speichern (oben und als Taste unten; unten bei einer neuen Übung „Übung anlegen“) | prüft; Fehler stehen als Liste über den Tasten und bleiben im Bild, auch wenn man oben gespeichert hat (B-198). Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
 | Abbrechen | verwirft die Arbeitskopie, zurück |
 | „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt die Arbeitskopie zurück (Speichern nötig) |
 | „Übung löschen“ | nur eigene Übungen; Rückfrage als Blatt (**„Löschen“**), ein Fehler steht dort (P-19); danach die Seite vor dem Steckbrief, sonst die Liste (P-13) |
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)
 
-Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave), Rückgängig bis 50 Schritte; schnelles Tippen in einem Feld und mehrmals ± hintereinander sind ein Schritt, jede Auswahl ist ein eigener (E-184, B-114). „Fertig“ und Tippen ohne Änderung zählen nicht.
+Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave); klappt es nicht, steht unter dem Namen die Meldung statt „Entwurf gesichert“, bis das nächste Sichern gelingt (B-198). Rückgängig bis 50 Schritte; schnelles Tippen in einem Feld und mehrmals ± hintereinander sind ein Schritt, jede Auswahl ist ein eigener (E-184, B-114). „Fertig“ und Tippen ohne Änderung zählen nicht.
 
 Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ bzw. „Home Gym“; neue Workouts beginnen mit dem Ort aus Profil › „Ort für neue Workouts“, E-200; Antippen → Blatt „Ort für dieses Workout“: „Kein Ort“ und je Ort eine Zeile, gespeichert im Workout; ohne Orte nur „Kein Ort“ und ein Verweis auf Profil › Orte und Equipment) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Zeile** (≈ Dauer, bis 3 Muster mit Wdh nach der Regel aus [kalender.md](kalender.md#regeln), E-202, Pfeil; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen immer der Übergang als Taste („Pause 1:00“, „Countdown 0:10“, „direkt weiter“; E-185), Notiz „So läuft es gut“, darunter ruhig als Text **„Als Text“** und **„Workout löschen“** (nur eigene Workouts), Aktionsleiste **Modul** · **Starten**.
 
@@ -218,13 +218,13 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 - **Übliche Schreibweisen** (B-112): „EMOM 12 min“, „E2MOM 20 min“ (= 10 Runden), „E1:30MOM“, „For Time 2 Runden“, „RFT 3“, „21-15-9 For Time“, „Tabata 6 Runden“, „15 min AMRAP“, „20 min EMOM“, Intervalle als „5 Runden 40/20“, „5x40s/20s“ oder „40/20 x 5“ (B-164); Pause zwischen den Runden als „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186).
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
-**PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht.
+**PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht. Bei offenem Blatt, auch bei Ort, Löschen und Übernehmen, gelten Strg+Z, Strg+Y und „/“ nicht (B-201).
 
 ## Regeln
 
 - **Schätzung der Dauer und Wdh** (E-184): Jede Runde zählt mit ihrer eigenen Menge (Leiter „1 bis 10“, B-103); Zeit-Übungen und Intervalle haben keinen geschätzten Pausenanteil; im Intervall zählt eine einseitige Übung einfach (B-104). Beim „AMRAP in der Restzeit“ läuft der Übergang davor in der gemeinsamen Uhr (B-105).
 - „Seite je Runde“ wechselt in Intervallen jedes Mal, wenn die Übung drankommt, nicht nach der Rundennummer (B-106).
-- Kein Speicherfehler nur in der Konsole (P-19): Fehler beim Sichern stehen im Editor; schlägt das Sichern beim Verlassen fehl, steht die Meldung oben auf der nächsten Seite.
+- Kein Speicherfehler nur in der Konsole (P-19): Fehler beim Sichern stehen im Editor unter dem Namen; schlägt das Sichern beim Verlassen fehl, steht die Meldung oben auf der nächsten Seite.
 - Zahlen und Daten nur über `num`, `kg`, `shortDate` (P-14), auch Zähler wie „Workouts · 42“ und das 1RM-Datum („17. Dez“).
 - Alle Texte in `de.ts` (P-23), auch „Cap“ und „Runde/Runden“ im Modulkopf.
 

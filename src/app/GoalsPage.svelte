@@ -2,7 +2,7 @@
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { copyGoals, emptyGoals, type PatternGoal, type WeekGoals } from '../core/calendar/goals';
 import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
-import { CAL, EX, FAMILY_LABEL, GOALS, LIB } from '../i18n/de';
+import { CAL, EX, FAMILY_LABEL, failure, GOALS } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -21,9 +21,9 @@ const prev = $derived(goals.get(addDays(week, -7)));
 let draft = $state<WeekGoals | undefined>();
 let error = $state('');
 
-// Erst wenn die Datenbank geantwortet hat, sonst würde ein leerer Entwurf gespeicherte Ziele verdecken.
+// Erst wenn die gespeicherten Ziele da sind: Ein leerer Entwurf würde sie beim Speichern überschreiben (B-200).
 $effect(() => {
-  if (draft === undefined && goals.status !== 'loading') draft = goals.get(week) ?? emptyGoals(week);
+  if (draft === undefined && goals.status === 'ready') draft = goals.get(week) ?? emptyGoals(week);
 });
 
 const back = () => router.back({ tab: 'kalender', view: 'woche', date });
@@ -68,13 +68,13 @@ async function save() {
     await goals.save(draft);
     back();
   } catch (e) {
-    error = `${GOALS.saveError} ${String(e)}`;
+    error = failure(GOALS.saveError, e);
   }
 }
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={{ label: GOALS.save, onclick: save }} />
+  <BackBar backLabel={EX.back} onback={back} action={draft && { label: GOALS.save, onclick: save }} />
   <div class="head">
     <div>
       <h1 class="title">{CAL.title(isoWeek(date).week)}</h1>
@@ -85,7 +85,7 @@ async function save() {
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   {#if !draft}
-    <p class="card note">{LIB.loading}</p>
+    <p class="card note">…</p>
   {:else}
     <label class="field">
       <span>{GOALS.atp}</span>
