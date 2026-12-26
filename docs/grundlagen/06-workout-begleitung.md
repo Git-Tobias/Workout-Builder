@@ -16,7 +16,7 @@ Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch K
 
 - **Gesamtzeit:** klein oben, immer dann, wenn die große Uhr nur einen Abschnitt zeigt [E-124, E-129].
 - **Übergänge:** direkt, Pause oder Countdown, je Modul einstellbar [E-102]. Mit „AMRAP in der Restzeit“ teilt sich ein AMRAP die Uhr mit dem For Time davor.
-- **EMOM und „Alle X Minuten“ mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde, der Rest ist Pause.
+- **EMOM und „Alle X Minuten“ mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde, der Rest ist Pause. Mit „Im Wechsel“ je Fenster eine Übung, reihum [E-255].
 - **Einschub „alle X Minuten“ [E-042] [später]:** Zusätzlich zum Hauptteil läuft ein Takt, z. B. „AMRAP 20, alle 4 min 10 Burpees“. Die Uhr des Hauptteils läuft weiter, der Einschub unterbricht die laufende Übung, danach geht es an derselben Stelle weiter. Er zählt in die Mengen je Muster (ein Einschub = ein Satz), nicht in die AMRAP-Wertung. Vorschlag für die Standards: erster Einschub nach dem ersten Intervall, Ankündigung 5 s vorher, nicht bei EMOM [Annahme].
 
 ## Timer-Katalog [E-012]
@@ -28,11 +28,11 @@ Alle gängigen CrossFit-Formate aus fünf Timern:
 | **For Time**, RFT, Chipper | For Time mit Runden oder Schema, Cap auf Wunsch, Pause zwischen den Runden auf Wunsch (E-186) |
 | **AMRAP** | AMRAP mit Dauer, oder in der Restzeit des Moduls davor (E-102) |
 | **EMOM**, E2MOM, „Alle 3:00“, Every X for Y | EMOM mit Intervall und Runden, in jedem Fenster alle Übungen (E-039) |
-| **EMOM im Wechsel** (ungerade Minuten A, gerade B) | **[später]** (E-012); heute Intervalle ohne Pause, „16 × 60/0“ |
+| **EMOM im Wechsel** (ungerade Minuten A, gerade B) | EMOM mit „Im Wechsel“: in jedem Fenster eine Übung, reihum (E-255) |
 | **Tabata**, Intervalle, Stationen | Intervalle mit Arbeit, Pause und Runden; die letzte Pause lässt sich weglassen |
 | **Pause** | eigenes Modul |
 | **Ladder** | Schema „1 bis 10“ oder 21-15-9 bei For Time, AMRAP oder EMOM (E-102) |
-| **Death By** | EMOM mit steigendem Schema; als fertige Vorlage **[später]** (E-102) |
+| **Death By** | EMOM mit steigendem Schema (E-102), als Vorlage „Death By“ mit 20 Runden (E-255) |
 
 **Zählrichtung [E-014]:** Der Standard folgt der CrossFit-Konvention: For Time zählt hoch, AMRAP, Intervalle und Pausen zählen herunter. Umschalten je Timer: **[später]**.
 

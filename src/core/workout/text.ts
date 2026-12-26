@@ -278,6 +278,7 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
     '$2 Runden $1',
   ],
   [/^(\d+(?::\d{2})?)\s*(?:min\b)?\s*(amrap|e\d*mom)\b/i, '$2 $1 min'],
+  [/^(?:alternating|abwechselndes)\s+(e[\d:]*mom(?:\s*[x×]?\s*\d+(?:\s*min\b)?)?)/i, '$1 im Wechsel'],
   [/^(amrap|emom)(?=\d)/i, '$1 '],
   [/^(\d+(?:-\d+)+)(?:\s*(?:reps?|wdh))?(?:\s+for\s*time\b|(?=[\s,(]*cap\b))/i, 'For Time $1'],
 ];
@@ -322,6 +323,46 @@ const steps = (schema: string) =>
 
 /** Hinter „8-10“ steht eine Übung und nicht der Rest der Kopfzeile. */
 const NAME_AFTER = /^\s+(?!(?:time|cap|tc|zeitlimit|for|pause|rest)\b)[a-zäöü]/i;
+
+/** „EMOM 12 im Wechsel“, direkt hinter dem Timer; „10 KB Snatch alternating“ meint die Seiten (E-255). */
+const TURNS = /^[\s,(–-]*(?:im\s+wechsel|abwechselnd|reihum|alternating)\b\)?/i;
+/** Fenster eines EMOM vor der Übung: „ungerade“, „Odd minutes -“, „Min 1:“, „Min 1+3:“, „Min 1 und 3:“, „2. Minute:“. */
+const WINDOW =
+  /(?:^[-•*–\s]*|[\s,;|]+(?:und\s+|and\s+)?)((?:(?:un)?gerade|odd|even)(?:\s+min(?:uten?|utes?)?\b)?|min(?:uten?|utes?)?\.?\s*\d+(?:\s*(?:[/+&,]|und|and)\s*\d+)*|\d+\.\s*min(?:ute)?)(?![\wäöü-])\s*[:–-]?\s*/i;
+
+/** Was in bestimmten Fenstern dran ist: „Min 1+3“ ist `at` 1 und 3 von mindestens 3, „ungerade“ 1 von 2. */
+interface Window {
+  readonly line: number;
+  readonly label: string;
+  readonly at: readonly number[];
+  readonly of: number;
+  readonly text: string;
+}
+
+/** Alle Fenster der Zeile, wenn sie mit einem beginnt. */
+function windowsIn(line: number, raw: string): Window[] {
+  const [before, ...parts] = raw.split(WINDOW);
+  return parts.flatMap((label, i) => {
+    if (before || i % 2) return [];
+    const numbers = label.match(/\d+/g)?.map(Number);
+    const at = numbers ?? [/^(?:un|odd)/i.test(label) ? 1 : 2];
+    return [{ line, label: label.trim(), at, of: numbers ? Math.max(...numbers) : 2, text: parts[i + 1]?.trim() ?? '' }];
+  });
+}
+
+/**
+ * Die Fenster in der Reihenfolge ihrer Nummern, so weit, bis sie sich wiederholen: „Min 1+2: A, Min 3: B“ sind A, A, B (E-255).
+ * undefined, wenn eines fehlt oder doppelt belegt ist, denn das geht nicht reihum.
+ */
+function inTurns(windows: readonly Window[], rounds: number): readonly Window[] | undefined {
+  const count = Math.max(...windows.map((w) => w.of));
+  if (count > MAX_ENTRIES) return undefined;
+  const slots = Array.from({ length: count }, (_, i) => windows.filter((w) => w.at.includes(i + 1)));
+  if (slots.some((s) => s.length !== 1)) return undefined;
+  const all = slots.flat();
+  const repeats = (n: number) => (count % n === 0 || count >= rounds) && all.every((w, i) => w === all[i % n]);
+  return all.slice(0, all.findIndex((_, i) => repeats(i + 1)) + 1);
+}
 
 const CAP = new RegExp(String.raw`\b(?:time[\s-]*cap|zeitlimit|cap|tc)\s*(?::|of\b|von\b)?\s*${T}${UNIT_T}`, 'i');
 const ROUND_REST = new RegExp(String.raw`\b(?:runden)?(?:pause|rest)\s*${T}\s*(min|s)?\b(?:\s*${BETWEEN})?`, 'i');
@@ -390,6 +431,10 @@ function parseHeader(line: string): Header | undefined {
     }
   }
   if (!role && !format) return undefined;
+  if (format?.kind === 'everyX' && TURNS.test(rest)) {
+    format = { ...format, turns: true };
+    rest = rest.replace(TURNS, '');
+  }
   const found = rest.match(/\b(\d+(?:-\d+)+)\b(?:\s*(?:reps?|wdh)\b)?/);
   const schemaMatch =
     found?.[1] && isRange(steps(found[1])) && NAME_AFTER.test(rest.slice((found.index ?? 0) + found[0].length)) ? null : found;
@@ -770,6 +815,8 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   let listed = false;
   /** Pause direkt unter den Übungen; folgt nichts mehr, liegt sie zwischen den Runden (B-224). */
   let under: Module | undefined;
+  /** Fenster des letzten Moduls; ihre Reihenfolge steht erst fest, wenn alle gelesen sind. */
+  let windows: Window[] = [];
 
   const last = () => modules[modules.length - 1];
   const putLast = (m: Module) => void modules.splice(-1, 1, m);
@@ -790,7 +837,9 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       sides: p.sides ? all.sides : '',
     });
     putLast({ ...module, entries: [...module.entries, entry] });
-    if (!known) unknown.push({ line, name: p.name, suggestions: similarExercises(p.name, o.exercises).map((e) => e.name) });
+    // „Min 1+2: Foo“ sind zwei Einträge, gefragt wird nur einmal.
+    if (known || unknown.some((u) => u.line === line && u.name === p.name)) return;
+    unknown.push({ line, name: p.name, suggestions: similarExercises(p.name, o.exercises).map((e) => e.name) });
   };
 
   const read = (s: string) => parseEntryText(s, known);
@@ -822,19 +871,47 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     });
   };
 
+  /** Übungen einer Zeile: eine oder mehrere, von denen jede gelesen ist. */
+  const entriesIn = (raw: string): readonly EntryText[] => {
+    const whole = read(raw);
+    const parts = whole && known(whole.name) ? [] : several(raw);
+    return parts.length ? parts : whole ? [whole] : [];
+  };
+
+  /** Fenster eines EMOM im Wechsel haben je eine Übung, eine Pause als Fenster gibt es nicht (E-255). */
+  const closeWindows = () => {
+    const m = last();
+    const all = windows;
+    windows = [];
+    if (!all.length || m?.format.kind !== 'everyX') return;
+    const turns = m.entries.length ? undefined : inTurns(all, m.format.rounds);
+    const missed = new Set(turns ? [] : all);
+    if (turns) putLast({ ...m, format: { ...m.format, turns: true } });
+    for (const w of turns ?? []) {
+      const [found, more] = /^(?:pause|rest)\b/i.test(w.text) ? [] : entriesIn(w.text);
+      if (found && !more) addEntry(w.line, found);
+      else missed.add(w);
+    }
+    for (const { line, label, text } of missed) unread.push({ line, text: `${label}: ${text}` });
+  };
+
   /** Eine Zeile kommt ganz an oder wird gemeldet. Trenner wie „---“ sagen nichts. */
   const addEntries = (line: number, raw: string) => {
     under = undefined;
-    const whole = read(raw);
-    const parts = whole && known(whole.name) ? [] : several(raw);
-    const found = parts.length ? parts : whole ? [whole] : [];
-    const room = last()?.format.kind === 'rest' ? 0 : MAX_ENTRIES - (last()?.entries.length ?? 0);
+    const labelled = last()?.format.kind === 'everyX' ? windowsIn(line, raw) : [];
+    if (labelled.length) return void windows.push(...labelled);
+    // „Min 1:“ allein in einer Zeile, die Übung darunter.
+    const open = windows.at(-1);
+    if (open && !open.text) return void windows.splice(-1, 1, { ...open, line, text: raw });
+    const found = entriesIn(raw);
+    const room = open || last()?.format.kind === 'rest' ? 0 : MAX_ENTRIES - (last()?.entries.length ?? 0);
     listed = found.length > 0 && found.length <= room;
     if (listed) for (const p of found) addEntry(line, p);
     else if (found.length || /\d/.test(raw)) unread.push({ line, text: raw });
   };
 
   const addSchema = (schema: readonly number[]) => {
+    closeWindows();
     const m = last();
     if (m && !m.entries.length && !m.schema && allowsSchema(m.format.kind)) return putLast(withSchema(m, schema));
     untimed = true;
@@ -866,6 +943,7 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   };
 
   const readHeader = (line: number, h: Header) => {
+    closeWindows();
     const m = last();
     const both = m && sameForTime(m.format, h.format);
     const open = (untimed || both) && m && !m.entries.length && !h.named && h.format.kind !== 'rest' ? m : undefined;
@@ -889,7 +967,8 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     if (raw.startsWith('#')) name ??= raw.replace(/^#+\s*/, '').slice(0, MAX_NAME) || undefined;
     else if (!readDetail(line, raw)) {
       // „A) EMOM 10“, „1. AMRAP 12“
-      const h = parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, ''));
+      const inWindow = last()?.format.kind === 'everyX' && windowsIn(line, raw).length > 0;
+      const h = inWindow ? undefined : (parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, '')));
       if (h) readHeader(line, h);
       else if (name === undefined && !modules.length && isName(raw)) {
         const [title, timer] = titleAndTimer(raw) ?? [raw];
@@ -909,9 +988,10 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     closeRound();
     listed = false;
   });
+  closeWindows();
   closeRound();
   const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written);
-  return { ...(name ? { name } : {}), modules: kept, unknown, unread };
+  return { ...(name ? { name } : {}), modules: kept, unknown, unread: unread.sort((a, b) => a.line - b.line) };
 }
 
 // —— Schreiben ——
@@ -933,7 +1013,7 @@ function formatText(m: Module): string {
     case 'amrapUntilCap':
       return `AMRAP in der Restzeit${schema}`;
     case 'everyX':
-      return `${f.intervalSec % 60 === 0 ? `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM` : `Alle ${f.intervalSec} s`} x ${f.rounds}${schema}`;
+      return `${f.intervalSec % 60 === 0 ? `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM` : `Alle ${f.intervalSec} s`} x ${f.rounds}${f.turns ? ' im Wechsel' : ''}${schema}`;
     case 'intervals':
       return `${f.rounds} x ${f.workSec}/${f.restSec}${schema}`;
     case 'rest':

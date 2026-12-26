@@ -52,15 +52,22 @@ export interface Part {
   readonly side?: Side;
 }
 
-/**
- * Wie oft eine Übung bis zu dieser Runde dran war: In Intervallen laufen die Übungen reihum, jede Runde eine; sonst ist
- * es die Runde selbst. Für „Seite je Runde“, damit sie auch reihum wechselt (B-106).
- */
-export const turnOf = (module: Module, round: number): number =>
-  module.format.kind === 'intervals' && module.entries.length ? Math.ceil(round / module.entries.length) : round;
+/** Laufen die Übungen reihum, je Runde eine? Intervalle immer, ein EMOM im Wechsel (E-255). */
+export const takesTurns = ({ format: f }: Pick<Module, 'format'>): boolean => f.kind === 'intervals' || (f.kind === 'everyX' && !!f.turns);
+
+/** Übung, die in dieser Runde dran ist; undefined, wenn die Runde alle Übungen hat. */
+export const turnIndex = (module: Module, round: number): number | undefined =>
+  takesTurns(module) && module.entries.length ? (round - 1) % module.entries.length : undefined;
 
 /**
- * Intervalle: der wievielte Einsatz als Nächstes für die Übung `index` kommt, von Runde `round` aus gesehen.
+ * Wie oft eine Übung bis zu dieser Runde dran war; ohne Reihum ist es die Runde selbst. Für „Seite je Runde“ (B-106) und
+ * die Stufe des Schemas, damit beide mit jedem Einsatz der Übung weitergehen.
+ */
+export const turnOf = (module: Module, round: number): number =>
+  takesTurns(module) && module.entries.length ? Math.ceil(round / module.entries.length) : round;
+
+/**
+ * Reihum: der wievielte Einsatz als Nächstes für die Übung `index` kommt, von Runde `round` aus gesehen.
  * Kommt keiner mehr, bleibt es beim letzten.
  */
 export function nextTurn(module: Module, round: number, index: number): number {

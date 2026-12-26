@@ -157,7 +157,11 @@ export function stepLabel(seg: Segment, m: Module | undefined): string {
   }
 }
 
-export function formatLabel(f: Format): string {
+/** Timer mit seinen Zahlen, wie er in der Bibliothek, im Editor und im Briefing heißt. */
+export const formatLabel = (f: Format): string => `${timerLabel(f)}${f.kind === 'everyX' && f.turns ? ' im Wechsel' : ''}`;
+
+/** Ohne „im Wechsel“: Im Timer zeigt das die markierte Zeile, und der Platz gehört dem Namen des Moduls (B-215). */
+export function timerLabel(f: Format): string {
   switch (f.kind) {
     case 'forTime':
       return f.capSec ? `For Time · Cap ${min(f.capSec)}` : 'For Time';
@@ -165,10 +169,11 @@ export function formatLabel(f: Format): string {
       return `AMRAP ${min(f.durationSec)}`;
     case 'amrapUntilCap':
       return 'AMRAP in der Restzeit';
-    case 'everyX':
+    case 'everyX': {
       // Nur volle Minuten heißen EXMOM; sonst „Alle 1:30 × 10“.
-      if (f.intervalSec === 60) return `EMOM × ${f.rounds}`;
-      return f.intervalSec % 60 === 0 ? `E${f.intervalSec / 60}MOM × ${f.rounds}` : `Alle ${min(f.intervalSec)} × ${f.rounds}`;
+      const every = f.intervalSec % 60 ? `Alle ${min(f.intervalSec)}` : `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM`;
+      return `${every} × ${f.rounds}`;
+    }
     case 'intervals':
       return `${f.rounds} × ${f.workSec}/${f.restSec}`;
     case 'rest':
@@ -1508,6 +1513,7 @@ export const planDay = (iso: string) => CAL.dayHead(iso, weekdayIndex(iso), fals
 
 export const ED = {
   ladder: '1 bis 10',
+  deathBy: 'Death By',
   target: 'Ziel-Tempo',
   targetNone: 'Ohne',
   targetValue: 'Ziel',
@@ -1603,13 +1609,17 @@ export const ED = {
   oddSides: (n: number) => (n === 1 ? 'Nur einmal dran: rechts fehlt.' : `${num(n)}-mal dran: links einmal öfter als rechts.`),
   /** Zeit-Übung im Intervall (B-107): „20 s, so lange wie die Arbeit im Intervall“. */
   setTime: (dose: string) => `${dose}, so lange wie die Arbeit im Intervall`,
-  /** Intervalle mit mehreren Übungen laufen reihum (E-184). */
+  turns: 'Im Wechsel',
+  turnsHint: 'je Fenster eine Übung statt alle',
+  /** Intervalle (E-184) und EMOM im Wechsel (E-255) mit mehreren Übungen. */
   takeTurns: (rounds: number, rows: number) => {
     const each = Math.floor(rounds / rows);
     const rest = rounds % rows;
-    if (!each) return `Reihum: nur die ersten ${num(rest)} von ${num(rows)} kommen dran.`;
+    const first = rest === 1 ? 'die erste' : `die ersten ${num(rest)}`;
+    if (!each) return `Reihum: nur ${first} von ${num(rows)} ${rest === 1 ? 'kommt' : 'kommen'} dran.`;
     if (!rest) return `Reihum: jede Übung ${num(each)}×.`;
-    return `Reihum: die ersten ${num(rest)} ${num(each + 1)}×, die anderen ${num(each)}×.`;
+    const others = rows - rest === 1 ? 'die andere' : 'die anderen je';
+    return `Reihum: ${first}${rest === 1 ? '' : ' je'} ${num(each + 1)}×, ${others} ${num(each)}×.`;
   },
   rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
   takeRange: (r: string, kg?: string) => (kg ? `${r} nehmen · ${kg}` : `${r} nehmen`),

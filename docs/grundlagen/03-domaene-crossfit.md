@@ -49,13 +49,13 @@ Die Formate entsprechen `tbl_MCFormat` im ATP. **Die Zone hängt von Tempo und P
 | **For Time** | feste Arbeit so schnell wie möglich, meist mit Time Cap | Zeit, oder was beim Cap geschafft ist | For Time, Cap einstellbar |
 | **RFT** (Rounds for Time) | mehrere Runden auf Zeit | Zeit | For Time mit Runden |
 | **AMRAP** | so viele Runden wie möglich in fester Zeit | Runden + Wdh | AMRAP, auch in der Restzeit eines Caps |
-| **EMOM / E2MOM / EXMOM** | alle X Minuten eine Aufgabe oder eine ganze Runde [E-039], der Rest ist Pause | geschaffte Runden | EMOM / EXMOM |
+| **EMOM / E2MOM / EXMOM** | alle X Minuten eine ganze Runde [E-039] oder reihum eine Übung [E-255], der Rest ist Pause | geschaffte Runden | EMOM / EXMOM |
 | **Every X for Y** | dasselbe, nach Anzahl der Durchgänge | Zeiten je Runde | EMOM / EXMOM |
 | **Tabata** | 8 × 20 s Arbeit, 10 s Pause | Wdh | Intervalle 20/10 |
 | **Intervalle, Stationen** | Arbeit und Pause frei, z. B. 5 × (3 min / 1 min) oder 3 Runden × 5 Stationen, 40/20 s | je Intervall | Intervalle |
 | **Schema, Ladder** | Mengen je Runde: 21-15-9, 1-2-3-… | Zeit oder erreichte Stufe | Schema je Modul [E-102] |
 | **Chipper** | viele Übungen, einmal von oben nach unten | Zeit | For Time, eine Runde |
-| **Death By** | Minute 1: 1 Wdh, Minute 2: 2 Wdh … bis es nicht mehr geht | letzte volle Minute | EMOM mit Schema, von Hand beenden; Vorlage **[später]** |
+| **Death By** | Minute 1: 1 Wdh, Minute 2: 2 Wdh … bis es nicht mehr geht | letzte volle Minute | EMOM mit Schema, Vorlage „Death By“ [E-255]; von Hand beenden |
 | **Einschub „alle X min“** | feste Übung, während der Hauptteil weiterläuft (AMRAP 20, alle 4 min 10 Burpees) [E-042] | Hauptteil wie gewohnt | **[später]** |
 | **Buy-in, Buy-out** | feste Arbeit davor und danach; bei AMRAP außerhalb der AMRAP-Zeit, wird ganz gemacht [E-040] | Zeit | eigenes Modul mit der Rolle Buy-in oder Buy-out |
 | **Max Effort, Kraft** | z. B. 5×5 Back Squat, 1RM finden | Gewicht | nicht in der App, sondern in Liftosaur [E-009] |

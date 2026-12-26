@@ -106,7 +106,7 @@ export interface Entry {
  * - forTime: Runden selbst abschließen, optional mit Cap und Pause zwischen den Runden (E-186).
  * - amrap: feste Zeit, Runden per Tippen zählen.
  * - amrapUntilCap: AMRAP in der Restzeit, teilt die Uhr mit dem For-Time-Modul davor (E-102).
- * - everyX: EMOM/EXMOM, je Fenster die ganze Runde (E-039).
+ * - everyX: EMOM/EXMOM, je Fenster die ganze Runde (E-039) oder im Wechsel eine Übung (E-255).
  * - intervals: Arbeit/Pause je Runde, z. B. Tabata 20/10 × 8.
  * - rest: Pause als eigenes Modul.
  */
@@ -120,7 +120,13 @@ export type Format =
     }
   | { readonly kind: 'amrap'; readonly durationSec: number }
   | { readonly kind: 'amrapUntilCap' }
-  | { readonly kind: 'everyX'; readonly intervalSec: number; readonly rounds: number }
+  | {
+      readonly kind: 'everyX';
+      readonly intervalSec: number;
+      readonly rounds: number;
+      /** Im Wechsel: je Fenster eine Übung, reihum; gelesen über `takesTurns`. */
+      readonly turns?: true;
+    }
   | {
       readonly kind: 'intervals';
       readonly workSec: number;

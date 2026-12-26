@@ -207,6 +207,32 @@ test('Ein einziges Modul: weder Balken noch Pfeil; Intervalle zeigen alle Übung
   await expect(page.locator('li.focus')).toContainText('Air Squat');
 });
 
+test('EMOM im Wechsel: je Fenster eine Übung, im Rest ist schon die nächste markiert (E-255)', async ({ page }) => {
+  const format = { kind: 'everyX', intervalSec: 60, rounds: 3, turns: true };
+  await startModules(page, [{ ...direct, id: 'm', role: 'Hauptteil', format, entries: [reps('a', 'Wall Ball'), reps('b', 'Pull-up')] }]);
+  await page.clock.runFor(11_000);
+  const rows = page.getByRole('list', { name: 'Übungen dieser Runde' }).getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator('li.focus')).toContainText('Wall Ball');
+  // Der Timer gibt die Übung vor, antippen geht nicht.
+  await expect(rows.getByRole('button', { name: /Pull-up/ })).toBeDisabled();
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByText('Pause · Gleich: Runde 2 von 3')).toBeVisible();
+  // Auch neben „Runde zurück“ steht der Name des Moduls ganz da; „im Wechsel“ sagt schon die markierte Zeile.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.getByText('EMOM × 3', { exact: true })).toBeVisible();
+  expect(await page.getByText('Hauptteil', { exact: true }).evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
+  await expect(page.locator('li.focus')).toContainText('Pull-up');
+  await page.clock.runFor(60_000);
+  await expect(page.getByText('Runde 2 von 3', { exact: true })).toBeVisible();
+  await expect(page.locator('li.focus')).toContainText('Pull-up');
+  await page.clock.runFor(60_000);
+  await expect(page.locator('li.focus')).toContainText('Wall Ball');
+  // Nach dem letzten Fenster kommt nichts mehr.
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.locator('li.focus')).toHaveCount(0);
+});
+
 test('Die große Uhr passt auch auf schmale Handys, bis über 100 Minuten (B-163, P-12)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await startModules(page, [{ ...amrap, format: { kind: 'amrap', durationSec: 7200 } }]);

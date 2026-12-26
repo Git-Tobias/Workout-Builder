@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { isTimeDriven, nextTurn, resolveDose, turnOf } from '../core/timer/dose';
+import { isTimeDriven, nextTurn, resolveDose, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
@@ -11,7 +11,6 @@ import {
   ED,
   entrySide,
   equipLabel,
-  formatLabel,
   goalLabel,
   kgLabel,
   moduleHeading,
@@ -19,6 +18,7 @@ import {
   sideLabel,
   stepLabel,
   T,
+  timerLabel,
 } from '../i18n/de';
 import FlowSheet from './FlowSheet.svelte';
 import type { Finished } from './history.svelte';
@@ -71,14 +71,18 @@ const amrapRounds = $derived(v.amrapRounds);
 const phase = $derived(v.phase);
 // Nur über Zeit: der Timer wählt die Übungen selbst (Tobis Test 16.12.).
 const timeDriven = $derived(module ? isTimeDriven(module) : false);
-const canFocus = $derived(isWork && phase === 'work' && !timeDriven && (module?.entries.length ?? 0) >= 2);
+/** Reihum gibt der Timer die Übung vor (Intervalle, EMOM im Wechsel, E-255). */
+const inTurns = $derived(module ? takesTurns(module) : false);
+const canFocus = $derived(isWork && phase === 'work' && !timeDriven && !inTurns && (module?.entries.length ?? 0) >= 2);
 // Antippen wählt die Übung (E-127); im zeitgesteuerten Modul springt die Abfolge dorthin, auch nach ihrem Ende.
-const canSelect = $derived(isWork && kind !== 'intervals' && (phase === 'work' || timeDriven));
+const canSelect = $derived(isWork && !inTurns && (phase === 'work' || timeDriven));
 // Haltezeit der Übung im Fokus: Ladebalken und Restsekunden.
 // Während der Vorbereitung (E-123) bleibt der Balken leer und zählt „in 3, 2, 1“.
-const holdProgress = $derived(v.hold ? Math.min(1, Math.max(0, v.hold.elapsedMs - v.hold.prepMs) / v.hold.durationMs) : undefined);
+// Im Rest des Fensters ist sie vorbei.
+const hold = $derived(phase === 'work' ? v.hold : undefined);
+const holdProgress = $derived(hold ? Math.min(1, Math.max(0, hold.elapsedMs - hold.prepMs) / hold.durationMs) : undefined);
 const holdLeft = $derived.by(() => {
-  const h = v.hold;
+  const h = hold;
   if (!h) return undefined;
   const sec = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
   if (h.elapsedMs < h.prepMs) return `${T.inPrep} ${sec(h.prepMs - h.elapsedMs)}`;
@@ -128,7 +132,7 @@ const meta = $derived.by(() => {
   if (!module) return '';
   const f = module.format;
   if (f.kind === 'forTime') return f.capSec ? capLabel(f.capSec) : '';
-  const label = formatLabel(f);
+  const label = timerLabel(f);
   return module.title.includes(label) ? '' : label;
 });
 
@@ -143,8 +147,9 @@ const progress = $derived(moduleProgress(ctl.workout, ctl.plan, v));
 // Was rechts schon steht („AMRAP 12:00“), wiederholt der Name links nicht.
 const heading = $derived(!module ? '' : module.role && `${meta} `.startsWith(`${module.title} `) ? module.role : moduleHeading(module));
 
-// Intervalle: Die Übungen laufen reihum. In der Pause ist schon die nächste markiert (E-210).
-const turnIndex = $derived(kind === 'intervals' && module?.entries.length ? (showRound - 1) % module.entries.length : undefined);
+// Reihum: In der Pause ist schon die nächste Übung markiert (E-210), im EMOM auch im Rest des Fensters.
+const turnRound = $derived(isWork && phase === 'rest' ? showRound + 1 : showRound);
+const turn = $derived(module && turnIndex(module, turnRound));
 
 const rows = $derived.by(() => {
   if (!module) return [];
@@ -158,10 +163,10 @@ const rows = $derived.by(() => {
     // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
     sideFixed: entrySide(entry, round) !== undefined,
   });
-  if (turnIndex !== undefined) {
-    const marked = isWork || (seg?.kind === 'rest' && !lastRest);
+  if (turn !== undefined) {
+    const marked = isWork ? turnRound <= (totalRounds ?? turnRound) : seg?.kind === 'rest' && !lastRest;
     // Menge und Seite gelten für den nächsten Einsatz der Übung, nach ihrem letzten für diesen.
-    return module.entries.map((entry, i) => row(entry, i, marked && i === turnIndex, nextTurn(module, showRound, i)));
+    return module.entries.map((entry, i) => row(entry, i, marked && i === turn, nextTurn(module, turnRound, i)));
   }
   return module.entries.map((entry, i) => row(entry, i, isWork && phase === 'work' && i === focusIndex));
 });
@@ -189,7 +194,7 @@ const schemaSteps = $derived.by(() => {
 
 // Die Zeile im Fokus bleibt sichtbar, auch wenn die Liste länger als der Platz ist (E-127).
 let list: HTMLOListElement | undefined = $state();
-const focusKey = $derived(steps.length ? v.segmentIndex : (turnIndex ?? focusIndex));
+const focusKey = $derived(steps.length ? v.segmentIndex : (turn ?? focusIndex));
 $effect(() => {
   void focusKey;
   const row = list?.querySelector('li.focus');

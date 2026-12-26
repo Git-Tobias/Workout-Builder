@@ -62,9 +62,7 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 |---|---|---|---|
 | **Editor und Timer** | | | |
 | Einschub: alle X Minuten eine Übung, während das Workout weiterläuft | E-042, FA-76 | geht nicht | bauen, dafür gibt es keinen Ersatz |
-| EMOM im Wechsel: ungerade Minuten A, gerade Minuten B | E-012, FA-40 | jedes Fenster eine ganze Runde (E-039); im Wechsel nur als „Intervalle 16 × 60/0“ | bauen, steht so in Tobis Trainingsplan |
 | Gewicht je Runde steigern oder senken | E-102, E-125 | Mengen je Runde über das Schema; Gewicht nur mit einem Modul je Stufe | bauen |
-| Death By als Vorlage | E-102, FA-40 | EMOM mit Schema „1 bis 10“, von Hand beenden, wenn es nicht mehr geht | bauen, klein |
 | Klang für letzte Runde, Halbzeit und Seitenwechsel | E-051, FA-90 | Start, Pause, 3-2-1, Endspurt, Haltezeit und Ende klingen verschieden | nur die letzte Runde |
 | Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
 | Eigene Klänge importieren, Tasten und Zeitformat im Timer wählen | E-052, FA-91 | vier Lautstärken, feste Tasten | streichen |

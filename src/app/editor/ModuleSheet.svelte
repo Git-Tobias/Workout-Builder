@@ -1,4 +1,5 @@
 <script lang="ts">
+import { sameContent } from '../../core/same';
 import { roundCount, splitEntries } from '../../core/timer/dose';
 import type { Format, Module } from '../../core/timer/model';
 import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
@@ -43,12 +44,16 @@ const PRESETS: readonly string[] = [
   '5-4-3-2-1',
   '1-2-3-4-5-4-3-2-1',
 ];
-const LADDER = Array.from({ length: 10 }, (_, i) => i + 1).join('-');
+const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1).join('-');
+const LADDER = upTo(10);
+/** Death By: jede Minute eine Wdh mehr, so viele Runden wie Stufen; beendet wird von Hand (E-255). */
+const DEATH_BY = { schema: upTo(20), format: { kind: 'everyX', intervalSec: 60, rounds: 20 } } as const;
 const presets = $derived(f.kind !== 'forTime' ? [LADDER, ...PRESETS.slice(0, 4)] : PRESETS);
 
 // svelte-ignore state_referenced_locally
 let schemaText = $state(m.schema?.join('-') ?? '');
 let schemaError = $state(false);
+const isDeathBy = $derived(schemaText === DEATH_BY.schema && sameContent(f, DEATH_BY.format));
 
 function setKind(k: FormatKind) {
   if (f.kind === k) return;
@@ -90,6 +95,12 @@ function applySchema(text: string) {
   const ok = parts.length <= MAX_SCHEMA && parts.every((n) => Number.isInteger(n) && n > 0 && n <= 10000);
   schemaError = !ok;
   if (ok) onchange(withSchema(m, parts));
+}
+
+function applyDeathBy() {
+  schemaText = DEATH_BY.schema;
+  schemaError = false;
+  onchange(withSchema({ ...m, format: DEATH_BY.format }, DEATH_BY.schema.split('-').map(Number)));
 }
 </script>
 
@@ -149,6 +160,18 @@ function applySchema(text: string) {
   {:else if f.kind === 'everyX'}
     <Stepper label={ED.every} value={f.intervalSec} step={15} min={5} max={3600} onchange={(intervalSec) => setFormat({ ...f, intervalSec })} />
     <Stepper label={ED.rounds} value={f.rounds} step={1} min={1} max={MAX_ROUNDS} onchange={(rounds) => setFormat({ ...f, rounds })} />
+    {#if m.entries.length > 1 || f.turns}
+      <Switch
+        label={ED.turns}
+        hint={ED.turnsHint}
+        checked={!!f.turns}
+        onchange={(on) => {
+          const { turns: _, ...rest } = f;
+          setFormat(on ? { ...rest, turns: true } : rest);
+        }}
+      />
+      {#if f.turns}<p class="sheetinfo">{ED.takeTurns(f.rounds, Math.max(1, rows))}</p>{/if}
+    {/if}
   {:else if f.kind === 'intervals'}
     <Stepper label={ED.work} value={f.workSec} step={5} min={5} max={3600} onchange={(workSec) => setFormat({ ...f, workSec })} />
     <Stepper label={ED.rest} value={f.restSec} step={5} min={0} max={3600} onchange={(restSec) => setFormat({ ...f, restSec })} />
@@ -176,6 +199,9 @@ function applySchema(text: string) {
       <button class="chip" aria-pressed={!m.schema} onclick={clearSchema}>{ED.schemaOff}</button>
       {#each presets as p (p)}
         <button class="chip" aria-pressed={schemaText === p} onclick={() => applySchema(p)}>{p === LADDER ? ED.ladder : p}</button>
+        {#if p === LADDER && f.kind === 'everyX'}
+          <button class="chip" aria-pressed={isDeathBy} onclick={applyDeathBy}>{ED.deathBy}</button>
+        {/if}
       {/each}
     </div>
   {/if}
