@@ -96,6 +96,13 @@ describe('Kopf eines Moduls (E-246)', () => {
       expect(r.modules[0]).toMatchObject({ role: 'Finisher', format: { kind: 'forTime', rounds: 3 }, schema: [21, 15, 9] });
     }
   });
+  it('Cap und Rundenpause in eigener Zeile: auch in Klammern, mit 0 gibt es keine (B-111)', () => {
+    const format = (line: string) => read('5 Runden For Time', '10 Burpees', line).modules.map((m) => m.format);
+    expect(format('(20 min cap)')).toEqual([{ kind: 'forTime', rounds: 5, capSec: 1200 }]);
+    expect(format('(1 min rest between rounds)')).toEqual([{ kind: 'forTime', rounds: 5, roundRestSec: 60 }]);
+    for (const line of ['Cap 0', 'Time Cap: 0:00', 'Rest 0 between rounds'])
+      expect(format(line), line).toEqual([{ kind: 'forTime', rounds: 5 }]);
+  });
   it('Pause mit der Zeit vorn ist ein Pausen-Modul', () => {
     expect(read('AMRAP 5', '10 Burpees', '2 min rest', 'AMRAP 5', '10 Thrusters').modules.map((m) => m.format)).toEqual([
       { kind: 'amrap', durationSec: 300 },

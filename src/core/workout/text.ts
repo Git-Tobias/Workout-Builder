@@ -224,6 +224,17 @@ interface Header {
   readonly inline: string;
 }
 
+/** Cap und Pause zwischen den Runden gibt es nur bei For Time; mit 0 gelten sie als nicht angegeben (B-111). */
+function withLimits(f: Format, cap: RegExpMatchArray | null, pause: RegExpMatchArray | null): Format {
+  if (f.kind !== 'forTime') return f;
+  const sec = (m: RegExpMatchArray | null) => (m?.[1] ? seconds(m[1], m[2], 'min') : 0);
+  return {
+    ...f,
+    ...(sec(cap) > 0 ? { capSec: duration(sec(cap)) } : {}),
+    ...(sec(pause) > 0 ? { roundRestSec: duration(sec(pause)) } : {}),
+  };
+}
+
 /** Kopfzeile eines Moduls: Rolle und/oder Timer am Anfang, Schema und Cap irgendwo dahinter. */
 function parseHeader(line: string): Header | undefined {
   let rest = line.trim();
@@ -262,11 +273,7 @@ function parseHeader(line: string): Header | undefined {
   // „5 Runden For Time, Pause 3“ = Pause zwischen den Runden (E-186).
   const pause = format?.kind === 'forTime' ? rest.match(ROUND_REST) : null;
   if (pause) rest = rest.replace(pause[0], '');
-  let f: Format = format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 });
-  const capSec = cap?.[1] ? seconds(cap[1], cap[2], 'min') : 0;
-  if (f.kind === 'forTime' && capSec > 0) f = { ...f, capSec: duration(capSec) };
-  const pauseSec = pause?.[1] ? seconds(pause[1], pause[2], 'min') : 0;
-  if (f.kind === 'forTime' && pauseSec > 0) f = { ...f, roundRestSec: duration(pauseSec) };
+  let f = withLimits(format ?? (role === undefined ? defaultFormat('amrap') : { kind: 'forTime', rounds: 1 }), cap, pause);
   const inline = rest.replace(/^[\s:,;\-–()]+|[\s:,;]+$/g, '');
   // Eine Zahl allein hinter dem Timer ist ein Schema mit einer Stufe (B-146); „5 Runden For Time 10“ bleibt bei 5 Runden.
   const single = format && !(f.kind === 'forTime' && f.rounds > 1) && /^\d+$/.test(inline) ? inline : undefined;
@@ -663,15 +670,15 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
 
   /** Schema, Cap oder Pause zwischen den Runden allein in einer Zeile: gehört zum Modul darüber (B-204). */
   const readDetail = (line: number, raw: string): boolean => {
-    const schema = raw.match(SCHEMA_LINE)?.[1];
+    const detail = raw.replace(/^\((.*)\)$/, '$1');
+    const schema = detail.match(SCHEMA_LINE)?.[1];
     if (schema) addSchema(steps(schema));
-    const [, cap, capUnit] = respelled(raw).match(CAP_LINE) ?? [];
-    const [, pause, pauseUnit] = raw.match(ROUND_REST_LINE) ?? [];
+    const cap = respelled(detail).match(CAP_LINE);
+    const pause = detail.match(ROUND_REST_LINE);
     if (!cap && !pause) return !!schema;
     const m = last();
-    if (m?.format.kind !== 'forTime') unread.push({ line, text: raw });
-    else if (cap) putLast({ ...m, format: { ...m.format, capSec: duration(seconds(cap, capUnit, 'min')) } });
-    else if (pause) putLast({ ...m, format: { ...m.format, roundRestSec: duration(seconds(pause, pauseUnit, 'min')) } });
+    if (m?.format.kind === 'forTime') putLast({ ...m, format: withLimits(m.format, cap, pause) });
+    else unread.push({ line, text: raw });
     return true;
   };
 
