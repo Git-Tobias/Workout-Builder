@@ -10,9 +10,10 @@ import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
 import { atPlace, isOpenRpe, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
-import { adjustKey, offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
+import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
 import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
+import { adjustKey } from '../../src/core/workout/used-load';
 import { kgLabels } from '../../src/i18n/de';
 import { BODYWEIGHT, label, workoutMaker } from './random-workout';
 
@@ -143,11 +144,12 @@ describe('Zufällige Workouts', () => {
           m.entries.flatMap((e) => {
             const ex = lib.get(e.exerciseId ?? '') as Exercise;
             if (int(0, 1) || !(hasWeights(ex) || followsBody(ex))) return [];
-            return [[adjustKey(i, e.id), hasWeights(ex) ? { kg: int(1, 40) } : loadOfExtra(int(-30, 30))]];
+            const step = e.ramp?.steps.length ? int(1, e.ramp.steps.length + 1) : undefined;
+            return [[adjustKey(i, e.id, step), hasWeights(ex) ? { kg: int(1, 40) } : loadOfExtra(int(-30, 30))]];
           }),
         ),
       );
-      const used = rateItems(w, results, lib, BODYWEIGHT, loads);
+      const used = rateItems(w, results, lib, BODYWEIGHT, { loads });
       const targets = new Map(used.map((i) => [i.key, i.targetRpe]));
       for (const i of items) expect(targets.get(i.key)).toBe(i.targetRpe);
       const all = { ...review, loads, rpe: Object.fromEntries(used.map((i) => [i.key, 8])) };

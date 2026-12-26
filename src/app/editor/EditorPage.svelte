@@ -16,6 +16,7 @@ import {
   gapsOf,
   hasRoom,
   insertEntry,
+  loadsOver,
   MAX_MODULES,
   mapEntry,
   mapModule,
@@ -42,7 +43,7 @@ import {
   gapLines,
   gearParts,
   goalLabel,
-  kgLabel,
+  loadLabel,
   PACE,
   placeSummary,
   shortSchema,
@@ -148,7 +149,7 @@ function choosePlace(id: string) {
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
 const totals = $derived(doc ? balance(doc, byId) : []);
 const missing = $derived(doc ? problems(doc) : []);
-const ready = $derived(doc ? needs(doc, (e) => gearParts(e, byId.get(e.exerciseId ?? ''), place)) : []);
+const ready = $derived(doc ? needs(doc, byId, (e) => gearParts(e, byId.get(e.exerciseId ?? ''), place)) : []);
 const target = $derived.by(() => {
   const list = doc?.modules.filter(acceptsEntries) ?? [];
   return list.find((m) => m.id === active) ?? list.at(-1);
@@ -228,9 +229,9 @@ async function takeOriginal() {
 const SAME_STEP_MS = 1000;
 let lastStep: { key: string; at: number } | undefined;
 
-/** Lasten „Nach RPE“ folgen Wdh, Schema, Timer und Ziel-RPE, egal wo man sie ändert (E-211). */
+/** Lasten „Nach RPE“ (E-211) und Gewichte je Runde (E-262) folgen Wdh, Schema, Timer und Ziel, egal wo man sie ändert. */
 const settled = (w: StoredWorkout): StoredWorkout =>
-  w.modules.some((m) => m.entries.some((e) => e.load?.byRpe))
+  w.modules.some((m) => m.entries.some((e) => e.load?.byRpe || e.ramp))
     ? atPlace(w, byId, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg)
     : w;
 
@@ -268,7 +269,7 @@ function redo() {
 
 /** Gleich bis auf Zahlen und getippten Text: zählt beim schnellen Ändern als derselbe Schritt, eine Auswahl nie. */
 const shape = (x: Module | Entry) =>
-  JSON.stringify(x, (k, v) => (k === 'note' ? undefined : typeof v === 'number' || k === 'title' ? 0 : v));
+  JSON.stringify(x, (k, v) => (k === 'note' || k === 'steps' ? undefined : typeof v === 'number' || k === 'title' ? 0 : v));
 
 function setModule(m: Module) {
   const before = doc?.modules.find((x) => x.id === m.id);
@@ -539,7 +540,7 @@ const grow = (read: () => unknown) => (el: HTMLTextAreaElement) => {
 /** Angaben nach Dosis und Last (die Last zeigt LoadText samt Rundung, E-162). */
 function details(e: Entry, m: Module): string[] {
   const out: string[] = [];
-  if (e.load?.range) out.push(e.load.range);
+  if (e.load?.range && new Set(loadsOver(e, m).map((l) => l.range)).size === 1) out.push(e.load.range);
   // Ziel (E-160, E-211) und bei Meter und Cal die geschätzte Zeit aus dem Tempo: „≈ 1:50“.
   const goal = goalLabel(e, m);
   if (goal) out.push(goal);
@@ -671,7 +672,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
               <span class="etext">
                 <span class="ename">{e.name}{#if e.equipment}<small>{' · '}<span class="part">{e.equipment}</span></small>{/if}</span>
                 <span class="edose"
-                  ><b>{entryDoseLabel(e, m)}</b>{#if sideAmount(e)}{` · ${sideAmount(e)}`}{/if}{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
+                  ><b>{entryDoseLabel(e, m)}</b>{#if sideAmount(e)}{` · ${sideAmount(e)}`}{/if}{#if loadLabel(e, m)}{' · '}<b><LoadText entry={e} module={m} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
                 >
                 {#if e.note}<span class="enote">{e.note}</span>{/if}
               </span>

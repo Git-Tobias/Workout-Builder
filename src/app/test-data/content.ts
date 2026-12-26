@@ -211,6 +211,10 @@ export const WORKOUTS = {
   ringe: { text: '# Ringe und Stange\nAMRAP 8\n- 5x Chin-up\n- 5x Ring Dip', place: 'garage' },
   rudern: { text: '# Rudern am Stück\nFor Time\n- 5000 m Row', place: 'garage' },
   tafel: { text: '# Von der Tafel abgeschrieben\n3 Runden For Time\n- 10x Devil Press\n- 200 m Run\n- 15x Sit-up' },
+  leiter: {
+    text: '# Jede Runde schwerer\n4 Runden For Time, Pause 2\n- 5x Deadlift w/ 60kg +10kg je Runde\n- 8x Burpee',
+    place: 'box',
+  },
   uhr: { text: '# Nur die Uhr: 5 × 3 Minuten\nTimer: 5 x 180/60' },
   entwurf: { text: '# Noch in Arbeit\nE4MOM x 4\n- 8x Bench Press', place: 'box', draft: true },
   namenlos: { text: 'AMRAP 9\n- 9x Goblet Squat', draft: true },

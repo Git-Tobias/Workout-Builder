@@ -35,6 +35,7 @@ import {
   withFormat,
   withRpe,
   withSchema,
+  withSteps,
 } from '../../src/core/workout/edit';
 import { type HistoryEntry, recordOf } from '../../src/core/workout/history';
 import type { StoredWorkout } from '../../src/core/workout/schema';
@@ -118,6 +119,7 @@ export function workoutMaker(seed: number) {
     }
     if (chance(0.4)) e = withRpe(e, pick(TARGET_RPES), ex, m, loc, BODYWEIGHT);
     if (hasRanges(ex) && rpeKg(ex, e, m) !== undefined && chance(0.4)) e = { ...e, load: rpeLoad(ex, e, m, loc, BODYWEIGHT) };
+    if (chance(0.25)) e = { ...e, ramp: { by: pick([-10, -4, -2.5, 1, 2.5, 4, 10]), steps: [] } };
     if (chance(0.2)) e = { ...e, note: pick(['sauber bleiben', 'heute 10 % leichter', '3 Atemzüge, dann weiter']) };
     if (!isUnilateral(ex) || chance(0.5)) return e;
     const { sides: _, ...both } = e;
@@ -172,7 +174,9 @@ export function workoutMaker(seed: number) {
     const from = pick(w.modules);
     const e = from.entries[0];
     if (e && chance(0.3)) w = moveEntry(w, from.id, e.id, { moduleId: pick(w.modules).id, index: 0 });
-    return w;
+    // Wie im Editor nach jeder Änderung: Die Gewichte je Runde folgen Timer und Schema (E-262).
+    const steps = (m: Module) => m.entries.map((x) => withSteps(x, m, lib.get(x.exerciseId ?? ''), loc, label, BODYWEIGHT));
+    return { ...w, modules: w.modules.map((m) => ({ ...m, entries: steps(m) })) };
   }
 
   /** Einmal durch den Timer, mit Tipps auf „Runde“, Überspringen und vorzeitigem Ende. */

@@ -5,12 +5,13 @@ import { roundCount } from '../core/timer/dose';
 import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Module } from '../core/timer/model';
-import { adjustTo, type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
+import { adjustTo, type DoneEntry, type DoneLoad, doneEntries, roundReps } from '../core/workout/balance';
 import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
-import { measuredMs, ownRounds, workedOf } from '../core/workout/history';
-import { adjustKey, MAX_TIME_MS, offerLoads, type ReviewDraft } from '../core/workout/review';
-import { comparedToPlan, signedKg } from '../core/workout/used-load';
+import { ownRounds } from '../core/workout/history';
+import { MAX_TIME_MS, offerLoads, type ReviewDraft } from '../core/workout/review';
+import { adjustKey, comparedToPlan, signedKg } from '../core/workout/used-load';
+import { measuredMs, workedOf } from '../core/workout/worked';
 import { amountOf, DA, doneName, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
@@ -88,37 +89,42 @@ const KG_STEP = 2.5;
 const loc = $derived(equipment.location(place));
 
 /** Zeile für das Gewicht bzw. den Zusatz einer Übung; undefined, wenn es dort nichts einzustellen gibt. */
-function loadRow({ entry, load }: DoneEntry): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
+function loadRow(
+  { entry }: DoneEntry,
+  { plan: planned, load }: DoneLoad,
+): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
   const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
-  const plan = signedKg(entry.load);
+  const plan = signedKg(planned);
   const now = signedKg(load);
   const kind = load?.kind ?? 'external';
   // Was es war, sagt die Last im Ergebnis; die Übung von heute kann gelöscht oder umgestellt sein (B-167).
   const body = ex && now === undefined ? followsBody(ex) : kind !== 'external';
   if (body) {
-    const stops = ex && loc ? signedLoads(loc, entry.load, extrasOf(ex)) : [];
+    const stops = ex && loc ? signedLoads(loc, planned, extrasOf(ex)) : [];
     const can = loc ? stops.length > 1 : !!ex && extrasOf(ex).length > 0;
     return plan || now || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
   }
   if (plan === undefined && now === undefined && !(ex && hasWeights(ex))) return undefined;
-  const at = (ex && hasWeights(ex) && offerLoads(ex, entry.load ?? {}, loc, undefined)) || [];
+  const at = (ex && hasWeights(ex) && offerLoads(ex, planned ?? {}, loc, undefined)) || [];
   // Ohne geplantes Gewicht führt − wieder zurück auf „nichts“.
   return { body, plan, stops: at.length && plan === undefined ? [0, ...at] : at };
 }
 
-function setLoad(d: DoneEntry, body: boolean, plan: number | undefined, v: number) {
-  const key = adjustKey(i, d.entry.id);
+function setLoad(d: DoneEntry, step: number | undefined, body: boolean, plan: number | undefined, v: number) {
+  const key = adjustKey(i, d.entry.id, step);
   if (v === (plan ?? 0)) delete draft.loads[key];
   else draft.loads[key] = body ? loadOfExtra(v) : { kg: v };
 }
 
-function loadHint(d: DoneEntry, body: boolean): string {
-  if (!body && signedKg(d.entry.load) === undefined) return DA.noPlan;
-  const plan = d.entry.load && kgLabel(d.entry.load);
-  const by = comparedToPlan(d.entry.load, draft.loads[adjustKey(i, d.entry.id)]);
+function loadHint({ plan: planned, load }: DoneLoad, body: boolean): string {
+  if (!body && signedKg(planned) === undefined) return DA.noPlan;
+  const plan = planned && kgLabel(planned);
+  const by = comparedToPlan(planned, load);
   if (by) return (by < 0 ? DA.lighter : DA.heavier)(plan ?? kgLabel(loadOfExtra(0)) ?? '');
-  return DA.asPlanned((d.entry.load?.count ?? 1) > 1 ? (plan ?? '') : '');
+  return DA.asPlanned((planned?.count ?? 1) > 1 ? (plan ?? '') : '');
 }
+/** Steigt das Gewicht je Runde, nennt jede Zeile ihre Runde (E-262). */
+const inStep = (label: string, { step }: DoneLoad) => (step === undefined ? label : DA.inStep(label, step, !!m.schema?.length));
 
 function compared(d: DoneEntry): string {
   if (d.guessed) return DA.guessed;
@@ -181,35 +187,37 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
       {/if}
       {#if all !== undefined && all > 1 && !early && own === undefined}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
-        {const load = $derived(loadRow(d))}
         <div class="ex">
           <Stepper label={doneName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+          {#each d.loads as l (l.step)}
+          {const load = $derived(loadRow(d, l))}
           {#if load?.body}
             <Stepper
-              label={DA.extra}
-              name={DA.extraFor(sidedName(d.entry))}
-              unit={loadHint(d, true)}
-              value={signedKg(d.load) ?? 0}
+              label={inStep(DA.extra, l)}
+              name={inStep(DA.extraFor(sidedName(d.entry)), l)}
+              unit={loadHint(l, true)}
+              value={signedKg(l.load) ?? 0}
               step={KG_STEP}
               min={-MAX_KG}
               max={MAX_KG}
               stops={load.stops}
               format={(v) => kgLabel(loadOfExtra(v)) ?? ''}
-              onchange={(v) => setLoad(d, true, load.plan, v)}
+              onchange={(v) => setLoad(d, l.step, true, load.plan, v)}
             />
           {:else if load}
             <Stepper
-              label={DA.weight}
-              name={DA.weightOf(sidedName(d.entry))}
-              unit={loadHint(d, false)}
-              value={signedKg(d.load) ?? 0}
+              label={inStep(DA.weight, l)}
+              name={inStep(DA.weightOf(sidedName(d.entry)), l)}
+              unit={loadHint(l, false)}
+              value={signedKg(l.load) ?? 0}
               step={KG_STEP}
               min={load.plan === undefined ? 0 : 0.5}
               max={MAX_KG}
               stops={load.stops}
-              onchange={(v) => setLoad(d, false, load.plan, v)}
+              onchange={(v) => setLoad(d, l.step, false, load.plan, v)}
             />
           {/if}
+          {/each}
         </div>
       {/each}
     </div>

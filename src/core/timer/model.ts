@@ -74,6 +74,18 @@ export interface Load {
 export type SideFlow = 'sequential' | 'alternating' | 'perRound';
 export type Side = 'L' | 'R';
 
+/** Last und Gerät einer Runde, wenn das Gewicht je Runde steigt oder sinkt. */
+export interface RampStep {
+  readonly load: Load;
+  readonly equipment?: string;
+}
+
+/** Gewicht je Runde (E-262): `by` kg schwerer, negativ leichter; `steps` sind die Runden ab der zweiten, am Ort gerundet. */
+export interface Ramp {
+  readonly by: number;
+  readonly steps: readonly RampStep[];
+}
+
 export interface Entry {
   readonly id: string;
   /** Übung aus der Bibliothek; fehlt bei Beispielen und Text ohne Treffer. */
@@ -83,6 +95,8 @@ export interface Entry {
   readonly dose: DoseSpec;
   /** Last, aus dem Arbeitsgewicht der Übung (E-070) oder von Hand. */
   readonly load?: Load;
+  /** Jede Runde schwerer oder leichter; `load` ist dann die erste. */
+  readonly ramp?: Ramp;
   /** Gerät aus dem Steckbrief (E-127): steht immer unter dem Namen, sobald die Übung eins hat. */
   readonly equipment?: string;
   /** Nur bei einseitigen Übungen (Steckbrief „unilateral“); fehlt = beidseitig. */

@@ -1,13 +1,15 @@
 // Verlauf einer Übung (E-181): in welchen gemachten Workouts sie dran war, mit Last und Ist-RPE je Mal.
 // Gelesen wird nur der Schnappschuss (P-25).
 import type { Entry, Load } from '../timer/model';
-import type { HistoryEntry } from './history';
-import { adjustKey, keyOf } from './review';
-import { withUsed } from './used-load';
+import { doneLoads } from './balance';
+import { type HistoryEntry, workedIn } from './history';
+import { keyOf } from './review';
 
 export interface ExerciseSet {
   readonly key: string;
   readonly load: Load;
+  /** Die Lasten der weiteren Runden, wenn das Gewicht je Runde steigt (E-262). */
+  readonly also?: readonly Load[];
   readonly rpe?: number;
 }
 
@@ -17,19 +19,25 @@ export interface ExerciseTime {
   readonly sets: readonly ExerciseSet[];
 }
 
-interface DoneLoad {
+interface DoneTime {
   readonly entry: Entry;
   /** Last, die es wirklich war (E-213). */
   readonly used: Load | undefined;
+  readonly more: readonly Load[];
 }
 
 /** Einträge der Übung in Modulen, die dran waren; nach vorzeitigem Ende fehlen die übrigen Module im Ergebnis. */
-const entriesOf = (e: HistoryEntry, exerciseId: string): DoneLoad[] =>
-  e.results.flatMap(({ moduleIndex: i }) =>
-    (e.workout.modules[i]?.entries ?? [])
+const entriesOf = (e: HistoryEntry, exerciseId: string): DoneTime[] =>
+  e.results.flatMap(({ moduleIndex: i }) => {
+    const m = e.workout.modules[i];
+    if (!m) return [];
+    return m.entries
       .filter((x) => x.exerciseId === exerciseId)
-      .map((x) => ({ entry: x, used: withUsed(x.load, e.review?.loads?.[adjustKey(i, x.id)]) })),
-  );
+      .map((entry) => {
+        const [first, ...more] = doneLoads(m, entry, workedIn(e, i)).map((l) => l.load);
+        return { entry, used: first, more: more.flatMap((l) => shownLoad(l) ?? []) };
+      });
+  });
 
 const isBody = (load: Load | undefined) => load?.kind !== undefined && load.kind !== 'external';
 
@@ -49,10 +57,10 @@ export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: st
     return own.length ? [{ entry, own }] : [];
   });
   // „BW“ sagt nur neben Malen mit Zusatz etwas; beim Air Squat stünde es in jeder Zeile.
-  const withBody = times.some((t) => t.own.some((x) => isBody(x.used)));
+  const withBody = times.some((t) => t.own.some((x) => [x.used, ...x.more].some(isBody)));
   return times.map(({ entry, own }) => {
     const sets = new Map<string, ExerciseSet>();
-    for (const { entry: x, used } of own) {
+    for (const { entry: x, used, more } of own) {
       const bw: Load = { kind: 'bodyweight' };
       const rpeOf = (load: Load) => entry.review?.rpe[keyOf(exerciseId, load, x.rpe)];
       // Die RPE steht unter der geplanten Last (E-213); ohne Last zählt nur, was eine RPE bekam (Ziel-RPE, E-211).
@@ -60,12 +68,14 @@ export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: st
       const load = shownLoad(used) ?? (withBody ? bw : planned);
       if (!load) continue;
       const rpe = planned && rpeOf(planned);
-      const key = `${loadKey(load)}|${rpe ?? ''}`;
-      if (!sets.has(key)) sets.set(key, { key, load, ...(rpe === undefined ? {} : { rpe }) });
+      const also = more.some((l) => loadKey(l) !== loadKey(load)) ? more : [];
+      const key = `${[load, ...also].map(loadKey).join()}|${rpe ?? ''}`;
+      if (!sets.has(key)) sets.set(key, { key, load, ...(also.length ? { also } : {}), ...(rpe === undefined ? {} : { rpe }) });
     }
     // Gleiche Last mit zwei Zielen, nur eine bewertet: Die ohne RPE sagt nichts Neues.
     const all = [...sets.values()];
-    const rated = new Set(all.filter((s) => s.rpe !== undefined).map((s) => loadKey(s.load)));
-    return { entry, sets: all.filter((s) => s.rpe !== undefined || !rated.has(loadKey(s.load))) };
+    const loads = (s: ExerciseSet) => [s.load, ...(s.also ?? [])].map(loadKey).join();
+    const rated = new Set(all.filter((s) => s.rpe !== undefined).map(loads));
+    return { entry, sets: all.filter((s) => s.rpe !== undefined || !rated.has(loads(s))) };
   });
 }

@@ -5,6 +5,10 @@ import type { Load } from '../timer/model';
 /** Genutzte Last eines Eintrags: Gewicht je Stück oder Zusatz (`loadOfExtra`). */
 export type UsedLoad = Pick<Load, 'kind' | 'kg'>;
 
+/** Schlüssel einer Übung in ihrem Modul für `adjust` und `loads`; steigt das Gewicht je Runde, für `loads` mit dem Schritt (E-262). */
+export const adjustKey = (moduleIndex: number, entryId: string, step?: number) =>
+  `${moduleIndex}|${entryId}${step === undefined ? '' : `|${step}`}`;
+
 const isBody = (kind: Load['kind']) => kind !== undefined && kind !== 'external';
 
 /** Geplante Last mit dem genutzten Gewicht; ohne Eintrag war es wie geplant. */

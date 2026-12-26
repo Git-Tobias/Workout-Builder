@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { isTimeDriven, nextTurn, resolveDose, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
+import { entryIn, isTimeDriven, nextTurn, resolveDose, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
@@ -153,16 +153,20 @@ const turn = $derived(module && turnIndex(module, turnRound));
 
 const rows = $derived.by(() => {
   if (!module) return [];
-  const row = (entry: Entry, index: number, focus: boolean, round = doseRound) => ({
-    entry,
-    index,
-    focus,
-    dose: doseLabel(resolveDose(entry, module, round)),
-    equip: [equipLabel(entry), goalLabel(entry, module)].filter(Boolean).join(' · ') || undefined,
-    side: sideLabel(entry, round),
-    // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
-    sideFixed: entrySide(entry, round) !== undefined,
-  });
+  const row = (planned: Entry, index: number, focus: boolean, round = doseRound) => {
+    // Gewicht und Gerät dieser Runde (E-262).
+    const entry = entryIn(planned, module, round);
+    return {
+      entry,
+      index,
+      focus,
+      dose: doseLabel(resolveDose(entry, module, round)),
+      equip: [equipLabel(entry), goalLabel(entry, module)].filter(Boolean).join(' · ') || undefined,
+      side: sideLabel(entry, round),
+      // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
+      sideFixed: entrySide(entry, round) !== undefined,
+    };
+  };
   if (turn !== undefined) {
     const marked = isWork ? turnRound <= (totalRounds ?? turnRound) : seg?.kind === 'rest' && !lastRest;
     // Menge und Seite gelten für den nächsten Einsatz der Übung, nach ihrem letzten für diesen.

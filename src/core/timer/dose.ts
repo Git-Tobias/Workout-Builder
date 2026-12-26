@@ -76,6 +76,24 @@ export function nextTurn(module: Module, round: number, index: number): number {
   return Math.max(1, turnOf(module, next > (roundCount(module) ?? next) ? next - n : next));
 }
 
+/**
+ * Der wievielte Schritt des Gewichts beim `turn`-ten Einsatz gilt (E-262), ab 1: mit Schema die Stufe, sonst der Einsatz;
+ * nach dem letzten bleibt es dabei. Ohne Steigerung immer 1.
+ */
+export function stepOf(entry: Entry, module: Module, turn: number): number {
+  if (!entry.ramp) return 1;
+  const n = module.schema?.length;
+  return Math.min(n ? ((turn - 1) % n) + 1 : turn, entry.ramp.steps.length + 1);
+}
+
+/** Der Eintrag mit Last und Gerät dieses Einsatzes; Runde und Einsatz wie bei `resolveDose`. */
+export function entryIn(entry: Entry, module: Module, turn: number): Entry {
+  const step = entry.ramp?.steps[stepOf(entry, module, turn) - 2];
+  if (!step) return entry;
+  const { equipment: _, ...rest } = entry;
+  return { ...rest, ...step };
+}
+
 /** Seite einer Runde bei „Seite je Runde wechseln“: ungerade links, gerade rechts. */
 export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 

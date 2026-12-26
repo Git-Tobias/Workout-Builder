@@ -45,7 +45,7 @@ Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Berei
 
 - **Übungen mit Arbeitsgewichten:** Der Bereich ist der gewählte Arbeitsgewicht-Bereich. Passen Wdh und Bereich nicht zusammen (15 Wdh „Heavy“), gilt trotzdem der gewählte Bereich, und der Editor zeigt den Hinweis aus E-103.
 - **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, für alle Übungen gleich [E-259]. 25 Push-ups am Stück zählen als Volume.
-- **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche).
+- **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche). Steigt das Gewicht je Runde, zählt der Bereich, dessen Arbeitsgewicht ihm am nächsten liegt [E-262].
 - **Zeit und Strecke** (Plank, Run) haben keine Wdh und deshalb keinen Bereich; sie stehen als Meter und Zeit beim Muster [E-250]. Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
 
 ## Was je Workout protokolliert wird

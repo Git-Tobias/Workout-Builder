@@ -5,7 +5,6 @@ import { newModule, newWorkout } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { bestIds, type HistoryEntry, parseHistoryEntry } from '../../src/core/workout/history';
 import {
-  adjustKey,
   draftOf,
   e1rmHints,
   inputOf,
@@ -16,7 +15,7 @@ import {
   rateItems,
   verdictOf,
 } from '../../src/core/workout/review';
-import type { UsedLoad } from '../../src/core/workout/used-load';
+import { adjustKey, type UsedLoad } from '../../src/core/workout/used-load';
 import { kgLabel } from '../../src/i18n/de';
 
 // Echtes Gewicht nach dem Workout (E-213, B-165). Testwerte allgemein (E-007).
@@ -64,7 +63,7 @@ const ran = (n: number) =>
     skipped: false,
   }));
 const row = (w: Workout, loads: Record<string, UsedLoad>, bw?: number, n = w.modules.length) => {
-  const [it] = rateItems(w, ran(n), lib, bw, loads);
+  const [it] = rateItems(w, ran(n), lib, bw, { loads });
   if (!it) throw new Error('keine Zeile');
   return it;
 };

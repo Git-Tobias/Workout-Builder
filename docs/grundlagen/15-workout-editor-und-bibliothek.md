@@ -70,7 +70,7 @@ Beispiel: „For Time 21-15-9“ heißt Runde 1 je Übung 21, Runde 2 je 15, Run
 - **Damit entfallen zwei Timer:** „Ladder“ ist For Time oder AMRAP mit Schema, „Death By“ ein EMOM mit steigendem Schema (Vorlage „Death By“, E-255).
 - **Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh** (21-15-9 → Ø 15 → Light); jeden Bereich kann man direkt wählen.
 
-**[später]** Steigerung je Übung [E-125]: je Runde schwerer oder leichter (16 → 20 → 24 kg), immer auf vorhandene Gewichte, der Bereich wandert mit. Mengen steigen heute über das Schema.
+**Steigerung je Übung** [E-125, E-262]: je Runde schwerer oder leichter (16 → 20 → 24 kg), immer auf vorhandene Gewichte, der Bereich wandert mit. Mengen steigen über das Schema.
 
 ### Seitenablauf einseitiger Übungen [E-127]
 
