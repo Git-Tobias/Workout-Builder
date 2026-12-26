@@ -11,6 +11,7 @@ import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
 import { CATALOG, CATALOG_WORKOUTS } from './catalog';
+import ErrorPage from './ErrorPage.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
 import EditorPage from './editor/EditorPage.svelte';
@@ -53,6 +54,7 @@ import { workouts as own } from './workouts.svelte';
 // Eine Datenbank für Bibliothek und Ausstattung.
 const db = new WorkoutDb();
 db.onUnreadable = (table, count) => notice.unreadable(table, count);
+onDestroy(notice.watch());
 library.init(db);
 equipment.init(db);
 own.init(db);
@@ -168,79 +170,88 @@ function exit() {
 onDestroy(() => ctl?.destroy());
 </script>
 
-{#if ctl}
-  <Timer {ctl} onsave={save} onexit={exit} />
-{:else}
-  <!-- Fehler, die eine Seite überleben müssen, stehen oben auf jeder Seite (nie verschluckt, P-19). -->
-  {#if notice.text}
-    <div class="notice" role="alert">
-      <p class="error">{notice.text}</p>
-      <button class="close" aria-label={NOTICE.close} onclick={() => notice.clear()}><Icon name="close" /></button>
-    </div>
-  {/if}
-  {#if route.tab === 'heute'}
-    <TodayPage {resumable} onresume={resume} ondiscard={discard} />
-  {:else if route.tab === 'bibliothek' && route.view === 'uebung'}
-    <ExerciseDetail id={route.id} />
-  {:else if route.tab === 'bibliothek' && route.view === 'bearbeiten'}
-    {#key route.id}<ExerciseEdit id={route.id} />{/key}
-  {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
-    {#key route.id}<EditorPage id={route.id} onstart={brief} />{/key}
-  {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
-    <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
-  {:else if route.tab === 'start' && route.view === 'briefing'}
-    {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
-    {#if asking && resumable}
-      <ConfirmSheet
-        title={T.discardTitle}
-        text={T.discardForNew(resumable.workout.name)}
-        confirmLabel={T.discard}
-        onconfirm={discardAndStart}
-        onclose={() => (asking = undefined)}
-      />
-    {/if}
-  {:else if route.tab === 'start' && route.view === 'anpassen'}
-    {#key route.id}<EditorPage id={route.id} planned onstart={brief} />{/key}
-  {:else if route.tab === 'start'}
-    <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
-  {:else if route.tab === 'kalender' && route.view === 'monat'}
-    <MonthPage date={route.date} />
-  {:else if route.tab === 'kalender' && route.view === 'fortschritt'}
-    <ProgressPage date={route.date} />
-  {:else if route.tab === 'kalender' && route.view === 'verlauf'}
-    <HistoryPage date={route.date} />
-  {:else if route.tab === 'kalender' && route.view === 'ergebnis'}
-    {#key route.id}<ResultPage id={route.id} samples={workouts} />{/key}
-  {:else if route.tab === 'kalender' && route.view === 'bewerten'}
-    {const entry = $derived(historyLog.get(route.id))}
-    {#key route.id}{#if entry}<ResultEdit {entry} />{:else}<ResultPage id={route.id} samples={workouts} />{/if}{/key}
-  {:else if route.tab === 'kalender' && route.view === 'ziele'}
-    {#key route.date}<GoalsPage date={route.date} />{/key}
-  {:else if route.tab === 'kalender' && route.view === 'nachtragen'}
-    {#key route.date}<LogPage date={route.date} {prepare} />{/key}
-  {:else if route.tab === 'kalender' && route.view === 'planen'}
-    {#key route.date}<PlanPage date={route.date} />{/key}
-  {:else if route.tab === 'kalender' && route.view === 'woche'}
-    <CalendarPage date={route.date} />
-  {:else if route.tab === 'profil' && route.view === 'orte'}
-    <PlacesPage />
-  {:else if route.tab === 'profil' && route.view === 'ort'}
-    {#key route.id}<PlacePage id={route.id} />{/key}
-  {:else if route.tab === 'profil' && route.view === 'geraet'}
-    {#key route.gear}<GearPage locId={route.id} gearId={route.gear} />{/key}
-  {:else if route.tab === 'profil' && route.view === 'auswahl'}
-    {#key route.id}<SelectPage id={route.id} />{/key}
-  {:else if route.tab === 'profil' && route.view === 'scheiben'}
-    {#key route.set}<PlateSetPage locId={route.id} setId={route.set} />{/key}
+<!-- Ein Programmfehler in einer Ansicht darf weder die App noch den Timer mitreißen (B-208). -->
+<svelte:boundary onerror={(e) => console.error(e)}>
+  {#if ctl}
+    <Timer {ctl} onsave={save} onexit={exit} />
   {:else}
-    <ProfilePage />
+    <!-- Fehler, die eine Seite überleben müssen, stehen oben auf jeder Seite (nie verschluckt, P-19). -->
+    {#if notice.text}
+      <div class="notice" role="alert">
+        <p class="error">{notice.text}</p>
+        <button class="close" aria-label={NOTICE.close} onclick={() => notice.clear()}><Icon name="close" /></button>
+      </div>
+    {/if}
+    {#if route.tab === 'heute'}
+      <TodayPage {resumable} onresume={resume} ondiscard={discard} />
+    {:else if route.tab === 'bibliothek' && route.view === 'uebung'}
+      <ExerciseDetail id={route.id} />
+    {:else if route.tab === 'bibliothek' && route.view === 'bearbeiten'}
+      {#key route.id}<ExerciseEdit id={route.id} />{/key}
+    {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
+      {#key route.id}<EditorPage id={route.id} onstart={brief} />{/key}
+    {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
+      <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
+    {:else if route.tab === 'start' && route.view === 'briefing'}
+      {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
+      {#if asking && resumable}
+        <ConfirmSheet
+          title={T.discardTitle}
+          text={T.discardForNew(resumable.workout.name)}
+          confirmLabel={T.discard}
+          onconfirm={discardAndStart}
+          onclose={() => (asking = undefined)}
+        />
+      {/if}
+    {:else if route.tab === 'start' && route.view === 'anpassen'}
+      {#key route.id}<EditorPage id={route.id} planned onstart={brief} />{/key}
+    {:else if route.tab === 'start'}
+      <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
+    {:else if route.tab === 'kalender' && route.view === 'monat'}
+      <MonthPage date={route.date} />
+    {:else if route.tab === 'kalender' && route.view === 'fortschritt'}
+      <ProgressPage date={route.date} />
+    {:else if route.tab === 'kalender' && route.view === 'verlauf'}
+      <HistoryPage date={route.date} />
+    {:else if route.tab === 'kalender' && route.view === 'ergebnis'}
+      {#key route.id}<ResultPage id={route.id} samples={workouts} />{/key}
+    {:else if route.tab === 'kalender' && route.view === 'bewerten'}
+      {const entry = $derived(historyLog.get(route.id))}
+      {#key route.id}{#if entry}<ResultEdit {entry} />{:else}<ResultPage id={route.id} samples={workouts} />{/if}{/key}
+    {:else if route.tab === 'kalender' && route.view === 'ziele'}
+      {#key route.date}<GoalsPage date={route.date} />{/key}
+    {:else if route.tab === 'kalender' && route.view === 'nachtragen'}
+      {#key route.date}<LogPage date={route.date} {prepare} />{/key}
+    {:else if route.tab === 'kalender' && route.view === 'planen'}
+      {#key route.date}<PlanPage date={route.date} />{/key}
+    {:else if route.tab === 'kalender' && route.view === 'woche'}
+      <CalendarPage date={route.date} />
+    {:else if route.tab === 'profil' && route.view === 'orte'}
+      <PlacesPage />
+    {:else if route.tab === 'profil' && route.view === 'ort'}
+      {#key route.id}<PlacePage id={route.id} />{/key}
+    {:else if route.tab === 'profil' && route.view === 'geraet'}
+      {#key route.gear}<GearPage locId={route.id} gearId={route.gear} />{/key}
+    {:else if route.tab === 'profil' && route.view === 'auswahl'}
+      {#key route.id}<SelectPage id={route.id} />{/key}
+    {:else if route.tab === 'profil' && route.view === 'scheiben'}
+      {#key route.set}<PlateSetPage locId={route.id} setId={route.set} />{/key}
+    {:else}
+      <ProfilePage />
+    {/if}
   {/if}
+  {#snippet failed(error, reset)}<ErrorPage {error} {reset} inWorkout={!!ctl} />{/snippet}
+</svelte:boundary>
+{#if !ctl}
   <UndoBar />
   {#if !fullPage}<BottomNav />{/if}
 {/if}
 
 <style>
   .notice {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     max-width: 560px;
     margin: 0 auto;
     padding: 16px 20px 0;

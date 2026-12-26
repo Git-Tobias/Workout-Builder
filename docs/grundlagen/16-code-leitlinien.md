@@ -77,7 +77,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Leitlinie | Übertragung |
 |---|---|
 | Strikte Typisierung | Gilt: `strict`, kein `any`, kein `as unknown as`; unklare Daten sind `unknown` und werden geprüft. |
-| Explizite Fehlerbehandlung | Gilt: Kein leeres `catch`. Fehler gehen mit Kontext (ohne persönliche Daten) in ein **lokales Fehlerprotokoll**, das man bei Bedarf exportieren kann. **Im Training gilt: Ein Fehler in einer Anzeige darf den Timer nie stoppen** (Fehlergrenzen um Ansichten, Timer-Engine getrennt). |
+| Explizite Fehlerbehandlung | Gilt: Kein leeres `catch`. Jeder Fehler steht sichtbar dort, wo er entstand (P-19), ein unerwarteter oben auf der Seite; ein gespeichertes Fehlerprotokoll gibt es nicht (YAGNI). **Im Training gilt: Ein Fehler in einer Anzeige darf den Timer nie stoppen.** Um die Ansichten liegt deshalb eine Fehlergrenze (`svelte:boundary` in `App.svelte`, B-208), die Timer-Engine rechnet getrennt davon aus Zeitstempeln. |
 | Edge Cases | Gilt: leere Module, 0 Runden, Division durch null (Session-Load bei 0 min, %1RM ohne 1RM), fehlende Ausstattung. **Zeit:** Zeitpunkte intern in **UTC**, aber der **Trainingstag** wird als lokales Datum mit Zeitzone gespeichert, sonst landet ein Workout um 23:30 auf Reisen am falschen Tag. **Zahlen:** Gewichte über eine zentrale Rundungsfunktion, damit 0,1 + 0,2 nie als Last erscheint. |
 | Resilienz bei externen Systemen | Gilt: Timeouts, Wiederholung mit exponentiellem Backoff und Zufallsanteil. **Idempotenz:** GitHub schützt Schreibvorgänge über die Dateiversion (SHA); bei Intervals.icu sendet die App eine eigene eindeutige ID mit und prüft vor dem Anlegen, ob es den Eintrag schon gibt (passt zu E-034, keine Doppel-Aktivitäten). |
 | Nebenläufigkeit | Im Browser real: **zwei offene Tabs** oder Handy und PC gleichzeitig. Lösung: unveränderliche Daten, IndexedDB-Transaktionen, **Web Locks** (nur ein Tab synchronisiert), Konflikterkennung über die Dateiversion beim Sync. |
@@ -92,7 +92,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 1. **Definition of Done** je PR: Tests grün, Typen und Lint sauber, Randfälle genannt, Doku und Entscheidungen nachgezogen, auf Handy- und PC-Größe geprüft, keine neue Abhängigkeit ohne Begründung.
 2. **Barrierefreiheit** als feste Regel (Tastatur, Kontrast, Farbe nie allein, NFA-10).
-3. **Daten sind heilig:** Migrationen nur vorwärts und getestet, vor jeder Migration automatische lokale Sicherung, Export jederzeit möglich (FA-53).
+3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Export (FA-53) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
 6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen (gedrosseltes Handy, 600 gemachte Workouts: Start rund 0,6 s, 24.12.2026; „Woche planen“ öffnet rund 0,1 s, mit 600 gemachten und 110 zur Wahl stehenden Workouts rund 0,2 bis 0,4 s, beim ersten Mal bis 1 s, 25.12.2026).
@@ -111,7 +111,8 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
 | Lint + Format | **Biome** | 2.6 | Ein Werkzeug statt ESLint + Prettier, schnell | ESLint 10 + Prettier |
 | Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] | 2.6 | Verbietet im Kern Browser-Zugriffe (window, document, localStorage, performance) | dependency-cruiser 18.9, falls Importregeln nötig werden |
-| CI | **GitHub Actions** | – | Prüft jeden PR, baut und veröffentlicht auf GitHub Pages | – |
+| Node (nur zum Bauen) | **Node** LTS | 26 [E-247] | Aktuelle Langzeit-Fassung, gepflegt bis April 2029; `.nvmrc` nennt sie, die CI nutzt sie | – |
+| CI | **GitHub Actions** | – | Prüft jeden PR und `main`; auf `main` geht danach genau der geprüfte Build auf GitHub Pages [E-247] | – |
 | Sync | **GitHub REST API** (Contents) | – | Privates Daten-Repo, eine Datei je Objekt (E-029) | – |
 
 **Entschieden: Svelte statt React [E-079]:** Die App besteht aus wenigen, aber sehr interaktiven Ansichten (Editor-Baum, Timer, Live-Bilanz). Svelte braucht dafür spürbar weniger Code und rendert nur, was sich ändert. Drag & Drop gibt es für beide (Svelte: `svelte-dnd-action`, React: `dnd-kit`). React wäre die sicherere Wahl, wenn später andere Menschen mitentwickeln. Für ein Projekt, das Claude schreibt und Tobi nutzt, überwiegt die Einfachheit.
@@ -225,7 +226,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 - Barrierefreiheit von Anfang an: Bedienung per Tastatur, Farbe nie als einziges Signal (NFA-10).
 
 **Fehler:**
-- Kein stilles Verschlucken: Fehler werden angezeigt und lokal protokolliert (ohne persönliche Daten).
+- Kein stilles Verschlucken: Fehler werden angezeigt (P-19); in der Konsole stehen sie ohne persönliche Daten.
 - Sync-Fehler blockieren nie das Training; die App arbeitet lokal weiter und versucht es später erneut.
 
 ## Tests
@@ -248,7 +249,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 
 | Stufe | Was | Wer/Wie | Pflicht |
 |---|---|---|---|
-| 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Unit-Tests, Build; Ende-zu-Ende vor jeder Veröffentlichung | GitHub Actions bei jedem PR, kostenlos. Lokal führt Claude nur die betroffenen Tests aus, bei Meilensteinen oder wenn nötig alle [E-153] | Ja: rot = kein Merge |
+| 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Unit-Tests, Build, Ende-zu-Ende | GitHub Actions bei jedem PR, kostenlos. Lokal führt Claude nur die betroffenen Tests aus, bei Meilensteinen oder wenn nötig alle [E-153] | Ja: rot = kein Merge |
 | 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien, unnötiger Code) | Codex als Prüfer nach `AGENTS.md` [E-150]; Claude liest die Befunde vor dem Merge und behebt bestätigte gesammelt in einer Runde [E-153]. Kein zusätzliches Review durch Claude, außer bei Meilensteinen oder wenn nötig | Ja, vor jedem Merge |
 | 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 1–6/7–12/13–19/20+ (E-071, E-126), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | Claude mit der Spezifikation, dem Entscheidungslog und den Prüfregeln im [Fehlerlog](../fehlerlog.md); dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
 
@@ -263,7 +264,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 - **Jeder PR** durchläuft die drei Prüfstufen oben [E-082, E-153].
 - **Claude merged nur grüne PRs** (E-008), mit deutscher Beschreibung und Verweis auf die betroffenen Entscheidungen (E-xxx) und Anforderungen (FA-xxx).
 - **Kleine PRs:** eine Funktion bzw. ein Thema je PR.
-- **Veröffentlichung:** Merge auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages. Die App holt die neue Version selbst und lädt nie mitten im Training oder bei offenem Formular neu (B-159).
+- **Veröffentlichung [E-247]:** Merge auf `main` → GitHub Actions baut, prüft noch einmal alles und veröffentlicht genau diesen Build auf GitHub Pages, rund fünf Minuten nach dem Merge. Ist ein Test rot, bleibt die alte Fassung online. Die App holt die neue Version selbst und lädt nie mitten im Training oder bei offenem Formular neu (B-159).
 - **Größenbudget:** unter 250 kB komprimierter Code (E-222), damit die App am Handy sofort startet (`tests/e2e/build.spec.ts`).
 
 ## Sicherheit und Datenschutz

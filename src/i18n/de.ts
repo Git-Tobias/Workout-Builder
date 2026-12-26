@@ -625,6 +625,13 @@ const DATA_LABEL = {
 
 export const NOTICE = {
   close: 'Meldung schließen',
+  unexpected: 'Unerwarteter Fehler:',
+  brokenTitle: 'Diese Seite hat einen Fehler',
+  brokenPage: 'Gespeichertes ist davon nicht betroffen.',
+  brokenWorkout: 'Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.',
+  brokenWhat: 'Meldung:',
+  reload: 'Neu laden',
+  toToday: 'Zu Heute',
   loadError: {
     exercises: 'Die Übungen ließen sich nicht laden:',
     workouts: 'Die Workouts ließen sich nicht laden:',

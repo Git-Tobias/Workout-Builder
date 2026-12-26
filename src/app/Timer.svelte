@@ -558,6 +558,8 @@ function onkey(e: KeyboardEvent) {
   }
   .round li {
     position: relative;
+    /* Nie kleiner als ihr Text: Reicht der Platz nicht, scrollt die Karte (B-209). */
+    flex: none;
     padding: 0 10px;
     border-radius: 18px;
     overflow: hidden;

@@ -229,3 +229,23 @@ test('Die große Uhr passt auch auf schmale Handys, bis über 100 Minuten (B-163
     await page.clock.fastForward(25 * 60_000);
   }
 });
+
+test('Viele Übungen: Die Liste scrollt in ihrer Karte, jede Zeile bleibt ganz lesbar, die laufende im Bild (B-209, P-12)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const names = ['Run', 'SkiErg', 'Sled Push', 'Burpee Broad Jump', 'Row', 'Farmer Carry', 'Walking Lunge', 'Wall Ball', 'Sit-up', 'Plank'];
+  const entries = names.map((name, i) => ({ ...reps(`e${i}`, name), load: { kg: 20, range: 'Moderate' }, cue: 'Ruhig atmen' }));
+  await startModules(page, [{ ...direct, id: 'm', role: 'Hauptteil', format: { kind: 'forTime', rounds: 1 }, entries }]);
+  await page.clock.runFor(11_000);
+  const list = page.getByRole('list', { name: 'Übungen dieser Runde' });
+  const cut = () => list.getByRole('listitem').evaluateAll((rows) => rows.filter((r) => r.scrollHeight > r.clientHeight).length);
+  expect(await cut()).toBe(0);
+  expect(await list.evaluate((l) => l.scrollHeight > l.clientHeight)).toBe(true);
+  // Auch die letzte lässt sich wählen und steht dann ganz in der Karte.
+  await list.getByRole('button', { name: /Plank/ }).click();
+  const row = list.locator('li.focus');
+  await expect(row).toContainText('Plank');
+  await expect(row).toBeInViewport({ ratio: 1 });
+  expect(await cut()).toBe(0);
+});

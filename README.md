@@ -10,7 +10,7 @@ Einstieg in die Dokumentation: [`docs/README.md`](docs/README.md)
 
 ## Entwickeln
 
-Node 22 (`.nvmrc`), dann:
+Node 26 (`.nvmrc`; ab 22.12 geht es auch), dann:
 
 ```sh
 npm ci
