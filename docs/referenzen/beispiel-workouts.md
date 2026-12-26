@@ -1,6 +1,6 @@
-# Beispiel-Workouts (Goldstandard für den Generator)
+# Beispiel-Workouts
 
-_Status: v0.1, 15.12.2026. Grundlage: E-036 (Tobi). Diese Workouts sind der **Maßstab**: Ein guter Generator erzeugt Workouts, die sich so anfühlen und so aufgebaut sind. Sie dienen auch als **Testfälle** (NFA-07)._
+_Stand: 26.12.2026 · Grundlage: E-036 (Tobi). Aus den Abschnitten 2 bis 4 stammt der Startbestand der App (`src/core/workout/start-workouts.ts`, E-118, E-141). Für einen späteren Generator [E-053] sind alle hier der **Maßstab** und die Testfälle._
 
 **Festgelegt [E-036]:** Als Beispiele gelten (1) Tobis eigene Workouts unten, (2) etablierte **Kettlebell-Komplexe**, (3) **CrossFit-Benchmarks** („The Girls“) und (4) **Hero-WODs**.
 
@@ -12,36 +12,36 @@ _Status: v0.1, 15.12.2026. Grundlage: E-036 (Tobi). Diese Workouts sind der **Ma
 
 In jedem 3-min-Fenster eine ganze Runde aller sechs Übungen, Rest Pause [E-039]. Rundenzahl aus der Formatzeit.
 
-| Übung | Dosis | Last | Hauptmuster [E-021] | Nebenmuster (Faktor 0,5) [Annahme] |
-|---|---|---|---|---|
-| KB Swing | 15 | S | Hinge | – |
-| Push Up | 15 | BW | Push H | Core |
-| Pull Up | 6 | BW | Pull V | – |
-| Goblet Squat | 10 | M | Squat | Core |
-| KB Snatch (Single Arm), alternating | 7 je Seite [E-037] | L | Hinge | Push V |
-| KB Side-Swing Halo | 7 | L | Core (Rotation) | – |
+| Übung | Dosis | Last | Muster [E-204] |
+|---|---|---|---|
+| KB Swing | 15 | S | Hinge |
+| Push Up | 15 | BW | Push H |
+| Pull Up | 6 | BW | Pull V |
+| Goblet Squat | 10 | M | Squat |
+| KB Snatch (Single Arm), alternating | 7 je Seite [E-037] | L | Hinge |
+| KB Side-Swing Halo | 7 | L | Core (Rotation) |
 
 ### T2 – AMRAP mit Buy-in/Buy-out
 
-| Teil | Übung | Dosis | Last | Hauptmuster |
+| Teil | Übung | Dosis | Last | Muster [E-204] |
 |---|---|---|---|---|
 | Buy-in | Tabata Airbike (8 × 20 s / 10 s) | 4 min | – | – (Ergometer, E-027) |
 | X Runden | KB Swing | 15 | SS | Hinge |
 | | Push Up | 15 | BW | Push H |
 | | Pull Up | 6 | BW | Pull V |
-| | KB Snatch, Double | 10 | 2 × L | Hinge (Neben: Push V) |
-| | KB Thruster, Double | 10 | 2 × L | Squat (Neben: Push V) |
+| | KB Snatch, Double | 10 | 2 × L | Hinge |
+| | KB Thruster, Double | 10 | 2 × L | Squat, Push V |
 | Buy-out | Airbike | 20 cal | – | – |
 
 Korrektur von Tobi: Das Airbike steht **nur im Buy-in und Buy-out**, nicht in den Runden (in der ersten Nachricht war die Formatierung verrutscht).
 
 ### T3 – AMRAP mit Buy-in/Buy-out
 
-Wie T2, aber **10 Burpees** statt KB Swing (Burpee: Hauptmuster Push H, Nebenmuster Jump [Annahme]).
+Wie T2, aber **10 Burpees** statt KB Swing (Burpee: Push H und Jump).
 
-### Was der Generator daraus lernt [Annahme]
+### Was ein Generator daraus lernen könnte [Annahme]
 
-| Beobachtung | Regel für den Generator |
+| Beobachtung | Regel für einen Generator |
 |---|---|
 | 5–6 Übungen je Runde, gemischt aus KB und Gymnastics | Strukturvorlage „Runde“ mit 5–6 Stationen |
 | Wiederkehrende Standarddosen: Push Up 15, Pull Up 6, Swing 15, Snatch/Thruster/Goblet 10, Burpee 10; Airbike-Buy-out 20 cal | Startwerte für „Wdh je Übung“, bis die App aus Ergebnissen lernt |
@@ -50,7 +50,7 @@ Wie T2, aber **10 Burpees** statt KB Swing (Burpee: Hauptmuster Push H, Nebenmus
 | Double-KB-Übungen mit derselben Last hintereinander (Snatch → Thruster) | Wenig Umbau: gleiche Geräte bündeln ([14](../grundlagen/14-ausstattung.md)) |
 | Swing deutlich schwerer als Snatch/Thruster | Last je Übung aus Referenzwert, nicht eine Last fürs ganze Workout |
 | Tabata als Buy-in vor einem AMRAP | Buy-in und Buy-out sind eigene Teile **vor und nach** der AMRAP-Zeit; Gesamtdauer wird mit erfasst [E-040] |
-| Tobis Schreibweise „15x KB Swing w/ 32kg“ | Als Schreibweise im Intervals-Kalender und in der App übernehmen |
+| Tobis Schreibweise „15x KB Swing w/ 32kg“ | In der App übernommen: „Als Text“ liest und schreibt sie [E-140]; Intervals-Kalender **[später]** |
 
 ## 2. Kettlebell-Komplexe
 
@@ -90,11 +90,11 @@ Lasten in der Originalangabe (Männer); kg gerundet. Für Tobi zählen vor allem
 | **JT** | HSPU, Ring Dips, Push-ups | 21-15-9 For Time |
 | **Michael** | 800 m Run, 50 Back Extensions, 50 Sit-ups | 3 Runden For Time |
 
-Quelle für Benchmarks und Heroes: [CrossFit.com](https://www.crossfit.com) (Workout of the Day, Benchmark-Archiv). Inhalte sind allgemein bekannt; vor einer Übernahme als App-Vorlage einzeln gegen die Originalquelle prüfen [Annahme].
+Quelle für Benchmarks und Heroes: [CrossFit.com](https://www.crossfit.com) (Workout of the Day, Benchmark-Archiv). Die Fassungen in der App sind am 26.12.2026 einzeln damit verglichen. **Swings** der Girls und Heroes sind American (über Kopf), Lasten auf vorhandene Scheiben gerundet (42,5 statt 43 kg).
 
 ## Kritik und offene Punkte
 
-- Die Benchmarks enthalten viele **Langhantel- und Lauf-Übungen**, die Tobi in MetCons kaum nutzt. Sie taugen als Maßstab für **Struktur und Zeitdomäne**, weniger für die Übungsauswahl. Tobis eigene Workouts wiegen beim Generator deshalb schwerer [Annahme].
-- **Schlechte Beispiele** fehlen noch (Teil von F-28). Ein oder zwei Workouts, die Tobi nicht mag, mit Grund, würden dem Generator Grenzen zeigen.
+- Die Benchmarks enthalten viele **Langhantel- und Lauf-Übungen**, die Tobi in MetCons kaum nutzt. Sie taugen als Maßstab für **Struktur und Zeitdomäne**, weniger für die Übungsauswahl. Tobis eigene Workouts wögen bei einem Generator deshalb schwerer [Annahme].
+- **Schlechte Beispiele** fehlen noch (Teil von F-28). Ein oder zwei Workouts, die Tobi nicht mag, mit Grund, würden einem Generator Grenzen zeigen.
 - Geklärt: alternating = je Seite (E-037), Buy-in/Buy-out außerhalb der AMRAP-Zeit (E-040, ersetzt E-038), E3MOM = ganze Runde je Fenster (E-039).
-- **Hinweis zu T1:** Eine Runde hat 15 + 15 + 6 + 10 + 14 + 7 = 67 Wdh. Das ist im 3-min-Fenster sportlich; der Generator sollte die geschätzte Rundendauer gegen das Fenster prüfen (Ziel: etwa 30–60 s Pause) [Annahme].
+- **Hinweis zu T1:** Eine Runde hat 15 + 15 + 6 + 10 + 14 + 7 = 67 Wdh. Das ist im 3-min-Fenster sportlich. Genau dafür zeigt der Editor, wie viel vom Fenster die Arbeit braucht.

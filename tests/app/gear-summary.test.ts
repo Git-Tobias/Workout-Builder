@@ -3,7 +3,7 @@ import { builtinGear, newSet } from '../../src/core/equipment/catalog';
 import type { Gear, Location } from '../../src/core/equipment/location';
 import { placeGearSummary } from '../../src/i18n/de';
 
-// „vorhanden“-Zeile am Ort (docs/spezifikation/profil.md „Ein Ort“).
+// „vorhanden“-Zeile am Ort (docs/spezifikation/profil.md „Ort“).
 const loc: Location = { id: 'l', name: 'Halle', sets: [newSet('s', '50 mm')], gear: [], rules: [], v: 3 };
 const plates = (gear: Gear, base: number): Gear => ({ ...gear, load: { kind: 'plates', base } });
 

@@ -1,83 +1,71 @@
 # 01 – Vision und Ziele
 
-_Status: Entwurf v0.3 – alles mit [Annahme] ist noch nicht bestätigt._
+_Status: gültig. Umfang: E-009 und E-053, Erfolgskriterien: E-104. Was die App genau tut, steht in der [Spezifikation](../spezifikation/README.md), was noch fehlt, in [17](17-mvp.md)._
 
-> **Neu durch den ATP-Kontext:** Tobi trainiert **hybrid** (Ausdauer in sechs Sportarten plus Kraft und MetCon, 10–14 h/Woche). Der ATP liefert Wochenziele; MetCon Buddy soll daraus konkrete Einheiten machen. **Entschieden [E-009]:** MetCon Buddy ist ein **MetCon-Builder**. Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu.
-
-> **Änderung [E-053]:** Vorerst baut Tobi seine Workouts **selbst** aus Modulen mit eigenen Timern und legt sie in einer Workout-Bibliothek ab; die App rechnet, prüft und begleitet ([15](15-workout-editor-und-bibliothek.md)). Automatisch erzeugte Workouts sind zurückgestellt. Vision, Stufenleiter und Ziele unten beziehen sich zum Teil noch auf den Generator.
-
-## Vision (Arbeitsfassung)
+## Vision
 
 > Mit MetCon Buddy baust du deine MetCons **selbst** – schnell, übersichtlich und mit allen Trainingsvariablen und der Gesamtbilanz im Blick – und wirst dann so durch das Training geführt, dass du nur noch trainieren musst. Deine Workouts sammelst du, bewertest sie und entwickelst sie weiter. [E-053, E-065]
 
 Drei Kernversprechen:
 
-1. **Bauen:** Ein intuitiver, klarer Editor aus Modulen mit eigenem Timer; Übungen aus deiner Auswahl nach Mustern; die App rechnet Muster-Bilanz, Dauer, Lasten und Ausstattung mit, du entscheidest.
-2. **Durchführen:** Ein Begleiter, der Zeit, Runde, die Übung im Fokus mit Gewicht, Dosierung und Hinweisen groß und eindeutig zeigt.
+1. **Bauen:** Ein klarer Editor aus Modulen mit eigenem Timer; Übungen aus deiner Bibliothek nach Mustern; die App rechnet Muster-Bilanz, Dauer, Lasten und Equipment mit, du entscheidest.
+2. **Durchführen:** Ein Begleiter, der Zeit, Runde und die Übung im Fokus mit Gewicht, Menge und Hinweisen groß und eindeutig zeigt.
 3. **Sammeln und verbessern:** Workouts speichern, bewerten, anpassen und kopieren, um ähnliche zu entwerfen.
 
-## Umfang und Datenfluss [E-009]
+Tobi trainiert **hybrid** (Ausdauer, Kraft und MetCon). MetCon Buddy ist der Teil für MetCon: Kraft bleibt in Liftosaur, Ausdauer in Intervals.icu [E-009].
+
+## Umfang und Datenfluss [E-009, E-119]
 
 ```
-ATP (Excel)                     MetCon Buddy                        Intervals.icu              Training
-Wochenvariablen MC     ┄┄►      MC-Workouts selbst bauen  ──►       Kalender-Übersicht   
-(Minuten je Zone,               (Format, Übungen, Reps,             „MC · E2MOM · 10 Runden
- Format, MC-Gruppen,             Lasten, Timer-Ablauf)               · 10 Push-ups …“)
- Mikrozyklus-Typ)                       │
-                                        └──────────────────────────────────────────────►  App: Timer + Übungsanzeige
+ATP (Excel)                 MetCon Buddy                            Intervals.icu
+Wochenziele MC   von Hand   Wochenziele  ──►  Workouts bauen,       Übersicht im Kalender
+(Einheiten,    ┄┄┄┄┄┄┄┄┄►   und Muster        einplanen, starten,  ┄┄►  „MC · E2MOM · 10 Runden …“
+ Minuten, Muster)               ▲             bewerten                  [später]
+                                │                  │
+                                └── Soll und Ist ◄─┘
 ```
 
-- Seit E-053 erzeugt die App nicht aus den ATP-Variablen; der gestrichelte Pfeil steht für „ruht vorerst“ (Wochenziele gibt Tobi von Hand ein und sieht sie als Soll, E-083).
-- **Quelle der Wahrheit für das Workout ist der Builder.** Der Eintrag in Intervals.icu ist eine abgeleitete, lesbare Übersicht.
-- Die Uhr zeichnet die Einheit wie gewohnt auf und landet in Intervals.icu (HF, Dauer).
+- **Der ATP bleibt in Excel.** Die Wochenziele gibt Tobi von Hand ein und sieht sie überall als Soll (E-083, E-119).
+- **Quelle der Wahrheit für ein Workout ist die App.** Der Eintrag in Intervals.icu wird später eine abgeleitete, lesbare Übersicht.
+- Die Uhr zeichnet die Einheit wie gewohnt auf (Puls, Dauer); die App verbindet keinen Pulsgurt (E-026).
 
-## Problem, das wir lösen [Annahme]
+## Problem, das wir lösen
 
-- Gute Programmierung ist aufwendig: Tobis ATP gibt je Woche Ziele vor (Minuten je Zone, MC-Belastungsgruppen, Sätze je Muster), aber keine Einheiten. Diese Übersetzung passiert heute von Hand, verteilt auf Intervals.icu und Liftosaur – für MetCon gibt es gar kein Werkzeug.
-- Bestehende WOD-Generatoren würfeln Übungen meist nach Equipment und Dauer zusammen, ohne Periodisierung, ohne Balance über die Woche und ohne Bezug auf persönliche Leistungsdaten.
-- Timer-Apps kennen das Workout nicht: Man stellt Intervalle von Hand ein und muss sich die Übungen und Gewichte selbst merken (oder auf ein Whiteboard schauen).
+- Gute MetCons zu planen ist aufwendig: Der ATP gibt je Woche Ziele vor (Minuten, Einheiten je Muster), aber keine Einheiten.
+- Workout-Generatoren würfeln Übungen meist nach Equipment und Dauer zusammen, ohne Balance über die Woche und ohne Bezug auf die eigenen Gewichte.
+- Timer-Apps kennen das Workout nicht: Man stellt Intervalle von Hand ein und muss sich Übungen und Gewichte selbst merken.
 
 ## Was „klug“ bedeuten kann [F-02]
 
-Vorschlag einer Stufenleiter, damit wir gezielt entscheiden können, wie weit wir gehen:
+Entschieden: „klug“ heißt **Rechenregeln, kein Sprachmodell**; KI ist später eine Option [E-115].
 
-| Stufe | Bedeutung | Beispiel |
+| Stufe | Bedeutung | Stand |
 |---|---|---|
-| 1 – Regelbasiert | Fachregeln der Programmierung sind eingebaut | Keine zwei griffintensiven Übungen nach schweren Deadlifts; Zeitdomäne passt zum Tagesziel |
-| 2 – Planbewusst | Kennt den ATP und die bisherige Woche/den Block | Nach zwei Tagen Langzeit-Ausdauer wird ein kurzes, schweres WOD vorgeschlagen |
-| 3 – Personalisiert | Nutzt persönliche Daten (1RM, Benchmark-Zeiten, Pace pro Übung) | Gewichte in % vom 1RM, Wiederholungszahlen so gewählt, dass das Ziel-Zeitfenster realistisch ist |
-| 4 – Lernend | Passt sich an Ergebnisse und Feedback (RPE, Zeit) an | „AMRAP war zu leicht“ → nächste Schätzung wird korrigiert |
-| 5 – Dialogfähig (KI) | Freitext-Wünsche und Erklärungen in natürlicher Sprache | „Heute 20 Minuten, Schulter schonen, Partner-WOD“ |
+| 1 – Regelbasiert | Fachregeln sind eingebaut | ✓ Mengen, Dauer, Lasten auf vorhandene Gewichte, Hinweise beim Planen ([11](11-belastung-und-kalender.md)) |
+| 2 – Planbewusst | Kennt Wochenziele und bisherige Wochen | ✓ Muster-Bilanz gegen das Soll, „Was passt heute?“ (E-217, E-218) |
+| 3 – Personalisiert | Nutzt eigene Werte | ✓ 1RM, Arbeitsgewichte und Tempo je Übung ([12](12-bewegungsbibliothek.md)) |
+| 4 – Lernend | Passt sich an Ergebnisse an | teils: Gewicht steigern oder senken und 1RM-Hinweis nach dem Workout; Pausenanteil **[später]** |
+| 5 – Dialogfähig (KI) | Wünsche in natürlicher Sprache | später, optional |
 
-**[Annahme]** Ziel für die erste Version: Stufen 1–3 sicher, Stufe 4 vorbereitet (Daten werden erfasst), Stufe 5 als spätere Erweiterung.
+## Erfolgskriterien [E-104]
 
-## Ziele [Annahme, F-03]
+Tobis Maßstab nach sechs Monaten:
 
-**Produktziele**
-- Z1: In unter 1 Minute vom Öffnen der App zu einem passenden WOD für heute.
-- Z2: Das vorgeschlagene WOD wird ohne oder mit wenigen Änderungen übernommen (Messgröße: Anteil übernommener Vorschläge).
-- Z3: Während des Workouts sind keine Blicke aufs Whiteboard oder Rechnen im Kopf nötig.
-- Z4: Über einen Block hinweg sind Modalitäten, Zeitdomänen und Bewegungsmuster ausgewogen bzw. so verteilt, wie der ATP es vorgibt.
-- Z5: Jede Empfehlung ist erklärbar („Warum dieses WOD?“).
+1. Alle MetCons laufen über die App; Tabata-App und Zettel sind ersetzt.
+2. Die Wochen werden nach Muster-Zielen gesteuert und die Ziele erreicht.
+3. Ein neues Workout ist am Handy in unter fünf Minuten gebaut.
 
-**Persönliche/Projektziele** (bitte ergänzen) [F-04]
-- z. B. eigenes Training verbessern, für Athleten coachen, Lernprojekt, späteres Produkt.
+Dazu die Prüfsteine aus [17](17-mvp.md): Erfassung nach dem Workout unter einer Minute, kein Datenverlust, Timer über 60 Minuten ohne spürbare Abweichung und mit Bildschirm an.
 
-## Nicht-Ziele (vorerst) [Annahme]
+## Nicht-Ziele
 
-- Kein soziales Netzwerk / keine Leaderboards in der ersten Version.
-- Keine Box-Verwaltung (Mitglieder, Kursbuchung, Abrechnung).
+- Kein soziales Netzwerk, keine Ranglisten.
+- Keine Konten und kein Server (E-116), keine Verwaltung einer Box.
 - Keine Ernährungsplanung.
-- Keine medizinische Beratung; Verletzungen werden nur als „Übung meiden/ersetzen“ berücksichtigt.
-
-## Erfolgskriterien – Vorschlag zum Bestätigen [F-03]
-
-- Tobi nutzt die App über einen kompletten Mesozyklus (4–6 Wochen) für jedes Training.
-- Mindestens 80 % der generierten WODs werden ohne größere Änderung trainiert.
-- Der Timer läuft über 60 Minuten ohne spürbare Abweichung und ohne dass das Display ausgeht.
+- Keine medizinische Beratung.
 
 ## Kritik und Risiken (ehrlich)
 
-- **Größtes Risiko ist die Qualität der Generierung.** Ein WOD-Generator, der „technisch korrekt“, aber langweilig oder unrealistisch dosiert ist, wird nicht genutzt. Deshalb brauchen wir früh echte Beispiele von Tobi (gute und schlechte WODs) als Prüfmaßstab.
-- **Zwei Produkte in einem:** Generator und Timer sind unabhängig wertvoll. Wenn wir beides gleichzeitig perfekt machen wollen, dauert die erste nutzbare Version lange. Vorschlag: den Timer/Begleiter so bauen, dass er auch manuell eingegebene WODs abspielt – dann ist er ab Tag 1 nützlich, auch wenn der Generator noch reift.
-- **ATP-Abhängigkeit:** Wenn die App nur mit vollständigem ATP gut funktioniert, ist der Einstieg schwer. Der Generator muss auch ohne ATP (nur Präferenzen) gute Ergebnisse liefern.
+- **Kein zweites Gerät ohne Sync.** Bis der Sync kommt, hat jedes Gerät seine eigenen Daten, und es gibt keine Sicherung außerhalb des Browsers. Das ist von Tobi so entschieden, bleibt aber das größte Risiko für die gesammelten Workouts.
+- **Schätzungen tragen viel.** Dauer, Belastung und Vorschläge beruhen auf Tempo-Werten je Übung und einem festen Pausenanteil. Die Start-Tempi sind an echten Ergebnissen geeicht (E-251), persönlich werden sie erst durch eigene Werte.
+- **Doppelte Pflege der Wochenziele** in ATP und App. Bewusst so (E-119); „Vorwoche kopieren“ hält den Aufwand klein.

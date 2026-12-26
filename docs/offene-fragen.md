@@ -2,13 +2,13 @@
 
 _Fragen an Tobi. Beantwortete Fragen bleiben stehen und sind mit Antwort und Entscheidungsnummer markiert. Antworten gerne formlos im Chat._
 
-**Noch offen (Stand 24.12.2026):**
+**Noch offen (Stand 26.12.2026):**
 
 - **F-62:** Dürfen Intervals.icu und Liftosaur direkt aus dem Browser aufgerufen werden? Prüft Claude vor der Anbindung.
 - **F-105, F-106:** Aussehen der Übungsfigur, zurückgestellt bis Stufe 2.
 - Ruht mit dem Generator (E-053): F-09, F-10 (Generator-Teil), F-15, F-34, F-35, F-56.
 
-Alles andere ist beantwortet.
+Alles andere ist beantwortet. Was beschlossen, aber noch nicht gebaut ist, steht in [17](grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
 
 ## A – Vision und Rahmen
 
@@ -35,7 +35,7 @@ Alles andere ist beantwortet.
 |---|---|---|---|
 | **F-09** | **Was soll generiert werden: nur der Metcon oder die ganze Einheit (Warm-up, Skill, Kraft, Metcon, Cool-down)?** | Umfang des Generators | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
 | F-10 | Welche Präferenzen willst du einstellen können (Dauer, Format, Equipment, Übungen ein/aus, Schwerpunkt, Intensität, Partner)? | Eingabemaske | teilweise: Präferenzen wirken jetzt als Filter und Filterprofile beim Bauen (E-058, E-064); Generator-Präferenzen ruhen (E-053) |
-| F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | teilweise: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
+| F-11 | Wie umfangreich soll die Bewegungsbibliothek zum Start sein? Eigene Übungen ergänzen? | Aufwand, Qualität | beantwortet: umfassend, eigene Übungen ergänzbar (E-018); Startumfang siehe F-49 |
 | **F-12** | **Soll die App Gewichte konkret vorschlagen (aus 1RM/Benchmarks)? Welche Daten über dich würdest du pflegen?** | Personalisierung (Stufe 3) | beantwortet: ja, über Referenzwerte je Übung und Ziel-RPE (E-017, E-018) |
 | F-13 | Wo trainierst du (Box, Home Gym, unterwegs) und mit welchem Equipment? | Equipment-Profile | beantwortet: Ausstattung wie in Liftosaur, Tobi trägt sie in der App ein (E-035, [14](grundlagen/14-ausstattung.md)) |
 | F-14 | Sollen Benchmark-WODs (Girls, Heroes, Open) als Vorlagen/Tests enthalten sein? | Bibliothek, Leistungsmessung | beantwortet: Girls und Heroes im Startbestand [E-118] |
@@ -87,7 +87,7 @@ Alles andere ist beantwortet.
 | F-46 | Welchen Pulsgurt hast du (Modell)? Soll er gleichzeitig mit Uhr und App verbunden sein? | Mehrfachverbindung ist modellabhängig | beantwortet (E-020), überholt: die App verbindet keinen Gurt (E-026) |
 | F-47 | Wenn Uhr und App beide aufzeichnen: Soll die App ihre Daten (Ergebnis, Runden, ggf. HF) an die Uhr-Aktivität anhängen, statt eine zweite Aktivität hochzuladen? | Doppelte Aktivitäten vermeiden | beantwortet: ja (E-020); seit E-026 hängt die App ihre Infos immer an die Uhr-Aktivität |
 | F-48 | Ist-RPE nach dem Workout: reicht ein Wert je Übung, oder willst du (optional) je Runde/Satz erfassen? | Aufwand vs. Genauigkeit | beantwortet: ein Wert je Übung (E-022) |
-| F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | beantwortet: 1RM aus Liftosaur höchstens einmal übernehmen (E-023, E-073), Namen an Liftosaur ausrichten; Startumfang offen |
+| F-49 | Startumfang der Bibliothek (Vorschlag 80–120 MC-Übungen) und: Sollen 1RM/xRM der Grundübungen aus Liftosaur übernommen werden, statt sie doppelt zu pflegen? | Pflegeaufwand | beantwortet: 1RM aus Liftosaur höchstens einmal übernehmen (E-023, E-073), Namen an Liftosaur ausrichten; Startumfang rund 100 Übungen (E-133), Tobi geht sie vor der ersten vollständigen Version mit Claude durch |
 | F-50 | Ab wann gilt ein Referenzwert als veraltet (Vorschlag 12 Wochen), und soll die App dann einen Test vorschlagen? | Aktuelle Dosierung | beantwortet: 12 Wochen, Hinweis [E-109] |
 | F-51 | Welches Betriebssystem hat dein PC/Laptop für den großen Bildschirm (Windows, macOS, Linux)? | Wahl des Frameworks für die Desktop-Ansicht | beantwortet: Windows; PC als Web-App (E-024) |
 | F-52 | Muss der PC/Laptop selbst den Pulsgurt verbinden, oder reicht es, wenn das Handy den Gurt verbindet und die HF (und den Timer) an den großen Bildschirm spiegelt? | Vereinfacht die Desktop-Technik deutlich | beantwortet (E-024), überholt: kein Gurt in der App (E-026) |
@@ -95,7 +95,7 @@ Alles andere ist beantwortet.
 | F-54 | Was gehört zu Gait: nur Fortbewegung über den Boden (Laufen, Gehen, Crawls, Handstand Walk)? Und bleiben Row/AirBike/Ski/Bike ohne Muster (wie im ATP)? | Abgrenzung Gait | beantwortet: Gait = Fortbewegung am Boden; Row/Bike/Ski ohne Muster (E-025) |
 | F-55 | Soll Core intern noch unterteilt werden (Flexion / Rotation / Stabilität), wie Push/Pull mit Regler? | Feinheit der Core-Steuerung | beantwortet: nein [E-110] |
 | F-56 | Soll der Push/Pull-Regler nur die Anzeige ändern oder auch die Steuerung des Generators (z. B. „Push V und Push H je mindestens 1× pro Woche“)? | Generator-Logik | ruht: Generator zurückgestellt (E-053); wird erst wieder relevant, wenn der Generator zurückkommt |
-| F-57 | Passt die Empfehlung für Row, Bike, Ski: eigene Kategorie „Mono“ (Minuten/Kalorien/Meter, in der Session-Load), lokale Belastung nur über Muskelgruppen und CT-Regionen (siehe [13](grundlagen/13-bewegungsmuster.md#empfehlung-für-row-bike-ski-f-57--verworfen-e-027))? | Abgrenzung Ergometer | beantwortet: verworfen, Ergometer ohne Kategorie (E-027) |
+| F-57 | Passt die Empfehlung für Row, Bike, Ski: eigene Kategorie „Mono“ (Minuten/Kalorien/Meter, in der Session-Load), lokale Belastung nur über Muskelgruppen und CT-Regionen (siehe [13](grundlagen/13-bewegungsmuster.md#row-bike-und-ski-haben-kein-muster-e-025-e-027-f-57))? | Abgrenzung Ergometer | beantwortet: verworfen, Ergometer ohne Kategorie (E-027) |
 | **F-58** | **Sync zwischen Handy und PC:** Kalender, Bibliothek, Referenzwerte und Protokoll müssen auf beiden Geräten gleich sein. Ist ein kleiner Cloud-Speicher mit Konto für dich in Ordnung (z. B. ein gehosteter Dienst), oder sollen die Daten nur bei dir liegen (z. B. eigener Rechner/NAS)? | Architektur, Datenschutz, Kosten | beantwortet: über GitHub – privates Daten-Repo, App über GitHub Pages (E-029) |
 | F-59 | Wenn es zu einem Workout keine Aufzeichnung von Uhr/anderer App gibt: Soll die App dann eine einfache manuelle Aktivität (ohne Puls) in Intervals.icu anlegen, oder nichts tun? | Lückenloser Verlauf | beantwortet: eigene Aktivität anlegen (E-032) |
 | F-60 | Wdh bei einseitigen Übungen: 10/10 als 10 Wdh (je Seite) oder 20 Wdh (Summe) für „Wdh je Muster“ zählen? (Satz = beide Seiten, wie im ATP) | Vergleichbare Muster-Zahlen | beantwortet: 10 Wdh je Seite (E-031) |

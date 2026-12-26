@@ -84,7 +84,7 @@ Tags sind zum Filtern da und werden nicht doppelt gepflegt: Beide Kategorien fol
 | Equipment | Karte |
 |---|---|
 | mit Gewicht: Kettlebell, Dumbbell, Barbell, Wall Ball, Medicine Ball, Slam Ball, Sandbag, Sled (E-166); eigenes mit Gewichten | **Tabelle** mit Arbeitsgewichten |
-| Körpergewicht: keins, Pull-up Bar, Rings, Dip Bar, Parallettes, Plyo Box, Bench, Squat Rack, GHD, Climbing Rope, Jump Rope, Running; eigenes ohne Gewichte | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Messart** |
+| Körpergewicht: keins, Pull-up Bar, Rings, Dip Bar, Parallettes, Plyo Box, Bench, Squat Rack, GHD, Climbing Rope, Jump Rope, Running; eigenes ohne Gewichte | **Zusatz** wählbar; mit mindestens einem Zusatz **Tabelle** mit Gesamtlast, sonst **Tempo je Einheit** |
 | Ergometer: Rower, Airbike, SkiErg, BikeErg | nur **Tempo je Einheit** (kein Zusatz) |
 | eigenes Equipment (E-165) | mit Gewichten wie „mit Gewicht“, ohne wie „Körpergewicht“ (folgt der Wahl „Gewichte“ des Equipments, E-166) |
 
@@ -109,10 +109,10 @@ Geschätzte Zeit einer Menge = Menge ÷ Tempo: 1000 m bei 2:00 min/500 m = 4:00.
 **Tabelle** (eine für beide Arten): Kopf „Bereich“ · „Gewicht“ (bei Körpergewicht „Last“) · je gewähltem Tempo eine Spalte in seiner Einheit (z. B. „Wdh/10 s“). Vier Zeilen Heavy 1–6 · Moderate 7–12 · Light 13–19 · Volume 20+; die Wdh stehen nur dabei, wenn die Übung Wdh zählt (nicht bei Run, Farmer Carry, Plank; E-174):
 - **Last** bei Gewicht: das Arbeitsgewicht („32 kg“) oder „–“.
 - **Last** bei Körpergewicht: die **Gesamtlast** (E-158, „100 kg“), darunter klein, was sie mit dem heutigen Körpergewicht heißt („BW + 20 kg“, „BW“, „BW − 25 kg“; Körpergewicht aus dem Profil × Körperanteil). Gespeichert ist die Gesamtlast; nimmt man ab, wächst der Zusatz von selbst, ändert man den Körperanteil, ebenso. Ohne eingetragene Last steht dort „BW“: Körpergewicht ist der Standard und bleibt es, auch wenn sich das Körpergewicht ändert (E-174).
-- **Tempo** je gewähltem Tempo für diesen Bereich. Ohne eigenen Wert gilt ein Vorschlag aus dem Grundtempo der Messart (Light = Grundtempo, Heavy × 0,8, Moderate × 0,9, Volume × 1,05, auf 0,5 gerundet). Bei Körpergewicht ist das Grundtempo das ohne Zusatz: Eine Zeile mit „BW“ ist gleich schnell, eine mit Zusatz nie schneller (E-174).
+- **Tempo** je gewähltem Tempo für diesen Bereich. Ohne eigenen Wert gilt ein Vorschlag aus dem Grundtempo der Einheit (Light = Grundtempo, Heavy × 0,8, Moderate × 0,9, Volume × 1,05, auf 0,5 gerundet). Bei Körpergewicht ist das Grundtempo das ohne Zusatz: Eine Zeile mit „BW“ ist gleich schnell, eine mit Zusatz nie schneller (E-174).
 - Antippen → Blatt „Heavy · 1–6 Wdh“ bzw. „Heavy“:
   - bei Gewicht: Gewicht (Zahl > 0 bis 500, Komma erlaubt; leer = entfernen);
-  - bei Körpergewicht: Wahl **Nur BW** (Standard, trägt keine Last ein) · **+ Gewicht** (nur mit Dip Belt, Weste oder Rucksack gewählt) · **Hilfe** (nur mit Band gewählt), darunter Zähler kg (Schritt 2,5, 2,5–200) relativ zum heutigen Körpergewicht, Vorschau „= 100 kg gesamt“ (keine negative Zahl tippen; auf der Ziffern-Tastatur fehlt das Minus); ohne Körpergewicht im Profil steht dort nur der Hinweis „Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.“ und es lässt sich nur das Tempo ändern;
+  - bei Körpergewicht: Wahl **Nur BW** (Standard, trägt keine Last ein) · **+ Gewicht** (nur mit Dip Belt, Weight Vest, Backpack oder Carry als Zusatz) · **Hilfe** (nur mit Band als Zusatz), darunter Zähler kg (Schritt 2,5, 2,5–200) relativ zum heutigen Körpergewicht, Vorschau „= 100 kg gesamt“ (keine negative Zahl tippen; auf der Ziffern-Tastatur fehlt das Minus); ohne Körpergewicht im Profil steht dort nur der Hinweis „Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.“ und es lässt sich nur das Tempo ändern;
   - je gewähltem Tempo ein **Tempo-Zähler** in seiner Einheit. Nur ein vom Vorschlag abweichendes Tempo wird gemerkt.
   - **Übernehmen**.
 - **1RM-Zeile** (in der Tabelle, bei Körpergewicht also mit mindestens einem Zusatz; nur wenn die Übung Wdh zählt oder schon ein 1RM hat, E-174; leer = „nicht eingetragen“): Gewicht und Datum; Antippen → Blatt. Bei Körpergewicht ist das 1RM die **Gesamtlast** (E-175): „110 kg“, darunter klein „BW + 30 kg“ mit dem heutigen Körpergewicht; das Blatt hat dieselbe Eingabe wie die Bereiche (Nur BW · + Gewicht · Hilfe, Zähler, Vorschau), **Übernehmen** und, wenn eines eingetragen ist, **Entfernen**. Ohne Körpergewicht im Profil steht dort nur der Hinweis und ggf. „Entfernen“. Es ist ein eigener Wert: Wechselt die Übung ihr Equipment, wird kein 1RM je Hand zur Gesamtlast. Das Datum ändert sich nur, wenn sich der Wert ändert. Das 1RM ändert die Arbeitsgewichte nie (E-077).
@@ -207,7 +207,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 - Zeile **„Zusatz“** mit Chips: **„Ohne“** und **ein Chip je Zusatz-Art** (E-163), die laut Steckbrief zur Übung passt und, wenn das Workout einen Ort hat, dort mit Gewichten vorhanden ist (eigenes Equipment der Art oder „Als Zusatz“ dieser Art, E-161); ohne Ort alle passenden Arten. Der Bereich bleibt beim Wechsel stehen; „Ohne“ mit Bereich = nur BW. Eine gewählte Art bleibt auch bei anderem Bereich und anderem Ort gewählt; ohne eigene Wahl nimmt die App an jedem Ort das erste passende (B-149).
 - **Equipment je Art** (E-163): Hat der Ort mehrere Equipments der gewählten Art (z. B. zwei Dip Belts), darunter eine zweite Chip-Zeile mit ihren Namen; der Eintrag merkt sich genau dieses (`gearId`), sonst gilt das eigentliche der Art (Weight Vest für Weste), dann das erste in der Liste des Ortes. Wechselt der Ort und gibt es das Equipment dort nicht, gilt dort wieder diese Regel.
 - **Kein passender Zusatz am Ort** (E-163): Dann gilt nur BW; das Ziel (Zusatz bzw. Gesamtlast) bleibt gespeichert. Zeile „BW ↓+13“, Blatt „Ziel BW + 13 kg · Home Gym hat keinen passenden Zusatz: nur BW“. Reicht das Gewicht nicht, gilt das schwerste vorhandene mit der Begründung „höchstens …“ (E-162). Liegt das Ziel unter der leichtesten Last, gilt, was näher ist: ab der Hälfte die leichteste, darunter nur BW mit „Ziel BW + 3 kg · Home Gym: Weight Vest mindestens 10 kg, darum nur BW“ (E-174, B-090).
-- Gewählt: darunter **Gewicht ±**. Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Eigengewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg; Wechsel zu anderem Equipment derselben Wirkung rundet den bisherigen Wert auf dessen Lasten (B-055).
+- Gewählt: darunter **Gewicht ±**. Am Ort springt ± durch das, was dieses Equipment dort hergibt (Dip Belt: Leergewicht plus Scheiben; Bänder: was die Bänder einzeln oder kombiniert zählen), ohne Ort in 2,5-kg-Schritten. Erste Wahl = leichteste Last am Ort bzw. 10 kg; Wechsel zu anderem Equipment derselben Wirkung rundet den bisherigen Wert auf dessen Lasten (B-055).
 - **Beschriftung der Last** überall (Zeile, Timer, Danach): „BW + 10 kg“, „BW − 25 kg“, mit Bereich ohne Zusatz „BW“. Gerät dazu: „Pull-up Bar + Dip Belt“, bei Bändern deren Namen („Pull-up Bar + Rot“). Bereitlegen trennt beides, siehe [Start](start.md).
 - Wechselt der Ort (Editor oder Briefing), rundet die Last auf das Equipment dort; fehlt es dort, bleibt der Wert stehen (Hinweis „Am Ort fehlt“ gilt nur für die Art der Übung).
 
@@ -256,6 +256,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 
 ## Abweichungen (Code ≠ Spezifikation, offen)
 
+Keine bekannten.
 
 ## Offen
 

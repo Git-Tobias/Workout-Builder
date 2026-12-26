@@ -19,7 +19,7 @@ import { type UsedLoad, withUsed } from './used-load';
 
 type Lib = ReadonlyMap<string, Exercise>;
 
-/** Gelernter Pausenanteil im For Time, Startwert 40 % (E-099). */
+/** Anteil der Zeit, in dem man in AMRAP und For Time verschnauft (E-099); für alle gleich, nicht gelernt. */
 const REST_SHARE = 0.4;
 
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */

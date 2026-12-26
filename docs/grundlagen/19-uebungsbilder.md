@@ -1,6 +1,6 @@
 # 19 – Übungsbilder: Figur und eigene Bilder
 
-_Status: Entwurf v0.2 [E-091, E-092]. Entschieden: **Standard ist die Übung ohne Bild**, darauf liegt der Hauptfokus des Designs. Optional gibt es je Übung eine eigene Figur oder ein eigenes Bild. Die Regeln unten sind [Annahme], bis Tobi F-105 bis F-107 beantwortet hat. Danach gelten sie fest, und jede neue Figur-Pose und jedes eigene Bild wird daran gemessen._
+_Status: **[später]**, noch nicht gebaut: Bilder kommen erst in Stufe 2 [E-112]. Entschieden ist: **Standard ist die Übung ohne Bild**, darauf liegt der Hauptfokus des Designs; auf Wunsch gibt es je Übung eine eigene Figur oder ein eigenes Bild [E-091, E-092]. Die Regeln unten sind [Annahme], bis Tobi F-105 und F-106 beantwortet hat._
 
 ## Wozu Übungsbilder
 
@@ -100,6 +100,5 @@ Alle Farben der Figur sind **Design-Tokens** (18): Haut, Shirt, Shirt-fern, Hose
 
 - **F-105** Hintergrund der Figur: A bunt (Mint + Gelb), B Ton in Ton Blau-Violett (Empfehlung) oder C ruhig?
 - **F-106** Aussehen der Figur: 1 neutral ohne Haare und Gesicht (Empfehlung), 2 mit Haaren, 3 mit Haaren und einstellbarem Hautton?
-- **F-107** Wann: Da Bilder optional sind, kommen **Figur und eigenes Bild in Stufe 2** und das MVP bleibt ohne Bilder (Empfehlung)?
 
 Varianten zum Ansehen: Design-Canvas „Workout Builder – Design-Entwürfe“, Tafel „Figur: Varianten“ (nur für Tobi sichtbar, außerhalb des Repos).

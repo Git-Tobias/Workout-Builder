@@ -68,5 +68,5 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 
 ## Offen
 
-- [Annahme] Zeit bei For Time antippen und korrigieren (Entwurf P-Danach „antippen zum Ändern“).
+- Die Zeit bei For Time lässt sich nicht korrigieren (E-043), sie steht in der [Liste „noch nicht gebaut“](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
 - [Annahme] Übungen nur mit BW, ohne 1RM und ohne Ziel-RPE bekommen keine RPE-Zeile; die Gesamt-RPE deckt sie ab.

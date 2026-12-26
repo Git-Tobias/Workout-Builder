@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: v1.0 (22.12.2026, E-178), abgeglichen mit der gebauten App. Entschieden sind Referenzen und hell/dunkel (E-089), Schrift, Akzent und Mittelknopf (E-090), die Stilrichtung (E-093, F-98) und die Bedienmuster (E-094 bis E-103). Was genau auf jeder Seite steht, beschreibt die [Spezifikation](../spezifikation/README.md); hier steht, wie es aussieht und warum. Offene Punkte stehen unter [Offen im Design](#offen-im-design)._
+_Status: gültig, abgeglichen mit der gebauten App (26.12.2026). Entschieden sind Referenzen und hell/dunkel (E-089), Schrift, Akzent und Mittelknopf (E-090), die Stilrichtung (E-093, F-98) und die Bedienmuster (E-094 bis E-103). Was genau auf jeder Seite steht, beschreibt die [Spezifikation](../spezifikation/README.md); hier steht, wie es aussieht und warum. Offene Punkte stehen unter [Offen im Design](#offen-im-design)._
 
 ## Wozu dieses Dokument
 
@@ -11,7 +11,7 @@ Es legt fest, **wonach** wir gestalten: Ziele, Nutzungssituationen, Aufbau der A
 1. **Klar vor schön.** Jeder Bildschirm hat eine Hauptaufgabe; alles andere tritt zurück.
 2. **Im Training: aus 3 m lesbar, mit einem Tipp bedienbar.** Verschwitzt, außer Atem, Handy am Boden.
 3. **Beim Bauen: alles sehen, wenig tippen.** Alle Variablen und die Gesamtbilanz im Blick, sinnvolle Vorbelegung, kein Formular-Gefühl.
-4. **Ehrlich.** Schätzungen sind als Schätzung erkennbar (~), Entwürfe als Entwurf, nicht synchronisierte Daten als solche.
+4. **Ehrlich.** Schätzungen sind als Schätzung erkennbar (≈), Entwürfe als Entwurf, Fehler stehen dort, wo sie entstehen.
 5. **Ein Design, zwei Größen.** Handy und PC können alles (E-057); die Anordnung passt sich an, die Bedienlogik bleibt gleich.
 6. **Eigenständig.** Eigenes, schlüssiges Design, nicht das des ATP (E-046); ATP-Begriffe bleiben (E-004).
 
@@ -22,8 +22,8 @@ Es legt fest, **wonach** wir gestalten: Ziele, Nutzungssituationen, Aufbau der A
 | Workout bauen unterwegs | Handy, hoch | eine Hand, kurze Zeitfenster, Unterbrechungen | Daumenzone unten, Autosave, Bottom Sheets statt neuer Seiten |
 | Workout bauen am Schreibtisch | PC | Maus und Tastatur, viel Platz | Bibliothek und Workout nebeneinander, Drag & Drop, Tastaturkürzel |
 | Training | Handy am Boden oder an der Wand, hoch oder quer | 1–3 m Abstand, Schweiß, Puls hoch | riesige Zeit, große Tipp-Flächen, dunkel, kein Kleingedrucktes nötig |
-| Training | PC/Laptop oder Bildschirm | 3–5 m Abstand, Tastatur in Reichweite | Querformat, Übungsliste daneben, Leertaste = Runde |
-| Direkt danach | Handy | erschöpft, will fertig werden | eine Seite, vorausgefüllt, ein Regler je Übung, Sterne (E-085) |
+| Training | PC/Laptop oder Bildschirm | 3–5 m Abstand, Tastatur in Reichweite | Leertaste = Runde; Querformat mit der Übungsliste daneben **[später]** (E-103) |
+| Direkt danach | Handy | erschöpft, will fertig werden | eine Seite, vorausgefüllt, RPE je Übung, Sterne (E-085) |
 | Woche planen | Handy oder PC | ruhig, Überblick | Wochenziele, Soll/Ist je Muster, Kalender |
 
 ## Zwei Modi
@@ -63,19 +63,19 @@ Handy: Leiste unten                         PC: Leiste links
 
 **Editor, Briefing, Timer und Danach sind eigene Vollbild-Ansichten** ohne Navigationsleiste, damit nichts ablenkt.
 
-**Noch nicht gebaut** (geplant, in den Spezifikationen unter „Offen“): Tempo-Test [E-100], Sync-Status.
+Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Liste](17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
 
 ## Bedienmuster
 
 - **Auswählen, wo es wirkt [E-100]:** Alles lässt sich dort wählen und ändern, wo es angezeigt wird, nicht nur im Profil: Ort im Editor, beim Start und in der Bibliothek; Gerät je Ort, Rundung, Arbeitsgewicht und Tempo im Steckbrief; Last und Gerät einer Übung im Editor; Körpergewicht in der Vorschau am Gerät. Gewählt wird im Blatt von unten, angezeigt mit Pfeil nach unten. Das Profil sammelt dieselben Einstellungen nur an einem Ort.
 - **Keine versteckten Gesten.** Alles Wichtige ist eine sichtbare Taste; Wischen ist höchstens eine Abkürzung.
-- **Rückgängig statt Nachfrage.** Löschen eines Moduls oder einer Übung geht sofort und lässt sich rückgängig machen. Nachgefragt wird nur, wenn Verlauf verloren ginge.
+- **Rückgängig statt Nachfrage.** Löschen eines Moduls oder einer Übung im Editor geht sofort und lässt sich rückgängig machen. Nachgefragt wird nur, wo etwas nicht zurückzuholen ist: ein Workout, einen Ort oder ein Ergebnis löschen, ein Ergebnis verwerfen [E-209], ein Formular mit Eingetragenem verlassen [E-249].
 - **Zahlen schnell eingeben:** Plus/Minus mit sinnvollen Schritten (Wdh ±1, Last eine Stufe der Ausstattung höher/tiefer) und Antippen für die Zahlentastatur. Lasten kommen vorbelegt (Arbeitsgewicht, E-084).
 - **Handy: Bottom Sheets** für Auswahl (Bibliothek, Timer-Art, Last), damit der Kontext sichtbar bleibt.
 - **PC: Tastatur** überall (Tab-Reihenfolge, Kürzel: Leertaste = Runde/Weiter, P = Pause, Strg+Z = Rückgängig). Im offenen Blatt bleibt sie darin, und Vorleser hören dasselbe, was man sieht [E-248].
 - **Speichern passiert von selbst** (Autosave, FA-114); „Fertig“ heißt nur: Entwurf wird zum Workout. Die wenigen Formulare mit „Speichern“ haben alle denselben Kopf und fragen, bevor Eingetragenes verloren geht [E-249].
 - **Was gerade nicht geht, ist überall gleich blass** (40 %) und bleibt an seinem Platz, damit nichts springt.
-- **Status ist sichtbar:** synchron / ausstehend / offline als kleines Symbol, nie als Störung.
+- **Status des Syncs [später]:** synchron, ausstehend oder offline als kleines Symbol, nie als Störung.
 
 ## Gestaltungsregeln (Grundlage für das Design-System)
 
@@ -85,13 +85,13 @@ Handy: Leiste unten                         PC: Leiste links
 | Status-Farben | Im Kalender **gemacht = Akzent gefüllt**, geplant = Ring bzw. Balken mit Akzent-Rand, heute = Akzent-Rand; auf Heute ist das geplante Workout eine **Akzent-Fläche** [E-093, E-178]. **Grün, Bronze und Rot haben je eine feste Aufgabe**, siehe „Feste Aufgabe je Farbe“ [E-179] |
 | Farben | **Semantisch**, nicht dekorativ: Arbeit, Pause, Vorwarnung, Fertig, Akzent, Warnung. Farbe nie allein, immer mit Text oder Form (NFA-10). Muster bekommen **keine** neun eigenen Farben (zu viele sind nicht unterscheidbar), sondern ein Symbol neben dem Wort [E-191]. |
 | Kontrast | Mindestens WCAG AA (4,5:1 für Text); im Trainingsmodus AAA (7:1) |
-| Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt; Zeit im Training ≥ 25 % der Bildschirmhöhe |
+| Schrift | **Archivo** [E-090], eine Schriftfamilie; **breit (125 %) nur für große Seitentitel und den Timer** (Zeit, Übungsname), Karten- und Modul-Titel überall in normaler Breite [E-094]; **Ziffern gleich breit** (tabular), damit die Zeit nicht springt. Die Zeit im Training ist so groß, wie es die Breite erlaubt, höchstens 156 px [E-094, B-163] |
 | Lesbarkeit aus der Ferne | Faustregel aus der Beschilderung: etwa 2,5 cm Zeichenhöhe je 3 m Abstand für sicheres Lesen (Praxis-Evidenz). Am Handy erreicht das nur die Zeit; deshalb ist die Fokus-Karte so knapp wie möglich |
 | Seitenarten | Die fünf **Tab-Seiten** (Heute, Bibliothek, Start, Kalender, Profil) haben den breiten Seitentitel (40 px) und die Leiste unten. **Unterseiten** (Steckbrief, Orte, Equipment) haben eine Kopfzeile mit Zurück und ruhigem Titel (30 px), die Leiste bleibt. **Vollbild-Seiten** (Editor, Briefing, Planen, Wochenziele, Übung bearbeiten) haben keine Leiste; Speichern oder Fertig steht oben rechts, die Hauptaktion bei Editor und Briefing unten in einer festen Leiste |
 | Tasten | **Alle Tasten rund** [E-094]: Textknöpfe als Pille, Symbolknöpfe als Kreis, Suchfelder als Pille; Eingabe- und Auswahlfelder mit Radius 16 [E-178]. **Sichtbare Größe und Tippfläche sind getrennt** [E-097]: Zähler +/− sichtbar **32 px**, Symbolknöpfe (Zurück/Weiter, Neu) sichtbar **40 px**, die Tippfläche ist immer mindestens 48 × 48 px (unsichtbarer Rand). Größere Formen nur beim Mittelknopf, den Timer-Tasten (64 px) und in der unteren Aktionsleiste (56 px) |
 | Timer hell und dunkel | gleiche Geometrie [E-094]: Zeit 156 px bei 75 % Breite (kleiner nur, wenn der Bildschirm schmaler ist oder ab 100 Minuten), gleiche Abstände und Positionen; nur die Farben wechseln. Die Zeit hat in jeder Phase dieselbe Größe [E-122]. Fokus-Rahmen in Karten konzentrisch: Innenradius = Kartenradius − Abstand (24 − 6 = 18) |
 | Größen | Tippflächen ≥ 48 × 48 px, auch wenn die Form kleiner ist [E-097]. Steht eine Taste allein in ihrer Zeile einer Karte, ist die ganze Zeile antippbar [E-233]. Hauptaktionen im Training ≥ ¼ Bildschirmbreite (NFA-04) |
-| Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer: 300) [E-103]. Andere Größen gibt es nicht |
+| Schriftgrößen | **Feste Skala** [E-097]: 12 (Beschriftung, Leiste) · 13 (Nebeninfo) · 14 (Werte, kleiner Text) · 16 (Listentitel, Tasten) · 18 (Abschnitt) · 22 (Kennzahl) · 30 (Titel Unterseite) · 40 (Titel Tab-Seite) · Timer 156 (PC quer 300 **[später]**, E-103). Andere Größen gibt es nicht |
 | Raster | 4-px-Raster für Abstände: Seitenrand 20, Abstand zwischen Karten 12, Innenabstand der Karten 16. Innerhalb einer Zeile sind auch 2, 6 und 10 px erlaubt (Symbol und Text, Titel und Unterzeile) |
 | Radien [E-178] | **Karte 24** (`--r-card`), **Fläche oder Feld darin 16** (`--r-inner`), Blatt 28 oben, alles Runde 999. Konzentrisch im Rand einer Karte 18 (24 − 6: Fokus-Zeile im Timer, Woche im Monat) |
 | Überschriften | Karte mit eigenem Inhalt: Titel **in** der Karte (18 px). Liste gleicher Dinge (Orte, Equipment): kleine Überschrift in Großbuchstaben **über** der Karte (13 px) |
@@ -137,6 +137,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 |---|---|---|
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
+| Kopfzeile „Abbrechen · Titel · Speichern“ | jedes Formular; fragt, bevor Eingetragenes verloren geht [E-249] | `ui/EditBar` |
+| Textfeld | jedes Feld für Text: gleicher Kasten, Radius 16, 16 px Schrift (kleiner zoomt das Handy) [B-222] | `.box` in `theme.css` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer; am Kopf nach unten wischen schließt [E-221] | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
 | Suche und Filter | über jeder Liste von Übungen oder Workouts: Suchfeld, „Filter“ mit den Mustern, darunter jede Wahl mit ×; alles Übrige in einem Blatt mit Gruppen und mitzählender Taste [E-244] | `FilterBar`, `FilterSheet`, `filter-groups.ts` |
 | Fuß eines Blatts | bleibt unten stehen, während der Inhalt scrollt: Übungsauswahl, Filter [E-186, E-244] | `.sheetfoot` in `theme.css` |
@@ -207,7 +209,7 @@ Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Nur die bewegt
 
 | Punkt | Stand |
 |---|---|
-| Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte, Entwurf fehlt |
+| Ansichten am PC außer Editor | noch die Handy-Breite in der Mitte, auch im Timer (E-103); Entwurf fehlt |
 | Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |
 | Referenzen für Kalender, Auswertung und PC-Listen | fehlen; bisher nur Referenzen für Editor, Timer und Karten |
 
@@ -263,13 +265,13 @@ Tobis Vorgaben: **Liftosaur** ist die Hauptreferenz, das ganze Design einschlie�
 | Tabata Timer (Tobis Timer, E-052) | Vollflächige Farben für Arbeit/Pause, riesige Zeit | Mindeststandard für den Timer |
 | Material Design 3, WCAG 2.2 | Größen, Abstände, Kontrast | Regeln oben |
 
-**Gemeinsame Linie** (daraus wird die Stilrichtung):
+**Gemeinsame Linie** (daraus wurde die [Stilrichtung](#stilrichtung-e-093)):
 
 1. **Dunkel zuerst, hell gleichwertig.** Fast-Schwarz statt reinem Schwarz, im Hellen warmes Off-White statt reinem Weiß.
 2. **Ein starker Akzent**, sonst Grautöne. Signalfarben (Arbeit, Pause, Vorwarnung) nur im Timer, dort gern vollflächig.
 3. **Karten mit großem Radius** (etwa 20–24 px), **Pillen** für Tasten und Chips.
 4. **Große Zahlen** als Gestaltungsmittel: Zeit, Runden, Wochenbilanz.
-5. **Untere Leiste mit Mittelknopf** für die Hauptaktion (Workout starten/bauen), wie bei Liftosaur [F-101].
+5. **Untere Leiste mit Mittelknopf** für die Hauptaktion (Workout starten/bauen), wie bei Liftosaur [E-090, E-096].
 6. **Eine Schrift mit Charakter**, kräftig in Überschriften und Zahlen, ruhig im Fließtext.
 
 ## Schrift: Archivo [E-090]
@@ -282,7 +284,7 @@ Geprüft wurden freie Schriften, die selbst ausgeliefert werden dürfen. Alle dr
 | Sora | Geometrisch, freundlich-technisch | ~34 KB | Nah an Liftosaur (Poppins) und Luna; eher rund als sportlich |
 | Space Grotesk | Technisch, eigenwillige Formen | ~22 KB | Wirkt wie ein Messinstrument; Stärken nur 300–700 |
 
-Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr breit bzw. groß, im Fließtext anstrengend), Manrope, Outfit, Plus Jakarta Sans, Barlow (gut, aber weniger eigen). **Warum Archivo:** Die Breiten-Achse löst zwei Aufgaben mit einer Datei: breite, kräftige Überschriften für den Charakter und schmale, sehr hohe Ziffern für die Zeit im Training (Ziel ≥ 25 % der Bildschirmhöhe). Nachteil: die größte Datei (~90 KB), einmal geladen und danach offline im Cache.
+Verworfen: Lexend (keine gleich breiten Ziffern), Unbounded und Saira (sehr breit bzw. groß, im Fließtext anstrengend), Manrope, Outfit, Plus Jakarta Sans, Barlow (gut, aber weniger eigen). **Warum Archivo:** Die Breiten-Achse löst zwei Aufgaben mit einer Datei: breite, kräftige Überschriften für den Charakter und schmale, sehr hohe Ziffern für die Zeit im Training. Nachteil: die größte Datei (~90 KB), einmal geladen und danach offline im Cache.
 
 ## Übungsbilder [E-091]
 

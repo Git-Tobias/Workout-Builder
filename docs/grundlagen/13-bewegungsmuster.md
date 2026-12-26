@@ -1,40 +1,29 @@
-# 13 – MC-Bewegungsmuster
+# 13 – Bewegungsmuster
 
-_Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen bewusst vom aktuellen ATP ab; Tobi will den ATP später angleichen._
+_Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204] und gebaut. Hier steht das Warum; was die App zeigt, steht in der Spezifikation: [Kalender](../spezifikation/kalender.md) (zählen und Ziele), [Verlauf](../spezifikation/verlauf.md), [Bibliothek](../spezifikation/bibliothek.md). Die Muster weichen bewusst vom ATP ab; Tobi will ihn später angleichen._
 
 ## Die neun Muster
 
-| Muster | Bedeutung | Untertypen (umschaltbar) | Beispiele | Altes ATP-MC-Muster |
-|---|---|---|---|---|
-| **Squat** | Kniedominant, beidbeinig (= „Knee“ im ATP) | – | Air Squat, Front/Back/Overhead Squat, Thruster, Wall Ball, Squat Clean (Aufstehen) | Knee |
-| **Lunge** (Single Leg) | Kniedominant, **einbeinig** oder in Schrittstellung – also auch einbeinige Squats | – | Lunges (alle Varianten), Split Squat, Bulgarian Split Squat, Step-ups, Pistols, Skater Squat | Knee |
-| **Hinge** | Hüftdominant | – | Deadlift, KB Swing, Clean/Snatch-Zug, Good Morning, GHD Hip Extension | Hinge |
-| **Push** | Drücken | **horizontal / vertikal** | H: Push-up, Bench, Burpee-Liegestütz · V: Press, Push Press, Jerk, HSPU, Thruster-Druckphase, Wall Ball-Wurf | Push |
-| **Pull** | Ziehen | **horizontal / vertikal** | H: Ring Row, Bent-over Row, Renegade Row · V: Pull-up, C2B, Muscle-up (Zugphase), Rope Climb, High Pull | Pull |
-| **Core** | Rumpf inkl. **Rotation** (und Anti-Rotation) | (optional: Flexion / Rotation / Stabilität) [F-55] | Sit-up, T2B, GHD Sit-up, V-up, Plank, L-Sit, Russian Twist, KB Helicopter, Landmine Rotation, MB Slam | Core |
-| **Carry** | Tragen/Halten unter Last in Bewegung | – | Farmer, Suitcase, Front Rack, Overhead, Sandbag Bear Hug | (neu) |
-| **Gait** | Fortbewegung über den Boden, zyklisch | – | Run, Shuttle Run, Walk/Ruck, Bear Crawl, Handstand Walk [F-54] | (neu) |
-| **Jump** | Sprünge, Absprung + Landung | (optional: beidbeinig / einbeinig) | Box Jump, Broad Jump, Burpee-Sprung, Double/Single Unders, Tuck Jump, Bounds | Jump |
+| Muster | Bedeutung | Beispiele | Im ATP bisher |
+|---|---|---|---|
+| **Squat** | Knie führt, beidbeinig | Air Squat, Front/Back/Overhead Squat, Thruster, Wall Ball, Squat Clean (Aufstehen) | Knee |
+| **Lunge** | Knie führt, **einbeinig** oder in Schrittstellung, also auch einbeinige Squats | Lunges, Split Squat, Bulgarian Split Squat, Step-up, Pistol | Knee |
+| **Hinge** | Hüfte führt | Deadlift, KB Swing, Clean und Snatch, Good Morning | Hinge |
+| **Push** | Drücken, **horizontal** oder **vertikal** | H: Push-up, Bench Press, Burpee · V: Press, Push Press, Jerk, HSPU, Thruster | Push |
+| **Pull** | Ziehen, **horizontal** oder **vertikal** | H: Ring Row, Bent-over Row, Renegade Row · V: Pull-up, C2B, Muscle-up, Rope Climb, High Pull | Pull |
+| **Core** | Rumpf einschließlich **Rotation**, nicht weiter unterteilt [E-110] | Sit-up, T2B, V-up, Plank, L-Sit, Russian Twist, Med Ball Slam | Core |
+| **Carry** | Tragen unter Last in Bewegung | Farmer, Suitcase, Front Rack, Overhead, Sandbag Bear Hug | – |
+| **Gait** | Fortbewegung über den Boden | Run, Shuttle Run, Bear Crawl, Sled Push und Pull, Handstand Walk | – |
+| **Jump** | Absprung und Landung | Box Jump, Broad Jump, Burpee-Sprung, Double und Single Unders | Jump |
 
-**Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge – entscheidend ist, ob Knie oder Hüfte dominiert [Annahme]. Im ATP lag das einbeinige RDL noch unter SL.
-
-**Gait** = Fortbewegung über den Boden (Laufen, Gehen/Ruck, Crawls, Handstand Walk) [E-025].
-
-**Monostrukturelle Geräte** (Row, AirBike, SkiErg, BikeErg) haben **kein Bewegungsmuster und keine eigene Kategorie** [E-025, E-027]. Ihre Belastung steckt in der Netto- bzw. Brutto-Zeit des Workouts und in der Session-Load.
-
-## Regler „vereinheitlicht / individuell“ für Push und Pull
-
-- Gespeichert wird immer **detailliert** (Push H, Push V, Pull H, Pull V).
-- Ein **Regler** (je Muster, in den Einstellungen und direkt in der Auswertung) legt fest, wie gezählt und angezeigt wird:
-  - **vereinheitlicht:** Push = Push H + Push V (eine Zahl)
-  - **individuell:** Push H und Push V getrennt
-- Der Regler wirkt auf **Auswertung und Belastungssteuerung** (Wochenziele, offene Muster) [Annahme, F-56].
+- **Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge: Entscheidend ist, ob Knie oder Hüfte führt [Annahme].
+- **Push und Pull** werden immer mit Richtung gespeichert. Gezählt werden beide Richtungen als **ein** Muster, in den Wochenzielen genauso; der Fortschritt zeigt darunter, wie sich die Menge auf horizontal und vertikal verteilt [E-203]. Ein Umschalter für getrennte Ziele [E-021] fehlt **[später]**.
 
 ## Zählregeln [E-202, E-204]
 
-- Eine Übung hat **ein oder mehrere Muster, alle gleichwertig**. Jedes zählt alle Wdh und die Einheit **voll**. Faktoren und Nebenmuster gibt es nicht mehr. (Muskelgruppen und Synergisten auch nicht, E-048.)
+- Eine Übung hat **ein oder mehrere Muster, alle gleichwertig**. Jedes zählt alle Wdh und die Einheit **voll**. Faktoren, Nebenmuster, Muskelgruppen und Synergisten gibt es nicht [E-048].
 - **Regel für ein weiteres Muster:** Der Teil wäre für sich allein schon eine volle Übung. Ein Thruster ist ein Front Squat und ein Push Press, also Squat und Push. Der Rumpf hält beim KB Swing nur gegen, also kein Core. Wer großzügiger ankreuzt, erreicht Wochenziele, ohne das Muster zu trainieren.
-- Die Startbibliothek danach:
+- Mitgelieferte Übungen mit zwei Mustern:
   - Squat + Push V: Thruster, KB Thruster, Wall Ball
   - Squat + Hinge: Squat Clean
   - Hinge + Pull V: Sumo Deadlift High Pull, KB High Pull
@@ -42,43 +31,24 @@ _Status: Entwurf v0.2 – von Tobi festgelegt [E-021, E-025]. Die Muster weichen
   - Push H + Jump: Burpee, Bar Facing Burpee, Burpee Box Jump Over
   - Push V + Pull V: Bar Muscle-up, Ring Muscle-up
   - Lunge + Jump: Jumping Lunge
-  - nur eins: alle übrigen, z. B. KB Swing (Hinge), Power Clean und Snatches (Hinge, die Last wird nicht gedrückt und nicht in der Hocke gefangen), Push Press und Push Jerk (Push V, die Beine geben nur Schwung), Farmer Carry (Carry), Toes-to-Bar (Core)
-- Unilateral (z. B. Lunges, Single-Arm DB Snatch): beide Seiten = 1 Satz, wie im ATP.
+- Alle übrigen haben eins, z. B. KB Swing (Hinge), Power Clean und Snatches (Hinge: Die Last wird nicht gedrückt und nicht in der Hocke gefangen), Push Press und Push Jerk (Push V: Die Beine geben nur Schwung), Farmer Carry (Carry), Toes-to-Bar (Core).
+- **Einseitige Übungen:** Die Wdh beider Seiten zählen zusammen, in der Einheit zählt das Muster einmal.
 
-## Empfehlung für Row, Bike, Ski [F-57] – verworfen (E-027)
+## Row, Bike und Ski haben kein Muster [E-025, E-027, F-57]
 
-> Tobi hat entschieden: keine eigene Kategorie und kein Muster für Ergometer, weil das Workout schon über Netto-/Brutto-Zeit gerechnet wird; alles andere wäre zu verwirrend. Der Vorschlag bleibt nur zur Nachvollziehbarkeit stehen.
+Ruderschläge sind keine Sätze, und jede Zuordnung („Rudern = ein Viertel Pull“) würde die Zahlen der echten Muster verfälschen. Ergometer zählen deshalb nur über Zeit und Belastung des Workouts. Eine eigene Kategorie „Mono“ hat Tobi verworfen.
 
-Ein Bewegungsmuster passt für Ergometer nicht gut: Es gibt keine sinnvollen „Wdh je Muster“ (Ruderschläge sind keine Sätze), und die Belastung ist vor allem metabolisch. Trotzdem belasten sie lokal Strukturen, die für die Steuerung zählen. **Empfehlung:**
-
-1. **Eigene Kategorie „Mono“** (monostrukturell, zyklisch) neben den neun Mustern – mit den Untertypen **Row, Bike (AirBike, BikeErg), Ski**. Gezählt in **Minuten, Kalorien, Metern** und in die Session-Load einbezogen. Passt zum ATP, wo Row/AirBike eigene Sportarten ohne MC-Gruppe sind.
-2. **Lokale Belastung über CT-Regionen** (Muskelgruppen entfallen, E-048); die Spalte „Hauptsächlich belastet“ dient nur der Erklärung:
-
-| Gerät | Hauptsächlich belastet | CT-Regionen | Hinweis für die Steuerung |
-|---|---|---|---|
-| Row | QD, GL, HS, UBK, LAT | **LBK**, **ELB** (Griff) | Nicht direkt mit viel Hinge/Pull-Griff stapeln (ATP 5) |
-| SkiErg | LAT, TRI, CORE, GL | **SHO**, LBK | Nicht direkt mit viel Pull V/Overhead stapeln |
-| AirBike | QD, GL, DEL, CH/UBK (Arme) | – | Gut als Ergänzung zu griff- oder rückenlastigen Übungen |
-| BikeErg | QD, GL | – | Entlastet Oberkörper und Rücken |
-
-3. Optional, falls doch gewünscht: kleine **Nebenmuster-Faktoren nur für die Auswertung** (z. B. Row: Pull H 0,25, Hinge 0,25) – würde ich aber nicht empfehlen, weil es die Wdh-Zahlen der echten Muster verfälscht.
-
-## Gait und Jump zusammenfassen?
-
-**Empfehlung: getrennt lassen, aber eine gemeinsame Auswertung „Bodenkontakte/Impact“.**
+## Warum Gait und Jump getrennt sind
 
 | | Jump | Gait |
 |---|---|---|
-| Belastung je Kontakt | hoch (Absprung + Landung, hohe Kräfte, exzentrisch) | niedrig bis mittel, dafür sehr viele Kontakte |
-| Steuerung | Kontakte und Intensitätsstufe (wie ATP-R: niedrig / mittel / hoch) | Distanz, Zeit, Pace |
-| Ermüdung | neuromuskulär, Sehnen | eher metabolisch, Ausdauer |
-| Bezug zu anderen Sportarten | ATP-R (Reactives) | ATP-Run/Ruck |
+| Belastung je Kontakt | hoch: Absprung und Landung | niedrig bis mittel, dafür sehr viele Kontakte |
+| Steuerung | Anzahl der Sprünge | Strecke, Zeit, Pace |
+| Ermüdung | neuromuskulär, Sehnen | eher Ausdauer |
 
-Beide belasten aber **Achillessehne, Wade, Schienbein** (CT-Regionen ACH, TIB) – und genau das ist für die Steuerung wichtig (ATP 5). Deshalb:
-- **Muster getrennt**, damit ein WOD mit 400 m Laufen nicht wie 100 Box Jumps zählt.
-- **Gemeinsame Kennzahl „Bodenkontakte“** je Woche (Jump-Kontakte + geschätzte Laufschritte, ggf. gewichtet) für Achillessehne/Wade – zusammen mit Run/Ruck aus Intervals.icu.
+Getrennt zählt ein Workout mit 400 m Laufen nicht wie 100 Box Jumps. Beide belasten aber Achillessehne, Wade und Schienbein. Eine gemeinsame Kennzahl **Bodenkontakte** je Woche, zusammen mit Läufen und Rucks aus Intervals.icu, wäre dafür ehrlicher als jedes Muster allein **[später]** (Liste in [17](17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2)).
 
-## Kritik und offene Punkte
+## Kritik
 
-- **Zwei Musterwelten:** Bis der ATP angepasst ist, sprechen ATP (Knee, Hinge, Push, Pull, Core, Jump) und App (neun Muster) unterschiedliche Sprachen. Die App braucht dafür eine **Zuordnungstabelle alt → neu** (Knee → Squat + Lunge, Carry und Gait ohne Entsprechung), damit ATP-Wochenziele weiter gelesen werden können.
-- **Olympische Lifts** passen in kein Muster sauber (Clean = Hinge + Squat, Snatch = Hinge + Squat + Push V). Festgelegt mit E-204: nur Muster, die voll ausgeführt werden (Zählregeln oben).
+- **Zwei Musterwelten:** Bis der ATP angepasst ist, nennt er sechs Gruppen, die App neun. Beim Eintragen der Wochenziele heißt das: Knee des ATP ist in der App Squat, für einbeinige Übungen Lunge [E-021, E-088]; Carry und Gait gibt es im ATP nicht.
+- **Olympische Lifts** passen in kein Muster sauber. Die Regel „nur was voll ausgeführt wird“ [E-204] ist ein Kompromiss: Ein Squat Clean zählt als Squat und Hinge, der Druck beim Snatch zählt nicht.

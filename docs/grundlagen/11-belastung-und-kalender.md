@@ -1,44 +1,41 @@
 # 11 – MC-Kalender, Belastungsprotokoll und Belastungssteuerung
 
-_Status: Entwurf v0.3 – auf Wunsch von Tobi [E-010], Kernkennzahlen festgelegt [E-013], Regel der Vorschläge [E-218]._
+_Status: gültig [E-010, E-013, E-218]. Was die Seiten genau zeigen: [Kalender](../spezifikation/kalender.md), [Verlauf](../spezifikation/verlauf.md), [Heute](../spezifikation/heute.md). **[später]** = beschlossen, noch nicht gebaut ([Liste](17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2))._
 
 ## Ziel
 
-Jedes MC-Workout wird in der App in einem **eigenen Kalender** festgehalten. Zu jedem Workout wird die **Belastung ausführlich nach Mustern protokolliert**, damit
-1. die Belastung jederzeit im Überblick sichtbar ist (Woche, Mesozyklus, frei wählbarer Zeitraum) und
-2. die App die **nächsten MC-Workouts gezielt vorschlagen** kann (Lücken füllen, Überlastung vermeiden, progressiv steigern).
+Jedes MC-Workout steht in einem **eigenen Kalender**, und seine Belastung wird **nach Mustern** protokolliert. Damit
 
-> **Seit E-053:** Der Generator ist zurückgestellt. Das Protokoll zeigt Tobi beim Bauen, was diese Woche schon gemacht und was noch offen ist, und ordnet die [Vorschläge](#vorschläge-für-heute-und-die-woche-e-218) aus vorhandenen Workouts ([15](15-workout-editor-und-bibliothek.md#was-klug-jetzt-heißt)). Geplante Workouts kommen als Kopie einer Vorlage aus der Workout-Bibliothek in den Kalender.
+1. ist die Belastung jederzeit sichtbar (Woche, Monat, bis zu 12 Wochen), und
+2. kann die App **vorhandene Workouts passend vorschlagen**: Lücken füllen, Überlastung vermeiden.
 
 ## Der Regelkreis
 
-_Zielbild mit Generator; seit E-053 ersetzt Tobi den Generator: Er baut selbst im Editor und sieht dabei das Protokoll._
+```
+Wochenziele ──► Editor und Planen ──► geplantes MC (Soll) ──► Timer ──► Ergebnis (Ist)
+ (von Hand)          ▲                                                      │
+                     └──── Protokoll je Muster, Vorschläge ◄────────────────┘
+```
 
-```
-ATP-Wochenvariablen ──► Generator ──► geplantes MC (Soll) ──► Durchführung mit Timer ──► Ergebnis (Ist)
-        ▲                   ▲                                                               │
-        │                   └──────────── Belastungsprotokoll (Soll/Ist je Muster) ◄─────────┘
-        └── Abgleich „verplant | offen“ wie im ATP
-```
+Tobi baut und plant selbst; die App zeigt dabei, was diese Woche schon gemacht und was noch offen ist. Geplante Workouts sind Kopien aus der Bibliothek (E-061).
 
 ## MC-Kalender
 
-- Drei Ansichten [E-095]: **Woche** mit kurzer Übersicht der Muster (Standard; der Tag erscheint als gewählter Tag darin), **Monat** und **Planen**; jede kann als Startansicht gesetzt werden. Wochen mit ATP-Planname (z. B. `2026-KW50 · Base 2 · W3 · Build`) und Mikrozyklus-Farbe, sofern in den Wochenzielen eingetragen (E-083).
-- **Stand [E-142]:** Woche planen (Kopie je Tag), Kalender-Woche mit Tagesleiste, gewähltem Tag und kurzer Übersicht der Muster („fehlt 1“), Heute mit den Workouts des Tages und dem Wochenblock. Monat mit Wochenzeilen; Reiter Fortschritt mit Einheiten und Mengen je Muster über 1, 4 oder 12 Wochen [E-203], „Passt in die Woche“ beim Planen und Verschieben per Blatt [E-143]. Wochenziele von Hand mit Soll je Muster (Einheiten, Wdh-Ziel optional) [E-144]. Ziehen am PC folgt.
-- Je Eintrag: Status (geplant / durchgeführt / ausgelassen / verschoben), Format, Formatzeit (z. B. AMRAP 20), **gesamte Workout-Dauer** inkl. Buy-in/Buy-out [E-040], Zone, MC-Muster, Ergebnis (Runden + Wdh bzw. Zeit), Notiz.
-- Geplante Einträge werden mit dem Intervals.icu-Kalender abgeglichen (E-009); der App-Kalender ist die vollständige Quelle.
-- Neben den MC-Einträgen optional **Kontext-Einträge** aus Intervals.icu/Liftosaur (z. B. „Run Z6“, „Kraft: schwerer DL“) nur zur Anzeige, damit Belastungen anderer Sportarten sichtbar sind [F-40].
+- Vier Tabs [E-095, E-203]: **Woche** (mit dem gewählten Tag), **Monat**, **Fortschritt** und **Verlauf**; **Planen** öffnet sich aus der Woche. Welche Ansicht zuerst kommt, steht im Profil.
+- Ein Workout ist **geplant**, **gemacht** oder **verpasst** (geplant, Tag vorbei). Verschieben geht über „Umplanen“ (E-237); „Ausgelassen“ als eigener Status fehlt bewusst: Wer nichts ändert, sieht „verpasst“.
+- Je Eintrag: Name, Muster, Timer, gesamte Dauer inkl. Buy-in und Buy-out [E-040], Ergebnis, Notiz. Wochen tragen den ATP-Namen, wenn er in den Wochenzielen steht (E-083).
+- **[später]** Abgleich mit dem Intervals.icu-Kalender (E-009) und Einheiten anderer Sportarten grau daneben (E-108).
 
 ## Kernkennzahlen für die Belastungssteuerung [E-013]
 
 Von Tobi festgelegt:
 
-1. **Wiederholungen je Muster** (die neun MC-Muster aus [13](13-bewegungsmuster.md), Push/Pull wahlweise vereinheitlicht oder H/V getrennt)
-2. **Sätze je Muster** – Definition siehe unten [F-44]
-3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche in Woche, Planen und Fortschritt, je Workout auf der Ergebnis-Seite [E-208]; für Geplantes geschätzt, gegen den eigenen Schnitt und je Muster [E-214]; Training ohne Timer wird nachgetragen [E-215])
-4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (Netto- und Bruttozeiten werden im Workout festgelegt) und wird an Intervals.icu geschrieben (E-011)
+1. **Wiederholungen je Muster** (die neun MC-Muster aus [13](13-bewegungsmuster.md)); Meter und Zeit stehen daneben [E-250]
+2. **Sätze je Muster** – Definition siehe unten [E-014]
+3. **Session-Load = Session-RPE × Minuten**, in der App „Belastung“ (je Woche und je Workout [E-208]; für Geplantes geschätzt, gegen den eigenen Schnitt und je Muster [E-214]; Training ohne Timer wird nachgetragen [E-215])
+4. **Brutto-Zeit** – ergibt sich aus dem Workout selbst (E-011)
 
-**Tonnage** wird berechnet und angezeigt („interessant zum Sehen“), aber **nicht zur Steuerung** genutzt.
+**Tonnage** soll nur zu sehen sein („interessant“), nie zur Steuerung dienen; angezeigt wird sie noch nirgends.
 
 **Was ist ein „Satz“ im MetCon?** [E-014] Festgelegt: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
 
@@ -47,34 +44,31 @@ Von Tobi festgelegt:
 Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Bereich** (Heavy · Moderate · Light · Volume): im Editor als Bilanz, in der Planung gegen die Wochenziele und nach dem Workout im Protokoll. Beispiel: Hinge 45 Wdh = 0 Heavy · 30 Moderate · 15 Light · 0 Volume.
 
 - **Übungen mit Arbeitsgewichten:** Der Bereich ist der gewählte Arbeitsgewicht-Bereich. Passen Wdh und Bereich nicht zusammen (15 Wdh „Heavy“), gilt trotzdem der gewählte Bereich, und der Editor zeigt den Hinweis aus E-103.
-- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, je Übung im Steckbrief verschiebbar [E-126]. 25 Push-ups am Stück zählen als Volume.
+- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, für alle Übungen gleich (je Übung verschiebbar: **[später]**, E-126). 25 Push-ups am Stück zählen als Volume.
 - **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche).
-- **Zeit, Distanz, Kalorien** (Plank, Run, Row) haben keine Wdh und deshalb keinen Bereich; sie stehen als eigene Spalte „Zeit/Strecke“ je Muster (von Claude festgelegt). Max Reps zählen geschätzt, nach dem Workout mit dem eingetragenen Ist-Wert.
+- **Zeit und Strecke** (Plank, Run) haben keine Wdh und deshalb keinen Bereich; sie stehen als Meter und Zeit beim Muster [E-250]. Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
 
 ## Was je Workout protokolliert wird
 
-Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (Ist) berechnet. Manuell erfasst werden nur Ergebnis, RPE und Notiz. [Annahme]
+Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Von Hand kommen nur Ergebnis, RPE und Notiz.
 
-| Ebene | Größe | Quelle / Berechnung |
+| Ebene | Größe | Stand |
 |---|---|---|
-| Einheit | Formatzeit (netto), Brutto-Dauer, Zone (Z3+4/Z5), Format | Workout-Definition |
-| Einheit | Session-RPE und **Session-Load = RPE × Minuten** (sRPE nach Foster et al. 2001) | Ergebnis |
-| Einheit | HF-Verlauf, Ø/Max-HF, Zeit in HF-Zonen (je Segment/Runde) | Aus der Intervals.icu-Aktivität (Uhr/andere App), nicht aus der App (E-026) |
-| Übung | Wiederholungen, Sekunden, Distanz, Kalorien – **Soll und Ist** (z. B. AMRAP: tatsächliche Runden + Reps; bei **Max Reps** Soll geschätzt, Ist eingetragen [E-049]) | Definition + Ergebnis |
-| Übung | Last (kg), **Volumen-Last = Reps × kg** (Tonnage, nur Anzeige), relative Last in % 1RM bzw. % des Referenzwerts | Definition + Referenzwerte ([12](12-bewegungsbibliothek.md)) |
-| Übung | **Ziel-RPE (Soll) und Ist-RPE** je Übung, ggf. je Runde; unbroken ja/nein | Workout-Definition + Erfassung nach dem Workout (E-017) |
-| Muster | **MC-Muster** Carry, Core, Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump: Wdh, Sätze, Einheiten (jedes Muster einer Übung voll, E-204), Tonnage nur Anzeige | Bewegungsbibliothek, [13](13-bewegungsmuster.md) (E-021) |
-| Gewebe | **Bodenkontakte** (Jump + Gait) als gemeinsame Kennzahl für ACH/TIB | Bewegungsbibliothek (E-021) |
-| Gewebe / CT-Regionen | ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB – z. B. **Sprung-/Bodenkontakte** (Box Jumps, DU, Burpees), Griffzeit (ELB), Overhead-Reps (SHO), Hinge-Reps (LBK) | Bewegungsbibliothek |
+| Einheit | Dauer, Timer, **Session-RPE** und **Session-Load = RPE × Minuten** (nach Foster u. a. 2001) | ✓ |
+| Übung | Wdh, Sekunden, Meter, Kalorien als Soll und Ist (AMRAP: echte Runden und Wdh; Max: eingetragen, E-049) | ✓ |
+| Übung | echtes Gewicht (E-213), **Ziel-RPE und echte RPE** (E-017) | ✓ |
+| Muster | Einheiten, Wdh, Meter, Sekunden; jedes Muster einer Übung zählt voll (E-204) | ✓ |
+| Puls | Verlauf, Durchschnitt, Zonen aus der Aktivität der Uhr (E-026) | **[später]** mit Intervals |
+| Gewebe | **Bodenkontakte** (Jump und Gait), CT-Regionen wie ACH, SHO, LBK, ELB | **[später]** |
 
-**Wichtig – keine Doppelzählung mit dem ATP:** Im ATP zählen MC-Workouts weder zu S noch zu H (ATP 4.2). Das MC-Protokoll nach Mustern ist deshalb eine **eigene, zusätzliche Sicht** auf die MC-Belastung. Es darf die S/H-Sätze aus Liftosaur nicht verfälschen. Ob und wie man beide Sichten gemeinsam anzeigt, ist offen [F-39].
+**Keine Doppelzählung mit dem ATP:** Dort zählen MC-Workouts weder zu S noch zu H (ATP 4.2). Das Protokoll nach Mustern ist eine eigene, zusätzliche Sicht auf die MC-Belastung.
 
-## Überblick (Auswertungen)
+## Überblick
 
-- **Wochenbilanz** je MC-Muster: Soll (ATP-Wochenziele, von Hand eingegeben, E-083: Einheiten je Muster, optional Wdh, E-088) | verplant | durchgeführt | offen – im ATP-Stil („3 | ✓“, „1 | +1“).
-- **Verläufe** über Wochen/Mesozyklen: Session-Load, Tonnage je Muster, Kontakte (Jump), Minuten je Zone.
-- **Heatmap** Muster/CT-Regionen der letzten 7/14/28 Tage (keine Muskelgruppen, E-048).
-- **Leistung:** Ergebnisse wiederholter oder ähnlicher Workouts, geschätzte Pace je Übung (Grundlage für die Dauer-Schätzung).
+- **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
+- **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
+- **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
+- **[später]** Heatmap der Muster und CT-Regionen.
 
 ## Vorschläge für heute und die Woche [E-218]
 
@@ -118,7 +112,7 @@ Alles wird **automatisch** aus der Workout-Definition (Soll) und dem Ergebnis (I
 
 ## Belastungssteuerung: was noch fehlt und wie genau sie ist
 
-Noch nicht gebaut: Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und eine bessere Schätzung, wenn das Ergebnis stark vom Plan abweicht (Praxis).
+**[später]** Gewebebelastung über Sportarten hinweg (viele Sprungkontakte und viel Laufen → Jump begrenzen; Praxis-Evidenz, ATP 5) und ein Pausenanteil, der aus eigenen Ergebnissen lernt (E-099).
 
 Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Ratio** werden in der Praxis viel genutzt, sind wissenschaftlich aber umstritten. Impellizzeri u. a. (2020, [Training Load and Its Role in Injury Prevention, Part 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938)) raten davon ab, damit das Verletzungsrisiko zu steuern. Die App zeigt deshalb nur den eigenen Schnitt daneben, ohne Verhältniswert, Grenze oder Ampel [E-214].
 
@@ -126,6 +120,6 @@ Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Rat
 
 ## Kritik und offene Punkte
 
-- **„Ausführlich“ geht nur automatisch.** Wenn Tobi Belastung selbst eintragen muss, wird das Protokoll lückenhaft. Deshalb muss jede Übung in der Bibliothek sauber attribuiert sein (Gruppen, Muster, Muskeln, CT-Regionen, Kontakte je Rep). Die Bibliothek wird damit noch wichtiger.
-- **Soll ≠ Ist.** Bei AMRAP, Death By und Ladders steht die tatsächliche Arbeit erst nach dem Workout fest. Ohne erfasstes Ergebnis ist das Protokoll nur eine Schätzung – das muss sichtbar sein.
+- **„Ausführlich“ geht nur automatisch.** Wenn Tobi Belastung selbst eintragen muss, wird das Protokoll lückenhaft. Deshalb müssen Muster, Einheiten und Tempo jeder Übung in der Bibliothek stimmen.
+- **Soll ≠ Ist.** Bei AMRAP und Max steht die tatsächliche Arbeit erst nach dem Workout fest. Geplantes ist immer eine Schätzung, gekennzeichnet mit „≈“.
 - **Tonnage ist bei MetCon nur begrenzt aussagekräftig** (100 × 24 kg Swings ≠ 10 × 240 kg Deadlift). Entschieden: Tonnage nur zur Anzeige, gesteuert wird über Wdh/Sätze je Muster und Session-Load [E-013].

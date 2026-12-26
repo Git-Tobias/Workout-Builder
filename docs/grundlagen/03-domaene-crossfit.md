@@ -1,130 +1,106 @@
 # 03 – Domäne CrossFit
 
-_Status: Entwurf v0.2 – fachliche Grundlage für Generator und Begleitung. **Wo der ATP eigene Begriffe festlegt, gelten diese** [E-004]; siehe [ATP-Kontext](../referenzen/atp-kontext.md) Abschnitte 4.8 und 9._
+_Status: gültig als fachlicher Hintergrund: Begriffe, Formate und Trainingslogik, nach denen Inhalte der App geprüft werden. Wie die App sie umsetzt, steht in der [Spezifikation](../spezifikation/README.md). **Wo der ATP eigene Begriffe festlegt, gelten diese** [E-004]; siehe [ATP-Kontext](../referenzen/atp-kontext.md) Abschnitte 4.8 und 9. **[später]** = beschlossen, noch nicht gebaut ([Liste](17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2))._
 
 ## Methodischer Kern
 
-CrossFit wird in den offiziellen Lehrmaterialien beschrieben als **„ständig variierte, funktionelle Bewegungen, ausgeführt mit hoher Intensität“**. Für die App heißt das:
+CrossFit beschreibt sich in den offiziellen Lehrmaterialien als **„ständig variierte, funktionelle Bewegungen, ausgeführt mit hoher Intensität“**. Für die App heißt das:
 
-- **Variation** ist ein Ziel, aber keine Zufälligkeit: Variiert werden Modalitäten, Zeitdomänen, Lasten, Bewegungsmuster und Formate.
-- **Funktionelle Bewegungen**: mehrgelenkig, von der Körpermitte nach außen, natürliche Bewegungsmuster.
-- **Intensität** ist relativ zur Person (Leistung = Arbeit / Zeit), daher Scaling.
-- Reihenfolge der Prioritäten beim Coaching: **Mechanik → Konsistenz → Intensität**. Die App darf Intensität nie über saubere Technik stellen.
+- **Variation** ist ein Ziel, aber kein Zufall: Tobi steuert sie über Bewegungsmuster, Dauer, Gewicht und Format. Die Wochenziele je Muster und die Vorschläge [E-218] zeigen, was fehlt.
+- **Funktionelle Bewegungen:** mehrgelenkig, natürliche Bewegungsmuster.
+- **Intensität** ist relativ zur Person. Deshalb rechnet die App mit eigenen Arbeitsgewichten und Ziel-RPE statt mit Rx-Gewichten für alle.
+- Reihenfolge beim Coaching: **Mechanik → Konsistenz → Intensität**. Die App stellt Intensität nie über saubere Technik; der dauerhafte Hinweis je Übung steht deshalb im Timer.
 
 ## Die drei Modalitäten
 
 | Kürzel | Modalität | Beispiele |
 |---|---|---|
-| **M** | Monostructural (Ausdauer, zyklisch) | Run, Row, Bike (Assault/Echo/BikeErg), SkiErg, Double/Single Unders, Schwimmen |
+| **M** | Monostructural (Ausdauer, zyklisch) | Run, Row, Airbike, BikeErg, SkiErg, Double und Single Unders, Schwimmen |
 | **G** | Gymnastics (Körpergewicht) | Air Squat, Push-up, Pull-up, Toes-to-Bar, Handstand Push-up, Muscle-up, Rope Climb, Pistol, Box Jump, Burpee, Sit-up, Handstand Walk |
-| **W** | Weightlifting (externe Last) | Deadlift, Back/Front/Overhead Squat, Press/Push Press/Jerk, Clean, Snatch, Thruster, Kettlebell Swing, Wall Ball, Dumbbell-Übungen, Sandbag, Farmers Carry |
+| **W** | Weightlifting (Gewicht von außen) | Deadlift, Squat-Varianten, Press, Push Press, Jerk, Clean, Snatch, Thruster, KB Swing, Wall Ball, Sandbag, Farmer Carry |
 
-Klassische Strukturen: **Single** (eine Modalität), **Couplet** (2 Übungen), **Triplet** (3), **Chipper** (viele Übungen, meist einmal durch).
+Klassische Strukturen: **Single** (eine Übung), **Couplet** (2), **Triplet** (3), **Chipper** (viele, meist einmal durch). In der App ordnet man nicht nach Modalität, sondern nach [Bewegungsmuster](13-bewegungsmuster.md), Equipment-Tag und Kategorie (Hybrid, Ausdauer, Power, Bodyweight) [E-244].
 
 ## Zeitdomänen und Energiesysteme
 
-Im ATP wird MetCon in **Zonen** geplant (Z3+4 oder Z5, Minuten inkl. Pausen), nicht in Zeitdomänen. Die Tabelle dient als Brücke zwischen CrossFit-Sprache und ATP-Zonen:
+Hintergrund, um ein Workout einzuordnen. Der ATP plant MetCon in **Zonen** (Z3+4 oder Z5, Minuten mit Pausen); die App nutzt die Minuten, nicht die Zone [E-011]. In der Bibliothek lässt sich nach Dauer filtern [E-244].
 
-| Zeitdomäne [Annahme zur Abgrenzung] | Typisch | Dominantes Energiesystem | Typische Lasten/Reps |
+| Zeitdomäne [Annahme zur Abgrenzung] | Typisch | Vor allem beteiligt | Übliche Gewichte |
 |---|---|---|---|
-| Sehr kurz (< 2 min) | Sprints, Max-Effort, „Fran“-ähnlich bei Spitzenleuten | Phosphagen / glykolytisch | Hohe Intensität, wenige Reps |
-| Kurz (2–7 min) | Couplets, schnelle Triplets | Glykolytisch | Moderat-schwer |
-| Mittel (8–15 min) | AMRAPs, RFT | Gemischt glykolytisch/oxidativ | Moderat |
-| Lang (16–30 min) | Chipper, lange AMRAPs | Oxidativ | Leicht-moderat |
-| Sehr lang (> 30 min) | Hero-WODs, Ausdauer | Oxidativ | Leicht, hohes Volumen |
+| Sehr kurz (< 2 min) | Sprints, Max-Effort | Phosphagen, glykolytisch | schwer, wenige Wdh |
+| Kurz (2–7 min) | Couplets, schnelle Triplets (Fran) | glykolytisch | moderat bis schwer |
+| Mittel (8–15 min) | AMRAPs, Runden auf Zeit | gemischt | moderat |
+| Lang (16–30 min) | Chipper, lange AMRAPs (Cindy) | oxidativ | leicht bis moderat |
+| Sehr lang (> 30 min) | Heroes (Murph), Ausdauer | oxidativ | leicht, viel Volumen |
 
-Die App soll die Verteilung der Zeitdomänen über die Woche/den Block steuern bzw. nach ATP-Vorgabe ausrichten.
+## Bewegungsmuster und ATP-Kürzel
 
-## Bewegungsmuster (für Balance und Verletzungsschutz)
-
-- Kniedominant: Squat-Varianten, Lunges, Wall Balls, Thruster (teilweise)
-- Hüftdominant: Deadlift, Kettlebell Swing, Clean/Snatch-Zug, Good Morning
-- Drücken vertikal: Press, Push Press, Jerk, HSPU
-- Drücken horizontal: Push-up, Bench Press, Dips (Mischform)
-- Ziehen vertikal: Pull-up, Chest-to-Bar, Rope Climb, Muscle-up
-- Ziehen horizontal: Ring Row, Bent-over Row
-- Rumpf/Midline: Toes-to-Bar, Sit-up, GHD, L-Sit, Plank, Hollow
-- Einbeinig/unilateral: Pistols, Lunges, Step-ups, Single-Arm-DB
-- Tragen/Halten: Farmers Carry, Sandbag Carry, Overhead Walk
-- Zyklisch: Laufen, Rudern, Bike, Ski, Seilspringen
-- Olympisch/komplex: Clean, Snatch, Jerk und Varianten
-
-### Verbindliche Begriffe aus dem ATP [E-004]
-
-Für die Planung gelten die Kürzel des ATP:
-
-- **MetCon-Bewegungsmuster (App, E-021 – ersetzt die ATP-MC-Gruppen):** Carry, Core (inkl. Rotation), Gait, Hinge, Pull (H/V), Push (H/V), Lunge, Squat, Jump. Details: [13 Bewegungsmuster](13-bewegungsmuster.md). Die ATP-Gruppen (Knee, Hinge, Push, Pull, Core, Jump) werden über eine Zuordnungstabelle weiter gelesen, bis der ATP angepasst ist.
-- **Kraftmuster S/H:** SQ, DL, BP, OHP, UBP, VPU, HPU, SL, CAR · **P-Muster:** PH, PP, PJ, ROT, WL.
-- **CT-Regionen** (Sehnen/Bänder) als Ermüdungs- und Schutzachsen: ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB.
-
-Die obige Liste der Bewegungsmuster dient nur der Erklärung; in der Bewegungsbibliothek bekommt jede Übung die MC-Muster (E-021) und CT-Regionen; Muskelgruppen gibt es nicht (E-048).
-
-Zusätzliche Ermüdungsachsen für den Generator, abgebildet über CT-Regionen [Annahme]: **Griff** (ELB), **Schulter/Overhead** (SHO), **unterer Rücken** (LBK), **Impact/Achillessehne** (ACH, TIB, PAT – Springen, Laufen, Double Unders).
+- **Bewegungsmuster der App:** Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump [E-021]; Bedeutung, Beispiele und Zählregeln in [13](13-bewegungsmuster.md).
+- **Der ATP** gruppiert MetCon in Knee, Hinge, Push, Pull, Core und Jump. Tobi trägt die Wochenziele von Hand in den Mustern der App ein [E-088, E-119].
+- **Kraftmuster im ATP** (S/H: SQ, DL, BP, OHP, UBP, VPU, HPU, SL, CAR · P: PH, PP, PJ, ROT, WL) gehören zum Krafttraining in Liftosaur und kommen in der App nicht vor [E-009].
+- **CT-Regionen** (Sehnen und Bänder: ACH, TIB, PAT, PHT, ADD, LBK, SHO, ELB) helfen beim Denken über einseitige Belastung: Griff (ELB), Schulter und Überkopf (SHO), unterer Rücken (LBK), Sprünge und Laufen (ACH, TIB, PAT). Eine Auswertung danach gibt es noch nicht **[später]**.
 
 ## Workout-Formate
 
-Die Formate entsprechen `tbl_MCFormat` im ATP (dort mit typischer Dauer und Zonen-Richtwert: z. B. AMRAP 5–20 min, kurz hart Z5, lang Z3+4; EMOM 10–30 min, meist Z3+4; Chipper 15–40 min, meist Z3+4; Tabata 4 min/Block, Z5). **Die Zone hängt von Tempo und Pausen ab, nicht vom Format allein.** „RFT 20 min“ mit fester Zeit ist eigentlich ein AMRAP.
+Die Formate entsprechen `tbl_MCFormat` im ATP. **Die Zone hängt von Tempo und Pausen ab, nicht vom Format allein.** Ein Workout besteht in der App aus **Modulen mit je einem Timer** ([15](15-workout-editor-und-bibliothek.md#module), [06](06-workout-begleitung.md)); so entstehen alle Formate aus wenigen Bausteinen.
 
-| Format | Beschreibung | Ergebnis | Timer-Typ |
+| Format | Beschreibung | Ergebnis | In der App |
 |---|---|---|---|
-| **For Time** | Festgelegte Arbeit so schnell wie möglich, meist mit Time Cap | Zeit (oder Reps beim Cap) | Hochzählend + Cap |
-| **RFT** (Rounds for Time) | x Runden einer Sequenz auf Zeit | Zeit | Hochzählend + Rundenzähler |
-| **AMRAP** | So viele Runden/Reps wie möglich in fester Zeit | Runden + Reps | Countdown + Rundenzähler |
-| **EMOM / E2MOM / EXMOM** | Jede (x.) Minute eine Aufgabe bzw. eine ganze Runde mehrerer Übungen [E-039], Rest des Fensters Pause | Erfüllt ja/nein, ggf. Last | Intervall je Minute |
-| **Tabata** | 8 × (20 s Arbeit / 10 s Pause) | Niedrigste Rundenzahl oder Summe | Intervall |
-| **Intervalle** | Arbeit/Pause frei definiert, z. B. 5 × (3 min Arbeit / 1 min Pause) | Je Intervall | Intervall-Sequenz |
-| **Death By** | Minute 1: 1 Rep, Minute 2: 2 Reps … bis man es nicht mehr schafft | Letzte vollständige Minute | Minuten-Intervall, steigend |
-| **Ladder** | Steigende oder fallende Reps/Lasten (z. B. 21-15-9, 1-2-3-…) | Zeit oder erreichte Stufe | Hochzählend/AMRAP |
-| **Chipper** | Viele Übungen, meist einmal von oben nach unten | Zeit | Hochzählend + Cap |
-| **Every X for Y (EXOY)** | Alle X Minuten eine Runde, Y Durchgänge | Zeiten je Runde | Intervall |
-| **Intervall (Stationen)** | Feste Arbeits-/Pausenzeit an Stationen, z. B. 3 Runden × 5 Stationen, 40/20 s | Wdh je Station | Intervall-Sequenz |
-| **Max Effort / Kraft** | z. B. 5×5 Back Squat, 1RM finden | Last | Pausen-Timer zwischen Sätzen |
-| **Partner/Team** | „You go, I go“, geteilte Reps, Synchron | Zeit/Runden | wie oben |
-| **Einschub („alle X min“)** | Feste Übung mit festen Wdh alle X Minuten, während der Hauptteil weiterläuft (z. B. AMRAP 20, alle 4 min 10 Burpees) [E-042] | Hauptteil wie gewohnt; Zahl der Einschübe | Zusatz-Takt über einem Segment |
-| **Buy-in / Cash-out** | Feste Arbeit vor bzw. nach dem Hauptteil; bei AMRAP außerhalb der AMRAP-Zeit, wird vollständig durchlaufen [E-040] | – | eigenes Segment davor/danach |
+| **For Time** | feste Arbeit so schnell wie möglich, meist mit Time Cap | Zeit, oder was beim Cap geschafft ist | For Time, Cap einstellbar |
+| **RFT** (Rounds for Time) | mehrere Runden auf Zeit | Zeit | For Time mit Runden |
+| **AMRAP** | so viele Runden wie möglich in fester Zeit | Runden + Wdh | AMRAP, auch in der Restzeit eines Caps |
+| **EMOM / E2MOM / EXMOM** | alle X Minuten eine Aufgabe oder eine ganze Runde [E-039], der Rest ist Pause | geschaffte Runden | EMOM / EXMOM |
+| **Every X for Y** | dasselbe, nach Anzahl der Durchgänge | Zeiten je Runde | EMOM / EXMOM |
+| **Tabata** | 8 × 20 s Arbeit, 10 s Pause | Wdh | Intervalle 20/10 |
+| **Intervalle, Stationen** | Arbeit und Pause frei, z. B. 5 × (3 min / 1 min) oder 3 Runden × 5 Stationen, 40/20 s | je Intervall | Intervalle |
+| **Schema, Ladder** | Mengen je Runde: 21-15-9, 1-2-3-… | Zeit oder erreichte Stufe | Schema je Modul [E-102] |
+| **Chipper** | viele Übungen, einmal von oben nach unten | Zeit | For Time, eine Runde |
+| **Death By** | Minute 1: 1 Wdh, Minute 2: 2 Wdh … bis es nicht mehr geht | letzte volle Minute | EMOM mit Schema, von Hand beenden; Vorlage **[später]** |
+| **Einschub „alle X min“** | feste Übung, während der Hauptteil weiterläuft (AMRAP 20, alle 4 min 10 Burpees) [E-042] | Hauptteil wie gewohnt | **[später]** |
+| **Buy-in, Buy-out** | feste Arbeit davor und danach; bei AMRAP außerhalb der AMRAP-Zeit, wird ganz gemacht [E-040] | Zeit | eigenes Modul mit der Rolle Buy-in oder Buy-out |
+| **Max Effort, Kraft** | z. B. 5×5 Back Squat, 1RM finden | Gewicht | nicht in der App, sondern in Liftosaur [E-009] |
+| **Partner, Team** | „you go, I go“, geteilte Wdh | Zeit, Runden | nicht vorgesehen |
 
-Typischer Aufbau einer Einheit: **Warm-up → Skill/Technik → Kraft → Metcon → Cool-down/Mobility**. [F-09: Welche Teile soll die App generieren?]
+„RFT 20 min“ meint meist ein Zeitlimit, also For Time mit Cap 20:00. Ist die Zeit fest und die Zahl der Runden offen, ist es ein AMRAP.
 
-## Variablen einer Übung im WOD
+## Variablen einer Übung
 
-- **Menge:** Wiederholungen, Distanz (m), Kalorien, Zeit (s), Höhe (z. B. Box 24″/20″, Wall-Ball-Ziel 10′/9′).
-- **Last:** absolut (kg), relativ (% 1RM, % Körpergewicht), RPE/RIR-gesteuert, geschlechts-/stufenspezifische Standards (z. B. 43/30 kg).
-- **Standard:** Bewegungsstandard (z. B. „Brust zur Stange“, „Hüfte unter Kniefalte“).
-- **Tempo** (z. B. 30X1) bei Kraftteilen.
-- **Scaling-Stufen:** Rx, Scaled, Foundations (Einsteiger) – Scaling über Last, Wiederholungen, Bewegungsvariante (Ring Row statt Pull-up) oder Zeit.
-- **Equipment:** benötigte Geräte inkl. Anzahl (z. B. 2 Dumbbells).
+| Variable | In der App |
+|---|---|
+| **Menge** | Wdh, Sekunden, Kalorien, Meter, Max; Höhen (Box 24″, Wall-Ball-Ziel 10′) stehen in der Notiz |
+| **Gewicht** | Arbeitsgewicht Heavy, Moderate, Light, Volume oder nach Ziel-RPE aus dem 1RM [E-084, E-211]; immer auf vorhandenes Equipment gerundet [E-168] |
+| **Seiten** | nacheinander, abwechselnd, Seite je Runde |
+| **Tempo** | Zeit je Wdh, nur um die Dauer zu schätzen; Vorgaben wie „30X1“ gehören ins Krafttraining |
+| **Scaling** | echtes Gewicht und echte Wdh nach dem Workout [E-205, E-213]; feste Varianten Scaled / Rx / Rx+ **[später]** |
+| **Standard** | Bewegungsstandard („Brust zur Stange“) als dauerhafter Hinweis im Steckbrief [E-049] |
 
-## Intensität messen und steuern
+## Anstrengung messen
 
-- **% 1RM** für Kraftteile.
-- **RPE** (Rate of Perceived Exertion, 1–10) und **RIR** (Reps in Reserve) für Selbststeuerung.
-- **Pace** (z. B. Rudern 2:00/500 m) und **Herzfrequenzzonen** für Ausdauer.
-- **Stimulus-Beschreibung** („schnell und ohne Pausen“, „gleichmäßig, Unterhaltung möglich“) – in CrossFit-Programmierung gängig und für die App ein wichtiges Ausgabefeld.
+- **RPE** (1–10) und **RIR** (Wdh in Reserve, RIR = 10 − RPE): Ziel-RPE je Übung vor dem Workout, RPE je Übung und gesamt danach. Rechenregeln in [11](11-belastung-und-kalender.md).
+- **Belastung** eines Workouts = Gesamt-RPE × Brutto-Minuten (Session-RPE nach Foster) [E-208].
+- **Pace** (Rudern 2:00/500 m) steht als Tempo im Steckbrief. Puls kommt über die Uhr in Intervals.icu [E-026] **[später]**.
 
 ## Benchmarks
 
-- **Benchmark-WODs** („The Girls“, „Hero WODs“, Open-Workouts) dienen als Leistungstests. Sie sind öffentlich bekannt und eignen sich als Vorlagen und Referenz für die Dosierung.
-- **Kraftwerte:** 1RM/3RM/5RM der Grundübungen.
-- **Gymnastik-Maxima:** z. B. max. Pull-ups unbroken.
-- Benchmarks und Hero-WODs sind Maßstab für den Generator [E-036, [Beispiel-Workouts](../referenzen/beispiel-workouts.md)]. Ob sie auch als wählbare Vorlagen in die App kommen, ist noch offen [F-14].
+„The Girls“ und Hero-WODs sind öffentlich bekannte Tests. Sie liegen im Startbestand der Bibliothek, mit Verlauf und bestem Ergebnis; Open-Workouts bewusst nicht [E-118]. Außerdem sind sie Testfälle für Schätzung, Text-Import und Timer [E-036, [Beispiel-Workouts](../referenzen/beispiel-workouts.md)].
 
-## Glossar (Auszug, wird erweitert)
+## Glossar
+
+Die Wörter der Oberfläche stehen mit ihrer Bedeutung in den [Begriffen](../spezifikation/begriffe.md). Hier die Fachbegriffe drumherum:
 
 | Begriff | Bedeutung |
 |---|---|
 | WOD | Workout of the Day |
-| Metcon | Metabolic Conditioning – der intensive Konditionsteil |
-| Rx | „As prescribed“ – wie vorgeschrieben ausgeführt |
-| Scaled | Angepasste Version (Last, Reps, Bewegung) |
+| MetCon (MC) | Metabolic Conditioning, der intensive Konditionsteil |
+| Rx | „As prescribed“, genau wie vorgeschrieben |
+| Scaled | angepasste Fassung (Gewicht, Wdh, Bewegung) |
 | Time Cap | Zeitlimit eines For-Time-Workouts |
-| Unbroken | Ohne Absetzen/Pause |
-| 1RM | Maximallast für eine Wiederholung |
-| RPE / RIR | Belastungsempfinden / Wiederholungen in Reserve |
-| GPP | General Physical Preparedness – allgemeine Fitness |
-| Stimulus | Beabsichtigte Wirkung/Gefühl eines Workouts |
-| Deload | Entlastungswoche mit reduziertem Volumen/Intensität |
-| **Workout** (App) | Gespeichertes, selbst gebautes MetCon in der Workout-Bibliothek; intern auch „Vorlage“ genannt (E-053, E-064) |
-| **Modul** (App) | Baustein eines Workouts mit Titel, Rolle, eigenem Timer, Runden, Wertung und Übungen; Tobi sagt auch „Block“ (E-053, E-062) |
-| **Segment** (App, intern) | Einzelner Timer-Schritt innerhalb eines Moduls (z. B. ein Tabata-Intervall); erscheint nicht in der Oberfläche |
-| **Durchführung** (App) | Ein absolviertes Workout an einem Tag, als Kopie des gespeicherten Workouts, mit Ergebnis und Bewertung (E-061) |
-| **Filterprofil** (App) | Gespeicherte Kombination von Filtern, z. B. „30 min, Hinge + Push, zu Hause“ (E-064) |
+| Unbroken | ohne Absetzen |
+| 1RM, e1RM | Maximalgewicht für eine Wiederholung; e1RM ist daraus geschätzt |
+| RPE, RIR | Belastungsempfinden, Wiederholungen in Reserve |
+| Stimulus | beabsichtigte Wirkung eines Workouts |
+| Deload | Entlastungswoche mit weniger Volumen |
+| **Workout** (App) | gespeichertes, selbst gebautes MetCon in der Bibliothek [E-053, E-064] |
+| **Modul** (App) | Baustein eines Workouts mit Titel, Rolle, eigenem Timer, Runden und Übungen; Tobi sagt auch „Block“ [E-053, E-062] |
+| **Segment** (nur im Code) | einzelner Schritt des Timers, z. B. ein Tabata-Intervall |
+| **Durchführung** (App: Verlauf, gemachtes Workout) | ein Workout an einem Tag, als Kopie mit Ergebnis und Bewertung [E-061] |

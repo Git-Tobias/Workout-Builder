@@ -78,12 +78,12 @@ Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` 
 | R-06 | Jeder Grund unter einem Vorschlag stimmt, und keiner fehlt. |
 | R-07 | Gleiche Daten, gleiche Vorschläge: In welcher Reihenfolge etwas eingetragen wurde, ist egal. |
 | R-08 | Es zählen Wochentag und Abstand in Tagen, nie das Datum: Jahreswechsel, Schalttag und Zeitumstellung ändern nichts. |
-| R-09 | Nie zählen: Name der ATP-Woche (auch nicht Deload oder Taper), Name des Workouts, Gewichte, Spaß, Reiz, Ablauf, Skalierung, Notiz. |
+| R-09 | Nie zählen: Name der ATP-Woche (auch nicht Deload oder Taper), Name des Workouts, Gewichte (auch nicht, ob es leichter oder schwerer war als geplant), Spaß, Stimulus, Ablauf, Notiz. |
 | R-10 | Nach „Einplanen“ bleiben die anderen Tage stehen, bei einem Ziel der Einheiten und bei „Freie Tage“. Ist alles eingeplant, kommt nichts mehr dazu. |
 | R-11 | Für einen Tag steht jedes erlaubte Workout genau einmal in der Liste. |
 | R-12 | Bei gleicher Auswahl steht auf Heute vorn, was Planen für den ersten Tag vorschlägt. |
 
-**Kommt etwas dazu** (Timer, Messart, Muster, Ziel, Einstellung, neue Quelle wie Intervals.icu) oder ändern sich Punkte:
+**Kommt etwas dazu** (Timer, Einheit, Muster, Ziel, Einstellung, neue Quelle wie Intervals.icu) oder ändern sich Punkte:
 
 1. Hier zuerst: Zählt es, bekommt es eine Zeile in der Punktetabelle, sonst steht es in R-09.
 2. In den Zufalls-Kalendern ergänzen (`tests/core/random-week.ts`, Workouts in `random-workout.ts`); neue Felder meldet die Typprüfung.

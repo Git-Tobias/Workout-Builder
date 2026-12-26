@@ -23,8 +23,15 @@
                 "deniedGlobals": {
                   "window": "Kern ohne Browser (Doku 16)",
                   "document": "Kern ohne Browser",
+                  "navigator": "Kern ohne Browser",
                   "localStorage": "Kern ohne Browser",
-                  "performance": "Zeit nur über die Uhr-Schnittstelle"
+                  "sessionStorage": "Kern ohne Browser",
+                  "indexedDB": "Kern ohne Browser",
+                  "fetch": "Kern ohne Browser",
+                  "performance": "Zeit nur über die Uhr-Schnittstelle",
+                  "setTimeout": "Zeit nur über die Uhr-Schnittstelle",
+                  "setInterval": "Zeit nur über die Uhr-Schnittstelle",
+                  "requestAnimationFrame": "Zeit nur über die Uhr-Schnittstelle"
                 }
               }
             }

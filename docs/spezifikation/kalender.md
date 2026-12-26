@@ -166,7 +166,6 @@ Gespeichert wird erst mit „Speichern“. Die Felder gibt es erst, wenn die ges
 - Grün ist nur der Haken an einem erledigten Workout. Tagesleiste, Monat, Muster und Ziele bleiben Blau und Schwarz; „Ziel erreicht“ zeigt ein ✓ in Schriftfarbe (E-179).
 - Alle Zahlen über `num()` (P-14), auch Tageszahlen und Zähler.
 
-## Offen (bekannt, noch nicht gebaut)
+## Offen
 
-- **Ziehen am PC** beim Planen (E-095).
-- **Auslassen:** ein vergangener, nicht gemachter Plan steht am Tag weiter als „geplant“ (bei den Mustern zählt er nicht mehr, E-203). [Annahme] Am Tag als „ausgelassen“ zeigen.
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Ziehen am PC, Wochenvorlagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).

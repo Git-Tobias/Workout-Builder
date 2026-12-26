@@ -95,7 +95,7 @@ Kopfzeile Zurück · **„Fertig“**. Titel = Symbol + Name, darunter „Home G
 
 Reihenfolge von oben (E-155, E-164, E-166: erst, was das Equipment ist, dann womit es wiegt, dann welche Last möglich ist): Abschnittstitel „Einstellungen · nur Home Gym“, dann
 
-1. **Wofür** (eine Karte ohne Titel): bei eigenem Equipment **Name** und **Symbol**; dann, bei eigenem Equipment und Standard-Equipment mit einer Übungsart (also nicht bei Plates und Zusatz-Equipment wie Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band), zwei Zeilen mit Wert:
+1. **Wofür** (eine Karte ohne Titel): bei eigenem Equipment **Name** und **Symbol**; dann, bei eigenem Equipment und Standard-Equipment mit einer Übungsart (also nicht bei Zusatz wie Weight Vest, Dip Belt, Backpack, Loading Pin, Resistance Band), zwei Zeilen mit Wert:
    - **Nutzbar als** („Sandbag · Kettlebell“, sonst „keiner“) → Blatt **„Nutzbar als“**: ein Satz „Übungen, die eines davon brauchen, können es nutzen.“, darunter das Equipment, das Übungen brauchen, als Chips in denselben Gruppen wie bei der Auswahl, ohne Zusatz (**Freie Gewichte** · **Bank, Box, Rack** · **Körpergewicht** · **Ausdauer** mit Running statt Outdoor Run und Treadmill) · **Eigenes** (eigenes Equipment aller Orte mit anderem Namen, nur wenn es welches gibt; z. B. „Schlitten“ nutzbar als „Sled“, E-165); mehrere wählbar (E-155, E-152). Eigenes Equipment ist immer unter seinem eigenen Namen nutzbar: Sein Chip unter „Eigenes“ ist gewählt und gesperrt, darunter „Unter seinem eigenen Namen immer nutzbar.“; der Wert der Zeile nennt den Namen zuerst („Sled · Barbell“) (E-165). **Umbenennen** nimmt Übungen und anderes Equipment mit, die den alten Namen nutzen, solange kein anderes eigenes Equipment mehr so heißt. Die eigene Art von Standard-Equipment ist gesperrt, darunter „Sandbag bleibt als Standard-Equipment immer gewählt.“
    - **Als Zusatz** („Carry“, sonst „nein“) → Blatt **„Als Zusatz“** (E-161, E-163): ein Satz „Im Editor bei Körpergewichtsübungen als Zusatz wählbar.“, darunter je Zusatz-Art eine Zeile mit Haken, Name und Beispiel: **Dip Belt** „Hängt am Gürtel, z. B. Pull-up, Dip“ · **Weight Vest** „Am Oberkörper, z. B. Push-up, Run“ · **Backpack** „Auf dem Rücken, z. B. Step-up, Run“ · **Carry** „In der Hand oder auf der Schulter, z. B. Lunge“ · **Resistance Band** „Hilft, macht leichter, z. B. Pull-up“; mehrere wählbar. Ist „Gewichte“ auf „Keine“ und eine Art gewählt, steht im Hinweis-Ton darüber „Wirkt erst mit Gewichten.“ Gewählt heißt: Das Equipment dient bei Körpergewichtsübungen als dieser Zusatz (z. B. Sandbag als Carry bei Lunges), bleibt aber normales Equipment seiner Übungsarten. Übungen mit diesem Equipment als Gerät haben ohnehin keinen Zusatz (Gewicht-Gerät, E-159).
 2. **Gewichte** (eine Karte): erste Zeile **„Gewichte“** mit Wert → Blatt „Gewichte“ (Liste mit Punkt; Erklärung nur, wo der Name allein nicht reicht, E-164):
@@ -139,6 +139,6 @@ Kopfzeile Zurück · **„Fertig“**. Titel = Name des Satzes („50 mm“), da
 
 Keine bekannten.
 
-## Offen (bekannt, noch nicht gebaut)
+## Offen
 
-- Eigene Klänge und Ansagen an/aus (E-113, Stufe 2), Sync (M3.3).
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Sync, Export, Ansagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).

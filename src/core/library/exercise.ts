@@ -9,7 +9,7 @@ import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, 
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
-/** Muster ohne Richtung, für Filter und Listen (Regler „vereinheitlicht“, Doku 13). */
+/** Muster ohne Richtung: So werden sie gezählt, gefiltert und als Wochenziel gesetzt (Doku 13). */
 export const PATTERN_FAMILIES = ['squat', 'lunge', 'hinge', 'push', 'pull', 'core', 'carry', 'gait', 'jump'] as const;
 export type PatternFamily = (typeof PATTERN_FAMILIES)[number];
 

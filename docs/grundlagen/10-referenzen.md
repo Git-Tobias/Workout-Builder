@@ -1,6 +1,6 @@
 # 10 – Referenzen
 
-_Status: Entwurf v0.1 – bitte um eigene Quellen ergänzen (Bücher, Coaches, Programme, eigener ATP)._
+_Status: gültig. Quellen, auf die sich Doku und App stützen; woher eine Regel stammt, steht bei der Regel. Vergleiche mit anderen Apps sind vom 15.12.2026._
 
 ## CrossFit-Methodik
 
@@ -54,8 +54,12 @@ Zur Abgrenzung, nicht zum Nachbauen. Wie andere Apps Workouts aufbauen (Wodify, 
 
 Weitere bekannte Plattformen im Umfeld (Tracking, Box-Software, Programmierung): z. B. SugarWOD, BTWB (Beyond the Whiteboard), Wodify – zu prüfen, was sie heute anbieten.
 
-**Hypothese zur Abgrenzung [Annahme]:** Kaum eine App verbindet **Periodisierung (ATP)** mit **regelbasierter, erklärbarer Generierung** und einem **Begleiter, der das generierte Workout kennt**. Das wäre unser Kern.
+**Abgrenzung [Annahme]:** Kaum eine App verbindet einen **Editor mit allen Variablen und Bilanz je Muster**, einen **Timer, der das eigene Workout kennt**, und **Wochenziele mit Vorschlägen** aus den eigenen Workouts. Das ist der Kern von MetCon Buddy ([Vergleich](../referenzen/vergleich-workout-editoren.md)).
+
+## Tempo und Ergometer
+
+Quellen und Rechnung der Start-Tempi stehen an einer Stelle: [Eichung der Start-Tempi](12-bewegungsbibliothek.md#eichung-der-start-tempi-e-251).
 
 ## Eigene Quellen von Tobi
 
-_(bitte ergänzen – z. B. eigener ATP, bevorzugte Programmierungen, Coaches, Bücher)_
+Der [ATP](04-annual-training-plan.md) mit seinen Quellen (oben) und die [Beispiel-Workouts](../referenzen/beispiel-workouts.md).

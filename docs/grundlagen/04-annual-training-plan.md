@@ -1,75 +1,64 @@
 # 04 – Annual Training Plan (ATP)
 
-_Status: Entwurf v0.2 – jetzt auf Basis von Tobis echtem ATP. Vollständige Referenz: [ATP-Kontext](../referenzen/atp-kontext.md) (Snapshot ohne persönliche Daten)._
+_Status: gültig. Beschreibt Tobis Jahresplan und was die App davon nutzt. Vollständige Referenz: [ATP-Kontext](../referenzen/atp-kontext.md) (Schnappschuss ohne persönliche Daten)._
 
-## Was der ATP ist [beantwortet F-05, F-06, F-07]
+## Was der ATP ist [F-05, F-06, F-07]
 
-- Eine Excel-Datei (`ATP_2027.xlsx`) für **Hybridtraining**: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike), MetCon und Krafttraining.
+- Eine Excel-Datei für **Hybridtraining**: Ausdauer (Run, Ruck, Ride, Swim, Row, AirBike), MetCon und Krafttraining.
 - **Spalten = ISO-Kalenderwochen, Zeilen = Planungsgrößen**, vom Groben (Gesamtumfang) zum Feinen (Sportart, Zone, Kraftmuster).
-- Der ATP liefert **Wochenziele**, keine konkreten Einheiten. Übungen, Gewichte, Satzschemata und Intervallstrukturen entstehen heute in **Intervals.icu** (Ausdauer) und **Liftosaur** (Kraft).
-- **Konsequenz für die App:** MetCon Buddy ist der **„Programmierer“**, der aus Wochenzielen konkrete Einheiten macht – nicht nur ein Ausführer [E-005].
+- Der ATP liefert **Wochenziele**, keine fertigen Einheiten. Übungen, Gewichte und Intervalle entstehen in **Intervals.icu** (Ausdauer), **Liftosaur** (Kraft) und für MetCon in **MetCon Buddy**.
 
-## Planungshierarchie
+## Vom Jahr zur Einheit
 
 ```
-Makrozyklus (Saison/Jahr)
+Makrozyklus (Saison, Jahr)
  └─ Mesozyklus (z. B. „Base 2“, mehrere Wochen, Hauptfokus, Erfolgskriterium)
      └─ Mikrozyklus = Woche (Typ: Intro, Base, Build, Overload, Peak, Race, Taper, Deload, Recovery, Test, Transition)
-         ├─ Ausdauer: Umfang je Sportart × Zone, Anzahl Einheiten, Pace-Vorgaben
-         ├─ Kraft: Einheiten und Sätze je Kategorie (S, H, P, R, CT, MC) und Muster/Muskelgruppe/Region,
-         │         Intensität (%1RM), Ziel-RPE, Wdh-Bereiche, Progressionshinweis (Push/Hold/Extend/Reset/Gefühl)
-         ├─ MetCon: Minuten in Z3+4/Z5, Format, Belastungsgruppen (Knee, Hinge, Push, Pull, Core, Jump)
-         └─ Events (Priorität A/B/C), Notizen
-              └─ Einheit (← das erzeugt MetCon Buddy)
+         ├─ Ausdauer: Umfang je Sportart und Zone, Anzahl Einheiten, Pace           → Intervals.icu
+         ├─ Kraft: Einheiten und Sätze je Kategorie und Muster, %1RM, Ziel-RPE       → Liftosaur
+         └─ MetCon: Einheiten und Minuten, Gruppen (Knee, Hinge, Push, Pull, Core, Jump)
+              └─ Einheit: baut Tobi in MetCon Buddy selbst [E-053]
 ```
 
-Wochen-Planname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus, Woche im Meso, Mikrozyklus-Typ).
+Wochenname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus, Woche im Mesozyklus, Typ).
 
-## Welche ATP-Größen der Generator nutzt
+## Was die App davon nutzt
 
-| ATP-Größe | Beispiel | Nutzung in MetCon Buddy |
-|---|---|---|
-| Mikrozyklus-Typ | Build, Deload | Grundcharakter der Woche (z. B. Deload: Volumen −30–50 %, Intensität halten) |
-| MetCon-Minuten je Zone | Z3+4: 40 min, Z5: 12 min | Formatzeit inkl. Pausen; Zone vorerst nur Anzeige, keine vorrangige Planungsgröße (E-011) |
-| MetCon-Format | AMRAP, EMOM, „AMRAP 12 + Tabata“ | Format vorgegeben oder frei |
-| MC-Belastungsgruppen | Knee 1 · Hinge 1 · Push 2 · Pull 1 · Core 0 · Jump 1 | Welche Gruppen als Hauptübung vorkommen sollen (je Einheit zählt eine Gruppe einmal) |
-| Kraft S/H | SQ 4 Sätze @ 80 % @8 → 5–6 Wdh | Nicht generiert (Liftosaur, E-009); nur als Kontext für Ermüdung (z. B. schweres DL am Folgetag) |
-| P, R, CT | PH 6 Sätze; R 100 Kontakte (Stufe mittel); ACH 4 Sätze | Nicht generiert; Kontext für Belastung (R-Kontakte + MC-Jump → Achillessehne) |
-| Ausdauer je Sportart × Zone | Run Z6: 2 E · je 4x90 s · 3:20 /km | Nicht generiert (Intervals.icu); Kontext für Belastung (Laufumfang, harte Tage) |
-| Progression | Push, Hold, Extend, Reset, Gefühl | Lastwahl gegenüber Vorwoche |
-| Events | A-Wettkampf in KW 20 | Taper, Wettkampfnähe |
+Tobi trägt die Wochenziele **von Hand** ein; Vorwoche kopieren hält den Aufwand klein [E-083, E-119]. Felder und Grenzen stehen in der [Spezifikation](../spezifikation/kalender.md).
+
+| ATP-Größe | In der App |
+|---|---|
+| MetCon-Einheiten der Woche | Ziel „Einheiten“; die Vorschläge verplanen es ganz [E-220] |
+| MetCon-Minuten | Ziel „Minuten“: ganze Formatzeit mit Pausen, wie im ATP; nicht nach Zonen getrennt [E-011] |
+| Einheiten je MC-Gruppe | Ziel je Bewegungsmuster in Einheiten, auf Wunsch zusätzlich Wdh [E-088]. Knee wird zu Squat oder Lunge ([13](13-bewegungsmuster.md)) |
+| Wochenname | steht über der Woche. **Nur ein Name:** Deload, Taper oder Peak ändern keinen Vorschlag, das ist zu individuell [E-220] |
+| Format, Zone, Progression, Events, Ausdauer, Kraft | nicht in der App; Intervals.icu und Liftosaur bleiben die Quelle [E-009] |
+
+Den Rest der Woche (harte Läufe, schweres Kreuzheben) kennt die App nicht. Erst mit Intervals.icu könnte sie andere Einheiten grau daneben zeigen [E-108] **[später]**.
 
 ## Rechenregeln, die die App vom ATP übernimmt
 
-- **Ziel-Wdh aus %1RM und RPE** (S): konservative Max-Wdh aus `tbl_Intensitaet` (Nuzzo et al. 2024) − RIR, abgerundet, mindestens 1.
-- **Intensität aus Wdh und RPE** (H): höchste %1RM-Stufe, deren Mittelwert ≥ Wdh + RIR.
+- **Wdh und %1RM:** Tabelle `tbl_Intensitaet` nach Nuzzo et al. 2024; daraus Start-Arbeitsgewichte, Last nach Ziel-RPE und e1RM ([11](11-belastung-und-kalender.md)).
 - **RIR = 10 − RPE** (Zourdos et al. 2016).
-- **Klimmzug/Dip-1RM** = Körpergewicht + Zusatzlast.
-- **Netto vs. Brutto:** geplant wird netto; MetCon zählt die ganze Formatzeit inkl. Pausen, plus statische Zeit (Ein-/Auslaufen, Standard 15 min).
-- **Kombinierte Einheiten** (mehrere Zonen in einer Einheit) zählen nur in einer Zone, der Umfang aber in jeder → in der App ist das der Normalfall: eine Einheit = mehrere Segmente.
-- **Eingabeformate** `h:mm`, `m:ss`, `n x s`, km mit Komma, Wdh-Bereich „8-10“, „90/80/70“ – Pace und Dauer immer als eigene Typen.
+- **1RM bei Klimmzug und Dip** = Körpergewicht + Zusatz.
+- **MetCon zählt brutto:** die ganze Formatzeit einschließlich Pausen. Ein- und Auslaufen zählt nur, wenn es als Modul im Workout steht.
+- **Dauer und Pace** sind eigene Eingabeformate (`h:mm`, `m:ss`), nie eine Kommazahl.
 
-## Sportartübergreifende Regeln (aus ATP Abschnitt 5)
+## Sportübergreifende Regeln (ATP Abschnitt 5)
 
-- **Achillessehne:** Run, Ruck, Reactives, CT und MetCon-Jump belasten sie gleichzeitig → Jump-lastige MetCons zählen in die Wochenbelastung mit.
-- Hinge-lastige MetCons (viele Swings) nicht direkt vor schwerem Kreuzheben oder einem langen Ruck.
-- Schweres Waden-HSR nicht am Tag vor einem harten Lauf.
-- Row belastet LBK, SHO, ELB (Griff).
+Hintergrund für Tobis eigene Planung. Die App warnt nicht davor, sie zeigt beim Planen aber, was am Tag davor und danach liegt [E-214].
 
-## Wie die ATP-Daten in die App kommen [F-30]
+- **Achillessehne:** Laufen, Ruck, Reactives, CT und Sprünge im MetCon belasten sie gemeinsam.
+- **Hinge-lastige MetCons** (viele Swings) nicht direkt vor schwerem Kreuzheben oder einem langen Ruck.
+- **Schweres Waden-Krafttraining** nicht am Tag vor einem harten Lauf.
+- **Rudern** belastet unteren Rücken, Schulter und Griff.
 
-| Weg | Vorteile | Nachteile |
-|---|---|---|
-| Excel-Import (Blatt „Vier Wochen“ bzw. Tabellen `tbl_*`) | Direkt aus der Quelle | Abhängig vom Excel-Layout; jede Layoutänderung bricht den Import |
-| **Definierte Austauschdatei (JSON) aus dem ATP-Projekt** | Stabile Schnittstelle, versionierbar, testbar | Zusätzlicher Export-Schritt im ATP-Projekt |
-| Über Intervals.icu (Wochenziele, Phasen) | Bereits geplant im ATP-Projekt | Kraft und MetCon-Gruppen fehlen dort |
-| Manuelle Eingabe der Wochenziele in der App | Unabhängig | Doppelte Pflege |
+## Wie die Ziele sonst in die App kommen könnten [F-30]
 
-**Entschieden [E-083]:** Tobi gibt die Wochenziele **von Hand** in der App ein (mit „Vorwoche kopieren“). Welche Felder genau, klärt [F-96]. Eine versionierte Austauschdatei (JSON) aus dem ATP-Projekt bleibt eine spätere Möglichkeit, um die doppelte Pflege zu sparen.
+Verworfen, solange die Eingabe von Hand reicht: Ein **Excel-Import** bräche bei jeder Änderung am Layout, über **Intervals.icu** fehlen die MC-Gruppen. Falls doch einmal, dann als **Austauschdatei (JSON)** aus dem ATP: stabil, prüfbar, mit Version.
 
-## Kritik und offene Punkte
+## Kritik
 
-- **Der ATP ist weit mehr als CrossFit.** MetCon ist eine von acht Sportarten. Entschieden: Die App konzentriert sich auf MC und nutzt den Rest nur als Kontext [E-009].
-- **Überschneidung mit Intervals.icu und Liftosaur:** Beide können Teile dessen, was ein Generator liefern würde (strukturierte Ausdauer-Workouts mit Uhr-Sync bzw. Kraftprogramme mit Liftoscript). Wir sollten sie nicht nachbauen, sondern gezielt ergänzen [F-31].
-- **1RM-Werte sind per Epley aus 6 Wdh geschätzt.** Für MetCon-Lasten reicht das; für S-Arbeit mit ≥ 85 % ist die Schätzung unsicher. Die App sollte Lasten aus Ergebnissen nachschärfen.
-- **Zwei Quellen der Wahrheit:** Die ATP-Kontextdatei ist ein Snapshot. Ohne feste Schnittstelle laufen ATP und App auseinander.
+- **Doppelte Pflege:** Ziele stehen im ATP und in der App. Tobi will das so; bei drei bis vier Zahlen je Woche ist es vertretbar.
+- **Zwei Quellen:** Der ATP-Kontext ist ein Schnappschuss. Ändert Tobi den ATP, veraltet er still.
+- **Kein Blick auf die ganze Belastung:** Solange Läufe und Kraft fehlen, sagt „Belastung“ in der App nur etwas über MetCons.

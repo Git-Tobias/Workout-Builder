@@ -42,7 +42,7 @@ Unten **„Aus dem Verlauf löschen“** mit Rückfrage; danach zurück auf die 
 
 ## Verlauf im Workout (Briefing, ganz unten)
 
-Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzten fünf Malen, neueste zuerst; mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Auch bei Beispielen und bei geplanten Workouts (sie behalten die Kennung der Vorlage). Eine Kopie beginnt ohne Verlauf.
+Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzten fünf Malen, neueste zuerst; mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Auch bei Beispielen und bei geplanten Workouts (sie behalten die Kennung des Originals). Eine Kopie beginnt ohne Verlauf.
 
 ## Verlauf einer Übung (Steckbrief, ganz unten, E-181)
 
@@ -56,4 +56,4 @@ Dieselbe Karte **„Verlauf“** wie im Workout: „3× gemacht, zuletzt vor 7 T
 
 ## Verlauf im Kalender (`#/kalender/<tag>/verlauf`, Tab-Seite)
 
-Dritter Reiter neben Woche und Monat. Titel „Verlauf“, darunter „23 Workouts gemacht“. Alle gemachten Workouts, neueste zuerst, je Monat eine Karte mit Überschrift „Dezember · 6“ (Vorjahre mit Jahr: „Dezember 2025 · 6“). Zuerst sechs Monate mit Einträgen, mehr über **„Ältere zeigen“**. Leer: „Noch nichts gemacht.“
+Vierter Reiter neben Woche, Monat und Fortschritt. Titel „Verlauf“, darunter „23 Workouts gemacht“. Alle gemachten Workouts, neueste zuerst, je Monat eine Karte mit Überschrift „Dezember · 6“ (Vorjahre mit Jahr: „Dezember 2025 · 6“). Zuerst sechs Monate mit Einträgen, mehr über **„Ältere zeigen“**. Leer: „Noch nichts gemacht.“
