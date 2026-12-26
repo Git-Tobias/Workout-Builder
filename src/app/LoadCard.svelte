@@ -264,14 +264,11 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
       {#each RANGES as r (r)}
         {const last = $derived(lastOf(r))}
         {const today = $derived(todayLabel(last))}
-        <button
-          class="row"
-          onclick={() => openRange(r)}
-          aria-label="{RANGE_LABEL[r]} {last === undefined ? empty : kg(last)}{today ? `, ${today}` : ''}{measures.map((m) => `, ${spoken(m, tempoAt(e, m, r))}`).join('')}"
-        >
+        <button class="row" onclick={() => openRange(r)}>
           <span class="name"><b>{RANGE_LABEL[r]}</b>{#if reps}<small>{rangeReps(r)}</small>{/if}</span>
           <span class="kg">{last === undefined ? empty : kg(last)}{#if today}<small>{today}</small>{/if}</span>
-          {#each measures as m (m)}<span class="tempo">{shown(m, tempoAt(e, m, r))}</span>{/each}
+          <!-- Die Einheit steht oben in der Spalte; Vorleser hören sie hier. -->
+          {#each measures as m (m)}<span class="tempo"><span aria-hidden="true">{shown(m, tempoAt(e, m, r))}</span><span class="sr">{spoken(m, tempoAt(e, m, r))}</span></span>{/each}
         </button>
       {/each}
       {#if proposal}
@@ -293,7 +290,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
       {/if}
     {:else}
       {#each measures as m, i (m)}
-        <button class="row single" onclick={() => (editing = { kind: 'tempo', tempos: temposAt() })} aria-label="{MEASURE_LABEL[m]} {spoken(m, tempoAt(e, m))}">
+        <button class="row single" onclick={() => (editing = { kind: 'tempo', tempos: temposAt() })}>
           <span class="name"><b>{MEASURE_LABEL[m]}</b>{#if i === 0 && measures.length > 1}<small>{LT.standard}</small>{/if}</span>
           <span class="kg">{shown(m, tempoAt(e, m))}<small>{PACE.unit(unitOf(m), m)}</small></span>
         </button>

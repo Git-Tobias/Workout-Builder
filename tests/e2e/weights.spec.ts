@@ -15,22 +15,22 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
   // Einmaliger Vorschlag (E-073), danach nicht mehr.
   await expect(page.getByText('85 · 75 · 65 · 52,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Heavy 85 kg' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy 1–6 Wdh 85 kg/ })).toBeVisible();
   await expect(page.getByText('Startwerte aus dem 1RM')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Moderate 75 kg' }).click();
+  await page.getByRole('button', { name: /^Moderate .* 75 kg/ }).click();
   const m = page.getByRole('dialog', { name: /Moderate/ });
   await m.getByRole('textbox').fill('77,5');
   await m.getByRole('button', { name: 'Tempo mehr' }).click();
   await m.getByRole('button', { name: 'Übernehmen' }).click();
   // Grundtempo 3, Moderate-Vorschlag 2,5; eins mehr = 3 (E-159).
-  await expect(page.getByRole('button', { name: 'Moderate 77,5 kg, 3 Wdh/10 s' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Moderate .* 77,5 kg 3 Wdh\/10 s$/ })).toBeVisible();
 
   // Ein neues 1RM ändert die Arbeitsgewichte nicht (E-077), und persönliche Werte bieten kein Zurücksetzen an.
   await page.getByRole('button', { name: /^1RM/ }).click();
   await page.getByRole('dialog', { name: '1RM' }).getByRole('textbox').fill('110');
   await page.getByRole('dialog', { name: '1RM' }).getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Heavy 85 kg' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy 1–6 Wdh 85 kg/ })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByLabel(/^Hinweis/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toHaveCount(0);
@@ -46,7 +46,7 @@ test('Körpergewicht: Zusatz, ohne Zusatz nur Tempo (E-157, E-159)', async ({ pa
   // Ohne Zusatz keine Tabelle, nur ein Tempo je Messart.
   await extras.getByRole('button', { name: 'Weight Vest' }).click();
   await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Wdh 4 Wdh/10 s' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Wdh .*4 Wdh\/10 s$/ })).toBeVisible();
   await expect(page.getByText('Mit Arbeitsgewichten')).toHaveCount(0);
 });
 
@@ -56,13 +56,13 @@ test('Ergometer: kein Zusatz, ein Tempo je Messart, einzeln änderbar (E-159)', 
   await expect(page.getByRole('group', { name: 'Zusatz' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Heavy/ })).toHaveCount(0);
   // Pace in der Einheit des Geräts: cal/min und min/1000 m (55 m je 10 s ≈ 3:02).
-  await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
-  await page.getByRole('button', { name: 'Meter 3:02 min/1000 m' }).click();
+  await expect(page.getByRole('button', { name: /^Kalorien .*18 cal\/min$/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Meter .*3:02 min\/1000 m$/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Tempo' });
   await sheet.getByRole('button', { name: 'Tempo Meter mehr' }).click();
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: 'Meter 3:05 min/1000 m' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Kalorien 18 cal/min' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Meter .*3:05 min\/1000 m$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Kalorien .*18 cal\/min$/ })).toBeVisible();
 });
 
 test('Laufen: Körpergewicht ist der Standard, Bereiche mit schwererer Weste (E-174)', async ({ page }) => {
@@ -71,7 +71,7 @@ test('Laufen: Körpergewicht ist der Standard, Bereiche mit schwererer Weste (E-
   await page.getByRole('dialog').getByRole('textbox').fill('80');
   await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
   await page.goto('./#/bibliothek/uebung/run');
-  await expect(page.getByRole('button', { name: /^(Heavy|Moderate|Light|Volume) BW, 4:46 min\/km$/ })).toHaveCount(4);
+  await expect(page.getByRole('button', { name: /^(Heavy|Moderate|Light|Volume) BW 4:46 min\/km$/ })).toHaveCount(4);
   // Meter statt Wdh: die Wdh-Bereiche stehen nicht dabei.
   await expect(page.getByText('1–6 Wdh')).toHaveCount(0);
   await page.getByRole('button', { name: /^Heavy/ }).click();
@@ -79,12 +79,12 @@ test('Laufen: Körpergewicht ist der Standard, Bereiche mit schwererer Weste (E-
   await sheet.getByRole('radio', { name: '+ Gewicht' }).click();
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
   // Mit Weste langsamer als ohne (4:46), solange kein eigenes Tempo eingetragen ist.
-  await expect(page.getByRole('button', { name: 'Heavy 90 kg, BW + 10 kg, 5:57 min/km' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy 90 kg BW \+ 10 kg 5:57 min\/km$/ })).toBeVisible();
   // „Nur BW“ ist der Standard und trägt nichts ein.
   await page.getByRole('button', { name: /^Heavy/ }).click();
   await sheet.getByRole('radio', { name: 'Nur BW' }).click();
   await sheet.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: /^Heavy BW, / })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy BW / })).toBeVisible();
 });
 
 test('Körpergewicht: 1RM als Gesamtlast, Startwerte, entfernen (E-175)', async ({ page }) => {
@@ -112,13 +112,13 @@ test('Körpergewicht: 1RM als Gesamtlast, Startwerte, entfernen (E-175)', async 
 
   await expect(page.getByText('BW + 12,5 kg · BW + 2,5 kg · BW − 10 kg · BW − 22,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Übernehmen' }).click();
-  await expect(page.getByRole('button', { name: /^Heavy 92,5 kg, BW \+ 12,5 kg/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy .*92,5 kg BW \+ 12,5 kg/ })).toBeVisible();
   await expect(page.getByText('Startwerte aus dem 1RM')).toHaveCount(0);
 
   await row.click();
   await sheet.getByRole('button', { name: 'Entfernen' }).click();
   await expect(row).toContainText('nicht eingetragen');
-  await expect(page.getByRole('button', { name: /^Heavy 92,5 kg/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy .*92,5 kg/ })).toBeVisible();
 });
 
 test('Ohne Wdh kein 1RM: Plank und Run (E-174, E-175)', async ({ page }) => {
@@ -180,7 +180,7 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
     const sheet = page.getByRole('dialog', { name: /Light/ });
     await sheet.getByRole('textbox').fill(kg);
     await sheet.getByRole('button', { name: 'Übernehmen' }).click();
-    await expect(page.getByRole('button', { name: new RegExp(`^Light ${kg} kg`) })).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`^Light .*${kg} kg`) })).toBeVisible();
   };
   const swing = page.locator('.wb', { hasText: 'KB Swing' });
 

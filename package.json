@@ -23,6 +23,7 @@
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@tsconfig/svelte": "5.0.9",
     "@types/node": "26.6.12",
+    "axe-core": "4.14.1",
     "fake-indexeddb": "6.2.9",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",

@@ -4,6 +4,7 @@ import type { Workout } from '../../core/timer/model';
 import type { Need } from '../../core/workout/balance';
 import { BR, needLabel } from '../../i18n/de';
 import DoneMark from '../ui/DoneMark.svelte';
+import Parts from '../ui/Parts.svelte';
 
 // Was bereitliegen muss (Briefing „Bereitlegen“, E-103). Mit `done` zum Abhaken, sonst nur als Liste.
 interface Props {
@@ -28,10 +29,10 @@ function sub(n: Need): string {
       {#if ontoggle}
         <button class="row" role="checkbox" aria-checked={done?.has(i) ?? false} onclick={() => ontoggle?.(i)}>
           {#if done?.has(i)}<DoneMark size={24} />{:else}<span class="tick" aria-hidden="true"></span>{/if}
-          <span class="txt"><b class={{ off: done?.has(i) }}>{needLabel(n)}</b>{#if sub(n)}<small>{sub(n)}</small>{/if}</span>
+          <span class="txt"><b class={{ off: done?.has(i) }}>{needLabel(n)}</b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span>
         </button>
       {:else}
-        <span class="row"><span class="txt"><b>{needLabel(n)}</b>{#if sub(n)}<small>{sub(n)}</small>{/if}</span></span>
+        <span class="row"><span class="txt"><b>{needLabel(n)}</b>{#if sub(n)}<small><Parts text={sub(n)} /></small>{/if}</span></span>
       {/if}
     </li>
   {/each}

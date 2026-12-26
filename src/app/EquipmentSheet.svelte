@@ -5,6 +5,7 @@ import { EQ, kindLabel } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearPicker, { type PickItem } from './GearPicker.svelte';
 import { EQUIPMENT_GROUPS, withoutStandardNames } from './gear-kinds';
+import { radios } from './ui/radios';
 import Sheet from './ui/Sheet.svelte';
 
 // Blatt „Equipment“ und „Weiteres Equipment“ einer Übung (E-173): Zeilen mit Symbol wie bei der Auswahl am Ort,
@@ -47,7 +48,7 @@ function choose(id: string) {
 </script>
 
 <Sheet {title} {onclose}>
-  <div class="groups" role="radiogroup" aria-label={title}>
+  <div class="groups" role="radiogroup" aria-label={title} {@attach radios}>
     <GearPicker single items={[{ id: NONE, ...none }]} {selected} ontoggle={choose} />
     {#each groups as g (g.label)}
       <h3>{g.label}</h3>

@@ -53,7 +53,6 @@ const groups = $derived([
   }
   .chip:disabled {
     opacity: 1;
-    cursor: default;
   }
   /* Gruppen deutlich weiter voneinander als Chip-Zeilen (Nähe, Gestalt). */
   .lbl {

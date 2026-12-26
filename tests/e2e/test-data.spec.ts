@@ -58,12 +58,14 @@ test('Verpasstes heißt überall verpasst und zählt nie als geplant (B-184); de
   await page.goto('./#/heute');
   await expect(page.getByText('3 gemacht · 3 geplant · 1 verpasst')).toBeVisible();
   await page.goto('./#/kalender/2026-12-25');
-  await expect(page.getByRole('button', { name: /^Annie/ })).toContainText('verpasst · Jump · Core');
-  await expect(page.getByRole('button', { name: /^Kurz und giftig/ })).not.toContainText('verpasst');
+  const missed = page.getByRole('button', { name: /\bAnnie\b/ });
+  await expect(missed).toContainText('verpasst · Jump · Core');
+  await expect(missed).not.toContainText('geplant');
+  await expect(page.getByRole('button', { name: /Kurz und giftig/ })).not.toContainText('verpasst');
   await expect(page.getByText('+3 geplant')).toBeVisible();
   await page.goto('./#/kalender/2026-12-25/monat');
   await expect(page.getByText('2026 · 15 gemacht · 4 geplant')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Woche 52: 3 gemacht, 3 geplant' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'KW 52: 3 gemacht, 3 geplant' })).toBeVisible();
   const back = page.getByRole('button', { name: 'Zu heute' });
   await expect(back).toHaveCount(0);
   await page.getByRole('button', { name: 'Voriger Monat' }).click();
@@ -90,6 +92,8 @@ test('Briefing und Editor: Seite je Runde, feste Zeiten ohne „≈“, Umbruch 
   for (const [path, part] of [
     ['start/test-w-karussell', '2 × 20 kg'],
     ['bibliothek/workout/test-w-gaenge', '3 Runden'],
+    ['bibliothek/workout/test-w-karussell', '2 × Kettlebell'],
+    ['kalender/2026-12-25/nachtragen', '2 × 20 kg'],
   ] as const) {
     await page.goto(`./#/${path}`);
     const one = page.getByRole('main').getByText(part, { exact: true }).first();

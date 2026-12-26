@@ -91,7 +91,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 ### Ergänzungen
 
 1. **Definition of Done** je PR: Tests grün, Typen und Lint sauber, Randfälle genannt, Doku und Entscheidungen nachgezogen, auf Handy- und PC-Größe geprüft, keine neue Abhängigkeit ohne Begründung.
-2. **Barrierefreiheit** als feste Regel (Tastatur, Kontrast, Farbe nie allein, NFA-10).
+2. **Barrierefreiheit** als feste Regel (Tastatur, Kontrast, Farbe nie allein, NFA-10); ein Endtest prüft sie auf jeder Seite [E-248].
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Export (FA-53) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
@@ -109,6 +109,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Datenprüfung | **Zod** (Schemas, `zod/mini` für kleine Bundles [E-121]) | 4.6 | Prüft alles, was von außen kommt (Sync, Import, Text-Parser); in Tobis Leitlinien genannt | Valibot 1.6 |
 | Unit-Tests | **Vitest** | 5.1 | Gleiche Konfiguration wie Vite, schnell | – |
 | Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
+| Barrierefreiheit | **axe-core** (nur in den Endtests) [E-248] | 4.14 | Prüft Kontrast, Namen und Überschriften auf jeder Seite, statt sie von Hand zu suchen | – |
 | Lint + Format | **Biome** | 2.6 | Ein Werkzeug statt ESLint + Prettier, schnell | ESLint 10 + Prettier |
 | Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] | 2.6 | Verbietet im Kern Browser-Zugriffe (window, document, localStorage, performance) | dependency-cruiser 18.9, falls Importregeln nötig werden |
 | Node (nur zum Bauen) | **Node** LTS | 26 [E-247] | Aktuelle Langzeit-Fassung, gepflegt bis April 2029; `.nvmrc` nennt sie, die CI nutzt sie | – |
@@ -240,6 +241,7 @@ Kalendereintrag (Tag, Status, Intervals-Bezug)        Filterprofil (E-064)      
 | Zufall | speichern, „Als Text“, Ort wechseln, ganzes Workout durchspielen | 400 zufällige Workouts je Lauf, mit `RANDOM_WORKOUTS=20000` gründlicher |
 | Migrationen | jede Schema-Version | alte Beispieldaten einlesen, Ergebnis prüfen |
 | Ende-zu-Ende | Workout bauen (Handy und PC), starten, pausieren, beenden, bewerten, kopieren | Playwright, zwei Bildschirmgrößen |
+| Jede Seite | lesbar, benannt, gegliedert, nie zu breit; hell und dunkel, Handy und PC [E-248] | Playwright mit axe und den Testdaten; eine neue Seite kommt in die Liste in `pages.spec.ts` |
 
 Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunden wird, bekommt zuerst einen Test, der ihn zeigt.
 

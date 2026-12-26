@@ -47,7 +47,7 @@ const shorten = async (page: Page) => {
 test('Anpassen gilt nur für den Tag; Original und andere Tage bleiben', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-24');
-  await page.getByRole('button', { name: 'Squat Test öffnen', exact: true }).click();
+  await page.getByRole('button', { name: /^Squat Test/ }).click();
   await expect(page).toHaveURL(/#\/start\/p1$/);
   await expect(page.getByRole('button', { name: 'Umplanen' })).toBeVisible();
   await expect(page.getByText(/weicht vom Original ab/)).toHaveCount(0);
@@ -121,7 +121,7 @@ test('Unvollständiger Plan startet nicht, sondern öffnet seinen Editor; Klassi
   await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('cindy');
   await sheet.getByText('Cindy', { exact: true }).click();
   await page.goto('./#/kalender/2026-12-25');
-  await page.getByRole('button', { name: 'Cindy öffnen', exact: true }).click();
+  await page.getByRole('button', { name: /^Cindy/ }).click();
   await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.getByText('1 Modul · wie das Original')).toBeVisible();
   await page.getByRole('textbox', { name: 'Name des Workouts' }).fill('Cindy kurz');

@@ -175,7 +175,7 @@ function noOffer(it: RateItem, up: boolean): string {
     {#snippet weights()}
       {#if items.length}
         <section class="card">
-          <h3>{DA.weights}</h3>
+          <h2>{DA.weights}</h2>
           <p class="hint">{DA.weightsHint}</p>
           {#each items as it (it.key)}
             {const ist = $derived(rpe[it.key])}
@@ -214,7 +214,7 @@ function noOffer(it: RateItem, up: boolean): string {
 
       {#each hints as h (h.exerciseId)}
         <section class="card">
-          <div class="head"><h3>{DA.e1rm(nameOf(h))}</h3><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
+          <div class="head"><h2>{DA.e1rm(nameOf(h))}</h2><span>{DA.e1rmFrom(h.reps, h.rpe)}</span></div>
           <p class="e1rm"><span class="big">{kg(h.to)}</span> <span class="hint">{todayOf(h)}{DA.e1rmBefore(h.from)}</span></p>
           {#if hintSaid[hintKey(h)] === undefined}
             <div class="yn">
@@ -269,7 +269,7 @@ function noOffer(it: RateItem, up: boolean): string {
     font-size: 30px;
     font-weight: 800;
   }
-  h3 {
+  h2 {
     margin: 0;
     font-size: 16px;
     font-weight: 800;
@@ -395,8 +395,5 @@ function noOffer(it: RateItem, up: boolean): string {
     font-size: 14px;
     color: var(--ink2);
     text-decoration: underline;
-  }
-  button:disabled {
-    opacity: 0.45;
   }
 </style>

@@ -51,7 +51,7 @@ import Icon from './ui/Icon.svelte';
 import { undo } from './undo.svelte';
 import { workouts as own } from './workouts.svelte';
 
-// Eine Datenbank für Bibliothek und Ausstattung.
+// Eine Datenbank für alles, was gespeichert wird.
 const db = new WorkoutDb();
 db.onUnreadable = (table, count) => notice.unreadable(table, count);
 onDestroy(notice.watch());

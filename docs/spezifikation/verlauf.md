@@ -34,7 +34,7 @@ Gibt es den Eintrag nicht (mehr): „Diesen Eintrag gibt es nicht mehr.“
 
 ## Bearbeiten (`#/kalender/ergebnis/<id>/bearbeiten`, Vollbild ohne Leiste)
 
-Abbrechen (verwirft) · **„Speichern“**. Dieselben Felder wie in [Danach](danach.md): Runden, + Wdh und Anpassen je Übung samt Gewicht, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Bei Nachgetragenem stehen stattdessen oben Minuten und Gesamt-RPE (Pflicht), bei freiem Training auch Name und Bewegungsmuster; die Sterne sind freiwillig (E-215). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
+Kopfzeile **Abbrechen** · Name des Workouts · **Speichern** ([Formulare](README.md#formulare-e-249)). Dieselben Felder wie in [Danach](danach.md): Runden, + Wdh und Anpassen je Übung samt Gewicht, Sterne, Gesamt-RPE, RPE je Übung, Mehr bewerten. Zur Wahl stehen die Übungen von damals, auch wenn sie heute nicht mehr in der Bibliothek sind. Speichern ohne Sterne geht nicht („Zum Speichern erst Sterne vergeben.“). Bei Nachgetragenem stehen stattdessen oben Minuten und Gesamt-RPE (Pflicht), bei freiem Training auch Name und Bewegungsmuster; die Sterne sind freiwillig (E-215). Hier gibt es **keine** Angebote zu Gewicht oder 1RM: Die gehören zum Tag des Workouts. Scheitert das Speichern, bleibt die Seite offen mit Meldung.
 
 Trägt man bei einem älteren Eintrag mit „leichter als geplant“ das echte Gewicht ein, ersetzt es diese Angabe.
 

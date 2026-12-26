@@ -87,12 +87,12 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
 
     <section class="card">
       {#if entry.patterns}
-        <h3>{CAL.patterns}</h3>
+        <h2 class="label">{CAL.patterns}</h2>
         <p class="free">{entry.patterns.map((p) => PATTERN_LABEL[p]).join(' · ') || LOG.noPatterns}</p>
       {/if}
       {#if main}
         {const m = $derived(moduleOf(main))}
-        {#if m}<h3><Parts text={moduleHead(m)} /></h3>{/if}
+        {#if m}<h2 class="label"><Parts text={moduleHead(m)} /></h2>{/if}
         {#if label(main)}<p class="big">{label(main)}</p>{/if}
         {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
         {@render lapRow(main)}
@@ -100,7 +100,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
       {#each rest as r (r.moduleIndex)}
         {const m = $derived(moduleOf(r))}
         <div class="module">
-          <div class="line"><h3>{#if m}<Parts text={moduleHead(m)} />{/if}</h3><b>{label(r)}</b></div>
+          <div class="line"><h2 class="label">{#if m}<Parts text={moduleHead(m)} />{/if}</h2><b>{label(r)}</b></div>
           {@render lapRow(r)}
         </div>
       {/each}
@@ -153,8 +153,7 @@ const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) 
     font-size: 18px;
     font-weight: 750;
   }
-  h3 {
-    margin: 0;
+  .label {
     font-size: 13px;
     font-weight: 700;
     color: var(--ink2);

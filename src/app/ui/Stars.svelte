@@ -1,6 +1,7 @@
 <script lang="ts">
 import { DA } from '../../i18n/de';
 import Icon from './Icon.svelte';
+import { radios } from './radios';
 
 // Sterne 1–5 als Auswahl (E-192): eine Schiene wie der Umschalter, damit die fünf Sterne als ein Bedienelement wirken.
 // Leer als Umriss, voll gefüllt: Der Zustand hängt nicht nur an der Farbe. Tippfläche 48 px.
@@ -13,7 +14,7 @@ interface Props {
 let { label, value, big = false, onchange }: Props = $props();
 </script>
 
-<div class={['stars', { big }]} role="radiogroup" aria-label={label}>
+<div class={['stars', { big }]} role="radiogroup" aria-label={label} {@attach radios}>
   {#each [1, 2, 3, 4, 5] as n (n)}
     {const on = $derived(value !== undefined && n <= value)}
     <button role="radio" aria-checked={value === n} aria-label={DA.starsOf(n)} class={{ on }} onclick={() => onchange(n)}>

@@ -265,7 +265,4 @@ function applySchema(text: string) {
     min-width: 48px;
     padding: 0 10px;
   }
-  .pill:disabled {
-    opacity: 0.35;
-  }
 </style>

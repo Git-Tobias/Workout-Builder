@@ -92,7 +92,7 @@ describe('Zufällige Workouts', () => {
       for (const t of balance(record.workout, lib, (i) => workedIn(record, i))) {
         const reps = amounts.reduce((n, [p, a]) => (familyOf(p) === t.family ? n + a.reps : n), 0);
         // Beide runden für sich, je Richtung und je Bereich höchstens um eine halbe Wdh.
-        expect(Math.abs(reps - t.total)).toBeLessThanOrEqual(4);
+        expect(Math.abs(reps - t.amount.reps)).toBeLessThanOrEqual(4);
       }
       expect(workoutSec(w, lib)).toBeGreaterThanOrEqual(0);
     }

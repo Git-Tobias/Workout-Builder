@@ -7,7 +7,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
 - **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
 - **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
-- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 24.12.2026 (Gesamtprüfung, B-145 bis B-161).
+- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 26.12.2026 (Gesamtprüfung, B-197 bis B-215).
 - Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
 
 ## Begriffe
@@ -55,6 +55,27 @@ Test: `tests/e2e/scroll.spec.ts`.
 - Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
 
 Test: `tests/e2e/sheet.spec.ts`.
+
+## Formulare (E-249)
+
+Übung bearbeiten, Nachtragen, Ergebnis bearbeiten und Wochenziele gelten erst mit „Speichern“. Überall sonst (Editor, Orte, Equipment, Einstellungen) ist jede Änderung sofort gespeichert.
+
+- **Kopf:** Abbrechen · Titel · **Speichern**, auf allen vieren gleich. Ein langer Titel endet mit „…“.
+- **Nichts geht mit einem Tipp verloren:** Ist etwas geändert, fragen „Abbrechen“ und Zurück erst nach: „Änderungen verwerfen?“ („Was du eingetragen hast, wird nicht gespeichert.“) mit Abbrechen und **Verwerfen**. Noch einmal Zurück schließt nur die Rückfrage. Abbrechen im Blatt lässt alles stehen. Ist auf der Seite noch ein Blatt offen, schließt Zurück erst dieses.
+- **Ohne Änderung keine Frage,** auch nicht, wenn man sie selbst zurückgenommen hat. Beim Nachtragen zählt die Wahl des Workouts nicht als Änderung, die ist mit einem Tipp wieder da.
+
+Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
+
+## Tastatur und Vorleser (E-248)
+
+- **Was man sieht, wird auch vorgelesen:** Zeilen, die man antippt, heißen so, wie ihr Text lautet, samt Zustand („gemacht“, „geplant“, „verpasst“), auch wenn der nur als Zeichen da ist.
+- **Jede Seite hat genau eine Hauptüberschrift,** auch Editor und Timer; dort ist sie bei wenig Platz bzw. immer nur für Vorleser da. Darunter wird keine Ebene übersprungen.
+- **Offenes Blatt:** Die Tastatur bleibt darin. Tab geht im Kreis durch das Blatt, nie auf die Seite dahinter; nach dem Schließen steht sie wieder auf der Taste, die es geöffnet hat (B-211).
+- **Eins von mehreren** (Umschalter, Sterne, RPE, Listen mit Auswahlpunkt, Symbole, Bandfarben) ist für Tab ein einziger Halt; die Pfeiltasten gehen hindurch, Leertaste oder Enter wählt. Die Pfeile wählen nie selbst: Manche Auswahl schließt gleich ihr Blatt.
+- **Text ist überall lesbar:** Kontrast mindestens 4,5 : 1, hell und dunkel (großer Text 3 : 1). Ausgenommen ist, was gerade nicht geht; das ist überall gleich blass.
+- Tasten im Timer am PC: [timer.md](timer.md); im Editor: [bibliothek.md](bibliothek.md).
+
+Test: `tests/e2e/pages.spec.ts` prüft alle Seiten, die wichtigsten Blätter, Timer und Danach mit den Testdaten, hell und dunkel; `tests/e2e/sheet.spec.ts`.
 
 ## Rückgängig (E-225)
 
@@ -146,7 +167,7 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | [heute.md](heute.md) | Tab Heute | 25.12.2026 |
 | [start.md](start.md) | Tab Start, Briefing | 25.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
-| [timer.md](timer.md) | Modus Timer | 25.12.2026 |
+| [timer.md](timer.md) | Modus Timer | 26.12.2026 |
 | [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 26.12.2026 |
 | [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 26.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |

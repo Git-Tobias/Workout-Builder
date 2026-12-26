@@ -3,6 +3,7 @@ import { withoutSet, withSet } from '../core/equipment/catalog';
 import type { PlateSet, WeightCount } from '../core/equipment/location';
 import { EX, failure, GEAR, PLACES } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { readName } from './read-name';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
@@ -39,11 +40,8 @@ const editSet = (f: (x: PlateSet) => PlateSet) =>
   });
 /** Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
 const setItems = (items: WeightCount[]) => editSet((x) => ({ ...x, items }));
-const readName = (t: string) => {
-  const n = t.trim();
-  if (!n || n.length > 40) return { ok: false as const, error: PLACES.nameInvalid };
-  return loc?.sets.some((x) => x.name === n && x.id !== setId) ? { ok: false as const, error: PLACES.setExists } : { ok: true as const };
-};
+const readSetName = (t: string) =>
+  loc?.sets.some((x) => x.name === t.trim() && x.id !== setId) ? { ok: false as const, error: PLACES.setExists } : readName(t);
 </script>
 
 <main class="page">
@@ -67,7 +65,7 @@ const readName = (t: string) => {
     title={PLACES.rename}
     label={PLACES.setName}
     value={set.name}
-    read={readName}
+    read={readSetName}
     onsave={async (t) => {
       await editSet((x) => ({ ...x, name: t.trim() }));
       sheet = undefined;

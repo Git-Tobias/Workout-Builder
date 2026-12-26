@@ -1,6 +1,7 @@
 <script lang="ts">
 import Icon from './Icon.svelte';
 import type { IconName } from './icons';
+import { radios } from './radios';
 
 // Wahl aus wenigen Zeilen mit Punkt (Ort-Chip, Gewichtsart …); im Blatt über ChoiceSheet oder direkt auf der Seite.
 export interface Choice {
@@ -20,7 +21,7 @@ interface Props {
 let { label, choices, value, onchoose }: Props = $props();
 </script>
 
-<div class="list" role="radiogroup" aria-label={label}>
+<div class="list" role="radiogroup" aria-label={label} {@attach radios}>
   {#each choices as c (c.id)}
     <button class="row" role="radio" aria-checked={c.id === value} onclick={() => onchoose(c.id)}>
       <span class="dot" aria-hidden="true"></span>

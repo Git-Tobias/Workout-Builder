@@ -42,7 +42,7 @@ import { isFixedTime, type ResolvedDose, resolveDose, roundSide } from '../core/
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
-import { type Amount, type GearPart, hasAmount, type Need } from '../core/workout/balance';
+import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { WorkoutSource } from '../core/workout/find';
@@ -708,8 +708,6 @@ export const CAL = {
   planned: 'geplant',
   /** War für einen Tag vor heute geplant und ist nicht gemacht (B-184). */
   missed: 'verpasst',
-  /** Vorlesetext einer Zeile; bei Workouts anderer Tage mit Datum, damit sie sich unterscheiden. */
-  open: (name: string, day?: string) => `${name || 'Ohne Namen'} öffnen${day ? ` · ${shortDate(day)}` : ''}`,
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Bewegungsmuster',
   noPatterns: 'Noch nichts gemacht oder geplant.',
@@ -736,7 +734,7 @@ export const CAL = {
     [iso.slice(0, 4), done ? `${num(done)} gemacht` : '', planned ? `${num(planned)} geplant` : ''].filter(Boolean).join(' · '),
   prevMonth: 'Voriger Monat',
   nextMonth: 'Nächster Monat',
-  weekRow: (week: number, done: number, planned: number) => `Woche ${num(week)}: ${num(done)} gemacht, ${num(planned)} geplant`,
+  weekRow: (week: number, done: number, planned: number) => `KW ${num(week)}: ${num(done)} gemacht, ${num(planned)} geplant`,
   kw: (week: number) => `KW ${num(week)}`,
   suggest: 'Passt in die Woche',
   all: 'Alle Workouts',
@@ -751,7 +749,7 @@ export const CAL = {
   movedTo: (day: string) => `Auf ${day} verschoben`,
   moveTo: (day: string) => `Auf ${day} legen`,
   goals: 'Ziele',
-  goalsOpen: 'Wochenziele ansehen',
+  goalsOpen: 'Ziele der Woche ansehen',
   setGoals: 'Ziele eintragen',
   units: (n: number) => (n === 1 ? 'Einheit' : 'Einheiten'),
   minutes: 'Minuten',
@@ -830,13 +828,17 @@ export function amountLabel(a: Amount, goalReps?: number): string {
     .join(' · ');
 }
 
+/** Ein Muster in der Bilanz-Zeile: „Pull 80“ (Wdh), „Carry 160 m“. */
+export const shortTotal = ({ family, amount }: PatternTotal): string =>
+  `${FAMILY_LABEL[family]} ${amount.reps ? num(amount.reps) : amountLabel(amount)}`;
+
 /** Menge von etwas Gemachtem; freies Training nennt nur das Muster (E-215). */
 export const doneAmountLabel = (a: Amount, goalReps?: number): string =>
   hasAmount(a) || goalReps ? amountLabel(a, goalReps) : PROG.noAmount;
 
 /** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
 export const GOALS = {
-  save: 'Speichern',
+  title: 'Wochenziele',
   copy: 'Vorwoche kopieren',
   atp: 'ATP-Woche',
   atpPlaceholder: 'z. B. Base 2 · W3 · Build',
@@ -879,6 +881,9 @@ export const EX = {
   editTitle: 'Übung bearbeiten',
   cancel: 'Abbrechen',
   save: 'Speichern',
+  discardTitle: 'Änderungen verwerfen?',
+  discardAsk: 'Was du eingetragen hast, wird nicht gespeichert.',
+  discardYes: 'Verwerfen',
   add: 'Übung anlegen',
   notFound: 'Diese Übung gibt es nicht (mehr).',
   toList: 'Zur Übungsliste',
@@ -1158,13 +1163,13 @@ export function spanText(list: readonly WeightCount[]): string {
   return `${lo === hi ? num(lo) : `${num(lo)}–${num(hi)}`} kg · ${num(pieces)} Stück`;
 }
 
-/** Was es von einem Equipment an einem Ort gibt: „8–24 kg · 6 Stück“, „20 kg + 50 mm“, bei einem Stück ohne Gewicht nichts. */
+/** Was es von einem Equipment an einem Ort gibt: „8–24 kg · 6 Stück“, „20 kg + 50 mm“ (ohne Leergewicht „50 mm“), bei einem Stück ohne Gewicht nichts. */
 export function placeGearSummary(g: Gear, loc: Location): string {
   const l = g.load;
   if (l.kind === 'none') return g.count > 1 ? GEAR.piecesText(g.count) : '';
   if (l.kind === 'fixed' || l.kind === 'bands') return spanText(l.items);
   const src = l.own ? GEAR.ownPlates : (setFor(loc, g)?.name ?? GEAR.noPlates);
-  return `${kg(l.base)} + ${src}`;
+  return l.base ? `${kg(l.base)} + ${src}` : src;
 }
 
 /** „nutzbar als: Pull-up Bar · Rings“ bzw. „nutzbar als: keiner“ (E-152, E-155). */
@@ -1326,7 +1331,6 @@ export const PLACES = {
   create: 'Ort anlegen',
   name: 'Name des Ortes',
   namePlaceholder: 'z. B. Home Gym',
-  nameInvalid: 'Bitte einen Namen eingeben (höchstens 40 Zeichen).',
   rename: 'Umbenennen',
   copy: 'Kopieren',
   copyOf: (name: string) => `${name} (Kopie)`.slice(0, 40),
@@ -1348,7 +1352,7 @@ export const PLACES = {
   setExists: 'Diesen Satz gibt es hier schon.',
   rules: 'Bedingungen',
   ruleTitle: 'Nur eins gleichzeitig',
-  ruleNone: 'Kannst du zwei Equipments nicht gleichzeitig nutzen, z. B. wegen Platz? Lege eine Bedingung an.',
+  ruleNone: 'Geht etwas nicht gleichzeitig, z. B. aus Platzgründen? Lege dafür eine Bedingung an.',
   ruleCreate: 'Bedingung anlegen',
   ruleEdit: 'Bedingung ändern',
   ruleHint: 'Nur eins gleichzeitig: Workouts, die zwei davon brauchen, sind hier nicht machbar.',
@@ -1356,7 +1360,7 @@ export const PLACES = {
   ruleRemove: 'Bedingung löschen',
   ruleSave: 'Anlegen',
   ruleCount: (n: number) => (n === 1 ? '1 Bedingung' : `${num(n)} Bedingungen`),
-  ruleTooFew: 'Für eine Bedingung braucht der Ort mindestens zwei Equipments.',
+  ruleTooFew: 'Eine Bedingung geht erst ab zwei Stück Equipment.',
   apply: 'Übernehmen',
 } as const;
 
@@ -1487,7 +1491,6 @@ export const planDay = (iso: string) => CAL.dayHead(iso, weekdayIndex(iso), fals
 
 export const ED = {
   ladder: '1 bis 10',
-  repsTotal: (n: number) => `${num(n)} Wdh`,
   target: 'Ziel-Tempo',
   targetNone: 'Ohne',
   targetValue: 'Ziel',
@@ -1612,9 +1615,8 @@ export const ED = {
   note: 'So läuft es gut',
   notePlaceholder: 'Plan, Strategie, Hinweise (optional)',
   balance: 'Bilanz',
-  balanceOpen: 'Bilanz ansehen',
-  balanceHint: 'Wdh je Muster und Arbeitsgewicht-Bereich, geschätzt aus Format und Tempo.',
-  balanceEmpty: 'Noch keine Übungen mit Wdh.',
+  balanceHint: 'Menge je Muster, bei Wdh auch je Bereich, geschätzt aus Timer und Tempo.',
+  balanceEmpty: 'Noch keine Übung mit Bewegungsmuster.',
   library: 'Bibliothek',
   searchKey: '/ zum Suchen',
   libHint: (into?: string) =>

@@ -111,14 +111,14 @@ test('Verpasstes beginnt in der aktuellen Woche; ein langer Name bleibt im Bild'
 test('Aus dem Plan nehmen führt vor das Briefing und lässt sich rückgängig machen', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-25');
-  await page.getByRole('button', { name: 'Squat Test öffnen', exact: true }).click();
+  await page.getByRole('button', { name: /^Squat Test/ }).click();
   await page.getByRole('button', { name: 'Umplanen' }).click();
   await page.getByRole('button', { name: 'Aus dem Plan nehmen' }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-25$/);
-  await expect(page.getByRole('button', { name: 'Squat Test öffnen', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Squat Test/ })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Squat Test entfernt' })).toBeVisible();
   await page.getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(page.getByRole('button', { name: 'Squat Test öffnen', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Squat Test/ })).toBeVisible();
 });
 
 test('In Planen öffnet der Chip dasselbe Blatt', async ({ page }) => {

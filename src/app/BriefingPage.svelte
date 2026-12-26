@@ -139,7 +139,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
       {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
     </div>
 
-    <section class="card">
+    <section class="card board">
       <div class="chead"><h2>{BR.flow}</h2></div>
       {#each w.modules as m, i (m.id)}
         {const prev = $derived(w.modules[i - 1])}
@@ -284,9 +284,22 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     font-weight: 800;
     color: var(--ink2);
   }
-  .wb {
-    display: flex;
+  /* Mengen und Namen stehen über alle Module in denselben zwei Spalten; die der Mengen ist nur so breit wie nötig. */
+  .board {
+    display: grid;
+    grid-template-columns: fit-content(45%) 1fr;
     gap: 10px;
+  }
+  .board > *,
+  .block > * {
+    grid-column: 1 / -1;
+  }
+  .block,
+  .wb {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .wb {
     margin: 0;
     font-size: 16px;
     line-height: 1.5;
@@ -296,7 +309,6 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     white-space: nowrap;
   }
   .wb b {
-    min-width: 76px;
     font-weight: 800;
   }
   .desc {

@@ -32,7 +32,7 @@ const FITS: Partial<Record<Builtin, GearType>> = { runSurface: 'run', treadmill:
 
 export const builtinId = (b: Builtin): string => `eq-${b}`;
 
-/** Standard-Equipment mit den Vorgaben aus Doku 14 (Gewichtsart, Leergewicht, tragbar, Körpergewicht), ohne Gewichte. */
+/** Standard-Equipment mit den Vorgaben aus Doku 14 (Art der Gewichte, Leergewicht), noch ohne Gewichte. */
 export function builtinGear(b: Builtin): Gear {
   return { ...newGear(builtinId(b), FITS[b] ?? (b as GearType), undefined, b), builtin: b };
 }

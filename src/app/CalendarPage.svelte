@@ -129,17 +129,20 @@ function open(it: DayItem) {
 </main>
 
 {#snippet row(it: DayItem, d?: string)}
-  <button class="item" onclick={() => open(it)} aria-label={CAL.open(it.workout.name, d)}>
+  <!-- „verpasst“ steht schon im Text, das Zeichen sagt dann nicht zusätzlich „geplant“ (B-184). -->
+  {const mark = $derived(isMissed(it, today) ? undefined : CAL.planned)}
+  <button class="item" onclick={() => open(it)}>
     {#if d}<DayCell date={d} />{/if}
     <span class="text">
       <span class="name">{it.workout.name || ED.untitled}</span>
       <span class="meta">{meta(it)}</span>
     </span>
     {#if it.kind === 'done'}
-      <span title={CAL.done}><DoneMark /></span>
+      <span title={CAL.done}><DoneMark /><span class="sr">{CAL.done}</span></span>
     {:else}
-      <span class="state play" title={CAL.planned}>
+      <span class="state play" title={mark}>
         <Icon name="play" />
+        <span class="sr">{mark}</span>
       </span>
     {/if}
   </button>

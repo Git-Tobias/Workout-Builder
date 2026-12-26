@@ -38,9 +38,9 @@ let moreOpen = $state(open);
 
 {#if !logged}
 <section class="card">
-  <div class="head"><h3>{DA.how}</h3>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
+  <div class="head"><h2>{DA.how}</h2>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
   <Stars label={DA.stars} value={draft.stars} big onchange={(v) => (draft.stars = v)} />
-  <h4>{DA.sessionRpe}</h4>
+  <h3>{DA.sessionRpe}</h3>
   <RpeCells label={DA.sessionRpe} value={draft.sessionRpe} onchange={(v) => (draft.sessionRpe = v)} />
 </section>
 {/if}
@@ -49,7 +49,7 @@ let moreOpen = $state(open);
 
 <section class="card">
   <button class="more" aria-expanded={moreOpen} onclick={() => (moreOpen = !moreOpen)}>
-    <h3>{DA.rateMore}</h3><span class="hint">{logged ? DA.moreSubLogged : DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
+    <h2>{DA.rateMore}</h2><span class="hint">{logged ? DA.moreSubLogged : DA.moreSub}<Icon name={moreOpen ? 'up' : 'down'} size={16} /></span>
   </button>
   {#if moreOpen}
     {#if logged}<div class="rate"><span>{DA.stars}</span><Stars label={DA.stars} value={draft.stars} onchange={(v) => (draft.stars = v)} /></div>{/if}
@@ -67,13 +67,13 @@ let moreOpen = $state(open);
     flex-direction: column;
     gap: 12px;
   }
-  h4 {
+  h3 {
     margin: 0;
     font-size: 13px;
     font-weight: 700;
     color: var(--ink2);
   }
-  h3 {
+  h2 {
     margin: 0;
     font-size: 16px;
     font-weight: 800;
@@ -93,7 +93,7 @@ let moreOpen = $state(open);
     font-size: 14px;
     font-weight: 750;
   }
-  .more h3 {
+  .more h2 {
     white-space: nowrap;
   }
   .more {

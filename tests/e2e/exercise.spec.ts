@@ -43,7 +43,7 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByText('Meter, Kalorien oder Zeit')).toBeVisible();
   // Tempo bleibt je Einheit erhalten, auch wenn die Schreibweise wechselt: 18 cal/min = 1080 cal/h.
-  await expect(page.getByRole('button', { name: 'Meter 2:23 min/500 m' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Meter .*2:23 min\/500 m$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'cal/h' }).click();
   await expect(page.getByRole('button', { name: 'cal/min' })).toHaveAttribute('aria-pressed', 'false');
@@ -51,7 +51,7 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
   await expect(page.getByRole('button', { name: 'min/500 m' })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByRole('button', { name: 'Kalorien 1.080 cal/h' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Meter 4:46 min\/km/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Meter .*4:46 min\/km/ })).toBeVisible();
 });
 
 test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {

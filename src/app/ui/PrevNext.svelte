@@ -39,10 +39,6 @@ let { prevLabel, nextLabel, onprev, onnext, first = false }: Props = $props();
     color: var(--ink);
     border: 1.5px solid var(--line2);
   }
-  button:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
   button::after {
     content: "";
     position: absolute;

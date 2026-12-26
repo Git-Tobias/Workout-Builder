@@ -1,4 +1,5 @@
 <script lang="ts">
+import { sameContent } from '../core/same';
 import type { HistoryEntry } from '../core/workout/history';
 import { loggedGaps, minutesOf, withLogged } from '../core/workout/logged';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
@@ -10,6 +11,7 @@ import { library } from './library.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import { router, shows } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
+import EditBar from './ui/EditBar.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 
 // Ergebnis und Bewertung nachträglich ändern (E-180). Dieselben Felder wie „Danach“, aber ohne Angebote zu
@@ -17,10 +19,12 @@ import RpeCells from './ui/RpeCells.svelte';
 let { entry }: { entry: HistoryEntry } = $props();
 
 // Der Entwurf startet einmal mit dem gespeicherten Stand; App setzt die Seite je Eintrag neu auf.
-// svelte-ignore state_referenced_locally
-let draft = $state(draftOf(entry.review));
-// svelte-ignore state_referenced_locally
-let logged = $state({ name: entry.workout.name, patterns: entry.patterns ?? [], minutes: minutesOf(entry) as number | undefined });
+const opened = () => ({
+  draft: draftOf(entry.review),
+  logged: { name: entry.workout.name, patterns: entry.patterns ?? [], minutes: minutesOf(entry) as number | undefined },
+});
+let draft = $state(opened().draft);
+let logged = $state(opened().logged);
 let error = $state('');
 let asking = $state(false);
 let busy = $state(false);
@@ -68,11 +72,13 @@ const remove = () => {
 </script>
 
 <main class="page">
-  <header class="bar">
-    <button class="head-link plain" onclick={() => router.back(page)}>{EX.cancel}</button>
-    <h1>{entry.workout.name || ED.untitled}</h1>
-    <button class="head-link" onclick={save}>{EX.save}</button>
-  </header>
+  <EditBar
+    title={entry.workout.name || ED.untitled}
+    changed={!sameContent({ draft, logged }, opened())}
+    {busy}
+    oncancel={() => router.back(page)}
+    onsave={save}
+  />
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
 
   {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} bind:rpe={draft.sessionRpe} />{/if}
@@ -107,26 +113,6 @@ const remove = () => {
 {/if}
 
 <style>
-  .bar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    min-height: 48px;
-    margin: -12px -8px 0;
-  }
-  .plain {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
-    text-align: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   h2 {
     margin: 0;
     font-size: 16px;

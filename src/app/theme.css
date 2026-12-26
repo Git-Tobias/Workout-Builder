@@ -136,6 +136,11 @@ button:focus-visible {
 .outline.danger {
   color: var(--err);
 }
+/* Geht gerade nicht: überall gleich blass. */
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 /* Text-Taste im Seitenkopf (Speichern, Fertig, Bearbeiten). */
 .head-link {
   min-height: 48px;

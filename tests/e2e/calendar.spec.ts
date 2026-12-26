@@ -43,7 +43,7 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await expect(page.getByText(/^1 gemacht$/)).toBeVisible();
   await page.getByRole('button', { name: /^Woche \d+/ }).click();
   await expect(page).toHaveURL(/#\/kalender$/);
-  await expect(page.getByRole('button', { name: 'Fran öffnen' })).toContainText('Brutto');
+  await expect(page.getByRole('button', { name: /^Fran/ })).toContainText('Brutto');
   // Ein Feld der Übersicht führt in den Fortschritt, das Muster ist aufgeklappt; das Workout führt zum Ergebnis.
   await page.getByRole('button', { name: 'Pull', exact: true }).click();
   await expect(page).toHaveURL(/\/fortschritt$/);
@@ -58,7 +58,7 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   await page.getByRole('button', { name: 'Nächste Woche' }).click();
   await expect(page.getByText('Nichts geplant.')).toBeVisible();
   await page.getByRole('button', { name: 'Zu heute' }).click();
-  await expect(page.getByRole('button', { name: 'Fran öffnen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Fran/ })).toBeVisible();
 });
 
 test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-143)', async ({ page }) => {
@@ -86,7 +86,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
 
   await page.goto('./#/kalender/2026-12-17/monat');
   await expect(page.getByRole('heading', { name: 'Dezember', level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: /^Woche 52:/ }).click();
+  await page.getByRole('button', { name: /^KW 52:/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-21$/);
   await expect(page.getByRole('heading', { name: 'Woche 52', level: 1 })).toBeVisible();
   await page.getByRole('radio', { name: 'Monat' }).click();

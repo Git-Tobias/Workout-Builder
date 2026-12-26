@@ -75,7 +75,7 @@ async function seed(page: Page) {
 
 test('Heute: gemachtes Workout öffnet das Ergebnis; bearbeiten ändert Runden und Sterne, Zurück führt nach Heute', async ({ page }) => {
   await seed(page);
-  await page.getByRole('button', { name: 'Squat Test öffnen' }).click();
+  await page.getByRole('button', { name: /^gemacht Squat Test/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h1$/);
   await expect(page.getByRole('heading', { name: 'Squat Test', level: 1 })).toBeVisible();
   await expect(page.getByText('Di 22. Dez 2026', { exact: true }).first()).toBeVisible();
@@ -84,10 +84,13 @@ test('Heute: gemachtes Workout öffnet das Ergebnis; bearbeiten ändert Runden u
   await expect(page.getByText('Ruhiger anfangen.')).toBeVisible();
   await expect(page.getByText('3× gemacht, zuletzt heute')).toBeVisible();
 
-  // Abbrechen verwirft.
+  // Ohne Änderung führt Abbrechen gleich zurück, mit einer fragt es erst nach (E-249).
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '1 von 5' }).click();
   await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.getByRole('dialog', { name: 'Änderungen verwerfen?' }).getByRole('button', { name: 'Verwerfen' }).click();
   await expect(page.getByRole('img', { name: '1 von 5' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -141,13 +144,13 @@ test('Workout: „Verlauf“ ganz unten mit allen Malen; „Nochmal machen“ f�
 test('Vergangene Woche aus dem Monat: erster Tag mit Workout, darunter die übrigen Tage, gemacht und geplant', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-22/monat');
-  await page.getByRole('button', { name: /^Woche 50:/ }).click();
+  await page.getByRole('button', { name: /^KW 50:/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-08$/);
-  await expect(page.getByRole('button', { name: 'Zweites öffnen', exact: true })).toContainText('Brutto 12:25');
+  await expect(page.getByRole('button', { name: /^Zweites .*gemacht$/ })).toContainText('Brutto 12:25');
   const others = page.locator('section', { has: page.getByRole('heading', { name: 'Außerdem in dieser Woche' }) });
   await expect(others.getByRole('button')).toHaveCount(2);
-  await expect(others.getByRole('button', { name: 'Zweites öffnen · 11. Dez' })).toBeVisible();
-  await others.getByRole('button', { name: 'Squat Test öffnen · 10. Dez' }).click();
+  await expect(others.getByRole('button', { name: /^Fr 11 Zweites/ })).toBeVisible();
+  await others.getByRole('button', { name: /^Do 10 Squat Test/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h2$/);
 });
 

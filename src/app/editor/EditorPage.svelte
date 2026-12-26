@@ -37,18 +37,17 @@ import {
   editorTitle,
   entryDoseLabel,
   equipLabelAt,
-  FAMILY_LABEL,
   failure,
   formatLabel,
   gapLines,
   gearParts,
   goalLabel,
   kgLabel,
-  num,
   PACE,
   placeSummary,
   shortSchema,
   shortTitle,
+  shortTotal,
   sideAmount,
 } from '../../i18n/de';
 import { CATALOG_WORKOUTS } from '../catalog';
@@ -565,7 +564,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     <button class="icon" aria-label={EX.back} onclick={() => router.back(home)}>
       <Icon name="left" size={24} />
     </button>
-    <span class="bartitle">{plan ? ED.planTitle(plan.date) : ED.title}</span>
+    <h1 class="bartitle">{plan ? ED.planTitle(plan.date) : ED.title}</h1>
     <span class="tools">
       <button class="icon" aria-label={ED.undo} disabled={!past.length} onclick={undo}>
         <Icon name="undo" size={24} />
@@ -599,9 +598,10 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
-      <button class="stats" aria-label={ED.balanceOpen} onclick={() => (open = { kind: 'balance' })}>
+      <button class="stats" aria-haspopup="dialog" onclick={() => (open = { kind: 'balance' })}>
+        <span class="sr">{ED.balance}</span>
         <b>{ED.estimate(total)}</b>
-        <span>{totals.slice(0, 3).map((t) => `${FAMILY_LABEL[t.family]} ${num(t.total)}`).join(' · ')}</span>
+        <span>{totals.slice(0, 3).map(shortTotal).join(' · ')}</span>
         <Icon name="right" />
       </button>
     {/if}
@@ -656,7 +656,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
             >
               <span class="step">{ei + 1}</span>
               <span class="etext">
-                <span class="ename">{e.name}{#if e.equipment}<small>{` · ${e.equipment}`}</small>{/if}</span>
+                <span class="ename">{e.name}{#if e.equipment}<small>{' · '}<span class="part">{e.equipment}</span></small>{/if}</span>
                 <span class="edose"
                   ><b>{entryDoseLabel(e, m)}</b>{#if sideAmount(e)}{` · ${sideAmount(e)}`}{/if}{#if e.load && kgLabel(e.load)}{' · '}<b><LoadText load={e.load} /></b>{/if}{#each details(e, m) as d, di (di)}{` · ${d}`}{/each}</span
                 >
@@ -750,7 +750,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         <Icon name="play" />
         {ED.briefingStart}
       </button>
-      <p class="keys">{ED.keys}</p>
+      <p class="keys"><Parts text={ED.keys} /></p>
     </aside>
   {/if}
 </div>
@@ -942,6 +942,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     margin: -12px -8px 0;
   }
   .bartitle {
+    margin: 0;
     font-size: 16px;
     font-weight: 750;
     text-align: center;
@@ -949,10 +950,10 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* Bei schmalen Handys trägt die Zeile nicht alles; der Titel ist dort entbehrlich (P-12). */
+  /* Bei schmalen Handys trägt die Zeile nicht alles; der Titel ist dort nur für Vorleser da (P-12). */
   @media (max-width: 379px) {
     .bartitle {
-      visibility: hidden;
+      opacity: 0;
     }
   }
   .tools {
@@ -966,10 +967,6 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     display: grid;
     place-items: center;
     border-radius: 50%;
-  }
-  .icon:disabled,
-  .head-link:disabled {
-    opacity: 0.35;
   }
   .name {
     resize: none;
@@ -1146,6 +1143,10 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     font-weight: 500;
     color: var(--ink2);
   }
+  /* „2 × Kettlebell“ bricht nicht in sich um (P-12). */
+  .part {
+    display: inline-block;
+  }
   .edose {
     font-size: 14px;
     font-weight: 500;
@@ -1253,9 +1254,6 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     text-align: left;
     text-decoration: underline;
     text-underline-offset: 3px;
-  }
-  .pill:disabled {
-    opacity: 0.35;
   }
   .note {
     margin: 0;

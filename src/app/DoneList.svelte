@@ -34,8 +34,10 @@ const planText = (r: DoneEntry) => (changed(r) && r.entry.load ? kgLabel(r.entry
     font-size: 14px;
     overflow-wrap: anywhere;
   }
+  /* „2 × 20 kg“ bleibt zusammen, umgebrochen wird am Punkt davor (P-12). */
   b {
     font-weight: 750;
+    white-space: nowrap;
   }
   small {
     font-size: 13px;

@@ -135,3 +135,71 @@ test('Wischen übernimmt eine getippte Zahl wie „Fertig“ (E-184, E-221)', as
   await expect(sheet).toHaveCount(0);
   await expect(swing).toContainText('17');
 });
+
+test('Tastatur: Der Fokus geht ins Blatt, bleibt darin und kehrt zur Taste davor zurück (E-248, B-211)', async ({ page }) => {
+  await page.goto('./#/profil');
+  const opener = page.getByRole('button', { name: /^Dauer/ });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeFocused();
+  const inside = () => sheet.evaluate((el) => el.contains(document.activeElement));
+  for (const key of [
+    'Tab',
+    'Tab',
+    'Tab',
+    'Tab',
+    'Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+  ]) {
+    await page.keyboard.press(key);
+    expect(await inside(), key).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('Ein Blatt mit nur einem Feld ist sofort bereit zum Tippen (E-248)', async ({ page }) => {
+  await page.goto('./#/profil/orte');
+  await page.getByRole('button', { name: 'Ort anlegen' }).click();
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
+});
+
+test('Auswahl mit der Tastatur: ein Halt je Gruppe, Pfeiltasten gehen hindurch, Enter wählt (E-248)', async ({ page }) => {
+  await page.goto('./#/profil');
+  const theme = page.getByRole('radiogroup', { name: 'Darstellung' });
+  const start = page.getByRole('radiogroup', { name: 'Kalender öffnet mit' });
+  await theme.getByRole('radio', { name: 'System' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(theme.getByRole('radio', { name: 'Hell' })).toBeFocused();
+  // Der Pfeil allein wählt noch nicht.
+  await expect(theme.getByRole('radio', { name: 'System' })).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(theme.getByRole('radio', { name: 'Dunkel' })).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await expect(theme.getByRole('radio', { name: 'System' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(start.getByRole('radio', { name: 'Woche' })).toBeFocused();
+});
+
+test('Kommt in einer Auswahl etwas dazu oder fällt weg, bleibt genau ein Halt für Tab (B-217)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/neu');
+  const tags = page.getByRole('group', { name: 'Body Focus' });
+  const main = page.getByRole('radiogroup', { name: 'Hauptfokus' });
+  const halts = main.locator('[role="radio"][tabindex="0"]');
+  for (const name of ['Upper', 'Core', 'Lower']) await tags.getByRole('button', { name }).click();
+  await expect(main.getByRole('radio')).toHaveCount(3);
+  await expect(halts).toHaveCount(1);
+  // „Upper“ war Hauptfokus und damit der Halt.
+  await tags.getByRole('button', { name: 'Upper' }).click();
+  await expect(main.getByRole('radio')).toHaveCount(2);
+  await expect(halts).toHaveCount(1);
+});

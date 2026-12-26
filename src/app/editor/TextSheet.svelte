@@ -128,7 +128,4 @@ async function copy() {
   .row .solid {
     flex: 1.4;
   }
-  .solid:disabled {
-    opacity: 0.4;
-  }
 </style>

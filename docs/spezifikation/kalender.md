@@ -128,7 +128,7 @@ Ein Blatt für ein geplantes Workout, immer dasselbe: aus dem [Briefing](start.m
 
 Für Training, das nicht über den Timer lief, z. B. ein Hyrox-Workout mit der Uhr (E-215). Test: `tests/core/logged.test.ts`, `tests/e2e/nachtragen.spec.ts`.
 
-Kopfzeile **Abbrechen** (verwirft) · „Nachtragen“ · **Speichern**; darunter der Tag („Do 17. Dez 2026“). Ein Tag in der Zukunft in der Adresse gilt als heute.
+Kopfzeile **Abbrechen** · „Nachtragen“ · **Speichern** ([Formulare](README.md#formulare-e-249)); darunter der Tag („Do 17. Dez 2026“). Ein Tag in der Zukunft in der Adresse gilt als heute.
 
 1. Umschalter **Workout | Freies Training**. Was schon eingetragen ist, bleibt beim Wechsel stehen.
 2. **Workout:** Feld „Workout“, öffnet das Blatt „Welches Workout?“: oben, was an diesem Tag noch offen geplant ist („Für diesen Tag geplant“), darunter die Workout-Liste mit Suche (ohne Entwürfe). Ist an dem Tag genau ein Workout offen geplant, ist es schon gewählt. Wer ein geplantes Workout nachträgt, macht damit den Plan zu gemacht, auch wenn man es über die Liste wählt. Namen und Gewichte stehen wie im Briefing nach dem Steckbrief von heute da (B-168).
@@ -150,11 +150,11 @@ Regeln:
 
 ## Wochenziele (`#/kalender/<tag>/ziele`, Vollbild ohne Leiste)
 
-Kopfzeile Zurück (verwirft) · **„Speichern“** (speichert, zurück). Titel „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt ohne Vorwoche; übernimmt alles in den Entwurf).
+Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](README.md#formulare-e-249)). Darunter „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt ohne Vorwoche; übernimmt alles in den Entwurf).
 
 Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), Einheiten 0–21, Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; Karte **Bewegungsmuster**: je Musterfamilie (mit Symbol) Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144).
 
-Gespeichert wird erst mit „Speichern“. Felder und „Speichern“ gibt es erst, wenn die gespeicherten Ziele geladen sind; bis dahin steht „…“. Lassen sie sich nicht laden, steht der Grund oben, und es gibt kein Formular: Ein leeres würde sonst vorhandene Ziele überschreiben (B-200).
+Gespeichert wird erst mit „Speichern“. Die Felder gibt es erst, wenn die gespeicherten Ziele geladen sind; bis dahin steht „…“, und „Speichern“ ist gesperrt. Lassen sie sich nicht laden, steht der Grund oben, und es bleibt dabei: Ein leeres würde sonst vorhandene Ziele überschreiben (B-200).
 
 ## Regeln
 

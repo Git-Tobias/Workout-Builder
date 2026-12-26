@@ -1,4 +1,5 @@
 // Steckbrief bearbeiten (E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
+import { sameContent } from '../same';
 import type { TempoKind } from '../timer/model';
 import { BODY_FOCUS, type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';
@@ -92,21 +93,8 @@ export function resetToStandard(current: Exercise, standard: Exercise): Exercise
   return { ...standard, ...personal(current) };
 }
 
-/** Vergleichbarer Text, unabhängig von der Reihenfolge der Felder. */
-function canonical(x: unknown): string {
-  if (Array.isArray(x)) return `[${x.map(canonical).join(',')}]`;
-  if (x && typeof x === 'object') {
-    const entries = Object.entries(x).filter(([, v]) => v !== undefined);
-    return `{${entries
-      .sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([k, v]) => `${k}:${canonical(v)}`)
-      .join(',')}}`;
-  }
-  return JSON.stringify(x);
-}
-
 /** Weicht eine Standardübung vom Auslieferungsstand ab? Persönliche Werte zählen nicht. */
 export function isChanged(current: Exercise, standard: Exercise | undefined): boolean {
   if (!standard) return false;
-  return canonical(withoutPersonal(current)) !== canonical(withoutPersonal(standard));
+  return !sameContent(withoutPersonal(current), withoutPersonal(standard));
 }

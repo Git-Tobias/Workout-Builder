@@ -2,6 +2,7 @@
 import { TARGET_RPES } from '../../core/timer/model';
 import { RPE_MAX, RPE_MIN } from '../../core/workout/review';
 import { DA } from '../../i18n/de';
+import { radios } from './radios';
 
 // RPE als 6 runde Tasten „≤5 … 10“ statt eines dünnen Reglers (E-145): leicht zu treffen, die Ziel-RPE
 // ist umrandet und darunter beschriftet. Nicht angetippt = kein Wert.
@@ -21,7 +22,7 @@ const cells = $derived(none ? TARGET_RPES : ALL);
 </script>
 
 <div class="wrap">
-  <div class="cells" role="radiogroup" aria-label={label}>
+  <div class="cells" role="radiogroup" aria-label={label} {@attach radios}>
     {#if none}<button class="none" role="radio" aria-checked={value === undefined} onclick={none.onchoose}>{none.label}</button>{/if}
     {#each cells as n (n)}
       <button

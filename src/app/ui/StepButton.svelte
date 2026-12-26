@@ -32,7 +32,4 @@ let { label, dir, disabled = false, onclick }: Props = $props();
     position: absolute;
     inset: -8px;
   }
-  button:disabled {
-    opacity: 0.35;
-  }
 </style>

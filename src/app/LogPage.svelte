@@ -3,13 +3,14 @@ import { now } from '../adapters/clock';
 import { newId } from '../adapters/ids';
 import { dayItems } from '../core/calendar/week';
 import type { Pattern } from '../core/library/exercise';
+import { sameContent } from '../core/same';
 import type { Workout } from '../core/timer/model';
 import { workoutSec } from '../core/workout/balance';
 import { withLibrary } from '../core/workout/edit';
 import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/workout/logged';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
-import { ED, EX, equipLabelAt, failure, HL, LOG, WL } from '../i18n/de';
+import { ED, equipLabelAt, failure, HL, LOG, WL } from '../i18n/de';
 import { CATALOG } from './catalog';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
@@ -19,6 +20,7 @@ import { plans } from './plans.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import EditBar from './ui/EditBar.svelte';
 import PickField from './ui/PickField.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -63,6 +65,9 @@ let tried = $state(false);
 let error = $state('');
 let busy = $state(false);
 
+/** Eingetragenes, nicht die Wahl des Workouts: Die ist mit einem Tipp wieder da. */
+const changed = $derived(!sameContent({ name, patterns, minutes, draft }, { name: '', patterns: [], draft: draftOf() }));
+
 const free = $derived(kind === 'free');
 /** Freies Training und „noch nichts gewählt“: keine Module, also keine Karten dazu. */
 const NOTHING: Workout = { id: '', name: '', modules: [] };
@@ -102,11 +107,7 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
 </script>
 
 <main class="page">
-  <header class="bar">
-    <button class="head-link plain" onclick={back}>{EX.cancel}</button>
-    <h1>{LOG.title}</h1>
-    <button class="head-link" disabled={busy} onclick={save}>{EX.save}</button>
-  </header>
+  <EditBar title={LOG.title} {changed} {busy} oncancel={back} onsave={save} />
   <p class="page-sub">{HL.day(day)}</p>
   {#if message}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{message}</p>{/if}
 
@@ -151,27 +152,6 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
 {/if}
 
 <style>
-  .bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    min-height: 48px;
-    margin: -12px -8px 0;
-  }
-  h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
-    text-align: center;
-  }
-  .head-link {
-    justify-self: end;
-  }
-  .plain {
-    justify-self: start;
-    font-weight: 600;
-    color: var(--ink);
-  }
   .page-sub {
     text-align: center;
   }
