@@ -12,6 +12,7 @@ describe('Einstellungen lesen (E-199)', () => {
       leadInSec: 10,
       holdPrepSec: 3,
       newWorkoutPlace: '',
+      restPercent: 'auto',
       suggestMode: 'goal',
       suggestDays: [0, 1, 2, 3, 4, 5, 6],
       suggestMinutes: 0,
@@ -28,6 +29,7 @@ describe('Einstellungen lesen (E-199)', () => {
       leadInSec: 0,
       holdPrepSec: 5,
       newWorkoutPlace: 'h',
+      restPercent: 45,
       suggestMode: 'free',
       suggestDays: [0, 2],
       suggestMinutes: 30,
@@ -45,6 +47,12 @@ describe('Einstellungen lesen (E-199)', () => {
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {
     for (const bad of [-1, 61, 2.5, '10', null]) expect(parseSettings(JSON.stringify({ leadInSec: bad })).leadInSec).toBe(10);
     expect(parseSettings('{"holdPrepSec":11}').holdPrepSec).toBe(3);
+  });
+
+  it('Pausenanteil: 0 bis 80 in ganzen Prozent oder aus Ergebnissen (E-266)', () => {
+    const read = (restPercent: unknown) => parseSettings(JSON.stringify({ restPercent })).restPercent;
+    expect([0, 49, 80, 'auto'].map(read)).toEqual([0, 49, 80, 'auto']);
+    expect([-1, 81, 44.5, '40', null].map(read)).toEqual(Array(5).fill('auto'));
   });
 
   it('Tage der Vorschläge: nur Mo bis So, keiner ist erlaubt; Dauer nur aus der Liste (E-217)', () => {

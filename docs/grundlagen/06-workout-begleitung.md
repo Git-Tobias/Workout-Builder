@@ -29,7 +29,7 @@ Alle gängigen CrossFit-Formate aus fünf Timern:
 | **AMRAP** | AMRAP mit Dauer, oder in der Restzeit des Moduls davor (E-102) |
 | **EMOM**, E2MOM, „Alle 3:00“, Every X for Y | EMOM mit Intervall und Runden, in jedem Fenster alle Übungen (E-039) |
 | **EMOM im Wechsel** (ungerade Minuten A, gerade B) | EMOM mit „Im Wechsel“: in jedem Fenster eine Übung, reihum (E-255) |
-| **Tabata**, Intervalle, Stationen | Intervalle mit Arbeit, Pause und Runden; die letzte Pause lässt sich weglassen |
+| **Tabata**, Intervalle, Stationen | Intervalle mit Arbeit, Pause und Runden; die letzte Pause lässt sich weglassen, die Arbeit kann je Stufe länger oder kürzer werden (60-45-30, E-265) |
 | **Pause** | eigenes Modul |
 | **Ladder** | Schema „1 bis 10“ oder 21-15-9 bei For Time, AMRAP oder EMOM (E-102) |
 | **Death By** | EMOM mit steigendem Schema (E-102), als Vorlage „Death By“ mit 20 Runden (E-255) |

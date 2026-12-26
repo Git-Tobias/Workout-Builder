@@ -76,7 +76,14 @@ const FormatSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('amrap'), durationSec: sec }),
   z.object({ kind: z.literal('amrapUntilCap') }),
   z.object({ kind: z.literal('everyX'), intervalSec: sec, rounds, turns: z.exactOptional(z.literal(true)) }),
-  z.object({ kind: z.literal('intervals'), workSec: sec, restSec: sec, rounds, skipLastRest: z.boolean() }),
+  z.object({
+    kind: z.literal('intervals'),
+    workSec: sec,
+    restSec: sec,
+    rounds,
+    stepSec: z.exactOptional(z.int().check(z.gte(-3600), z.lte(3600))),
+    skipLastRest: z.boolean(),
+  }),
   z.object({ kind: z.literal('rest'), durationSec: sec }),
 ]);
 

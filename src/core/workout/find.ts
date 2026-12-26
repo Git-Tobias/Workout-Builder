@@ -5,7 +5,7 @@ import { type BodyFocus, byId, type Exercise, type PatternFamily } from '../libr
 import { norm, searchWords } from '../library/filter';
 import { allTags, type EquipFilter, equipTagOf, fitsFocus, hasTags, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Workout } from '../timer/model';
-import { workoutFamilies, workoutSec } from './balance';
+import { type Lib, workoutFamilies, workoutSec } from './balance';
 import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersOf } from './category';
 import { entryNeeds, linkExercises, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
@@ -64,8 +64,12 @@ export const isFilteredWorkouts = (f: WorkoutFilter): boolean =>
 export const fitsMinutes = (sec: number, minutes: number): boolean => Math.round(sec / 60) <= minutes;
 
 /** Wie im Briefing, mit dem heutigen Stand von Steckbrief und Körpergewicht `bw` (P-29, B-196), aber ohne Ort. */
-export function describeWorkout(workout: Workout, exercises: readonly Exercise[], bw?: number): Omit<LibraryWorkout, 'source'> {
-  const lib = byId(exercises);
+export function describeWorkout(
+  workout: Workout,
+  exercises: readonly Exercise[],
+  bw?: number,
+  lib: Lib = byId(exercises),
+): Omit<LibraryWorkout, 'source'> {
   const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
   const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
   const names = [

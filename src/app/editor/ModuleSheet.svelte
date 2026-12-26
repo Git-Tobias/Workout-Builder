@@ -1,11 +1,23 @@
 <script lang="ts">
 import { sameContent } from '../../core/same';
-import { roundCount, splitEntries } from '../../core/timer/dose';
+import { MIN_WORK_SEC, roundCount, splitEntries, workSteps } from '../../core/timer/dose';
 import type { Format, Module } from '../../core/timer/model';
-import { allowsSchema, FORMAT_KINDS, type FormatKind, ROLES, withFormat, withSchema } from '../../core/workout/edit';
+import {
+  allowsSchema,
+  canStepWork,
+  FORMAT_KINDS,
+  type FormatKind,
+  MAX_WORK_SEC,
+  ROLES,
+  withFormat,
+  withSchema,
+  withWorkStep,
+  workLimits,
+} from '../../core/workout/edit';
 import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
 import { ED, FORMAT_KIND_LABEL } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
+import Preview from '../ui/Preview.svelte';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
 import Switch from '../ui/Switch.svelte';
@@ -31,6 +43,11 @@ const kinds = $derived(FORMAT_KINDS.filter((k) => k !== 'amrapUntilCap' || canSh
 const f = $derived(m.format);
 /** Zeilen im Timer: „nacheinander“ zählt je Seite eine (E-128). */
 const rows = $derived(splitEntries(m).length);
+
+/** Arbeit je Runde (E-265). */
+const WORK_BY = { same: 0, up: 1, down: -1 } as const;
+type WorkWay = keyof typeof WORK_BY;
+const WORK_WAYS = Object.keys(WORK_BY) as WorkWay[];
 
 /** Etablierte Schemas (Doku 15); die Auswahl zeigt nur, was zum Format passt. */
 const PRESETS: readonly string[] = [
@@ -173,10 +190,41 @@ function applyDeathBy() {
       {#if f.turns}<p class="sheetinfo">{ED.takeTurns(f.rounds, Math.max(1, rows))}</p>{/if}
     {/if}
   {:else if f.kind === 'intervals'}
-    <Stepper label={ED.work} value={f.workSec} step={5} min={5} max={3600} onchange={(workSec) => setFormat({ ...f, workSec })} />
+    {const by = $derived(f.stepSec)}
+    {const limits = $derived(workLimits(f, by ?? 1))}
+    {const way = $derived<WorkWay>(!by ? 'same' : by > 0 ? 'up' : 'down')}
+    <Stepper
+      label={ED.work}
+      value={f.workSec}
+      step={5}
+      min={by ? limits.minWork : MIN_WORK_SEC}
+      max={by ? limits.maxWork : MAX_WORK_SEC}
+      onchange={(workSec) => setFormat({ ...f, workSec })}
+    />
+    <div class="group" role="group" aria-label={ED.workStep}>
+      <span class="label">{ED.workStep}</span>
+      <div class="chips">
+        {#each WORK_WAYS as w (w)}
+          <button
+            class="chip"
+            aria-pressed={way === w}
+            disabled={WORK_BY[w] !== 0 && way !== w && !canStepWork(f, WORK_BY[w])}
+            onclick={() => w !== way && setFormat(withWorkStep(m, f, WORK_BY[w]))}>{ED.workWays[w]}</button
+          >
+        {/each}
+      </div>
+    </div>
+    {#if by}
+      <Stepper label={ED.workBy} value={Math.abs(by)} step={5} min={1} max={limits.maxStep} onchange={(v) => setFormat({ ...f, stepSec: Math.sign(by) * v })} />
+      <Stepper label={ED.stages} value={f.rounds} step={1} min={2} max={limits.maxStages} onchange={(rounds) => setFormat({ ...f, rounds })} />
+      <Preview text={ED.workTimes(workSteps(f))} />
+      {#if rows > 1}<p class="sheetinfo">{ED.stageRounds(roundCount(m) ?? 0)}</p>{/if}
+    {/if}
     <Stepper label={ED.rest} value={f.restSec} step={5} min={0} max={3600} onchange={(restSec) => setFormat({ ...f, restSec })} />
-    <Stepper label={ED.rounds} value={f.rounds} step={1} min={1} max={MAX_ROUNDS} onchange={(rounds) => setFormat({ ...f, rounds })} />
-    {#if m.entries.length > 1}<p class="sheetinfo">{ED.takeTurns(f.rounds, rows)}</p>{/if}
+    {#if !by}
+      <Stepper label={ED.rounds} value={f.rounds} step={1} min={1} max={MAX_ROUNDS} onchange={(rounds) => setFormat({ ...f, rounds })} />
+      {#if m.entries.length > 1}<p class="sheetinfo">{ED.takeTurns(f.rounds, rows)}</p>{/if}
+    {/if}
     <Switch label={ED.skipLastRest} checked={f.skipLastRest} onchange={(skipLastRest) => setFormat({ ...f, skipLastRest })} />
   {/if}
 

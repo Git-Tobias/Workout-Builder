@@ -28,6 +28,7 @@ import {
   type Exercise,
   isOwnKind,
   type Kind,
+  MAX_REPS_LIMIT,
   ownName,
   type Pattern,
   type PatternFamily,
@@ -38,7 +39,7 @@ import type { EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
-import { isFixedTime, type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
+import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
@@ -218,6 +219,7 @@ export function timerLabel(f: Format): string {
       return `${every} × ${f.rounds}`;
     }
     case 'intervals':
+      if (f.stepSec) return `${sequence(workSteps(f))}${f.restSec ? `, Pause\u00a0${f.restSec}` : ''}`;
       return `${f.rounds} × ${f.workSec}/${f.restSec}`;
     case 'rest':
       return `Pause ${min(f.durationSec)}`;
@@ -353,6 +355,11 @@ export const DA = {
   accept: 'Annehmen',
   reject: 'Ablehnen',
   weightsStay: 'Arbeitsgewichte bleiben, wie sie sind.',
+  newMax: (name: string) => `${name}: neue Max-Wdh?`,
+  maxBefore: (reps: number) => `bisher ${num(reps)}`,
+  maxFrom: (total: number, sets: number, reps: number) =>
+    `${num(total)} Wdh in ${num(sets)} Sätzen, also mindestens einer mit ${num(reps)}.`,
+  maxRule: 'Zählt nur am Stück, ohne Pause dazwischen.',
   rateMore: 'Mehr bewerten',
   moreSub: 'Spaß, Stimulus, Ablauf, Notiz',
   moreSubLogged: 'Sterne, Spaß, Notiz …',
@@ -1008,6 +1015,10 @@ export const W = {
   oneRmOld: 'älter als 12 Wochen',
   oneRmConfirm: 'Älter als 12 Wochen: neu testen oder mit „Übernehmen“ bestätigen.',
   oneRmHint: 'je Hand bzw. Stück; ändert die Arbeitsgewichte nicht',
+  maxReps: 'Max-Wdh',
+  maxRepsHint: (perSide: boolean) => `am Stück${perSide ? ' je Seite' : ''}, nur mit Körpergewicht`,
+  maxRepsInvalid: `Bitte eine ganze Zahl von 1 bis ${MAX_REPS_LIMIT} eingeben.`,
+  reps: (n: number) => `${num(n)} Wdh`,
   weight: 'Gewicht',
   weightHint: 'kg je Hand bzw. Stück',
   tempo: 'Tempo',
@@ -1074,7 +1085,8 @@ export const GOAL = {
   none: 'Ohne',
   rpe: (n: number) => `Ziel-RPE ${num(n)}`,
   stop: (n: number) => `bis RPE ${num(n)}`,
-  word: { 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
+  /** 5 heißt „≤5“ und ist nie ein Ziel. */
+  word: { 5: 'leicht', 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
   atEnd: (word: string) => `Am Ende ungefähr: ${word}`,
   freePace: (word: string) => `Tempo frei wählen, am Ende ungefähr: ${word}`,
   stopAt: (word: string) => `Aufhören bei ungefähr: ${word}`,
@@ -1099,6 +1111,14 @@ export function goalHint(rpe: number, e: Entry, m: Module, ex: Exercise | undefi
   if (stopsAtRpe(e, m)) return GOAL.stopAt(word);
   const open = e.measure !== 'reps' || e.dose.mode === 'max';
   return open && ex && tempoMeasuresOf(ex).length ? GOAL.freePace(word) : GOAL.atEnd(word);
+}
+
+/** Wie schwer ein Satz ausgeruht wäre, aus den Max-Wdh (E-267). */
+export function restedLabel({ reps, max }: { readonly reps: number; readonly max: number }): string {
+  const yours = `Du schaffst ${num(max)} am Stück`;
+  if (reps > max) return `${yours}: ${num(reps)} gehen nur mit Pause.`;
+  const rpe = Math.max(RPE_MIN, 10 - (max - reps));
+  return `${yours}: ${num(reps)} sind ausgeruht ${HL.rpe(rpe)}, ${GOAL.word[rpe]}.`;
 }
 
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
@@ -1296,6 +1316,27 @@ export const PROFILE = {
   places: 'Orte und Equipment',
   placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : n === 1 ? '1 Ort' : `${num(n)} Orte`),
   history: 'Verlauf',
+} as const;
+
+export const percent = (n: number): string => `${num(n)}\u00a0%`;
+
+/** Pausenanteil im Profil (E-266). */
+export const REST = {
+  title: 'Pausenanteil',
+  intro: 'So viel der Zeit verschnaufst du in For Time und AMRAP. Damit schätzt die App Dauer und Runden.',
+  ways: [
+    { value: 'auto', label: 'Aus Ergebnissen' },
+    { value: 'fixed', label: 'Eigener Wert' },
+  ],
+  /** Woher der Wert kommt, neben ihm in der Zeile. */
+  value: (n: number, from: 'fixed' | 'learned' | 'usual') =>
+    `${percent(n)}, ${{ fixed: 'eigener Wert', learned: 'aus Ergebnissen', usual: 'üblich' }[from]}`,
+  share: 'Anteil in %',
+  missing: (n: number) =>
+    `Noch ${n === 1 ? 'ein For Time oder AMRAP' : `${num(n)} For Times oder AMRAPs`}, dann rechnet die App mit deinem Wert.`,
+  until: (n: number) => `Bis dahin mit ${percent(n)}, üblich für die meisten.`,
+  from: (n: number) => `Mittlerer Wert der letzten ${num(n)} Ergebnisse:`,
+  results: 'Ergebnisse',
 } as const;
 
 /** Testdaten im Profil (E-241). */
@@ -1506,14 +1547,15 @@ const amounts = (e: Entry, m: Module) => sequence((m.schema ?? []).map((_, i) =>
 /** Titel eines Moduls im Editor: „Tabata 8 × 20/10“, „For Time · 5 Runden“; die Cap steht rechts, das Schema daneben. */
 export function editorTitle(m: Module): string {
   const f = m.format;
-  if (f.kind === 'intervals') return `${f.workSec === 20 && f.restSec === 10 ? 'Tabata' : FORMAT_KIND_LABEL.intervals} ${formatLabel(f)}`;
+  if (f.kind === 'intervals')
+    return `${f.workSec === 20 && f.restSec === 10 && !f.stepSec ? 'Tabata' : FORMAT_KIND_LABEL.intervals} ${formatLabel(f)}`;
   if (f.kind !== 'forTime') return formatLabel(f);
   return m.schema?.length || f.rounds === 1 ? FORMAT_KIND_LABEL.forTime : `${FORMAT_KIND_LABEL.forTime} · ${ED.roundsCount(f.rounds)}`;
 }
 
 /** Kurzer Modultitel, wenn keiner eingetragen ist (Timer-Kopfzeile „Rolle · Titel“). */
 export function shortTitle(f: Format): string {
-  if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8) return 'Tabata';
+  if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8 && !f.stepSec) return 'Tabata';
   if (f.kind === 'everyX') return formatLabel(f).split(' × ')[0] ?? 'EMOM';
   return FORMAT_KIND_LABEL[f.kind];
 }
@@ -1531,12 +1573,14 @@ const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calor
 const MAX_TIME = 'Max Zeit';
 /** In Intervallen gibt der Timer die Haltezeit vor (B-107). */
 export const setsTime = (e: Entry, m: Module): boolean => e.measure === 'seconds' && m.format.kind === 'intervals';
+/** Die Haltezeiten aller Stufen: „20“, „60-45-30“ (E-265). */
+const setTimes = (m: Module): string => (m.format.kind === 'intervals' ? sequence(workSteps(m.format)) : '');
 
 /** Dosis eines Eintrags im Editor: „21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“, „Max Wdh“ (Entwurf S-Editor). */
 export function entryDoseLabel(e: Entry, m: Module): string {
   const unit = MEASURE_UNIT[e.measure];
   const d = e.dose;
-  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)} ${unit}`;
+  if (setsTime(e, m)) return `${setTimes(m)} ${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max ${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length && !e.insert ? ' je Runde' : ''}`;
   const seq = amounts(e, m);
@@ -1606,6 +1650,14 @@ export const ED = {
   duration: 'Dauer in Minuten',
   every: 'Alle … Sekunden',
   work: 'Arbeit in Sekunden',
+  /** Arbeit je Runde (E-265). */
+  workStep: 'Arbeit je Runde',
+  workWays: { same: 'gleich', up: 'länger', down: 'kürzer' },
+  workBy: 'Sekunden je Runde',
+  workTimes: (secs: readonly number[]) => `${sequence(secs)} s`,
+  stages: 'Stufen',
+  /** Eine Stufe hat jede Übung einmal, „nacheinander“ je Seite. */
+  stageRounds: (rounds: number) => `Je Stufe jede Übung einmal: ${num(rounds)} Runden.`,
   rest: 'Pause in Sekunden',
   skipLastRest: 'Letzte Pause weglassen',
   schema: 'Schema für alle Übungen',
@@ -1734,7 +1786,7 @@ export const INSERT = {
 export function boardDose(e: Entry, m: Module): string {
   const d = e.dose;
   const unit = e.measure === 'reps' ? '' : ` ${MEASURE_UNIT[e.measure]}`;
-  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)}${unit}`;
+  if (setsTime(e, m)) return `${setTimes(m)}${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)}${unit}`;
   const seq = amounts(e, m);

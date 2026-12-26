@@ -12,6 +12,7 @@ import {
   takesTurns,
   turnIndex,
   turnOf,
+  workIn,
 } from './dose';
 import type { Module, Side, Workout } from './model';
 
@@ -219,7 +220,7 @@ function moduleSegments(m: Module, i: number): Segment[] {
       break;
     case 'intervals':
       for (let r = 1; r <= n; r++) {
-        out.push({ kind: 'work', moduleIndex: i, round: r, durationMs: f.workSec * 1000 });
+        out.push({ kind: 'work', moduleIndex: i, round: r, durationMs: workIn(f, turnOf(m, r)) * 1000 });
         const last = r === n;
         if (f.restSec > 0 && !(last && f.skipLastRest)) {
           out.push({ kind: 'rest', moduleIndex: i, round: r, durationMs: f.restSec * 1000 });

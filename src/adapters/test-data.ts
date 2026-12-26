@@ -90,7 +90,7 @@ export async function removeTestData(db: WorkoutDb): Promise<void> {
       db.history.filter((e) => isTest(e.id) || isTest(e.workoutId) || isTest(e.planId)).delete(),
       db.goals.bulkDelete(log?.weeks ?? []),
       db.bodyweights.bulkDelete(log?.days ?? []),
-      db.exercises.bulkPut(given.map(({ weights: _w, oneRm: _o, bwTotals: _t, bwOneRm: _b, ...rest }) => rest)),
+      db.exercises.bulkPut(given.map(({ weights: _w, oneRm: _o, bwTotals: _t, bwOneRm: _b, maxReps: _m, ...rest }) => rest)),
       db.settings.delete(KEY),
     ]);
   });

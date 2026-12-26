@@ -68,7 +68,7 @@ Beispiel: „For Time 21-15-9“ heißt Runde 1 je Übung 21, Runde 2 je 15, Run
 | **Eigene** | fester Wert in jeder Runde | Run 200 m je Runde |
 
 - **Einheit:** Jede Übung liest das Schema in ihrer Einheit („21-15-9 Cal Row und Burpees“). Vorbelegt folgen nur Wdh und Kalorien; „21-15-9 m“ ist fast nie gemeint [E-184].
-- **Vorlagen:** absteigend (21-15-9, 15-12-9, 10-9-…-1), aufsteigend (1-2-3-…), Pyramide; eigene Folgen per Eingabe. Intervalle haben kein Schema, dort gibt der Timer die Zeit vor.
+- **Vorlagen:** absteigend (21-15-9, 15-12-9, 10-9-…-1), aufsteigend (1-2-3-…), Pyramide; eigene Folgen per Eingabe. Intervalle haben kein Schema, dort gibt der Timer die Zeit vor; sie kann je Stufe länger oder kürzer werden (60-45-30) [E-265].
 - **Damit entfallen zwei Timer:** „Ladder“ ist For Time oder AMRAP mit Schema, „Death By“ ein EMOM mit steigendem Schema (Vorlage „Death By“, E-255).
 - **Last bei Schemas:** Das Arbeitsgewicht richtet sich nach den **durchschnittlichen Wdh** (21-15-9 → Ø 15 → Light); jeden Bereich kann man direkt wählen.
 

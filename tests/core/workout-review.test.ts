@@ -194,10 +194,10 @@ describe('Übernehmen', () => {
     const up = { exerciseId: 'front-squat', range: 'heavy' as const, from: 80, to: 82.5, direction: 'up' as const };
     const other = { ...up, exerciseId: 'kb-swing', range: 'moderate' as const };
     const hint = { exerciseId: 'front-squat', from: 100, to: 105, reps: 5 };
-    const out = withAccepted(ex, [up, other], hint, '2026-12-17');
+    const out = withAccepted(ex, { offers: [up, other], oneRms: [hint], maxReps: [] }, '2026-12-17');
     expect(out.weights).toEqual({ heavy: 82.5, moderate: 60 });
     expect(out.oneRm).toEqual({ kg: 105, date: '2026-12-17' });
-    expect(withAccepted(ex, [], undefined, '2026-12-17')).toBe(ex);
+    expect(withAccepted(ex, { offers: [], oneRms: [], maxReps: [] }, '2026-12-17')).toBe(ex);
   });
 });
 
@@ -259,11 +259,16 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
   it('Übernehmen: Gesamtlast je Bereich, nur BW entfernt den Wert, 1RM im eigenen Feld', () => {
     const offer = (range: 'heavy' | 'moderate', to: number) => ({ exerciseId: 'pull-up', range, from: 20, to, direction: 'up' as const });
     const hint = { exerciseId: 'pull-up', from: 110, to: 117.5, reps: 5 };
-    const up = withAccepted(pull, [offer('heavy', 22.5), offer('moderate', -10)], hint, '2026-12-22', 80);
+    const up = withAccepted(
+      pull,
+      { offers: [offer('heavy', 22.5), offer('moderate', -10)], oneRms: [hint], maxReps: [] },
+      '2026-12-22',
+      80,
+    );
     expect(up.bwTotals).toEqual({ heavy: 102.5, moderate: 70 });
     expect(up.bwOneRm).toEqual({ kg: 117.5, date: '2026-12-22' });
     expect(up).not.toHaveProperty('oneRm');
-    expect(withAccepted(pull, [offer('heavy', 0)], undefined, '2026-12-22', 80)).not.toHaveProperty('bwTotals');
+    expect(withAccepted(pull, { offers: [offer('heavy', 0)], oneRms: [], maxReps: [] }, '2026-12-22', 80)).not.toHaveProperty('bwTotals');
   });
 });
 

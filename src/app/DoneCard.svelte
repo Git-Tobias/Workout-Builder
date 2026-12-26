@@ -82,7 +82,12 @@ function setExtra(n: number) {
   // Wer die angefangene Runde einträgt, kennt auch die vollen.
   if (logged) draft.rounds[i] ??= worked.rounds;
 }
-const setDone = (d: DoneEntry, n: number) => (draft.adjust[adjustKey(i, d.entry.id)] = adjustTo(d, n));
+function setDone(d: DoneEntry, n: number) {
+  const key = adjustKey(i, d.entry.id);
+  const by = adjustTo(d, n);
+  if (by === undefined) delete draft.adjust[key];
+  else draft.adjust[key] = by;
+}
 
 /** Ohne Ort oder Equipment, wie im Editor. */
 const KG_STEP = 2.5;
@@ -189,7 +194,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
       {#if all !== undefined && all > 1 && !early && own === undefined}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
         <div class="ex">
-          <Stepper label={doneName(d.entry)} unit={hint(d)} value={d.done} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
+          <Stepper label={doneName(d.entry)} unit={hint(d)} value={d.done} guessed={d.guessed} step={AMOUNT_STEP[d.entry.measure]} min={0} max={Math.max(99_999, d.full)} onchange={(n) => setDone(d, n)} />
           {#each d.loads as l (l.step)}
           {const load = $derived(loadRow(d, l))}
           {#if load?.body}

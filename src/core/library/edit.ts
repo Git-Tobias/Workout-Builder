@@ -80,11 +80,12 @@ function personal(e: Exercise): Partial<Exercise> {
     ...(e.tempoByRange ? { tempoByRange: e.tempoByRange } : {}),
     ...(e.bwTotals ? { bwTotals: e.bwTotals } : {}),
     ...(e.bwOneRm ? { bwOneRm: e.bwOneRm } : {}),
+    ...(e.maxReps ? { maxReps: e.maxReps } : {}),
   };
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, ...rest } = e;
+  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, maxReps: _m, ...rest } = e;
   return rest;
 };
 

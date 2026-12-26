@@ -61,7 +61,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
 | **Editor und Timer** | | | |
-| Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | **bauen** |
 | Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
 | Pacer: vor oder hinter Plan | E-045, FA-80 | Zeit je Runde nach dem Workout | später |
 | Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | später |
@@ -71,13 +70,11 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
 | Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
 | **Übungen** | | | |
-| Max-Wdh je Übung (ohne Haltezeit und Pace, die ließen sich in der App schlecht messen) | E-022, FA-36 | nur 1RM; ohne 1RM keine Last nach Ziel-RPE | **bauen** |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
 | Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |
 | Bewegungsstandard, Beschreibung und Video je Übung | FA-35 | ein Hinweis je Übung, auch im Timer | später |
 | **Nach dem Workout** | | | |
-| Pausenanteil aus Ergebnissen lernen (nur aus dem Endergebnis, ab drei Workouts) | E-099, E-263 | fester Anteil von 40 % | **bauen** |
 | Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
 | „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
 | Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |

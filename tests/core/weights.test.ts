@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Exercise, isOldOneRm, oneRmFrom } from '../../src/core/library/exercise';
+import { type Exercise, isOld, oneRmFrom } from '../../src/core/library/exercise';
 import { parseDecimal, percentFor, roundDown, startWeights } from '../../src/core/rules/nuzzo';
 import { rangeForReps } from '../../src/core/rules/ranges';
 import { tempoAt, withTempo } from '../../src/core/rules/tempo';
@@ -22,8 +22,8 @@ describe('Arbeitsgewicht-Bereiche (E-071, E-126)', () => {
 describe('Altes 1RM (E-109, E-258)', () => {
   const old = { kg: 100, date: '2026-09-17' };
   it('gilt zwölf Wochen, ab dem Tag danach ist es alt', () => {
-    expect(isOldOneRm(old.date, '2026-12-10')).toBe(false);
-    expect(isOldOneRm(old.date, '2026-12-11')).toBe(true);
+    expect(isOld(old.date, '2026-12-10')).toBe(false);
+    expect(isOld(old.date, '2026-12-11')).toBe(true);
   });
   it('derselbe Wert behält sein Datum; ein altes ist damit bestätigt, ein neuer Wert zählt ab heute', () => {
     expect(oneRmFrom(old, 100, '2026-10-01')).toBe(old);

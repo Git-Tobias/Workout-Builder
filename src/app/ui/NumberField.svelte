@@ -12,16 +12,21 @@ interface Props {
   max: number;
   /** Nur ganze Zahlen (Wdh, Runden); sonst sind zwei Stellen hinter dem Komma erlaubt, so viele zeigt `num`. */
   whole?: boolean;
+  /** `value` ist nur geschätzt: Dieselbe Zahl eingetippt bestätigt sie (B-246). */
+  guessed?: boolean;
   onchange: (v: number) => void;
 }
-let { label, value, min, max, whole = false, onchange }: Props = $props();
+let { label, value, min, max, whole = false, guessed = false, onchange }: Props = $props();
 
 let el: HTMLInputElement | undefined;
+let typing = false;
 /** Ohne Tausenderpunkt, damit beim Tippen nur das Komma eine Bedeutung hat. */
 const shown = $derived(value === undefined ? '' : num(value).replace(/\./g, ''));
 
 function commit() {
-  if (!el || el.value === shown) return;
+  const confirms = guessed && typing;
+  typing = false;
+  if (!el || (el.value === shown && !confirms)) return;
   const text = el.value
     .trim()
     .replace(/\.(?=\d{3}\b)/g, '')
@@ -29,7 +34,7 @@ function commit() {
   const typed = Number(text);
   if (text && Number.isFinite(typed)) {
     const next = Math.min(max, Math.max(min, whole ? Math.round(typed) : Math.round(typed * 100) / 100));
-    if (next !== value) onchange(next);
+    if (next !== value || confirms) onchange(next);
   }
   // Der Wert kann gleich geblieben sein (Grenze, keine Zahl): dann zeigt das Feld wieder ihn.
   el.value = shown;
@@ -47,6 +52,7 @@ onDestroy(commit);
   placeholder="–"
   value={shown}
   onfocus={(e) => e.currentTarget.select()}
+  oninput={() => (typing = true)}
   onblur={commit}
   onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
 />

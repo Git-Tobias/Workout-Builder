@@ -153,7 +153,10 @@ export type Format =
       readonly kind: 'intervals';
       readonly workSec: number;
       readonly restSec: number;
+      /** Mit `stepSec` die Stufen; die Runden zählt immer `roundCount`. */
       readonly rounds: number;
+      /** So viel länger (oder negativ kürzer) ist die Arbeit je Stufe (E-265); gelesen über `workIn`. */
+      readonly stepSec?: number;
       /** Pause nach der letzten Runde streichen (FA-83). */
       readonly skipLastRest: boolean;
     }

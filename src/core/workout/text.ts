@@ -5,7 +5,7 @@ import type { Location } from '../equipment/location';
 import { type Exercise, hasWeights, MAX_KG, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
-import { allowsInsert, insertOf, resolveDose, roundRest } from '../timer/dose';
+import { allowsInsert, insertOf, MIN_WORK_SEC, resolveDose, roundRest, workSteps } from '../timer/dose';
 import { formatClock } from '../timer/format';
 import {
   type DoseSpec,
@@ -31,6 +31,7 @@ import {
   entryFrom,
   entryLoad,
   isOpenRpe,
+  MAX_WORK_SEC,
   newModule,
   startRange,
   targetKg,
@@ -40,7 +41,7 @@ import {
   withSchema,
   withSteps,
 } from './edit';
-import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA, MIN_INSERT_SEC } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA, MAX_STEPS, MIN_INSERT_SEC } from './schema';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
@@ -116,7 +117,34 @@ const ROUNDS = 'rounds?|runden?|rds?|sets?|sätze|satz';
 const TIMES = `${ROUNDS}|mal|times`;
 /** „40/20“ in Sekunden, „3:00/1:00“, „3/1 min“, „40 s/20 s“ */
 const WORK_REST = String.raw`${T}\s*(min|s)?\s*\/\s*${T}${UNIT_T}`;
+/** „60-45-30“, auch mit „1:30“ oder einer Einheit hinter jeder Zahl: die Arbeit je Stufe (E-265). */
+const WORK_ROW = String.raw`(\d+(?::\d{2})?(?:\s*(?:s|min)?\s*[-–]\s*\d+(?::\d{2})?)+)`;
+const ROW_REST = String.raw`\s*(?:\/|[,;]?\s*(?:mit\s+|with\s+)?(?:pause|rest)\s*:?)\s*${T}${UNIT_T}`;
+const WORK_ROWS = [
+  new RegExp(String.raw`^interval(?:le?|ls?|s)?\s*:?\s*${WORK_ROW}${UNIT_T}(?:${ROW_REST})?`, 'i'),
+  // Ohne „Intervalle“ davor nur mit Einheit und Pause; „60-45-30 s Plank“ ist ein Schema.
+  new RegExp(String.raw`^${WORK_ROW}\s*(min|s)${ROW_REST}`, 'i'),
+];
+/** Alle Zeiten der Reihe in s; `even`, wenn die Schritte gleich sind und jede eine Arbeit sein kann. */
+function workRow([, row = '', unit]: RegExpMatchArray) {
+  const secs = row.split(/\s*[-–]\s*/).map((x) => {
+    const own = x.match(/^([\d:]+)\s*(s|min)?/);
+    return seconds(own?.[1] ?? '', own?.[2] ?? unit, 's');
+  });
+  const by = (secs[1] ?? 0) - (secs[0] ?? 0);
+  const even =
+    by !== 0 && secs.length <= MAX_STEPS && secs.every((x, i) => x >= MIN_WORK_SEC && x <= MAX_WORK_SEC && x === (secs[0] ?? 0) + i * by);
+  return { secs, by, even };
+}
+/** Ungleiche Schritte kennt die App nicht: Es gilt die erste Zeit, und die Zeile wird gemeldet. */
+function workRowFormat(m: RegExpMatchArray): Format {
+  const { secs, by, even } = workRow(m);
+  const f = intervals(secs.length, [String(secs[0]), 's', m[3] ?? '0', m[4] ?? 's']);
+  return even ? { ...f, stepSec: by } : f;
+}
+
 const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] = [
+  ...WORK_ROWS.map((re) => [re, workRowFormat] as const),
   [
     // Eine Runde Tabata sind 30 s.
     /^tabata\b(?:\s*[x×]\s*(\d+)|\s*[:,]?\s*(\d+)\s*min\b)?/i,
@@ -171,7 +199,10 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
 ];
 
 /** `parts`: was `WORK_REST` gelesen hat; ohne eigene Einheit gilt für die Arbeit die der Pause. */
-function intervals(count: number, [work = '20', workUnit, rest = '10', unit]: readonly (string | undefined)[]): Format {
+function intervals(
+  count: number,
+  [work = '20', workUnit, rest = '10', unit]: readonly (string | undefined)[],
+): Extract<Format, { kind: 'intervals' }> {
   return {
     kind: 'intervals',
     rounds: clamp(count, 1, MAX_ROUNDS),
@@ -244,7 +275,7 @@ const SPELLINGS: readonly (readonly [RegExp, string])[] = [
     ),
     '$1, Cap $2',
   ],
-  [/^(?:intervalle?|intervals?)\s+(?=\d)/i, ''],
+  [/^(?:intervalle?|intervals?)\s+(?=\d)(?!\d+(?::\d{2})?\s*(?:s|min)?\s*-\s*\d)/i, ''],
   [new RegExp(String.raw`(${TIME})\s*(?:arbeit|work|on|an)\s*[,/]?\s*(${TIME})\s*(?:pause|rest|off|aus)\b`, 'i'), '$1/$2'],
   [new RegExp(String.raw`^(\d+\s*[x×]\s*(?:${CLOCK}|\d+\s*s\b))\s*(?:[,/]|mit|with)\s*(${TIME})\s+(?:pause|rest)\b`, 'i'), '$1/$2'],
   // „5 x 500 m Row, 2 min Pause“: Strecken brauchen keine Uhr, die Pause steht zwischen den Runden.
@@ -385,6 +416,8 @@ interface Header {
   readonly schema?: readonly number[];
   /** Übung in derselben Zeile („Buy-in: Tabata Airbike“). */
   readonly inline: string;
+  /** Der Timer ist nur ungefähr gelesen, die Zeile wird gemeldet. */
+  readonly partly: boolean;
 }
 
 /** Cap und Pause zwischen den Runden gibt es nur bei For Time; mit 0 gelten sie als nicht angegeben (B-111). */
@@ -425,10 +458,12 @@ function parseHeader(line: string): Header | undefined {
   }
   rest = respelled(rest);
   let format: Format | undefined;
+  let partly = false;
   for (const [re, make] of FORMATS) {
     const m = rest.match(re);
     if (m) {
       format = make(m);
+      partly = WORK_ROWS.includes(re) && !workRow(m).even;
       rest = rest.slice(m[0].length);
       break;
     }
@@ -464,6 +499,7 @@ function parseHeader(line: string): Header | undefined {
     ...(schema ? { schema } : {}),
     // Als Schema gelesen heißt gelesen, sonst käme die Zahl noch einmal als Übung an.
     inline: single && written === single ? '' : inline,
+    partly,
   };
 }
 
@@ -1021,8 +1057,10 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       // „A) EMOM 10“, „1. AMRAP 12“
       const inWindow = last()?.format.kind === 'everyX' && windowsIn(line, raw).length > 0;
       const h = inWindow ? undefined : (parseHeader(raw) ?? parseHeader(raw.replace(/^(?:[a-z]|\d{1,2})[.)]\s+/i, '')));
-      if (h) readHeader(line, h);
-      else if (name === undefined && !modules.length && isName(raw)) {
+      if (h) {
+        readHeader(line, h);
+        if (h.partly) unread.push({ line, text: raw });
+      } else if (name === undefined && !modules.length && isName(raw)) {
         const [title, timer] = titleAndTimer(raw) ?? [raw];
         name = title.slice(0, MAX_NAME);
         if (timer) readLine(line, timer);
@@ -1074,6 +1112,7 @@ function formatText(m: Module): string {
     case 'everyX':
       return `${f.intervalSec % 60 === 0 ? `E${f.intervalSec === 60 ? '' : f.intervalSec / 60}MOM` : `Alle ${f.intervalSec} s`} x ${f.rounds}${f.turns ? ' im Wechsel' : ''}${schema}`;
     case 'intervals':
+      if (f.stepSec) return `Intervalle ${workSteps(f).join('-')}, Pause ${f.restSec}`;
       return `${f.rounds} x ${f.workSec}/${f.restSec}${schema}`;
     case 'rest':
       return `Pause ${clock(f.durationSec)}`;

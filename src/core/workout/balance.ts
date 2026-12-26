@@ -1,5 +1,6 @@
 // Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
 // Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
+import { cached } from '../cached';
 import {
   countedFamilies,
   countedPatterns,
@@ -28,34 +29,43 @@ import {
   takesTurns,
   turnIndex,
   turnOf,
+  workIn,
+  workSteps,
 } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
 
-type Lib = ReadonlyMap<string, Exercise>;
+/** Übungen nach Kennung und, womit sonst geschätzt wird. */
+export interface Lib extends ReadonlyMap<string, Exercise> {
+  /** Eigener Pausenanteil (E-266); fehlt = `REST_SHARE`. */
+  readonly restShare?: number;
+}
+export const withRestShare = (lib: ReadonlyMap<string, Exercise>, restShare: number): Lib => Object.assign(new Map(lib), { restShare });
 
-/** Anteil der Zeit, in dem man in AMRAP und For Time verschnauft (E-099); für alle gleich, nicht gelernt. */
-const REST_SHARE = 0.4;
+/** Anteil der Zeit, in dem man in AMRAP und For Time verschnauft (E-099), solange es keinen eigenen gibt. */
+export const REST_SHARE = 0.4;
 
 /** Schutz gegen Endlosschleifen bei winzigen Runden. */
 const MAX_ROUNDS = 1000;
 
+/** Beide Seiten in einem Einsatz? */
+const bothSides = (e: Entry) => e.sides === 'sequential' || e.sides === 'alternating';
 /** Sätze je Einsatz: beide Seiten brauchen doppelt so lang; Max im Intervall ist schon alles, was in die Zeit passt (B-104). */
-const sidesOf = (e: Entry, m: Module) =>
-  (e.sides === 'sequential' || e.sides === 'alternating') && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1;
+const sidesOf = (e: Entry, m: Module) => (bothSides(e) && !(e.dose.mode === 'max' && m.format.kind === 'intervals') ? 2 : 1);
 /** Eine Zeile für beide Seiten; „nacheinander“ hat im Timer zwei Zeilen (E-128). */
 const sidesInRow = (e: Entry) => (e.sides ? 2 : 1);
 /** Was für ein Muster zählt, ist die Menge je Seite: 10/10 sind 10 Wdh, nicht 20 (E-031, E-037, B-223). */
 const perSide = (e: Entry, n: number) => (e.sides || e.side ? n / 2 : n);
 /**
- * Haltezeiten laufen im Timer von selbst nacheinander, ohne Pausenanteil (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das
- * Tempo für die ganze Strecke, nicht für einen Satz (E-243).
+ * Zeit-Übungen dauern so lange, wie sie dauern, auch neben Wdh (B-244); läuft das Modul von selbst, gilt das auch für seinen
+ * Einschub (B-103). Bei Laufen, Rudern, Rad und SkiErg gilt das Tempo für die ganze Strecke, nicht für einen Satz (E-243).
  */
-function restShare(e: Entry, m: Module, lib: Lib): number {
+function hasRest(e: Entry, m: Module, lib: Lib): boolean {
   const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-  return isTimeDriven(m) || (ex && isEndurance(ex)) ? 0 : REST_SHARE;
+  return !isTimeDriven(m) && e.measure !== 'seconds' && !(ex && isEndurance(ex));
 }
+const restShare = (e: Entry, m: Module, lib: Lib): number => (hasRest(e, m, lib) ? (lib.restShare ?? REST_SHARE) : 0);
 const rangeOf = (e: Entry) => e.load?.range?.toLowerCase() as Range | undefined;
 
 function tempoOf(e: Entry, lib: Lib): number {
@@ -67,11 +77,13 @@ function tempoOf(e: Entry, lib: Lib): number {
   return ex ? tempoAt(ex, e.measure, rangeOf(e)) : FALLBACK_TEMPO[e.measure];
 }
 
-/** Das Modul mit den Zeilen des Timers; beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140). */
-const withRows = (m: Module): Module => ({
-  ...m,
-  entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
-});
+/** Das Modul mit den Zeilen des Timers; beide Seiten gehören zu ihrer Übung, also mit deren Kennung (B-140). Gefragt wird je Satz. */
+const withRows = cached(
+  (m: Module): Module => ({
+    ...m,
+    entries: m.entries.flatMap((e) => splitEntries({ ...m, entries: [e] }).map((s) => ({ ...s, id: e.id }))),
+  }),
+);
 
 /** Der wievielte Einsatz es in dieser Runde ist: Reihum zählt jede Übung ihre eigenen (E-255). */
 const turnIn = (m: Module, round: number): number => (takesTurns(m) ? turnOf(withRows(m), round) : round);
@@ -89,15 +101,25 @@ function entriesIn(m: Module, round: number): readonly Entry[] {
 
 /** Menge je Satz und Seite; Max im Intervall aus Tempo und Arbeitszeit, sonst der Standard der Messart. */
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
-  const v = resolveDose(e, m, m.schema ? turnIn(m, round) : round).value;
+  const f = m.format;
+  const turn = m.schema || f.kind === 'intervals' ? turnIn(m, round) : round;
+  const v = resolveDose(e, m, turn).value;
   if (v !== undefined) return v;
-  if (e.dose.mode === 'max' && m.format.kind === 'intervals') return (tempoOf(e, lib) * m.format.workSec) / 10;
+  if (e.dose.mode === 'max' && f.kind === 'intervals') return (tempoOf(e, lib) * workIn(f, turn)) / 10;
   return DEFAULT_VALUE[e.measure];
 }
 
 /** Was bei Max je Satz nur geschätzt ist; wird mit der Bewertung gespeichert (B-136). */
 export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =>
   e.dose.mode === 'max' ? perSet(e, m, 1, lib) : undefined;
+
+/** Menge je Satz mit der gespeicherten oder eingetragenen Schätzung; die gilt für die erste Stufe, die anderen im Verhältnis ihrer Zeit. */
+function guessedSet(e: Entry, m: Module, round: number, lib: Lib, guess: Worked['guess']): number {
+  const first = guess?.(e.id);
+  if (first === undefined) return perSet(e, m, round, lib);
+  const f = m.format;
+  return f.kind === 'intervals' && f.stepSec ? (first * workIn(f, turnIn(m, round))) / workIn(f, 1) : first;
+}
 
 /** Dauer einer Runde in s aus Dosis, Tempo und Pausenanteil; Zeit-Übungen zählen mit ihrer Dauer. */
 function roundSec(m: Module, round: number, lib: Lib): number {
@@ -154,8 +176,11 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
       return f.durationSec;
     case 'everyX':
       return f.intervalSec * f.rounds;
-    case 'intervals':
-      return (f.workSec + f.restSec) * f.rounds - (f.skipLastRest ? f.restSec : 0);
+    case 'intervals': {
+      const rounds = roundCount(m) ?? 1;
+      const work = workSteps(f).reduce((sum, sec) => sum + sec, 0) * (rounds / (f.stepSec ? f.rounds : 1));
+      return work + f.restSec * (rounds - (f.skipLastRest ? 1 : 0));
+    }
     case 'amrapUntilCap':
       return undefined;
     case 'forTime': {
@@ -233,7 +258,7 @@ export interface Worked {
   /** Einschübe, die dran waren (E-264). */
   readonly inserts?: number;
   /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
-  readonly adjust?: (entryId: string) => number;
+  readonly adjust?: (entryId: string) => number | undefined;
   /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
   readonly guess?: (entryId: string) => number | undefined;
   /** Genutzte Last je Eintrag, wenn sie nicht wie geplant war (E-213); mit `step`, wenn das Gewicht je Runde steigt. */
@@ -256,11 +281,11 @@ const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e
 
 /** Ganze Wdh einer Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205); Schätzungen sind Brüche (B-139). */
 export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
-  Math.floor(repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0));
+  Math.floor(repsIn(m, round).reduce((sum, e) => sum + guessedSet(e, m, round, lib, guess) * sidesOf(e, m), 0));
 
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjust, guess }: Worked): WorkedSet[] {
-  const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
+  const size = (e: Entry, r: number) => guessedSet(e, m, r, lib, guess);
   const step = (e: Entry, r: number) => stepOf(e, m, e.ramp ? turnIn(m, r) : r);
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {
@@ -284,7 +309,7 @@ function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjus
       left -= n;
     }
   }
-  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), size(e, 1)), out) : out;
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id) ?? 0, size(e, 1)), out) : out;
 }
 
 /** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
@@ -304,6 +329,17 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
     out[i] = { ...s, n: s.n - gone };
   }
   return out;
+}
+
+/** Reine Arbeit in s, die gemacht wurde: `rested` mit Pausen dazwischen, `steady` ohne (Ausdauer, Zeit-Übungen). */
+export function workedSec(m: Module, lib: Lib, worked: Worked): { readonly rested: number; readonly steady: number } {
+  let [rested, steady] = [0, 0];
+  for (const { entry, n } of setsIn(m, lib, worked)) {
+    const sec = entry.measure === 'seconds' ? n : (n / tempoOf(entry, lib)) * 10;
+    if (hasRest(entry, m, lib)) rested += sec;
+    else steady += sec;
+  }
+  return { rested, steady };
 }
 
 /** Geplante und genutzte Last eines Eintrags; steigt das Gewicht je Runde, je Schritt eine (E-262). */
@@ -353,13 +389,40 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
     const all = sum(before, entry.id);
     const full = Math.round(all / sidesInRow(entry));
     const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
-    const guessed = entry.dose.mode === 'max' && full > 0 && !worked.adjust?.(entry.id);
+    const guessed = entry.dose.mode === 'max' && full > 0 && worked.adjust?.(entry.id) === undefined;
     return { entry, full, single: Math.round(all), done, guessed, loads: doneLoads(m, entry, worked) };
   });
 }
 
-/** Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. */
-export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 : n * sidesInRow(d.entry) - d.single);
+/**
+ * Bester Satz eines Eintrags mit Max, je Seite (E-267): Bekannt ist nur die eingetragene Menge, mindestens ein Satz hatte dann
+ * den Schnitt, aufgerundet. undefined, solange die Menge nur geschätzt ist.
+ */
+export function bestMax(
+  m: Module,
+  entry: Entry,
+  lib: Lib,
+  worked: Worked,
+): { readonly reps: number; readonly total: number; readonly sets: number } | undefined {
+  if (entry.dose.mode !== 'max' || entry.measure !== 'reps' || worked.adjust?.(entry.id) === undefined) return undefined;
+  const mine = (w: Worked) => setsIn(m, lib, w).filter((s) => s.entry.id === entry.id && s.n > 0);
+  const { adjust: _, ...plain } = worked;
+  const before = mine(plain);
+  // Der AMRAP endet mitten in einer Runde: Was davon schon gemacht war, steckt in der Menge.
+  const open = roundCount(m) === undefined && !worked.extraReps && !entry.insert && before.length ? 1 : 0;
+  const sets = Math.max(sidesInRow(entry), (before.length + open) * (before[0] && bothSides(before[0].entry) ? 2 : 1));
+  const total = Math.round(mine(worked).reduce((n, s) => n + s.n, 0));
+  return { reps: Math.ceil(total / sets), total, sets };
+}
+
+/**
+ * Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. Ohne Abweichung steht nichts da, nur bei
+ * Max 0: Die gleiche Zahl bestätigt die Schätzung (B-246).
+ */
+export function adjustTo(d: DoneEntry, n: number): number | undefined {
+  if (n !== d.full) return n * sidesInRow(d.entry) - d.single;
+  return d.entry.dose.mode === 'max' ? 0 : undefined;
+}
 
 /**
  * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei

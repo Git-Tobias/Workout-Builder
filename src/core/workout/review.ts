@@ -5,13 +5,15 @@ import * as z from 'zod/mini';
 import { signedLoads } from '../equipment/extra';
 import { loadsOf } from '../equipment/loads';
 import { gearFor, type Location } from '../equipment/location';
-import { type Exercise, extrasOf, followsBody, hasWeights, MAX_KG, oneRmOf } from '../library/exercise';
+import { type Exercise, extrasOf, followsBody, hasWeights, MAX_KG, MAX_REPS_LIMIT, oneRmOf, takesMaxReps } from '../library/exercise';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Load, Workout } from '../timer/model';
-import { doneLoads, guessPerSet, wasOn } from './balance';
+
+import { bestMax, doneLoads, guessPerSet, wasOn } from './balance';
+
 import { bodyKg, loadOfExtra, totalOf } from './body';
 import { repsOf, typicalReps } from './edit';
 import { adjustKey, signedKg, type UsedLoad } from './used-load';
@@ -333,8 +335,43 @@ export function e1rmHints(items: readonly RateItem[], review: Pick<Review, 'rpe'
   return [...best.values()];
 }
 
-/** Übernimmt, was Tobi angenommen hat: neue Lasten je Bereich und ein höheres 1RM mit Datum. */
-export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmHint | undefined, date: string, bw?: number): Exercise {
+/** Mehr Wdh am Stück als bisher (E-267). */
+export interface MaxHint {
+  readonly exerciseId: string;
+  readonly from: number;
+  readonly to: number;
+  /** Eingetragene Menge und ihre Sätze, bei einseitigen Übungen je Seite einer. */
+  readonly total: number;
+  readonly sets: number;
+}
+
+/** Neue Max-Wdh nach „Max“ nur mit Körpergewicht, je Übung einmal; nur aus eingetragenen Wdh, nie aus der Schätzung. */
+export function maxHints(w: Workout, results: readonly ModuleResult[], lib: Lib, corrections: Corrections): MaxHint[] {
+  const best = new Map<string, MaxHint>();
+  for (const result of results) {
+    const m = w.modules[result.moduleIndex];
+    for (const e of m?.entries ?? []) {
+      const ex = lib.get(e.exerciseId ?? '');
+      if (!m || !ex?.maxReps || !takesMaxReps(ex)) continue;
+      const worked = workedOf(m, result, corrections);
+      const set = bestMax(m, e, lib, worked);
+      const from = best.get(ex.id)?.to ?? ex.maxReps.reps;
+      if (!set || set.reps <= from || set.reps > MAX_REPS_LIMIT || doneLoads(m, e, worked).some((l) => signedKg(l.load))) continue;
+      best.set(ex.id, { exerciseId: ex.id, from: ex.maxReps.reps, to: set.reps, total: set.total, sets: set.sets });
+    }
+  }
+  return [...best.values()];
+}
+
+/** Was Tobi in „Danach“ angenommen hat. */
+export interface Accepted {
+  readonly offers: readonly Offer[];
+  readonly oneRms: readonly E1rmHint[];
+  readonly maxReps: readonly MaxHint[];
+}
+
+/** Übernimmt Angenommenes: neue Lasten je Bereich, ein höheres 1RM und mehr Max-Wdh mit Datum. */
+export function withAccepted(ex: Exercise, { offers, oneRms, maxReps }: Accepted, date: string, bw?: number): Exercise {
   const weights = hasWeights(ex);
   let out = ex;
   for (const o of offers.filter((x) => x.exerciseId === ex.id)) {
@@ -350,7 +387,10 @@ export function withAccepted(ex: Exercise, offers: readonly Offer[], hint: E1rmH
     const totals = total === undefined ? others : { ...others, [o.range]: total };
     out = Object.keys(totals).length ? { ...rest, bwTotals: totals } : rest;
   }
-  if (hint?.exerciseId === ex.id) out = { ...out, [weights ? 'oneRm' : 'bwOneRm']: { kg: hint.to, date } };
+  const hint = oneRms.find((h) => h.exerciseId === ex.id);
+  if (hint) out = { ...out, [weights ? 'oneRm' : 'bwOneRm']: { kg: hint.to, date } };
+  const max = maxReps.find((h) => h.exerciseId === ex.id);
+  if (max) out = { ...out, maxReps: { reps: max.to, date } };
   return out;
 }
 
@@ -418,7 +458,6 @@ export const guessesOf = (w: Workout, lib: Lib): Record<string, number> =>
 export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewInput['review'] {
   const guesses = { ...fresh, ...d.guesses };
   const note = d.note.trim().slice(0, 1000);
-  const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
   return {
     ...(d.stars === undefined ? {} : { stars: d.stars }),
     // Das echte Gewicht ersetzt die alte Angabe (E-213).
@@ -427,7 +466,7 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
     ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
     ...(Object.keys(d.times).length ? { times: { ...d.times } } : {}),
-    ...(Object.keys(adjust).length ? { adjust } : {}),
+    ...(Object.keys(d.adjust).length ? { adjust: { ...d.adjust } } : {}),
     ...(Object.keys(d.loads).length ? { loads: { ...d.loads } } : {}),
     ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),

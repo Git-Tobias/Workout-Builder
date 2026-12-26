@@ -7,14 +7,18 @@ import {
   type Exercise,
   extrasOf,
   hasRanges,
-  isOldOneRm,
+  isOld,
+  isUnilateral,
   loadKindOf,
+  MAX_REPS_LIMIT,
+  maxRepsFrom,
   oneRmFrom,
   oneRmOf,
   type TempoMeasure,
+  takesMaxReps,
   tempoMeasuresOf,
 } from '../core/library/exercise';
-import { startWeights } from '../core/rules/nuzzo';
+import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
@@ -47,7 +51,10 @@ const empty = $derived(kind === 'weights' ? W.empty : LT.bw);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 /** Bei Körpergewicht zählt das 1RM als Gesamtlast (E-175). */
 const oneRm = $derived(oneRmOf(e));
-const old = $derived(!!oneRm && isOldOneRm(oneRm.date, currentDay.iso));
+const old = $derived(!!oneRm && isOld(oneRm.date, currentDay.iso));
+/** Max-Wdh nur mit Körpergewicht (E-267). */
+const maxReps = $derived(takesMaxReps(e) ? e.maxReps : undefined);
+const oldMax = $derived(!!maxReps && isOld(maxReps.date, currentDay.iso));
 /** Einmaliger Vorschlag aus dem 1RM (E-073, E-175), solange kein Bereich eine Last hat. */
 const proposal = $derived.by((): Partial<Record<Range, number>> | undefined => {
   if (!oneRm || (kind === 'weights' ? e.weights : e.bwTotals)) return undefined;
@@ -102,7 +109,8 @@ type Editing =
   | { kind: 'range'; range: Range; text: string; mode: Mode; kg: number; tempos: Tempos }
   | { kind: 'tempo'; tempos: Tempos }
   | { kind: 'oneRm'; text: string }
-  | { kind: 'bwOneRm'; mode: Mode; kg: number };
+  | { kind: 'bwOneRm'; mode: Mode; kg: number }
+  | { kind: 'maxReps'; text: string };
 let editing = $state<Editing | undefined>();
 
 const temposAt = (r?: Range): Tempos => Object.fromEntries(measures.map((m) => [m, tempoAt(e, m, r)]));
@@ -193,6 +201,24 @@ async function applyBodyOneRm(v: number | null) {
   const ok = await store((x) => {
     const { bwOneRm: before, ...rest } = x;
     return v === null ? rest : { ...rest, bwOneRm: oneRmFrom(before, v, todayIso()) };
+  });
+  if (ok) editing = undefined;
+}
+
+/** Ganze Zahl; leer entfernt den Wert (null). */
+function readReps(text: string): number | null | undefined {
+  if (!text.trim()) return null;
+  const n = parseDecimal(text);
+  return n !== undefined && Number.isInteger(n) && n >= 1 && n <= MAX_REPS_LIMIT ? n : undefined;
+}
+const checkReps = (t: string) => (readReps(t) === undefined ? { ok: false as const, error: W.maxRepsInvalid } : { ok: true as const });
+
+async function applyMaxReps(text: string) {
+  const n = readReps(text);
+  if (n === undefined) return;
+  const ok = await store((x) => {
+    const { maxReps: before, ...rest } = x;
+    return n === null ? rest : { ...rest, maxReps: maxRepsFrom(before, n, todayIso()) };
   });
   if (ok) editing = undefined;
 }
@@ -298,6 +324,12 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
         </button>
       {/each}
     {/if}
+    {#if takesMaxReps(e)}
+      <button class="row onerm" onclick={() => (editing = { kind: 'maxReps', text: maxReps ? String(maxReps.reps) : '' })}>
+        <span class="name"><b>{W.maxReps}</b><small>{maxReps ? shortDate(maxReps.date) : W.oneRmNone}{#if oldMax}{` · ${W.oneRmOld}`}{/if}</small></span>
+        <span class="kg">{maxReps ? W.reps(maxReps.reps) : W.empty}</span>
+      </button>
+    {/if}
     {#if error && !editing}<p class="error" role="alert">{error}</p>{/if}
   </section>
 {/if}
@@ -305,6 +337,11 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 {#if editing?.kind === 'oneRm'}
   <InputSheet title={W.oneRm} label={W.oneRm} hint={W.oneRmHint} value={editing.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
     {#if old}<p class="hint">{W.oneRmConfirm}</p>{/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </InputSheet>
+{:else if editing?.kind === 'maxReps'}
+  <InputSheet title={W.maxReps} label={W.maxReps} hint={W.maxRepsHint(isUnilateral(e))} value={editing.text} numeric read={checkReps} onsave={applyMaxReps} onclose={() => (editing = undefined)}>
+    {#if oldMax}<p class="hint">{W.oneRmConfirm}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range' && kind === 'weights'}
@@ -390,7 +427,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
   .row.single {
     grid-template-columns: 1fr auto;
   }
-  .row.onerm,
+  .row.onerm:not(:has(+ .row)),
   .row:last-child {
     border-bottom: 0;
   }
