@@ -232,6 +232,14 @@ describe('Mengen und Schätzung', () => {
     const crazy = moduleOf('For Time', '- 100x Push-up', '- 200x Burpee jede Minute');
     expect(Number.isFinite(moduleSec(crazy, lib))).toBe(true);
   });
+  it('in der Pause zwischen den Runden kostet ein Einschub keine Zeit, wie im Timer (B-242)', () => {
+    const m = moduleOf('2 Runden For Time, Rundenpause 1:30', '- 10 s Plank', '- 5x Burpee alle 30 s');
+    const w = timed(m);
+    const real = at(w, 1000).results[0];
+    expect(real?.inserts).toBe(3);
+    expect(moduleSec(m, lib)).toBeCloseTo(((real?.endMs ?? 0) - (real?.startMs ?? 0)) / 1000, -1);
+    expect(estimatedInserts(wo(m), 0, lib)).toBe(3);
+  });
   it('Danach zählt, was dran war; mit eingetragener Zeit nach dieser Zeit', () => {
     const m = moduleOf('For Time', '- 100x Push-up', '- 5x Burpee jede Minute');
     const [result] = at(timed(m, 20), 700, [599, 'round']).results;

@@ -124,14 +124,25 @@ export const withInsertSec = (w: Workout, lib: Lib): Workout => ({
 /** Zeit, die ein Einschub der Runde nimmt, mit Pausenanteil wie jede Übung. */
 const insertCost = (e: InsertEntry, m: Module, lib: Lib): number => insertSec(e.insert, workSec(e, m, 1, lib) / (1 - restShare(e, m, lib)));
 
-/** Verlängert die Zeit der Runden um die Einschübe, die währenddessen kommen. */
-function withInserts(m: Module, sec: number, lib: Lib): number {
+/**
+ * Dauer eines For Time ohne Cap: Ein Einschub hält die Runde auf, die feste Pause zwischen den Runden läuft weiter (B-242). Erst
+ * was von ihm nach der Pause übrig ist, verschiebt die nächste Runde.
+ */
+function forTimeSec(m: Module, lib: Lib): number {
+  const rounds = roundCount(m) ?? 1;
   const e = insertOf(m);
-  if (!e) return sec;
-  const cost = insertCost(e, m, lib);
-  let total = sec;
-  for (let k = 1; k <= MAX_ROUNDS && k * e.insert.everySec < total; k++) total += cost;
-  return total;
+  const cost = e ? insertCost(e, m, lib) : 0;
+  let k = 1;
+  const next = () => (e && k <= MAX_ROUNDS ? k * e.insert.everySec : Number.POSITIVE_INFINITY);
+  let at = 0;
+  for (let r = 1; r <= rounds; r++) {
+    at += roundSec(m, r, lib);
+    for (; next() < at; k++) at += cost;
+    if (r === rounds) break;
+    const start = at + roundRest(m);
+    for (at = start; next() < start; k++) at = Math.max(start, next() + cost);
+  }
+  return at;
 }
 
 /** Geschätzte Dauer eines Moduls für sich in s; bei For Time aus Tempo und Rundenpausen, gedeckelt durch das Cap. */
@@ -148,10 +159,7 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
     case 'amrapUntilCap':
       return undefined;
     case 'forTime': {
-      const rounds = roundCount(m) ?? 1;
-      let total = roundRest(m) * (rounds - 1);
-      for (let r = 1; r <= rounds; r++) total += roundSec(m, r, lib);
-      total = withInserts(m, total, lib);
+      const total = forTimeSec(m, lib);
       return f.capSec ? Math.min(total, f.capSec) : total;
     }
   }
