@@ -68,7 +68,25 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 - **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
 - **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
 - **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
-- **[später]** Belastung je Körperregion als Figur von vorn und hinten [E-263]: je kräftiger die Farbe, desto mehr Wdh in der Woche, die Zahl beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Sie kommt erst mit Liftosaur und Intervals: Ohne schwere Krafteinheiten und Läufe sähe die Rückseite ausgeruht aus, obwohl sie es nicht ist. Die Zeichnung stammt aus react-native-body-highlighter (MIT); beim Einbauen kommt der Lizenztext mit.
+- **[später]** Belastung je Körperregion als Figur, siehe unten.
+
+### Figur: Belastung je Körperregion [E-263] [später]
+
+Von vorn und hinten, männlich oder weiblich (Wahl im Profil). Je kräftiger die Farbe, desto mehr Wdh in der Woche; die Zahl kommt beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat immer dieselbe Farbe:
+
+| Region | Muster |
+|---|---|
+| Brust, Schultern, Trizeps | Push |
+| oberer Rücken, Bizeps | Pull |
+| Bauch | Core |
+| Oberschenkel vorn | Squat, Lunge |
+| Gesäß | Squat, Lunge, Hinge |
+| Oberschenkel hinten, unterer Rücken | Hinge |
+| Waden | Jump, Gait |
+| Unterarme, Nacken | Carry |
+
+- **Erst mit Liftosaur und Intervals:** Ohne schwere Krafteinheiten und Läufe sähe die Rückseite ausgeruht aus, obwohl sie es nicht ist.
+- **Zeichnung:** aus dem Paket `react-native-body-highlighter` 3.2.0 von Hicham Elabbassi, MIT, beide Figuren. Nur die Pfade kommen in die App, unverändert: Vereinfachte oder verschmolzene Umrisse sahen schlechter aus. Urheber und Lizenztext müssen mit der App ausgeliefert werden. Beide Figuren sind gepackt 39 kB groß, sie laden also erst, wenn man sie öffnet (E-222).
 
 ## Vorschläge für heute und die Woche [E-218]
 
