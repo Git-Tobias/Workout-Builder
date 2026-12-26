@@ -301,7 +301,7 @@ describe('Ergebnis anpassen (E-205)', () => {
     expect(back).toEqual(r);
     const saved = parseHistoryEntry(entry('a', '2026-12-01', wod(mod('Hauptteil', forTime)), [res(0, 5)], back));
     expect(saved.ok && saved.value.review).toEqual(r);
-    const none = reviewOf({ ...draftOf(r), adjust: { '0|e': 0 } }, undefined, {});
+    const none = reviewOf({ ...draftOf(r), adjust: {} }, undefined, {});
     expect(none).not.toHaveProperty('adjust');
   });
   it('Übungen, bei denen etwas fehlt, bekommen keinen 1RM-Hinweis', () => {

@@ -458,7 +458,6 @@ export const guessesOf = (w: Workout, lib: Lib): Record<string, number> =>
 export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewInput['review'] {
   const guesses = { ...fresh, ...d.guesses };
   const note = d.note.trim().slice(0, 1000);
-  const adjust = Object.fromEntries(Object.entries(d.adjust).filter(([, v]) => v !== 0));
   return {
     ...(d.stars === undefined ? {} : { stars: d.stars }),
     // Das echte Gewicht ersetzt die alte Angabe (E-213).
@@ -467,7 +466,7 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
     extraReps: Object.fromEntries(Object.entries(d.extraReps).filter(([, v]) => v > 0)),
     ...(Object.keys(d.rounds).length ? { rounds: { ...d.rounds } } : {}),
     ...(Object.keys(d.times).length ? { times: { ...d.times } } : {}),
-    ...(Object.keys(adjust).length ? { adjust } : {}),
+    ...(Object.keys(d.adjust).length ? { adjust: { ...d.adjust } } : {}),
     ...(Object.keys(d.loads).length ? { loads: { ...d.loads } } : {}),
     ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),

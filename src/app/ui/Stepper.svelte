@@ -11,6 +11,8 @@ interface Props {
   name?: string;
   /** Fehlt, solange nichts eingetragen ist („–“). */
   value: number | undefined;
+  /** `value` ist nur geschätzt; dieselbe Zahl eingetippt zählt dann auch (B-246). */
+  guessed?: boolean;
   step: number;
   min: number;
   max: number;
@@ -23,7 +25,7 @@ interface Props {
   format?: (v: number) => string;
   onchange: (v: number) => void;
 }
-let { label, name = label, value, step, min, max, stops, unit, icon, format, onchange }: Props = $props();
+let { label, name = label, value, guessed = false, step, min, max, stops, unit, icon, format, onchange }: Props = $props();
 
 // Zum nächsten vollen Schritt: 225 m wird mit + zu 230, nicht zu 240 (eingetippte Werte liegen auch dazwischen).
 const EPS = 1e-6;
@@ -43,7 +45,7 @@ const next = (by: -1 | 1): number => {
     {#if format}
       <output aria-live="polite">{format(at)}</output>
     {:else}
-      <NumberField label={name} {value} {min} {max} whole={Number.isInteger(step)} {onchange} />
+      <NumberField label={name} {value} {guessed} {min} {max} whole={Number.isInteger(step)} {onchange} />
     {/if}
     <StepButton label={name} dir="more" disabled={next(1) <= at} onclick={() => onchange(next(1))} />
   </span>

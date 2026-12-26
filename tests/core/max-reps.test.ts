@@ -3,8 +3,10 @@ import { type Exercise, maxRepsFrom, parseExercise, takesMaxReps } from '../../s
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Entry, Module, Workout } from '../../src/core/timer/model';
+import { doneEntries } from '../../src/core/workout/balance';
 import { restedSet } from '../../src/core/workout/edit';
-import { maxHints, withAccepted } from '../../src/core/workout/review';
+import { draftOf, inputOf, maxHints, withAccepted } from '../../src/core/workout/review';
+import { type Corrections, workedOf } from '../../src/core/workout/worked';
 import { restedLabel } from '../../src/i18n/de';
 
 // Max-Wdh je Übung (E-267), Sätze aus docs/spezifikation/bibliothek.md und danach.md.
@@ -108,6 +110,15 @@ describe('Neue Max-Wdh nach dem Workout', () => {
     expect(hints([intervals(1)], [undefined], [10])).toEqual([]);
     const easy = new Map([[pull.id, { ...pull, maxReps: { reps: 3, date: '2026-12-01' } }]]);
     expect(maxHints({ id: 'w', name: 'W', modules: [intervals(1)] } as Workout, [result(0)], easy, {})).toEqual([]);
+  });
+  it('genau die geschätzte Zahl eingetragen zählt wie jede andere, auch gespeichert (B-246)', () => {
+    const adjust = { '0|e1': 0 };
+    const w = { id: 'w', name: 'W', modules: [intervals(1)] } as Workout;
+    expect(maxHints(w, [result(0)], lib, { adjust, guesses: { '0|e1': 18 } })).toMatchObject([{ to: 18, sets: 1 }]);
+    expect(inputOf({ ...draftOf(undefined), adjust }, {}).adjust).toEqual(adjust);
+    const m = intervals(1);
+    const guessed = (c: Corrections) => doneEntries(m, lib, workedOf(m, result(0), c))[0]?.guessed;
+    expect([guessed({}), guessed({ adjust })]).toEqual([true, false]);
   });
   it('bei mehreren Sätzen der Schnitt, aufgerundet', () => {
     expect(hints([intervals(3)], [40], [30])).toMatchObject([{ to: 14, total: 40, sets: 3 }]);

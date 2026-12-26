@@ -258,7 +258,7 @@ export interface Worked {
   /** Einschübe, die dran waren (E-264). */
   readonly inserts?: number;
   /** Abweichung je Eintrag über das ganze Modul, z. B. −6 (E-205). */
-  readonly adjust?: (entryId: string) => number;
+  readonly adjust?: (entryId: string) => number | undefined;
   /** Max: die Schätzung je Satz von damals; ohne sie gilt das heutige Tempo (B-136). */
   readonly guess?: (entryId: string) => number | undefined;
   /** Genutzte Last je Eintrag, wenn sie nicht wie geplant war (E-213); mit `step`, wenn das Gewicht je Runde steigt. */
@@ -309,7 +309,7 @@ function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjus
       left -= n;
     }
   }
-  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id), size(e, 1)), out) : out;
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id) ?? 0, size(e, 1)), out) : out;
 }
 
 /** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
@@ -389,7 +389,7 @@ export function doneEntries(m: Module, lib: Lib, worked: Worked): DoneEntry[] {
     const all = sum(before, entry.id);
     const full = Math.round(all / sidesInRow(entry));
     const done = Math.round(sum(after, entry.id) / sidesInRow(entry));
-    const guessed = entry.dose.mode === 'max' && full > 0 && !worked.adjust?.(entry.id);
+    const guessed = entry.dose.mode === 'max' && full > 0 && worked.adjust?.(entry.id) === undefined;
     return { entry, full, single: Math.round(all), done, guessed, loads: doneLoads(m, entry, worked) };
   });
 }
@@ -404,7 +404,7 @@ export function bestMax(
   lib: Lib,
   worked: Worked,
 ): { readonly reps: number; readonly total: number; readonly sets: number } | undefined {
-  if (entry.dose.mode !== 'max' || entry.measure !== 'reps' || !worked.adjust?.(entry.id)) return undefined;
+  if (entry.dose.mode !== 'max' || entry.measure !== 'reps' || worked.adjust?.(entry.id) === undefined) return undefined;
   const mine = (w: Worked) => setsIn(m, lib, w).filter((s) => s.entry.id === entry.id && s.n > 0);
   const { adjust: _, ...plain } = worked;
   const before = mine(plain);
@@ -415,8 +415,14 @@ export function bestMax(
   return { reps: Math.ceil(total / sets), total, sets };
 }
 
-/** Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. */
-export const adjustTo = (d: DoneEntry, n: number): number => (n === d.full ? 0 : n * sidesInRow(d.entry) - d.single);
+/**
+ * Abweichung für `adjust`, in einzelnen Wdh wie „+ Wdh“, wenn auf der Karte `n` steht. Ohne Abweichung steht nichts da, nur bei
+ * Max 0: Die gleiche Zahl bestätigt die Schätzung (B-246).
+ */
+export function adjustTo(d: DoneEntry, n: number): number | undefined {
+  if (n !== d.full) return n * sidesInRow(d.entry) - d.single;
+  return d.entry.dose.mode === 'max' ? 0 : undefined;
+}
 
 /**
  * Einträge, von denen nicht jede geplante Wdh-Zahl mindestens einmal als ganzer Satz geschafft ist: bei 21-15-9 fehlt die 9, bei

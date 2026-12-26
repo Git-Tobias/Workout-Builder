@@ -46,6 +46,14 @@ test('Max-Wdh eintragen, im Editor die RPE ausgeruht, nach „Max“ den neuen W
     .last()
     .click();
   const done = page.getByRole('dialog');
+  // Auch genau die geschätzte Zahl gilt als eingetragen (B-246).
+  await expect(done.getByText('geschätzt')).toBeVisible();
+  await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
+  await expect(done.getByText('geschätzt')).toBeVisible();
+  const guess = await done.getByRole('textbox', { name: /Pull-up/ }).inputValue();
+  await done.getByRole('textbox', { name: /Pull-up/ }).pressSequentially(guess);
+  await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
+  await expect(done.getByText('geschätzt')).toHaveCount(0);
   await done.getByRole('textbox', { name: /Pull-up/ }).fill('27');
   await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
   await done.getByRole('button', { name: 'Fertig' }).click();

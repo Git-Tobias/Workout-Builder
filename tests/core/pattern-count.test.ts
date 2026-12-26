@@ -308,7 +308,7 @@ describe('Gemachte Wdh kommen aus dem Ergebnis (B-131)', () => {
     if (!row) return;
     expect(row).toMatchObject({ full: 3, done: 3 });
     // Zurück auf dem Ausgangswert ist nichts angepasst; auf 0 bleibt nichts übrig.
-    expect([adjustTo(row, 3), adjustTo(row, 0)]).toEqual([0, -5]);
+    expect([adjustTo(row, 3), adjustTo(row, 0)]).toEqual([undefined, -5]);
     // Eine einzelne fehlende Wdh verschwindet in der gerundeten Zahl, der Satz gilt trotzdem als nicht geschafft (B-138).
     const both = mod({ kind: 'forTime', rounds: 1 }, [reps('press', 5, { sides: 'alternating' })]);
     const lib = new Map([[press.id, press]]);

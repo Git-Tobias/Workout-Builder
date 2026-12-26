@@ -52,7 +52,7 @@ export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
     ...(insert ? { inserts: finished ? insertsIn(insert, own / 1000) : (r.inserts ?? 0) } : {}),
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
     ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
-    ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),
+    ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] } : {}),
     ...(c.loads ? { load: (id: string, step?: number) => c.loads?.[adjustKey(r.moduleIndex, id, step)] } : {}),
     ...(c.guesses ? { guess: (id: string) => c.guesses?.[adjustKey(r.moduleIndex, id)] } : {}),
   };
