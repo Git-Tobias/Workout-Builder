@@ -68,7 +68,13 @@ const wait = setTimeout(() => {
   waited = true;
 }, LONGEST_WAIT);
 onDestroy(() => clearTimeout(wait));
-const ready = $derived(waited || stores.every((store) => store.status !== 'loading'));
+/** Käme die Schrift erst nach dem ersten Bild, rückten danach alle Zeilen um ein paar Pixel (B-231). `index.html` lädt sie schon vor dem Code. */
+let hasFont = $state(false);
+const fontSettled = () => {
+  hasFont = true;
+};
+document.fonts.load('1em "Archivo Variable"').then(fontSettled, fontSettled);
+const ready = $derived(waited || (hasFont && stores.every((store) => store.status !== 'loading')));
 $effect(() => {
   if (ready) onready();
 });
