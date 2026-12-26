@@ -17,7 +17,7 @@ Damit lassen sich alle Formate aus [03](03-domaene-crossfit.md) abbilden, auch K
 - **Gesamtzeit:** klein oben, immer dann, wenn die große Uhr nur einen Abschnitt zeigt [E-124, E-129].
 - **Übergänge:** direkt, Pause oder Countdown, je Modul einstellbar [E-102]. Mit „AMRAP in der Restzeit“ teilt sich ein AMRAP die Uhr mit dem For Time davor.
 - **EMOM und „Alle X Minuten“ mit mehreren Übungen [E-039]:** In jedem Fenster eine ganze Runde, der Rest ist Pause. Mit „Im Wechsel“ je Fenster eine Übung, reihum [E-255].
-- **Einschub „alle X Minuten“ [E-042] [später]:** Zusätzlich zum Hauptteil läuft ein Takt, z. B. „AMRAP 20, alle 4 min 10 Burpees“. Die Uhr des Hauptteils läuft weiter, der Einschub unterbricht die laufende Übung, danach geht es an derselben Stelle weiter. Er zählt in die Mengen je Muster (ein Einschub = ein Satz), nicht in die AMRAP-Wertung. Vorschlag für die Standards: erster Einschub nach dem ersten Intervall, Ankündigung 5 s vorher, nicht bei EMOM [Annahme].
+- **Einschub „alle X Minuten“ [E-042, E-264]:** Zusätzlich zum Hauptteil läuft ein Takt, z. B. „AMRAP 20, alle 4 min 10 Burpees“. Die Uhr des Hauptteils läuft weiter, der Einschub unterbricht die laufende Übung, danach geht es an derselben Stelle weiter. Er zählt in die Mengen je Muster (ein Einschub = ein Satz), nicht in die AMRAP-Wertung. Der erste kommt nach dem ersten Abstand, angekündigt 5 s vorher; nicht bei EMOM und Intervallen. Im Timer ist er immer die letzte Zeile der Liste und zählt herunter ([timer.md](../spezifikation/timer.md)).
 
 ## Timer-Katalog [E-012]
 
@@ -126,7 +126,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat 
 | Vorbereitung, Beginn und Ende einer Haltezeit [E-122] | leiser Pieper, heller Ton, fallender Ton | ✓ |
 | Workout-Ende | Schlusston | ✓ |
 | Letzte Runde beginnt [E-260] | statt des Starttons **zwei** Töne nach oben, der zweite lang | ✓ |
-| Einschub | eigener Klang; Halbzeit und Seitenwechsel bekommen keinen [E-259] | **[später]** |
+| Einschub: 5 s vorher [E-264] | zwei lange, tiefe Töne nach oben; Halbzeit und Seitenwechsel bekommen keinen [E-259] | ✓ |
 | Tippen, Pause, Fortsetzen | nur Vibration [E-224] | ✓ |
 
 **Regeln:** Unterscheidbar über Tonhöhe und Muster, nicht über Klangfarbe, denn die geben Handy-Lautsprecher schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig. Nie zwei Klänge gleichzeitig; der wichtigere gewinnt. Alle Klänge entstehen im Browser (Web Audio) und werden im Voraus eingeplant, damit sie pünktlich kommen; so gibt es auch keine Lizenzfragen.

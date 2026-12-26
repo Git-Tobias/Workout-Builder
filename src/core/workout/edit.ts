@@ -17,7 +17,7 @@ import {
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
-import { entryIn, resolveDose, roundCount, splitEntries, takesTurns, turnOf } from '../timer/dose';
+import { allowsInsert, entryIn, resolveDose, roundCount, roundModule, splitEntries, takesTurns, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, RampStep, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
 import { MAX_ENTRIES, MAX_MODULES, MAX_STEPS, type StoredWorkout } from './schema';
@@ -110,9 +110,41 @@ export function withSchema(m: Module, schema: readonly number[] | undefined): Mo
   if (!schema?.length) return m.schema ? withoutSchema(m) : m;
   if (m.schema?.length) return withSchemaRounds({ ...m, schema });
   const entries = m.entries.map(
-    (e): Entry => (e.dose.mode === 'fixed' && followsSchema(e.measure) ? { ...e, dose: { mode: 'schema', factor: 1 } } : e),
+    (e): Entry => (e.dose.mode === 'fixed' && followsSchema(e.measure) && !e.insert ? { ...e, dose: { mode: 'schema', factor: 1 } } : e),
   );
   return withSchemaRounds({ ...m, schema, entries });
+}
+
+// —— Einschub (E-264) ——
+
+/** Vorbelegung: so oft kommt ein neuer Einschub. */
+export const INSERT_SEC = 240;
+
+/** Macht aus einem Eintrag einen Einschub: immer mit fester Menge und einem Gewicht. */
+export function asInsert(e: Entry, m: Module, everySec = INSERT_SEC): Entry {
+  const { ramp: _, ...rest } = e;
+  const fixed = fitDose(rest, m, { ...m, schema: [] });
+  return {
+    ...fixed,
+    dose: fixed.dose.mode === 'fixed' ? fixed.dose : { mode: 'fixed', value: DEFAULT_VALUE[e.measure] },
+    insert: { everySec },
+  };
+}
+
+/**
+ * Höchstens ein Einschub, und der steht am Ende. Jeder weitere und alle in einem Timer mit eigenen Fenstern sind normale Übungen.
+ */
+export function withInsertLast(m: Module): Module {
+  const inserts = m.entries.filter((e) => e.insert);
+  if (!inserts.length) return m;
+  const kept = allowsInsert(m.format.kind) ? inserts[0] : undefined;
+  if (kept && inserts.length === 1 && m.entries.at(-1) === kept) return m;
+  const plain = m.entries.flatMap((e): Entry[] => {
+    if (e === kept) return [];
+    const { insert: _, ...rest } = e;
+    return [rest];
+  });
+  return { ...m, entries: kept ? [...plain, kept] : plain };
 }
 
 /** „AMRAP in der Restzeit“ geht nur direkt nach einem For Time mit Cap (gemeinsame Uhr, E-102). */
@@ -555,7 +587,7 @@ export function copyModule(w: StoredWorkout, moduleId: string, newId: () => stri
  * Fehlt ohne feste Rundenzahl (AMRAP) und bei anderen Seitenabläufen.
  */
 export function sideTurns(e: Entry, m: Module): number | undefined {
-  return e.sides === 'perRound' ? turnsFor(e, m) : undefined;
+  return e.sides === 'perRound' && !e.insert ? turnsFor(e, m) : undefined;
 }
 
 // —— Prüfen (Vollständigkeits-Check, Doku 15) ——
@@ -574,7 +606,7 @@ export function problems(w: Workout): Problem[] {
   if (!w.modules.length) out.push({ kind: 'noModules' });
   w.modules.forEach((m, i) => {
     // For Time wird per Tippen beendet und braucht deshalb Übungen; Zeit-Formate laufen auch als reiner Timer (E-124).
-    if (m.format.kind === 'forTime' && !m.entries.length) out.push({ kind: 'noEntries', moduleId: m.id });
+    if (m.format.kind === 'forTime' && !roundModule(m).entries.length) out.push({ kind: 'noEntries', moduleId: m.id });
     if (m.format.kind === 'amrapUntilCap' && !canShareCap(w, i)) out.push({ kind: 'noCap', moduleId: m.id });
     if (!m.schema?.length && m.entries.some((e) => e.dose.mode === 'schema')) out.push({ kind: 'schemaWithoutSchema', moduleId: m.id });
   });

@@ -12,7 +12,7 @@ import { ownRounds } from '../core/workout/history';
 import { MAX_TIME_MS, offerLoads, type ReviewDraft } from '../core/workout/review';
 import { adjustKey, comparedToPlan, signedKg } from '../core/workout/used-load';
 import { measuredMs, workedOf } from '../core/workout/worked';
-import { amountOf, DA, doneName, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
+import { amountOf, DA, doneName, INSERT, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -128,6 +128,7 @@ const inStep = (label: string, { step }: DoneLoad) => (step === undefined ? labe
 
 function compared(d: DoneEntry): string {
   if (d.guessed) return DA.guessed;
+  if (d.entry.insert && d.done === d.full) return INSERT.every(d.entry.insert);
   const by = amountOf(d.entry.measure, Math.abs(d.done - d.full));
   if (d.done === d.full) return all !== undefined && worked.rounds >= all ? DA.allDone : DA.fromRounds;
   return d.done < d.full ? DA.less(by) : DA.more(by);

@@ -83,7 +83,7 @@ const route = $derived(router.route);
 
 const saved = loadSession();
 /** Mit den Standards aus den Einstellungen, wo das Workout nichts Eigenes vorgibt. */
-const prepare = (w: Workout) => prepared(w, settings.data.holdPrepSec);
+const prepare = (w: Workout) => prepared(w, settings.data.holdPrepSec, library.byId);
 const workouts = CATALOG_WORKOUTS;
 const savedSample = saved && workouts.find((w) => w.id === saved.workoutId);
 const savedWorkout = saved && (saved.workout ?? (savedSample && prepare(savedSample)));

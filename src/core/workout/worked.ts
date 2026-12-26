@@ -1,6 +1,6 @@
 // Wie weit ein Modul wirklich lief (B-131): Ergebnis des Timers plus alles, was in „Danach“ korrigiert ist. Steht vor Bewertung
 // und Verlauf, die beide damit rechnen.
-import { roundCount } from '../timer/dose';
+import { insertOf, insertsIn, roundCount } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Module } from '../timer/model';
 import type { Worked } from './balance';
@@ -43,10 +43,13 @@ function timedRounds(m: Module, r: ModuleResult): number {
 export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
   const all = roundCount(m) ?? Number.POSITIVE_INFINITY;
   // Wer eine Zeit einträgt, ist fertig geworden; zum Abbruch eingetragene Runden zählen erst wieder ohne sie (E-257).
-  const finished = ownMs(m, r, c) !== undefined;
+  const own = ownMs(m, r, c);
+  const finished = own !== undefined;
+  const insert = insertOf(m);
   const rounds = finished ? all : Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
   return {
     rounds,
+    ...(insert ? { inserts: finished ? insertsIn(insert, own / 1000) : (r.inserts ?? 0) } : {}),
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
     ...(rounds < all ? { extraReps: c.extraReps?.[r.moduleIndex] ?? 0 } : {}),
     ...(c.adjust ? { adjust: (id: string) => c.adjust?.[adjustKey(r.moduleIndex, id)] ?? 0 } : {}),

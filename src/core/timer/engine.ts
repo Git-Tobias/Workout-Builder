@@ -1,4 +1,18 @@
-import { entryHold, isTimeDriven, type Part, partsTotalMs, roundCount, roundRest, roundSide, takesTurns, turnIndex, turnOf } from './dose';
+import {
+  entryHold,
+  insertOf,
+  insertSec,
+  isTimeDriven,
+  type Part,
+  partsTotalMs,
+  roundCount,
+  roundModule,
+  roundRest,
+  roundSide,
+  takesTurns,
+  turnIndex,
+  turnOf,
+} from './dose';
 import type { Module, Side, Workout } from './model';
 
 // Timer-Engine als reine Funktion über ein Ereignisprotokoll (Doku 16, Architektur):
@@ -17,6 +31,9 @@ const AUTO_ROUND_GRACE_MS = 3_000;
 
 /** So kurz nach „Runde fertig“ überspringt „Weiter“ nichts: Beide Tasten liegen an derselben Stelle (Doppeltipp, E-186). */
 const DOUBLE_TAP_MS = 1_000;
+
+/** Dauer eines Einschubs, wenn sie beim Start niemand geschätzt hat. */
+const FALLBACK_INSERT_SEC = 30;
 
 const isCycling = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
@@ -70,6 +87,8 @@ export interface ModuleResult {
   readonly rounds: number;
   /** Abgeschlossene Fenster (EMOM) oder Arbeitsabschnitte (Intervalle); fehlt sonst und bei älteren Einträgen (B-133). */
   readonly windowsDone?: number;
+  /** Einschübe, die dran waren (E-264); fehlt ohne Einschub. */
+  readonly inserts?: number;
   /** Durch Time Cap beendet. */
   readonly capped: boolean;
   /** Durch „Modul beenden“ oder „Finish“ vorzeitig beendet. */
@@ -104,6 +123,15 @@ export interface Hold {
   readonly side?: Side | undefined;
 }
 
+/** Stand des Einschubs im laufenden Modul (E-264). */
+export interface InsertView {
+  /** Der wievielte gerade dran ist oder als Nächstes kommt. */
+  readonly no: number;
+  readonly now: boolean;
+  /** Zeit bis zum nächsten; fehlt, wenn vor dem Ende des Moduls keiner mehr kommt. */
+  readonly dueInMs?: number;
+}
+
 export interface TimerView {
   readonly status: Status;
   readonly segment?: Segment | undefined;
@@ -126,6 +154,7 @@ export interface TimerView {
   readonly focusIndex: number;
   readonly phase: Phase;
   readonly hold?: Hold | undefined;
+  readonly insert?: InsertView | undefined;
   /** Zuletzt getippte Runde, solange sie sich noch zurücknehmen lässt (Zeitpunkt für das undo-Ereignis). */
   readonly undoRef?: number | undefined;
   /** Zählt, wie oft eine selbst gewählte Zeit-Übung um war und der Timer von allein weiterging (für den Klang). */
@@ -319,6 +348,8 @@ interface Cursor {
   focus: number;
   /** Aktive Zeit, seit der die Übung im Fokus steht (Start der Haltezeit). */
   focusAt: number;
+  /** So lange stand die Haltezeit im Fokus wegen eines Einschubs still. */
+  focusHeld: number;
   /** EMOM/EXMOM: Runde im Fenster fertig getippt, der Rest ist Pause (E-039). */
   windowDone: boolean;
   /** Letzte wirksam getippte Runde: Zeitpunkt, Abschnitt und ob sie nur ein EMOM-Fenster beendet hat. */
@@ -335,10 +366,37 @@ interface Cursor {
   autoRoundAt?: number;
   /** Wann man in der Abfolge eine Übung angetippt hat; diese Haltezeit beginnt nicht „von selbst“. */
   jumpAt?: number | undefined;
+  /** Einschübe je Modul, die schon dran waren (E-264). */
+  inserts: Map<number, number>;
+  /** Beginn des Einschubs, der gerade dran ist (aktive Zeit). */
+  insertAt?: number | undefined;
 }
 
+/** Während eines Einschubs steht der Ablauf der Runde still: So spät ist es für ihn. */
+const roundTime = (c: Cursor, at: number): number => (c.insertAt === undefined ? at : Math.max(c.insertAt, c.segStart));
+
+/** Festes Ende des laufenden Moduls, soweit bekannt: Cap oder Dauer des AMRAP. */
+function moduleEndMs(workout: Workout, seg: Segment, c: Cursor): number | undefined {
+  const cap = capEndMs(workout, c.moduleStart, seg.moduleIndex);
+  return cap ?? (workout.modules[seg.moduleIndex]?.format.kind === 'amrap' ? c.segStart + (seg.durationMs ?? 0) : undefined);
+}
+
+/** Wann der nächste Einschub kommt; nie genau am Ende des Moduls oder danach. */
+function nextInsertMs(workout: Workout, seg: Segment, c: Cursor): number | undefined {
+  const m = workout.modules[seg.moduleIndex];
+  const start = c.moduleStart.get(seg.moduleIndex);
+  const e = m && insertOf(m);
+  if (!e || start === undefined || !inModule(seg)) return undefined;
+  const at = start + ((c.inserts.get(seg.moduleIndex) ?? 0) + 1) * e.insert.everySec * 1000;
+  return at < (moduleEndMs(workout, seg, c) ?? Number.POSITIVE_INFINITY) ? at : undefined;
+}
+
+const inModule = (s: Segment | undefined): s is Segment => s !== undefined && (s.kind === 'work' || s.kind === 'rest');
+
 /** Berechnet den Zustand zum Zeitpunkt `now` aus dem Protokoll. */
-export function replay(workout: Workout, plan: readonly Segment[], events: readonly TimerEvent[], now: number): TimerView {
+export function replay(full: Workout, plan: readonly Segment[], events: readonly TimerEvent[], now: number): TimerView {
+  // Alles rund um Runden rechnet ohne den Einschub (E-264).
+  const workout: Workout = { ...full, modules: full.modules.map(roundModule) };
   const c: Cursor = {
     index: 0,
     segStart: 0,
@@ -350,10 +408,12 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     ended: new Map(),
     focus: 0,
     focusAt: 0,
+    focusHeld: 0,
     windowDone: false,
     afterCountdown: false,
     seqShift: 0,
     autoSteps: 0,
+    inserts: new Map(),
   };
   let status: Status = 'idle';
   let activeBase = 0;
@@ -376,7 +436,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     const seg = plan[c.index];
     const cycling = m !== undefined && isCycling(m);
     if (m && cycling && seg?.kind === 'work' && seg.moduleIndex === moduleIndex && isTimeDriven(m)) {
-      c.rounds.set(moduleIndex, sequenceAt(m, seg.round, at - c.segStart + c.seqShift, c.afterCountdown).cycles);
+      c.rounds.set(moduleIndex, sequenceAt(m, seg.round, roundTime(c, at) - c.segStart + c.seqShift, c.afterCountdown).cycles);
     }
   };
 
@@ -390,17 +450,44 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     c.windows.set(seg.moduleIndex, (c.windows.get(seg.moduleIndex) ?? new Set<number>()).add(seg.round));
   };
 
-  const inModule = (s: Segment | undefined): s is Segment => s !== undefined && (s.kind === 'work' || s.kind === 'rest');
+  const setFocus = (index: number, at: number) => {
+    c.focus = index;
+    c.focusAt = at;
+    c.focusHeld = 0;
+  };
+
+  const startInsert = (moduleIndex: number, at: number) => {
+    c.inserts.set(moduleIndex, (c.inserts.get(moduleIndex) ?? 0) + 1);
+    c.insertAt = at;
+  };
+  /** Es geht an derselben Stelle weiter: Die Zeit dazwischen gehört keiner Haltezeit. */
+  const endInsert = (at: number) => {
+    if (c.insertAt === undefined) return;
+    c.seqShift -= at - roundTime(c, at);
+    c.focusHeld += at - Math.max(c.insertAt, c.focusAt);
+    c.insertAt = undefined;
+  };
+  /** Beginn des nächsten bzw. Ende des laufenden Einschubs. */
+  const insertStep = (): number | undefined => {
+    const seg = plan[c.index];
+    if (!seg) return undefined;
+    if (c.insertAt === undefined) return nextInsertMs(full, seg, c);
+    const m = full.modules[seg.moduleIndex];
+    const insert = m && insertOf(m)?.insert;
+    return insert && c.insertAt + (insert.sec ?? insertSec(insert, FALLBACK_INSERT_SEC)) * 1000;
+  };
 
   const enter = (index: number, at: number) => {
     const prev = plan[c.index];
     const seg = plan[index];
-    if (inModule(prev) && (!inModule(seg) || seg.moduleIndex !== prev.moduleIndex)) endModule(prev.moduleIndex, at, false, false);
+    if (inModule(prev) && (!inModule(seg) || seg.moduleIndex !== prev.moduleIndex)) {
+      endModule(prev.moduleIndex, at, false, false);
+      c.insertAt = undefined;
+    }
     const m = seg?.kind === 'work' ? workout.modules[seg.moduleIndex] : undefined;
     c.index = index;
     c.segStart = at;
-    c.focus = (seg && m && turnIndex(m, seg.round)) ?? 0;
-    c.focusAt = at;
+    setFocus((seg && m && turnIndex(m, seg.round)) ?? 0, at);
     c.windowDone = false;
     c.afterCountdown = false;
     c.seqShift = 0;
@@ -426,7 +513,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     if (seg.durationMs !== undefined) fixed = c.segStart + seg.durationMs;
     else if (m?.format.kind === 'amrapUntilCap') fixed = cap ?? c.segStart;
     // For Time nur über Zeit: die Runde endet, wenn die letzte Übung durch ist.
-    else if (m?.format.kind === 'forTime' && seg.kind === 'work' && isTimeDriven(m))
+    else if (m?.format.kind === 'forTime' && seg.kind === 'work' && isTimeDriven(m) && c.insertAt === undefined)
       fixed = c.segStart - c.seqShift + sequenceTotal(m, seg.round, c.afterCountdown);
     if (cap !== undefined && (fixed === undefined || cap <= fixed)) return { at: Math.max(cap, c.segStart), byCap: true };
     return fixed === undefined ? undefined : { at: fixed, byCap: false };
@@ -442,8 +529,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       case 'amrap':
       case 'amrapUntilCap':
         c.rounds.set(seg.moduleIndex, (c.rounds.get(seg.moduleIndex) ?? 0) + 1);
-        c.focus = 0;
-        c.focusAt = at;
+        setFocus(0, at);
         break;
       case 'everyX':
         c.windowDone = true; // Der Rest des Fensters ist Pause (E-039).
@@ -458,9 +544,9 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const autoAt = (): number | undefined => {
     const seg = plan[c.index];
     const m = seg ? workout.modules[seg.moduleIndex] : undefined;
-    if (seg?.kind !== 'work' || !m || isTimeDriven(m) || c.windowDone) return undefined;
+    if (seg?.kind !== 'work' || !m || isTimeDriven(m) || c.windowDone || c.insertAt !== undefined) return undefined;
     const h = focusHold(m, seg, c);
-    return h ? c.focusAt + h.prepMs + h.durationMs : undefined;
+    return h ? c.focusAt + c.focusHeld + h.prepMs + h.durationMs : undefined;
   };
 
   /** Nächste Übung der Runde, nach der letzten die nächste Runde; reihum hat die Runde nur eine. */
@@ -470,8 +556,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
     if (!seg || !m) return;
     c.autoSteps++;
     if (c.focus < m.entries.length - 1 && !takesTurns(m)) {
-      c.focus++;
-      c.focusAt = at;
+      setFocus(c.focus + 1, at);
     } else {
       completeRound(seg, m, at);
       c.autoRoundAt = at;
@@ -489,6 +574,13 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
       }
       const e = segEnd();
       const auto = autoAt();
+      // Fällt der Einschub mit dem Ende einer Runde zusammen, endet zuerst die Runde (E-264).
+      const insert = insertStep();
+      if (insert !== undefined && insert <= t && insert < Math.min(e?.at ?? Infinity, auto ?? Infinity)) {
+        if (c.insertAt === undefined) startInsert(plan[c.index]?.moduleIndex ?? 0, insert);
+        else endInsert(insert);
+        continue;
+      }
       // Endet die Zeit-Übung vor dem Abschnitt, geht es erst innerhalb der Runde weiter.
       if (auto !== undefined && auto <= t && (!e || auto < e.at)) {
         autoStep(auto);
@@ -552,6 +644,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         if (kind === 'forTime' || kind === 'amrap' || kind === 'amrapUntilCap' || kind === 'everyX') {
           c.lastRound = { at: ev.at, index: c.index, windowOnly: kind === 'everyX' };
         }
+        endInsert(a);
         completeRound(seg, m, a);
         if (kind === 'forTime' && advanceTo(a)) c.doneByRound = ev.at;
         break;
@@ -562,6 +655,12 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
         if (seg?.kind !== 'work' || !m || n === 0 || takesTurns(m)) break;
         const target = ev.index ?? (c.focus + 1) % n;
         if (!Number.isInteger(target) || target < 0 || target >= n) break;
+        if (c.insertAt !== undefined) {
+          // Zurück zur Übung, bei der man war; nur eine andere wechselt.
+          const current = isTimeDriven(m) ? focusState(m, plan, c, a).index : c.focus;
+          endInsert(a);
+          if (ev.index === undefined || target === current) break;
+        }
         if (isTimeDriven(m)) {
           // Die Abfolge springt zur gewählten Übung, die Uhr des Abschnitts läuft weiter.
           if (ev.index === undefined) break;
@@ -570,8 +669,7 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
           c.jumpAt = a;
           break;
         }
-        c.focus = target;
-        c.focusAt = a;
+        setFocus(target, a);
         break;
       }
       case 'jump': {
@@ -617,7 +715,13 @@ export function replay(workout: Workout, plan: readonly Segment[], events: reado
   const r = c.lastRound;
   const stillFits = status === 'done' ? c.doneByRound === r?.at : status !== 'idle' && (!r?.windowOnly || r.index === c.index);
   const undoRef = r && stillFits && now - r.at <= UNDO_WINDOW_MS ? r.at : undefined;
-  return { ...view(workout, plan, c, status, activeMs), undoRef, endedAt, autoSteps: c.autoSteps };
+  return {
+    ...view(workout, plan, c, status, activeMs),
+    insert: insertView(full, plan, c, status, activeMs),
+    undoRef,
+    endedAt,
+    autoSteps: c.autoSteps,
+  };
 }
 
 /** Welche Übung im Fokus steht, ob gerade Arbeit oder Pause ist und wie weit eine Haltezeit ist. */
@@ -629,6 +733,10 @@ function focusState(
 ): { index: number; phase: Phase; hold?: Hold; cycles?: number } {
   const seg = plan[c.index];
   if (seg?.kind !== 'work' || !m) return { index: 0, phase: 'rest' };
+  if (c.insertAt !== undefined) {
+    const { hold: _, ...still } = focusState(m, plan, { ...c, insertAt: undefined }, roundTime(c, activeMs));
+    return still;
+  }
   const sinceSeg = activeMs - c.segStart;
   // Intervalle: je Runde eine Übung, die Haltezeit ist der Arbeitsabschnitt selbst.
   if (m.format.kind === 'intervals') {
@@ -674,7 +782,20 @@ function focusState(
   return {
     index: c.focus,
     phase,
-    hold: { key: `m${c.index}:${c.focusAt}`, ...h, elapsedMs: activeMs - c.focusAt, source: 'entry', auto: false },
+    hold: { key: `m${c.index}:${c.focusAt}`, ...h, elapsedMs: activeMs - c.focusAt - c.focusHeld, source: 'entry', auto: false },
+  };
+}
+
+function insertView(full: Workout, plan: readonly Segment[], c: Cursor, status: Status, activeMs: number): InsertView | undefined {
+  const seg = plan[c.index];
+  const m = seg && full.modules[seg.moduleIndex];
+  if (status === 'done' || !inModule(seg) || !m || !insertOf(m)) return undefined;
+  const now = c.insertAt !== undefined;
+  const next = nextInsertMs(full, seg, c);
+  return {
+    no: (c.inserts.get(seg.moduleIndex) ?? 0) + (now ? 0 : 1),
+    now,
+    ...(next === undefined ? {} : { dueInMs: Math.max(0, next - activeMs) }),
   };
 }
 
@@ -690,6 +811,7 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
       splitsMs: c.splits.get(moduleIndex) ?? [],
       ...(roundStartsMs ? { roundStartsMs } : {}),
       rounds: c.rounds.get(moduleIndex) ?? 0,
+      ...(c.inserts.has(moduleIndex) ? { inserts: c.inserts.get(moduleIndex) ?? 0 } : {}),
       ...(m && hasWindows(m) ? { windowsDone: c.windows.get(moduleIndex)?.size ?? 0 } : {}),
       capped: e.capped,
       skipped: e.skipped,

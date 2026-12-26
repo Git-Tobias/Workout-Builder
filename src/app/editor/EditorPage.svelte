@@ -3,7 +3,7 @@ import { onDestroy, tick } from 'svelte';
 import { newId } from '../../adapters/ids';
 import { type Exercise, isEndurance } from '../../core/library/exercise';
 import { entryPace, secondsFor } from '../../core/rules/pace';
-import { roundRest } from '../../core/timer/dose';
+import { roundModule, roundRest } from '../../core/timer/dose';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
 import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
@@ -26,6 +26,7 @@ import {
   type Problem,
   problems,
   type Slot,
+  withInsertLast,
   withLibrary,
 } from '../../core/workout/edit';
 import { type PlannedWorkout, sameWorkout, takeOver } from '../../core/workout/plan';
@@ -43,6 +44,7 @@ import {
   gapLines,
   gearParts,
   goalLabel,
+  INSERT,
   loadLabel,
   PACE,
   placeSummary,
@@ -230,10 +232,13 @@ const SAME_STEP_MS = 1000;
 let lastStep: { key: string; at: number } | undefined;
 
 /** Lasten „Nach RPE“ (E-211) und Gewichte je Runde (E-262) folgen Wdh, Schema, Timer und Ziel, egal wo man sie ändert. */
-const settled = (w: StoredWorkout): StoredWorkout =>
-  w.modules.some((m) => m.entries.some((e) => e.load?.byRpe || e.ramp))
+function settled(changed: StoredWorkout): StoredWorkout {
+  // Der Einschub steht am Ende, egal wohin eine Übung kam oder welcher Timer gilt (E-264).
+  const w = { ...changed, modules: changed.modules.map(withInsertLast) };
+  return w.modules.some((m) => m.entries.some((e) => e.load?.byRpe || e.ramp))
     ? atPlace(w, byId, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg)
     : w;
+}
 
 function change(changed: StoredWorkout, key?: string) {
   const next = settled(changed);
@@ -419,14 +424,16 @@ function nudge(mid: string, eid: string, by: -1 | 1) {
   const mi = doc.modules.findIndex((m) => m.id === mid);
   const m = doc.modules[mi];
   const i = m?.entries.findIndex((e) => e.id === eid) ?? -1;
-  if (!m || i < 0) return;
+  // Der Einschub steht immer am Ende (E-264).
+  if (!m || i < 0 || m.entries[i]?.insert) return;
+  const last = roundModule(m).entries.length - 1;
   let slot: Slot | undefined;
   if (by < 0) {
     const prev = i === 0 ? neighbour(mi, -1) : undefined;
     slot = i > 0 ? { moduleId: mid, index: i - 1 } : prev && { moduleId: prev.id, index: prev.entries.length };
   } else {
-    const next = i === m.entries.length - 1 ? neighbour(mi, 1) : undefined;
-    slot = i < m.entries.length - 1 ? { moduleId: mid, index: i + 2 } : next && { moduleId: next.id, index: 0 };
+    const next = i === last ? neighbour(mi, 1) : undefined;
+    slot = i < last ? { moduleId: mid, index: i + 2 } : next && { moduleId: next.id, index: 0 };
   }
   if (!slot) return;
   change(moveEntry(doc, mid, eid, slot));
@@ -544,6 +551,7 @@ function details(e: Entry, m: Module): string[] {
   // Ziel (E-160, E-211) und bei Meter und Cal die geschätzte Zeit aus dem Tempo: „≈ 1:50“.
   const goal = goalLabel(e, m);
   if (goal) out.push(goal);
+  if (e.insert) out.push(INSERT.every(e.insert));
   const pace = e.dose.mode === 'fixed' ? entryPace(byId.get(e.exerciseId ?? ''), e) : undefined;
   if (pace && e.dose.mode === 'fixed') out.push(PACE.estimate(formatClock(Math.round(secondsFor(e.dose.value, pace.per10)) * 1000, false)));
   return out;
@@ -668,7 +676,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
               onkeydown={(ev) => entryKey(ev, m.id, e.id)}
               onclick={() => (open = { kind: 'entry', module: m.id, id: e.id })}
             >
-              <span class="step">{ei + 1}</span>
+              <span class="step">{#if e.insert}<Icon name="stopwatch" size={16} />{:else}{ei + 1}{/if}</span>
               <span class="etext">
                 <span class="ename">{e.name}{#if e.equipment}<small>{' · '}<span class="part">{e.equipment}</span></small>{/if}</span>
                 <span class="edose"
@@ -800,8 +808,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     exercise={openEntry.exerciseId ? byId.get(openEntry.exerciseId) : undefined}
     location={place}
     bodyweight={equipment.bodyweight?.kg}
-    isFirst={idx === 0}
-    isLast={idx === openModule.entries.length - 1}
+    isFirst={idx === 0 || !!openEntry.insert}
+    isLast={idx >= roundModule(openModule).entries.length - 1}
     onchange={(e) => setEntry(mid, e)}
     onmove={(by) => entryOp(mid, eid, by < 0 ? 'up' : 'down')}
     onduplicate={() => entryOp(mid, eid, 'dup')}

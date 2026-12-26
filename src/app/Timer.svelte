@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { entryIn, isTimeDriven, nextTurn, resolveDose, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
+import { entryIn, isTimeDriven, nextTurn, resolveDose, roundModule, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
@@ -12,6 +12,7 @@ import {
   entrySide,
   equipLabel,
   goalLabel,
+  INSERT,
   kgLabel,
   moduleHeading,
   num,
@@ -73,7 +74,7 @@ const phase = $derived(v.phase);
 const timeDriven = $derived(module ? isTimeDriven(module) : false);
 /** Reihum gibt der Timer die Übung vor (Intervalle, EMOM im Wechsel, E-255). */
 const inTurns = $derived(module ? takesTurns(module) : false);
-const canFocus = $derived(isWork && phase === 'work' && !timeDriven && !inTurns && (module?.entries.length ?? 0) >= 2);
+const canFocus = $derived(isWork && phase === 'work' && !timeDriven && !inTurns && !!module && roundModule(module).entries.length >= 2);
 // Antippen wählt die Übung (E-127); im zeitgesteuerten Modul springt die Abfolge dorthin, auch nach ihrem Ende.
 const canSelect = $derived(isWork && !inTurns && (phase === 'work' || timeDriven));
 // Haltezeit der Übung im Fokus: Ladebalken und Restsekunden.
@@ -88,6 +89,10 @@ const holdLeft = $derived.by(() => {
   if (h.elapsedMs < h.prepMs) return `${T.inPrep} ${sec(h.prepMs - h.elapsedMs)}`;
   return `${sec(h.prepMs + h.durationMs - h.elapsedMs)} s`;
 });
+// Einschub (E-264): immer die letzte Zeile, rechts die Zeit bis zum nächsten.
+const insertNow = $derived(v.insert?.now ?? false);
+const insertNo = $derived(v.insert?.no ?? 1);
+const insertDue = $derived(insertNow ? INSERT.now : v.insert?.dueInMs === undefined ? '' : formatClock(v.insert.dueInMs, true));
 const canUndo = $derived(v.undoRef !== undefined);
 const isLastSegment = $derived(v.segmentIndex === ctl.plan.length - 1);
 // Nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ (E-131).
@@ -161,7 +166,8 @@ const rows = $derived.by(() => {
       index,
       focus,
       dose: doseLabel(resolveDose(entry, module, round)),
-      equip: [equipLabel(entry), goalLabel(entry, module)].filter(Boolean).join(' · ') || undefined,
+      equip:
+        [equipLabel(entry), entry.insert && INSERT.row(entry.insert), goalLabel(entry, module)].filter(Boolean).join(' · ') || undefined,
       side: sideLabel(entry, round),
       // Eine bestimmte Seite steht fett, damit man sie im Workout nicht überliest (E-128).
       sideFixed: entrySide(entry, round) !== undefined,
@@ -172,7 +178,9 @@ const rows = $derived.by(() => {
     // Menge und Seite gelten für den nächsten Einsatz der Übung, nach ihrem letzten für diesen.
     return module.entries.map((entry, i) => row(entry, i, marked && i === turn, nextTurn(module, turnRound, i)));
   }
-  return module.entries.map((entry, i) => row(entry, i, isWork && phase === 'work' && i === focusIndex));
+  return module.entries.map((entry, i) =>
+    entry.insert ? row(entry, i, insertNow, insertNo) : row(entry, i, isWork && phase === 'work' && !insertNow && i === focusIndex),
+  );
 });
 
 // Timer ohne Übungen (E-124): alle Schritte des Moduls; antippen springt dorthin (E-127, E-130).
@@ -198,7 +206,7 @@ const schemaSteps = $derived.by(() => {
 
 // Die Zeile im Fokus bleibt sichtbar, auch wenn die Liste länger als der Platz ist (E-127).
 let list: HTMLOListElement | undefined = $state();
-const focusKey = $derived(steps.length ? v.segmentIndex : (turn ?? focusIndex));
+const focusKey = $derived(insertNow ? 'insert' : steps.length ? v.segmentIndex : (turn ?? focusIndex));
 $effect(() => {
   void focusKey;
   const row = list?.querySelector('li.focus');
@@ -343,15 +351,20 @@ function onkey(e: KeyboardEvent) {
           <li class={{ focus: r.focus }}>
             {#if timed}<span class="bar" style:transform="scaleX({holdProgress})" aria-hidden="true"></span>{/if}
             <!-- Die laufende Zeile ist gesperrt: ein Streifen mit nassen Fingern startet sonst die Haltezeit neu. -->
-            <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect || r.focus}>
+            <button class="rowbtn" onclick={() => ctl.focusOn(r.index)} disabled={!canSelect || r.focus || !!r.entry.insert}>
               <span class="dose">{timed && holdLeft ? holdLeft : r.dose}</span>
               <span class="name"
                 >{r.entry.name}{#if r.equip || r.side}<small class="equip"
                     >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class={['side', { fixed: r.sideFixed, live: r.focus && r.sideFixed }]}>{r.side}</b>{/if}</small
                   >{/if}{#if r.entry.note}<small class="note">{r.entry.note}</small>{/if}</span
               >
-              {#if r.entry.load}
-                {const kg = $derived(kgLabel(r.entry.load))}
+              {const kg = $derived(r.entry.load && kgLabel(r.entry.load))}
+              {#if r.entry.insert}
+                <span class="load due">
+                  {#if insertDue}<b>{insertDue}</b>{/if}
+                  {#if kg}<span>{kg}</span>{/if}
+                </span>
+              {:else if r.entry.load}
                 <span class="load">
                   {#if kg}<b>{kg}</b>{/if}
                   {#if r.entry.load.range}<span>{r.entry.load.range}</span>{/if}
@@ -632,7 +645,8 @@ function onkey(e: KeyboardEvent) {
     font-weight: 900;
     font-stretch: 75%;
   }
-  .focus .dose {
+  .focus .dose,
+  .focus .due b {
     color: var(--acc-ink);
   }
   .name {

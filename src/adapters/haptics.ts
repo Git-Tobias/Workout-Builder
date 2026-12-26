@@ -10,6 +10,7 @@ const PATTERNS: Partial<Record<Cue, readonly number[]>> & { readonly tap: readon
   holdStart: [200],
   holdEnd: [100, 80, 200],
   finalPush: [60, 60, 60, 60, 60],
+  insertSoon: [80, 80, 400],
   done: [200, 100, 200, 100, 500],
 };
 

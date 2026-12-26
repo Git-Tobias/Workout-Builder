@@ -23,6 +23,7 @@ const ModuleResultSchema = z.object({
   roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(1000))),
   rounds: z.number().check(z.int(), z.gte(0)),
   windowsDone: z.exactOptional(z.number().check(z.int(), z.gte(0))),
+  inserts: z.exactOptional(z.number().check(z.int(), z.gte(0))),
   capped: z.boolean(),
   skipped: z.boolean(),
 });

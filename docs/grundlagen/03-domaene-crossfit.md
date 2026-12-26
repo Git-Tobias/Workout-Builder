@@ -56,7 +56,7 @@ Die Formate entsprechen `tbl_MCFormat` im ATP. **Die Zone hängt von Tempo und P
 | **Schema, Ladder** | Mengen je Runde: 21-15-9, 1-2-3-… | Zeit oder erreichte Stufe | Schema je Modul [E-102] |
 | **Chipper** | viele Übungen, einmal von oben nach unten | Zeit | For Time, eine Runde |
 | **Death By** | Minute 1: 1 Wdh, Minute 2: 2 Wdh … bis es nicht mehr geht | letzte volle Minute | EMOM mit Schema, Vorlage „Death By“ [E-255]; von Hand beenden |
-| **Einschub „alle X min“** | feste Übung, während der Hauptteil weiterläuft (AMRAP 20, alle 4 min 10 Burpees) [E-042] | Hauptteil wie gewohnt | **[später]** |
+| **Einschub „alle X min“** | feste Übung, während der Hauptteil weiterläuft (AMRAP 20, alle 4 min 10 Burpees) [E-042, E-264] | Hauptteil wie gewohnt | ✓ |
 | **Buy-in, Buy-out** | feste Arbeit davor und danach; bei AMRAP außerhalb der AMRAP-Zeit, wird ganz gemacht [E-040] | Zeit | eigenes Modul mit der Rolle Buy-in oder Buy-out |
 | **Max Effort, Kraft** | z. B. 5×5 Back Squat, 1RM finden | Gewicht | nicht in der App, sondern in Liftosaur [E-009] |
 | **Partner, Team** | „you go, I go“, geteilte Wdh | Zeit, Runden | nicht vorgesehen |

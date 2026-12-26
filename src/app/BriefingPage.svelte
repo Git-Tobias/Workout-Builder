@@ -15,6 +15,7 @@ import {
   gapLines,
   gearParts,
   goalLabel,
+  INSERT,
   loadLabel,
   moduleHead,
   placeSummary,
@@ -105,7 +106,11 @@ function start() {
 
 /** Was nach der Last kommt; die Last selbst zeigt LoadText samt Rundung (E-162). */
 const after = (m: Module, e: Module['entries'][number]) =>
-  [goalLabel(e, m), sideAmount(e), e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : ''].filter(Boolean);
+  [
+    goalLabel(e, m),
+    sideAmount(e),
+    e.insert ? INSERT.every(e.insert) : e.dose.mode === 'fixed' && m.schema?.length ? BR.perRound : '',
+  ].filter(Boolean);
 
 /** „Hauptteil ≈ 9 min“ bzw. „Hauptteil 12 min“, beim AMRAP mit geschätzten Runden. */
 function timing(i: number): string | undefined {

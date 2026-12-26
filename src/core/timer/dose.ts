@@ -1,4 +1,4 @@
-import type { Entry, Measure, Module, Side, Workout } from './model';
+import type { Entry, Format, Insert, Measure, Module, Side, Workout } from './model';
 
 /** Aufgelöste Dosis eines Eintrags in einer Runde. `value` fehlt bei Max Reps. */
 export interface ResolvedDose {
@@ -37,6 +37,26 @@ function schemaValue(schema: readonly number[], round: number): number | undefin
   if (schema.length === 0) return undefined;
   return schema[(round - 1) % schema.length];
 }
+
+// —— Einschub (E-264) ——
+
+export type InsertEntry = Entry & { readonly insert: Insert };
+const isInsert = (e: Entry): e is InsertEntry => e.insert !== undefined;
+
+/** Einschübe gibt es, wo die Uhr durchläuft; EMOM und Intervalle haben eigene Fenster. */
+export const allowsInsert = (kind: Format['kind']): boolean => kind === 'forTime' || kind === 'amrap' || kind === 'amrapUntilCap';
+
+/** Der Einschub des Moduls. */
+export const insertOf = (m: Module): InsertEntry | undefined => m.entries.find(isInsert);
+
+/** Das Modul mit dem, was in jeder Runde drankommt, ohne den Einschub. Er steht am Ende, die Stellen der anderen bleiben also. */
+export const roundModule = (m: Module): Module => (insertOf(m) ? { ...m, entries: m.entries.filter((e) => !isInsert(e)) } : m);
+
+/** Einschübe in `sec` Sekunden: der erste nach einem Abstand, keiner genau am Ende. */
+export const insertsIn = ({ insert }: InsertEntry, sec: number): number => Math.max(0, Math.ceil(sec / insert.everySec) - 1);
+
+/** So lange steht im Timer „jetzt“: geschätzt, aber vor dem nächsten ist wieder Zeit für die Runde. */
+export const insertSec = ({ everySec }: Insert, sec: number): number => Math.min(Math.max(5, Math.round(sec)), everySec - 5);
 
 /** Dauer einer Zeit-Übung (Haltezeit, z. B. Plank 30 s) in ms; undefined bei allen anderen. */
 function entryDurationMs(entry: Entry, module: Module, round: number): number | undefined {
@@ -120,10 +140,10 @@ export const splitSides = (workout: Workout): Workout => ({
   modules: workout.modules.map((m) => ({ ...m, entries: splitEntries(m) })),
 });
 
-/** Die Zeilen eines Moduls mit eigener Zeile je Seite bei „nacheinander“. */
+/** Die Zeilen eines Moduls mit eigener Zeile je Seite bei „nacheinander“; ein Einschub bleibt eine Zeile. */
 export const splitEntries = (m: Module): Entry[] =>
   m.entries.flatMap((e) => {
-    if (e.sides !== 'sequential') return [e];
+    if (e.sides !== 'sequential' || e.insert) return [e];
     const { sides: _, ...rest } = e;
     return (['L', 'R'] as const).map((side) => ({ ...rest, id: `${e.id}-${side}`, side }));
   });
@@ -153,8 +173,9 @@ export const isFixedTime = (m: Pick<Module, 'format'>): boolean => m.format.kind
  */
 export function isTimeDriven(module: Module): boolean {
   if (module.format.kind === 'intervals') return true;
-  if (module.format.kind === 'rest' || module.entries.length === 0) return false;
-  return module.entries.every((e) => entryDurationMs(e, module, 1) !== undefined);
+  const { entries } = roundModule(module);
+  if (module.format.kind === 'rest' || entries.length === 0) return false;
+  return entries.every((e) => entryDurationMs(e, module, 1) !== undefined);
 }
 
 export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {

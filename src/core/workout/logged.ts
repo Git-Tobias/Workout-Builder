@@ -1,9 +1,9 @@
 // Training ohne Timer nachtragen (E-215): ein Workout aus der Bibliothek oder freies Training mit Name und Mustern.
 import type { Exercise, Pattern } from '../library/exercise';
-import { roundCount } from '../timer/dose';
+import { insertOf, roundCount } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Workout } from '../timer/model';
-import { estimatedRounds } from './balance';
+import { estimatedInserts, estimatedRounds } from './balance';
 import type { HistoryEntry } from './history';
 import type { Review } from './review';
 
@@ -24,6 +24,7 @@ export const loggedResults = (w: Workout, lib: ReadonlyMap<string, Exercise>): M
             endMs: 0,
             splitsMs: [],
             rounds: roundCount(m) === undefined ? Math.round(estimatedRounds(w, moduleIndex, lib) ?? 0) : 0,
+            ...(insertOf(m) ? { inserts: estimatedInserts(w, moduleIndex, lib) } : {}),
             capped: false,
             skipped: false,
           },

@@ -231,6 +231,18 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 
 Test: `tests/core/ramp.test.ts`, Endtest `editor.spec.ts`.
 
+**Einschub** (E-042, E-264): Eine Übung kommt alle X Minuten dran statt in jeder Runde, während das Modul weiterläuft, z. B. AMRAP 20, alle 4 min 10 Burpees. Was der Timer zeigt, steht in [timer.md](timer.md).
+- Wahl **in jeder Runde** (Standard) · **alle X Minuten** im Blatt Eintrag über der Dosis, bei For Time, AMRAP und AMRAP in der Restzeit. Gewählt → Zähler **„Alle (min)“**, 4:00 vorbelegt, in Schritten von 30 Sekunden, 0:30 bis 60:00; darunter „Erster Einschub nach 4:00. Die Uhr läuft weiter.“
+- **Höchstens einer je Modul:** Hat das Modul schon einen, fehlt diese Wahl bei den anderen Übungen. EMOM und Intervalle haben eigene Fenster, dort gibt es keinen.
+- Ein Einschub hat immer eine feste Menge. Schema, Max und Gewicht je Runde stehen bei ihm nicht zur Wahl; war etwas davon gewählt, gilt die mittlere bzw. die Standardmenge und das erste Gewicht. Ein neues Schema des Moduls ändert ihn nicht.
+- Er steht im Modul **immer als letzte Zeile**, mit einem Uhr-Symbol statt der Nummer und „alle 4:00“. Nach oben und unten schieben lässt er sich nicht; ein Einschub, der in ein Modul ohne diese Möglichkeit kommt (anderer Timer, verschoben, dupliziert), wird dort eine normale Übung.
+- **Wie oft:** Der erste kommt nach dem ersten Abstand, der letzte vor dem Ende: AMRAP 20 mit 4 min sind 4 Einschübe, nicht 5. Jeder zählt als ein Satz in den Mengen je Muster; geschätzte Runden, Dauer und Bereitlegen rechnen ihn mit.
+- Ein For Time braucht mindestens eine Übung in der Runde; ein AMRAP nur mit Einschub geht.
+- **Anzeige:** im Briefing „10 Burpee · alle 4:00“, im Blatt „Ablauf“ „10 Burpee alle 4:00“.
+- **Als Text:** „10x Burpee alle 4 min“. Gelesen wird auch „every 4 min“, „jede Minute“ und „alle 4 min: 10 Burpees“. Steht „Alle 4 min“ allein in einer Zeile oder mit Runden („Alle 4 min x 5“), ist es wie bisher ein eigenes Modul. Passt ein Einschub nicht (EMOM, ein zweiter, Max, noch kein Modul), wird die Zeile gemeldet (B-206).
+
+Test: `tests/core/insert.test.ts`, Endtest `einschub.spec.ts`.
+
 **Blatt Als Text:** Text eintippen/einfügen (Zusatz als „Pull-up w/ +10kg Weight Vest“ bzw. „w/ -25kg Band“, nur BW als „w/ BW“, Ziel-Tempo als „500m Row @ 2:00/500m“, „@ 5:00/km“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“ (nur, wenn die Übung dieses Tempo hat), Ziel-RPE als „8x Front Squat @ RPE 7“ oder kurz „@7“ (unter 6 gilt 6, über 10 gilt 10, „@“ allein nur mit 6 bis 10; bei „RPE 7-8“ gilt 7; steht auch ein Ziel-Tempo da, gilt die RPE), das Equipment hinter der Last bleibt erhalten, E-156), Vorschau „2 Module · 5 Übungen“, unbekannte Namen mit Vorschlägen (meiste gemeinsame Wörter zuerst, bei Gleichstand die ähnlichere Schreibweise, E-171), Kopieren, Übernehmen (rückgängig machbar). Nie direkt starten.
 - **Jede Eingabe bleibt speicherbar** (E-184, B-111): Werte außerhalb der Grenzen werden auf die Grenze gesetzt, „0 kg“ und „Cap 0“ gelten als nicht angegeben, mehr als 20 Module, 40 Übungen oder 50 Stufen fallen weg.
 - **Übliche Schreibweisen** (B-112, B-164, E-246, B-224), deutsch und englisch, auch gemischt:

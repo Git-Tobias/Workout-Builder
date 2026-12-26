@@ -5,7 +5,7 @@ import type { Location } from '../equipment/location';
 import { type Exercise, hasWeights, MAX_KG, MAX_TEMPO, standardMeasureOf, tempoMeasuresOf } from '../library/exercise';
 import { findExercise, similarExercises } from '../library/match';
 import { fromPace, paceUnit, toPace } from '../rules/pace';
-import { resolveDose, roundRest } from '../timer/dose';
+import { allowsInsert, insertOf, resolveDose, roundRest } from '../timer/dose';
 import { formatClock } from '../timer/format';
 import {
   type DoseSpec,
@@ -25,6 +25,7 @@ import { align } from './align';
 import { keepRange, sameLoad } from './body';
 import {
   allowsSchema,
+  asInsert,
   defaultDose,
   defaultFormat,
   entryFrom,
@@ -34,11 +35,12 @@ import {
   startRange,
   targetKg,
   usesLoad,
+  withInsertLast,
   withRpe,
   withSchema,
   withSteps,
 } from './edit';
-import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, MAX_NAME, MAX_ROUNDS, MAX_SCHEMA, MIN_INSERT_SEC } from './schema';
 
 export interface TextOptions {
   readonly exercises: readonly Exercise[];
@@ -501,6 +503,14 @@ function rampOf(row: string): { readonly first: string; readonly by: number } | 
   const even = kgs.every((kg, i) => i === 0 || Math.abs(kg - (kgs[i - 1] ?? 0) - by) < 1e-6);
   return kgs.length > 2 && even ? { first, by } : undefined;
 }
+/** Einschub (E-264): „10 Burpees alle 4 min“, „every 1:30“, „jede Minute“, auch vorn mit Doppelpunkt. */
+const INSERT =
+  /[\s,;(–-]*\b(?:alle|every|jede)\s+(?:(\d+:\d{2})(?:\s*min)?|(?:(\d+(?:[.,]\d+)?)\.?\s*)?(min|sek|sec|s)[a-z]*)\b\.?\)?\s*:?/i;
+function everyOf(m: RegExpMatchArray | null): number | undefined {
+  if (!m) return undefined;
+  const sec = m[1] ? shownOf(m[1]) : num(m[2] ?? '1') * (m[3]?.toLowerCase() === 'min' ? 60 : 1);
+  return clamp(Math.round(sec), MIN_INSERT_SEC, 3600);
+}
 /** Ziel-Tempo (E-160): „@ 2:00/500m“, „@ 5:00/km“, „@ 2:13/1000m“, „@ 18cal/min“, „@ 900cal/h“, „@ 12m/10s“, „@ 3/10s“; auch „min/500 m“, „Wdh/10 s“. */
 const TARGET =
   /\s*@\s*(\d+:\d{2}|\d+(?:[.,]\d+)?)\s*((?:min\s*)?\/\s*(?:km|500\s*m|1\.?000\s*m)|cal\s*\/\s*(?:min|h)|m\s*\/\s*10\s*s|(?:wdh\s*)?\/\s*10\s*s)/i;
@@ -578,6 +588,8 @@ interface EntryText {
   readonly sides?: SideFlow;
   readonly target?: { readonly kind: TempoKind; readonly shown: number };
   readonly rpe?: number;
+  /** Einschub alle so viele Sekunden (E-264). */
+  readonly every?: number;
 }
 
 /** `known`: So heißt eine Übung wirklich; Zahlen am Ende gehören dann zum Namen („Sprint 100“). */
@@ -593,6 +605,9 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
       t = t.replace(re, ' ');
       break;
     }
+  const insert = t.match(INSERT);
+  const every = everyOf(insert);
+  if (insert) t = t.replace(insert[0], ' ').trim();
   const tg = t.match(TARGET);
   const target = tg?.[1] && tg[2] ? { kind: targetKind(tg[2]), shown: shownOf(tg[1]) } : undefined;
   if (tg) t = t.replace(tg[0], ' ');
@@ -654,6 +669,7 @@ function parseEntryText(text: string, known: (name: string) => boolean): EntryTe
     ...(sides ? { sides } : {}),
     ...(target ? { target } : {}),
     ...(rpe === undefined ? {} : { rpe }),
+    ...(every === undefined ? {} : { every }),
   };
 }
 
@@ -676,7 +692,7 @@ const measureOf = (p: EntryText, ex: Exercise | undefined): Measure =>
 function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;
-  const values = p.values.slice(0, MAX_SCHEMA).map((v) => clamp(v, 1, MAX_AMOUNT));
+  const values = p.values.slice(0, p.every === undefined ? MAX_SCHEMA : 1).map((v) => clamp(v, 1, MAX_AMOUNT));
   if (values.length > 1 && !m.schema?.length && allowsSchema(m.format.kind)) {
     const schema = values.map((v) => clamp(Math.round(v), 1, MAX_STEP));
     module = { ...m, schema, ...(m.format.kind === 'forTime' ? { format: { ...m.format, rounds: schema.length } } : {}) };
@@ -715,7 +731,7 @@ function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; mo
   const label = ex ? o.equipLabel(ex, load) : equip;
   const entry: Entry = { ...rest, ...(label ? { equipment: label } : {}), ...(load ? { load } : {}) };
   const goal = p.rpe === undefined ? entry : withRpe(entry, p.rpe, ex, module, o.location, o.bodyweight);
-  return { entry: goal, module, known: !!ex };
+  return { entry: p.every === undefined ? goal : asInsert(goal, module, p.every), module, known: !!ex };
 }
 
 /** Eine Übung mit ihrem Modul und dem, was in ihrer Zeile steht. */
@@ -738,7 +754,7 @@ function untouched(now: Line, before: Line): Entry {
   const { load, equipment, sides, target, ramp, ...rest } = now.entry;
   const old = before.entry;
   const same = (part: keyof LineParts) => now.parts[part] === before.parts[part];
-  const { measure, dose } = sameDose(now, before) ? old : now.entry;
+  const { measure, dose } = sameDose(now, before) && !now.entry.insert ? old : now.entry;
   // Ohne Ziel-RPE gibt es kein „Nach RPE“ mehr (E-211): Das Gewicht im Text bleibt, aber fest.
   const was = old.load?.byRpe && rest.rpe === undefined ? (isOpenRpe(old.load) ? undefined : keepRange(old.load, undefined)) : old.load;
   // Die erste Ziel-RPE rechnet auch hier ein fehlendes Gewicht aus, wie im Blatt „Übung“.
@@ -865,8 +881,9 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
       target: all.target,
       rpe: all.rpe,
       sides: p.sides ? all.sides : '',
+      insert: all.insert,
     });
-    putLast({ ...module, entries: [...module.entries, entry] });
+    putLast(withInsertLast({ ...module, entries: [...module.entries, entry] }));
     // „Min 1+2: Foo“ sind zwei Einträge, gefragt wird nur einmal.
     if (known || unknown.some((u) => u.line === line && u.name === p.name)) return;
     unknown.push({ line, name: p.name, suggestions: similarExercises(p.name, o.exercises).map((e) => e.name) });
@@ -935,7 +952,12 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
     if (open && !open.text) return void windows.splice(-1, 1, { ...open, line, text: raw });
     const found = entriesIn(raw);
     const room = open || last()?.format.kind === 'rest' ? 0 : MAX_ENTRIES - (last()?.entries.length ?? 0);
-    listed = found.length > 0 && found.length <= room;
+    // Ein Einschub braucht ein Modul, das noch einen nimmt (E-264).
+    const host = last();
+    const takes = host && allowsInsert(host.format.kind) && !insertOf(host) ? 1 : 0;
+    const inserts = found.filter((p) => p.every !== undefined);
+    const fits = inserts.length <= takes && inserts.every((p) => !p.max && p.values.length < 2);
+    listed = found.length > 0 && found.length <= room && fits;
     if (listed) for (const p of found) addEntry(line, p);
     else if (found.length || /\d/.test(raw)) unread.push({ line, text: raw });
   };
@@ -1099,6 +1121,7 @@ interface LineParts {
   readonly target: string;
   readonly rpe: string;
   readonly sides: string;
+  readonly insert: string;
 }
 const partsOf = (e: Entry, m: Module): LineParts => ({
   dose: doseText(e, m),
@@ -1107,11 +1130,12 @@ const partsOf = (e: Entry, m: Module): LineParts => ({
   target: targetText(e),
   rpe: rpeText(e),
   sides: sideText(e),
+  insert: e.insert ? ` alle ${clock(e.insert.everySec)} min` : '',
 });
 
 function entryText(e: Entry, m: Module): string {
-  const { dose, load, ramp, target, rpe, sides } = partsOf(e, m);
-  return `- ${dose}${e.name}${load}${ramp}${target}${rpe}${sides}`;
+  const { dose, load, ramp, target, rpe, sides, insert } = partsOf(e, m);
+  return `- ${dose}${e.name}${load}${ramp}${target}${rpe}${sides}${insert}`;
 }
 
 const moduleText = (m: Module): string =>

@@ -16,11 +16,12 @@ import {
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { RANGES } from '../../src/core/rules/ranges';
 import { tempoAt } from '../../src/core/rules/tempo';
-import { splitSides } from '../../src/core/timer/dose';
+import { allowsInsert, splitSides } from '../../src/core/timer/dose';
 import { buildPlan, replay, type TimerEvent } from '../../src/core/timer/engine';
 import { type DoseSpec, type Entry, type Module, TARGET_RPES, type Workout } from '../../src/core/timer/model';
 import { keepRange } from '../../src/core/workout/body';
 import {
+  asInsert,
   entryFrom,
   entryLoad,
   FORMAT_KINDS,
@@ -33,6 +34,7 @@ import {
   rpeLoad,
   targetKg,
   withFormat,
+  withInsertLast,
   withRpe,
   withSchema,
   withSteps,
@@ -149,6 +151,7 @@ export function workoutMaker(seed: number) {
     if (kind !== 'intervals' && chance(0.3)) m = withSchema(m, pick([[21, 15, 9], [1, 2, 3, 4, 5], [10, 20], [5], [40, 30, 20, 10]]));
     if (chance(0.2)) m = { ...m, title: 'Eigener Titel' };
     for (let i = int(kind === 'forTime' ? 1 : 0, 4); i > 0; i--) m = { ...m, entries: [...m.entries, randomEntry(m, loc)] };
+    if (allowsInsert(kind) && chance(0.25)) m = { ...m, entries: [...m.entries, asInsert(randomEntry(m, loc), m, int(1, 12) * 30)] };
     return m;
   }
 
@@ -174,7 +177,8 @@ export function workoutMaker(seed: number) {
     const from = pick(w.modules);
     const e = from.entries[0];
     if (e && chance(0.3)) w = moveEntry(w, from.id, e.id, { moduleId: pick(w.modules).id, index: 0 });
-    // Wie im Editor nach jeder Änderung: Die Gewichte je Runde folgen Timer und Schema (E-262).
+    // Wie im Editor nach jeder Änderung: Der Einschub steht am Ende (E-264), die Gewichte je Runde folgen Timer und Schema (E-262).
+    w = { ...w, modules: w.modules.map(withInsertLast) };
     const steps = (m: Module) => m.entries.map((x) => withSteps(x, m, lib.get(x.exerciseId ?? ''), loc, label, BODYWEIGHT));
     return { ...w, modules: w.modules.map((m) => ({ ...m, entries: steps(m) })) };
   }
