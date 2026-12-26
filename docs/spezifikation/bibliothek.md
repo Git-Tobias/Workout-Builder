@@ -226,7 +226,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   |---|---|
   | Name | „# Cindy“ oder die erste Zeile, die weder Timer noch Übung mit Menge ist; auch mit Timer oder Schema dahinter: „Cindy – AMRAP 20“, „Fran 21-15-9“, „Fran: 21-15-9 Thrusters and Pull-ups“ |
   | AMRAP | „AMRAP 20“, „15 min AMRAP“, „AMRAP: 12 min“, „AMRAP (12 min)“, „As many rounds as possible in 20 minutes of:“ |
-  | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“; „Alle 2 min“ ohne Zahl sind 10 Runden |
+  | EMOM | „EMOM 12 min“, „EMOM x 10“, „EMOM: 10 Runden“, „E2MOM 20 min“ und „E2MOM 20“ (= 10 Runden), „E2MOM x 10“, „E1:30MOM“, „Every 2 min for 20 min“, „Alle 90 s x 8“; „E2MOM“ und „Alle 2 min“ ohne Zahl sind 10 Runden |
   | Death By | „Death By Burpees“: EMOM mit 20 Runden, jede Minute eine Wdh mehr; „Death By 10 m Run“: je 10 m mehr. Beendet wird von Hand |
   | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „RFT 3“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
   | Intervalle | „Tabata 6 Runden“, „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ (= 15 Intervalle) |
@@ -239,7 +239,7 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
   | Last | „24kg“, „@ 24 kg“, „2x24kg“, „95 lb“ (auf 0,5 kg umgerechnet: 43 kg) |
   | Werte für Männer/Frauen | „24/16 kg“, „15/12 cal“: Es gilt der erste |
   | Seiten | „je Seite“, „each arm“, „10/10 DB Snatch“ |
-  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor. „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“ |
+  | Mehrere Übungen in einer Zeile | „10 Burpees, 15 KB Swings, 200 m Run“, auch mit „+“, „und“ oder „and“, wenn jede mit einer Menge beginnt oder jede in der Bibliothek steht: „21-15-9 KB Thrusters und Pull-ups“. Wdh ohne eigene Zahl sind die der Übung davor. „and“ und „und“ im Namen lesen sich wie „&“: „KB Clean and Press“; „KB Clean and Press and Pull-ups“ sind zwei |
   | Listen | „- …“, „1. …“, „2) …“, auch vor einem Timer: „A) EMOM 10“ |
 
 - **Nichts fällt still weg** (B-206): Was mit einer Zahl dasteht und nirgends hinpasst, ein Cap oder eine Rundenpause bei einem Timer, der das nicht hat, und eine Übung nach einer Pause ohne neuen Timer stehen unter dem Textfeld: „Zeile 4: „10 Thrusters“ fehlt im Workout.“ „Meintest du …“ steht nur da, wenn es ähnliche Übungen gibt.

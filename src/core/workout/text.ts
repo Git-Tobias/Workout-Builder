@@ -139,7 +139,7 @@ const FORMATS: readonly (readonly [RegExp, (m: RegExpMatchArray) => Format])[] =
     new RegExp(String.raw`^e(\d*(?::\d{2})?)mom\b(?:\s*([x×])?\s*(\d+)(?:\s*(min|${ROUNDS})\b)?)?`, 'i'),
     (m) => {
       const sec = seconds(m[1] || '1', 'min', 'min');
-      const inMinutes = !m[2] && (num(m[3] ?? '0') * 60) % sec === 0;
+      const inMinutes = !!m[3] && !m[2] && (num(m[3]) * 60) % sec === 0;
       return everyX(sec, m[3], m[4] ?? (inMinutes ? 'min' : undefined));
     },
   ],
@@ -479,8 +479,8 @@ const SIDES: readonly (readonly [RegExp, SideFlow])[] = [
 const BOTH = /^(\d+)\s*\/\s*\1(?=\s+[a-zäöü])/i;
 /** „10 Burpees, 15 KB Swings, 200 m Run“: Hinter dem Trennzeichen steht wieder eine Menge, keine Last (E-246). */
 const NEXT_ENTRY = /(?:\s*[,;]|\s(?:\+|und|and))\s+(?=(?:max\b|\d)(?!\d*(?:[.,]\d+)?\s*kg\b))/i;
-/** Zwischen bekannten Übungen reicht das Wort; „and“ zuletzt, denn „Clean and Jerk“ ist eine (B-224). */
-const NEXT_NAME = [/(?:\s*[,;]|\s(?:\+|und))\s+/i, /(?:\s*[,;]|\s(?:\+|und|and))\s+/i];
+/** Zwischen bekannten Übungen reicht das Wort (B-224). In Klammern, damit das Trennzeichen beim Teilen stehen bleibt. */
+const NEXT_NAME = /((?:\s*[,;]|\s(?:\+|und|and))\s+)/i;
 
 interface EntryText {
   readonly name: string;
@@ -762,14 +762,25 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   };
 
   const read = (s: string) => parseEntryText(s, known);
-  const readAll = (raw: string, next: RegExp): EntryText[] => {
-    const parts = raw.split(next).map(read);
-    return parts.length > 1 && parts.every((p) => p !== undefined) ? parts : [];
+  /** Lauter bekannte Übungen, je so lang wie möglich: „Clean and Press and Pull-ups“ sind zwei. */
+  const knownIn = (parts: readonly string[]): EntryText[] => {
+    for (let end = parts.length; end > 0; end -= 2) {
+      const p = read(parts.slice(0, end).join(''));
+      if (!p || !known(p.name)) continue;
+      const rest = knownIn(parts.slice(end + 1));
+      return rest.length || end === parts.length ? [p, ...rest] : [];
+    }
+    return [];
   };
   /** Mehrere Übungen in einer Zeile, nur wenn jeder Teil eine nennt; „Thruster, 10 Wdh“ ist eine. */
   const several = (raw: string): EntryText[] => {
-    const names = NEXT_NAME.map((next) => readAll(raw, next)).find((parts) => parts.length && parts.every((p) => known(p.name)));
-    if (!names) return readAll(raw, NEXT_ENTRY);
+    const pieces = raw.split(NEXT_NAME);
+    // Mehr, als in ein Modul passt, braucht niemand zu suchen.
+    const names = pieces.length > 2 * MAX_ENTRIES ? [] : knownIn(pieces);
+    if (!names.length) {
+      const parts = raw.split(NEXT_ENTRY).map(read);
+      return parts.length > 1 && parts.every((p) => p !== undefined) ? parts : [];
+    }
     // „10 KB Swings und Burpees“ sind je 10.
     let amount: Pick<EntryText, 'max' | 'values'> | undefined;
     return names.map((p) => {

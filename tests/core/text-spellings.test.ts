@@ -90,6 +90,8 @@ describe('Kopf eines Moduls (E-246)', () => {
     ['E3MOM 15:', { kind: 'everyX', intervalSec: 180, rounds: 5 }],
     ['E2MOM x 20', { kind: 'everyX', intervalSec: 120, rounds: 20 }],
     ['E2MOM 5', { kind: 'everyX', intervalSec: 120, rounds: 5 }],
+    ['E2MOM', { kind: 'everyX', intervalSec: 120, rounds: 10 }],
+    ['E1:30MOM', { kind: 'everyX', intervalSec: 90, rounds: 10 }],
     ['Jede Minute 10 Runden', { kind: 'everyX', intervalSec: 60, rounds: 10 }],
     ['A) EMOM 10', { kind: 'everyX', intervalSec: 60, rounds: 10 }],
     ['Alle 2 min:', { kind: 'everyX', intervalSec: 120, rounds: 10 }],
@@ -285,6 +287,11 @@ describe('Zeile einer Übung (E-246, B-205)', () => {
     expect(entries(read('AMRAP 10', '400 m Run, Burpees'))[0]?.[1]).not.toContain('400');
     expect(entries(read('AMRAP 10', '10 KB Clean and Press und Pull-ups'))).toEqual([['10 KB Clean & Press', '10 Pull-up']]);
     expect(entries(read('AMRAP 10', '10 KB Clean & Press'))).toEqual([['10 KB Clean & Press']]);
+    expect(entries(read('AMRAP 10', '10 KB Clean and Press and Pull-ups, 5 Burpees'))).toEqual([
+      ['10 KB Clean & Press', '10 Pull-up', '5 Burpee'],
+    ]);
+    // Eine Last hinter dem Komma gehört zur Übung davor.
+    expect(entries(read('AMRAP 10', '10 KB Swings, 24 kg und Burpees'))).toEqual([['10 KB Swing 24kg', '10 Burpee']]);
     expect(read('AMRAP 10', '10 Quatsch und Unsinn').unknown.map((u) => u.name)).toEqual(['Quatsch und Unsinn']);
   });
   it('eine Übung, deren Name auf eine Zahl endet, behält ihn', () => {
