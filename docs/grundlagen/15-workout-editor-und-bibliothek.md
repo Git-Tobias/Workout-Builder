@@ -121,7 +121,7 @@ Die **Skizze** zeigt das Workout so, wie es in der Box am Whiteboard steht, mit 
 
 ### Bilanz im Editor [E-125]
 
-Der Editor zeigt immer: **erfüllte Muster** (gegen die Wochenziele, E-083), **Wdh je Muster und Bereich**, **geschätzte Dauer** (aus Formaten, Pausen und Tempo; bei For Time als Spanne) und Geräte-Bedarf. So lässt sich damit planen, bevor das Workout gespeichert ist.
+Der Editor zeigt immer: **erfüllte Muster** (gegen die Wochenziele, E-083), **die Menge je Muster** (Wdh auch je Bereich, sonst Meter oder Zeit, z. B. Carry 200 m, E-250), die **geschätzte Dauer** (aus Formaten, Pausen und Tempo) und was bereitliegen muss. So lässt sich damit planen, bevor das Workout gespeichert ist.
 
 ### Nur Timer, ohne Übungen [E-124]
 

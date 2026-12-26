@@ -1,4 +1,4 @@
-// Eigene Workouts für die Oberfläche: live aus der Datenbank wie Bibliothek und Ausstattung.
+// Eigene Workouts für die Oberfläche: live aus der Datenbank wie alle Listen.
 import { deleteWorkout, loadWorkouts, saveWorkout } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { Workout } from '../core/timer/model';

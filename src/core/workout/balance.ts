@@ -147,8 +147,9 @@ export function estimatedRounds(w: Workout, i: number, lib: Lib): number | undef
 
 export interface PatternTotal {
   readonly family: PatternFamily;
-  readonly total: number;
-  /** Wdh je Arbeitsgewicht-Bereich (E-125, E-126). */
+  /** Wdh, Meter und Zeit, mindestens eins davon (E-250). */
+  readonly amount: Amount;
+  /** Die Wdh je Arbeitsgewicht-Bereich (E-125, E-126). */
   readonly byRange: Readonly<Partial<Record<Range, number>>>;
 }
 
@@ -314,40 +315,42 @@ export function workTime(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, l
 }
 
 /**
- * Wdh je Muster und Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
- * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Zeit-, Cal- und Meter-Übungen zählen nicht als Wdh.
- * Größtes Muster zuerst. Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt `worked` je Modul, was wirklich
- * gemacht wurde (`workedIn`, B-131).
+ * Menge je Muster, Wdh auch je Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
+ * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Kalorien zählen für kein Muster. Zuerst die Muster mit den
+ * meisten Wdh, dann nach Metern, dann nach Zeit (E-250). Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt
+ * `worked` je Modul, was wirklich gemacht wurde (`workedIn`, B-131).
  */
 export function balance(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): PatternTotal[] {
-  const sums = new Map<PatternFamily, Map<Range, number>>();
+  const sums = new Map<PatternFamily, { readonly byRange: Map<Range, number>; meters: number; seconds: number }>();
   eachSet(w, lib, worked, (ex, e, perSetReps, n) => {
-    if (e.measure !== 'reps') return;
+    if (e.measure === 'calories') return;
     const range = rangeOf(e) ?? rangeForReps(perSetReps);
     for (const f of countedFamilies(ex)) {
-      const byRange = sums.get(f) ?? new Map<Range, number>();
-      byRange.set(range, (byRange.get(range) ?? 0) + n);
-      sums.set(f, byRange);
+      const sum = sums.get(f) ?? { byRange: new Map<Range, number>(), meters: 0, seconds: 0 };
+      sums.set(f, sum);
+      if (e.measure === 'reps') sum.byRange.set(range, (sum.byRange.get(range) ?? 0) + n);
+      else sum[e.measure] += n;
     }
   });
   const out: PatternTotal[] = [];
   for (const [family, sum] of sums) {
     const byRange: Partial<Record<Range, number>> = {};
-    let total = 0;
-    for (const [r, n] of sum) {
+    let reps = 0;
+    for (const [r, n] of sum.byRange) {
       const v = Math.round(n);
       if (v === 0) continue;
       byRange[r] = v;
-      total += v;
+      reps += v;
     }
-    if (total > 0) out.push({ family, total, byRange });
+    const amount: Amount = { reps, meters: Math.round(sum.meters), seconds: Math.round(sum.seconds) };
+    if (hasAmount(amount)) out.push({ family, amount, byRange });
   }
-  return out.sort((a, b) => b.total - a.total);
+  return out.sort(({ amount: a }, { amount: b }) => b.reps - a.reps || b.meters - a.meters || b.seconds - a.seconds);
 }
 
 /**
- * Muster nach Wdh-Menge (Bilanz), dahinter die ohne Wdh: Lauf, Plank, Carry zählen für Filter und Liste
- * mit, auch wenn sie keine Wdh haben (B-025).
+ * Muster in der Reihenfolge der Bilanz, dahinter die ohne Menge (nur Kalorien): Sie zählen für Filter und Liste mit
+ * (B-025).
  */
 export function workoutFamilies(w: Workout, lib: Lib, totals: readonly PatternTotal[] = balance(w, lib)): PatternFamily[] {
   return [...new Set([...totals.map((t) => t.family), ...patternsIn(w, lib).map(familyOf)])];

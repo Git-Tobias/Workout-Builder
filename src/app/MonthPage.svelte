@@ -55,12 +55,17 @@ function openWeek(w: MonthWeek) {
       {#each [0, 1, 2, 3, 4, 5, 6] as i (i)}<span>{CAL.weekday(i)}</span>{/each}
     </div>
     {#each weeks as w (w.start)}
-      <button class={['row week', { current: weekStart(today) === w.start }]} onclick={() => openWeek(w)} aria-label={CAL.weekRow(w.week, w.done, w.planned)}>
-        <span class="kw"
+      <button
+        class={['row week', { current: weekStart(today) === w.start }]}
+        onclick={() => openWeek(w)}
+        aria-current={weekStart(today) === w.start ? 'date' : undefined}
+      >
+        <span class="sr">{CAL.weekRow(w.week, w.done, w.planned)}</span>
+        <span class="kw" aria-hidden="true"
           ><span>{CAL.kw(w.week)}</span>{#if w.done || w.planned}<b>{num(w.done)}{#if w.planned}<i>{' '}+{num(w.planned)}</i>{/if}</b>{/if}</span
         >
         {#each w.days as d (d.date)}
-          <span class={['cell', { out: !d.inMonth }]}>
+          <span class={['cell', { out: !d.inMonth }]} aria-hidden="true">
             <span class={['n', { today: d.date === today }]}>{dayOfMonth(d.date)}</span>
             <span class="bar {d.inMonth ? (d.mark ?? '') : ''}"></span>
           </span>
@@ -131,9 +136,10 @@ function openWeek(w: MonthWeek) {
     font-size: 14px;
     font-weight: 700;
   }
+  /* Tage der Nachbarmonate: leiser, aber lesbar. */
   .cell.out {
+    font-weight: 500;
     color: var(--ink2);
-    opacity: 0.55;
   }
   .n {
     width: 30px;

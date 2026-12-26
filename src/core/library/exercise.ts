@@ -162,7 +162,7 @@ export const ExerciseSchema = z.object({
   equipment: z.optional(KindSchema),
   /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165), Barbell beim Bar Facing Burpee (E-245). */
   second: z.exactOptional(KindSchema),
-  /** Nur bei eigenem Equipment als Gerät: hat es Gewichte? Folgt dem Schalter „Mit Gewichten“ (E-165). */
+  /** Nur bei eigenem Equipment: hat es Gewichte? Folgt der Wahl „Gewichte“ am Ort (E-165, E-166). */
   ownWeights: z.exactOptional(z.boolean()),
   /** Gleichzeitig benötigte Geräte, z. B. 2 bei Double KB (E-127). */
   equipmentCount: z.number().check(z.int(), z.gte(1), z.lte(4)),

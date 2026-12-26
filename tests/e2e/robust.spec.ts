@@ -151,7 +151,7 @@ test('neu geladenes Briefing eines Plans behauptet nie, es gäbe das Workout nic
   await page.getByRole('dialog').getByText('Cindy', { exact: true }).click();
   await page.goto('./#/heute');
   await page.goto('./#/kalender/heute');
-  await page.getByRole('button', { name: 'Cindy öffnen' }).click();
+  await page.getByRole('button', { name: /\bCindy\b/ }).click();
   await expect(page.getByRole('heading', { name: 'Cindy', level: 1 })).toBeVisible();
   await page.addInitScript(() => {
     const seen = new Set<string>();
@@ -177,7 +177,7 @@ test('lassen sich Wochenziele nicht laden, gibt es kein leeres Formular zum Übe
   await page.goto('./#/kalender/2026-12-24/ziele');
   await expect(page.getByRole('alert')).toContainText('Die Wochenziele ließen sich nicht laden');
   await expect(page.getByRole('textbox')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Speichern' })).toBeDisabled();
 });
 
 test('Editor: Strg+Z wirkt nie hinter einem offenen Blatt (B-201)', async ({ page }) => {

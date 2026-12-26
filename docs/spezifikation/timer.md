@@ -12,7 +12,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 
 ## Aufbau (von oben)
 
-1. **Kopfzeile:** Modul-Überschrift („Buy-in · Tabata“, lange Namen mit „…“); steht der Name schon im Timer daneben, nur die Rolle („Hauptteil“ neben „AMRAP 12:00“). Ab zwei Modulen steht dahinter ein Pfeil nach unten: Antippen öffnet das Blatt **„Ablauf“** (E-210). Daneben was die Überschrift nicht schon sagt (Cap, Timer), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129; bei einem einzelnen For Time nur in der Pause zwischen den Runden); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
+1. **Kopfzeile:** Modul-Überschrift („Buy-in · Tabata“); lange Namen brechen am Punkt in eine zweite Zeile um, erst danach „…“. Zwei Zeilen passen in die Höhe der Tasten daneben, nichts verschiebt sich (B-215). Steht der Name schon im Timer daneben, nur die Rolle („Hauptteil“ neben „AMRAP 12:00“). Ab zwei Modulen steht dahinter ein Pfeil nach unten: Antippen öffnet das Blatt **„Ablauf“** (E-210). Daneben was die Überschrift nicht schon sagt (Cap, Timer), darunter die **Gesamtzeit**: nur wenn die große Uhr nicht schon alles zeigt (ab 2 Modulen oder 2 festen Abschnitten, E-129; bei einem einzelnen For Time nur in der Pause zwischen den Runden); „Gesamt noch 18:20“ wenn alles feste Dauer hat, sonst „Gesamt 6:12“. Der Vorlauf zählt nie mit (B-014). Rechts: **Runde zurück** (nur 60 s nach einem Rundentipp, E-123) und **Mehr**.
 2. **Balken je Modul** (E-210), nur ab zwei Modulen: je Modul ein schmaler Balken, der des laufenden ist doppelt so breit. Erledigte sind voll, kommende leer. Der laufende füllt sich:
    - nach der Zeit, wenn das Ende feststeht (AMRAP, AMRAP in der Restzeit, EMOM/Alle …, Intervalle, Pause);
    - bei For Time mit jeder fertigen Runde (21-15-9: in Dritteln), auch mit Cap. Bei nur einer Runde bleibt er leer, bis sie fertig ist.
@@ -46,7 +46,7 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 | Mehr › Schließen | schließt das Menü |
 | Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11). Das hält zehnmal Zurück hintereinander, jeder Tipp zählt neu; mehr lässt der Browser nicht zu. Selbst danach geht nichts verloren: Der Stand ist gesichert, Heute und Start bieten „Fortsetzen“ |
 
-**Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht.
+**Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht. Das gilt auch nach einem Mausklick auf eine Taste (B-210); wer mit Tab zu einer Taste geht, löst mit der Leertaste diese aus.
 
 ## Regeln
 

@@ -24,6 +24,7 @@ import {
 } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf, toggleFocus } from '../core/library/tags';
+import { sameContent } from '../core/same';
 import type { TempoKind } from '../core/timer/model';
 import { EDIT_PROBLEM, EX, FOCUS_LABEL, failure, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
@@ -32,6 +33,7 @@ import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router, shows } from './router.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
+import EditBar from './ui/EditBar.svelte';
 import Icon from './ui/Icon.svelte';
 import PickField from './ui/PickField.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -50,10 +52,12 @@ const standard = $derived(START_EXERCISES.find((s) => s.id === id));
 
 // Arbeitskopie: Änderungen landen erst mit „Speichern“ in der Bibliothek.
 let draft = $state<Exercise | undefined>();
+/** Der Stand beim Öffnen, für „Gibt es Ungespeichertes?“. */
+let opened = $state.raw<Exercise | undefined>();
 $effect.pre(() => {
   if (draft) return;
-  if (isNew) draft = blankExercise(newId());
-  else if (original) draft = structuredClone($state.snapshot(original)) as Exercise;
+  opened = isNew ? blankExercise(newId()) : original;
+  if (opened) draft = structuredClone($state.snapshot(opened)) as Exercise;
 });
 
 let tried = $state(false);
@@ -141,11 +145,7 @@ function cancel() {
 {/snippet}
 
 <main class="page edit">
-  <header class="bar">
-    <button class="head-link plain" onclick={cancel}>{EX.cancel}</button>
-    <h1>{isNew ? EX.newTitle : EX.editTitle}</h1>
-    <button class="head-link" onclick={save}>{EX.save}</button>
-  </header>
+  <EditBar title={isNew ? EX.newTitle : EX.editTitle} changed={!sameContent(draft, opened)} busy={!draft} oncancel={cancel} onsave={save} />
 
   {#if !draft}
     <p class="card note">{library.status === 'ready' ? EX.notFound : '…'}</p>
@@ -270,27 +270,6 @@ function cancel() {
 <style>
   .edit {
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
-  }
-  .bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    min-height: 48px;
-    margin: -12px -8px 0;
-  }
-  h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
-    text-align: center;
-  }
-  .head-link {
-    justify-self: end;
-  }
-  .head-link.plain {
-    justify-self: start;
-    color: var(--ink2);
-    font-weight: 650;
   }
   .card {
     display: flex;

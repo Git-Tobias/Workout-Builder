@@ -94,6 +94,7 @@ test('ein Update wartet, bis ein offenes Formular zu ist (B-159), und wird beim 
     expect(await page.evaluate(() => sessionStorage.getItem('asked'))).toBeNull();
 
     await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem('asked')).catch(() => null)).toBe('ja');
   } finally {
     app.close();

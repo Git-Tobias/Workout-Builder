@@ -3,6 +3,7 @@
 // vergleichbar. Das Workout behält die Kennung der Vorlage, damit „wie oft, zuletzt“ beide zusammenzählt.
 import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
+import { sameContent } from '../same';
 import type { Workout } from '../timer/model';
 import { type StoredWorkout, WorkoutSchema } from './schema';
 
@@ -44,12 +45,8 @@ export function planWorkout(source: Workout, date: string, planId: string, now: 
 /** Plan mit geändertem Workout, nur für seinen Tag (E-183); die Kennung des Originals bleibt. */
 export const adaptPlan = (p: PlannedWorkout, w: Workout): PlannedWorkout => ({ ...p, workout: { ...plain(w), id: p.workout.id } });
 
-/** Gleiche Schlüssel in gleicher Reihenfolge, damit der Vergleich nur den Inhalt sieht. */
-const ordered = (_: string, v: unknown) =>
-  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v;
-
 /** Gleicher Inhalt, egal ob eigenes Workout oder Plan. */
-export const sameWorkout = (a: Workout, b: Workout): boolean => JSON.stringify(plain(a), ordered) === JSON.stringify(plain(b), ordered);
+export const sameWorkout = (a: Workout, b: Workout): boolean => sameContent(plain(a), plain(b));
 
 /** „Ins Original übernehmen“ (E-183): das Original bekommt den Inhalt des Plans, Kennung und Status bleiben. */
 export const takeOver = (original: StoredWorkout, w: Workout, now: number): StoredWorkout => ({

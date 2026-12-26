@@ -1,6 +1,7 @@
 <script lang="ts">
 import { EX, PLACES, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { readName } from './read-name';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -9,9 +10,6 @@ import LinkRow from './ui/LinkRow.svelte';
 
 // Orte und Equipment (E-154, Entwurf OE-Orte): Liste der Orte, neuen (leeren) Ort anlegen.
 let creating = $state(false);
-
-const readName = (t: string) =>
-  t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: PLACES.nameInvalid };
 
 async function create(name: string) {
   const loc = await equipment.create(name.trim());

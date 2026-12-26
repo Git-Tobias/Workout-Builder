@@ -2,10 +2,11 @@
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { copyGoals, emptyGoals, type PatternGoal, type WeekGoals } from '../core/calendar/goals';
 import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
-import { CAL, EX, FAMILY_LABEL, failure, GOALS } from '../i18n/de';
+import { sameContent } from '../core/same';
+import { CAL, FAMILY_LABEL, failure, GOALS } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { router } from './router.svelte';
-import BackBar from './ui/BackBar.svelte';
+import EditBar from './ui/EditBar.svelte';
 import Stepper from './ui/Stepper.svelte';
 
 // Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, Einheiten und Minuten,
@@ -19,11 +20,13 @@ const week = $derived(weekStart(date));
 const days = $derived(weekDays(date));
 const prev = $derived(goals.get(addDays(week, -7)));
 let draft = $state<WeekGoals | undefined>();
+/** Der Stand beim Öffnen, für „Gibt es Ungespeichertes?“. */
+let opened = $state.raw<WeekGoals | undefined>();
 let error = $state('');
 
 // Erst wenn die gespeicherten Ziele da sind: Ein leerer Entwurf würde sie beim Speichern überschreiben (B-200).
 $effect(() => {
-  if (draft === undefined && goals.status === 'ready') draft = goals.get(week) ?? emptyGoals(week);
+  if (draft === undefined && goals.status === 'ready') draft = opened = goals.get(week) ?? emptyGoals(week);
 });
 
 const back = () => router.back({ tab: 'kalender', view: 'woche', date });
@@ -74,10 +77,10 @@ async function save() {
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={draft && { label: GOALS.save, onclick: save }} />
+  <EditBar title={GOALS.title} changed={!sameContent(draft, opened)} busy={!draft} oncancel={back} onsave={save} />
   <div class="head">
     <div>
-      <h1 class="title">{CAL.title(isoWeek(date).week)}</h1>
+      <h2 class="title">{CAL.title(isoWeek(date).week)}</h2>
       <p class="page-sub">{CAL.range(days[0] ?? date, days[6] ?? date)}</p>
     </div>
     <button class="pill outline copy" disabled={!prev} onclick={() => prev && (draft = copyGoals(prev, week))}>{GOALS.copy}</button>
@@ -138,9 +141,6 @@ async function save() {
     min-height: 48px;
     padding: 0 16px;
     font-size: 14px;
-  }
-  .copy:disabled {
-    opacity: 0.45;
   }
   .field {
     display: flex;

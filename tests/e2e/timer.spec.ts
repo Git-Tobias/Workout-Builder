@@ -249,3 +249,48 @@ test('Viele Übungen: Die Liste scrollt in ihrer Karte, jede Zeile bleibt ganz l
   await expect(row).toBeInViewport({ ratio: 1 });
   expect(await cut()).toBe(0);
 });
+
+test('Kopfzeile: Der Name des Moduls steht ganz da, auch schmal neben Cap und Runde (B-215, P-12)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const format = { kind: 'forTime', rounds: 4, capSec: 45 * 60 };
+  const entries = [reps('a', 'Push-up')];
+  await startModules(page, [
+    { ...direct, id: 'm1', role: 'Hauptteil', title: 'For Time', format, entries },
+    { ...direct, id: 'm2', role: 'Finisher', format: { kind: 'amrap', durationSec: 60 }, entries },
+  ]);
+  await page.clock.runFor(11_000);
+  const title = page.getByRole('button', { name: 'Hauptteil · For Time, Modul 1 von 2, Ablauf' }).locator('span').first();
+  await expect(title).toHaveText('Hauptteil · For Time');
+  const uhr = page.getByRole('region', { name: 'Uhr' });
+  const top = (await uhr.boundingBox())?.y;
+  expect(await title.evaluate((t) => t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight)).toBe(true);
+  // Zwei Zeilen passen in die Höhe der Tasten daneben: Die Uhr steht so hoch wie bei einem kurzen Namen.
+  await title.evaluate((t) => (t.textContent = 'AMRAP'));
+  expect((await uhr.boundingBox())?.y).toBe(top);
+});
+
+test('PC: Nach einem Mausklick auf Pause oder „Mehr“ zählt die Leertaste weiter Runden; mit Tab löst sie die Taste aus (B-210)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'pc', 'Tastatur');
+  await startWorkout(page, 'Cindy');
+  await page.clock.runFor(11_000);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Fortsetzen' }).first().click();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Runde 3', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('p');
+  await expect(page.getByText('Pausiert')).toBeVisible();
+  await page.keyboard.press('p');
+  // Wer mit Tab hingeht, meint die Taste.
+  await page.getByRole('button', { name: 'Runde +1' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Pausiert')).toBeVisible();
+});

@@ -2,7 +2,7 @@
 import { newId } from '../adapters/ids';
 import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../core/equipment/catalog';
 import type { ExtraType } from '../core/equipment/extra';
-import type { Builtin, Gear, Icon } from '../core/equipment/location';
+import { type Builtin, type Gear, type Icon, isName } from '../core/equipment/location';
 import { type Kind, ownKind, standardFor } from '../core/library/exercise';
 import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, failure, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
@@ -89,7 +89,7 @@ function startCreate() {
 
 function create() {
   const n = name.trim();
-  if (!n || n.length > 40) {
+  if (!isName(n)) {
     sheetError = EQ.nameInvalid;
     return;
   }

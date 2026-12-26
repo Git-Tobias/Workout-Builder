@@ -61,6 +61,14 @@ export const count = z.number().check(z.int(), z.gte(1), z.lte(99));
 const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(MAX_KG)), count });
 export type WeightCount = z.infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
+/** Name von Ort, Satz, Equipment und Band. */
+const NAME_MAX = 40;
+const nameField = z.string().check(z.minLength(1), z.maxLength(NAME_MAX));
+/** Passt der getippte Name? Leer oder zu lang geht nicht. */
+export function isName(text: string): boolean {
+  const n = text.trim().length;
+  return n > 0 && n <= NAME_MAX;
+}
 
 /** Etablierte Bandfarben (E-155, Vorbild Liftosaur); Name des Bandes ist ohne eigenen Namen die Farbe. */
 export const BAND_COLORS = ['yellow', 'orange', 'red', 'black', 'purple', 'green', 'blue', 'gray'] as const;
@@ -70,7 +78,7 @@ const Band = z.object({
   kg: z.number().check(z.gt(0), z.lte(MAX_KG)),
   count,
   color: z.optional(z.enum(BAND_COLORS)),
-  name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
+  name: z.optional(nameField),
 });
 export type Band = z.infer<typeof Band>;
 
@@ -101,7 +109,7 @@ export const GearSchema = z.object({
   builtin: z.optional(z.enum(BUILTIN)),
   icon: z.enum(ICONS),
   /** Eigener Name; ohne Namen gilt der eingebaute (i18n). Bei eigenem Equipment Pflicht. */
-  name: z.optional(z.string().check(z.minLength(1), z.maxLength(40))),
+  name: z.optional(nameField),
   /** Anzahl gleicher Geräte, nur bei „ohne Gewicht“ (z. B. 2 Rower). */
   count,
   load: LoadSchema,
@@ -115,7 +123,7 @@ export type Gear = z.infer<typeof GearSchema>;
 /** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-154); Anzahl = Stück insgesamt (nicht je Seite). */
 const PlateSetSchema = z.object({
   id: z.string().check(z.minLength(1)),
-  name: z.string().check(z.minLength(1), z.maxLength(40)),
+  name: nameField,
   items: weightList,
 });
 export type PlateSet = z.infer<typeof PlateSetSchema>;
@@ -123,7 +131,7 @@ export type PlateSet = z.infer<typeof PlateSetSchema>;
 /** Ein Ort mit seinem Equipment; alle Einstellungen gelten nur hier (E-154, Vorbild Liftosaur). */
 export const LocationSchema = z.object({
   id: z.string().check(z.minLength(1)),
-  name: z.string().check(z.minLength(1), z.maxLength(40)),
+  name: nameField,
   sets: z.array(PlateSetSchema).check(z.maxLength(10)),
   /** Bis 80 alte Geräte plus Spielraum (B-042). */
   gear: z.array(GearSchema).check(z.maxLength(100)),

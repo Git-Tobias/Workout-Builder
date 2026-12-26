@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onDestroy, type Snippet } from 'svelte';
+import { onDestroy, onMount, type Snippet } from 'svelte';
 import { type Layer, router } from '../router.svelte';
 import { Drag } from './drag';
 import { leave } from './leave';
@@ -16,9 +16,30 @@ let { title, onclose, children }: Props = $props();
 const layer: Layer = { close: () => onclose() };
 onDestroy(router.open(layer));
 
-/** Liegt ein Blatt über diesem, schließt Escape nur das obere. */
+/** Der Fokus geht ins Blatt, bei nur einem Feld gleich hinein, und danach zurück auf die Taste davor (E-248). */
+const before = document.activeElement;
+onMount(() => (sheet.querySelector<HTMLElement>('[autofocus]') ?? sheet).focus({ preventScroll: true }));
+onDestroy(() => {
+  if (document.activeElement === document.body && before instanceof HTMLElement) before.focus({ preventScroll: true });
+});
+
+/** Liegt ein Blatt über diesem, gelten Escape und Tab nur im oberen. */
 function onkey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && router.isTop(layer)) onclose();
+  if (!router.isTop(layer)) return;
+  if (e.key === 'Escape') onclose();
+  if (e.key === 'Tab') keepInside(e);
+}
+
+/** Tab kreist im Blatt: Die Seite darunter ist nicht bedienbar. */
+function keepInside(e: KeyboardEvent) {
+  const stops = [...sheet.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]')].filter(
+    (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility(),
+  );
+  const [first, last] = [stops[0], stops.at(-1)];
+  const at = document.activeElement;
+  if (at !== (e.shiftKey ? first : last) && at !== sheet && sheet.contains(at)) return;
+  e.preventDefault();
+  (e.shiftKey ? last : first)?.focus();
 }
 
 const CLOSE_PX = 80;
@@ -70,6 +91,7 @@ function onrelease(e: PointerEvent) {
   role="dialog"
   aria-modal="true"
   aria-label={title}
+  tabindex="-1"
   style:transform={pulled ? `translateY(${pulled}px)` : null}
   {@attach leave({ transform: 'translateY(100%)' })}
 >
@@ -107,6 +129,7 @@ function onrelease(e: PointerEvent) {
     border-radius: 28px 28px 0 0;
     background: var(--surf);
     color: var(--ink);
+    outline: none;
   }
   /* Im Blatt scrollt das Blatt, nicht der Inhalt: nichts darf schrumpfen (sonst werden Chip-Reihen abgeschnitten). */
   .sheet > :global(*) {

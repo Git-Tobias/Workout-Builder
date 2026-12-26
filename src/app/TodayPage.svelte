@@ -46,7 +46,7 @@ const meta = (it: DayItem) =>
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
     {#if it.kind === 'done'}
-      <button class="card done" aria-label={CAL.open(it.workout.name)} onclick={() => router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id })}>
+      <button class="card done" onclick={() => router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id })}>
         <span class="text">
           <span class="kicker">{CAL.done}</span>
           <span class="dname">{it.workout.name || ED.untitled}</span>

@@ -2,11 +2,11 @@ import type { Workout } from './model';
 
 // Beispiel-Workouts, die jede Timer-Art und jeden Seitenablauf einmal zeigen (Bibliothek „Beispiele“).
 // Lasten sind allgemeine Beispielwerte (übliche KB-Größen), keine persönlichen Werte (E-007).
-// Übungen stehen mit Namen und Gerät da; catalog.ts verknüpft sie mit den Startübungen (E-127).
+// Übungen stehen mit Namen und Equipment da; catalog.ts verknüpft sie mit den Startübungen (E-127).
 
 const direct = { kind: 'direct' } as const;
 const KB = 'Kettlebell';
-const BAR = 'Klimmzugstange';
+const BAR = 'Pull-up Bar';
 
 export const SAMPLE_WORKOUTS: readonly Workout[] = [
   {
@@ -31,7 +31,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             equipment: KB,
           },
           { id: 'e2', name: 'Pull-up', measure: 'reps', dose: { mode: 'schema', factor: 1 }, equipment: BAR },
-          { id: 'e3', name: 'Double Under', measure: 'reps', dose: { mode: 'schema', factor: 2 }, equipment: 'Springseil' },
+          { id: 'e3', name: 'Double Under', measure: 'reps', dose: { mode: 'schema', factor: 2 }, equipment: 'Jump Rope' },
           { id: 'e4', name: 'Run', measure: 'meters', dose: { mode: 'fixed', value: 200 } },
         ],
       },
@@ -56,7 +56,7 @@ export const SAMPLE_WORKOUTS: readonly Workout[] = [
             measure: 'reps',
             dose: { mode: 'fixed', value: 10 },
             load: { range: 'Moderate', kg: 10, kind: 'added' },
-            equipment: 'Weste',
+            equipment: 'Weight Vest',
           },
           {
             id: 'e7',

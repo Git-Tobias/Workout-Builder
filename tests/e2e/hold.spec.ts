@@ -41,7 +41,7 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
   await sheet.getByRole('button', { name: 'Auf Mo 28. Dez legen' }).click();
   await expect(sheet).toHaveCount(0);
   await page.goto('./#/kalender/2026-12-28');
-  await expect(page.getByRole('button', { name: 'Fran öffnen' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Fran/ })).toHaveCount(1);
   // Beim nächsten Einplanen sieht man, dass dort schon etwas liegt.
   await page.goto('./#/start');
   await hold(page, row(page, 'Cindy'));
@@ -50,7 +50,7 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
   await expect(next.getByRole('listitem').filter({ hasText: 'Mo28' })).toContainText('Fran');
   await page.keyboard.press('Escape');
   await page.goto('./#/kalender/2026-12-26');
-  await expect(page.getByRole('button', { name: /^Fran öffnen/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Fran/ })).toHaveCount(0);
 });
 
 test('Lange drücken: Zurück schließt nur das Blatt, auch wenn man vorher nichts angetippt hat (E-228, E-190)', async ({ page }) => {

@@ -3,6 +3,7 @@ import { readKg } from '../core/equipment/loads';
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
 import { BAND_COLOR_LABEL, bandName, EX, failure, GEAR, kg, num, W } from '../i18n/de';
 import Icon from './ui/Icon.svelte';
+import { radios } from './ui/radios';
 import Sheet from './ui/Sheet.svelte';
 import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -110,7 +111,7 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
 {#if draft}
   {const d = $derived(draft)}
   <Sheet title={d.index === undefined ? GEAR.bandAdd : GEAR.bandEdit} onclose={() => (draft = undefined)}>
-    <div class="colors" role="radiogroup" aria-label={GEAR.bandColor}>
+    <div class="colors" role="radiogroup" aria-label={GEAR.bandColor} {@attach radios}>
       {#each BAND_COLORS as c (c)}
         <button class="color" role="radio" aria-checked={d.color === c} onclick={() => (d.color = c)}>
           <span class="swatch" style:background={HEX[c]} aria-hidden="true"></span>

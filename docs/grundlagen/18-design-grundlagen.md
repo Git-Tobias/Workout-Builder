@@ -72,8 +72,9 @@ Handy: Leiste unten                         PC: Leiste links
 - **Rückgängig statt Nachfrage.** Löschen eines Moduls oder einer Übung geht sofort und lässt sich rückgängig machen. Nachgefragt wird nur, wenn Verlauf verloren ginge.
 - **Zahlen schnell eingeben:** Plus/Minus mit sinnvollen Schritten (Wdh ±1, Last eine Stufe der Ausstattung höher/tiefer) und Antippen für die Zahlentastatur. Lasten kommen vorbelegt (Arbeitsgewicht, E-084).
 - **Handy: Bottom Sheets** für Auswahl (Bibliothek, Timer-Art, Last), damit der Kontext sichtbar bleibt.
-- **PC: Tastatur** überall (Tab-Reihenfolge, Kürzel: Leertaste = Runde/Weiter, P = Pause, Strg+Z = Rückgängig).
-- **Speichern passiert von selbst** (Autosave, FA-114); „Fertig“ heißt nur: Entwurf wird zum Workout.
+- **PC: Tastatur** überall (Tab-Reihenfolge, Kürzel: Leertaste = Runde/Weiter, P = Pause, Strg+Z = Rückgängig). Im offenen Blatt bleibt sie darin, und Vorleser hören dasselbe, was man sieht [E-248].
+- **Speichern passiert von selbst** (Autosave, FA-114); „Fertig“ heißt nur: Entwurf wird zum Workout. Die wenigen Formulare mit „Speichern“ haben alle denselben Kopf und fragen, bevor Eingetragenes verloren geht [E-249].
+- **Was gerade nicht geht, ist überall gleich blass** (40 %) und bleibt an seinem Platz, damit nichts springt.
 - **Status ist sichtbar:** synchron / ausstehend / offline als kleines Symbol, nie als Störung.
 
 ## Gestaltungsregeln (Grundlage für das Design-System)

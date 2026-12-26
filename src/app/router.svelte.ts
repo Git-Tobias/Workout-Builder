@@ -1,5 +1,6 @@
 // Eine Adresse je Seite (#/bibliothek/uebungen …): Zurück-Taste und Wischgeste am Handy funktionieren wie erwartet.
 
+import { untrack } from 'svelte';
 import { todayIso } from '../adapters/clock';
 import { isDay } from '../core/calendar/dates';
 
@@ -197,9 +198,9 @@ class Router {
     this.#match();
   }
 
-  /** Meldet ein offenes Blatt an; die Rückgabe meldet es ab. */
+  /** Meldet ein offenes Blatt an; die Rückgabe meldet es ab. Auch aus einem Effekt heraus: Er hängt nicht an den anderen Blättern. */
   open(layer: Layer): () => void {
-    this.#layers = [...this.#layers, layer];
+    this.#layers = [...untrack(() => this.#layers), layer];
     queueMicrotask(() => this.#match());
     return () => {
       this.#layers = this.#layers.filter((l) => l !== layer);

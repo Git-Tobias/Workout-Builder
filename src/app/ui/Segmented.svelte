@@ -1,4 +1,6 @@
 <script lang="ts" generics="T extends string">
+import { radios } from './radios';
+
 // Umschalter mit 2–5 Optionen (Entwurf O-Geraet „Gewichtsart“, „Rundung“). Gewählt = helle Fläche + fett, nicht nur Farbe.
 interface Props {
   label: string;
@@ -11,7 +13,7 @@ interface Props {
 let { label, options, value, onchange }: Props = $props();
 </script>
 
-<div class="seg" role="radiogroup" aria-label={label}>
+<div class="seg" role="radiogroup" aria-label={label} {@attach radios}>
   {#each options as o (o.value)}
     <button role="radio" style:flex-grow={o.grow} aria-checked={o.value === value} onclick={() => o.value !== value && onchange(o.value)}>{o.label}</button>
   {/each}

@@ -54,10 +54,6 @@ let { groups, show, error, onreset, onclose }: Props = $props();
     gap: 16px 8px;
     padding: 4px 0;
   }
-  .chip:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
   p {
     margin: 0;
   }

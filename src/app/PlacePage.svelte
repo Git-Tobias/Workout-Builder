@@ -1,10 +1,11 @@
 <script lang="ts">
 import { newId } from '../adapters/ids';
 import { newSet, withSet } from '../core/equipment/catalog';
-import type { Gear } from '../core/equipment/location';
-import { EX, failure, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
+import { type Gear, isName } from '../core/equipment/location';
+import { EQ, EX, failure, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearPicker from './GearPicker.svelte';
+import { readName } from './read-name';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
@@ -38,8 +39,6 @@ let ruleIndex = $state<number | undefined>();
 let setName = $state('');
 let sheetError = $state('');
 
-const readName = (t: string) =>
-  t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: PLACES.nameInvalid };
 const back = () => router.back({ tab: 'profil', view: 'orte' });
 const openGear = (g: Gear) => router.go({ tab: 'profil', view: 'geraet', id, gear: g.id });
 
@@ -93,8 +92,8 @@ function startSet() {
 function saveSet() {
   if (!place) return;
   const n = setName.trim();
-  if (!n || n.length > 40) {
-    sheetError = PLACES.nameInvalid;
+  if (!isName(n)) {
+    sheetError = EQ.nameInvalid;
     return;
   }
   if (place.sets.some((x) => x.name === n)) {
@@ -310,9 +309,6 @@ function saveSet() {
     color: var(--ink);
     font: inherit;
     font-size: 16px;
-  }
-  .pill:disabled {
-    opacity: 0.45;
   }
   .note {
     display: flex;

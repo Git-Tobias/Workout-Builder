@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
+import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Module } from '../../src/core/timer/model';
 import { balance, estimatedRounds, moduleSec, needs, workoutSec, workTime } from '../../src/core/workout/balance';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
@@ -171,10 +172,13 @@ describe('Bilanz: Dauer', () => {
   });
 });
 
-describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
+/** Nur Wdh. */
+const repsOnly = (reps: number) => ({ reps, meters: 0, seconds: 0 });
+
+describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
   it('Wdh je Muster, Bereich aus den Wdh je Satz (E-126)', () => {
     const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 2 }, entries: [sw(15)] };
-    expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', total: 30, byRange: { light: 30 } }]);
+    expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', amount: repsOnly(30), byRange: { light: 30 } }]);
   });
   it('Arbeitsgewicht-Bereich des Eintrags geht vor; Schema wandert durch die Bereiche', () => {
     const m: Module = {
@@ -184,16 +188,16 @@ describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
     };
     const [hinge] = balance(wo(m), lib);
     // 21 Volume, 15 Light, 9 Moderate; dazu 3 × 5 als Light (Arbeitsgewicht gewählt).
-    expect(hinge).toEqual({ family: 'hinge', total: 60, byRange: { volume: 21, light: 30, moderate: 9 } });
+    expect(hinge).toEqual({ family: 'hinge', amount: repsOnly(60), byRange: { volume: 21, light: 30, moderate: 9 } });
   });
   it('AMRAP: Runden aus Tempo geschätzt, angebrochene Runde anteilig', () => {
     // Eine Runde 15 Wdh = 30 s Arbeit = 50 s mit Pausenanteil; 5 min → 6 Runden, 4 min → 4,8 Runden.
     const a: Module = { ...newModule('m'), format: { kind: 'amrap', durationSec: 300 }, entries: [sw(15)] };
     expect(estimatedRounds(wo(a), 0, lib)).toBeCloseTo(6);
-    expect(balance(wo(a), lib)[0]?.total).toBe(90);
+    expect(balance(wo(a), lib)[0]?.amount.reps).toBe(90);
     const b: Module = { ...a, format: { kind: 'amrap', durationSec: 240 } };
     expect(estimatedRounds(wo(b), 0, lib)).toBeCloseTo(4.8);
-    expect(balance(wo(b), lib)[0]?.total).toBe(72);
+    expect(balance(wo(b), lib)[0]?.amount.reps).toBe(72);
   });
   it('Restzeit-AMRAP zählt mit der Zeit, die vom Cap übrig bleibt', () => {
     const ft: Module = {
@@ -204,16 +208,16 @@ describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
     const rest: Module = { ...newModule('b', 'Finisher', 'amrapUntilCap'), entries: [sw(15)] };
     // For Time ≈ 200 s, bleiben 400 s → 8 Runden à 15.
     expect(estimatedRounds(wo(ft, rest), 1, lib)).toBeCloseTo(8);
-    expect(balance(wo(ft, rest), lib)[0]?.total).toBe(60 + 120);
+    expect(balance(wo(ft, rest), lib)[0]?.amount.reps).toBe(60 + 120);
   });
   it('Intervalle: je Runde eine Übung reihum; Max aus Tempo × Arbeitszeit', () => {
     const t: Module = { ...newModule('m', 'Hauptteil', 'intervals'), entries: [sw(0, { dose: { mode: 'max' } })] };
     // 8 Runden × 20 s × 5 Wdh je 10 s = 80 Wdh.
-    expect(balance(wo(t), lib)[0]).toEqual({ family: 'hinge', total: 80, byRange: { moderate: 80 } });
+    expect(balance(wo(t), lib)[0]).toEqual({ family: 'hinge', amount: repsOnly(80), byRange: { moderate: 80 } });
     const two: Module = { ...t, entries: [sw(10, { id: 'a' }), sw(20, { id: 'b' })] };
-    expect(balance(wo(two), lib)[0]?.total).toBe(4 * 10 + 4 * 20);
+    expect(balance(wo(two), lib)[0]?.amount.reps).toBe(4 * 10 + 4 * 20);
   });
-  it('einseitig nacheinander zählt beide Seiten; Zeit-Übungen und Unverknüpftes zählen nicht', () => {
+  it('einseitig nacheinander zählt beide Seiten; Zeit steht neben den Wdh, Unverknüpftes zählt nicht', () => {
     const m: Module = {
       ...newModule('m', 'Hauptteil', 'forTime'),
       format: { kind: 'forTime', rounds: 1 },
@@ -223,7 +227,38 @@ describe('Bilanz: Runden und Wdh je Muster und Bereich', () => {
         { id: 'x', name: 'Unbekannt', measure: 'reps', dose: { mode: 'fixed', value: 50 } },
       ],
     };
-    expect(balance(wo(m), lib)[0]).toEqual({ family: 'hinge', total: 20, byRange: { moderate: 20 } });
+    expect(balance(wo(m), lib)[0]).toEqual({
+      family: 'hinge',
+      amount: { reps: 20, meters: 0, seconds: 30 },
+      byRange: { moderate: 20 },
+    });
+  });
+  it('Meter und Zeit stehen in der Bilanz, nach den Mustern mit Wdh; Kalorien zählt kein Muster (E-250)', () => {
+    const start = new Map(START_EXERCISES.map((e) => [e.id, e]));
+    const entry = (exerciseId: string, measure: Entry['measure'], value: number): Entry => ({
+      id: exerciseId,
+      name: exerciseId,
+      exerciseId,
+      measure,
+      dose: { mode: 'fixed', value },
+    });
+    const m: Module = {
+      ...newModule('m', 'Hauptteil', 'forTime'),
+      format: { kind: 'forTime', rounds: 3 },
+      entries: [
+        entry('run', 'meters', 400),
+        entry('plank', 'seconds', 40),
+        entry('farmer-carry', 'meters', 50),
+        entry('air-squat', 'reps', 10),
+        entry('row', 'calories', 20),
+      ],
+    };
+    expect(balance(wo(m), start).map((t) => [t.family, t.amount])).toEqual([
+      ['squat', repsOnly(30)],
+      ['gait', { reps: 0, meters: 1200, seconds: 0 }],
+      ['carry', { reps: 0, meters: 150, seconds: 0 }],
+      ['core', { reps: 0, meters: 0, seconds: 120 }],
+    ]);
   });
 });
 

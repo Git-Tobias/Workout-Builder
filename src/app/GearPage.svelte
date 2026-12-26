@@ -13,6 +13,7 @@ import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
 import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
+import { readName } from './read-name';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -118,7 +119,6 @@ const readKg = (t: string) => {
   const v = parseDecimal(t);
   return v !== undefined && v <= MAX_KG ? { ok: true as const } : { ok: false as const, error: W.invalid };
 };
-const readName = (t: string) => (t.trim() && t.trim().length <= 40 ? { ok: true as const } : { ok: false as const, error: EQ.nameInvalid });
 
 // Nur die eigene Art von Standard-Equipment ist gesperrt, nie eine dazugewählte (B-045).
 // Eigenes Equipment ist immer unter seinem Namen nutzbar (E-165).

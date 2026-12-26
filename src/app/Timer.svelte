@@ -8,6 +8,7 @@ import { moduleProgress } from '../core/timer/progress';
 import {
   capLabel,
   doseLabel,
+  ED,
   entrySide,
   equipLabel,
   formatLabel,
@@ -27,6 +28,7 @@ import SoundChoice from './SoundChoice.svelte';
 import type { TimerController } from './timer-controller.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
+import Parts from './ui/Parts.svelte';
 import Sheet from './ui/Sheet.svelte';
 
 interface Props {
@@ -233,8 +235,11 @@ function togglePause() {
 }
 
 // PC: Leertaste = Hauptaktion, P = Pause, Pfeil runter = Fokus (Doku 18, Bedienmuster).
+/** Mit Tab zu einer Taste gegangen: Dann löst die Leertaste diese aus. Nach einem Mausklick gehört sie wieder der Hauptaktion (B-210). */
+let byTab = false;
 function onkey(e: KeyboardEvent) {
-  // Fokussierte Knöpfe lösen selbst aus; gehaltene Tasten wiederholen nicht.
+  if (e.key === 'Tab') byTab = true;
+  // Gehaltene Tasten wiederholen nicht.
   if (v.status === 'done' || menuOpen || flowOpen || e.repeat) return;
   // Vor der Knopf-Prüfung: nach einem Mausklick hat der Knopf den Fokus, Rücktaste soll trotzdem gehen.
   if (e.key === 'Backspace' && canUndo && !(e.target instanceof HTMLInputElement)) {
@@ -242,7 +247,7 @@ function onkey(e: KeyboardEvent) {
     ctl.undoRound();
     return;
   }
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+  if (e.target instanceof HTMLInputElement || (byTab && e.target instanceof HTMLButtonElement)) return;
   if (e.code === 'Space') {
     e.preventDefault();
     if (!main.disabled) main.run();
@@ -255,7 +260,7 @@ function onkey(e: KeyboardEvent) {
 }
 </script>
 
-<svelte:window onkeydown={onkey} />
+<svelte:window onkeydown={onkey} onpointerdown={() => (byTab = false)} />
 
 {#if v.status === 'done'}
   <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={() => (discarding = true)} onundo={() => ctl.undoRound()} />
@@ -264,13 +269,14 @@ function onkey(e: KeyboardEvent) {
   {/if}
 {:else}
   <main class={['timer', { paused, rest: phase === 'rest' }]}>
+    <h1 class="sr">{ctl.workout.name || ED.untitled}</h1>
     <header class="top">
       {#if moduleCount > 1}
         <button class="heading flow" aria-label={T.flowOf(heading, moduleIndex + 1, moduleCount)} aria-haspopup="dialog" onclick={() => (flowOpen = true)}>
-          <span class="cut">{heading}</span><Icon name="down" size={20} />
+          <span class="two"><Parts text={heading} /></span><Icon name="down" size={20} />
         </button>
       {:else}
-        <span class="heading cut">{heading}</span>
+        <span class="heading two"><Parts text={heading} /></span>
       {/if}
       <span class="meta">
         {#if meta}<span>{meta}</span>{/if}
@@ -421,10 +427,14 @@ function onkey(e: KeyboardEvent) {
     font-weight: 800;
     text-align: left;
   }
-  .cut {
+  /* Zwei Zeilen passen in die Höhe der Tasten daneben: So steht der ganze Titel da, und nichts verschiebt sich. */
+  .two {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.2;
   }
   .meta {
     display: flex;
@@ -601,8 +611,9 @@ function onkey(e: KeyboardEvent) {
     gap: 12px;
     text-align: left;
   }
+  /* Nicht wählbar heißt hier nicht „geht nicht“. */
   .rowbtn:disabled {
-    cursor: default;
+    opacity: 1;
   }
   .dose {
     min-width: 64px;
@@ -690,9 +701,5 @@ function onkey(e: KeyboardEvent) {
     color: var(--t-fg2);
     font-size: 16px;
     font-weight: 800;
-  }
-  .main:disabled {
-    opacity: 0.4;
-    cursor: default;
   }
 </style>

@@ -53,12 +53,12 @@ test('Freies Training: eintragen, zählt in der Woche, ansehen und ändern', asy
   await expect(page.getByRole('alert')).toHaveCount(0);
   await save(page);
 
-  await expect(page.getByRole('button', { name: 'Lauf öffnen' })).toContainText('Brutto 60:00 · Gait');
+  await expect(page.getByRole('button', { name: /^Lauf/ })).toContainText('Brutto 60:00 · Gait');
   await expect(page.locator('dl')).toContainText('360');
   // Zählt wie jedes Workout für die Woche (E-216).
   await expect(page.locator('dl > div').filter({ hasText: 'Minuten' }).locator('.value')).toHaveText('60');
 
-  await page.getByRole('button', { name: 'Lauf öffnen' }).click();
+  await page.getByRole('button', { name: /^Lauf/ }).click();
   await expect(page.getByText('Di 22. Dez 2026 · nachgetragen')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Verlauf' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Nochmal machen' })).toHaveCount(0);
@@ -85,7 +85,7 @@ test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async 
   await minutes(page).fill('22');
   await page.getByRole('radio', { name: 'RPE 8' }).click();
   await save(page);
-  const row = page.getByRole('button', { name: 'Hyrox öffnen' });
+  const row = page.getByRole('button', { name: /^Hyrox/ });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('Brutto 22:00 · Squat');
   await row.click();
@@ -101,8 +101,8 @@ test('Workout aus der Liste wählen; Zurück führt nicht ins Formular', async (
   await minutes(page).fill('20');
   await page.getByRole('radio', { name: 'RPE 9' }).click();
   await save(page);
-  await expect(page.getByRole('button', { name: /Cindy öffnen/ })).toBeVisible();
-  await page.getByRole('button', { name: /Cindy öffnen/ }).click();
+  await expect(page.getByRole('button', { name: /Cindy/ })).toBeVisible();
+  await page.getByRole('button', { name: /Cindy/ }).click();
   await expect(page.locator('.big')).toHaveText(/^≈ \d+ Runden$/);
 });
 

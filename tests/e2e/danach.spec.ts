@@ -233,7 +233,7 @@ test('Zusatz bewerten: Steigern auf die nächste Weste, 1RM als Gesamtlast (E-17
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await page.goto('./#/bibliothek/uebung/pull-up');
-  await expect(page.getByRole('button', { name: /^Heavy 95 kg, BW \+ 15 kg/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Heavy .*95 kg BW \+ 15 kg/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^1RM/ })).toContainText('105 kg');
 });
 

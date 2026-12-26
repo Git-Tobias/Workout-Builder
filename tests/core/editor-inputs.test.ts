@@ -47,7 +47,7 @@ describe('Bilanz: Schätzungen', () => {
     const m = mod({ kind: 'amrap', durationSec: 720 }, { schema: LADDER });
     const w = wo({ ...m, entries: [from('Push-up', m)] });
     // 12 min bei 4 Wdh je 10 s und 40 % Pause ergeben rund 173 Wdh; vorher standen dort 940.
-    const total = balance(w, lib).find((t) => t.family === 'push')?.total ?? 0;
+    const total = balance(w, lib).find((t) => t.family === 'push')?.amount.reps ?? 0;
     expect(total).toBeGreaterThan(165);
     expect(total).toBeLessThan(180);
     expect(estimatedRounds(w, 0, lib)).toBeLessThan(40);
@@ -56,7 +56,7 @@ describe('Bilanz: Schätzungen', () => {
     const m = mod({ kind: 'intervals', workSec: 20, restSec: 10, rounds: 8, skipLastRest: true });
     const reps = (sides?: Entry['sides']) => {
       const { sides: _, ...e } = from('Push-up', m, { dose: { mode: 'max' } });
-      return balance(wo({ ...m, entries: [sides ? { ...e, sides } : e] }), lib)[0]?.total;
+      return balance(wo({ ...m, entries: [sides ? { ...e, sides } : e] }), lib)[0]?.amount.reps;
     };
     expect(reps('sequential')).toBe(reps());
     expect(reps('alternating')).toBe(reps());

@@ -102,7 +102,7 @@ test('Briefing eines Beispiels: Ablauf, Zeiten, Bereitlegen abhaken, Kopie anpas
   await page.getByRole('button', { name: 'Anpassen' }).click();
   await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('21-15-9 & Swing-Finisher (Kopie)');
   // Bilanz je Muster und Bereich: am Handy als Blatt, am PC als rechte Spalte.
-  if (info.project.name !== 'pc') await page.getByRole('button', { name: 'Bilanz ansehen' }).click();
+  if (info.project.name !== 'pc') await page.getByRole('button', { name: /^Bilanz/ }).click();
   const balance =
     info.project.name === 'pc' ? page.getByRole('complementary', { name: 'Bilanz' }) : page.getByRole('dialog', { name: 'Bilanz' });
   await expect(balance).toContainText('Hinge');

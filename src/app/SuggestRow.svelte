@@ -3,6 +3,7 @@ import type { Suggestion } from '../core/calendar/suggest';
 import { CAL, ED, FAMILY_LABEL, FIT } from '../i18n/de';
 import { expectedLoadOf } from './progress.svelte';
 import { currentDay } from './today.svelte';
+import Parts from './ui/Parts.svelte';
 import WorkoutRow from './WorkoutRow.svelte';
 
 // Ein Vorschlag im Blatt „Passt in die Woche“ (E-236): Zeile wie in der Bibliothek, darunter alle Muster als kleine Felder.
@@ -29,7 +30,7 @@ const reasons = $derived(hints.length || s.open.length || s.last ? hints : [FIT.
       {#each rest as f (f)}<span class="fam">{FAMILY_LABEL[f]}</span>{/each}
     </span>
   {/if}
-  {#if reasons.length}<span class="meta">{reasons.join(' · ')}</span>{/if}
+  {#if reasons.length}<span class="meta"><Parts text={reasons.join(' · ')} /></span>{/if}
 </WorkoutRow>
 
 <style>
