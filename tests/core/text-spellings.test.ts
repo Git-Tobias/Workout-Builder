@@ -196,10 +196,15 @@ describe('Kopf eines Moduls (E-246)', () => {
     // Mit eigener Rolle ist es ein zweites Modul.
     expect(read('For Time', 'Finisher: 3 Runden', '10 Burpees').modules).toHaveLength(2);
   });
-  it('Pause als letzte Zeile einer Runde liegt zwischen den Runden; vor einem weiteren Modul bleibt sie ein Modul', () => {
+  it('Pause als letzte Zeile im Absatz der Runden liegt zwischen ihnen; ohne Leerzeile vor einem Timer ist sie ein Modul', () => {
     const lines = ['3 Runden', '1 min Wall Ball', '1 min Row', '1 min rest'];
     expect(read(...lines).modules.map((m) => m.format)).toEqual([{ kind: 'forTime', rounds: 3, roundRestSec: 60 }]);
     expect(read(...lines, 'AMRAP 5', '10 Burpees').modules.map((m) => m.format.kind)).toEqual(['forTime', 'rest', 'amrap']);
+    // Ein Absatz ist ein Modul: Die Leerzeile kommt erst nach der Pause.
+    expect(read(...lines, '', 'AMRAP 5', '10 Burpees').modules.map((m) => m.format)).toEqual([
+      { kind: 'forTime', rounds: 3, roundRestSec: 60 },
+      { kind: 'amrap', durationSec: 300 },
+    ]);
     expect(read(...lines, 'Cap 20').modules.map((m) => m.format)).toEqual([{ kind: 'forTime', rounds: 3, capSec: 1200, roundRestSec: 60 }]);
     const more = read(...lines, '10 Burpees');
     expect(more.modules.map((m) => m.format.kind)).toEqual(['forTime', 'rest']);
