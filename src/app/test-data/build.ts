@@ -29,6 +29,7 @@ import {
   type FreeRun,
   GOALS,
   MISSED,
+  OLD_1RM,
   PAST,
   PLACES,
   type PlaceKey,
@@ -191,7 +192,7 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
   const at = (date: string, time = '18:30') => new Date(`${date}T${time}`).getTime();
   const bw = bodyweight ?? BODYWEIGHTS.at(-1)?.[1] ?? 80;
 
-  const withWeights = exercises.flatMap((ex) => weighted(ex, day(-6, 0), bw) ?? []);
+  const withWeights = exercises.flatMap((ex) => weighted(ex, day(ex.id === OLD_1RM ? -16 : -6, 0), bw) ?? []);
   const lib = new Map([...byId(exercises), ...byId(withWeights)]);
   const all = [...lib.values()];
   const locations = (Object.keys(PLACES) as PlaceKey[]).map(place);

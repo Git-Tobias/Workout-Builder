@@ -26,6 +26,9 @@ export const BARBELL_1RM: Readonly<Record<string, number>> = {
   'bench-press': 85,
 };
 
+/** Dieses 1RM ist älter als zwölf Wochen (E-109). */
+export const OLD_1RM = 'deadlift';
+
 /** Arbeitsgewichte schwer bis leicht. */
 export const WEIGHTS: Readonly<Record<string, readonly [number, number, number, number]>> = {
   'kb-swing': [32, 24, 20, 16],

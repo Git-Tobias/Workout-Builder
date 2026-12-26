@@ -17,6 +17,8 @@ interface Props {
   families: readonly PatternFamily[];
   onfamilies: (families: PatternFamily[]) => void;
   groups: readonly FilterGroup[];
+  /** Steht im Blatt noch vor dem Ort. */
+  first?: FilterGroup;
   /** Ist irgendetwas gewählt oder gesucht? */
   filtered: boolean;
   /** Nichts gefunden: dann steht statt der Zahl dieser Satz mit „Filter zurücksetzen“. */
@@ -28,7 +30,7 @@ interface Props {
   /** Suche und Filter der Liste leeren; den Ort leert FilterBar. */
   onreset: () => void;
 }
-let { search, query, onquery, families, onfamilies, groups, filtered, none, count, show, onreset }: Props = $props();
+let { search, query, onquery, families, onfamilies, groups, first, filtered, none, count, show, onreset }: Props = $props();
 
 let open = $state(false);
 let error = $state('');
@@ -54,7 +56,7 @@ const places = $derived<FilterGroup>({
     leads: () => true,
   })),
 });
-const all = $derived(places.options.length ? [places, ...groups] : groups);
+const all = $derived([...(first ? [first] : []), ...(places.options.length ? [places] : []), ...groups]);
 const active = $derived(all.flatMap((g) => g.options.filter((o) => o.on)));
 
 function reset() {

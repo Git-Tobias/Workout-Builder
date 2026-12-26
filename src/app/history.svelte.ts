@@ -2,6 +2,7 @@
 import { now, todayIso } from '../adapters/clock';
 import { deleteHistoryEntry, loadHistory, saveFinished, updateHistoryEntry } from '../adapters/db';
 import { newId } from '../adapters/ids';
+import { lastTimes } from '../core/calendar/fit';
 import type { Exercise } from '../core/library/exercise';
 import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
@@ -27,6 +28,9 @@ class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
   }
 
   readonly usage = $derived(usageByWorkout(this.list));
+  /** Letzter Tag und letzte Sterne, je Workout. */
+  readonly last = $derived(lastTimes(this.list));
+
   get(id: string): HistoryEntry | undefined {
     return this.list.find((e) => e.id === id);
   }

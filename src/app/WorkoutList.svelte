@@ -15,7 +15,9 @@ import {
   isFilteredWorkouts,
   type LibraryWorkout,
   NO_WORKOUT_FILTER,
+  ORDERS,
   type SourcedWorkout,
+  sortWorkouts,
   splitAtPlace,
   WORKOUT_SOURCES,
   type WorkoutFilter,
@@ -26,6 +28,7 @@ import { described } from './counted.svelte';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
+import { historyLog } from './history.svelte';
 import { router } from './router.svelte';
 import { growing } from './ui/growing.svelte';
 import WorkoutMenu from './WorkoutMenu.svelte';
@@ -53,7 +56,8 @@ $effect(() => {
   if (page) kept.set(page, filter);
 });
 const place = $derived(equipment.filterPlace);
-const matched = $derived(filterWorkouts(items, filter));
+const found = $derived(filterWorkouts(items, filter));
+const matched = $derived(filter.order ? sortWorkouts(found, filter.order, (id) => historyLog.last.get(id)) : found);
 // Mit Ort-Chip: machbare oben, die übrigen ausgegraut mit Grund darunter (E-063, E-166).
 const split = $derived(place ? splitAtPlace(matched, place) : undefined);
 const shown = $derived(split ? split.ok : matched);
@@ -70,6 +74,18 @@ const MINUTES = MAX_MINUTES_CHOICES.filter((n) => n > 0);
 const set = (change: Partial<WorkoutFilter>) => (filter = { ...filter, ...change });
 // Ohne Ort: Was dort nicht geht, steht weiter unten in der Liste.
 const hits = (change: Partial<WorkoutFilter>) => filterWorkouts(items, { ...filter, ...change }).length > 0;
+const sorting = $derived(
+  filterGroup({
+    title: WL.sort,
+    options: ORDERS,
+    label: (x) => WL.orders[x],
+    chosen: ORDERS.filter((x) => x === filter.order),
+    onchange: ([order]) => set({ order }),
+    // Ohne ein Mal im Verlauf gibt es nichts umzuordnen.
+    hits: ([order]) => items.some(({ workout }) => (order === 'best' ? historyLog.last.get(workout.id)?.stars : historyLog.last.has(workout.id))),
+    toggle: only,
+  }),
+);
 // Zuerst, was von außen vorgegeben ist (Equipment, Zeit), dann worauf man Lust hat.
 const groups = $derived([
   filterGroup({
@@ -146,6 +162,7 @@ function open(w: LibraryWorkout) {
   onquery={(query) => set({ query })}
   families={filter.families}
   onfamilies={(families) => set({ families })}
+  first={sorting}
   {groups}
   {filtered}
   none={shown.length || blocked.length ? undefined : WL.none}

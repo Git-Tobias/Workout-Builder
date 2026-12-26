@@ -19,6 +19,7 @@ Tab-Seite mit Leiste. Aufbau:
 
 | Gruppe | Zur Wahl | Regel |
 |---|---|---|
+| **Sortieren** | Lange nicht gemacht · Beste zuerst, eine | ordnet nur um und blendet nichts aus (FA-97, E-258), siehe unten |
 | **Ort** | die eigenen Orte, einer | gespeichert, bis man ihn ändert; siehe unten |
 | **Equipment** | No Equipment · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg | für **jedes** gewählte gibt es im Workout eine Übung. **No Equipment**: keine einzige Übung braucht etwas, auch kein Zusatzgewicht; Laufen zählt dazu. Es steht allein und wählt anderes ab. „Bodyweight“ steht bei den Kategorien, weil es hier das ganze Workout meint |
 | **Dauer bis … min** | 10 · 15 · 20 · 30 · 45 · 60, eine | geschätzte Dauer, gerechnet mit den Minuten, die in der Zeile stehen: „≈ 20 min“ passt in 20 (B-192). Ein leerer Entwurf hat noch keine Dauer |
@@ -27,6 +28,9 @@ Tab-Seite mit Leiste. Aufbau:
 | **Timer** | For Time · AMRAP · EMOM · Intervalle, einer | kommt in mindestens einem Modul vor. EMOM meint jedes feste Intervall („Alle 3:00“), „AMRAP in der Restzeit“ zählt als AMRAP |
 | **Body Focus** | Upper · Lower · Full · Core | für **jeden** gewählten gibt es eine Übung (Upper + Core = eine Upper- und eine Core-Übung). Es zählt nur der **Hauptfokus**, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Upper + Lower findet auch Workouts mit einer Full-Übung (Karen: nur Wall Balls), mit Core dazu ebenso (E-195) |
 
+- **Sortieren** (E-258): Beides steht wie ein Filter als Chip über der Liste, die dann eine Liste statt Abschnitte ist, und lässt sich mit Filtern verbinden („Kettlebell, bis 20 min, lange nicht gemacht“). Mit Ort ordnet es beide Teile für sich. Ohne Wahl bleibt die gewohnte Reihenfolge. Gibt es noch kein passendes Workout im Verlauf, ist die Wahl gesperrt.
+  - **Lange nicht gemacht:** Das älteste letzte Mal steht oben, nie Gemachtes am Ende.
+  - **Beste zuerst:** nach den Sternen der letzten Bewertung; bei gleich vielen Sternen steht oben, was länger her ist. Nicht Bewertetes steht am Ende.
 - **Kategorien** folgen aus Übungen und Mengen, man pflegt sie nicht. Wie das Briefing rechnen alle Filter mit dem heutigen Steckbrief und Körpergewicht (P-29, B-196). Ein Workout kann in keiner oder in mehreren stehen. Eine Übung, die es in der Bibliothek nicht gibt, passt nie zu „nur …“. Test: `tests/core/library-filter.test.ts`.
   - **Hybrid:** Laufen oder Ergometer und dazu andere Übungen (Helen, Murph, Jackie).
   - **Ausdauer:** nur Laufen oder Ergometer.

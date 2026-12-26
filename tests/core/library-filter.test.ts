@@ -17,6 +17,7 @@ import {
   isFilteredWorkouts,
   NO_WORKOUT_FILTER,
   type SourcedWorkout,
+  sortWorkouts,
   type WorkoutFilter,
 } from '../../src/core/workout/find';
 
@@ -167,6 +168,34 @@ describe('Dauer, Timer und Sammlung (E-244)', () => {
   it('wo nur eines gewählt sein kann, ersetzt die neue Wahl die alte', () => {
     expect(only([10], 20)).toEqual([20]);
     expect(only([20], 20)).toEqual([]);
+  });
+});
+
+describe('Sortieren (FA-97, E-258)', () => {
+  const list = describeWorkouts(
+    ['Neu', 'Gestern', 'Alt', 'Nie', 'Uralt'].map((name) => {
+      const x = wod(name, [mod([['Run']])]);
+      return { ...x, workout: { ...x.workout, id: name } };
+    }),
+    LIB,
+  );
+  const last: Record<string, { date: string; stars?: number }> = {
+    Neu: { date: '2026-12-26', stars: 4 },
+    Gestern: { date: '2026-12-25' },
+    Alt: { date: '2026-11-01', stars: 5 },
+    Uralt: { date: '2025-12-31', stars: 4 },
+  };
+  const names = (order: 'longAgo' | 'best') => sortWorkouts(list, order, (id) => last[id]).map((w) => w.workout.name);
+
+  it('„Lange nicht gemacht“: das älteste letzte Mal zuerst, nie Gemachtes am Ende', () => {
+    expect(names('longAgo')).toEqual(['Uralt', 'Alt', 'Gestern', 'Neu', 'Nie']);
+  });
+  it('„Beste zuerst“: nach Sternen, dann was länger her ist; nicht Bewertetes am Ende', () => {
+    expect(names('best')).toEqual(['Alt', 'Uralt', 'Neu', 'Gestern', 'Nie']);
+  });
+  it('ohne Verlauf bleibt die Reihenfolge, und die Wahl zählt wie ein Filter', () => {
+    expect(sortWorkouts(list, 'best', () => undefined)).toEqual(list);
+    expect(isFilteredWorkouts({ ...NO_WORKOUT_FILTER, order: 'longAgo' })).toBe(true);
   });
 });
 

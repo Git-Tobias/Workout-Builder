@@ -41,7 +41,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 
 ## Referenzwerte
 
-**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum. **[später]:** Hinweis „älter als 12 Wochen“ (E-109). Weitere Arten (Max-Wdh, Haltezeit, Pace) hat Tobi beschlossen, bisher braucht sie keine Rechnung der App.
+**Festgelegt [E-022]:** Referenzwerte sind Richtwerte; im Workout muss man sie nicht exakt treffen. Gebaut ist das **1RM** mit Datum und dem Hinweis „älter als 12 Wochen“ (E-109, E-258). **[später]:** Weitere Arten (Max-Wdh, Haltezeit, Pace) hat Tobi beschlossen, bisher braucht sie keine Rechnung der App.
 
 ### 1RM eingeben und Estimated 1RM nach jedem Workout prüfen [E-075]
 

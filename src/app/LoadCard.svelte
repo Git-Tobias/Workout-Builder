@@ -7,7 +7,9 @@ import {
   type Exercise,
   extrasOf,
   hasRanges,
+  isOldOneRm,
   loadKindOf,
+  oneRmFrom,
   oneRmOf,
   type TempoMeasure,
   tempoMeasuresOf,
@@ -20,6 +22,7 @@ import { bodyKg, loadOfExtra, startTotals, totalOf } from '../core/workout/body'
 import { BWT, EX, EXTRA_LABEL, failure, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
+import { currentDay } from './today.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -44,6 +47,7 @@ const empty = $derived(kind === 'weights' ? W.empty : LT.bw);
 const bodyweight = $derived(equipment.bodyweight?.kg);
 /** Bei Körpergewicht zählt das 1RM als Gesamtlast (E-175). */
 const oneRm = $derived(oneRmOf(e));
+const old = $derived(!!oneRm && isOldOneRm(oneRm.date, currentDay.iso));
 /** Einmaliger Vorschlag aus dem 1RM (E-073, E-175), solange kein Bereich eine Last hat. */
 const proposal = $derived.by((): Partial<Record<Range, number>> | undefined => {
   if (!oneRm || (kind === 'weights' ? e.weights : e.bwTotals)) return undefined;
@@ -154,11 +158,9 @@ async function applyWeight(text: string) {
   const ed = editing;
   if (!ed || v === undefined) return;
   if (ed.kind === 'oneRm') {
-    // Das Datum ändert sich nur mit dem Wert; bloßes Bestätigen lässt es stehen.
     const ok = await store((x) => {
-      const { oneRm: _, ...rest } = x;
-      if (v === null) return rest;
-      return { ...rest, oneRm: { kg: v, date: v === x.oneRm?.kg ? x.oneRm.date : todayIso() } };
+      const { oneRm: before, ...rest } = x;
+      return v === null ? rest : { ...rest, oneRm: oneRmFrom(before, v, todayIso()) };
     });
     if (ok) editing = undefined;
     return;
@@ -186,11 +188,11 @@ async function applyBody() {
   if (ok) editing = undefined;
 }
 
-/** 1RM als Gesamtlast (E-175); null entfernt es. Das Datum ändert sich nur mit dem Wert. */
+/** 1RM als Gesamtlast (E-175); null entfernt es. */
 async function applyBodyOneRm(v: number | null) {
   const ok = await store((x) => {
-    const { bwOneRm: old, ...rest } = x;
-    return v === null ? rest : { ...rest, bwOneRm: { kg: v, date: v === old?.kg ? old.date : todayIso() } };
+    const { bwOneRm: before, ...rest } = x;
+    return v === null ? rest : { ...rest, bwOneRm: oneRmFrom(before, v, todayIso()) };
   });
   if (ok) editing = undefined;
 }
@@ -281,7 +283,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
       {#if reps || oneRm}
         {const today = $derived(todayLabel(oneRm?.kg))}
         <button class="row onerm" onclick={openOneRm}>
-          <span class="name"><b>{W.oneRm}</b><small>{oneRm ? shortDate(oneRm.date) : W.oneRmNone}</small></span>
+          <span class="name"><b>{W.oneRm}</b><small>{oneRm ? shortDate(oneRm.date) : W.oneRmNone}{#if old}{` · ${W.oneRmOld}`}{/if}</small></span>
           <span class="kg">{oneRm ? kg(oneRm.kg) : W.empty}{#if today}<small>{today}</small>{/if}</span>
         </button>
       {/if}
@@ -302,6 +304,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 
 {#if editing?.kind === 'oneRm'}
   <InputSheet title={W.oneRm} label={W.oneRm} hint={W.oneRmHint} value={editing.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
+    {#if old}<p class="hint">{W.oneRmConfirm}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range' && kind === 'weights'}
@@ -325,6 +328,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
   {const ed = $derived(editing)}
   <Sheet title={W.oneRm} onclose={() => (editing = undefined)}>
     {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
+    {#if old && bodyweight !== undefined}<p class="hint">{W.oneRmConfirm}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="actions">
       {#if oneRm}<button class="pill outline" onclick={() => applyBodyOneRm(null)}>{W.remove}</button>{/if}

@@ -78,7 +78,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Pacing-Tipp im Briefing | E-045, FA-79 | geschätzte Zeit und Runden je Modul, Beschreibung des Workouts | streichen |
 | Beschreibung je Modul | FA-101 | Titel des Moduls, Notiz je Übung, Beschreibung des Workouts | streichen |
 | **Finden und planen** | | | |
-| Workouts sortieren (lange nicht gemacht, beste) | FA-97 | „3× · vor 2 Tagen“ in jeder Zeile, Filter (E-244) | bauen, klein |
 | Filterprofile speichern | E-064, FA-118, FA-119 | Filter bleiben stehen, bis man die Seite neu öffnet | später |
 | Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
 | Tags, Favorit, Archiv für Workouts | FA-97 | Kategorien (E-244), Löschen | streichen |
@@ -90,7 +89,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Varianten einer Übung erben ihre Werte | E-047, FA-87 | jede Übung hat eigene Werte | streichen |
 | Grenzen der Bereiche je Übung verschieben | E-126 | dieselben Grenzen für alle Übungen | streichen |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | streichen |
-| Hinweis „1RM älter als 12 Wochen“ | E-109 | das Datum steht am 1RM | bauen, klein |
 | Weitere Bestwerte je Übung: Max-Wdh, Haltezeit, Pace | E-022, FA-36 | nur 1RM; ohne 1RM keine Last nach Ziel-RPE | später |
 | Push und Pull getrennt zählen, Ziele je Richtung | E-021, E-025 | ein Muster; der Fortschritt zeigt die Richtung | streichen |
 | Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |

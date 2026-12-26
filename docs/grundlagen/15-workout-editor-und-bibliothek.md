@@ -143,7 +143,7 @@ Tobi baut aus der ganzen Übungsbibliothek. Er filtert z. B. nach Hinge und Push
 - **Jedes Workout** hat Name, Beschreibung („So läuft es gut“) und einen Verlauf: wie oft, zuletzt, bestes Ergebnis, Sterne. Dauer, Muster, Belastung und Equipment rechnet die App.
 - **Startbestand [E-118]:** KB-Komplexe, The Girls und Heroes mit den öffentlichen Rx-Lasten ([Beispiel-Workouts](../referenzen/beispiel-workouts.md)). Tobis eigene kommen nicht ins öffentliche Repo (E-007).
 - **Kopieren [E-065, E-252]:** Jedes eigene Workout lässt sich kopieren und weiterentwickeln; „Anpassen“ bei einem Beispiel macht dasselbe.
-- **[später]** Sortieren nach „lange nicht gemacht“ und Sternen; Tags, Favorit, Archiv.
+- Sortieren nach „lange nicht gemacht“ und Sternen im Blatt „Filter“ [E-258]. **[später]** Tags, Favorit, Archiv.
 
 ## Planen und Starten
 
@@ -161,4 +161,4 @@ Bewertet wird **je Mal**, am Workout steht die Zusammenfassung. **Nur die Sterne
 - **Hauptrisiko ist der Editor am Handy.** Ein Workout mit drei Modulen und zwölf Übungen zu bauen, darf nicht mühsam sein. Maßstab: unter fünf Minuten (E-104).
 - **Ziehen am Handy ist fummelig**; deshalb gibt es dort nur Tasten.
 - **Bewertungen hängen von der Tagesform ab.** Deshalb je Mal bewerten und den Verlauf zeigen, nicht eine einzige Note.
-- **Die Bibliothek kann unübersichtlich werden.** Filter und Kategorien helfen; ab etwa 100 eigenen Workouts lohnt sich das Sortieren.
+- **Die Bibliothek kann unübersichtlich werden.** Filter und Kategorien helfen; dazu das Sortieren (E-258).
