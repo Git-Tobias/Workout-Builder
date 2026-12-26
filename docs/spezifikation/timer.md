@@ -63,7 +63,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 
 - Ein Tipp kurz (3 s) nach einem automatischen Rundenschritt zählt nicht doppelt (P-10).
 - **Pause zwischen den Runden** (E-186): Uhr zählt sie herunter, die Liste zeigt schon die nächste Runde, 3-2-1 davor. Die For-Time-Uhr und das Cap laufen weiter; endet das Cap in der Pause, endet das Modul.
-- **Einschub** (E-042, E-264): Alle X Minuten ab Beginn des Moduls ist er dran, der erste nach X Minuten, nie genau am Ende. Die große Uhr und das Cap laufen weiter, bei „Pausiert“ steht auch er; in der Pause zwischen den Runden kommt er trotzdem.
+- **Einschub** (E-042, E-264): Alle X Minuten ab Beginn des Moduls ist er dran, der erste nach X Minuten, nie genau am Ende. Die große Uhr und das Cap laufen weiter, bei „Pausiert“ steht auch er; in der Pause zwischen den Runden kommt er trotzdem. Ein For Time nur über Zeit kennt sein Ende: Danach kommt keiner, auch keine Ansage. ↓ beendet ihn auch in der Pause.
   - **Man muss nichts antippen:** „jetzt“ steht so lange da, wie die Menge beim Tempo der Übung dauert, mindestens 5 Sekunden und höchstens bis 5 Sekunden vor dem nächsten. Dann geht es an derselben Stelle weiter.
   - **Früher weiter:** „Runde +1“ bzw. „Runde fertig“ zählt die Runde wie immer und beendet das „jetzt“. Ein Tipp auf die Übung, bei der man war, oder ↓ beendet es ohne Wechsel, ein Tipp auf eine andere wechselt dorthin.
   - **Haltezeiten warten:** Läuft gerade eine, bleibt sie stehen und läuft danach weiter, auch wenn der Timer selbst durch Haltezeiten führt.

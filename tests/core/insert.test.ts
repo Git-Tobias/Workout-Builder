@@ -85,6 +85,11 @@ describe('Timer', () => {
     // Der Einschub selbst ist nicht wählbar.
     expect(at(w, 251, focus, [250, 'focus', 2])).toMatchObject({ focusIndex: 1, insert: { now: true } });
   });
+  it('↓ beendet ihn auch in der Pause zwischen den Runden (B-240)', () => {
+    const w = timed(moduleOf('2 Runden For Time, Rundenpause 1:30', '- 5x Pull-up', '- 10x Burpee alle 1 min'), 30);
+    expect(at(w, 65, [50, 'round']).insert).toMatchObject({ now: true });
+    expect(at(w, 65, [50, 'round'], [63, 'focus'])).toMatchObject({ segmentIndex: 1, insert: { no: 2, now: false } });
+  });
   it('bei „Pausiert“ steht auch er', () => {
     const w = timed(cindy(), 30);
     expect(at(w, 400, [200, 'pause']).insert).toEqual({ no: 1, now: false, dueInMs: 40_000 });
@@ -126,6 +131,17 @@ describe('Timer', () => {
       expect(at(w, 81).hold?.elapsedMs).toBe(11_000);
       expect(at(w, 119).amrapRounds).toBe(1);
       expect(at(w, 700).results[0]).toMatchObject({ inserts: 9, rounds: Math.floor((600 - 9 * 20) / 50) });
+    });
+    it('For Time nur über Zeit kennt sein Ende: Danach kommt kein Einschub, auch nicht als Ansage (B-239)', () => {
+      const one = timed(moduleOf('For Time', '- 60s Plank', '- 5x Burpee alle 1 min'));
+      const prep = buildPlan(one, 0);
+      expect(at(one, 50).insert).toEqual({ no: 1, now: false });
+      expect(cuesBetween(at(one, 54), at(one, 55.5))).not.toContain('insertSoon');
+      expect(prep).toHaveLength(1);
+      const three = timed(moduleOf('3 Runden For Time', '- 60s Plank', '- 5x Burpee alle 4 min'));
+      expect(at(three, 10).insert).toEqual({ no: 1, now: false });
+      const fits = timed(moduleOf('3 Runden For Time', '- 60s Plank', '- 5x Burpee alle 2 min'));
+      expect(at(fits, 10).insert).toEqual({ no: 1, now: false, dueInMs: 110_000 });
     });
     it('For Time nur über Zeit: Die Runde endet um den Einschub später', () => {
       const w = timed(moduleOf('2 Runden For Time', '- 50 s Plank', '- 5x Burpee alle 1 min'), 20);
@@ -170,6 +186,15 @@ describe('Editor', () => {
     const two = wo(moduleOf('EMOM 10', '- 5x Pull-up'), m);
     const moved = moveEntry(two, m.id, burpee.id, { moduleId: two.modules[0]?.id ?? '', index: 1 });
     expect(names(withInsertLast(moved.modules[0] as Module))).toEqual(['Pull-up', 'Burpee']);
+  });
+  it('verschoben behält das Ziel seinen Einschub, der neue wird eine normale Übung (B-238)', () => {
+    const [a, b] = [moduleOf('AMRAP 10', '- 5x Pull-up', '- 10x Burpee alle 2 min'), cindy()];
+    const moved = a.entries[1] as Entry;
+    for (const index of [0, 2, 3]) {
+      const out = moveEntry(wo(a, b), a.id, moved.id, { moduleId: b.id, index }).modules.map(withInsertLast)[1] as Module;
+      expect(insertOf(out)?.id).toBe(b.entries[2]?.id);
+      expect(out.entries.find((e) => e.id === moved.id)?.insert).toBeUndefined();
+    }
   });
   it('ein For Time braucht eine Übung in der Runde, ein AMRAP nicht', () => {
     const only = (m: Module) => wo({ ...m, entries: m.entries.filter((e) => e.insert) });

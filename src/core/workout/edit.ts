@@ -17,7 +17,7 @@ import {
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
-import { allowsInsert, entryIn, resolveDose, roundCount, roundModule, splitEntries, takesTurns, turnOf } from '../timer/dose';
+import { allowsInsert, entryIn, insertOf, resolveDose, roundCount, roundModule, splitEntries, takesTurns, turnOf } from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, RampStep, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
 import { MAX_ENTRIES, MAX_MODULES, MAX_STEPS, type StoredWorkout } from './schema';
@@ -570,7 +570,10 @@ export function moveEntry(w: StoredWorkout, moduleId: string, entryId: string, t
   if (!same && !hasRoom(target)) return w;
   if (same && (to.index === index || to.index === index + 1)) return w;
   const without = mapModule(w, from.id, (m) => ({ ...m, entries: m.entries.filter((x) => x.id !== entryId) }));
-  return insertEntry(without, fitDose(e, from, target), { ...to, index: same && to.index > index ? to.index - 1 : to.index });
+  // Das Ziel behält seinen Einschub, der neue wird dort eine normale Übung (B-238).
+  const { insert, ...plain } = fitDose(e, from, target);
+  const moved = insert && (same || !insertOf(target)) ? { ...plain, insert } : plain;
+  return insertEntry(without, moved, { ...to, index: same && to.index > index ? to.index - 1 : to.index });
 }
 
 /** Modul mit neuen Kennungen direkt dahinter einfügen, für abwechselnd wiederholte Teile (Doku 15, eine Ebene). */

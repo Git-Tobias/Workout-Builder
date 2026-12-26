@@ -381,14 +381,30 @@ function moduleEndMs(workout: Workout, seg: Segment, c: Cursor): number | undefi
   return cap ?? (workout.modules[seg.moduleIndex]?.format.kind === 'amrap' ? c.segStart + (seg.durationMs ?? 0) : undefined);
 }
 
+/** Von selbst laufendes Ende eines For Time nur über Zeit (B-239); `m` ohne den Einschub. */
+function sequenceEndMs(m: Module, plan: readonly Segment[], c: Cursor): number | undefined {
+  if (m.format.kind !== 'forTime' || !isTimeDriven(m)) return undefined;
+  const moduleIndex = plan[c.index]?.moduleIndex;
+  let end = c.segStart - c.seqShift;
+  for (let i = c.index; plan[i]?.moduleIndex === moduleIndex && inModule(plan[i]); i++) {
+    const s = plan[i] as Segment;
+    const skipFirstPrep = i === c.index ? c.afterCountdown : plan[i - 1]?.durationMs !== undefined;
+    end += s.durationMs ?? sequenceTotal(m, s.round, skipFirstPrep);
+  }
+  return end;
+}
+
 /** Wann der nächste Einschub kommt; nie genau am Ende des Moduls oder danach. */
-function nextInsertMs(workout: Workout, seg: Segment, c: Cursor): number | undefined {
+function nextInsertMs(workout: Workout, plan: readonly Segment[], c: Cursor): number | undefined {
+  const seg = plan[c.index];
+  if (!inModule(seg)) return undefined;
   const m = workout.modules[seg.moduleIndex];
   const start = c.moduleStart.get(seg.moduleIndex);
   const e = m && insertOf(m);
-  if (!e || start === undefined || !inModule(seg)) return undefined;
+  if (!e || start === undefined) return undefined;
   const at = start + ((c.inserts.get(seg.moduleIndex) ?? 0) + 1) * e.insert.everySec * 1000;
-  return at < (moduleEndMs(workout, seg, c) ?? Number.POSITIVE_INFINITY) ? at : undefined;
+  const ends = [moduleEndMs(workout, seg, c), sequenceEndMs(roundModule(m), plan, c)];
+  return ends.every((end) => end === undefined || at < end) ? at : undefined;
 }
 
 const inModule = (s: Segment | undefined): s is Segment => s !== undefined && (s.kind === 'work' || s.kind === 'rest');
@@ -471,7 +487,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
   const insertStep = (): number | undefined => {
     const seg = plan[c.index];
     if (!seg) return undefined;
-    if (c.insertAt === undefined) return nextInsertMs(full, seg, c);
+    if (c.insertAt === undefined) return nextInsertMs(full, plan, c);
     const m = full.modules[seg.moduleIndex];
     const insert = m && insertOf(m)?.insert;
     return insert && c.insertAt + (insert.sec ?? insertSec(insert, FALLBACK_INSERT_SEC)) * 1000;
@@ -650,16 +666,21 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
         break;
       }
       case 'focus': {
+        // ↓ beendet einen Einschub überall, auch in der Pause zwischen den Runden (B-240): zurück zur Übung, bei der man war.
+        if (c.insertAt !== undefined && ev.index === undefined) {
+          endInsert(a);
+          break;
+        }
         const m = seg ? workout.modules[seg.moduleIndex] : undefined;
         const n = m?.entries.length ?? 0;
         if (seg?.kind !== 'work' || !m || n === 0 || takesTurns(m)) break;
         const target = ev.index ?? (c.focus + 1) % n;
         if (!Number.isInteger(target) || target < 0 || target >= n) break;
         if (c.insertAt !== undefined) {
-          // Zurück zur Übung, bei der man war; nur eine andere wechselt.
+          // Dieselbe Übung beendet ihn nur, eine andere wechselt.
           const current = isTimeDriven(m) ? focusState(m, plan, c, a).index : c.focus;
           endInsert(a);
-          if (ev.index === undefined || target === current) break;
+          if (target === current) break;
         }
         if (isTimeDriven(m)) {
           // Die Abfolge springt zur gewählten Übung, die Uhr des Abschnitts läuft weiter.
@@ -791,7 +812,7 @@ function insertView(full: Workout, plan: readonly Segment[], c: Cursor, status: 
   const m = seg && full.modules[seg.moduleIndex];
   if (status === 'done' || !inModule(seg) || !m || !insertOf(m)) return undefined;
   const now = c.insertAt !== undefined;
-  const next = nextInsertMs(full, seg, c);
+  const next = nextInsertMs(full, plan, c);
   return {
     no: (c.inserts.get(seg.moduleIndex) ?? 0) + (now ? 0 : 1),
     now,
