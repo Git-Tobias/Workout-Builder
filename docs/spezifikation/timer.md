@@ -1,6 +1,6 @@
 # Modus Timer
 
-Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131, E-210, E-224. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
+Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131, E-210, E-224, E-261. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
 
 ## Ablauf
 
@@ -21,6 +21,16 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 4. **Große Uhr** (156 px, auf schmalen Handys und ab 100 Minuten so groß wie die Breite erlaubt, B-163; zählt bei fester Dauer herunter, sonst hoch) und **Statuszeile**: „Gleich geht’s los“, „Pause · Gleich: Runde 3 von 8“, „Gleich: Finisher · For Time“, „Runde 4“ (AMRAP), „Runde 2 von 3 · Cap noch 4:10“, „Pausiert“.
 5. **Liste der Runde:** je Übung Dosis (Stufe der aktuellen Runde), Name mit Gerät (samt Zusatz, z. B. „Pull-up Bar + Rot“, E-156), das Ziel-Tempo, nur wenn es im Editor gewählt ist („Rower · Ziel 2:00 min/500 m“, „Ziel 18 cal/min“, E-160) oder die Ziel-RPE („Barbell · Ziel-RPE 7“; bei Max außerhalb von Intervallen „bis RPE 8“, denn dort sagt sie, wann Schluss ist, E-211) und Seite (feste Seite fett, E-128), darunter die Notiz für dieses Workout (E-049, bei jeder Übung, die eine hat), Last und Bereich (bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“, E-157); die Übung im Fokus hervorgehoben, mit dem dauerhaften Hinweis aus dem Steckbrief. **Mehr Übungen als Platz:** Die Liste scrollt in ihrer Karte, Uhr und Tasten bleiben stehen, keine Zeile wird kleiner als ihr Text; die Übung im Fokus rückt von selbst nach oben ins Bild (E-127, B-209). Haltezeiten: Ladebalken und „in 3“ / „12 s“. **Intervalle und EMOM im Wechsel** (E-255): alle Übungen des Moduls, die laufende hervorgehoben, in der Pause schon die nächste (E-210), im EMOM also auch im Rest des Fensters; Menge, Stufe des Schemas und Seite gelten für den nächsten Einsatz der Übung. **Timer ohne Übungen** (E-124): Liste der Schritte des Moduls mit Zeiten, laufender Schritt mit Balken.
 6. **Steuerung unten:** runde Taste **Pause/Fortsetzen** (64 px) und die **Hauptaktion** (breit).
+
+## Querformat am PC (E-261)
+
+Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneinander, damit man ihn aus ein paar Metern liest. Am Handy und in kleineren Fenstern bleibt der Aufbau oben. Test: `tests/e2e/timer-pc.spec.ts`.
+
+- Das **ganze Fenster** hat die Farbe von Arbeit oder Pause.
+- Oben über die ganze Breite: Kopfzeile (Cap und Gesamtzeit nebeneinander) und die Balken je Modul.
+- **Links:** Schema-Leiste, große Uhr mit Statuszeile, darunter Pause-Taste und Hauptaktion. Die Uhr ist höchstens 300 px groß, sonst so groß, wie Spalte und Höhe es erlauben, auch ab 100 Minuten.
+- **Rechts:** die Liste der Runde (ohne Übungen die Schritte), in der Mitte der Höhe. Ist sie länger als der Platz, scrollt sie in ihrer Karte.
+- An der Hauptaktion steht **„Leertaste“**, solange die Leertaste sie auslöst: nicht, wenn die Taste gesperrt ist, nicht, wenn man mit Tab bei einer anderen Taste steht (B-210), und nicht auf Geräten ohne Maus.
 
 ## Tasten × Zustand (P-01)
 
@@ -62,4 +72,4 @@ Keine bekannten (behoben B-037: die Pause-Taste hieß für Vorleser im pausierte
 
 ## Offen
 
-Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Einschub, Ansagen, PC-Timer quer), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Einschub, Ansagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).

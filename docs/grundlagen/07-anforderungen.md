@@ -143,7 +143,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-84 | Automatisch speichern, auch Zwischenstände während des Workouts; nichts geht durch Zurück oder App-Wechsel verloren | M [E-044, E-045] | ✓ |
 | FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, E-045] | später |
 | FA-46 | Selbst gebaute Workouts abspielen (seit E-053 der Normalfall, siehe FA-93 ff.) | M | ✓ |
-| FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] | teils: groß und mit Tastatur ✓, Querformat später (E-103) |
+| FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] | ✓ (E-261) |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] | später |
 | FA-69 | Gibt es keine Aufzeichnung, das Workout als eigene Intervals.icu-Aktivität anlegen (ohne Puls, mit allen Infos); taucht später eine Uhr-Aktivität auf, Infos dorthin verschieben und eigene nach Rückfrage löschen | M [E-032, E-034] | später |
 

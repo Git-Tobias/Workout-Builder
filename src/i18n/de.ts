@@ -235,6 +235,7 @@ export const T = {
   continue: 'Weiter',
   complete: 'Fertig',
   roundDone: 'Runde fertig',
+  spaceKey: 'Leertaste',
   roundPlus: 'Runde +1',
   auto: 'Läuft automatisch',
   endModule: 'Modul beenden',
