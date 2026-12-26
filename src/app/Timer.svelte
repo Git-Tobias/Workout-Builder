@@ -861,12 +861,11 @@ function onkey(e: KeyboardEvent) {
       display: inline-block;
       margin-left: 16px;
       padding: 4px 12px;
-      border: 2px solid currentColor;
+      border: 1px solid currentColor;
       border-radius: 8px;
       font: inherit;
       font-size: 16px;
-      font-weight: 700;
-      opacity: 0.7;
+      font-weight: 600;
       vertical-align: 4px;
     }
     .by-tab:has(button:focus:not(.main)) kbd {
