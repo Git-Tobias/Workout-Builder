@@ -76,3 +76,20 @@ test('lange Liste: Ist er dran, rückt seine Zeile ins Bild und danach die Übun
   await expect(last).not.toContainText('jetzt');
   await expect(first).toBeInViewport({ ratio: 0.9 });
 });
+
+for (const [what, line] of [
+  ['nur einer Übung', '- 10x Pull-up'],
+  ['einer Haltezeit', '- 40 s Plank'],
+] as const)
+  test(`↓ beendet ihn auch neben ${what} (B-235)`, async ({ page }, info) => {
+    test.skip(info.project.name === 'handy', 'Tastatur am PC');
+    await page.clock.install();
+    await newWorkout(page, ['# Kurz', 'AMRAP 9', line, '- 10x Burpee alle 1 min']);
+    await start(page);
+    const row = page.locator('.timer li').last();
+    await page.clock.runFor(62_000);
+    await expect(row).toContainText('jetzt');
+    await page.keyboard.press('ArrowDown');
+    await expect(row).not.toContainText('jetzt');
+    await expect(page.locator('.timer li.focus')).toContainText(/Pull-up|Plank/);
+  });

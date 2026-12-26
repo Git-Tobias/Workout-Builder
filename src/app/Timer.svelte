@@ -270,7 +270,7 @@ function onkey(e: KeyboardEvent) {
     if (!main.disabled) main.run();
   } else if (e.key === 'p' || e.key === 'P') {
     togglePause();
-  } else if (e.key === 'ArrowDown' && canFocus) {
+  } else if (e.key === 'ArrowDown' && (canFocus || insertNow)) {
     e.preventDefault();
     ctl.act('focus');
   }
