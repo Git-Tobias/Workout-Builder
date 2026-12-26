@@ -3,12 +3,12 @@ import { expect, type Page, test } from './test';
 // „Was passt heute?“ und Vorschläge in Planen (E-217, E-218), Sätze aus docs/spezifikation/heute.md, kalender.md und profil.md.
 // Welches Workout wo steht, prüfen die Tests im Kern; hier hängt nichts vom Katalog ab (P-09).
 // Heute ist Mi 23. Dezember 2026, Woche 52. Gestern Squats; offen sind Push und Hinge je einmal, dazu eine Einheit Pull.
-const module = (exerciseId: string, name: string, value: number, minutes: number) => ({
+const module = (exerciseId: string, name: string, value: number, minutes: number, measure = 'reps') => ({
   id: `m-${exerciseId}`,
   role: 'Hauptteil',
   title: '',
   format: { kind: 'amrap', durationSec: minutes * 60 },
-  entries: [{ id: `e-${exerciseId}`, exerciseId, name, measure: 'reps', dose: { mode: 'fixed', value } }],
+  entries: [{ id: `e-${exerciseId}`, exerciseId, name, measure, dose: { mode: 'fixed', value } }],
   transition: { kind: 'direct' },
 });
 const PUSH = { id: 'w-push', name: 'Push kurz', modules: [module('push-up', 'Push-up', 10, 10)] };
@@ -20,52 +20,74 @@ const SQUAT = {
   name: 'Squat und Push',
   modules: [module('air-squat', 'Air Squat', 30, 10), module('push-up', 'Push-up', 5, 5)],
 };
+const ALL = {
+  id: 'w-alles',
+  name: 'Von allem etwas',
+  modules: [
+    module('push-up', 'Push-up', 10, 2),
+    module('pull-up', 'Pull-up', 5, 2),
+    module('kb-front-rack-lunge', 'KB Front Rack Lunge', 8, 2),
+    module('farmer-carry', 'Farmer Carry', 40, 2, 'meters'),
+  ],
+};
 const LEGS = { id: 'w-beine', name: 'Beine', modules: [module('air-squat', 'Air Squat', 20, 15)] };
 
-test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-23T12:00:00+01:00'));
-  await page.goto('./#/heute');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+type Row = readonly [store: 'history' | 'workouts' | 'goals' | 'plans', row: object];
+/** Legt Zeilen direkt in die Datenbank und lädt neu, wie nach einem früheren Besuch. */
+async function stored(page: Page, rows: readonly Row[]) {
   await page.evaluate(
-    ({ saved, legs, both }) =>
+    (list) =>
       new Promise<void>((res, rej) => {
         const r = indexedDB.open('workout-builder');
         r.onerror = () => rej(r.error);
         r.onsuccess = () => {
           const tx = r.result.transaction(['history', 'workouts', 'goals', 'plans'], 'readwrite');
-          const done = (id: string, workout: { id: string; modules: unknown[] }, date: string) =>
-            tx.objectStore('history').put({
-              id,
-              workoutId: workout.id,
-              date,
-              endedAt: Date.parse(date),
-              grossMs: 900_000,
-              results: workout.modules.map((_, moduleIndex) => ({
-                moduleIndex,
-                startMs: 0,
-                endMs: 60_000,
-                splitsMs: [],
-                rounds: 9,
-                capped: false,
-                skipped: false,
-              })),
-              workout,
-              review: { stars: 4, rpe: {}, extraReps: {}, sessionRpe: 8 },
-              v: 1,
-            });
-          done('h1', legs, '2026-12-22');
-          done('h2', both, '2026-12-13');
-          // Am Montag verpasst: zählt nicht mehr als geplant und darf wieder vorgeschlagen werden.
-          tx.objectStore('plans').put({ id: 'p1', date: '2026-12-21', workout: both, createdAt: 1, v: 1 });
-          for (const w of [...saved, legs]) tx.objectStore('workouts').put({ ...w, status: 'saved', updatedAt: 1, v: 1 });
-          tx.objectStore('goals').put({ week: '2026-12-21', units: 3, patterns: { push: { units: 1 }, pull: { units: 1 } }, v: 1 });
+          for (const [store, row] of list) tx.objectStore(store).put(row);
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
       }),
-    { saved: [PUSH, LONG, PULL, BOTH, SQUAT], legs: LEGS, both: BOTH },
+    rows,
   );
   await page.reload();
+}
+const saved = (w: object): Row => ['workouts', { ...w, status: 'saved', updatedAt: 1, v: 1 }];
+const goals = (patterns: object): Row => ['goals', { week: '2026-12-21', units: 3, patterns, v: 1 }];
+const done = (id: string, workout: { id: string; modules: readonly unknown[] }, date: string): Row => [
+  'history',
+  {
+    id,
+    workoutId: workout.id,
+    date,
+    endedAt: Date.parse(date),
+    grossMs: 900_000,
+    results: workout.modules.map((_, moduleIndex) => ({
+      moduleIndex,
+      startMs: 0,
+      endMs: 60_000,
+      splitsMs: [],
+      rounds: 9,
+      capped: false,
+      skipped: false,
+    })),
+    workout,
+    review: { stars: 4, rpe: {}, extraReps: {}, sessionRpe: 8 },
+    v: 1,
+  },
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-23T12:00:00+01:00'));
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await stored(page, [
+    done('h1', LEGS, '2026-12-22'),
+    done('h2', BOTH, '2026-12-13'),
+    // Am Montag verpasst: zählt nicht mehr als geplant und darf wieder vorgeschlagen werden.
+    ['plans', { id: 'p1', date: '2026-12-21', workout: BOTH, createdAt: 1, v: 1 }],
+    ...[PUSH, LONG, PULL, BOTH, SQUAT, LEGS].map(saved),
+    goals({ push: { units: 1 }, pull: { units: 1 } }),
+  ]);
 });
 
 const showAll = async (page: Page) => {
@@ -106,19 +128,7 @@ test('Heute: drei Vorschläge mit Grund, weitere anzeigen, ins Briefing und zur�
 });
 
 test('Heute und Planen: fehlt nur noch etwas zum Wdh-Ziel, steht es dabei', async ({ page }) => {
-  await page.evaluate(
-    () =>
-      new Promise<void>((res, rej) => {
-        const r = indexedDB.open('workout-builder');
-        r.onsuccess = () => {
-          const tx = r.result.transaction('goals', 'readwrite');
-          tx.objectStore('goals').put({ week: '2026-12-21', units: 3, patterns: { squat: { units: 1, reps: 250 } }, v: 1 });
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
-        };
-      }),
-  );
-  await page.reload();
+  await stored(page, [goals({ squat: { units: 1, reps: 250 } })]);
   await showAll(page);
   await expect(fits(page).filter({ hasText: 'Squat und Push' })).toContainText(/Squat: 70\sWdh fehlen/);
 });
@@ -143,18 +153,25 @@ test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Pla
 });
 
 test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, dazu wie oft und was auffällt (E-236)', async ({ page }) => {
+  // Nur das eigene deckt alles Offene ab, also steht es vorn, egal was der Katalog bietet (P-09).
+  await stored(page, [
+    saved(ALL),
+    done('h3', ALL, '2026-12-13'),
+    goals({ push: { units: 1 }, pull: { units: 1 }, carry: { units: 1 }, lunge: { units: 1 } }),
+  ]);
   await page.goto('./#/kalender/2026-12-23/planen');
   await page.getByRole('button', { name: /^Workout hinzufügen · Mi 23/ }).click();
-  const row = (name: string) => page.getByRole('dialog').getByRole('listitem').filter({ hasText: name });
-  await expect(row('Push und Pull').locator('.fam.open')).toHaveText(['Push offen', 'Pull offen']);
-  await expect(row('Push und Pull')).toContainText('1× · vor 10 Tagen');
-  await expect(row('Push und Pull')).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
-  // In jeder Zeile stehen die offenen vorn, danach die übrigen. Nur Push und Pull fehlen diese Woche.
+  const first = page.getByRole('dialog').getByRole('listitem').first();
+  await expect(first).toContainText('Von allem etwas');
+  await expect(first.locator('.fam.open')).toHaveCount(4);
+  await expect(first).toContainText('1× · vor 10 Tagen');
+  await expect(first).toContainText(/≈\s\d+\smin · Belastung\s≈\s\d+/);
+  // In jeder Zeile stehen die offenen vorn, danach die übrigen.
   for (const r of await page.getByRole('dialog').getByRole('listitem').all()) {
     const fams = await r.locator('.fam').allTextContents();
     const open = fams.filter((f) => f.endsWith(' offen'));
     expect(fams.slice(0, open.length)).toEqual(open);
-    expect(['Push offen', 'Pull offen']).toEqual(expect.arrayContaining(open));
+    expect(['Push offen', 'Pull offen', 'Carry offen', 'Lunge offen']).toEqual(expect.arrayContaining(open));
   }
 });
 

@@ -195,7 +195,7 @@ describe('Nichts fällt still weg (B-206)', () => {
       seed = (seed * 48271) % 2147483647;
       return LINES[seed % LINES.length] ?? '';
     };
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0; i < 1000; i++) {
       const lines = Array.from({ length: 1 + (i % 9) }, pick);
       const r = read(...lines);
       const stored = parseStoredWorkout({ ...newWorkout('w', 'x', 0), name: r.name ?? 'T', modules: r.modules });

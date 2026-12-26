@@ -59,7 +59,7 @@ describe('Tempo je Messart und Bereich (E-099, E-159)', () => {
     expect(tempoAt(row, 'meters')).toBe(35);
     expect(tempoAt(row, 'meters', 'heavy')).toBe(28);
     expect(tempoAt(row, 'calories', 'heavy')).toBe(2);
-    expect(tempoAt(t({}), 'reps')).toBe(3);
+    expect(tempoAt(t({}), 'reps')).toBe(4);
     expect(tempoAt(t({}), 'meters')).toBe(35);
   });
   it('Körpergewicht: ohne Zusatz gleich schnell, mit Zusatz nie schneller als ohne (E-174)', () => {

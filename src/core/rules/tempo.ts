@@ -5,7 +5,7 @@ import type { Range } from './ranges';
 const FACTOR: Record<Range, number> = { heavy: 0.8, moderate: 0.9, light: 1, volume: 1.05 };
 
 /** Vorschlag, solange die Übung kein eigenes Tempo für die Messart hat: Wdh, Cal (Erg), Meter (Lauf) je 10 s. */
-export const FALLBACK_TEMPO: Record<TempoMeasure, number> = { reps: 3, calories: 3, meters: 35 };
+export const FALLBACK_TEMPO: Record<TempoMeasure, number> = { reps: 4, calories: 2.5, meters: 35 };
 
 /** Auf 0,5 gerundet, mindestens 0,5. */
 const half = (x: number) => Math.max(0.5, Math.round(x * 2) / 2);
