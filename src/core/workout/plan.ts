@@ -2,7 +2,7 @@
 // für einen Tag. Spätere Änderungen an der Vorlage ändern den Plan nicht, und Verlauf und Ergebnis bleiben
 // vergleichbar. Das Workout behält die Kennung der Vorlage, damit „wie oft, zuletzt“ beide zusammenzählt.
 import * as z from 'zod/mini';
-import { type Parsed, parseWith } from '../parse';
+import { DaySchema, type Parsed, parseWith } from '../parse';
 import { sameContent } from '../same';
 import type { Workout } from '../timer/model';
 import { type StoredWorkout, WorkoutSchema } from './schema';
@@ -11,8 +11,7 @@ const id = z.string().check(z.minLength(1), z.maxLength(64));
 
 const PlannedWorkoutSchema = z.object({
   id,
-  /** Tag „JJJJ-MM-TT“. */
-  date: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  date: DaySchema,
   workout: WorkoutSchema,
   createdAt: z.number().check(z.gte(0)),
   v: z.literal(1),

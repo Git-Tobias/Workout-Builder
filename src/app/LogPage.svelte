@@ -84,8 +84,9 @@ function choose(workout: Workout, plan: PlannedWorkout | undefined) {
   choosing = false;
 }
 
-/** Mittags am vergangenen Tag: Die genaue Uhrzeit kennt niemand mehr. */
-const endedAt = () => (day === currentDay.iso ? now() : new Date(`${day}T12:00`).getTime());
+/** Mittags am vergangenen Tag: Die genaue Uhrzeit kennt niemand mehr. Mehrere bleiben in der Reihenfolge, in der man sie nachträgt (B-229). */
+const endedAt = () =>
+  day === currentDay.iso ? now() : new Date(`${day}T12:00`).getTime() + historyLog.list.filter((e) => e.date === day).length;
 
 async function save() {
   tried = true;

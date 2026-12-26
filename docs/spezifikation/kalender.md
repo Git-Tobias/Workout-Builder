@@ -145,6 +145,7 @@ Regeln:
 - Muster und Mengen eines nachgetragenen Workouts kommen aus dem Workout; ohne Anpassung gilt es als ganz geschafft, ein AMRAP nach der Schätzung vom Tag des Eintragens.
 - **Freies Training** zählt genauso (E-216): Einheiten, Minuten, Belastung, Wochenziele, eigener Schnitt. Nachgetragen werden MetCons und ähnliche Einheiten.
 - **Muster bei freiem Training:** je gewähltem Muster eine Einheit. Wdh, Meter und Zeit je Muster bleiben unbekannt, die App erfindet keine.
+- Mehrere an einem vergangenen Tag stehen in der Reihenfolge da, in der man sie nachträgt (B-229).
 - Angebote zu Gewicht und 1RM gibt es hier nicht, die gehören zu [Danach](danach.md).
 - Ansehen, bearbeiten und löschen: [verlauf.md](verlauf.md).
 

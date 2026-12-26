@@ -3,7 +3,7 @@
 // „Danach“ ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
 import { type Exercise, PATTERNS, type Pattern } from '../library/exercise';
-import { type Parsed, parseWith } from '../parse';
+import { DaySchema, type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
@@ -13,7 +13,6 @@ import { WorkoutSchema } from './schema';
 import { comparedToPlan } from './used-load';
 
 const ms = z.number().check(z.gte(0));
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const ModuleResultSchema = z.object({
   moduleIndex: z.number().check(z.int(), z.gte(0)),
@@ -33,7 +32,7 @@ const HistoryEntrySchema = z.object({
   /** Aus einem geplanten Workout gestartet (E-142); der Plan gilt dann als gemacht. */
   planId: z.exactOptional(z.string().check(z.minLength(1), z.maxLength(64))),
   /** Tag in Ortszeit „JJJJ-MM-TT“, für Kalender und „zuletzt“. */
-  date: z.string().check(z.regex(ISO_DATE)),
+  date: DaySchema,
   endedAt: ms,
   /** Brutto-Zeit vom Start bis zum Ende, Pausen nicht mitgezählt. */
   grossMs: ms,

@@ -71,6 +71,22 @@ test('Freies Training: eintragen, zählt in der Woche, ansehen und ändern', asy
   await expect(page.getByRole('button', { name: /^Gait/ })).toContainText('ohne Menge');
 });
 
+test('Mehrere am selben Tag stehen in der Reihenfolge da, in der man sie nachträgt (B-229)', async ({ page }) => {
+  const names = ['Morgens', 'Mittags', 'Nachmittags', 'Abends'];
+  for (const name of names) {
+    await page.getByRole('button', { name: 'Nachtragen' }).click();
+    await page.getByRole('radio', { name: 'Freies Training' }).click();
+    await page.getByLabel('Name').fill(name);
+    await minutes(page).fill('20');
+    await page.getByRole('radio', { name: 'RPE 6' }).click();
+    await save(page);
+    await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+  const rows = page.getByRole('button', { name: /Brutto 20:00/ });
+  await expect(rows).toHaveCount(4);
+  expect((await rows.allTextContents()).map((text) => names.find((name) => text.includes(name)))).toEqual(names);
+});
+
 test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async ({ page }) => {
   await planYesterday(page);
   await page.getByRole('button', { name: 'Nachtragen' }).click();
