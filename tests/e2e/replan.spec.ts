@@ -125,7 +125,9 @@ test('In Planen öffnet der Chip dasselbe Blatt', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-23/planen');
   await page.getByRole('button', { name: 'Squat Test', exact: true }).click();
-  await sheetOf(page).getByRole('button', { name: /^So 27 .*Hierhin$/ }).click();
+  await sheetOf(page)
+    .getByRole('button', { name: /^So 27 .*Hierhin$/ })
+    .click();
   await expect(sheetOf(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
   await expect(page.locator('li.day').last().getByRole('button', { name: 'Squat Test', exact: true })).toBeVisible();
@@ -141,7 +143,9 @@ test('Lässt es sich nicht speichern, steht der Grund im offenen Blatt', async (
       throw new Error('Speicher voll');
     };
   });
-  await sheetOf(page).getByRole('button', { name: /^So 27 .*Hierhin$/ }).click();
+  await sheetOf(page)
+    .getByRole('button', { name: /^So 27 .*Hierhin$/ })
+    .click();
   await expect(sheetOf(page).getByRole('alert')).toContainText('Der Plan ließ sich nicht speichern');
   await expect(page.getByText('Geplant für Fr 25. Dez', { exact: true })).toBeVisible();
 });
