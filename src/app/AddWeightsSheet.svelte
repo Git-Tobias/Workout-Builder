@@ -91,6 +91,7 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
       <span>{GEAR.addLabel}<small>{GEAR.addSingleHint}</small></span>
       <!-- svelte-ignore a11y_autofocus -->
       <input
+        class="box big"
         bind:this={field}
         autofocus
         inputmode="decimal"
@@ -103,9 +104,9 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
     </label>
   {:else}
     <div class="three">
-      <label class="field"><span>{GEAR.addFrom}</span><input inputmode="decimal" autocomplete="off" placeholder="4" value={from} aria-invalid={!!error} oninput={edit((v) => (from = v))} /></label>
-      <label class="field"><span>{GEAR.addTo}</span><input inputmode="decimal" autocomplete="off" placeholder="32" value={to} aria-invalid={!!error} oninput={edit((v) => (to = v))} /></label>
-      <label class="field"><span>{GEAR.addStep}</span><input inputmode="decimal" autocomplete="off" placeholder="4" value={step} aria-invalid={!!error} oninput={edit((v) => (step = v))} /></label>
+      <label class="field"><span>{GEAR.addFrom}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={from} aria-invalid={!!error} oninput={edit((v) => (from = v))} /></label>
+      <label class="field"><span>{GEAR.addTo}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="32" value={to} aria-invalid={!!error} oninput={edit((v) => (to = v))} /></label>
+      <label class="field"><span>{GEAR.addStep}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={step} aria-invalid={!!error} oninput={edit((v) => (step = v))} /></label>
     </div>
     {#if list}<p class="note">{GEAR.addPreview(`${list.map(num).join(' · ')} kg`, list.length)}</p>{/if}
   {/if}
@@ -141,26 +142,6 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
   }
   input {
     width: 100%;
-    min-width: 0;
-    font: inherit;
-    font-size: 22px;
-    font-weight: 750;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 56px;
-    padding: 8px 14px;
-  }
-  input::placeholder {
-    color: var(--ink2);
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
-  }
-  input[aria-invalid="true"] {
-    border-color: var(--err);
   }
   .three {
     display: grid;

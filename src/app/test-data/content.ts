@@ -149,6 +149,8 @@ export interface WorkoutSpec {
   readonly description?: string;
   /** Übergänge nach den Modulen; der Text kennt sie nicht. */
   readonly transitions?: readonly Transition[];
+  /** Notiz je Übung (E-049), nach dem Namen; der Text kennt auch sie nicht. */
+  readonly notes?: Readonly<Record<string, string>>;
   /** Gewicht „Nach RPE“ statt aus dem Arbeitsgewicht. */
   readonly byRpe?: true;
   readonly draft?: true;
@@ -174,6 +176,7 @@ export const WORKOUTS = {
   karussell: {
     text: '# Kettlebell-Karussell\n4 Runden For Time, Pause 1\n- 8x Double KB Front Squat\n- 10x KB Gorilla Row alternating\n- 40 m Farmer Carry\n- 12x American KB Swing',
     place: 'garage',
+    notes: { 'Farmer Carry': 'einmal zum Tor und zurück' },
   },
   seiten: {
     text: '# Links, rechts, links\nAMRAP 15\n- 8x Single Arm KB Swing je Seite\n- 5x Single Arm KB Clean & Press Seite je Runde\n- 12x KB Front Rack Lunge alternating\n- 20 m Suitcase Carry je Seite',

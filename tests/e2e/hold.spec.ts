@@ -25,12 +25,12 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
   await expect(page).toHaveURL(/#\/start$/);
   // Dieselbe Wochenliste wie beim Umplanen (E-238): Ziele sind die Tage ab heute; ein Beispiel lässt sich nicht löschen.
   await expect(sheet.getByRole('heading', { name: 'Woche 52 · diese Woche' })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(3);
+  await expect(sheet.getByRole('button', { name: /Hierhin$/ })).toHaveCount(3);
   await expect(sheet.getByText('bisher')).toHaveCount(0);
-  await expect(sheet.getByRole('button', { name: 'Auf Fr 25. Dez · heute legen' })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: 'Workout löschen' })).toHaveCount(0);
+  await expect(sheet.getByRole('button', { name: /^Fr 25 heute .*Hierhin$/ })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Workout / })).toHaveCount(0);
 
-  await sheet.getByRole('button', { name: 'Auf Sa 26. Dez legen' }).click();
+  await sheet.getByRole('button', { name: /^Sa 26 .*Hierhin$/ }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('Für Sa 26. Dez geplant');
   await page.getByRole('button', { name: 'Rückgängig' }).click();
@@ -38,7 +38,7 @@ test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-2
 
   await hold(page, row(page, 'Fran'));
   await sheet.getByRole('button', { name: 'Nächste Woche' }).click();
-  await sheet.getByRole('button', { name: 'Auf Mo 28. Dez legen' }).click();
+  await sheet.getByRole('button', { name: /^Mo 28 .*Hierhin$/ }).click();
   await expect(sheet).toHaveCount(0);
   await page.goto('./#/kalender/2026-12-28');
   await expect(page.getByRole('button', { name: /^Fran/ })).toHaveCount(1);
@@ -73,7 +73,17 @@ test('Lange drücken: eigenes Workout anpassen und löschen, Entwurf ohne Einpla
 
   await hold(page, row(page, 'Mein Fran'));
   const sheet = page.getByRole('dialog', { name: 'Mein Fran' });
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ }).first()).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /Hierhin$/ }).first()).toBeVisible();
+  // Kopieren öffnet gleich die Kopie, Zurück führt wieder in die Liste (E-252).
+  await sheet.getByRole('button', { name: 'Workout kopieren' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Workouts' })).toHaveValue('Mein Fran (Kopie)');
+  await page.goBack();
+  await expect(row(page, 'Mein Fran')).toHaveCount(2);
+  await hold(page, row(page, 'Mein Fran \\(Kopie\\)'));
+  await page.getByRole('dialog', { name: 'Mein Fran (Kopie)' }).getByRole('button', { name: 'Workout löschen' }).click();
+  await page.getByRole('dialog', { name: 'Workout löschen' }).getByRole('button', { name: 'Löschen', exact: true }).click();
+  await expect(row(page, 'Mein Fran')).toHaveCount(1);
+  await hold(page, row(page, 'Mein Fran'));
   await sheet.getByRole('button', { name: 'Workout löschen' }).click();
   await page.getByRole('dialog', { name: 'Workout löschen' }).getByRole('button', { name: 'Löschen', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -86,7 +96,7 @@ test('Lange drücken: eigenes Workout anpassen und löschen, Entwurf ohne Einpla
   await hold(page, row(page, 'Halb fertig'));
   const draft = page.getByRole('dialog', { name: 'Halb fertig' });
   await expect(draft.getByRole('button', { name: 'Anpassen' })).toBeVisible();
-  await expect(draft.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(0);
+  await expect(draft.getByRole('button', { name: /Hierhin$/ })).toHaveCount(0);
 });
 
 test('Langsam scrollen öffnet kein Blatt, kurz tippen das Briefing (E-228)', async ({ page }, info) => {

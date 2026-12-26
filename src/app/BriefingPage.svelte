@@ -149,7 +149,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <div class="block">
           <h3><Parts text={moduleHead(m)} /></h3>
           {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<span class="part"><LoadText load={e.load} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}</span></p>
+            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if e.load && kgLabel(e.load)}{' · '}<span class="part"><LoadText load={e.load} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
           {:else}
             {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
           {/each}
@@ -310,6 +310,12 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   }
   .wb b {
     font-weight: 800;
+  }
+  .wb small {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink2);
   }
   .desc {
     margin: 0;

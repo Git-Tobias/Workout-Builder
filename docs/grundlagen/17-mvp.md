@@ -52,19 +52,48 @@ Dazu als Prüfsteine für das MVP: Erfassung nach dem Workout **unter einer Minu
 
 **Tabata Timer als Mindeststandard (E-052):** Die Kernfunktionen (Arbeits-/Pausenzeiten, Runden, Zyklen, Vorlauf, Klänge, Bildschirm an) sind im MVP. Eigene Klänge importieren und Vorlesen folgen in Stufe 2 [Annahme]. Bis dahin bleibt Tobis Tabata Timer als Rückfall.
 
-### Stufe 2 (direkt danach)
+### Beschlossen, aber noch nicht gebaut (Stufe 2)
 
-| Bereich | Was | Anforderungen |
-|---|---|---|
-| Intervals.icu | Kalendereintrag, Rückschreiben, eigene Aktivität ohne Uhr; Verschieben und Löschen aus Intervals übernehmen [E-106]; andere Einheiten als graue Zeile im Kalender [E-108] | FA-28, FA-49, FA-60, FA-69, FA-73 |
-| Schneller bauen | Text-Schnelleingabe, Modul-Bibliothek, Varianten Scaled/Rx/Rx+, Einschub „alle X min“ | FA-102, FA-106, FA-112, FA-121, FA-76 |
-| Finden | „Was passt heute?“ ✓ (E-217, E-218), Filterprofile, Ausstattungs-Check mit Anzahl | FA-105, FA-118, FA-119 |
-| Timer | Death By, Ladder, Chipper-Details, eigene Sequenz; Klänge anpassen und importieren; Ansagen (deutsch mit Fachbegriffen, abschaltbar [E-113]), Pacer, Splits, Übergänge | FA-40 (Rest), FA-45, FA-80 bis FA-83, FA-90, FA-91 |
-| Auswertung | Belastungsüberblick mit Verläufen und Heatmap, CT-Regionen, Bodenkontakte | FA-55, FA-56, FA-63 |
-| Lernen | „Nächstes Mal“-Vorschlag, Referenzwerte aus Workouts, Hinweis „1RM älter als 12 Wochen“ [E-109] | FA-122, FA-39 (Teil) |
-| Import | Liftosaur-1RM einmalig, Orte und Geräte aus Liftosaur übernehmen (Schnittstelle liefert sie, F-64) | FA-39 (Teil) |
-| Planen | Wochenvorlagen: Woche speichern und wieder einplanen [E-111] | F-82 |
-| Übungsbilder | eigene Figur und eigenes Bild je Übung [E-112]; Aussehen der Figur dann entscheiden (F-105, F-106) | 19 |
+Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. „Vorschlag“ ist Claudes Meinung [Annahme]: Streichen, vorziehen oder so lassen entscheidet Tobi. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
+
+| Was | Beschluss | Heute stattdessen | Vorschlag |
+|---|---|---|---|
+| **Editor und Timer** | | | |
+| Einschub: alle X Minuten eine Übung, während das Workout weiterläuft | E-042, FA-76 | geht nicht | bauen, dafür gibt es keinen Ersatz |
+| Gewicht je Runde steigern oder senken | E-102, E-125 | Mengen je Runde über das Schema; Gewicht nur mit einem Modul je Stufe | bauen |
+| Death By als Vorlage | E-102, FA-40 | EMOM mit Schema „1 bis 10“, von Hand beenden, wenn es nicht mehr geht | bauen, klein |
+| Klang für letzte Runde, Halbzeit und Seitenwechsel | E-051, FA-90 | Start, Pause, 3-2-1, Endspurt, Haltezeit und Ende klingen verschieden | nur die letzte Runde |
+| Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
+| Eigene Klänge importieren | E-052, FA-91 | vier Lautstärken | streichen |
+| PC-Timer quer: große Uhr links, Runde rechts | E-103 | derselbe Aufbau wie am Handy, 640 px breit | bauen, mit Entwurf vorher |
+| Pacer: vor oder hinter Plan | E-045, FA-80 | Zeit je Runde nach dem Workout | später |
+| Zählrichtung je Timer umschalten | E-014 | For Time zählt hoch, AMRAP runter; mit Cap steht „Cap noch 4:10“ daneben | streichen |
+| Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | streichen |
+| Wdh-Bereich als Dosis (8–12) | FA-108 | eine Zahl, oder Max mit Ziel-RPE | streichen |
+| Übungen im Intervall blockweise oder in eigener Folge | E-054, FA-107 | reihum; blockweise mit zwei Modulen | streichen |
+| **Finden und planen** | | | |
+| Workouts sortieren (lange nicht gemacht, beste) | FA-97 | „3× · vor 2 Tagen“ in jeder Zeile, Filter (E-244) | bauen, klein |
+| Filterprofile speichern | E-064, FA-118, FA-119 | Filter bleiben stehen, bis man die Seite neu öffnet | später |
+| Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
+| Tags, Favorit, Archiv für Workouts | FA-97 | Kategorien (E-244), Löschen | streichen |
+| Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
+| Ziehen am PC in Planen | E-095 | „Umplanen“ mit einem Tipp auf den Tag (E-237) | streichen |
+| **Übungen** | | | |
+| Übungsbilder: Figur und eigenes Bild | E-112, [19](19-uebungsbilder.md) | keine Bilder | später |
+| Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | streichen |
+| Grenzen der Bereiche je Übung verschieben | E-126 | dieselben Grenzen für alle Übungen | streichen |
+| 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | streichen |
+| Hinweis „1RM älter als 12 Wochen“ | E-109 | das Datum steht am 1RM | bauen, klein |
+| **Nach dem Workout** | | | |
+| Pausenanteil aus Ergebnissen lernen | E-099 | fester Anteil von 40 % | bauen: macht alle Zeiten persönlich |
+| „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden) | E-068, FA-122 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
+| Zeit bei For Time korrigieren | E-043, FA-78 | die Zeit kommt aus dem Timer; Runden und Wdh sind änderbar | bauen, klein |
+| Heatmap, CT-Regionen, Bodenkontakte | FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
+| **Daten** | | | |
+| Sync über das private Daten-Repo | E-029, M3.3 | jedes Gerät hat seine eigenen Daten | von Tobi zurückgestellt |
+| Export als Datei | E-117, M3.4 | – | von Tobi zurückgestellt |
+| Intervals.icu: Kalender, Ergebnis anhängen, andere Einheiten grau | E-011, E-026, E-032, E-034, E-106, E-108 | von Hand; hängt am CORS-Test (F-62) | nach dem Sync |
+| Liftosaur: 1RM und Orte einmal übernehmen | E-023, E-073, FA-39 | von Hand eintragen | nach dem Sync |
 
 ### Später oder nie
 

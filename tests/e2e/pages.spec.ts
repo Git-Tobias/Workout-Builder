@@ -44,6 +44,7 @@ const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   ['#/bibliothek/workout/test-w-karussell', 'Als Text'],
   [`#/kalender/${DAY}/planen`, /^Workout hinzufügen · So/],
   [`#/kalender/${DAY}/fortschritt`, /^Zeitraum/],
+  ['#/start/test-plan-1', 'Umplanen'],
   ['#/profil', /^Körpergewicht/],
 ];
 

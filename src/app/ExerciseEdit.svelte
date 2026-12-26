@@ -153,11 +153,12 @@ function cancel() {
     <section class="card">
       <label class="field">
         <span>{EX.name}</span>
-        <input value={draft.name} oninput={(e) => update({ name: e.currentTarget.value })} maxlength="80" autocomplete="off" />
+        <input class="box" value={draft.name} oninput={(e) => update({ name: e.currentTarget.value })} maxlength="80" autocomplete="off" />
       </label>
       <label class="field">
         <span>{EX.aliases} <small>{EX.aliasesHint}</small></span>
         <input
+          class="box"
           value={aliasText}
           onchange={(e) => update({ aliases: e.currentTarget.value.split(',') })}
           autocomplete="off"
@@ -227,7 +228,7 @@ function cancel() {
     <section class="card">
       <label class="field">
         <span>{EX.cue} <small>{EX.cueHint}</small></span>
-        <textarea rows="2" maxlength="140" value={draft.cue ?? ''} oninput={(e) => update({ cue: e.currentTarget.value })}></textarea>
+        <textarea class="box" rows="2" maxlength="140" value={draft.cue ?? ''} oninput={(e) => update({ cue: e.currentTarget.value })}></textarea>
       </label>
     </section>
 
@@ -295,25 +296,6 @@ function cancel() {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-  }
-  input,
-  textarea {
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 48px;
-    padding: 10px 14px;
-  }
-  textarea {
-    resize: vertical;
-  }
-  input:focus,
-  textarea:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
   }
   h2 {
     margin: 0;

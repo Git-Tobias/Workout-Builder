@@ -526,7 +526,7 @@ function sameDose(a: Line, b: Line): boolean {
   return a.entry.measure === b.entry.measure && amount(a) !== undefined && amount(a) === amount(b);
 }
 
-/** Teile der Zeile, die gleich dastehen, behalten ihren Wert: Der Text rundet und nennt nicht alles (Bereich, Equipment des Ortes). */
+/** Teile der Zeile, die gleich dastehen, behalten ihren Wert: Der Text rundet und nennt nicht alles (Bereich, Equipment des Ortes, Notiz). */
 function untouched(now: Line, before: Line): Entry {
   const { load, equipment, sides, target, ...rest } = now.entry;
   const old = before.entry;
@@ -548,6 +548,7 @@ function untouched(now: Line, before: Line): Entry {
     ...(gear.load ? { load: gear.load } : {}),
     ...(keptSides ? { sides: keptSides } : {}),
     ...(keptTarget ? { target: keptTarget } : {}),
+    ...(old.note ? { note: old.note } : {}),
   };
 }
 

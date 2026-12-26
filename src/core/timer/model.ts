@@ -93,6 +93,8 @@ export interface Entry {
   readonly prepSec?: number;
   /** Dauerhafter Hinweis aus dem Steckbrief, im Timer klein (E-049). */
   readonly cue?: string;
+  /** Notiz nur für dieses Workout (E-049). */
+  readonly note?: string;
   /** Ziel-Tempo aus dem Editor (E-160); nur dann zeigt der Timer eins. */
   readonly target?: Target;
   /** Ziel-RPE (E-211): ungefähre Anstrengung am Ende. Nie zusammen mit einem Ziel-Tempo. */

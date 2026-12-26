@@ -51,6 +51,7 @@ const EntrySchema = z.object({
   side: z.exactOptional(z.enum(['L', 'R'])),
   prepSec: z.exactOptional(sec),
   cue: z.exactOptional(z.string().check(z.maxLength(140))),
+  note: z.exactOptional(z.string().check(z.maxLength(140))),
   target: z.exactOptional(z.object({ kind: z.enum(TEMPO_KINDS), per10: z.number().check(z.gt(0), z.lte(MAX_TEMPO)) })),
   rpe: z.exactOptional(z.literal(TARGET_RPES)),
 });

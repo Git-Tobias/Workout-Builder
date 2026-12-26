@@ -41,6 +41,7 @@ async function save() {
     <span>{#if label !== title}{label}{/if}{#if hint}<small>{hint}</small>{/if}</span>
     <!-- svelte-ignore a11y_autofocus -->
     <input
+      class="box big"
       autofocus
       aria-label={label}
       inputmode={numeric ? 'decimal' : 'text'}
@@ -78,24 +79,6 @@ async function save() {
   }
   small {
     font-size: 12px;
-  }
-  input {
-    font: inherit;
-    font-size: 22px;
-    font-weight: 750;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--line2);
-    border-radius: var(--r-inner);
-    min-height: 56px;
-    padding: 8px 14px;
-  }
-  input:focus {
-    outline: 0;
-    border-color: var(--acc-ink);
-  }
-  input[aria-invalid="true"] {
-    border-color: var(--err);
   }
   .pair {
     display: flex;

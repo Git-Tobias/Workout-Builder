@@ -49,11 +49,11 @@ test('Briefing nennt den Tag; ein Tipp legt das Workout um, „Rückgängig“ w
   await expect(day(page, 'Fr25')).toContainText('bisher');
   await expect(day(page, 'Sa26')).toContainText('Lauf Test');
   await expect(day(page, 'So27')).toContainText('frei');
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(4);
+  await expect(sheet.getByRole('button', { name: /Hierhin$/ })).toHaveCount(4);
   for (const label of ['Mo21', 'Di22', 'Fr25']) await expect(day(page, label).getByRole('button')).toHaveCount(0);
 
   // Die ganze Zeile ist antippbar, auch links beim Datum.
-  await sheet.getByRole('button', { name: 'Auf Sa 26. Dez legen' }).click({ position: { x: 10, y: 10 } });
+  await sheet.getByRole('button', { name: /^Sa 26 .*Hierhin$/ }).click({ position: { x: 10, y: 10 } });
   await expect(sheet).toHaveCount(0);
   await expect(page).toHaveURL(/#\/start\/p1$/);
   await expect(page.getByText('Geplant für Sa 26. Dez', { exact: true })).toBeVisible();
@@ -78,8 +78,8 @@ test('In eine andere Woche, auf heute; vor die aktuelle Woche geht es nicht', as
   await sheet.getByRole('button', { name: 'Nächste Woche' }).click();
   await expect(sheet.getByRole('heading', { name: 'Woche 53', exact: true })).toBeVisible();
   await expect(sheet.getByText('28. Dez – 3. Jan')).toBeVisible();
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(7);
-  await sheet.getByRole('button', { name: 'Auf Fr 1. Jan legen' }).click();
+  await expect(sheet.getByRole('button', { name: /Hierhin$/ })).toHaveCount(7);
+  await sheet.getByRole('button', { name: /^Fr 1 .*Hierhin$/ }).click();
   await expect(page.getByText('Geplant für Fr 1. Jan', { exact: true })).toBeVisible();
 
   // Das Blatt beginnt in der Woche des Plans; zurück geht es bis zur aktuellen.
@@ -87,7 +87,7 @@ test('In eine andere Woche, auf heute; vor die aktuelle Woche geht es nicht', as
   await expect(sheet.getByRole('heading', { name: 'Woche 53', exact: true })).toBeVisible();
   await back.click();
   await expect(back).toBeDisabled();
-  await sheet.getByRole('button', { name: 'Auf Mi 23. Dez · heute legen' }).click();
+  await sheet.getByRole('button', { name: /^Mi 23 heute .*Hierhin$/ }).click();
   await expect(page.getByText('Geplant für heute, Mi 23. Dez', { exact: true })).toBeVisible();
 });
 
@@ -99,8 +99,8 @@ test('Verpasstes beginnt in der aktuellen Woche; ein langer Name bleibt im Bild'
   await page.getByRole('button', { name: 'Umplanen' }).click();
   const sheet = sheetOf(page, LONG);
   await expect(sheet.getByRole('heading', { name: 'Woche 52 · diese Woche' })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: /^Auf .* legen$/ })).toHaveCount(5);
-  await sheet.getByRole('button', { name: 'Auf Do 24. Dez legen' }).click();
+  await expect(sheet.getByRole('button', { name: /Hierhin$/ })).toHaveCount(5);
+  await sheet.getByRole('button', { name: /^Do 24 .*Hierhin$/ }).click();
   await page.getByRole('button', { name: 'Umplanen' }).click();
   await expect(day(page, 'Do24')).toContainText(LONG);
   expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
@@ -125,7 +125,7 @@ test('In Planen öffnet der Chip dasselbe Blatt', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-23/planen');
   await page.getByRole('button', { name: 'Squat Test', exact: true }).click();
-  await sheetOf(page).getByRole('button', { name: 'Auf So 27. Dez legen' }).click();
+  await sheetOf(page).getByRole('button', { name: /^So 27 .*Hierhin$/ }).click();
   await expect(sheetOf(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
   await expect(page.locator('li.day').last().getByRole('button', { name: 'Squat Test', exact: true })).toBeVisible();
@@ -141,7 +141,7 @@ test('Lässt es sich nicht speichern, steht der Grund im offenen Blatt', async (
       throw new Error('Speicher voll');
     };
   });
-  await sheetOf(page).getByRole('button', { name: 'Auf So 27. Dez legen' }).click();
+  await sheetOf(page).getByRole('button', { name: /^So 27 .*Hierhin$/ }).click();
   await expect(sheetOf(page).getByRole('alert')).toContainText('Der Plan ließ sich nicht speichern');
   await expect(page.getByText('Geplant für Fr 25. Dez', { exact: true })).toBeVisible();
 });

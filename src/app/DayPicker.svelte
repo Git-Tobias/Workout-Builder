@@ -19,16 +19,14 @@ interface Props {
 }
 let { from, onpick }: Props = $props();
 
-const uid = $props.id();
 const today = $derived(currentDay.iso);
 const thisWeek = $derived(weekStart(today));
 /** Mit den Pfeilen gewählte Woche. */
 let chosen = $state<string | undefined>();
 const start = $derived(chosen ?? weekStart(from && from >= today ? from : today));
 const days = $derived(
-  weekDays(start).map((date, i) => ({
+  weekDays(start).map((date) => ({
     date,
-    label: CAL.dayHead(date, i, date === today),
     names: dayItems(date, plans.list, historyLog.list).map((it) => ({ done: it.kind === 'done', name: it.workout.name || ED.untitled })),
     load: dayLoadOf(date),
   })),
@@ -59,7 +57,7 @@ const hardest = $derived(Math.max(...days.map((d) => d.load.done + d.load.planne
           {#if d.date === from}<span class="here">{CAL.here}</span>{/if}
         </div>
       {:else}
-        <button class="row" aria-label={CAL.moveTo(d.label)} aria-describedby="{uid}-{d.date}" onclick={() => onpick(d.date)}>
+        <button class="row" onclick={() => onpick(d.date)}>
           {@render content(d)}
           <span class="chip act">{CAL.toHere}</span>
         </button>
@@ -70,7 +68,7 @@ const hardest = $derived(Math.max(...days.map((d) => d.load.done + d.load.planne
 
 {#snippet content(d: (typeof days)[number])}
   <DayCell date={d.date} today={d.date === today} />
-  <span class="what" id="{uid}-{d.date}">
+  <span class="what">
     {#each d.names as n, i (i)}
       <span class="item"><span class="name">{n.name}</span>{#if n.done}<DoneMark size={16} /><span class="sr">{CAL.done}</span>{/if}</span>
     {:else}

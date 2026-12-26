@@ -212,13 +212,17 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
       const ex = lib.get(e.exerciseId ?? '');
       return spec.byRpe && ex && e.rpe !== undefined ? { ...e, load: rpeLoad(ex, e, m, loc, bw) } : e;
     };
+    const noted = (e: Entry): Entry => {
+      const note = spec.notes?.[e.name];
+      return note ? { ...e, note } : e;
+    };
     return {
       ...newWorkout(id('w', key), '', at(addDays(today, -1)) - n * 3_600_000),
       name: text.name ?? '',
       ...(spec.description ? { description: spec.description } : {}),
       modules: text.modules.map((m, i) => ({
         ...m,
-        entries: m.entries.map((e) => byRpe(e, m)),
+        entries: m.entries.map((e) => noted(byRpe(e, m))),
         transition: spec.transitions?.[i] ?? m.transition,
       })),
       ...(loc ? { place: loc.id } : {}),

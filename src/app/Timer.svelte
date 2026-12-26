@@ -339,7 +339,7 @@ function onkey(e: KeyboardEvent) {
               <span class="name"
                 >{r.entry.name}{#if r.equip || r.side}<small class="equip"
                     >{r.equip ?? ''}{#if r.equip && r.side}{' · '}{/if}{#if r.side}<b class={['side', { fixed: r.sideFixed, live: r.focus && r.sideFixed }]}>{r.side}</b>{/if}</small
-                  >{/if}</span
+                  >{/if}{#if r.entry.note}<small class="note">{r.entry.note}</small>{/if}</span
               >
               {#if r.entry.load}
                 {const kg = $derived(kgLabel(r.entry.load))}
@@ -634,6 +634,11 @@ function onkey(e: KeyboardEvent) {
     font-size: 13px;
     font-weight: 600;
     color: var(--t-card-fg2);
+  }
+  .note {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
   }
   .side {
     font-weight: 600;
