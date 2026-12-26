@@ -54,7 +54,10 @@ describe('Welche Runde welches Gewicht hat', () => {
     expect(kgs(moduleOf(['AMRAP 12 5-3-1', '- Deadlift w/ 60kg +10kg je Runde']), 5)).toEqual([60, 70, 80, 60, 70]);
   });
   it('im AMRAP ohne Schema steigt es mit jeder getippten Runde', () => {
-    expect(kgs(moduleOf(['AMRAP 12', '- 5x Deadlift w/ 60kg +5kg je Runde']), 5)).toEqual([60, 65, 70, 75, 80]);
+    const open = moduleOf(['AMRAP 12', '- 5x Deadlift w/ 60kg +5kg je Runde']);
+    expect(kgs(open, 5)).toEqual([60, 65, 70, 75, 80]);
+    // Ab der 51. Runde bleibt es beim letzten.
+    expect(kgs(open, 52).slice(48)).toEqual([300, 305, 305, 305]);
   });
   it('EMOM im Wechsel und Intervalle zählen die Einsätze der Übung', () => {
     const m = moduleOf(['EMOM x 6 im Wechsel', '- 5x Deadlift w/ 60kg +10kg je Runde', '- 10x Push-up']);
@@ -149,6 +152,11 @@ describe('Bilanz und Danach', () => {
     expect(loads(3)).toEqual([60, 70, 80]);
     expect(loads(2)).toEqual([60, 70]);
     expect(loads(0)).toEqual([60]);
+  });
+  it('auch nach nur einer Runde folgt kein Angebot und kein 1RM-Hinweis', () => {
+    const [item] = rateItems(wo(m), [result(1)], lib);
+    expect(item?.verdictOnly).toBe(true);
+    expect(item?.moved).toBeUndefined();
   });
   it('eine Korrektur gilt nur für ihre Runde, in Bewertung und Verlauf', () => {
     const [item] = rateItems(wo(m), [result(3)], lib);

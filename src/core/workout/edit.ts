@@ -301,9 +301,6 @@ export const extraOf = (load: Load | undefined) => (load?.kind === 'added' || lo
 
 // —— Gewicht je Runde (E-262) ——
 
-/** Im AMRAP steht die Rundenzahl nicht fest: so viele Gewichte im Voraus. */
-const OPEN_STEPS = 20;
-
 /** Wie oft ein Eintrag drankommt; reihum zählt jede Übung ihre eigenen Einsätze. Fehlt ohne feste Rundenzahl (AMRAP). */
 export function turnsFor(e: Entry, m: Module): number | undefined {
   const rounds = roundCount(m);
@@ -376,7 +373,7 @@ export function withSteps(e: Entry, m: Module, ex: Exercise | undefined, loc: Lo
   const { by } = e.ramp;
   const first = e.load ?? { kind: 'bodyweight' };
   const start = rampStart(e.load, ex);
-  const n = start === undefined ? 1 : Math.min(MAX_STEPS + 1, rampSize(e, m) ?? OPEN_STEPS);
+  const n = start === undefined ? 1 : Math.min(MAX_STEPS, rampSize(e, m) ?? MAX_STEPS);
   const steps: RampStep[] = [];
   for (let i = 1; i < n; i++) {
     const at = stepLoad(first, Math.round(((start ?? 0) + i * by) * 100) / 100, ex, loc);

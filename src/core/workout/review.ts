@@ -194,14 +194,17 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
           ),
         );
       for (const [i, { load }] of done.entries()) {
-        const rated = movedLoad(ex, load, bw) ?? noLoad(ex);
+        const { moved, ...rated } = movedLoad(ex, load, bw) ?? { ...noLoad(ex), moved: undefined };
+        // Eine RPE für mehrere Lasten: Daraus folgt weder ein Arbeitsgewicht noch ein 1RM; bei Gewicht je Runde auch nicht,
+        // wenn nur eine Runde geschafft oder alles gleich gerundet ist (E-262).
+        const fromMoved = e.ramp || moved === undefined ? {} : { moved };
         const reps = i ? [] : repsOf(e, m);
         const prev = out.get(key);
         if (prev) {
           const { moved: _, ...rest } = prev;
           const known = [prev.load, ...(prev.also ?? [])].some((l) => (signedKg(l) ?? 0) === rated.kg);
-          // Eine RPE für zwei Lasten: Daraus folgt weder ein Arbeitsgewicht noch ein 1RM.
-          const next = known ? prev : { ...rest, also: [...(prev.also ?? []), rated.load], verdictOnly: true as const };
+          const also = known ? prev.also : [...(prev.also ?? []), rated.load];
+          const next = known && !e.ramp ? prev : { ...rest, ...(also ? { also } : {}), verdictOnly: true as const };
           out.set(key, { ...next, reps: [...prev.reps, ...reps] });
           continue;
         }
@@ -211,11 +214,12 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
           name: e.name,
           range,
           ...rated,
+          ...fromMoved,
           ...(planned ? { planned: planned.kg } : {}),
           reps,
           // Das Ziel gehört zum Plan: Auch mit weniger Gewicht sollte es sich so anfühlen.
           targetRpe: e.rpe ?? target(),
-          ...(planned && !e.load?.byRpe ? {} : { verdictOnly: true }),
+          ...(planned && !e.load?.byRpe && !e.ramp ? {} : { verdictOnly: true }),
         });
       }
     }
