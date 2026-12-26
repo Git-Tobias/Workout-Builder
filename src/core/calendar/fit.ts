@@ -3,7 +3,7 @@
 import { cached } from '../cached';
 import { familyOf, PATTERN_FAMILIES, PATTERNS, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
-import type { HistoryEntry } from '../workout/history';
+import { grossOf, type HistoryEntry } from '../workout/history';
 import { addDays, daysBetween, weekStart } from './dates';
 import { type PatternGoal, patternGoals } from './goals';
 import { expectedLoad, loadOf, loadOfItem, type VolumeSources, weekAverage } from './volume';
@@ -115,7 +115,7 @@ const placedUnit = (it: DayItem, src: FitSources): Unit =>
   unitOf(
     it.workout.id,
     false,
-    it.kind === 'done' ? it.entry.grossMs / 60_000 : src.seconds(it.workout) / 60,
+    it.kind === 'done' ? grossOf(it.entry) / 60_000 : src.seconds(it.workout) / 60,
     loadOfItem(it, src),
     countOf(it, src.count),
   );

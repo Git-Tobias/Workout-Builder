@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadOf } from '../../src/core/calendar/volume';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
@@ -6,7 +7,18 @@ import { splitEntries } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Module, Workout } from '../../src/core/timer/model';
 import { doneEntries, roundReps } from '../../src/core/workout/balance';
-import { bestIds, byMonth, type HistoryEntry, mainResult, parseHistoryEntry, shortIds, workedIn } from '../../src/core/workout/history';
+import {
+  bestIds,
+  byMonth,
+  canSetTime,
+  grossOf,
+  type HistoryEntry,
+  mainResult,
+  parseHistoryEntry,
+  scoreOf,
+  shortIds,
+  workedIn,
+} from '../../src/core/workout/history';
 import { draftOf, editRows, guessesOf, type Review, ratedRows, reviewOf } from '../../src/core/workout/review';
 import { HL, mainScoreLabel, sidedName } from '../../src/i18n/de';
 
@@ -68,6 +80,60 @@ describe('Ergebnis in einer Zeile', () => {
     ['Brutto 12:25', { kind: 'everyX', intervalSec: 60, rounds: 4 } as const, {}],
   ])('%s', (text, format, x) => {
     expect(mainScoreLabel(entry('a', '2026-12-22', wod(mod('Hauptteil', format)), [res(0, 4, x)]))).toBe(text);
+  });
+});
+
+describe('Eingetragene Zeit bei For Time (E-043, E-257)', () => {
+  const w = wod(mod('Hauptteil', { kind: 'forTime', rounds: 3, capSec: 900 }));
+  const at = (id: string, x: Partial<ModuleResult>, r: Partial<Review> = {}) =>
+    entry(id, '2026-12-22', w, [res(0, 15, { splitsMs: [200_000, 420_000], ...x })], review(r));
+  const forgotten = at('a', { capped: true }, { times: { 0: 725_000 }, sessionRpe: 8 });
+
+  it('heißt fertig geworden, mit allen Runden, auch wenn der Timer bis zum Cap lief', () => {
+    expect(mainScoreLabel(at('a', { capped: true }))).toBe('Cap erreicht');
+    expect(workedIn(at('a', { capped: true }), 0).rounds).toBe(2);
+    expect(mainScoreLabel(forgotten)).toBe('12:05');
+    expect(workedIn(forgotten, 0).rounds).toBe(3);
+    // Zum Abbruch eingetragene Runden bleiben gespeichert, zählen aber erst wieder ohne die Zeit.
+    const stopped = { rounds: { 0: 1 }, extraReps: { 0: 7 } };
+    expect(workedIn(at('a', { capped: true }, stopped), 0)).toMatchObject({ rounds: 1, extraReps: 7 });
+    expect(workedIn(at('a', { capped: true }, { ...stopped, times: { 0: 725_000 } }), 0)).toEqual({ rounds: 3 });
+  });
+  it('zählt für „Bestes“', () => {
+    expect([...bestIds([at('b', { endMs: 800_000 }), forgotten])]).toEqual(['a']);
+  });
+  it('ändert Brutto, Minuten und Belastung um denselben Unterschied; Gemessenes bleibt stehen', () => {
+    // 745 s Brutto, im Modul 900 s gemessen, 725 s eingetragen.
+    expect(grossOf(forgotten)).toBe(745_000 - 175_000);
+    expect(grossOf(at('a', { capped: true }))).toBe(745_000);
+    expect(loadOf(forgotten)).toBe(Math.round((8 * 570) / 60));
+    expect(forgotten.results[0]).toMatchObject({ endMs: 900_000, capped: true });
+  });
+  it('gibt es auch beim Nachtragen; die Minuten stehen dort schon für das ganze Workout', () => {
+    const logged = { ...at('a', { endMs: 0, splitsMs: [] }, { times: { 0: 364_000 } }), logged: true } as const;
+    expect(mainScoreLabel(logged)).toBe('6:04');
+    expect(grossOf(logged)).toBe(745_000);
+    const { times: _, ...without } = logged.review ?? review();
+    expect(scoreOf({ ...logged, review: without }, res(0, 0))).toBeUndefined();
+  });
+  it('nur bei For Time, und nicht, wenn ein AMRAP in der Restzeit davon abhing', () => {
+    const chain = wod(
+      mod('Hauptteil', { kind: 'forTime', rounds: 1, capSec: 600 }),
+      mod('Finisher', { kind: 'amrapUntilCap' }),
+      mod('Buy-out', forTime),
+      mod('Cool-down', amrap),
+    );
+    expect(chain.modules.map((_, i) => canSetTime(chain, i))).toEqual([false, false, true, false]);
+  });
+  it('zählt an keinem anderen Timer, auch wenn sie in kaputten Daten steht', () => {
+    const e = entry('a', '2026-12-22', wod(mod('Hauptteil', amrap)), [res(0, 12, { rounds: 7 })], review({ times: { 0: 60_000 } }));
+    expect(workedIn(e, 0).rounds).toBe(7);
+    expect(grossOf(e)).toBe(745_000);
+    expect(mainScoreLabel(e)).toBe('7 Runden');
+  });
+  it('lässt sich speichern, von 1 s bis zu einem Tag', () => {
+    expect(parseHistoryEntry(forgotten).ok).toBe(true);
+    for (const ms of [0, 999, 86_400_001]) expect(parseHistoryEntry(at('a', {}, { times: { 0: ms } })).ok, String(ms)).toBe(false);
   });
 });
 

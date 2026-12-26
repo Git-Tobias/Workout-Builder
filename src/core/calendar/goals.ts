@@ -2,13 +2,13 @@
 // Muster Einheiten, optional mit Wdh-Ziel. Sie sind das Soll für Kalender, Planen und Editor-Bilanz.
 import * as z from 'zod/mini';
 import { PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
-import { type Parsed, parseWith } from '../parse';
+import { DaySchema, type Parsed, parseWith } from '../parse';
 
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));
 
 const WeekGoalsSchema = z.object({
-  /** Montag der Woche „JJJJ-MM-TT“. */
-  week: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  /** Montag der Woche. */
+  week: DaySchema,
   /** ATP-Wochenname wie im Excel, z. B. „Base 2 · W3 · Build“ (E-096). */
   atp: z.exactOptional(z.string().check(z.maxLength(60))),
   units: z.exactOptional(count(21)),

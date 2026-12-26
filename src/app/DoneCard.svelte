@@ -8,8 +8,8 @@ import type { Module } from '../core/timer/model';
 import { adjustTo, type DoneEntry, doneEntries, roundReps } from '../core/workout/balance';
 import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
-import { ownRounds, workedOf } from '../core/workout/history';
-import { adjustKey, offerLoads, type ReviewDraft } from '../core/workout/review';
+import { measuredMs, ownRounds, workedOf } from '../core/workout/history';
+import { adjustKey, MAX_TIME_MS, offerLoads, type ReviewDraft } from '../core/workout/review';
 import { comparedToPlan, signedKg } from '../core/workout/used-load';
 import { amountOf, DA, doneName, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
@@ -20,8 +20,8 @@ import Sheet from './ui/Sheet.svelte';
 import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
 
-// Ergebnis eines Moduls in „Danach“ und beim Bearbeiten: Runden bzw. Zeit aus dem Timer und was je Übung geschafft ist, beides
-// anpassbar (E-205), dazu das Gewicht, das es wirklich war (E-213). Wer alles geschafft hat, tippt nichts an.
+// Ergebnis eines Moduls in „Danach“ und beim Bearbeiten: Runden bzw. Zeit aus dem Timer und was je Übung geschafft ist, alles
+// anpassbar (E-205, E-257), dazu das Gewicht, das es wirklich war (E-213). Wer alles geschafft hat, tippt nichts an.
 interface Props {
   module: Module;
   result: ModuleResult;
@@ -30,8 +30,10 @@ interface Props {
   draft: ReviewDraft;
   /** Ohne Timer nachgetragen (E-215): keine Zeiten, AMRAP-Runden geschätzt, bis man sie einträgt. */
   logged?: boolean;
+  /** Zeit des Moduls lässt sich eintragen (E-257). */
+  timed: boolean;
 }
-let { module: m, result: r, place, draft = $bindable(), logged = false }: Props = $props();
+let { module: m, result: r, place, draft = $bindable(), logged = false, timed }: Props = $props();
 
 const MAX = 9999;
 
@@ -44,9 +46,30 @@ const worked = $derived(workedOf(m, r, draft));
 const rows = $derived(doneEntries(m, lib, worked));
 const perRound = $derived(roundReps(m, worked.rounds + 1, lib, worked.guess));
 const extra = $derived(worked.extraReps ?? 0);
+/** Selbst eingetragene Zeit. */
+const own = $derived(draft.times[i]);
 /** Nach Cap oder vorzeitigem Ende stehen die Runden gleich auf der Karte. */
-const early = $derived(r.capped || r.skipped);
+const early = $derived((r.capped || r.skipped) && own === undefined);
 const time = (ms: number) => formatClock(ms, false);
+/** Zeit im offenen Blatt: Auf dem Weg zu 0:45 stehen Minuten und Sekunden kurz auf 0, das ist noch keine Rücknahme. */
+let typed = $state<number | undefined>();
+/** Ganze Sekunden, wie sie dastehen; ohne Timer und ohne Eintrag keine. */
+const seconds = $derived(typed ?? (own === undefined && logged ? undefined : Math.floor((own ?? measuredMs(r)) / 1000)));
+const minutes = $derived(seconds === undefined ? undefined : Math.floor(seconds / 60));
+const maxSec = $derived((m.format.kind === 'forTime' && m.format.capSec) || MAX_TIME_MS / 1000);
+
+function show() {
+  typed = undefined;
+  open = true;
+}
+
+/** 0:00 und die Zeit aus dem Timer heißen: nichts eingetragen. */
+function setTime(sec: number) {
+  const next = Math.min(sec, maxSec);
+  typed = next;
+  if (next <= 0 || (!logged && next === Math.floor(measuredMs(r) / 1000))) delete draft.times[i];
+  else draft.times[i] = next * 1000;
+}
 
 function setRounds(n: number) {
   draft.rounds[i] = n;
@@ -108,7 +131,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 </script>
 
 <section class="card">
-  <div class="head"><h2><Parts text={moduleHead(m)} /></h2>{#if !logged}<span>{DA.fromTimer}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
+  <div class="head"><h2><Parts text={moduleHead(m)} /></h2>{#if !logged}<span>{own === undefined ? DA.fromTimer : DA.timerSaid(time(measuredMs(r)))}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
   {#if all === undefined}
     <div class="two">
       <div class="count" role="group" aria-label={T.rounds}>
@@ -128,9 +151,11 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
         <small>{DA.extraReps}</small>
       </div>
     </div>
+  {:else if own !== undefined}
+    <p class="value">{time(own)}</p>
   {:else if !logged}
     <p class="value">
-      {time(r.endMs - r.startMs)}{#if r.capped}<span class="note"> · {T.capped}</span>{:else if r.skipped}<span class="note"> · {T.endedEarly}</span>{/if}
+      {time(measuredMs(r))}{#if r.capped || r.skipped}<span class="note">{` · ${r.capped ? T.capped : T.endedEarly}`}</span>{/if}
     </p>
     {#if r.splitsMs.length > 1}
       <p class="splits">
@@ -139,8 +164,8 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     {/if}
     {#if early}<div class="lines">{@render roundLines(all)}</div>{/if}
   {/if}
-  {#if rows.length}
-    <button class="done" aria-haspopup="dialog" onclick={() => (open = true)}>
+  {#if rows.length || timed}
+    <button class="done" aria-haspopup="dialog" onclick={show}>
       <DoneList {rows} />
       <span class="go">{DA.adjust}</span>
     </button>
@@ -150,7 +175,11 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 {#if open}
   <Sheet title={DA.done} onclose={() => (open = false)}>
     <div class="lines">
-      {#if all !== undefined && all > 1 && !early}{@render roundLines(all)}{/if}
+      {#if timed}
+        <Stepper label={DA.timeMin} value={minutes} step={1} min={0} max={Math.floor(maxSec / 60)} onchange={(n) => setTime(n * 60 + ((seconds ?? 0) % 60))} />
+        <Stepper label={DA.timeSec} value={seconds === undefined ? undefined : seconds % 60} step={5} min={0} max={Math.min(59, maxSec - 60 * (minutes ?? 0))} onchange={(n) => setTime(60 * (minutes ?? 0) + n)} />
+      {/if}
+      {#if all !== undefined && all > 1 && !early && own === undefined}{@render roundLines(all)}{/if}
       {#each rows as d (d.entry.id)}
         {const load = $derived(loadRow(d))}
         <div class="ex">

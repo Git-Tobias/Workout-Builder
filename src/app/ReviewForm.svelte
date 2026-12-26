@@ -2,6 +2,7 @@
 import type { Snippet } from 'svelte';
 import type { ModuleResult } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { canSetTime } from '../core/workout/history';
 import type { ReviewDraft } from '../core/workout/review';
 import { DA } from '../i18n/de';
 import DoneCard from './DoneCard.svelte';
@@ -33,7 +34,7 @@ let moreOpen = $state(open);
 {#each results as r (r.moduleIndex)}
   {const m = $derived(workout.modules[r.moduleIndex])}
   <!-- Pausen-Module haben kein Ergebnis. -->
-  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} place={workout.place} {logged} bind:draft />{/if}
+  {#if m && m.format.kind !== 'rest'}<DoneCard module={m} result={r} place={workout.place} {logged} timed={canSetTime(workout, r.moduleIndex)} bind:draft />{/if}
 {/each}
 
 {#if !logged}

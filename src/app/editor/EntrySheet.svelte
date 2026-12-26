@@ -224,12 +224,16 @@ function setExtra(t: ExtraType | 'none') {
   onchange(withLabel({ ...rest, load: keepRange({ ...(range ? { range } : {}), ...extraLoad(location, t, kgNow) }, e.load) }));
 }
 
-function stepKg(by: -1 | 1) {
+/** Nächstes Gewicht, am Ort das nächste vorhandene; an der Grenze keins. */
+function nextKg(by: -1 | 1): number | undefined {
   const cur = e.load?.kg ?? 0;
-  let next: number | undefined;
-  if (loads.length) next = by > 0 ? loads.find((x) => x > cur + 1e-6) : [...loads].reverse().find((x) => x < cur - 1e-6);
-  else
-    next = Math.min(MAX_KG, Math.max(0, (by > 0 ? Math.floor(cur / 2.5 + 1e-6) + 1 : Math.ceil(cur / 2.5 - 1e-6) - 1) * 2.5)) || undefined;
+  if (loads.length) return by > 0 ? loads.find((x) => x > cur + 1e-6) : loads.findLast((x) => x < cur - 1e-6);
+  const next = (by > 0 ? Math.floor(cur / 2.5 + 1e-6) + 1 : Math.ceil(cur / 2.5 - 1e-6) - 1) * 2.5;
+  return next > 0 && next <= MAX_KG ? next : undefined;
+}
+
+function stepKg(by: -1 | 1) {
+  const next = nextKg(by);
   if (next === undefined) return;
   // Ein gewähltes Gewicht ist das neue Ziel (E-162); Zusatz von Hand folgt nicht mehr dem Körpergewicht (E-176).
   const { want: _, ...load } = e.load ?? {};
@@ -359,9 +363,9 @@ const mismatch = $derived.by(() => {
       <div class="line" role="group" aria-label={ED.kg}>
         <span class="label">{ED.kgUnit}{#if (e.load.count ?? 1) > 1}<small> × {e.load.count}</small>{/if}</span>
         <span class="ctl">
-          <StepButton label={ED.kg} dir="less" onclick={() => stepKg(-1)} />
+          <StepButton label={ED.kg} dir="less" disabled={nextKg(-1) === undefined} onclick={() => stepKg(-1)} />
           <NumberField label={ED.kg} value={e.load.kg} min={0.5} max={MAX_KG} onchange={setKg} />
-          <StepButton label={ED.kg} dir="more" onclick={() => stepKg(1)} />
+          <StepButton label={ED.kg} dir="more" disabled={nextKg(1) === undefined} onclick={() => stepKg(1)} />
         </span>
       </div>
       {#if reason}<p class="hint">{reason}</p>{/if}
@@ -401,9 +405,9 @@ const mismatch = $derived.by(() => {
       <div class="line" role="group" aria-label={ED.extraKg(extra)}>
         <span class="label">{ED.extraKg(extra)}<small>{kgLabel(e.load) ?? '–'}</small></span>
         <span class="ctl">
-          <StepButton label={ED.extraKg(extra)} dir="less" onclick={() => stepKg(-1)} />
+          <StepButton label={ED.extraKg(extra)} dir="less" disabled={nextKg(-1) === undefined} onclick={() => stepKg(-1)} />
           <NumberField label={ED.extraKg(extra)} value={e.load.kg} min={0.5} max={MAX_KG} onchange={setKg} />
-          <StepButton label={ED.extraKg(extra)} dir="more" onclick={() => stepKg(1)} />
+          <StepButton label={ED.extraKg(extra)} dir="more" disabled={nextKg(1) === undefined} onclick={() => stepKg(1)} />
         </span>
       </div>
       {#if reason}<p class="hint">{reason}</p>{/if}

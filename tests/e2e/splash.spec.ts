@@ -73,6 +73,31 @@ test('Hängt der Speicher, kommt die Seite nach 3 s trotzdem (B-226)', async ({ 
   await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
 });
 
+test('Die erste Seite steht gleich in ihrer Schrift da, danach rückt nichts (B-231)', async ({ page }) => {
+  await page.route(/\.woff2$/, async (route) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const look = () => {
+      if (!document.querySelector('main')) requestAnimationFrame(look);
+      else document.documentElement.dataset.font = String(document.fonts.check('1em "Archivo Variable"'));
+    };
+    look();
+  });
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'true');
+});
+
+for (const font of ['fehlt', 'hängt'])
+  test(`Die Schrift ${font}: Die Seite kommt trotzdem (B-231)`, async ({ page }) => {
+    await page.route(/\.woff2$/, (route) => (font === 'fehlt' ? route.abort() : undefined));
+    await page.goto('./#/heute', { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+    await expect(page.locator('#splash')).toHaveCount(0);
+  });
+
 test('Die App ist bedienbar, während das Logo noch ausblendet', async ({ page }) => {
   // Das Ausblenden dauert hier viel länger als sonst: Der Tipp darf nicht darauf warten.
   await page.addInitScript(() => {

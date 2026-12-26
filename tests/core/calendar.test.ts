@@ -3,9 +3,11 @@ import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/c
 import { copyGoals, emptyGoals, openCounts, parseWeekGoals } from '../../src/core/calendar/goals';
 import { patternProgress } from '../../src/core/calendar/progress';
 import { dayItems, monthWeeks, patternCounter } from '../../src/core/calendar/week';
+import { BodyweightSchema } from '../../src/core/equipment/location';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { parseWith } from '../../src/core/parse';
 import type { Workout } from '../../src/core/timer/model';
-import type { HistoryEntry } from '../../src/core/workout/history';
+import { type HistoryEntry, parseHistoryEntry } from '../../src/core/workout/history';
 import { adaptPlan, parsePlannedWorkout, planWorkout, sameWorkout, takeOver } from '../../src/core/workout/plan';
 import { startWorkouts } from '../../src/core/workout/start-workouts';
 
@@ -152,4 +154,18 @@ describe('Wochenziele (E-144)', () => {
     expect(parseWeekGoals({ ...c, patterns: { hinge: { units: -1 } } }).ok).toBe(false);
     expect(parseWeekGoals({ ...c, patterns: { tanzen: { units: 1 } } }).ok).toBe(false);
   });
+});
+
+it('Ein Tag, den es nicht gibt, macht den Eintrag unlesbar, statt ihn still nirgends zu zeigen (B-228)', () => {
+  const cindy = get('Cindy');
+  const read: ((date: string) => { ok: boolean })[] = [
+    (date) => parseHistoryEntry(entry(cindy, date)),
+    (date) => parsePlannedWorkout(planWorkout(cindy, date, 'p', 1)),
+    (week) => parseWeekGoals(emptyGoals(week)),
+    (date) => parseWith(BodyweightSchema, { date, kg: 80 }),
+  ];
+  for (const parse of read) {
+    expect(parse('2024-02-29').ok).toBe(true);
+    for (const date of ['2026-02-29', '2026-13-45', '2026-1-5', '']) expect(parse(date).ok, date).toBe(false);
+  }
 });

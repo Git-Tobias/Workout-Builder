@@ -69,6 +69,7 @@ export function weekMaker(seed: number) {
       rpe: {},
       extraReps: {},
       rounds: {},
+      times: { 0: int(1, 5400) * 1000 },
       adjust: {},
       loads: {},
       guesses: {},

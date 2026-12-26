@@ -524,6 +524,9 @@ test('Editor: Runden vom Ziel aus, gekennzeichnet mit Begründung, ± wählt ein
   await expect(sheet.getByText('Ziel 20 kg · Home Gym: Kettlebell 16 oder 24 kg, abgerundet')).toBeVisible();
   await sheet.getByRole('button', { name: 'Gewicht mehr' }).click();
   await expect(sheet.getByText(/^Ziel 20 kg/)).toHaveCount(0);
+  // Schwerer geht es hier nicht, leichter schon.
+  await expect(sheet.getByRole('button', { name: 'Gewicht mehr' })).toBeDisabled();
+  await expect(sheet.getByRole('button', { name: 'Gewicht weniger' })).toBeEnabled();
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(row).toContainText('24 kg');
   await expect(row).not.toContainText('↓');

@@ -3,7 +3,7 @@
 // „Danach“ ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
 import * as z from 'zod/mini';
 import { type Exercise, PATTERNS, type Pattern } from '../library/exercise';
-import { type Parsed, parseWith } from '../parse';
+import { DaySchema, type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
@@ -13,7 +13,6 @@ import { WorkoutSchema } from './schema';
 import { comparedToPlan } from './used-load';
 
 const ms = z.number().check(z.gte(0));
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const ModuleResultSchema = z.object({
   moduleIndex: z.number().check(z.int(), z.gte(0)),
@@ -33,7 +32,7 @@ const HistoryEntrySchema = z.object({
   /** Aus einem geplanten Workout gestartet (E-142); der Plan gilt dann als gemacht. */
   planId: z.exactOptional(z.string().check(z.minLength(1), z.maxLength(64))),
   /** Tag in Ortszeit „JJJJ-MM-TT“, für Kalender und „zuletzt“. */
-  date: z.string().check(z.regex(ISO_DATE)),
+  date: DaySchema,
   endedAt: ms,
   /** Brutto-Zeit vom Start bis zum Ende, Pausen nicht mitgezählt. */
   grossMs: ms,
@@ -101,26 +100,52 @@ export type Score =
   | { readonly kind: 'rounds'; readonly rounds: number; readonly reps: number }
   | { readonly kind: 'time'; readonly ms: number; readonly end: 'finished' | 'capped' | 'skipped' };
 
+/** Zeit eines Moduls, wie der Timer sie gemessen hat. */
+export const measuredMs = (r: ModuleResult): number => r.endMs - r.startMs;
+
+type Times = Pick<Review, 'times'>;
+
+/** Die selbst eingetragene Zeit (E-257). Es gibt sie nur bei For Time: Dort steht fest, wie viele Runden dann geschafft sind. */
+const ownMs = (m: Module | undefined, r: ModuleResult, c: Times | undefined): number | undefined =>
+  m?.format.kind === 'forTime' ? c?.times?.[r.moduleIndex] : undefined;
+
+/** Lässt sich die Zeit eintragen? Bei For Time, außer ein „AMRAP in der Restzeit“ danach hing von ihr ab (E-257). */
+export const canSetTime = (w: Workout, index: number): boolean =>
+  w.modules[index]?.format.kind === 'forTime' && capOwner(w, index + 1) !== index;
+
+/** Brutto samt eingetragener Zeiten (E-257). Beim Nachtragen stehen die Minuten schon für das ganze Workout. */
+export function grossOf(
+  e: Pick<HistoryEntry, 'workout' | 'grossMs' | 'results' | 'logged'> & { readonly review?: Times | undefined },
+): number {
+  if (e.logged) return e.grossMs;
+  const more = (r: ModuleResult) => (ownMs(e.workout.modules[r.moduleIndex], r, e.review) ?? measuredMs(r)) - measuredMs(r);
+  return e.results.reduce((ms, r) => ms + more(r), e.grossMs);
+}
+
 const roundsKind = (m: Module) => m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap';
 
 /** Hat jemand die Runden selbst eingetragen? Sonst sind sie bei Nachgetragenem nur geschätzt (E-215). */
 export const ownRounds = (e: { readonly review?: Pick<Review, 'rounds'> }, index: number): boolean =>
   e.review?.rounds?.[index] !== undefined;
 
-/** Ergebnis eines Moduls; EMOM und Intervalle haben keins, ihre Zeit steht fest, Nachgetragenes kennt keine Zeiten (E-215). */
+/** Ergebnis eines Moduls; EMOM und Intervalle haben keins, ihre Zeit steht fest. Nachgetragenes hat nur, was man selbst eingetragen hat (E-215, E-257). */
 export function scoreOf(e: HistoryEntry, r: ModuleResult): Score | undefined {
   const m = e.workout.modules[r.moduleIndex];
-  if (!m || (e.logged && !(roundsKind(m) && ownRounds(e, r.moduleIndex)))) return undefined;
+  if (!m) return undefined;
   if (roundsKind(m)) {
+    if (e.logged && !ownRounds(e, r.moduleIndex)) return undefined;
     const { rounds, extraReps = 0 } = workedIn(e, r.moduleIndex);
     return { kind: 'rounds', rounds, reps: extraReps };
   }
   if (m.format.kind !== 'forTime') return undefined;
-  return { kind: 'time', ms: r.endMs - r.startMs, end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
+  const own = ownMs(m, r, e.review);
+  // Wer eine Zeit einträgt, ist fertig geworden, auch wenn der Timer bis zum Cap lief.
+  if (own !== undefined) return { kind: 'time', ms: own, end: 'finished' };
+  return e.logged ? undefined : { kind: 'time', ms: measuredMs(r), end: r.capped ? 'capped' : r.skipped ? 'skipped' : 'finished' };
 }
 
 /** Korrekturen aus „Danach“ (E-205). */
-export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'adjust' | 'guesses' | 'loads'>>;
+export type Corrections = Partial<Pick<Review, 'rounds' | 'extraReps' | 'times' | 'adjust' | 'guesses' | 'loads'>>;
 
 /** Runden nach dem Timer: bei AMRAP die getippten, sonst alle; nach Cap oder vorzeitigem Ende nur die abgeschlossenen. */
 function timedRounds(m: Module, r: ModuleResult): number {
@@ -130,7 +155,7 @@ function timedRounds(m: Module, r: ModuleResult): number {
   if (r.windowsDone !== undefined) return r.windowsDone;
   // Ältere Einträge kennen nur die Zeit.
   const f = m.format;
-  const sec = (r.endMs - r.startMs) / 1000;
+  const sec = measuredMs(r) / 1000;
   if (f.kind === 'everyX') return Math.min(all, Math.floor(sec / f.intervalSec));
   // Die Pause nach der Arbeit gehört nicht mehr zur Runde.
   if (f.kind === 'intervals') return Math.min(all, Math.floor((sec + f.restSec) / (f.workSec + f.restSec)));
@@ -143,7 +168,9 @@ function timedRounds(m: Module, r: ModuleResult): number {
  */
 export function workedOf(m: Module, r: ModuleResult, c: Corrections): Worked {
   const all = roundCount(m) ?? Number.POSITIVE_INFINITY;
-  const rounds = Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
+  // Wer eine Zeit einträgt, ist fertig geworden; zum Abbruch eingetragene Runden zählen erst wieder ohne sie (E-257).
+  const finished = ownMs(m, r, c) !== undefined;
+  const rounds = finished ? all : Math.min(all, c.rounds?.[r.moduleIndex] ?? timedRounds(m, r));
   return {
     rounds,
     // Ist keine Runde mehr offen, gibt es auch keine angefangene.
@@ -192,7 +219,10 @@ export function mainResult(e: HistoryEntry): ModuleResult | undefined {
   const all = e.results.filter((r) => (e.workout.modules[r.moduleIndex]?.format.kind ?? 'rest') !== 'rest');
   const main = all.find((r) => e.workout.modules[r.moduleIndex]?.role === 'Hauptteil');
   // Nachgetragenes hat keine Zeiten: Dann zählt die Dauer aus dem Schnappschuss, ohne die Bibliothek von heute (P-25, B-169).
-  const length = (r: ModuleResult) => (e.logged ? (moduleSecAt(e.workout, r.moduleIndex, NO_LIB) ?? 0) : r.endMs - r.startMs);
+  const length = (r: ModuleResult) =>
+    e.logged
+      ? (moduleSecAt(e.workout, r.moduleIndex, NO_LIB) ?? 0)
+      : (ownMs(e.workout.modules[r.moduleIndex], r, e.review) ?? measuredMs(r));
   return main ?? [...all].sort((a, b) => length(b) - length(a))[0];
 }
 

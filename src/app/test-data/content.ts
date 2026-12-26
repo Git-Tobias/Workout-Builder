@@ -298,7 +298,15 @@ export const PAST: readonly At[] = [
   [-2, 0, { source: 'gefuehl', review: { stars: 4, sessionRpe: 7 }, felt: [-1, 0] }],
   [-2, 2, { source: 'seiten', extra: 16, review: { stars: 4, sessionRpe: 7 }, felt: [0, -1], planned: true }],
   [-2, 4, { source: 'std-fran', pace: 1.1, review: { stars: 4, sessionRpe: 10, again: true }, felt: [0] }],
-  [-2, 6, { source: 'hyrox', minutes: 54, review: { stars: 5, sessionRpe: 9, fun: 5, note: 'Schlitten war der härteste Teil.' } }],
+  [
+    -2,
+    6,
+    {
+      source: 'hyrox',
+      minutes: 54,
+      review: { stars: 5, sessionRpe: 9, fun: 5, times: { 0: 3_142_000 }, note: 'Schlitten war der härteste Teil.' },
+    },
+  ],
   [-1, 0, { source: 'fuenfer', pace: 0.95, review: { stars: 5, sessionRpe: 8, stimulus: 5, flow: 4 }, felt: [-1, 0, 0], planned: true }],
   [-1, 2, { source: 'giftig', pace: 0.95, review: { stars: 3, again: true } }],
   [-1, 4, { source: 'treppe', review: { stars: 4, sessionRpe: 9 }, felt: [0], planned: true }],

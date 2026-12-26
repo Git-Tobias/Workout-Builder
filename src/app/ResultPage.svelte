@@ -5,7 +5,7 @@ import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
-import { bestIds, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
+import { bestIds, grossOf, type HistoryEntry, mainResult, measuredMs, scoreOf, workedIn } from '../core/workout/history';
 import { hasMore, ratedRows } from '../core/workout/review';
 import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel } from '../i18n/de';
 import DoneList from './DoneList.svelte';
@@ -44,7 +44,7 @@ const clock = (ms: number) => formatClock(ms, false);
 function label(r: ModuleResult): string {
   const s = entry && scoreOf(entry, r);
   if (s) return scoreLabel(s);
-  if (!entry?.logged) return clock(r.endMs - r.startMs);
+  if (!entry?.logged) return clock(measuredMs(r));
   // Nachgetragenes kennt keine Zeiten; AMRAP-Runden sind geschätzt (E-215).
   const m = moduleOf(r);
   return m && roundCount(m) === undefined ? HL.aboutRounds(r.rounds) : '';
@@ -59,7 +59,7 @@ function facts(e: HistoryEntry): Fact[] {
   const rpe = e.review?.sessionRpe;
   const load = loadOf(e);
   return [
-    { label: HL.gross, value: clock(e.grossMs) },
+    { label: HL.gross, value: clock(grossOf(e)) },
     ...(rpe === undefined || load === undefined
       ? []
       : [
@@ -68,7 +68,9 @@ function facts(e: HistoryEntry): Fact[] {
         ]),
   ];
 }
-const laps = (r: ModuleResult) => (r.splitsMs.length > 1 ? lapsOf(r).map(clock) : []);
+/** Zu einer eingetragenen Zeit passen die gemessenen Runden nicht mehr (E-257). */
+const laps = (r: ModuleResult) =>
+  r.splitsMs.length > 1 && entry?.review?.times?.[r.moduleIndex] === undefined ? lapsOf(r).map(clock) : [];
 </script>
 
 <main class="page">

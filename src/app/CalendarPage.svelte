@@ -4,6 +4,7 @@ import { relevant } from '../core/calendar/progress';
 import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
+import { grossOf } from '../core/workout/history';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import { counter } from './counted.svelte';
@@ -48,7 +49,7 @@ function meta(it: DayItem): string {
   const fam = familiesOf(it, counter())
     .slice(0, 3)
     .map((f) => FAMILY_LABEL[f]);
-  if (it.kind === 'done') return [CAL.gross(formatClock(it.entry.grossMs, false)), ...fam].join(' · ');
+  if (it.kind === 'done') return [CAL.gross(formatClock(grossOf(it.entry), false)), ...fam].join(' · ');
   return [isMissed(it, today) ? CAL.missed : '', ...fam].filter(Boolean).join(' · ');
 }
 

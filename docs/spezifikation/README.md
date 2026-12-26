@@ -104,7 +104,7 @@ Test: `tests/e2e/motion.spec.ts`.
 
 - Beim Öffnen steht das Logo in der Mitte, bis die App da ist: Der Timer-Ring läuft voll, die Kettlebell macht dabei eine Wiederholung und landet genau, wenn der Ring voll ist; dann blinzelt sie. Dauert das Laden länger, beginnt es alle 1,6 s von vorn.
 - **Der Start wird dadurch nicht länger:** Sobald die erste Seite steht, ist sie bedienbar, und das Logo blendet in 0,15 s aus. Eine Mindestdauer gibt es nicht.
-- **Die erste Seite ist gleich richtig** (E-256): Sie kommt, sobald die gespeicherten Daten gelesen sind, nie erst mit „noch nichts geplant“ und wechselnden Vorschlägen (B-226). Hängt der Speicher, kommt sie nach 3 s trotzdem.
+- **Die erste Seite ist gleich richtig** (E-256): Sie kommt, sobald die gespeicherten Daten gelesen sind und die Schrift geladen ist, nie erst mit „noch nichts geplant“ und wechselnden Vorschlägen (B-226) oder in einer Ersatzschrift, nach der alle Zeilen rücken (B-231). Hängt der Speicher oder die Schrift, kommt sie nach 3 s trotzdem.
 - Die Bewegung beginnt beim stehenden Logo. In der installierten App ist es sofort da, denn das Handy zeigt davor selbst das App-Symbol. Im Browser erscheint es erst nach 0,2 s, damit bei einem schnellen Start nichts aufblitzt; ist die App früher da, erscheint es gar nicht (B-179).
 - Der Hintergrund ist der der App, hell oder dunkel wie im Profil gewählt, vom ersten Bild an.
 - Mit „Bewegung reduzieren“ steht das Logo still.
@@ -145,7 +145,7 @@ Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien
 - **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, auch beim Scrollen, bis man sie schließt.
 - **Solange etwas lädt,** steht „…“ oder „wird geladen“, nie „gibt es nicht mehr“ (B-199).
 - **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
-- **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158).
+- **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158). Dazu gehört auch ein Tag, den es nicht gibt („2026-13-45“, B-228).
 - **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
 - **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“ und „Zu Heute“; die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
 - **Unerwartete Fehler ohne eigene Stelle** stehen oben auf der Seite: „Unerwarteter Fehler: …“. Was der Browser nur abgebrochen hat, zählt nicht. Während des Workouts erscheint die Meldung erst danach (P-11).

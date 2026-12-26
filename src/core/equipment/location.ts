@@ -1,6 +1,7 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
 import * as z from 'zod/mini';
 import { EQUIPMENT, type Kind, KindSchema, kindKey, MAX_KG, ownKind, sameKind } from '../library/exercise';
+import { DaySchema } from '../parse';
 import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
@@ -142,8 +143,8 @@ export const LocationSchema = z.object({
 export type Location = z.infer<typeof LocationSchema>;
 
 export const BodyweightSchema = z.object({
-  /** Datum „JJJJ-MM-TT“, ein Wert je Tag. */
-  date: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  /** Ein Wert je Tag. */
+  date: DaySchema,
   kg: z.number().check(z.gte(20), z.lte(400)),
 });
 export type Bodyweight = z.infer<typeof BodyweightSchema>;

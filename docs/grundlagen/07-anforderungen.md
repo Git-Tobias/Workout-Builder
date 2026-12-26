@@ -132,7 +132,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-42 | Vorlauf-Countdown, Audio-Signale, Wake Lock (Bildschirm bleibt im Training an, Handy und PC); 3-2-1-Piep vor jedem zeitgesteuerten Runden-/Intervallstart | M [E-033, E-050] | ✓ |
 | FA-43 | Runden freiwillig per Tippen (Handy) bzw. Klick/Taste (PC) hochzählen, inkl. Splits und Rückgängig | M [E-043] | ✓ |
 | FA-77 | Timer pausieren und fortsetzen; jederzeit Übersicht über alle Übungen und die Reihenfolge; Workout regulär oder vorzeitig beenden (Finish) | M [E-043] | ✓ |
-| FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043] | teils: Runden und Wdh ✓, Zeit später |
+| FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043, E-257] | ✓ |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S | nein, Kraft bleibt in Liftosaur (E-009) |
 | FA-45 | Sprachansagen (siehe FA-82) | S [E-044] | später |
 | FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] | ✓ ohne Pacing-Tipp |
