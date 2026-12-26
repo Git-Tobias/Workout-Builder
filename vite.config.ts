@@ -13,6 +13,7 @@ const policy = (inlineScripts: readonly string[]) =>
     "img-src 'self' data:",
     "style-src 'self' 'unsafe-inline'", // Balken und Farben setzen ihre Maße als style-Attribut.
     "object-src 'none'",
+    "form-action 'none'", // Die App schickt nirgends ein Formular ab.
     "base-uri 'none'",
   ].join('; ');
 const csp: Plugin = {

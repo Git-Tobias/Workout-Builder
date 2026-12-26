@@ -16,5 +16,10 @@ export default defineConfig({
     { name: 'handy', use: { ...devices['Pixel 7'] } },
     { name: 'pc', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', port: 4173, reuseExistingServer: !process.env.CI },
+  webServer: {
+    // Die CI baut in einem eigenen Schritt davor: Geprüft wird genau der Build, der danach veröffentlicht wird (E-247).
+    command: `${process.env.CI ? '' : 'npm run build && '}npm run preview -- --port 4173 --strictPort`,
+    port: 4173,
+    reuseExistingServer: !process.env.CI,
+  },
 });

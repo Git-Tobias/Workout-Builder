@@ -196,3 +196,47 @@ test('Editor: Strg+Z wirkt nie hinter einem offenen Blatt (B-201)', async ({ pag
   await page.keyboard.press('Control+z');
   await expect(name).toHaveValue('');
 });
+
+/** Ab jetzt wirft jeder Aufruf dieser Textfunktion: So kommt ein Programmfehler mitten in eine Ansicht. */
+const breakText = (page: Page, name: 'padStart' | 'localeCompare') =>
+  page.evaluate((key) => {
+    String.prototype[key] = () => {
+      throw new Error('Testfehler');
+    };
+  }, name);
+
+test('Programmfehler in einer Seite: Meldung statt leerer App, die Leiste geht weiter (B-208)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await breakText(page, 'localeCompare');
+  const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  await nav.getByRole('button', { name: 'Bibliothek' }).click();
+  await expect(page.getByRole('heading', { name: 'Diese Seite hat einen Fehler' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Testfehler');
+  await nav.getByRole('button', { name: 'Profil' }).click();
+  await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
+  await page.reload();
+  await nav.getByRole('button', { name: 'Bibliothek' }).click();
+  await expect(page.getByRole('heading', { name: 'Bibliothek', level: 1 })).toBeVisible();
+});
+
+test('Programmfehler im Timer: Neu laden führt zum Fortsetzen (B-208, P-11)', async ({ page }) => {
+  await page.goto('./#/start');
+  await page.getByRole('button', { name: /Cindy/ }).first().click();
+  await page.getByRole('button', { name: 'Starten' }).click();
+  await expect(page.locator('.timer')).toBeVisible();
+  await breakText(page, 'padStart');
+  await expect(page.getByRole('heading', { name: 'Diese Seite hat einen Fehler' })).toBeVisible();
+  await expect(page.getByText('Dein Workout läuft weiter')).toBeVisible();
+  await page.getByRole('button', { name: 'Neu laden' }).click();
+  await page.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(page.locator('.timer')).toBeVisible();
+});
+
+test('unerwartete Fehler ohne eigene Stelle stehen oben auf der Seite, Abgebrochenes nicht (B-208, P-19)', async ({ page }) => {
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => void Promise.reject(new DOMException('abgebrochen', 'AbortError')));
+  await page.evaluate(() => void Promise.reject(new Error('Testfehler')));
+  await expect(page.getByRole('alert')).toHaveText('Unerwarteter Fehler: Testfehler');
+});

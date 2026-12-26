@@ -23,6 +23,18 @@ class Notice {
   clear(): void {
     this.text = '';
   }
+
+  /** Letztes Netz: Fehler, mit denen keine Stelle rechnet, stünden sonst nur in der Konsole (P-19). Abgebrochenes ist keiner. */
+  watch(): () => void {
+    const thrown = (e: ErrorEvent) => e.error && this.report(NOTICE.unexpected, e.error);
+    const rejected = ({ reason }: PromiseRejectionEvent) => reason?.name !== 'AbortError' && this.report(NOTICE.unexpected, reason);
+    window.addEventListener('error', thrown);
+    window.addEventListener('unhandledrejection', rejected);
+    return () => {
+      window.removeEventListener('error', thrown);
+      window.removeEventListener('unhandledrejection', rejected);
+    };
+  }
 }
 
 export const notice = new Notice();

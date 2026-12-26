@@ -118,11 +118,13 @@ Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien
 
 - **Geht Speichern nicht** (z. B. Speicher voll), steht dort, wo man gerade ist, was nicht ging und warum: bei offenem Blatt im Blatt, sonst auf der Seite (P-19, B-197). Eingetragenes bleibt stehen, man kann es noch einmal versuchen. Ist das Handy voll, steht da „Kein Speicherplatz mehr frei.“; anderes nennt den Grund im Wortlaut des Browsers (B-203).
 - **Die Meldung bleibt im Bild,** egal wie weit die Seite gescrollt ist (B-198).
-- **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, bis man sie schließt.
+- **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, auch beim Scrollen, bis man sie schließt.
 - **Solange etwas lädt,** steht „…“ oder „wird geladen“, nie „gibt es nicht mehr“ (B-199).
 - **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
 - **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158).
 - **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
+- **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“ und „Zu Heute“; die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
+- **Unerwartete Fehler ohne eigene Stelle** stehen oben auf der Seite: „Unerwarteter Fehler: …“. Was der Browser nur abgebrochen hat, zählt nicht. Während des Workouts erscheint die Meldung erst danach (P-11).
 - **Unlesbare Adressen** (vertippt, abgeschnitten, unmöglicher Tag) führen auf die nächste passende Seite, nie auf eine leere App; Kalendertage gelten von 2000 bis 2099 (B-155).
 
 Test: `tests/e2e/robust.spec.ts`, `tests/app/failure.test.ts`, `tests/adapters/db.test.ts`.

@@ -54,6 +54,7 @@ test('die App lädt nur eigenen Code, und die Regel dafür sperrt nichts, was si
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   expect(blocked).toEqual([]);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /form-action 'none'/);
   const foreign = await page.evaluate(() =>
     fetch('https://example.com/').then(
       () => 'geladen',
