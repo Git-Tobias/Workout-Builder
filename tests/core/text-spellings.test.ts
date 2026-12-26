@@ -176,6 +176,13 @@ describe('Nichts fällt still weg (B-206)', () => {
       { line: 7, text: '10 Thrusters' },
     ]);
   });
+  it('ein Schema mit einer Stufe ist gelesen; eine Zahl, die nicht zum Timer passt, wird gemeldet', () => {
+    expect(read('For Time 10', '- Pull-up')).toMatchObject({ modules: [{ schema: [10] }], unread: [] });
+    expect(read('5 Runden For Time 10', '- 10x Push-up')).toMatchObject({
+      modules: [{ format: { rounds: 5 } }],
+      unread: [{ line: 1, text: '10' }],
+    });
+  });
   it('jede Mischung aus solchen Zeilen bleibt speicherbar, und jede Zeile mit Zahl kommt an oder wird gemeldet', () => {
     const LINES = [
       ...['# Montag', 'Hauptteil', 'Buy-in:', 'Cash-out', '21-15-9', '10-8-6-4-2 reps of:', '---', ''],

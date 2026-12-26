@@ -287,7 +287,8 @@ function parseHeader(line: string): Header | undefined {
     timed: !!format,
     format: f,
     ...(schema ? { schema } : {}),
-    inline,
+    // Als Schema gelesen heißt gelesen, sonst käme die Zahl noch einmal als Übung an.
+    inline: single && written === single ? '' : inline,
   };
 }
 
