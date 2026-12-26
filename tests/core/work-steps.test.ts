@@ -117,6 +117,8 @@ describe('Als Text', () => {
     'Intervalle 60 s-45 s-30 s, Pause 15 s',
     'Intervalle 60-45-30 mit 15 s Pause',
     'Intervalle 60-45-30/15',
+    'Intervalle 60 - 45 - 30, Pause 15',
+    'Intervalle 60 s – 45 s – 30 s, Pause 15 s',
     '60-45-30 s on, 15 s off',
     '60-45-30 s, 15 s Pause',
     'Hauptteil: Intervalle 60-45-30, Pause 15',

@@ -118,7 +118,7 @@ const TIMES = `${ROUNDS}|mal|times`;
 /** „40/20“ in Sekunden, „3:00/1:00“, „3/1 min“, „40 s/20 s“ */
 const WORK_REST = String.raw`${T}\s*(min|s)?\s*\/\s*${T}${UNIT_T}`;
 /** „60-45-30“, auch mit „1:30“ oder einer Einheit hinter jeder Zahl: die Arbeit je Stufe (E-265). */
-const WORK_ROW = String.raw`(\d+(?::\d{2})?(?:\s*(?:s|min)?\s*-\s*\d+(?::\d{2})?)+)`;
+const WORK_ROW = String.raw`(\d+(?::\d{2})?(?:\s*(?:s|min)?\s*[-–]\s*\d+(?::\d{2})?)+)`;
 const ROW_REST = String.raw`\s*(?:\/|[,;]?\s*(?:mit\s+|with\s+)?(?:pause|rest)\s*:?)\s*${T}${UNIT_T}`;
 const WORK_ROWS = [
   new RegExp(String.raw`^interval(?:le?|ls?|s)?\s*:?\s*${WORK_ROW}${UNIT_T}(?:${ROW_REST})?`, 'i'),
@@ -127,7 +127,7 @@ const WORK_ROWS = [
 ];
 /** Alle Zeiten der Reihe in s; `even`, wenn die Schritte gleich sind und jede eine Arbeit sein kann. */
 function workRow([, row = '', unit]: RegExpMatchArray) {
-  const secs = row.split('-').map((x) => {
+  const secs = row.split(/\s*[-–]\s*/).map((x) => {
     const own = x.match(/^([\d:]+)\s*(s|min)?/);
     return seconds(own?.[1] ?? '', own?.[2] ?? unit, 's');
   });
