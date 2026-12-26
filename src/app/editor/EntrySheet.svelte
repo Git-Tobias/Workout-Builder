@@ -73,6 +73,7 @@ import {
 } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import NumberField from '../ui/NumberField.svelte';
+import Preview from '../ui/Preview.svelte';
 import RpeCells from '../ui/RpeCells.svelte';
 import Segmented from '../ui/Segmented.svelte';
 import Sheet from '../ui/Sheet.svelte';
@@ -355,7 +356,7 @@ const mismatch = $derived.by(() => {
   {/if}
 
   {#if setsTime(e, m)}
-    <p class="preview">{ED.setTime(entryDoseLabel(e, m))}</p>
+    <Preview text={ED.setTime(entryDoseLabel(e, m))} />
   {:else}
   {#if !e.insert}<Segmented label={ED.dose} options={modes} value={mode} onchange={setMode} />{/if}
   {#if e.dose.mode === 'fixed'}
@@ -373,7 +374,7 @@ const mismatch = $derived.by(() => {
     <Stepper label={ED.factor} value={e.dose.factor} step={0.5} min={0.5} max={10} onchange={(factor) => onchange({ ...e, dose: { mode: 'schema', factor } })} />
   {/if}
   <!-- Beim Schema die ausgerechneten Mengen; eine feste Zahl zeigt schon der Zähler (E-174). -->
-  {#if e.dose.mode === 'schema'}<p class="preview">{entryDoseLabel(e, m)}</p>{/if}
+  {#if e.dose.mode === 'schema'}<Preview text={entryDoseLabel(e, m)} />{/if}
   {/if}
 
   <div class="group">
@@ -489,7 +490,7 @@ const mismatch = $derived.by(() => {
     {#if e.ramp}
       {const step = $derived(gapTo(way))}
       <Stepper label={ED.rampKg} value={Math.abs(e.ramp.by)} {step} min={Math.min(0.5, step)} max={MAX_KG} onchange={(kg) => setRamp(way, kg)} />
-      <p class="preview">{loadLabel(e, m)}</p>
+      <Preview text={loadLabel(e, m)} />
       {#if rampRounded}<p class="hint">{ED.rampRounded(location?.name ?? '')}</p>{/if}
     {/if}
   {/if}
@@ -555,16 +556,6 @@ const mismatch = $derived.by(() => {
   }
   .line :global(.seg) {
     flex: 0 1 240px;
-  }
-  .preview {
-    margin: 0;
-    padding: 12px 14px;
-    border-radius: var(--r-inner);
-    background: var(--acc-soft);
-    color: var(--acc-ink);
-    font-size: 18px;
-    font-weight: 750;
-    text-align: center;
   }
   .ctl {
     display: flex;

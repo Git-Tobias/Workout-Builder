@@ -22,6 +22,7 @@ import { type DoseSpec, type Entry, type Module, TARGET_RPES, type Workout } fro
 import { keepRange } from '../../src/core/workout/body';
 import {
   asInsert,
+  canStepWork,
   entryFrom,
   entryLoad,
   FORMAT_KINDS,
@@ -38,6 +39,7 @@ import {
   withRpe,
   withSchema,
   withSteps,
+  withWorkStep,
 } from '../../src/core/workout/edit';
 import { type HistoryEntry, recordOf } from '../../src/core/workout/history';
 import type { StoredWorkout } from '../../src/core/workout/schema';
@@ -145,8 +147,11 @@ export function workoutMaker(seed: number) {
     if (kind === 'amrap') m = { ...m, format: { kind, durationSec: int(1, 80) * 30 } };
     if (kind === 'everyX')
       m = { ...m, format: { kind, intervalSec: int(1, 16) * 15, rounds: int(1, 15), ...(chance(0.4) ? { turns: true } : {}) } };
-    if (kind === 'intervals')
-      m = { ...m, format: { kind, workSec: int(1, 12) * 5, restSec: int(0, 12) * 5, rounds: int(1, 12), skipLastRest: chance(0.5) } };
+    if (kind === 'intervals') {
+      const f = { kind, workSec: int(1, 12) * 5, restSec: int(0, 12) * 5, rounds: int(1, 12), skipLastRest: chance(0.5) } as const;
+      const by = pick([-1, 0, 0, 1] as const);
+      m = { ...m, format: by && canStepWork(f, by) ? withWorkStep(m, f, by) : f };
+    }
     if (kind === 'rest') return m;
     if (kind !== 'intervals' && chance(0.3)) m = withSchema(m, pick([[21, 15, 9], [1, 2, 3, 4, 5], [10, 20], [5], [40, 30, 20, 10]]));
     if (chance(0.2)) m = { ...m, title: 'Eigener Titel' };

@@ -600,6 +600,32 @@ test('Ziel-RPE: bei jeder Übung wählbar, Gewicht „Nach RPE“, im Timer und 
   await expect(page.getByRole('button', { name: 'Ja' })).toHaveCount(0);
 });
 
+test('Arbeit je Runde: im Blatt Modul wählen, der Timer läuft damit (E-265)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Modul');
+  await page.clock.install();
+  await fromText(page, ['# Kürzer', '4 x 60/15', '- Max Burpee', '- Max KB Swing w/ 24kg']);
+  const head = page.getByRole('button', { name: /^Hauptteil Intervalle/ });
+  await head.click();
+  const sheet = page.getByRole('dialog', { name: 'Modul' });
+  const way = sheet.getByRole('group', { name: 'Arbeit je Runde' });
+  await way.getByRole('button', { name: 'kürzer' }).click();
+  await expect(sheet.getByText('60-45 s')).toBeVisible();
+  await expect(sheet.getByText('Je Stufe jede Übung einmal: 4 Runden.')).toBeVisible();
+  await sheet.getByRole('group', { name: 'Stufen' }).getByRole('button', { name: 'mehr' }).click();
+  await expect(sheet.getByText('60-45-30 s')).toBeVisible();
+  await expect(sheet.getByText('Je Stufe jede Übung einmal: 6 Runden.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('main')).toContainText('Intervalle 60-45-30, Pause 15');
+
+  await page.getByRole('button', { name: 'Starten' }).click();
+  await expect(page.locator('main')).toContainText('60-45-30, Pause 15');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  // Vorlauf 10 s, zweimal 60 s mit 15 s Pause, dann 5 s der dritten Runde mit 45 s.
+  await page.clock.runFor(165_000);
+  await expect(page.getByText('Runde 3 von 6')).toBeVisible();
+  await expect(page.locator('.timer')).toContainText('0:40');
+});
+
 test('Gewicht je Runde: im Blatt wählen, im Editor alle sehen, im Timer das der Runde (E-262)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
   await page.clock.install();

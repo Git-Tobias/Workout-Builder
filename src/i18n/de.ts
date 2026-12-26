@@ -38,7 +38,7 @@ import type { EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
-import { isFixedTime, type ResolvedDose, resolveDose, roundSide } from '../core/timer/dose';
+import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
@@ -218,6 +218,7 @@ export function timerLabel(f: Format): string {
       return `${every} × ${f.rounds}`;
     }
     case 'intervals':
+      if (f.stepSec) return `${sequence(workSteps(f))}${f.restSec ? `, Pause\u00a0${f.restSec}` : ''}`;
       return `${f.rounds} × ${f.workSec}/${f.restSec}`;
     case 'rest':
       return `Pause ${min(f.durationSec)}`;
@@ -1506,14 +1507,15 @@ const amounts = (e: Entry, m: Module) => sequence((m.schema ?? []).map((_, i) =>
 /** Titel eines Moduls im Editor: „Tabata 8 × 20/10“, „For Time · 5 Runden“; die Cap steht rechts, das Schema daneben. */
 export function editorTitle(m: Module): string {
   const f = m.format;
-  if (f.kind === 'intervals') return `${f.workSec === 20 && f.restSec === 10 ? 'Tabata' : FORMAT_KIND_LABEL.intervals} ${formatLabel(f)}`;
+  if (f.kind === 'intervals')
+    return `${f.workSec === 20 && f.restSec === 10 && !f.stepSec ? 'Tabata' : FORMAT_KIND_LABEL.intervals} ${formatLabel(f)}`;
   if (f.kind !== 'forTime') return formatLabel(f);
   return m.schema?.length || f.rounds === 1 ? FORMAT_KIND_LABEL.forTime : `${FORMAT_KIND_LABEL.forTime} · ${ED.roundsCount(f.rounds)}`;
 }
 
 /** Kurzer Modultitel, wenn keiner eingetragen ist (Timer-Kopfzeile „Rolle · Titel“). */
 export function shortTitle(f: Format): string {
-  if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8) return 'Tabata';
+  if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8 && !f.stepSec) return 'Tabata';
   if (f.kind === 'everyX') return formatLabel(f).split(' × ')[0] ?? 'EMOM';
   return FORMAT_KIND_LABEL[f.kind];
 }
@@ -1531,12 +1533,14 @@ const MEASURE_UNIT: Record<Measure, string> = { reps: 'Wdh', seconds: 's', calor
 const MAX_TIME = 'Max Zeit';
 /** In Intervallen gibt der Timer die Haltezeit vor (B-107). */
 export const setsTime = (e: Entry, m: Module): boolean => e.measure === 'seconds' && m.format.kind === 'intervals';
+/** Die Haltezeiten aller Stufen: „20“, „60-45-30“ (E-265). */
+const setTimes = (m: Module): string => (m.format.kind === 'intervals' ? sequence(workSteps(m.format)) : '');
 
 /** Dosis eines Eintrags im Editor: „21-15-9 Wdh“, „× 2 → 42-30-18“, „200 m je Runde“, „Max Wdh“ (Entwurf S-Editor). */
 export function entryDoseLabel(e: Entry, m: Module): string {
   const unit = MEASURE_UNIT[e.measure];
   const d = e.dose;
-  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)} ${unit}`;
+  if (setsTime(e, m)) return `${setTimes(m)} ${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max ${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)} ${unit}${m.schema?.length && !e.insert ? ' je Runde' : ''}`;
   const seq = amounts(e, m);
@@ -1606,6 +1610,14 @@ export const ED = {
   duration: 'Dauer in Minuten',
   every: 'Alle … Sekunden',
   work: 'Arbeit in Sekunden',
+  /** Arbeit je Runde (E-265). */
+  workStep: 'Arbeit je Runde',
+  workWays: { same: 'gleich', up: 'länger', down: 'kürzer' },
+  workBy: 'Sekunden je Runde',
+  workTimes: (secs: readonly number[]) => `${sequence(secs)} s`,
+  stages: 'Stufen',
+  /** Eine Stufe hat jede Übung einmal, „nacheinander“ je Seite. */
+  stageRounds: (rounds: number) => `Je Stufe jede Übung einmal: ${num(rounds)} Runden.`,
   rest: 'Pause in Sekunden',
   skipLastRest: 'Letzte Pause weglassen',
   schema: 'Schema für alle Übungen',
@@ -1734,7 +1746,7 @@ export const INSERT = {
 export function boardDose(e: Entry, m: Module): string {
   const d = e.dose;
   const unit = e.measure === 'reps' ? '' : ` ${MEASURE_UNIT[e.measure]}`;
-  if (setsTime(e, m)) return `${num(resolveDose(e, m, 1).value ?? 0)}${unit}`;
+  if (setsTime(e, m)) return `${setTimes(m)}${unit}`;
   if (d.mode === 'max') return e.measure === 'seconds' ? MAX_TIME : `Max${unit}`;
   if (d.mode === 'fixed') return `${num(d.value)}${unit}`;
   const seq = amounts(e, m);

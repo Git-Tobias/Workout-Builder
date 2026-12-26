@@ -231,6 +231,16 @@ Test: `workout-edit.test.ts`, Endtests B-120 und B-123.
 
 Test: `tests/core/ramp.test.ts`, Endtest `editor.spec.ts`.
 
+**Arbeit je Runde** (E-102, E-265): In Intervallen kann die Arbeitszeit von Stufe zu Stufe länger oder kürzer werden, z. B. 60-45-30 s.
+- Zeile **„Arbeit je Runde“** im Blatt Modul unter der Arbeit: gleich (Standard) · länger · kürzer, wie beim Gewicht je Runde. Gewählt → Zähler **„Sekunden je Runde“**, mit 15 vorbelegt (weniger, wenn die Arbeit kürzer ist), in 5er-Schritten, darunter alle Zeiten: „60-45-30 s“.
+- Aus „Runden“ wird dann **„Stufen“** (2 bis 50): In jeder Stufe kommt jede Übung einmal dran, „nacheinander“ je Seite einmal. 3 Stufen mit 3 Übungen sind 9 Runden; kommt eine Übung dazu, sind es 12. Darunter steht „Je Stufe jede Übung einmal: 9 Runden.“ Beim Umschalten bleibt die Rundenzahl, soweit sie aufgeht.
+- Die Pause ist immer gleich lang. Die kürzeste Arbeit ist 5 s, die längste 3600 s; weiter lassen sich die Zähler nicht stellen.
+- **Mengen:** Max wird je Stufe aus Tempo × Arbeitszeit geschätzt, Zeit-Übungen dauern so lange wie die Arbeit ihrer Stufe. Der Eintrag zeigt „60-45-30 s“.
+- **Anzeige:** überall „60-45-30, Pause 15“ statt „9 × 60/15“, ohne Pause nur „60-45-30“, im Editor mit „Intervalle“ davor; ab sechs Stufen kurz „60-55-50 … 30“.
+- **Als Text:** „Intervalle 60-45-30, Pause 15“. Gelesen wird auch „Intervals 60-45-30, rest 15“, „60-45-30 s on, 15 s off“, „Intervalle 3-2-1 min, Pause 1 min“ und „1:30-1:00-0:30“. Bei ungleichen Schritten („60-45-20“) wird die Zeile gemeldet, das Modul bekommt die erste Zeit (B-206).
+
+Test: `tests/core/work-steps.test.ts`, Endtest `editor.spec.ts`.
+
 **Einschub** (E-042, E-264): Eine Übung kommt alle X Minuten dran statt in jeder Runde, während das Modul weiterläuft, z. B. AMRAP 20, alle 4 min 10 Burpees. Was der Timer zeigt, steht in [timer.md](timer.md).
 - Wahl **in jeder Runde** (Standard) · **alle X Minuten** im Blatt Eintrag über der Dosis, bei For Time, AMRAP und AMRAP in der Restzeit. Gewählt → Zähler **„Alle (min)“**, 4:00 vorbelegt, in Schritten von 30 Sekunden, 0:30 bis 60:00; darunter „Erster Einschub nach 4:00. Die Uhr läuft weiter.“
 - **Höchstens einer je Modul:** Hat das Modul schon einen, fehlt diese Wahl bei den anderen Übungen. EMOM und Intervalle haben eigene Fenster, dort gibt es keinen.
@@ -255,7 +265,7 @@ Test: `tests/core/insert.test.ts`, Endtest `einschub.spec.ts`.
   | EMOM im Wechsel | „EMOM 16: ungerade 12 Wall Balls, gerade 8 Pull-ups“, „EMOM 12 im Wechsel“ oder „alternating EMOM 12“, je Übung eine Zeile, auch „Min 1: 12 cal Row“, „Odd: 10 Burpees“. Es zählen die Nummern, nicht die Reihenfolge der Zeilen: „Min 1+2: Row, Min 3: Burpees“ sind Row, Row, Burpees. Fehlt ein Fenster, ist eines doppelt belegt, eine Pause oder hat es zwei Übungen, wird es gemeldet |
   | Death By | „Death By Burpees“: EMOM mit 20 Runden, jede Minute eine Wdh mehr; „Death By 10 m Run“: je 10 m mehr. Beendet wird von Hand |
   | For Time | „For Time 2 Runden“, „For Time: 3 Runden“, „For Time x 3“, „RFT 3“, „3x:“, „5 rds for time“, „3 Runden auf Zeit“, „3 Sätze“, „5 Runden à 10 Burpees“; auch in zwei Zeilen: „For Time (20 min cap)“, darunter „5 rounds of:“ |
-  | Intervalle | „Tabata 6 Runden“, „Tabata 4x“, „Tabata 4 min“ (= 8 Runden), „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ und „5 Stationen à 40/20, 3 Runden“ (= 15 Intervalle) |
+  | Intervalle | „Tabata 6 Runden“, „Tabata 4x“, „Tabata 4 min“ (= 8 Runden), „Tabata 8 x 20/10“, „5 Runden 40/20“, „5x40s/20s“, „40/20 x 5“, „30 sec on, 30 sec off x 10“, in Minuten „5 x 3:00/1:00“, „4 x 4 min on, 2 min off“, „5 x 3 min, 1 min Pause“; reihum „3 Runden, 5 Stationen, 40/20“ und „5 Stationen à 40/20, 3 Runden“ (= 15 Intervalle); je Stufe kürzer oder länger „Intervalle 60-45-30, Pause 15“ (E-265) |
   | Schema | „21-15-9 For Time“, „For Time: 21-15-9 reps of:“ oder „21-15-9“ allein in einer Zeile, vor oder nach dem Timer; ohne Timer ist es For Time, auch mit Übung dahinter („21-15-9 KB Thrusters“). „10 bis 1“ und „10-9-8-…-1“ sind alle Stufen dazwischen, aufwärts nur ab 1. „8 bis 10 Push-ups“ und „8-10 Push-ups“ sind ein Bereich, es gilt die erste Zahl |
   | Cap | „Cap 12“, „Time Cap: 15:00“, „TC 15“, „(20 min cap)“, auch hinter dem Schema („21-15-9, Cap 12“), im Kopf oder in einer eigenen Zeile. Eine Zeit allein neben For Time ist das Cap: „RFT 20 min“, „For Time (20:00)“, „20 min for time“ |
   | Pause zwischen den Runden | „5 Runden For Time, Pause 3“ (Minuten) oder „…, Pause 90 s“ (E-186), „4 Runden, 2 min Pause“, „Rest 1 min between rounds“ in einer eigenen Zeile; auch „1 min Pause“ als letzte Zeile im Absatz der Runden, direkt unter den Übungen. „5 x 500 m Row, 2 min Pause“ sind 5 Runden For Time mit Pause. Bei „1-2 min Pause“ gilt die erste Zahl |

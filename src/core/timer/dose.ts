@@ -19,8 +19,10 @@ export function roundCount(module: Module): number | undefined {
     case 'forTime':
       return Math.max(1, module.schema?.length || f.rounds);
     case 'everyX':
-    case 'intervals':
       return Math.max(1, f.rounds);
+    case 'intervals':
+      // Eine Stufe hat jede Zeile des Timers einmal.
+      return Math.max(1, f.stepSec ? f.rounds * Math.max(1, splitEntries(module).length) : f.rounds);
     default:
       return undefined;
   }
@@ -31,6 +33,17 @@ export function roundRest(module: Module): number {
   const f = module.format;
   return f.kind === 'forTime' && (roundCount(module) ?? 1) > 1 ? (f.roundRestSec ?? 0) : 0;
 }
+
+type Intervals = Extract<Format, { kind: 'intervals' }>;
+
+/** Kürzer wird keine Arbeit und keine Zeit-Übung. */
+export const MIN_WORK_SEC = 5;
+
+/** Arbeit in s beim `turn`-ten Einsatz jeder Übung, also in dieser Stufe (E-265). */
+export const workIn = (f: Intervals, turn: number): number => Math.max(MIN_WORK_SEC, f.workSec + (turn - 1) * (f.stepSec ?? 0));
+
+/** Die Arbeit aller Stufen; ohne `stepSec` nur die eine. */
+export const workSteps = (f: Intervals): number[] => Array.from({ length: f.stepSec ? f.rounds : 1 }, (_, i) => workIn(f, i + 1));
 
 /** Schemawert einer Runde (1-basiert). Offene Folgen wiederholen sich (AMRAP mit fester Folge, E-102). */
 function schemaValue(schema: readonly number[], round: number): number | undefined {
@@ -180,8 +193,8 @@ export function isTimeDriven(module: Module): boolean {
 
 export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {
   const d = entry.dose;
-  // In Intervallen gibt der Timer die Zeit vor: eine Zeit-Übung dauert so lange wie die Arbeit (B-107).
-  if (entry.measure === 'seconds' && module.format.kind === 'intervals') return { value: module.format.workSec, measure: 'seconds' };
+  // In Intervallen gibt der Timer die Zeit vor: eine Zeit-Übung dauert so lange wie die Arbeit (B-107), hier je Einsatz.
+  if (entry.measure === 'seconds' && module.format.kind === 'intervals') return { value: workIn(module.format, round), measure: 'seconds' };
   if (d.mode === 'max') return { measure: entry.measure };
   if (d.mode === 'fixed') return { value: d.value, measure: entry.measure };
   const base = module.schema ? schemaValue(module.schema, round) : undefined;

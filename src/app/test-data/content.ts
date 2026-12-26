@@ -219,6 +219,10 @@ export const WORKOUTS = {
     text: '# Alle 3 Minuten Burpees\nAMRAP 15\n- 10x KB Swing w/ 24kg\n- 10x Push-up\n- 8x Burpee alle 3 min',
     place: 'garage',
   },
+  kuerzer: {
+    text: '# Stationen, jede Runde kürzer\nIntervalle 60-45-30, Pause 15\n- Max Burpee\n- Max KB Swing w/ 24kg\n- Max Row',
+    place: 'box',
+  },
   uhr: { text: '# Nur die Uhr: 5 × 3 Minuten\nTimer: 5 x 180/60' },
   entwurf: { text: '# Noch in Arbeit\nE4MOM x 4\n- 8x Bench Press', place: 'box', draft: true },
   namenlos: { text: 'AMRAP 9\n- 9x Goblet Squat', draft: true },

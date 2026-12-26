@@ -28,6 +28,8 @@ import {
   takesTurns,
   turnIndex,
   turnOf,
+  workIn,
+  workSteps,
 } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { DEFAULT_VALUE } from './edit';
@@ -89,15 +91,25 @@ function entriesIn(m: Module, round: number): readonly Entry[] {
 
 /** Menge je Satz und Seite; Max im Intervall aus Tempo und Arbeitszeit, sonst der Standard der Messart. */
 function perSet(e: Entry, m: Module, round: number, lib: Lib): number {
-  const v = resolveDose(e, m, m.schema ? turnIn(m, round) : round).value;
+  const f = m.format;
+  const turn = m.schema || f.kind === 'intervals' ? turnIn(m, round) : round;
+  const v = resolveDose(e, m, turn).value;
   if (v !== undefined) return v;
-  if (e.dose.mode === 'max' && m.format.kind === 'intervals') return (tempoOf(e, lib) * m.format.workSec) / 10;
+  if (e.dose.mode === 'max' && f.kind === 'intervals') return (tempoOf(e, lib) * workIn(f, turn)) / 10;
   return DEFAULT_VALUE[e.measure];
 }
 
 /** Was bei Max je Satz nur geschätzt ist; wird mit der Bewertung gespeichert (B-136). */
 export const guessPerSet = (e: Entry, m: Module, lib: Lib): number | undefined =>
   e.dose.mode === 'max' ? perSet(e, m, 1, lib) : undefined;
+
+/** Menge je Satz mit der gespeicherten oder eingetragenen Schätzung; die gilt für die erste Stufe, die anderen im Verhältnis ihrer Zeit. */
+function guessedSet(e: Entry, m: Module, round: number, lib: Lib, guess: Worked['guess']): number {
+  const first = guess?.(e.id);
+  if (first === undefined) return perSet(e, m, round, lib);
+  const f = m.format;
+  return f.kind === 'intervals' && f.stepSec ? (first * workIn(f, turnIn(m, round))) / workIn(f, 1) : first;
+}
 
 /** Dauer einer Runde in s aus Dosis, Tempo und Pausenanteil; Zeit-Übungen zählen mit ihrer Dauer. */
 function roundSec(m: Module, round: number, lib: Lib): number {
@@ -154,8 +166,11 @@ export function moduleSec(m: Module, lib: Lib): number | undefined {
       return f.durationSec;
     case 'everyX':
       return f.intervalSec * f.rounds;
-    case 'intervals':
-      return (f.workSec + f.restSec) * f.rounds - (f.skipLastRest ? f.restSec : 0);
+    case 'intervals': {
+      const rounds = roundCount(m) ?? 1;
+      const work = workSteps(f).reduce((sum, sec) => sum + sec, 0) * (rounds / (f.stepSec ? f.rounds : 1));
+      return work + f.restSec * (rounds - (f.skipLastRest ? 1 : 0));
+    }
     case 'amrapUntilCap':
       return undefined;
     case 'forTime': {
@@ -256,11 +271,11 @@ const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e
 
 /** Ganze Wdh einer Runde, beide Seiten zusammen: so viele passen höchstens in „+ Wdh“ (E-205); Schätzungen sind Brüche (B-139). */
 export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
-  Math.floor(repsIn(m, round).reduce((sum, e) => sum + (guess?.(e.id) ?? perSet(e, m, round, lib)) * sidesOf(e, m), 0));
+  Math.floor(repsIn(m, round).reduce((sum, e) => sum + guessedSet(e, m, round, lib, guess) * sidesOf(e, m), 0));
 
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjust, guess }: Worked): WorkedSet[] {
-  const size = (e: Entry, r: number) => guess?.(e.id) ?? perSet(e, m, r, lib);
+  const size = (e: Entry, r: number) => guessedSet(e, m, r, lib, guess);
   const step = (e: Entry, r: number) => stepOf(e, m, e.ramp ? turnIn(m, r) : r);
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {

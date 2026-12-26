@@ -17,10 +17,21 @@ import {
 import { findExercise } from '../library/match';
 import { MAX_REPS, percentFor, roundDown } from '../rules/nuzzo';
 import { rangeForReps } from '../rules/ranges';
-import { allowsInsert, entryIn, insertOf, resolveDose, roundCount, roundModule, splitEntries, takesTurns, turnOf } from '../timer/dose';
+import {
+  allowsInsert,
+  entryIn,
+  insertOf,
+  MIN_WORK_SEC,
+  resolveDose,
+  roundCount,
+  roundModule,
+  splitEntries,
+  takesTurns,
+  turnOf,
+} from '../timer/dose';
 import type { DoseSpec, Entry, Format, Load, Measure, Module, RampStep, Transition, Workout, WorkRange } from '../timer/model';
 import { bodyKg, loadFromTotal, totalOf } from './body';
-import { MAX_ENTRIES, MAX_MODULES, MAX_STEPS, type StoredWorkout } from './schema';
+import { MAX_ENTRIES, MAX_MODULES, MAX_ROUNDS, MAX_STEPS, type StoredWorkout } from './schema';
 
 export { MAX_ENTRIES, MAX_MODULES };
 
@@ -113,6 +124,40 @@ export function withSchema(m: Module, schema: readonly number[] | undefined): Mo
     (e): Entry => (e.dose.mode === 'fixed' && followsSchema(e.measure) && !e.insert ? { ...e, dose: { mode: 'schema', factor: 1 } } : e),
   );
   return withSchemaRounds({ ...m, schema, entries });
+}
+
+// —— Arbeit je Runde (E-265) ——
+
+type Intervals = Extract<Format, { kind: 'intervals' }>;
+export const MAX_WORK_SEC = 3600;
+const WORK_STEP = 15;
+
+/** Wie viele Sekunden die Arbeit in dieser Richtung noch länger bzw. kürzer werden kann. */
+const workRoom = (workSec: number, by: number): number => (by < 0 ? workSec - MIN_WORK_SEC : MAX_WORK_SEC - workSec);
+export const canStepWork = (f: Intervals, by: -1 | 1): boolean => workRoom(f.workSec, by) >= 5;
+
+/** Grenzen, in denen jede Stufe eine gültige Zeit hat; jede gilt bei den aktuellen Werten der anderen. */
+export function workLimits(f: Intervals, stepSec: number) {
+  const n = f.rounds - 1;
+  const room = workRoom(f.workSec, stepSec);
+  const [less, more] = stepSec < 0 ? [-stepSec * n, 0] : [0, stepSec * n];
+  return {
+    minWork: MIN_WORK_SEC + less,
+    maxWork: MAX_WORK_SEC - more,
+    maxStep: Math.floor(room / Math.max(1, n)),
+    maxStages: Math.min(MAX_STEPS, Math.floor(room / Math.abs(stepSec)) + 1),
+  };
+}
+
+/** Arbeit je Stufe länger (1) oder kürzer (−1), 0 = gleich. Die Runden bleiben, soweit sie in ganzen Stufen aufgehen. */
+export function withWorkStep(m: Module, f: Intervals, by: -1 | 0 | 1): Format {
+  const { stepSec, ...same } = f;
+  const rounds = roundCount(m) ?? f.rounds;
+  if (!by) return { ...same, rounds: Math.min(MAX_ROUNDS, rounds) };
+  const stages = stepSec ? f.rounds : Math.min(MAX_STEPS, Math.max(2, Math.round(rounds / Math.max(1, splitEntries(m).length))));
+  const room = workRoom(f.workSec, by);
+  const step = Math.min(WORK_STEP, Math.max(5, Math.floor(room / (stages - 1) / 5) * 5));
+  return { ...same, stepSec: by * step, rounds: Math.min(stages, Math.floor(room / step) + 1) };
 }
 
 // —— Einschub (E-264) ——

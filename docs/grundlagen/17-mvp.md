@@ -61,7 +61,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
 | **Editor und Timer** | | | |
-| Arbeitszeit je Runde bei Intervallen (60-45-30) | E-102 | ein Modul je Stufe (E-184) | **bauen** |
 | Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
 | Pacer: vor oder hinter Plan | E-045, FA-80 | Zeit je Runde nach dem Workout | später |
 | Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | später |
