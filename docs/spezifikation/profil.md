@@ -64,7 +64,7 @@ Was die App mitbringt, ist fest eingebaut: Man kann es ausblenden und ändern, a
 - **Standardübungen:** „3 Übungen geändert“ bzw. „Alles auf Standard.“
 - **„Auf Standard zurücksetzen“** (gesperrt, wenn nichts geändert und nichts ausgeblendet ist) fragt nach und setzt dann alle Standardübungen zurück und blendet alle Sammlungen wieder ein.
   - Es gilt dieselbe Regel wie beim Zurücksetzen [einer einzelnen Übung](bibliothek.md#übung-bearbeiten--neu-bearbeiten-vollbild-ohne-leiste): Gewichte, 1RM, Max-Wdh und Tempo bleiben. Es bleiben auch eigene Übungen, Workouts und Sammlungen, Pläne und Verlauf.
-  - Heißt inzwischen eine eigene Übung wie die Standardübung, behält diese ihren geänderten Namen.
+  - Kein Name steht danach zweimal da (B-251): Heißt inzwischen eine eigene Übung wie die Standardübung, behält diese ihren geänderten Namen.
   - Standard-Workouts brauchen kein Zurücksetzen: „Anpassen“ ändert nie das Original, sondern legt eine Kopie an.
 
 ## Testdaten (E-241)

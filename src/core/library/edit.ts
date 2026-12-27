@@ -95,16 +95,20 @@ export function resetToStandard(current: Exercise, standard: Exercise): Exercise
 }
 
 /**
- * Alle geänderten Standardübungen, zurück auf dem Standard (E-273). Heißt inzwischen eine eigene Übung so, bleibt der geänderte Name,
- * sonst gäbe es ihn zweimal.
+ * Alle geänderten Standardübungen, zurück auf dem Standard (E-273). Trägt eine andere Übung den Namen, bleibt der geänderte,
+ * sonst gäbe es ihn zweimal. Ein behaltener Name kann den nächsten sperren, deshalb wird bis zum Ende weitergesucht (B-251).
  */
 export function resetExercises(all: readonly Exercise[], standard: readonly Exercise[]): Exercise[] {
   const start = byId(standard);
-  const own = all.filter((e) => !start.has(e.id));
+  const keep = new Set(all.filter((e) => !start.has(e.id)));
+  for (let before = -1; before < keep.size; ) {
+    before = keep.size;
+    for (const e of all) if (!keep.has(e) && [...keep].some((k) => sameName(k.name, start.get(e.id)?.name ?? ''))) keep.add(e);
+  }
   return all.flatMap((e) => {
     const std = start.get(e.id);
     if (!std) return [];
-    const back = resetToStandard(e, own.some((o) => sameName(o.name, std.name)) ? { ...std, name: e.name } : std);
+    const back = resetToStandard(e, keep.has(e) ? { ...std, name: e.name } : std);
     return isChanged(e, back) ? [back] : [];
   });
 }
