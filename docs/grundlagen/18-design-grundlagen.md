@@ -166,6 +166,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Workout als Zeile | jede Liste von Workouts: Bibliothek, Start, Planen, Steckbrief [E-141, E-182]; in „Passt in die Woche“ mit allen Mustern als kleinen Feldern [E-236] | `WorkoutRow`, `SuggestRow` |
 | Karte mit Liste | erst fünf Zeilen, dann „Alle 12 zeigen“ [E-180, E-182] | `ui/ListCard` |
 | Karte „Verlauf“ | Male eines Workouts oder einer Übung, immer ganz unten [E-180, E-181] | `HistoryCard` |
+| Liste mit Haken | mehrere aus wenigen: Als Zusatz, Sammlungen; was fest dazugehört, ist blass [E-161, E-273] | `ui/CheckList` |
 | Schalter, Liste mit Punkt, Suchfeld, Sterne, RPE-Tasten, Zurück/Weiter | je ein Zweck | `ui/Switch`, `RadioList`, `SearchField`, `Stars`, `RpeCells`, `PrevNext` |
 
 ## Symbole [E-191]

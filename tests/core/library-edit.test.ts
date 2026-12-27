@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { blankExercise, editProblems, finish, isChanged, resetToStandard, toggleTempo, withStandard } from '../../src/core/library/edit';
+import {
+  blankExercise,
+  editProblems,
+  finish,
+  isChanged,
+  resetExercises,
+  resetToStandard,
+  toggleTempo,
+  withStandard,
+} from '../../src/core/library/edit';
+import { byId, type Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 
 const swing = START_EXERCISES.find((e) => e.id === 'kb-swing');
@@ -63,5 +73,37 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
     expect(toggleTempo(['calories', 'split500'], 'calHour')).toEqual(['calHour', 'split500']);
     expect(toggleTempo(['calories'], 'reps')).toEqual(['calories', 'reps']);
     expect(toggleTempo(['calories', 'reps'], 'calories')).toEqual(['reps']);
+  });
+});
+
+describe('Alle Standardübungen zurücksetzen (E-274)', () => {
+  const start = (id: string) => START_EXERCISES.find((e) => e.id === id) as Exercise;
+  it('nennt nur Geänderte; Gewicht und Tempo zählen nicht als Änderung', () => {
+    const swing = { ...start('kb-swing'), cue: 'eigener' };
+    const row = { ...start('row'), tempo: { calories: 9 } };
+    expect(resetExercises([swing, row, start('burpee'), blankExercise('neu')], START_EXERCISES)).toEqual([start('kb-swing')]);
+  });
+  it('heißt eine eigene Übung so, bleibt der geänderte Name, der Rest ist Standard', () => {
+    const swing = { ...start('kb-swing'), name: 'Schwung', cue: 'eigener' };
+    const own = { ...blankExercise('neu'), name: start('kb-swing').name.toUpperCase() };
+    const [back] = resetExercises([swing, own], START_EXERCISES);
+    expect(back).toEqual({ ...start('kb-swing'), name: 'Schwung' });
+    expect(resetExercises([back as Exercise, own], START_EXERCISES)).toEqual([]);
+  });
+  it('kein Name steht danach zweimal da, auch wenn Namen im Kreis getauscht sind (B-253)', () => {
+    const swing = { ...start('kb-swing'), name: 'Schwung' };
+    const burpee = { ...start('burpee'), name: start('kb-swing').name };
+    const own = { ...blankExercise('neu'), name: start('burpee').name };
+    const names = (...list: Exercise[]) => {
+      const back = byId(resetExercises(list, START_EXERCISES));
+      return list.map((e) => (back.get(e.id) ?? e).name);
+    };
+    for (const list of [
+      [swing, burpee, own],
+      [own, burpee, swing],
+    ])
+      expect(new Set(names(...list)).size).toBe(3);
+    // Ohne die eigene Übung geht jeder Name zurück.
+    expect(names(swing, burpee)).toEqual([start('kb-swing').name, start('burpee').name]);
   });
 });

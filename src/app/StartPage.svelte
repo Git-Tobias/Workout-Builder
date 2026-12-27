@@ -1,6 +1,5 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
-import type { SourcedWorkout } from '../core/workout/find';
 import { NAV } from '../i18n/de';
 import NewWorkoutButton from './NewWorkoutButton.svelte';
 import ResumeCard from './ResumeCard.svelte';
@@ -9,13 +8,12 @@ import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
 interface Props {
-  catalog: readonly SourcedWorkout[];
   resumable: Resumable | undefined;
   onstart: (w: Workout) => void;
   onresume: () => void;
   ondiscard: () => void;
 }
-let { catalog, resumable, onstart, onresume, ondiscard }: Props = $props();
+let { resumable, onstart, onresume, ondiscard }: Props = $props();
 </script>
 
 <main class="page">
@@ -24,5 +22,5 @@ let { catalog, resumable, onstart, onresume, ondiscard }: Props = $props();
     <NewWorkoutButton />
   </div>
   {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
-  <WorkoutList page="start" {catalog} own={own.list} {onstart} />
+  <WorkoutList page="start" own={own.list} {onstart} />
 </main>

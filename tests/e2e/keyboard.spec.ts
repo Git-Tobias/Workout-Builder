@@ -105,6 +105,12 @@ test('Jedes Feld in jedem Blatt liegt über der Tastatur (E-272)', async ({ page
   expect(fields).toBeGreaterThan(20);
 });
 
+test('Auch ein Blatt über einem Blatt steht auf der Tastatur: neue Sammlung (E-272, E-273)', async ({ page }) => {
+  await openSheet(page, ['#/start/std-fran', /^Sammlungen/]);
+  await page.getByRole('button', { name: 'Neue Sammlung' }).click();
+  expect(await typeEverywhere(page, 'Neue Sammlung')).toBe(1);
+});
+
 test('Ein Blatt mit einem Feld zeigt über der Tastatur auch seine Tasten und die Fehlermeldung (E-272)', async ({ page }) => {
   await openSheet(page, ['#/profil/orte', 'Ort anlegen']);
   await keyboard(page, true);

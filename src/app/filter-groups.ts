@@ -18,6 +18,8 @@ export interface FilterGroup {
   readonly options: readonly FilterOption[];
   /** Was die gewählten Optionen genau heißen. */
   readonly hint?: string | undefined;
+  /** Kleine Taste neben der Überschrift. */
+  readonly action?: { readonly label: string; readonly name: string; readonly run: () => void } | undefined;
 }
 
 interface Spec<T extends string | number> {

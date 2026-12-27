@@ -5,7 +5,7 @@ Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Le
 ## Tab-Seite
 
 1. **Titel** „Bibliothek“, rechts runde Taste **+** (sichtbar 40 px, Tippfläche 48 px): bei Workouts „Neues Workout“, bei Übungen „Neue Übung“.
-2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert). Der Umschalter ändert die Adresse.
+2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert, ohne [ausgeblendete Sammlungen](profil.md#standardinhalte-e-274)). Der Umschalter ändert die Adresse.
 3. Darunter die Liste der gewählten Hälfte.
 
 | Element | Wirkung |
@@ -18,7 +18,7 @@ Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Le
 Die Liste ist dieselbe wie auf Start ([start.md](start.md)): [Suche und Filter](#suche-und-filter-e-244), Abschnitte, „3× · vor 2 Tagen“.
 
 - Antippen eines fertigen Workouts → Briefing. Antippen eines **Entwurfs** (Abzeichen „Entwurf“) → Editor.
-- Lange drücken öffnet ein Blatt zum Einplanen, Anpassen und Löschen (E-228, [start.md](start.md)).
+- Lange drücken öffnet ein Blatt zum Einplanen, Anpassen, Einordnen in [Sammlungen](start.md#sammlungen-e-273-e-274) und Löschen (E-228, [start.md](start.md)).
 - Eigene Workouts stehen unter „Eigene“, Entwürfe dort mit Abzeichen.
 
 ## Suche und Filter (E-244)
@@ -64,7 +64,7 @@ Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 4. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“; ohne Gewichte nur der Name, bei mehreren „Bench · 2 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
 5. Hinweis (Cue), wenn eingetragen.
 6. **Details** (E-170): je Angabe eine Zeile mit Symbol im Kreis, darüber klein die Bezeichnung, darunter der Wert: **Equipment** („2 × Dumbbell + Plyo Box“, ohne „Körpergewicht“, nur mit weiterem Equipment „Körpergewicht + Barbell“; Symbol des Equipments, bei eigenem das am Ort gewählte), **Einheiten**, wie der Editor sie anbietet („Kalorien, Meter oder Zeit“, vorgewählte zuerst), **Seiten** (nur bei „Einseitig“; „Beidseitig“ sagt nichts Neues, E-174), **Weitere Namen** (nur wenn vorhanden). Reine Anzeige.
-7. **„In 12 Workouts“** (E-182; „In 1 Workout“, ohne Treffer keine Karte): alle Workouts der Bibliothek mit dieser Übung, also eigene (auch Entwürfe), Beispiele und Startbestand, in der Reihenfolge der Workout-Liste. Zeilen und Antippen wie dort: Name, Muster · Format · Dauer, „3× · vor 2 Tagen“ bzw. „Entwurf“; fertige öffnen das Briefing, Entwürfe den Editor, Zurück führt in den Steckbrief. Zuerst fünf, mehr über **„Alle 12 zeigen“**. Geplante Kopien und der gewählte Ort zählen hier nicht. Test: `workout-library.test.ts`.
+7. **„In 12 Workouts“** (E-182; „In 1 Workout“, ohne Treffer keine Karte): alle Workouts der Bibliothek mit dieser Übung, also eigene (auch Entwürfe), Beispiele und Startbestand ohne ausgeblendete Sammlungen, in der Reihenfolge der Workout-Liste. Zeilen und Antippen wie dort: Name, Muster · Format · Dauer, „3× · vor 2 Tagen“ bzw. „Entwurf“; fertige öffnen das Briefing, Entwürfe den Editor, Zurück führt in den Steckbrief. Zuerst fünf, mehr über **„Alle 12 zeigen“**. Geplante Kopien und der gewählte Ort zählen hier nicht. Test: `workout-library.test.ts`.
 8. **Verlauf** (ganz unten, sobald die Übung in einem gemachten Workout vorkam): jedes Mal mit Datum, Workout, Last und RPE, siehe [verlauf.md](verlauf.md) (E-181).
 
 Existiert die Übung nicht: „Diese Übung gibt es nicht (mehr).“ mit Taste zur Liste.
@@ -135,7 +135,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Bewegungsmuster**
 |---|---|
 | Speichern (oben und als Taste unten; unten bei einer neuen Übung „Übung anlegen“) | prüft; Fehler stehen als Liste über den Tasten und bleiben im Bild, auch wenn man oben gespeichert hat (B-198). Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
 | Abbrechen | zurück; ist etwas geändert, erst „Änderungen verwerfen?“ (E-249) |
-| „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt die Arbeitskopie zurück (Speichern nötig) |
+| „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt nur diese Übung zurück, und zwar die Arbeitskopie (Speichern nötig). Persönliche Werte bleiben ([Last und Tempo](#last-und-tempo-e-071-e-073e-075-e-099-e-126-e-157e-159)). Alle auf einmal: [Profil](profil.md#standardinhalte-e-274) |
 | „Übung löschen“ | nur eigene Übungen; Rückfrage als Blatt (**„Löschen“**), ein Fehler steht dort (P-19); danach die Seite vor dem Steckbrief, sonst die Liste (P-13) |
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)

@@ -376,6 +376,13 @@ export const AHEAD: readonly (readonly [days: number, source: Source])[] = [
   [24, 'hyrox'],
 ];
 
+/** Eigene Sammlungen, auch mit mitgelieferten Workouts (E-273). */
+export const COLLECTIONS: readonly (readonly [name: string, sources: readonly Source[]])[] = [
+  ['Urlaub', ['park', 'std-cindy']],
+  ['Hyrox-Vorbereitung', ['hyrox', 'motor']],
+  ['Tests', ['std-fran', 'std-murph', 'std-cindy']],
+];
+
 /** Ziele je Woche; davor und danach keine. */
 export const GOALS: readonly (readonly [week: number, goals: Omit<WeekGoals, 'week' | 'v'>])[] = [
   [-5, { atp: 'Base 1 · W3 · Build', units: 4, minutes: 100, patterns: { squat: { units: 2 }, pull: { units: 2 }, gait: { units: 1 } } }],

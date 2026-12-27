@@ -6,7 +6,6 @@ import { dayItems } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT, failure } from '../i18n/de';
-import { CATALOG } from './catalog';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
@@ -153,7 +152,7 @@ async function plan(w: Workout, day: string) {
         <p class="open">{CAL.noFit}</p>
       {/if}
     {:else}
-      <WorkoutList catalog={CATALOG} own={saved} onstart={pick} />
+      <WorkoutList own={saved} onstart={pick} />
     {/if}
   </Sheet>
 {/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
-import type { SourcedWorkout } from '../core/workout/find';
 import { EX, LIB, num } from '../i18n/de';
+import { withCatalog } from './collections.svelte';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
 import NewWorkoutButton from './NewWorkoutButton.svelte';
@@ -13,10 +13,9 @@ import { workouts as own } from './workouts.svelte';
 
 interface Props {
   view: LibraryView;
-  catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
 }
-let { view, catalog, onstart }: Props = $props();
+let { view, onstart }: Props = $props();
 </script>
 
 <main class="page">
@@ -31,7 +30,7 @@ let { view, catalog, onstart }: Props = $props();
   <Segmented
     label={LIB.title}
     options={[
-      { value: 'workouts', label: `${LIB.workouts} · ${num(catalog.length + own.list.length)}` },
+      { value: 'workouts', label: `${LIB.workouts} · ${num(withCatalog(own.list).length)}` },
       { value: 'uebungen', label: `${LIB.exercises} · ${num(library.exercises.length)}` },
     ]}
     value={view}
@@ -39,7 +38,7 @@ let { view, catalog, onstart }: Props = $props();
   />
 
   {#if view === 'workouts'}
-    <WorkoutList page="bibliothek" {catalog} own={own.list} {onstart} />
+    <WorkoutList page="bibliothek" own={own.list} {onstart} />
   {:else if library.status === 'error'}
     <p class="card note">{LIB.loadError}</p>
   {:else if library.status === 'loading'}

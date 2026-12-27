@@ -16,14 +16,15 @@ import {
   type LibraryWorkout,
   NO_WORKOUT_FILTER,
   ORDERS,
-  type SourcedWorkout,
   sortWorkouts,
   splitAtPlace,
   WORKOUT_SOURCES,
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, LIB, num, WL } from '../i18n/de';
+import { COLL, EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, LIB, num, WL } from '../i18n/de';
+import CollectionsSheet from './CollectionsSheet.svelte';
+import { collections, withCatalog } from './collections.svelte';
 import { described } from './counted.svelte';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
@@ -38,8 +39,6 @@ import WorkoutRow from './WorkoutRow.svelte';
 // in Abschnitten. Antippen öffnet das Briefing, dort geht es zu Start oder Anpassen; Entwürfe öffnen den Editor.
 interface Props {
   own: readonly StoredWorkout[];
-  /** Beispiele und Startbestand, fest mit der App ausgeliefert. */
-  catalog: readonly SourcedWorkout[];
   onstart: (w: Workout) => void;
   /**
    * Seite, auf der die Liste steht: Zurück bringt dort Suche und Filter wieder, und langes Drücken öffnet das Menü (E-228).
@@ -47,11 +46,15 @@ interface Props {
    */
   page?: 'start' | 'bibliothek';
 }
-let { own, catalog, onstart, page }: Props = $props();
+let { own, onstart, page }: Props = $props();
 
-const items = $derived(described([...own.map((workout) => ({ workout, source: 'own' as const })), ...catalog]));
+const items = $derived(described(withCatalog(own)));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
-let filter = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
+let wanted = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
+/** Alles, was unter „Sammlung“ zur Wahl steht, mit Namen: erst die festen, dann die eigenen (E-273). */
+const names = $derived(new Map<string, string>([...sources.map((s) => [s, WL.source[s]] as const), ...collections.list.map((c) => [c.id, c.name] as const)]));
+/** Eine gelöschte oder ausgeblendete Sammlung filtert nicht mehr. */
+const filter = $derived<WorkoutFilter>({ ...wanted, sources: wanted.sources.filter((s) => names.has(s)) });
 $effect(() => {
   if (page) kept.set(page, filter);
 });
@@ -71,7 +74,7 @@ const rows = growing(() => items.length);
 const EQUIP = EQUIP_FILTERS.filter((x) => x !== 'bodyweight');
 const MINUTES = MAX_MINUTES_CHOICES.filter((n) => n > 0);
 
-const set = (change: Partial<WorkoutFilter>) => (filter = { ...filter, ...change });
+const set = (change: Partial<WorkoutFilter>) => (wanted = { ...filter, ...change });
 // Ohne Ort: Was dort nicht geht, steht weiter unten in der Liste.
 const hits = (change: Partial<WorkoutFilter>) => filterWorkouts(items, { ...filter, ...change }).length > 0;
 const sorting = $derived(
@@ -118,15 +121,19 @@ const groups = $derived([
     hits: ([category]) => hits({ category }),
     toggle: only,
   }),
-  filterGroup({
-    title: WL.sources,
-    options: sources,
-    label: (x) => WL.source[x],
-    chosen: filter.sources,
-    onchange: (list) => set({ sources: list }),
-    hits: (list) => hits({ sources: list }),
-    any: true,
-  }),
+  {
+    ...filterGroup({
+      title: WL.sources,
+      options: [...names.keys()],
+      label: (x) => names.get(x) ?? x,
+      chosen: filter.sources,
+      onchange: (list) => set({ sources: list }),
+      hits: (list) => hits({ sources: list }),
+      any: true,
+    }),
+    // In Blättern wählt man nur aus.
+    action: page && { label: COLL.edit, name: COLL.editOwn, run: () => (editing = true) },
+  },
   filterGroup({
     title: WL.timer,
     options: TIMERS,
@@ -146,6 +153,8 @@ const groups = $derived([
   }),
 ]);
 
+/** Blatt „Eigene Sammlungen“, über dem Filter. */
+let editing = $state(false);
 /** Lange gedrücktes Workout. */
 let menu = $state.raw<Workout | undefined>();
 
@@ -168,7 +177,7 @@ function open(w: LibraryWorkout) {
   none={shown.length || blocked.length ? undefined : WL.none}
   count={WL.count(shown.length, items.length)}
   show={WL.show(shown.length)}
-  onreset={() => (filter = NO_WORKOUT_FILTER)}
+  onreset={() => (wanted = NO_WORKOUT_FILTER)}
 />
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
@@ -195,6 +204,7 @@ function open(w: LibraryWorkout) {
 {/if}
 
 {#if menu}<WorkoutMenu w={menu} draft={drafts.has(menu.id)} onclose={() => (menu = undefined)} />{/if}
+{#if editing}<CollectionsSheet onclose={() => (editing = false)} />{/if}
 
 <style>
   .section {

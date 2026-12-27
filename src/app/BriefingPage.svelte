@@ -7,6 +7,7 @@ import { sameWorkout } from '../core/workout/plan';
 import {
   BR,
   boardDose,
+  COLL,
   ED,
   EX,
   equipLabelAt,
@@ -22,6 +23,8 @@ import {
   sideAmount,
 } from '../i18n/de';
 import { adjustWorkout } from './adjust';
+import CollectionSheet from './CollectionSheet.svelte';
+import { collections, fixedName } from './collections.svelte';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import EstimateHelp from './help/EstimateHelp.svelte';
@@ -33,6 +36,7 @@ import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
+import LinkRow from './ui/LinkRow.svelte';
 import LoadText from './ui/LoadText.svelte';
 import Parts from './ui/Parts.svelte';
 import WorkoutHistory from './WorkoutHistory.svelte';
@@ -65,6 +69,12 @@ const loc = $derived(equipment.location(override ?? base?.place));
 const w = $derived(base && withLibrary(base, library.exercises, loc, equipLabelAt, equipment.bodyweight?.kg));
 let placing = $state(false);
 let replanning = $state(false);
+let sorting = $state(false);
+/** Sammlungen gehören zum Workout, nicht zur Kopie eines Tages; ohne Original gibt es nichts einzuordnen. */
+const sorted = $derived(planned ? original : base);
+const inCollections = $derived(
+  sorted && [fixedName(sorted.id), ...collections.list.filter((c) => c.workouts.includes(sorted.id)).map((c) => c.name)],
+);
 const placeChoices = $derived([
   { id: '', name: ED.placeNone, sub: ED.placeNoneSub },
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
@@ -181,6 +191,11 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <ReadyList needs={ready} workout={w} {done} ontoggle={toggle} />
       </section>
     {/if}
+    {#if inCollections}
+      <section class="card list">
+        <LinkRow title={COLL.title} sub={COLL.names(inCollections)} onclick={() => (sorting = true)} />
+      </section>
+    {/if}
     <WorkoutHistory workoutId={w.id} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
@@ -201,6 +216,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     onremoved={() => router.back({ tab: 'start', view: 'main' }, shows(id))}
   />
 {/if}
+{#if sorting && sorted}<CollectionSheet workoutId={sorted.id} onclose={() => (sorting = false)} />{/if}
 {#if placing}
   <ChoiceSheet
     title={BR.placeTitle}

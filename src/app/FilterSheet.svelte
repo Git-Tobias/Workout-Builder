@@ -19,7 +19,10 @@ let { groups, show, error, onreset, onclose }: Props = $props();
 <Sheet title={LIB.filters} {onclose}>
   {#each groups as g (g.title)}
     <section>
-      <h3>{g.title}</h3>
+      <div class="top">
+        <h3>{g.title}</h3>
+        {#if g.action}<button class="chip act" aria-label={g.action.name} onclick={g.action.run}>{g.action.label}</button>{/if}
+      </div>
       <div class="options" role="group" aria-label={g.title}>
         {#each g.options as o (o.key)}
           <button class="chip" aria-pressed={o.on} aria-label={o.active} disabled={!o.on && !o.leads()} onclick={o.pick}>{o.label}</button>
@@ -41,6 +44,12 @@ let { groups, show, error, onreset, onclose }: Props = $props();
     flex-direction: column;
     gap: 8px;
     padding-bottom: 8px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
   h3 {
     margin: 0;

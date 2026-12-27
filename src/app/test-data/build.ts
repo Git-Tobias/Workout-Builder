@@ -11,6 +11,7 @@ import { buildPlan, replay, type TimerEvent, type TimerView } from '../../core/t
 import type { Entry, Module, Workout } from '../../core/timer/model';
 import { estimatedRounds, moduleSec } from '../../core/workout/balance';
 import { startTotals, totalOf } from '../../core/workout/body';
+import type { Collection } from '../../core/workout/collection';
 import { newWorkout, rpeLoad, withLibrary } from '../../core/workout/edit';
 import { type HistoryEntry, recordOf } from '../../core/workout/history';
 import { loggedFree, loggedResults, loggedWorkout } from '../../core/workout/logged';
@@ -28,6 +29,7 @@ import {
   BODY_1RM,
   BODY_MAX_REPS,
   BODYWEIGHTS,
+  COLLECTIONS,
   type FreeRun,
   GOALS,
   MISSED,
@@ -63,6 +65,7 @@ export interface TestData {
   readonly history: readonly HistoryEntry[];
   readonly plans: readonly PlannedWorkout[];
   readonly goals: readonly WeekGoals[];
+  readonly collections: readonly Collection[];
 }
 
 const id = (kind: string, key: string | number) => `${TEST_ID}${kind}-${key}`;
@@ -312,5 +315,11 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
     history,
     plans,
     goals: GOALS.map(([week, g]) => ({ ...g, week: day(week, 0), v: 1 })),
+    collections: COLLECTIONS.map(([name, sources], i) => ({
+      id: id('sammlung', i + 1),
+      name,
+      workouts: sources.map((s) => sourceOf(s).id),
+      v: 1,
+    })),
   };
 }

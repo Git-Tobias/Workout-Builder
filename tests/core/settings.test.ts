@@ -15,6 +15,7 @@ describe('Einstellungen lesen (E-199)', () => {
       suggestMode: 'goal',
       suggestDays: [0, 1, 2, 3, 4, 5, 6],
       suggestMinutes: 0,
+      hiddenCollections: [],
     });
   });
 
@@ -31,6 +32,7 @@ describe('Einstellungen lesen (E-199)', () => {
       suggestMode: 'free',
       suggestDays: [0, 2],
       suggestMinutes: 30,
+      hiddenCollections: ['heroes'],
     } as const;
     expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });
@@ -44,6 +46,12 @@ describe('Einstellungen lesen (E-199)', () => {
 
   it('ein früher gewählter „Ort für neue Workouts“ wirkt nicht mehr (E-271)', () => {
     expect(parseSettings('{"newWorkoutPlace":"h"}')).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('ausgeblendet werden nur mitgelieferte Sammlungen, die es gibt (E-274)', () => {
+    const read = (hiddenCollections: unknown) => parseSettings(JSON.stringify({ hiddenCollections })).hiddenCollections;
+    expect(read(['heroes', 'own', 'weg', 'kb'])).toEqual(['kb', 'heroes']);
+    expect(read('heroes')).toEqual([]);
   });
 
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {

@@ -1,7 +1,7 @@
 // Steckbrief bearbeiten (E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import { sameContent } from '../same';
 import type { TempoKind } from '../timer/model';
-import { BODY_FOCUS, type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
+import { BODY_FOCUS, type BodyFocus, byId, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
@@ -92,6 +92,25 @@ const withoutPersonal = (e: Exercise) => {
 /** Standardwerte zurückholen; persönliche Werte (Tempo, 1RM, Arbeitsgewichte) bleiben (E-075, E-159). */
 export function resetToStandard(current: Exercise, standard: Exercise): Exercise {
   return { ...standard, ...personal(current) };
+}
+
+/**
+ * Alle geänderten Standardübungen, zurück auf dem Standard (E-274). Trägt eine andere Übung den Namen, bleibt der geänderte,
+ * sonst gäbe es ihn zweimal. Ein behaltener Name kann den nächsten sperren, deshalb wird bis zum Ende weitergesucht (B-253).
+ */
+export function resetExercises(all: readonly Exercise[], standard: readonly Exercise[]): Exercise[] {
+  const start = byId(standard);
+  const keep = new Set(all.filter((e) => !start.has(e.id)));
+  for (let before = -1; before < keep.size; ) {
+    before = keep.size;
+    for (const e of all) if (!keep.has(e) && [...keep].some((k) => sameName(k.name, start.get(e.id)?.name ?? ''))) keep.add(e);
+  }
+  return all.flatMap((e) => {
+    const std = start.get(e.id);
+    if (!std) return [];
+    const back = resetToStandard(e, keep.has(e) ? { ...std, name: e.name } : std);
+    return isChanged(e, back) ? [back] : [];
+  });
 }
 
 /** Weicht eine Standardübung vom Auslieferungsstand ab? Persönliche Werte zählen nicht. */

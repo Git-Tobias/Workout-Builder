@@ -7,6 +7,7 @@ import { BodyweightSchema, LocationSchema } from '../../src/core/equipment/locat
 import { parseExercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { parseWith } from '../../src/core/parse';
+import { parseCollection } from '../../src/core/workout/collection';
 import { gapsOf } from '../../src/core/workout/edit';
 import { parseHistoryEntry } from '../../src/core/workout/history';
 import { parsePlannedWorkout } from '../../src/core/workout/plan';
@@ -25,6 +26,7 @@ describe('Testdaten', () => {
       [data.workouts, parseStoredWorkout],
       [data.history, parseHistoryEntry],
       [data.plans, parsePlannedWorkout],
+      [data.collections, parseCollection],
     ] as const) {
       for (const row of rows) {
         expect(parse(row), row.id).toMatchObject({ ok: true });
@@ -35,6 +37,11 @@ describe('Testdaten', () => {
     for (const e of data.exercises) expect(parseExercise(e), e.id).toMatchObject({ ok: true });
     for (const b of data.bodyweights) expect(parseWith(BodyweightSchema, b)).toMatchObject({ ok: true });
     for (const g of data.goals) expect(parseWeekGoals(g)).toMatchObject({ ok: true });
+  });
+
+  it('Sammlungen nennen nur Workouts, die es gibt (E-273)', () => {
+    const known = new Set([...data.workouts, ...CATALOG_WORKOUTS].map((w) => w.id));
+    expect(data.collections.flatMap((c) => c.workouts).filter((id) => !known.has(id))).toEqual([]);
   });
 
   it('decken jeden Timer, jede Rolle und jede Messart ab, mit verschiedenen Namen', () => {

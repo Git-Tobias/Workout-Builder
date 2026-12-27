@@ -165,6 +165,16 @@ describe('Dauer, Timer und Sammlung (E-244)', () => {
     expect(found(list, { sources: ['girls', 'heroes'], category: 'bodyweight', timer: 'amrap' })).toEqual(['B', 'C']);
     expect(found(list, { sources: ['girls'], category: 'hybrid' })).toEqual([]);
   });
+  it('eigene Sammlung: auch neben festen reicht eine, die feste bleibt (E-273)', () => {
+    const one = (name: string, source: 'own' | 'girls', collections: string[]) => ({
+      ...wod(name, [mod([['Air Squat']])], source),
+      collections,
+    });
+    const list = [one('A', 'own', ['c1']), one('B', 'girls', ['c1', 'c2']), one('C', 'girls', []), one('D', 'own', [])];
+    expect(found(list, { sources: ['c1'] })).toEqual(['A', 'B']);
+    expect(found(list, { sources: ['c2', 'own'] })).toEqual(['A', 'B', 'D']);
+    expect(found(list, { sources: ['girls'] })).toEqual(['B', 'C']);
+  });
   it('wo nur eines gewählt sein kann, ersetzt die neue Wahl die alte', () => {
     expect(only([10], 20)).toEqual([20]);
     expect(only([20], 20)).toEqual([]);

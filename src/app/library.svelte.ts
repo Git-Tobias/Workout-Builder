@@ -1,7 +1,17 @@
 // Übungen für die Oberfläche; fehlende Startübungen kommen beim Öffnen der App dazu.
-import { addMissingStandard, deleteExercise, loadExercises, saveExercise, updateExercise, type WorkoutDb } from '../adapters/db';
+import {
+  addMissingStandard,
+  deleteExercise,
+  loadExercises,
+  resetStandardExercises,
+  saveExercise,
+  updateExercise,
+  type WorkoutDb,
+} from '../adapters/db';
 import { withOwnWeights } from '../core/equipment/catalog';
+import { resetExercises } from '../core/library/edit';
 import { byId, type Exercise } from '../core/library/exercise';
+import { START_EXERCISES } from '../core/library/start-exercises';
 import { REST_SHARE, withRestShare } from '../core/workout/balance';
 import { learnedRest, restResults } from '../core/workout/rest-share';
 import { NOTICE } from '../i18n/de';
@@ -23,6 +33,9 @@ class Library extends LiveStore<readonly Exercise[]> {
 
   /** Dieselben Übungen nach Kennung, einmal je Stand, mit dem Pausenanteil für Schätzungen. */
   readonly byId = $derived(withRestShare(byId(this.exercises), this.restPercent / 100));
+
+  /** Wie viele Standardübungen geändert sind (E-274). */
+  readonly changed = $derived(resetExercises(this.data, START_EXERCISES).length);
 
   constructor() {
     super([], loadExercises, NOTICE.loadError.exercises);
@@ -47,6 +60,11 @@ class Library extends LiveStore<readonly Exercise[]> {
   async update(id: string, change: (e: Exercise) => Exercise): Promise<void> {
     const places = equipment.data.locations;
     await updateExercise(this.db, id, (e) => change(withOwnWeights([e], places)[0] ?? e));
+  }
+
+  /** Alle Standardübungen zurück auf den Standard; Gewichte, 1RM, Max-Wdh und Tempo bleiben. */
+  async reset(): Promise<void> {
+    await resetStandardExercises(this.db);
   }
 
   async remove(id: string): Promise<void> {

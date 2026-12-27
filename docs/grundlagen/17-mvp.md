@@ -67,6 +67,7 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Module einklappen und am PC als Ganzes ziehen | FA-110 | ↑ ↓ im Blatt des Moduls | später |
 | **Finden und planen** | | | |
 | Filterprofile speichern | E-064, FA-118, FA-119 | Filter bleiben stehen, bis man die Seite neu öffnet | später |
+| Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
 | Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
 | **Übungen** | | | |
@@ -90,7 +91,7 @@ Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem S
 
 **Bewusst nicht:** ATP-Import oder ATP-Editor (Wochenziele immer von Hand, E-119), Sätze und Gewichte aus Liftosaur anzeigen (E-107), Orte aus Liftosaur (E-259), Workouts auf die Uhr (E-114), Strava oder Health (E-117), Konten und Server (E-116).
 
-**Am 26.12.2026 gestrichen [E-259]**, mit dem, was stattdessen geht: eigene Klangdateien, Tasten und Zeitformat im Timer (vier Lautstärken) · Zählrichtung umschalten (mit Cap steht „Cap noch 4:10“ daneben) · Wdh als Bereich (eine Zahl oder Max) · Übungen im Intervall blockweise (zwei Module) · nur eine Seite trainieren (Notiz an der Übung) · Pacing-Tipp und Beschreibung je Modul (Beschreibung des Workouts, Notiz je Übung) · Tags, Favorit und Archiv (Kategorien, Sterne, Sortieren) · Umplanen durch Ziehen am PC („Umplanen“, dann der Tag) · Übungsbilder · verwandte Übungen teilen Werte · Grenzen der Bereiche je Übung · Push und Pull mit eigenen Zielen je Richtung (der Fortschritt zeigt sie).
+**Am 26.12.2026 gestrichen [E-259]**, mit dem, was stattdessen geht: eigene Klangdateien, Tasten und Zeitformat im Timer (vier Lautstärken) · Zählrichtung umschalten (mit Cap steht „Cap noch 4:10“ daneben) · Wdh als Bereich (eine Zahl oder Max) · Übungen im Intervall blockweise (zwei Module) · nur eine Seite trainieren (Notiz an der Übung) · Pacing-Tipp und Beschreibung je Modul (Beschreibung des Workouts, Notiz je Übung) · Tags, Favorit und Archiv (Kategorien, Sterne, Sortieren, seit E-273 eigene Sammlungen) · Umplanen durch Ziehen am PC („Umplanen“, dann der Tag) · Übungsbilder · verwandte Übungen teilen Werte · Grenzen der Bereiche je Übung · Push und Pull mit eigenen Zielen je Richtung (der Fortschritt zeigt sie).
 
 ## Reihenfolge beim Bauen [E-088]
 

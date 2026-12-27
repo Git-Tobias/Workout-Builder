@@ -8,6 +8,7 @@ const OPEN: Readonly<Record<string, string>> = {
   '„…“ mit Equipment, Scheiben und Bedingungen löschen?': 'Rückfrage: was verloren geht',
   '„…“ von diesem Ort entfernen?': 'Rückfrage: was verloren geht',
   '„…“ in der Bibliothek wird durch diese Fassung ersetzt.': 'Rückfrage: was ersetzt wird',
+  'Alle Standardübungen und Sammlungen sind wieder': 'Rückfrage: was verloren geht und was bleibt',
   'Auch was du daran geändert hast': 'Rückfrage: was verloren geht',
   'Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren.': 'was die Taste darunter tut',
   'So viel der Zeit verschnaufst du': 'das Blatt Pausenanteil erklärt sich selbst',
