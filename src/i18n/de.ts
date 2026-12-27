@@ -1434,7 +1434,6 @@ export const SET = {
   leadInUnit: 'Sekunden bis zum Start',
   holdPrep: 'Vorbereitung',
   holdPrepUnit: 'Sekunden vor Zeit-Übungen wie Plank',
-  newPlace: 'Ort für neue Workouts',
   theme: 'Darstellung',
   themes: [
     { value: 'auto', label: 'System' },

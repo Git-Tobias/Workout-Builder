@@ -11,7 +11,6 @@ describe('Einstellungen lesen (E-199)', () => {
       calendarStart: 'woche',
       leadInSec: 10,
       holdPrepSec: 3,
-      newWorkoutPlace: '',
       restPercent: 'auto',
       suggestMode: 'goal',
       suggestDays: [0, 1, 2, 3, 4, 5, 6],
@@ -28,7 +27,6 @@ describe('Einstellungen lesen (E-199)', () => {
       calendarStart: 'planen',
       leadInSec: 0,
       holdPrepSec: 5,
-      newWorkoutPlace: 'h',
       restPercent: 45,
       suggestMode: 'free',
       suggestDays: [0, 2],
@@ -42,6 +40,10 @@ describe('Einstellungen lesen (E-199)', () => {
       ...DEFAULT_SETTINGS,
       sound: 'loud',
     });
+  });
+
+  it('ein früher gewählter „Ort für neue Workouts“ wirkt nicht mehr (E-271)', () => {
+    expect(parseSettings('{"newWorkoutPlace":"h"}')).toEqual(DEFAULT_SETTINGS);
   });
 
   it('Sekunden außerhalb der Grenzen gelten nicht', () => {

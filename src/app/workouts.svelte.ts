@@ -24,9 +24,9 @@ class WorkoutStore extends LiveStore<readonly StoredWorkout[]> {
     await saveWorkout(this.db, w);
   }
 
-  /** Neues leeres Workout als Entwurf, auf Wunsch gleich mit Ort (E-200). */
-  async create(place?: string): Promise<StoredWorkout> {
-    const w = { ...newWorkout(newId(), newId(), Date.now()), ...(place ? { place } : {}) };
+  /** Neues leeres Workout als Entwurf, immer ohne Ort (E-271). */
+  async create(): Promise<StoredWorkout> {
+    const w = newWorkout(newId(), newId(), Date.now());
     await this.save(w);
     return w;
   }
