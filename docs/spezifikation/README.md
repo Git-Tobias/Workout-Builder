@@ -185,7 +185,7 @@ Test: `tests/e2e/robust.spec.ts`, `tests/app/failure.test.ts`, `tests/adapters/d
 - **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach holt ihn die App nach. Liefert der Browser die neue Version erst später, gilt dieselbe Regel noch einmal (B-161).
 - **Dauerhafter Speicher:** Bei jedem Start bittet die App den Browser, ihre Daten auch bei vollem Gerät nicht zu löschen, bis er es zusagt. Eine Meldung dazu gibt es nicht. Löscht man die Browserdaten selbst, sind sie trotzdem weg.
 - **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy).
-- **Größe:** Der übertragene Code bleibt unter 250 kB (E-222). Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
+- **Größe:** Der übertragene Code bleibt unter 300 kB (E-270). Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
 
 Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/storage.test.ts`.
 
