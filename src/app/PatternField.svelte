@@ -1,6 +1,6 @@
 <script lang="ts">
 import { PATTERNS, type Pattern, sortedPatterns } from '../core/library/exercise';
-import { toggled } from '../core/library/tags';
+import { toggled, togglePattern } from '../core/library/tags';
 import { EX, LIB, PATTERN_EXAMPLES, PATTERN_LABEL } from '../i18n/de';
 import GearPicker from './GearPicker.svelte';
 import Icon from './ui/Icon.svelte';
@@ -14,11 +14,14 @@ interface Props {
   /** Steht oben im Blatt. */
   hint?: string;
   hideLabel?: boolean;
+  /** Für ein ganzes Workout statt einer Übung: Push H und V gehen zusammen, Pull ebenso (E-268). */
+  bothDirections?: boolean;
 }
-let { value, onchange, hint, hideLabel = false }: Props = $props();
+let { value, onchange, hint, hideLabel = false, bothDirections = false }: Props = $props();
 
 let open = $state(false);
 const items = PATTERNS.map((p) => ({ id: p, icon: p, name: PATTERN_LABEL[p], sub: PATTERN_EXAMPLES[p].join(', ') }));
+const toggle = (p: Pattern) => onchange(bothDirections ? sortedPatterns(toggled(value, p)) : togglePattern(value, p));
 const text = $derived(value.map((p) => PATTERN_LABEL[p]).join(', ') || EX.noPatterns);
 </script>
 
@@ -33,7 +36,7 @@ const text = $derived(value.map((p) => PATTERN_LABEL[p]).join(', ') || EX.noPatt
   <Sheet title={EX.patterns} onclose={() => (open = false)}>
     {#if hint}<p class="hint">{hint}</p>{/if}
     <div role="group" aria-label={EX.patterns}>
-      <GearPicker {items} selected={new Set(value)} ontoggle={(id) => onchange(sortedPatterns(toggled(value, id as Pattern)))} />
+      <GearPicker {items} selected={new Set(value)} ontoggle={(id) => toggle(id as Pattern)} />
     </div>
     <button class="pill solid" onclick={() => (open = false)}>{LIB.done}</button>
   </Sheet>

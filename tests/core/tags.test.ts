@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { resetToStandard, withFocus } from '../../src/core/library/edit';
-import { type Exercise, ownKind, parseExercise } from '../../src/core/library/exercise';
+import { type Exercise, familyOf, ownKind, parseExercise } from '../../src/core/library/exercise';
 import { filterExercises, NO_FILTER } from '../../src/core/library/filter';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
-import { equipTagOf, focusOf, mainFocusOf, suggestedFocus, toggleFocus } from '../../src/core/library/tags';
+import { equipTagOf, focusOf, mainFocusOf, suggestedFocus, toggleFocus, togglePattern } from '../../src/core/library/tags';
 
 const ex = (over: Partial<Exercise>): Exercise => ({
   id: 'x',
@@ -82,6 +82,31 @@ describe('Equipment-Tag (E-169)', () => {
     expect(tag('rower')).toBe('erg');
     expect(tag(ownKind('Keg'), true)).toBe('oddObject');
     expect(tag(ownKind('Turnmatte'))).toBe('bodyweight');
+  });
+});
+
+describe('Bewegungsmuster wählen: bei Push und Pull nur eine Richtung (E-268)', () => {
+  it('die eine Richtung wählt die andere ab, in beide Richtungen', () => {
+    expect(togglePattern(['pushH'], 'pushV')).toEqual(['pushV']);
+    expect(togglePattern(['pushV'], 'pushH')).toEqual(['pushH']);
+    expect(togglePattern(['pullH'], 'pullV')).toEqual(['pullV']);
+    expect(togglePattern(['pullV'], 'pullH')).toEqual(['pullH']);
+  });
+  it('verschiedene Muster bleiben frei kombinierbar, in fester Reihenfolge', () => {
+    expect(togglePattern(['pushV', 'pullH'], 'squat')).toEqual(['squat', 'pushV', 'pullH']);
+    expect(togglePattern(['squat', 'pushH', 'pullH'], 'pushV')).toEqual(['squat', 'pushV', 'pullH']);
+  });
+  it('nochmal tippen wählt ab, auch das letzte', () => {
+    expect(togglePattern(['hinge', 'pushH'], 'pushH')).toEqual(['hinge']);
+    expect(togglePattern(['pushH'], 'pushH')).toEqual([]);
+  });
+  it('ältere Übung mit beiden: Abwählen lässt die andere stehen, ein anderes Muster ändert daran nichts', () => {
+    expect(togglePattern(['pushH', 'pushV'], 'pushH')).toEqual(['pushV']);
+    expect(togglePattern(['pushH', 'pushV'], 'squat')).toEqual(['squat', 'pushH', 'pushV']);
+  });
+  it('mitgelieferte Übungen haben je Muster höchstens eine Richtung', () => {
+    const twice = START_EXERCISES.filter((e) => new Set(e.patterns.map(familyOf)).size < e.patterns.length);
+    expect(twice.map((e) => e.name)).toEqual([]);
   });
 });
 

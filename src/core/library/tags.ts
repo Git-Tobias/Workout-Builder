@@ -1,6 +1,6 @@
 // Tags zum Filtern (E-169): Body Focus und Equipment neben den Mustern. Beide folgen aus dem Steckbrief, damit nichts
 // doppelt gepflegt wird: Equipment aus dem Gerät, Body Focus aus den Mustern (überschreibbar mit `focus`).
-import { type BodyFocus, type Exercise, kindKey, loadKindOf, type Pattern, type PatternFamily } from './exercise';
+import { type BodyFocus, type Exercise, familyOf, kindKey, loadKindOf, type Pattern, type PatternFamily, sortedPatterns } from './exercise';
 
 /** Tag-Kategorie „Equipment“: grobe Gruppen, das genaue Equipment steht im Steckbrief. */
 export const EQUIP_TAGS = ['bodyweight', 'kettlebell', 'dumbbell', 'barbell', 'ball', 'oddObject', 'erg'] as const;
@@ -79,6 +79,10 @@ const toggledAlone =
 export const toggleFocus = toggledAlone<BodyFocus>('full');
 /** Equipment eines Workouts: „No Equipment“ schließt jedes andere aus (E-244). */
 export const toggleEquip = toggledAlone<EquipFilter>('none');
+
+/** Bewegungsmuster einer Übung: bei Push und Pull höchstens eine Richtung, die neue wählt die andere ab (E-268). */
+export const togglePattern = (list: readonly Pattern[], p: Pattern): Pattern[] =>
+  sortedPatterns(list.includes(p) ? toggled(list, p) : [...list.filter((q) => familyOf(q) !== familyOf(p)), p]);
 
 /** Jeder gewählte Tag kommt vor: in der Übung selbst bzw. in mindestens einer Übung des Workouts (E-058, E-193). */
 export const allTags = <T>(chosen: readonly T[], has: readonly T[]): boolean => chosen.every((x) => has.includes(x));
