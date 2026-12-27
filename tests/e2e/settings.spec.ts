@@ -202,45 +202,28 @@ test('Vorlauf und Vorbereitung gelten ab dem nächsten Start (E-200)', async ({ 
   await expect(page.getByText('Runde 1 von 3')).toBeVisible();
 });
 
-test('Neue Workouts beginnen mit dem gewählten Ort (E-200)', async ({ page }) => {
-  await page.goto('./#/profil');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Vorschläge', 'Timer', 'App', 'Testdaten']);
-  const row = page.getByRole('button', { name: /^Ort für neue Workouts/ });
-  await expect(row).toHaveCount(0);
-  await page.getByRole('button', { name: /^Orte und Equipment/ }).click();
+test('Neue Workouts beginnen immer ohne Ort, auch wenn es Orte gibt (E-271)', async ({ page }) => {
+  await page.goto('./#/profil/orte');
   await page.getByRole('button', { name: 'Ort anlegen' }).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Home Gym');
   await page.getByRole('dialog').getByRole('button', { name: 'Übernehmen' }).click();
   await expect(page.getByRole('heading', { name: 'Home Gym', level: 1 })).toBeVisible();
 
   await page.goto('./#/profil');
-  await expect(row).toContainText('kein Ort');
-  await row.click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Vorschläge', 'Timer', 'App', 'Testdaten']);
+  await expect(page.getByRole('button', { name: /^Orte und Equipment/ })).toContainText('1 Ort');
+  await expect(page.getByText('Ort für neue Workouts')).toHaveCount(0);
+
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Neues Workout' }).click();
+  const chip = page.getByRole('button', { name: 'kein Ort', exact: true });
+  await expect(chip).toBeVisible();
+  await chip.click();
   await page
     .getByRole('dialog')
     .getByRole('radio', { name: /^Home Gym/ })
     .click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(row).toContainText('Home Gym');
-
-  const create = async () => {
-    await page.goto('./#/bibliothek/workouts');
-    await page.getByRole('button', { name: 'Neues Workout' }).click();
-  };
-  await create();
   await expect(page.getByRole('button', { name: 'Home Gym', exact: true })).toBeVisible();
-
-  // Ort gelöscht: wieder ohne.
-  await page.goto('./#/profil/orte');
-  await page.getByRole('button', { name: /^Home Gym/ }).click();
-  await page.getByRole('button', { name: 'Ort löschen' }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /löschen|Löschen/ })
-    .click();
-  await expect(page.getByText('Noch kein Ort.')).toBeVisible();
-  await create();
-  await expect(page.getByRole('button', { name: 'kein Ort', exact: true })).toBeVisible();
 });
 
 /** Merkt sich jede Vibration als Gesamtdauer in Millisekunden. */

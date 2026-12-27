@@ -29,8 +29,6 @@ export interface Settings {
   readonly leadInSec: number;
   /** Vorbereitung vor Übungen auf Zeit in Sekunden, 0 = keine (E-123). */
   readonly holdPrepSec: number;
-  /** Ort neuer Workouts (Kennung), leer = kein Ort. Den Ort kann es nicht mehr geben. */
-  readonly newWorkoutPlace: string;
   /** Pausenanteil in Prozent, „auto“ = aus den Ergebnissen gelernt (E-266). */
   readonly restPercent: number | 'auto';
   readonly suggestMode: SuggestMode;
@@ -47,7 +45,6 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarStart: 'woche',
   leadInSec: 10,
   holdPrepSec: 3,
-  newWorkoutPlace: '',
   restPercent: 'auto',
   suggestMode: 'goal',
   suggestDays: WEEKDAYS,
@@ -87,7 +84,6 @@ export function parseSettings(raw: string | null): Settings {
     calendarStart: oneOf(CALENDAR_STARTS, s.calendarStart, d.calendarStart),
     leadInSec: wholeUpTo(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
     holdPrepSec: wholeUpTo(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),
-    newWorkoutPlace: typeof s.newWorkoutPlace === 'string' ? s.newWorkoutPlace : d.newWorkoutPlace,
     suggestMode: oneOf(SUGGEST_MODES, s.suggestMode, d.suggestMode),
     suggestDays: weekdays(s.suggestDays, d.suggestDays),
     suggestMinutes: oneOf(MAX_MINUTES_CHOICES, s.suggestMinutes, 0),

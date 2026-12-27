@@ -12,7 +12,6 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
-   - **Ort für neue Workouts** „Home Gym“ bzw. „kein Ort“ (Standard) → Blatt mit „Kein Ort“ und allen Orten; Antippen wählt und schließt. Ein Workout, das über **+** entsteht, hat diesen Ort von Anfang an; ändern geht dort wie immer. Vorhandene Workouts, Beispiele und Kopien bleiben, wie sie sind. Die Zeile fehlt, solange es keinen Ort gibt; wird der gewählte Ort gelöscht, gilt wieder „kein Ort“.
    - **Pausenanteil** „49 %, aus Ergebnissen“, „40 %, üblich“ bzw. „45 %, eigener Wert“ → Blatt, siehe [unten](#pausenanteil-e-099-e-266).
 3. Karte **Vorschläge** (E-217; was sie bewirken, steht unter [Planen](kalender.md) und [Heute](heute.md)):
    - **In Planen:** Bis Wochenziel (Standard) · Freie Tage · Aus. Darunter ein Satz zur Wahl: „So viele, wie zum Ziel der Einheiten fehlen.“, „An jedem freien Tag einer.“, „Planen zeigt keine Vorschläge.“

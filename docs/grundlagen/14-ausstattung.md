@@ -30,7 +30,7 @@ Die App weiß je Trainingsort, **welche Geräte und welche Gewichte** vorhanden 
 
 | Baustein | Übernahme | Anpassung für MetCon |
 |---|---|---|
-| **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise); jedes Workout hat seinen Ort, einen aktiven gibt es nicht [E-154] | Den Ort wählt man im Editor; Vorgabe im Profil (E-200) |
+| **Trainingsort** (= Gym) | ja: mehrere Orte (z. B. Studio, zu Hause, Reise); jedes Workout hat seinen Ort, einen aktiven gibt es nicht [E-154] | Den Ort wählt man im Editor; neue Workouts beginnen ohne Ort (E-271) |
 | **Geräteart** | ja, Namen wie in Liftosaur (E-023) | **ergänzt** um MetCon-Geräte, die Liftosaur nicht kennt (siehe unten) |
 | **Gewichtsarten** [E-101, E-166]: in der App „Gewichte: Keine · Einzeln · Scheiben je Seite · Scheiben an einer Stelle · Bänder“ | vier Arten, siehe [Gewichtsarten](#gewichtsarten-e-101); Liftosaurs `stack` (Kabelturm) und `electric` entfallen, weil im MetCon keine Maschinen genutzt werden | **Fest mit Anzahl je Gewicht** (Liftosaur speichert dort keine Anzahl, siehe Kritik); **Scheiben an einer Stelle** als eigene Art |
 | **Rundung** | ja: „Abrunden“ (Standard für MC, lieber leichter) oder „Aufrunden“ (lieber schwerer) [E-155] | – |

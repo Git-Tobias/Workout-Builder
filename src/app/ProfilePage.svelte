@@ -4,30 +4,26 @@ import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { learnedRest } from '../core/workout/rest-share';
-import { ED, kg, NAV, num, PROFILE, placeSummary, REST, SET, shortDate, W } from '../i18n/de';
+import { kg, NAV, num, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import RestSheet from './RestSheet.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
-import SettingError from './SettingError.svelte';
 import SettingNumber from './SettingNumber.svelte';
 import SettingSwitch from './SettingSwitch.svelte';
 import SoundChoice from './SoundChoice.svelte';
 import SuggestSettings from './SuggestSettings.svelte';
 import { settings } from './settings.svelte';
 import TestDataCard from './TestDataCard.svelte';
-import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 
 // Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
 let editing = $state(false);
-let placing = $state(false);
 let resting = $state(false);
 
 const bw = $derived(equipment.bodyweight);
-const newPlace = $derived(equipment.location(settings.data.newWorkoutPlace));
 const restFrom = $derived(
   settings.data.restPercent !== 'auto' ? 'fixed' : learnedRest(library.restResults) === undefined ? 'usual' : 'learned',
 );
@@ -58,10 +54,6 @@ async function save(t: string) {
       value={PROFILE.placesCount(equipment.data.locations.length)}
       onclick={() => router.go({ tab: 'profil', view: 'orte' })}
     />
-    {#if equipment.data.locations.length}
-      <LinkRow title={SET.newPlace} value={newPlace?.name ?? ED.noPlace} onclick={() => (placing = true)} />
-    {/if}
-    <SettingError name="newWorkoutPlace" />
     <LinkRow title={REST.title} value={REST.value(library.restPercent, restFrom)} onclick={() => (resting = true)} />
   </section>
   <SuggestSettings />
@@ -110,19 +102,6 @@ async function save(t: string) {
 {/if}
 
 {#if resting}<RestSheet onclose={() => (resting = false)} />{/if}
-
-{#if placing}
-  <ChoiceSheet
-    title={SET.newPlace}
-    choices={[{ id: '', name: ED.placeNone }, ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) }))]}
-    value={newPlace?.id ?? ''}
-    onchoose={(id) => {
-      settings.set('newWorkoutPlace', id);
-      placing = false;
-    }}
-    onclose={() => (placing = false)}
-  />
-{/if}
 
 <style>
   .card {
