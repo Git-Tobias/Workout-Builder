@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import { setupPwa } from './adapters/pwa';
 import { keepStorage } from './adapters/storage';
 import App from './app/App.svelte';
+import { watchKeyboard } from './app/ui/keyboard';
 import { calm } from './app/ui/motion';
 import './app/theme.css';
 
@@ -20,5 +21,6 @@ function leaveSplash() {
   fade.addEventListener('finish', () => splash.remove());
 }
 
+watchKeyboard();
 setupPwa();
 void keepStorage();
