@@ -6,6 +6,7 @@ import { canSetTime } from '../core/workout/history';
 import type { ReviewDraft } from '../core/workout/review';
 import { DA } from '../i18n/de';
 import DoneCard from './DoneCard.svelte';
+import RpeHelp from './help/RpeHelp.svelte';
 import Icon from './ui/Icon.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -41,7 +42,7 @@ let moreOpen = $state(open);
 <section class="card">
   <div class="head"><h2>{DA.how}</h2>{#if draft.stars}<b class="word">{DA.starWord[draft.stars - 1]}</b>{:else}<span>{DA.starsRequired}</span>{/if}</div>
   <Stars label={DA.stars} value={draft.stars} big onchange={(v) => (draft.stars = v)} />
-  <h3>{DA.sessionRpe}</h3>
+  <div class="titled"><h3>{DA.sessionRpe}</h3><RpeHelp of="session" /></div>
   <RpeCells label={DA.sessionRpe} value={draft.sessionRpe} onchange={(v) => (draft.sessionRpe = v)} />
 </section>
 {/if}

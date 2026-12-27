@@ -86,7 +86,7 @@ test('Briefing und Editor: Seite je Runde, feste Zeiten ohne „≈“, Umbruch 
   await expect(page.getByRole('main')).toContainText('5 Wdh · Seite je Runde · 20 kg');
   await page.goto('./#/start/test-w-uhr');
   await expect(page.getByText('Timer 19 min', { exact: true })).toBeVisible();
-  await expect(page.getByText('Geschätzt aus deinem Tempo')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Erklärung: So schätzt die App' })).toHaveCount(0);
 
   await page.setViewportSize({ width: 360, height: 740 });
   for (const [path, part] of [

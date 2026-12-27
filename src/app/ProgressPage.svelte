@@ -4,6 +4,7 @@ import { type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
 import { CAL, doneAmountLabel, FAMILY_LABEL, num, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
+import LoadHelp from './help/LoadHelp.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
 import { averageOf, lastDayOf, progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
@@ -83,7 +84,7 @@ const amount = (r: PatternProgress) =>
   <VolumeFacts volume={volumeOf(date, span)} />
   <section class="card">
     <div class="head">
-      <h2>{PROG.each}</h2>
+      <div class="titled"><h2>{PROG.each}</h2>{#if measure === 'load'}<LoadHelp />{/if}</div>
       <Segmented
         label={PROG.each}
         options={[{ value: 'minutes', label: CAL.minutes }, { value: 'load', label: PROG.load }]}
@@ -95,7 +96,6 @@ const amount = (r: PatternProgress) =>
       <WeekChart {bars} {average} />
       {#if average}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
     {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
-    {#if measure === 'load'}<p class="none">{PROG.loadHint}</p>{/if}
   </section>
 
   <section class="card">

@@ -83,7 +83,7 @@ export function doseLabel(d: ResolvedDose): string {
   return `${d.value}${UNIT[d.measure]}`;
 }
 
-const min = (sec: number) => formatClock(sec * 1000, false);
+export const min = (sec: number) => formatClock(sec * 1000, false);
 
 const BW = 'BW';
 
@@ -877,7 +877,6 @@ export const PROG = {
   noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
   workouts: 'Workouts',
   load: 'Belastung',
-  loadHint: 'Belastung = Gesamt-RPE × Minuten',
   /** Im aufgeklappten Muster (E-214). */
   loadPerWeek: 'Belastung je Woche',
   patternLoadHint: (fam: string) => `Belastung aller Workouts mit ${fam}, nicht nur von ${fam}`,
@@ -968,7 +967,7 @@ export const EX = {
   mainFocus: 'Hauptfokus',
   mainFocusHint: 'Zählt beim Filtern der Workouts.',
   noPatterns: 'Keins',
-  patternsHint: 'Jedes gewählte Muster zählt alle Wdh der Übung voll. Bei Push und Pull gilt eine Richtung: H oder V.',
+  patternsHint: 'Mehrere möglich, Push und Pull nur H oder V.',
   tempi: 'Einheiten und Tempo',
   tempiHint: 'Damit zählt der Editor die Übung. Zeit geht immer.',
   units: 'Einheiten',
@@ -1121,10 +1120,69 @@ export function restedLabel({ reps, max }: { readonly reps: number; readonly max
   return `${yours}: ${num(reps)} sind ausgeruht ${HL.rpe(rpe)}, ${GOAL.word[rpe]}.`;
 }
 
+/** Erklärungen hinter dem Fragezeichen (E-269). */
+export const HELP = {
+  label: (title: string) => `Erklärung: ${title}`,
+  rpe: {
+    reps: 'So anstrengend soll die Übung am Ende ungefähr sein. Zur Orientierung, wie viele Wdh dann noch gingen:',
+    effort: 'So anstrengend soll die Übung am Ende ungefähr sein. Zur Orientierung, wie gut du dann noch sprechen könntest:',
+    session: 'So anstrengend war das ganze Workout, nicht nur das Ende. Zur Orientierung, wie gut du noch sprechen konntest:',
+  },
+  rpeMore: {
+    reps: 'Nur eine grobe Richtung: Am Ende eines harten Workouts lässt sich das kaum noch genau spüren.',
+    session: 'Aus Gesamt-RPE und Minuten rechnet die App die Belastung.',
+  },
+  left: (reps: number) => (reps ? `noch ${num(reps)} Wdh` : 'keine mehr'),
+  talk: {
+    5: 'mühelos unterhalten',
+    6: 'ganze Sätze',
+    7: 'kurze Sätze',
+    8: 'einzelne Wörter',
+    9: 'kaum ein Wort',
+    10: 'gar nicht',
+  } as Readonly<Record<number, string>>,
+  load: 'Wie viel ein Workout dir abverlangt: Dauer mal Anstrengung.',
+  average: 'dein Schnitt',
+  loadAverage: 'Dein Schnitt kommt aus den 4 Wochen davor. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
+  ranges: 'Je mehr Wdh am Stück, desto leichter das Gewicht. Trag je Bereich eines ein, der Editor nimmt dann das passende.',
+  rangesFree: 'Trag je Bereich ein Gewicht ein, im Editor wählst du dann den passenden.',
+  extra: 'Was du anwählst, bietet der Editor an, wenn es am Ort da ist. Ein Band macht leichter, alles andere schwerer.',
+  share: 'So viel deines Körpergewichts bewegst du: beim Pull-up alles, beim Push-up etwa 65 %.',
+  oneRm: 'Das Gewicht, das genau einmal geht. Ist noch kein Bereich eingetragen, schlägt die App daraus alle vier vor.',
+  oneRmExample: (weight: string) => `Beispiel: Vorschlag aus 1RM ${weight}`,
+  direction: 'H ist horizontal, V vertikal. Es zählt, wohin die Arme im Verhältnis zum Oberkörper arbeiten, nicht zum Boden.',
+  toward: { pushH: 'nach vorn', pushV: 'am Körper entlang', pullH: 'von vorn heran', pullV: 'am Körper entlang' },
+  patternPoints: [
+    [
+      'Mehrere Muster',
+      'Nur, wenn jeder Teil allein schon eine volle Übung wäre: Ein Thruster ist Squat und Push V. Jedes Muster zählt alle Wdh voll.',
+    ],
+    ['Beide Richtungen', 'Nimm die schwerere. Der Dip gilt als Push V, obwohl er auch die Brust fordert.'],
+  ] as readonly (readonly [string, string])[],
+  estimateTitle: 'So schätzt die App',
+  estimate: 'Aus der Menge und deinem Tempo wird die Arbeit. Dazu kommt, was du verschnaufst.',
+  work: 'Arbeit',
+  breath: 'Verschnaufen',
+  tempo: 'Tempo',
+  tempoText: 'Steht im Steckbrief jeder Übung, je Bereich eines. Dort änderst du es.',
+  restText: (share: string) => `Zählt nur in For Time und AMRAP, zurzeit ${share} der Zeit. Einstellen kannst du ihn im Profil.`,
+  amrap: 'AMRAP',
+  amrapText: 'Hier steht die Zeit fest, geschätzt werden die Runden.',
+  suggestHow: 'So wählt die App aus',
+  suggestIntro: 'Die App sucht die beste Woche, nicht nur das beste Workout für einen Tag. Gemachtes und Geplantes zählt mit.',
+  suggestRules: [
+    ['Fehlende Muster', 'Zuerst zählt, was zum Wochenziel fehlt, mit genug Wdh. Ohne Ziele: jedes Muster einmal.'],
+    ['Erholung', 'Gleiche Muster möglichst nicht an zwei Tagen hintereinander, nach harten Tagen leichter.'],
+    ['Umfang', 'So viele Minuten wie dein Wochenziel, sonst so viel Belastung wie zuletzt.'],
+    ['Keine großen Sprünge', 'Nicht viel länger und nicht viel mehr von einem Muster als in den letzten 30 Tagen.'],
+    ['Abwechslung', 'Kurz, mittel und lang, andere Übungen, dasselbe Workout möglichst erst nach drei Wochen wieder.'],
+    ['Deine Vorlieben', 'Gut bewertete und eigene Workouts eher. „Wieder machen? Nein“ kommt nie.'],
+  ] as readonly (readonly [string, string])[],
+};
+
 /** Steckbrief-Karte „Zusatz und Körpergewicht“ (E-157). */
 export const BWT = {
   title: 'Zusatz',
-  hint: 'Der Editor bietet gewählten Zusatz an, wenn er am Ort da ist.',
   share: 'Körperanteil',
   shareUnit: '% des Körpergewichts',
   noBodyweight: 'Trag dein Körpergewicht im Profil ein, dann rechnet die App mit der Gesamtlast.',
@@ -1372,16 +1430,6 @@ export const SET = {
   } satisfies Record<SuggestMode, string>,
   suggestDays: 'An diesen Tagen',
   suggestMax: 'Dauer',
-  suggestHow: 'So wählt die App aus',
-  suggestIntro: 'Die App sucht die beste Woche, nicht nur das beste Workout für einen Tag. Gemachtes und Geplantes zählt mit.',
-  suggestRules: [
-    ['Fehlende Muster', 'Zuerst zählt, was zum Wochenziel fehlt, mit genug Wdh. Ohne Ziele: jedes Muster einmal.'],
-    ['Erholung', 'Gleiche Muster möglichst nicht an zwei Tagen hintereinander, nach harten Tagen leichter.'],
-    ['Umfang', 'So viele Minuten wie dein Wochenziel, sonst so viel Belastung wie zuletzt.'],
-    ['Keine großen Sprünge', 'Nicht viel länger und nicht viel mehr von einem Muster als in den letzten 30 Tagen.'],
-    ['Abwechslung', 'Kurz, mittel und lang, andere Übungen, dasselbe Workout möglichst erst nach drei Wochen wieder.'],
-    ['Deine Vorlieben', 'Gut bewertete und eigene Workouts eher. „Wieder machen? Nein“ kommt nie.'],
-  ],
   leadIn: 'Vorlauf',
   leadInUnit: 'Sekunden bis zum Start',
   holdPrep: 'Vorbereitung',
@@ -1740,7 +1788,7 @@ export const ED = {
   note: 'So läuft es gut',
   notePlaceholder: 'Plan, Strategie, Hinweise (optional)',
   balance: 'Bilanz',
-  balanceHint: 'Menge je Muster, bei Wdh auch je Bereich, geschätzt aus Timer und Tempo.',
+  balanceHint: 'Geschätzt aus Timer und Tempo.',
   balanceEmpty: 'Noch keine Übung mit Bewegungsmuster.',
   library: 'Bibliothek',
   searchKey: '/ zum Suchen',
@@ -1814,7 +1862,6 @@ export const BR = {
   placeHint: 'Gilt nur für diesen Start; das Workout behält seinen Ort.',
   flow: 'Ablauf',
   plan: 'So läuft es gut',
-  planHint: 'Geschätzt aus deinem Tempo je Übung und Gewicht.',
   ready: 'Bereitlegen',
   readyCount: (done: number, all: number) => `${done} von ${all}`,
   firstIn: (role: string) => `erst im ${role}`,

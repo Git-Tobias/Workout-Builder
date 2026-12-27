@@ -46,6 +46,12 @@ const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   [`#/kalender/${DAY}/fortschritt`, /^Zeitraum/],
   ['#/start/test-plan-1', 'Umplanen'],
   ['#/profil', /^Körpergewicht/],
+  ['#/profil', 'Erklärung: So wählt die App aus'],
+  ['#/bibliothek/uebung/kb-swing', 'Erklärung: Last'],
+  ['#/bibliothek/uebung/pull-up', 'Erklärung: Last'],
+  ['#/start/test-w-karussell', 'Erklärung: So schätzt die App'],
+  [`#/kalender/${DAY}`, 'Erklärung: Belastung'],
+  [`#/kalender/${DAY}/nachtragen`, 'Erklärung: Gesamt-RPE'],
 ];
 
 async function prepare(page: Page, colorScheme: 'light' | 'dark') {

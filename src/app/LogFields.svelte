@@ -2,6 +2,7 @@
 import type { Pattern } from '../core/library/exercise';
 import { MAX_MINUTES } from '../core/workout/logged';
 import { DA, LOG } from '../i18n/de';
+import RpeHelp from './help/RpeHelp.svelte';
 import PatternField from './PatternField.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -31,7 +32,7 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
   {/if}
   <Stepper label={LOG.minutes} {...hint ? { unit: hint } : {}} value={minutes} step={5} min={1} max={MAX_MINUTES} onchange={(v) => (minutes = v)} />
   <div class="rpe">
-    <span class="label">{DA.sessionRpe}</span>
+    <div class="titled"><span class="label">{DA.sessionRpe}</span><RpeHelp of="session" /></div>
     <RpeCells label={DA.sessionRpe} value={rpe} onchange={(v) => (rpe = v)} />
   </div>
 </section>

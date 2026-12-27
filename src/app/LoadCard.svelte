@@ -25,6 +25,7 @@ import { tempoAt, withTempo } from '../core/rules/tempo';
 import { bodyKg, loadOfExtra, startTotals, totalOf } from '../core/workout/body';
 import { BWT, EX, EXTRA_LABEL, failure, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import WeightHelp from './help/WeightHelp.svelte';
 import { library } from './library.svelte';
 import { currentDay } from './today.svelte';
 import InputSheet from './ui/InputSheet.svelte';
@@ -269,10 +270,13 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 
 {#if kind === 'body' || table || measures.length}
   <section class="card">
-    <h2>{kind === 'none' ? LT.tempoTitle : measures.length ? LT.title : LT.loadTitle}</h2>
+    <div class="titled">
+      <h2>{kind === 'none' ? LT.tempoTitle : measures.length ? LT.title : LT.loadTitle}</h2>
+      {#if kind === 'body' || table}<WeightHelp body={kind === 'body'} {table} {reps} />{/if}
+    </div>
 
     {#if kind === 'body'}
-      <p class="hint">{BWT.hint}</p>
+      <span class="label">{BWT.title}</span>
       <div class="chips" role="group" aria-label={BWT.title}>
         {#each EXTRA_TYPES as t (t)}
           <button class="chip" aria-pressed={extras.includes(t)} onclick={() => toggle(t)}>{EXTRA_LABEL[t]}</button>
@@ -397,6 +401,12 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
   .hint {
     margin: 0;
     font-size: 13px;
+    color: var(--ink2);
+  }
+  .label {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 700;
     color: var(--ink2);
   }
   .chips {

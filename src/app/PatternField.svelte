@@ -3,6 +3,7 @@ import { PATTERNS, type Pattern, sortedPatterns } from '../core/library/exercise
 import { toggled, togglePattern } from '../core/library/tags';
 import { EX, LIB, PATTERN_EXAMPLES, PATTERN_LABEL } from '../i18n/de';
 import GearPicker from './GearPicker.svelte';
+import PatternHelp from './help/PatternHelp.svelte';
 import Icon from './ui/Icon.svelte';
 import PickField from './ui/PickField.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -34,7 +35,7 @@ const text = $derived(value.map((p) => PATTERN_LABEL[p]).join(', ') || EX.noPatt
 
 {#if open}
   <Sheet title={EX.patterns} onclose={() => (open = false)}>
-    {#if hint}<p class="hint">{hint}</p>{/if}
+    {#if hint}<div class="titled"><p class="hint">{hint}</p><PatternHelp /></div>{/if}
     <div role="group" aria-label={EX.patterns}>
       <GearPicker {items} selected={new Set(value)} ontoggle={(id) => toggle(id as Pattern)} />
     </div>

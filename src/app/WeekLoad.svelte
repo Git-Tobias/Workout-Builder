@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Volume } from '../core/calendar/volume';
 import { CAL } from '../i18n/de';
+import LoadHelp from './help/LoadHelp.svelte';
 import LoadBar from './ui/LoadBar.svelte';
 
 // Belastung der Woche gegen den eigenen Schnitt (E-214), ohne Urteil. Die Zahlen stehen in den Kennzahlen darüber.
@@ -15,7 +16,7 @@ const total = $derived(volume.load + volume.planned.load);
 {#if average && total}
   <section class="card">
     <div class="head">
-      <h2>{CAL.weekLoad}</h2>
+      <div class="titled"><h2>{CAL.weekLoad}</h2><LoadHelp bar /></div>
       <span>{CAL.average(average)}</span>
     </div>
     <LoadBar done={volume.load} planned={volume.planned.load} {average} scale={Math.max(total, average * 1.25)} />
@@ -41,7 +42,7 @@ const total = $derived(volume.load + volume.planned.load);
     font-size: 16px;
     font-weight: 750;
   }
-  span {
+  .head > span {
     font-size: 13px;
     color: var(--ink2);
   }

@@ -73,6 +73,7 @@ import {
   setsTime,
   TEMPO_KIND_LABEL,
 } from '../../i18n/de';
+import RpeHelp from '../help/RpeHelp.svelte';
 import Icon from '../ui/Icon.svelte';
 import NumberField from '../ui/NumberField.svelte';
 import Preview from '../ui/Preview.svelte';
@@ -383,7 +384,7 @@ const mismatch = $derived.by(() => {
   {/if}
 
   <div class="group">
-    <span class="label">{GOAL.title}</span>
+    <div class="titled"><span class="label">{GOAL.title}</span><RpeHelp of={e.measure === 'reps' ? 'reps' : 'effort'} /></div>
     <RpeCells label={GOAL.title} value={e.rpe} onchange={setRpe} none={{ label: GOAL.none, onchoose: () => setRpe(undefined) }} />
     {#if e.rpe !== undefined}<p class="hint">{goalHint(e.rpe, e, m, ex)}</p>{/if}
   </div>
