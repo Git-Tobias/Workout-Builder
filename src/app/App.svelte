@@ -10,7 +10,8 @@ import { NOTICE, T } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
-import { CATALOG, CATALOG_WORKOUTS } from './catalog';
+import { CATALOG_WORKOUTS } from './catalog';
+import { collections } from './collections.svelte';
 import ErrorPage from './ErrorPage.svelte';
 import ExerciseDetail from './ExerciseDetail.svelte';
 import ExerciseEdit from './ExerciseEdit.svelte';
@@ -58,7 +59,7 @@ let { onready }: { onready: () => void } = $props();
 const db = new WorkoutDb();
 db.onUnreadable = (table, count) => notice.unreadable(table, count);
 onDestroy(notice.watch());
-const stores = [library, equipment, own, historyLog, plans, goals, testDataStore];
+const stores = [library, equipment, own, historyLog, plans, goals, collections, testDataStore];
 for (const store of stores) store.init(db);
 
 /** Ohne die Daten stünde beim Öffnen kurz „noch nichts geplant“ da, und die Vorschläge wechselten mehrmals (B-226). Hängt der Speicher, kommt die Seite trotzdem. */
@@ -208,7 +209,7 @@ onDestroy(() => ctl?.destroy());
     {:else if route.tab === 'bibliothek' && route.view === 'bauen'}
       {#key route.id}<EditorPage id={route.id} onstart={brief} />{/key}
     {:else if route.tab === 'bibliothek' && (route.view === 'uebungen' || route.view === 'workouts')}
-      <LibraryPage view={route.view} catalog={CATALOG} onstart={brief} />
+      <LibraryPage view={route.view} onstart={brief} />
     {:else if route.tab === 'start' && route.view === 'briefing'}
       {#key route.id}<BriefingPage id={route.id} samples={workouts} onstart={start} />{/key}
       {#if asking && resumable}
@@ -223,7 +224,7 @@ onDestroy(() => ctl?.destroy());
     {:else if route.tab === 'start' && route.view === 'anpassen'}
       {#key route.id}<EditorPage id={route.id} planned onstart={brief} />{/key}
     {:else if route.tab === 'start'}
-      <StartPage catalog={CATALOG} {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
+      <StartPage {resumable} onstart={brief} onresume={resume} ondiscard={discard} />
     {:else if route.tab === 'kalender' && route.view === 'monat'}
       <MonthPage date={route.date} />
     {:else if route.tab === 'kalender' && route.view === 'fortschritt'}

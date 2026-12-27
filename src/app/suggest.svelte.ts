@@ -4,7 +4,7 @@ import { openCounts } from '../core/calendar/goals';
 import { fitting, type Suggestion, type SuggestSources, suggestDay, suggestWeek, wishFor } from '../core/calendar/suggest';
 import type { Location } from '../core/equipment/location';
 import type { PatternFamily } from '../core/library/exercise';
-import { CATALOG } from './catalog';
+import { withCatalog } from './collections.svelte';
 import { counter, described } from './counted.svelte';
 import { equipment } from './equipment.svelte';
 import { goals } from './goals.svelte';
@@ -14,7 +14,7 @@ import { currentDay } from './today.svelte';
 import { workouts as own } from './workouts.svelte';
 
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
-const items = $derived(described([...saved.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG]));
+const items = $derived(described(withCatalog(saved)));
 
 /** Offene Muster der Woche von `day`. */
 export const openIn = (day: string): PatternFamily[] => [...openCounts(progressOf(day, 1), goals.get(weekStart(day))).keys()];

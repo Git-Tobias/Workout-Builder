@@ -11,7 +11,6 @@ import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/wo
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
 import { ED, equipLabelAt, failure, HL, LOG, WL } from '../i18n/de';
-import { CATALOG } from './catalog';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import LogFields from './LogFields.svelte';
@@ -148,7 +147,7 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
         {/each}
       </ul>
     {/if}
-    <WorkoutList catalog={CATALOG} own={saved} onstart={(w) => choose(w, open.find((p) => p.workout.id === w.id))} />
+    <WorkoutList own={saved} onstart={(w) => choose(w, open.find((p) => p.workout.id === w.id))} />
   </Sheet>
 {/if}
 

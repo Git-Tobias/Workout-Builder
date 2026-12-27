@@ -1,5 +1,7 @@
 // Was sich im Profil einstellen lässt (E-199..E-201, E-224). Gilt nur auf diesem Gerät.
 
+import { FIXED_SOURCES, type FixedSource } from './workout/find';
+
 const THEMES = ['auto', 'light', 'dark'] as const;
 const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
 const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
@@ -35,6 +37,8 @@ export interface Settings {
   /** Wochentage mit Vorschlägen, 0 = Montag. */
   readonly suggestDays: readonly number[];
   readonly suggestMinutes: number;
+  /** Mitgelieferte Sammlungen, die nirgends zur Wahl stehen (E-273). */
+  readonly hiddenCollections: readonly FixedSource[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,6 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestMode: 'goal',
   suggestDays: WEEKDAYS,
   suggestMinutes: 0,
+  hiddenCollections: [],
 };
 
 /** Mehr Pausenanteil gibt es nicht: Dann fehlen im Ergebnis Runden, die niemand getippt hat (E-266). */
@@ -87,5 +92,8 @@ export function parseSettings(raw: string | null): Settings {
     suggestMode: oneOf(SUGGEST_MODES, s.suggestMode, d.suggestMode),
     suggestDays: weekdays(s.suggestDays, d.suggestDays),
     suggestMinutes: oneOf(MAX_MINUTES_CHOICES, s.suggestMinutes, 0),
+    hiddenCollections: Array.isArray(s.hiddenCollections)
+      ? FIXED_SOURCES.filter((f) => (s.hiddenCollections as unknown[]).includes(f))
+      : [],
   };
 }

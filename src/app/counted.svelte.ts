@@ -13,8 +13,7 @@ const describe = $derived.by(() => {
   return cached((w: Workout) => describeWorkout(w, exercises, bw, lib));
 });
 /** Workouts mit Dauer, Mustern, Suchwörtern und allem, wonach sich filtern lässt. */
-export const described = (list: readonly SourcedWorkout[]): LibraryWorkout[] =>
-  list.map(({ workout, source }) => ({ ...describe(workout), source }));
+export const described = (list: readonly SourcedWorkout[]): LibraryWorkout[] => list.map((x) => ({ ...describe(x.workout), ...x }));
 
 const patterns = $derived(patternCounter(library.exercises, library.byId));
 /** Muster, Mengen und Arbeitszeit je Workout und Training. */

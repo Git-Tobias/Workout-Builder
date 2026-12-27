@@ -4,12 +4,14 @@ import { parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
 import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
+import { resetExercises } from '../core/library/edit';
 import { byId, type Exercise, parseExercise, type TempoMeasure } from '../core/library/exercise';
 import { type WithFactors, withoutFactors } from '../core/library/migrate';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
+import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
@@ -89,7 +91,7 @@ async function changeWorkouts(tx: Transaction, change: <W extends Workout>(w: W)
 }
 
 /** Tabellen mit eigenen Daten; so nennt die Meldung, wo etwas fehlt. */
-export type DataTable = 'exercises' | 'locations' | 'bodyweights' | 'workouts' | 'history' | 'plans' | 'goals';
+export type DataTable = 'exercises' | 'locations' | 'bodyweights' | 'workouts' | 'history' | 'plans' | 'goals' | 'collections';
 
 export class WorkoutDb extends Dexie {
   /** Zeilen, die sich nicht lesen lassen: Die Oberfläche sagt es, sonst fehlten sie unbemerkt (B-158). */
@@ -104,6 +106,8 @@ export class WorkoutDb extends Dexie {
   history!: EntityTable<HistoryEntry, 'id'>;
   plans!: EntityTable<PlannedWorkout, 'id'>;
   goals!: EntityTable<WeekGoals, 'week'>;
+  /** Eigene Sammlungen (E-272); die mitgelieferten stehen im Code. */
+  collections!: EntityTable<Collection, 'id'>;
 
   constructor(name = 'workout-builder') {
     super(name);
@@ -409,6 +413,8 @@ export class WorkoutDb extends Dexie {
             e.tempo = Object.fromEntries(Object.entries(e.tempo ?? {}).map(next));
           });
       });
+    // E-272: eigene Sammlungen.
+    this.version(26).stores({ collections: 'id' });
   }
 }
 
@@ -461,6 +467,14 @@ export async function updateExercise(db: WorkoutDb, id: string, change: (e: Exer
     const r = parseExercise(await db.exercises.get(id));
     if (!r.ok) throw new Error('Übung nicht gefunden');
     await db.exercises.put(checked(change(r.value), parseExercise, 'Übung'));
+  });
+}
+
+/** Alle geänderten Standardübungen auf einmal zurück auf den Standard (E-273). */
+export async function resetStandardExercises(db: WorkoutDb): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const all = validRows(db, 'exercises', await db.exercises.toArray(), parseExercise);
+    await db.exercises.bulkPut(resetExercises(all, START_EXERCISES).map((e) => checked(e, parseExercise, 'Übung')));
   });
 }
 
@@ -545,7 +559,41 @@ export async function saveWorkout(db: WorkoutDb, w: StoredWorkout): Promise<void
 }
 
 export async function deleteWorkout(db: WorkoutDb, id: string): Promise<void> {
-  await db.workouts.delete(id);
+  await db.transaction('rw', db.workouts, db.collections, async () => {
+    await db.workouts.delete(id);
+    await removeMembers(db, (member) => member === id);
+  });
+}
+
+/** Eigene Sammlungen nach Name. */
+export async function loadCollections(db: WorkoutDb): Promise<Collection[]> {
+  return validRows(db, 'collections', await db.collections.toArray(), parseCollection).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
+export async function saveCollection(db: WorkoutDb, c: Collection): Promise<void> {
+  await db.collections.put(checked(c, parseCollection, 'Sammlung'));
+}
+
+/** Ändert auf dem gespeicherten Stand, damit schnelle Tipps sich nicht überschreiben (wie B-060). */
+export async function updateCollection(db: WorkoutDb, id: string, change: (c: Collection) => Collection): Promise<void> {
+  await db.transaction('rw', db.collections, async () => {
+    const r = parseCollection(await db.collections.get(id));
+    if (!r.ok) throw new Error('Sammlung nicht gefunden');
+    await saveCollection(db, change(r.value));
+  });
+}
+
+export async function deleteCollection(db: WorkoutDb, id: string): Promise<void> {
+  await db.collections.delete(id);
+}
+
+/** Nimmt gelöschte Workouts aus allen eigenen Sammlungen. Unlesbare Zeilen bleiben, wie sie sind (B-158). */
+export async function removeMembers(db: WorkoutDb, gone: (workoutId: string) => boolean): Promise<void> {
+  await db.collections
+    .filter((c) => parseCollection(c).ok && c.workouts.some(gone))
+    .modify((c: Collection, ref: { value: Collection }) => {
+      ref.value = { ...c, workouts: c.workouts.filter((id) => !gone(id)) };
+    });
 }
 
 /** Verlauf, neueste Durchführung zuerst. */

@@ -595,6 +595,35 @@ export const WL = {
   saveError: 'Das Workout ließ sich nicht im Verlauf speichern:',
 } as const;
 
+/** Eigene und mitgelieferte Sammlungen (E-272, E-273). */
+export const COLL = {
+  title: 'Sammlungen',
+  own: 'Eigene Sammlungen',
+  edit: 'Bearbeiten',
+  editOwn: 'Eigene Sammlungen bearbeiten',
+  fixed: 'gehört fest dazu',
+  none: 'Noch keine eigene Sammlung, zum Beispiel „Urlaub“ oder „Tests“.',
+  create: 'Neue Sammlung',
+  change: 'Sammlung ändern',
+  name: 'Name der Sammlung',
+  placeholder: 'z. B. Urlaub',
+  size: (n: number) => (n === 1 ? '1 Workout' : `${num(n)} Workouts`),
+  remove: 'Sammlung löschen',
+  removeAsk: (name: string) => `„${name}“ löschen? Die Workouts darin bleiben.`,
+  names: (names: readonly string[]) => names.join(' · '),
+  /** Profil: was die App mitbringt. */
+  standard: 'Standardinhalte',
+  shown: 'Sammlungen anzeigen',
+  allShown: 'alle sichtbar',
+  hidden: (n: number) => `${num(n)} ausgeblendet`,
+  hiddenHint: 'Workouts daraus bleiben sichtbar, wenn sie in einer eigenen Sammlung sind.',
+  exercises: 'Standardübungen',
+  changed: (n: number) => (n === 1 ? '1 Übung geändert' : `${num(n)} Übungen geändert`),
+  unchanged: 'Alles auf Standard.',
+  resetAsk:
+    'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh und Tempo, alles Eigene und dein Verlauf.',
+} as const;
+
 /** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum, in einem anderen Jahr mit Jahr (B-185). */
 function ago(iso: string, today: string): string {
   const d = daysBetween(iso, today);
@@ -689,6 +718,7 @@ const DATA_LABEL = {
   history: 'Verlauf',
   plans: 'Geplante Workouts',
   goals: 'Wochenziele',
+  collections: 'Eigene Sammlungen',
 } as const;
 
 export const NOTICE = {
@@ -706,6 +736,7 @@ export const NOTICE = {
     plans: 'Geplante Workouts ließen sich nicht laden:',
     goals: 'Die Wochenziele ließen sich nicht laden:',
     history: 'Der Verlauf ließ sich nicht laden:',
+    collections: 'Eigene Sammlungen ließen sich nicht laden:',
     equipment: 'Orte und Equipment ließen sich nicht laden:',
     testData: 'Ob Testdaten da sind, ließ sich nicht laden:',
   },

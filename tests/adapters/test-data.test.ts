@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import {
   addMissingStandard,
+  loadCollections,
   loadEquipment,
   loadExercises,
   loadGoals,
@@ -9,6 +10,7 @@ import {
   loadPlans,
   loadWorkouts,
   saveBodyweight,
+  saveCollection,
   saveExercise,
   saveGoals,
   savePlace,
@@ -33,7 +35,7 @@ async function fresh() {
 async function all(db: WorkoutDb) {
   const { locations, bodyweights } = await loadEquipment(db);
   const rows = { workouts: await loadWorkouts(db), plans: await loadPlans(db), history: await loadHistory(db), goals: await loadGoals(db) };
-  return { ...rows, locations, bodyweights, exercises: await loadExercises(db) };
+  return { ...rows, collections: await loadCollections(db), locations, bodyweights, exercises: await loadExercises(db) };
 }
 async function load(db: WorkoutDb) {
   const rows = testData({ today: TODAY, exercises: await loadExercises(db), bodyweight: undefined, holdPrepSec: 3 });
@@ -52,6 +54,7 @@ describe('Testdaten in der Datenbank', () => {
     expect(now.workouts).toHaveLength(rows.workouts.length);
     expect(now.history).toHaveLength(rows.history.length);
     expect(now.plans).toHaveLength(rows.plans.length);
+    expect(now.collections).toEqual([...rows.collections].sort((a, b) => a.name.localeCompare(b.name, 'de')));
     expect([now.goals.length, now.locations.length, now.bodyweights.length]).toEqual([8, 3, 4]);
     const first = now.workouts[0];
     if (!first) throw new Error('leer');
@@ -74,9 +77,13 @@ describe('Testdaten in der Datenbank', () => {
     const swing = (await loadExercises(db)).find((e) => e.id === 'kb-swing');
     if (!swing) throw new Error('KB Swing fehlt');
     await saveExercise(db, { ...swing, weights: { heavy: 40, moderate: 36, light: 32, volume: 28 } });
+    await saveCollection(db, { id: 'meine', name: 'tests', workouts: ['meins'], v: 1 });
     const before = await all(db);
     await load(db);
     const now = await all(db);
+    // Den Namen gibt es schon: Die eigene Sammlung bleibt allein. Ein Test-Workout darin geht mit.
+    expect(now.collections.map((c) => c.name)).toEqual(['Hyrox-Vorbereitung', 'tests', 'Urlaub']);
+    await saveCollection(db, { id: 'meine', name: 'tests', workouts: ['meins', 'test-w-park'], v: 1 });
     expect(now.bodyweights).toEqual(before.bodyweights);
     expect(now.goals.find((g) => g.week === '2026-12-21')?.atp).toBe('Meine Woche');
     expect(now.exercises.find((e) => e.id === 'kb-swing')?.weights?.heavy).toBe(40);

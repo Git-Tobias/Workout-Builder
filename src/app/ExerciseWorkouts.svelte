@@ -1,7 +1,7 @@
 <script lang="ts">
 import { workoutsWith } from '../core/workout/find';
 import { WL } from '../i18n/de';
-import { CATALOG } from './catalog';
+import { withCatalog } from './collections.svelte';
 import { described } from './counted.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
@@ -12,8 +12,7 @@ import { workouts as own } from './workouts.svelte';
 // „In 12 Workouts“ im Steckbrief (E-182): jedes Workout der Bibliothek mit dieser Übung, Zeilen wie in der Workout-Liste.
 let { exerciseId }: { exerciseId: string } = $props();
 
-const all = $derived([...own.list.map((workout) => ({ workout, source: 'own' as const })), ...CATALOG]);
-const items = $derived(described(workoutsWith(all, library.exercises, exerciseId)));
+const items = $derived(described(workoutsWith(withCatalog(own.list), library.exercises, exerciseId)));
 const isDraft = (id: string) => own.get(id)?.status === 'draft';
 
 /** Wie in der Bibliothek: Entwürfe öffnen den Editor, fertige das Briefing. */

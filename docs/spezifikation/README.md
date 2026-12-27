@@ -171,7 +171,7 @@ Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien
 - **Die Meldung bleibt im Bild,** egal wie weit die Seite gescrollt ist (B-198).
 - **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, auch beim Scrollen, bis man sie schließt.
 - **Solange etwas lädt,** steht „…“ oder „wird geladen“, nie „gibt es nicht mehr“ (B-199).
-- **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
+- **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Sammlungen, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
 - **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158). Dazu gehört auch ein Tag, den es nicht gibt („2026-13-45“, B-228).
 - **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
 - **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“ und „Zu Heute“; die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
@@ -195,11 +195,11 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | Datei | Inhalt | Stand |
 |---|---|---|
 | [heute.md](heute.md) | Tab Heute | 25.12.2026 |
-| [start.md](start.md) | Tab Start, Briefing | 25.12.2026 |
+| [start.md](start.md) | Tab Start, Briefing, Sammlungen | 27.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 26.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 26.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 27.12.2026 |
 | [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 26.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung | 26.12.2026 |
-| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 25.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung, Standardinhalte | 27.12.2026 |
+| [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 27.12.2026 |

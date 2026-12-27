@@ -1,19 +1,6 @@
-import type { Locator } from '@playwright/test';
-import { drag } from './finger';
+import { drag, hold } from './finger';
 import { expect, type Page, test } from './test';
 
-/** Lange drücken mit dem Finger, am PC ein Rechtsklick. */
-async function hold(page: Page, row: Locator) {
-  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  if (!(await page.evaluate(() => navigator.maxTouchPoints > 0))) return row.click({ button: 'right' });
-  const box = await row.boundingBox();
-  if (!box) throw new Error('Zeile fehlt');
-  const at = { x: box.x + 60, y: box.y + box.height / 2 };
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-  await page.waitForTimeout(700);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-}
 const row = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name: new RegExp(`^${name}`) });
 
 test('Lange drücken: für einen Tag einplanen, ohne das Workout zu öffnen (E-228)', async ({ page }) => {

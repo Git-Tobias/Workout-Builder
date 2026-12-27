@@ -1,7 +1,7 @@
 // Steckbrief bearbeiten (E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import { sameContent } from '../same';
 import type { TempoKind } from '../timer/model';
-import { BODY_FOCUS, type BodyFocus, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
+import { BODY_FOCUS, type BodyFocus, byId, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
@@ -92,6 +92,21 @@ const withoutPersonal = (e: Exercise) => {
 /** Standardwerte zurückholen; persönliche Werte (Tempo, 1RM, Arbeitsgewichte) bleiben (E-075, E-159). */
 export function resetToStandard(current: Exercise, standard: Exercise): Exercise {
   return { ...standard, ...personal(current) };
+}
+
+/**
+ * Alle geänderten Standardübungen, zurück auf dem Standard (E-273). Heißt inzwischen eine eigene Übung so, bleibt der geänderte Name,
+ * sonst gäbe es ihn zweimal.
+ */
+export function resetExercises(all: readonly Exercise[], standard: readonly Exercise[]): Exercise[] {
+  const start = byId(standard);
+  const own = all.filter((e) => !start.has(e.id));
+  return all.flatMap((e) => {
+    const std = start.get(e.id);
+    if (!std) return [];
+    const back = resetToStandard(e, own.some((o) => sameName(o.name, std.name)) ? { ...std, name: e.name } : std);
+    return isChanged(e, back) ? [back] : [];
+  });
 }
 
 /** Weicht eine Standardübung vom Auslieferungsstand ab? Persönliche Werte zählen nicht. */

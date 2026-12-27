@@ -10,8 +10,12 @@ import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersO
 import { entryNeeds, linkExercises, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
 
+/** Mitgelieferte Sammlungen; sie lassen sich ausblenden, nie löschen (E-273). */
+export const FIXED_SOURCES = ['sample', ...START_GROUPS] as const;
+export type FixedSource = (typeof FIXED_SOURCES)[number];
+
 /** Herkunft, zugleich die Abschnitte der Liste in dieser Reihenfolge. */
-export const WORKOUT_SOURCES = ['own', 'sample', ...START_GROUPS] as const;
+export const WORKOUT_SOURCES = ['own', ...FIXED_SOURCES] as const;
 export type WorkoutSource = (typeof WORKOUT_SOURCES)[number];
 
 /** Andere Reihenfolge der Liste (FA-97, E-258): lange nicht gemacht oder am besten bewertet zuerst. */
@@ -22,11 +26,11 @@ export type Order = (typeof ORDERS)[number];
 export interface SourcedWorkout {
   readonly workout: Workout;
   readonly source: WorkoutSource;
+  /** Kennungen der eigenen Sammlungen, in denen es steht (E-272). */
+  readonly collections?: readonly string[];
 }
 
-export interface LibraryWorkout {
-  readonly workout: Workout;
-  readonly source: WorkoutSource;
+export interface LibraryWorkout extends SourcedWorkout {
   readonly sec: number;
   /** Muster nach Menge sortiert, das häufigste zuerst. */
   readonly families: readonly PatternFamily[];
@@ -44,8 +48,8 @@ export interface LibraryWorkout {
 /** Tags: ALLE gewählten müssen in Übungen des Workouts vorkommen (z. B. Hinge + Push, E-058, E-169); Full zählt als Upper + Lower (E-195). */
 export interface WorkoutFilter extends TagFilter {
   readonly query: string;
-  /** Eine davon reicht, denn jedes Workout hat genau eine Herkunft; leer = alle. */
-  readonly sources: readonly WorkoutSource[];
+  /** Mitgelieferte Sammlungen und Kennungen eigener: Eine davon reicht (E-272); leer = alle. */
+  readonly sources: readonly string[];
   /** Höchstens so viele Minuten (E-244); fehlt = egal. */
   readonly minutes?: number | undefined;
   readonly category?: Category | undefined;
@@ -69,7 +73,7 @@ export function describeWorkout(
   exercises: readonly Exercise[],
   bw?: number,
   lib: Lib = byId(exercises),
-): Omit<LibraryWorkout, 'source'> {
+): Omit<LibraryWorkout, 'source' | 'collections'> {
   const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
   const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
   const names = [
@@ -90,7 +94,7 @@ export function describeWorkout(
   };
 }
 export const describeWorkouts = (list: readonly SourcedWorkout[], exercises: readonly Exercise[], bw?: number): LibraryWorkout[] =>
-  list.map(({ workout, source }) => ({ ...describeWorkout(workout, exercises, bw), source }));
+  list.map((x) => ({ ...describeWorkout(x.workout, exercises, bw), ...x }));
 
 /** Alle Workouts mit dieser Übung, Reihenfolge bleibt (Steckbrief „In Workouts“, E-182). */
 export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonly Exercise[], exerciseId: string): SourcedWorkout[] {
@@ -99,7 +103,7 @@ export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonl
 
 /** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“, „hspu“. */
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter, search = searchWords(f.query)): boolean {
-  if (f.sources.length && !f.sources.includes(w.source)) return false;
+  if (f.sources.length && !f.sources.some((s) => s === w.source || w.collections?.includes(s))) return false;
   // Ohne Übungen und Zeit (leerer Entwurf) ist die Dauer unbekannt.
   if (f.minutes && !(w.sec > 0 && fitsMinutes(w.sec, f.minutes))) return false;
   if ((f.category && !w.categories.includes(f.category)) || (f.timer && !w.timers.includes(f.timer))) return false;

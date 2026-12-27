@@ -145,6 +145,7 @@ Tobi baut aus der ganzen Übungsbibliothek. Er filtert z. B. nach Hinge und Push
 - **Jedes Workout** hat Name, Beschreibung („So läuft es gut“) und einen Verlauf: wie oft, zuletzt, bestes Ergebnis, Sterne. Dauer, Muster, Belastung und Equipment rechnet die App.
 - **Startbestand [E-118]:** KB-Komplexe, The Girls und Heroes mit den öffentlichen Rx-Lasten ([Beispiel-Workouts](../referenzen/beispiel-workouts.md)). Tobis eigene kommen nicht ins öffentliche Repo (E-007).
 - **Kopieren [E-065, E-252]:** Jedes eigene Workout lässt sich kopieren und weiterentwickeln; „Anpassen“ bei einem Beispiel macht dasselbe.
+- **Sammlungen [E-272, E-273]:** Jedes Workout hat eine feste (Eigene, Beispiele, KB-Komplexe, The Girls, Heroes) und beliebig viele eigene. Mitgelieferte lassen sich ausblenden, nicht löschen. Was hineinkommt, stellen Tobi und Claude später gemeinsam neu auf [E-274].
 - Sortieren nach „lange nicht gemacht“ und Sternen im Blatt „Filter“ [E-258].
 
 ## Planen und Starten

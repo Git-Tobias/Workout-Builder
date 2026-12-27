@@ -61,3 +61,16 @@ export async function tapOnce(page: Page, target: Locator) {
 
 /** Wartet, bis etwas an seinem Platz steht: Blätter und Seiten kommen kurz in Bewegung an (E-229). */
 export const atRest = (l: Locator) => l.evaluate(async (el) => void (await Promise.all(el.getAnimations().map((a) => a.finished))));
+
+/** Lange drücken mit dem Finger, am PC ein Rechtsklick. */
+export async function hold(page: Page, row: Locator) {
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  if (!(await page.evaluate(() => navigator.maxTouchPoints > 0))) return row.click({ button: 'right' });
+  const box = await row.boundingBox();
+  if (!box) throw new Error('Zeile fehlt');
+  const at = { x: box.x + 60, y: box.y + box.height / 2 };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  await page.waitForTimeout(700);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}

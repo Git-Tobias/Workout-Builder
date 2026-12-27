@@ -5,10 +5,11 @@ import type { WeekGoals } from '../core/calendar/goals';
 import type { Bodyweight, Location } from '../core/equipment/location';
 import type { Exercise } from '../core/library/exercise';
 import { parseWith } from '../core/parse';
+import type { Collection } from '../core/workout/collection';
 import type { HistoryEntry } from '../core/workout/history';
 import type { PlannedWorkout } from '../core/workout/plan';
 import type { StoredWorkout } from '../core/workout/schema';
-import type { WorkoutDb } from './db';
+import { removeMembers, type WorkoutDb } from './db';
 
 /** Anfang jeder Kennung in den Testdaten. */
 export const TEST_ID = 'test-';
@@ -32,6 +33,7 @@ interface Rows {
   readonly history: readonly HistoryEntry[];
   readonly plans: readonly PlannedWorkout[];
   readonly goals: readonly WeekGoals[];
+  readonly collections: readonly Collection[];
 }
 
 async function readLog(db: WorkoutDb): Promise<Log | undefined> {
@@ -44,7 +46,17 @@ async function readLog(db: WorkoutDb): Promise<Log | undefined> {
 /** Wann die Testdaten geladen wurden; undefined = es sind keine da. */
 export const testDataDate = async (db: WorkoutDb): Promise<string | undefined> => (await readLog(db))?.date;
 
-const tables = (db: WorkoutDb) => [db.locations, db.exercises, db.bodyweights, db.workouts, db.history, db.plans, db.goals, db.settings];
+const tables = (db: WorkoutDb) => [
+  db.locations,
+  db.exercises,
+  db.bodyweights,
+  db.workouts,
+  db.history,
+  db.plans,
+  db.goals,
+  db.collections,
+  db.settings,
+];
 
 /**
  * Legt alles in einer Transaktion an. Eigene Ziele, Gewichte und Körpergewichte haben Vorrang. Sind schon Testdaten da (zweites
@@ -55,6 +67,7 @@ export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Prom
     if (await readLog(db)) return;
     const weeks = new Set<unknown>(await db.goals.toCollection().primaryKeys());
     const goals = rows.goals.filter((g) => !weeks.has(g.week));
+    const names = new Set((await db.collections.toArray()).map((c) => c.name?.toLowerCase()));
     const bodyweights = (await db.bodyweights.count()) ? [] : rows.bodyweights;
     await Promise.all([
       db.locations.bulkPut([...rows.locations]),
@@ -64,6 +77,7 @@ export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Prom
       db.history.bulkPut([...rows.history]),
       db.plans.bulkPut([...rows.plans]),
       db.goals.bulkPut([...goals]),
+      db.collections.bulkPut(rows.collections.filter((c) => !names.has(c.name.toLowerCase()))),
     ]);
     const log: Log = {
       date,
@@ -89,6 +103,10 @@ export async function removeTestData(db: WorkoutDb): Promise<void> {
       db.plans.filter((p) => isTest(p.id) || isTest(p.workout?.id)).delete(),
       db.history.filter((e) => isTest(e.id) || isTest(e.workoutId) || isTest(e.planId)).delete(),
       db.goals.bulkDelete(log?.weeks ?? []),
+      db.collections
+        .filter((c) => isTest(c.id))
+        .delete()
+        .then(() => removeMembers(db, isTest)),
       db.bodyweights.bulkDelete(log?.days ?? []),
       db.exercises.bulkPut(given.map(({ weights: _w, oneRm: _o, bwTotals: _t, bwOneRm: _b, maxReps: _m, ...rest }) => rest)),
       db.settings.delete(KEY),
