@@ -72,6 +72,12 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Workout kopieren** | macht daraus ein zweites, unabhängiges eigenes Workout, um ein ähnliches zu bauen (E-252). Module und Übungen im Editor werden **dupliziert** | – |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |
 
+## Hilfe
+
+| Wort | Meint | Statt |
+|---|---|---|
+| **Erklärung** | das Blatt hinter einem Fragezeichen: was ein Wort oder eine Zahl bedeutet (E-269) | Info, Hilfe, Tooltip |
+
 ## Verlauf
 
 | Wort | Meint | Statt |

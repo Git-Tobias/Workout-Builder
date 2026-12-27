@@ -24,6 +24,7 @@ import {
 import { adjustWorkout } from './adjust';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
+import EstimateHelp from './help/EstimateHelp.svelte';
 import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import ReplanSheet from './ReplanSheet.svelte';
@@ -166,10 +167,12 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     <section class="card">
       <h2>{BR.plan}</h2>
       {#if w.description}<p class="desc">{w.description}</p>{/if}
-      <ul class="times">
-        {#each times as t, i (i)}<li>{t}</li>{/each}
-      </ul>
-      {#if times.some((t) => t.includes('≈'))}<p class="hint">{BR.planHint}</p>{/if}
+      <div class="titled">
+        <ul class="times">
+          {#each times as t, i (i)}<li>{t}</li>{/each}
+        </ul>
+        {#if times.some((t) => t.includes('≈'))}<EstimateHelp />{/if}
+      </div>
     </section>
 
     {#if ready.length}

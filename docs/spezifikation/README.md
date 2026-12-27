@@ -58,6 +58,32 @@ Test: `tests/e2e/scroll.spec.ts`.
 
 Test: `tests/e2e/sheet.spec.ts`.
 
+## Fragezeichen (E-269)
+
+Ein kleines **?** im Ring, grau wie Nebenschrift, steht direkt neben dem Wort, das eine Frage aufwirft. Antippen öffnet ein Blatt mit einem oder zwei Sätzen, einem kleinen Bild aus Bausteinen der App und bei Bedarf ein paar Stichworten. Zurück schließt nur dieses Blatt, auch über einem anderen Blatt; an den Eingaben ändert sich nichts. Vorleser hören „Erklärung: Belastung“.
+
+**Nur wo alle vier Punkte zutreffen**, sonst bleibt es bei einem klaren Namen oder einem kurzen Satz:
+1. Der Inhalt wirft eine Frage auf, die der Name nicht beantwortet.
+2. Ein kurzer Satz reicht nicht.
+3. Die Antwort ändert, was man einträgt oder wie man eine Zahl liest.
+4. Sie ist immer dieselbe. Was vom Eingetragenen abhängt („Schwerstes Gewicht bis zum Ziel.“), steht offen da.
+
+Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
+
+| Erklärung | Wo | Bild |
+|---|---|---|
+| **Ziel-RPE** | Blatt Eintrag, neben „Ziel-RPE“ | 6 bis 10 mit ihrem Wort; bei Wdh daneben, wie viele ungefähr noch gingen (10 − RPE), sonst wie gut man noch sprechen könnte |
+| **Gesamt-RPE** | Danach, Ergebnis bearbeiten, Nachtragen, neben „Gesamt-RPE“ | ≤5 bis 10 mit ihrem Wort und wie gut man noch sprechen konnte |
+| **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte „Je Woche“, solange „Belastung“ gewählt ist | 20 Minuten × RPE 8 = 160; bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
+| **Last** | Steckbrief, neben dem Titel der Karte „Last und Tempo“ bzw. „Last“, wenn sie Arbeitsgewichte oder Zusatz hat | mit Gewicht: Vorschlag aus 1RM 100 kg; bei Körpergewicht: 80 kg + 10 kg Dip Belt = 90 kg |
+| **Bewegungsmuster** | Übung bearbeiten, im Blatt Bewegungsmuster neben dem Hinweis | Push H, Push V, Pull H, Pull V mit Richtung und Beispielen |
+| **So schätzt die App** | Bilanz im Editor; Briefing neben den Zeiten, wenn dort „≈“ steht | 6:00 Arbeit + 4:00 Verschnaufen = ≈ 10:00, darunter der eigene Pausenanteil |
+| **So wählt die App aus** | Profil, neben „Vorschläge“ | die sechs Regeln, je mit Symbol |
+
+**Kommt etwas Neues in die App** (Wort, Zahl, Feld, Karte), werden die vier Punkte oben dafür durchgegangen. Treffen alle zu, bekommt es eine Erklärung und eine Zeile in dieser Tabelle; sonst nicht. Ändert sich eine Regel, wird ihre Erklärung mit geändert (P-41).
+
+Test: `tests/e2e/help.spec.ts`; `tests/app/help.test.ts` findet offene Hinweissätze über 90 Zeichen.
+
 ## Formulare (E-249)
 
 Übung bearbeiten, Nachtragen, Ergebnis bearbeiten und Wochenziele gelten erst mit „Speichern“. Überall sonst (Editor, Orte, Equipment, Einstellungen) ist jede Änderung sofort gespeichert.

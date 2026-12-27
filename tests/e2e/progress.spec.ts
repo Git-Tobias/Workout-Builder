@@ -140,7 +140,7 @@ test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je
   await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 75' })).toContainText('Woche 50: 1');
   await page.getByRole('radio', { name: 'Belastung' }).click();
   await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 240' })).toContainText('Woche 50: 0');
-  await expect(page.getByText('Belastung = Gesamt-RPE × Minuten')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Erklärung: Belastung' })).toBeVisible();
   await choose(page, '1 Woche');
   await shows(week);
 

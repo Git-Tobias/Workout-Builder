@@ -218,7 +218,7 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
 
 test('Profil: So wählt die App aus', async ({ page }) => {
   await page.goto('./#/profil');
-  await page.getByRole('button', { name: 'So wählt die App aus' }).click();
+  await page.getByRole('button', { name: 'Erklärung: So wählt die App aus' }).click();
   const sheet = page.getByRole('dialog', { name: 'So wählt die App aus' });
   await expect(sheet.getByRole('term')).toHaveText([
     'Fehlende Muster',

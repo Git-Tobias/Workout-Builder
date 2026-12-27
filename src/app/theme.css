@@ -193,6 +193,12 @@ button:disabled {
   align-items: flex-end;
   justify-content: space-between;
 }
+/* Wort mit Fragezeichen daneben (ui/Help, E-269). */
+.titled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 /* Hinweis (Bronze) und Fehler (Rot): gleiche Form, eigenes Symbol, damit es nicht nur an der Farbe hängt (E-179). */
 .callout,
 .error {

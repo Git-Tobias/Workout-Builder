@@ -57,6 +57,7 @@ import { copyWorkout } from '../adjust';
 import { CATALOG_WORKOUTS } from '../catalog';
 import ExerciseList from '../ExerciseList.svelte';
 import { equipment } from '../equipment.svelte';
+import EstimateHelp from '../help/EstimateHelp.svelte';
 import { library } from '../library.svelte';
 import { notice } from '../notice.svelte';
 import { plans } from '../plans.svelte';
@@ -830,7 +831,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   />
 {:else if doc && open?.kind === 'balance'}
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
-    <p class="sheethint">{ED.balanceHint}</p>
+    <div class="titled"><p class="sheethint">{ED.balanceHint}</p><EstimateHelp /></div>
     <BalanceList {totals} />
     <WeekFit workout={doc} {plan} />
     {#if ready.length}
