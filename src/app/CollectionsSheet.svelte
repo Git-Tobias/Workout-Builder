@@ -7,7 +7,7 @@ import Icon from './ui/Icon.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import Sheet from './ui/Sheet.svelte';
 
-// Blatt „Eigene Sammlungen“ (E-272): anlegen, umbenennen, löschen. Was hineinkommt, wählt man am Workout.
+// Blatt „Eigene Sammlungen“ (E-273): anlegen, umbenennen, löschen. Was hineinkommt, wählt man am Workout.
 let { onclose }: { onclose: () => void } = $props();
 
 let editing = $state.raw<Collection | undefined>();

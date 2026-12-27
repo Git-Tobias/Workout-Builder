@@ -6,7 +6,7 @@ import CheckList from './ui/CheckList.svelte';
 import Icon from './ui/Icon.svelte';
 import Sheet from './ui/Sheet.svelte';
 
-// Blatt „Sammlungen“ eines Workouts (E-272): die feste steht oben, die eigenen lassen sich an- und abwählen. Jeder Tipp gilt sofort.
+// Blatt „Sammlungen“ eines Workouts (E-273): die feste steht oben, die eigenen lassen sich an- und abwählen. Jeder Tipp gilt sofort.
 interface Props {
   workoutId: string;
   onclose: () => void;

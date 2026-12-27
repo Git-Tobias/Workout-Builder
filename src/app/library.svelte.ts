@@ -34,7 +34,7 @@ class Library extends LiveStore<readonly Exercise[]> {
   /** Dieselben Übungen nach Kennung, einmal je Stand, mit dem Pausenanteil für Schätzungen. */
   readonly byId = $derived(withRestShare(byId(this.exercises), this.restPercent / 100));
 
-  /** Wie viele Standardübungen geändert sind (E-273). */
+  /** Wie viele Standardübungen geändert sind (E-274). */
   readonly changed = $derived(resetExercises(this.data, START_EXERCISES).length);
 
   constructor() {

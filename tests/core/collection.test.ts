@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { type Collection, nameProblem, parseCollection, withMember } from '../../src/core/workout/collection';
 
-// Eigene Sammlungen (E-272), Sätze aus docs/spezifikation/start.md.
+// Eigene Sammlungen (E-273), Sätze aus docs/spezifikation/start.md.
 const trip: Collection = { id: 'c1', name: 'Urlaub', workouts: ['a', 'b'], v: 1 };
 
-describe('Eigene Sammlungen (E-272)', () => {
+describe('Eigene Sammlungen (E-273)', () => {
   it('ein Workout kommt höchstens einmal hinein und geht ganz wieder heraus', () => {
     expect(withMember(trip, 'c', true).workouts).toEqual(['a', 'b', 'c']);
     expect(withMember(trip, 'a', true).workouts).toEqual(['b', 'a']);

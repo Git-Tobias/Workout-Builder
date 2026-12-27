@@ -5,7 +5,7 @@ import { collections } from './collections.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 
-// Eigene Sammlung anlegen, umbenennen oder löschen (E-272).
+// Eigene Sammlung anlegen, umbenennen oder löschen (E-273).
 interface Props {
   /** Fehlt bei einer neuen. */
   collection?: Collection | undefined;

@@ -10,7 +10,7 @@ import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersO
 import { entryNeeds, linkExercises, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
 
-/** Mitgelieferte Sammlungen; sie lassen sich ausblenden, nie löschen (E-273). */
+/** Mitgelieferte Sammlungen; sie lassen sich ausblenden, nie löschen (E-274). */
 export const FIXED_SOURCES = ['sample', ...START_GROUPS] as const;
 export type FixedSource = (typeof FIXED_SOURCES)[number];
 
@@ -26,7 +26,7 @@ export type Order = (typeof ORDERS)[number];
 export interface SourcedWorkout {
   readonly workout: Workout;
   readonly source: WorkoutSource;
-  /** Kennungen der eigenen Sammlungen, in denen es steht (E-272). */
+  /** Kennungen der eigenen Sammlungen, in denen es steht (E-273). */
   readonly collections?: readonly string[];
 }
 
@@ -48,7 +48,7 @@ export interface LibraryWorkout extends SourcedWorkout {
 /** Tags: ALLE gewählten müssen in Übungen des Workouts vorkommen (z. B. Hinge + Push, E-058, E-169); Full zählt als Upper + Lower (E-195). */
 export interface WorkoutFilter extends TagFilter {
   readonly query: string;
-  /** Mitgelieferte Sammlungen und Kennungen eigener: Eine davon reicht (E-272); leer = alle. */
+  /** Mitgelieferte Sammlungen und Kennungen eigener: Eine davon reicht (E-273); leer = alle. */
   readonly sources: readonly string[];
   /** Höchstens so viele Minuten (E-244); fehlt = egal. */
   readonly minutes?: number | undefined;

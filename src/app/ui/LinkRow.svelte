@@ -62,7 +62,7 @@ let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
     display: flex;
     align-items: center;
     gap: 8px;
-    /* Ein langes Wort im eigenen Namen bricht um, statt über den Wert zu laufen (B-250). */
+    /* Ein langes Wort im eigenen Namen bricht um, statt über den Wert zu laufen (B-252). */
     overflow-wrap: anywhere;
     font-size: 16px;
     font-weight: 750;

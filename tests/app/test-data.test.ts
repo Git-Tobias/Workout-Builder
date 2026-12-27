@@ -39,7 +39,7 @@ describe('Testdaten', () => {
     for (const g of data.goals) expect(parseWeekGoals(g)).toMatchObject({ ok: true });
   });
 
-  it('Sammlungen nennen nur Workouts, die es gibt (E-272)', () => {
+  it('Sammlungen nennen nur Workouts, die es gibt (E-273)', () => {
     const known = new Set([...data.workouts, ...CATALOG_WORKOUTS].map((w) => w.id));
     expect(data.collections.flatMap((c) => c.workouts).filter((id) => !known.has(id))).toEqual([]);
   });

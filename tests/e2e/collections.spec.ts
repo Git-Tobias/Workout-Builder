@@ -1,7 +1,7 @@
 import { hold } from './finger';
 import { expect, type Page, test } from './test';
 
-// Eigene Sammlungen (E-272) und Standardinhalte (E-273), Sätze aus docs/spezifikation/start.md und profil.md.
+// Eigene Sammlungen (E-273) und Standardinhalte (E-274), Sätze aus docs/spezifikation/start.md und profil.md.
 const row = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name: new RegExp(`^${name}`) });
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 
@@ -12,7 +12,7 @@ async function create(page: Page, name: string) {
   await dialog(page, 'Neue Sammlung').getByRole('button', { name: 'Übernehmen' }).click();
 }
 
-test('Sammlung anlegen, zuordnen und danach filtern; Fran bleibt bei The Girls (E-272)', async ({ page }) => {
+test('Sammlung anlegen, zuordnen und danach filtern; Fran bleibt bei The Girls (E-273)', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
   await hold(page, row(page, 'Fran'));
   await dialog(page, 'Fran').getByRole('button', { name: 'Sammlungen' }).click();
@@ -49,7 +49,7 @@ test('Sammlung anlegen, zuordnen und danach filtern; Fran bleibt bei The Girls (
   await expect(page.getByRole('heading', { name: 'Tests' })).toHaveCount(0);
 });
 
-test('Sammlungen über den Filter umbenennen und löschen, die Workouts bleiben (E-272)', async ({ page }) => {
+test('Sammlungen über den Filter umbenennen und löschen, die Workouts bleiben (E-273)', async ({ page }) => {
   await page.goto('./#/start/std-fran');
   await page.getByRole('button', { name: /^Sammlungen/ }).click();
   await create(page, 'Tests');
@@ -82,7 +82,7 @@ test('Sammlungen über den Filter umbenennen und löschen, die Workouts bleiben 
   await expect(row(page, 'Fran')).toHaveCount(1);
 });
 
-test('Mitgelieferte Sammlung ausblenden: überall weg, außer was in einer eigenen steht (E-273)', async ({ page }) => {
+test('Mitgelieferte Sammlung ausblenden: überall weg, außer was in einer eigenen steht (E-274)', async ({ page }) => {
   await page.goto('./#/start/std-murph');
   await page.getByRole('button', { name: /^Sammlungen/ }).click();
   await create(page, 'Tests');
@@ -112,7 +112,7 @@ test('Mitgelieferte Sammlung ausblenden: überall weg, außer was in einer eigen
   await expect(page.getByRole('heading', { name: 'Fran', level: 1 })).toBeVisible();
 });
 
-test('Auf Standard zurücksetzen: Übungen und Sammlungen wie am Anfang, Eigenes und Tempo bleiben (E-273)', async ({ page }) => {
+test('Auf Standard zurücksetzen: Übungen und Sammlungen wie am Anfang, Eigenes und Tempo bleiben (E-274)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing/bearbeiten');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Schwung');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
@@ -131,7 +131,7 @@ test('Auf Standard zurücksetzen: Übungen und Sammlungen wie am Anfang, Eigenes
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
 });
 
-test('Ein langes Wort als Name bricht um und läuft über nichts hinaus (B-250)', async ({ page }) => {
+test('Ein langes Wort als Name bricht um und läuft über nichts hinaus (B-252)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('./#/start/std-fran');
   await page.getByRole('button', { name: /^Sammlungen/ }).click();

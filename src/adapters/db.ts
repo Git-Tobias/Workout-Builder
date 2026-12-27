@@ -106,7 +106,7 @@ export class WorkoutDb extends Dexie {
   history!: EntityTable<HistoryEntry, 'id'>;
   plans!: EntityTable<PlannedWorkout, 'id'>;
   goals!: EntityTable<WeekGoals, 'week'>;
-  /** Eigene Sammlungen (E-272); die mitgelieferten stehen im Code. */
+  /** Eigene Sammlungen (E-273); die mitgelieferten stehen im Code. */
   collections!: EntityTable<Collection, 'id'>;
 
   constructor(name = 'workout-builder') {
@@ -413,7 +413,7 @@ export class WorkoutDb extends Dexie {
             e.tempo = Object.fromEntries(Object.entries(e.tempo ?? {}).map(next));
           });
       });
-    // E-272: eigene Sammlungen.
+    // E-273: eigene Sammlungen.
     this.version(26).stores({ collections: 'id' });
   }
 }
@@ -470,7 +470,7 @@ export async function updateExercise(db: WorkoutDb, id: string, change: (e: Exer
   });
 }
 
-/** Alle geänderten Standardübungen auf einmal zurück auf den Standard (E-273). */
+/** Alle geänderten Standardübungen auf einmal zurück auf den Standard (E-274). */
 export async function resetStandardExercises(db: WorkoutDb): Promise<void> {
   await db.transaction('rw', db.exercises, async () => {
     const all = validRows(db, 'exercises', await db.exercises.toArray(), parseExercise);

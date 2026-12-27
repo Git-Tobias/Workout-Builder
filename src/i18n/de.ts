@@ -595,7 +595,7 @@ export const WL = {
   saveError: 'Das Workout ließ sich nicht im Verlauf speichern:',
 } as const;
 
-/** Eigene und mitgelieferte Sammlungen (E-272, E-273). */
+/** Eigene und mitgelieferte Sammlungen (E-273, E-274). */
 export const COLL = {
   title: 'Sammlungen',
   own: 'Eigene Sammlungen',

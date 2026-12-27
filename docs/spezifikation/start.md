@@ -1,6 +1,6 @@
 # Tab Start und Briefing
 
-Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken), E-237 (Umplanen), E-244 (Filter), E-272 und E-273 (Sammlungen).
+Quelle: E-096 (Mittelknopf „Start“), E-103/E-138 (Briefing), E-141 (Workout-Liste), E-142 (Plan starten), E-228 (langes Drücken), E-237 (Umplanen), E-244 (Filter), E-273 und E-274 (Sammlungen).
 
 ## Tab Start – `#/start`
 
@@ -12,7 +12,7 @@ Tab-Seite mit Leiste. Aufbau:
 
 ### Workout-Liste (geteilt mit Bibliothek › Workouts)
 
-- **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118). Im Profil ausgeblendete Sammlungen fehlen ([unten](#sammlungen-e-272-e-273)).
+- **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118). Im Profil ausgeblendete Sammlungen fehlen ([unten](#sammlungen-e-273-e-274)).
 - **Suche und Filter** stehen in [bibliothek.md](bibliothek.md#suche-und-filter-e-244), für beide Listen gleich. Die Suche geht über Name, Modultitel und Übungen mit ihren weiteren Namen („fran thruster“, „hspu“). Die Beschreibung wird nicht durchsucht.
 - **Bewegungsmuster:** Das Workout muss **alle** gewählten enthalten. Es zählen alle Muster einer Übung (E-204); „Core“ findet keine Workouts, in denen nur KB Swings vorkommen, denn die sind Hinge.
 - **Gruppen im Blatt „Filter“**, in dieser Reihenfolge (E-244):
@@ -24,7 +24,7 @@ Tab-Seite mit Leiste. Aufbau:
 | **Equipment** | No Equipment · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg | für **jedes** gewählte gibt es im Workout eine Übung. **No Equipment**: keine einzige Übung braucht etwas, auch kein Zusatzgewicht; Laufen zählt dazu. Es steht allein und wählt anderes ab. „Bodyweight“ steht bei den Kategorien, weil es hier das ganze Workout meint |
 | **Dauer bis … min** | 10 · 15 · 20 · 30 · 45 · 60, eine | geschätzte Dauer, gerechnet mit den Minuten, die in der Zeile stehen: „≈ 20 min“ passt in 20 (B-192). Ein leerer Entwurf hat noch keine Dauer |
 | **Kategorie** | Hybrid · Ausdauer · Power · Bodyweight, eine | gilt immer für das ganze Workout, siehe unten |
-| **Sammlung** | Eigene · Beispiele · KB-Komplexe · The Girls · Heroes, dahinter die [eigenen Sammlungen](#sammlungen-e-272-e-273) nach Name | eine der gewählten reicht: The Girls + Heroes zeigt alle Benchmarks, Heroes + „Urlaub“ beides zusammen. Neben der Überschrift steht **„Bearbeiten“** (Vorleser: „Eigene Sammlungen bearbeiten“), nicht in Blättern, in denen man nur auswählt |
+| **Sammlung** | Eigene · Beispiele · KB-Komplexe · The Girls · Heroes, dahinter die [eigenen Sammlungen](#sammlungen-e-273-e-274) nach Name | eine der gewählten reicht: The Girls + Heroes zeigt alle Benchmarks, Heroes + „Urlaub“ beides zusammen. Neben der Überschrift steht **„Bearbeiten“** (Vorleser: „Eigene Sammlungen bearbeiten“), nicht in Blättern, in denen man nur auswählt |
 | **Timer** | For Time · AMRAP · EMOM · Intervalle, einer | kommt in mindestens einem Modul vor. EMOM meint jedes feste Intervall („Alle 3:00“), „AMRAP in der Restzeit“ zählt als AMRAP |
 | **Body Focus** | Upper · Lower · Full · Core | für **jeden** gewählten gibt es eine Übung (Upper + Core = eine Upper- und eine Core-Übung). Es zählt nur der **Hauptfokus**, sonst fände „Core“ jedes Workout mit KB Swings (E-193). Upper + Lower findet auch Workouts mit einer Full-Übung (Karen: nur Wall Balls), mit Core dazu ebenso (E-195) |
 
@@ -43,15 +43,15 @@ Tab-Seite mit Leiste. Aufbau:
 - **Lange drücken** (E-228; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen des Workouts, um etwas zu tun, ohne es zu öffnen. Nur eine Abkürzung, alles geht auch auf dem normalen Weg. Sie gibt es auf Start und in der Bibliothek, nicht in Blättern, in denen man ein Workout auswählt. Test: `tests/e2e/hold.spec.ts`.
   - **Einplanen:** die Wochenliste wie beim [Umplanen](kalender.md#umplanen-e-237) (E-238): je Tag, was dort schon liegt, die Belastung und „Hierhin“, mit Pfeilen für spätere Wochen; sie beginnt mit der aktuellen Woche. Ein Tipp legt eine Kopie auf den Tag und schließt das Blatt; unten steht „Für Sa 26. Dez geplant“ mit [Rückgängig](README.md#rückgängig-e-225). Fehlt bei Entwürfen, denn die lassen sich nicht planen.
   - **Anpassen:** wie im Briefing (eigenes → Editor, sonst Kopie → deren Editor).
-  - **Sammlungen:** öffnet an Stelle des Menüs das [Blatt „Sammlungen“](#sammlungen-e-272-e-273), auch bei Entwürfen; „Fertig“ und Zurück führen in die Liste.
+  - **Sammlungen:** öffnet an Stelle des Menüs das [Blatt „Sammlungen“](#sammlungen-e-273-e-274), auch bei Entwürfen; „Fertig“ und Zurück führen in die Liste.
   - **Workout kopieren** und **Workout löschen:** nur bei eigenen, wie im [Editor](bibliothek.md) (E-252). Die Kopie öffnet sich dort gleich; Zurück führt wieder in die Liste.
   - Wer den Finger bewegt, scrollt; dann öffnet sich nichts. Loslassen tippt nichts an. Zurück schließt das Blatt (E-190).
 
-### Sammlungen (E-272, E-273)
+### Sammlungen (E-273, E-274)
 
 Eine Sammlung fasst Workouts unter einem Namen zusammen, die die App nicht selbst als Gruppe erkennt („Urlaub“, „Tests“, „Mit Partner“). Dauer, Equipment, Muster und Kategorie findet der Filter von allein. Test: `tests/e2e/collections.spec.ts`, `tests/core/collection.test.ts`, `tests/adapters/collections.test.ts`.
 
-**Feste Sammlungen:** Jedes Workout hat genau eine: „Eigene“ für selbst angelegte, sonst Beispiele, KB-Komplexe, The Girls oder Heroes. Sie lassen sich weder ändern noch löschen; die mitgelieferten lassen sich im [Profil](profil.md#standardinhalte-e-273) ausblenden.
+**Feste Sammlungen:** Jedes Workout hat genau eine: „Eigene“ für selbst angelegte, sonst Beispiele, KB-Komplexe, The Girls oder Heroes. Sie lassen sich weder ändern noch löschen; die mitgelieferten lassen sich im [Profil](profil.md#standardinhalte-e-274) ausblenden.
 
 **Eigene Sammlungen:**
 - Jedes Workout kann hinein, auch ein mitgeliefertes und ein Entwurf, und in beliebig viele. Es bleibt dabei ein einziges Workout: Verlauf, Pläne und die feste Sammlung ändern sich nicht. Ein kopiertes Workout beginnt ohne eigene Sammlungen.
@@ -74,7 +74,7 @@ Aufbau:
    Lasten im Briefing: mit dem Ort gerundet, vom Ziel aus und gekennzeichnet wie im Editor („24 kg ↓25“, E-162); Lasten aus einem Bereich, Name und Equipment kommen immer aus dem heutigen Steckbrief (E-189); bei Körpergewichtsübungen mit Last aus einem Bereich rechnet das Briefing den Zusatz aus dem aktuellen Körpergewicht im Profil neu, von Hand eingetragener Zusatz bleibt fest (E-158, E-176, siehe Bibliothek „Gesamtlast im Eintrag“).
 4. **So läuft es gut:** Beschreibung des Workouts (falls vorhanden), je Modul „Hauptteil ≈ 9 min“; steht die Dauer fest (AMRAP, EMOM, Intervalle), ohne „≈“ wie im Editor: „Hauptteil 12 min“ (B-188), beim AMRAP dazu „≈ 4 Runden“. Ist etwas geschätzt, steht dahinter ein [Fragezeichen](README.md#fragezeichen-e-269) „So schätzt die App“ (E-269; Tempo je Einheit und Bereich aus dem Steckbrief, E-159; ohne Übung oder Wert der Vorschlag der Einheit)
 5. **Bereitlegen** (nur wenn etwas nötig ist): Geräte mit Gewichten zum Abhaken mit grünem Haken (E-179; mit Ort: das Equipment, das die Übung dort automatisch nutzt, E-154, E-168; jedes Teil einmal mit den Übungen, die es brauchen; Zusatz und weiteres Equipment sind eigene Punkte und nur das Teil, das wiegt, nennt kg: „Pull-up Bar“, „Weight Vest 9 kg · Run, Pull-up, Push-up“, „Dumbbell 2 × 15 kg“, „Plyo Box“, was in der größeren Zahl schon enthalten ist, fehlt: für 24 kg und 2 × 24 kg liegt „Kettlebell 2 × 24 kg“ bereit (B-189), Bänder mit ihren Namen; ohne Ort heißt der Zusatz nach seiner Art, E-156, E-174), Zähler „2 von 6“. Abhaken gilt nur, solange das Briefing offen ist.
-6. **Sammlungen** (E-272): Zeile, darunter klein alle Sammlungen des Workouts, die feste zuerst („The Girls · Tests“) → [Blatt „Sammlungen“](#sammlungen-e-272-e-273). Bei einem Plan gilt sie dem Original; gibt es das nicht mehr, fehlt die Zeile.
+6. **Sammlungen** (E-273): Zeile, darunter klein alle Sammlungen des Workouts, die feste zuerst („The Girls · Tests“) → [Blatt „Sammlungen“](#sammlungen-e-273-e-274). Bei einem Plan gilt sie dem Original; gibt es das nicht mehr, fehlt die Zeile.
 7. **Verlauf** (ganz unten, sobald es gemacht wurde): „3× gemacht, zuletzt gestern“ und die letzten Male, siehe [verlauf.md](verlauf.md) (E-174, E-180).
 8. Aktionsleiste: links **„Anpassen“**, rechts **„Starten“**. Bei Plänen steht oben rechts **„Umplanen“**.
 

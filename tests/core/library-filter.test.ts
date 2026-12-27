@@ -165,7 +165,7 @@ describe('Dauer, Timer und Sammlung (E-244)', () => {
     expect(found(list, { sources: ['girls', 'heroes'], category: 'bodyweight', timer: 'amrap' })).toEqual(['B', 'C']);
     expect(found(list, { sources: ['girls'], category: 'hybrid' })).toEqual([]);
   });
-  it('eigene Sammlung: auch neben festen reicht eine, die feste bleibt (E-272)', () => {
+  it('eigene Sammlung: auch neben festen reicht eine, die feste bleibt (E-273)', () => {
     const one = (name: string, source: 'own' | 'girls', collections: string[]) => ({
       ...wod(name, [mod([['Air Squat']])], source),
       collections,

@@ -1,4 +1,4 @@
-// Sammlungen für die Oberfläche: eigene aus der Datenbank (E-272) und die mitgelieferten, soweit nicht ausgeblendet (E-273).
+// Sammlungen für die Oberfläche: eigene aus der Datenbank (E-273) und die mitgelieferten, soweit nicht ausgeblendet (E-274).
 import { deleteCollection, loadCollections, saveCollection, updateCollection } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { Workout } from '../core/timer/model';

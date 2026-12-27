@@ -9,7 +9,7 @@ import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Switch from './ui/Switch.svelte';
 
-// „Standardinhalte“ im Profil (E-273): mitgelieferte Sammlungen ausblenden und alles Mitgelieferte zurück auf den Standard setzen.
+// „Standardinhalte“ im Profil (E-274): mitgelieferte Sammlungen ausblenden und alles Mitgelieferte zurück auf den Standard setzen.
 let { onclose }: { onclose: () => void } = $props();
 
 let asking = $state(false);

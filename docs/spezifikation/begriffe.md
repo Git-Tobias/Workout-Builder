@@ -45,8 +45,8 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Body Focus** | Upper · Lower · Full · Core; mehrere je Übung, der wichtigste heißt **Hauptfokus** (E-193) | – |
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
 | **Kategorie:** **Hybrid · Ausdauer · Power · Bodyweight** | was für ein Workout es als Ganzes ist (E-244): Laufen oder Ergometer mit anderen Übungen · nur Laufen oder Ergometer · nur schwere Gewichte mit wenigen Wdh · nur Übungen ohne eigenes Gewicht | – |
-| **Sammlung** | Gruppe von Workouts. Fest: Eigene, Beispiele, KB-Komplexe, The Girls, Heroes (E-244). **Eigene Sammlung:** selbst angelegt, jedes Workout kann in mehrere (E-272) | Herkunft, Ordner, Tag, Favorit |
-| **Standardinhalte** | was die App mitbringt: Standardübungen und mitgelieferte Sammlungen (E-273) | Startbestand (nur in der Doku) |
+| **Sammlung** | Gruppe von Workouts. Fest: Eigene, Beispiele, KB-Komplexe, The Girls, Heroes (E-244). **Eigene Sammlung:** selbst angelegt, jedes Workout kann in mehrere (E-273) | Herkunft, Ordner, Tag, Favorit |
+| **Standardinhalte** | was die App mitbringt: Standardübungen und mitgelieferte Sammlungen (E-274) | Startbestand (nur in der Doku) |
 
 ## Last
 

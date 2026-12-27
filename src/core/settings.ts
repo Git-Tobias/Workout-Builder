@@ -37,7 +37,7 @@ export interface Settings {
   /** Wochentage mit Vorschlägen, 0 = Montag. */
   readonly suggestDays: readonly number[];
   readonly suggestMinutes: number;
-  /** Mitgelieferte Sammlungen, die nirgends zur Wahl stehen (E-273). */
+  /** Mitgelieferte Sammlungen, die nirgends zur Wahl stehen (E-274). */
   readonly hiddenCollections: readonly FixedSource[];
 }
 

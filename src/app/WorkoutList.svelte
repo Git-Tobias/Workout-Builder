@@ -51,7 +51,7 @@ let { own, onstart, page }: Props = $props();
 const items = $derived(described(withCatalog(own)));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
 let wanted = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
-/** Alles, was unter „Sammlung“ zur Wahl steht, mit Namen: erst die festen, dann die eigenen (E-272). */
+/** Alles, was unter „Sammlung“ zur Wahl steht, mit Namen: erst die festen, dann die eigenen (E-273). */
 const names = $derived(new Map<string, string>([...sources.map((s) => [s, WL.source[s]] as const), ...collections.list.map((c) => [c.id, c.name] as const)]));
 /** Eine gelöschte oder ausgeblendete Sammlung filtert nicht mehr. */
 const filter = $derived<WorkoutFilter>({ ...wanted, sources: wanted.sources.filter((s) => names.has(s)) });

@@ -24,7 +24,7 @@ let n = 0;
 const fresh = () => new WorkoutDb(`sammlungen-${++n}`);
 const collection = (id: string, name: string, workouts: string[]): Collection => ({ id, name, workouts, v: 1 });
 
-describe('Eigene Sammlungen in der Datenbank (E-272)', () => {
+describe('Eigene Sammlungen in der Datenbank (E-273)', () => {
   it('stehen nach Name da; schnelle Änderungen überschreiben sich nicht', async () => {
     const db = fresh();
     await saveCollection(db, collection('1', 'Urlaub', []));
@@ -53,7 +53,7 @@ describe('Eigene Sammlungen in der Datenbank (E-272)', () => {
   });
 });
 
-describe('Alle Standardübungen zurücksetzen (E-273)', () => {
+describe('Alle Standardübungen zurücksetzen (E-274)', () => {
   it('Geändertes ist wieder Standard, Gewichte, 1RM und Tempo bleiben, Eigenes auch', async () => {
     const db = fresh();
     await addMissingStandard(db);

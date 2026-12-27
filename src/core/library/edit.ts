@@ -95,8 +95,8 @@ export function resetToStandard(current: Exercise, standard: Exercise): Exercise
 }
 
 /**
- * Alle geänderten Standardübungen, zurück auf dem Standard (E-273). Trägt eine andere Übung den Namen, bleibt der geänderte,
- * sonst gäbe es ihn zweimal. Ein behaltener Name kann den nächsten sperren, deshalb wird bis zum Ende weitergesucht (B-251).
+ * Alle geänderten Standardübungen, zurück auf dem Standard (E-274). Trägt eine andere Übung den Namen, bleibt der geänderte,
+ * sonst gäbe es ihn zweimal. Ein behaltener Name kann den nächsten sperren, deshalb wird bis zum Ende weitergesucht (B-253).
  */
 export function resetExercises(all: readonly Exercise[], standard: readonly Exercise[]): Exercise[] {
   const start = byId(standard);

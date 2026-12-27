@@ -376,7 +376,7 @@ export const AHEAD: readonly (readonly [days: number, source: Source])[] = [
   [24, 'hyrox'],
 ];
 
-/** Eigene Sammlungen, auch mit mitgelieferten Workouts (E-272). */
+/** Eigene Sammlungen, auch mit mitgelieferten Workouts (E-273). */
 export const COLLECTIONS: readonly (readonly [name: string, sources: readonly Source[]])[] = [
   ['Urlaub', ['park', 'std-cindy']],
   ['Hyrox-Vorbereitung', ['hyrox', 'motor']],

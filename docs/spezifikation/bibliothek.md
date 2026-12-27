@@ -5,7 +5,7 @@ Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Le
 ## Tab-Seite
 
 1. **Titel** „Bibliothek“, rechts runde Taste **+** (sichtbar 40 px, Tippfläche 48 px): bei Workouts „Neues Workout“, bei Übungen „Neue Übung“.
-2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert, ohne [ausgeblendete Sammlungen](profil.md#standardinhalte-e-273)). Der Umschalter ändert die Adresse.
+2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert, ohne [ausgeblendete Sammlungen](profil.md#standardinhalte-e-274)). Der Umschalter ändert die Adresse.
 3. Darunter die Liste der gewählten Hälfte.
 
 | Element | Wirkung |
@@ -18,7 +18,7 @@ Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Le
 Die Liste ist dieselbe wie auf Start ([start.md](start.md)): [Suche und Filter](#suche-und-filter-e-244), Abschnitte, „3× · vor 2 Tagen“.
 
 - Antippen eines fertigen Workouts → Briefing. Antippen eines **Entwurfs** (Abzeichen „Entwurf“) → Editor.
-- Lange drücken öffnet ein Blatt zum Einplanen, Anpassen, Einordnen in [Sammlungen](start.md#sammlungen-e-272-e-273) und Löschen (E-228, [start.md](start.md)).
+- Lange drücken öffnet ein Blatt zum Einplanen, Anpassen, Einordnen in [Sammlungen](start.md#sammlungen-e-273-e-274) und Löschen (E-228, [start.md](start.md)).
 - Eigene Workouts stehen unter „Eigene“, Entwürfe dort mit Abzeichen.
 
 ## Suche und Filter (E-244)
@@ -135,7 +135,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Bewegungsmuster**
 |---|---|
 | Speichern (oben und als Taste unten; unten bei einer neuen Übung „Übung anlegen“) | prüft; Fehler stehen als Liste über den Tasten und bleiben im Bild, auch wenn man oben gespeichert hat (B-198). Neu: Steckbrief **ersetzt** das Formular in der Geschichte (B-018, P-13); sonst zurück |
 | Abbrechen | zurück; ist etwas geändert, erst „Änderungen verwerfen?“ (E-249) |
-| „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt nur diese Übung zurück, und zwar die Arbeitskopie (Speichern nötig). Persönliche Werte bleiben ([Last und Tempo](#last-und-tempo-e-071-e-073e-075-e-099-e-126-e-157e-159)). Alle auf einmal: [Profil](profil.md#standardinhalte-e-273) |
+| „Auf Standard zurücksetzen“ | nur bei geänderten Übungen des Startbestands; Rückfrage als Blatt (**„Zurücksetzen“**); setzt nur diese Übung zurück, und zwar die Arbeitskopie (Speichern nötig). Persönliche Werte bleiben ([Last und Tempo](#last-und-tempo-e-071-e-073e-075-e-099-e-126-e-157e-159)). Alle auf einmal: [Profil](profil.md#standardinhalte-e-274) |
 | „Übung löschen“ | nur eigene Übungen; Rückfrage als Blatt (**„Löschen“**), ein Fehler steht dort (P-19); danach die Seite vor dem Steckbrief, sonst die Liste (P-13) |
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)

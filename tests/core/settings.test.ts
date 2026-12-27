@@ -48,7 +48,7 @@ describe('Einstellungen lesen (E-199)', () => {
     expect(parseSettings('{"newWorkoutPlace":"h"}')).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('ausgeblendet werden nur mitgelieferte Sammlungen, die es gibt (E-273)', () => {
+  it('ausgeblendet werden nur mitgelieferte Sammlungen, die es gibt (E-274)', () => {
     const read = (hiddenCollections: unknown) => parseSettings(JSON.stringify({ hiddenCollections })).hiddenCollections;
     expect(read(['heroes', 'own', 'weg', 'kb'])).toEqual(['kb', 'heroes']);
     expect(read('heroes')).toEqual([]);

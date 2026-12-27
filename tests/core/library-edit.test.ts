@@ -76,7 +76,7 @@ describe('Steckbrief bearbeiten (M2.2)', () => {
   });
 });
 
-describe('Alle Standardübungen zurücksetzen (E-273)', () => {
+describe('Alle Standardübungen zurücksetzen (E-274)', () => {
   const start = (id: string) => START_EXERCISES.find((e) => e.id === id) as Exercise;
   it('nennt nur Geänderte; Gewicht und Tempo zählen nicht als Änderung', () => {
     const swing = { ...start('kb-swing'), cue: 'eigener' };
@@ -90,7 +90,7 @@ describe('Alle Standardübungen zurücksetzen (E-273)', () => {
     expect(back).toEqual({ ...start('kb-swing'), name: 'Schwung' });
     expect(resetExercises([back as Exercise, own], START_EXERCISES)).toEqual([]);
   });
-  it('kein Name steht danach zweimal da, auch wenn Namen im Kreis getauscht sind (B-251)', () => {
+  it('kein Name steht danach zweimal da, auch wenn Namen im Kreis getauscht sind (B-253)', () => {
     const swing = { ...start('kb-swing'), name: 'Schwung' };
     const burpee = { ...start('burpee'), name: start('kb-swing').name };
     const own = { ...blankExercise('neu'), name: start('burpee').name };
