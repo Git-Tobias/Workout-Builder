@@ -247,7 +247,8 @@ Später dazu kommen Filterprofile (E-064) und der Bezug zu Intervals.icu (E-011)
 | Zufall | speichern, „Als Text“, Ort wechseln, ganzes Workout durchspielen | 400 zufällige Workouts je Lauf, mit `RANDOM_WORKOUTS=20000` gründlicher |
 | Migrationen | jede Schema-Version | alte Beispieldaten einlesen, Ergebnis prüfen |
 | Ende-zu-Ende | Workout bauen (Handy und PC), starten, pausieren, beenden, bewerten, kopieren | Playwright, zwei Bildschirmgrößen |
-| Jede Seite | lesbar, benannt, gegliedert, nie zu breit; hell und dunkel, Handy und PC [E-248] | Playwright mit axe und den Testdaten; eine neue Seite kommt in die Liste in `pages.spec.ts` |
+| Jede Seite | lesbar, benannt, gegliedert, nie zu breit; hell und dunkel, Handy und PC [E-248] | Playwright mit axe und den Testdaten; eine neue Seite kommt in die Liste in `places.ts` |
+| Jedes Eingabefeld | liegt samt Blatt über der offenen Tastatur am Handy [E-272] | Playwright tippt in jedes Feld der Seiten und Blätter (`keyboard.spec.ts`) |
 
 Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunden wird, bekommt zuerst einen Test, der ihn zeigt.
 

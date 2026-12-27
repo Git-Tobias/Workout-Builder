@@ -106,6 +106,17 @@ Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
 
 Test: `tests/e2e/pages.spec.ts` prüft alle Seiten, die wichtigsten Blätter, Timer und Danach mit den Testdaten, hell und dunkel; `tests/e2e/sheet.spec.ts`.
 
+## Tastatur am Handy (E-272)
+
+Öffnet sich zum Tippen die Tastatur, verdeckt sie nichts:
+
+- **Die Seite endet über der Tastatur.** Ein Blatt steht auf ihr, samt Tasten und Fehlermeldung, und scrollt in sich, wenn es höher ist als der Platz.
+- **Das Feld, in das man tippt, ist ganz zu sehen,** dazu ein Streifen darüber und darunter für Beschriftung und Meldung. Liegt es zu tief, rückt es von selbst hoch.
+- **Feste Leisten unten** (Tabs, Aktionstasten, „Rückgängig“) machen Platz, solange die Tastatur offen ist, und kommen mit ihrem Schließen zurück, auch wenn der Fokus im Feld bleibt.
+- Am PC ändert sich nichts.
+
+Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür tut. Test: `tests/e2e/keyboard.spec.ts` tippt in jedes Feld aller Seiten und Blätter aus `tests/e2e/places.ts`, in weitere Blätter mit Feldern und in „Danach“.
+
 ## Rückgängig (E-225)
 
 - Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)).
