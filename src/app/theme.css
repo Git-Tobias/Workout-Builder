@@ -199,6 +199,9 @@ button:disabled {
   align-items: center;
   gap: 8px;
 }
+.titled h2 {
+  white-space: nowrap;
+}
 /* Hinweis (Bronze) und Fehler (Rot): gleiche Form, eigenes Symbol, damit es nicht nur an der Farbe hängt (E-179). */
 .callout,
 .error {

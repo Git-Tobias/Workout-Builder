@@ -967,7 +967,7 @@ export const EX = {
   mainFocus: 'Hauptfokus',
   mainFocusHint: 'Zählt beim Filtern der Workouts.',
   noPatterns: 'Keins',
-  patternsHint: 'Mehrere möglich, bei Push und Pull nur H oder V.',
+  patternsHint: 'Mehrere möglich, Push und Pull nur H oder V.',
   tempi: 'Einheiten und Tempo',
   tempiHint: 'Damit zählt der Editor die Übung. Zeit geht immer.',
   units: 'Einheiten',
