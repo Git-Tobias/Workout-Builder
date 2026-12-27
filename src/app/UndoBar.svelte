@@ -7,7 +7,7 @@ import { undo } from './undo.svelte';
 // Leiste „Fran entfernt · Rückgängig“ (E-225). Der Rahmen steht immer da, damit Vorleseprogramme den neuen Text ansagen.
 </script>
 
-<div class="place" role="status">
+<div class="place undobar" role="status">
   {#if undo.offered}
     <div class="bar" {@attach leave({ translate: '0 100%', opacity: 0 })}>
       <span>{undo.offered.text}</span>

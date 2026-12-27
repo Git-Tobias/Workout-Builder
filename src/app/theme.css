@@ -240,7 +240,7 @@ button:disabled {
   top: 8px;
   bottom: calc(16px + env(safe-area-inset-bottom));
 }
-body:has(.nav, .actionbar) .page > .error:not(.missing) {
+html:not([data-keyboard]) body:has(.nav, .actionbar) .page > .error:not(.missing) {
   bottom: calc(100px + env(safe-area-inset-bottom));
 }
 .page-sub {
@@ -310,6 +310,16 @@ body:has(.nav, .actionbar) .page > .error:not(.missing) {
 }
 textarea.box {
   resize: vertical;
+}
+
+/* Offene Tastatur am Handy (ui/keyboard.ts, E-272): Neben dem Feld bleibt Platz für Beschriftung und Meldung,
+   und feste Leisten unten räumen den knappen Rest. */
+input,
+textarea {
+  scroll-margin: 40px 0 56px;
+}
+[data-keyboard] :is(.nav, .actionbar, .undobar) {
+  display: none;
 }
 
 /* Fuß eines Blatts: bleibt unten stehen, während der Inhalt scrollt (E-186, E-244). */
