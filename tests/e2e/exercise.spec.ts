@@ -196,6 +196,21 @@ test('Bewegungsmuster: mehrere im Blatt wählen, Feld und Tags zeigen sie gleich
   await expect(page.getByRole('button', { name: 'Bewegungsmuster: Keins' })).toBeVisible();
 });
 
+test('Bewegungsmuster: Push V wählt Push H ab, Pull H bleibt (E-268)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/push-up/bearbeiten');
+  await page.getByRole('button', { name: 'Bewegungsmuster: Push H', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Bewegungsmuster' });
+  const box = (name: string) => sheet.getByRole('checkbox', { name });
+  await box('Pull H').click();
+  await expect(box('Push V')).toBeEnabled();
+  await box('Push V').click();
+  await expect(box('Push V')).toBeChecked();
+  await expect(box('Push H')).not.toBeChecked();
+  await expect(box('Pull H')).toBeChecked();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: 'Bewegungsmuster: Push V, Pull H', exact: true })).toBeVisible();
+});
+
 test('Ausdauer: weder Einseitig noch Anzahl, Details ohne Seiten (E-173)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/row');
   await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Rower' })).toBeVisible();

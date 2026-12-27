@@ -30,7 +30,7 @@ export function familyOf(p: Pattern): PatternFamily {
 /** Muster ohne Richtung, bei denen eine Übung mit Wdh und Einheiten voll zählt (E-204): Thruster = Squat und Push. */
 export const countedFamilies = (e: Pick<Exercise, 'patterns'>): readonly PatternFamily[] => countedPatterns(e).map(familyOf);
 
-/** Wie `countedFamilies` mit Richtung; je Familie nur das erste, sonst zählte eine Menge bei Push H und V doppelt (E-203). */
+/** Wie `countedFamilies` mit Richtung. Ältere Übungen können noch beide haben (E-268): Dann zählt nur die erste, sonst zählte eine Menge doppelt (E-203). */
 export const countedPatterns = ({ patterns }: Pick<Exercise, 'patterns'>): readonly Pattern[] =>
   patterns.filter((p, i) => patterns.findIndex((q) => familyOf(q) === familyOf(p)) === i);
 

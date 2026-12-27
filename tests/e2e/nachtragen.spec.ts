@@ -46,6 +46,10 @@ test('Freies Training: eintragen, zählt in der Woche, ansehen und ändern', asy
 
   await page.getByLabel('Name').fill('Lauf');
   await page.getByRole('button', { name: /^Bewegungsmuster/ }).click();
+  // Ein ganzes Workout kann beide Richtungen haben (E-268).
+  for (const name of ['Push H', 'Push V']) await page.getByRole('checkbox', { name }).click();
+  for (const name of ['Push H', 'Push V']) await expect(page.getByRole('checkbox', { name })).toBeChecked();
+  for (const name of ['Push H', 'Push V']) await page.getByRole('checkbox', { name }).click();
   await page.getByRole('checkbox', { name: 'Gait' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await minutes(page).fill('60');

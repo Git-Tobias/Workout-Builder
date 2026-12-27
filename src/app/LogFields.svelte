@@ -27,7 +27,7 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
       <span>{LOG.name}</span>
       <input class="box" bind:value={name} maxlength="80" autocomplete="off" placeholder={LOG.namePlaceholder} />
     </label>
-    <PatternField value={patterns} onchange={(p) => (patterns = p)} />
+    <PatternField value={patterns} bothDirections onchange={(p) => (patterns = p)} />
   {/if}
   <Stepper label={LOG.minutes} {...hint ? { unit: hint } : {}} value={minutes} step={5} min={1} max={MAX_MINUTES} onchange={(v) => (minutes = v)} />
   <div class="rpe">
