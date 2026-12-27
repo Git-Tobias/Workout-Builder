@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { atRest, drag } from './finger';
+import { atRest, drag, flick, tapOnce } from './finger';
 import { expect, type Page, test } from './test';
 
 // Offenes Blatt: Die Seite darunter steht fest, und Wischen am Kopf nach unten schließt es (E-221, B-174, P-36).
@@ -121,6 +121,44 @@ test('Blatt über Blatt: Wischen schließt nur das obere (E-221)', async ({ page
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+/** Zieht das Blatt mit Schwung am Kopf zu. */
+async function flickShut(page: Page, sheet: Locator) {
+  await atRest(sheet);
+  const box = await sheet.getByRole('heading').first().boundingBox();
+  if (!box) throw new Error('Kopf des Blattes fehlt');
+  await flick(page, { x: box.x + 100, y: box.y + box.height / 2 }, { x: 0, y: 200 });
+  await expect(page.locator('.sheet')).toHaveCount(0);
+}
+
+test('Nach dem Herunterziehen wirkt schon der erste Tipp (B-247)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
+  await flickShut(page, await openModule(page));
+  await tapOnce(page, page.getByRole('button', { name: 'Übung', exact: true }).first());
+  const pick = page.getByRole('dialog', { name: 'Übung hinzufügen' });
+  await expect(pick).toBeVisible();
+  await flickShut(page, pick);
+  await tapOnce(page, page.getByRole('button', { name: /^Hauptteil/ }).first());
+  const module = page.getByRole('dialog', { name: 'Modul' });
+  await expect(module).toBeVisible();
+  await flickShut(page, module);
+
+  await page.goto('./#/bibliothek/uebungen');
+  await page.getByRole('button', { name: 'Filter' }).click();
+  await flickShut(page, page.getByRole('dialog', { name: 'Filter' }));
+  await tapOnce(page, page.getByRole('radio', { name: /^Workouts/ }));
+  await expect(page).toHaveURL(/workouts$/);
+});
+
+test('Auch ein Wisch neben dem Blatt verschluckt den nächsten Tipp nicht (B-247)', async ({ page }, info) => {
+  test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
+  const sheet = await openDuration(page);
+  await flick(page, { x: 100, y: 20 }, { x: 0, y: 200 });
+  await expect(sheet).toBeVisible();
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(100, 20);
+  await expect(sheet).toHaveCount(0);
+});
+
 test('Wischen übernimmt eine getippte Zahl wie „Fertig“ (E-184, E-221)', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
   await page.getByText('KB Hinge & Push', { exact: true }).click();
@@ -134,6 +172,44 @@ test('Wischen übernimmt eine getippte Zahl wie „Fertig“ (E-184, E-221)', as
   await pull(page, sheet, 200);
   await expect(sheet).toHaveCount(0);
   await expect(swing).toContainText('17');
+});
+
+test('Eine Taste wirkt auch direkt nach dem Tippen einer Zahl, wenn darüber etwas dazukommt oder wegfällt (B-248)', async ({ page }) => {
+  const sheet = await openModule(page);
+  await sheet.getByRole('button', { name: 'For Time', exact: true }).click();
+  const rounds = sheet.getByRole('textbox', { name: 'Runden' });
+  const cap = sheet.getByRole('switch', { name: 'Time Cap' });
+  const pause = sheet.getByRole('switch', { name: 'Pause zwischen den Runden' });
+  // Erst mit mehreren Runden gibt es die Pause dazwischen: Sie schiebt „Time Cap“ nach unten, mit einer Runde rückt es wieder hoch.
+  for (const [typed, on] of [
+    ['5', true],
+    ['1', false],
+  ] as const) {
+    await rounds.fill(typed);
+    await tapOnce(page, cap);
+    await expect(cap).toBeChecked({ checked: on });
+    await expect(pause).toHaveCount(on ? 1 : 0);
+  }
+  // „+“ rechnet mit der getippten Zahl weiter.
+  await rounds.fill('7');
+  await tapOnce(page, sheet.getByRole('button', { name: 'Runden mehr' }));
+  await expect(rounds).toHaveValue('8');
+});
+
+test('Im Blatt einer Übung ist die Zeile mit dem Modul ganz zu lesen (B-249)', async ({ page }) => {
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByText('KB Hinge & Push', { exact: true }).click();
+  await page.getByRole('button', { name: 'Anpassen' }).click();
+  await page.locator('[data-entry]').first().click();
+  const sheet = page.getByRole('dialog');
+  await atRest(sheet);
+  const covered = await sheet.evaluate((el) => {
+    const head = el.querySelector('.head');
+    const below = head?.nextElementSibling;
+    if (!head || !below) throw new Error('Kopf oder Inhalt fehlt');
+    return head.getBoundingClientRect().bottom - below.getBoundingClientRect().top;
+  });
+  expect(covered).toBeLessThan(0.5);
 });
 
 test('Tastatur: Der Fokus geht ins Blatt, bleibt darin und kehrt zur Taste davor zurück (E-248, B-211)', async ({ page }) => {

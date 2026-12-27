@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
 import { num } from '../../i18n/de';
+import { afterPress } from './press';
 
 // Zahl im Zähler, antippen und eintippen (Doku 18 „Zahlen schnell eingeben“). Übernommen wird beim Verlassen oder mit
 // Enter; was keine Zahl ist, springt auf den alten Wert zurück.
@@ -53,7 +54,7 @@ onDestroy(commit);
   value={shown}
   onfocus={(e) => e.currentTarget.select()}
   oninput={() => (typing = true)}
-  onblur={commit}
+  onblur={() => afterPress(commit)}
   onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
 />
 

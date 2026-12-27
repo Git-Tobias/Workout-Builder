@@ -7,6 +7,7 @@ import { CAL, FAMILY_LABEL, failure, GOALS } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { router } from './router.svelte';
 import EditBar from './ui/EditBar.svelte';
+import { afterPress } from './ui/press';
 import Stepper from './ui/Stepper.svelte';
 
 // Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-119, E-144): ATP-Name, Einheiten und Minuten,
@@ -116,7 +117,7 @@ async function save() {
             aria-label={GOALS.repsLabel(FAMILY_LABEL[f])}
             value={g?.reps ?? ''}
             aria-invalid={invalid.includes(f)}
-            onchange={(e) => setReps(f, e.currentTarget.value)}
+            onchange={({ currentTarget }) => afterPress(() => setReps(f, currentTarget.value))}
           />
         </div>
         {#if invalid.includes(f)}<p class="error" role="alert">{GOALS.repsInvalid}</p>{/if}

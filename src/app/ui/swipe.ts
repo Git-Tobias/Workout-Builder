@@ -1,6 +1,7 @@
 import { tick } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { Drag } from './drag';
+import { noMomentum } from './momentum';
 import { calm } from './motion';
 
 /** Ab hier ist es ein Wisch und kein zittriger Tipp. */
@@ -74,7 +75,9 @@ export const swipe =
     el.addEventListener('pointermove', move, options);
     el.addEventListener('pointerup', end, options);
     el.addEventListener('pointercancel', end, options);
+    const release = noMomentum({ sideways: true })(el);
     return () => {
+      release?.();
       settle();
       listening.abort();
     };

@@ -533,7 +533,7 @@ const mismatch = $derived.by(() => {
 
 <style>
   .sub {
-    margin: -8px 0 0;
+    margin: 0;
     font-size: 13px;
     color: var(--ink2);
   }
