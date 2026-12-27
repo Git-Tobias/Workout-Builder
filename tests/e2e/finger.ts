@@ -30,5 +30,34 @@ export async function drag(page: Page, from: Point, to: Point, { slow = true, re
   else await page.mouse.up();
 }
 
+/**
+ * Ein kurzer schneller Wisch wie von Hand: Chrome erkennt ihn als Schwung, anders als die gleichmäßigen Schritte von `drag` (B-247).
+ * Nur mit dem Finger.
+ */
+export async function flick(page: Page, from: Point, by: Point) {
+  const cdp = await page.context().newCDPSession(page);
+  const STEPS = 6;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...from }] });
+  for (let i = 1; i <= STEPS; i++) {
+    const at = { x: from.x + (by.x * i) / STEPS, y: from.y + (by.y * i) / STEPS };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+/** Ein einzelner Tipp oder Klick, ohne dass Playwright nachmisst oder wiederholt: Geht er ins Leere, fällt es auf. */
+export async function tapOnce(page: Page, target: Locator) {
+  const box = await target.boundingBox();
+  if (!box) throw new Error('Ziel des Tipps fehlt');
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) return page.touchscreen.tap(at.x, at.y);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  // So lange bleibt eine Maustaste beim Klicken etwa unten; in dieser Zeit darf nichts verrutschen.
+  await page.waitForTimeout(60);
+  await page.mouse.up();
+}
+
 /** Wartet, bis etwas an seinem Platz steht: Blätter und Seiten kommen kurz in Bewegung an (E-229). */
 export const atRest = (l: Locator) => l.evaluate(async (el) => void (await Promise.all(el.getAnimations().map((a) => a.finished))));

@@ -6,7 +6,7 @@ Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentD
 
 **Startansicht** (E-095, E-199): Der Tab Kalender in der Leiste öffnet die Ansicht aus Profil › App › „Kalender öffnet mit“: Woche (Standard), Monat oder Planen, immer für heute. Test: `tests/e2e/settings.spec.ts`.
 
-**Wischen** (E-226): In Woche, Monat und Fortschritt wechselt ein waagerechter Wisch irgendwo auf der Seite den Zeitraum, genau wie die Pfeile: nach links weiter, nach rechts zurück. Die Seite folgt dem Finger; ab 60 px oder nach einem kurzen schnellen Wisch kommt der neue Zeitraum von der Seite herein, sonst springt sie zurück. Senkrecht scrollt wie immer, und was unter dem Finger liegt, wird beim Wischen nicht angetippt. Die Pfeile bleiben, denn sie sieht man; die Maus am PC wischt nicht. Mit „Bewegung reduzieren“ wechselt der Zeitraum ohne Bewegung. Ein Wisch ist kein Schritt für Zurück. Test: `tests/e2e/swipe.spec.ts`.
+**Wischen** (E-226): In Woche, Monat und Fortschritt wechselt ein waagerechter Wisch irgendwo auf der Seite den Zeitraum, genau wie die Pfeile: nach links weiter, nach rechts zurück. Die Seite folgt dem Finger; ab 60 px oder nach einem kurzen schnellen Wisch kommt der neue Zeitraum von der Seite herein, sonst springt sie zurück. Senkrecht scrollt wie immer, und was unter dem Finger liegt, wird beim Wischen nicht angetippt; der nächste Tipp danach wirkt sofort (B-247). Die Pfeile bleiben, denn sie sieht man; die Maus am PC wischt nicht. Mit „Bewegung reduzieren“ wechselt der Zeitraum ohne Bewegung. Ein Wisch ist kein Schritt für Zurück. Test: `tests/e2e/swipe.spec.ts`.
 
 ## Woche (`#/kalender[/<tag>]`, Tab-Seite)
 

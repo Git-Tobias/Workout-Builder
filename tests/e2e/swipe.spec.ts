@@ -1,4 +1,4 @@
-import { drag } from './finger';
+import { drag, flick, tapOnce } from './finger';
 import { expect, type Page, test } from './test';
 
 /** Wischt waagerecht um `by`, von einer Stelle weit genug vom Rand. */
@@ -32,6 +32,24 @@ test.describe('Wischen im Kalender (E-226)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.goBack();
     await expect(title(page, 'Heute')).toBeVisible();
+  });
+
+  test('Nach einem schnellen Wisch wirkt schon der erste Tipp, und senkrecht scrollt es weiter (B-247)', async ({ page }, info) => {
+    test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
+    await page.goto('./#/kalender/2026-12-17/monat');
+    await expect(title(page, 'Dezember')).toBeVisible();
+    await flick(page, { x: 90, y: 420 }, { x: 240, y: 10 });
+    await expect(title(page, 'November')).toBeVisible();
+    await settled(page);
+    await tapOnce(page, page.getByRole('navigation').getByRole('button', { name: 'Profil' }));
+    await expect(title(page, 'Profil')).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 500 });
+    await page.goto('./#/kalender/2026-12-17/monat');
+    await expect(title(page, 'Dezember')).toBeVisible();
+    await flick(page, { x: 200, y: 400 }, { x: 10, y: -240 });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+    await expect(title(page, 'Dezember')).toBeVisible();
   });
 
   test('Monat und Fortschritt wechseln wie mit den Pfeilen', async ({ page }, info) => {

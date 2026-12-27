@@ -3,6 +3,7 @@ import { onDestroy, onMount, type Snippet } from 'svelte';
 import { type Layer, router } from '../router.svelte';
 import { Drag } from './drag';
 import { leave } from './leave';
+import { noMomentum } from './momentum';
 
 // Blatt von unten (E-100 „Auswählen, wo es wirkt“). Schließt mit Tipp daneben, Wischen nach unten am Kopf (E-221), Escape oder Zurück (E-190).
 // Die Seite darunter steht so lange fest (theme.css).
@@ -84,6 +85,7 @@ function onrelease(e: PointerEvent) {
   onclick={onclose}
   style:opacity={out ? 1 - out : null}
   {@attach leave({ opacity: 0 })}
+  {@attach noMomentum()}
 ></div>
 <div
   bind:this={sheet}
@@ -97,7 +99,7 @@ function onrelease(e: PointerEvent) {
 >
   <!-- Wischen ist nur eine Abkürzung: Tipp daneben, Escape und Zurück tun dasselbe. -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="head" onpointerdown={ongrab} onpointermove={onpull} onpointerup={onrelease} onpointercancel={onrelease}>
+  <div class="head" onpointerdown={ongrab} onpointermove={onpull} onpointerup={onrelease} onpointercancel={onrelease} {@attach noMomentum()}>
     <span class="grip" aria-hidden="true"></span>
     <h2>{title}</h2>
   </div>

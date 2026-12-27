@@ -18,6 +18,7 @@ import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
 import { ED, FORMAT_KIND_LABEL } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import Preview from '../ui/Preview.svelte';
+import { afterPress } from '../ui/press';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
 import Switch from '../ui/Switch.svelte';
@@ -239,7 +240,7 @@ function applyDeathBy() {
         value={schemaText}
         aria-invalid={schemaError}
         oninput={(e) => applySchema(e.currentTarget.value)}
-        onblur={leaveSchema}
+        onblur={() => afterPress(leaveSchema)}
       />
     </label>
     {#if schemaError}<p class="error" role="alert">{ED.schemaInvalid}</p>{/if}
