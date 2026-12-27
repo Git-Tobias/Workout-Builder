@@ -10,15 +10,20 @@ export function watchKeyboard(): void {
   const touch = matchMedia('(pointer: coarse)');
   let width = innerWidth;
   let full = innerHeight;
+  let open = false;
 
   addEventListener('resize', () => {
-    // Gedreht: neu messen.
-    full = innerWidth === width ? Math.max(full, innerHeight) : innerHeight;
-    width = innerWidth;
+    if (innerWidth === width) full = Math.max(full, innerHeight);
+    else {
+      // Gedreht: Ohne Tastatur wäre die Seite jetzt fast so hoch wie eben breit. Fehlt viel, ist die Tastatur noch offen.
+      const stillOpen = open && innerHeight < width * 0.7;
+      full = innerHeight + (stillOpen ? KEYBOARD_PX : 0);
+      width = innerWidth;
+    }
     const field = document.activeElement?.closest('input, textarea');
-    const open = touch.matches && !!field && full - innerHeight >= KEYBOARD_PX;
+    open = touch.matches && !!field && full - innerHeight >= KEYBOARD_PX;
     document.documentElement.toggleAttribute('data-keyboard', open);
     // Höhere Felder überlässt man dem Browser: Er hält die Schreibmarke im Bild.
-    if (open && field.clientHeight < innerHeight / 2) field.scrollIntoView({ block: 'nearest' });
+    if (open && field && field.clientHeight < innerHeight / 2) field.scrollIntoView({ block: 'nearest' });
   });
 }

@@ -113,7 +113,8 @@ Test: `tests/e2e/pages.spec.ts` prüft alle Seiten, die wichtigsten Blätter, Ti
 - **Die Seite endet über der Tastatur.** Ein Blatt steht auf ihr, samt Tasten und Fehlermeldung, und scrollt in sich, wenn es höher ist als der Platz.
 - **Das Feld, in das man tippt, ist ganz zu sehen,** dazu ein Streifen darüber und darunter für Beschriftung und Meldung. Liegt es zu tief, rückt es von selbst hoch.
 - **Feste Leisten unten** (Tabs, Aktionstasten, „Rückgängig“) machen Platz, solange die Tastatur offen ist, und kommen mit ihrem Schließen zurück, auch wenn der Fokus im Feld bleibt.
-- Am PC ändert sich nichts.
+- Beim Drehen des Handys gilt das weiter, bis die Tastatur schließt (B-251).
+- Am PC ändert sich nichts. Gebaut ist es für Chrome am Android-Handy (E-030).
 
 Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür tut. Test: `tests/e2e/keyboard.spec.ts` tippt in jedes Feld aller Seiten und Blätter aus `tests/e2e/places.ts`, in weitere Blätter mit Feldern und in „Danach“.
 

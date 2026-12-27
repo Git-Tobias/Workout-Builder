@@ -130,6 +130,26 @@ test('Beim Tippen macht die Leiste unten Platz und kommt mit dem Schließen der 
   }
 });
 
+test('Beim Drehen gilt die offene Tastatur weiter, bis sie schließt (E-272)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebungen');
+  const nav = page.locator('.nav');
+  const search = page.getByRole('main').getByRole('searchbox');
+  await search.focus();
+  await keyboard(page, true);
+  // Quer mit Tastatur, quer ohne, wieder hochkant mit.
+  for (const [width, height, open] of [
+    [PHONE.height, 180, true],
+    [PHONE.height, PHONE.width, false],
+    [PHONE.height, 180, true],
+    [PHONE.width, PHONE.height - KEYBOARD, true],
+    [PHONE.width, PHONE.height, false],
+    [PHONE.height, PHONE.width - 60, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(nav, `${width} × ${height}`).toBeVisible({ visible: !open });
+  }
+});
+
 test('Auch in „Danach“ liegt jedes Feld frei (E-272)', async ({ page }) => {
   await page.goto('./#/start/test-w-karussell');
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
