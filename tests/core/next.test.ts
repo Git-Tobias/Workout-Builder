@@ -81,12 +81,16 @@ describe('Übungen', () => {
     expect(short(next(w, 9))).toEqual(['9']);
     expect(short(next(wo([entry('push-up', 1)]), 9))).toEqual([]);
   });
-  it('großer Sprung zum nächsten Gewicht: erst mehr Wdh, das Gewicht nur mit weniger Wdh', () => {
-    expect(short(next(wo([entry('kb-swing', 10, RANGE)]), 6, KB))).toEqual(['11', '7 · 28 kg']);
-  });
-  it('am Ende des Bereichs bleibt nur das Gewicht, nie unter den Bereich', () => {
+  it('großer Sprung zum nächsten Gewicht: erst mehr Wdh, das Gewicht erst, wenn es mit weniger Wdh im Bereich passt', () => {
+    const at = (reps: number) => short(next(wo([entry('goblet-squat', reps, RANGE)]), 6, KB));
+    // 7 Wdh mit 28 kg wären RPE 9 und mehr; ab 12 Wdh passt es.
+    expect([7, 8, 9, 10, 11, 12].map(at)).toEqual([['8'], ['9'], ['10'], ['11'], ['12'], ['7 · 28 kg']]);
     expect(short(next(wo([entry('goblet-squat', 12, RANGE)]), 5, KB))).toEqual(['8 · 28 kg']);
-    expect(short(next(wo([entry('goblet-squat', 7, RANGE)]), 6, KB))).toEqual(['8', '28 kg']);
+  });
+  it('ist das nächste Gewicht viel zu schwer, gehen die Wdh auch über den Bereich hinaus (B-277)', () => {
+    expect(short(next(wo([entry('goblet-squat', 12, RANGE)]), 6, [24, 32]))).toEqual(['13']);
+    expect(short(next(wo([entry('wall-ball', 75, { range: 'Volume', fromRange: true, kg: 6 })]), 6, [6, 9]))).toEqual(['83']);
+    expect(short(next(wo([entry('goblet-squat', 5, { ...RANGE, range: 'Heavy' })]), 6, KB))).toEqual(['6']);
   });
   it('kleiner Sprung: das Gewicht zuerst, mit gleichen Wdh', () => {
     expect(short(next(wo([entry('front-squat', 10, { ...RANGE, kg: 60 })]), 5, BAR))).toEqual(['62.5 kg', '11']);
@@ -172,13 +176,13 @@ describe('Übungen', () => {
     expect(plankAt(turns(entry('kb-swing', 200, RANGE), 40))).toEqual(['45']);
   });
   it('„nacheinander“ steht im Timer in zwei Zeilen und ändert die eine im Workout', () => {
-    const own = wo([entry('kb-swing', 10, { range: 'Moderate', kg: 24 }, { sides: 'sequential' })]);
+    const own = wo([entry('kb-swing', 11, { range: 'Moderate', kg: 24 }, { sides: 'sequential' })]);
     const w = splitSides(own);
     expect(w.modules[0]?.entries).toHaveLength(2);
-    const options = next(w, 6, KB, own);
-    expect(short(options)).toEqual(['11', '7 · 28 kg']);
+    const options = next(w, 5, KB, own);
+    expect(short(options)).toEqual(['12', '7 · 28 kg']);
     const change = (i: number) => applySteps(own, options[i]?.steps ?? []).modules[0]?.entries[0];
-    expect(change(0)).toMatchObject({ dose: { value: 11 }, sides: 'sequential' });
+    expect(change(0)).toMatchObject({ dose: { value: 12 }, sides: 'sequential' });
     expect(change(1)).toMatchObject({ dose: { value: 7 }, load: { kg: 28 } });
   });
   it('mehrere gewählte Vorschläge passen auch zusammen ins Fenster, der erste geht vor', () => {
@@ -205,8 +209,8 @@ describe('Übungen', () => {
     expect(short(nextFor(it, 5, undefined, undefined, { workout: two, own: two, lib }))).toEqual([]);
   });
   it('von Hand eingetragenes Gewicht ändert das Workout, nicht das Arbeitsgewicht', () => {
-    const w = wo([entry('kb-swing', 7, { range: 'Moderate', kg: 24 })]);
-    const option = next(w, 6, KB).find((o) => o.load);
+    const w = wo([entry('kb-swing', 12, { range: 'Moderate', kg: 24 })]);
+    const option = next(w, 5, KB).find((o) => o.load);
     expect(option?.offer).toBeUndefined();
     expect(applySteps(w, option?.steps ?? []).modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 28 });
   });

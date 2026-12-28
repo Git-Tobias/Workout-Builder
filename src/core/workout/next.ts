@@ -93,18 +93,22 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
 
   const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
   const to = nextAmount(now.measure, now.value, up);
-  // Über den Bereich hinaus passt das Arbeitsgewicht nicht mehr dazu; ohne anderes Gewicht am Ort geht es nur über die Wdh.
   const missed = up && c.short?.has(it.exerciseId);
-  const inRange = !load || now.measure !== 'reps' || (to >= min && to <= max);
-  const amount = to >= 1 && inRange && !missed ? change(to).flatMap((s) => (fits([s], c) ? [{ amount: s, steps: [s] }] : [])) : [];
-  if (!load) return amount;
+  const other = to >= 1 && !missed ? change(to).flatMap((s) => (fits([s], c) ? [{ amount: s, steps: [s] }] : [])) : [];
+  if (!load) return other;
+  // Über den Bereich hinaus passt das Arbeitsgewicht nicht mehr dazu.
+  const amount = now.measure !== 'reps' || (to >= min && to <= max) ? other : [];
   if (now.measure !== 'reps' || moved === undefined || !it.moved) return [...amount, load];
 
   // Wie schwer wären dieselben Wdh mit dem neuen Gewicht?
   const able = maxRepsAt((pctAt(now.value + 10 - ist) * moved) / it.moved);
   const then = verdictOf(10 - (able - now.value), it);
   if (then === 'ok' || then === verdict) return [load, ...amount];
-  const fewer = up ? change(Math.max(min, Math.floor(able - (10 - it.targetRpe)))).filter((s) => s.to < s.from) : [];
+  if (!up) return [...amount, load];
+  // Zum Ziel passende Wdh; liegen sie unter dem Bereich, ist es noch zu früh für das Gewicht (B-277).
+  const fit = Math.floor(able - (10 - it.targetRpe));
+  if (fit < min && other.length) return other;
+  const fewer = change(Math.max(min, fit)).filter((s) => s.to < s.from);
   return [...amount, { ...load, ...(fewer[0] ? { amount: fewer[0] } : {}), steps: [...load.steps, ...fewer] }];
 }
 
