@@ -104,7 +104,7 @@ Antippen des Chips öffnet das Blatt „Heute leichter oder schwerer“. Zuerst 
 
 | Zeile | Was sie ändert |
 |---|---|
-| Kürzer · Länger | For Time, EMOM und Intervalle: ein Fünftel weniger bzw. ein Zehntel mehr Runden, mindestens eine; AMRAP: ebenso viel Zeit, in ganzen Minuten. Zwei Runden bleiben mindestens. Reihum (Intervalle, EMOM im Wechsel) fallen ganze Durchgänge weg, damit jede Übung gleich oft drankommt. Ein For Time vor einem AMRAP in der Restzeit bleibt, sonst würde nur der AMRAP länger |
+| Kürzer · Länger | For Time, EMOM und Intervalle: ein Fünftel weniger bzw. ein Zehntel mehr Runden, mindestens eine; AMRAP: ebenso viel Zeit, in ganzen Minuten. Zwei Runden bleiben mindestens. Reihum (Intervalle, EMOM im Wechsel) fallen ganze Durchgänge weg, damit jede Übung gleich oft drankommt. Mit Schema bleibt die Zahl der Runden. Ein For Time vor einem AMRAP in der Restzeit bleibt, sonst würde nur der AMRAP länger |
 | Weniger je Übung · Mehr je Übung | feste Mengen (Wdh, m, s, cal) um rund ein Fünftel weniger bzw. ein Zehntel mehr; ein Schema wird kleiner oder größer wie bei [Nächstes Mal](danach.md#nächstes-mal-e-288) (21-15-9 → 18-12-6). Nicht im AMRAP: Dort hieße weniger je Übung nur mehr Runden. Mehr nur, solange es ins Fenster des EMOM passt, auch beim Schema (B-294) |
 | Leichtere Gewichte · Schwerere Gewichte | jedes Gewicht rund ein Zehntel leichter bzw. ein Zwanzigstel schwerer, so nah es mit dem Equipment am Ort geht (Thruster 40 → 35 kg, Kettlebell 24 → 20 kg). Ein Zusatz (Weste, Band) ist neben dem Körper klein, er wird rund halb so schwer bzw. ein Viertel schwerer. Ist das nächste schwerere Gewicht mehr als ein Drittel schwerer (Kurzhantel 15 → 22,5 kg), bleibt es. Ohne Ort nur die Langhantel, in Schritten von 2,5 kg |
 

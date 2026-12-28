@@ -52,6 +52,10 @@ const shapeOf = ({ modules }: Workout) =>
 /** Last ohne die Rundung am Ort (E-162): Woanders gerundet ist nicht gewachsen. */
 const wanted = (l: Load | undefined): Load | undefined => (l?.want === undefined ? l : { ...l, kg: l.want });
 
+/** Eingestellte Runden; ein For Time mit Schema hat keine eigenen, dort zählen seine Stufen. */
+const ownRounds = ({ format: f, schema }: Module): number | undefined =>
+  'rounds' in f && !(f.kind === 'forTime' && schema) ? f.rounds : undefined;
+
 /** Was `after` anders macht als `before`. „Nacheinander“ sind im Verlauf zwei Zeilen einer Übung, darum zuerst beide teilen. */
 export function changesBetween(before: Workout, after: Workout): Changes {
   const [a, b] = [splitSides(before), splitSides(after)];
@@ -60,10 +64,8 @@ export function changesBetween(before: Workout, after: Workout): Changes {
     const n = b.modules.find((x) => x.id === m.id);
     if (!n) continue;
     if (m.schema && n.schema && !sameContent(m.schema, n.schema)) list.push({ kind: 'schema', from: m.schema, to: n.schema });
-    // Mit Schema zählen seine Stufen, nicht die Runden.
-    if (!m.schema && !n.schema && 'rounds' in m.format && 'rounds' in n.format && m.format.rounds !== n.format.rounds) {
-      list.push({ kind: 'rounds', from: m.format.rounds, to: n.format.rounds });
-    }
+    const [from, to] = [ownRounds(m), ownRounds(n)];
+    if (from !== undefined && to !== undefined && from !== to) list.push({ kind: 'rounds', from, to });
     if (m.format.kind === 'amrap' && n.format.kind === 'amrap' && m.format.durationSec !== n.format.durationSec) {
       list.push({ kind: 'time', from: m.format.durationSec, to: n.format.durationSec });
     }

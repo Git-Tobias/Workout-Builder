@@ -49,6 +49,12 @@ describe('Was sich geändert hat', () => {
       'Run frei → 4:45 min/km',
     ],
     ['Schema', wo([], { schema: [21, 15, 9] }), wo([], { schema: [24, 18, 12] }), '21-15-9 → 24-18-12'],
+    [
+      'EMOM mit Schema: Dort sind die Runden frei (B-298)',
+      wo([], { schema: [5, 4, 3], format: { kind: 'everyX', intervalSec: 60, rounds: 3 } }),
+      wo([], { schema: [5, 4, 3], format: { kind: 'everyX', intervalSec: 60, rounds: 6 } }),
+      '3 → 6 Runden',
+    ],
     ['nichts', wo([swing]), wo([swing]), ''],
     ['eine Übung mehr', wo([swing]), wo([swing, entry('Burpee', 5)]), 'Aufbau geändert'],
     ['anderes Cap', wo([swing]), wo([swing], { format: { kind: 'forTime', rounds: 4, capSec: 600 } }), 'Aufbau geändert'],

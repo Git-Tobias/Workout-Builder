@@ -4,7 +4,7 @@ import { sameContent } from '../same';
 import { splitEntries, takesTurns, timerSets } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { forTimeSec, type Lib } from './balance';
-import { isEasy } from './edit';
+import { isEasy, turnsFor } from './edit';
 import { applyFitting, fitsWindow, loadWith, nextAmount, nextSchema, type Step, withSchema } from './next';
 import { loadsBeyond, stepOf } from './review';
 import { MAX_ROUNDS } from './schema';
@@ -31,7 +31,9 @@ export function varied<W extends Workout>(w: W, lever: Lever, up: boolean, c: Co
   const modules = w.modules.map((m, i) => {
     // Vor einem AMRAP in der Restzeit würden weniger Runden nur ihn länger machen.
     if (isEasy(m) || (lever === 'length' && w.modules[i + 1]?.format.kind === 'amrapUntilCap')) return m;
-    const next = change(m, up, c);
+    const changed = change(m, up, c);
+    // Reihum mit weniger Runden als Übungen kommt eine nie dran (B-299).
+    const next = { ...changed, entries: changed.entries.map((e, k) => (turnsFor(e, m) === 0 ? (m.entries[k] as Entry) : e)) };
     const { format: f } = next;
     return up && f.kind === 'forTime' && f.capSec && forTimeSec(next, c.lib) > f.capSec ? m : next;
   });

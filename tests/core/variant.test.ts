@@ -135,6 +135,13 @@ describe('Weniger und mehr je Übung', () => {
     const turns = (rounds: number) => way(wo(mod(emom(rounds), [half('push-up'), half('air-squat')], { schema: [1, 2] })), 'amount', true);
     expect([turns(2), turns(4)]).toEqual(['', '1-2 → 2-3']);
   });
+  it('was nie drankommt, ändert sich nicht: zwei Intervalle, drei Übungen (B-299)', () => {
+    const max = (id: string) => entry(id, 0, undefined, { dose: { mode: 'max' } });
+    const w = (rounds: number) =>
+      wo(mod({ kind: 'intervals', workSec: 40, restSec: 20, rounds, skipLastRest: false }, [max('push-up'), max('burpee'), swing]));
+    expect([way(w(2), 'amount', false), way(w(3), 'amount', false)]).toEqual(['', 'KB Swing 10 → 8 Wdh']);
+    expect([way(w(2), 'load', false), way(w(3), 'load', false)]).toEqual(['', 'KB Swing 24 → 20 kg']);
+  });
   it('auch ein größeres Schema muss ins Fenster passen (B-294)', () => {
     const hold = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });
     const emom = (intervalSec: number) => wo(mod({ kind: 'everyX', intervalSec, rounds: 3 }, [hold], { schema: [60, 55, 50] }));

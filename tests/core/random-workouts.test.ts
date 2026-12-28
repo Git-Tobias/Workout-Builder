@@ -8,7 +8,7 @@ import type { Load, Module, Workout } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
 import { changesBetween } from '../../src/core/workout/changes';
-import { atPlace, isOpenRpe, mainModules, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
+import { atPlace, isOpenRpe, mainModules, mapEntry, problems, rampSize, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
 import { fitsWindow } from '../../src/core/workout/next';
@@ -41,9 +41,11 @@ function content(modules: readonly Module[]): string {
   return JSON.stringify(plain(modules), null, 1);
 }
 
-/** Mengen, wie der Timer sie zeigt, je Übung und Stufe. */
+/** Mengen, wie der Timer sie zeigt, je Übung und Einsatz; was nie drankommt, hat keine. */
 const shownDoses = (w: Workout) =>
-  w.modules.map((m) => m.entries.map((e) => (m.schema?.length ? m.schema : [0]).map((_, i) => resolveDose(e, m, i + 1).value ?? null)));
+  w.modules.map((m) =>
+    m.entries.map((e) => Array.from({ length: Math.min(rampSize(e, m) ?? 1, 50) }, (_, i) => resolveDose(e, m, i + 1).value ?? null)),
+  );
 
 const workouts = Array.from({ length: RUNS }, randomWorkout);
 const startable = workouts.filter((w) => !problems(w).length);
