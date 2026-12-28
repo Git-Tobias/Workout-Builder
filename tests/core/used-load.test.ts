@@ -158,6 +158,13 @@ describe('Verlauf mit dem echten Gewicht (E-213)', () => {
     expect([...bestIds([time('a', 5, { loads }), time('b', 9, { scale: 'scaled' })])]).toEqual(['b']);
   });
 
+  it('„Heute schwerer“ und dann doch leichter eingetragen zählt als leichter (B-300)', () => {
+    const harder = (e: HistoryEntry): HistoryEntry => ({ ...e, workout: { ...e.workout, today: 'heavier' } });
+    expect([...bestIds([harder(time('a', 5)), harder(time('b', 9))])]).toEqual(['b']);
+    expect(bestIds([harder(time('a', 5)), harder(time('b', 9, { loads }))]).size).toBe(0);
+    expect([...bestIds([time('a', 5, { loads }), harder(time('b', 9, { loads }))])]).toEqual(['b']);
+  });
+
   it('das echte Gewicht ersetzt die alte Angabe „Scaled“, sonst bleibt sie', () => {
     const old = draftOf({ stars: 4, scale: 'scaled', rpe: {}, extraReps: {} });
     expect(inputOf(old, {}).scale).toBe('scaled');

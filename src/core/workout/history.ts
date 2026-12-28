@@ -210,12 +210,12 @@ export const taskOf = (m: Module) => [
 /** War es leichter oder schwerer als geplant (E-213)? Ältere Einträge sagen es selbst; war etwas leichter, zählt das. */
 function effortOf(e: HistoryEntry, indexes: readonly number[]): NonNullable<Review['scale']> {
   if (e.review?.scale) return e.review.scale;
-  if (e.workout.today) return e.workout.today === 'lighter' ? 'scaled' : 'rxplus';
+  const { today, modules } = e.workout;
   const all = indexes.flatMap((i) => {
-    const m = e.workout.modules[i];
+    const m = modules[i];
     return m ? m.entries.flatMap((x) => doneLoads(m, x, workedIn(e, i)).map((l) => comparedToPlan(l.plan, l.load))) : [];
   });
-  return all.includes(-1) ? 'scaled' : all.includes(1) ? 'rxplus' : 'rx';
+  return today === 'lighter' || all.includes(-1) ? 'scaled' : today || all.includes(1) ? 'rxplus' : 'rx';
 }
 
 /** Gleiche Aufgabe, gleich schwer im Vergleich zum Plan. Ein AMRAP in der Restzeit hängt auch am Modul, dessen Cap er teilt (B-098). */
