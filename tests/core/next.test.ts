@@ -462,6 +462,10 @@ describe('Zum 2. Mal (E-295)', () => {
     const every = (everySec: number) => swing({ insert: { everySec } });
     expect(timesInRow(it2, 5, every(60), [time(6, every(120))], lib)).toBe(1);
   });
+  it('stand die Übung damals öfter im Workout, war es mehr (B-291)', () => {
+    const twice = wo([entry('kb-swing', 10, RANGE), entry('push-up', 10), entry('kb-swing', 10, RANGE, { id: 'zweite' })]);
+    expect(times(time(6, twice), time(6))).toBe(1);
+  });
   it('dazwischen mit anderem Gewicht geplant und bewertet beendet die Reihe, ohne RPE nicht (B-284)', () => {
     const heavier = wo([entry('kb-swing', 10, { ...RANGE, kg: 28 })]);
     const [other] = rateItems(heavier, [result()], lib);

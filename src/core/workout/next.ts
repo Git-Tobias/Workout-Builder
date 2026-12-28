@@ -11,7 +11,7 @@ import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './bala
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP } from './edit';
 import { type HistoryEntry, shortIds, taskOf } from './history';
-import { ableAt, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
+import { ableAt, entriesFor, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg, withUsed } from './used-load';
 import { type Corrections, measuredMs, ownMs, workedOf } from './worked';
@@ -137,11 +137,8 @@ const sameTarget = (a: Target | undefined, b: Target | undefined): boolean => a?
 export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[], lib: Lib): number {
   const verdict = verdictOf(ist, it);
   if (verdict === 'ok') return 1;
-  const task = (x: Workout) =>
-    x.modules.flatMap((m) => {
-      const entries = m.entries.filter((e) => it.entryIds.includes(e.id));
-      return entries.length ? [taskOf({ ...m, entries }), entries.map((e) => e.target)] : [];
-    });
+  // Je Mal alle Einträge der Zeile: Damals kann die Übung öfter dagestanden haben (B-291).
+  const task = (x: Workout) => entriesFor(x, it.key).same.map(({ m, entry }) => [taskOf({ ...m, entries: [entry] }), entry.target]);
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
     if (workoutId !== w.id || !review) continue;

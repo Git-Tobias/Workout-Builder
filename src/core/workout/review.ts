@@ -547,12 +547,10 @@ export interface RatedRow extends LoadRow {
   readonly verdict?: Verdict;
 }
 
-/** Zeile zu einem Schlüssel, nur aus dem Schnappschuss: eine gelöschte oder geänderte Übung verfälscht nichts. */
-function rowOf(w: Workout, results: readonly ModuleResult[], key: string, corrections: Corrections): LoadRow | undefined {
+/** Geplante Einträge zu einem Schlüssel, `all` mit jeder Last dieser Übung. */
+export function entriesFor(w: Workout, key: string) {
   const [id, kind, kgText, goal] = key.split('|');
   const all = w.modules.flatMap((m, i) => m.entries.map((entry) => ({ entry, m, i }))).filter((x) => x.entry.exerciseId === id);
-  const first = all[0]?.entry;
-  if (!first) return undefined;
   const kg = Number(kgText);
   // „Nur BW“ steht auch ohne Last oder mit am Ort fehlendem Zusatz im Eintrag.
   const loadFits = (l: Load | undefined) =>
@@ -560,7 +558,14 @@ function rowOf(w: Workout, results: readonly ModuleResult[], key: string, correc
   const fits = all.filter(({ entry: x }) => loadFits(x.load) && goal === (x.rpe === undefined ? undefined : `@${x.rpe}`));
   // Bewertet sind die Module außer Warm-up und Cool-down (E-277); nur ältere Einträge haben dort eine RPE.
   const main = fits.filter((x) => !isEasy(x.m));
-  const same = main.length ? main : fits;
+  return { all, same: main.length ? main : fits, kind, kg };
+}
+
+/** Zeile zu einem Schlüssel, nur aus dem Schnappschuss: eine gelöschte oder geänderte Übung verfälscht nichts. */
+function rowOf(w: Workout, results: readonly ModuleResult[], key: string, corrections: Corrections): LoadRow | undefined {
+  const { all, same, kind, kg } = entriesFor(w, key);
+  const first = all[0]?.entry;
+  if (!first) return undefined;
   const e = same[0]?.entry;
   const none: Load = kind === 'bodyweight' ? { kind } : {};
   /** Ein Eintrag nur mit Bereich heißt bei Körpergewicht „BW“. */
