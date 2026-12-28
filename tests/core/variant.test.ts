@@ -129,6 +129,11 @@ describe('Weniger und mehr je Übung', () => {
     // Auf 5 s gerundet bleibt es in jeder Stufe bei 5 s.
     const short = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });
     expect(way(wo(mod(time(3), [short], { schema: [1, 2, 3] })), 'amount', true)).toBe('');
+    // Im Wechsel kommt jede hier nur einmal dran, also nie zur zweiten Stufe.
+    const half = (id: string) => entry(id, 0, undefined, { dose: { mode: 'schema', factor: 0.5 } });
+    const emom = (rounds: number): Format => ({ kind: 'everyX', intervalSec: 60, rounds, turns: true });
+    const turns = (rounds: number) => way(wo(mod(emom(rounds), [half('push-up'), half('air-squat')], { schema: [1, 2] })), 'amount', true);
+    expect([turns(2), turns(4)]).toEqual(['', '1-2 → 2-3']);
   });
   it('auch ein größeres Schema muss ins Fenster passen (B-294)', () => {
     const hold = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });

@@ -9,7 +9,7 @@ import { capOwner, type ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
-import { AMOUNT_STEP, turnsFor } from './edit';
+import { AMOUNT_STEP, rampSize, turnsFor } from './edit';
 import { type HistoryEntry, shortIds, taskOf } from './history';
 import { ableAt, entriesFor, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
@@ -316,7 +316,8 @@ export function nextSchema(schema: readonly number[], up: boolean): number[] | u
 
 /** Mit anderem Schema, wenn sich dadurch eine Menge ändert: Dafür muss ihm eine Übung folgen, und gerundet wird auch (B-297). */
 export function withSchema(m: Module, schema: readonly number[]): Module {
-  const doses = (x: Module) => schema.map((_, i) => x.entries.map((e) => resolveDose(e, x, i + 1).value ?? null));
+  const doses = (x: Module) =>
+    x.entries.map((e) => Array.from({ length: rampSize(e, x) ?? 0 }, (_, i) => resolveDose(e, x, i + 1).value ?? null));
   const next = { ...m, schema };
   return sameContent(doses(m), doses(next)) ? m : next;
 }
