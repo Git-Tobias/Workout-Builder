@@ -1,10 +1,10 @@
 # Tab Heute
 
-Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, Entwurf M-Heute.
+Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, E-282, Entwurf M-Heute.
 
 ## Aufbau (von oben)
 
-1. **Titel** „Heute“, darunter der Tag ausgeschrieben („Donnerstag, 17. Dezember“).
+1. **Titel** „Heute“, darunter der Tag ausgeschrieben („Donnerstag, 17. Dezember“). Ist heute nichts geplant und nichts gemacht, steht dahinter **„nichts geplant“** („Donnerstag, 17. Dezember · nichts geplant“, E-282): So wirken die Vorschläge darunter nicht wie ein Plan.
 2. **Weiter-Karte** „Workout läuft noch“ – nur wenn ein Workout unterbrochen wurde und noch nicht zu Ende ist; ist es fertig, aber noch nicht gespeichert, heißt sie „Noch nicht gespeichert“ (E-206, siehe unten).
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),

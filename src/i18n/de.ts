@@ -764,6 +764,8 @@ export const NOTICE = {
 } as const;
 
 export const TODAY = {
+  /** „Montag, 28. Dezember“, ohne Plan und Gemachtes mit „· nichts geplant“ (E-282). */
+  day: (iso: string, empty: boolean) => `${longDate(iso)}${empty ? ' · nichts geplant' : ''}`,
   planWeek: 'Woche planen',
   week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
   /** „2 gemacht · 1 geplant · 1 verpasst“ im Wochenblock; geplant = noch offen ab heute (B-184). */
