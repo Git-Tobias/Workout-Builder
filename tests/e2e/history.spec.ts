@@ -126,6 +126,37 @@ test('Kalender „Verlauf“: alle Male je Monat, Eintrag löschen führt zurüc
   await expect(page.getByRole('button', { name: /Zweites/ })).toHaveCount(0);
 });
 
+test('Verlauf durchsuchen: Name, Übung und Notiz; Zurück behält die Suche, neu geöffnet ist sie leer (E-302)', async ({ page }) => {
+  await seed(page);
+  await page.goto('./#/kalender/2026-12-22/verlauf');
+  const field = page.getByRole('searchbox', { name: 'Workout, Übung oder Notiz' });
+  const rows = page.locator('.list button');
+  await expect(rows).toHaveCount(4);
+  await field.fill('ruhiger frontsquat');
+  await expect(page.getByText('4 von 4 Workouts')).toBeVisible();
+  await field.fill('zweites');
+  await expect(page.getByText('1 von 4 Workouts')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dezember · 1' })).toBeVisible();
+  await expect(rows).toHaveCount(1);
+
+  await rows.first().click();
+  await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h3$/);
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(field).toHaveValue('zweites');
+  await expect(rows).toHaveCount(1);
+
+  await field.fill('thruster');
+  await expect(page.getByText('Kein Workout passt. Anders suchen.')).toBeVisible();
+  await page.getByRole('button', { name: 'Suche zurücksetzen' }).click();
+  await expect(rows).toHaveCount(4);
+
+  await field.fill('zweites');
+  await page.getByRole('radio', { name: 'Monat' }).click();
+  await page.getByRole('radio', { name: 'Verlauf' }).click();
+  await expect(field).toHaveValue('');
+  await expect(rows).toHaveCount(4);
+});
+
 test('Kalender: Der Umschalter bleibt beim Wechseln unter dem Finger, auch im leeren Verlauf (B-303)', async ({ page }) => {
   for (const filled of [false, true]) {
     if (filled) await seed(page);
