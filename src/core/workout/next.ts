@@ -3,7 +3,7 @@
 import { type Exercise, hasWeights } from '../library/exercise';
 import { NUZZO_MEAN } from '../rules/nuzzo';
 import { RANGE_REPS } from '../rules/ranges';
-import { roundCount } from '../timer/dose';
+import { roundCount, sourceId } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Workout } from '../timer/model';
 import { type Lib, moduleSec, windowWork } from './balance';
@@ -77,13 +77,15 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
   const verdict = verdictOf(ist, it);
   const up = verdict === 'light';
   const done = entriesOf(c.workout, it.entryIds);
-  const mine = c.own ? entriesOf(c.own, it.entryIds) : [];
+  // „Nacheinander“ steht im Timer in zwei Zeilen, im Workout in einer.
+  const ids = [...new Set(done.map(sourceId))];
+  const mine = c.own ? entriesOf(c.own, ids) : [];
   const load = offer && loadOption(it, offer, done, mine, c);
 
   const now = sharedAmount(c.workout, it.entryIds);
   const change = (to: number): AmountStep[] => {
-    if (!now || !c.own || sharedAmount(c.own, it.entryIds)?.value !== now.value || mine.length !== done.length) return [];
-    return [{ kind: 'amount', entryIds: it.entryIds, measure: now.measure, from: now.value, to }];
+    if (!now || !c.own || sharedAmount(c.own, ids)?.value !== now.value || mine.length !== ids.length) return [];
+    return [{ kind: 'amount', entryIds: ids, measure: now.measure, from: now.value, to }];
   };
   // Mit einem anderen Gewicht als geplant sagt die RPE nur etwas über das Gewicht, mit mehreren (`also`) gar nichts Eindeutiges.
   const asPlanned = it.planned === undefined || it.kg === it.planned;
@@ -94,7 +96,7 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
   // Über den Bereich hinaus passt das Arbeitsgewicht nicht mehr dazu; ohne anderes Gewicht am Ort geht es nur über die Wdh.
   const missed = up && c.short?.has(it.exerciseId);
   const inRange = !load || now.measure !== 'reps' || (to >= min && to <= max);
-  const amount = to >= 1 && inRange && !missed ? change(to).flatMap((s) => (fitsAfter(s, c) ? [{ amount: s, steps: [s] }] : [])) : [];
+  const amount = to >= 1 && inRange && !missed ? change(to).flatMap((s) => (fits([s], c) ? [{ amount: s, steps: [s] }] : [])) : [];
   if (!load) return amount;
   if (now.measure !== 'reps' || moved === undefined || !it.moved) return [...amount, load];
 
@@ -125,17 +127,31 @@ export function loadWith(ex: Exercise, load: Load | undefined, to: number): Load
   return withUsed(load, used) ?? used;
 }
 
-/** Mehr passt nur, solange kein Fenster im EMOM dadurch zu voll wird. */
-function fitsAfter(step: AmountStep, { own, lib }: Context): boolean {
-  if (!own || step.to < step.from) return true;
-  const after = applySteps(own, [step]);
+/** Mehr passt nur, solange kein Fenster im EMOM dadurch zu voll wird; war es das schon, darf es nicht mehr werden. */
+function fits(steps: readonly Step[], { own, lib }: Pick<Context, 'own' | 'lib'>): boolean {
+  if (!own) return true;
+  const after = applySteps(own, steps);
   return own.modules.every((m, i) => {
     const changed = after.modules[i] as Module;
     const { format } = m;
     if (changed === m || format.kind !== 'everyX') return true;
     const before = windowWork(m, lib);
-    return windowWork(changed, lib).every((sec, k) => sec <= format.intervalSec || sec === before[k]);
+    return windowWork(changed, lib).every((sec, k) => sec <= Math.max(format.intervalSec, before[k] ?? 0));
   });
+}
+
+/** Was davon zusammen geht: Einzeln passt jeder Vorschlag ins Fenster, zwei im selben EMOM vielleicht nicht. Der erste geht vor. */
+export function fitting<T extends { readonly steps: readonly Step[] }>(chosen: readonly T[], c: Pick<Context, 'own' | 'lib'>): T[] {
+  const kept: T[] = [];
+  for (const o of chosen)
+    if (
+      fits(
+        [...kept, o].flatMap((x) => x.steps),
+        c,
+      )
+    )
+      kept.push(o);
+  return kept;
 }
 
 /** Gesamt-RPE, bis zu der eine Runde mehr und ab der eine weniger vorgeschlagen wird. */

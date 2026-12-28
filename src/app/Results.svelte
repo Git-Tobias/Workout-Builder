@@ -6,7 +6,7 @@ import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
 import { grossOf, mainResult, shortIds } from '../core/workout/history';
-import { loadWith, type NextOption, nextFor, nextRounds, type Step, sharedAmount } from '../core/workout/next';
+import { fitting, loadWith, type NextOption, nextFor, nextRounds, type Step, sharedAmount } from '../core/workout/next';
 import {
   BARBELL_STEP_KG,
   draftOf,
@@ -131,10 +131,23 @@ const rounds = $derived.by((): Row[] => {
 const nextRows = $derived([...rounds, ...items.flatMap((it) => rowOf(it) ?? [])]);
 const hasNext = $derived(new Set(nextRows.map((r) => r.key)));
 
+/** Gewählt ist, was zusammen passt; das zuletzt Angetippte geht vor. */
+const chosen = $derived.by(() => {
+  const shown = new Map(nextRows.flatMap((r) => r.options.map((o) => [o.key, { key: o.key, ...o.option }])));
+  const said = Object.keys(offerSaid).reverse();
+  return fitting(
+    said.flatMap((key) => shown.get(key) ?? []),
+    context,
+  );
+});
+const isChosen = (key: string) => chosen.some((o) => o.key === key);
+
 function choose(row: NextRow, key: string) {
-  const on = !offerSaid[key];
+  const on = !isChosen(key);
   for (const o of row.options) delete offerSaid[o.key];
   if (on) offerSaid[key] = true;
+  // Was dadurch weicht, kommt nicht von selbst wieder.
+  for (const o of nextRows.flatMap((r) => r.options)) if (!isChosen(o.key)) delete offerSaid[o.key];
 }
 const hints = $derived(
   e1rmHints(
@@ -155,7 +168,6 @@ async function save() {
   const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
   const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
-  const chosen = nextRows.flatMap((r) => r.options.filter((o) => offerSaid[o.key]).map((o) => o.option));
   const steps: Step[] = chosen.flatMap((o) => o.steps);
   const taken = {
     offers: chosen.flatMap((o) => o.offer ?? []),
@@ -241,7 +253,7 @@ function noOffer(it: RateItem, up: boolean): string {
         </section>
       {/if}
 
-      {#if nextRows.length}<NextCard rows={nextRows} chosen={(key) => !!offerSaid[key]} onchoose={choose} />{/if}
+      {#if nextRows.length}<NextCard rows={nextRows} chosen={isChosen} onchoose={choose} />{/if}
 
       {#each hints as h (h.exerciseId)}
         <section class="card">

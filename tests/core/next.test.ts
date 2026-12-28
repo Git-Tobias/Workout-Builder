@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { splitSides } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Entry, Format, Load, Module, Workout } from '../../src/core/timer/model';
-import { applySteps, nextAmount, nextFor, nextRounds, pctAt } from '../../src/core/workout/next';
+import { applySteps, fitting, nextAmount, nextFor, nextRounds, pctAt } from '../../src/core/workout/next';
 import { maxRepsAt, offerFor, rateItems, verdictOf } from '../../src/core/workout/review';
 import { NEXT } from '../../src/i18n/de';
 
@@ -160,6 +161,28 @@ describe('Übungen', () => {
     expect(plankAt(turns(swing, 40))).toEqual(['45']);
     // Ist eine andere Übung schon zu lang, hindert das diese nicht.
     expect(plankAt(turns(entry('kb-swing', 200, RANGE), 40))).toEqual(['45']);
+  });
+  it('„nacheinander“ steht im Timer in zwei Zeilen und ändert die eine im Workout', () => {
+    const own = wo([entry('kb-swing', 10, { range: 'Moderate', kg: 24 }, { sides: 'sequential' })]);
+    const w = splitSides(own);
+    expect(w.modules[0]?.entries).toHaveLength(2);
+    const options = next(w, 6, KB, own);
+    expect(short(options)).toEqual(['11', '7 · 28 kg']);
+    const change = (i: number) => applySteps(own, options[i]?.steps ?? []).modules[0]?.entries[0];
+    expect(change(0)).toMatchObject({ dose: { value: 11 }, sides: 'sequential' });
+    expect(change(1)).toMatchObject({ dose: { value: 7 }, load: { kg: 28 } });
+  });
+  it('mehrere gewählte Vorschläge passen auch zusammen ins Fenster, der erste geht vor', () => {
+    const hold = (id: string, value: number) => ({ ...entry(id, value), measure: 'seconds' }) as const;
+    const own = wo([hold('plank', 30), hold('hollow-hold', 25)], { format: { kind: 'everyX', intervalSec: 60, rounds: 5 } });
+    const more = (id: string, from: number) => ({
+      steps: [{ kind: 'amount', entryIds: [id], measure: 'seconds', from, to: from + 5 } as const],
+    });
+    const [a, b] = [more('plank', 30), more('hollow-hold', 25)];
+    const rounds = { steps: [{ kind: 'rounds', moduleId: 'm', from: 5, to: 6 } as const] };
+    expect(fitting([a, b, rounds], { own, lib })).toEqual([a, rounds]);
+    expect(fitting([b, a], { own, lib })).toEqual([b]);
+    expect(fitting([a, b], { own: wo(own.modules[0]?.entries.slice() ?? []), lib })).toEqual([a, b]);
   });
   it('verschiedene Lasten unter einer RPE: kein Vorschlag, auch nicht für die Wdh', () => {
     const e = (id: string) => ({ ...entry('kb-swing', 10, RANGE), id });

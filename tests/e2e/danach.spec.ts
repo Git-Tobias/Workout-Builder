@@ -1,5 +1,5 @@
 import type { Format } from '../../src/core/timer/model';
-import { expect, type Page, test } from './test';
+import { expect, type Page, putRows, test } from './test';
 
 /** Hält das nächste Speichern im Verlauf offen, bis die Rückgabe es scheitern lässt. */
 const holdHistory = async (page: Page) => {
@@ -765,6 +765,46 @@ test('Nächstes Mal: mehr Wdh und eine Runde mehr ändern das Workout und den k�
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
   expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+});
+
+test('Nächstes Mal im EMOM: Passen zwei Vorschläge nur einzeln ins Fenster, nimmt der zweite den ersten zurück (B-263)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00Z') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  const hold = (id: string, name: string, value: number) => ({
+    id,
+    exerciseId: id,
+    name,
+    measure: 'seconds',
+    dose: { mode: 'fixed', value },
+  });
+  const format = { kind: 'everyX', intervalSec: 60, rounds: 1 };
+  const entries = [hold('plank', 'Plank', 30), hold('wall-sit', 'Wall Sit', 25)];
+  const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries, transition: { kind: 'direct' } }];
+  await putRows(page, 'workouts', [{ id: 'e2e-emom', name: 'Halten', status: 'saved', updatedAt: 1, v: 1, modules }]);
+  await page.goto('./#/start/e2e-emom');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  for (const name of ['Plank', 'Wall Sit'])
+    await page
+      .getByRole('radiogroup', { name: `RPE ${name}` })
+      .getByRole('radio')
+      .first()
+      .click();
+  const plank = page.getByRole('button', { name: '35 s', exact: true });
+  const wall = page.getByRole('button', { name: '30 s', exact: true });
+  await plank.click();
+  await wall.click();
+  await expect(wall).toHaveAttribute('aria-pressed', 'true');
+  await expect(plank).toHaveAttribute('aria-pressed', 'false');
+  // Was gewichen ist, kommt nicht von selbst wieder.
+  await wall.click();
+  await expect(wall).toHaveAttribute('aria-pressed', 'false');
+  await expect(plank).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Übung gelöscht oder umgestellt: das Gewicht von damals bleibt ein Gewicht und änderbar (B-167)', async ({ page }) => {
