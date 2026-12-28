@@ -74,7 +74,7 @@ test('Planen: ein langer Name bleibt neben dem +, im Blatt steht er ganz (B-178,
     name,
   );
   await page.reload();
-  const day = page.locator('li.day').filter({ hasText: '18.' });
+  const day = page.locator('li.day', { has: page.getByRole('button', { name: 'Workout hinzufügen · Fr 18. Dez' }) });
   const chip = day.getByRole('button', { name, exact: true });
   const a = await chip.boundingBox();
   const b = await day.getByRole('button', { name: /^Workout hinzufügen/ }).boundingBox();
