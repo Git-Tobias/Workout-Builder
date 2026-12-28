@@ -2,7 +2,7 @@
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { CAL, ED, FAMILY_LABEL, longDate, NAV, TODAY } from '../i18n/de';
+import { CAL, ED, FAMILY_LABEL, NAV, TODAY } from '../i18n/de';
 import { counter } from './counted.svelte';
 import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
@@ -14,6 +14,7 @@ import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
+import Parts from './ui/Parts.svelte';
 
 // Heute (Entwurf M-Heute, E-096, E-142): was heute geplant oder gemacht ist, sonst was passt (E-217), darunter der Wochenblock,
 // der in die Kalender-Woche führt.
@@ -40,7 +41,7 @@ const meta = (it: DayItem) =>
 
 <main class="page">
   <h1 class="page-title">{NAV.today}</h1>
-  <p class="page-sub">{longDate(today)}</p>
+  <p class="page-sub"><Parts text={TODAY.day(today, items.length === 0)} /></p>
   {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}

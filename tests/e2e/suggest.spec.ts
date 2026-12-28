@@ -99,6 +99,8 @@ const fits = (page: Page) => page.getByRole('list', { name: 'Was passt heute?' }
 
 test('Heute: drei Vorschläge mit Grund, weitere anzeigen, ins Briefing und zurück an dieselbe Stelle', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
+  // Ein Vorschlag ist kein Plan (E-282).
+  await expect(page.getByText('Mittwoch, 23. Dezember · nichts geplant', { exact: true })).toBeVisible();
   await expect(page.getByText(/^Gestern: Squat\s180\sWdh · Belastung\s120$/)).toBeVisible();
   await expect(fits(page)).toHaveCount(3);
   const names = () => fits(page).locator('b').allTextContents();
@@ -151,6 +153,8 @@ test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Pla
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toHaveCount(0);
+  await expect(page.getByText('Donnerstag, 24. Dezember', { exact: true })).toBeVisible();
+  await expect(page.getByText('nichts geplant')).toHaveCount(0);
 });
 
 test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, dazu wie oft und was auffällt (E-236)', async ({ page }) => {
