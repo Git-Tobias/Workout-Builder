@@ -62,10 +62,9 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 |---|---|---|---|
 | **Finden und planen** | | | |
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
-| Sechs feste Kategorien für Übungen, zum Filtern: Warm-up, Mobility, Skill, Explosiv, Grip, Ohne Sprünge | E-278 | Filter nach Muster, Equipment und Body Focus | mit der neuen Standardbibliothek |
 | **Übungen** | | | |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später, vorerst behalten [E-287] |
-| Kurze Beschreibung mit Bewegungsstandard und Video-Link je Übung | FA-35, E-287 | ein Hinweis je Übung, auch im Timer | mit der neuen Standardbibliothek |
+| Kurze Beschreibung mit Bewegungsstandard und YouTube-Video je Übung | FA-35, E-287, E-304 | ein Hinweis je Übung, auch im Timer | vorgezogen: Entwürfe liegen Tobi vor; Texte und Links mit der neuen Standardbibliothek |
 | **Nach dem Workout** | | | |
 | Bodenkontakte und Gewebebelastung über alle Sportarten, mit Liftosaur und Intervals | E-263, FA-26, FA-55, FA-63 | Fortschritt je Muster und als Figur je Körperregion (E-291) | später |
 | **Daten** | | | |

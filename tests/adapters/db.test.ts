@@ -653,6 +653,23 @@ describe('Ausstattung in der Datenbank (M2.3b, E-154)', () => {
     expect(after.get('eigene')?.tempo).toEqual({ reps: 5 });
   });
 
+  it('Update auf v28 (E-304): Standardübungen bekommen ihre Kategorien, Eigenes bleibt', async () => {
+    const start = byId(START_EXERCISES);
+    const name = `test-${++n}`;
+    const old = new Dexie(name);
+    old.version(27).stores({ ...V6, collections: 'id', modules: 'id' });
+    const { categories, ...swing } = start.get('kb-swing') as Exercise;
+    await old.table('exercises').bulkPut([
+      { ...swing, cue: 'Eigener Hinweis' },
+      { ...swing, id: 'eigene', name: 'Eigene', source: 'own' },
+    ]);
+    old.close();
+    const after = byId(await loadExercises(new WorkoutDb(name)));
+    expect(categories).toBeDefined();
+    expect(after.get('kb-swing')).toEqual({ ...swing, categories, cue: 'Eigener Hinweis' });
+    expect(after.get('eigene')?.categories).toBeUndefined();
+  });
+
   it('Update auf v20 (B-101): Pläne bekommen den Ort ihres Originals zurück, ein eigener bleibt', async () => {
     const name = `test-${++n}`;
     const old = new Dexie(name);

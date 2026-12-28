@@ -6,7 +6,7 @@ import { feasibleAt } from '../../src/core/equipment/location';
 import { blankExercise } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
 import { filterExercises, isFiltered, NO_FILTER } from '../../src/core/library/filter';
-import { needsNothing, only, toggleEquip, toggleFamily } from '../../src/core/library/tags';
+import { type CategoryFilter, needsNothing, only, toggleEquip, toggleFamily } from '../../src/core/library/tags';
 import type { Entry, Load, Module } from '../../src/core/timer/model';
 import type { Category } from '../../src/core/workout/category';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
@@ -297,5 +297,30 @@ describe('Push und Pull nach Richtung (E-283)', () => {
     const chosen = { families: ['push', 'pull'], directions: ['pushV', 'pullH'] } as const;
     expect(toggleFamily(chosen, 'push')).toEqual({ families: ['pull'], directions: ['pullH'] });
     expect(toggleFamily(chosen, 'squat')).toEqual({ families: ['push', 'pull', 'squat'], directions: ['pushV', 'pullH'] });
+  });
+});
+
+describe('Kategorien der Übungen (E-278, E-304)', () => {
+  const all = [
+    ex('Row', { equipment: 'rower', categories: ['warmup'] }),
+    ex('Goblet Squat', { patterns: ['squat'], categories: ['warmup', 'mobility'] }),
+    ex('Box Jump', { patterns: ['jump'], categories: ['explosive'] }),
+    ex('KB Swing', { patterns: ['hinge'], categories: ['explosive', 'grip'] }),
+    ex('Back Squat', { patterns: ['squat'] }),
+  ];
+  const names = (categories: CategoryFilter[], f: Partial<typeof NO_FILTER> = {}) =>
+    filterExercises(all, { ...NO_FILTER, ...f, categories }).map((e) => e.name);
+  it('alle gewählten müssen passen, auch zusammen mit anderen Filtern', () => {
+    expect(names(['warmup'])).toEqual(['Goblet Squat', 'Row']);
+    expect(names(['warmup', 'mobility'])).toEqual(['Goblet Squat']);
+    expect(names(['explosive'], { families: ['hinge'] })).toEqual(['KB Swing']);
+    expect(names(['mobility', 'grip'])).toEqual([]);
+  });
+  it('„Ohne Sprünge“ folgt aus dem Muster Jump, auch bei Übungen ohne Kategorie', () => {
+    expect(names(['noJump'])).toEqual(['Back Squat', 'Goblet Squat', 'KB Swing', 'Row']);
+    expect(names(['explosive', 'noJump'])).toEqual(['KB Swing']);
+  });
+  it('zählt als Filter', () => {
+    expect(isFiltered({ ...NO_FILTER, categories: ['noJump'] })).toBe(true);
   });
 });

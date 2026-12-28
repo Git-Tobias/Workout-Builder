@@ -423,6 +423,19 @@ export class WorkoutDb extends Dexie {
     this.version(26).stores({ collections: 'id' });
     // E-285: gespeicherte Module.
     this.version(27).stores({ modules: 'id' });
+    // E-278: Kategorien; Standardübungen bekommen ihre dazu, alles andere daran bleibt.
+    this.version(28)
+      .stores({})
+      .upgrade((tx) => {
+        const start = byId(START_EXERCISES);
+        return tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: { id: string; categories?: Exercise['categories'] }) => {
+            const categories = start.get(e.id)?.categories;
+            if (categories) e.categories ??= [...categories];
+          });
+      });
   }
 }
 

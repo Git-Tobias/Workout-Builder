@@ -8,12 +8,14 @@ import {
   isChanged,
   resetToStandard,
   toggleTempo,
+  withCategories,
   withFocus,
   withStandard,
 } from '../core/library/edit';
 import {
   BODY_FOCUS,
   type BodyFocus,
+  EXERCISE_CATEGORIES,
   type Exercise,
   isCountable,
   isEndurance,
@@ -23,10 +25,10 @@ import {
   TEMPO_MEASURES,
 } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
-import { focusOf, toggleFocus } from '../core/library/tags';
+import { focusOf, toggled, toggleFocus } from '../core/library/tags';
 import { sameContent } from '../core/same';
 import type { TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { CATEGORY_LABEL, EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
@@ -180,6 +182,22 @@ function cancel() {
           onchoose={(f) => setFocus([f as BodyFocus, ...focus.filter((x) => x !== f)])}
         />
       {/if}
+    </section>
+
+    <section class="card">
+      <div>
+        <h2>{LIB.category}</h2>
+        <p class="sub">{EX.categoryHint}</p>
+      </div>
+      <div class="chips" role="group" aria-label={LIB.category}>
+        {#each EXERCISE_CATEGORIES as c (c)}
+          <button
+            class="chip"
+            aria-pressed={!!draft.categories?.includes(c)}
+            onclick={() => draft && (draft = withCategories(draft, toggled(draft.categories ?? [], c)))}
+          >{CATEGORY_LABEL[c]}</button>
+        {/each}
+      </div>
     </section>
 
     <section class="card">

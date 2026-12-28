@@ -39,7 +39,7 @@ import {
 } from '../core/library/exercise';
 import type { Pause } from '../core/library/pause';
 import type { Region } from '../core/library/region';
-import type { EquipFilter, EquipTag } from '../core/library/tags';
+import type { CategoryFilter, EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
@@ -627,6 +627,8 @@ export const LIB = {
     none: 'No Equipment: geht überall, auch Laufen zählt dazu.',
     bodyweight: 'Bodyweight: auch mit Stange, Ringen oder Box.',
   } as Readonly<Partial<Record<EquipFilter, string>>>,
+  category: 'Kategorie',
+  categoryHint: { noJump: 'Ohne Sprünge: alles ohne das Muster Jump.' } as Readonly<Partial<Record<CategoryFilter, string>>>,
   /** Übungen mit Lesezeichen (E-279). */
   collection: 'Sammlung',
   mine: 'Meine Übungen',
@@ -640,6 +642,16 @@ export const LIB = {
   placeAllSub: 'Filter aus',
   placeAt: (name: string) => `machbar in ${name}`,
 } as const;
+
+/** Kategorien einer Übung (E-278); die ganzer Workouts stehen in `WL.categories`. */
+export const CATEGORY_LABEL: Record<CategoryFilter, string> = {
+  warmup: 'Warm-up',
+  mobility: 'Mobility',
+  skill: 'Skill',
+  explosive: 'Explosiv',
+  grip: 'Grip',
+  noJump: 'Ohne Sprünge',
+};
 
 /** Workout-Bibliothek (E-141). */
 export const WL = {
@@ -1209,6 +1221,7 @@ export const EX = {
   aliasesHint: 'mit Komma trennen, hilft bei der Suche',
   patterns: 'Bewegungsmuster',
   mainFocus: 'Hauptfokus',
+  categoryHint: 'Wofür die Übung gut ist. Nur zum Filtern.',
   mainFocusHint: 'Zählt beim Filtern der Workouts.',
   noPatterns: 'Keins',
   patternsHint: 'Mehrere möglich, Push und Pull nur H oder V.',

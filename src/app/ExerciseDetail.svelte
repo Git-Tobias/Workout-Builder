@@ -1,6 +1,6 @@
 <script lang="ts">
 import { equipTagOf, focusOf } from '../core/library/tags';
-import { EQUIP_TAG_LABEL, EX, FOCUS_LABEL, PATTERN_LABEL } from '../i18n/de';
+import { CATEGORY_LABEL, EQUIP_TAG_LABEL, EX, FOCUS_LABEL, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import ExerciseHistory from './ExerciseHistory.svelte';
 import ExerciseWorkouts from './ExerciseWorkouts.svelte';
@@ -59,6 +59,7 @@ const focusLabels = $derived.by(() => {
     <ul class="tags" aria-label={EX.tags}>
       {#each e.patterns as p (p)}<li class="pattern"><Icon name={p} />{PATTERN_LABEL[p]}</li>{/each}
       {#each focusLabels as label (label)}<li>{label}</li>{/each}
+      {#each e.categories ?? [] as c (c)}<li>{CATEGORY_LABEL[c]}</li>{/each}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
 

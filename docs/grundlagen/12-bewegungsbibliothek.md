@@ -17,6 +17,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 | **Name** wie in Liftosaur (E-023), weitere Namen | KB Swing · „Russian KB Swing“ | Anzeige, Suche, „Als Text“ |
 | **Bewegungsmuster**, eins oder mehrere, alle gleichwertig (E-021, E-204); keine Muskelgruppen (E-048) | Hinge | Bilanz, Wochenziele, Vorschläge |
 | **Body Focus** (E-169, E-193) | Lower, dazu Core | Filter |
+| **Kategorie**, keine oder mehrere (E-278, E-304) | Explosiv, Grip | Filter |
 | **Equipment** und Anzahl gleichzeitig, weiteres Equipment | Kettlebell, 1 (Double KB: 2) | Gewichte am Ort, Bereitlegen, „machbar“ ([14](14-ausstattung.md)) |
 | **Einseitig** (E-028) | nein | Seitenablauf im Editor und Timer |
 | **Einheiten und Tempo** (E-160, E-169) | Wdh/10 s | womit der Editor zählt, geschätzte Dauer |

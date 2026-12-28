@@ -1,7 +1,18 @@
 // Steckbrief bearbeiten (E-047: alle Werte anpassbar). Rein: prüft Entwürfe und baut neue Übungen.
 import { sameContent } from '../same';
 import type { TempoKind } from '../timer/model';
-import { BODY_FOCUS, type BodyFocus, byId, type Exercise, isCountable, isUnilateral, measureOfKind, parseExercise } from './exercise';
+import {
+  BODY_FOCUS,
+  type BodyFocus,
+  byId,
+  EXERCISE_CATEGORIES,
+  type Exercise,
+  type ExerciseCategory,
+  isCountable,
+  isUnilateral,
+  measureOfKind,
+  parseExercise,
+} from './exercise';
 import { suggestedFocus } from './tags';
 
 /** Was beim Speichern nicht passt, je Feld, in Worten für die Oberfläche (Texte in i18n). */
@@ -53,6 +64,12 @@ export function withFocus(e: Exercise, list: readonly BodyFocus[]): Exercise {
   if (!main) return rest;
   const focus = [main, ...BODY_FOCUS.filter((f) => f !== main && list.includes(f))];
   return focus.join() === suggestedFocus(rest).join() ? rest : { ...rest, focus };
+}
+
+/** Kategorien wählen (E-278), immer in fester Reihenfolge, damit dieselbe Wahl gleich gespeichert ist (P-29). */
+export function withCategories({ categories: _, ...rest }: Exercise, list: readonly ExerciseCategory[]): Exercise {
+  const categories = EXERCISE_CATEGORIES.filter((c) => list.includes(c));
+  return categories.length ? { ...rest, categories } : rest;
 }
 
 /** Lesezeichen setzen oder wegnehmen (E-279). */

@@ -3,8 +3,8 @@ import { withMine } from '../core/library/edit';
 import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
-import { EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
-import { ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB, PAUSE } from '../i18n/de';
+import { CATEGORY_FILTERS, EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
+import { CATEGORY_LABEL, ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB, PAUSE } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
@@ -99,6 +99,15 @@ const groups = $derived([
     onchange: (equip) => set({ equip }),
     hits: (equip) => hits({ equip }),
     any: true,
+  }),
+  filterGroup({
+    title: LIB.category,
+    options: CATEGORY_FILTERS,
+    label: (x) => CATEGORY_LABEL[x],
+    hint: (x) => LIB.categoryHint[x],
+    chosen: filter.categories,
+    onchange: (categories) => set({ categories }),
+    hits: (categories) => hits({ categories }),
   }),
   ...(filter.mine || exercises.some((e) => e.mine)
     ? [

@@ -41,12 +41,13 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
 | **Richtung** | bei Push und Pull: **Horizontal** oder **Vertikal**, im Filter ausgeschrieben, sonst kurz H und V („Push H“) (E-268, E-283) | – |
 | **Figur** | Körper von vorn und hinten im Fortschritt, gefärbt nach Belastung (E-291). **Region** heißt ein Teil davon (Waden); sie folgt aus den Mustern | Körperkarte, Muskelgruppe |
-| **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
+| **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Kategorie, Equipment | – |
 | **Filter** | die Taste und das Blatt mit allem, wonach man Übungen oder Workouts eingrenzt (E-244) | – |
 | **No Equipment** | Übung oder ganzes Workout, für das man nichts braucht; Laufen zählt dazu (E-244). Enger als **Bodyweight** | – |
 | **Body Focus** | Upper · Lower · Full · Core; mehrere je Übung, der wichtigste heißt **Hauptfokus** (E-193) | – |
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
-| **Kategorie:** **Hybrid · Ausdauer · Power · Bodyweight** | was für ein Workout es als Ganzes ist (E-244): Laufen oder Ergometer mit anderen Übungen · nur Laufen oder Ergometer · nur schwere Gewichte mit wenigen Wdh · nur Übungen ohne eigenes Gewicht | – |
+| **Kategorie** einer Übung: **Warm-up · Mobility · Skill · Explosiv · Grip**, im Filter auch **Ohne Sprünge** | wofür eine Übung gut ist (E-278, E-304). Nicht die **Rolle** Warm-up eines Moduls: Nur die entscheidet, was zählt | – |
+| **Kategorie** eines Workouts: **Hybrid · Ausdauer · Power · Bodyweight** | was für ein Workout es als Ganzes ist (E-244): Laufen oder Ergometer mit anderen Übungen · nur Laufen oder Ergometer · nur schwere Gewichte mit wenigen Wdh · nur Übungen ohne eigenes Gewicht | – |
 | **Meine Übungen** | Übungen mit **Lesezeichen**, stehen in jeder Übungsliste oben (E-279). Etwas anderes als eine **eigene Übung**, die man selbst angelegt hat | Favorit |
 | **Sammlung** | Gruppe von Workouts; bei Übungen nur „Meine Übungen“ (E-279). Fest: Eigene, Beispiele, KB-Komplexe, The Girls, Heroes (E-244). **Eigene Sammlung:** selbst angelegt, jedes Workout kann in mehrere (E-273) | Herkunft, Ordner, Tag, Favorit |
 | **Standardinhalte** | was die App mitbringt: Standardübungen und mitgelieferte Sammlungen (E-274) | Startbestand (nur in der Doku) |
