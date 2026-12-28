@@ -42,6 +42,12 @@ test('Tastatur: Nach dem Vormerken geht es bei der nächsten Zeile weiter', asyn
   await mark(page, 'Back Squat').press('Enter');
   await expect(mine(page)).toContainText('Back Squat');
   await expect(mark(page, 'Bar Facing Burpee')).toBeFocused();
+  // Auch wenn mit der letzten der ganze Teil verschwindet (B-255).
+  await page.getByRole('searchbox', { name: 'Übung suchen' }).fill('swing');
+  await expect(mine(page).getByRole('listitem')).toHaveCount(1);
+  await mark(page, 'KB Swing').press('Enter');
+  await expect(mine(page)).toHaveCount(0);
+  await expect(mark(page, 'American KB Swing')).toBeFocused();
 });
 
 test('Lesezeichen im Steckbrief gilt auch in der Übungsauswahl des Editors', async ({ page }) => {

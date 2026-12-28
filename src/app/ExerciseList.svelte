@@ -53,11 +53,12 @@ const parts = $derived.by(() => {
 });
 
 /** Wechselt die Zeile mit dem Fokus gleich in den anderen Teil, geht es mit der Tastatur bei der nächsten weiter (P-38). */
-let beside: HTMLElement | null | undefined;
+let beside: HTMLElement | undefined;
 $effect.pre(() => {
   void parts;
-  const row = document.activeElement?.closest('.mark')?.closest('li');
-  beside = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('.mark');
+  const marks = [...document.querySelectorAll<HTMLElement>('.list .mark')];
+  const at = marks.findIndex((m) => m.matches(':focus'));
+  beside = at < 0 ? undefined : (marks[at + 1] ?? marks[at - 1]);
 });
 $effect(() => {
   void parts;
