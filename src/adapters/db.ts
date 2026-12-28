@@ -15,7 +15,7 @@ import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
-import { parseSavedModule, type SavedModule } from '../core/workout/saved-module';
+import { findNamed, parseSavedModule, type SavedModule, toSaved } from '../core/workout/saved-module';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 import { newId } from './ids';
 
@@ -608,8 +608,28 @@ export async function loadModules(db: WorkoutDb): Promise<SavedModule[]> {
   return rows.sort((a, b) => a.module.title.localeCompare(b.module.title, 'de'));
 }
 
-export async function saveModule(db: WorkoutDb, m: SavedModule): Promise<void> {
-  await db.modules.put(checked(m, parseSavedModule, 'Modul'));
+/**
+ * Gleicher Name ersetzt. Gesucht wird auf dem gespeicherten Stand (Transaktion), damit zweimal zugleich nicht zwei daraus macht (B-257).
+ * Zurück kommt die Kennung, unter der es jetzt steht, und was vorher dort war.
+ */
+export async function saveModule(
+  db: WorkoutDb,
+  m: SavedModule,
+): Promise<{ readonly id: string; readonly before: SavedModule | undefined }> {
+  return db.transaction('rw', db.modules, async () => {
+    const before = findNamed(await loadModules(db), m.module.title);
+    const id = before?.id ?? m.id;
+    await db.modules.put(checked({ ...m, id }, parseSavedModule, 'Modul'));
+    return { id, before };
+  });
+}
+
+export async function renameModule(db: WorkoutDb, id: string, name: string): Promise<void> {
+  await db.transaction('rw', db.modules, async () => {
+    const r = parseSavedModule(await db.modules.get(id));
+    if (!r.ok) throw new Error('Modul nicht gefunden');
+    await db.modules.put(checked(toSaved(id, r.value.module, name), parseSavedModule, 'Modul'));
+  });
 }
 
 export async function deleteModule(db: WorkoutDb, id: string): Promise<void> {

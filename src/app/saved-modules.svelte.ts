@@ -1,9 +1,9 @@
 // Gespeicherte Module für die Oberfläche (E-285).
-import { deleteModule, loadModules, saveModule } from '../adapters/db';
+import { deleteModule, loadModules, renameModule, saveModule } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import type { Module } from '../core/timer/model';
 import { nameProblem } from '../core/workout/collection';
-import { findNamed, type SavedModule, toSaved } from '../core/workout/saved-module';
+import { type SavedModule, toSaved } from '../core/workout/saved-module';
 import { MAX_TITLE } from '../core/workout/schema';
 import { EDIT_PROBLEM, MOD, NOTICE } from '../i18n/de';
 import { LiveStore } from './live-store.svelte';
@@ -27,14 +27,15 @@ class SavedModuleStore extends LiveStore<readonly SavedModule[]> {
 
   /** Speichert unter diesem Namen, gleicher Name ersetzt. Zurück kommt, was es rückgängig macht. */
   async save(m: Module, name: string): Promise<() => Promise<void>> {
-    const before = findNamed(this.list, name);
-    const now = toSaved(before?.id ?? newId(), m, name);
-    await saveModule(this.db, now);
-    return () => (before ? saveModule(this.db, before) : this.remove(now.id));
+    const { id, before } = await saveModule(this.db, toSaved(newId(), m, name));
+    return async () => {
+      if (before) await saveModule(this.db, before);
+      else await this.remove(id);
+    };
   }
 
-  async rename(s: SavedModule, name: string): Promise<void> {
-    await saveModule(this.db, toSaved(s.id, s.module, name));
+  async rename(id: string, name: string): Promise<void> {
+    await renameModule(this.db, id, name);
   }
 
   async remove(id: string): Promise<void> {

@@ -56,8 +56,9 @@ Test: `tests/e2e/scroll.spec.ts`.
 - Wischen tut genau dasselbe wie Tipp daneben: Getippte Zahlen sind übernommen, eine Rückfrage ist abgebrochen, bei Blatt über Blatt schließt nur das obere.
 - Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
 - **Der erste Tipp wirkt** (B-247): Nach dem Wischen, egal ob das Blatt dabei schließt, tut gleich der nächste Tipp, was er soll. Dasselbe gilt nach dem Wischen im Kalender.
+- **Einmal ist einmal** (B-257): Wer in einem Blatt mit einem Feld zweimal schnell Enter oder die Taste rechts drückt, speichert nur einmal.
 
-Test: `tests/e2e/sheet.spec.ts`.
+Test: `tests/e2e/sheet.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).
 
 ## Fragezeichen (E-269)
 

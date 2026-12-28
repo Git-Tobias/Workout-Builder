@@ -39,18 +39,23 @@ let {
 // svelte-ignore state_referenced_locally
 let text = $state(value);
 let error = $state('');
+/** Zweimal schnell Enter oder Tippen speichert einmal (B-257). */
+let busy = false;
 
 async function save() {
+  if (busy) return;
   const r = read(text);
   if (!r.ok) {
     error = r.error;
     return;
   }
+  busy = true;
   try {
     await onsave(text);
   } catch (e) {
     error = failure(EX.saveError, e);
   }
+  busy = false;
 }
 </script>
 

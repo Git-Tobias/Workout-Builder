@@ -21,8 +21,8 @@ function done() {
   error = '';
 }
 
-async function rename(s: SavedModule, name: string) {
-  await savedModules.rename(s, name);
+async function rename(id: string, name: string) {
+  await savedModules.rename(id, name);
   done();
 }
 
@@ -52,7 +52,7 @@ async function remove(s: SavedModule) {
     label={MOD.name}
     value={s.module.title}
     read={(text) => savedModules.readName(text, savedModules.list.filter((x) => x.id !== s.id))}
-    onsave={(name) => rename(s, name)}
+    onsave={(name) => rename(s.id, name)}
     onclose={done}
   >
     <button class="pill outline danger" onclick={() => (asking = true)}>{MOD.remove}</button>
