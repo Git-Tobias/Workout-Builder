@@ -8,10 +8,12 @@ import {
   loadEquipment,
   loadExercises,
   loadPlans,
+  loadWorkouts,
   saveBodyweight,
   saveExercise,
   savePlace,
   savePlan,
+  saveWorkout,
   setFilterPlace,
   updateExercise,
   updatePlace,
@@ -23,6 +25,7 @@ import { newGear } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
 import { byId, type Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { newModule, newWorkout } from '../../src/core/workout/edit';
 
 let n = 0;
 const fresh = () => new WorkoutDb(`test-${++n}`);
@@ -50,6 +53,17 @@ describe('Lokale Datenbank', () => {
     const first = START_EXERCISES[0];
     if (!first) throw new Error('leer');
     await expect(saveExercise(db, { ...first, name: '' })).rejects.toThrow(/ungültig/);
+  });
+});
+
+describe('Eigene Workouts in der Datenbank', () => {
+  it('was sich nicht starten lässt, ist ein Entwurf, egal wie es gespeichert ist (B-254)', async () => {
+    const db = fresh();
+    const saved = { ...newWorkout('main', 'm', 1), name: 'Mit Hauptteil', status: 'saved' } as const;
+    const warm = { ...saved, id: 'warm', name: 'Nur warm', modules: [newModule('m', 'Warm-up')] };
+    for (const w of [saved, warm, { ...saved, id: 'unnamed', name: '' }]) await saveWorkout(db, w);
+    const status = Object.fromEntries((await loadWorkouts(db)).map((w) => [w.id, w.status]));
+    expect(status).toEqual({ main: 'saved', warm: 'draft', unnamed: 'draft' });
   });
 });
 

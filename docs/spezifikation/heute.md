@@ -57,7 +57,7 @@ Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) un
 | **Umfang der Woche** | Mehr als 10 % neben dem Soll. Soll ist das Minuten-Ziel, sonst die übliche Belastung je Einheit, höchstens 15 % über dem [eigenen Schnitt](kalender.md#umfang-und-belastung-e-013-e-208). Verpasstes holt eine Einheit höchstens bis zum Anderthalbfachen nach | −1 je Einheit daneben |
 | **Sprünge** | Mehr als 10 % über dem Meisten aus einem Workout der letzten 30 Tage, in der Dauer oder der Arbeitszeit eines Musters. Mindestens gelten 20 min und 4 min als gewohnt, auch ohne Verlauf | bis −1,5, ab dem 2,1-Fachen voll |
 | **Zeitbereiche** | Kurz (unter 10 min), mittel (bis 20), lang (über 20), gezählt über die Vorwoche und diese: Der erste zählt ganz, jeder weitere halb so viel wie der davor | +0,5 für den ersten |
-| **Andere Übungen** | Dieselben Übungen in weniger als sieben Tagen, je näher und je mehr davon | bis −0,2 |
+| **Andere Übungen** | Dieselben Übungen in weniger als sieben Tagen, je näher und je mehr davon; ohne Warm-up und Cool-down (E-277) | bis −0,2 |
 | **Nicht zu früh wieder** | Dasselbe Workout in weniger als 21 Tagen (E-219), je kürzer her | bis −0,4 |
 | **Vorlieben** | Sterne beim letzten Mal, ohne Sterne zählt es wie drei; eigene Workouts | ±0,1 je Stern; +0,2 |
 
@@ -71,7 +71,7 @@ Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` 
 | Nr | Regel |
 |---|---|
 | R-01 | Nur vorhandene Workouts, höchstens so lang wie gewählt und mit dem Equipment machbar. |
-| R-02 | Nichts, was diese Woche schon gemacht oder geplant ist, nichts mit „Wieder machen?“ Nein, nichts ohne Übungen, keines zweimal. |
+| R-02 | Nichts, was diese Woche schon gemacht oder geplant ist, nichts mit „Wieder machen?“ Nein, nichts ohne Übungen (die in Warm-up und Cool-down reichen nicht, E-277), keines zweimal. |
 | R-03 | Vorschläge gibt es nur an freien Tagen ab heute, die im Profil gewählt sind. |
 | R-04 | Das Ziel der Einheiten wird ganz verplant, außer Tage oder Workouts reichen nicht. |
 | R-05 | Ohne dieses Ziel gibt es so viele Vorschläge, bis Muster, Wdh und Minuten der Woche erreicht sind oder mehr Tage nichts davon voranbringen ([Planen](kalender.md)). |

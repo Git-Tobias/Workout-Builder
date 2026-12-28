@@ -1720,6 +1720,7 @@ export const ED = {
   pickedAt: (places: readonly number[]) => `im Modul an Stelle ${places.map(num).join(', ')}`,
   moduleTitle: 'Modul',
   role: 'Rolle',
+  easyRole: 'Zählt zur Dauer, aber nicht zu den Mustern.',
   format: 'Timer',
   rounds: 'Runden',
   roundsFromSchema: 'aus dem Schema',
@@ -1804,6 +1805,7 @@ export const ED = {
   problem: {
     noName: 'ein Name für das Workout',
     noModules: 'mindestens ein Modul',
+    onlyEasy: 'ein Modul neben Warm-up und Cool-down',
     noEntries: 'Übungen im For-Time-Modul (es endet erst, wenn die letzte Runde geschafft ist)',
     noCap: '„AMRAP in der Restzeit“ braucht direkt davor ein For Time mit Cap',
     schemaWithoutSchema: 'ein Schema im Modul, weil eine Übung dem Schema folgt',
@@ -1823,6 +1825,7 @@ export const ED = {
   balance: 'Bilanz',
   balanceHint: 'Geschätzt aus Timer und Tempo.',
   balanceEmpty: 'Noch keine Übung mit Bewegungsmuster.',
+  balanceEasy: 'Ohne Warm-up und Cool-down.',
   library: 'Bibliothek',
   searchKey: '/ zum Suchen',
   libHint: (into?: string) =>

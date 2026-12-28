@@ -12,7 +12,7 @@ import { type Parsed, parseWith } from '../core/parse';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
 import { type Collection, parseCollection } from '../core/workout/collection';
-import { linkExercises } from '../core/workout/edit';
+import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -549,9 +549,10 @@ export async function saveBodyweight(db: WorkoutDb, b: Bodyweight): Promise<void
   await db.bodyweights.put(checked(b, parseBodyweight, 'Körpergewicht'));
 }
 
-/** Eigene Workouts, zuletzt geänderte zuerst. */
+/** Eigene Workouts, zuletzt geänderte zuerst. Was sich nicht starten lässt, ist ein Entwurf, egal wie es gespeichert ist (B-254). */
 export async function loadWorkouts(db: WorkoutDb): Promise<StoredWorkout[]> {
-  return validRows(db, 'workouts', await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout);
+  const rows = validRows(db, 'workouts', await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout);
+  return rows.map((w) => (w.status === 'saved' && problems(w).length ? { ...w, status: 'draft' } : w));
 }
 
 export async function saveWorkout(db: WorkoutDb, w: StoredWorkout): Promise<void> {

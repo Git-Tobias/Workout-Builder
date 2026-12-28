@@ -2,6 +2,7 @@
 // Gelesen wird nur der Schnappschuss (P-25).
 import type { Entry, Load } from '../timer/model';
 import { doneLoads, wasOn } from './balance';
+import { isEasy } from './edit';
 import { type HistoryEntry, workedIn } from './history';
 import { keyOf } from './review';
 
@@ -21,6 +22,8 @@ export interface ExerciseTime {
 
 interface DoneTime {
   readonly entry: Entry;
+  /** Aus Warm-up oder Cool-down: Die RPE dieser Last gilt den anderen Modulen (E-277). */
+  readonly easy: boolean;
   /** Last, die es wirklich war (E-213). */
   readonly used: Load | undefined;
   readonly more: readonly Load[];
@@ -36,7 +39,7 @@ const entriesOf = (e: HistoryEntry, exerciseId: string): DoneTime[] =>
       .filter((x) => x.exerciseId === exerciseId && wasOn(x, worked))
       .map((entry) => {
         const [first, ...more] = doneLoads(m, entry, worked).map((l) => l.load);
-        return { entry, used: first, more: more.flatMap((l) => shownLoad(l) ?? []) };
+        return { entry, easy: isEasy(m), used: first, more: more.flatMap((l) => shownLoad(l) ?? []) };
       });
   });
 
@@ -61,9 +64,9 @@ export function exerciseHistory(entries: readonly HistoryEntry[], exerciseId: st
   const withBody = times.some((t) => t.own.some((x) => [x.used, ...x.more].some(isBody)));
   return times.map(({ entry, own }) => {
     const sets = new Map<string, ExerciseSet>();
-    for (const { entry: x, used, more } of own) {
+    for (const { entry: x, easy, used, more } of own) {
       const bw: Load = { kind: 'bodyweight' };
-      const rpeOf = (load: Load) => entry.review?.rpe[keyOf(exerciseId, load, x.rpe)];
+      const rpeOf = (load: Load) => (easy ? undefined : entry.review?.rpe[keyOf(exerciseId, load, x.rpe)]);
       // Die RPE steht unter der geplanten Last (E-213); ohne Last zählt nur, was eine RPE bekam (Ziel-RPE, E-211).
       const planned = shownLoad(x.load) ?? [bw, {}].find((l) => rpeOf(l) !== undefined);
       const load = shownLoad(used) ?? (withBody ? bw : planned);

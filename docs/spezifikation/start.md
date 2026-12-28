@@ -15,6 +15,7 @@ Tab-Seite mit Leiste. Aufbau:
 - **Bestand:** eigene Workouts (Datenbank) + Beispiele + Startbestand (KB-Komplexe, The Girls, Heroes; fest in der App, E-118). Im Profil ausgeblendete Sammlungen fehlen ([unten](#sammlungen-e-273-e-274)).
 - **Suche und Filter** stehen in [bibliothek.md](bibliothek.md#suche-und-filter-e-244), für beide Listen gleich. Die Suche geht über Name, Modultitel und Übungen mit ihren weiteren Namen („fran thruster“, „hspu“). Die Beschreibung wird nicht durchsucht.
 - **Bewegungsmuster:** Das Workout muss **alle** gewählten enthalten. Es zählen alle Muster einer Übung (E-204); „Core“ findet keine Workouts, in denen nur KB Swings vorkommen, denn die sind Hinge.
+- **Warm-up und Cool-down beschreiben das Workout nicht** (E-277): Bewegungsmuster, Body Focus, Kategorie und Timer sehen nur die übrigen Module; mit Rudern zum Aufwärmen wird ein Workout nicht „Hybrid“. Ort, Equipment, Dauer und Suche zählen alles, denn das braucht man auch dafür.
 - **Gruppen im Blatt „Filter“**, in dieser Reihenfolge (E-244):
 
 | Gruppe | Zur Wahl | Regel |

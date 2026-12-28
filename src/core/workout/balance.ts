@@ -33,7 +33,7 @@ import {
   workSteps,
 } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
-import { DEFAULT_VALUE } from './edit';
+import { DEFAULT_VALUE, isEasy, mainModules } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
 
 /** Übungen nach Kennung und, womit sonst geschätzt wird. */
@@ -438,9 +438,10 @@ export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: numbe
   );
 }
 
-/** Jeder gemachte Satz des Workouts, dessen Übung bekannt ist. */
+/** Jeder gemachte Satz, der für ein Muster zählt: Übung bekannt, nicht aus Warm-up oder Cool-down (E-277). */
 function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
   w.modules.forEach((m, i) => {
+    if (isEasy(m)) return;
     for (const { entry, perSet: v, n } of setsIn(m, lib, worked(i))) {
       const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
       if (ex && n > 0) visit(ex, entry, v, n);
@@ -537,7 +538,11 @@ export function workoutFamilies(w: Workout, lib: Lib, totals: readonly PatternTo
 
 /** Alle Muster des Workouts, die zählen, mit Richtung; auch die ohne Wdh. */
 export const patternsIn = (w: Workout, lib: Lib): Pattern[] => [
-  ...new Set(w.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])).flatMap(countedPatterns)),
+  ...new Set(
+    mainModules(w)
+      .flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []))
+      .flatMap(countedPatterns),
+  ),
 ];
 
 /** Ein Teil, das ein Eintrag braucht: Gerät, weiteres Equipment oder Zusatz; `load` nur an dem Teil, das wiegt (B-091). */

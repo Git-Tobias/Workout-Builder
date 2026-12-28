@@ -4,10 +4,10 @@ import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equi
 import { type BodyFocus, byId, type Exercise, type PatternFamily } from '../library/exercise';
 import { norm, searchWords } from '../library/filter';
 import { allTags, type EquipFilter, equipTagOf, fitsFocus, hasTags, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
-import type { Workout } from '../timer/model';
+import type { Module, Workout } from '../timer/model';
 import { type Lib, workoutFamilies, workoutSec } from './balance';
 import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersOf } from './category';
-import { entryNeeds, linkExercises, withLibrary } from './edit';
+import { entryNeeds, linkExercises, mainModules, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
 
 /** Mitgelieferte Sammlungen; sie lassen sich ausblenden, nie löschen (E-274). */
@@ -75,7 +75,8 @@ export function describeWorkout(
   lib: Lib = byId(exercises),
 ): Omit<LibraryWorkout, 'source' | 'collections'> {
   const linked = withLibrary(workout, exercises, undefined, () => undefined, bw);
-  const used = linked.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
+  const usedIn = (modules: readonly Module[]) => modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? []));
+  const used = usedIn(linked.modules);
   const names = [
     workout.name,
     ...linked.modules.flatMap((m) => [m.title ?? '', ...m.entries.map((e) => e.name)]),
@@ -85,7 +86,7 @@ export function describeWorkout(
     workout,
     sec: workoutSec(linked, lib),
     families: workoutFamilies(linked, lib),
-    focus: [...new Set(used.flatMap((e) => mainFocusOf(e) ?? []))],
+    focus: [...new Set(usedIn(mainModules(linked)).flatMap((e) => mainFocusOf(e) ?? []))],
     equip: [...(goesWithNothing(linked, lib) ? (['none'] as const) : []), ...new Set(used.map(equipTagOf))],
     categories: categoriesOf(linked, lib),
     timers: timersOf(linked),

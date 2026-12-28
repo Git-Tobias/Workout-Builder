@@ -4,7 +4,7 @@ import { equipTagOf, needsNothing } from '../library/tags';
 import { RANGE_REPS } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { Entry, Module, Workout } from '../timer/model';
-import { type FormatKind, targetKg } from './edit';
+import { type FormatKind, mainModules, targetKg } from './edit';
 
 export const CATEGORIES = ['hybrid', 'endurance', 'power', 'bodyweight'] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -21,7 +21,7 @@ const TIMER_OF: Record<FormatKind, TimerFilter | undefined> = {
   rest: undefined,
 };
 
-export const timersOf = (w: Workout): TimerFilter[] => [...new Set(w.modules.flatMap((m) => TIMER_OF[m.format.kind] ?? []))];
+export const timersOf = (w: Workout): TimerFilter[] => [...new Set(mainModules(w).flatMap((m) => TIMER_OF[m.format.kind] ?? []))];
 
 type Lib = ReadonlyMap<string, Exercise>;
 interface Used {
@@ -30,8 +30,8 @@ interface Used {
   /** Fehlt, wenn die Bibliothek die Übung nicht kennt. */
   readonly ex: Exercise | undefined;
 }
-const usedIn = (w: Workout, lib: Lib): Used[] =>
-  w.modules.flatMap((module) => module.entries.map((entry) => ({ entry, module, ex: lib.get(entry.exerciseId ?? '') })));
+const usedIn = (modules: readonly Module[], lib: Lib): Used[] =>
+  modules.flatMap((module) => module.entries.map((entry) => ({ entry, module, ex: lib.get(entry.exerciseId ?? '') })));
 
 /** Größte Menge je Satz und Seite; bei Max unbekannt. */
 function mostReps({ entry, module }: Used): number | undefined {
@@ -51,9 +51,9 @@ function isHeavy(u: Used): boolean {
   return reps === undefined ? range !== undefined : reps <= (RANGE_REPS.moderate.max ?? 0);
 }
 
-/** Jede Kategorie beschreibt das ganze Workout. Eine unbekannte Übung passt nie zu „nur …“. */
+/** Jede Kategorie beschreibt das ganze Workout ohne Warm-up und Cool-down (E-277). Eine unbekannte Übung passt nie zu „nur …“. */
 export function categoriesOf(w: Workout, lib: Lib): Category[] {
-  const used = usedIn(w, lib);
+  const used = usedIn(mainModules(w), lib);
   if (!used.length) return [];
   const endurance = used.filter((u) => u.ex && isEndurance(u.ex)).length;
   const is: Record<Category, boolean> = {
@@ -67,4 +67,4 @@ export function categoriesOf(w: Workout, lib: Lib): Category[] {
 
 /** Geht das ganze Workout ohne Equipment (E-244)? Auch eine Weste ist Equipment, selbst wenn der Ort keine hat (B-195). */
 export const goesWithNothing = (w: Workout, lib: Lib): boolean =>
-  usedIn(w, lib).every((u) => !!u.ex && needsNothing(u.ex) && !targetKg(u.entry.load));
+  usedIn(w.modules, lib).every((u) => !!u.ex && needsNothing(u.ex) && !targetKg(u.entry.load));

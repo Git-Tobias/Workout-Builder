@@ -15,7 +15,7 @@ import type { Load, Workout } from '../timer/model';
 import { bestMax, doneLoads, guessPerSet, wasOn } from './balance';
 
 import { bodyKg, loadOfExtra, totalOf } from './body';
-import { repsOf, typicalReps } from './edit';
+import { isEasy, repsOf, typicalReps } from './edit';
 import { adjustKey, signedKg, type UsedLoad } from './used-load';
 import { type Corrections, workedOf } from './worked';
 
@@ -171,7 +171,8 @@ export const keyOf = (exerciseId: string, load: Load, rpe?: number) =>
 
 /**
  * Übungen mit Last oder Ziel-RPE aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war es?“). Nur aus Modulen,
- * die dran waren: Nach vorzeitigem Ende gibt es zum Rest nichts zu bewerten und nichts zu steigern (B-157).
+ * die dran waren: Nach vorzeitigem Ende gibt es zum Rest nichts zu bewerten und nichts zu steigern (B-157). Warm-up und
+ * Cool-down sind absichtlich leicht und sagen nichts über das Arbeitsgewicht (E-277).
  */
 export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib, bw?: number, corrections: Corrections = {}): RateItem[] {
   const out = new Map<string, RateItem>();
@@ -179,9 +180,10 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
   const shown = new Set<string>();
   for (const result of [...results].sort((a, b) => a.moduleIndex - b.moduleIndex)) {
     const m = w.modules[result.moduleIndex];
-    for (const e of m?.entries ?? []) {
+    if (!m || isEasy(m)) continue;
+    for (const e of m.entries) {
       const ex = e.exerciseId ? lib.get(e.exerciseId) : undefined;
-      if (!m || !ex) continue;
+      if (!ex) continue;
       const worked = workedOf(m, result, corrections);
       if (!wasOn(e, worked)) continue;
       const done = doneLoads(m, e, worked);
@@ -350,9 +352,10 @@ export function maxHints(w: Workout, results: readonly ModuleResult[], lib: Lib,
   const best = new Map<string, MaxHint>();
   for (const result of results) {
     const m = w.modules[result.moduleIndex];
-    for (const e of m?.entries ?? []) {
+    if (!m || isEasy(m)) continue;
+    for (const e of m.entries) {
       const ex = lib.get(e.exerciseId ?? '');
-      if (!m || !ex?.maxReps || !takesMaxReps(ex)) continue;
+      if (!ex?.maxReps || !takesMaxReps(ex)) continue;
       const worked = workedOf(m, result, corrections);
       const set = bestMax(m, e, lib, worked);
       const from = best.get(ex.id)?.to ?? ex.maxReps.reps;
@@ -517,7 +520,10 @@ function rowOf(w: Workout, results: readonly ModuleResult[], key: string, correc
   // „Nur BW“ steht auch ohne Last oder mit am Ort fehlendem Zusatz im Eintrag.
   const loadFits = (l: Load | undefined) =>
     kind === 'bodyweight' ? !signedKg(l) : (l?.kind ?? 'external') === kind && (l?.kg ?? 0) === kg;
-  const same = all.filter(({ entry: x }) => loadFits(x.load) && goal === (x.rpe === undefined ? undefined : `@${x.rpe}`));
+  const fits = all.filter(({ entry: x }) => loadFits(x.load) && goal === (x.rpe === undefined ? undefined : `@${x.rpe}`));
+  // Bewertet sind die Module außer Warm-up und Cool-down (E-277); nur ältere Einträge haben dort eine RPE.
+  const main = fits.filter((x) => !isEasy(x.m));
+  const same = main.length ? main : fits;
   const e = same[0]?.entry;
   const none: Load = kind === 'bodyweight' ? { kind } : {};
   /** Ein Eintrag nur mit Bereich heißt bei Körpergewicht „BW“. */

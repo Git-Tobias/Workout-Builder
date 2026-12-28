@@ -8,6 +8,7 @@ import type { CountedPatterns } from '../../src/core/calendar/week';
 import { feasibleAt } from '../../src/core/equipment/location';
 import { familyOf, PATTERN_FAMILIES, type PatternFamily } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
+import { mainModules } from '../../src/core/workout/edit';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { type PlannedWorkout, planWorkout } from '../../src/core/workout/plan';
 import { type Life, weekMaker } from './random-week';
@@ -36,7 +37,7 @@ function allowed(life: Life, date: string) {
   const here = new Set(counted(life, date).all.map((x) => ('workoutId' in x ? x.workoutId : x.workout.id)));
   return life.items.filter(({ workout }) => {
     const again = last(life, workout.id).find((h) => h.review?.again !== undefined)?.review?.again;
-    return workout.modules.some((m) => m.entries.length) && !here.has(workout.id) && again !== false;
+    return mainModules(workout).some((m) => m.entries.length) && !here.has(workout.id) && again !== false;
   });
 }
 /** Soll je Muster wie in der Spezifikation: Wdh allein stehen für eine Einheit, ohne Musterziele zählt jedes einmal. */

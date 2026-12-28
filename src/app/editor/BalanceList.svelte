@@ -7,8 +7,10 @@ import Icon from '../ui/Icon.svelte';
 // Menge je Muster, Wdh auch je Bereich (Doku 15 „Bilanz im Editor“, E-125, E-250). Text statt Farbe, damit es ohne Farbe lesbar bleibt.
 interface Props {
   totals: readonly PatternTotal[];
+  /** Hat das Workout ein Warm-up oder Cool-down, das hier fehlt (E-277)? */
+  easy: boolean;
 }
-let { totals }: Props = $props();
+let { totals, easy }: Props = $props();
 </script>
 
 {#if totals.length}
@@ -24,8 +26,9 @@ let { totals }: Props = $props();
     {/each}
   </ul>
 {:else}
-  <p class="empty">{ED.balanceEmpty}</p>
+  <p class="note">{ED.balanceEmpty}</p>
 {/if}
+{#if easy}<p class="note">{ED.balanceEasy}</p>{/if}
 
 <style>
   .balance {
@@ -59,7 +62,7 @@ let { totals }: Props = $props();
     font-size: 13px;
     color: var(--ink2);
   }
-  .empty {
+  .note {
     margin: 0;
     font-size: 14px;
     color: var(--ink2);

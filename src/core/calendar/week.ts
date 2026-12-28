@@ -4,7 +4,7 @@ import { cached } from '../cached';
 import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
 import { type Amount, amounts, balance, doneEntries, type Lib, patternsIn, workoutFamilies, workTime } from '../workout/balance';
-import { linkExercises } from '../workout/edit';
+import { linkExercises, mainModules } from '../workout/edit';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, isoWeek, weekDays, weekStart } from './dates';
@@ -53,7 +53,7 @@ export interface CountedPatterns {
   readonly amounts: ReadonlyMap<Pattern, Amount>;
   /** In s; fehlt ein Muster, ist seine Menge unbekannt. */
   readonly work: ReadonlyMap<Pattern, number>;
-  /** Kennungen der Übungen, ohne Kennung ihr Name. */
+  /** Kennungen der Übungen außerhalb von Warm-up und Cool-down, ohne Kennung ihr Name. */
   readonly exercises: ReadonlySet<string>;
 }
 
@@ -63,7 +63,7 @@ export interface PatternCounter {
   readonly done: (e: HistoryEntry) => CountedPatterns;
 }
 
-const exercisesIn = (w: Workout): Set<string> => new Set(w.modules.flatMap((m) => m.entries.map((e) => e.exerciseId ?? e.name)));
+const exercisesIn = (w: Workout): Set<string> => new Set(mainModules(w).flatMap((m) => m.entries.map((e) => e.exerciseId ?? e.name)));
 
 /** Zählt mit der Bibliothek verknüpft, wie Liste und Briefing. */
 export function patternCounter(exercises: readonly Exercise[], lib: Lib = byId(exercises)): PatternCounter {

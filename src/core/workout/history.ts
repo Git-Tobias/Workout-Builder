@@ -8,6 +8,7 @@ import { roundCount } from '../timer/dose';
 import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
 import { brokenEntries, doneLoads, moduleSecAt, NO_LIB, type Worked } from './balance';
+import { isEasy } from './edit';
 import { type Review, ReviewSchema } from './review';
 import { WorkoutSchema } from './schema';
 import { comparedToPlan } from './used-load';
@@ -166,9 +167,12 @@ function isShort(e: HistoryEntry, index: number): boolean {
   return !m || rounds < (roundCount(m) ?? 0) || m.entries.some((x) => (adjust?.(x.id) ?? 0) < 0);
 }
 
-/** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste ohne Pausen. */
+/** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste; nie Pause, Warm-up oder Cool-down (E-277). */
 export function mainResult(e: HistoryEntry): ModuleResult | undefined {
-  const all = e.results.filter((r) => (e.workout.modules[r.moduleIndex]?.format.kind ?? 'rest') !== 'rest');
+  const all = e.results.filter((r) => {
+    const m = e.workout.modules[r.moduleIndex];
+    return m && m.format.kind !== 'rest' && !isEasy(m);
+  });
   const main = all.find((r) => e.workout.modules[r.moduleIndex]?.role === 'Hauptteil');
   // Nachgetragenes hat keine Zeiten: Dann zählt die Dauer aus dem Schnappschuss, ohne die Bibliothek von heute (P-25, B-169).
   const length = (r: ModuleResult) =>
