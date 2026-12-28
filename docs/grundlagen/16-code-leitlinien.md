@@ -182,7 +182,7 @@ Verlauf (HistoryEntry): Kopie, Tag, Brutto-Zeit, Ergebnis je Modul, Bewertung (R
 Wochenziele (WeekGoals) je Woche · Körpergewicht (Bodyweight) je Tag · Einstellungen (Settings)
 ```
 
-Später dazu kommen Filterprofile (E-064) und der Bezug zu Intervals.icu (E-011).
+Später dazu kommt der Bezug zu Intervals.icu (E-011).
 
 **Regeln fürs Modell:**
 - **IDs:** zufällig und nach Zeit sortierbar (`adapters/ids.ts`), nie fortlaufend; so entstehen auf Handy und PC offline keine Kollisionen.

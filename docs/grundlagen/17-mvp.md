@@ -56,18 +56,15 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 
 ### Beschlossen, aber noch nicht gebaut (Stufe 2)
 
-Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263, die offenen Punkte zum Timer hat er am 28.12.2026 gestrichen [E-281]. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
+Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263, die offenen Punkte zum Timer [E-281] und drei zum Planen und Bauen [E-284] hat er am 28.12.2026 gestrichen. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
 | **Editor** | | | |
-| Module einklappen und am PC als Ganzes ziehen | FA-110 | ↑ ↓ im Blatt des Moduls | später |
+| Module speichern und in andere Workouts einsetzen | FA-102, FA-112, E-284 | Modul duplizieren, Workout kopieren (E-252) | **bauen**, sobald ein Entwurf gewählt ist |
 | **Finden und planen** | | | |
-| Filterprofile speichern | E-064, FA-118, FA-119 | Filter bleiben stehen, bis man die Seite neu öffnet | später |
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | Sechs feste Kategorien für Übungen, zum Filtern: Warm-up, Mobility, Skill, Explosiv, Grip, Ohne Sprünge | E-278 | Filter nach Muster, Equipment und Body Focus | mit der neuen Standardbibliothek |
-| Module speichern und in andere Workouts einsetzen | FA-102, FA-112 | Modul duplizieren, Workout kopieren (E-252) | später |
-| Wochenvorlagen: eine Woche speichern und wieder einplanen | E-111 | Ziele der Vorwoche kopieren, Vorschläge für alle freien Tage | später |
 | **Übungen** | | | |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
@@ -92,6 +89,8 @@ Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem S
 **Am 26.12.2026 gestrichen [E-259]**, mit dem, was stattdessen geht: eigene Klangdateien, Tasten und Zeitformat im Timer (vier Lautstärken) · Zählrichtung umschalten (mit Cap steht „Cap noch 4:10“ daneben) · Wdh als Bereich (eine Zahl oder Max) · Übungen im Intervall blockweise (zwei Module) · nur eine Seite trainieren (Notiz an der Übung) · Pacing-Tipp und Beschreibung je Modul (Beschreibung des Workouts, Notiz je Übung) · Tags, Favorit und Archiv (Kategorien, Sterne, Sortieren, seit E-273 eigene Sammlungen) · Umplanen durch Ziehen am PC („Umplanen“, dann der Tag) · Übungsbilder · verwandte Übungen teilen Werte · Grenzen der Bereiche je Übung · Push und Pull mit eigenen Zielen je Richtung (der Fortschritt zeigt sie).
 
 **Am 28.12.2026 gestrichen [E-281]**, mit dem, was stattdessen geht: Ansagen (Klänge und Vibration; die Pause zeigt schon die nächste Übung) · Pacer, auch als Vergleich mit dem letzten Mal im Timer (Zeit je Runde nach dem Workout) · Vorbereitung je Übung (ein Wert für alle im Profil) · Takt je Wdh und alle X Sekunden (3-2-1 und Endspurt) · Handy als Fernbedienung und Bluetooth-Taste (am PC die Leertaste).
+
+**Ebenfalls am 28.12.2026 gestrichen [E-284]**, mit dem, was stattdessen geht: Wochenvorlagen (Vorschläge für alle freien Tage, Ziele der Vorwoche kopieren) · Filterprofile (Filter bleiben in der Bibliothek an [E-276], eigene Sammlungen [E-273]) · Module einklappen und am PC als Ganzes ziehen (↑ ↓ im Blatt des Moduls).
 
 ## Reihenfolge beim Bauen [E-088]
 
