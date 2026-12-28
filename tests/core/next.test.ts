@@ -462,6 +462,20 @@ describe('Zum 2. Mal (E-295)', () => {
     const every = (everySec: number) => swing({ insert: { everySec } });
     expect(timesInRow(it2, 5, every(60), [time(6, every(120))], lib)).toBe(1);
   });
+  it('zwei Geräte statt eines sind ein anderes Gewicht, ein anderes Cap davor ist ein anderer Timer (B-292)', () => {
+    const swings = (count?: number) => wo([entry('kb-swing', 10, { ...RANGE, ...(count ? { count } : {}) })]);
+    expect([swings(1), swings(2)].map((before) => times(time(6, before)))).toEqual([2, 1]);
+    // Der AMRAP in der Restzeit steht im zweiten Modul und teilt das Cap des ersten.
+    const rest = (capSec: number): Workout => ({
+      ...w,
+      modules: [
+        { ...(wo([entry('push-up', 10)], { format: { kind: 'forTime', rounds: 1, capSec } }).modules[0] as Module), id: 'davor' },
+        wo([entry('kb-swing', 10, RANGE)], { format: { kind: 'amrapUntilCap' } }).modules[0] as Module,
+      ],
+    });
+    const past = (capSec: number) => ({ ...time(6, rest(capSec)), results: [result(), result({ moduleIndex: 1 })] });
+    expect([600, 900].map((cap) => timesInRow(it2, 5, rest(600), [past(cap)], lib))).toEqual([2, 1]);
+  });
   it('stand die Übung damals öfter im Workout, war es mehr (B-291)', () => {
     const twice = wo([entry('kb-swing', 10, RANGE), entry('push-up', 10), entry('kb-swing', 10, RANGE, { id: 'zweite' })]);
     expect(times(time(6, twice), time(6))).toBe(1);

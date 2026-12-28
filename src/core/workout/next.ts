@@ -5,7 +5,7 @@ import { fromPace, paceStepper, paceUnit, toPace } from '../rules/pace';
 import { RANGE_REPS } from '../rules/ranges';
 import { sameContent } from '../same';
 import { roundCount, sourceId } from '../timer/dose';
-import type { ModuleResult } from '../timer/engine';
+import { capOwner, type ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
@@ -138,7 +138,12 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
   const verdict = verdictOf(ist, it);
   if (verdict === 'ok') return 1;
   // Je Mal alle Einträge der Zeile: Damals kann die Übung öfter dagestanden haben (B-291).
-  const task = (x: Workout) => entriesFor(x, it.key).same.map(({ m, entry }) => [taskOf({ ...m, entries: [entry] }), entry.target]);
+  // Ein AMRAP in der Restzeit hängt auch am Modul davor, mit dem er das Cap teilt.
+  const task = (x: Workout) =>
+    entriesFor(x, it.key).same.map(({ m, i, entry }) => {
+      const owner = x.modules[capOwner(x, i) ?? -1];
+      return [taskOf({ ...m, entries: [entry] }), owner && taskOf(owner), entry.target, entry.load?.count ?? 1];
+    });
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
     if (workoutId !== w.id || !review) continue;
