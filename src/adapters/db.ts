@@ -624,11 +624,14 @@ export async function saveModule(
   });
 }
 
+/** Prüft den Namen wie `saveModule` auf dem gespeicherten Stand; Gelöschtes legt es nicht wieder an. */
 export async function renameModule(db: WorkoutDb, id: string, name: string): Promise<void> {
   await db.transaction('rw', db.modules, async () => {
-    const r = parseSavedModule(await db.modules.get(id));
-    if (!r.ok) throw new Error('Modul nicht gefunden');
-    await db.modules.put(checked(toSaved(id, r.value.module, name), parseSavedModule, 'Modul'));
+    const all = await loadModules(db);
+    const m = all.find((x) => x.id === id);
+    if (!m) throw new Error('Modul nicht gefunden');
+    if ((findNamed(all, name) ?? m) !== m) throw new Error('Diesen Namen gibt es schon');
+    await db.modules.put(checked(toSaved(id, m.module, name), parseSavedModule, 'Modul'));
   });
 }
 

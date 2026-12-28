@@ -39,6 +39,13 @@ describe('Gespeicherte Module in der Datenbank (E-285)', () => {
     await saveModule(db, saved('1', 'Rudern'));
     await renameModule(db, '1', ' Laufen ');
     expect((await loadModules(db)).map((m) => [m.id, m.module.title])).toEqual([['1', 'Laufen']]);
+    // Auch aus zwei Fenstern zugleich trägt nur eines den Namen (B-257).
+    await saveModule(db, saved('2', 'Seil'));
+    const both = await Promise.allSettled(['1', '2'].map((id) => renameModule(db, id, 'Neu')));
+    expect(both.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
+    expect((await loadModules(db)).map((m) => m.module.title)).toEqual(['Neu', 'Seil']);
+    await renameModule(db, '1', 'NEU');
+    await deleteModule(db, '2');
     await deleteModule(db, '1');
     await expect(renameModule(db, '1', 'Rudern')).rejects.toThrow(/nicht gefunden/);
     expect(await loadModules(db)).toEqual([]);
