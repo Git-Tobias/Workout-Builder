@@ -11,7 +11,7 @@ import type { Workout } from '../../src/core/timer/model';
 import { easySecs, workoutSec } from '../../src/core/workout/balance';
 import { linkExercises, problems } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
-import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
+import { describeWorkouts, filterWorkouts, hasWords, historyWords, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
 import { bestIds, byMonth, usageByWorkout } from '../../src/core/workout/history';
 import { planWorkout } from '../../src/core/workout/plan';
 import { workoutMaker } from './random-workout';
@@ -83,6 +83,8 @@ describe(`${WORKOUTS} Workouts und ${TRAININGS} Trainings`, () => {
       () => [volume(TODAY, 12, sources), weeklyVolume(TODAY, 12, sources), weekAverage(TODAY, 'load', history, TODAY)],
     ],
     ['Verlauf je Monat', () => byMonth(history)],
+    // Beim ersten Suchwort: Suchwörter aller Trainings und die Suche (E-302).
+    ['Verlauf durchsuchen', () => history.filter((e) => hasWords(historyWords(e, lib), ['swing', 'ruhiger']))],
     ['Verlauf einer Übung', () => exerciseHistory(history, 'air-squat')],
     ['Bestes Mal', () => bestIds(history)],
   ])('%s', (_, run) => {
