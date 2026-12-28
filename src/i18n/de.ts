@@ -1251,7 +1251,7 @@ export const EX = {
   videoHint: 'Link einfügen, auch mit Startzeit',
   videoInvalid: 'Das ist kein Link zu einem YouTube-Video.',
   videoSearch: 'Auf YouTube suchen',
-  videoOf: (name: string) => `Video: ${name}`,
+  videoOf: (name: string) => `Video auf YouTube: ${name}`,
   videoOpen: 'Auf YouTube öffnen',
   videoSource: 'YouTube',
   videoOffline: 'Kein Internet. Das Video läuft nur online.',

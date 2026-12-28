@@ -28,7 +28,7 @@ test('Ausführung: Zeile im Steckbrief, YouTube erst nach dem Antippen (E-305)',
   await expect(sheet.getByRole('button', { name: 'Steckbrief' })).toHaveCount(0);
   expect(asked).toEqual([]);
 
-  await sheet.getByRole('button', { name: 'Video: KB Swing' }).click();
+  await sheet.getByRole('button', { name: 'Video auf YouTube: KB Swing' }).click();
   await expect(sheet.frameLocator('iframe').getByText('Player')).toBeVisible();
   expect(asked).toHaveLength(1);
   expect(asked[0]).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1&playsinline=1&rel=0$/);
@@ -40,7 +40,7 @@ test('Ausführung ohne Internet: ein Satz statt eines leeren Rahmens (E-305)', a
   await page.goto('./#/bibliothek/uebung/kb-swing');
   await row(page).click();
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Video: KB Swing' }).click();
+  await page.getByRole('button', { name: 'Video auf YouTube: KB Swing' }).click();
   await expect(page.getByText('Kein Internet. Das Video läuft nur online.')).toBeVisible();
   await expect(page.locator('iframe')).toHaveCount(0);
 });
@@ -60,14 +60,14 @@ test('Ausführung bearbeiten: Text und Link, Falsches wartet mit dem Speichern (
   await expect(page.getByRole('heading', { name: 'Übung bearbeiten' })).toBeVisible();
 
   await video.fill('https://www.youtube.com/watch?v=aB3_-xYz901&t=1m30s');
-  await expect(page.getByRole('button', { name: 'Video: Back Squat' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Video auf YouTube: Back Squat' })).toBeVisible();
   await expect(page.getByText('Das ist kein Link zu einem YouTube-Video.')).toHaveCount(0);
   await page.getByLabel(/^Bewegungsstandard/).fill('- Unten: tief\n\n- Oben: gestreckt');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
 
   await row(page).click();
   await expect(page.getByRole('dialog').getByRole('listitem')).toHaveText(['Unten: tief', 'Oben: gestreckt']);
-  await page.getByRole('button', { name: 'Video: Back Squat' }).click();
+  await page.getByRole('button', { name: 'Video auf YouTube: Back Squat' }).click();
   await expect(page.locator('iframe')).toHaveAttribute('src', /aB3_-xYz901\?.*&start=90$/);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
