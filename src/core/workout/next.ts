@@ -7,7 +7,7 @@ import { sameContent } from '../same';
 import { roundCount, sourceId } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
-import { type Lib, moduleSec, windowWork } from './balance';
+import { doneEntries, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP } from './edit';
 import type { HistoryEntry } from './history';
@@ -103,7 +103,8 @@ export function sharedAmount(w: Workout, ids: readonly string[]): { readonly mea
 }
 
 /**
- * Das gelaufene Tempo, wenn der Timer es kennt: Die Übung steht allein in einem For Time, das ganz geschafft ist.
+ * Das gelaufene Tempo, wenn der Timer es kennt: Die Übung steht allein in einem For Time, das ganz geschafft ist. Es zählen die
+ * Meter aus „Geschafft“ (B-283).
  */
 function ranPace(it: RateItem, { workout, lib, results = [], done = {} }: Context): Target | undefined {
   const kind = kindOf(lib.get(it.exerciseId) ?? { tempi: [] }, 'meters');
@@ -112,10 +113,11 @@ function ranPace(it: RateItem, { workout, lib, results = [], done = {} }: Contex
   const r = results.find((x) => x.moduleIndex === i);
   const [e] = m?.entries ?? [];
   if (!kind || !m || !r || !e || it.entryIds.length > 1 || m.entries.length > 1 || m.format.kind !== 'forTime') return undefined;
-  if (e.measure !== 'meters' || e.dose.mode !== 'fixed' || e.rpe !== undefined || workedOf(m, r, done).rounds < m.format.rounds)
-    return undefined;
+  const worked = workedOf(m, r, done);
+  if (e.measure !== 'meters' || e.dose.mode !== 'fixed' || e.rpe !== undefined || worked.rounds < m.format.rounds) return undefined;
+  const meters = doneEntries(m, lib, worked)[0]?.done ?? 0;
   const sec = (ownMs(m, r, done) ?? measuredMs(r)) / 1000 - (m.format.roundRestSec ?? 0) * (m.format.rounds - 1);
-  return sec > 0 ? { kind, per10: (e.dose.value * m.format.rounds * 10) / sec } : undefined;
+  return sec > 0 && meters > 0 ? { kind, per10: (meters * 10) / sec } : undefined;
 }
 
 /** Tempo, von dem aus es weitergeht: das eine Ziel-Tempo aller Einträge, sonst das gelaufene. */
@@ -130,15 +132,22 @@ const sameTarget = (a: Target | undefined, b: Target | undefined): boolean => a?
 
 /**
  * Das wievielte Mal hintereinander dasselbe Urteil, heute mitgezählt (E-295). Nur in diesem Workout, mit demselben Gewicht und
- * derselben Aufgabe; ein Mal ohne RPE für die Übung sagt nichts. `past`: neueste zuerst.
+ * derselben Aufgabe; ein Mal ohne RPE für die Übung sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
  */
 export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[]): number {
   const verdict = verdictOf(ist, it);
+  if (verdict === 'ok') return 1;
   const task = (x: Workout) =>
     x.modules.flatMap((m) => m.entries.flatMap((e) => (it.entryIds.includes(e.id) ? [[e.measure, e.dose, e.target, m.schema]] : [])));
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
-    if (workoutId !== w.id || review?.rpe[it.key] === undefined) continue;
+    if (workoutId !== w.id || !review) continue;
+    if (review.rpe[it.key] === undefined) {
+      // War damals ein anderes Gewicht geplant, steht die RPE unter dessen Schlüssel (B-284).
+      const planned = review.targets?.[it.key] !== undefined;
+      if (!planned && Object.keys(review.rpe).some((key) => key.startsWith(`${it.exerciseId}|`))) break;
+      continue;
+    }
     const row = ratedRows(workout, results, review).find((r) => r.key === it.key);
     if (row?.verdict !== verdict || row.also || (signedKg(row.load) ?? 0) !== it.kg || !sameContent(task(workout), task(w))) break;
     times++;

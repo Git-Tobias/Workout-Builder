@@ -335,6 +335,11 @@ describe('Tempo statt Strecke (E-296)', () => {
     const paused = wo([run()], { format: { kind: 'forTime', rounds: 5, roundRestSec: 60 } });
     expect(shown(nextOf(paused, 6, result({ endMs: 1_700_000 }))[0]?.pace?.to)).toBe(285);
   });
+  it('gelaufen ist, was unter „Geschafft“ steht, nicht das Geplante (B-283)', () => {
+    // 2.500 statt 5.000 m in 24:20 sind 9:44 je km.
+    const [only] = nextOf(wo([run()]), 9, result({ endMs: 1_460_000 }), { done: { adjust: { [adjustKey(0, 'run')]: -2500 } } });
+    expect(shown(only?.pace?.to)).toBe(595);
+  });
   it.each([
     ['mit anderen Übungen', wo([run(), entry('push-up', 10)]), result(), {}],
     ['nicht fertig', wo([run()]), result({ rounds: 3, capped: true }), {}],
@@ -439,6 +444,18 @@ describe('Zum 2. Mal (E-295)', () => {
     expect(times(time(6, wo([entry('kb-swing', 9, RANGE)])), time(6))).toBe(1);
     expect(times(time(6, w, { loads: { [adjustKey(0, 'kb-swing')]: { kg: 20 } } }))).toBe(1);
     expect(times({ ...time(6), workoutId: 'anderes' }, time(6))).toBe(2);
+  });
+  it('dazwischen mit anderem Gewicht geplant und bewertet beendet die Reihe, ohne RPE nicht (B-284)', () => {
+    const heavier = wo([entry('kb-swing', 10, { ...RANGE, kg: 28 })]);
+    const [other] = rateItems(heavier, [result()], lib);
+    const between = (rpe: Review['rpe']) => time(undefined, heavier, { rpe, targets: { [other?.key ?? '']: 7 } });
+    expect(times(between({ [other?.key ?? '']: 6 }), time(6))).toBe(1);
+    expect(times(between({}), time(6))).toBe(2);
+    // Steht die Übung zweimal im Workout, sagt die andere Zeile nichts über diese.
+    expect(times(time(undefined, w, { rpe: { [other?.key ?? '']: 6 } }), time(6))).toBe(2);
+  });
+  it('„passt“ ist keine Reihe (B-285)', () => {
+    expect(timesInRow(it2, 7, w, [time(7), time(7)])).toBe(1);
   });
   it('so steht es da', () => {
     expect([NEXT.again(2, true), NEXT.again(3, false)]).toEqual(['zum 2. Mal zu leicht', 'zum 3. Mal zu schwer']);
