@@ -78,6 +78,11 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 
 Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem Schlüssel [E-115]), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Notiz mitten im Workout (FA-85).
 
+**Idee für später: Kurs als Coach** (Tobi, 28.12.2026: „erst einmal für später“). Wer in einer Box einen Kurs gibt, sucht oder baut das Workout in der App und startet es über den Timer, ohne selbst mitzumachen. Es kommt mit einem Hinweis wie „Coach“ in den Verlauf und zählt nicht für den Fortschritt.
+
+- **Vorschlag von Claude [Annahme]:** Im Briefing wählt man „Mitmachen“ (voreingestellt) oder „Coachen“. Bei For Time und AMRAP tippt man keine Runden, danach gibt es nur eine Notiz statt RPE und Ergebnis. Der Eintrag lässt sich filtern und umstellen; auch geplante Kurse zählen nicht. Rx-Gewichte kämen mit Scaled / Rx, der große Bildschirm mit dem Sync. Keine Teilnehmerlisten und keine Ergebnisse der Teilnehmer.
+- **Vor dem Bauen zu klären:** Gibt Tobi selbst Kurse, oder ist es für andere Nutzer? Schaut der Kurs auf einen Bildschirm, oder nutzt nur der Coach die App?
+
 **Bewusst nicht:** ATP-Import oder ATP-Editor (Wochenziele immer von Hand, E-119), Sätze und Gewichte aus Liftosaur anzeigen (E-107), Orte aus Liftosaur (E-259), Workouts auf die Uhr (E-114), Strava oder Health (E-117), Konten und Server (E-116).
 
 **Am 26.12.2026 gestrichen [E-259]**, mit dem, was stattdessen geht: eigene Klangdateien, Tasten und Zeitformat im Timer (vier Lautstärken) · Zählrichtung umschalten (mit Cap steht „Cap noch 4:10“ daneben) · Wdh als Bereich (eine Zahl oder Max) · Übungen im Intervall blockweise (zwei Module) · nur eine Seite trainieren (Notiz an der Übung) · Pacing-Tipp und Beschreibung je Modul (Beschreibung des Workouts, Notiz je Übung) · Tags, Favorit und Archiv (Kategorien, Sterne, Sortieren, seit E-273 eigene Sammlungen) · Umplanen durch Ziehen am PC („Umplanen“, dann der Tag) · Übungsbilder · verwandte Übungen teilen Werte · Grenzen der Bereiche je Übung · Push und Pull mit eigenen Zielen je Richtung (der Fortschritt zeigt sie).
