@@ -308,6 +308,14 @@ describe('Anwenden', () => {
     expect(applySteps(after, steps)).toBe(after);
     expect(applySteps(w, [])).toBe(w);
   });
+  it('Runden nur, wo sie auch im angepassten Plan frei sind (B-281)', () => {
+    const step = { kind: 'rounds', moduleId: 'm', from: 6, to: 7 } as const;
+    const emom = { kind: 'everyX', intervalSec: 60, rounds: 6 } as const;
+    const plan = (over: Partial<Module>) => wo([entry('kb-swing', 10), entry('push-up', 10)], over);
+    expect(applySteps(plan({ format: emom }), [step]).modules[0]?.format).toMatchObject({ rounds: 7 });
+    const turns = plan({ format: { ...emom, turns: true } });
+    expect(applySteps(turns, [step])).toBe(turns);
+  });
   it('ein Gewicht aus dem Bereich bleibt an ihm hängen', () => {
     const step = { kind: 'load', entryIds: ['kb-swing'], from: 24, load: { kg: 28 } } as const;
     expect(applySteps(w, [step])).toBe(w);

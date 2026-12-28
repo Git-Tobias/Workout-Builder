@@ -250,7 +250,8 @@ export function applySteps<W extends Workout>(w: W, steps: readonly Step[]): W {
 
 function stepModule(m: Module, s: Step): Module {
   if (s.kind === 'rounds') {
-    return m.id === s.moduleId && 'rounds' in m.format && m.format.rounds === s.from ? { ...m, format: { ...m.format, rounds: s.to } } : m;
+    // Ein Plan kann für seinen Tag auf „im Wechsel“ oder ein Schema umgestellt sein: Dort geben sie die Runden vor (B-281).
+    return m.id === s.moduleId && 'rounds' in m.format && freeRounds(m) === s.from ? { ...m, format: { ...m.format, rounds: s.to } } : m;
   }
   const entries = m.entries.map((e) => (s.entryIds.includes(e.id) ? stepEntry(e, s) : e));
   return entries.some((e, i) => e !== m.entries[i]) ? { ...m, entries } : m;
