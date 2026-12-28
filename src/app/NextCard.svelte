@@ -23,7 +23,7 @@ let { rows, chosen, onchoose }: Props = $props();
   <div class="head"><h2>{NEXT.title}</h2><NextHelp /><span>{NEXT.onlyChosen}</span></div>
   {#each rows as row (row.key)}
     <div class="row" role="group" aria-label={NEXT.of(row.name)}>
-      <div class="what"><b>{row.name}</b><small>{row.now}</small>{#if row.again}<small><b>{row.again}</b></small>{/if}</div>
+      <div class="what"><b>{row.name}</b><small>{row.now}</small>{#if row.again}<small class="again">{row.again}</small>{/if}</div>
       <div class="options">
         {#each row.options as o (o.key)}
           <button class="option" aria-pressed={chosen(o.key)} onclick={() => onchoose(row, o.key)}>{o.label}</button>
@@ -81,6 +81,9 @@ let { rows, chosen, onchoose }: Props = $props();
   }
   .hint {
     margin: 0;
+  }
+  .again {
+    font-weight: 750;
   }
   .options {
     display: flex;
