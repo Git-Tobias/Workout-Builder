@@ -66,11 +66,12 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
 test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing');
   const tags = page.getByRole('list', { name: 'Tags' });
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Explosiv', 'Grip', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Kettlebell']);
+  await expect(page.getByRole('list', { name: 'Kennzeichen' }).getByRole('listitem')).toHaveText(['Explosiv', 'Grip']);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('group', { name: 'Body Focus' }).getByRole('button', { name: 'Full' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Explosiv', 'Grip', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Kettlebell']);
 
   // Mehrere, einer davon ist der Hauptfokus (E-193).
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -83,7 +84,7 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await expect(main.getByRole('radio', { name: 'Upper' })).toBeChecked();
   await main.getByRole('radio', { name: 'Lower' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Explosiv', 'Grip', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Kettlebell']);
 
   await page.goto('./#/bibliothek/uebungen');
   const pick = async (...tags: string[]) => {
@@ -108,13 +109,16 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
 test('Kategorien: im Steckbrief, beim Bearbeiten wählbar, im Filter mit „Ohne Sprünge“ (E-304)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/back-squat');
   const tags = page.getByRole('list', { name: 'Tags' });
+  const labels = page.getByRole('list', { name: 'Kennzeichen' });
   await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Barbell']);
+  await expect(labels).toHaveCount(0);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   const choice = page.getByRole('group', { name: 'Kategorie' });
   await expect(choice.getByRole('button')).toHaveText(['Warm-up', 'Mobility', 'Skill', 'Explosiv', 'Grip']);
   await choice.getByRole('button', { name: 'Skill' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Skill', 'Barbell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Barbell']);
+  await expect(labels.getByRole('listitem')).toHaveText(['Skill']);
 
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
@@ -173,11 +177,14 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByRole('button', { name: 'Equipment: Sandbag' })).toBeVisible();
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Sandbag Clean', level: 1 })).toBeVisible();
-  await expect(page.getByText('eigene Übung')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Kennzeichen' }).getByRole('listitem')).toHaveText(['Eigene Übung']);
 
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Sandbag Clean');
 
+  // In der Liste steht „Eigene“ nur bei selbst angelegten (E-306).
+  await expect(page.getByRole('button', { name: /^Sandbag Clean/ })).toContainText('Hinge · Sandbag · Eigene');
+  await expect(page.getByRole('button', { name: /^KB Swing/ })).not.toContainText('Eigene');
   await page.getByRole('button', { name: /^Sandbag Clean/ }).click();
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Übung löschen' }).click();

@@ -56,16 +56,20 @@ const focusLabels = $derived.by(() => {
   {:else}
     <div class="head">
       <h1>{e.name}</h1>
-      <MarkButton exercise={e} big />
+      <MarkButton exercise={e} />
     </div>
-    {#if e.source === 'own'}<p class="sub">{EX.own}</p>{/if}
-    <!-- Muster gefüllt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169, E-204). -->
+    <!-- Muster gefüllt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169, E-204). Kategorien darunter, kleiner (E-306). -->
     <ul class="tags" aria-label={EX.tags}>
       {#each e.patterns as p (p)}<li class="pattern"><Icon name={p} />{PATTERN_LABEL[p]}</li>{/each}
       {#each focusLabels as label (label)}<li>{label}</li>{/each}
-      {#each e.categories ?? [] as c (c)}<li>{CATEGORY_LABEL[c]}</li>{/each}
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
+    {#if e.source === 'own' || e.categories?.length}
+      <ul class="labels" aria-label={EX.labels}>
+        {#if e.source === 'own'}<li class="own">{EX.own}</li>{/if}
+        {#each e.categories ?? [] as c (c)}<li>{CATEGORY_LABEL[c]}</li>{/each}
+      </ul>
+    {/if}
 
     <div class="cols">
       <div>
@@ -108,9 +112,6 @@ const focusLabels = $derived.by(() => {
   h1 {
     min-width: 0;
   }
-  .sub {
-    margin: -4px 0 0;
-  }
   .tags {
     list-style: none;
     margin: 0;
@@ -135,6 +136,26 @@ const focusLabels = $derived.by(() => {
     border-color: var(--acc);
     background: var(--acc);
     color: var(--on-acc);
+  }
+  .labels {
+    list-style: none;
+    margin: -2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .labels li {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--chip);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .labels .own {
+    background: var(--acc-soft);
+    color: var(--acc-ink);
   }
   .note {
     display: flex;

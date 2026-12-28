@@ -1,23 +1,22 @@
 <script lang="ts">
-import { withMine } from '../core/library/edit';
 import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
 import { CATEGORY_FILTERS, EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
 import { CATEGORY_LABEL, ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB, PAUSE } from '../i18n/de';
+import ExerciseMenu from './ExerciseMenu.svelte';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
 import { library } from './library.svelte';
 import { type Kept, keep } from './library-filter.svelte';
-import MarkButton from './MarkButton.svelte';
 import { pauses } from './pauses.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import { growing } from './ui/growing.svelte';
+import { hold } from './ui/hold';
 import Icon from './ui/Icon.svelte';
-import { undo } from './undo.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
@@ -74,18 +73,17 @@ const parts = $derived.by(() => {
 let beside: HTMLElement | undefined;
 $effect.pre(() => {
   void parts;
-  const marks = [...document.querySelectorAll<HTMLElement>('.list .mark')];
-  const at = marks.findIndex((m) => m.matches(':focus'));
-  beside = at < 0 ? undefined : (marks[at + 1] ?? marks[at - 1]);
+  const all = [...document.querySelectorAll<HTMLElement>('.list .rowbtn')];
+  const at = all.findIndex((m) => m.matches(':focus'));
+  beside = at < 0 ? undefined : (all[at + 1] ?? all[at - 1]);
 });
 $effect(() => {
   void parts;
   if (beside?.isConnected && document.activeElement === document.body) beside.focus({ preventScroll: true });
 });
 
-function marked(e: Exercise, on: boolean) {
-  if (!on) undo.offer(LIB.unmarked(e.name), () => library.update(e.id, (x) => withMine(x, true)));
-}
+/** Lange gedrückt (E-306). */
+let menu = $state.raw<Exercise | undefined>();
 
 const set = (change: Partial<ExerciseFilter>) => (kept.value = { ...filter, ...change });
 const hits = (change: Partial<ExerciseFilter>) => exercises.some((e) => matches(e, { ...current, ...change }));
@@ -173,20 +171,21 @@ function families(e: Exercise): string {
           {draggable}
           ondragstart={(ev) => dragStart(ev, e)}
           onclick={() => (onpick ? onpick(e) : router.go({ tab: 'bibliothek', view: 'uebung', id: e.id }))}
+          {@attach !onpick && hold(() => (menu = e))}
         >
           <span class="text">
             <span class={['name', { paused: pause }]}>{e.name}</span>
-            <span class="meta">{#if e.patterns.length}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
+            <span class="meta">{#if e.patterns.length}<span class="pat">{families(e)}</span>{/if}{meta(e)}{#if e.source === 'own'}{' · '}<b>{LIB.own}</b>{/if}</span>
             {#if pause}<span class="meta why"><Icon name="pause" size={16} />{PAUSE.reason(pause, currentDay.iso)}</span>{/if}
           </span>
           {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
-          {#if onpick}<Icon name="plus" />{/if}
+          <Icon name={onpick ? 'plus' : 'right'} />
         </button>
-        {#if !onpick}<MarkButton exercise={e} onchange={(on) => marked(e, on)} />{/if}
       </li>
     {/each}
   </ul>
 {/each}
+{#if menu}<ExerciseMenu exercise={menu} onclose={() => (menu = undefined)} />{/if}
 
 <style>
   .list {
@@ -197,10 +196,6 @@ function families(e: Exercise): string {
     display: flex;
     align-items: center;
     border-bottom: 1px solid var(--line);
-  }
-  /* Bündig mit dem Rand der Karte, die Tippfläche ragt darüber hinaus. */
-  li > :global(.mark) {
-    margin-right: -12px;
   }
   .rowbtn {
     flex: 1;
@@ -248,6 +243,10 @@ function families(e: Exercise): string {
   .meta {
     font-size: 13px;
     color: var(--ink2);
+  }
+  .meta b {
+    font-weight: 700;
+    color: var(--ink);
   }
   .paused {
     color: var(--ink2);
