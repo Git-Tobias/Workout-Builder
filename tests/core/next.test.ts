@@ -408,6 +408,9 @@ describe('Schema (E-296)', () => {
   it('über dem Cap oder mit anderem Schema im Original kein Vorschlag', () => {
     const capped = { ...w, modules: w.modules.map((m) => ({ ...m, format: { kind: 'forTime', rounds: 3, capSec: 500 } as const })) };
     expect(nextRounds(all, 5, {}, { workout: capped, own: capped, lib })).toBeUndefined();
+    // Schneller als geschätzt: Auch wenn schon die Schätzung über dem Cap liegt, wächst die Zeit mit den Stufen (B-286).
+    const slow = { ...capped, modules: capped.modules.map((m) => ({ ...m, format: { ...m.format, capSec: 120 } })) };
+    expect(nextRounds({ ...all, endMs: 110_000 }, 5, {}, { workout: slow, own: slow, lib })).toBeUndefined();
     const other = { ...w, modules: w.modules.map((m) => ({ ...m, schema: [15, 12, 9] })) };
     expect(nextRounds(all, 5, {}, ctx(other))).toBeUndefined();
     expect(applySteps(other, [{ kind: 'schema', moduleId: 'm', from: [21, 15, 9], to: [24, 18, 12] }])).toBe(other);

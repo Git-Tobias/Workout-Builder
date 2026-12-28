@@ -156,7 +156,7 @@ const insertCost = (e: InsertEntry, m: Module, lib: Lib): number => insertSec(e.
  * Dauer eines For Time ohne Cap: Ein Einschub hält die Runde auf, die feste Pause zwischen den Runden läuft weiter (B-242). Erst
  * was von ihm nach der Pause übrig ist, verschiebt die nächste Runde.
  */
-function forTimeSec(m: Module, lib: Lib): number {
+export function forTimeSec(m: Module, lib: Lib): number {
   const rounds = roundCount(m) ?? 1;
   const e = insertOf(m);
   const cost = e ? insertCost(e, m, lib) : 0;

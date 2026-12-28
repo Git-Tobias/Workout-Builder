@@ -7,7 +7,7 @@ import { sameContent } from '../same';
 import { roundCount, sourceId } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
-import { doneEntries, type Lib, moduleSec, windowWork } from './balance';
+import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP } from './edit';
 import type { HistoryEntry } from './history';
@@ -327,8 +327,9 @@ export function nextRounds(result: ModuleResult, rpe: number | undefined, done: 
   const more = rpe > EASY_SESSION || all >= MAX_ROUNDS ? undefined : step(true);
   if (!more) return undefined;
   const after = applySteps({ ...c.workout, modules: [m] }, [more]).modules[0] as Module;
-  const [before, then] = [moduleSec(m, c.lib) ?? 0, moduleSec(after, c.lib) ?? 0];
-  if (m.format.kind !== 'forTime') return { step: more, sec: { from: before, to: then } };
+  if (m.format.kind !== 'forTime') return { step: more, sec: { from: moduleSec(m, c.lib) ?? 0, to: moduleSec(after, c.lib) ?? 0 } };
+  // Ohne das Cap geschätzt, sonst wären beide gleich lang (B-286).
+  const [before, then] = [forTimeSec(m, c.lib), forTimeSec(after, c.lib)];
   const from = (ownMs(m, result, done) ?? measuredMs(result)) / 1000;
   // Die Pausen zwischen den Runden sind fest, nur die Arbeit wächst mit.
   const rest = m.format.roundRestSec ?? 0;
