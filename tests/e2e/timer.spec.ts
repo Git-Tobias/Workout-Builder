@@ -192,6 +192,23 @@ test('Ab zwei Modulen: Balken je Modul füllen sich, der Modulname öffnet den A
   expect((await bars(page))[2]).toBe(0);
 });
 
+test('Nur eine Runde: Die Statuszeile nennt keine Runde, nur das Cap (E-281)', async ({ page }) => {
+  const once = {
+    ...direct,
+    id: 'm3',
+    role: 'Finisher',
+    format: { kind: 'forTime', rounds: 1, capSec: 60 },
+    entries: [reps('d', 'Sit-up')],
+  };
+  const status = page.locator('.status');
+  await startModules(page, [once, { ...once, id: 'm4', format: { kind: 'forTime', rounds: 1 } }]);
+  await page.clock.runFor(15_000);
+  await expect(status).toHaveText(/^Cap noch 0:5\d$/);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByRole('button', { name: /Modul 2 von 2/ })).toBeVisible();
+  await expect(status).toHaveText('');
+});
+
 test('Ein einziges Modul: weder Balken noch Pfeil; Intervalle zeigen alle Übungen, in der Pause die nächste (E-210)', async ({ page }) => {
   await startModules(page, [sprint]);
   await page.clock.runFor(15_000);

@@ -221,13 +221,14 @@ const capLeft = $derived(v.capRemainingMs === undefined ? '' : formatClock(v.cap
 
 const statusLine = $derived.by(() => {
   if (!seg || !module) return '';
+  // Eine einzige Runde nennt die Zeile nicht (E-281).
+  const rounds = totalRounds && totalRounds > 1 ? totalRounds : undefined;
   if (seg.kind === 'prep') return T.prep;
   if (seg.kind === 'between') return `${T.next}: ${moduleHeading(module)}`;
-  if (seg.kind === 'rest') return totalRounds && !lastRest ? `${T.rest} · ${T.next}: ${T.roundOf(showRound, totalRounds)}` : T.rest;
-  if (phase === 'rest')
-    return totalRounds && seg.round < totalRounds ? `${T.rest} · ${T.next}: ${T.roundOf(seg.round + 1, totalRounds)}` : T.rest;
+  if (seg.kind === 'rest') return rounds && !lastRest ? `${T.rest} · ${T.next}: ${T.roundOf(showRound, rounds)}` : T.rest;
+  if (phase === 'rest') return rounds && seg.round < rounds ? `${T.rest} · ${T.next}: ${T.roundOf(seg.round + 1, rounds)}` : T.rest;
   if (kind === 'amrap' || kind === 'amrapUntilCap') return T.roundN(amrapRounds + 1);
-  const parts = totalRounds ? [T.roundOf(seg.round, totalRounds)] : [];
+  const parts = rounds ? [T.roundOf(seg.round, rounds)] : [];
   if (capLeft) parts.push(`${T.capLeft} ${capLeft}`);
   return parts.join(' · ');
 });
