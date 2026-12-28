@@ -58,19 +58,10 @@ async function create(name: string) {
 {/if}
 
 <style>
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-  }
   .page-sub {
     margin-top: -6px;
   }
   .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
     line-height: 1.4;
   }
   .actions .pill {

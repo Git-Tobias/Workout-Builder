@@ -744,8 +744,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
         {ED.text}
       </button>
       {#if !planned}
-        {#if !isBlank(doc)}<button onclick={copy}>{ED.copyWorkout}</button>{/if}
-        <button class="danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
+        {#if !isBlank(doc)}<button aria-label={ED.copyWorkout} onclick={copy}>{ED.copy}</button>{/if}
+        <button class="danger" aria-label={ED.removeWorkout} onclick={() => (asking = true)}>{ED.removeYes}</button>
       {:else if ownOriginal && differs}
         <button onclick={askTakeOver}>{ED.takeOver}</button>
       {/if}
@@ -1301,11 +1301,6 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     text-align: left;
     text-decoration: underline;
     text-underline-offset: 3px;
-  }
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .notecard {
     display: flex;

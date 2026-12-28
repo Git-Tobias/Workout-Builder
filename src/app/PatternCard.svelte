@@ -22,9 +22,4 @@ let { exercise: e, onchange }: Props = $props();
     flex-direction: column;
     gap: 12px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
 </style>

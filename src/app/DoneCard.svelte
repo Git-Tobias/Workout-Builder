@@ -146,7 +146,7 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
 </script>
 
 <section class="card">
-  <div class="head"><h2><Parts text={moduleHead(m)} /></h2>{#if !logged}<span>{own === undefined ? DA.fromTimer : DA.timerSaid(time(measuredMs(r)))}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
+  <div class="head"><h2 class="label"><Parts text={moduleHead(m)} /></h2>{#if !logged}<span>{own === undefined ? DA.fromTimer : DA.timerSaid(time(measuredMs(r)))}</span>{:else if all === undefined && !ownRounds({ review: draft }, i)}<span>{DA.guessed}</span>{/if}</div>
   {#if all === undefined}
     <div class="two">
       <div class="count" role="group" aria-label={T.rounds}>
@@ -243,12 +243,6 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-  h2 {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
   }
   .head {
     display: flex;

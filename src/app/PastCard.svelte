@@ -146,10 +146,6 @@ async function remove(key: RecordKey, date: string) {
   .day {
     flex: 1;
   }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
   b {
     min-width: 64px;
     text-align: right;

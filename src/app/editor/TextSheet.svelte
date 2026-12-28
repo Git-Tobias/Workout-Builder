@@ -58,7 +58,7 @@ async function copy() {
 <Sheet title={ED.textTitle} {onclose}>
   <p class="hint">{ED.textHint}</p>
   <textarea class="box" aria-label={ED.textTitle} rows="12" spellcheck="false" bind:value={text}></textarea>
-  <p class="preview" aria-live="polite">{ED.textPreview(parsed.modules.length, count, parsed.unknown.length)}</p>
+  <p class="hint preview" aria-live="polite">{ED.textPreview(parsed.modules.length, count, parsed.unknown.length)}</p>
   {#each parsed.unread as u, i (i)}<p class="callout">{ED.textUnread(u.line, u.text)}</p>{/each}
   {#each parsed.unknown as u, i (i)}
     <div class="callout unknown">
@@ -82,12 +82,6 @@ async function copy() {
 </Sheet>
 
 <style>
-  .hint,
-  .preview {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .preview {
     font-weight: 700;
     color: var(--ink);

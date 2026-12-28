@@ -51,12 +51,6 @@ let { groups, show, error, onreset, onclose }: Props = $props();
     justify-content: space-between;
     gap: 12px;
   }
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
   .options {
     display: flex;
     flex-wrap: wrap;

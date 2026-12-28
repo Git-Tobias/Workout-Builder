@@ -11,7 +11,7 @@ let { label, checked, hint, onchange }: Props = $props();
 
 <button class="row" role="switch" aria-checked={checked} onclick={() => onchange(!checked)}>
   <span class="text">
-    <span class="label">{label}</span>
+    <span class="name">{label}</span>
     {#if hint}<small>{hint}</small>{/if}
   </span>
   <span class={['track', { on: checked }]} aria-hidden="true"><span class="knob"></span></span>
@@ -33,10 +33,6 @@ let { label, checked, hint, onchange }: Props = $props();
     display: flex;
     flex-direction: column;
     gap: 2px;
-  }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
   }
   .track {
     flex-shrink: 0;

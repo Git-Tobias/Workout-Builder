@@ -109,7 +109,7 @@ async function save() {
   {:else}
     <label class="field">
       <span>{GOALS.atp}</span>
-      <input type="text" maxlength="60" placeholder={GOALS.atpPlaceholder} value={draft.atp ?? ''} oninput={(e) => setAtp(e.currentTarget.value)} />
+      <input class="box" type="text" maxlength="60" placeholder={GOALS.atpPlaceholder} value={draft.atp ?? ''} oninput={(e) => setAtp(e.currentTarget.value)} />
     </label>
 
     <section class="card">
@@ -134,7 +134,7 @@ async function save() {
             <Stepper label={FAMILY_LABEL[f]} icon={f} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
           </div>
           <input
-            class="reps"
+            class="box reps"
             type="text"
             inputmode="numeric"
             placeholder={GOALS.reps}
@@ -176,29 +176,6 @@ async function save() {
     padding: 0 16px;
     font-size: 14px;
   }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
-  input {
-    min-height: 48px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1.5px solid var(--line2);
-    background: var(--surf);
-    color: var(--ink);
-    font: inherit;
-    font-size: 16px;
-    font-weight: 650;
-  }
-  input:focus {
-    outline: none;
-    border-color: var(--acc-ink);
-  }
   .card {
     display: flex;
     flex-direction: column;
@@ -207,11 +184,6 @@ async function save() {
   .chead {
     display: flex;
     flex-direction: column;
-  }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
   }
   .chead span {
     font-size: 12px;

@@ -54,11 +54,4 @@ let {
     flex-direction: column;
     gap: 12px;
   }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
 </style>

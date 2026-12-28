@@ -273,30 +273,10 @@ function cancel() {
     flex-direction: column;
     gap: 8px;
   }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  small {
-    font-size: 12px;
-  }
-  .sub {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .main {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-  }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
   }
   .unit {
     display: grid;

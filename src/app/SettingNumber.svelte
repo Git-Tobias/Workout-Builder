@@ -21,11 +21,7 @@ let { name, label, unit, step }: Props = $props();
 
 <style>
   /* Name und Erklärung wie in den Zeilen darüber (ui/LinkRow). */
-  .setting :global(.label) {
+  .setting :global(.name) {
     font-weight: 750;
-  }
-  .setting :global(.label small) {
-    font-size: 13px;
-    font-weight: 400;
   }
 </style>

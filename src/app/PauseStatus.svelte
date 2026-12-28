@@ -77,8 +77,4 @@ let overview = $state(false);
     font-size: 16px;
     font-weight: 750;
   }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
 </style>

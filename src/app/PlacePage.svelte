@@ -121,7 +121,7 @@ function saveSet() {
     <h1>{place.name}</h1>
     <p class="page-sub">{placeSummary(place)}</p>
 
-    <h2>{PLACES.sets}</h2>
+    <h2 class="section">{PLACES.sets}</h2>
     {#if place.sets.length}
       <section class="card list">
         {#each place.sets as x (x.id)}
@@ -136,17 +136,17 @@ function saveSet() {
     <button class="pill outline" onclick={startSet}>{PLACES.setCreate}</button>
 
     {#if weighted.length}
-      <h2>{PLACES.withWeights(weighted.length)}</h2>
+      <h2 class="section">{PLACES.withWeights(weighted.length)}</h2>
       <section class="card list">{@render rows(weighted)}</section>
     {/if}
     {#if plain.length}
-      <h2>{PLACES.withoutWeights(plain.length)}</h2>
+      <h2 class="section">{PLACES.withoutWeights(plain.length)}</h2>
       <section class="card list">{@render rows(plain)}</section>
     {/if}
     {#if !place.gear.length}<p class="card note">{PLACES.noGear}</p>{/if}
     <button class="pill outline" onclick={() => router.go({ tab: 'profil', view: 'auswahl', id })}>{PLACES.select}</button>
 
-    <h2>{PLACES.rules}</h2>
+    <h2 class="section">{PLACES.rules}</h2>
     {#if place.rules.length}
       <section class="card list">
         {#each place.rules as r, i (i)}
@@ -207,8 +207,9 @@ function saveSet() {
       {/each}
     </div>
     <label class="field">
-      <span class="lbl">{PLACES.setName}</span>
+      <span>{PLACES.setName}</span>
       <input
+        class="box"
         aria-label={PLACES.setName}
         autocomplete="off"
         value={setName}
@@ -252,28 +253,8 @@ function saveSet() {
 {/if}
 
 <style>
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
   .page-sub {
     margin-top: -6px;
-  }
-  h2 {
-    margin: 8px 0 -4px 4px;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .choices {
     display: flex;
@@ -281,33 +262,10 @@ function saveSet() {
     gap: 16px 8px;
     padding: 8px 0;
   }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .lbl {
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-  }
-  input {
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: var(--r-inner);
-    border: 2px solid var(--line2);
-    background: var(--surf);
-    color: var(--ink);
-    font: inherit;
-    font-size: 16px;
-  }
   .note {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .note p {
     margin: 0;

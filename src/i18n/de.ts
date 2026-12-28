@@ -383,7 +383,7 @@ export const DA = {
     `${num(total)} Wdh in ${num(sets)} Sätzen, also mindestens einer mit ${num(reps)}.`,
   maxRule: 'Zählt nur am Stück, ohne Pause dazwischen.',
   rateMore: 'Mehr bewerten',
-  moreSub: 'Spaß, Stimulus, Ablauf, Notiz',
+  moreSub: 'Spaß, Stimulus, Notiz …',
   moreSubLogged: 'Sterne, Spaß, Notiz …',
   fun: 'Spaß',
   stimulus: 'Stimulus',
@@ -1170,8 +1170,8 @@ export const oneOf = (list: string[]) => new Intl.ListFormat('de', { type: 'disj
 /** „Push V, Core und KB Swing“. */
 const allOf = (list: readonly string[]) => new Intl.ListFormat('de').format(list);
 export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
-  sequential: 'nacheinander',
-  alternating: 'abwechselnd',
+  sequential: 'Nacheinander',
+  alternating: 'Abwechselnd',
   perRound: 'Seite je Runde',
 };
 
@@ -1193,7 +1193,7 @@ export const EX = {
   add: 'Übung anlegen',
   notFound: 'Diese Übung gibt es nicht (mehr).',
   toList: 'Zur Übungsliste',
-  bilateral: 'beidseitig',
+  bilateral: 'Beidseitig',
   own: 'eigene Übung',
   cue: 'Hinweis',
   details: 'Details',
@@ -2073,7 +2073,7 @@ export const ED = {
   work: 'Arbeit in Sekunden',
   /** Arbeit je Runde (E-265). */
   workStep: 'Arbeit je Runde',
-  workWays: { same: 'gleich', up: 'länger', down: 'kürzer' },
+  workWays: { same: 'Gleich', up: 'Länger', down: 'Kürzer' },
   workBy: 'Sekunden je Runde',
   workTimes: (secs: readonly number[]) => `${sequence(secs)} s`,
   stages: 'Stufen',
@@ -2092,7 +2092,7 @@ export const ED = {
   /** Übergang als Taste zwischen zwei Modulen: „Pause 1:00“. */
   transitionLabel: (t: Transition) =>
     t.kind === 'direct' ? 'direkt weiter' : `${t.kind === 'rest' ? 'Pause' : 'Countdown'} ${min(t.sec)}`,
-  transitionKinds: { direct: 'direkt', rest: 'Pause', countdown: 'Countdown' },
+  transitionKinds: { direct: 'Direkt', rest: 'Pause', countdown: 'Countdown' },
   transitionSec: 'Sekunden',
   up: 'Nach oben',
   down: 'Nach unten',
@@ -2115,7 +2115,7 @@ export const ED = {
   kgUnit: 'Gewicht in kg',
   /** Gewicht je Runde (E-262). */
   ramp: 'Gewicht je Runde',
-  rampWays: { same: 'gleich', up: 'schwerer', down: 'leichter' },
+  rampWays: { same: 'Gleich', up: 'Schwerer', down: 'Leichter' },
   rampKg: 'kg je Runde',
   rampRounded: (place: string) => `Gerundet auf Gewichte am Ort ${place}.`,
   entryNote: 'Notiz',
@@ -2191,7 +2191,7 @@ export const ED = {
 /** Einschub: alle X Minuten eine Übung, während das Modul weiterläuft (E-264). */
 export const INSERT = {
   title: 'Wann',
-  when: { round: 'in jeder Runde', insert: 'alle X Minuten' },
+  when: { round: 'In jeder Runde', insert: 'Alle X Minuten' },
   step: 'Alle (min)',
   value: 'Je Einschub',
   clock: min,

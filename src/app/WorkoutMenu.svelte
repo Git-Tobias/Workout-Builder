@@ -69,8 +69,5 @@ async function remove() {
 <style>
   h3 {
     margin: 0 0 -4px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
   }
 </style>

@@ -68,11 +68,6 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     justify-content: space-between;
     margin-bottom: 4px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
   .head span {
     font-size: 13px;
     color: var(--ink2);
@@ -120,10 +115,5 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     font-size: 16px;
     font-weight: 750;
     color: var(--acc-ink);
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
 </style>

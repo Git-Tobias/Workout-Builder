@@ -101,11 +101,6 @@ const remove = () => {
 {/if}
 
 <style>
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
   .card {
     display: flex;
     flex-direction: column;
@@ -120,11 +115,6 @@ const remove = () => {
   }
   .ex b {
     font-size: 16px;
-    font-weight: 800;
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
+    font-weight: 750;
   }
 </style>

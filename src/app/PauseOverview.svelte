@@ -67,9 +67,6 @@ function activate(pause: Pause) {
 <style>
   h3 {
     margin: 4px 0 -4px;
-    font-size: 14px;
-    font-weight: 750;
-    color: var(--ink2);
   }
   p {
     margin: 0;
@@ -121,10 +118,6 @@ function activate(pause: Pause) {
     font-size: 16px;
     font-weight: 750;
     overflow-wrap: anywhere;
-  }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
   }
   .chips {
     display: flex;

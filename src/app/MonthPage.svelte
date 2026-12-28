@@ -2,12 +2,11 @@
 import { weekStart } from '../core/calendar/dates';
 import { type MonthWeek, monthWeeks } from '../core/calendar/week';
 import { CAL, dayOfMonth, num } from '../i18n/de';
-import CalendarTabs from './CalendarTabs.svelte';
+import CalendarHead from './CalendarHead.svelte';
 import { historyLog } from './history.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
-import PrevNext from './ui/PrevNext.svelte';
 import { swipe } from './ui/swipe';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
@@ -22,12 +21,14 @@ const weeks = $derived(monthWeeks(date, plans.list, historyLog.list, today));
 const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
 const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));
 
+const show = (d: string) => router.replace({ tab: 'kalender', view: 'monat', date: d });
+
 /** Ein Monat weiter oder zurück; der Tag wird der Erste, damit es keinen 31. Februar gibt. */
 function shift(n: number) {
   const y = Number(date.slice(0, 4));
   const m = Number(date.slice(5, 7)) - 1 + n;
   const d = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-  router.replace({ tab: 'kalender', view: 'monat', date: d });
+  show(d);
 }
 
 /** In der Woche von heute landet man auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag (E-180). */
@@ -38,16 +39,15 @@ function openWeek(w: MonthWeek) {
 </script>
 
 <main class="page" {@attach swipe(shift)}>
-  <div>
-    <h1 class="page-title">{CAL.monthName(date)}</h1>
-    <div class="sub">
-      <p class="page-sub">{CAL.monthSub(date, done, planned)}</p>
-      {#if date.slice(0, 7) !== today.slice(0, 7)}<button class="chip act" onclick={() => router.replace({ tab: 'kalender', view: 'monat', date: today })}>{CAL.toToday}</button>{/if}
-      <PrevNext prevLabel={CAL.prevMonth} nextLabel={CAL.nextMonth} onprev={() => shift(-1)} onnext={() => shift(1)} />
-    </div>
-  </div>
-
-  <CalendarTabs view="monat" {date} />
+  <CalendarHead
+    view="monat"
+    {date}
+    title={CAL.monthName(date)}
+    ontoday={date.slice(0, 7) === today.slice(0, 7) ? undefined : () => show(today)}
+    arrows={{ prevLabel: CAL.prevMonth, nextLabel: CAL.nextMonth, onprev: () => shift(-1), onnext: () => shift(1) }}
+  >
+    {CAL.monthSub(date, done, planned)}
+  </CalendarHead>
 
   <section class="card grid">
     <div class="row labels" aria-hidden="true">
@@ -76,12 +76,6 @@ function openWeek(w: MonthWeek) {
 </main>
 
 <style>
-  .sub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
   .grid {
     display: flex;
     flex-direction: column;

@@ -146,8 +146,6 @@ async function save(t: string) {
   }
   h2 {
     margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 750;
   }
   ul {
     list-style: none;

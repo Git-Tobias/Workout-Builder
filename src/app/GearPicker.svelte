@@ -73,10 +73,6 @@ let { items, selected, single = false, ontoggle }: Props = $props();
     flex-direction: column;
     gap: 2px;
   }
-  .sub {
-    font-size: 14px;
-    color: var(--ink2);
-  }
   .name {
     font-size: 16px;
     font-weight: 700;

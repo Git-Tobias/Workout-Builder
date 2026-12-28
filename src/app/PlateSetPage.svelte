@@ -80,18 +80,6 @@ const readSetName = (t: string) =>
 {/if}
 
 <style>
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
   .note p {
     margin: 0;
   }

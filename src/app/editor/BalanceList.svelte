@@ -55,16 +55,9 @@ let { totals, easy }: Props = $props();
   }
   b {
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 750;
   }
   small {
     grid-column: 1 / -1;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>

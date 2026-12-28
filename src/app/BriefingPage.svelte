@@ -305,12 +305,6 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   .gap {
     margin-top: 8px;
   }
-  .name {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-  }
   .meta {
     display: flex;
     align-items: center;
@@ -345,11 +339,6 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     flex-direction: column;
     gap: 10px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 800;
-  }
   .chead {
     display: flex;
     justify-content: space-between;
@@ -373,9 +362,6 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   }
   h3 {
     margin: 0 0 4px;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--ink2);
   }
   /* Mengen und Namen stehen über alle Module in denselben zwei Spalten; die der Mengen ist nur so breit wie nötig. */
   .board {
@@ -436,11 +422,5 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   }
   .rounds {
     padding-top: 4px;
-  }
-  .hint,
-  .note {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
 </style>

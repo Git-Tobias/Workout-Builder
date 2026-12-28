@@ -17,8 +17,5 @@ let { items, row }: { items: readonly T[]; row: Snippet<[T]> } = $props();
 <style>
   h3 {
     margin: 4px 0 0;
-    font-size: 14px;
-    font-weight: 750;
-    color: var(--ink2);
   }
 </style>

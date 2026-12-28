@@ -44,11 +44,6 @@ async function run(action: () => Promise<void>, failed: string) {
     flex-direction: column;
     gap: 12px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
   p:not(.error) {
     margin: 0;
     color: var(--ink2);

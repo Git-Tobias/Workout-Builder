@@ -6,7 +6,7 @@ import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { grossOf } from '../core/workout/history';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
-import CalendarTabs from './CalendarTabs.svelte';
+import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
 import DayMark from './DayMark.svelte';
 import { goals } from './goals.svelte';
@@ -19,7 +19,6 @@ import { currentDay } from './today.svelte';
 import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
-import PrevNext from './ui/PrevNext.svelte';
 import { swipe } from './ui/swipe';
 import VolumeFacts from './VolumeFacts.svelte';
 import WeekLoad from './WeekLoad.svelte';
@@ -66,19 +65,16 @@ function open(it: DayItem) {
 </script>
 
 <main class="page" {@attach swipe((n) => show(addDays(day, 7 * n)))}>
-  <div>
-    <h1 class="page-title">{CAL.title(kw.week)}</h1>
-    <div class="sub">
-      <p class="page-sub lines">
-        <span>{CAL.range(days[0] ?? day, days[6] ?? day)}{isThisWeek ? ` ${CAL.thisWeek}` : ''}</span>
-        {#if goal?.atp}<span class="atp">{goal.atp}</span>{/if}
-      </p>
-      {#if !isThisWeek}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
-      <PrevNext prevLabel={CAL.prev} nextLabel={CAL.next} onprev={() => show(addDays(day, -7))} onnext={() => show(addDays(day, 7))} />
-    </div>
-  </div>
-
-  <CalendarTabs view="woche" date={day} />
+  <CalendarHead
+    view="woche"
+    date={day}
+    title={CAL.title(kw.week)}
+    ontoday={isThisWeek ? undefined : () => show(today)}
+    arrows={{ prevLabel: CAL.prev, nextLabel: CAL.next, onprev: () => show(addDays(day, -7)), onnext: () => show(addDays(day, 7)) }}
+  >
+    <span class="line">{CAL.range(days[0] ?? day, days[6] ?? day)}{isThisWeek ? ` ${CAL.thisWeek}` : ''}</span>
+    {#if goal?.atp}<span class="line atp">{goal.atp}</span>{/if}
+  </CalendarHead>
 
   <div class="strip" role="group" aria-label={CAL.days}>
     {#each days as d, i (d)}
@@ -149,12 +145,8 @@ function open(it: DayItem) {
 {/snippet}
 
 <style>
-  .lines {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-    min-width: 0;
+  .line {
+    display: block;
   }
   .atp {
     white-space: nowrap;
@@ -162,12 +154,6 @@ function open(it: DayItem) {
     text-overflow: ellipsis;
     font-weight: 700;
     color: var(--ink);
-  }
-  .sub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
   }
   .link {
     position: relative;
@@ -222,11 +208,6 @@ function open(it: DayItem) {
     flex-direction: column;
     gap: 8px;
   }
-  .dhead {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
-  }
   .item {
     display: flex;
     align-items: center;
@@ -269,11 +250,6 @@ function open(it: DayItem) {
   .state.play {
     background: var(--acc);
     color: var(--on-acc);
-  }
-  .none {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .log {
     display: flex;

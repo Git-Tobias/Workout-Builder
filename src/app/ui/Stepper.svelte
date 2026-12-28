@@ -39,7 +39,7 @@ const next = (by: -1 | 1): number => {
 
 <div class="row" role="group" aria-label={name}>
   {#if icon}<Icon name={icon} />{/if}
-  <span class="label">{label}{#if unit}<small>{unit}</small>{/if}</span>
+  <span class="name">{label}{#if unit}<small>{unit}</small>{/if}</span>
   <span class="ctl">
     <StepButton label={name} dir="less" disabled={next(-1) >= at} onclick={() => onchange(next(-1))} />
     {#if format}
@@ -66,7 +66,7 @@ const next = (by: -1 | 1): number => {
     align-items: center;
     gap: 8px;
   }
-  .label {
+  .name {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -76,10 +76,5 @@ const next = (by: -1 | 1): number => {
     text-align: center;
     font-size: 18px;
     font-weight: 750;
-  }
-  small {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink2);
   }
 </style>

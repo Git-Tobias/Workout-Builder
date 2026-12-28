@@ -37,11 +37,6 @@ const total = $derived(volume.load + volume.planned.load);
     justify-content: space-between;
     gap: 2px 12px;
   }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
-  }
   .head > span {
     font-size: 13px;
     color: var(--ink2);

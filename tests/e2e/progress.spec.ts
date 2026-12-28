@@ -190,6 +190,18 @@ test('Woche und Planen: ein offenes Wdh-Ziel passt bei 360 px in sein Feld (B-13
   }
 });
 
+test('Fortschritt: Kartentitel und Umschalter passen bei 360 px nebeneinander (P-12)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('./#/kalender/2026-12-23/fortschritt');
+  for (const name of ['Je Woche', 'Bewegungsmuster']) {
+    const card = page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
+    const inside = await card.evaluate((el) => el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).paddingRight));
+    const tabs = await card.getByRole('radiogroup').boundingBox();
+    expect(tabs).not.toBeNull();
+    expect((tabs?.x ?? 0) + (tabs?.width ?? 0)).toBeLessThanOrEqual(inside + 0.5);
+  }
+});
+
 for (const width of [360, 390]) {
   test(`Umschalter und Zeilen passen bei ${width} px (P-12)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });

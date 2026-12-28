@@ -42,8 +42,4 @@ const DIRECTED = ['pushH', 'pushV', 'pullH', 'pullV'] as const satisfies readonl
   span {
     font-size: 14px;
   }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
 </style>

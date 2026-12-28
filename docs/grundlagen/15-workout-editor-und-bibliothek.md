@@ -78,7 +78,7 @@ Beispiel: „For Time 21-15-9“ heißt Runde 1 je Übung 21, Runde 2 je 15, Run
 
 ### Seitenablauf einseitiger Übungen [E-127]
 
-Ist eine Übung im Steckbrief **einseitig**, zeigt ihr Eintrag die Wahl **nacheinander · abwechselnd · Seite je Runde**. Die Menge gilt immer je Seite (E-031). Warum „nacheinander“ im Timer zwei Zeilen hat: [06](06-workout-begleitung.md#einseitige-übungen-seitenlogik-im-timer-e-028-e-127). Double-Varianten sind eigene Übungen mit zwei Stück Equipment („2 × 16 kg“).
+Ist eine Übung im Steckbrief **einseitig**, zeigt ihr Eintrag die Wahl **Nacheinander · Abwechselnd · Seite je Runde**. Die Menge gilt immer je Seite (E-031). Warum „nacheinander“ im Timer zwei Zeilen hat: [06](06-workout-begleitung.md#einseitige-übungen-seitenlogik-im-timer-e-028-e-127). Double-Varianten sind eigene Übungen mit zwei Stück Equipment („2 × 16 kg“).
 
 ### Nur Timer, ohne Übungen [E-124]
 

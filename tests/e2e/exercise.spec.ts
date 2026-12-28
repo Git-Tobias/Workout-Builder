@@ -10,7 +10,7 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await expect(row('Equipment Kettlebell')).toBeVisible();
   await expect(row('Einheiten Wdh oder Zeit')).toBeVisible();
   // „Beidseitig“ sagt nichts, nur „Einseitig“ steht da (E-174).
-  await expect(page.getByText('beidseitig')).toHaveCount(0);
+  await expect(page.getByText('Beidseitig')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0);
@@ -101,7 +101,7 @@ test('Einseitig: im Steckbrief ohne Ablauf, im Editor je Eintrag wählbar (E-169
   test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
   await page.goto('./#/bibliothek/uebung/goblet-squat/bearbeiten');
   await page.getByRole('switch', { name: 'Einseitig' }).click();
-  await expect(page.getByText('nacheinander')).toHaveCount(0);
+  await expect(page.getByText('Nacheinander')).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(page.getByRole('listitem').filter({ hasText: 'Seiten Einseitig' })).toBeVisible();
 
@@ -113,9 +113,9 @@ test('Einseitig: im Steckbrief ohne Ablauf, im Editor je Eintrag wählbar (E-169
   await text.getByRole('button', { name: 'Übernehmen' }).click();
   await page.locator('[data-entry]').first().click();
   const entry = page.getByRole('dialog', { name: 'Goblet Squat' });
-  await expect(entry.getByRole('button', { name: 'nacheinander' })).toHaveAttribute('aria-pressed', 'true');
-  await entry.getByRole('button', { name: 'abwechselnd' }).click();
-  await expect(entry.getByRole('button', { name: 'abwechselnd' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(entry.getByRole('button', { name: 'Nacheinander' })).toHaveAttribute('aria-pressed', 'true');
+  await entry.getByRole('button', { name: 'Abwechselnd' }).click();
+  await expect(entry.getByRole('button', { name: 'Abwechselnd' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ page }) => {
@@ -264,6 +264,6 @@ test('Ausdauer: ein früher gespeicherter Seitenablauf lässt sich entfernen (B-
   await page.reload();
   await page.locator('[data-entry]').first().click();
   const sheet = page.getByRole('dialog', { name: 'Row' });
-  await sheet.getByRole('button', { name: 'beidseitig' }).click();
+  await sheet.getByRole('button', { name: 'Beidseitig' }).click();
   await expect(sheet.getByRole('group', { name: 'Seiten' })).toHaveCount(0);
 });

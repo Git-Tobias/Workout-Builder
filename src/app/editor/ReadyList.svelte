@@ -76,8 +76,4 @@ function sub(n: Need): string {
   b.off {
     color: var(--ink2);
   }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
 </style>

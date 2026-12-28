@@ -132,11 +132,6 @@ const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j
     justify-content: space-between;
     margin-bottom: 4px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
   .head span {
     font-size: 13px;
     color: var(--ink2);
@@ -175,10 +170,6 @@ const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j
     font-size: 16px;
     font-weight: 750;
     overflow-wrap: anywhere;
-  }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
   }
   .ctl {
     flex: none;
@@ -243,18 +234,6 @@ const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j
   .color[aria-checked="true"] small {
     color: var(--acc-ink);
     font-weight: 750;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  .field > span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
   .pair {
     display: flex;

@@ -118,6 +118,55 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Schriftrollen (Doku 18, E-300): Was ein Text ist, bestimmt Größe und Stärke, auf jeder Seite gleich. `:where` lässt jeder Seite
+   den Vorrang, wo sie wirklich anders sein muss (Timer). */
+:where(h1, h2, h3, small, .label, .hint, .sub, .note, .none) {
+  margin: 0;
+}
+:where(h1) {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+/* Titel einer Karte oder eines Blatts. */
+:where(h2) {
+  font-size: 18px;
+  font-weight: 750;
+}
+/* Beschriftung über einem Feld, einer Auswahl oder einem Teil der Karte. */
+:where(h3, .label, .field > span) {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+/* Erklärung zur Beschriftung, darunter. */
+:where(.label small) {
+  display: block;
+}
+/* Nebeninfo unter einem Namen, Hinweis unter einem Bedienelement. */
+:where(small, .hint, .sub) {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink2);
+}
+/* Ein Satz für sich: noch nichts da, nicht gefunden. */
+:where(.note, .none) {
+  font-size: 14px;
+  color: var(--ink2);
+}
+/* Feld mit Beschriftung darüber. */
+:where(.field) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:where(.field > span) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 /* Gemeinsame Bausteine: runde Tasten (E-094, Aktionsleiste 56 px) und Karten. */
 .pill {
   min-height: 56px;

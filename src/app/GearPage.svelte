@@ -148,7 +148,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       </div>
     </div>
 
-    <h2 class="label">{EQ.settings(loc.name)}</h2>
+    <h2 class="section">{EQ.settings(loc.name)}</h2>
     {#if canFit(gear) || isOwn}
       <section class="card list">
         {#if isOwn}
@@ -212,9 +212,9 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
             <div><dt>{GEAR.heaviest}</dt><dd>{kg(span.max)}</dd></div>
           </dl>
         {:else}
-          <p class="muted">{GEAR.nothingYet}</p>
+          <p class="hint">{GEAR.nothingYet}</p>
         {/if}
-        {#if l.kind === 'plates'}<p class="muted">{GEAR.stepPlates}</p>{/if}
+        {#if l.kind === 'plates'}<p class="hint">{GEAR.stepPlates}</p>{/if}
         <div class="line">
           <b>{GEAR.rounding}</b>
           <Segmented
@@ -227,7 +227,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
             onchange={(rounding) => change((g) => ({ ...g, rounding }))}
           />
         </div>
-        <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
+        <p class="hint">{GEAR.roundingHint[gear.rounding]}</p>
       </section>
     {/if}
     {#if saving.error && !inSheet}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -327,13 +327,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
 {/if}
 
 <style>
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
   .page-sub {
     margin-top: 4px;
   }
@@ -368,19 +361,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     flex-direction: column;
     gap: 8px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
-  .label {
-    margin: 8px 0 -4px 4px;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
   .line b {
     font-weight: 750;
   }
@@ -411,12 +391,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
   .name b {
     font-weight: 750;
   }
-  small,
-  .muted {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   dl {
     margin: 0;
   }
@@ -437,11 +411,6 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     margin: 0;
     font-size: 16px;
     font-weight: 750;
-  }
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .note p {
     margin: 0;

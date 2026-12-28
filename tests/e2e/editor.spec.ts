@@ -608,7 +608,7 @@ test('Arbeit je Runde: im Blatt Modul wählen, der Timer läuft damit (E-265)', 
   await head.click();
   const sheet = page.getByRole('dialog', { name: 'Modul' });
   const way = sheet.getByRole('group', { name: 'Arbeit je Runde' });
-  await way.getByRole('button', { name: 'kürzer' }).click();
+  await way.getByRole('button', { name: 'Kürzer' }).click();
   await expect(sheet.getByText('60-45 s')).toBeVisible();
   await expect(sheet.getByText('Je Stufe jede Übung einmal: 4 Runden.')).toBeVisible();
   await sheet.getByRole('group', { name: 'Stufen' }).getByRole('button', { name: 'mehr' }).click();
@@ -635,16 +635,16 @@ test('Gewicht je Runde: im Blatt wählen, im Editor alle sehen, im Timer das der
   const entry = page.getByRole('dialog', { name: 'Deadlift' });
   const way = entry.getByRole('group', { name: 'Gewicht je Runde' });
   // Ohne Ort 2,5 kg je Runde.
-  await way.getByRole('button', { name: 'schwerer' }).click();
+  await way.getByRole('button', { name: 'Schwerer' }).click();
   await expect(entry.getByText('60-62,5-65 kg')).toBeVisible();
   const by = entry.getByRole('textbox', { name: 'kg je Runde' });
   await by.fill('10');
   await by.press('Enter');
   await expect(entry.getByText('60-70-80 kg')).toBeVisible();
-  await way.getByRole('button', { name: 'leichter' }).click();
-  await way.getByRole('button', { name: 'gleich' }).click();
+  await way.getByRole('button', { name: 'Leichter' }).click();
+  await way.getByRole('button', { name: 'Gleich' }).click();
   await expect(by).toHaveCount(0);
-  await way.getByRole('button', { name: 'schwerer' }).click();
+  await way.getByRole('button', { name: 'Schwerer' }).click();
   await by.fill('10');
   await by.press('Enter');
   await entry.getByRole('button', { name: 'Fertig' }).click();

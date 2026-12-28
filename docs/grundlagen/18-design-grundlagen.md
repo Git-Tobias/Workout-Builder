@@ -1,6 +1,6 @@
 # 18 – Design-Grundlagen
 
-_Status: gültig, abgeglichen mit der gebauten App (26.12.2026). Entschieden sind Referenzen und hell/dunkel (E-089), Schrift, Akzent und Mittelknopf (E-090), die Stilrichtung (E-093, F-98) und die Bedienmuster (E-094 bis E-103). Was genau auf jeder Seite steht, beschreibt die [Spezifikation](../spezifikation/README.md); hier steht, wie es aussieht und warum. Offene Punkte stehen unter [Offen im Design](#offen-im-design)._
+_Status: gültig, abgeglichen mit der gebauten App (28.12.2026). Entschieden sind Referenzen und hell/dunkel (E-089), Schrift, Akzent und Mittelknopf (E-090), die Stilrichtung (E-093, F-98) und die Bedienmuster (E-094 bis E-103). Was genau auf jeder Seite steht, beschreibt die [Spezifikation](../spezifikation/README.md); hier steht, wie es aussieht und warum. Offene Punkte stehen unter [Offen im Design](#offen-im-design)._
 
 ## Wozu dieses Dokument
 
@@ -103,6 +103,21 @@ Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Lis
 | Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten und gehen dorthin zurück, der Hintergrund mit [E-235]; Wischen folgt dem Finger [E-229]; einzige Ausnahme ist das Logo beim Öffnen der App [E-230]; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
 
+### Schriftrollen [E-300]
+
+Was ein Text **ist**, bestimmt, wie er aussieht. Die Rollen stehen einmal in `theme.css`; eine Komponente nutzt das passende Element oder die Klasse und schreibt keine eigene Größe. Ausnahmen (die große Karte auf Heute, Kopfzeile, Timer) stehen in `tests/app/type-scale.test.ts`.
+
+| Rolle | Element | Größe / Stärke |
+|---|---|---|
+| Titel einer Tab-Seite | `h1.page-title` | 40 / 800, breit |
+| Titel einer Unterseite, auch „Woche 53 planen“ | `h1` | 30 / 800 |
+| Titel einer Karte oder eines Blatts | `h2` | 18 / 750 |
+| Überschrift über einer Liste | `.section` | 13 / 700, Großbuchstaben, `--ink2` |
+| Beschriftung über einem Feld, einer Auswahl oder einem Teil der Karte | `h3`, `.label`, `.field` | 14 / 700, `--ink2` |
+| Nebeninfo unter einem Namen, Hinweis unter einem Bedienelement | `small`, `.sub`, `.hint` | 13 / 400, `--ink2` |
+| Ein Satz für sich („Nichts geplant.“) | `.note`, `.none` | 14 / 400, `--ink2` |
+| Name in einer Zeile | je Zeile | 16 / 750 |
+
 ## Farben und Bausteine der App [E-178]
 
 **Farben** (`src/app/theme.css`), hell / dunkel. Jede Farbe steht dort einmal als `light-dark(hell, dunkel)`; welche gilt, bestimmt die Darstellung im Profil, sonst das System [E-199]. Jede Farbe hat genau eine Bedeutung:
@@ -137,6 +152,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Baustein | Wofür | Datei |
 |---|---|---|
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
+| Kopf der Kalender-Seiten | Titel, Zeitraum, „Zu heute“, Pfeile und Umschalter, immer gleich hoch [B-303] | `CalendarHead` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Kopfzeile „Abbrechen · Titel · Speichern“ | jedes Formular; fragt, bevor Eingetragenes verloren geht [E-249] | `ui/EditBar` |
 | Textfeld | jedes Feld für Text: gleicher Kasten, Radius 16, 16 px Schrift (kleiner zoomt das Handy) [B-222] | `.box` in `theme.css` |

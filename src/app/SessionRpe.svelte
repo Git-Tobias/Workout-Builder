@@ -35,20 +35,9 @@ const easy = $derived(easyResults(workout, results));
 {#if easy.length}<p class="hint">{DA.easyOpen}</p>{/if}
 
 <style>
-  .label {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
   .field {
     font-size: 16px;
     font-weight: 400;
     color: inherit;
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
 </style>

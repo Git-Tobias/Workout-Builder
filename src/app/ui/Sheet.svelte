@@ -159,11 +159,6 @@ function onrelease(e: PointerEvent) {
     border-radius: 2px;
     background: var(--line2);
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .scrim {
       animation: appear 0.2s ease-out;

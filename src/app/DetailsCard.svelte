@@ -51,8 +51,6 @@ const rows = $derived.by(() => {
 <style>
   h2 {
     margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 750;
   }
   ul {
     list-style: none;
@@ -92,10 +90,6 @@ const rows = $derived.by(() => {
     display: flex;
     flex-direction: column;
     gap: 2px;
-  }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
   }
   b {
     font-size: 16px;
