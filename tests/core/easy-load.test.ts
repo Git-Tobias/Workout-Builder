@@ -5,7 +5,7 @@ import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Workout } from '../../src/core/timer/model';
 import { easySecs, workoutSec } from '../../src/core/workout/balance';
 import { easyParts, grossOf, type HistoryEntry, parseHistoryEntry } from '../../src/core/workout/history';
-import { loggedResults, loggedWorkout, withLogged } from '../../src/core/workout/logged';
+import { loggedResults, loggedWorkout, withLogged, withShares } from '../../src/core/workout/logged';
 import { draftOf, type Review, reviewOf } from '../../src/core/workout/review';
 import { parseWorkoutText } from '../../src/core/workout/text';
 
@@ -99,6 +99,13 @@ describe('Nachgetragen', () => {
     expect(loadOf(e)).toBe(30 * 5 + 20 * 9);
     expect(loadOf(withLogged(e, { name: '', patterns: [], minutes: 25 }))).toBe(165);
     expect(parseHistoryEntry(e)).toMatchObject({ ok: true });
+  });
+  it('ein Eintrag ohne Anteil bekommt ihn beim Bearbeiten, ein vorhandener bleibt (B-256)', () => {
+    const now = loggedResults(warm, lib);
+    const old = now.map(({ share: _, ...r }) => r);
+    expect(withShares(warm, old, lib)).toEqual(now);
+    const kept = now.map((r) => (r.share === undefined ? r : { ...r, share: 0.2 }));
+    expect(withShares(warm, kept, lib)).toEqual(kept);
   });
   it('nur Warm-up und Cool-down tragen einen Anteil', () => {
     expect(loggedResults(full, lib).map((r) => r.share)).toEqual([10 / 35, undefined, 5 / 35]);

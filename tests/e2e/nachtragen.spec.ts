@@ -181,4 +181,33 @@ test('Warm-up beim Nachtragen: eigene RPE, die Minuten teilt die App nach der Sc
   // 15 × 4 + 15 × 8.
   await expect(page.locator('dl > div').filter({ hasText: 'Belastung' }).locator('.value')).toHaveText('180');
   await expect(page.locator('dl > div').filter({ hasText: 'Minuten' }).locator('.value')).toHaveText('30');
+
+  // Nachgetragen, bevor es die eigene RPE gab: Der Anteil fehlt, bewerten geht trotzdem (B-256).
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('history', 'readwrite');
+          const store = tx.objectStore('history');
+          store.getAll().onsuccess = (ev) => {
+            for (const e of (ev.target as IDBRequest).result) {
+              for (const x of e.results) delete x.share;
+              delete e.review.easyRpe;
+              store.put(e);
+            }
+          };
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.locator('dl > div').filter({ hasText: 'Belastung' }).locator('.value')).toHaveText('240');
+  await page.getByRole('button', { name: /^Hyrox/ }).click();
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await warm.getByRole('radio', { name: 'RPE 4' }).click();
+  await save(page);
+  await expect(page.locator('dl > div').filter({ hasText: 'Belastung' })).toContainText('180');
 });

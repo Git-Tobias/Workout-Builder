@@ -39,6 +39,13 @@ export const loggedResults = (w: Workout, lib: ReadonlyMap<string, Exercise>): M
         ],
   );
 
+/** Ergebnisse von vor E-280 kennen den Anteil von Warm-up und Cool-down noch nicht; geschätzt wird er beim Bearbeiten (B-256). */
+export const withShares = (w: Workout, results: readonly ModuleResult[], lib: ReadonlyMap<string, Exercise>): readonly ModuleResult[] =>
+  results.map((r) => {
+    const m = w.modules[r.moduleIndex];
+    return m && isEasy(m) && r.share === undefined ? { ...r, share: shareOf(w, r.moduleIndex, lib) } : r;
+  });
+
 /** Was zum Nachtragen noch fehlt, in der Reihenfolge der Felder. */
 export type Gap = 'workout' | 'name' | 'minutes' | 'rpe';
 
