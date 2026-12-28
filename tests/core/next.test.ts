@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { RANGE_REPS, type Range } from '../../src/core/rules/ranges';
 import { splitSides } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Entry, Format, Load, Module, Workout } from '../../src/core/timer/model';
@@ -87,10 +88,24 @@ describe('Übungen', () => {
     expect([7, 8, 9, 10, 11, 12].map(at)).toEqual([['8'], ['9'], ['10'], ['11'], ['12'], ['7 · 28 kg']]);
     expect(short(next(wo([entry('goblet-squat', 12, RANGE)]), 5, KB))).toEqual(['8 · 28 kg']);
   });
+  it('mit neuem Gewicht liegen die Wdh immer im Bereich, bei jeder Menge und RPE', () => {
+    for (const range of ['Heavy', 'Moderate', 'Light', 'Volume'] as const) {
+      const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[range.toLowerCase() as Range];
+      for (let reps = 1; reps <= 60; reps++)
+        for (const ist of [5, 6]) {
+          const options = next(wo([entry('goblet-squat', reps, { ...RANGE, range })]), ist, KB);
+          for (const { amount, load } of options)
+            if (amount && load) expect([reps, amount.to >= min && amount.to <= max && amount.to < reps]).toEqual([reps, true]);
+        }
+    }
+  });
   it('ist das nächste Gewicht viel zu schwer, gehen die Wdh auch über den Bereich hinaus (B-277)', () => {
     expect(short(next(wo([entry('goblet-squat', 12, RANGE)]), 6, [24, 32]))).toEqual(['13']);
     expect(short(next(wo([entry('wall-ball', 75, { range: 'Volume', fromRange: true, kg: 6 })]), 6, [6, 9]))).toEqual(['83']);
     expect(short(next(wo([entry('goblet-squat', 5, { ...RANGE, range: 'Heavy' })]), 6, KB))).toEqual(['6']);
+    // Auch wenn im vollen EMOM nicht mehr Wdh gehen, kommt das zu schwere Gewicht nicht.
+    const full = wo([entry('goblet-squat', 7, RANGE)], { format: { kind: 'everyX', intervalSec: 5, rounds: 10 } });
+    expect(short(next(full, 6, KB))).toEqual([]);
   });
   it('kleiner Sprung: das Gewicht zuerst, mit gleichen Wdh', () => {
     expect(short(next(wo([entry('front-squat', 10, { ...RANGE, kg: 60 })]), 5, BAR))).toEqual(['62.5 kg', '11']);

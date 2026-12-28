@@ -107,9 +107,10 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
   if (!up) return [...amount, load];
   // Zum Ziel passende Wdh; liegen sie unter dem Bereich, ist es noch zu früh für das Gewicht (B-277).
   const fit = Math.floor(able - (10 - it.targetRpe));
-  if (fit < min && other.length) return other;
-  const fewer = change(Math.max(min, fit)).filter((s) => s.to < s.from);
-  return [...amount, { ...load, ...(fewer[0] ? { amount: fewer[0] } : {}), steps: [...load.steps, ...fewer] }];
+  const [fewer] = change(Math.min(max, fit));
+  // Lassen sich die Wdh hier nicht ändern (festes Workout, Plan nur für den Tag), bleibt das Gewicht der einzige Weg nach oben.
+  if (!fewer) return [load];
+  return fit < min ? other : [...amount, { ...load, amount: fewer, steps: [...load.steps, fewer] }];
 }
 
 /** Neues Gewicht: aus dem Bereich das Arbeitsgewicht, von Hand eingetragen im eigenen Workout. */
