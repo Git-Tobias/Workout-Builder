@@ -167,7 +167,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
-| Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279] | `MarkButton` |
+| Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
+| Etikett | ordnet ein, lässt sich nicht antippen: klein (13 / 700), Radius 8, Grund `--chip`; blau (`--acc-soft`) nur „Eigene Übung“ [E-306] | `ExerciseDetail` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Fragezeichen | Erklärung zu einem Wort, das ein kurzer Satz nicht klärt: Ring in `--ink2` neben der Überschrift, sichtbar 20 px (neben kleinen Überschriften 16), Tippfläche 48; das Blatt hat ein Bild aus Bausteinen der App. Wo es stehen darf, regelt die [Spezifikation](../spezifikation/README.md#fragezeichen-e-269) [E-269] | `ui/Help`, Inhalte in `help/` |

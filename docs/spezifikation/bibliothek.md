@@ -76,16 +76,18 @@ Test: `tests/core/tags.test.ts`, `tests/core/library-filter.test.ts`, `tests/e2e
    - **Body Focus**: alle gewählten müssen passen (UND, E-193), wie bei den Mustern: Hinge + Core findet KB Swing, Upper + Core findet Push-up. **Full** steht immer allein: Es wählt die anderen ab und umgekehrt. Upper + Lower findet auch Übungen mit Full, denn genau das heißt Full; mit Core dazu ebenso, weil Full den ganzen Körper meint. Upper + Core oder Lower + Core dagegen sucht gezielt und findet Full nicht. Tests: `tests/core/tags.test.ts`, `library-filter.test.ts`.
 3. [Meine Übungen](#meine-übungen-e-279) stehen zuerst, auch bei Suche und Filter. Innerhalb der beiden Teile stehen bei einer Suche zuerst Namen, die so beginnen, dann die mit der Suche am Stück, dann die übrigen („l sit“: L Sit vor Wall Sit).
    **[Pausierte](profil.md#pausieren-e-286) Übungen** stehen ganz unten unter „Pausiert · 9“, auch vorgemerkte (E-286): Name blasser, darunter mit Pause-Zeichen der Grund, „bis 10. Jan“, „seit 28. Dez“ oder „über Push V, bis 10. Jan“. Antippen wirkt wie bei jeder Zeile, im Editor fügt es sie ein.
-4. Liste: Name; darunter Musterfamilien · Equipment. Ergometer ohne Muster: nur Equipment bzw. „ohne Muster“, wenn das Equipment schon im Namen steckt. Rechts das Lesezeichen.
+4. Liste: Name; darunter Musterfamilien · Equipment. Ergometer ohne Muster: nur Equipment bzw. „ohne Muster“, wenn das Equipment schon im Namen steckt. Bei selbst angelegten steht dahinter „Eigene“ (E-306). Rechts der Pfeil wie bei den Workouts, denn Antippen öffnet den Steckbrief. Mehr steht in der Zeile nicht: Kategorien findet man über den Filter und im Steckbrief.
 5. Lädt die Bibliothek noch: „Bibliothek wird geladen …“; Fehler: „Die Bibliothek ließ sich nicht laden.“
 
-Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Lesezeichen) und am PC lassen sich Zeilen ziehen.
+Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Pfeil) und am PC lassen sich Zeilen ziehen.
+
+**Lange drücken** (E-306; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen der Übung und zwei Tasten, **„In „Meine Übungen“ aufnehmen“** bzw. **„Aus „Meine Übungen“ nehmen“** und **„Bearbeiten“**. Nur eine Abkürzung, beides geht auch im Steckbrief. In der Übungsauswahl des Editors gibt es sie nicht.
 
 ### Meine Übungen (E-279)
 
 Übungen, die man oft braucht, mit einem **Lesezeichen**. Am Anfang ist keine dabei.
 
-- **Lesezeichen** rechts in jeder Zeile der Bibliothek und im Steckbrief neben dem Namen: gefüllt = in „Meine Übungen“, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor.
+- **Lesezeichen** im Steckbrief neben dem Namen: gefüllt = in „Meine Übungen“, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
 - **In der Liste** stehen sie oben unter „Meine Übungen · 16“, darunter alle anderen unter „Weitere Übungen · 86“, zuletzt Pausierte; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern keine vorgemerkte und keine pausierte, bleibt es eine Liste ohne Überschriften.
 - Wechselt eine Übung in der Liste den Teil, bleibt die Tastatur an der Stelle, bei der nächsten Zeile.
 - Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing nicht mehr vorgemerkt“). Die Übung selbst bleibt immer erhalten.
@@ -97,8 +99,9 @@ Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `t
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px), rechts daneben das [Lesezeichen](#meine-übungen-e-279); darunter nur bei selbst angelegten Übungen „eigene Übung“. Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
-2. **Tags** (E-169): jedes Bewegungsmuster gefüllt und mit seinem Symbol (E-191, E-204), dahinter nur mit Rand Body Focus, Hauptfokus zuerst („Upper“, „Lower“), und Equipment-Tag („Kettlebell“). Heißt ein Body Focus wie ein Muster, das schon dasteht (Plank: Core), steht er nicht noch einmal da (E-174). Zwischen Body Focus und Equipment stehen die Kategorien der Übung („Explosiv“, „Grip“, E-304). Regeln unter [Tags](#tags-e-169).
+1. Name (30 px), rechts daneben das [Lesezeichen](#meine-übungen-e-279). Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
+2. **Tags** (E-169): jedes Bewegungsmuster gefüllt und mit seinem Symbol (E-191, E-204), dahinter nur mit Rand Body Focus, Hauptfokus zuerst („Upper“, „Lower“), und Equipment-Tag („Kettlebell“). Heißt ein Body Focus wie ein Muster, das schon dasteht (Plank: Core), steht er nicht noch einmal da (E-174). Regeln unter [Tags](#tags-e-169).
+   Darunter eine Zeile mit kleinen **Etiketten** (E-306): zuerst „Eigene Übung“ in Blau, nur bei selbst angelegten, dann grau die Kategorien („Explosiv“, „Grip“, E-304). Gibt es nichts davon, fehlt die Zeile.
    Ist die Übung pausiert, steht darunter die Karte [„Pausiert“](#pausieren-im-steckbrief-e-286).
 3. **Ausführung** (E-305): eine Zeile, die das [Blatt](#ausführung-e-305) öffnet. Darunter steht, was drin ist: „Video und Bewegungsstandard“, nur eins davon, sonst „Beschreibung“ oder „Hinweis“. Vorn Play, ohne Video Textzeilen. Hat die Übung nichts davon, fehlt die Zeile.
 4. **Last und Tempo** (E-159), siehe unten. Das Equipment entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
