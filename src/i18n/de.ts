@@ -386,7 +386,7 @@ export const DA = {
 /** „Nächstes Mal“ nach der Bewertung (E-288). */
 export const NEXT = {
   title: 'Nächstes Mal',
-  onlyChosen: 'nur, was du antippst',
+  onlyChosen: 'ohne Tipp bleibt alles',
   oneOnly: 'Am besten nur eins davon ändern.',
   of: (name: string) => `Nächstes Mal ${name}`,
   rounds: 'Runden',

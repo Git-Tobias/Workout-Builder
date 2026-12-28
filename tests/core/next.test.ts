@@ -240,6 +240,9 @@ describe('Übungen', () => {
     const option = next(w, 5, KB).find((o) => o.load);
     expect(option?.offer).toBeUndefined();
     expect(applySteps(w, option?.steps ?? []).modules[0]?.entries[0]?.load).toEqual({ range: 'Moderate', kg: 28 });
+    // Mehr Gewicht mit weniger Wdh gehört zusammen: Hat ein Plan andere Wdh, bleibt dort beides (B-279).
+    const adapted = wo([entry('kb-swing', 15, { range: 'Moderate', kg: 24 })]);
+    expect(applySteps(adapted, option?.steps ?? [])).toBe(adapted);
   });
 });
 
@@ -266,6 +269,12 @@ describe('Runden', () => {
   it('nicht über das Cap hinaus', () => {
     expect(nextRounds(result(), 5, {}, ctx(at({ format: { ...ROUNDS, capSec: 700 } })))).toBeUndefined();
     expect(nextRounds(result(), 5, {}, ctx(at({ format: { ...ROUNDS, capSec: 720 } })))).toBeDefined();
+  });
+  it('feste Pausen zwischen den Runden dauern gleich lang, hochgerechnet wird nur die Arbeit (B-280)', () => {
+    // 600 s mit vier Pausen zu 120 s: 24 s Arbeit je Runde, also 6 × 24 + 5 × 120.
+    const rests = (capSec: number) => ctx(at({ format: { ...ROUNDS, roundRestSec: 120, capSec } }));
+    expect(nextRounds(result(), 6, {}, rests(800))?.sec).toEqual({ from: 600, to: 744 });
+    expect(nextRounds(result(), 6, {}, rests(730))).toBeUndefined();
   });
   it('EMOM: die Dauer steht fest', () => {
     const emom = at({ format: { kind: 'everyX', intervalSec: 60, rounds: 10 } });

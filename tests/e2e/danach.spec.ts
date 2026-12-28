@@ -765,6 +765,20 @@ test('Nächstes Mal: mehr Wdh und eine Runde mehr ändern das Workout und den k�
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
   expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+
+  // Wer nichts antippt, behält sein Workout, wie es ist.
+  await page.goto('./#/start/e2e-next');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.clock.fastForward(60_000);
+    await page.getByRole('button', { name: 'Runde fertig' }).click();
+  }
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  await expect(page.getByText('ohne Tipp bleibt alles')).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
 });
 
 test('Nächstes Mal im EMOM: Passen zwei Vorschläge nur einzeln ins Fenster, nimmt der zweite den ersten zurück (B-263)', async ({
