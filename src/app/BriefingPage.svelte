@@ -19,6 +19,7 @@ import {
   INSERT,
   loadLabel,
   moduleHead,
+  PAUSE,
   placeSummary,
   sideAmount,
 } from '../i18n/de';
@@ -29,6 +30,7 @@ import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import EstimateHelp from './help/EstimateHelp.svelte';
 import { library } from './library.svelte';
+import { nameOf, pauses } from './pauses.svelte';
 import { plans } from './plans.svelte';
 import ReplanSheet from './ReplanSheet.svelte';
 import { router, shows } from './router.svelte';
@@ -83,6 +85,17 @@ const total = $derived(w ? workoutSec(w, lib) : 0);
 const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
+/** Was am Tag des Plans pausiert ist (E-286), je Pause eine Zeile mit den Übungen, die sie betrifft. */
+const paused = $derived.by(() => {
+  const today = currentDay.iso;
+  const day = planned && planned.date > today ? planned.date : today;
+  const used = [...new Set(w?.modules.flatMap((m) => m.entries.flatMap((e) => lib.get(e.exerciseId ?? '') ?? [])))];
+  const over = new Set(used.flatMap((e) => pauses.of(e, day) ?? []));
+  return [...over].map((p) => {
+    const names = used.filter((e) => pauses.of(e, day) === p).map((e) => e.name);
+    return PAUSE.inWorkout(nameOf(p), p, names, today);
+  });
+});
 let done = $state(new Set<number>());
 let error = $state('');
 
@@ -153,6 +166,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
       {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
+      {#each paused as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
     </div>
 
     <section class="card board">

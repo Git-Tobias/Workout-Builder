@@ -2,6 +2,7 @@
 // ausgewählt: Gesucht ist die beste Woche, nicht das beste Workout je Tag. Regeln: docs/spezifikation/heute.md.
 import { feasibleAt, type Location } from '../equipment/location';
 import type { PatternFamily } from '../library/exercise';
+import { type Pause, pausedOn, pauseOf } from '../library/pause';
 import type { Settings } from '../settings';
 import { fitsMinutes, type LibraryWorkout } from '../workout/find';
 import { addDays, daysBetween, weekDays, weekdayIndex, weekStart } from './dates';
@@ -49,13 +50,23 @@ export function doable(item: LibraryWorkout, places: readonly Location[], chosen
   return !at.length || at.some((p) => feasibleAt(item.needs, p));
 }
 
-/** Zur Wahl: kurz genug (0 = ohne Grenze) und mit dem Equipment machbar. */
+/** Pausen, nach denen sich die Vorschläge der Woche von `date` richten: die von heute, in einer späteren Woche die von ihrem Montag (E-286). */
+export const pausesFor = (date: string, today: string, pauses: readonly Pause[]): Pause[] => {
+  const monday = weekStart(date);
+  return pausedOn(monday > today ? monday : today, pauses);
+};
+
+/** Zur Wahl: kurz genug (0 = ohne Grenze), ohne Pausiertes und mit dem Equipment machbar. */
 export const fitting = (
   items: readonly LibraryWorkout[],
   minutes: number,
+  paused: readonly Pause[],
   places: readonly Location[],
   chosen?: Location,
-): LibraryWorkout[] => items.filter((x) => (!minutes || fitsMinutes(x.sec, minutes)) && doable(x, places, chosen));
+): LibraryWorkout[] =>
+  items.filter(
+    (x) => (!minutes || fitsMinutes(x.sec, minutes)) && !x.exercises.some((e) => pauseOf(e, paused)) && doable(x, places, chosen),
+  );
 
 /** Alle Auswahlen von `n` Tagen, die früheren zuerst; bei sieben Tagen höchstens 35. */
 function choices(days: readonly string[], n: number): string[][] {

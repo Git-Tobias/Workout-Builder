@@ -7,6 +7,7 @@ import { counter } from './counted.svelte';
 import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
+import PauseNews from './PauseNews.svelte';
 import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import type { Resumable } from './resumable';
@@ -43,6 +44,7 @@ const meta = (it: DayItem) =>
   <h1 class="page-title">{NAV.today}</h1>
   <p class="page-sub"><Parts text={TODAY.day(today, items.length === 0)} /></p>
   {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
+  <PauseNews />
 
   {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
     {#if it.kind === 'done'}

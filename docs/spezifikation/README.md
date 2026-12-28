@@ -120,7 +120,7 @@ Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür
 
 ## Rückgängig (E-225)
 
-- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), und für Übungen, die man in der Liste aus „Meine Übungen“ nimmt ([bibliothek.md](bibliothek.md#meine-übungen-e-279)).
+- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), für Übungen, die man in der Liste aus „Meine Übungen“ nimmt ([bibliothek.md](bibliothek.md#meine-übungen-e-279)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)).
 - „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste. Verschobenes liegt wieder auf dem Tag davor (E-237).
 - Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
 - Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.

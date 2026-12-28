@@ -145,8 +145,8 @@ describe('Dauer, Timer und Sammlung (E-244)', () => {
     expect(fitsMinutes(20 * 60 + 29, 20)).toBe(true);
     expect(fitsMinutes(20 * 60 + 30, 20)).toBe(false);
     const item = { ...describeOne(mod([['Air Squat']])), sec: 20 * 60 + 10 };
-    expect(fitting([item], 20, [])).toEqual([item]);
-    expect(fitting([item], 15, [])).toEqual([]);
+    expect(fitting([item], 20, [], [])).toEqual([item]);
+    expect(fitting([item], 15, [], [])).toEqual([]);
   });
   it('ein leerer Entwurf hat noch keine Dauer und passt zu keiner', () => {
     expect(found([wod('Leer', [])], { minutes: 60 })).toEqual([]);

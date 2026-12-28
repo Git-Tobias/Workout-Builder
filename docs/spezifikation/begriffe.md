@@ -102,6 +102,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Vibration** | das Handy vibriert im Timer: beim Tippen kurz, bei Start, Wechsel und Ende deutlicher (E-224) | Haptik, Vibrieren |
 | **Vorlauf** | Sekunden zwischen „Starten“ und dem ersten Modul | Vorbereitung, Countdown (heißt nur der Übergang zwischen Modulen) |
 | **Vorbereitung** | Sekunden vor jeder Übung auf Zeit, um die Position einzunehmen | Vorlauf |
+| **Pausieren**, **Pausiert**, **Aktivieren** | eine Übung oder ein Muster eine Zeit lang nicht vorschlagen, und das beenden (E-286). Im Timer heißt „pausiert“ dagegen: Die Uhr steht | ausschließen, sperren, deaktivieren, Pause (allein) |
 | **Verpasst** | geplant, der Tag ist vorbei, nicht gemacht; zählt nicht mehr als geplant (E-203, B-184) | überfällig, offen |
 | **Testdaten** | Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren, im Profil auf einen Schlag geladen und wieder entfernt (E-241) | Demo, Beispieldaten (**Beispiele** sind die mitgelieferten Workouts) |
 

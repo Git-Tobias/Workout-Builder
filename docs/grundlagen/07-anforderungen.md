@@ -119,7 +119,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-39 | Referenzwerte aus Workouts lernen; 1RM aus Liftosaur **höchstens einmal** zum Start importieren; Übungsnamen an Liftosaur ausrichten (inkl. eigener Übungen); danach pflegt die App ihre Bibliothek selbst | M [E-022, E-023, E-073] | teils: 1RM aus Workouts ✓; später 1RM und Muster absolvierter Einheiten aus Liftosaur (E-259) |
 | FA-34 | Benchmark-WODs als Vorlagen und Tests (deckt sich mit FA-104) | S [F-14] | ✓ |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] | teils: Suche ✓ |
-| FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041] | später |
+| FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041, E-286] | ✓ |
 | FA-86 | Alle Timer-Variablen einstellbar (Vorlauf, Signale, Ansagen, Übergänge, Takt, Zählrichtung, Farben, Lautstärke …): Standards in den Einstellungen, Anpassung je Workout; gut ins Design integriert, ohne die Trainingsansicht zu überladen | M [E-045] | teils: Vorlauf, Vorbereitung, Lautstärke, Endspurt, Vibration (E-200); Ansagen und Takt gestrichen (E-281) |
 | FA-75 | Timer-Einstellungen als Vorlage speichern und als Link teilen | K [E-041] | nein; Text einfügen und kopieren ✓ |
 

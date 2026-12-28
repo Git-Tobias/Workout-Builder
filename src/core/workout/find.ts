@@ -43,6 +43,8 @@ export interface LibraryWorkout extends SourcedWorkout {
   readonly timers: readonly TimerFilter[];
   /** Kleingeschriebene Namen von Workout und Übungen für die Suche, auch die weiteren („HSPU“, B-191). */
   readonly words: readonly string[];
+  /** Alle Übungen des Workouts, auch in Warm-up, Cool-down und als Einschub. */
+  readonly exercises: readonly Exercise[];
   /** Übungen mit Equipment: Art und Wahl je Ort (Ort-Chip, E-151, E-154). */
   readonly needs: readonly Need[];
 }
@@ -94,6 +96,7 @@ export function describeWorkout(
     categories: categoriesOf(linked, lib),
     timers: timersOf(linked),
     words: [...new Set(names.map(norm))].filter(Boolean),
+    exercises: used,
     needs: entryNeeds(linked, lib),
   };
 }

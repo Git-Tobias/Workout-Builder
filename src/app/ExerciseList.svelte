@@ -4,7 +4,7 @@ import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
 import { EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
-import { ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB } from '../i18n/de';
+import { ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB, PAUSE } from '../i18n/de';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
@@ -12,7 +12,9 @@ import { filterGroup } from './filter-groups';
 import { library } from './library.svelte';
 import { type Kept, keep } from './library-filter.svelte';
 import MarkButton from './MarkButton.svelte';
+import { pauses } from './pauses.svelte';
 import { router } from './router.svelte';
+import { currentDay } from './today.svelte';
 import { growing } from './ui/growing.svelte';
 import Icon from './ui/Icon.svelte';
 import { undo } from './undo.svelte';
@@ -39,17 +41,33 @@ const filter = $derived(kept.value);
 const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
 const shown = $derived(filterExercises(exercises, current));
 const rows = growing(() => exercises.length);
-/** „Meine Übungen“ stehen vorn (E-279); ohne eine unter den Treffern bleibt es eine Liste ohne Überschriften. */
-const mineCount = $derived(shown.filter((e) => e.mine).length);
+/** „Meine Übungen“ stehen vorn (E-279), Pausiertes unten (E-286); ohne beides bleibt es eine Liste ohne Überschriften. */
 const parts = $derived.by(() => {
-  const visible = shown.slice(0, rows.count);
-  const all = mineCount
-    ? [
-        { key: 'mine', title: LIB.part(LIB.mine, mineCount), list: visible.filter((e) => e.mine) },
-        { key: 'others', title: LIB.part(LIB.others, shown.length - mineCount), list: visible.filter((e) => !e.mine) },
-      ]
-    : [{ key: 'others', title: '', list: visible }];
-  return all.filter((p) => p.list.length);
+  const of = (key: string, title: string, list: readonly Exercise[]) => ({ key, title: LIB.part(title, list.length), list });
+  const active = shown.filter((e) => !pauses.of(e));
+  const mine = active.filter((e) => e.mine);
+  const all =
+    mine.length || active.length < shown.length
+      ? [
+          of('mine', LIB.mine, mine),
+          of(
+            'others',
+            LIB.others,
+            active.filter((e) => !e.mine),
+          ),
+          of(
+            'paused',
+            PAUSE.title,
+            shown.filter((e) => pauses.of(e)),
+          ),
+        ]
+      : [{ key: 'others', title: '', list: shown }];
+  let left = rows.count;
+  return all.flatMap((part) => {
+    const list = part.list.slice(0, left);
+    left -= list.length;
+    return list.length ? [{ ...part, list }] : [];
+  });
 });
 
 /** Wechselt die Zeile mit dem Fokus gleich in den anderen Teil, geht es mit der Tastatur bei der nächsten weiter (P-38). */
@@ -139,6 +157,7 @@ function families(e: Exercise): string {
   <ul class="card list" aria-label={part.title || LIB.exercises}>
     {#each part.list as e (e.id)}
       {const at = $derived(places?.get(e.id))}
+      {const pause = $derived(pauses.of(e))}
       <li>
         <button
           class="rowbtn"
@@ -147,8 +166,9 @@ function families(e: Exercise): string {
           onclick={() => (onpick ? onpick(e) : router.go({ tab: 'bibliothek', view: 'uebung', id: e.id }))}
         >
           <span class="text">
-            <span class="name">{e.name}</span>
+            <span class={['name', { paused: pause }]}>{e.name}</span>
             <span class="meta">{#if e.patterns.length}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
+            {#if pause}<span class="meta why"><Icon name="pause" size={16} />{PAUSE.reason(pause, currentDay.iso)}</span>{/if}
           </span>
           {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
           {#if onpick}<Icon name="plus" />{/if}
@@ -219,6 +239,14 @@ function families(e: Exercise): string {
   .meta {
     font-size: 13px;
     color: var(--ink2);
+  }
+  .paused {
+    color: var(--ink2);
+  }
+  .why {
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   .pat {
     color: var(--acc-ink);

@@ -1,11 +1,15 @@
 # Tab Heute
 
-Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, E-282, Entwurf M-Heute.
+Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, E-282, E-286, Entwurf M-Heute.
 
 ## Aufbau (von oben)
 
 1. **Titel** „Heute“, darunter der Tag ausgeschrieben („Donnerstag, 17. Dezember“). Ist heute nichts geplant und nichts gemacht, steht dahinter **„nichts geplant“** („Donnerstag, 17. Dezember · nichts geplant“, E-282): So wirken die Vorschläge darunter nicht wie ein Plan.
 2. **Weiter-Karte** „Workout läuft noch“ – nur wenn ein Workout unterbrochen wurde und noch nicht zu Ende ist; ist es fertig, aber noch nicht gespeichert, heißt sie „Noch nicht gespeichert“ (E-206, siehe unten).
+   **Karte zu Pausen** (E-286), wenn es etwas zu sagen gibt:
+   - Ist eine [Pause](profil.md#pausieren-e-286) abgelaufen: „Push V ist wieder aktiv.“, bei mehreren „Push V und KB Swing sind wieder aktiv.“, mit **„OK“**.
+   - Läuft eine ohne Enddatum seit vier Wochen: „Push V noch pausieren?“, darunter „Pausiert seit 28. Dez, ohne Enddatum.“, mit **„Aktivieren“** und **„Weiter pausieren“**. Gefragt wird je Pause einmal, bei mehreren nacheinander.
+   Die Karte bleibt, bis man antwortet. Wer selbst aktiviert, bekommt keinen Bescheid.
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
@@ -16,7 +20,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    - **drei Vorschläge**, der passendste zuerst: Name, „≈ 16 min · Belastung ≈ 112“, darunter der [Grund](#gründe),
    - **„Weitere anzeigen“**, solange es mehr gibt: je Tipp bis zu drei dazu, die alten bleiben stehen,
    - **„Woche planen“** und **„Alle Workouts“**.
-   Passt keines: „Kein Workout passt zu Ort und Dauer.“
+   Passt keines: „Kein Workout passt zu Ort und Dauer.“; ist etwas pausiert, „Kein Workout passt zu Ort, Dauer und dem, was pausiert ist.“
 5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“. Verpasstes steht getrennt dahinter: „3 gemacht · 3 geplant · 1 verpasst“ (B-184).
 
 ## Bedienung
@@ -44,13 +48,14 @@ Eine Regel für die Karte auf Heute, die Vorschläge in [Planen](kalender.md) un
 - beim letzten Mal bei „Wieder machen?“ ein Nein bekam,
 - länger dauert als gewählt (geschätzte Dauer),
 - keine Übung enthält (nur ein Timer),
+- eine [pausierte](profil.md#pausieren-e-286) Übung enthält, auch im Warm-up oder als Einschub (E-286). In der laufenden Woche zählt, was heute pausiert ist, in einer späteren, was an ihrem Montag noch pausiert ist: So bekommt eine Pause, die mitten in der Woche endet, den Rest der Woche erst vorgeschlagen, wenn sie vorbei ist,
 - mit dem Equipment nicht machbar ist: am gewählten Ort; ohne Wahl am Ort des Workouts, sonst an irgendeinem Ort. Orte ohne Equipment zählen nur, wenn man sie selbst gewählt hat. Ohne Orte ist alles machbar.
 
 **Punkte:** Die Woche mit den meisten Punkten gewinnt. Ein Punkt ist eine fehlende Einheit eines Musters mit genug Arbeit. Gemachtes und Geplantes zählt überall mit.
 
 | Teil | Regel | Punkte |
 |---|---|---|
-| **Fehlende Muster** | Je Muster bis zum Soll der Woche; ohne Musterziele ist das Soll jedes Muster einmal. 0,4 gibt es, sobald das Muster dabei ist, den Rest für die Arbeitszeit bis 3 min (≈ 60 bis 90 Wdh). Mit Wdh-Ziel zählen statt der Arbeitszeit die Wdh der Woche | bis +1 je Einheit |
+| **Fehlende Muster** | Je Muster bis zum Soll der Woche; ohne Musterziele ist das Soll jedes Muster einmal. Ein Muster, das [die Woche über pausiert ist](profil.md#pausieren-e-286), hat kein Soll. 0,4 gibt es, sobald das Muster dabei ist, den Rest für die Arbeitszeit bis 3 min (≈ 60 bis 90 Wdh). Mit Wdh-Ziel zählen statt der Arbeitszeit die Wdh der Woche | bis +1 je Einheit |
 | **Lange nicht dran** | Muster, das diese Woche noch fehlt, Push und Pull je Richtung: voll ab 14 Tagen Pause oder wenn noch nie gemacht, vorher anteilig | bis +0,3 je Muster |
 | **Erholung je Muster** | Dasselbe Muster an zwei Tagen hintereinander (oder am selben Tag); mit einem Tag dazwischen rund ein Drittel. Anteilig, wenn in einem der Workouts weniger als 3 min Arbeit steckt | −0,5 bzw. −0,175 je Muster |
 | **Erholung insgesamt** | Zwei Tage hintereinander zusammen über zwei üblichen Einheiten (Schnitt der Belastung der letzten zehn, ab drei) | −0,5 je Einheit darüber |
@@ -82,6 +87,7 @@ Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` 
 | R-10 | Nach „Einplanen“ bleiben die anderen Tage stehen, bei einem Ziel der Einheiten und bei „Freie Tage“. Ist alles eingeplant, kommt nichts mehr dazu. |
 | R-11 | Für einen Tag steht jedes erlaubte Workout genau einmal in der Liste. |
 | R-12 | Bei gleicher Auswahl steht auf Heute vorn, was Planen für den ersten Tag vorschlägt. |
+| R-13 | Nichts mit einer Übung, die heute bzw. am Montag einer späteren Woche pausiert ist, und kein pausiertes Muster als offen (E-286). |
 
 **Kommt etwas dazu** (Timer, Einheit, Muster, Ziel, Einstellung, neue Quelle wie Intervals.icu) oder ändern sich Punkte:
 

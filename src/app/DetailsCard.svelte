@@ -1,16 +1,19 @@
 <script lang="ts">
 import { iconOf } from '../core/equipment/catalog';
 import { type Exercise, isUnilateral, measuresOf } from '../core/library/exercise';
-import { EX, exerciseEquipLabel, MEASURE_LABEL, oneOf } from '../i18n/de';
+import { EX, exerciseEquipLabel, MEASURE_LABEL, oneOf, PAUSE } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import Icon from './ui/Icon.svelte';
 import type { IconName } from './ui/icons';
+import LinkRow from './ui/LinkRow.svelte';
 
 // Karte „Details“ im Steckbrief: je Angabe eine Zeile mit Symbol (E-170).
 interface Props {
   exercise: Exercise;
+  /** Öffnet die Dauer (E-286); fehlt, solange die Übung selbst pausiert ist. */
+  onpause: (() => void) | undefined;
 }
-let { exercise: e }: Props = $props();
+let { exercise: e, onpause }: Props = $props();
 
 type Row = { icon: IconName; label: string; value: string };
 
@@ -38,6 +41,11 @@ const rows = $derived.by(() => {
       </li>
     {/each}
   </ul>
+  {#if onpause}
+    <div class="pause">
+      <LinkRow title={PAUSE.pause} onclick={onpause}>{#snippet lead()}<Icon name="pause" size={24} />{/snippet}</LinkRow>
+    </div>
+  {/if}
 </section>
 
 <style>
@@ -70,6 +78,14 @@ const rows = $derived.by(() => {
     place-items: center;
     border-radius: 50%;
     background: var(--chip);
+  }
+  .pause {
+    border-top: 1px solid var(--line);
+  }
+  /* Kreis und Schrift wie in den Zeilen darüber. */
+  .pause :global(.lead) {
+    background: var(--chip);
+    color: var(--ink);
   }
   .txt {
     min-width: 0;
