@@ -56,9 +56,17 @@ Test: `tests/e2e/scroll.spec.ts`.
 - Wischen tut genau dasselbe wie Tipp daneben: Getippte Zahlen sind übernommen, eine Rückfrage ist abgebrochen, bei Blatt über Blatt schließt nur das obere.
 - Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
 - **Der erste Tipp wirkt** (B-247): Nach dem Wischen, egal ob das Blatt dabei schließt, tut gleich der nächste Tipp, was er soll. Dasselbe gilt nach dem Wischen im Kalender.
-- **Einmal ist einmal** (B-257): Wer in einem Blatt mit einem Feld zweimal schnell Enter oder die Taste rechts drückt, speichert nur einmal.
 
-Test: `tests/e2e/sheet.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).
+Test: `tests/e2e/sheet.spec.ts`.
+
+## Einmal ist einmal (B-257, B-301)
+
+- **Doppelt getippt zählt einmal:** Der zweite schnelle Tipp auf dieselbe Stelle gilt nur derselben Taste. Hat der erste die Seite gewechselt, ein Blatt geöffnet oder geschlossen oder eine Zeile entfernt, trifft er nichts, was jetzt zufällig dort liegt.
+- **Was anlegt, speichert oder zurückführt, läuft nur einmal,** bis es fertig ist: ein neues Workout, eine Kopie, ein Plan, ein Satz Gewichte, eine Seite zurück. Auch Enter zweimal schnell in einem Feld speichert nur einmal.
+- Wo eine Taste nur weiterzählt oder blättert (− und +, Pfeile, „Runde +1“), zählt weiter jeder Tipp.
+- **Scheitert das Speichern,** steht der Grund dort, wo man getippt hat: im offenen Blatt, sonst auf der Seite (P-19). Er verschwindet mit dem nächsten Versuch.
+
+Test: `tests/e2e/once.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).
 
 ## Fragezeichen (E-269)
 

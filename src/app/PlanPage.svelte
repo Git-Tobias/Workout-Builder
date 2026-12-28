@@ -5,7 +5,7 @@ import type { Suggestion } from '../core/calendar/suggest';
 import { dayItems } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT, failure } from '../i18n/de';
+import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
@@ -15,6 +15,7 @@ import ReplanSheet from './ReplanSheet.svelte';
 import { type Route, router } from './router.svelte';
 import SuggestRow from './SuggestRow.svelte';
 import SuggestText from './SuggestText.svelte';
+import { Saving } from './saving.svelte';
 import { openIn, picksFor, weekSuggestions } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -40,7 +41,7 @@ const days = $derived(weekDays(date));
 const kw = $derived(isoWeek(date));
 let picking = $state.raw<{ day: string; label: string; proposal: Suggestion | undefined } | undefined>();
 let moving = $state<PlannedWorkout | undefined>();
-let error = $state('');
+const saving = new Saving();
 
 const saved = $derived(own.list.filter((w) => w.status === 'saved'));
 /** Belastung je Tag, alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. */
@@ -72,13 +73,7 @@ function pick(w: Workout) {
   if (day) void plan(w, day);
 }
 
-async function plan(w: Workout, day: string) {
-  try {
-    await plans.add(w, day);
-  } catch (e) {
-    error = failure(CAL.saveError, e);
-  }
-}
+const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), CAL.saveError);
 </script>
 
 <main class="page">
@@ -87,7 +82,7 @@ async function plan(w: Workout, day: string) {
     <h1 class="title">{CAL.planTitle(kw.week)}</h1>
     <p class="page-sub">{CAL.planHint}</p>
   </div>
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
   <VolumeFacts volume={volumeOf(date, 1)} />
   <WeekLoad volume={volumeOf(date, 1)} average={averageOf(date, 'load')} />

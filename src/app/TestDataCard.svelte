@@ -1,25 +1,15 @@
 <script lang="ts">
-import { failure, TEST } from '../i18n/de';
+import { TEST } from '../i18n/de';
+import { Saving } from './saving.svelte';
 import { testDataStore } from './test-data.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 
 // Karte „Testdaten“ im Profil (E-241): alles zum Ausprobieren auf einmal laden und wieder entfernen.
 let asking = $state(false);
-let busy = $state(false);
-let error = $state('');
+const saving = new Saving();
 
 async function run(action: () => Promise<void>, failed: string) {
-  if (busy) return;
-  busy = true;
-  error = '';
-  try {
-    await action();
-    asking = false;
-  } catch (e) {
-    error = failure(failed, e);
-  } finally {
-    busy = false;
-  }
+  if (await saving.once(action, failed)) asking = false;
 }
 </script>
 
@@ -30,11 +20,11 @@ async function run(action: () => Promise<void>, failed: string) {
     <button class="pill outline" onclick={() => (asking = true)}>{TEST.remove}</button>
   {:else}
     <p>{TEST.hint}</p>
-    <button class="pill outline" disabled={busy || !testDataStore.ready} onclick={() => run(() => testDataStore.add(), TEST.loadError)}>
-      {busy ? TEST.loading : TEST.load}
+    <button class="pill outline" disabled={saving.busy || !testDataStore.ready} onclick={() => run(() => testDataStore.add(), TEST.loadError)}>
+      {saving.busy ? TEST.loading : TEST.load}
     </button>
   {/if}
-  {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error && !asking}<p class="error" role="alert">{saving.error}</p>{/if}
 </section>
 
 {#if asking}
@@ -42,7 +32,7 @@ async function run(action: () => Promise<void>, failed: string) {
     title={TEST.removeTitle}
     text={TEST.removeText}
     confirmLabel={TEST.removeConfirm}
-    {error}
+    error={saving.error}
     onconfirm={() => run(() => testDataStore.remove(), TEST.removeError)}
     onclose={() => (asking = false)}
   />

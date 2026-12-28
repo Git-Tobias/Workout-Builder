@@ -4,11 +4,12 @@ import { copyGoals, emptyGoals, type PatternGoal, type WeekGoals } from '../core
 import { PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { familyPause, pausedOn } from '../core/library/pause';
 import { sameContent } from '../core/same';
-import { CAL, FAMILY_LABEL, failure, GOALS, PATTERN_LABEL, PAUSE } from '../i18n/de';
+import { CAL, FAMILY_LABEL, GOALS, PATTERN_LABEL, PAUSE } from '../i18n/de';
 import { goals } from './goals.svelte';
 import PauseOverview from './PauseOverview.svelte';
 import { nameOf } from './pauses.svelte';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import { settings } from './settings.svelte';
 import { currentDay } from './today.svelte';
 import EditBar from './ui/EditBar.svelte';
@@ -29,7 +30,7 @@ const prev = $derived(goals.get(addDays(week, -7)));
 let draft = $state<WeekGoals | undefined>();
 /** Der Stand beim Öffnen, für „Gibt es Ungespeichertes?“. */
 let opened = $state.raw<WeekGoals | undefined>();
-let error = $state('');
+const saving = new Saving();
 /** Was am Sonntag pausiert ist, hat diese Woche kein Ziel (E-286); das eingetragene bleibt im Entwurf. */
 const resting = $derived(pausedOn(days[6] ?? date, settings.data.pauses));
 const isPaused = (f: PatternFamily) => familyPause(f, resting).whole;
@@ -83,13 +84,12 @@ function closeOverview() {
 }
 
 async function save() {
-  if (!draft || invalid.some((f) => !isPaused(f))) return;
-  try {
-    await goals.save(draft);
+  const goal = draft;
+  if (!goal || invalid.some((f) => !isPaused(f))) return;
+  await saving.once(async () => {
+    await goals.save(goal);
     back();
-  } catch (e) {
-    error = failure(GOALS.saveError, e);
-  }
+  }, GOALS.saveError);
 }
 </script>
 
@@ -102,7 +102,7 @@ async function save() {
     </div>
     <button class="pill outline copy" disabled={!prev} onclick={() => prev && (draft = copyGoals(prev, week))}>{GOALS.copy}</button>
   </div>
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
   {#if !draft}
     <p class="card note">…</p>

@@ -26,12 +26,13 @@ import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf, toggleFocus } from '../core/library/tags';
 import { sameContent } from '../core/same';
 import type { TempoKind } from '../core/timer/model';
-import { EDIT_PROBLEM, EX, FOCUS_LABEL, failure, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router, shows } from './router.svelte';
+import { Saving } from './saving.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import EditBar from './ui/EditBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -62,7 +63,7 @@ $effect.pre(() => {
 
 let tried = $state(false);
 let confirm = $state<'reset' | 'delete' | undefined>();
-let error = $state('');
+const saving = new Saving();
 const problems = $derived(draft ? editProblems(draft, library.exercises) : []);
 const focus = $derived(draft ? focusOf(draft) : []);
 const aliasText = $derived(draft?.aliases?.join(', ') ?? '');
@@ -108,30 +109,25 @@ function done(savedId: string) {
 async function save() {
   tried = true;
   if (!draft || problems.length) return;
-  try {
-    const clean = finish(draft);
+  const clean = finish(draft);
+  await saving.once(async () => {
     await library.save(clean);
     done(clean.id);
-  } catch (err) {
-    error = failure(EX.saveError, err);
-  }
+  });
 }
 
-async function reset() {
+function reset() {
   if (!draft || !standard) return;
   draft = resetToStandard(draft, standard);
   confirm = undefined;
 }
 
-async function remove() {
-  try {
+const remove = () =>
+  saving.once(async () => {
     await library.remove(id);
     // Steckbrief und Formular gibt es nicht mehr: zurück auf die Seite davor (P-13).
     router.back({ tab: 'bibliothek', view: 'uebungen' }, shows(id));
-  } catch (err) {
-    error = failure(EX.saveError, err);
-  }
-}
+  });
 
 function cancel() {
   router.back(isNew ? { tab: 'bibliothek', view: 'uebungen' } : { tab: 'bibliothek', view: 'uebung', id });
@@ -237,13 +233,13 @@ function cancel() {
         {#each problems as p (p)}<li>{EDIT_PROBLEM[p]}</li>{/each}
       </ul>
     {/if}
-    {#if error && confirm !== 'delete'}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error && confirm !== 'delete'}<p class="error" role="alert">{saving.error}</p>{/if}
 
     {#if standard && isChanged(draft, standard)}
       <button class="pill outline" onclick={() => (confirm = 'reset')}>{EX.reset}</button>
     {/if}
     {#if !isNew && original?.source === 'own'}
-      <button class="pill outline danger" onclick={() => ((error = ''), (confirm = 'delete'))}>{EX.delete}</button>
+      <button class="pill outline danger" onclick={() => ((saving.error = ''), (confirm = 'delete'))}>{EX.delete}</button>
     {/if}
     <button class="pill solid" onclick={save}>{isNew ? EX.add : EX.save}</button>
   {/if}
@@ -252,7 +248,7 @@ function cancel() {
 {#if confirm === 'reset'}
   <ConfirmSheet title={EX.reset} text={EX.resetConfirm} confirmLabel={EX.resetYes} onconfirm={reset} onclose={() => (confirm = undefined)} />
 {:else if confirm === 'delete'}
-  <ConfirmSheet title={EX.delete} text={EX.deleteConfirm} confirmLabel={EX.deleteYes} onconfirm={remove} onclose={() => (confirm = undefined)} {error} />
+  <ConfirmSheet title={EX.delete} text={EX.deleteConfirm} confirmLabel={EX.deleteYes} onconfirm={remove} onclose={() => (confirm = undefined)} error={saving.error} />
 {/if}
 
 {#if draft && picking}

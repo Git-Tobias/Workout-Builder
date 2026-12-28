@@ -41,6 +41,7 @@ import { nameOf, pauses } from './pauses.svelte';
 import { plans } from './plans.svelte';
 import ReplanSheet from './ReplanSheet.svelte';
 import { router, shows } from './router.svelte';
+import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -135,7 +136,7 @@ const paused = $derived.by(() => {
   });
 });
 let done = $state(new Set<number>());
-let error = $state('');
+const saving = new Saving();
 
 const planRoute = (planId: string) => ({ tab: 'start', view: 'anpassen', id: planId }) as const;
 const editRoute = (wid: string) => ({ tab: 'bibliothek', view: 'bauen', id: wid }) as const;
@@ -158,11 +159,7 @@ async function adjust() {
     router.go(planRoute(planned.id));
     return;
   }
-  try {
-    if (base) await adjustWorkout(base);
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  if (base) await saving.once(() => adjustWorkout(base));
 }
 
 function start() {
@@ -261,7 +258,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
       </section>
     {/if}
     <WorkoutHistory workoutId={w.id} {...usual ? { now: usual } : {}} />
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
     <div class="actionbar">
       <button class="pill outline" onclick={adjust}>{BR.adjust}</button>

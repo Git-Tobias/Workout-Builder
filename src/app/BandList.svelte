@@ -1,7 +1,8 @@
 <script lang="ts">
 import { readKg } from '../core/equipment/loads';
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
-import { BAND_COLOR_LABEL, bandName, EX, failure, GEAR, kg, num, W } from '../i18n/de';
+import { BAND_COLOR_LABEL, bandName, GEAR, kg, num, W } from '../i18n/de';
+import { Saving } from './saving.svelte';
 import Icon from './ui/Icon.svelte';
 import { radios } from './ui/radios';
 import Sheet from './ui/Sheet.svelte';
@@ -34,26 +35,10 @@ const HEX: Record<BandColor, string> = {
 
 type Draft = { index: number | undefined; color: BandColor; name: string; kg: string; count: number };
 let draft = $state<Draft | undefined>();
-let error = $state('');
-let cardError = $state('');
-
-/** Speichert; gibt zurück, ob es geklappt hat, und legt den Fehler ab (im Blatt, wenn eines offen ist). */
-async function attempt(f: () => Promise<void>): Promise<boolean> {
-  error = '';
-  cardError = '';
-  try {
-    await f();
-    return true;
-  } catch (e) {
-    const msg = failure(EX.saveError, e);
-    if (draft) error = msg;
-    else cardError = msg;
-    return false;
-  }
-}
+const saving = new Saving();
 
 function open(index?: number) {
-  error = '';
+  saving.error = '';
   const b = index === undefined ? undefined : items[index];
   const free = BAND_COLORS.find((c) => !items.some((x) => x.color === c)) ?? 'yellow';
   draft = b
@@ -66,17 +51,17 @@ async function save() {
   const v = readKg(draft.kg);
   const name = draft.name.trim();
   if (v === undefined || name.length > 40) {
-    error = GEAR.bandInvalid;
+    saving.error = GEAR.bandInvalid;
     return;
   }
   const band: Band = { kg: v, count: draft.count, color: draft.color, ...(name && name !== BAND_COLOR_LABEL[draft.color] ? { name } : {}) };
   const i = draft.index;
-  if (await attempt(() => onchange(i === undefined ? [...items, band] : items.map((x, j) => (j === i ? band : x))))) draft = undefined;
+  if (await saving.once(() => onchange(i === undefined ? [...items, band] : items.map((x, j) => (j === i ? band : x))))) draft = undefined;
 }
 
 const setCount = (i: number, c: number) =>
-  attempt(() => onchange(items.map((b, j) => (j === i ? { ...b, count: Math.max(1, Math.min(99, c)) } : b))));
-const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !== i)));
+  saving.run(() => onchange(items.map((b, j) => (j === i ? { ...b, count: Math.max(1, Math.min(99, c)) } : b))));
+const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j !== i)));
 </script>
 
 <section class="card">
@@ -104,8 +89,8 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     <Icon name="plus" />
     {GEAR.addBand}
   </button>
-  <Switch label={GEAR.combine} hint={combine ? GEAR.combineOn : GEAR.combineOff} checked={combine} onchange={(on) => attempt(() => oncombine(on))} />
-  {#if cardError}<p class="error" role="alert">{cardError}</p>{/if}
+  <Switch label={GEAR.combine} hint={combine ? GEAR.combineOn : GEAR.combineOff} checked={combine} onchange={(on) => saving.run(() => oncombine(on))} />
+  {#if saving.error && !draft}<p class="error" role="alert">{saving.error}</p>{/if}
 </section>
 
 {#if draft}
@@ -121,14 +106,14 @@ const remove = (i: number) => attempt(() => onchange(items.filter((_, j) => j !=
     </div>
     <label class="field">
       <span>{GEAR.bandName}<small>{GEAR.bandNameHint}</small></span>
-      <input class="box big" autocomplete="off" placeholder={BAND_COLOR_LABEL[d.color]} value={d.name} oninput={(e) => ((d.name = e.currentTarget.value), (error = ''))} />
+      <input class="box big" autocomplete="off" placeholder={BAND_COLOR_LABEL[d.color]} value={d.name} oninput={(e) => ((d.name = e.currentTarget.value), (saving.error = ''))} />
     </label>
     <label class="field">
       <span>{GEAR.bandKg}</span>
-      <input class="box big" inputmode="decimal" autocomplete="off" value={d.kg} aria-invalid={!!error} oninput={(e) => ((d.kg = e.currentTarget.value), (error = ''))} />
+      <input class="box big" inputmode="decimal" autocomplete="off" value={d.kg} aria-invalid={!!saving.error} oninput={(e) => ((d.kg = e.currentTarget.value), (saving.error = ''))} />
     </label>
     <Stepper label={GEAR.count} value={d.count} step={1} min={1} max={99} onchange={(v) => (d.count = v)} />
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (draft = undefined)}>{W.cancel}</button>
       <button class="pill solid" onclick={save}>{W.apply}</button>

@@ -1,11 +1,12 @@
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
-import { BR, CAL, COLL, ED, EX, FIT, failure, planDay } from '../i18n/de';
+import { BR, CAL, COLL, ED, FIT, planDay } from '../i18n/de';
 import { adjustWorkout, copyWorkout } from './adjust';
 import CollectionSheet from './CollectionSheet.svelte';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Sheet from './ui/Sheet.svelte';
 import { undo } from './undo.svelte';
@@ -23,30 +24,18 @@ let { w, draft, onclose }: Props = $props();
 let asking = $state(false);
 /** Das Blatt „Sammlungen“ tritt an die Stelle des Menüs: „Fertig“ und Zurück führen gleich in die Liste. */
 let sorting = $state(false);
-let error = $state('');
-
-/** Scheitert es, steht der Grund im offenen Blatt (P-19). */
-async function attempt(message: string, act: () => Promise<void>) {
-  error = '';
-  try {
-    await act();
-  } catch (e) {
-    error = failure(message, e);
-  }
-}
+const saving = new Saving();
 
 const plan = (day: string) =>
-  attempt(CAL.saveError, async () => {
+  saving.once(async () => {
     const p = await plans.add(w, day);
     onclose();
     undo.offer(CAL.plannedFor(planDay(day)), () => plans.remove(p.id));
-  });
+  }, CAL.saveError);
 
-const remove = () =>
-  attempt(EX.saveError, async () => {
-    await own.remove(w.id);
-    onclose();
-  });
+async function remove() {
+  if (await saving.run(() => own.remove(w.id))) onclose();
+}
 </script>
 
 {#if sorting}
@@ -57,11 +46,11 @@ const remove = () =>
     <h3>{FIT.accept}</h3>
     <DayPicker onpick={plan} />
   {/if}
-  {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
-  <button class="pill outline" onclick={() => attempt(EX.saveError, () => adjustWorkout(w))}>{BR.adjust}</button>
+  {#if saving.error && !asking}<p class="error" role="alert">{saving.error}</p>{/if}
+  <button class="pill outline" onclick={() => saving.once(() => adjustWorkout(w))}>{BR.adjust}</button>
   <button class="pill outline" onclick={() => (sorting = true)}>{COLL.title}</button>
   {#if own.get(w.id)}
-    <button class="pill outline" onclick={() => attempt(EX.saveError, async () => router.go(await copyWorkout(w)))}>{ED.copyWorkout}</button>
+    <button class="pill outline" onclick={() => saving.once(async () => router.go(await copyWorkout(w)))}>{ED.copyWorkout}</button>
     <button class="pill outline danger" onclick={() => (asking = true)}>{ED.removeWorkout}</button>
   {/if}
 </Sheet>
@@ -73,7 +62,7 @@ const remove = () =>
     confirmLabel={ED.removeYes}
     onconfirm={remove}
     onclose={() => (asking = false)}
-    {error}
+    error={saving.error}
   />
 {/if}
 

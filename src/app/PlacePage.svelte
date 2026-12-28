@@ -2,11 +2,12 @@
 import { newId } from '../adapters/ids';
 import { newSet, withSet } from '../core/equipment/catalog';
 import { type Gear, isName } from '../core/equipment/location';
-import { EQ, EX, failure, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
+import { EQ, EX, gearName, PLACES, placeGearSummary, placeSummary, spanText } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import GearPicker from './GearPicker.svelte';
 import { readName } from './read-name';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -37,44 +38,34 @@ let sheet = $state<'rename' | 'copy' | 'set' | 'rule' | 'remove' | undefined>();
 let picked = $state(new Set<string>());
 let ruleIndex = $state<number | undefined>();
 let setName = $state('');
-let sheetError = $state('');
+const saving = new Saving();
 
 const back = () => router.back({ tab: 'profil', view: 'orte' });
 const openGear = (g: Gear) => router.go({ tab: 'profil', view: 'geraet', id, gear: g.id });
-
-/** Speichern aus einem offenen Blatt: der Fehler steht im Blatt, nicht dahinter (P-19, B-043). */
-async function runSheet(f: () => Promise<void>) {
-  sheetError = '';
-  try {
-    await f();
-  } catch (e) {
-    sheetError = failure(EX.saveError, e);
-  }
-}
 
 function toggle(gid: string) {
   const next = new Set(picked);
   if (next.has(gid)) next.delete(gid);
   else next.add(gid);
   picked = next;
-  sheetError = '';
+  saving.error = '';
 }
 
 function startRule(index?: number) {
   ruleIndex = index;
   picked = new Set(index === undefined ? [] : place?.rules[index]);
-  sheetError = '';
+  saving.error = '';
   sheet = 'rule';
 }
 
 function saveRule(remove = false) {
   const group = hereItems.filter((x) => picked.has(x.id)).map((x) => x.id);
   if (!remove && group.length < 2) {
-    sheetError = PLACES.ruleMin;
+    saving.error = PLACES.ruleMin;
     return;
   }
   const at = ruleIndex;
-  runSheet(async () => {
+  void saving.once(async () => {
     await equipment.update(id, (p) => {
       if (at === undefined) return { ...p, rules: [...p.rules, group] };
       return { ...p, rules: remove ? p.rules.filter((_, i) => i !== at) : p.rules.map((r, i) => (i === at ? group : r)) };
@@ -85,7 +76,7 @@ function saveRule(remove = false) {
 
 function startSet() {
   setName = PLACES.setDiameters.find((d) => !place?.sets.some((x) => x.name === d)) ?? '';
-  sheetError = '';
+  saving.error = '';
   sheet = 'set';
 }
 
@@ -93,15 +84,15 @@ function saveSet() {
   if (!place) return;
   const n = setName.trim();
   if (!isName(n)) {
-    sheetError = EQ.nameInvalid;
+    saving.error = EQ.nameInvalid;
     return;
   }
   if (place.sets.some((x) => x.name === n)) {
-    sheetError = PLACES.setExists;
+    saving.error = PLACES.setExists;
     return;
   }
   const x = newSet(newId(), n);
-  runSheet(async () => {
+  void saving.once(async () => {
     await equipment.update(id, (p) => withSet(p, x));
     sheet = undefined;
     router.go({ tab: 'profil', view: 'scheiben', id, set: x.id });
@@ -176,7 +167,7 @@ function saveSet() {
     <button
       class="pill outline danger"
       onclick={() => {
-        sheetError = '';
+        saving.error = '';
         sheet = 'remove';
       }}>{PLACES.remove}</button
     >
@@ -212,7 +203,7 @@ function saveSet() {
   <Sheet title={PLACES.setCreate} onclose={() => (sheet = undefined)}>
     <div class="choices" role="group" aria-label={PLACES.setName}>
       {#each PLACES.setDiameters as d (d)}
-        <button class="chip" aria-pressed={setName === d} onclick={() => ((setName = d), (sheetError = ''))}>{d}</button>
+        <button class="chip" aria-pressed={setName === d} onclick={() => ((setName = d), (saving.error = ''))}>{d}</button>
       {/each}
     </div>
     <label class="field">
@@ -221,14 +212,14 @@ function saveSet() {
         aria-label={PLACES.setName}
         autocomplete="off"
         value={setName}
-        aria-invalid={!!sheetError}
+        aria-invalid={!!saving.error}
         oninput={(e) => {
           setName = e.currentTarget.value;
-          sheetError = '';
+          saving.error = '';
         }}
       />
     </label>
-    {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
       <button class="pill solid" onclick={saveSet}>{PLACES.ruleSave}</button>
@@ -238,7 +229,7 @@ function saveSet() {
   <Sheet title={ruleIndex === undefined ? PLACES.ruleCreate : PLACES.ruleEdit} onclose={() => (sheet = undefined)}>
     <p class="hint">{PLACES.ruleHint}</p>
     <GearPicker items={hereItems} selected={picked} ontoggle={toggle} />
-    {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (sheet = undefined)}>{EX.cancel}</button>
       <button class="pill solid" onclick={() => saveRule()}>{ruleIndex === undefined ? PLACES.ruleSave : PLACES.apply}</button>
@@ -250,8 +241,8 @@ function saveSet() {
     title={PLACES.remove}
     text={PLACES.removeAsk(place.name)}
     confirmLabel={PLACES.remove}
-    error={sheetError}
-    onconfirm={() => runSheet(async () => {
+    error={saving.error}
+    onconfirm={() => saving.once(async () => {
       await equipment.remove(id);
       sheet = undefined;
       back();

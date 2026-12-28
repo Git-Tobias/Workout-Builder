@@ -1,7 +1,8 @@
 <script lang="ts">
 import type { Collection } from '../core/workout/collection';
-import { COLL, EX, failure } from '../i18n/de';
+import { COLL, EX } from '../i18n/de';
 import { collections } from './collections.svelte';
+import { Saving } from './saving.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 
@@ -16,7 +17,7 @@ interface Props {
 let { collection, workoutId, onclose }: Props = $props();
 
 let asking = $state(false);
-let error = $state('');
+const saving = new Saving();
 
 async function save(name: string) {
   if (collection) await collections.rename(collection.id, name);
@@ -25,13 +26,7 @@ async function save(name: string) {
 }
 
 async function remove() {
-  if (!collection) return;
-  try {
-    await collections.remove(collection.id);
-    onclose();
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  if (collection && (await saving.run(() => collections.remove(collection.id)))) onclose();
 }
 </script>
 
@@ -53,6 +48,6 @@ async function remove() {
     confirmLabel={EX.deleteYes}
     onconfirm={remove}
     onclose={() => (asking = false)}
-    {error}
+    error={saving.error}
   />
 {/if}

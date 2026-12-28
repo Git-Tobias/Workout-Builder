@@ -3,13 +3,14 @@ import { sameContent } from '../core/same';
 import type { HistoryEntry } from '../core/workout/history';
 import { loggedGaps, minutesOf, withLogged, withShares } from '../core/workout/logged';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
-import { DA, ED, EX, failure, HL, kgLabels, LOG } from '../i18n/de';
+import { DA, ED, EX, HL, kgLabels, LOG } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import LogFields from './LogFields.svelte';
 import { library } from './library.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import { router, shows } from './router.svelte';
+import { Saving } from './saving.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import EditBar from './ui/EditBar.svelte';
 import RpeCells from './ui/RpeCells.svelte';
@@ -25,9 +26,8 @@ const opened = () => ({
 });
 let draft = $state(opened().draft);
 let logged = $state(opened().logged);
-let error = $state('');
+const saving = new Saving();
 let asking = $state(false);
-let busy = $state(false);
 
 const lib = $derived(library.byId);
 const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg, draft));
@@ -35,40 +35,27 @@ const results = $derived(entry.logged ? withShares(entry.workout, entry.results,
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);
 
-async function attempt(f: () => Promise<void>, then: () => void) {
-  if (busy) return;
-  busy = true;
-  error = '';
-  try {
-    await f();
-    then();
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
-  busy = false;
-}
-
 function save() {
   const review = reviewOf(draft, targets, guessesOf(entry.workout, lib), entry.logged);
   const gaps = entry.logged ? loggedGaps({ ...logged, free: !!entry.patterns, rpe: draft.sessionRpe }) : [];
   if (!review || gaps.length) {
-    error = entry.logged ? LOG.missing(gaps) : DA.needStars;
+    saving.error = entry.logged ? LOG.missing(gaps) : DA.needStars;
     return;
   }
-  void attempt(
-    () => historyLog.update(entry.id, (e) => ({ ...(e.logged ? withLogged(e, logged) : e), results, review })),
-    () => router.back(page),
-  );
+  void saving.once(async () => {
+    await historyLog.update(entry.id, (e) => ({ ...(e.logged ? withLogged(e, logged) : e), results, review }));
+    router.back(page);
+  });
 }
 
 /** Nach dem Löschen gibt es die Ergebnis-Seite nicht mehr: zurück auf die Seite davor, sonst zur Liste. */
 const remove = () => {
   // Vorher merken: nach dem Löschen ist der Eintrag weg.
   const { id, date } = entry;
-  return attempt(
-    () => historyLog.remove(id),
-    () => router.back({ tab: 'kalender', view: 'verlauf', date }, shows(id)),
-  );
+  return saving.once(async () => {
+    await historyLog.remove(id);
+    router.back({ tab: 'kalender', view: 'verlauf', date }, shows(id));
+  });
 };
 </script>
 
@@ -76,11 +63,11 @@ const remove = () => {
   <EditBar
     title={entry.workout.name || ED.untitled}
     changed={!sameContent({ draft, logged }, opened())}
-    {busy}
+    busy={saving.busy}
     oncancel={() => router.back(page)}
     onsave={save}
   />
-  {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error && !asking}<p class="error" role="alert">{saving.error}</p>{/if}
 
   {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} workout={entry.workout} {results} bind:draft />{/if}
   <ReviewForm workout={entry.workout} {results} logged={!!entry.logged} bind:draft open={hasMore(entry.review) || (!!entry.logged && !!entry.review?.stars)}>
@@ -106,11 +93,11 @@ const remove = () => {
     {/snippet}
   </ReviewForm>
 
-  <button class="pill outline danger" onclick={() => ((error = ''), (asking = true))}>{HL.remove}</button>
+  <button class="pill outline danger" onclick={() => ((saving.error = ''), (asking = true))}>{HL.remove}</button>
 </main>
 
 {#if asking}
-  <ConfirmSheet title={HL.remove} text={HL.removeAsk(HL.day(entry.date))} confirmLabel={EX.deleteYes} onconfirm={remove} onclose={() => (asking = false)} {error} />
+  <ConfirmSheet title={HL.remove} text={HL.removeAsk(HL.day(entry.date))} confirmLabel={EX.deleteYes} onconfirm={remove} onclose={() => (asking = false)} error={saving.error} />
 {/if}
 
 <style>

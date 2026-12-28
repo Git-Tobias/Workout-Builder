@@ -6,7 +6,7 @@ import { loadsOf, range } from '../core/equipment/loads';
 import { type Band, type Gear, type Load, loadFor, setFor, type WeightCount } from '../core/equipment/location';
 import { type Kind, MAX_KG, ownKind, standardFor } from '../core/library/exercise';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EQ, EX, EXTRA_LABEL, failure, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
+import { EQ, EX, EXTRA_LABEL, GEAR, gearName, kg, kindLabel, LOAD_KIND_LABEL, num, PLACES, placeGearSummary, W } from '../i18n/de';
 import BandList from './BandList.svelte';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
@@ -15,6 +15,7 @@ import { isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { readName } from './read-name';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
@@ -43,28 +44,19 @@ const isOwn = $derived(!!gear && !gear.builtin);
 
 let sheet = $state<'kind' | 'base' | 'remove' | 'icon' | 'name' | 'fits' | 'extra' | undefined>();
 let pendingKind = $state<Gear['load']['kind'] | undefined>();
-let error = $state('');
+const saving = new Saving();
 const back = () => router.back({ tab: 'profil', view: 'ort', id: locId });
 const close = () => {
   sheet = undefined;
   pendingKind = undefined;
-  error = '';
+  saving.error = '';
 };
 /** Ist ein Blatt offen, steht `error` im Blatt, sonst auf der Seite (P-19, B-044). */
 const inSheet = $derived(!!sheet || !!pendingKind);
 
-async function run(f: () => Promise<void>) {
-  error = '';
-  try {
-    await f();
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
-}
-
 // Jede Änderung rechnet auf dem gespeicherten Stand, damit schnelles Tippen nichts überschreibt (B-067, B-202).
 const store = (f: (g: Gear) => Gear) => equipment.changeGear(locId, gearId, f);
-const change = (f: (g: Gear) => Gear) => run(() => store(f));
+const change = (f: (g: Gear) => Gear) => saving.run(() => store(f));
 
 /** Gewichte und Bänder: Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
 const saveLoad = (load: Load) => store((g) => ({ ...g, load }));
@@ -90,7 +82,7 @@ const sources = $derived([...(loc?.sets ?? []).map((x) => ({ value: x.id, label:
 async function addSet() {
   if (!loc) return;
   const x = newSet(newId());
-  await run(async () => {
+  await saving.once(async () => {
     await equipment.update(locId, (p) => withSet(p, x));
     router.go({ tab: 'profil', view: 'scheiben', id: locId, set: x.id });
   });
@@ -172,7 +164,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
       </section>
     {/if}
     <section class="card list">
-      <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((error = ''), (sheet = 'kind'))} />
+      <LinkRow title={EQ.kind} value={LOAD_KIND_LABEL[l.kind]} onclick={() => ((saving.error = ''), (sheet = 'kind'))} />
       {#if l.kind === 'none' || l.kind === 'plates' || l.kind === 'stack'}
         <div class="field">
           <Stepper label={GEAR.pieces} value={gear.count} step={1} min={1} max={20} onchange={(count) => change((g) => ({ ...g, count }))} />
@@ -238,8 +230,8 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
         <p class="muted">{GEAR.roundingHint[gear.rounding]}</p>
       </section>
     {/if}
-    {#if error && !inSheet}<p class="error" role="alert">{error}</p>{/if}
-    <button class="pill outline danger" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
+    {#if saving.error && !inSheet}<p class="error" role="alert">{saving.error}</p>{/if}
+    <button class="pill outline danger" onclick={() => ((saving.error = ''), (sheet = 'remove'))}>{GEAR.remove}</button>
   {/if}
 </main>
 
@@ -248,7 +240,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     title={EQ.kind}
     choices={KINDS}
     value={gear.load.kind}
-    {error}
+    error={saving.error}
     onchoose={(k) => {
       if (isKind(k)) askKind(k);
       sheet = undefined;
@@ -274,12 +266,12 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
   <Sheet title={EQ.icon} onclose={close}>
     <IconGrid
       value={gear.icon}
-      onchange={(icon) => run(async () => {
+      onchange={(icon) => saving.run(async () => {
         await store((g) => ({ ...g, icon }));
         sheet = undefined;
       })}
     />
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   </Sheet>
 {:else if gear && sheet === 'name'}
   <InputSheet
@@ -297,13 +289,13 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
 {:else if gear && sheet === 'fits'}
   <Sheet title={EQ.fits} onclose={close}>
     <FitsPicker selected={fitsOf(gear)} locked={lockedFit} own={ownKinds} ontoggle={toggleFit} ownGear={isOwn} />
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>
 {:else if gear && sheet === 'extra'}
   <Sheet title={EQ.asExtra} onclose={close}>
     <ExtraPicker selected={gear.asExtra ?? []} noWeights={gear.load.kind === 'none'} ontoggle={toggleExtra} />
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <button class="pill solid" onclick={close}>{GEAR.done}</button>
   </Sheet>
 {:else if gear && sheet === 'remove'}
@@ -311,8 +303,8 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     title={GEAR.remove}
     text={GEAR.removeAsk(gearName(gear))}
     confirmLabel={GEAR.remove}
-    {error}
-    onconfirm={() => run(async () => {
+    error={saving.error}
+    onconfirm={() => saving.once(async () => {
       await equipment.removeGear(locId, gearId);
       sheet = undefined;
       back();
@@ -325,8 +317,8 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     title={EQ.kindChange}
     text={EQ.kindAsk}
     confirmLabel={EQ.kindChange}
-    {error}
-    onconfirm={() => run(async () => {
+    error={saving.error}
+    onconfirm={() => saving.once(async () => {
       await store((g) => ({ ...g, load: loadFor(kind, g.type) }));
       pendingKind = undefined;
     })}

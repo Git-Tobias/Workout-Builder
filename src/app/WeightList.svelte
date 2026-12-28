@@ -1,8 +1,9 @@
 <script lang="ts">
 import { mergeWeights } from '../core/equipment/loads';
 import type { WeightCount } from '../core/equipment/location';
-import { EX, failure, GEAR, kg } from '../i18n/de';
+import { GEAR, kg } from '../i18n/de';
 import AddWeightsSheet from './AddWeightsSheet.svelte';
+import { Saving } from './saving.svelte';
 import Icon from './ui/Icon.svelte';
 import StepButton from './ui/StepButton.svelte';
 
@@ -19,16 +20,9 @@ interface Props {
 let { title, items, defaultCount = 1, hint, onchange }: Props = $props();
 
 let adding = $state(false);
-let error = $state('');
+const saving = new Saving();
 
-async function save(next: WeightCount[]) {
-  error = '';
-  try {
-    await onchange(next);
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
-}
+const save = (next: WeightCount[]) => saving.run(() => onchange(next));
 const setCount = (i: number, c: number) => save(items.map((w, j) => (j === i ? { ...w, count: Math.max(1, Math.min(99, c)) } : w)));
 const remove = (i: number) => save(items.filter((_, j) => j !== i));
 </script>
@@ -55,7 +49,7 @@ const remove = (i: number) => save(items.filter((_, j) => j !== i));
     <Icon name="plus" />
     {GEAR.addWeight}
   </button>
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   {#if hint}<p class="hint">{hint}</p>{/if}
 </section>
 

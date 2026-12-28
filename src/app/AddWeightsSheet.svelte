@@ -1,7 +1,8 @@
 <script lang="ts">
 import { readKg, weightRange } from '../core/equipment/loads';
 import { parseDecimal } from '../core/rules/nuzzo';
-import { EX, failure, GEAR, kg, num, W } from '../i18n/de';
+import { GEAR, kg, num, W } from '../i18n/de';
+import { Saving } from './saving.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -23,10 +24,9 @@ let single = $state('');
 let from = $state('');
 let to = $state('');
 let step = $state('');
-let error = $state('');
-let added = $state('');
 /** Während des Speicherns ist „Hinzufügen“ gesperrt, sonst rechnet der nächste Tipp mit altem Stand (B-054). */
-let busy = $state(false);
+const saving = new Saving();
+let added = $state('');
 let field = $state<HTMLInputElement>();
 
 const list = $derived.by(() => {
@@ -35,23 +35,15 @@ const list = $derived.by(() => {
 });
 
 async function add(weights: number[]): Promise<boolean> {
-  busy = true;
-  try {
-    await onadd(weights, count);
-    return true;
-  } catch (e) {
-    added = '';
-    error = failure(EX.saveError, e);
-    return false;
-  } finally {
-    busy = false;
-  }
+  const ok = await saving.once(() => onadd(weights, count));
+  if (!ok) added = '';
+  return ok;
 }
 
 async function addSingle() {
   const v = readKg(single);
   if (v === undefined) {
-    error = GEAR.addInvalid;
+    saving.error = GEAR.addInvalid;
     return;
   }
   const sent = single;
@@ -64,7 +56,7 @@ async function addSingle() {
 
 async function addRange() {
   if (!list) {
-    error = GEAR.addRangeInvalid;
+    saving.error = GEAR.addRangeInvalid;
     return;
   }
   if (await add(list)) onclose();
@@ -72,7 +64,7 @@ async function addRange() {
 
 const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInputElement }) => {
   set(e.currentTarget.value);
-  error = '';
+  saving.error = '';
 };
 </script>
 
@@ -84,7 +76,7 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
       { value: 'range', label: GEAR.addRange },
     ]}
     value={mode}
-    onchange={(m) => ((mode = m), (error = ''))}
+    onchange={(m) => ((mode = m), (saving.error = ''))}
   />
   {#if mode === 'single'}
     <label class="field">
@@ -97,28 +89,28 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
         inputmode="decimal"
         autocomplete="off"
         value={single}
-        aria-invalid={!!error}
+        aria-invalid={!!saving.error}
         oninput={edit((v) => (single = v))}
-        onkeydown={(e) => e.key === 'Enter' && !busy && addSingle()}
+        onkeydown={(e) => e.key === 'Enter' && !saving.busy && addSingle()}
       />
     </label>
   {:else}
     <div class="three">
-      <label class="field"><span>{GEAR.addFrom}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={from} aria-invalid={!!error} oninput={edit((v) => (from = v))} /></label>
-      <label class="field"><span>{GEAR.addTo}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="32" value={to} aria-invalid={!!error} oninput={edit((v) => (to = v))} /></label>
-      <label class="field"><span>{GEAR.addStep}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={step} aria-invalid={!!error} oninput={edit((v) => (step = v))} /></label>
+      <label class="field"><span>{GEAR.addFrom}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={from} aria-invalid={!!saving.error} oninput={edit((v) => (from = v))} /></label>
+      <label class="field"><span>{GEAR.addTo}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="32" value={to} aria-invalid={!!saving.error} oninput={edit((v) => (to = v))} /></label>
+      <label class="field"><span>{GEAR.addStep}</span><input class="box big" inputmode="decimal" autocomplete="off" placeholder="4" value={step} aria-invalid={!!saving.error} oninput={edit((v) => (step = v))} /></label>
     </div>
     {#if list}<p class="note">{GEAR.addPreview(`${list.map(num).join(' · ')} kg`, list.length)}</p>{/if}
   {/if}
   <Stepper label={GEAR.addCount} value={count} step={1} min={1} max={99} onchange={(v) => (count = v)} />
-  {#if error}<p class="error" role="alert">{error}</p>{:else if added && mode === 'single'}<p class="note" role="status">{added}</p>{/if}
+  {#if saving.error}<p class="error" role="alert">{saving.error}</p>{:else if added && mode === 'single'}<p class="note" role="status">{added}</p>{/if}
   <div class="pair">
     {#if mode === 'single'}
       <button class="pill outline" onclick={onclose}>{GEAR.done}</button>
-      <button class="pill solid" disabled={busy} onclick={addSingle}>{GEAR.addButton}</button>
+      <button class="pill solid" disabled={saving.busy} onclick={addSingle}>{GEAR.addButton}</button>
     {:else}
       <button class="pill outline" onclick={onclose}>{W.cancel}</button>
-      <button class="pill solid" disabled={busy} onclick={addRange}>{GEAR.addButton}</button>
+      <button class="pill solid" disabled={saving.busy} onclick={addRange}>{GEAR.addButton}</button>
     {/if}
   </div>
 </Sheet>

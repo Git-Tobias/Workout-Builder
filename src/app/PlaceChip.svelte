@@ -1,13 +1,14 @@
 <script lang="ts">
-import { EX, failure, LIB, placeSummary } from '../i18n/de';
+import { LIB, placeSummary } from '../i18n/de';
 import { equipment } from './equipment.svelte';
+import { Saving } from './saving.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 
 // Ort-Chip auf Heute (E-217), derselbe Ort wie im Blatt „Filter“ der Bibliothek (E-151, E-244): nur, was dort machbar ist.
 // Standard „Alle Orte“; die Wahl bleibt gespeichert. Ohne Orte gibt es keinen Chip.
 let open = $state(false);
-let error = $state('');
+const saving = new Saving();
 const current = $derived(equipment.filterPlace);
 const choices = $derived([
   { id: '', name: LIB.placeAll, sub: LIB.placeAllSub },
@@ -15,13 +16,7 @@ const choices = $derived([
 ]);
 
 async function choose(id: string) {
-  error = '';
-  try {
-    await equipment.setFilter(id || undefined);
-    open = false;
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  if (await saving.run(() => equipment.setFilter(id || undefined))) open = false;
 }
 </script>
 
@@ -33,7 +28,7 @@ async function choose(id: string) {
 {/if}
 
 {#if open}
-  <ChoiceSheet title={LIB.placeTitle} {choices} value={current?.id ?? ''} onchoose={choose} onclose={() => (open = false)} {error} />
+  <ChoiceSheet title={LIB.placeTitle} {choices} value={current?.id ?? ''} onchoose={choose} onclose={() => (open = false)} error={saving.error} />
 {/if}
 
 <style>

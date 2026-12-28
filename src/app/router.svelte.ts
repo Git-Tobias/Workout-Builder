@@ -218,6 +218,16 @@ class Router {
     return this.#layers.length > 0;
   }
 
+  /** Geht die App gerade selbst zurück? */
+  get moving(): boolean {
+    return !!this.#arrive;
+  }
+
+  /** Wartet, bis die App nach einem Schritt zurück angekommen ist. */
+  arrived(): Promise<void> {
+    return new Promise((done) => this.#idle(done));
+  }
+
   isTop(layer: Layer): boolean {
     return this.#layers.at(-1) === layer;
   }

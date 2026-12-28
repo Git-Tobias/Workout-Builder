@@ -241,3 +241,28 @@ test('unerwartete Fehler ohne eigene Stelle stehen oben auf der Seite, Abgebroch
   await page.evaluate(() => void Promise.reject(new Error('Testfehler')));
   await expect(page.getByRole('alert')).toHaveText('Unerwarteter Fehler: Testfehler');
 });
+
+test('ein laufendes Workout, mit dem der Timer nichts anfangen kann, sperrt die App nicht aus (B-302)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // AMRAP in der Restzeit ohne For Time davor: Das lässt der Editor nicht zu, ein beschädigter Stand schon.
+  const entry = { id: 'e', name: 'Air Squat', measure: 'reps', dose: { mode: 'max' } };
+  const module = {
+    id: 'm',
+    title: 'AMRAP',
+    role: 'Hauptteil',
+    format: { kind: 'amrapUntilCap' },
+    transition: { kind: 'direct' },
+    entries: [entry],
+  };
+  await page.addInitScript(
+    (workout) => {
+      const events = [{ type: 'start', at: Date.now() - 1000 }];
+      localStorage.setItem('wb.session.v1', JSON.stringify({ workoutId: 'w', workout, prepMs: 10_000, events }));
+    },
+    { id: 'w', name: 'Kaputt', modules: [module] },
+  );
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

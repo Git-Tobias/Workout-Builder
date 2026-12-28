@@ -1,8 +1,9 @@
 <script lang="ts">
 import type { Exercise } from '../core/library/exercise';
 import { type PastValue, type RecordKey, trendsOf, withoutPast } from '../core/library/past';
-import { EX, failure, kg, PAST, W } from '../i18n/de';
+import { kg, PAST, W } from '../i18n/de';
 import { library } from './library.svelte';
+import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -48,16 +49,10 @@ const line = $derived.by(() => {
 });
 
 let asking = $state<PastValue | undefined>();
-let error = $state('');
+const saving = new Saving();
 
 async function remove(key: RecordKey, date: string) {
-  try {
-    error = '';
-    await library.update(e.id, (x) => withoutPast(x, key, date));
-    asking = undefined;
-  } catch (err) {
-    error = failure(EX.saveError, err);
-  }
+  if (await saving.run(() => library.update(e.id, (x) => withoutPast(x, key, date)))) asking = undefined;
 }
 </script>
 
@@ -105,9 +100,9 @@ async function remove(key: RecordKey, date: string) {
     onconfirm={() => remove(key, gone.date)}
     onclose={() => {
       asking = undefined;
-      error = '';
+      saving.error = '';
     }}
-    error={error || undefined}
+    error={saving.error || undefined}
   />
 {/if}
 
