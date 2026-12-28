@@ -25,7 +25,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 | **Zusatz** und **Körperanteil** bei Körpergewicht (E-157) | – | Zusatzgewicht oder Hilfe, Gesamtlast |
 | **Hinweis**, dauerhaft (E-049) | „Hüfte explosiv strecken“ | klein im Timer |
 
-**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (gestrichen, E-259) · Bewegungsstandard, Beschreibung und Video (FA-35) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten (gestrichen, E-259). Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
+**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (gestrichen, E-259) · Bewegungsstandard, Beschreibung und Video (FA-35, mit der neuen Standardbibliothek [E-287]) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten (gestrichen, E-259). Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
 
 **Was eine Übung bekommt, folgt nur aus ihrem Equipment**, ohne Ausnahme für einzelne Übungen [E-125, E-159, E-174]:
 
@@ -83,7 +83,7 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 - **Startwerte [E-251]:** je Übung ein Wert für „Light“; Heavy × 0,8, Moderate × 0,9, Volume × 1,05 [Annahme]. Wer langsamer oder schneller ist, stellt sein Tempo im Steckbrief ein.
 - **Pausenanteil:** In AMRAP und For Time braucht man Atempausen und wird müde. Die App rechnet dort mit **40 %** der Zeit [Annahme], bis sie den eigenen Wert kennt. Er gilt nur für Übungen mit Wdh, Tragen und Schieben. Laufen, Rudern, Rad und SkiErg haben keinen: Ihr Tempo ist schon das einer ganzen Strecke [E-243].
 - **Lernen [E-099, E-266]:** Aus jedem Ergebnis bei For Time und AMRAP rechnet die App zurück, wie viel der Zeit Pause war. Es zählt nur das Endergebnis (Zeit oder Runden), das man nach dem Workout korrigieren kann, nie das Mittippen im Timer. Genommen wird der mittlere Wert der letzten zehn, erst ab drei; er steht im [Profil](../spezifikation/profil.md#pausenanteil-e-099-e-266), dort geht auch ein eigener Wert. Was der Anteil auffängt, ist mehr als Pause: Wer mit seinem Tempo im Steckbrief zu schnell liegt, bekommt einen höheren Anteil, und die Schätzung stimmt trotzdem.
-- **Ehrlich:** Ein Tempo-Wert für alle Lagen ist eine Vereinfachung. Der 10-Sekunden-Test (E-100) ist deshalb zum Streichen vorgeschlagen: Eine Wdh mehr oder weniger macht dort schon 25 bis 30 % aus.
+- **Ehrlich:** Ein Tempo-Wert für alle Lagen ist eine Vereinfachung. Den 10-Sekunden-Test (E-100) gibt es deshalb nicht [E-287]: Eine Wdh mehr oder weniger macht dort schon 25 bis 30 % aus.
 
 ### Eichung der Start-Tempi [E-251]
 
