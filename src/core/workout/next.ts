@@ -10,7 +10,7 @@ import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/mod
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP } from './edit';
-import { type HistoryEntry, shortIds } from './history';
+import { type HistoryEntry, shortIds, taskOf } from './history';
 import { ableAt, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg, withUsed } from './used-load';
@@ -138,9 +138,10 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
   const verdict = verdictOf(ist, it);
   if (verdict === 'ok') return 1;
   const task = (x: Workout) =>
-    x.modules.flatMap((m) =>
-      m.entries.flatMap((e) => (it.entryIds.includes(e.id) ? [[e.measure, e.dose, e.target, m.schema, m.format]] : [])),
-    );
+    x.modules.flatMap((m) => {
+      const entries = m.entries.filter((e) => it.entryIds.includes(e.id));
+      return entries.length ? [taskOf({ ...m, entries }), entries.map((e) => e.target)] : [];
+    });
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
     if (workoutId !== w.id || !review) continue;
@@ -189,7 +190,9 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
 
   const ex = c.lib.get(it.exerciseId);
   const target = done[0]?.target;
-  if (isSplit(target?.kind) || (done[0]?.measure === 'meters' && ex && isSplit(kindOf(ex, 'meters')))) {
+  const now = sharedAmount(c.workout, it.entryIds);
+  // Kalorien mit fester Menge wachsen in der Menge, auch mit Ziel-Tempo (B-289).
+  if ((isSplit(target?.kind) && now?.measure !== 'calories') || (done[0]?.measure === 'meters' && ex && isSplit(kindOf(ex, 'meters')))) {
     const from = paceNow(it, c);
     const to = !missed && from && nextPace(from, up, far);
     const same = mine.length === ids.length && mine.every((e) => sameTarget(e.target, target) && e.rpe === undefined);
@@ -197,7 +200,6 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
     return [...(pace && fits([pace], c) ? [{ pace, steps: [pace] }] : []), ...(load ? [load] : [])];
   }
 
-  const now = sharedAmount(c.workout, it.entryIds);
   const change = (to: number): AmountStep[] => {
     if (!now || !c.own || sharedAmount(c.own, ids)?.value !== now.value || mine.length !== ids.length) return [];
     return [{ kind: 'amount', entryIds: ids, measure: now.measure, from: now.value, to }];

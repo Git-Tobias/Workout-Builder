@@ -354,6 +354,10 @@ describe('Tempo statt Strecke (E-296)', () => {
     const row = (over: Partial<Entry>) => wo([entry('row', 60, undefined, over), entry('push-up', 10)]);
     expect(shown(nextOf(row({ measure: 'seconds', target: pace('split500', 120) }), 6)[0]?.pace?.to)).toBe(118);
     expect(nextOf(row({ measure: 'calories' }), 6)[0]?.amount?.to).toBe(66);
+    // Auch mit Ziel-Tempo (B-289); nur Max-Kalorien haben keine Menge, die wachsen kann.
+    const paced = { measure: 'calories', target: pace('split500', 120) } as const;
+    expect(nextOf(row(paced), 6).map((o) => [o.amount?.to, o.pace])).toEqual([[66, undefined]]);
+    expect(shown(nextOf(row({ ...paced, dose: { mode: 'max' } }), 6)[0]?.pace?.to)).toBe(118);
   });
 });
 
@@ -449,6 +453,14 @@ describe('Zum 2. Mal (E-295)', () => {
     expect(times(time(6, wo(w.modules[0]?.entries as Entry[], { format: { kind: 'forTime', rounds: 3 } })), time(6))).toBe(1);
     expect(times(time(6, w, { loads: { [adjustKey(0, 'kb-swing')]: { kg: 20 } } }))).toBe(1);
     expect(times({ ...time(6), workoutId: 'anderes' }, time(6))).toBe(2);
+  });
+  it('anderer Ablauf der Seiten oder anderer Abstand ist eine andere Menge (B-290)', () => {
+    const swing = (over: Partial<Entry>) => wo([entry('kb-swing', 10, RANGE, over)]);
+    const now = swing({ sides: 'alternating' });
+    const inRow = (before: Workout) => timesInRow(it2, 5, now, [time(6, before)], lib);
+    expect([inRow(now), inRow(swing({ sides: 'perRound' }))]).toEqual([2, 1]);
+    const every = (everySec: number) => swing({ insert: { everySec } });
+    expect(timesInRow(it2, 5, every(60), [time(6, every(120))], lib)).toBe(1);
   });
   it('dazwischen mit anderem Gewicht geplant und bewertet beendet die Reihe, ohne RPE nicht (B-284)', () => {
     const heavier = wo([entry('kb-swing', 10, { ...RANGE, kg: 28 })]);

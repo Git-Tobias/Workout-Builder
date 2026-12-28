@@ -201,7 +201,7 @@ export function mainResult(e: Omit<Timed, 'grossMs'>): ModuleResult | undefined 
 }
 
 /** Was in einem Modul zu tun ist: Timer, Schema, Übungen, Wdh, Seiten und Abstand eines Einschubs; Lasten (E-180) und Vorbereitung (E-200) bleiben außen vor. */
-const taskOf = (m: Module) => [
+export const taskOf = (m: Module) => [
   m.format,
   m.schema ?? null,
   m.entries.map((x) => [x.exerciseId ?? x.name, x.measure, x.dose, x.side ?? null, x.sides ?? null, x.insert?.everySec ?? null]),
