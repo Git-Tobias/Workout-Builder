@@ -138,7 +138,7 @@ Geplant wird die Formatzeit mit Pausen. Dauert die Einheit länger, sind Warm-up
 
 ## Nach dem Workout [E-040, E-085, E-177, E-213]
 
-Ergebnis je Modul ist aus den Tipps vorausgefüllt (Runden und Wdh änderbar; die Zeit bei For Time **[später]**). Je Übung mit Gewicht: echtes Gewicht, echte Wdh und RPE; daraus folgen die Vorschläge zu Wdh, Runden und Gewicht für das nächste Mal [E-288] und der 1RM-Hinweis ([12](12-bewegungsbibliothek.md)). Dazu Sterne, Gesamt-RPE und Notiz. Das Ergebnis füllt Kalender, Wochenbilanz und Fortschritt ([11](11-belastung-und-kalender.md)).
+Ergebnis je Modul ist aus den Tipps vorausgefüllt (Runden und Wdh änderbar; die Zeit bei For Time **[später]**). Je Übung mit Gewicht: echtes Gewicht, echte Wdh und RPE; daraus folgen die Vorschläge zu Wdh, Gewicht, Tempo, Runden und Schema für das nächste Mal [E-288, E-296] und der 1RM-Hinweis ([12](12-bewegungsbibliothek.md)). Dazu Sterne, Gesamt-RPE und Notiz. Das Ergebnis füllt Kalender, Wochenbilanz und Fortschritt ([11](11-belastung-und-kalender.md)).
 
 ## Übersicht im Intervals.icu-Kalender [E-009]
 

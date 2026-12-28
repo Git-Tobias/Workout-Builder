@@ -136,6 +136,19 @@ export function maxRepsAt(pct: number): number {
   return (NUZZO_MEAN[NUZZO_MEAN.length - 1] as readonly [number, number])[1];
 }
 
+/** %1RM, mit dem so viele Wdh gerade noch gehen: die Umkehrung von `maxRepsAt`. */
+export function pctAt(max: number): number {
+  for (let i = 1; i < NUZZO_MEAN.length; i++) {
+    const [hiPct, hiReps] = NUZZO_MEAN[i - 1] as readonly [number, number];
+    const [loPct, loReps] = NUZZO_MEAN[i] as readonly [number, number];
+    if (max <= loReps) return hiPct - (Math.max(0, max - hiReps) / (loReps - hiReps)) * (hiPct - loPct);
+  }
+  return (NUZZO_MEAN[NUZZO_MEAN.length - 1] as readonly [number, number])[0];
+}
+
+/** So viele Wdh gehen höchstens mit `ratio`-mal so viel Last, wenn sich `reps` heute wie `ist` angefühlt haben. */
+export const ableAt = (reps: number, ist: number, ratio: number): number => maxRepsAt(pctAt(reps + 10 - ist) * ratio);
+
 const clampRpe = (x: number) => Math.min(RPE_MAX, Math.max(RPE_MIN, Math.round(x)));
 
 /**
@@ -243,16 +256,26 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
 
 export type Verdict = 'light' | 'ok' | 'heavy';
 
+/** Ab hier kann es „zu schwer“ sein, wenn das Ziel nur gerechnet ist (E-294). */
+const HEAVY_FROM_RPE = 8;
+
 /**
  * „zu leicht / passt / zu schwer“ im Vergleich zur Ziel-RPE, ab einer ganzen RPE-Stufe Abstand (Doku 12, E-085). Eine
  * selbst gewählte Ziel-RPE ist nur eine Richtung: dort ab zwei Stufen (E-212); sie steht im Schlüssel (`keyOf`).
  */
 export function verdictOf(ist: number, { key, targetRpe }: Pick<RateItem, 'key' | 'targetRpe'>): Verdict {
-  const step = key.includes('|@') ? 2 : 1;
+  const chosen = key.includes('|@');
+  const step = chosen ? 2 : 1;
   if (ist <= targetRpe - step) return 'light';
-  if (ist >= targetRpe + step) return 'heavy';
+  if (ist >= targetRpe + step && (chosen || ist >= HEAVY_FROM_RPE)) return 'heavy';
   return 'ok';
 }
+
+/** Stufen neben dem Ziel; mehr als drei zählen wie drei, denn „≤5“ ist ungenau (E-294). */
+export const FAR_OFF = 3;
+export const stagesOff = (ist: number, { targetRpe }: Pick<RateItem, 'targetRpe'>): number => Math.min(FAR_OFF, Math.abs(ist - targetRpe));
+/** So viel Last macht eine RPE-Stufe höchstens aus (Helms u. a. 2018). */
+const LOAD_PER_STAGE = 0.04;
 
 export interface Offer {
   readonly exerciseId: string;
@@ -276,34 +299,36 @@ export function offerLoads(ex: Exercise, load: Load, loc: Location | undefined, 
 }
 
 /**
- * Gewicht für das nächste Mal, von der genutzten Last aus: „zu leicht“ das nächste schwerere am Ort, „zu schwer“ das nächste
- * leichtere (E-070, E-072, FA-125), „passt“ genau dieses. Ohne Ausstattung nur mit festem Schritt (Langhantel ±2,5 kg); eine
- * Kettlebell mit 26,5 kg gibt es nicht (B-027). Bei Körpergewicht die nächste Stufe von Hilfe über nur BW bis Zusatzgewicht
- * (`signedLoads`, E-177). undefined, wenn es kein schwereres bzw. leichteres gibt.
+ * Gewicht für das nächste Mal, von der genutzten Last aus: „zu leicht“ ein schwereres am Ort, „zu schwer“ ein leichteres
+ * (E-070, FA-125), „passt“ genau dieses. Wie weit, sagt die RPE (E-294): höchstens `LOAD_PER_STAGE` je Stufe und nur so,
+ * dass dieselben Wdh noch zum Ziel passen, mindestens aber das nächste. Ohne Ausstattung nur mit festem Schritt (Langhantel
+ * ±2,5 kg); eine Kettlebell mit 26,5 kg gibt es nicht (B-027). Bei Körpergewicht die Stufen von Hilfe über nur BW bis
+ * Zusatzgewicht (`signedLoads`, E-177). undefined, wenn es kein schwereres bzw. leichteres gibt.
  */
-export function nextLoad(
-  { kg, moved }: Pick<RateItem, 'kg' | 'moved'>,
-  verdict: Verdict,
-  loads?: readonly number[],
-  step?: number,
-): number | undefined {
+export function nextLoad(it: RateItem, ist: number, loads?: readonly number[], step?: number): number | undefined {
+  const { kg, moved } = it;
+  const verdict = verdictOf(ist, it);
   // Gespeichert wird bei Zusatz die Gesamtlast: ohne Körpergewicht im Profil geht nur „nur BW“ (B-166).
   if (verdict === 'ok') return moved === undefined && kg !== 0 ? undefined : kg;
-  const up = verdict === 'light';
-  if (loads?.length) {
-    const eps = 1e-6;
-    return up ? loads.find((x) => x > kg + eps) : [...loads].reverse().find((x) => x < kg - eps);
-  }
-  if (!step) return undefined;
-  const next = up ? kg + step : kg - step;
-  return next > 0 ? next : undefined;
+  const sign = verdict === 'light' ? 1 : -1;
+  const base = moved ?? Math.abs(kg);
+  // Auf halbe kg gerundet: 4 % von 60 kg sind 2,4, die übliche Scheibe hat 2,5.
+  const most = Math.round(base * LOAD_PER_STAGE * stagesOff(ist, it) * 2) / 2;
+  const steps =
+    step && Array.from({ length: Math.max(1, Math.floor(most / step)) }, (_, i) => kg + sign * step * (i + 1)).filter((x) => x > 0);
+  const further = loads?.length ? loads.filter((x) => (x - kg) * sign > 1e-6).sort((a, b) => (a - b) * sign) : steps || [];
+  const reps = Math.max(0, ...it.reps);
+  const past = sign > 0 ? 'heavy' : 'light';
+  const fits = (x: number) =>
+    Math.abs(x - kg) <= most && !(reps && base && verdictOf(10 - (ableAt(reps, ist, (base + x - kg) / base) - reps), it) === past);
+  return further.filter(fits).at(-1) ?? further[0];
 }
 
 /** Neues Arbeitsgewicht, wenn das nächste Gewicht vom geplanten abweicht (E-213): Steigern oder Senken. */
-export function offerFor(item: RateItem, verdict: Verdict, loads?: readonly number[], step?: number): Offer | undefined {
+export function offerFor(item: RateItem, ist: number, loads?: readonly number[], step?: number): Offer | undefined {
   if (item.verdictOnly) return undefined;
   const from = item.planned ?? item.kg;
-  const to = nextLoad(item, verdict, loads, step);
+  const to = nextLoad(item, ist, loads, step);
   if (to === undefined || to === from) return undefined;
   return { exerciseId: item.exerciseId, range: item.range, from, to, direction: to > from ? 'up' : 'down' };
 }

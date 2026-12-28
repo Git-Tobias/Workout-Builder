@@ -46,7 +46,7 @@ import type { SuggestMode } from '../core/settings';
 import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, TempoKind, Transition } from '../core/timer/model';
+import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, Target, TempoKind, Transition } from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
@@ -384,22 +384,38 @@ export const DA = {
 } as const;
 
 /** „Nächstes Mal“ nach der Bewertung (E-288). */
+/** „≈ 15 statt 13 min“; sind die Minuten gerundet gleich, reicht eine Zahl. */
+function newMin(sec: { readonly from: number; readonly to: number }): string {
+  const [from, to] = [sec.from, sec.to].map((s) => num(Math.max(1, Math.round(s / 60))));
+  return `≈ ${to}${from === to ? '' : ` statt ${from}`} min`;
+}
+
 export const NEXT = {
   title: 'Nächstes Mal',
   onlyChosen: 'ohne Tipp bleibt alles',
   oneOnly: 'Am besten nur eins davon ändern.',
   of: (name: string) => `Nächstes Mal ${name}`,
   rounds: 'Runden',
-  /** „5, mit einer mehr ≈ 15 statt 13 min“; sind die Minuten gerundet gleich, reicht eine Zahl. */
+  /** „5, mit einer mehr ≈ 15 statt 13 min“. */
   roundsNow: (n: number, sec?: { readonly from: number; readonly to: number }) => {
-    if (!sec) return `${num(n)}, nicht alle geschafft`;
-    const [from, to] = [sec.from, sec.to].map((s) => num(Math.max(1, Math.round(s / 60))));
-    return `${num(n)}, mit einer mehr ≈ ${to}${from === to ? '' : ` statt ${from}`} min`;
+    return `${num(n)}, ${sec ? `mit einer mehr ${newMin(sec)}` : 'nicht alle geschafft'}`;
   },
   roundsTo: (n: number) => `${num(n)} Runden`,
+  schema: 'Schema',
+  /** „21-15-9, dann ≈ 10 statt 8 min“. */
+  schemaNow: (schema: readonly number[], sec?: { readonly from: number; readonly to: number }) =>
+    `${schema.join('-')}, ${sec ? `dann ${newMin(sec)}` : 'nicht alle geschafft'}`,
+  /** Dieselbe RPE schon beim letzten Mal (E-295). */
+  again: (n: number, up: boolean) => `zum ${num(n)}. Mal zu ${up ? 'leicht' : 'schwer'}`,
   /** „10 Wdh · 24 kg“; was sich nicht ändert, fehlt in der Taste. */
-  value: (amount: { readonly measure: Measure; readonly value: number } | undefined, load: Load | undefined) =>
-    [amount && `${num(amount.value)} ${MEASURE_UNIT[amount.measure]}`, load && kgLabel(load)].filter(Boolean).join(' · '),
+  value: (amount: { readonly measure: Measure; readonly value: number } | undefined, load: Load | undefined, pace?: Target) =>
+    [
+      amount && `${num(amount.value)} ${MEASURE_UNIT[amount.measure]}`,
+      pace && PACE.text(targetUnit(pace).unit, 'meters', pace.per10),
+      load && kgLabel(load),
+    ]
+      .filter(Boolean)
+      .join(' · '),
 } as const;
 
 // Bibliothek und Navigation.
@@ -1344,13 +1360,24 @@ export const HELP = {
   next: 'Aus deiner RPE wird ein Vorschlag, der beste steht links. Übernommen wird nur, was du antippst, und erst beim Speichern.',
   nextPoints: [
     [
+      'Wie groß der Schritt ist',
+      'Je weiter deine RPE vom Ziel weg war, desto größer: höchstens rund 4 % Gewicht je Stufe, bei Wdh ein Zehntel bis ein Fünftel.',
+    ],
+    [
       'Erst Wdh, dann Gewicht',
       'Wäre das nächste Gewicht ein zu großer Sprung, kommen erst mehr Wdh. Am Ende des Bereichs dann mehr Gewicht mit weniger Wdh.',
     ],
-    ['Runden', 'Eine mehr, wenn alle geschafft sind und die Gesamt-RPE höchstens 6 war. Eine weniger ab 9, wenn welche fehlen.'],
+    [
+      'Runden und Schema',
+      'Eine Runde mehr oder 24-18-12 statt 21-15-9, wenn alles geschafft ist und die Gesamt-RPE höchstens 6 war. Weniger ab 9, wenn etwas fehlt.',
+    ],
+    [
+      'Run, Row, SkiErg',
+      'Die Strecke bleibt, das Ziel-Tempo ändert sich. Ohne Ziel-Tempo gibt es nur einen Vorschlag, wenn der Timer dein Tempo kennt.',
+    ],
     [
       'Wo es gilt',
-      'Wdh, Runden und von Hand eingetragene Gewichte: in diesem Workout, auch an Tagen, für die es schon geplant ist. Gewichte aus einem Bereich: in allen Workouts.',
+      'Wdh, Tempo, Runden und von Hand eingetragene Gewichte: in diesem Workout, auch an Tagen, für die es schon geplant ist. Gewichte aus einem Bereich: in allen Workouts.',
     ],
     ['Feste Workouts', 'Cindy, Murph und die anderen behalten ihre Wdh und Runden. In einer Kopie kannst du sie ändern.'],
   ] as readonly (readonly [string, string])[],

@@ -134,7 +134,7 @@ describe('Zufällige Workouts', () => {
       for (const [n, i] of items.entries()) {
         const v = verdictOf(rpe[i.key] ?? 0, i);
         expect(rows[n]?.verdict).toBe(v);
-        const offer = offerFor(i, v, [2, 4, 8, 16, 32, 64]);
+        const offer = offerFor(i, rpe[i.key] ?? 0, [2, 4, 8, 16, 32, 64]);
         if (i.verdictOnly || v === 'ok') expect(offer).toBeUndefined();
       }
       for (const e of mainModules(w).flatMap((m) => m.entries))

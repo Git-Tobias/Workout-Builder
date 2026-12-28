@@ -296,7 +296,7 @@ describe('Danach', () => {
       ['Airbike', 7, {}],
       ['Plank', 7, { kind: 'bodyweight' }],
     ]);
-    for (const it of items) expect(offerFor(it, 'heavy', [10, 20], 2.5)).toBeUndefined();
+    for (const it of items) expect(offerFor(it, 10, [10, 20], 2.5)).toBeUndefined();
   });
   it('gewählt ist nur eine Richtung: erst zwei Stufen daneben ist zu leicht oder zu schwer (E-212)', () => {
     const load = { range: 'Moderate', kg: 60 } as const;
@@ -304,14 +304,15 @@ describe('Danach', () => {
     const [computed] = rateItems(w(entry(squat, { load })), done, lib);
     if (!chosen || !computed) throw new Error('keine Zeile');
     expect([5, 6, 7, 8, 9].map((ist) => verdictOf(ist, chosen))).toEqual(['light', 'ok', 'ok', 'ok', 'heavy']);
-    expect(verdictOf(computed.targetRpe + 1, computed)).toBe('heavy');
-    expect(offerFor(chosen, verdictOf(8, chosen), [40, 60, 70])).toBeUndefined();
-    expect(offerFor(chosen, verdictOf(9, chosen), [40, 60, 70])).toMatchObject({ to: 40 });
+    // Gerechnet ist das Ziel 6: Unter RPE 8 ist im MetCon nichts zu schwer (E-294).
+    expect([5, 6, 7, 8].map((ist) => verdictOf(ist, computed))).toEqual(['light', 'ok', 'ok', 'heavy']);
+    expect(offerFor(chosen, 8, [40, 60, 70])).toBeUndefined();
+    expect(offerFor(chosen, 9, [40, 60, 70])).toMatchObject({ to: 40 });
   });
   it('„Nach RPE“ ändert kein Arbeitsgewicht (E-077)', () => {
     const [it] = rateItems(w(entry(squat, { rpe: 7, load: { byRpe: true, kg: 60 } })), done, lib);
     expect(it).toMatchObject({ kg: 60, moved: 60, targetRpe: 7 });
-    if (it) expect(offerFor(it, 'light', [40, 60, 70])).toBeUndefined();
+    if (it) expect(offerFor(it, 5, [40, 60, 70])).toBeUndefined();
   });
   it('gleiche Last mit zwei Zielen sind zwei Zeilen, auch auf der Ergebnis-Seite und im Verlauf', () => {
     const load = { range: 'Moderate', kg: 60 } as const;

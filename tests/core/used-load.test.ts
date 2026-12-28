@@ -4,17 +4,7 @@ import type { Entry, Load, Workout } from '../../src/core/timer/model';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { bestIds, type HistoryEntry, parseHistoryEntry } from '../../src/core/workout/history';
-import {
-  draftOf,
-  e1rmHints,
-  inputOf,
-  offerFor,
-  type RateItem,
-  type Review,
-  ratedRows,
-  rateItems,
-  verdictOf,
-} from '../../src/core/workout/review';
+import { draftOf, e1rmHints, inputOf, offerFor, type RateItem, type Review, ratedRows, rateItems } from '../../src/core/workout/review';
 import { adjustKey, type UsedLoad } from '../../src/core/workout/used-load';
 import { kgLabel } from '../../src/i18n/de';
 
@@ -67,7 +57,7 @@ const row = (w: Workout, loads: Record<string, UsedLoad>, bw?: number, n = w.mod
   if (!it) throw new Error('keine Zeile');
   return it;
 };
-const offer = (it: RateItem, ist: number) => offerFor(it, verdictOf(ist, it), STEPS);
+const offer = (it: RateItem, ist: number) => offerFor(it, ist, STEPS);
 
 describe('Danach mit dem echten Gewicht (B-165)', () => {
   const w = wo([entry(squat, 'a', heavy)]);
@@ -127,10 +117,10 @@ describe('Danach mit dem echten Gewicht (B-165)', () => {
     const it = row(planned, { [adjustKey(0, 'a')]: { kind: 'assist', kg: 20 } }, 80);
     expect(it).toMatchObject({ kg: -20, moved: 60, planned: 10, load: { kind: 'assist', kg: 20 } });
     expect(it.load.via).toBeUndefined();
-    expect(offerFor(it, 'ok', [-20, 0, 10])).toMatchObject({ from: 10, to: -20, direction: 'down' });
+    expect(offerFor(it, it.targetRpe, [-20, 0, 10])).toMatchObject({ from: 10, to: -20, direction: 'down' });
     // Ohne Körpergewicht im Profil ließe sich die neue Gesamtlast nicht speichern: kein Angebot (B-166), nur BW geht immer.
-    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'added', kg: 5 } }), 'ok')).toBeUndefined();
-    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'bodyweight' } }), 'ok')).toMatchObject({ from: 10, to: 0 });
+    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'added', kg: 5 } }), 7)).toBeUndefined();
+    expect(offerFor(row(planned, { [adjustKey(0, 'a')]: { kind: 'bodyweight' } }), 7)).toMatchObject({ from: 10, to: 0 });
     // Zusatz weggelassen: Die Zeile bleibt, auch ohne 1RM.
     expect(row(planned, { [adjustKey(0, 'a')]: { kind: 'bodyweight' } }, 80)).toMatchObject({ kg: 0, moved: 80 });
   });

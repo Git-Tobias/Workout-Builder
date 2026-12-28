@@ -6,7 +6,17 @@ import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
 import { grossOf, mainResult, shortIds } from '../core/workout/history';
-import { fitting, loadWith, type NextOption, nextFor, nextRounds, type Step, sharedAmount } from '../core/workout/next';
+import {
+  fitting,
+  loadWith,
+  type NextOption,
+  nextFor,
+  nextRounds,
+  paceNow,
+  type Step,
+  sharedAmount,
+  timesInRow,
+} from '../core/workout/next';
 import {
   BARBELL_STEP_KG,
   draftOf,
@@ -30,7 +40,7 @@ import {
 } from '../core/workout/review';
 import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
-import type { Finished } from './history.svelte';
+import { type Finished, historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import NextCard, { type NextRow } from './NextCard.svelte';
 import ReviewForm from './ReviewForm.svelte';
@@ -96,7 +106,7 @@ function loadsFor(it: RateItem): number[] | undefined {
 // Ohne Ausstattung am Ort nur bei der Langhantel ein fester Schritt (B-027).
 const stepFor = (it: RateItem) => (lib.get(it.exerciseId)?.equipment === 'barbell' ? BARBELL_STEP_KG : undefined);
 const short = $derived(shortIds(workout, view.results, draft, lib));
-const context = $derived({ workout, own: workouts.get(workout.id), lib, short });
+const context = $derived({ workout, own: workouts.get(workout.id), lib, short, results: view.results, done: draft });
 
 interface Choice {
   readonly key: string;
@@ -109,24 +119,29 @@ function rowOf(it: RateItem): Row | undefined {
   const ist = rpe[it.key];
   const ex = lib.get(it.exerciseId);
   if (ist === undefined || !ex) return undefined;
-  const offer = offerFor(it, verdictOf(ist, it), loadsFor(it), stepFor(it));
+  const offer = offerFor(it, ist, loadsFor(it), stepFor(it));
   const moved = offer && (followsBody(ex) ? totalOf(ex, offer.to, bodyweight) : offer.to);
   const options = nextFor(it, ist, offer, moved, context).map((option) => {
-    const label = NEXT.value(option.amount && { ...option.amount, value: option.amount.to }, option.load);
+    const label = NEXT.value(option.amount && { ...option.amount, value: option.amount.to }, option.load, option.pace?.to);
     return { key: `${it.key}→${label}`, label, option };
   });
   if (!options.length) return undefined;
   const load = it.planned === undefined ? undefined : loadWith(ex, it.load, it.planned);
-  return { key: it.key, name: it.name, now: NEXT.value(sharedAmount(workout, it.entryIds), load), options };
+  const times = timesInRow(it, ist, workout, historyLog.list);
+  const again = times > 1 && { again: NEXT.again(times, verdictOf(ist, it) === 'light') };
+  return { key: it.key, name: it.name, now: NEXT.value(sharedAmount(workout, it.entryIds), load, paceNow(it, context)), ...again, options };
 }
 
 const rounds = $derived.by((): Row[] => {
   const main = mainResult({ workout, results: view.results, review: draft });
   const next = main && nextRounds(main, draft.sessionRpe, draft, context);
   if (!next) return [];
-  const label = NEXT.roundsTo(next.step.to);
-  const options = [{ key: `rounds→${label}`, label, option: { steps: [next.step] } }];
-  return [{ key: 'rounds', name: NEXT.rounds, now: NEXT.roundsNow(next.step.from, next.sec), options }];
+  const { step, sec } = next;
+  const [name, now, label] =
+    step.kind === 'schema'
+      ? [NEXT.schema, NEXT.schemaNow(step.from, sec), step.to.join('-')]
+      : [NEXT.rounds, NEXT.roundsNow(step.from, sec), NEXT.roundsTo(step.to)];
+  return [{ key: 'rounds', name, now, options: [{ key: `rounds→${label}`, label, option: { steps: [step] } }] }];
 });
 const nextRows = $derived([...rounds, ...items.flatMap((it) => rowOf(it) ?? [])]);
 const hasNext = $derived(new Set(nextRows.map((r) => r.key)));
@@ -245,7 +260,7 @@ function noOffer(it: RateItem, up: boolean): string {
               </div>
               <p class="hint">{DA.target(it.targetRpe, it.verdictOnly ? undefined : RANGE_LABEL[it.range])}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
-              {#if v && !it.verdictOnly && !hasNext.has(it.key) && (v !== 'ok' || it.kg !== it.planned) && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
+              {#if v && !it.verdictOnly && !hasNext.has(it.key) && (v !== 'ok' || it.kg !== it.planned) && ist !== undefined && nextLoad(it, ist, loadsFor(it), stepFor(it)) === undefined}
                 <p class="hint">{noOffer(it, v === 'light')}</p>
               {/if}
             </div>
