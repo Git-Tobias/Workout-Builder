@@ -1,11 +1,11 @@
 # Tab Bibliothek
 
-Adressen `#/bibliothek` (Übungen) und `#/bibliothek/workouts`. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
+Adressen `#/bibliothek/workouts` und `#/bibliothek/uebungen`; `#/bibliothek` allein zeigt die Workouts. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
 
 ## Tab-Seite
 
 1. **Titel** „Bibliothek“, rechts runde Taste **+** (sichtbar 40 px, Tippfläche 48 px): bei Workouts „Neues Workout“, bei Übungen „Neue Übung“.
-2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert, ohne [ausgeblendete Sammlungen](profil.md#standardinhalte-e-274)). Der Umschalter ändert die Adresse.
+2. **Umschalter** (derselbe Baustein wie im Kalender, E-178) „Workouts · 42“ | „Übungen · 120“ (Zahl = alle, ungefiltert, ohne [ausgeblendete Sammlungen](profil.md#standardinhalte-e-274)). Der Umschalter ändert die Adresse. **Der Tab öffnet mit den Workouts** (E-276): Übungen sind irgendwann eingerichtet, Workouts sucht man immer wieder.
 3. Darunter die Liste der gewählten Hälfte.
 
 | Element | Wirkung |
@@ -26,10 +26,10 @@ Die Liste ist dieselbe wie auf Start ([start.md](start.md)): [Suche und Filter](
 Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bibliothek, Start, Editor, Planen). Von oben:
 
 1. **Suchfeld.** Jedes Suchwort muss vorkommen, die Reihenfolge ist egal („swing kb“ findet KB Swing). Es zählen auch die weiteren Namen der Übungen („hspu“, „t2b“), auch in Workouts. Groß/Klein, Leer- und Satzzeichen zählen nicht („pullup“ findet „Pull-up“); allein sind sie keine Suche (B-191).
-2. **Eine Zeile:** fest links die Taste **„Filter“**, daneben die neun Bewegungsmuster mit Symbol (E-191), waagerecht scrollbar. Muster stehen direkt da, weil man nach ihnen am häufigsten wählt; mehrere gewählte müssen alle vorkommen. Ist im Blatt etwas gewählt, heißt die Taste „Filter · 2“ (Akzent).
+2. **Eine Zeile:** fest links die Taste **„Filter“**, daneben die neun Bewegungsmuster mit Symbol (E-191), waagerecht scrollbar. Muster stehen direkt da, weil man nach ihnen am häufigsten wählt; mehrere gewählte müssen alle vorkommen: im Workout irgendwo, bei den Übungen in derselben Übung. Ist beim Öffnen der Liste schon eines gewählt, das rechts nicht mehr ins Bild passt, steht die Zeile gleich dort (E-276). Ist im Blatt etwas gewählt, heißt die Taste „Filter · 2“ (Akzent).
 3. **Was gewählt ist:** je Wahl ein Chip mit ×, ein Tipp nimmt nur sie weg („bis 30 min ×“). Ohne Wahl fehlt die Zeile.
-4. **Zähler** nur mit Suche oder Filter: „18 von 120 Übungen“, mit Ort dahinter „· machbar in Home Gym“; daneben **„Zurücksetzen“** (Suche, Muster und alles im Blatt, auch der Ort). Ohne Filter steht die Zahl schon im Reiter (E-174).
-5. Nichts gefunden: „Keine Übung passt …“ bzw. „Kein Workout passt …“ mit **„Filter zurücksetzen“**.
+4. **Zähler** nur mit Suche oder Filter: „18 von 120 Übungen“, mit Mustern „3 von 120 Übungen mit Squat + Push“ (immer lesbar, auch wenn die Taste des Musters aus dem Bild gescrollt ist, E-276), mit Ort dahinter „· machbar in Home Gym“; daneben **„Zurücksetzen“** (Suche, Muster und alles im Blatt, auch der Ort). Ohne Filter steht die Zahl schon im Reiter (E-174).
+5. Nichts gefunden: „Keine Übung passt …“ bzw. „Kein Workout passt …“, mit Mustern „Keine Übung mit Squat + Carry passt. …“, dazu **„Filter zurücksetzen“**.
 
 **Blatt „Filter“:** alle übrigen Filter untereinander, je Gruppe eine Überschrift und ihre Chips. Zuerst, was von außen vorgegeben ist (Ort, Equipment, Dauer), danach, worauf man Lust hat.
 
@@ -39,11 +39,25 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 - Ein erklärender Satz steht nur unter einer Gruppe, wenn die gewählte Angabe ihn braucht („Hybrid: Laufen oder Ergometer und dazu andere Übungen.“).
 - Gruppen ohne Auswahl fehlen (Ort ohne eingetragene Orte).
 
-Suche und Filter bleiben beim Zurückgehen stehen (B-176); neu geöffnet beginnt die Liste ohne, nur der Ort ist gespeichert.
+**In der Bibliothek bleiben die Filter an, solange man in ihr ist** (E-276):
+
+| Was | Verhalten |
+|---|---|
+| **Muster**, **No Equipment** | gelten für beide Hälften: In der einen gewählt oder abgewählt, ist es das auch in der anderen, wie dort angetippt |
+| **Ort** | gilt wie bisher überall in der App und bleibt gespeichert |
+| Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorie, Sammlung, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
+
+- Sie bleiben beim Umschalten, beim Öffnen von Workout, Übung oder Editor und zurück, nach einem Workout und beim Tipp auf „Bibliothek“, während man schon darin ist.
+- **„Zurücksetzen“** leert die sichtbare Liste, also auch Muster, No Equipment und Ort für beide. Was sich die andere Hälfte für sich gemerkt hat, bleibt.
+- **Von einem anderen Tab über die Leiste geöffnet, beginnt die Bibliothek ohne Suche und Filter;** nur der Ort bleibt.
+
+Test: `tests/e2e/library.spec.ts`, `tests/app/library-filter.test.ts`.
+
+**Auf Start** bleiben Suche und Filter beim Zurückgehen stehen (B-176); neu geöffnet beginnt die Liste ohne. In Blättern und im Editor beginnt sie immer ohne. Nichts davon ändert die Filter der Bibliothek, außer dem Ort.
 
 ## Übungen
 
-1. **Suche und Filter** wie unter [Suche und Filter](#suche-und-filter-e-244), beim Öffnen ohne Wahl: Die Liste zeigt die ganze Bibliothek, nur der Ort behält seine Wahl (E-171).
+1. **Suche und Filter** wie unter [Suche und Filter](#suche-und-filter-e-244), beim Öffnen des Tabs ohne Wahl: Die Liste zeigt die ganze Bibliothek, nur der Ort behält seine Wahl (E-171).
 2. Gruppen im Blatt „Filter“: **Ort** · **Equipment** · **Body Focus**.
    - **Ort** zeigt nur Übungen ohne Equipment oder mit Equipment am Ort (Regel in [profil.md](profil.md#regeln)).
    - **Equipment**: **No Equipment** und die [Tags](#tags-e-169). Hier reicht eines der gewählten, denn jede Übung hat genau einen Tag. **No Equipment** heißt: gar nichts nötig, auch kein weiteres Equipment; Laufen zählt dazu, weil man es überall kann (E-244). „Bodyweight“ ist weiter gefasst, dort gehören auch Pull-up Bar, Rings und Plyo Box dazu. Sobald eines der beiden gewählt ist, steht der Unterschied darunter.

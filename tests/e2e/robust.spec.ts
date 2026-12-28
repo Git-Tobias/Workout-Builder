@@ -211,6 +211,7 @@ test('Programmfehler in einer Seite: Meldung statt leerer App, die Leiste geht w
   await breakText(page, 'localeCompare');
   const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
   await nav.getByRole('button', { name: 'Bibliothek' }).click();
+  await page.getByRole('radio', { name: /^Übungen/ }).click();
   await expect(page.getByRole('heading', { name: 'Diese Seite hat einen Fehler' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Testfehler');
   await nav.getByRole('button', { name: 'Profil' }).click();

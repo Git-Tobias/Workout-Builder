@@ -56,7 +56,7 @@ Handy: Leiste unten                         PC: Leiste links
 | Bereich | Inhalt | Wichtigste Aktion |
 |---|---|---|
 | **Heute** | was heute geplant und gemacht ist, Wochenblock mit ATP-Wochenname | **Briefing und Start** |
-| **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, gleiche Suche und Filter in beiden | **Neu** |
+| **Bibliothek** [E-098] | Umschalter **Workouts \| Übungen**, öffnet mit den Workouts, gleiche Suche und Filter in beiden, Muster gelten für beide [E-276] | **Neu** |
 | **Start** | unterbrochenes Workout fortsetzen, alle fertigen Workouts mit Suche und Filtern | Workout antippen |
 | **Kalender** | Woche mit kurzer Übersicht der Muster (Standard), Monat, **Fortschritt** je Muster [E-203], **Verlauf** aller gemachten Workouts [E-180], Planen, Wochenziele [E-095] | Planen |
 | **Profil** [E-098] | vier Karten nach Wirkung: Training (Körpergewicht, Orte und Equipment), Vorschläge, Timer, App [E-200, E-217] | – |

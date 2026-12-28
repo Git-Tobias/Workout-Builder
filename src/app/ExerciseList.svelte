@@ -1,10 +1,4 @@
-<script module lang="ts">
-/** Letzte Suche und Filter in der Bibliothek, für den Weg zurück (B-176). */
-let kept: ExerciseFilter = NO_FILTER;
-</script>
-
 <script lang="ts">
-import { untrack } from 'svelte';
 import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
@@ -14,12 +8,15 @@ import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
+import { type Kept, keep } from './library-filter.svelte';
 import { router } from './router.svelte';
 import { growing } from './ui/growing.svelte';
 import Icon from './ui/Icon.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
+  /** Suche und Filter der Bibliothek (E-276); fehlt im Editor, dort beginnt die Liste immer ohne. */
+  kept?: Kept<ExerciseFilter>;
   /** Im Editor: Antippen fügt die Übung ein, statt den Steckbrief zu öffnen (Doku 15). */
   onpick?: ((e: Exercise) => void) | undefined;
   /** Am PC: Zeilen lassen sich in den Editor ziehen (Doku 15 „Bibliothek daneben“). */
@@ -27,23 +24,19 @@ interface Props {
   /** Stellen im Modul je Übung, die schon darin steht (E-186): dieselben Nummern wie im Editor. */
   places?: ReadonlyMap<string, readonly number[]> | undefined;
 }
-let { exercises, onpick, draggable = false, places }: Props = $props();
+let { exercises, kept = keep(NO_FILTER), onpick, draggable = false, places }: Props = $props();
 
 function dragStart(ev: DragEvent, e: Exercise) {
   ev.dataTransfer?.setData(EXERCISE_DRAG, e.id);
   if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copy';
 }
 
-// Mit `onpick` ist es die Auswahl im Editor: Sie beginnt immer ohne Filter.
-let filter = $state.raw<ExerciseFilter>(untrack(() => (!onpick && router.returned ? kept : NO_FILTER)));
-$effect(() => {
-  if (!onpick) kept = filter;
-});
+const filter = $derived(kept.value);
 const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
 const shown = $derived(filterExercises(exercises, current));
 const rows = growing(() => exercises.length);
 
-const set = (change: Partial<ExerciseFilter>) => (filter = { ...filter, ...change });
+const set = (change: Partial<ExerciseFilter>) => (kept.value = { ...filter, ...change });
 const hits = (change: Partial<ExerciseFilter>) => exercises.some((e) => matches(e, { ...current, ...change }));
 const groups = $derived([
   filterGroup({
@@ -90,9 +83,9 @@ function families(e: Exercise): string {
   {groups}
   filtered={isFiltered(current)}
   none={shown.length ? undefined : LIB.none}
-  count={LIB.count(shown.length, exercises.length)}
+  count={(patterns) => LIB.count(shown.length, exercises.length, patterns)}
   show={LIB.show(shown.length)}
-  onreset={() => (filter = NO_FILTER)}
+  onreset={() => (kept.value = NO_FILTER)}
 />
 
 {#if shown.length}

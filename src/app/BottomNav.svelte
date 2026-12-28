@@ -1,5 +1,6 @@
 <script lang="ts">
 import { NAV } from '../i18n/de';
+import { libraryFilter } from './library-filter.svelte';
 import { router, type Tab, tabHome } from './router.svelte';
 import { settings } from './settings.svelte';
 import { currentDay } from './today.svelte';
@@ -11,6 +12,8 @@ const tab = $derived(router.route.tab);
 /** Der Kalender öffnet mit der Ansicht aus den Einstellungen (E-095, E-199). */
 function go(t: Tab) {
   const view = settings.data.calendarStart;
+  // Verlassen und neu geöffnet beginnt die Bibliothek ohne Filter (E-276).
+  if (t === 'bibliothek' && tab !== t) libraryFilter.clear();
   if (t === 'kalender' && view !== 'woche') router.tab({ tab: t, view, date: currentDay.iso });
   else router.tab(tabHome(t));
 }

@@ -527,6 +527,9 @@ function extraLabel(loc: Location, ex: Exercise, load: Load | undefined): string
   return [...counts].map(([b, n]) => (n > 1 ? `${n} × ${bandName(b)}` : bandName(b))).join(' + ');
 }
 
+/** Gewählte Muster in Zähler und leerer Liste, damit kein vergessener Filter etwas versteckt (E-276). */
+const withPatterns = (names: string) => names && ` mit ${names}`;
+
 export const LIB = {
   title: 'Bibliothek',
   workouts: 'Workouts',
@@ -534,8 +537,8 @@ export const LIB = {
   search: 'Übung suchen',
   bodyweight: 'Körpergewicht',
   noPattern: 'ohne Muster',
-  count: (n: number, all: number) => `${num(n)} von ${num(all)} Übungen`,
-  none: 'Keine Übung passt. Filter lockern oder anders suchen.',
+  count: (n: number, all: number, patterns: string) => `${num(n)} von ${num(all)} Übungen${withPatterns(patterns)}`,
+  none: (patterns: string) => `Keine Übung${withPatterns(patterns)} passt. Filter lockern oder anders suchen.`,
   resetFilter: 'Filter zurücksetzen',
   loading: 'Bibliothek wird geladen …',
   loadError: 'Die Bibliothek ließ sich nicht laden.',
@@ -569,7 +572,7 @@ export const WL = {
     WorkoutSource,
     string
   >,
-  count: (n: number, all: number) => `${num(n)} von ${num(all)} Workouts`,
+  count: (n: number, all: number, patterns: string) => `${num(n)} von ${num(all)} Workouts${withPatterns(patterns)}`,
   show: (n: number) => (n === 1 ? '1 Workout zeigen' : `${num(n)} Workouts zeigen`),
   sort: 'Sortieren',
   orders: { longAgo: 'Lange nicht gemacht', best: 'Beste zuerst' } satisfies Record<Order, string>,
@@ -587,7 +590,7 @@ export const WL = {
   /** Steckbrief einer Übung (E-182). */
   inWorkouts: (n: number) => (n === 1 ? 'In 1 Workout' : `In ${num(n)} Workouts`),
   notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,
-  none: 'Kein Workout passt. Filter lockern oder anders suchen.',
+  none: (patterns: string) => `Kein Workout${withPatterns(patterns)} passt. Filter lockern oder anders suchen.`,
   /** „3× · vor 2 Tagen“ in der Liste. */
   usage: (u: Usage, today: string) => `${num(u.count)}× · ${ago(u.last, today)}`,
   /** „3× gemacht, zuletzt gestern“ im Briefing. */

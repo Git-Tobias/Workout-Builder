@@ -1,10 +1,4 @@
-<script module lang="ts">
-/** Letzte Suche und Filter je Seite, für den Weg zurück (B-176). */
-const kept = new Map<string, WorkoutFilter>();
-</script>
-
 <script lang="ts">
-import { untrack } from 'svelte';
 import { BODY_FOCUS } from '../core/library/exercise';
 import { EQUIP_FILTERS, only, toggleEquip } from '../core/library/tags';
 import { MAX_MINUTES_CHOICES } from '../core/settings';
@@ -30,6 +24,7 @@ import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
 import { historyLog } from './history.svelte';
+import { type Kept, keep } from './library-filter.svelte';
 import { router } from './router.svelte';
 import { growing } from './ui/growing.svelte';
 import WorkoutMenu from './WorkoutMenu.svelte';
@@ -41,23 +36,23 @@ interface Props {
   own: readonly StoredWorkout[];
   onstart: (w: Workout) => void;
   /**
-   * Seite, auf der die Liste steht: Zurück bringt dort Suche und Filter wieder, und langes Drücken öffnet das Menü (E-228).
-   * In Blättern wählt man nur aus, und die Liste beginnt immer ohne Filter.
+   * Suche und Filter der Seite, auf der die Liste steht (B-176, E-276); dort öffnet langes Drücken auch das Menü (E-228).
+   * Fehlt in Blättern: Da wählt man nur aus, und die Liste beginnt immer ohne Filter.
    */
-  page?: 'start' | 'bibliothek';
+  kept?: Kept<WorkoutFilter>;
 }
-let { own, onstart, page }: Props = $props();
+let { own, onstart, kept }: Props = $props();
 
 const items = $derived(described(withCatalog(own)));
 const sources = $derived(WORKOUT_SOURCES.filter((s) => items.some((w) => w.source === s)));
-let wanted = $state.raw<WorkoutFilter>(untrack(() => (page && router.returned && kept.get(page)) || NO_WORKOUT_FILTER));
+const inSheet = keep(NO_WORKOUT_FILTER);
+const wanted = $derived(kept ?? inSheet);
 /** Alles, was unter „Sammlung“ zur Wahl steht, mit Namen: erst die festen, dann die eigenen (E-273). */
-const names = $derived(new Map<string, string>([...sources.map((s) => [s, WL.source[s]] as const), ...collections.list.map((c) => [c.id, c.name] as const)]));
+const names = $derived(
+  new Map<string, string>([...sources.map((s) => [s, WL.source[s]] as const), ...collections.list.map((c) => [c.id, c.name] as const)]),
+);
 /** Eine gelöschte oder ausgeblendete Sammlung filtert nicht mehr. */
-const filter = $derived<WorkoutFilter>({ ...wanted, sources: wanted.sources.filter((s) => names.has(s)) });
-$effect(() => {
-  if (page) kept.set(page, filter);
-});
+const filter = $derived<WorkoutFilter>({ ...wanted.value, sources: wanted.value.sources.filter((s) => names.has(s)) });
 const place = $derived(equipment.filterPlace);
 const found = $derived(filterWorkouts(items, filter));
 const matched = $derived(filter.order ? sortWorkouts(found, filter.order, (id) => historyLog.last.get(id)) : found);
@@ -74,7 +69,7 @@ const rows = growing(() => items.length);
 const EQUIP = EQUIP_FILTERS.filter((x) => x !== 'bodyweight');
 const MINUTES = MAX_MINUTES_CHOICES.filter((n) => n > 0);
 
-const set = (change: Partial<WorkoutFilter>) => (wanted = { ...filter, ...change });
+const set = (change: Partial<WorkoutFilter>) => (wanted.value = { ...filter, ...change });
 // Ohne Ort: Was dort nicht geht, steht weiter unten in der Liste.
 const hits = (change: Partial<WorkoutFilter>) => filterWorkouts(items, { ...filter, ...change }).length > 0;
 const sorting = $derived(
@@ -85,7 +80,8 @@ const sorting = $derived(
     chosen: ORDERS.filter((x) => x === filter.order),
     onchange: ([order]) => set({ order }),
     // Ohne ein Mal im Verlauf gibt es nichts umzuordnen.
-    hits: ([order]) => items.some(({ workout }) => (order === 'best' ? historyLog.last.get(workout.id)?.stars : historyLog.last.has(workout.id))),
+    hits: ([order]) =>
+      items.some(({ workout }) => (order === 'best' ? historyLog.last.get(workout.id)?.stars : historyLog.last.has(workout.id))),
     toggle: only,
   }),
 );
@@ -132,7 +128,7 @@ const groups = $derived([
       any: true,
     }),
     // In Blättern wählt man nur aus.
-    action: page && { label: COLL.edit, name: COLL.editOwn, run: () => (editing = true) },
+    action: kept && { label: COLL.edit, name: COLL.editOwn, run: () => (editing = true) },
   },
   filterGroup({
     title: WL.timer,
@@ -175,15 +171,15 @@ function open(w: LibraryWorkout) {
   {groups}
   {filtered}
   none={shown.length || blocked.length ? undefined : WL.none}
-  count={WL.count(shown.length, items.length)}
+  count={(patterns) => WL.count(shown.length, items.length, patterns)}
   show={WL.show(shown.length)}
-  onreset={() => (wanted = NO_WORKOUT_FILTER)}
+  onreset={() => (wanted.value = NO_WORKOUT_FILTER)}
 />
 
 {#snippet list(ws: readonly LibraryWorkout[], label: string, reasons?: ReadonlyMap<string, readonly string[]>)}
   <ul class="card list" aria-label={label}>
     {#each ws.slice(0, rows.count) as w (w.workout.id)}
-      <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} onhold={page && (() => (menu = w.workout))} /></li>
+      <li><WorkoutRow {w} draft={drafts.has(w.workout.id)} reasons={reasons?.get(w.workout.id)} onopen={() => open(w)} onhold={kept && (() => (menu = w.workout))} /></li>
     {/each}
   </ul>
 {/snippet}
