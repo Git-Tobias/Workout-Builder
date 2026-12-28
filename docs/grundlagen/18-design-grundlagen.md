@@ -146,6 +146,8 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Runde Taste „+“ | neben dem Seitentitel, legt etwas Neues an: Bibliothek, Start [E-193] | `ui/PlusButton` |
 | Kennzahlen nebeneinander | zwei oder drei große Zahlen mit Wort darunter: Ergebnis-Seite, Umfang der Woche [E-208] | `ui/Facts` |
 | Balken je Woche | Verlauf über acht oder zwölf Wochen: Muster, Minuten, Belastung; Rand = geplant, gestrichelte Linie = eigener Schnitt [E-203, E-208, E-214] | `WeekChart` |
+| Balken je Runde | Rundenzeiten eines Moduls: kräftig in `--acc-ink` = schnellste und langsamste, darunter ein Satz [E-289] | `Laps` |
+| Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279] | `MarkButton` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |

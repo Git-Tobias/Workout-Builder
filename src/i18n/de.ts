@@ -50,6 +50,7 @@ import type { Category, TimerFilter } from '../core/workout/category';
 import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
+import type { Pacing } from '../core/workout/laps';
 import type { Gap } from '../core/workout/logged';
 import { EASY_RPE_MAX, EASY_RPE_MIN, type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX, MAX_TITLE } from '../core/workout/schema';
@@ -690,8 +691,7 @@ function ago(iso: string, today: string): string {
   if (d <= 0) return 'heute';
   if (d === 1) return 'gestern';
   if (d <= 30) return `vor ${num(d)} Tagen`;
-  const year = iso.slice(0, 4);
-  return `am ${shortDate(iso)}${today.startsWith(year) ? '' : ` ${year}`}`;
+  return `am ${PAST.day(iso, today)}`;
 }
 
 /** Verlauf: gemachte Workouts ansehen (E-180). */
@@ -724,6 +724,19 @@ export const HL = {
   logged: 'nachgetragen',
   aboutRounds: (n: number) => `≈ ${num(n)} ${n === 1 ? 'Runde' : 'Runden'}`,
   removeAsk: (day: string) => `Ergebnis und Bewertung vom ${day} gehen verloren. Das lässt sich nicht rückgängig machen.`,
+} as const;
+
+/** Rundenzeiten (E-289). */
+export const LAP = {
+  spoken: (name: number, time: string, step: boolean) => `${step ? 'Stufe' : 'Runde'} ${num(name)}: ${time}`,
+  /** „Zum Ende 8 s je Runde langsamer.“, mit Schema „Tempo zum Ende 7 % langsamer.“ */
+  trend: ({ trend, byMs, byShare }: Pacing): string => {
+    if (trend === 'even') return 'Bis zum Ende gleichmäßig.';
+    const word = trend === 'slower' ? 'langsamer' : 'schneller';
+    if (byMs === undefined) return `Tempo zum Ende ${num(Math.round(Math.abs(byShare) * 100))}\u00a0% ${word}.`;
+    return `Zum Ende ${num(Math.max(1, Math.round(Math.abs(byMs) / 1000)))}\u00a0s je Runde ${word}.`;
+  },
+  range: (fastest: string, slowest: string) => `Schnellste ${fastest} · Langsamste ${slowest}`,
 } as const;
 
 /** Training ohne Timer nachtragen (E-215). */
@@ -1131,6 +1144,24 @@ export const W = {
   startTitle: 'Startwerte aus dem 1RM',
   startHint: 'Abgerundet auf 2,5 kg.',
   invalid: 'Bitte eine Zahl größer als 0 eingeben.',
+} as const;
+
+/** Frühere Werte von 1RM und Max-Wdh (E-290). */
+export const PAST = {
+  title: (what: string) => `${what} im Verlauf`,
+  choose: 'Wert',
+  /** „16. Nov“, in einem anderen Jahr „16. Nov 2025“. */
+  day: (iso: string, today: string) => `${shortDate(iso)}${today.startsWith(iso.slice(0, 4)) ? '' : ` ${iso.slice(0, 4)}`}`,
+  by: (amount: string, more: boolean) => `${more ? '+' : '−'}${amount}`,
+  /** „+12,5 kg seit 4. Mai“. */
+  since: (by: string, day: string) => `${by} seit ${day}`,
+  /** Achse unter der Linie: „Mai“, in einem anderen Jahr „Mai 2025“, rechts „heute“. */
+  month: (iso: string, today: string) => `${CAL.monthName(iso)}${today.startsWith(iso.slice(0, 4)) ? '' : ` ${iso.slice(0, 4)}`}`,
+  today: 'heute',
+  remove: (value: string, day: string) => `${value} vom ${day} löschen`,
+  removeTitle: 'Wert löschen?',
+  removeAsk: (value: string, day: string) => `${value} vom ${day} verschwindet aus dem Verlauf. Das lässt sich nicht rückgängig machen.`,
+  removeIt: 'Löschen',
 } as const;
 
 /** Steckbrief-Karte „Last und Tempo“ (E-159): eine Tabelle für Gewicht und Körpergewicht, sonst Tempo je Messart. */
