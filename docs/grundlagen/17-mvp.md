@@ -69,7 +69,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | **Nach dem Workout** | | | |
 | Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
 | „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | wird gebaut, Entwurf offen |
-| Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |
 | **Daten** | | | |
 | Sync über das private Daten-Repo | E-029, M3.3 | jedes Gerät hat seine eigenen Daten | später |
 | Workouts und Übungen an andere weitergeben: Datei, in der man auswählt, was hineinkommt | E-263, E-117, M3.4 | ein Workout über „Als Text“ kopieren, der andere fügt es dort ein (E-140); eigene Übungen legt er selbst an | später |

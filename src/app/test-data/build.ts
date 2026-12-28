@@ -6,6 +6,7 @@ import type { WeekGoals } from '../../core/calendar/goals';
 import { builtinGear, builtinId, newPlace, newSet } from '../../core/equipment/catalog';
 import type { Bodyweight, Builtin, Load, Location } from '../../core/equipment/location';
 import { byId, type Exercise, hasWeights, takesMaxReps } from '../../core/library/exercise';
+import { withRecord } from '../../core/library/past';
 import { startWeights } from '../../core/rules/nuzzo';
 import { buildPlan, replay, type TimerEvent, type TimerView } from '../../core/timer/engine';
 import type { Entry, Module, Workout } from '../../core/timer/model';
@@ -28,6 +29,7 @@ import {
   AHEAD,
   BARBELL_1RM,
   BODY_1RM,
+  BODY_EARLIER,
   BODY_MAX_REPS,
   BODYWEIGHTS,
   COLLECTIONS,
@@ -37,6 +39,7 @@ import {
   MODULES,
   OLD_1RM,
   PAST,
+  PAST_1RM,
   PLACES,
   type PlaceKey,
   type PlaceSpec,
@@ -102,16 +105,24 @@ function place(key: PlaceKey): Location {
 /** Übung mit Arbeitsgewichten und 1RM; undefined, wenn sie schon eigene hat oder hier keine bekommt. */
 function weighted(ex: Exercise, date: string, bw: number): Exercise | undefined {
   if (ex.weights || ex.oneRm || ex.bwTotals || ex.bwOneRm || ex.maxReps) return undefined;
+  if (ex.pastOneRm || ex.pastBwOneRm || ex.pastMaxReps) return undefined;
   const max = BARBELL_1RM[ex.id];
-  if (max && hasWeights(ex)) return { ...ex, oneRm: { kg: max, date }, weights: startWeights(max) };
+  if (max && hasWeights(ex)) {
+    const before = PAST_1RM.reduce((x, [weeks, less]) => withRecord(x, 'oneRm', max - less, addDays(date, -7 * weeks)), ex);
+    return { ...withRecord(before, 'oneRm', max, date), weights: startWeights(max) };
+  }
   const kg = WEIGHTS[ex.id];
   if (kg && hasWeights(ex)) return { ...ex, weights: { heavy: kg[0], moderate: kg[1], light: kg[2], volume: kg[3] } };
   const total = BODY_1RM[ex.id] === undefined || hasWeights(ex) ? undefined : totalOf(ex, BODY_1RM[ex.id] ?? 0, bw);
   const reps = takesMaxReps(ex) ? BODY_MAX_REPS[ex.id] : undefined;
-  const maxReps = reps === undefined ? {} : { maxReps: { reps, date } };
-  if (total === undefined) return reps === undefined ? undefined : { ...ex, ...maxReps };
+  const earlier = addDays(date, -7 * BODY_EARLIER.weeks);
+  if (total === undefined && reps === undefined) return undefined;
+  const counted =
+    reps === undefined ? ex : withRecord(withRecord(ex, 'maxReps', Math.max(1, reps - BODY_EARLIER.reps), earlier), 'maxReps', reps, date);
+  if (total === undefined) return counted;
   const bwTotals = startTotals(ex, total, bw);
-  return { ...ex, bwOneRm: { kg: total, date }, ...(bwTotals ? { bwTotals } : {}), ...maxReps };
+  const lifted = withRecord(withRecord(counted, 'bwOneRm', total - BODY_EARLIER.kg, earlier), 'bwOneRm', total, date);
+  return { ...lifted, ...(bwTotals ? { bwTotals } : {}) };
 }
 
 /** Sekunden je Runde nach der Schätzung der App; mit Schema dauern große Stufen länger. */

@@ -5,7 +5,7 @@ import * as z from 'zod/mini';
 import { type Exercise, PATTERNS, type Pattern } from '../library/exercise';
 import { DaySchema, type Parsed, parseWith } from '../parse';
 import { roundCount } from '../timer/dose';
-import { capOwner, type ModuleResult, type TimerView } from '../timer/engine';
+import { capOwner, MAX_SPLITS, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';
 import { brokenEntries, doneLoads, moduleSecAt, NO_LIB, type Worked } from './balance';
 import { isEasy } from './edit';
@@ -20,8 +20,8 @@ const ModuleResultSchema = z.object({
   moduleIndex: z.number().check(z.int(), z.gte(0)),
   startMs: ms,
   endMs: ms,
-  splitsMs: z.array(ms).check(z.maxLength(1000)),
-  roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(1000))),
+  splitsMs: z.array(ms).check(z.maxLength(MAX_SPLITS)),
+  roundStartsMs: z.exactOptional(z.array(ms).check(z.maxLength(MAX_SPLITS))),
   rounds: z.number().check(z.int(), z.gte(0)),
   windowsDone: z.exactOptional(z.number().check(z.int(), z.gte(0))),
   inserts: z.exactOptional(z.number().check(z.int(), z.gte(0))),

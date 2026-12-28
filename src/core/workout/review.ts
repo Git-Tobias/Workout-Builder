@@ -6,6 +6,7 @@ import { signedLoads } from '../equipment/extra';
 import { loadsOf } from '../equipment/loads';
 import { gearFor, type Location } from '../equipment/location';
 import { type Exercise, extrasOf, followsBody, hasWeights, MAX_KG, MAX_REPS_LIMIT, oneRmOf, takesMaxReps } from '../library/exercise';
+import { withRecord } from '../library/past';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
@@ -398,9 +399,9 @@ export function withAccepted(ex: Exercise, { offers, oneRms, maxReps }: Accepted
     out = Object.keys(totals).length ? { ...rest, bwTotals: totals } : rest;
   }
   const hint = oneRms.find((h) => h.exerciseId === ex.id);
-  if (hint) out = { ...out, [weights ? 'oneRm' : 'bwOneRm']: { kg: hint.to, date } };
+  if (hint) out = withRecord(out, weights ? 'oneRm' : 'bwOneRm', hint.to, date);
   const max = maxReps.find((h) => h.exerciseId === ex.id);
-  if (max) out = { ...out, maxReps: { reps: max.to, date } };
+  if (max) out = withRecord(out, 'maxReps', max.to, date);
   return out;
 }
 

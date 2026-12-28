@@ -76,7 +76,7 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich, Lesezeichen (E-279). */
+/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich, frühere Werte (E-290), Lesezeichen (E-279). */
 function personal(e: Exercise): Partial<Exercise> {
   return {
     tempo: e.tempo,
@@ -86,12 +86,16 @@ function personal(e: Exercise): Partial<Exercise> {
     ...(e.bwTotals ? { bwTotals: e.bwTotals } : {}),
     ...(e.bwOneRm ? { bwOneRm: e.bwOneRm } : {}),
     ...(e.maxReps ? { maxReps: e.maxReps } : {}),
+    ...(e.pastOneRm ? { pastOneRm: e.pastOneRm } : {}),
+    ...(e.pastBwOneRm ? { pastBwOneRm: e.pastBwOneRm } : {}),
+    ...(e.pastMaxReps ? { pastMaxReps: e.pastMaxReps } : {}),
     ...(e.mine ? { mine: e.mine } : {}),
   };
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, maxReps: _m, mine: _l, ...rest } = e;
+  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, maxReps: _m, mine: _l, ...known } = e;
+  const { pastOneRm: _po, pastBwOneRm: _pb, pastMaxReps: _pm, ...rest } = known;
   return rest;
 };
 

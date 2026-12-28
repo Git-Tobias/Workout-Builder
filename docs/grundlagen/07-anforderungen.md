@@ -137,7 +137,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-45 | Sprachansagen (siehe FA-82) | S [E-044] | nein, gestrichen (E-281) |
 | FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] | ✓ ohne Pacing-Tipp (gestrichen, E-259) |
 | FA-80 | Pacer: Soll-Rundenzeit aus der Dauer-Schätzung bzw. dem Bestergebnis, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] | nein, gestrichen (E-281) |
-| FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, E-045] | teils: Zeit je Runde ✓ |
+| FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, E-045] | ✓ (E-289), ohne Soll (E-281) |
 | FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, E-045] | nein, gestrichen (E-281) |
 | FA-83 | Übergänge: Tabata-Pause nach letzter Runde wahlweise streichen; Übergangs-Countdown zwischen Teilen einstellbar | S [E-044, E-045] | ✓ |
 | FA-84 | Automatisch speichern, auch Zwischenstände während des Workouts; nichts geht durch Zurück oder App-Wechsel verloren | M [E-044, E-045] | ✓ |
@@ -158,7 +158,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-57 | Belastungsprotokoll beim Bauen und Auswählen anzeigen (gemacht/offen je Muster); automatische Steuerung durch den Generator zurückgestellt (siehe [11](11-belastung-und-kalender.md)) | M [E-010, E-053] | ✓ |
 | FA-58 | Kontext-Einträge anderer Sportarten (Intervals.icu/Liftosaur) im Kalender anzeigen | S [F-40] | später |
 | FA-51 | Verlauf und Statistik (Zonen, Formate, Volumen) – siehe FA-56 | S | ✓ |
-| FA-52 | Fortschritt bei Benchmarks und 1RMs | S | teils: bestes Ergebnis je Workout ✓, Verlauf der 1RM nicht |
+| FA-52 | Fortschritt bei Benchmarks und 1RMs | S | ✓: bestes Ergebnis je Workout, 1RM und Max-Wdh im Verlauf (E-290) |
 | FA-53 | Workouts und Übungen als Datei an andere weitergeben, mit Auswahl, was hineinkommt (E-263) | S | später; ein Workout geht schon „Als Text“ |
 
 ## Nicht-funktionale Anforderungen

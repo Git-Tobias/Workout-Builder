@@ -7,6 +7,7 @@ import ExerciseWorkouts from './ExerciseWorkouts.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import MarkButton from './MarkButton.svelte';
+import PastCard from './PastCard.svelte';
 import PauseSheet from './PauseSheet.svelte';
 import PauseStatus from './PauseStatus.svelte';
 import PlaceGear from './PlaceGear.svelte';
@@ -63,6 +64,7 @@ const focusLabels = $derived.by(() => {
 
     <PauseStatus exercise={e} onedit={() => (pausing = true)} />
     <LoadCard exercise={e} />
+    <PastCard exercise={e} />
     <PlaceGear exercise={e} />
 
     {#if e.cue}

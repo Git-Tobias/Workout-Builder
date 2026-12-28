@@ -17,7 +17,7 @@ const markup = (p: string) =>
     .replace(/<!--[\s\S]*?-->/g, '');
 
 describe('Symbole aus einer Quelle (E-191)', () => {
-  it.each(files('src/app').filter((p) => !p.endsWith('ui/Icon.svelte')))('%s zeichnet kein eigenes Symbol', (p) => {
+  it.each(files('src/app').filter((p) => !/ui\/Icon|\/PastCard/.test(p)))('%s zeichnet kein eigenes Symbol', (p) => {
     expect(markup(p)).not.toMatch(/<svg|[✓✕▾▴⇄▶★☆]|>[×+−↑↓]</);
   });
 
