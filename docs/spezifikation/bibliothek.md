@@ -166,7 +166,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 
 | Element | Wirkung |
 |---|---|
-| Speichern | geht immer, zurück auf die Seite davor (Liste oder Briefing; bei einer Kopie siehe [start.md](start.md)). Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115) |
+| Speichern | geht immer, zurück auf die Seite davor (Liste oder Briefing; bei einer Kopie siehe [start.md](start.md)). Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115). Das gilt auch, wenn einem schon gespeicherten Workout später etwas fehlt (B-254) |
 | Zurück | schließt zuerst ein offenes Blatt, dann den Editor (E-190); der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
 | Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
 | Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
