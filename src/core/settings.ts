@@ -1,5 +1,6 @@
 // Was sich im Profil einstellen lässt (E-199..E-201, E-224). Gilt nur auf diesem Gerät.
 
+import { type Pause, parsePauses } from './library/pause';
 import { FIXED_SOURCES, type FixedSource } from './workout/find';
 
 const THEMES = ['auto', 'light', 'dark'] as const;
@@ -39,6 +40,8 @@ export interface Settings {
   readonly suggestMinutes: number;
   /** Mitgelieferte Sammlungen, die nirgends zur Wahl stehen (E-274). */
   readonly hiddenCollections: readonly FixedSource[];
+  /** Pausierte Übungen und Muster, auch vergangene (E-286). */
+  readonly pauses: readonly Pause[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -54,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestDays: WEEKDAYS,
   suggestMinutes: 0,
   hiddenCollections: [],
+  pauses: [],
 };
 
 /** Mehr Pausenanteil gibt es nicht: Dann fehlen im Ergebnis Runden, die niemand getippt hat (E-266). */
@@ -95,5 +99,6 @@ export function parseSettings(raw: string | null): Settings {
     hiddenCollections: Array.isArray(s.hiddenCollections)
       ? FIXED_SOURCES.filter((f) => (s.hiddenCollections as unknown[]).includes(f))
       : [],
+    pauses: parsePauses(s.pauses),
   };
 }

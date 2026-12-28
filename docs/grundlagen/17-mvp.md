@@ -66,7 +66,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | **Übungen** | | | |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
 | 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
-| Übungen oder Muster eine Zeit lang ausschließen | FA-74 | geht nicht; Vorschläge und Bibliothek zeigen alles | später |
 | Bewegungsstandard, Beschreibung und Video je Übung | FA-35 | ein Hinweis je Übung, auch im Timer | später |
 | **Nach dem Workout** | | | |
 | Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |

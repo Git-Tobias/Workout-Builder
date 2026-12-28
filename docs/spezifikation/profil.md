@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -11,6 +11,7 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
 
 2. Karte **Training**:
    - **Körpergewicht** „82 kg · 17. Dez“ bzw. „nicht eingetragen“ → Blatt: Zahl 20–400 (Komma erlaubt), darunter die letzten fünf Einträge. Hinweis „kg, gilt ab heute“. Speichern legt einen Eintrag mit heutigem Datum an; ein zweiter Eintrag am selben Tag ersetzt den ersten.
+   - **Pausiert** „2 Muster · 2 Übungen“ bzw. „nichts“ → Blatt, siehe [unten](#pausieren-e-286).
    - **Orte und Equipment** „2 Orte“ bzw. „noch kein Ort“ → Orte.
    - **Pausenanteil** „49 %, aus Ergebnissen“, „40 %, üblich“ bzw. „45 %, eigener Wert“ → Blatt, siehe [unten](#pausenanteil-e-099-e-266).
 3. Karte **Vorschläge** (E-217; was sie bewirken, steht unter [Planen](kalender.md) und [Heute](heute.md)):
@@ -52,6 +53,32 @@ So viel der Zeit verschnauft man in For Time und AMRAP. Die App lernt ihn aus de
 **Wirkt überall, wo die App Zeit, Runden oder Wdh vor dem Workout schätzt:** Editor, Briefing, Bibliothek, Kalender, Vorschläge und Nachtragen. Vergangenes ändert sich nicht.
 
 Test: `tests/core/rest-share.test.ts`, Endtest `settings.spec.ts`.
+
+## Pausieren (E-286)
+
+Was gerade nicht geht oder nicht guttut, bleibt eine Zeit lang außen vor: einzelne **Übungen** und ganze **Muster**, mit Enddatum oder ohne. Ein Muster ist hier immer mit Richtung gemeint (Push V, nicht Push). Test: `tests/core/pause.test.ts`, `tests/e2e/pause.spec.ts`.
+
+**Wo:** eine Übung in ihrem [Steckbrief](bibliothek.md#pausieren-im-steckbrief-e-286), ein Muster nur hier. Die Übersicht hier zeigt beides.
+
+**Blatt „Pausiert“:**
+- **Bewegungsmuster:** je pausiertem Muster eine Zeile mit Symbol, Name, „bis 10. Jan · noch 14 Tage“ (am letzten Tag „letzter Tag“) bzw. „seit 28. Dez · ohne Enddatum“ und der Taste **„Aktivieren“**. Darunter „Noch eins pausieren:“ und jedes übrige Muster als Chip; ist keines pausiert, „Antippen pausiert ein Muster.“ Ein Chip öffnet die Wahl der Dauer.
+- **Übungen:** ebenso, nach Name, ohne Symbol. Darunter „Weitere pausierst du in ihrem Steckbrief.“, ohne eine „Übungen pausierst du in ihrem Steckbrief.“
+- **Zeile antippen** öffnet die Wahl der Dauer, um sie zu ändern.
+- **„Aktivieren“** gilt sofort. Die Zeile bleibt mit „wieder aktiv“ und **„Rückgängig“** stehen, bis man das Blatt schließt, denn die Leiste [Rückgängig](README.md#rückgängig-e-225) läge darunter.
+
+**Blatt „KB Swing pausieren“** (Dauer; läuft schon eine Pause, heißt es „KB Swing ist pausiert“):
+- Oben, was es bewirkt: „Wird nicht vorgeschlagen, bleibt aber wählbar.“; beim Muster „Betrifft 14 Übungen, z. B. Strict Press, Dip.“ und „Keine Vorschläge, aber weiter wählbar.“, dazu das Wochenziel (B-259): „Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.“, bei Push und Pull, solange die andere Richtung am Sonntag aktiv ist, „Das Wochenziel für Push bleibt und gilt für Push H.“
+- **Ohne Enddatum** · **1 Woche** · **2 Wochen** · **4 Wochen**, je mit dem letzten Tag („bis So 10. Jan“), und **Eigenes Datum**. Ein Tipp genügt: Das Blatt schließt, unten steht „KB Swing pausiert“ mit Rückgängig (aus der Übersicht geöffnet nicht, dort steht die neue Zeile mit „Aktivieren“).
+- **Eigenes Datum** öffnet „Pausieren bis einschließlich“: fünf Wochen ab dieser, mit Pfeilen für spätere. Vergangene Tage sind gesperrt.
+- Läuft schon eine Pause, ist ihre Dauer gewählt, und darunter steht **„Aktivieren“** (aus der Übersicht geöffnet nicht, dort steht es in der Zeile). Eine neue Dauer rechnet ab heute; „seit“ bleibt der erste Tag.
+
+**Regeln:**
+- **„Bis 10. Jan“ ist der letzte pausierte Tag.** Am 11. ist alles von selbst wieder aktiv. 1 Woche ab Mo 28. Dez endet also So 3. Jan.
+- **Eine Übung ist pausiert, sobald eines ihrer Muster es ist.** Hat sie auch eine eigene Pause, gilt diese als Grund, sonst die Muster-Pause, die am längsten läuft, bei Gleichstand die ihres ersten Musters. Jede wird für sich aktiviert; läuft dann noch die eines Musters, steht statt „wieder aktiv“ „noch über Hinge pausiert“ (B-258).
+- **Was Pausiertes bewirkt:** Es kommt in keinem [Vorschlag](heute.md#welches-workout-passt-e-063-e-217-e-218) vor, steht in jeder [Übungsliste](bibliothek.md#übungen) unten, bleibt aber wählbar. Geplantes bleibt geplant und bekommt im [Briefing](start.md#briefing--startid) einen Hinweis. Gemachtes ändert sich nicht. Einen Ersatz sucht die App nicht.
+- **Wochenziel:** Wer ein Muster pausiert, muss es nicht schaffen. Ziele gibt es nur für die ganze Familie; bei Push und Pull fällt das Ziel erst weg, wenn **beide Richtungen** pausiert sind, sonst gilt es für die andere. Es zählt der **Sonntag** der Woche: Ist das Muster dann noch pausiert, hat es in dieser Woche kein Ziel; endet die Pause vorher, bleibt es. Das eingetragene Ziel geht nicht verloren und gilt nach der Pause wieder. Vergangene Wochen bleiben, wie sie waren ([Wochenziele](kalender.md#wochenziele-kalendertagziele-vollbild-ohne-leiste)).
+- **Die App sagt auf [Heute](heute.md#aufbau-von-oben) Bescheid:** wenn eine Pause abgelaufen ist, und bei einer ohne Enddatum nach vier Wochen einmal, ob sie weiterlaufen soll.
+- Eine gelöschte Übung verschwindet auch aus der Übersicht. „Auf Standard zurücksetzen“ ändert Pausen nicht.
 
 ## Standardinhalte (E-274)
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../../src/core/calendar/dates';
-import { emptyGoals, type WeekGoals } from '../../src/core/calendar/goals';
-import { chartUnit, inUnit, lastDay, missing, patternProgress, reached, weeklyAmounts } from '../../src/core/calendar/progress';
+import { aimsOf, emptyGoals, type WeekGoals } from '../../src/core/calendar/goals';
+import { chartUnit, inUnit, lastDay, missing, patternProgress, reached, relevant, weeklyAmounts } from '../../src/core/calendar/progress';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise, Pattern } from '../../src/core/library/exercise';
+import type { Pause } from '../../src/core/library/pause';
 import type { Measure, Workout } from '../../src/core/timer/model';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { planWorkout } from '../../src/core/workout/plan';
@@ -47,12 +48,21 @@ const goal = (week: string, patterns: WeekGoals['patterns']): WeekGoals => ({ ..
 
 /** Heute ist Mi 23. Dezember 2026 (Woche 52). */
 const TODAY = '2026-12-23';
-function run(weeks: number, history: HistoryEntry[], more: { plans?: [string, Workout][]; goals?: WeekGoals[]; date?: string } = {}) {
+function run(
+  weeks: number,
+  history: HistoryEntry[],
+  more: { plans?: [string, Workout][]; goals?: WeekGoals[]; date?: string; pauses?: Pause[] } = {},
+) {
   const rows = patternProgress(more.date ?? TODAY, weeks, {
     history,
     plans: (more.plans ?? []).map(([date, w], i) => planWorkout(w, date, `p${i}`, i)),
     count,
-    goals: (week) => more.goals?.find((g) => g.week === week),
+    goals: (week) =>
+      aimsOf(
+        week,
+        more.goals?.find((g) => g.week === week),
+        more.pauses ?? [],
+      ),
     today: TODAY,
   });
   return (f: string) => {
@@ -139,6 +149,26 @@ describe('Geplant und Ziele', () => {
     expect(reached(run(1, [done('2026-12-21', ['swing', 30])], { goals })('hinge'))).toBe(true);
     expect(reached(run(1, [done('2026-12-21', ['row', 10])], { goals })('pull'))).toBe(true);
     expect(reached(run(1, [])('hinge'))).toBe(false);
+  });
+});
+
+describe('Pausiert (E-286)', () => {
+  const pauses: Pause[] = [{ kind: 'pattern', id: 'hinge', from: '2026-12-14' }];
+  const goals = [0, 7, 14, 21].map((n) => goal(addDays('2026-11-30', n), { hinge: { units: 2, reps: 100 }, core: { units: 1 } }));
+  it('im ganzen Zeitraum pausiert: kein Ziel, in der Übersicht steht es trotzdem', () => {
+    const at = run(1, [], { goals, pauses });
+    expect(at('hinge')).toMatchObject({ paused: true, done: 0 });
+    expect(at('hinge').goal).toBeUndefined();
+    expect(at('core')).not.toHaveProperty('paused');
+    expect(relevant([at('hinge'), at('jump'), at('core')]).map((r) => r.family)).toEqual(['hinge', 'core']);
+  });
+  it('über mehrere Wochen zählen nur die pausierten 0, auch beim Wdh-Ziel', () => {
+    const at = run(4, [], { goals, pauses });
+    expect(at('hinge').goal).toEqual({ units: 4, reps: 200 });
+    expect(at('hinge')).not.toHaveProperty('paused');
+  });
+  it('Wochen ohne Ziele bekommen durch eine Pause keine', () => {
+    expect(run(1, [], { pauses })('core').goal).toBeUndefined();
   });
 });
 

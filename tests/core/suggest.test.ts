@@ -29,6 +29,7 @@ const item = (
   categories: [],
   timers: [],
   words: [],
+  exercises: [],
   needs: [],
   ...extra,
 });

@@ -1,12 +1,18 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { copyGoals, emptyGoals, type PatternGoal, type WeekGoals } from '../core/calendar/goals';
-import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
+import { PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
+import { familyPause, pausedOn } from '../core/library/pause';
 import { sameContent } from '../core/same';
-import { CAL, FAMILY_LABEL, failure, GOALS } from '../i18n/de';
+import { CAL, FAMILY_LABEL, failure, GOALS, PATTERN_LABEL, PAUSE } from '../i18n/de';
 import { goals } from './goals.svelte';
+import PauseOverview from './PauseOverview.svelte';
+import { nameOf } from './pauses.svelte';
 import { router } from './router.svelte';
+import { settings } from './settings.svelte';
+import { currentDay } from './today.svelte';
 import EditBar from './ui/EditBar.svelte';
+import Icon from './ui/Icon.svelte';
 import { afterPress } from './ui/press';
 import Stepper from './ui/Stepper.svelte';
 
@@ -24,6 +30,10 @@ let draft = $state<WeekGoals | undefined>();
 /** Der Stand beim Öffnen, für „Gibt es Ungespeichertes?“. */
 let opened = $state.raw<WeekGoals | undefined>();
 let error = $state('');
+/** Was am Sonntag pausiert ist, hat diese Woche kein Ziel (E-286); das eingetragene bleibt im Entwurf. */
+const resting = $derived(pausedOn(days[6] ?? date, settings.data.pauses));
+const isPaused = (f: PatternFamily) => familyPause(f, resting).whole;
+let overview = $state(false);
 
 // Erst wenn die gespeicherten Ziele da sind: Ein leerer Entwurf würde sie beim Speichern überschreiben (B-200).
 $effect(() => {
@@ -66,8 +76,14 @@ function setAtp(text: string) {
   draft = t ? { ...rest, atp: t } : rest;
 }
 
+/** Ein ungültiges Wdh-Ziel verschwindet mit seinem Feld, wenn das Muster gerade pausiert wurde. */
+function closeOverview() {
+  overview = false;
+  invalid = invalid.filter((f) => !isPaused(f));
+}
+
 async function save() {
-  if (!draft || invalid.length) return;
+  if (!draft || invalid.some((f) => !isPaused(f))) return;
   try {
     await goals.save(draft);
     back();
@@ -105,6 +121,14 @@ async function save() {
       <div class="chead"><h2>{GOALS.patterns}</h2><span>{GOALS.patternsHint}</span></div>
       {#each PATTERN_FAMILIES as f (f)}
         {const g = $derived(draft.patterns[f])}
+        {const pause = $derived(familyPause(f, resting))}
+        {const first = $derived(pause.pauses[0])}
+        {#if pause.whole && first}
+        <button class="resting" onclick={() => (overview = true)}>
+          <span class="who"><Icon name={f} /><b>{FAMILY_LABEL[f]}</b></span>
+          <span class="why"><Icon name="pause" size={16} />{PAUSE.goal(first, currentDay.iso)}<Icon name="right" size={16} /></span>
+        </button>
+        {:else}
         <div class="prow">
           <div class="step">
             <Stepper label={FAMILY_LABEL[f]} icon={f} value={g?.units ?? 0} step={1} min={0} max={14} onchange={(units) => setPattern(f, { units, ...(g?.reps !== undefined ? { reps: g.reps } : {}) })} />
@@ -121,10 +145,19 @@ async function save() {
           />
         </div>
         {#if invalid.includes(f)}<p class="error" role="alert">{GOALS.repsInvalid}</p>{/if}
+        {#if first}
+          {const left = $derived(patternsOf(f).find((p) => p !== first.id))}
+          <button class="why only" onclick={() => (overview = true)}>
+            <Icon name="pause" size={16} />{PAUSE.only(left ? PATTERN_LABEL[left] : '', nameOf(first))}<Icon name="right" size={16} />
+          </button>
+        {/if}
+        {/if}
       {/each}
     </section>
   {/if}
 </main>
+
+{#if overview}<PauseOverview onclose={closeOverview} />{/if}
 
 <style>
   .head {
@@ -189,6 +222,37 @@ async function save() {
     grid-template-columns: 1fr 64px;
     gap: 12px;
     align-items: center;
+  }
+  .resting {
+    min-height: 48px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--ink2);
+  }
+  .who,
+  .why {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .who b {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .why {
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+    color: var(--acc-ink);
+  }
+  .only {
+    min-height: 48px;
+    margin: -12px 0 -4px;
+    padding: 0 0 0 28px;
   }
   .step {
     min-width: 0;

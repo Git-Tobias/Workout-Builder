@@ -5,7 +5,7 @@ import type { Workout } from '../../core/timer/model';
 import type { PlannedWorkout } from '../../core/workout/plan';
 import { FAMILY_LABEL, GOALS, TODAY } from '../../i18n/de';
 import { counter } from '../counted.svelte';
-import { goals } from '../goals.svelte';
+import { aims } from '../pauses.svelte';
 import { plans } from '../plans.svelte';
 import { progressOf } from '../progress.svelte';
 import { currentDay } from '../today.svelte';
@@ -20,7 +20,7 @@ let { workout, plan }: Props = $props();
 
 const day = $derived(plan?.date ?? currentDay.iso);
 const others = $derived(plan ? plans.list.filter((p) => p.id !== plan.id) : plans.list);
-const open = $derived([...openCounts(progressOf(day, 1, others), goals.get(weekStart(day))).keys()]);
+const open = $derived([...openCounts(progressOf(day, 1, others), aims(weekStart(day))).keys()]);
 const covers = $derived(
   counter()
     .planned(workout)

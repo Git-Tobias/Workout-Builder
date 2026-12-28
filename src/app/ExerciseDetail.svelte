@@ -7,7 +7,10 @@ import ExerciseWorkouts from './ExerciseWorkouts.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import MarkButton from './MarkButton.svelte';
+import PauseSheet from './PauseSheet.svelte';
+import PauseStatus from './PauseStatus.svelte';
 import PlaceGear from './PlaceGear.svelte';
+import { pauses } from './pauses.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
@@ -19,6 +22,8 @@ interface Props {
 let { id }: Props = $props();
 
 const e = $derived(library.get(id));
+const target = $derived({ kind: 'exercise', id } as const);
+let pausing = $state(false);
 /** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
 const focusLabels = $derived.by(() => {
   if (!e) return [];
@@ -56,6 +61,7 @@ const focusLabels = $derived.by(() => {
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
 
+    <PauseStatus exercise={e} onedit={() => (pausing = true)} />
     <LoadCard exercise={e} />
     <PlaceGear exercise={e} />
 
@@ -66,11 +72,13 @@ const focusLabels = $derived.by(() => {
       </section>
     {/if}
 
-    <DetailsCard exercise={e} />
+    <DetailsCard exercise={e} onpause={pauses.find(target) ? undefined : () => (pausing = true)} />
     <ExerciseWorkouts exerciseId={e.id} />
     <ExerciseHistory exerciseId={e.id} />
   {/if}
 </main>
+
+{#if pausing && e}<PauseSheet {target} onclose={() => (pausing = false)} />{/if}
 
 <style>
   .head {

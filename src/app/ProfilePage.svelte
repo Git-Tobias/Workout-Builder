@@ -4,9 +4,11 @@ import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { learnedRest } from '../core/workout/rest-share';
-import { COLL, kg, NAV, num, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
+import { COLL, kg, NAV, num, PAUSE, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
+import PauseOverview from './PauseOverview.svelte';
+import { pauses } from './pauses.svelte';
 import RestSheet from './RestSheet.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
@@ -24,6 +26,8 @@ import LinkRow from './ui/LinkRow.svelte';
 let editing = $state(false);
 let resting = $state(false);
 let standard = $state(false);
+let pausing = $state(false);
+const pausedPatterns = $derived(pauses.active.filter((p) => p.kind === 'pattern').length);
 
 const bw = $derived(equipment.bodyweight);
 const restFrom = $derived(
@@ -50,6 +54,11 @@ async function save(t: string) {
       title={PROFILE.bodyweight}
       value={bw ? `${kg(bw.kg)} · ${shortDate(bw.date)}` : PROFILE.bodyweightNone}
       onclick={() => (editing = true)}
+    />
+    <LinkRow
+      title={PAUSE.title}
+      value={PAUSE.value(pausedPatterns, pauses.active.length - pausedPatterns)}
+      onclick={() => (pausing = true)}
     />
     <LinkRow
       title={PROFILE.places}
@@ -111,6 +120,7 @@ async function save(t: string) {
 {/if}
 
 {#if standard}<StandardSheet onclose={() => (standard = false)} />{/if}
+{#if pausing}<PauseOverview onclose={() => (pausing = false)} />{/if}
 {#if resting}<RestSheet onclose={() => (resting = false)} />{/if}
 
 <style>

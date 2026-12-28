@@ -16,6 +16,7 @@ describe('Einstellungen lesen (E-199)', () => {
       suggestDays: [0, 1, 2, 3, 4, 5, 6],
       suggestMinutes: 0,
       hiddenCollections: [],
+      pauses: [],
     });
   });
 
@@ -33,6 +34,7 @@ describe('Einstellungen lesen (E-199)', () => {
       suggestDays: [0, 2],
       suggestMinutes: 30,
       hiddenCollections: ['heroes'],
+      pauses: [{ kind: 'pattern', id: 'pushV', from: '2026-12-28', until: '2027-01-10' }],
     } as const;
     expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });

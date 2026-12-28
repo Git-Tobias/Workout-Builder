@@ -1,7 +1,7 @@
 <script lang="ts">
 import { missing, type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
-import { CAL, FAMILY_LABEL } from '../i18n/de';
+import { CAL, FAMILY_LABEL, PAUSE } from '../i18n/de';
 import PatternBar from './PatternBar.svelte';
 import Icon from './ui/Icon.svelte';
 
@@ -32,7 +32,7 @@ function todo(r: PatternProgress): string {
     <Icon name={r.family} />
     <b>{FAMILY_LABEL[r.family]}</b>
     <span class={['todo', { open: missing(r) > 0 }]}>
-      {todo(r)}
+      {#if r.paused}<Icon name="pause" size={16} />{PAUSE.paused}{:else}{todo(r)}{/if}
       {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
     </span>
   </span>

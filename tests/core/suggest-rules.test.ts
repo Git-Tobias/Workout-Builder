@@ -6,7 +6,7 @@ import { addDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates'
 import { type Suggestion, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
 import type { CountedPatterns } from '../../src/core/calendar/week';
 import { feasibleAt } from '../../src/core/equipment/location';
-import { familyOf, PATTERN_FAMILIES, type PatternFamily } from '../../src/core/library/exercise';
+import { familyOf, PATTERN_FAMILIES, PATTERNS, type PatternFamily } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
 import { mainModules } from '../../src/core/workout/edit';
 import type { HistoryEntry } from '../../src/core/workout/history';
@@ -45,8 +45,13 @@ function want(life: Life): Map<PatternFamily, { units: number; reps: number }> {
   const set = Object.entries(counted(life, life.date).goal?.patterns ?? {})
     .map(([f, g]) => [f as PatternFamily, { units: g.units || (g.reps ? 1 : 0), reps: g.reps ?? 0 }] as const)
     .filter(([, g]) => g.units);
-  return new Map(set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1, reps: 0 }]));
+  const all = set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1, reps: 0 }] as const);
+  const resting = pausedAt(life, addDays(weekStart(life.date), 6));
+  return new Map(all.filter(([f]) => !PATTERNS.filter((p) => familyOf(p) === f).every((p) => resting.has(p))));
 }
+/** Kennungen aller Muster und Übungen, die an diesem Tag pausiert sind (E-286). */
+const pausedAt = (life: Life, day: string): ReadonlySet<string> =>
+  new Set(life.pauses.filter((p) => p.from <= day && day <= (p.until ?? day)).map((p) => p.id));
 const countOf = (x: HistoryEntry | PlannedWorkout) => ('workoutId' in x ? maker.count.done(x) : maker.count.planned(x.workout));
 const repsIn = (c: CountedPatterns, f: PatternFamily) => [...c.amounts].reduce((n, [p, a]) => (familyOf(p) === f ? n + a.reps : n), 0);
 /** Was mit diesen Vorschlägen noch fehlt: Einheiten je Muster, Wdh und Minuten als Anteil, wenn mehr als ein Zehntel fehlt. */
@@ -200,6 +205,7 @@ describe('Vorschläge der Woche', () => {
         history: maker.shuffled(life.history),
         plans: maker.shuffled(life.plans),
         goals: maker.shuffled(life.goals),
+        pauses: maker.shuffled(life.pauses),
       };
       expect(plain(planOf(mixed).map)).toEqual(plain(planOf(life).map));
     }),
@@ -216,6 +222,7 @@ describe('Vorschläge der Woche', () => {
         plans: life.plans.map(to),
         history: life.history.map(to),
         goals: life.goals.map((g) => ({ ...g, week: addDays(g.week, by) })),
+        pauses: life.pauses.map((p) => ({ ...p, from: addDays(p.from, by), ...(p.until ? { until: addDays(p.until, by) } : {}) })),
       };
       const back = [...planOf(later).map].map(
         ([d, s]) => [addDays(d, -by), { ...s, ...(s.last ? { last: addDays(s.last, -by) } : {}) }] as const,
@@ -254,6 +261,20 @@ describe('Vorschläge der Woche', () => {
       const [one, ...others] = maker.shuffled([...map]);
       if (one) expect([...planOf(put([one])).map.keys()]).toEqual(others.map(([d]) => d).sort());
       expect(planOf(put([...map])).map.size).toBe(0);
+    }),
+  );
+});
+
+describe('Pausiertes (E-286)', () => {
+  it(
+    'R-13 nichts mit einer pausierten Übung, kein pausiertes Muster als offen',
+    each((life) => {
+      const { map, src } = planOf(life);
+      const [, day = ''] = [weekStart(life.date), life.today].sort();
+      const resting = pausedAt(life, day);
+      const used = [...map.values()].map((s) => s.item).concat(src.pool);
+      for (const { exercises } of used) for (const e of exercises) expect([e.id, ...e.patterns].filter((x) => resting.has(x))).toEqual([]);
+      for (const s of map.values()) for (const f of s.open) expect(want(life).has(f)).toBe(true);
     }),
   );
 });

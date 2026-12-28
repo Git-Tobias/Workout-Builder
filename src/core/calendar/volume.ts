@@ -4,7 +4,7 @@ import type { Module, Workout } from '../timer/model';
 import { easyParts, grossOf, type HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
-import type { WeekGoals } from './goals';
+import type { WeekAims } from './goals';
 import { countedItems, type DayItem } from './week';
 
 const MINUTE = 60_000;
@@ -94,7 +94,7 @@ export interface LoadSources extends Estimate {
   readonly today: string;
 }
 export interface VolumeSources extends LoadSources {
-  readonly goals: (week: string) => WeekGoals | undefined;
+  readonly goals: (week: string) => WeekAims | undefined;
 }
 
 const minutesOf = (ms: readonly number[]): number => Math.round(ms.reduce((a, b) => a + b, 0) / MINUTE);

@@ -1,11 +1,11 @@
 // Fortschritt je Bewegungsmuster (E-203): Einheiten, Mengen und Ziele über eine oder mehrere Wochen. Kurz in Woche und
 // Planen, genau im Reiter „Fortschritt“. Gezählt wird nur über `PatternCounter` (P-31).
-import { familyOf, PATTERN_FAMILIES, PATTERNS, type Pattern, type PatternFamily } from '../library/exercise';
+import { PATTERN_FAMILIES, type Pattern, type PatternFamily, patternsOf } from '../library/exercise';
 import { type Amount, addAmount, NO_AMOUNT } from '../workout/balance';
 import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
-import type { PatternGoal, WeekGoals } from './goals';
+import type { PatternGoal, WeekAims } from './goals';
 import { loadOf } from './volume';
 import { countedItems, countOf, type DayItem, type PatternCounter } from './week';
 
@@ -24,6 +24,8 @@ export interface PatternProgress {
   readonly amount: Amount;
   /** Summe der Wochenziele, nur wenn jede Woche welche hat. */
   readonly goal?: PatternGoal;
+  /** Im ganzen Zeitraum pausiert (E-286). */
+  readonly paused?: true;
   /** Push und Pull nach Richtung, sonst leer. */
   readonly parts: readonly PartProgress[];
   /** Workouts mit diesem Muster, neueste zuerst. */
@@ -34,20 +36,17 @@ export interface ProgressSources {
   readonly plans: readonly PlannedWorkout[];
   readonly history: readonly HistoryEntry[];
   readonly count: PatternCounter;
-  readonly goals: (week: string) => WeekGoals | undefined;
+  readonly goals: (week: string) => WeekAims | undefined;
   readonly today: string;
 }
-
-/** Die Muster einer Familie: Push H und Push V, sonst nur sie selbst. */
-const patternsOf = (f: PatternFamily): readonly Pattern[] => PATTERNS.filter((p) => familyOf(p) === f);
 
 const amountIn = (e: HistoryEntry, patterns: readonly Pattern[], count: PatternCounter): Amount =>
   patterns.reduce((sum, p) => addAmount(sum, count.done(e).amounts.get(p) ?? NO_AMOUNT), NO_AMOUNT);
 
-/** Ziel über den Zeitraum. Fehlt eine Woche, stünde Gemachtes ohne Ziel gegen ein zu kleines Soll. */
-function goalOf(family: PatternFamily, weeks: readonly (WeekGoals | undefined)[]): PatternGoal | undefined {
+/** Ziel über den Zeitraum. Fehlt eine Woche, stünde Gemachtes ohne Ziel gegen ein zu kleines Soll; pausierte zählen 0. */
+function goalOf(family: PatternFamily, weeks: readonly (WeekAims | undefined)[]): PatternGoal | undefined {
   if (!weeks.every((w) => w && Object.keys(w.patterns).length > 0)) return undefined;
-  const all = weeks.map((w) => w?.patterns[family]);
+  const all = weeks.filter((w) => !w?.paused?.includes(family)).map((w) => w?.patterns[family]);
   const units = all.reduce((n, g) => n + (g?.units ?? 0), 0);
   const reps = all.every((g) => g?.reps) ? all.reduce((n, g) => n + (g?.reps ?? 0), 0) : 0;
   return units || reps ? { units, ...(reps ? { reps } : {}) } : undefined;
@@ -73,6 +72,7 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
     const patterns = patternsOf(family);
     const { mine, done, planned, amount } = sum(patterns);
     const goal = goalOf(family, goals);
+    const paused = goals.every((w) => w?.paused?.includes(family));
     const parts =
       patterns.length < 2
         ? []
@@ -80,7 +80,7 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
             const { done, planned, amount } = sum([pattern]);
             return { pattern, done, planned, amount };
           });
-    return { family, done, planned, amount, ...(goal ? { goal } : {}), parts, items: mine.toReversed() };
+    return { family, done, planned, amount, ...(goal ? { goal } : {}), ...(paused ? { paused } : {}), parts, items: mine.toReversed() };
   });
 }
 
@@ -88,8 +88,9 @@ export function patternProgress(date: string, weeks: number, src: ProgressSource
 export const lastDay = (family: PatternFamily, history: readonly HistoryEntry[], count: PatternCounter): string | undefined =>
   history.toSorted((a, b) => (a.date < b.date ? 1 : -1)).find((h) => count.done(h).families.includes(family))?.date;
 
-/** Für die kurze Übersicht: Muster mit Ziel, Gemachtem oder Geplantem. */
-export const relevant = (rows: readonly PatternProgress[]): PatternProgress[] => rows.filter((r) => r.goal || r.done + r.planned > 0);
+/** Für die kurze Übersicht: Muster mit Ziel, Gemachtem oder Geplantem und pausierte. */
+export const relevant = (rows: readonly PatternProgress[]): PatternProgress[] =>
+  rows.filter((r) => r.goal || r.paused || r.done + r.planned > 0);
 
 /** Einheiten, die weder gemacht noch geplant sind. */
 export const missing = (r: PatternProgress): number => Math.max(0, (r.goal?.units ?? 0) - r.done - r.planned);

@@ -2,6 +2,7 @@
 import { CAL, FIT, TODAY } from '../i18n/de';
 import DurationSheet from './DurationSheet.svelte';
 import PlaceChip from './PlaceChip.svelte';
+import { pauses } from './pauses.svelte';
 import { neighboursOf } from './progress.svelte';
 import { router } from './router.svelte';
 import SuggestText from './SuggestText.svelte';
@@ -36,7 +37,7 @@ let timing = $state(false);
       {/each}
     </ul>
   {:else}
-    <p class="sub">{FIT.none}</p>
+    <p class="sub">{FIT.none(pauses.active.length > 0)}</p>
   {/if}
   {#if todayFit.hasMore}<button class="more" onclick={() => todayFit.showMore()}>{FIT.more}</button>{/if}
   <div class="pair">

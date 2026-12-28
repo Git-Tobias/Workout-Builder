@@ -2,7 +2,9 @@
 // Muster Einheiten, optional mit Wdh-Ziel. Sie sind das Soll für Kalender, Planen und Editor-Bilanz.
 import * as z from 'zod/mini';
 import { PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
+import { type Pause, pausedFamilies, pausedOn } from '../library/pause';
 import { DaySchema, type Parsed, parseWith } from '../parse';
+import { addDays } from './dates';
 
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));
 
@@ -31,6 +33,17 @@ export interface WeekGoals {
   readonly v: 1;
 }
 
+/** Wochenziele, wie sie gelten: `paused` hat diese Woche kein Ziel, weil es pausiert ist (E-286). Gespeichert wird nur `WeekGoals`. */
+export interface WeekAims extends WeekGoals {
+  readonly paused?: readonly PatternFamily[];
+}
+
+/** Die Ziele einer Woche mit dem, was an ihrem Sonntag pausiert ist. */
+export function aimsOf(week: string, goals: WeekGoals | undefined, pauses: readonly Pause[]): WeekAims | undefined {
+  const paused = pausedFamilies(pausedOn(addDays(week, 6), pauses));
+  return paused.length ? { ...(goals ?? emptyGoals(week)), paused } : goals;
+}
+
 export const parseWeekGoals = (x: unknown): Parsed<WeekGoals> => parseWith(WeekGoalsSchema, x);
 
 export const emptyGoals = (week: string): WeekGoals => ({ week, patterns: {}, v: 1 });
@@ -40,19 +53,20 @@ export function copyGoals(from: WeekGoals, week: string): WeekGoals {
   return { ...from, week };
 }
 
-/** Soll je Muster: die Wochenziele, ein Wdh-Ziel allein steht für eine Einheit; ohne Musterziele jedes Muster einmal (E-143). */
-export function patternGoals(goals: WeekGoals | undefined): Map<PatternFamily, PatternGoal> {
+/** Soll je Muster: die Wochenziele, ein Wdh-Ziel allein steht für eine Einheit; ohne Musterziele jedes Muster einmal (E-143). Pausiertes fällt weg. */
+export function patternGoals(goals: WeekAims | undefined): Map<PatternFamily, PatternGoal> {
   const set = PATTERN_FAMILIES.flatMap((f) => {
     const g = goals?.patterns[f];
     return g?.units || g?.reps ? [[f, { ...g, units: g.units || 1 }] as const] : [];
   });
-  return new Map(set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1 }]));
+  const all = set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1 }] as const);
+  return new Map(all.filter(([f]) => !goals?.paused?.includes(f)));
 }
 
 type Counted = { readonly family: PatternFamily; readonly done: number; readonly planned: number };
 
 /** Offene Muster der Woche und wie viele Einheiten fehlen, weil ihr Soll noch nicht durch Gemachtes und Geplantes gedeckt ist. */
-export function openCounts(rows: readonly Counted[], goals: WeekGoals | undefined): Map<PatternFamily, number> {
+export function openCounts(rows: readonly Counted[], goals: WeekAims | undefined): Map<PatternFamily, number> {
   const want = patternGoals(goals);
   return new Map(rows.map((r) => [r.family, (want.get(r.family)?.units ?? 0) - r.done - r.planned] as const).filter(([, n]) => n > 0));
 }

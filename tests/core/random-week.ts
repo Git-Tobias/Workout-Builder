@@ -1,12 +1,13 @@
 // Zufällige, aber wiederholbare Kalender für die Vorschläge (P-35): alles, was die Regel lesen kann, in jeder Mischung. Neue Felder
 // an Verlauf, Bewertung, Plan, Wochenzielen oder Einstellungen fallen hier als Typfehler auf und gehören dann mit hinein.
 import { addDays, weekStart } from '../../src/core/calendar/dates';
-import type { WeekGoals } from '../../src/core/calendar/goals';
-import { fitting, type SuggestSources, type Wish, wishFor } from '../../src/core/calendar/suggest';
+import { aimsOf, type WeekGoals } from '../../src/core/calendar/goals';
+import { fitting, pausesFor, type SuggestSources, type Wish, wishFor } from '../../src/core/calendar/suggest';
 import { easyRpeGuess, rpeGuess } from '../../src/core/calendar/volume';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Location } from '../../src/core/equipment/location';
 import { byId, PATTERN_FAMILIES, PATTERNS } from '../../src/core/library/exercise';
+import type { Pause } from '../../src/core/library/pause';
 import { MAX_MINUTES_CHOICES, type Settings, SUGGEST_MODES, WEEKDAYS } from '../../src/core/settings';
 import type { Workout } from '../../src/core/timer/model';
 import { easySecs, workoutSec } from '../../src/core/workout/balance';
@@ -33,6 +34,7 @@ export interface Life {
   readonly history: readonly HistoryEntry[];
   readonly goals: readonly WeekGoals[];
   readonly settings: SuggestSettings;
+  readonly pauses: readonly Pause[];
 }
 
 export function weekMaker(seed: number) {
@@ -105,6 +107,16 @@ export function weekMaker(seed: number) {
     return { ...partial<WeekGoals>(all, 0.6), week, patterns, v: 1 };
   }
 
+  /** Vergangene, laufende und lange Pausen; oft beide Richtungen von Push oder Pull (E-286). */
+  function randomPauses(today: string): Pause[] {
+    const range = () => ({ from: addDays(today, -int(0, 40)), ...(chance(0.7) ? { until: addDays(today, int(-10, 20)) } : {}) });
+    const both = pick([[], ['pushH', 'pushV'], ['pullH', 'pullV']] as const);
+    return [
+      ...[...new Set([...both, ...some(PATTERNS, 0.1)])].map((id) => ({ kind: 'pattern' as const, id, ...range() })),
+      ...some(EXERCISES, 0.03).map(({ id }) => ({ kind: 'exercise' as const, id, ...range() })),
+    ].filter((p) => !p.until || p.until >= p.from);
+  }
+
   /** Oft rund um Jahreswechsel, Schalttag und Zeitumstellung: Dort fallen Fehler beim Rechnen mit Tagen auf. */
   const randomDay = (): string =>
     chance(0.4)
@@ -148,17 +160,25 @@ export function weekMaker(seed: number) {
         suggestDays: chance(0.6) ? WEEKDAYS : some(WEEKDAYS, 0.5),
         suggestMinutes: chance(0.6) ? 0 : pick(MAX_MINUTES_CHOICES),
       },
+      pauses: chance(0.5) ? randomPauses(today) : [],
     };
   }
 
   /** Wie in der App verdrahtet (`app/suggest.svelte.ts`, `app/progress.svelte.ts`). */
   function sourcesOf(life: Life): { readonly src: SuggestSources; readonly wish: Wish } {
-    const { today, date, items, places, plans, history, goals, settings } = life;
+    const { today, date, items, places, plans, history, goals, settings, pauses } = life;
     const guess = easyRpeGuess(history);
     const easy = (w: Workout) =>
       easySecs(linkExercises(w, EXERCISES), byId(EXERCISES)).map(({ module, sec }) => ({ ms: sec * 1000, rpe: guess(w, module) }));
-    const volume = { plans, history, seconds, rpe: rpeGuess(history), easy, today, goals: (w: string) => goals.find((g) => g.week === w) };
-    return { src: { ...volume, count, pool: fitting(items, settings.suggestMinutes, places) }, wish: wishFor(date, settings, volume) };
+    const aims = (w: string) =>
+      aimsOf(
+        w,
+        goals.find((g) => g.week === w),
+        pauses,
+      );
+    const volume = { plans, history, seconds, rpe: rpeGuess(history), easy, today, goals: aims };
+    const pool = fitting(items, settings.suggestMinutes, pausesFor(date, today, pauses), places);
+    return { src: { ...volume, count, pool }, wish: wishFor(date, settings, volume) };
   }
 
   return { int, chance, pick, shuffled, count, seconds, randomLife, sourcesOf };

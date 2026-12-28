@@ -36,6 +36,7 @@ import {
   type TempoMeasure,
   tempoMeasuresOf,
 } from '../core/library/exercise';
+import type { Pause } from '../core/library/pause';
 import type { EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
@@ -70,6 +71,8 @@ const dayText = (options: Intl.DateTimeFormatOptions) => {
 export const num = digits(2);
 
 const dayAndMonth = dayText({ day: 'numeric', month: 'short' });
+/** „Jan“ im Raster der Tage. */
+export const shortMonth = (iso: string): string => shortDate(iso).replace(/^\d+\. /, '');
 /** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
 export const shortDate = (iso: string): string => dayAndMonth(iso).replace(/\.$/, '');
 
@@ -808,7 +811,7 @@ export const TODAY = {
 /** „Was passt heute?“ und Vorschläge in Planen (E-217). */
 export const FIT = {
   title: 'Was passt heute?',
-  none: 'Kein Workout passt zu Ort und Dauer.',
+  none: (paused: boolean) => `Kein Workout passt zu Ort${paused ? ', Dauer und dem, was pausiert ist' : ' und Dauer'}.`,
   more: 'Weitere anzeigen',
   duration: 'Dauer',
   howLong: 'Wie lang höchstens?',
@@ -1009,6 +1012,8 @@ export const GOALS = {
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
 /** Auswahl als Satzteil: „Kalorien, Meter oder Zeit“. */
 export const oneOf = (list: string[]) => new Intl.ListFormat('de', { type: 'disjunction' }).format(list);
+/** „Push V, Core und KB Swing“. */
+const allOf = (list: readonly string[]) => new Intl.ListFormat('de').format(list);
 export const SIDE_FLOW_LABEL: Record<SideFlow, string> = {
   sequential: 'nacheinander',
   alternating: 'abwechselnd',
@@ -1273,7 +1278,7 @@ export const HELP = {
     ['Umfang', 'So viele Minuten wie dein Wochenziel, sonst so viel Belastung wie zuletzt.'],
     ['Keine großen Sprünge', 'Nicht viel länger und nicht viel mehr von einem Muster als in den letzten 30 Tagen.'],
     ['Abwechslung', 'Kurz, mittel und lang, andere Übungen, dasselbe Workout möglichst erst nach drei Wochen wieder.'],
-    ['Deine Vorlieben', 'Gut bewertete und eigene Workouts eher. „Wieder machen? Nein“ kommt nie.'],
+    ['Deine Vorlieben', 'Gut bewertete und eigene Workouts eher. „Wieder machen? Nein“ und Pausiertes kommen nie.'],
   ] as readonly (readonly [string, string])[],
 };
 
@@ -1492,6 +1497,77 @@ export const REST = {
   until: (n: number) => `Bis dahin mit ${percent(n)}, üblich für die meisten.`,
   from: (n: number) => `Mittlerer Wert der letzten ${num(n)} Ergebnisse:`,
   results: 'Ergebnisse',
+} as const;
+
+/** Weit weg oder lange her mit Jahr, sonst wäre „bis 3. Jan“ nicht eindeutig. */
+const nearDay = (iso: string, today: string): string =>
+  Math.abs(daysBetween(today, iso)) > 300 ? `${shortDate(iso)} ${iso.slice(0, 4)}` : shortDate(iso);
+
+/** Übungen und Muster pausieren (E-286). */
+export const PAUSE = {
+  title: 'Pausiert',
+  paused: 'pausiert',
+  pause: 'Pausieren',
+  activate: 'Aktivieren',
+  activateFor: (name: string) => `${name} aktivieren`,
+  /** `over`: ein Muster der Übung, das noch pausiert ist. */
+  active: (over?: Pattern) => (over ? `noch über ${PATTERN_LABEL[over]} pausiert` : 'wieder aktiv'),
+  value: (patterns: number, exercises: number) =>
+    [patterns ? `${num(patterns)} Muster` : '', exercises ? (exercises === 1 ? '1 Übung' : `${num(exercises)} Übungen`) : '']
+      .filter(Boolean)
+      .join(' · ') || 'nichts',
+  patterns: 'Bewegungsmuster',
+  pick: (some: boolean) => (some ? 'Noch eins pausieren:' : 'Antippen pausiert ein Muster.'),
+  exercises: 'Übungen',
+  inDetail: (some: boolean) => `${some ? 'Weitere' : 'Übungen'} pausierst du in ihrem Steckbrief.`,
+  /** „bis 10. Jan“, ohne Enddatum „seit 28. Dez“. */
+  span: (p: Pause, today: string) => (p.until ? `bis ${nearDay(p.until, today)}` : `seit ${nearDay(p.from, today)}`),
+  /** „bis 10. Jan · noch 14 Tage“. */
+  spanLong(p: Pause, today: string): string {
+    const left = p.until ? daysBetween(today, p.until) + 1 : 0;
+    return `${this.span(p, today)} · ${left === 1 ? 'letzter Tag' : left ? `noch\u00a0${num(left)}\u00a0Tage` : 'ohne\u00a0Enddatum'}`;
+  },
+  /** Grund in der Übungsliste. */
+  reason(p: Pause, today: string): string {
+    return p.kind === 'pattern' ? `über ${PATTERN_LABEL[p.id]}, ${this.span(p, today)}` : this.span(p, today);
+  },
+  start: (name: string) => `${name} pausieren`,
+  isPaused: (name: string) => `${name} ist pausiert`,
+  effect: 'Wird nicht vorgeschlagen, bleibt aber wählbar.',
+  affected: (n: number, p: Pattern) => `Betrifft ${n === 1 ? '1 Übung' : `${num(n)} Übungen`}, z. B. ${PATTERN_EXAMPLES[p].join(', ')}.`,
+  effectPattern: 'Keine Vorschläge, aber weiter wählbar.',
+  goalEnds: 'Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.',
+  /** Bei Push und Pull bleibt das Ziel, solange die andere Richtung aktiv ist. */
+  goalStays: (other: Pattern) => `Das Wochenziel für ${FAMILY_LABEL[familyOf(other)]} bleibt und gilt für ${PATTERN_LABEL[other]}.`,
+  howLong: 'Wie lange?',
+  noEnd: 'Ohne Enddatum',
+  noEndSub: 'bis du wieder aktivierst',
+  weeks: (n: number) => (n === 1 ? '1 Woche' : `${num(n)} Wochen`),
+  until: (iso: string) => `bis ${planDay(iso)}`,
+  ownDate: 'Eigenes Datum',
+  dateTitle: 'Pausieren bis einschließlich',
+  earlier: 'Früher',
+  later: 'Später',
+  /** „Dezember – Januar“. */
+  months: (first: string, last: string) => [...new Set([CAL.monthName(first), CAL.monthName(last)])].join(' – '),
+  done: (name: string) => `${name} pausiert`,
+  undone: (name: string, over?: Pattern) => `${name} ${PAUSE.active(over)}`,
+  /** Hinweis im Briefing; bei einem Muster mit den Übungen, die es betrifft. */
+  inWorkout(name: string, p: Pause, exercises: readonly string[], today: string): string {
+    return `${this.isPaused(name)} ${this.span(p, today)}${p.kind === 'pattern' ? `: ${exercises.join(', ')}` : ''}`;
+  },
+  goal(p: Pause, today: string): string {
+    return `pausiert ${this.span(p, today)}`;
+  },
+  only: (left: string, paused: string) => `nur ${left}, ${paused} ist pausiert`,
+  /** Bescheid auf Heute. */
+  ended: (names: readonly string[]) => `${allOf(names)} ${names.length === 1 ? 'ist' : 'sind'} wieder aktiv.`,
+  ok: 'OK',
+  ask: (name: string) => `${name} noch pausieren?`,
+  asked(p: Pause, today: string): string {
+    return `Pausiert ${this.span(p, today)}, ohne Enddatum.`;
+  },
+  keep: 'Weiter pausieren',
 } as const;
 
 /** Testdaten im Profil (E-241). */

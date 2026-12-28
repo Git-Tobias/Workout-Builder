@@ -2,7 +2,7 @@
 import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
 import { type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
-import { CAL, doneAmountLabel, FAMILY_LABEL, num, PROG } from '../i18n/de';
+import { CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
 import CalendarTabs from './CalendarTabs.svelte';
 import LoadHelp from './help/LoadHelp.svelte';
 import PatternBar from './PatternBar.svelte';
@@ -115,7 +115,7 @@ const amount = (r: PatternProgress) =>
                 {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
               </span>
             </span>
-            <small>{amount(r)}</small>
+            <small>{r.paused ? `${PAUSE.paused} · ` : ''}{amount(r)}</small>
           </span>
           <Icon name={open ? 'up' : 'down'} size={16} />
         </button>

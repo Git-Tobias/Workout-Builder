@@ -30,9 +30,9 @@ import { easySecs, workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { counter } from './counted.svelte';
-import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
+import { aims } from './pauses.svelte';
 import { plans } from './plans.svelte';
 import { currentDay } from './today.svelte';
 
@@ -63,7 +63,7 @@ export const progressOf = (date: string, weeks: number, list: readonly PlannedWo
     plans: list,
     history: historyLog.list,
     count: counter(),
-    goals: (w) => goals.get(w),
+    goals: aims,
     today: currentDay.iso,
   });
 
@@ -89,7 +89,7 @@ const sources = $derived.by(
   (): LoadSources => ({ plans: plans.list, history: historyLog.list, seconds, rpe, easy, today: currentDay.iso }),
 );
 
-export const volumeSources = (): VolumeSources => ({ ...sources, goals: (w) => goals.get(w) });
+export const volumeSources = (): VolumeSources => ({ ...sources, goals: aims });
 /** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */
 export const volumeOf = (date: string, weeks: number): Volume => volume(date, weeks, volumeSources());
 
