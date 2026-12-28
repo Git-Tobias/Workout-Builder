@@ -267,14 +267,16 @@ export function loadWith(ex: Exercise, load: Load | undefined, to: number): Load
 function fits(steps: readonly Step[], { own, lib }: Pick<Context, 'own' | 'lib'>): boolean {
   if (!own) return true;
   const after = applySteps(own, steps);
-  return own.modules.every((m, i) => {
-    const changed = after.modules[i] as Module;
-    const { format } = m;
-    if (changed === m || format.kind !== 'everyX') return true;
-    // Eine Runde mehr ist wie die davor.
-    const before = windowWork(m, lib);
-    return windowWork(changed, lib).every((sec, k) => k >= before.length || sec <= Math.max(format.intervalSec, before[k] ?? 0));
-  });
+  return own.modules.every((m, i) => fitsWindow(m, after.modules[i] as Module, lib));
+}
+
+/** Passt das geänderte Modul noch ins Fenster seines EMOM? */
+export function fitsWindow(m: Module, changed: Module, lib: Lib): boolean {
+  const { format } = m;
+  if (changed === m || format.kind !== 'everyX') return true;
+  // Eine Runde mehr ist wie die davor.
+  const before = windowWork(m, lib);
+  return windowWork(changed, lib).every((sec, k) => k >= before.length || sec <= Math.max(format.intervalSec, before[k] ?? 0));
 }
 
 /** Was davon zusammen geht: Einzeln passt jeder Vorschlag ins Fenster, zwei im selben EMOM vielleicht nicht. Der erste geht vor. */

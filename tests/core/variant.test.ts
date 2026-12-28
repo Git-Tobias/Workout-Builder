@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { Entry, Format, Load, Module, Workout } from '../../src/core/timer/model';
+import { windowWork } from '../../src/core/workout/balance';
 import { backTo, changesBetween } from '../../src/core/workout/changes';
 import { bestIds, type HistoryEntry } from '../../src/core/workout/history';
 import { timesInRow } from '../../src/core/workout/next';
@@ -119,6 +120,23 @@ describe('Weniger und mehr je Übung', () => {
     expect(way(wo(mod({ kind: 'amrap', durationSec: 600 }, [push])), 'amount', false)).toBe('');
     const full = wo(mod({ kind: 'everyX', intervalSec: 30, rounds: 10 }, [entry('push-up', 20)]));
     expect([way(full, 'amount', true), way(full, 'amount', false)]).toEqual(['', 'Push-up 20 → 16 Wdh']);
+  });
+  it('auch ein größeres Schema muss ins Fenster passen (B-294)', () => {
+    const hold = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });
+    const emom = (intervalSec: number) => wo(mod({ kind: 'everyX', intervalSec, rounds: 3 }, [hold], { schema: [60, 55, 50] }));
+    expect([way(emom(60), 'amount', true), way(emom(90), 'amount', true)]).toEqual(['', '60-55-50 → 65-60-55']);
+    expect(way(emom(60), 'amount', false)).toBe('60-55-50 → 55-50-45');
+    // Feste Mengen daneben wachsen nur, wenn sie mit dem größeren Schema noch hineinpassen.
+    const both = wo(mod({ kind: 'everyX', intervalSec: 95, rounds: 3 }, [hold, entry('push-up', 10)], { schema: [60, 55, 50] }));
+    const [grown] = varied(both, 'amount', true, { lib, loadsFor: () => undefined })?.modules ?? [];
+    expect(grown?.schema).toEqual([65, 60, 55]);
+    expect(Math.max(...windowWork(grown as Module, lib))).toBeLessThanOrEqual(95);
+  });
+  it('folgt eine Übung „Nach RPE“ dem Schema, bleibt es: Weniger Wdh hieße sonst mehr Gewicht (B-295)', () => {
+    const byRpe = entry('back-squat', 0, { kg: 100, byRpe: true }, { dose: { mode: 'schema', factor: 1 } });
+    const w = (e: Entry) => wo(mod(time(3), [e], { schema: [9, 6, 3] }));
+    expect(way(w(byRpe), 'amount', false)).toBe('');
+    expect(way(w({ ...byRpe, load: { kg: 100 } }), 'amount', false)).toBe('9-6-3 → 8-5-2');
   });
 });
 

@@ -11,10 +11,11 @@ import { changesBetween } from '../../src/core/workout/changes';
 import { atPlace, isOpenRpe, mainModules, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
+import { fitsWindow } from '../../src/core/workout/next';
 import { offerFor, offerLoads, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
 import { parseStoredWorkout, parseWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
-import { adjustKey } from '../../src/core/workout/used-load';
+import { adjustKey, signedKg } from '../../src/core/workout/used-load';
 import { LEVERS, varied } from '../../src/core/workout/variant';
 import { kgLabels } from '../../src/i18n/de';
 import { BODYWEIGHT, label, workoutMaker } from './random-workout';
@@ -85,6 +86,17 @@ describe('Zufällige Workouts', () => {
             // Ein AMRAP in der Restzeit wird länger, wenn das Modul davor kürzer wird.
             const shared = w.modules.some((m) => m.format.kind === 'amrapUntilCap');
             if (lever !== 'load' && !shared) expect(up ? after >= before : after <= before, text).toBe(true);
+            const there = atPlace(to, lib, loc, label, BODYWEIGHT);
+            for (const [i, m] of w.modules.entries()) {
+              const next = there.modules[i] as Module;
+              // Ein anderes Gewicht ändert nur die Schätzung von Max.
+              if (lever !== 'load') expect(fitsWindow(m, next, lib), text).toBe(true);
+              // Auch gerechnete Gewichte („Nach RPE“) gehen nie in die andere Richtung (B-295).
+              for (const [k, e] of m.entries.entries()) {
+                const by = (signedKg(next.entries[k]?.load) ?? 0) - (signedKg(e.load) ?? 0);
+                expect(up ? by >= 0 : by <= 0, `${text} ${e.name} ${by}`).toBe(true);
+              }
+            }
           }
     }
   });

@@ -5,7 +5,7 @@ import { splitEntries, takesTurns } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { forTimeSec, type Lib } from './balance';
 import { isEasy } from './edit';
-import { applyFitting, loadWith, nextAmount, nextSchema, type Step } from './next';
+import { applyFitting, fitsWindow, loadWith, nextAmount, nextSchema, type Step } from './next';
 import { loadsBeyond, stepOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg } from './used-load';
@@ -64,10 +64,17 @@ function refilled(m: Module, up: boolean, c: Context): Module {
     const to = nextAmount(measure, dose.value, up, shareOf(up, c));
     return to >= 1 ? [{ kind: 'amount', entryIds: [id], measure, from: dose.value, to }] : [];
   });
-  const half = c.rested && !up;
-  const schema = m.schema && (half ? m.schema.map((x) => Math.max(1, Math.round(x / 2))) : nextSchema(m.schema, up));
-  const [next = m] = applyFitting({ id: '', name: '', modules: [m] }, steps, c.lib).modules;
-  return schema ? { ...next, schema } : next;
+  // Zuerst das Schema, dann nur die festen Mengen, die daneben noch ins Fenster passen (B-294).
+  const [next = m] = applyFitting({ id: '', name: '', modules: [rescaled(m, up, c)] }, steps, c.lib).modules;
+  return next;
+}
+
+function rescaled(m: Module, up: boolean, c: Context): Module {
+  // Folgt „Nach RPE“ dem Schema, bleibt auch das Schema (B-295).
+  if (!m.schema || m.entries.some((e) => e.load?.byRpe && e.dose.mode === 'schema')) return m;
+  const schema = c.rested && !up ? m.schema.map((x) => Math.max(1, Math.round(x / 2))) : nextSchema(m.schema, up);
+  const next = schema ? { ...m, schema } : m;
+  return fitsWindow(m, next, c.lib) ? next : m;
 }
 
 /**
