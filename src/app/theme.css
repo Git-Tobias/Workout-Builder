@@ -248,6 +248,15 @@ html:not([data-keyboard]) body:has(.nav, .actionbar) .page > .error:not(.missing
   font-size: 14px;
   color: var(--ink2);
 }
+/* Überschrift eines Teils einer langen Liste: Sammlungen der Workouts, „Meine Übungen“ (E-279). */
+.section {
+  margin: 8px 0 -4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
 /* Auswahl-Chips: sichtbar 32 px, Tippfläche 48 px (E-097). */
 .chip {
   position: relative;

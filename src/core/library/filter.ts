@@ -5,11 +5,13 @@ import { allTags, equipTagOf, fitsFocus, focusOf, hasTags, NO_TAGS, needsNothing
 
 export interface ExerciseFilter extends TagFilter {
   readonly query: string;
+  /** Nur „Meine Übungen“ (E-279). */
+  readonly mine: boolean;
   /** Nur Übungen ohne Equipment oder mit passendem Equipment am Ort (E-151); fehlt = alle Orte. */
   readonly place?: Location | undefined;
 }
 
-export const NO_FILTER: ExerciseFilter = { query: '', ...NO_TAGS };
+export const NO_FILTER: ExerciseFilter = { query: '', mine: false, ...NO_TAGS };
 
 /** Groß-/Kleinschreibung, Bindestriche und Leerzeichen zählen nicht: „pullup“ findet „Pull-up“. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
@@ -17,12 +19,13 @@ export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g
 /** Suchwörter; Satzzeichen und Leerzeichen allein sind keine Suche (B-191). */
 export const searchWords = (query: string): string[] => query.split(/\s+/).map(norm).filter(Boolean);
 
-export const isFiltered = (f: ExerciseFilter): boolean => searchWords(f.query).length > 0 || hasTags(f) || !!f.place;
+export const isFiltered = (f: ExerciseFilter): boolean => searchWords(f.query).length > 0 || hasTags(f) || f.mine || !!f.place;
 
 const namesOf = (e: Exercise): string[] => [e.name, ...(e.aliases ?? [])].map(norm);
 
 /** Jedes Suchwort steht in einem der Namen, egal in welcher Reihenfolge, wie bei den Workouts: „swing kb“ (B-191). */
 export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.query)): boolean {
+  if (f.mine && !e.mine) return false;
   if (f.place && !hasGear(f.place, e)) return false;
   if (!allTags(f.families, e.patterns.map(familyOf)) || !fitsFocus(f.focus, focusOf(e))) return false;
   // Jede Übung hat genau einen Equipment-Tag, darum reicht hier eines der gewählten (E-193).
@@ -32,7 +35,7 @@ export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.qu
   return words.every((w) => names.some((n) => n.includes(w)));
 }
 
-/** Treffer nach Name sortiert; zuerst Namen, die mit der Suche beginnen, dann die mit der Suche am Stück („l sit“ vor Wall Sit). */
+/** Treffer nach Name sortiert, „Meine Übungen“ vorn (E-279); bei einer Suche je zuerst Namen, die mit der Suche beginnen, dann die mit der Suche am Stück („l sit“ vor Wall Sit). */
 export function filterExercises(all: readonly Exercise[], f: ExerciseFilter): Exercise[] {
   const words = searchWords(f.query);
   const q = words.join('');
@@ -42,7 +45,7 @@ export function filterExercises(all: readonly Exercise[], f: ExerciseFilter): Ex
   };
   return all
     .filter((e) => matches(e, f, words))
-    .map((e) => ({ e, r: rank(e) }))
-    .sort((a, b) => a.r - b.r || a.e.name.localeCompare(b.e.name, 'en'))
+    .map((e) => ({ e, own: e.mine ? 0 : 1, r: rank(e) }))
+    .sort((a, b) => a.own - b.own || a.r - b.r || a.e.name.localeCompare(b.e.name, 'en'))
     .map((x) => x.e);
 }

@@ -55,6 +55,11 @@ export function withFocus(e: Exercise, list: readonly BodyFocus[]): Exercise {
   return focus.join() === suggestedFocus(rest).join() ? rest : { ...rest, focus };
 }
 
+/** Lesezeichen setzen oder wegnehmen (E-279). */
+export function withMine({ mine: _, ...rest }: Exercise, on: boolean): Exercise {
+  return on ? { ...rest, mine: true } : rest;
+}
+
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig (E-173), Anzahl nur mit Gewichten (E-174), leere Felder weg. */
 export function finish(draft: Exercise): Exercise {
   const { sides, cue, aliases, ...rest } = draft;
@@ -71,7 +76,7 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich. */
+/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich, Lesezeichen (E-279). */
 function personal(e: Exercise): Partial<Exercise> {
   return {
     tempo: e.tempo,
@@ -81,11 +86,12 @@ function personal(e: Exercise): Partial<Exercise> {
     ...(e.bwTotals ? { bwTotals: e.bwTotals } : {}),
     ...(e.bwOneRm ? { bwOneRm: e.bwOneRm } : {}),
     ...(e.maxReps ? { maxReps: e.maxReps } : {}),
+    ...(e.mine ? { mine: e.mine } : {}),
   };
 }
 
 const withoutPersonal = (e: Exercise) => {
-  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, maxReps: _m, ...rest } = e;
+  const { tempo: _p, oneRm: _o, weights: _w, tempoByRange: _t, bwTotals: _b, bwOneRm: _r, maxReps: _m, mine: _l, ...rest } = e;
   return rest;
 };
 

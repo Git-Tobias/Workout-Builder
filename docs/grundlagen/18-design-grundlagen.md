@@ -147,6 +147,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Kennzahlen nebeneinander | zwei oder drei große Zahlen mit Wort darunter: Ergebnis-Seite, Umfang der Woche [E-208] | `ui/Facts` |
 | Balken je Woche | Verlauf über acht oder zwölf Wochen: Muster, Minuten, Belastung; Rand = geplant, gestrichelte Linie = eigener Schnitt [E-203, E-208, E-214] | `WeekChart` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
+| Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279] | `MarkButton` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Fragezeichen | Erklärung zu einem Wort, das ein kurzer Satz nicht klärt: Ring in `--ink2` neben der Überschrift, sichtbar 20 px (neben kleinen Überschriften 16), Tippfläche 48; das Blatt hat ein Bild aus Bausteinen der App. Wo es stehen darf, regelt die [Spezifikation](../spezifikation/README.md#fragezeichen-e-269) [E-269] | `ui/Help`, Inhalte in `help/` |
 | Hinweis und Fehler | Kasten mit Dreieck bzw. Kreis | `.callout`, `.error` in `theme.css` |

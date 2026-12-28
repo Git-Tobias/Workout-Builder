@@ -557,6 +557,13 @@ export const LIB = {
     none: 'No Equipment: geht überall, auch Laufen zählt dazu.',
     bodyweight: 'Bodyweight: auch mit Stange, Ringen oder Box.',
   } as Readonly<Partial<Record<EquipFilter, string>>>,
+  /** Übungen mit Lesezeichen (E-279). */
+  collection: 'Sammlung',
+  mine: 'Meine Übungen',
+  others: 'Weitere Übungen',
+  part: (title: string, n: number) => `${title} · ${num(n)}`,
+  bookmark: (name: string) => `Lesezeichen: ${name}`,
+  unmarked: (name: string) => `${name} nicht mehr vorgemerkt`,
   place: 'Ort',
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
@@ -624,7 +631,7 @@ export const COLL = {
   changed: (n: number) => (n === 1 ? '1 Übung geändert' : `${num(n)} Übungen geändert`),
   unchanged: 'Alles auf Standard.',
   resetAsk:
-    'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh und Tempo, alles Eigene und dein Verlauf.',
+    'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh, Tempo und Lesezeichen, alles Eigene und dein Verlauf.',
 } as const;
 
 /** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum, in einem anderen Jahr mit Jahr (B-185). */

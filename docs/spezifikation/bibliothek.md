@@ -45,7 +45,7 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 |---|---|
 | **Muster**, **No Equipment** | gelten für beide Hälften: In der einen gewählt oder abgewählt, ist es das auch in der anderen, wie dort angetippt |
 | **Ort** | gilt wie bisher überall in der App und bleibt gespeichert |
-| Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorie, Sammlung, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
+| Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorie, Sammlung samt „Meine Übungen“, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
 
 - Sie bleiben beim Umschalten, beim Öffnen von Workout, Übung oder Editor und zurück, nach einem Workout und beim Tipp auf „Bibliothek“, während man schon darin ist.
 - **„Zurücksetzen“** leert die sichtbare Liste, also auch Muster, No Equipment und Ort für beide. Was sich die andere Hälfte für sich gemerkt hat, bleibt.
@@ -57,22 +57,35 @@ Test: `tests/e2e/library.spec.ts`, `tests/app/library-filter.test.ts`.
 
 ## Übungen
 
-1. **Suche und Filter** wie unter [Suche und Filter](#suche-und-filter-e-244), beim Öffnen des Tabs ohne Wahl: Die Liste zeigt die ganze Bibliothek, nur der Ort behält seine Wahl (E-171).
-2. Gruppen im Blatt „Filter“: **Ort** · **Equipment** · **Body Focus**.
+1. **Suche und Filter** wie unter [Suche und Filter](#suche-und-filter-e-244), beim Öffnen des Tabs ohne Wahl: Die Liste zeigt die ganze Bibliothek, nur der Ort behält seine Wahl.
+2. Gruppen im Blatt „Filter“: **Ort** · **Equipment** · **Sammlung** · **Body Focus**.
    - **Ort** zeigt nur Übungen ohne Equipment oder mit Equipment am Ort (Regel in [profil.md](profil.md#regeln)).
    - **Equipment**: **No Equipment** und die [Tags](#tags-e-169). Hier reicht eines der gewählten, denn jede Übung hat genau einen Tag. **No Equipment** heißt: gar nichts nötig, auch kein weiteres Equipment; Laufen zählt dazu, weil man es überall kann (E-244). „Bodyweight“ ist weiter gefasst, dort gehören auch Pull-up Bar, Rings und Plyo Box dazu. Sobald eines der beiden gewählt ist, steht der Unterschied darunter.
+   - **Sammlung** (E-279): **Meine Übungen** zeigt nur diese. Ist keine Übung vorgemerkt, fehlt die Gruppe.
    - **Body Focus**: alle gewählten müssen passen (UND, E-193), wie bei den Mustern: Hinge + Core findet KB Swing, Upper + Core findet Push-up. **Full** steht immer allein: Es wählt die anderen ab und umgekehrt. Upper + Lower findet auch Übungen mit Full, denn genau das heißt Full; mit Core dazu ebenso, weil Full den ganzen Körper meint. Upper + Core oder Lower + Core dagegen sucht gezielt und findet Full nicht. Tests: `tests/core/tags.test.ts`, `library-filter.test.ts`.
-3. Bei einer Suche stehen zuerst Namen, die so beginnen, dann die mit der Suche am Stück, dann die übrigen („l sit“: L Sit vor Wall Sit).
-4. Liste: Name; darunter Musterfamilien · Equipment. Ergometer ohne Muster: nur Equipment bzw. „ohne Muster“, wenn das Equipment schon im Namen steckt.
+3. [Meine Übungen](#meine-übungen-e-279) stehen zuerst, auch bei Suche und Filter. Innerhalb der beiden Teile stehen bei einer Suche zuerst Namen, die so beginnen, dann die mit der Suche am Stück, dann die übrigen („l sit“: L Sit vor Wall Sit).
+4. Liste: Name; darunter Musterfamilien · Equipment. Ergometer ohne Muster: nur Equipment bzw. „ohne Muster“, wenn das Equipment schon im Namen steckt. Rechts das Lesezeichen.
 5. Lädt die Bibliothek noch: „Bibliothek wird geladen …“; Fehler: „Die Bibliothek ließ sich nicht laden.“
 
-Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Pfeil) und am PC lassen sich Zeilen ziehen.
+Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Lesezeichen) und am PC lassen sich Zeilen ziehen.
+
+### Meine Übungen (E-279)
+
+Übungen, die man oft braucht, mit einem **Lesezeichen**. Am Anfang ist keine dabei.
+
+- **Lesezeichen** rechts in jeder Zeile der Bibliothek und im Steckbrief neben dem Namen: gefüllt = in „Meine Übungen“, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor.
+- **In der Liste** stehen sie oben unter „Meine Übungen · 16“, darunter alle anderen unter „Weitere Übungen · 86“; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern keine vorgemerkte, bleibt es eine Liste ohne Überschriften.
+- Wechselt eine Übung in der Liste den Teil, bleibt die Tastatur an der Stelle, bei der nächsten Zeile.
+- Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing nicht mehr vorgemerkt“). Die Übung selbst bleibt immer erhalten.
+- **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Lesezeichen nicht, und eine Übung mit Lesezeichen gilt nicht als geändert.
+
+Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `tests/e2e/my-exercises.spec.ts`.
 
 ## Steckbrief (`#/bibliothek/uebung/<id>`, Unterseite)
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px); darunter nur bei selbst angelegten Übungen „eigene Übung“. Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
+1. Name (30 px), rechts daneben das [Lesezeichen](#meine-übungen-e-279); darunter nur bei selbst angelegten Übungen „eigene Übung“. Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
 2. **Tags** (E-169): jedes Bewegungsmuster gefüllt und mit seinem Symbol (E-191, E-204), dahinter nur mit Rand Body Focus, Hauptfokus zuerst („Upper“, „Lower“), und Equipment-Tag („Kettlebell“). Heißt ein Body Focus wie ein Muster, das schon dasteht (Plank: Core), steht er nicht noch einmal da (E-174). Regeln unter [Tags](#tags-e-169).
 3. **Last und Tempo** (E-159), siehe unten. Das Equipment entscheidet, was die Karte zeigt; einen Schalter „Mit Arbeitsgewichten“ gibt es nicht.
 4. **Equipment am Ort** (nur mit Equipment und wenn es Orte gibt; reine Anzeige, nichts antippbar, E-168): je Ort eine Zeile mit Symbol, Ortsname und rechts ✓ bzw. ✕. Bei ✓ darunter das Equipment, das die Automatik dort nimmt, und was es gibt („Kettlebell · 16–24 kg · 4 Stück“; ohne Gewichte nur der Name, bei mehreren „Bench · 2 Stück“). Bei ✕ darunter im Hinweis-Ton, was fehlt, auch zu wenig Stück („fehlt: 2 × Kettlebell“, bei weiterem Equipment „fehlt: Plyo Box“); ✕ in Bernstein, ✓ neutral (Grün nur für „Ziel erreicht“). Eine Wahl je Ort gibt es nicht: Das Equipment wählt immer die Automatik (Profil, „Welches Equipment eine Übung an einem Ort nutzt“).
