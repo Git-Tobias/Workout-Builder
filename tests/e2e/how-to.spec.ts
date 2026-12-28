@@ -6,7 +6,7 @@ async function youtube(page: Page): Promise<string[]> {
   const asked: string[] = [];
   await page.route(/youtube|youtu\.be/, (route) => {
     asked.push(route.request().url());
-    return route.fulfill({ contentType: 'text/html', body: '<p>Player</p>' });
+    return route.fulfill({ contentType: 'text/html', body: '<p>Player</p><button>Pause</button>' });
   });
   return asked;
 }
@@ -34,6 +34,26 @@ test('Ausführung: Zeile im Steckbrief, YouTube erst nach dem Antippen (E-305)',
   expect(asked[0]).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1&playsinline=1&rel=0$/);
   await expect(sheet.getByRole('link', { name: 'Auf YouTube öffnen' })).toHaveAttribute('href', /^https:\/\/youtu\.be\/[\w-]{11}$/);
   expect(blocked).toEqual([]);
+});
+
+test('Ausführung mit der Tastatur: Der Player ist erreichbar, und der Fokus bleibt im Blatt (B-304)', async ({ page }) => {
+  await youtube(page);
+  await page.goto('./#/bibliothek/uebung/kb-swing');
+  await row(page).press('Enter');
+  const sheet = page.getByRole('dialog', { name: 'KB Swing' });
+  await sheet.getByRole('button', { name: 'Video auf YouTube: KB Swing' }).press('Enter');
+  const pause = sheet.frameLocator('iframe').getByRole('button', { name: 'Pause' });
+  const link = sheet.getByRole('link', { name: 'Auf YouTube öffnen' });
+  await expect(pause).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(pause).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sheet.locator('iframe')).toBeFocused();
+  // Rückwärts aus dem Player hinaus: nicht auf die verdeckte Seite dahinter.
+  await page.keyboard.press('Shift+Tab');
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true);
 });
 
 test('Ausführung ohne Internet: ein Satz statt eines leeren Rahmens (E-305)', async ({ page, context }) => {

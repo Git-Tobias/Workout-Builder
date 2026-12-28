@@ -22,13 +22,16 @@ const play = () => (status = navigator.onLine ? 'playing' : 'offline');
 </script>
 
 {#if status === 'playing'}
-  <!-- Ohne Absender zeigt YouTube nur „Fehler 153“. -->
-  <iframe
-    {src}
-    title={EX.videoOf(name)}
-    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-    referrerpolicy="strict-origin-when-cross-origin"
-  ></iframe>
+  <!-- Der Fokus steht vor dem Player, nicht darin: Dort käme Escape nicht mehr bei der App an (B-304). -->
+  <div tabindex="-1" {@attach (el) => el.focus({ preventScroll: true })}>
+    <!-- Ohne Absender zeigt YouTube nur „Fehler 153“. -->
+    <iframe
+      {src}
+      title={EX.videoOf(name)}
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+  </div>
   <!-- Manche Videos dürfen nur bei YouTube laufen. -->
   <a class="chip act" href={videoLink(video)} target="_blank" rel="noopener">{EX.videoOpen}</a>
 {:else}
