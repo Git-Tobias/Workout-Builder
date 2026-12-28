@@ -1,6 +1,6 @@
 // Rundenzeiten auswerten (FA-81, E-289): schnellste, langsamste und ob man zum Ende langsamer wurde. Verglichen wird nur, was
 // vergleichbar ist: Runden mit gleicher Arbeit, bei einem Schema im Verhältnis zur Menge der Stufe.
-import { insertOf, isTimeDriven, roundModule } from '../timer/dose';
+import { insertOf, isTimeDriven, resolveDose, roundModule } from '../timer/dose';
 import { lapsOf, type ModuleResult } from '../timer/engine';
 import type { Module } from '../timer/model';
 
@@ -43,7 +43,15 @@ function workOf(m: Module, r: ModuleResult, count: number): number[] | undefined
   if (!entries.some((e) => e.dose.mode === 'schema') || new Set(steps).size < 2) return Array.from({ length: count }, () => 1);
   // Kommt neben der Stufe etwas Festes dazu, wächst die Runde nicht mit ihr.
   if (!entries.every((e) => e.dose.mode === 'schema')) return undefined;
-  return Array.from({ length: count }, (_, i) => steps[i % steps.length] ?? 1);
+  // Anteil jeder Runde an der Menge der Übung, gerundet wie im Timer (B-266): 21-15-9 × 0,5 sind 11, 8 und 5.
+  const shares = entries.map((e) => {
+    const amounts = Array.from({ length: count }, (_, i) => resolveDose(e, m, i + 1).value ?? 0);
+    const all = sum(amounts);
+    return amounts.map((x) => x / all);
+  });
+  const work = Array.from({ length: count }, (_, i) => sum(shares.map((s) => s[i] ?? 0)) / shares.length);
+  // Rundet eine Übung merklich anders als die übrigen, hinge das Urteil davon ab, welche länger dauert.
+  return shares.every((s) => s.every((x, i) => Math.abs(x / (work[i] ?? 1) - 1) <= EVEN / 2)) ? work : undefined;
 }
 
 const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);

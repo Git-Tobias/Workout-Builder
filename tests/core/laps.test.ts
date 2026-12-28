@@ -51,6 +51,17 @@ describe('Rundenzeiten', () => {
     expect(laps?.pacing).not.toHaveProperty('fastest');
     expect(pacing(fran, [126, 90, 54])?.trend).toBe('even');
   });
+  it('mit Faktor zählt die gerundete Menge, die man wirklich macht (B-266)', () => {
+    const fran = moduleOf('21-15-9 For Time', '- Thruster', '- Pull-up');
+    const withFactors = (m: Module, ...factors: number[]) =>
+      ({ ...m, entries: m.entries.map((e, i) => ({ ...e, dose: { mode: 'schema', factor: factors[i] ?? 1 } })) }) as Module;
+    // Mit × 0,5 sind es 11, 8 und 5 Wdh: 10 s je Wdh sind gleichmäßig.
+    expect(pacing(withFactors(fran, 0.5, 0.5), [110, 80, 50])?.trend).toBe('even');
+    // 21 und 11, 15 und 8, 9 und 5: fast dasselbe Verhältnis, also vergleichbar.
+    expect(pacing(withFactors(fran, 1, 0.5), [320, 230, 140])?.trend).toBe('even');
+    // 3, 2, 1 neben 2, 1, 1: Welche Übung wie viel ausmacht, weiß die App nicht.
+    expect(pacing(withFactors(moduleOf('3-2-1 For Time', '- Thruster', '- Pull-up'), 1, 0.5), [50, 30, 20])).toBeUndefined();
+  });
   it('verschiedene Aufgaben je Runde werden nicht verglichen', () => {
     // Fester Lauf neben den Stufen, „Max“, Gewicht je Runde, Einschub, Zeiten aus der Uhr.
     expect(pacing(moduleOf('21-15-9 For Time', '- Thruster', '- 400 m Run'), [200, 180, 150])).toBeUndefined();
