@@ -16,6 +16,7 @@ import {
   gapsOf,
   hasRoom,
   insertEntry,
+  isEasy,
   loadsOver,
   MAX_MODULES,
   mapEntry,
@@ -501,7 +502,7 @@ async function save() {
 /** Springt zu dem, was fehlt (Doku 15 „Vollständigkeits-Check“, B-116). */
 function fix(p: Problem) {
   if (p.kind === 'noName') document.querySelector<HTMLElement>('textarea.name')?.focus();
-  else if (p.kind === 'noModules') addModule();
+  else if (p.kind === 'noModules' || p.kind === 'onlyEasy') addModule();
   else if (p.kind === 'noEntries') open = { kind: 'pick', module: p.moduleId, added: [] };
   else open = { kind: 'module', id: p.moduleId };
 }
@@ -762,7 +763,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
           <b>{ED.estimate(total)}</b>
           <span>{ED.modules(doc.modules.length)} · {ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
-        <BalanceList {totals} />
+        <BalanceList {totals} easy={doc.modules.some(isEasy)} />
         <WeekFit workout={doc} {plan} />
       </section>
       {#if ready.length}
@@ -832,7 +833,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 {:else if doc && open?.kind === 'balance'}
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
     <div class="titled"><p class="sheethint">{ED.balanceHint}</p><EstimateHelp /></div>
-    <BalanceList {totals} />
+    <BalanceList {totals} easy={doc.modules.some(isEasy)} />
     <WeekFit workout={doc} {plan} />
     {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>

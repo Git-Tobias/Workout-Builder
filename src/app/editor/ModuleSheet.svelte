@@ -7,6 +7,7 @@ import {
   canStepWork,
   FORMAT_KINDS,
   type FormatKind,
+  isEasy,
   MAX_WORK_SEC,
   ROLES,
   withFormat,
@@ -131,6 +132,7 @@ function applyDeathBy() {
         <button class="chip" aria-pressed={m.role === r} onclick={() => onchange({ ...m, role: r })}>{r}</button>
       {/each}
     </div>
+    {#if isEasy(m)}<p class="sheetinfo">{ED.easyRole}</p>{/if}
   </div>
   {/if}
 

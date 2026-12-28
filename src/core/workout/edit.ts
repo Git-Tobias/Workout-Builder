@@ -37,8 +37,12 @@ import { signedKg } from './used-load';
 
 export { MAX_ENTRIES, MAX_MODULES };
 
-/** Rollen eines Moduls zur Wahl (Doku 15, Tabelle Module). Reine Anzeige, nur der erste „Hauptteil“ steht für das Ergebnis (verlauf.md). */
+/** Rollen eines Moduls zur Wahl (Doku 15, Tabelle Module). Der erste „Hauptteil“ steht für das Ergebnis (verlauf.md), „leichte“ zählen anders (`isEasy`). */
 export const ROLES = ['Warm-up', 'Buy-in', 'Hauptteil', 'Finisher', 'Buy-out', 'Cool-down'] as const;
+/** Warm-up und Cool-down (E-277): Sie zählen zu Dauer und Belastung, aber zu keinem Muster, und beschreiben das Workout nicht. */
+export const isEasy = (m: Module): boolean => m.role === 'Warm-up' || m.role === 'Cool-down';
+/** Die Module, die ein Workout ausmachen. */
+export const mainModules = (w: Workout): readonly Module[] => w.modules.filter((m) => !isEasy(m));
 /** Rolle, die genau der Timer „Pause“ hat (B-109). */
 const REST_ROLE = 'Pause';
 
@@ -652,6 +656,7 @@ export function sideTurns(e: Entry, m: Module): number | undefined {
 export type Problem =
   | { readonly kind: 'noName' }
   | { readonly kind: 'noModules' }
+  | { readonly kind: 'onlyEasy' }
   | { readonly kind: 'noEntries'; readonly moduleId: string }
   | { readonly kind: 'noCap'; readonly moduleId: string }
   | { readonly kind: 'schemaWithoutSchema'; readonly moduleId: string };
@@ -661,6 +666,7 @@ export function problems(w: Workout): Problem[] {
   const out: Problem[] = [];
   if (!w.name.trim()) out.push({ kind: 'noName' });
   if (!w.modules.length) out.push({ kind: 'noModules' });
+  if (w.modules.some(isEasy) && mainModules(w).every((m) => m.format.kind === 'rest')) out.push({ kind: 'onlyEasy' });
   w.modules.forEach((m, i) => {
     // For Time wird per Tippen beendet und braucht deshalb Übungen; Zeit-Formate laufen auch als reiner Timer (E-124).
     if (m.format.kind === 'forTime' && !roundModule(m).entries.length) out.push({ kind: 'noEntries', moduleId: m.id });

@@ -155,7 +155,7 @@ export function wishFor(
   return goal.units ? { free, count: Math.max(0, goal.units - done.units - planned.units) } : { free };
 }
 
-/** Was zur Wahl steht. Nie dabei: ohne Übungen, schon in dieser Woche oder „Wieder machen?“ Nein. */
+/** Was zur Wahl steht. Nie dabei: ohne Übungen außerhalb von Warm-up und Cool-down, schon in dieser Woche oder „Wieder machen?“ Nein. */
 function candidates(items: readonly LibraryWorkout[], week: Week, src: FitSources): Map<Unit, LibraryWorkout> {
   const here = new Set(week.units.map((u) => u.id));
   const free = items.filter(({ workout }) => !here.has(workout.id) && week.times.get(workout.id)?.again !== false);

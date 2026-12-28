@@ -78,7 +78,7 @@ export interface ParsedText {
 // —— Lesen ——
 
 const ROLES: readonly (readonly [RegExp, string])[] = [
-  [/^warm[\s-]?up\b/i, 'Warm-up'],
+  [/^(?:warm[\s-]?up|aufwärmen)\b/i, 'Warm-up'],
   [/^buy[\s-]?in\b/i, 'Buy-in'],
   [/^(hauptteil|main|wod|metcon)\b/i, 'Hauptteil'],
   [/^finisher\b/i, 'Finisher'],

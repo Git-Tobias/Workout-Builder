@@ -7,7 +7,7 @@ import { roundCount } from '../../src/core/timer/dose';
 import type { Load, Module } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
-import { atPlace, isOpenRpe, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
+import { atPlace, isOpenRpe, mainModules, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
 import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
@@ -137,7 +137,7 @@ describe('Zufällige Workouts', () => {
         const offer = offerFor(i, v, [2, 4, 8, 16, 32, 64]);
         if (i.verdictOnly || v === 'ok') expect(offer).toBeUndefined();
       }
-      for (const e of w.modules.flatMap((m) => m.entries))
+      for (const e of mainModules(w).flatMap((m) => m.entries))
         if (e.rpe !== undefined) expect(items.some((i) => i.exerciseId === e.exerciseId && i.targetRpe === e.rpe)).toBe(true);
       // Zufällig leichter oder schwerer gemacht (E-213): Zeilen, Schlüssel und Ziel bleiben, gezeigt wird die genutzte Last.
       const loads = Object.fromEntries(

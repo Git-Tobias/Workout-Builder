@@ -37,6 +37,8 @@ Ein **Modul** hat einen eigenen Timer aus dem [Timer-Katalog](06-workout-begleit
 | Übungen | aus der Bibliothek, **dieselbe auch mehrfach** [E-102]; je Eintrag Menge, Last, Ziel-RPE oder Ziel-Tempo, Seite, Notiz nur für dieses Workout (E-049) |
 | Übergang | direkt weiter, Pause oder Countdown |
 
+**Warm-up und Cool-down** [E-277] zählen zur Dauer und zur Belastung, aber zu keinem Muster, und stehen nie allein im Workout ([Regeln](../spezifikation/kalender.md#regeln)).
+
 **Was als Ergebnis zählt**, folgt dem Timer: AMRAP Runden und Wdh, For Time die Zeit (beim Cap die geschafften Runden), EMOM die geschafften Runden, Intervalle die Wdh bei Max.
 
 **Einschub** [E-042, E-264]: Eine Übung kommt alle X Minuten statt in jeder Runde, während das Modul weiterläuft; je Modul höchstens eine.
