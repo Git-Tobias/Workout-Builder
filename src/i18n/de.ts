@@ -46,9 +46,23 @@ import type { SuggestMode } from '../core/settings';
 import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
-import type { Entry, Format, Insert, Load, Measure, Module, Side, SideFlow, Target, TempoKind, Transition } from '../core/timer/model';
+import type {
+  Entry,
+  Format,
+  Insert,
+  Load,
+  Measure,
+  Module,
+  Side,
+  SideFlow,
+  Target,
+  TempoKind,
+  Transition,
+  Workout,
+} from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import type { Category, TimerFilter } from '../core/workout/category';
+import type { Change, Changes } from '../core/workout/changes';
 import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
@@ -56,6 +70,7 @@ import type { Pacing } from '../core/workout/laps';
 import type { Gap } from '../core/workout/logged';
 import { EASY_RPE_MAX, EASY_RPE_MIN, type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX, MAX_TITLE } from '../core/workout/schema';
+import type { Lever } from '../core/workout/variant';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -405,6 +420,14 @@ export const NEXT = {
   /** „21-15-9, dann ≈ 10 statt 8 min“. */
   schemaNow: (schema: readonly number[], sec?: { readonly from: number; readonly to: number }) =>
     `${schema.join('-')}, ${sec ? `dann ${newMin(sec)}` : 'nicht alle geschafft'}`,
+  /** Leiste nach dem Speichern (E-297): „Nächstes Mal: KB Swing 11 Wdh, 5 Runden, auch am 30. Dez“. */
+  changed: (told: readonly string[], days: readonly string[]) => {
+    const what = told.length > 2 ? `${num(told.length)} Änderungen fürs nächste Mal` : `Nächstes Mal: ${told.join(', ')}`;
+    const [day] = days;
+    const text = what + (days.length > 1 ? `, auch in ${num(days.length)} Plänen` : day ? `, auch am ${shortDate(day)}` : '');
+    // Zahl und Einheit bleiben in einer Zeile.
+    return text.replace(/(\d\.?) /g, '$1\u00a0');
+  },
   /** Dieselbe RPE schon beim letzten Mal (E-295). */
   again: (n: number, up: boolean) => `zum ${num(n)}. Mal zu ${up ? 'leicht' : 'schwer'}`,
   /** „10 Wdh · 24 kg“; was sich nicht ändert, fehlt in der Taste. */
@@ -717,6 +740,24 @@ function ago(iso: string, today: string): string {
 export const rpeText = (n: number, easy = false): string =>
   `${n === (easy ? EASY_RPE_MIN : RPE_MIN) ? '≤' : easy && n === EASY_RPE_MAX ? '≥' : ''}${num(n)}`;
 
+const loadText = (l: Load | undefined): string => (l && kgLabel(l)) || 'ohne Last';
+
+function changeText(c: Change): string {
+  if (c.kind === 'time') return `${num(c.from / 60)} → ${num(c.to / 60)} min`;
+  if (c.kind === 'rounds') return `${num(c.from)} → ${num(c.to)} Runden`;
+  if (c.kind === 'schema') return `${c.from.join('-')} → ${c.to.join('-')}`;
+  const { amount, pace, load } = c;
+  const paceOf = (t: Target | undefined) => (t ? PACE.value(targetUnit(t).unit, toPace(targetUnit(t).unit, t.per10)) : 'frei');
+  const unit = pace?.to ?? pace?.from;
+  const parts = [
+    amount && `${num(amount.from)} → ${num(amount.to)} ${MEASURE_UNIT[amount.measure]}`,
+    pace && unit && `${paceOf(pace.from)} → ${paceOf(pace.to)} ${PACE.unit(targetUnit(unit).unit, 'meters')}`,
+    // „24 → 28 kg“: Die Einheit steht einmal.
+    load && `${loadText(load.from).replace(load.to?.kg ? /\skg$/ : '', '')} → ${loadText(load.to)}`,
+  ];
+  return `${c.name} ${parts.filter(Boolean).join(', ')}`;
+}
+
 export const HL = {
   title: 'Verlauf',
   count: (n: number) => (n === 1 ? '1 Workout gemacht' : `${num(n)} Workouts gemacht`),
@@ -736,12 +777,44 @@ export const HL = {
   rpe: (n: number) => `RPE ${rpeText(Math.max(n, RPE_MIN))}`,
   easyRpe: (n: number) => `RPE ${rpeText(n, true)}`,
   again: 'Nochmal machen',
+  /** Entwicklung (E-297): „KB Swing 10 → 11 Wdh, 24 → 28 kg · 4 → 5 Runden“. */
+  changes: ({ list, rebuilt }: Changes): string => [...list.map(changeText), rebuilt ? 'Aufbau geändert' : ''].filter(Boolean).join(' · '),
+  sinceLast: (what: string) => `Seit dem letzten Mal: ${what}`,
+  /** War es nur an dem Tag anders (E-298), ist nichts geändert, sondern etwas zu übernehmen. */
+  since: (oneDay: boolean) => (oneDay ? 'Das Workout sonst' : 'Seitdem geändert'),
+  takeBack: (oneDay: boolean) => (oneDay ? 'So übernehmen' : 'Auf diesen Stand zurück'),
+  takenBack: (day: string, oneDay: boolean) => `${oneDay ? 'Übernommen vom' : 'Zurück auf dem Stand vom'} ${shortDate(day)}`,
   gone: 'Diesen Eintrag gibt es nicht mehr.',
   remove: 'Aus dem Verlauf löschen',
   /** Nachtragen (E-215). */
   logged: 'nachgetragen',
   aboutRounds: (n: number) => `≈ ${num(n)} ${n === 1 ? 'Runde' : 'Runden'}`,
   removeAsk: (day: string) => `Ergebnis und Bewertung vom ${day} gehen verloren. Das lässt sich nicht rückgängig machen.`,
+} as const;
+
+/** Ab drei Änderungen reicht ein Beispiel: Alles steht nach der Wahl im Ablauf. */
+const wayChanges = (list: readonly Change[]) =>
+  list.length > 2 ? `${changeText(list[0] as Change)} · und ${num(list.length - 1)} weitere` : list.map(changeText).join(' · ');
+
+/** „Heute leichter oder schwerer“ im Briefing (E-298). */
+export const WAY = {
+  chip: 'Leichter oder schwerer',
+  title: 'Heute leichter oder schwerer',
+  chosen: { lighter: 'Heute leichter', heavier: 'Heute schwerer' } satisfies Record<NonNullable<Workout['today']>, string>,
+  same: 'Wie es ist',
+  name: {
+    length: ['Kürzer', 'Länger'],
+    amount: ['Weniger je Übung', 'Mehr je Übung'],
+    load: ['Leichtere Gewichte', 'Schwerere Gewichte'],
+  } satisfies Record<Lever, readonly [lighter: string, heavier: string]>,
+  /** „≈ 12 statt 15 min · 5 → 4 Runden“; bei gleicher Dauer nur, was sich ändert. */
+  sub: (sec: { readonly from: number; readonly to: number }, list: readonly Change[]) => {
+    const time = newMin(sec);
+    return [...(time.includes('statt') ? [time] : []), wayChanges(list)].join(' · ');
+  },
+  hint: 'Gilt nur für diesen Start.',
+  only: (list: readonly Change[]) => `${wayChanges(list)}, nur für diesen Start`,
+  rested: (days: number) => `Letztes Workout vor ${num(days)} Tagen. Zum Einstieg reicht etwa die Hälfte.`,
 } as const;
 
 /** Rundenzeiten (E-289). */
@@ -803,8 +876,12 @@ export function failure(what: string, e: unknown): string {
 }
 
 /** Angabe älterer Einträge (vor E-213); neue zeigen das echte Gewicht. */
-export const scaleLabel = (scale: Review['scale']): string =>
-  scale === 'scaled' ? 'leichter als geplant' : scale === 'rxplus' ? 'schwerer als geplant' : '';
+export const scaleLabel = (scale: Review['scale'], today?: Workout['today']): string =>
+  scale === 'scaled' || today === 'lighter'
+    ? 'leichter als geplant'
+    : scale === 'rxplus' || today === 'heavier'
+      ? 'schwerer als geplant'
+      : '';
 
 const DATA_LABEL = {
   exercises: 'Übungen',

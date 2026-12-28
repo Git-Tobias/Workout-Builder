@@ -11,9 +11,11 @@ interface Props {
   times: readonly T[];
   current?: string | undefined;
   row: Snippet<[T]>;
+  /** Was seit dem letzten Mal anders ist (E-297). */
+  news?: string;
 }
-let { times, current, row }: Props = $props();
+let { times, current, row, news = '' }: Props = $props();
 const hint = $derived(times[0] ? WL.usageLong({ count: times.length, last: times[0].entry.date }, currentDay.iso) : '');
 </script>
 
-<ListCard title={HL.title} {hint} items={times} id={(t) => t.entry.id} {current} {row} />
+<ListCard title={HL.title} {hint} {news} items={times} id={(t) => t.entry.id} {current} {row} />

@@ -39,7 +39,7 @@ _Status: gültig. Die App ist für Tobi, bleibt aber offen für andere [E-116]._
 _Frühere Szenarien „Vorschlag aus dem ATP“ und „Gib mir ein WOD“ ruhen mit dem Generator (E-053)._
 
 ### S3 – Workout durchführen
-1. Briefing: Ablauf, Übungen, Gewichte, was bereitliegen muss.
+1. Briefing: Ablauf, Übungen, Gewichte, was bereitliegen muss. Passt die Form heute nicht, ein Tipp für leichter oder schwerer [E-298].
 2. Vorlauf 10 s (einstellbar) → Start.
 3. Während des Workouts: Zeit und Runde groß, die Übung im Fokus, die nächste klein; Tippen für „Runde fertig“; Klänge und Vibration.
 4. Danach: Ergebnis je Modul (Zeit, Runden und Wdh), echtes Gewicht und echte Wdh je Übung statt Rx/Scaled (E-213), RPE, Sterne, Notiz (E-059).

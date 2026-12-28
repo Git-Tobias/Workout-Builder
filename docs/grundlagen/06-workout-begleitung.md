@@ -101,7 +101,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatt
 
 | Was | Stand |
 |---|---|
-| Briefing wie am Whiteboard mit geschätzter Dauer und „Bereitlegen“ (FA-79) | ✓ |
+| Briefing wie am Whiteboard mit geschätzter Dauer und „Bereitlegen“ (FA-79), auf Wunsch nur für heute leichter oder schwerer (E-298) | ✓ |
 | Zeiten je Runde nach dem Workout (FA-81) | ✓, mit schnellster, langsamster und Vergleich zum Ende [E-289]; ohne Soll |
 | Letzte Pause weglassen, Übergang mit Countdown (FA-83) | ✓ |
 | Automatisch speichern, auch mitten im Workout (FA-84) | ✓ |

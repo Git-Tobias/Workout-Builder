@@ -6,7 +6,7 @@ import { setAppBusy } from '../adapters/pwa';
 import { clearSession, loadSession } from '../adapters/session-store';
 import { buildPlan, replay } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
-import { NOTICE, T } from '../i18n/de';
+import { NEXT, NOTICE, T } from '../i18n/de';
 import BottomNav from './BottomNav.svelte';
 import BriefingPage from './BriefingPage.svelte';
 import CalendarPage from './CalendarPage.svelte';
@@ -167,7 +167,9 @@ async function save(finished: Finished) {
   if (!ctl || exiting) return;
   exiting = true;
   try {
-    await historyLog.keep(ctl.workout, ctl.view, ctl.planId, finished);
+    const before = await historyLog.keep(ctl.workout, ctl.view, ctl.planId, finished);
+    const days = before?.plans.map((p) => p.date) ?? [];
+    if (before && finished.told.length) undo.offer(NEXT.changed(finished.told, days), () => historyLog.restore(before));
   } finally {
     exiting = false;
   }

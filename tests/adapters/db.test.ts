@@ -10,6 +10,7 @@ import {
   loadHistory,
   loadPlans,
   loadWorkouts,
+  restoreBefore,
   saveBodyweight,
   saveExercise,
   saveFinished,
@@ -17,6 +18,7 @@ import {
   savePlan,
   saveWorkout,
   setFilterPlace,
+  takeBack,
   updateExercise,
   updatePlace,
   updatePlan,
@@ -152,6 +154,43 @@ describe('„Nächstes Mal“ in der Datenbank (E-288)', () => {
     await expect(saveFinished(db, { ...done, date: 'kaputt' }, [], steps)).rejects.toThrow();
     expect((await loadWorkouts(db)).map(rounds)).toEqual([5]);
     expect(await plans(db)).toMatchObject({ future: 5 });
+  });
+
+  it('„Rückgängig“ stellt Workout, Pläne und Arbeitsgewicht wieder her, das Ergebnis und ein 1RM bleiben (E-297)', async () => {
+    const db = await filled();
+    const squat = START_EXERCISES.find((e) => e.id === 'front-squat');
+    if (!squat) throw new Error('Front Squat fehlt');
+    const exercise = { ...squat, weights: { heavy: 60 } };
+    await saveExercise(db, exercise);
+    const oneRm = { kg: 100, date: '2026-12-28' };
+    const before = await saveFinished(db, done, [{ ...exercise, weights: { heavy: 65 }, oneRm }], steps);
+    expect(before.plans.map((p) => p.id)).toEqual(['future']);
+    await deletePlan(db, 'future');
+    await restoreBefore(db, before);
+    expect((await loadWorkouts(db)).map(rounds)).toEqual([5]);
+    // Ein inzwischen entfernter Plan kommt nicht wieder.
+    expect(Object.keys(await plans(db))).not.toContain('future');
+    expect((await loadExercises(db)).find((e) => e.id === 'front-squat')).toMatchObject({ weights: { heavy: 60 }, oneRm });
+    expect(await loadHistory(db)).toHaveLength(1);
+  });
+
+  it('zurück auf einen Stand: auch künftige Pläne, die noch wie das Workout sind (E-297)', async () => {
+    const db = fresh();
+    const at = (n: number) => ({ ...workout, modules: [{ ...module, format: { kind: 'forTime', rounds: n } as const }] });
+    await saveWorkout(db, at(7));
+    await savePlan(db, planWorkout(at(7), '2027-01-04', 'same', 1));
+    await savePlan(db, planWorkout(at(3), '2027-01-05', 'adapted', 1));
+    await savePlan(db, planWorkout(at(7), '2026-12-20', 'past', 1));
+    // Nur für den Tag mit Pause danach: auch das ist nicht mehr wie das Workout (B-296).
+    const paused = { ...at(7), modules: at(7).modules.map((m) => ({ ...m, transition: { kind: 'rest', sec: 60 } as const })) };
+    await savePlan(db, planWorkout(paused, '2027-01-06', 'paused', 1));
+    const before = await takeBack(db, 'w', at(5), '2026-12-28', 5);
+    expect((await loadWorkouts(db)).map((w) => [rounds(w), w.updatedAt])).toEqual([[5, 5]]);
+    expect(await plans(db)).toEqual({ same: 5, adapted: 3, past: 7, paused: 7 });
+    await restoreBefore(db, before);
+    expect((await loadWorkouts(db)).map(rounds)).toEqual([7]);
+    expect(await plans(db)).toEqual({ same: 7, adapted: 3, past: 7, paused: 7 });
+    await expect(takeBack(db, 'weg', at(5), '2026-12-28', 5)).rejects.toThrow(/nicht gefunden/);
   });
 
   it('gibt es das Workout nicht mehr, wird nur das Ergebnis gespeichert', async () => {

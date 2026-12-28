@@ -135,7 +135,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043, E-257] | ✓ |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S | nein, Kraft bleibt in Liftosaur (E-009) |
 | FA-45 | Sprachansagen (siehe FA-82) | S [E-044] | nein, gestrichen (E-281) |
-| FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] | ✓ ohne Pacing-Tipp (gestrichen, E-259) |
+| FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] | ✓ ohne Pacing-Tipp (gestrichen, E-259); dazu „Heute leichter oder schwerer“ (E-298) |
 | FA-80 | Pacer: Soll-Rundenzeit aus der Dauer-Schätzung bzw. dem Bestergebnis, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] | nein, gestrichen (E-281) |
 | FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, E-045] | ✓ (E-289), ohne Soll (E-281) |
 | FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, E-045] | nein, gestrichen (E-281) |

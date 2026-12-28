@@ -4,6 +4,7 @@ import type { HistoryEntry } from '../core/workout/history';
 import { ED, HL, kgLabel, mainScoreLabel, rampLabel, scaleLabel } from '../i18n/de';
 import { router } from './router.svelte';
 import DayCell from './ui/DayCell.svelte';
+import Parts from './ui/Parts.svelte';
 import StarsView from './ui/StarsView.svelte';
 
 // Ein gemachtes Mal als Zeile (E-180): im Kalender mit Tag, Name und Mustern, im Workout mit Datum,
@@ -16,22 +17,24 @@ interface Props {
   families?: string | undefined;
   /** Lasten und RPE der Übung; nur im Steckbrief. */
   sets?: readonly ExerciseSet[] | undefined;
+  /** Was gegenüber dem Mal davor anders war (E-297); nur im Verlauf eines Workouts. */
+  changes?: string | undefined;
   /** Das gerade geöffnete Mal: hervorgehoben, nicht antippbar. */
   current?: boolean;
 }
-let { entry, best = false, families, sets, current = false }: Props = $props();
+let { entry, best = false, families, sets, changes, current = false }: Props = $props();
 const name = $derived(entry.workout.name || ED.untitled);
 const stars = $derived(entry.review?.stars);
 /** Ältere Einträge sagen nur, dass die Last eine andere war (E-213). */
-const scale = $derived(scaleLabel(entry.review?.scale));
-const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : families);
+const scale = $derived(scaleLabel(entry.review?.scale, entry.workout.today));
+const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : (families ?? changes));
 </script>
 
 {#snippet body()}
   {#if families !== undefined}<DayCell date={entry.date} />{/if}
   <span class="text">
     <b>{families === undefined ? HL.day(entry.date) : name}</b>
-    {#if sub}<small>{sub}</small>{/if}
+    {#if sub}<small><Parts text={sub} /></small>{/if}
     {#if !sets && families === undefined && stars}<StarsView value={stars} />{/if}
   </span>
   <span class="res">

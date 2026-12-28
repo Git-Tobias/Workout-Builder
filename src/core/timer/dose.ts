@@ -194,10 +194,13 @@ export function isTimeDriven(module: Module): boolean {
   return entries.every((e) => entryDurationMs(e, module, 1) !== undefined);
 }
 
+/** In Intervallen gibt der Timer die Zeit vor: Eine Zeit-Übung dauert so lange wie die Arbeit (B-107), egal was eingetragen ist. */
+export const timerSets = (e: Entry, { format }: Module): boolean => e.measure === 'seconds' && format.kind === 'intervals';
+
 export function resolveDose(entry: Entry, module: Module, round: number): ResolvedDose {
   const d = entry.dose;
-  // In Intervallen gibt der Timer die Zeit vor: eine Zeit-Übung dauert so lange wie die Arbeit (B-107), hier je Einsatz.
-  if (entry.measure === 'seconds' && module.format.kind === 'intervals') return { value: workIn(module.format, round), measure: 'seconds' };
+  // Hier je Einsatz.
+  if (module.format.kind === 'intervals' && timerSets(entry, module)) return { value: workIn(module.format, round), measure: 'seconds' };
   if (d.mode === 'max') return { measure: entry.measure };
   if (d.mode === 'fixed') return { value: d.value, measure: entry.measure };
   const base = module.schema ? schemaValue(module.schema, round) : undefined;

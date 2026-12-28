@@ -4,12 +4,12 @@ import { type Exercise, hasWeights, kindOf } from '../library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../rules/pace';
 import { RANGE_REPS } from '../rules/ranges';
 import { sameContent } from '../same';
-import { roundCount, sourceId } from '../timer/dose';
+import { resolveDose, roundCount, sourceId, timerSets } from '../timer/dose';
 import { capOwner, type ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
-import { AMOUNT_STEP, turnsFor } from './edit';
+import { AMOUNT_STEP, rampSize, turnsFor } from './edit';
 import { type HistoryEntry, shortIds, taskOf } from './history';
 import { ableAt, entriesFor, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
@@ -67,10 +67,10 @@ export interface NextOption {
   readonly steps: readonly Step[];
 }
 
-/** Rund ein Zehntel mehr oder weniger, weit neben dem Ziel ein Fünftel (E-294), mindestens ein Schritt; ab 200 m in Schritten von 50 m. */
-export function nextAmount(measure: Measure, value: number, up: boolean, far = false): number {
+/** Um rund diesen Anteil mehr oder weniger (E-294), mindestens ein Schritt; ab 200 m in Schritten von 50 m. */
+export function nextAmount(measure: Measure, value: number, up: boolean, share = 0.1): number {
   const step = measure === 'meters' && value >= 200 ? 50 : AMOUNT_STEP[measure];
-  const by = Math.max(step, Math.round((value * (far ? 0.2 : 0.1)) / step) * step);
+  const by = Math.max(step, Math.round((value * share) / step) * step);
   return up ? value + by : value - by;
 }
 
@@ -89,11 +89,11 @@ export function nextPace({ kind, per10 }: Target, up: boolean, far = false): Tar
 
 const entriesOf = (w: Workout, ids: readonly string[]): Entry[] => w.modules.flatMap((m) => m.entries.filter((e) => ids.includes(e.id)));
 
-/** Die eine feste Menge aller Einträge; bei Max, Schema, Gewicht je Runde oder verschiedenen Mengen keine. */
+/** Die eine feste Menge aller Einträge; bei Max, Schema, Gewicht je Runde, Haltezeit vom Timer (B-297) oder verschiedenen Mengen keine. */
 export function sharedAmount(w: Workout, ids: readonly string[]): { readonly measure: Measure; readonly value: number } | undefined {
   const entries = entriesOf(w, ids);
   const [first] = entries;
-  if (first?.dose.mode !== 'fixed') return undefined;
+  if (first?.dose.mode !== 'fixed' || w.modules.some((m) => m.entries.some((e) => ids.includes(e.id) && timerSets(e, m)))) return undefined;
   const { measure } = first;
   const { value } = first.dose;
   const same = entries.every(
@@ -132,7 +132,7 @@ const sameTarget = (a: Target | undefined, b: Target | undefined): boolean => a?
 
 /**
  * Das wievielte Mal hintereinander dasselbe Urteil, heute mitgezählt (E-295). Nur in diesem Workout, mit demselben Gewicht und
- * derselben Aufgabe; ein Mal ohne RPE für die Übung sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
+ * derselben Aufgabe; ein Mal ohne RPE für die Übung oder nur für den Tag geändert (E-298) sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
  */
 export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[], lib: Lib): number {
   const verdict = verdictOf(ist, it);
@@ -146,7 +146,7 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
     });
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
-    if (workoutId !== w.id || !review) continue;
+    if (workoutId !== w.id || !review || workout.today) continue;
     if (review.rpe[it.key] === undefined) {
       // War damals ein anderes Gewicht geplant, steht die RPE unter dessen Schlüssel (B-284).
       const planned = review.targets?.[it.key] !== undefined;
@@ -209,7 +209,7 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
   if (!now) return load ? [load] : [];
 
   const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
-  const to = nextAmount(now.measure, now.value, up, far);
+  const to = nextAmount(now.measure, now.value, up, far ? 0.2 : 0.1);
   const other = to >= 1 && !missed ? change(to).flatMap((s) => (fits([s], c) ? [{ amount: s, steps: [s] }] : [])) : [];
   if (!load || !offer) return other;
   // Wie sich m, s und cal mit mehr Gewicht anfühlen, weiß die Tabelle nicht: Die kleinere Änderung geht vor.
@@ -267,14 +267,16 @@ export function loadWith(ex: Exercise, load: Load | undefined, to: number): Load
 function fits(steps: readonly Step[], { own, lib }: Pick<Context, 'own' | 'lib'>): boolean {
   if (!own) return true;
   const after = applySteps(own, steps);
-  return own.modules.every((m, i) => {
-    const changed = after.modules[i] as Module;
-    const { format } = m;
-    if (changed === m || format.kind !== 'everyX') return true;
-    // Eine Runde mehr ist wie die davor.
-    const before = windowWork(m, lib);
-    return windowWork(changed, lib).every((sec, k) => k >= before.length || sec <= Math.max(format.intervalSec, before[k] ?? 0));
-  });
+  return own.modules.every((m, i) => fitsWindow(m, after.modules[i] as Module, lib));
+}
+
+/** Passt das geänderte Modul noch ins Fenster seines EMOM? */
+export function fitsWindow(m: Module, changed: Module, lib: Lib): boolean {
+  const { format } = m;
+  if (changed === m || format.kind !== 'everyX') return true;
+  // Eine Runde mehr ist wie die davor.
+  const before = windowWork(m, lib);
+  return windowWork(changed, lib).every((sec, k) => k >= before.length || sec <= Math.max(format.intervalSec, before[k] ?? 0));
 }
 
 /** Was davon zusammen geht: Einzeln passt jeder Vorschlag ins Fenster, zwei im selben EMOM vielleicht nicht. Der erste geht vor. */
@@ -312,6 +314,14 @@ export function nextSchema(schema: readonly number[], up: boolean): number[] | u
   return Math.min(...to) >= 1 ? to : undefined;
 }
 
+/** Mit anderem Schema, wenn sich dadurch eine Menge ändert: Dafür muss ihm eine Übung folgen, und gerundet wird auch (B-297). */
+export function withSchema(m: Module, schema: readonly number[]): Module {
+  const doses = (x: Module) =>
+    x.entries.map((e) => Array.from({ length: rampSize(e, x) ?? 0 }, (_, i) => resolveDose(e, x, i + 1).value ?? null));
+  const next = { ...m, schema };
+  return sameContent(doses(m), doses(next)) ? m : next;
+}
+
 /**
  * Eine Runde mehr, wenn alle geschafft sind und es leicht war, eine weniger, wenn welche fehlen und es sehr schwer war; mit Schema
  * wachsen die Stufen (E-296). Beim AMRAP sind die Runden das Ergebnis; Stufen und EMOM im Wechsel geben ihre Zahl vor.
@@ -326,7 +336,7 @@ export function nextRounds(result: ModuleResult, rpe: number | undefined, done: 
   const step = (up: boolean): NextRounds['step'] | undefined => {
     if (!m.schema?.length) return { kind: 'rounds', moduleId: m.id, from: all, to: up ? all + 1 : all - 1 };
     const to = nextSchema(m.schema, up);
-    return to && { kind: 'schema', moduleId: m.id, from: m.schema, to };
+    return to && withSchema(m, to) !== m ? { kind: 'schema', moduleId: m.id, from: m.schema, to } : undefined;
   };
   if (rounds < all) {
     const less = rpe >= HARD_SESSION && (m.schema?.length || all > 2) ? step(false) : undefined;

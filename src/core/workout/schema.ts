@@ -115,7 +115,7 @@ const workoutShape = {
 };
 
 /** Ein Workout, wie der Timer es bekommt; auch der Stand eines laufenden Workouts wird damit geprüft. */
-export const WorkoutSchema = z.object(workoutShape);
+export const WorkoutSchema = z.object({ ...workoutShape, today: z.exactOptional(z.enum(['lighter', 'heavier'])) });
 export const parseWorkout = (x: unknown): Parsed<Workout> => parseWith(WorkoutSchema, x);
 
 export const StoredWorkoutSchema = z.object({

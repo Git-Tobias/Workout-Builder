@@ -1,6 +1,6 @@
 // Verlauf für die Oberfläche (E-141): live aus der Datenbank; „wie oft, wann zuletzt“ je Workout.
 import { now, todayIso } from '../adapters/clock';
-import { deleteHistoryEntry, loadHistory, saveFinished, updateHistoryEntry } from '../adapters/db';
+import { type Before, deleteHistoryEntry, loadHistory, restoreBefore, saveFinished, takeBack, updateHistoryEntry } from '../adapters/db';
 import { newId } from '../adapters/ids';
 import { lastTimes } from '../core/calendar/fit';
 import type { Exercise } from '../core/library/exercise';
@@ -19,6 +19,8 @@ export interface Finished {
   readonly exercises: readonly Exercise[];
   /** Gewählte Änderungen am Workout für das nächste Mal (E-288). */
   readonly steps: readonly Step[];
+  /** Dieselben in Worten, für die Leiste mit „Rückgängig“ (E-297). */
+  readonly told: readonly string[];
 }
 
 class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
@@ -53,12 +55,21 @@ class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
   }
 
   /** Behält eine Durchführung am Tag, an dem sie endete (E-206); ohne Ergebnis gibt es nichts zu speichern. Scheitert es, wirft es: „Danach“ bleibt offen (B-142). */
-  async keep(workout: Workout, view: TimerView, planId: string | undefined, finished: Finished): Promise<void> {
+  async keep(workout: Workout, view: TimerView, planId: string | undefined, finished: Finished): Promise<Before | undefined> {
     const endedAt = view.endedAt ?? now();
     const seen = { ...view, results: finished.results };
     const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished.review);
-    if (!entry) return;
-    await saveFinished(this.db, entry, finished.exercises, finished.steps);
+    if (!entry) return undefined;
+    return saveFinished(this.db, entry, finished.exercises, finished.steps);
+  }
+
+  /** Das Workout zurück auf den Stand dieses Mals (E-297). */
+  async takeBack(e: HistoryEntry): Promise<Before> {
+    return takeBack(this.db, e.workoutId, e.workout, todayIso(), now());
+  }
+
+  async restore(before: Before): Promise<void> {
+    await restoreBefore(this.db, before);
   }
 }
 

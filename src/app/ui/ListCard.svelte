@@ -1,11 +1,14 @@
 <script lang="ts" generics="T">
 import type { Snippet } from 'svelte';
 import { HL } from '../../i18n/de';
+import Parts from './Parts.svelte';
 
 // Karte mit einer Liste, die sich ausklappen lässt: zuerst fünf Zeilen, dann „Alle 12 zeigen“ (Verlauf, „In Workouts“).
 interface Props {
   title: string;
   hint?: string;
+  /** Zeile darunter, die auffallen soll. */
+  news?: string;
   items: readonly T[];
   id: (item: T) => string;
   /** Diese Zeile ist immer zu sehen, auch wenn sie weiter hinten steht. */
@@ -14,7 +17,7 @@ interface Props {
   /** Zwischen Titel und Liste, etwa ein Diagramm. */
   top?: Snippet;
 }
-let { title, hint, items, id, current, row, top }: Props = $props();
+let { title, hint, news, items, id, current, row, top }: Props = $props();
 
 const FIRST = 5;
 let all = $state(false);
@@ -27,6 +30,7 @@ const shown = $derived(
   <section class="card">
     <h2>{title}</h2>
     {#if hint}<p class="hint">{hint}</p>{/if}
+    {#if news}<p class="news"><Parts text={news} /></p>{/if}
     {@render top?.()}
     <div class="rows">
       {#each shown as x (id(x))}{@render row(x)}{/each}
@@ -45,6 +49,11 @@ const shown = $derived(
     margin: 2px 0 0;
     font-size: 13px;
     color: var(--ink2);
+  }
+  .news {
+    margin: 8px 0 0;
+    font-size: 14px;
+    font-weight: 650;
   }
   .rows {
     margin-top: 8px;

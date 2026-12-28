@@ -185,4 +185,6 @@ export interface Workout {
   readonly modules: readonly Module[];
   /** Ort, dessen Gewichte gelten (E-154); fehlt = kein Ort. */
   readonly place?: string;
+  /** Nur für einen Start leichter oder schwerer gemacht (E-298); steht nie im eigenen Workout oder Plan. */
+  readonly today?: 'lighter' | 'heavier';
 }

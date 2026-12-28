@@ -3,17 +3,20 @@ import { patternCounter } from '../../src/core/calendar/week';
 import type { Location } from '../../src/core/equipment/location';
 import { type Exercise, familyOf, followsBody, hasWeights, oneRmOf } from '../../src/core/library/exercise';
 import { MAX_REPS, NUZZO_MEAN } from '../../src/core/rules/nuzzo';
-import { roundCount } from '../../src/core/timer/dose';
-import type { Load, Module } from '../../src/core/timer/model';
+import { resolveDose, roundCount } from '../../src/core/timer/dose';
+import type { Load, Module, Workout } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
-import { atPlace, isOpenRpe, mainModules, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
+import { changesBetween } from '../../src/core/workout/changes';
+import { atPlace, isOpenRpe, mainModules, mapEntry, problems, rampSize, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
-import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
-import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
+import { fitsWindow } from '../../src/core/workout/next';
+import { offerFor, offerLoads, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
+import { parseStoredWorkout, parseWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
-import { adjustKey } from '../../src/core/workout/used-load';
+import { adjustKey, signedKg } from '../../src/core/workout/used-load';
+import { LEVERS, varied } from '../../src/core/workout/variant';
 import { kgLabels } from '../../src/i18n/de';
 import { BODYWEIGHT, label, workoutMaker } from './random-workout';
 
@@ -37,6 +40,12 @@ function content(modules: readonly Module[]): string {
   };
   return JSON.stringify(plain(modules), null, 1);
 }
+
+/** Mengen, wie der Timer sie zeigt, je Übung und Einsatz; was nie drankommt, hat keine. */
+const shownDoses = (w: Workout) =>
+  w.modules.map((m) =>
+    m.entries.map((e) => Array.from({ length: Math.min(rampSize(e, m) ?? 1, 50) }, (_, i) => resolveDose(e, m, i + 1).value ?? null)),
+  );
 
 const workouts = Array.from({ length: RUNS }, randomWorkout);
 const startable = workouts.filter((w) => !problems(w).length);
@@ -62,6 +71,41 @@ describe('Zufällige Workouts', () => {
       // Auch gemeldet wird nichts: Der eigene Text der App ist immer lesbar (B-206).
       expect([...back.unknown, ...back.unread], text).toEqual([]);
       expect(content(back.modules), text).toBe(content(w.modules));
+    }
+  });
+
+  it('heute leichter oder schwerer (E-298): nur Mengen, Runden, Zeit und Gewichte, in der richtigen Richtung, und immer lesbar', () => {
+    for (const stored of startable) {
+      const loc = locationOf(stored);
+      const w = atPlace(stored, lib, loc, label, BODYWEIGHT);
+      const context = { lib, loadsFor: (ex: Exercise, load: Load) => offerLoads(ex, load, loc, BODYWEIGHT) };
+      for (const rested of [false, true])
+        for (const up of [false, true])
+          for (const lever of LEVERS) {
+            const to = varied(w, lever, up, { ...context, rested });
+            if (!to) continue;
+            const text = `${workoutToText(w)}\n${lever} ${up}`;
+            expect(parseWorkout(JSON.parse(JSON.stringify(to))), text).toMatchObject({ ok: true });
+            const { list, rebuilt } = changesBetween(w, to);
+            expect([rebuilt, list.length > 0], text).toEqual([false, true]);
+            const [before, after] = [workoutSec(w, lib), workoutSec(to, lib)];
+            // Ein AMRAP in der Restzeit wird länger, wenn das Modul davor kürzer wird.
+            const shared = w.modules.some((m) => m.format.kind === 'amrapUntilCap');
+            if (lever !== 'load' && !shared) expect(up ? after >= before : after <= before, text).toBe(true);
+            // Es ändert sich auch, was der Timer zeigt, nicht nur, was gespeichert ist (B-297).
+            if (lever === 'amount') expect(shownDoses(to), text).not.toEqual(shownDoses(w));
+            const there = atPlace(to, lib, loc, label, BODYWEIGHT);
+            for (const [i, m] of w.modules.entries()) {
+              const next = there.modules[i] as Module;
+              // Ein anderes Gewicht ändert nur die Schätzung von Max.
+              if (lever !== 'load') expect(fitsWindow(m, next, lib), text).toBe(true);
+              // Auch gerechnete Gewichte („Nach RPE“) gehen nie in die andere Richtung (B-295).
+              for (const [k, e] of m.entries.entries()) {
+                const by = (signedKg(next.entries[k]?.load) ?? 0) - (signedKg(e.load) ?? 0);
+                expect(up ? by >= 0 : by <= 0, `${text} ${e.name} ${by}`).toBe(true);
+              }
+            }
+          }
     }
   });
 

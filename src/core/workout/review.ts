@@ -298,6 +298,16 @@ export function offerLoads(ex: Exercise, load: Load, loc: Location | undefined, 
   return gear && loadsOf(gear, loc, count);
 }
 
+/** Fester Schritt ohne Ausstattung am Ort: nur bei der Langhantel (B-027). */
+export const stepOf = (ex: Exercise | undefined): number | undefined => (ex?.equipment === 'barbell' ? BARBELL_STEP_KG : undefined);
+
+/** Gewichte über (`sign` 1) oder unter (−1) `kg`, das nächste zuerst: die am Ort, sonst Schritte bis rund `most` kg weiter. */
+export function loadsBeyond(kg: number, sign: 1 | -1, most: number, loads?: readonly number[], step?: number): number[] {
+  if (loads?.length) return loads.filter((x) => (x - kg) * sign > 1e-6).sort((a, b) => (a - b) * sign);
+  if (!step) return [];
+  return Array.from({ length: Math.max(1, Math.floor(most / step)) }, (_, i) => kg + sign * step * (i + 1)).filter((x) => x > 0);
+}
+
 /**
  * Gewicht für das nächste Mal, von der genutzten Last aus: „zu leicht“ ein schwereres am Ort, „zu schwer“ ein leichteres
  * (E-070, FA-125), „passt“ genau dieses. Wie weit, sagt die RPE (E-294): höchstens `LOAD_PER_STAGE` je Stufe und nur so,
@@ -314,9 +324,7 @@ export function nextLoad(it: RateItem, ist: number, loads?: readonly number[], s
   const base = moved ?? Math.abs(kg);
   // Auf halbe kg gerundet: 4 % von 60 kg sind 2,4, die übliche Scheibe hat 2,5.
   const most = Math.round(base * LOAD_PER_STAGE * stagesOff(ist, it) * 2) / 2;
-  const steps =
-    step && Array.from({ length: Math.max(1, Math.floor(most / step)) }, (_, i) => kg + sign * step * (i + 1)).filter((x) => x > 0);
-  const further = loads?.length ? loads.filter((x) => (x - kg) * sign > 1e-6).sort((a, b) => (a - b) * sign) : steps || [];
+  const further = loadsBeyond(kg, sign, most, loads, step);
   const reps = Math.max(0, ...it.reps);
   const past = sign > 0 ? 'heavy' : 'light';
   const fits = (x: number) =>

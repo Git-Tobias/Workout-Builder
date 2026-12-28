@@ -140,6 +140,12 @@ describe('Übungen', () => {
   ] as const)('%s: keine andere Menge', (_, entries, over) => {
     expect(short(next(wo([...entries], over), 5))).toEqual([]);
   });
+  it('in Intervallen gibt der Timer die Haltezeit vor: keine andere Menge (B-297)', () => {
+    const plank = (format: Format) => wo([entry('plank', 40, undefined, { measure: 'seconds' })], { format });
+    const intervals = { workSec: 40, restSec: 20, skipLastRest: false } as const;
+    expect(short(next(plank({ kind: 'intervals', rounds: 5, ...intervals }), 5))).toEqual([]);
+    expect(short(next(plank(ROUNDS), 5))).toEqual(['45']);
+  });
   it('Zusatz bzw. Gewicht eingetragen, obwohl keins geplant war: kein Vorschlag (B-278)', () => {
     for (const [id, load] of [
       ['push-up', { kind: 'added', kg: 10 }],
@@ -362,6 +368,10 @@ describe('Tempo statt Strecke (E-296)', () => {
 });
 
 describe('Schema (E-296)', () => {
+  it('kein Vorschlag, wenn keine Übung dem Schema folgt (B-297)', () => {
+    const w = wo([entry('push-up', 10)], { schema: [21, 15, 9], format: { kind: 'forTime', rounds: 3 } });
+    expect(nextRounds(result({ rounds: 3 }), 6, {}, { workout: w, own: w, lib })).toBeUndefined();
+  });
   it.each([
     [
       [21, 15, 9],

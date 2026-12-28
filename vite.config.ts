@@ -28,11 +28,20 @@ const csp: Plugin = {
   },
 };
 
+const scopes = new Map<string, string>();
+/** Kurze Kennung der Stile je Komponente: spart rund 1 kB Code (E-270). Wären zwei gleich, mischten sich ihre Stile, darum bricht der Build dann ab. */
+function cssHash({ hash, css }: { hash: (text: string) => string; css: string }): string {
+  const id = `s${hash(css).slice(0, 4)}`;
+  if ((scopes.get(id) ?? css) !== css) throw new Error(`Zwei Komponenten haben dieselbe Stil-Kennung ${id}`);
+  scopes.set(id, css);
+  return id;
+}
+
 // GitHub Pages liefert die App unter /Workout-Builder/ aus (E-029).
 export default defineConfig({
   base: '/Workout-Builder/',
   plugins: [
-    svelte(),
+    svelte({ compilerOptions: { cssHash } }),
     csp,
     // Installierbar wie eine App und offline nutzbar (E-030, E-124). Updates greifen erst, wenn kein Workout läuft (main.ts).
     VitePWA({
@@ -75,8 +84,13 @@ export default defineConfig({
       },
     }),
   ],
-  // Dexies Fassung für heutige Browser: dieselbe Version, aber ohne Ersatzcode für alte.
-  resolve: { alias: [{ find: /^dexie$/, replacement: 'dexie/dist/modern/dexie.mjs' }] },
+  // Dexie und Workbox in der Fassung für heutige Browser: dieselbe Version, aber ohne Ersatzcode für alte.
+  resolve: {
+    alias: [
+      { find: /^dexie$/, replacement: 'dexie/dist/modern/dexie.mjs' },
+      { find: /^workbox-window$/, replacement: 'workbox-window/build/workbox-window.prod.mjs' },
+    ],
+  },
   build: { target: 'es2022', sourcemap: true, modulePreload: { polyfill: false } },
   // Zufallstests rechnen auf einem langsamen CI-Rechner auch einmal länger als die üblichen 5 s.
   test: { include: ['tests/{core,adapters,app}/**/*.test.ts'], environment: 'node', testTimeout: 20_000 },
