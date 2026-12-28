@@ -628,10 +628,10 @@ interface EntryText {
   readonly every?: number;
 }
 
-/** `known`: So heißt eine Übung wirklich; Zahlen am Ende gehören dann zum Namen („Sprint 100“). */
 /** „Runden“, „for 3 sets“, „3 mal“: zählt etwas, das im Kopf nicht aufging (B-225). */
 const ONLY_COUNT = new RegExp(String.raw`^[\s(–-]*(?:(?:for|für)\s+)?\d*\s*(?:${TIMES}|min(?:uten?|utes?|s)?|s)\)?$`, 'i');
 
+/** `known`: So heißt eine Übung wirklich; Zahlen am Ende gehören dann zum Namen („Sprint 100“). */
 function parseEntryText(text: string, known: (name: string) => boolean): EntryText | undefined {
   let t = text.replace(/^\s*(?:[-•*–]|\d+[.)](?=\s))\s*/, '').trim();
   let sides: SideFlow | undefined;
@@ -720,11 +720,11 @@ function factorFor(values: readonly number[], measure: Measure, m: Module): numb
   return [1, ...upTo(2), ...upTo(100)].find(gives) ?? clamp(ratio, 0.01, MAX_FACTOR);
 }
 
-/** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
 /** Die genannte Einheit, sonst Wdh, außer die Übung zählt keine (Plank, Row). */
 const measureOf = (p: EntryText, ex: Exercise | undefined): Measure =>
   p.measure ?? (ex && !tempoMeasuresOf(ex).includes('reps') ? standardMeasureOf(ex) : 'reps');
 
+/** Eintrag aus einer Textzeile; ändert ggf. das Modul (Schema aus „21-15-9 Thruster“ unter „For Time“). */
 function buildEntry(p: EntryText, m: Module, o: TextOptions): { entry: Entry; module: Module; known: boolean } {
   const ex = findExercise(p.name, o.exercises);
   let module = m;

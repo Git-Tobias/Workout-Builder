@@ -1,7 +1,6 @@
 // „Danach“ (E-085): Bewertung einer Durchführung, ein RPE-Wert je Übung mit Last,
 // daraus Steigern/Senken (E-070, E-072) und die e1RM-Prüfung (E-075, E-076, E-126). Nichts passiert
 // automatisch: Die Funktionen hier machen nur Vorschläge, Tobi nimmt sie an oder nicht.
-import * as z from 'zod/mini';
 import { signedLoads } from '../equipment/extra';
 import { loadsOf } from '../equipment/loads';
 import { gearFor, type Location } from '../equipment/location';
@@ -9,6 +8,7 @@ import { type Exercise, extrasOf, followsBody, hasWeights, MAX_KG, MAX_REPS_LIMI
 import { withRecord } from '../library/past';
 import { NUZZO_MEAN, percentFor, roundDown } from '../rules/nuzzo';
 import { type Range, rangeForReps } from '../rules/ranges';
+import * as z from '../schema';
 import { resolveDose } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Load, Workout } from '../timer/model';
@@ -84,7 +84,7 @@ export const ReviewSchema = z.object({
   targets: z.exactOptional(z.partialRecord(z.string().check(z.maxLength(64)), rpe)),
 });
 
-export type Review = z.infer<typeof ReviewSchema>;
+export type Review = z.Infer<typeof ReviewSchema>;
 
 /** Eingaben in „Danach“, solange noch nicht gespeichert ist (E-206). */
 export const ReviewInputSchema = z.object({
@@ -94,7 +94,7 @@ export const ReviewInputSchema = z.object({
   hints: z.record(z.string(), z.boolean()),
 });
 
-export type ReviewInput = z.infer<typeof ReviewInputSchema>;
+export type ReviewInput = z.Infer<typeof ReviewInputSchema>;
 
 /**
  * Eine Übung, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung, geplante Last und Ziel-RPE =

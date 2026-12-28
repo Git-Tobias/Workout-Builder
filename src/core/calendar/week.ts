@@ -129,9 +129,11 @@ export interface MonthWeek {
 export function monthWeeks(month: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[], today: string): MonthWeek[] {
   const m = month.slice(0, 7);
   const out: MonthWeek[] = [];
-  for (let start = weekStart(`${m}-01`); start.slice(0, 7) <= m; start = addDays(start, 7)) {
+  const first = weekStart(`${m}-01`);
+  const all = itemsBetween(first, addDays(first, 41), plans, history);
+  for (let start = first; start.slice(0, 7) <= m; start = addDays(start, 7)) {
     const days = weekDays(start).map((date) => {
-      const items = dayItems(date, plans, history);
+      const items = all.filter((it) => dateOf(it) === date);
       const mark: Mark = items.some((i) => i.kind === 'done') ? 'done' : items.length ? 'planned' : undefined;
       return { date, inMonth: date.slice(0, 7) === m, mark, items };
     });

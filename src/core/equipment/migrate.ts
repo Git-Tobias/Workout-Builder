@@ -1,8 +1,8 @@
 // Übernahme älterer Ausstattung in Orte mit eigenem Equipment (E-154). Zwei Vorstufen:
 // v1 = Orte mit eigenen Geräten und einer Scheibenliste (bis E-150), v2 = Orte mit Verweisen auf den Katalog (E-151).
-import * as z from 'zod/mini';
 import { EQUIPMENT } from '../library/exercise';
 import { parseWith } from '../parse';
+import * as z from '../schema';
 import { builtinGear } from './catalog';
 import {
   BUILTIN,
@@ -25,7 +25,7 @@ import {
 const id = z.string().check(z.minLength(1));
 /** Bis E-155 gab es „nächstes“ statt „aufrunden“. */
 const legacyRounding = z.enum(['down', 'nearest', 'up']);
-const asRounding = (r: z.infer<typeof legacyRounding>): Rounding => (r === 'down' ? 'down' : 'up');
+const asRounding = (r: z.Infer<typeof legacyRounding>): Rounding => (r === 'down' ? 'down' : 'up');
 const weightList = z.array(z.object({ kg: z.number().check(z.gt(0), z.lte(500)), count })).check(z.maxLength(60));
 // „tragbar“ und „Körpergewicht“ alter Daten (vor E-156) fallen beim Lesen weg.
 
@@ -56,7 +56,7 @@ const Def = z.object({
   kind: z.enum(LOAD_KINDS),
   rounding: legacyRounding,
 });
-type Def = z.infer<typeof Def>;
+type Def = z.Infer<typeof Def>;
 
 const asBuiltin = (x: string | undefined): Builtin | undefined =>
   (BUILTIN as readonly string[]).find((b) => b === x) as Builtin | undefined;
@@ -79,7 +79,7 @@ function virtualDef(defId: string): Def | undefined {
   };
 }
 
-function fromV1(o: z.infer<typeof V1>, newId: () => string): Location {
+function fromV1(o: z.Infer<typeof V1>, newId: () => string): Location {
   const gear: Gear[] = o.gear.map((g) => {
     const b = g.name ? undefined : asBuiltin(g.type);
     return { ...g, rounding: asRounding(g.rounding), icon: asIcon(g.type), ...(b ? { builtin: b } : {}) };
@@ -87,7 +87,7 @@ function fromV1(o: z.infer<typeof V1>, newId: () => string): Location {
   return { id: o.id, name: o.name, sets: o.plates.length ? [plateSet(o.plates, newId)] : [], gear, rules: [], v: 3 };
 }
 
-function fromV2(o: z.infer<typeof V2>, defs: ReadonlyMap<string, Def>, newId: () => string): Location {
+function fromV2(o: z.Infer<typeof V2>, defs: ReadonlyMap<string, Def>, newId: () => string): Location {
   const sets: Location['sets'] = [];
   const gear: Gear[] = [];
   for (const pg of o.gear) {

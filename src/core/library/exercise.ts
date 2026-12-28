@@ -1,9 +1,9 @@
 // Übungs-Steckbrief (Doku 12, E-047, E-048).
-import * as z from 'zod/mini';
 import { cached } from '../cached';
 import { daysBetween } from '../calendar/dates';
 import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
+import * as z from '../schema';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
 
 /** Die neun Bewegungsmuster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
@@ -150,7 +150,7 @@ const kg = z.number().check(z.gt(0), z.lte(MAX_KG));
 export const MAX_REPS_LIMIT = 999;
 const maxReps = z.number().check(z.int(), z.gte(1), z.lte(MAX_REPS_LIMIT));
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
-const perRange = <T extends z.core.SomeType>(t: T) => z.partialRecord(z.enum(RANGES), t);
+const perRange = <T>(t: z.Schema<T>) => z.partialRecord(z.enum(RANGES), t);
 /** Größtes speicherbares Tempo je 10 s. */
 export const MAX_TEMPO = 200;
 const tempoValue = z.number().check(z.gt(0), z.lte(MAX_TEMPO));
@@ -209,7 +209,7 @@ export const ExerciseSchema = z.object({
   v: z.literal(1),
 });
 
-export type Exercise = z.infer<typeof ExerciseSchema>;
+export type Exercise = z.Infer<typeof ExerciseSchema>;
 
 /** Geräte mit Gewicht: die Übung hat Arbeitsgewichte (E-159). */
 const WEIGHTED: ReadonlySet<Equipment> = new Set([

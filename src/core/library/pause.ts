@@ -1,7 +1,7 @@
 // Übungen und Muster eine Zeit lang außen vor lassen (E-286). Regeln: docs/spezifikation/profil.md, „Pausieren“.
-import * as z from 'zod/mini';
 import { addDays, daysBetween } from '../calendar/dates';
 import { DaySchema, parseWith } from '../parse';
+import * as z from '../schema';
 import { type Exercise, PATTERN_FAMILIES, PATTERNS, type Pattern, type PatternFamily, patternsOf } from './exercise';
 
 const span = {
@@ -11,11 +11,11 @@ const span = {
   /** Beendet, von Hand oder mit Bescheid, bzw. nach vier Wochen schon gefragt: Dazu kommt nichts mehr auf Heute. */
   settled: z.exactOptional(z.literal(true)),
 };
-const PauseSchema = z.union([
+const PauseSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('pattern'), id: z.enum(PATTERNS), ...span }),
   z.object({ kind: z.literal('exercise'), id: z.string(), ...span }),
 ]);
-export type Pause = z.infer<typeof PauseSchema>;
+export type Pause = z.Infer<typeof PauseSchema>;
 /** Eine Übung oder ein Muster. */
 export type Target = Pick<Extract<Pause, { kind: 'pattern' }>, 'kind' | 'id'> | Pick<Extract<Pause, { kind: 'exercise' }>, 'kind' | 'id'>;
 

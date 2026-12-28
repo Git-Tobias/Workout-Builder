@@ -1,6 +1,7 @@
 // Gemeinsamer Teil aller Stores: Daten live aus der Datenbank (Dexie liveQuery), Ladestand und sichtbare Ladefehler.
 import { liveQuery, type Subscription } from 'dexie';
 import type { WorkoutDb } from '../adapters/db';
+import { keepOld } from '../core/same';
 import { notice } from './notice.svelte';
 
 export abstract class LiveStore<T> {
@@ -27,7 +28,7 @@ export abstract class LiveStore<T> {
     this.#sub?.unsubscribe();
     this.#sub = liveQuery(() => this.#load(db)).subscribe({
       next: (data) => {
-        this.#data = data;
+        this.#data = keepOld(this.#data, data);
         this.status = 'ready';
       },
       error: (e: unknown) => this.fail(e),

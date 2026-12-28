@@ -1,9 +1,9 @@
 // Geplante Workouts (Doku 15 „Planen und Starten“, E-061, E-142): Beim Planen entsteht eine Kopie der Vorlage
 // für einen Tag. Spätere Änderungen an der Vorlage ändern den Plan nicht, und Verlauf und Ergebnis bleiben
 // vergleichbar. Das Workout behält die Kennung der Vorlage, damit „wie oft, zuletzt“ beide zusammenzählt.
-import * as z from 'zod/mini';
 import { DaySchema, type Parsed, parseWith } from '../parse';
 import { sameContent } from '../same';
+import * as z from '../schema';
 import type { Workout } from '../timer/model';
 import { type StoredWorkout, WorkoutSchema } from './schema';
 

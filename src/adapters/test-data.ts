@@ -1,10 +1,10 @@
 // Testdaten in der Datenbank (E-241): alles auf einmal hinein und alles wieder hinaus, Eigenes bleibt. Was eine eigene Kennung hat,
 // erkennt man am Anfang der Kennung; für Ziele, Körpergewicht und Gewichte an Übungen steht in den Einstellungen, was dazukam.
-import * as z from 'zod/mini';
 import type { WeekGoals } from '../core/calendar/goals';
 import type { Bodyweight, Location } from '../core/equipment/location';
 import type { Exercise } from '../core/library/exercise';
 import { parseWith } from '../core/parse';
+import * as z from '../core/schema';
 import type { Collection } from '../core/workout/collection';
 import type { HistoryEntry } from '../core/workout/history';
 import type { PlannedWorkout } from '../core/workout/plan';
@@ -24,7 +24,7 @@ const LogSchema = z.object({
   days: z.array(z.string()),
   exercises: z.array(z.string()),
 });
-type Log = z.infer<typeof LogSchema>;
+type Log = z.Infer<typeof LogSchema>;
 
 interface Rows {
   readonly locations: readonly Location[];

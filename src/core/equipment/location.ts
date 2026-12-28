@@ -1,7 +1,7 @@
 // Orte und Ausstattung nach dem Vorbild von Liftosaur, nur das Modell (Doku 14, E-035, E-099, E-101).
-import * as z from 'zod/mini';
 import { EQUIPMENT, type Kind, KindSchema, kindKey, MAX_KG, ownKind, sameKind } from '../library/exercise';
 import { DaySchema } from '../parse';
+import * as z from '../schema';
 import { EXTRA_TYPES } from '../timer/model';
 
 /** Zusätzliche Geräte, die keine Übung als Hauptgerät hat: Stapel-Geräte und Bänder (E-101). */
@@ -60,7 +60,7 @@ export type LoadKind = (typeof LOAD_KINDS)[number];
 const kg = z.number().check(z.gte(0), z.lte(MAX_KG));
 export const count = z.number().check(z.int(), z.gte(1), z.lte(99));
 const WeightCount = z.object({ kg: z.number().check(z.gt(0), z.lte(MAX_KG)), count });
-export type WeightCount = z.infer<typeof WeightCount>;
+export type WeightCount = z.Infer<typeof WeightCount>;
 const weightList = z.array(WeightCount).check(z.maxLength(60));
 /** Name von Ort, Satz, Equipment und Band. */
 const NAME_MAX = 40;
@@ -81,7 +81,7 @@ const Band = z.object({
   color: z.optional(z.enum(BAND_COLORS)),
   name: z.optional(nameField),
 });
-export type Band = z.infer<typeof Band>;
+export type Band = z.Infer<typeof Band>;
 
 /** Scheiben und Stapel nutzen ohne eigene Liste einen Scheiben-Satz des Ortes (E-101, E-154). */
 export const LoadSchema = z.discriminatedUnion('kind', [
@@ -93,7 +93,7 @@ export const LoadSchema = z.discriminatedUnion('kind', [
   /** Bänder; `combine: false` = immer nur ein Band (fehlt = kombinierbar). */
   z.object({ kind: z.literal('bands'), items: z.array(Band).check(z.maxLength(60)), combine: z.optional(z.boolean()) }),
 ]);
-export type Load = z.infer<typeof LoadSchema>;
+export type Load = z.Infer<typeof LoadSchema>;
 
 /** Abrunden: schwerstes Gewicht ≤ Ziel; Aufrunden: leichtestes ≥ Ziel (E-155). */
 const ROUNDINGS = ['down', 'up'] as const;
@@ -119,7 +119,7 @@ export const GearSchema = z.object({
   // „tragbar“ und „Körpergewicht einrechnen“ gibt es nicht mehr (E-156): Zusatz wählt der Eintrag im Editor.
   // Ältere Daten mit diesen Feldern lesen sich weiter, die Felder fallen beim Lesen weg.
 });
-export type Gear = z.infer<typeof GearSchema>;
+export type Gear = z.Infer<typeof GearSchema>;
 
 /** Scheiben-Satz eines Ortes, z. B. „50 mm“ (E-154); Anzahl = Stück insgesamt (nicht je Seite). */
 const PlateSetSchema = z.object({
@@ -127,7 +127,7 @@ const PlateSetSchema = z.object({
   name: nameField,
   items: weightList,
 });
-export type PlateSet = z.infer<typeof PlateSetSchema>;
+export type PlateSet = z.Infer<typeof PlateSetSchema>;
 
 /** Ein Ort mit seinem Equipment; alle Einstellungen gelten nur hier (E-154, Vorbild Liftosaur). */
 export const LocationSchema = z.object({
@@ -140,14 +140,14 @@ export const LocationSchema = z.object({
   rules: z.array(z.array(z.string().check(z.minLength(1))).check(z.minLength(2), z.maxLength(20))).check(z.maxLength(20)),
   v: z.literal(3),
 });
-export type Location = z.infer<typeof LocationSchema>;
+export type Location = z.Infer<typeof LocationSchema>;
 
 export const BodyweightSchema = z.object({
   /** Ein Wert je Tag. */
   date: DaySchema,
   kg: z.number().check(z.gte(20), z.lte(400)),
 });
-export type Bodyweight = z.infer<typeof BodyweightSchema>;
+export type Bodyweight = z.Infer<typeof BodyweightSchema>;
 
 /** Schwere Geräte mit festen Gewichten; alles mit Gewicht nach Art (E-101). */
 const DEFAULT_KIND: Partial<Record<GearType, LoadKind>> = {

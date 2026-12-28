@@ -283,7 +283,7 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
 describe('Eingaben vor dem Speichern sichern (E-206)', () => {
   const kept = (x: Partial<ReviewDraft>, fresh = {}) => {
     const input = { review: inputOf({ ...draftOf(), ...x }, fresh), offers: { a: true }, hints: { b: false } };
-    return ReviewInputSchema.parse(JSON.parse(JSON.stringify(input)));
+    return ReviewInputSchema.read(JSON.parse(JSON.stringify(input)));
   };
   it('kommt vollständig zurück, auch ohne Sterne', () => {
     const x = {
