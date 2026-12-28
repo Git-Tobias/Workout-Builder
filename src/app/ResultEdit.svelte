@@ -81,7 +81,7 @@ const remove = () => {
   />
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
 
-  {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} bind:rpe={draft.sessionRpe} />{/if}
+  {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} workout={entry.workout} results={entry.results} bind:draft />{/if}
   <ReviewForm workout={entry.workout} results={entry.results} logged={!!entry.logged} bind:draft open={hasMore(entry.review) || (!!entry.logged && !!entry.review?.stars)}>
     {#snippet weights()}
       {#if items.length}

@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { addDays, weekDays } from '../../src/core/calendar/dates';
 import { lastDay, patternProgress, weeklyAmounts, weeklyPatternLoad } from '../../src/core/calendar/progress';
 import { type SuggestSources, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
-import { rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
+import { easyRpeGuess, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
 import { dayItems, monthWeeks, patternCounter } from '../../src/core/calendar/week';
 import { byId, PATTERN_FAMILIES } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
-import { workoutSec } from '../../src/core/workout/balance';
+import { easySecs, workoutSec } from '../../src/core/workout/balance';
 import { linkExercises, problems } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { describeWorkouts, filterWorkouts, NO_WORKOUT_FILTER } from '../../src/core/workout/find';
@@ -42,12 +42,14 @@ const items = describeWorkouts(
   workouts.map((workout) => ({ workout, source: 'own' as const })),
   EXERCISES,
 );
+const easyRpe = easyRpeGuess(history);
 const sources: SuggestSources = {
   plans,
   history,
   today: TODAY,
   seconds: (w) => workoutSec(linkExercises(w, EXERCISES), lib),
   rpe: rpeGuess(history),
+  easy: (w) => easySecs(linkExercises(w, EXERCISES), lib).map(({ module, sec }) => ({ ms: sec * 1000, rpe: easyRpe(w, module) })),
   goals: () => undefined,
   count,
   pool: items,

@@ -1,10 +1,12 @@
 <script lang="ts">
 import type { Pattern } from '../core/library/exercise';
+import type { ModuleResult } from '../core/timer/engine';
+import type { Workout } from '../core/timer/model';
 import { MAX_MINUTES } from '../core/workout/logged';
-import { DA, LOG } from '../i18n/de';
-import RpeHelp from './help/RpeHelp.svelte';
+import type { ReviewDraft } from '../core/workout/review';
+import { LOG } from '../i18n/de';
 import PatternField from './PatternField.svelte';
-import RpeCells from './ui/RpeCells.svelte';
+import SessionRpe from './SessionRpe.svelte';
 import Stepper from './ui/Stepper.svelte';
 
 // Felder eines Trainings ohne Timer (E-215), beim Nachtragen und beim Bearbeiten: bei freiem Training Name und Muster, immer
@@ -15,11 +17,23 @@ interface Props {
   name: string;
   patterns: readonly Pattern[];
   minutes: number | undefined;
-  rpe: number | undefined;
+  /** Gesamt-RPE und die von Warm-up und Cool-down (E-280). */
+  workout: Workout;
+  results: readonly ModuleResult[];
+  draft: ReviewDraft;
   /** Geschätzte Dauer des Workouts. */
   hint?: string | undefined;
 }
-let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), rpe = $bindable(), hint }: Props = $props();
+let {
+  free,
+  name = $bindable(),
+  patterns = $bindable(),
+  minutes = $bindable(),
+  workout,
+  results,
+  draft = $bindable(),
+  hint,
+}: Props = $props();
 </script>
 
 <section class="card">
@@ -31,15 +45,11 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
     <PatternField value={patterns} bothDirections onchange={(p) => (patterns = p)} />
   {/if}
   <Stepper label={LOG.minutes} {...hint ? { unit: hint } : {}} value={minutes} step={5} min={1} max={MAX_MINUTES} onchange={(v) => (minutes = v)} />
-  <div class="rpe">
-    <div class="titled"><span class="label">{DA.sessionRpe}</span><RpeHelp of="session" /></div>
-    <RpeCells label={DA.sessionRpe} value={rpe} onchange={(v) => (rpe = v)} />
-  </div>
+  <SessionRpe field {workout} {results} bind:draft />
 </section>
 
 <style>
-  .card,
-  .rpe {
+  .card {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -50,8 +60,5 @@ let { free, name = $bindable(), patterns = $bindable(), minutes = $bindable(), r
     gap: 6px;
     font-size: 14px;
     color: var(--ink2);
-  }
-  .label {
-    font-size: 16px;
   }
 </style>

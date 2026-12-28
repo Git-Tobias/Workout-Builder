@@ -3,13 +3,13 @@
 import { addDays, weekStart } from '../../src/core/calendar/dates';
 import type { WeekGoals } from '../../src/core/calendar/goals';
 import { fitting, type SuggestSources, type Wish, wishFor } from '../../src/core/calendar/suggest';
-import { rpeGuess } from '../../src/core/calendar/volume';
+import { easyRpeGuess, rpeGuess } from '../../src/core/calendar/volume';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Location } from '../../src/core/equipment/location';
 import { byId, PATTERN_FAMILIES, PATTERNS } from '../../src/core/library/exercise';
 import { MAX_MINUTES_CHOICES, type Settings, SUGGEST_MODES, WEEKDAYS } from '../../src/core/settings';
 import type { Workout } from '../../src/core/timer/model';
-import { workoutSec } from '../../src/core/workout/balance';
+import { easySecs, workoutSec } from '../../src/core/workout/balance';
 import { linkExercises, problems } from '../../src/core/workout/edit';
 import { describeWorkouts, type LibraryWorkout } from '../../src/core/workout/find';
 import type { HistoryEntry } from '../../src/core/workout/history';
@@ -60,6 +60,7 @@ export function weekMaker(seed: number) {
     const all: Required<Review> = {
       stars: int(1, 5),
       sessionRpe: int(1, 10),
+      easyRpe: { 0: int(2, 7) },
       scale: pick(['scaled', 'rx', 'rxplus']),
       fun: int(1, 5),
       stimulus: int(1, 5),
@@ -153,7 +154,10 @@ export function weekMaker(seed: number) {
   /** Wie in der App verdrahtet (`app/suggest.svelte.ts`, `app/progress.svelte.ts`). */
   function sourcesOf(life: Life): { readonly src: SuggestSources; readonly wish: Wish } {
     const { today, date, items, places, plans, history, goals, settings } = life;
-    const volume = { plans, history, seconds, rpe: rpeGuess(history), today, goals: (w: string) => goals.find((g) => g.week === w) };
+    const guess = easyRpeGuess(history);
+    const easy = (w: Workout) =>
+      easySecs(linkExercises(w, EXERCISES), byId(EXERCISES)).map(({ module, sec }) => ({ ms: sec * 1000, rpe: guess(w, module) }));
+    const volume = { plans, history, seconds, rpe: rpeGuess(history), easy, today, goals: (w: string) => goals.find((g) => g.week === w) };
     return { src: { ...volume, count, pool: fitting(items, settings.suggestMinutes, places) }, wish: wishFor(date, settings, volume) };
   }
 

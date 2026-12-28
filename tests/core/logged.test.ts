@@ -108,6 +108,7 @@ describe('Freies Training', () => {
       today: TODAY,
       seconds: () => 0,
       rpe: () => undefined,
+      easy: () => [],
       goals: () => undefined,
     });
     expect(v).toMatchObject({ done: { units: 2, minutes: 105 }, load: 720, unrated: 0 });
@@ -116,7 +117,7 @@ describe('Freies Training', () => {
     expect(count.done(loggedFree(input('g', 30), 'Kraft', ['pushH', 'pushV'])).families).toEqual(['push']);
   });
   it('nennt am Nachbartag das Muster hinter denen mit Menge', () => {
-    const src = { plans: [], history: [run, log(forTime)], today: TODAY, seconds: () => 0, rpe: () => undefined };
+    const src = { plans: [], history: [run, log(forTime)], today: TODAY, seconds: () => 0, rpe: () => undefined, easy: () => [] };
     expect(neighbours(TODAY, count, src)[0]).toMatchObject({
       load: 720,
       patterns: [{ family: 'squat' }, { family: 'gait', amount: { reps: 0 } }],

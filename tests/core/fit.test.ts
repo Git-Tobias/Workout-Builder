@@ -203,6 +203,7 @@ describe('Die Woche aus Verlauf, Plan und Zielen', () => {
     today: MI,
     seconds: () => 900,
     rpe: () => undefined,
+    easy: () => [],
     goals: () => undefined,
     count: { planned: (w) => kinds[w.id] ?? none, done: (e) => kinds[e.workoutId] ?? none },
     ...x,

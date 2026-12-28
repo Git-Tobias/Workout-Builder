@@ -74,8 +74,8 @@ Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
 | Erklärung | Wo | Bild |
 |---|---|---|
 | **Ziel-RPE** | Blatt Eintrag, neben „Ziel-RPE“ | 6 bis 10 mit ihrem Wort; bei Wdh daneben, wie viele ungefähr noch gingen (10 − RPE), sonst wie gut man noch sprechen könnte |
-| **Gesamt-RPE** | Danach, Ergebnis bearbeiten, Nachtragen, neben „Gesamt-RPE“ | ≤5 bis 10 mit ihrem Wort und wie gut man noch sprechen konnte |
-| **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte „Je Woche“, solange „Belastung“ gewählt ist | 20 Minuten × RPE 8 = 160; bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
+| **Gesamt-RPE** | Danach, Ergebnis bearbeiten, Nachtragen, neben „Gesamt-RPE“ | ≤5 bis 10 mit ihrem Wort und wie gut man noch sprechen konnte; mit Warm-up oder Cool-down eine Leiter von ≤2 bis 10 für beide Reihen (E-280) |
+| **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte „Je Woche“, solange „Belastung“ gewählt ist | 20 Minuten × RPE 8 = 160, dazu der Satz zu Warm-up und Cool-down (E-280); bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
 | **Last** | Steckbrief, neben dem Titel der Karte „Last und Tempo“ bzw. „Last“, wenn sie Arbeitsgewichte oder Zusatz hat | mit Gewicht: Vorschlag aus 1RM 100 kg; bei Körpergewicht: 80 kg + 10 kg Dip Belt = 90 kg |
 | **Bewegungsmuster** | Übung bearbeiten, im Blatt Bewegungsmuster neben dem Hinweis | Push H, Push V, Pull H, Pull V mit Richtung und Beispielen |
 | **So schätzt die App** | Bilanz im Editor; Briefing neben den Zeiten, wenn dort „≈“ steht | 6:00 Arbeit + 4:00 Verschnaufen = ≈ 10:00, darunter der eigene Pausenanteil |

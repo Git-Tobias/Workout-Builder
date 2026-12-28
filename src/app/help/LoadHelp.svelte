@@ -17,6 +17,7 @@ const RPE = 8;
 <Help title={PROG.load}>
   <p>{HELP.load}</p>
   <Sum signs={['×', '=']} parts={[[num(MINUTES), CAL.minutes], [num(RPE), DA.sessionRpe], [num(MINUTES * RPE), PROG.load]]} />
+  <p>{HELP.loadEasy}</p>
   {#if bar}
     <div class="bar" aria-hidden="true">
       <LoadBar done={250} planned={110} average={300} scale={400} />

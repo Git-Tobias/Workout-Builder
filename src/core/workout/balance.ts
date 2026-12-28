@@ -214,6 +214,10 @@ export function workoutSec(w: Workout, lib: Lib): number {
   return Math.round(sum);
 }
 
+/** Warm-up und Cool-down mit ihrer geschätzten Dauer in s (E-280). */
+export const easySecs = (w: Workout, lib: Lib): { readonly module: Module; readonly sec: number }[] =>
+  w.modules.flatMap((module, i) => (isEasy(module) ? [{ module, sec: moduleSecAt(w, i, lib) ?? 0 }] : []));
+
 /**
  * Runden des Moduls an Stelle i: fest aus Format oder Schema; AMRAP und Restzeit-AMRAP geschätzt aus
  * Zeit und Tempo (mit Pausenanteil), deshalb auch Bruchteile. Mit Schema dauert jede Runde anders lang (B-103).

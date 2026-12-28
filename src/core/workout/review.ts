@@ -24,6 +24,11 @@ type Lib = ReadonlyMap<string, Exercise>;
 /** RPE-Tasten nach dem Workout: „≤5“ steht für 5 und alles darunter (Entwurf „Entwürfe 3: Danach“). */
 export const RPE_MIN = 5;
 export const RPE_MAX = 10;
+export const RPES: readonly number[] = [5, 6, 7, 8, 9, 10];
+/** Warm-up und Cool-down sind leichter (E-280): „≤2“ steht für 2 und alles darunter, „≥7“ für 7 und alles darüber. */
+export const EASY_RPE_MIN = 2;
+export const EASY_RPE_MAX = 7;
+export const EASY_RPES: readonly number[] = [2, 3, 4, 5, 6, 7];
 /** Ziel-RPE ohne Vorgabe und ohne 1RM (Doku 12, Standard-Ziel-RPE @7). */
 const DEFAULT_TARGET_RPE = 7;
 /** Schritt für ladbare Stangen ohne bekannte Ausstattung (E-070: +2,5 kg); feste Gewichte haben keinen (B-027). */
@@ -50,6 +55,8 @@ export const ReviewSchema = z.object({
   /** Nach dem Timer Pflicht (E-085), beim Nachtragen freiwillig (E-215). */
   stars: z.exactOptional(score),
   sessionRpe: z.exactOptional(rpe),
+  /** Eigene RPE je Warm-up und Cool-down (E-280); fehlt = dort zählt die Gesamt-RPE. */
+  easyRpe: z.exactOptional(z.partialRecord(moduleKey, z.number().check(z.int(), z.gte(EASY_RPE_MIN), z.lte(EASY_RPE_MAX)))),
   /** Nur in älteren Einträgen: leichter, wie geplant oder schwerer. Seit E-213 sagt es `loads`. */
   scale: z.exactOptional(z.enum(['scaled', 'rx', 'rxplus'])),
   /** Weitere Bewertung, aufklappbar (E-059). */
@@ -414,6 +421,8 @@ export interface ReviewDraft {
   scale: Review['scale'];
   stars: number | undefined;
   sessionRpe: number | undefined;
+  /** Eigene RPE je Warm-up und Cool-down (E-280). */
+  easyRpe: Record<string, number>;
   rpe: Record<string, number>;
   fun: number | undefined;
   stimulus: number | undefined;
@@ -437,6 +446,7 @@ export function draftOf(review?: ReviewInput['review']): ReviewDraft {
     scale: review?.scale,
     stars: review?.stars,
     sessionRpe: review?.sessionRpe,
+    easyRpe: defined(review?.easyRpe ?? {}),
     rpe: defined(review?.rpe ?? {}),
     fun: review?.fun,
     stimulus: review?.stimulus,
@@ -473,6 +483,7 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
     ...(Object.keys(d.loads).length ? { loads: { ...d.loads } } : {}),
     ...(Object.keys(guesses).length ? { guesses } : {}),
     ...(d.sessionRpe === undefined ? {} : { sessionRpe: d.sessionRpe }),
+    ...(Object.keys(d.easyRpe).length ? { easyRpe: { ...d.easyRpe } } : {}),
     ...(d.fun === undefined ? {} : { fun: d.fun }),
     ...(d.stimulus === undefined ? {} : { stimulus: d.stimulus }),
     ...(d.flow === undefined ? {} : { flow: d.flow }),

@@ -3,7 +3,8 @@ import type { Exercise, Pattern } from '../library/exercise';
 import { insertOf, roundCount } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Workout } from '../timer/model';
-import { estimatedInserts, estimatedRounds } from './balance';
+import { estimatedInserts, estimatedRounds, moduleSecAt, workoutSec } from './balance';
+import { isEasy } from './edit';
 import type { HistoryEntry } from './history';
 import type { Review } from './review';
 
@@ -11,6 +12,12 @@ const MINUTE = 60_000;
 export const MAX_MINUTES = 1440;
 
 export const minutesOf = (e: Pick<HistoryEntry, 'grossMs'>): number => Math.max(1, Math.round(e.grossMs / MINUTE));
+
+/** Geschätzter Anteil eines Moduls an der ganzen Dauer (E-280). */
+function shareOf(w: Workout, i: number, lib: ReadonlyMap<string, Exercise>): number {
+  const all = workoutSec(w, lib);
+  return all ? Math.min(1, (moduleSecAt(w, i, lib) ?? 0) / all) : 0;
+}
 
 /** Alle Module ganz gemacht, ohne Zeiten; ein AMRAP mit den geschätzten Runden. */
 export const loggedResults = (w: Workout, lib: ReadonlyMap<string, Exercise>): ModuleResult[] =>
@@ -25,6 +32,7 @@ export const loggedResults = (w: Workout, lib: ReadonlyMap<string, Exercise>): M
             splitsMs: [],
             rounds: roundCount(m) === undefined ? Math.round(estimatedRounds(w, moduleIndex, lib) ?? 0) : 0,
             ...(insertOf(m) ? { inserts: estimatedInserts(w, moduleIndex, lib) } : {}),
+            ...(isEasy(m) ? { share: shareOf(w, moduleIndex, lib) } : {}),
             capped: false,
             skipped: false,
           },

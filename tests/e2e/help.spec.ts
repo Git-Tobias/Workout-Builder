@@ -95,6 +95,7 @@ test('Belastung, Gesamt-RPE und Schätzung mit Testdaten', async ({ page }) => {
 
   await page.goto(`./#/kalender/${DAY}/nachtragen`);
   const rpe = await ask(page, 'Gesamt-RPE');
+  // Ohne Warm-up oder Cool-down nur die Stufen der Gesamt-RPE (E-280).
   await expect(rpe.getByRole('listitem')).toHaveCount(6);
   await expect(rpe.getByRole('listitem').first()).toHaveText(/^≤5.*mühelos unterhalten$/);
   await close(page);

@@ -8,9 +8,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** Plan für gestern, schreibt am Formular vorbei. */
-async function planYesterday(page: Page): Promise<void> {
+async function planYesterday(page: Page, warmUp = false): Promise<void> {
   await page.evaluate(
-    () =>
+    (warmUp) =>
       new Promise<void>((res, rej) => {
         const r = indexedDB.open('workout-builder');
         r.onerror = () => rej(r.error);
@@ -23,13 +23,16 @@ async function planYesterday(page: Page): Promise<void> {
           const workout = {
             id: 'hyrox',
             name: 'Hyrox',
-            modules: [{ id: 'm', role: 'Hauptteil', title: '', format, entries, transition: { kind: 'direct' } }],
+            modules: [...(warmUp ? ['Warm-up'] : []), 'Hauptteil'].map((role) => {
+              return { id: role, role, title: '', format, entries, transition: { kind: 'direct' } };
+            }),
           };
           tx.objectStore('plans').put({ id: 'p', date: '2026-12-22', workout, createdAt: 1, v: 1 });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
       }),
+    warmUp,
   );
   await page.reload();
 }
@@ -163,4 +166,19 @@ test('Alles passt bei 360 px (P-12)', async ({ page }) => {
     await page.getByRole('radio', { name: kind }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test('Warm-up beim Nachtragen: eigene RPE, die Minuten teilt die App nach der Schätzung auf (E-280)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await planYesterday(page, true);
+  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await minutes(page).fill('30');
+  const warm = page.getByRole('radiogroup', { name: 'RPE Warm-up · AMRAP 20:00' });
+  await warm.getByRole('radio', { name: 'RPE 4' }).click();
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 8' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await save(page);
+  // 15 × 4 + 15 × 8.
+  await expect(page.locator('dl > div').filter({ hasText: 'Belastung' }).locator('.value')).toHaveText('180');
+  await expect(page.locator('dl > div').filter({ hasText: 'Minuten' }).locator('.value')).toHaveText('30');
 });

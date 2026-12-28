@@ -66,7 +66,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | Wort | Meint | Statt |
 |---|---|---|
 | **Einheiten**, **Minuten** | Wochenziele: wie viele Workouts und wie viele Minuten in der Woche; je Bewegungsmuster, in wie vielen Workouts es vorkommt. Hat nichts mit den Einheiten einer Übung (Wdh, Kalorien, Meter) zu tun, die immer „Einheiten und Tempo“ heißen oder in den Details der Übung stehen | MC-Einheiten, MC-Minuten, MC (E-193) |
-| **Belastung** | Gesamt-RPE × Brutto-Minuten eines Workouts, je Woche zusammengezählt (E-208). „≈“ davor = geschätzt für ein geplantes Workout (E-214). Je Muster ist es die Belastung aller Workouts mit diesem Muster | Session-Load, Load |
+| **Belastung** | Gesamt-RPE × Brutto-Minuten eines Workouts, je Woche zusammengezählt (E-208). Warm-up und Cool-down zählen darin mit ihrer eigenen RPE (E-280). „≈“ davor = geschätzt für ein geplantes Workout (E-214). Je Muster ist es die Belastung aller Workouts mit diesem Muster | Session-Load, Load |
 | **Schnitt** | Mittel der letzten vier abgeschlossenen Wochen, dein eigener Vergleich (E-214) | Durchschnitt, Ø, Basis, Chronic Load |
 | **Vorschlag** | ein vorhandenes Workout, das am besten in die Woche passt; die App erfindet keines und plant nichts von selbst (E-217, E-218) | Empfehlung, Tipp |
 | **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |

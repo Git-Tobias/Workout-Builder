@@ -71,6 +71,7 @@ const sources = (history: HistoryEntry[], plans: [string, Workout][] = []): Load
   plans: plans.map(([date, w], i) => planWorkout(w, date, `p${i}`, i)),
   seconds: () => 1200,
   rpe: rpeGuess(history),
+  easy: () => [],
   today: TODAY,
 });
 

@@ -36,12 +36,12 @@ const failHistoryOnce = (page: Page) =>
     };
   });
 
-/** Legt ein Workout mit 20 Air Squats an und öffnet sein Briefing. */
-const openSquats = async (page: Page, id: string, format: Format) => {
+/** Legt ein Workout mit 20 Air Squats an, auf Wunsch mit demselben Modul davor als Warm-up, und öffnet sein Briefing. */
+const openSquats = async (page: Page, id: string, format: Format, warmUp = false) => {
   await page.goto('./#/start');
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
   await page.evaluate(
-    ([id, format]) =>
+    ([id, format, warmUp]) =>
       new Promise<void>((res, rej) => {
         const r = indexedDB.open('workout-builder');
         r.onerror = () => rej(r.error);
@@ -49,12 +49,13 @@ const openSquats = async (page: Page, id: string, format: Format) => {
           const tx = r.result.transaction('workouts', 'readwrite');
           const entry = { id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } };
           const module = { id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } };
-          tx.objectStore('workouts').put({ id, name: 'Squat Test', status: 'saved', updatedAt: 1, v: 1, modules: [module] });
+          const modules = warmUp ? [{ ...module, id: 'w', role: 'Warm-up' }, module] : [module];
+          tx.objectStore('workouts').put({ id, name: 'Squat Test', status: 'saved', updatedAt: 1, v: 1, modules });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
       }),
-    [id, format] as const,
+    [id, format, warmUp] as const,
   );
   await page.goto(`./#/start/${id}`);
   await page.reload();
@@ -743,4 +744,43 @@ test('Übung gelöscht oder umgestellt: das Gewicht von damals bleibt ein Gewich
   await page.getByRole('button', { name: 'Gewicht Pull-up mehr' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(done).toContainText('5 Pull-up · 22,5 kg statt 20 kg');
+});
+
+test('Warm-up hat eine eigene RPE, die Belastung ist die Summe der Teile (E-280)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00') });
+  await openSquats(page, 'e2e-warm', { kind: 'amrap', durationSec: 120 }, true);
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(300_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  await expect(page.getByText('ohne Warm-up', { exact: true })).toBeVisible();
+  await expect(page.getByText('Ohne Angabe zählt die Gesamt-RPE.')).toBeVisible();
+
+  const warm = page.getByRole('radiogroup', { name: 'RPE Warm-up · AMRAP 2:00' });
+  await expect(warm.getByRole('radio')).toHaveText(['≤2', '3', '4', '5', '6', '≥7']);
+  await warm.getByRole('radio', { name: 'RPE 2' }).click();
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 9' }).click();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Erklärung: Gesamt-RPE' }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // Auch neu geladen, bevor es gespeichert ist (E-206).
+  await page.reload();
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+  await expect(warm.getByRole('radio', { name: 'RPE 2' })).toBeChecked();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+
+  await page.goto('./#/kalender/2026-12-23/verlauf');
+  await page.getByRole('button', { name: /Squat Test/ }).click();
+  const facts = page.locator('dl');
+  await expect(facts).toContainText('4:00');
+  await expect(facts.locator('> div').filter({ hasText: 'Belastung' })).toContainText('22');
+  await expect(page.getByText('RPE ≤2')).toBeVisible();
+  // Bearbeiten: dieselbe Reihe, eine andere Wahl rechnet neu.
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await warm.getByRole('radio', { name: 'RPE 6' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(facts.locator('> div').filter({ hasText: 'Belastung' })).toContainText('30');
 });

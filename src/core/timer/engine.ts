@@ -90,6 +90,8 @@ export interface ModuleResult {
   readonly windowsDone?: number;
   /** Einschübe, die dran waren (E-264); fehlt ohne Einschub. */
   readonly inserts?: number;
+  /** Nur bei Nachgetragenem: geschätzter Anteil eines Warm-ups oder Cool-downs an der Dauer, 0 bis 1 (E-280). */
+  readonly share?: number;
   /** Durch Time Cap beendet. */
   readonly capped: boolean;
   /** Durch „Modul beenden“ oder „Finish“ vorzeitig beendet. */
