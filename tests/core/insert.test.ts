@@ -296,8 +296,8 @@ describe('Danach und Verlauf', () => {
       rateItems(w, [{ moduleIndex: 0, startMs: 0, endMs: 1, splitsMs: [], rounds: 3, inserts, capped: false, skipped: true }], lib).map(
         (x) => x.name,
       );
-    expect(rated(0)).toEqual([]);
-    expect(rated(1)).toEqual(['Deadlift']);
+    expect(rated(0)).toEqual(['Push-up']);
+    expect(rated(1)).toEqual(['Push-up', 'Deadlift']);
   });
   it('er fehlt dann auch im Verlauf der Übung und zählt keine Einheit; von Hand eingetragen war er dran (B-241)', () => {
     const w = wo(moduleOf('AMRAP 8', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min'));

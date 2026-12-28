@@ -113,7 +113,7 @@ describe('Danach mit dem echten Gewicht (B-165)', () => {
   it('zweimal nur BW, einmal mit Band: Die Zeile nennt beide Lasten', () => {
     const it = row(wo([entry(pull, 'a')], [entry(pull, 'b')]), { [adjustKey(1, 'b')]: { kind: 'assist', kg: 20 } }, 80);
     expect([it.load, ...(it.also ?? [])].map(kgLabel)).toEqual(['BW', 'BW − 20 kg']);
-    expect(rateItems(wo([entry(pull, 'a')]), ran(1), lib, 80)).toEqual([]);
+    expect(rateItems(wo([entry(pull, 'a')]), ran(1), lib, 80)[0]?.also).toBeUndefined();
   });
 
   it('ohne geplantes Gewicht: Zeile ja, Angebot nein', () => {

@@ -14,6 +14,7 @@ import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/wo
 import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
+import { applyFitting, type Step } from '../core/workout/next';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { findNamed, parseSavedModule, type SavedModule, toSaved } from '../core/workout/saved-module';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -645,11 +646,32 @@ export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
 }
 
 /** Eine Durchführung und die dabei bestätigten Gewichte und 1RM: alles oder nichts, in einer Transaktion (B-142). */
-export async function saveFinished(db: WorkoutDb, r: HistoryEntry, exercises: readonly Exercise[]): Promise<void> {
-  await db.transaction('rw', db.exercises, db.history, async () => {
+export async function saveFinished(
+  db: WorkoutDb,
+  r: HistoryEntry,
+  exercises: readonly Exercise[],
+  steps: readonly Step[] = [],
+): Promise<void> {
+  await db.transaction('rw', db.exercises, db.history, db.workouts, db.plans, async () => {
     await db.exercises.bulkPut(exercises.map((e) => checked(e, parseExercise, 'Übung')));
     await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
+    if (steps.length) await changeForNext(db, r, steps);
   });
+}
+
+/** „Nächstes Mal“ (E-288): ändert das eigene Workout und seine Kopien auf künftigen Tagen, nicht den gerade gemachten Plan. */
+async function changeForNext(db: WorkoutDb, r: HistoryEntry, steps: readonly Step[]): Promise<void> {
+  const own = parseWorkout(await db.workouts.get(r.workoutId));
+  if (!own.ok) return;
+  const lib = byId(await loadExercises(db));
+  const next = applyFitting(own.value, steps, lib);
+  if (next !== own.value) await db.workouts.put(checked({ ...next, updatedAt: r.endedAt }, parseWorkout, 'Workout'));
+  for (const row of await db.plans.where('date').aboveOrEqual(r.date).toArray()) {
+    const p = parsePlannedWorkout(row);
+    if (!p.ok || p.value.workout.id !== r.workoutId || p.value.id === r.planId) continue;
+    const workout = applyFitting(p.value.workout, steps, lib);
+    if (workout !== p.value.workout) await db.plans.put(checked({ ...p.value, workout }, parsePlannedWorkout, 'Geplantes Workout'));
+  }
 }
 
 /** Ändert einen Eintrag auf dem gespeicherten Stand (E-180). */

@@ -44,7 +44,7 @@ Entschieden: „klug“ heißt **Rechenregeln, kein Sprachmodell**; KI ist spät
 | 1 – Regelbasiert | Fachregeln sind eingebaut | ✓ Mengen, Dauer, Lasten auf vorhandene Gewichte, Hinweise beim Planen ([11](11-belastung-und-kalender.md)) |
 | 2 – Planbewusst | Kennt Wochenziele und bisherige Wochen | ✓ Muster-Bilanz gegen das Soll, „Was passt heute?“ (E-217, E-218) |
 | 3 – Personalisiert | Nutzt eigene Werte | ✓ 1RM, Arbeitsgewichte und Tempo je Übung ([12](12-bewegungsbibliothek.md)) |
-| 4 – Lernend | Passt sich an Ergebnisse an | teils: Gewicht steigern oder senken und 1RM-Hinweis nach dem Workout; Pausenanteil **[später]** |
+| 4 – Lernend | Passt sich an Ergebnisse an | teils: Vorschläge zu Wdh, Runden und Gewicht [E-288] und 1RM-Hinweis nach dem Workout; Pausenanteil **[später]** |
 | 5 – Dialogfähig (KI) | Wünsche in natürlicher Sprache | später, optional |
 
 ## Erfolgskriterien [E-104]

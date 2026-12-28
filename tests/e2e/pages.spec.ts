@@ -60,5 +60,9 @@ for (const [colorScheme, how] of [
     await page.getByRole('button', { name: 'Workout beenden' }).click();
     await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
     await check(page, 'Danach');
+    await page.getByRole('radiogroup', { name: /^RPE / }).first().getByRole('radio').last().click();
+    const next = page.getByRole('group', { name: /^Nächstes Mal/ }).first();
+    await next.getByRole('button').first().click();
+    await check(page, 'Danach › Nächstes Mal');
   });
 }

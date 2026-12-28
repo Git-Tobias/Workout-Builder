@@ -97,12 +97,14 @@ export const ReviewInputSchema = z.object({
 export type ReviewInput = z.infer<typeof ReviewInputSchema>;
 
 /**
- * Eine Übung mit Last oder Ziel-RPE, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung, geplante Last und Ziel-RPE =
+ * Eine Übung, die nach dem Workout einen RPE-Wert bekommt. Gleiche Übung, geplante Last und Ziel-RPE =
  * eine Zeile; der Schlüssel folgt dem Plan, damit eine Korrektur des Gewichts die RPE nicht verliert (E-213).
  */
 export interface RateItem {
   readonly key: string;
   readonly exerciseId: string;
+  /** Einträge des Workouts, die in dieser Zeile stehen. */
+  readonly entryIds: readonly string[];
   readonly name: string;
   readonly range: Range;
   /** Genutzte Last. */
@@ -164,13 +166,13 @@ function movedLoad(ex: Exercise, load: Load | undefined, bw: number | undefined)
   return { load: { ...loadOfExtra(kg), ...pick }, kg, ...(moved === undefined ? {} : { moved }) };
 }
 
-/** Wird die Last bewertet? Nur BW nur bei Übungen mit eingetragenem 1RM, sonst stünde jede Körpergewichtsübung hier (E-177). */
+/** Die Last, an der sich etwas ändern lässt. Nur BW nur bei Übungen mit eingetragenem 1RM (E-177). */
 function ratedLoad(ex: Exercise, load: Load | undefined, bw: number | undefined): Moved | undefined {
   const m = movedLoad(ex, load, bw);
   return m && (hasWeights(ex) || m.kg !== 0 || oneRmOf(ex)) ? m : undefined;
 }
 
-/** Last einer Übung, die nur wegen ihrer Ziel-RPE bewertet wird (E-211). */
+/** Last einer Übung, bei der es nichts zu heben gibt oder nichts eingetragen ist. */
 const noLoad = (ex: Exercise): Pick<RateItem, 'load' | 'kg'> => ({ load: followsBody(ex) ? { kind: 'bodyweight' } : {}, kg: 0 });
 
 /** Schlüssel einer Übung mit Last und gewählter Ziel-RPE, unter dem RPE und Ziel-RPE gespeichert sind. */
@@ -178,14 +180,12 @@ export const keyOf = (exerciseId: string, load: Load, rpe?: number) =>
   `${exerciseId}|${load.kind ?? 'external'}|${load.kg ?? 0}${rpe === undefined ? '' : `|@${rpe}`}`;
 
 /**
- * Übungen mit Last oder Ziel-RPE aus dem Workout, in der Reihenfolge des Workouts (Danach, „Wie schwer war es?“). Nur aus Modulen,
+ * Alle Übungen aus dem Workout (E-288), in der Reihenfolge des Workouts (Danach, „Wie schwer war es?“). Nur aus Modulen,
  * die dran waren: Nach vorzeitigem Ende gibt es zum Rest nichts zu bewerten und nichts zu steigern (B-157). Warm-up und
  * Cool-down sind absichtlich leicht und sagen nichts über das Arbeitsgewicht (E-277).
  */
 export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib, bw?: number, corrections: Corrections = {}): RateItem[] {
   const out = new Map<string, RateItem>();
-  /** Zeilen, in denen mindestens ein Eintrag etwas zu bewerten hat; nur BW zählt sonst nicht (E-177). */
-  const shown = new Set<string>();
   for (const result of [...results].sort((a, b) => a.moduleIndex - b.moduleIndex)) {
     const m = w.modules[result.moduleIndex];
     if (!m || isEasy(m)) continue;
@@ -197,7 +197,6 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
       const done = doneLoads(m, e, worked);
       const planned = ratedLoad(ex, e.load, bw);
       const key = keyOf(ex.id, (planned ?? noLoad(ex)).load, e.rpe);
-      if (e.rpe !== undefined || done.some((l) => ratedLoad(ex, l.plan, bw) || ratedLoad(ex, l.load, bw))) shown.add(key);
       const typical = typicalReps(e, m);
       const range = (e.load?.range?.toLowerCase() as Range | undefined) ?? rangeForReps(typical ?? 10);
       /** Steigt das Gewicht, gilt die schwerste Runde: So soll es sich am Ende anfühlen. */
@@ -219,12 +218,13 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
           const known = [prev.load, ...(prev.also ?? [])].some((l) => (signedKg(l) ?? 0) === rated.kg);
           const also = known ? prev.also : [...(prev.also ?? []), rated.load];
           const next = known && !e.ramp ? prev : { ...rest, ...(also ? { also } : {}), verdictOnly: true as const };
-          out.set(key, { ...next, reps: [...prev.reps, ...reps] });
+          out.set(key, { ...next, entryIds: [...new Set([...prev.entryIds, e.id])], reps: [...prev.reps, ...reps] });
           continue;
         }
         out.set(key, {
           key,
           exerciseId: ex.id,
+          entryIds: [e.id],
           name: e.name,
           range,
           ...rated,
@@ -238,7 +238,7 @@ export function rateItems(w: Workout, results: readonly ModuleResult[], lib: Lib
       }
     }
   }
-  return [...out.values()].filter((it) => shown.has(it.key));
+  return [...out.values()];
 }
 
 export type Verdict = 'light' | 'ok' | 'heavy';

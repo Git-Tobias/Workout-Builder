@@ -255,7 +255,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 Test: `target-rpe.test.ts`, Endtest `editor.spec.ts`.
 
 **Was dem Steckbrief folgt** (E-188, E-189): Editor und Briefing zeigen immer den heutigen Stand, auch bei Beispielen und Plänen.
-- **Last aus einem Bereich:** Gewicht, Anzahl gleichzeitig und Gesamtlast kommen aus dem Steckbrief, am Ort gerundet, egal ob sie dort vor oder nach dem Workout eingetragen, geändert (auch über „Steigern“ in Danach) oder entfernt wurden.
+- **Last aus einem Bereich:** Gewicht, Anzahl gleichzeitig und Gesamtlast kommen aus dem Steckbrief, am Ort gerundet, egal ob sie dort vor oder nach dem Workout eingetragen, geändert (auch über „Nächstes Mal“ in Danach) oder entfernt wurden.
 - **Name, Hinweis und Equipment** der Übung. Ist die Übung gelöscht, bleibt der Eintrag, wie er war.
 - **Fest bleibt, was von Hand kommt:** Gewicht mit ± oder getippt, „Als Text“, „Ohne“, die Vorgaben der Beispiele. Ein Tipp auf den Bereich holt den Wert aus dem Steckbrief zurück. „Als Text“ ändert nur, was im Text anders dasteht: Alles Übrige einer Zeile bleibt, wie es war, auch gewähltes Equipment, Bereich, „Ohne“, Seiten, Ziel-Tempo und „Nach RPE“ (B-147). Notizen stehen nicht im Text und bleiben an ihrer Übung (E-049).
 - **Körpergewichtsübung ohne Bereich** bleibt nur BW, auch wenn der Steckbrief später Gesamtlasten bekommt.

@@ -1,5 +1,5 @@
 import type { Format } from '../../src/core/timer/model';
-import { expect, type Page, test } from './test';
+import { expect, type Page, putRows, test } from './test';
 
 /** Hält das nächste Speichern im Verlauf offen, bis die Rückgabe es scheitern lässt. */
 const holdHistory = async (page: Page) => {
@@ -90,7 +90,7 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
                 role: 'Hauptteil',
                 title: 'AMRAP',
                 format: { kind: 'amrap', durationSec: 60 },
-                entries: [{ ...entry, load: { range: 'Heavy', kg: 60 } }],
+                entries: [{ ...entry, load: { range: 'Heavy', fromRange: true, kg: 60 } }],
                 transition: { kind: 'direct' },
               },
             ],
@@ -126,15 +126,16 @@ test('bewertet ein Workout, steigert die Stange und nimmt das 1RM an', async ({ 
   // Ziel-RPE aus 1RM 70 kg und 60 kg × 5 ist @8; @7 ist „zu leicht“.
   await page.getByRole('radiogroup', { name: 'RPE Front Squat' }).getByRole('radio', { name: 'RPE 7', exact: true }).click();
   await expect(page.getByText('zu leicht')).toBeVisible();
-  await expect(page.getByText('Heavy 60 kg → 62,5 kg')).toBeVisible();
-  await page.getByRole('button', { name: 'Ja', exact: true }).click();
-  // Das „Ja“ gilt für dieses Angebot: Bei RPE 10 steht ein anderes da und fragt neu (B-144).
+  const next = page.getByRole('group', { name: 'Nächstes Mal Front Squat' });
+  await expect(next).toContainText('5 Wdh · 60 kg');
+  const more = next.getByRole('button', { name: '62,5 kg', exact: true });
+  await more.click();
+  // Die Wahl gilt für diesen Vorschlag: Bei RPE 10 steht ein anderer da (B-144).
   const rpe = page.getByRole('radiogroup', { name: 'RPE Front Squat' });
   await rpe.getByRole('radio', { name: 'RPE 10', exact: true }).click();
-  await expect(page.getByText('Heavy 60 kg → 57,5 kg')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ja', exact: true })).toBeVisible();
+  await expect(next.getByRole('button', { name: '57,5 kg', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await rpe.getByRole('radio', { name: 'RPE 7', exact: true }).click();
-  await expect(page.getByText('Wird beim Speichern übernommen')).toBeVisible();
+  await expect(more).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('72,5 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
   // Scheitert der Verlauf, ist auch in der Bibliothek nichts geändert, und das Urteil bleibt (B-142).
@@ -206,7 +207,7 @@ test('Zusatz bewerten: Steigern auf die nächste Weste, 1RM als Gesamtlast (E-17
                 role: 'Hauptteil',
                 title: 'AMRAP',
                 format: { kind: 'amrap', durationSec: 60 },
-                entries: [{ ...entry, load: { range: 'Heavy', kind: 'added', kg: 10, total: 90 } }],
+                entries: [{ ...entry, load: { range: 'Heavy', fromRange: true, kind: 'added', kg: 10, total: 90 } }],
                 transition: { kind: 'direct' },
               },
             ],
@@ -226,8 +227,9 @@ test('Zusatz bewerten: Steigern auf die nächste Weste, 1RM als Gesamtlast (E-17
 
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '5 von 5' }).click();
   await page.getByRole('radiogroup', { name: 'RPE Pull-up' }).getByRole('radio', { name: 'RPE 8', exact: true }).click();
-  await expect(page.getByText('Heavy BW + 10 kg → BW + 15 kg')).toBeVisible();
-  await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  const next = page.getByRole('group', { name: 'Nächstes Mal Pull-up' });
+  await expect(next).toContainText('5 Wdh · BW + 10 kg');
+  await next.getByRole('button', { name: /BW \+ 15 kg$/ }).click();
   // 90 kg × 5 @8 → 105,9 kg, der Zusatz abgerundet: BW + 25 kg.
   await expect(page.getByText('BW + 25 kg · bisher 100 kg')).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
@@ -631,7 +633,7 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
                 role: 'Hauptteil',
                 title: '',
                 format: { kind: 'forTime', rounds: 1 },
-                entries: [entry('front-squat', 'Front Squat', { range: 'Heavy', kg: 60 }), entry('pull-up', 'Pull-up')],
+                entries: [entry('front-squat', 'Front Squat', { range: 'Heavy', fromRange: true, kg: 60 }), entry('pull-up', 'Pull-up')],
                 transition: { kind: 'direct' },
               },
             ],
@@ -672,11 +674,11 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   // Ohne 1RM ist das Ziel @7: Mit 50 kg passt es, also senken; nie „60 → 62,5 kg“.
   const rpe = page.getByRole('radiogroup', { name: 'RPE Front Squat' });
   await rpe.getByRole('radio', { name: 'RPE 7, Ziel' }).click();
-  await expect(page.getByText('Front Squat senken?')).toBeVisible();
-  await expect(page.getByText('Heavy 60 kg → 50 kg')).toBeVisible();
+  const next = page.getByRole('group', { name: 'Nächstes Mal Front Squat' });
+  await expect(next).toContainText('5 Wdh · 60 kg');
+  await expect(next.getByRole('button')).toHaveText(['50 kg']);
   await rpe.getByRole('radio', { name: 'RPE 6', exact: true }).click();
-  await expect(page.getByText('Heavy 60 kg → 52,5 kg')).toBeVisible();
-  await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  await next.getByRole('button', { name: '52,5 kg', exact: true }).click();
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
@@ -697,6 +699,126 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByText('Heavy · 60 kg')).toBeVisible();
   await expect(page.getByText('statt 60 kg')).toHaveCount(0);
+});
+
+test('Nächstes Mal: mehr Wdh und eine Runde mehr ändern das Workout und den künftigen Plan (E-288)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00Z') });
+  await openSquats(page, 'e2e-next', { kind: 'forTime', rounds: 2 });
+  /** Legt eine Kopie auf den 30.12. bzw. liest „Runden × Wdh“ aus Workout und Plan. */
+  const store = (put: boolean) =>
+    page.evaluate(
+      (put) =>
+        new Promise<string[]>((res, rej) => {
+          const r = indexedDB.open('workout-builder');
+          r.onerror = () => rej(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction(['workouts', 'plans'], 'readwrite');
+            const own = tx.objectStore('workouts').get('e2e-next');
+            const plans = tx.objectStore('plans');
+            own.onsuccess = () => {
+              const { id, name, modules } = own.result;
+              if (put) plans.put({ id: 'p', date: '2026-12-30', workout: { id, name, modules }, createdAt: 1, v: 1 });
+              const plan = plans.get('p');
+              const text = (m: typeof modules) => `${m[0].format.rounds} × ${m[0].entries[0].dose.value}`;
+              plan.onsuccess = () => res([text(modules), text(plan.result.workout.modules)]);
+            };
+          };
+        }),
+      put,
+    );
+  expect(await store(true)).toEqual(['2 × 20', '2 × 20']);
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.fastForward(60_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await page.clock.fastForward(50_000);
+  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+
+  // Ohne RPE gibt es nichts vorzuschlagen.
+  await expect(page.getByRole('heading', { name: 'Nächstes Mal' })).toHaveCount(0);
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  await page.getByRole('radiogroup', { name: 'RPE Air Squat' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  const rounds = page.getByRole('group', { name: 'Nächstes Mal Runden' }).getByRole('button', { name: '3 Runden', exact: true });
+  const reps = page.getByRole('group', { name: 'Nächstes Mal Air Squat' }).getByRole('button', { name: '22 Wdh', exact: true });
+  await expect(rounds).toHaveAttribute('aria-pressed', 'false');
+  // Ein zweiter Tipp nimmt die Wahl zurück.
+  await reps.click();
+  await expect(reps).toHaveAttribute('aria-pressed', 'true');
+  await reps.click();
+  await expect(reps).toHaveAttribute('aria-pressed', 'false');
+  await reps.click();
+  await rounds.click();
+  await page.getByRole('button', { name: 'Erklärung: Nächstes Mal' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nächstes Mal' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Die Wahl übersteht das Schließen der App (E-206); geändert wird erst beim Speichern.
+  await page.reload();
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+  await expect(reps).toHaveAttribute('aria-pressed', 'true');
+  await expect(rounds).toHaveAttribute('aria-pressed', 'true');
+  expect(await store(false)).toEqual(['2 × 20', '2 × 20']);
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+
+  // Wer nichts antippt, behält sein Workout, wie es ist.
+  await page.goto('./#/start/e2e-next');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.clock.fastForward(60_000);
+    await page.getByRole('button', { name: 'Runde fertig' }).click();
+  }
+  await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  await expect(page.getByText('ohne Tipp bleibt alles')).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+});
+
+test('Nächstes Mal im EMOM: Passen zwei Vorschläge nur einzeln ins Fenster, nimmt der zweite den ersten zurück (B-263)', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00Z') });
+  await page.goto('./#/start');
+  await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
+  const hold = (id: string, name: string, value: number) => ({
+    id,
+    exerciseId: id,
+    name,
+    measure: 'seconds',
+    dose: { mode: 'fixed', value },
+  });
+  const format = { kind: 'everyX', intervalSec: 60, rounds: 1 };
+  const entries = [hold('plank', 'Plank', 30), hold('wall-sit', 'Wall Sit', 25)];
+  const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries, transition: { kind: 'direct' } }];
+  await putRows(page, 'workouts', [{ id: 'e2e-emom', name: 'Halten', status: 'saved', updatedAt: 1, v: 1, modules }]);
+  await page.goto('./#/start/e2e-emom');
+  await page.reload();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(75_000);
+  await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  for (const name of ['Plank', 'Wall Sit'])
+    await page
+      .getByRole('radiogroup', { name: `RPE ${name}` })
+      .getByRole('radio')
+      .first()
+      .click();
+  const plank = page.getByRole('button', { name: '35 s', exact: true });
+  const wall = page.getByRole('button', { name: '30 s', exact: true });
+  await plank.click();
+  await wall.click();
+  await expect(wall).toHaveAttribute('aria-pressed', 'true');
+  await expect(plank).toHaveAttribute('aria-pressed', 'false');
+  // Was gewichen ist, kommt nicht von selbst wieder.
+  await wall.click();
+  await expect(wall).toHaveAttribute('aria-pressed', 'false');
+  await expect(plank).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Übung gelöscht oder umgestellt: das Gewicht von damals bleibt ein Gewicht und änderbar (B-167)', async ({ page }) => {

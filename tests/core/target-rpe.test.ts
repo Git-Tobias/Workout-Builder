@@ -288,12 +288,13 @@ describe('Danach', () => {
     expect(rateItems(w(entry(squat, { load, rpe: 9 })), done, lib)[0]).toMatchObject({ targetRpe: 9 });
     expect(rateItems(w(entry(squat, { load })), done, lib)[0]).toMatchObject({ targetRpe: 6 });
   });
-  it('auch ohne Last eine Zeile, aber ohne Angebot; ohne Ziel-RPE wie bisher keine', () => {
+  it('auch ohne Last eine Zeile, aber ohne Angebot; ohne Ziel-RPE gilt @7 (E-288)', () => {
     const max = { dose: { mode: 'max' }, rpe: 8 } as const;
     const items = rateItems(w(entry(airSquat, max), entry(bike, { measure: 'calories', rpe: 7 }), entry(plank)), done, lib, 80);
     expect(items.map((i) => [i.name, i.targetRpe, i.load])).toEqual([
       ['Air Squat', 8, { kind: 'bodyweight' }],
       ['Airbike', 7, {}],
+      ['Plank', 7, { kind: 'bodyweight' }],
     ]);
     for (const it of items) expect(offerFor(it, 'heavy', [10, 20], 2.5)).toBeUndefined();
   });

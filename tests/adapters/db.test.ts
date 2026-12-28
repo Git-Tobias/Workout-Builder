@@ -7,10 +7,12 @@ import {
   deletePlan,
   loadEquipment,
   loadExercises,
+  loadHistory,
   loadPlans,
   loadWorkouts,
   saveBodyweight,
   saveExercise,
+  saveFinished,
   savePlace,
   savePlan,
   saveWorkout,
@@ -25,7 +27,11 @@ import { newGear } from '../../src/core/equipment/location';
 import { isChanged } from '../../src/core/library/edit';
 import { byId, type Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import type { Workout } from '../../src/core/timer/model';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
+import type { HistoryEntry } from '../../src/core/workout/history';
+import type { Step } from '../../src/core/workout/next';
+import { planWorkout } from '../../src/core/workout/plan';
 
 let n = 0;
 const fresh = () => new WorkoutDb(`test-${++n}`);
@@ -64,6 +70,95 @@ describe('Eigene Workouts in der Datenbank', () => {
     for (const w of [saved, warm, { ...saved, id: 'unnamed', name: '' }]) await saveWorkout(db, w);
     const status = Object.fromEntries((await loadWorkouts(db)).map((w) => [w.id, w.status]));
     expect(status).toEqual({ main: 'saved', warm: 'draft', unnamed: 'draft' });
+  });
+});
+
+describe('„Nächstes Mal“ in der Datenbank (E-288)', () => {
+  const module = { ...newModule('m', 'Hauptteil'), format: { kind: 'forTime', rounds: 5 } } as const;
+  const workout = { ...newWorkout('w', 'm', 1), name: 'Fünf Runden', status: 'saved', modules: [module] } as const;
+  const steps: Step[] = [{ kind: 'rounds', moduleId: 'm', from: 5, to: 6 }];
+  const done: HistoryEntry = {
+    id: 'h',
+    workoutId: 'w',
+    planId: 'done',
+    date: '2026-12-28',
+    endedAt: 99,
+    grossMs: 60_000,
+    results: [{ moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [], rounds: 5, capped: false, skipped: false }],
+    workout,
+    v: 1,
+  };
+  const filled = async () => {
+    const db = fresh();
+    await saveWorkout(db, workout);
+    await savePlan(db, planWorkout(workout, '2026-12-20', 'past', 1));
+    await savePlan(db, planWorkout(workout, '2026-12-28', 'done', 1));
+    await savePlan(db, planWorkout(workout, '2027-01-04', 'future', 1));
+    await savePlan(db, planWorkout({ ...workout, id: 'other' }, '2027-01-04', 'other', 1));
+    return db;
+  };
+  const rounds = (w: Workout) => {
+    const format = w.modules[0]?.format;
+    return format && 'rounds' in format ? format.rounds : 0;
+  };
+  const plans = async (db: WorkoutDb) => Object.fromEntries((await loadPlans(db)).map((p) => [p.id, rounds(p.workout)]));
+
+  it('ändert das eigene Workout und künftige Pläne, nicht den gemachten, vergangene oder andere', async () => {
+    const db = await filled();
+    await saveFinished(db, done, [], steps);
+    expect((await loadWorkouts(db)).map((w) => [rounds(w), w.updatedAt])).toEqual([[6, 99]]);
+    expect(await plans(db)).toEqual({ past: 5, done: 5, future: 6, other: 5 });
+    expect((await loadHistory(db)).map((e) => rounds(e.workout))).toEqual([5]);
+  });
+
+  it('ein angepasster Plan nimmt nur, was dort noch ins Fenster passt (B-264)', async () => {
+    const hold = (id: string, value: number) =>
+      ({ id, exerciseId: id, name: id, measure: 'seconds', dose: { mode: 'fixed', value } }) as const;
+    const emom = (second: number) => ({
+      ...workout,
+      modules: [
+        {
+          ...module,
+          format: { kind: 'everyX', intervalSec: 60, rounds: 5 } as const,
+          entries: [hold('plank', 30), hold('wall-sit', second)],
+        },
+      ],
+    });
+    const db = fresh();
+    await saveWorkout(db, emom(25));
+    await savePlan(db, planWorkout(emom(25), '2027-01-04', 'same', 1));
+    await savePlan(db, planWorkout(emom(30), '2027-01-05', 'fuller', 1));
+    await saveFinished(
+      db,
+      { ...done, workout: emom(25) },
+      [],
+      [
+        { kind: 'amount', entryIds: ['plank'], measure: 'seconds', from: 30, to: 35 },
+        { kind: 'rounds', moduleId: 'm', from: 5, to: 6 },
+      ],
+    );
+    const plank = (w: Workout) => w.modules[0]?.entries[0]?.dose;
+    expect((await loadWorkouts(db)).map(plank)).toEqual([{ mode: 'fixed', value: 35 }]);
+    expect((await loadPlans(db)).map((p) => [p.id, plank(p.workout), rounds(p.workout)])).toEqual(
+      expect.arrayContaining([
+        ['same', { mode: 'fixed', value: 35 }, 6],
+        ['fuller', { mode: 'fixed', value: 30 }, 6],
+      ]),
+    );
+  });
+
+  it('scheitert der Eintrag im Verlauf, bleibt auch das Workout, wie es war (B-142)', async () => {
+    const db = await filled();
+    await expect(saveFinished(db, { ...done, date: 'kaputt' }, [], steps)).rejects.toThrow();
+    expect((await loadWorkouts(db)).map(rounds)).toEqual([5]);
+    expect(await plans(db)).toMatchObject({ future: 5 });
+  });
+
+  it('gibt es das Workout nicht mehr, wird nur das Ergebnis gespeichert', async () => {
+    const db = fresh();
+    await saveFinished(db, done, [], steps);
+    expect(await loadHistory(db)).toHaveLength(1);
+    expect(await loadWorkouts(db)).toEqual([]);
   });
 });
 

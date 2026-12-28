@@ -161,6 +161,9 @@ export const splitEntries = (m: Module): Entry[] =>
     return (['L', 'R'] as const).map((side) => ({ ...rest, id: `${e.id}-${side}`, side }));
   });
 
+/** Kennung der Übung im Workout; die Zeile einer Seite gehört zu ihr. */
+export const sourceId = (e: Entry): string => (e.side ? e.id.slice(0, -`-${e.side}`.length) : e.id);
+
 /** Gesamtzeit der Haltezeiten mit Vorbereitung. */
 export function partsTotalMs(parts: readonly Part[]): number {
   return parts.reduce((a, p) => a + p.prepMs + p.durationMs, 0);
