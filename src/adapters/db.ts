@@ -14,7 +14,7 @@ import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/wo
 import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
-import { applySteps, type Step } from '../core/workout/next';
+import { applyFitting, type Step } from '../core/workout/next';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
 import { findNamed, parseSavedModule, type SavedModule, toSaved } from '../core/workout/saved-module';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
@@ -663,12 +663,13 @@ export async function saveFinished(
 async function changeForNext(db: WorkoutDb, r: HistoryEntry, steps: readonly Step[]): Promise<void> {
   const own = parseWorkout(await db.workouts.get(r.workoutId));
   if (!own.ok) return;
-  const next = applySteps(own.value, steps);
+  const lib = byId(await loadExercises(db));
+  const next = applyFitting(own.value, steps, lib);
   if (next !== own.value) await db.workouts.put(checked({ ...next, updatedAt: r.endedAt }, parseWorkout, 'Workout'));
   for (const row of await db.plans.where('date').aboveOrEqual(r.date).toArray()) {
     const p = parsePlannedWorkout(row);
     if (!p.ok || p.value.workout.id !== r.workoutId || p.value.id === r.planId) continue;
-    const workout = applySteps(p.value.workout, steps);
+    const workout = applyFitting(p.value.workout, steps, lib);
     if (workout !== p.value.workout) await db.plans.put(checked({ ...p.value, workout }, parsePlannedWorkout, 'Geplantes Workout'));
   }
 }

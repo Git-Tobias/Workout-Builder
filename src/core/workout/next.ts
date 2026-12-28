@@ -8,7 +8,7 @@ import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Workout } from '../timer/model';
 import { type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
-import { AMOUNT_STEP, isEasy } from './edit';
+import { AMOUNT_STEP } from './edit';
 import { maxRepsAt, type Offer, type RateItem, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg, withUsed } from './used-load';
@@ -135,8 +135,9 @@ function fits(steps: readonly Step[], { own, lib }: Pick<Context, 'own' | 'lib'>
     const changed = after.modules[i] as Module;
     const { format } = m;
     if (changed === m || format.kind !== 'everyX') return true;
+    // Eine Runde mehr ist wie die davor.
     const before = windowWork(m, lib);
-    return windowWork(changed, lib).every((sec, k) => sec <= Math.max(format.intervalSec, before[k] ?? 0));
+    return windowWork(changed, lib).every((sec, k) => k >= before.length || sec <= Math.max(format.intervalSec, before[k] ?? 0));
   });
 }
 
@@ -189,12 +190,22 @@ export function nextRounds(result: ModuleResult, rpe: number | undefined, done: 
 /** Runden, die sich einzeln ändern lassen; undefined, wenn etwas anderes ihre Zahl vorgibt oder es nur eine gibt. */
 function freeRounds(m: Module): number | undefined {
   const f = m.format;
-  if (isEasy(m) || m.schema?.length || !('rounds' in f) || f.rounds < 2) return undefined;
+  if (m.role !== 'Hauptteil' || m.schema?.length || !('rounds' in f) || f.rounds < 2) return undefined;
   if ((f.kind === 'intervals' && f.stepSec) || (f.kind === 'everyX' && f.turns)) return undefined;
   // Reihum hat ein Intervall je Übung eine Runde: Eine mehr hieße, dass nur die erste öfter drankommt.
   if (f.kind === 'intervals' && m.entries.length > 1) return undefined;
   return roundCount(m);
 }
+
+/** Wendet an, was auch in diesem Workout ins Fenster passt: Ein Plan kann für seinen Tag angepasst sein (E-183). */
+export const applyFitting = <W extends Workout>(w: W, steps: readonly Step[], lib: Lib): W =>
+  applySteps(
+    w,
+    fitting(
+      steps.map((s) => ({ steps: [s] })),
+      { own: w, lib },
+    ).flatMap((o) => o.steps),
+  );
 
 /** Wendet Gewähltes an. Was inzwischen anders ist, bleibt; ändert sich nichts, kommt dasselbe Workout zurück. */
 export function applySteps<W extends Workout>(w: W, steps: readonly Step[]): W {

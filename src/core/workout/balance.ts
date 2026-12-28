@@ -128,10 +128,9 @@ function roundSec(m: Module, round: number, lib: Lib): number {
   return sec;
 }
 
-/** Reine Arbeit in s je Fenster eines EMOM; im Wechsel hat jede Übung ihr eigenes. */
+/** Reine Arbeit in s je Fenster eines EMOM: Mit Schema und im Wechsel ist jede Runde anders. */
 export function windowWork(m: Module, lib: Lib): number[] {
-  const windows = takesTurns(m) ? withRows(m).entries.length : 1;
-  return Array.from({ length: windows }, (_, i) => entriesIn(m, i + 1).reduce((sec, e) => sec + workSec(e, m, i + 1, lib), 0));
+  return Array.from({ length: roundCount(m) ?? 1 }, (_, i) => entriesIn(m, i + 1).reduce((sec, e) => sec + workSec(e, m, i + 1, lib), 0));
 }
 
 /** Reine Arbeitszeit eines Satzes in s, beide Seiten zusammen. */

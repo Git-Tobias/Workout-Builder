@@ -147,6 +147,15 @@ describe('Übungen', () => {
     expect(short(next(emom(Math.ceil(need * 1.2)), 5))).toEqual(['22']);
     expect(short(next(emom(Math.ceil(need)), 9))).toEqual(['18']);
   });
+  it('im EMOM mit Schema zählt das vollste Fenster', () => {
+    const plank = { ...entry('plank', 30), measure: 'seconds' } as const;
+    const push = { ...entry('push-up', 1), dose: { mode: 'schema', factor: 1 } } as const;
+    const tempo = lib.get('push-up')?.tempo.reps ?? 0;
+    const at = (last: number) => wo([plank, push], { schema: [1, last], format: { kind: 'everyX', intervalSec: 60, rounds: 2 } });
+    // 30 s Arbeit bleiben neben 30 s Plank.
+    expect(short(next(at(Math.floor((30 * tempo) / 10)), 5))).toEqual([]);
+    expect(short(next(at(2), 5))).toEqual(['35']);
+  });
   it('im EMOM im Wechsel zählt das Fenster jeder Übung für sich', () => {
     const plank = (value: number) => ({ ...entry('plank', value), measure: 'seconds' }) as const;
     const turns = (first: Entry, value: number) =>
@@ -237,6 +246,7 @@ describe('Runden', () => {
     ['eine Runde', at({ format: { kind: 'forTime', rounds: 1 } })],
     ['EMOM im Wechsel', at({ format: { kind: 'everyX', intervalSec: 60, rounds: 10, turns: true } })],
     ['Warm-up', at({ role: 'Warm-up' })],
+    ['Buy-in', at({ role: 'Buy-in' })],
   ])('%s: kein Vorschlag', (_, other) => {
     expect(nextRounds(result(), 5, {}, ctx(other))).toBeUndefined();
   });

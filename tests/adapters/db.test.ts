@@ -111,6 +111,42 @@ describe('„Nächstes Mal“ in der Datenbank (E-288)', () => {
     expect((await loadHistory(db)).map((e) => rounds(e.workout))).toEqual([5]);
   });
 
+  it('ein angepasster Plan nimmt nur, was dort noch ins Fenster passt (B-264)', async () => {
+    const hold = (id: string, value: number) =>
+      ({ id, exerciseId: id, name: id, measure: 'seconds', dose: { mode: 'fixed', value } }) as const;
+    const emom = (second: number) => ({
+      ...workout,
+      modules: [
+        {
+          ...module,
+          format: { kind: 'everyX', intervalSec: 60, rounds: 5 } as const,
+          entries: [hold('plank', 30), hold('wall-sit', second)],
+        },
+      ],
+    });
+    const db = fresh();
+    await saveWorkout(db, emom(25));
+    await savePlan(db, planWorkout(emom(25), '2027-01-04', 'same', 1));
+    await savePlan(db, planWorkout(emom(30), '2027-01-05', 'fuller', 1));
+    await saveFinished(
+      db,
+      { ...done, workout: emom(25) },
+      [],
+      [
+        { kind: 'amount', entryIds: ['plank'], measure: 'seconds', from: 30, to: 35 },
+        { kind: 'rounds', moduleId: 'm', from: 5, to: 6 },
+      ],
+    );
+    const plank = (w: Workout) => w.modules[0]?.entries[0]?.dose;
+    expect((await loadWorkouts(db)).map(plank)).toEqual([{ mode: 'fixed', value: 35 }]);
+    expect((await loadPlans(db)).map((p) => [p.id, plank(p.workout), rounds(p.workout)])).toEqual(
+      expect.arrayContaining([
+        ['same', { mode: 'fixed', value: 35 }, 6],
+        ['fuller', { mode: 'fixed', value: 30 }, 6],
+      ]),
+    );
+  });
+
   it('scheitert der Eintrag im Verlauf, bleibt auch das Workout, wie es war (B-142)', async () => {
     const db = await filled();
     await expect(saveFinished(db, { ...done, date: 'kaputt' }, [], steps)).rejects.toThrow();
