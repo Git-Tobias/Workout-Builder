@@ -768,6 +768,21 @@ test('Nächstes Mal: mehr Wdh und eine Runde mehr ändern das Workout und den k�
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
   expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
 
+  // Entwicklung (E-297): Bescheid, Unterschied zum letzten Mal und zurück auf den Stand von damals.
+  const bar = page.getByRole('status');
+  await expect(bar).toContainText('Nächstes Mal: 3 Runden, Air Squat 22 Wdh, auch am 30. Dez');
+  await page.goto('./#/start/e2e-next');
+  await expect(page.getByText('Seit dem letzten Mal: 2 → 3 Runden · Air Squat 20 → 22 Wdh')).toBeVisible();
+  await page.getByRole('button', { name: /^Mi 23. Dez 2026/ }).click();
+  await expect(page.getByRole('heading', { name: 'Seitdem geändert' })).toBeVisible();
+  await page.getByRole('button', { name: 'Auf diesen Stand zurück' }).click();
+  await expect(bar).toContainText('Zurück auf dem Stand vom 23. Dez');
+  await expect(page.getByRole('heading', { name: 'Seitdem geändert' })).toHaveCount(0);
+  expect(await store(false)).toEqual(['2 × 20', '2 × 20']);
+  await bar.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.getByRole('heading', { name: 'Seitdem geändert' })).toBeVisible();
+  expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+
   // Wer nichts antippt, behält sein Workout, wie es ist.
   await page.goto('./#/start/e2e-next');
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
@@ -817,12 +832,17 @@ test('Nächstes Mal: 21-15-9 wächst als Ganzes (E-296)', async ({ page }) => {
   await train();
   await expect(schema).toContainText('21-15-9, dann ≈ 4 statt 3 min');
   await save();
-  // Nichts angetippt: Beim nächsten Mal steht dasselbe da.
+  // Nichts angetippt: keine Leiste, und beim nächsten Mal steht dasselbe da.
+  await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(0);
   await train();
   await schema.getByRole('button', { name: '24-18-12', exact: true }).click();
   await save();
   await page.goto('./#/start/e2e-schema');
-  await expect(page.getByText('24-18-12').first()).toBeVisible();
+  await expect(page.getByText('Seit dem letzten Mal: 21-15-9 → 24-18-12')).toBeVisible();
+  // Doch nicht: „Rückgängig“ direkt nach dem Speichern (E-297).
+  await expect(page.getByRole('status')).toContainText('Nächstes Mal: 24-18-12');
+  await page.getByRole('status').getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.getByText('Seit dem letzten Mal')).toHaveCount(0);
 });
 
 test('Nächstes Mal im EMOM: Passen zwei Vorschläge nur einzeln ins Fenster, nimmt der zweite den ersten zurück (B-263)', async ({

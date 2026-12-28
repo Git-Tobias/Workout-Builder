@@ -1,9 +1,14 @@
 <script lang="ts">
+import { daysBetween } from '../core/calendar/dates';
+import type { Exercise } from '../core/library/exercise';
 import { roundRest } from '../core/timer/dose';
-import type { Module, Workout } from '../core/timer/model';
+import type { Load, Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
+import { changesBetween } from '../core/workout/changes';
 import { gapsOf, problems, withLibrary } from '../core/workout/edit';
 import { sameWorkout } from '../core/workout/plan';
+import { offerLoads } from '../core/workout/review';
+import { LEVERS, REST_DAYS, varied } from '../core/workout/variant';
 import {
   BR,
   boardDose,
@@ -22,6 +27,7 @@ import {
   PAUSE,
   placeSummary,
   sideAmount,
+  WAY,
 } from '../i18n/de';
 import { adjustWorkout } from './adjust';
 import CollectionSheet from './CollectionSheet.svelte';
@@ -29,6 +35,7 @@ import { collections, fixedName } from './collections.svelte';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import EstimateHelp from './help/EstimateHelp.svelte';
+import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { nameOf, pauses } from './pauses.svelte';
 import { plans } from './plans.svelte';
@@ -68,8 +75,34 @@ let override = $state<string | undefined>();
 const loc = $derived(equipment.location(override ?? base?.place));
 // Beispiele kennen ihre Übungen nur beim Namen: erst verknüpfen, dann rechnen Dauer, Muster und die Lasten am Ort
 // mit dem Steckbrief (B-047).
-const w = $derived(base && withLibrary(base, library.exercises, loc, equipLabelAt, equipment.bodyweight?.kg));
+const here = (x: Workout) => withLibrary(x, library.exercises, loc, equipLabelAt, equipment.bodyweight?.kg);
+const usual = $derived(base && here(base));
+/** Tage seit dem letzten Workout, egal welchem; ein Plan für später sagt noch nichts (E-298). */
+const idle = $derived.by(() => {
+  const last = historyLog.list
+    .map((e) => e.date)
+    .sort()
+    .at(-1);
+  return last && !(planned && planned.date > currentDay.iso) ? daysBetween(last, currentDay.iso) : 0;
+});
+const rested = $derived(idle >= REST_DAYS);
+/** Heute leichter oder schwerer (E-298): jeder Weg, auf dem sich hier etwas ändert. Gewählt ist zuerst keiner. */
+const ways = $derived.by(() => {
+  const from = usual;
+  if (!from) return [];
+  const context = { lib, rested, loadsFor: (ex: Exercise, load: Load) => offerLoads(ex, load, loc, equipment.bodyweight?.kg) };
+  return [false, true].flatMap((up) =>
+    LEVERS.flatMap((lever) => {
+      const to = varied(from, lever, up, context);
+      return to ? [{ id: `${lever} ${up}`, name: WAY.name[lever][up ? 1 : 0], to: here(to), list: changesBetween(from, to).list }] : [];
+    }),
+  );
+});
+let wayId = $state('');
+const way = $derived(ways.find((x) => x.id === wayId));
+const w = $derived(way?.to ?? usual);
 let placing = $state(false);
+let varying = $state(false);
 let replanning = $state(false);
 let sorting = $state(false);
 /** Sammlungen gehören zum Workout, nicht zur Kopie eines Tages; ohne Original gibt es nichts einzuordnen. */
@@ -82,6 +115,11 @@ const placeChoices = $derived([
   ...equipment.data.locations.map((l) => ({ id: l.id, name: l.name, sub: placeSummary(l) })),
 ]);
 const total = $derived(w ? workoutSec(w, lib) : 0);
+const wayChoices = $derived.by(() => {
+  const from = usual ? workoutSec(usual, lib) : 0;
+  const rows = ways.map(({ id, name, to, list }) => ({ id, name, sub: WAY.sub({ from, to: workoutSec(to, lib) }, list) }));
+  return [{ id: '', name: WAY.same }, ...rows];
+});
 const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
 const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
@@ -106,6 +144,13 @@ function toggle(i: number) {
   const next = new Set(done);
   if (!next.delete(i)) next.add(i);
   done = next;
+}
+
+function vary(id: string) {
+  wayId = id;
+  varying = false;
+  // Mit anderen Gewichten liegt noch nichts bereit.
+  done = new Set();
 }
 
 async function adjust() {
@@ -163,8 +208,13 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
       {#if adapted}<p class="page-sub adapted">{ED.planDiffers}</p>{/if}
       <p class="meta">
         <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{loc?.name ?? ED.noPlace}</button>
+        {#if ways.length}
+          <button class={['placechip', { chosen: way }]} aria-haspopup="dialog" onclick={() => (varying = true)}>{way?.to.today ? WAY.chosen[way.to.today] : WAY.chip}</button>
+        {/if}
         <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
       </p>
+      {#if way}<p class="page-sub adapted"><Parts text={WAY.only(way.list)} /></p>
+      {:else if rested}<p class="callout gap" role="note">{WAY.rested(idle)}</p>{/if}
       {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
       {#each paused as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
     </div>
@@ -210,7 +260,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <LinkRow title={COLL.title} sub={COLL.names(inCollections)} onclick={() => (sorting = true)} />
       </section>
     {/if}
-    <WorkoutHistory workoutId={w.id} />
+    <WorkoutHistory workoutId={w.id} {...usual ? { now: usual } : {}} />
     {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <div class="actionbar">
@@ -231,6 +281,9 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   />
 {/if}
 {#if sorting && sorted}<CollectionSheet workoutId={sorted.id} onclose={() => (sorting = false)} />{/if}
+{#if varying}
+  <ChoiceSheet title={WAY.title} choices={wayChoices} value={way?.id ?? ''} onchoose={vary} onclose={() => (varying = false)} hint={WAY.hint} />
+{/if}
 {#if placing}
   <ChoiceSheet
     title={BR.placeTitle}
@@ -279,6 +332,11 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     font-size: 13px;
     font-weight: 700;
     color: var(--ink);
+  }
+  .chosen {
+    border-color: transparent;
+    background: var(--acc-soft);
+    color: var(--acc-ink);
   }
   .placechip::after {
     content: "";

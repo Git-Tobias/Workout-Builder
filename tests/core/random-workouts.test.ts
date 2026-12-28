@@ -7,13 +7,15 @@ import { roundCount } from '../../src/core/timer/dose';
 import type { Load, Module } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
+import { changesBetween } from '../../src/core/workout/changes';
 import { atPlace, isOpenRpe, mainModules, mapEntry, problems, typicalReps } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
-import { offerFor, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
-import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
+import { offerFor, offerLoads, type Review, ratedRows, rateItems, verdictOf } from '../../src/core/workout/review';
+import { parseStoredWorkout, parseWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../src/core/workout/text';
 import { adjustKey } from '../../src/core/workout/used-load';
+import { LEVERS, varied } from '../../src/core/workout/variant';
 import { kgLabels } from '../../src/i18n/de';
 import { BODYWEIGHT, label, workoutMaker } from './random-workout';
 
@@ -62,6 +64,28 @@ describe('Zufällige Workouts', () => {
       // Auch gemeldet wird nichts: Der eigene Text der App ist immer lesbar (B-206).
       expect([...back.unknown, ...back.unread], text).toEqual([]);
       expect(content(back.modules), text).toBe(content(w.modules));
+    }
+  });
+
+  it('heute leichter oder schwerer (E-298): nur Mengen, Runden, Zeit und Gewichte, in der richtigen Richtung, und immer lesbar', () => {
+    for (const stored of startable) {
+      const loc = locationOf(stored);
+      const w = atPlace(stored, lib, loc, label, BODYWEIGHT);
+      const context = { lib, loadsFor: (ex: Exercise, load: Load) => offerLoads(ex, load, loc, BODYWEIGHT) };
+      for (const rested of [false, true])
+        for (const up of [false, true])
+          for (const lever of LEVERS) {
+            const to = varied(w, lever, up, { ...context, rested });
+            if (!to) continue;
+            const text = `${workoutToText(w)}\n${lever} ${up}`;
+            expect(parseWorkout(JSON.parse(JSON.stringify(to))), text).toMatchObject({ ok: true });
+            const { list, rebuilt } = changesBetween(w, to);
+            expect([rebuilt, list.length > 0], text).toEqual([false, true]);
+            const [before, after] = [workoutSec(w, lib), workoutSec(to, lib)];
+            // Ein AMRAP in der Restzeit wird länger, wenn das Modul davor kürzer wird.
+            const shared = w.modules.some((m) => m.format.kind === 'amrapUntilCap');
+            if (lever !== 'load' && !shared) expect(up ? after >= before : after <= before, text).toBe(true);
+          }
     }
   });
 

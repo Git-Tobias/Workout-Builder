@@ -67,10 +67,10 @@ export interface NextOption {
   readonly steps: readonly Step[];
 }
 
-/** Rund ein Zehntel mehr oder weniger, weit neben dem Ziel ein Fünftel (E-294), mindestens ein Schritt; ab 200 m in Schritten von 50 m. */
-export function nextAmount(measure: Measure, value: number, up: boolean, far = false): number {
+/** Um rund diesen Anteil mehr oder weniger (E-294), mindestens ein Schritt; ab 200 m in Schritten von 50 m. */
+export function nextAmount(measure: Measure, value: number, up: boolean, share = 0.1): number {
   const step = measure === 'meters' && value >= 200 ? 50 : AMOUNT_STEP[measure];
-  const by = Math.max(step, Math.round((value * (far ? 0.2 : 0.1)) / step) * step);
+  const by = Math.max(step, Math.round((value * share) / step) * step);
   return up ? value + by : value - by;
 }
 
@@ -132,7 +132,7 @@ const sameTarget = (a: Target | undefined, b: Target | undefined): boolean => a?
 
 /**
  * Das wievielte Mal hintereinander dasselbe Urteil, heute mitgezählt (E-295). Nur in diesem Workout, mit demselben Gewicht und
- * derselben Aufgabe; ein Mal ohne RPE für die Übung sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
+ * derselben Aufgabe; ein Mal ohne RPE für die Übung oder nur für den Tag geändert (E-298) sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
  */
 export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[], lib: Lib): number {
   const verdict = verdictOf(ist, it);
@@ -146,7 +146,7 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
     });
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
-    if (workoutId !== w.id || !review) continue;
+    if (workoutId !== w.id || !review || workout.today) continue;
     if (review.rpe[it.key] === undefined) {
       // War damals ein anderes Gewicht geplant, steht die RPE unter dessen Schlüssel (B-284).
       const planned = review.targets?.[it.key] !== undefined;
@@ -209,7 +209,7 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
   if (!now) return load ? [load] : [];
 
   const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
-  const to = nextAmount(now.measure, now.value, up, far);
+  const to = nextAmount(now.measure, now.value, up, far ? 0.2 : 0.1);
   const other = to >= 1 && !missed ? change(to).flatMap((s) => (fits([s], c) ? [{ amount: s, steps: [s] }] : [])) : [];
   if (!load || !offer) return other;
   // Wie sich m, s und cal mit mehr Gewicht anfühlen, weiß die Tabelle nicht: Die kleinere Änderung geht vor.

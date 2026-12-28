@@ -5,22 +5,25 @@ import type { ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
+import { backTo, changesBetween } from '../core/workout/changes';
 import { bestIds, easyResults, grossOf, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { lapsIn } from '../core/workout/laps';
 import { hasMore, ratedRows } from '../core/workout/review';
 import { measuredMs } from '../core/workout/worked';
-import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel } from '../i18n/de';
+import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel, WL } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import Laps from './Laps.svelte';
 import { library } from './library.svelte';
+import { notice } from './notice.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Facts, { type Fact } from './ui/Facts.svelte';
 import Icon from './ui/Icon.svelte';
 import Parts from './ui/Parts.svelte';
 import StarsView from './ui/StarsView.svelte';
+import { undo } from './undo.svelte';
 import WorkoutHistory from './WorkoutHistory.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -48,6 +51,20 @@ const easy = $derived(
       })
     : [],
 );
+/** Was sich seitdem geändert hat und zurückgehen kann (E-297). */
+const since = $derived.by(() => {
+  const mine = entry && own.get(entry.workoutId);
+  const back = mine && backTo(mine, entry.workout);
+  return back ? HL.changes(changesBetween(back, mine)) : '';
+});
+async function takeBack(e: HistoryEntry) {
+  try {
+    const before = await historyLog.takeBack(e);
+    undo.offer(HL.takenBack(e.date, !!e.workout.today), () => historyLog.restore(before));
+  } catch (err) {
+    notice.report(WL.saveError, err);
+  }
+}
 const known = $derived(!!entry && (!!own.get(entry.workoutId) || samples.some((s) => s.id === entry.workoutId)));
 
 const moduleOf = (r: ModuleResult) => entry?.workout.modules[r.moduleIndex];
@@ -98,7 +115,7 @@ const laps = (r: ModuleResult) => {
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>
-      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', scaleLabel(review?.scale)].filter(Boolean).join(' · ')}</p>
+      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>
     </div>
 
     <section class="card">
@@ -144,6 +161,14 @@ const laps = (r: ModuleResult) => {
     </section>
 
     {#if !entry.patterns}<WorkoutHistory workoutId={entry.workoutId} current={entry.id} />{/if}
+
+    {#if since}
+      <section class="card">
+        <h2>{HL.since(!!entry.workout.today)}</h2>
+        <p class="hint"><Parts text={since} /></p>
+        <button class="pill outline" onclick={() => takeBack(entry)}>{HL.takeBack(!!entry.workout.today)}</button>
+      </section>
+    {/if}
 
     {#if known}
       <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: entry.workoutId })}>

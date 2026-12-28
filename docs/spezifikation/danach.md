@@ -53,6 +53,7 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 | Taste | Wirkung |
 |---|---|
 | Speichern | speichert zusammen: gewählte Gewichte, angenommene 1RM und Max-Wdh in der Bibliothek, gewählte Wdh, Runden und Gewichte im Workout (E-288) und die Durchführung mit korrigierten Runden und Bewertung im Verlauf; dann schließt die Seite. Klappt etwas nicht, ist nichts davon gespeichert, die Seite bleibt mit allen Eingaben offen und zeigt „Das Workout ließ sich nicht im Verlauf speichern: …“; erneut tippen geht (B-030, B-142). Während des Speicherns sind Speichern, Verwerfen, Zurücknehmen und die Zurück-Taste gesperrt (kein doppelter Eintrag, kein halb gespeichertes Ergebnis) |
+| Nach dem Speichern mit gewählten Vorschlägen (E-297) | Unten steht 8 Sekunden lang, was sich geändert hat: „Nächstes Mal: KB Swing 11 Wdh, 5 Runden“, gilt es auch für geplante Tage, dahinter „auch am 30. Dez“ bzw. „auch in 2 Plänen“; ab drei Änderungen kurz „3 Änderungen fürs nächste Mal“. **„Rückgängig“** nimmt alle zurück, auch in den Plänen und beim Arbeitsgewicht; das Ergebnis und ein angenommenes 1RM bleiben. Wer nichts gewählt hat, sieht keine Leiste |
 | Verwerfen | Rückfrage als Blatt: „Ergebnis verwerfen?“ („Es kommt nicht in den Verlauf.“) mit Abbrechen und **Verwerfen** (E-209). Erst das verwirft: Nichts wird gespeichert oder übernommen, die Seite schließt. Abbrechen lässt alle Eingaben stehen |
 | Zurück-Taste des Geräts | dieselbe Rückfrage (E-190); während des Speicherns ohne Wirkung |
 | Nach dem Schließen | zurück auf die Seite vor Briefing und Editor (Heute, Kalender, Start oder Bibliothek); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148) |
@@ -103,8 +104,9 @@ Vorschläge aus der RPE, damit ein Workout mitwächst. Nichts ist vorgewählt. T
 - **Wo es gilt:** Wdh, Ziel-Tempo, Runden, Schema und ein von Hand eingetragenes Gewicht ändern das eigene Workout und seine Kopien auf künftigen Tagen, sofern dort noch der alte Wert steht und das Neue auch dort ins Fenster passt. Mehr Gewicht mit weniger Wdh gehört zusammen: Hat ein Plan andere Wdh, bleibt dort beides. Ein Gewicht aus einem Bereich wird das neue Arbeitsgewicht und gilt damit in allen Workouts.
 - **Feste Workouts und Beispiele** (Cindy, Murph …) behalten Wdh, Tempo, Runden und Schema. Ein neues Gewicht wird dort immer das Arbeitsgewicht.
 - **Nur für den Tag angepasst** (E-183): Weicht der Plan vom Original ab, gibt es für die abweichende Stelle keinen Vorschlag zu Menge, Tempo, Runden oder Schema.
+- **[Heute leichter oder schwerer](start.md#heute-leichter-oder-schwerer-e-298)** gestartet (E-298): keine Vorschläge, denn die RPE gilt für die geänderte Fassung. So ein Tag zählt auch nicht für „zum 2. Mal“ und unterbricht nicht.
 - **„Bestes“** beginnt mit anderer Menge oder anderen Runden neu, denn es ist eine andere Aufgabe (E-180).
 
 ## Offen
 
-- Geändertes hat keine Spur und kein Rückgängig (F-114), und „heute leichter oder schwerer“ fehlt im Briefing (F-115). Beides ist entschieden und wird gebaut.
+- Nichts offen.

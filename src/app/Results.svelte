@@ -18,7 +18,6 @@ import {
   timesInRow,
 } from '../core/workout/next';
 import {
-  BARBELL_STEP_KG,
   draftOf,
   type E1rmHint,
   e1rmHints,
@@ -35,6 +34,7 @@ import {
   type ReviewInput,
   rateItems,
   reviewOf,
+  stepOf,
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
@@ -103,8 +103,7 @@ function loadsFor(it: RateItem): number[] | undefined {
   const ex = lib.get(it.exerciseId);
   return ex && offerLoads(ex, it.load, loc, bodyweight);
 }
-// Ohne Ausstattung am Ort nur bei der Langhantel ein fester Schritt (B-027).
-const stepFor = (it: RateItem) => (lib.get(it.exerciseId)?.equipment === 'barbell' ? BARBELL_STEP_KG : undefined);
+const stepFor = (it: RateItem) => stepOf(lib.get(it.exerciseId));
 const short = $derived(shortIds(workout, view.results, draft, lib));
 const context = $derived({ workout, own: workouts.get(workout.id), lib, short, results: view.results, done: draft });
 
@@ -113,7 +112,11 @@ interface Choice {
   readonly label: string;
   readonly option: Pick<NextOption, 'offer' | 'steps'>;
 }
-type Row = Omit<NextRow, 'options'> & { readonly options: readonly Choice[] };
+type Row = Omit<NextRow, 'options'> & {
+  readonly options: readonly Choice[];
+  /** Fehlt bei Runden und Schema. */
+  readonly exercise?: string;
+};
 
 function rowOf(it: RateItem): Row | undefined {
   const ist = rpe[it.key];
@@ -129,7 +132,14 @@ function rowOf(it: RateItem): Row | undefined {
   const load = it.planned === undefined ? undefined : loadWith(ex, it.load, it.planned);
   const times = timesInRow(it, ist, workout, historyLog.list, lib);
   const again = times > 1 && { again: NEXT.again(times, verdictOf(ist, it) === 'light') };
-  return { key: it.key, name: it.name, now: NEXT.value(sharedAmount(workout, it.entryIds), load, paceNow(it, context)), ...again, options };
+  return {
+    key: it.key,
+    name: it.name,
+    exercise: it.name,
+    now: NEXT.value(sharedAmount(workout, it.entryIds), load, paceNow(it, context)),
+    ...again,
+    options,
+  };
 }
 
 const rounds = $derived.by((): Row[] => {
@@ -143,7 +153,8 @@ const rounds = $derived.by((): Row[] => {
       : [NEXT.rounds, NEXT.roundsNow(step.from, sec), NEXT.roundsTo(step.to)];
   return [{ key: 'rounds', name, now, options: [{ key: `rounds→${label}`, label, option: { steps: [step] } }] }];
 });
-const nextRows = $derived([...rounds, ...items.flatMap((it) => rowOf(it) ?? [])]);
+/** Nur für heute leichter oder schwerer: Die RPE sagt nichts über das Original (E-298). */
+const nextRows = $derived(workout.today ? [] : [...rounds, ...items.flatMap((it) => rowOf(it) ?? [])]);
 const hasNext = $derived(new Set(nextRows.map((r) => r.key)));
 
 /** Gewählt ist, was zusammen passt; das zuletzt Angetippte geht vor. */
@@ -198,7 +209,10 @@ async function save() {
   saving = true;
   error = '';
   try {
-    await onsave({ results: view.results, review, exercises, steps });
+    const told = nextRows.flatMap((r) =>
+      r.options.filter((o) => isChosen(o.key)).map((o) => [r.exercise, o.label].filter(Boolean).join(' ')),
+    );
+    await onsave({ results: view.results, review, exercises, steps, told });
   } catch (e) {
     console.error('Durchführung ließ sich nicht speichern:', e);
     error = failure(WL.saveError, e);
@@ -260,7 +274,7 @@ function noOffer(it: RateItem, up: boolean): string {
               </div>
               <p class="hint">{DA.target(it.targetRpe, it.verdictOnly ? undefined : RANGE_LABEL[it.range])}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
-              {#if v && !it.verdictOnly && !hasNext.has(it.key) && (v !== 'ok' || it.kg !== it.planned) && ist !== undefined && nextLoad(it, ist, loadsFor(it), stepFor(it)) === undefined}
+              {#if v && !workout.today && !it.verdictOnly && !hasNext.has(it.key) && (v !== 'ok' || it.kg !== it.planned) && ist !== undefined && nextLoad(it, ist, loadsFor(it), stepFor(it)) === undefined}
                 <p class="hint">{noOffer(it, v === 'light')}</p>
               {/if}
             </div>

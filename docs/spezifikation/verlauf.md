@@ -12,7 +12,7 @@ Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.tes
 - Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.
 - **Nachgetragen** (E-215): „Brutto 45:00“, denn Zeiten je Modul kennt die App nicht. Nur ein AMRAP, dessen Runden, und ein For Time, dessen Zeit man selbst eingetragen hat (E-257), zeigen sie und können „Bestes“ werden; ein geschätztes nie.
 
-**Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten, gleichem Abstand eines Einschubs (E-264) und gleicher Last im Vergleich zum Plan (wie geplant, leichter oder schwerer, E-213; war etwas leichter und etwas schwerer, zählt es als leichter); bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere geplante Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste, ebenso kein Mal, bei dem Runden oder Wdh fehlen (E-205). Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
+**Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten, gleichem Abstand eines Einschubs (E-264) und gleicher Last im Vergleich zum Plan (wie geplant, leichter oder schwerer, E-213; war etwas leichter und etwas schwerer, zählt es als leichter; als [„Heute leichter“ oder „Heute schwerer“](start.md#heute-leichter-oder-schwerer-e-298) gestartet zählt ebenso, E-298); bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere geplante Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste, ebenso kein Mal, bei dem Runden oder Wdh fehlen (E-205). Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
 
 ## Zeile
 
@@ -28,7 +28,8 @@ Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Ve
 4. Kennzahlen: **Brutto** und, wenn eingetragen, **Gesamt-RPE** und **Belastung** (E-208, [Rechnung](kalender.md#umfang-und-belastung-e-013-e-208)).
 5. **Bewertung:** Sterne; die eigene RPE von Warm-up und Cool-down, wenn eingetragen, mit dem Kopf des Moduls („Warm-up · AMRAP 10:00“, „RPE 4“, E-280); je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“
 6. **Verlauf** dieses Workouts (siehe unten), das geöffnete Mal ist hervorgehoben und nicht antippbar. Fehlt bei freiem Training.
-7. **„Nochmal machen“** → Briefing des heutigen Workouts; fehlt, wenn es das Workout nicht mehr gibt.
+7. **„Seitdem geändert“** (E-297), nur bei eigenen Workouts, die heute anders sind als an diesem Tag: was sich geändert hat („KB Swing 10 → 11 Wdh · 4 → 5 Runden“), und **„Auf diesen Stand zurück“**. Ein Tipp stellt Mengen, Ziel-Tempo, Runden, Schema und von Hand eingetragene Gewichte von damals wieder her, im Workout und in künftigen Plänen, die noch gleich sind. Unten steht 8 Sekunden lang „Zurück auf dem Stand vom 12. Dez“ mit [Rückgängig](README.md#rückgängig-e-225). Arbeitsgewichte bleiben, denn sie gelten in allen Workouts; hat sich nur ein Arbeitsgewicht geändert, fehlt die Karte. Ebenso, wenn sich der Aufbau geändert hat: Dann gibt es kein einfaches Zurück, eine alte Übung käme sonst an die falsche Stelle. War es an dem Tag [„Heute leichter“ oder „Heute schwerer“](start.md#heute-leichter-oder-schwerer-e-298), heißt die Karte **„Das Workout sonst“** („6 → 5 Runden“) und die Taste **„So übernehmen“**, unten steht danach „Übernommen vom 12. Dez“; Übungen mit Arbeitsgewicht behalten es (E-298).
+8. **„Nochmal machen“** → Briefing des heutigen Workouts; fehlt, wenn es das Workout nicht mehr gibt.
 
 Gibt es den Eintrag nicht (mehr): „Diesen Eintrag gibt es nicht mehr.“
 
@@ -43,6 +44,12 @@ Unten **„Aus dem Verlauf löschen“** mit Rückfrage; danach zurück auf die 
 ## Verlauf im Workout (Briefing, ganz unten)
 
 Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzten fünf Malen, neueste zuerst; mehr über **„Alle 12 zeigen“**. Noch nie gemacht: keine Karte. Auch bei Beispielen und bei geplanten Workouts (sie behalten die Kennung des Originals). Eine Kopie beginnt ohne Verlauf.
+
+**Entwicklung** (E-297): So sieht man, wie ein Workout wächst oder kleiner wird. Test: `changes.test.ts`.
+
+- **Je Mal** steht unter dem Datum, was gegenüber dem Mal davor anders war: „KB Swing 10 → 11 Wdh · 4 → 5 Runden“. Verglichen wird, was geplant war, nicht was man geschafft hat. Beim ersten Mal und ohne Unterschied steht nichts da.
+- **Oben in der Karte** im Briefing, wenn das Workout jetzt anders ist als beim letzten Mal: „Seit dem letzten Mal: KB Swing 11 → 12 Wdh“.
+- Genannt werden Wdh, cal, m, s, Gewicht, Ziel-Tempo, Runden, Schema und die Zeit eines AMRAP („20 → 16 min“), egal ob über „Nächstes Mal“ oder im Editor geändert. Bei einer Übung steht alles zusammen: „KB Swing 12 → 8 Wdh, 24 → 28 kg“. Alles andere, etwa eine Übung mehr, ein anderer Timer oder ein anderes Cap, heißt kurz „Aufbau geändert“. Beim Gewicht zählt das Ziel, nicht was der Ort daraus gerundet hat; Seiten, Namen und Notizen zählen nicht.
 
 ## Verlauf einer Übung (Steckbrief, ganz unten, E-181)
 

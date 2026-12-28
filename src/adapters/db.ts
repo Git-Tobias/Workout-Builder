@@ -11,6 +11,7 @@ import { START_EXERCISES } from '../core/library/start-exercises';
 import { type Parsed, parseWith } from '../core/parse';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, withFromRange, withoutHandTotals, withTotals } from '../core/workout/body';
+import { backTo, changesBetween } from '../core/workout/changes';
 import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
@@ -651,27 +652,78 @@ export async function saveFinished(
   r: HistoryEntry,
   exercises: readonly Exercise[],
   steps: readonly Step[] = [],
-): Promise<void> {
-  await db.transaction('rw', db.exercises, db.history, db.workouts, db.plans, async () => {
+): Promise<Before> {
+  return db.transaction('rw', db.exercises, db.history, db.workouts, db.plans, async () => {
+    const before = (await db.exercises.bulkGet(exercises.map((e) => e.id))).flatMap((e) => e ?? []);
     await db.exercises.bulkPut(exercises.map((e) => checked(e, parseExercise, 'Übung')));
     await db.history.put(checked(r, parseHistoryEntry, 'Verlaufseintrag'));
-    if (steps.length) await changeForNext(db, r, steps);
+    if (!steps.length) return { exercises: before, workouts: [], plans: [] };
+    // „Nächstes Mal“ (E-288).
+    const lib = byId(await loadExercises(db));
+    const changed = await changeWorkout(db, r.workoutId, (w) => applyFitting(w, steps, lib), r.date, r.endedAt, r.planId);
+    return { ...changed, exercises: before };
   });
 }
 
-/** „Nächstes Mal“ (E-288): ändert das eigene Workout und seine Kopien auf künftigen Tagen, nicht den gerade gemachten Plan. */
-async function changeForNext(db: WorkoutDb, r: HistoryEntry, steps: readonly Step[]): Promise<void> {
-  const own = parseWorkout(await db.workouts.get(r.workoutId));
-  if (!own.ok) return;
-  const lib = byId(await loadExercises(db));
-  const next = applyFitting(own.value, steps, lib);
-  if (next !== own.value) await db.workouts.put(checked({ ...next, updatedAt: r.endedAt }, parseWorkout, 'Workout'));
-  for (const row of await db.plans.where('date').aboveOrEqual(r.date).toArray()) {
+/** Was vor einer Änderung dastand, für „Rückgängig“ (E-297). */
+export interface Before {
+  readonly exercises: readonly Exercise[];
+  readonly workouts: readonly StoredWorkout[];
+  readonly plans: readonly PlannedWorkout[];
+}
+
+/** Ändert das eigene Workout und seine Kopien ab einem Tag, nicht den gerade gemachten Plan. */
+async function changeWorkout(
+  db: WorkoutDb,
+  id: string,
+  change: <W extends Workout>(w: W) => W,
+  from: string,
+  now: number,
+  donePlan?: string,
+): Promise<Before> {
+  const own = parseWorkout(await db.workouts.get(id));
+  if (!own.ok) return { exercises: [], workouts: [], plans: [] };
+  const next = change(own.value);
+  if (next !== own.value) await db.workouts.put(checked({ ...next, updatedAt: now }, parseWorkout, 'Workout'));
+  const plans: PlannedWorkout[] = [];
+  for (const row of await db.plans.where('date').aboveOrEqual(from).toArray()) {
     const p = parsePlannedWorkout(row);
-    if (!p.ok || p.value.workout.id !== r.workoutId || p.value.id === r.planId) continue;
-    const workout = applyFitting(p.value.workout, steps, lib);
-    if (workout !== p.value.workout) await db.plans.put(checked({ ...p.value, workout }, parsePlannedWorkout, 'Geplantes Workout'));
+    if (!p.ok || p.value.workout.id !== id || p.value.id === donePlan) continue;
+    const workout = change(p.value.workout);
+    if (workout === p.value.workout) continue;
+    await db.plans.put(checked({ ...p.value, workout }, parsePlannedWorkout, 'Geplantes Workout'));
+    plans.push(p.value);
   }
+  return { exercises: [], workouts: next === own.value ? [] : [own.value], plans };
+}
+
+/** Zurück auf einen früheren Stand (E-297), auch in Plänen ab `today`, die noch wie das Workout sind. */
+export async function takeBack(db: WorkoutDb, id: string, then: Workout, today: string, now: number): Promise<Before> {
+  return db.transaction('rw', db.workouts, db.plans, async () => {
+    const own = parseWorkout(await db.workouts.get(id));
+    if (!own.ok) throw new Error('Workout nicht gefunden');
+    const same = (w: Workout) => {
+      const { list, rebuilt } = changesBetween(own.value, w);
+      return !list.length && !rebuilt;
+    };
+    return changeWorkout(db, id, (w) => (same(w) && backTo(w, then)) || w, today, now);
+  });
+}
+
+/** „Rückgängig“: stellt hin, was vorher dastand. Inzwischen Gelöschtes bleibt gelöscht, von einer Übung kommen nur die Arbeitsgewichte zurück. */
+export async function restoreBefore(db: WorkoutDb, { exercises, workouts, plans }: Before): Promise<void> {
+  await db.transaction('rw', db.exercises, db.workouts, db.plans, async () => {
+    for (const w of workouts) if (await db.workouts.get(w.id)) await db.workouts.put(w);
+    for (const p of plans) if (await db.plans.get(p.id)) await db.plans.put(p);
+    for (const { id, weights, bwTotals } of exercises) {
+      const now = await db.exercises.get(id);
+      if (!now) continue;
+      const { weights: _, bwTotals: __, ...rest } = now;
+      await db.exercises.put(
+        checked({ ...rest, ...(weights ? { weights } : {}), ...(bwTotals ? { bwTotals } : {}) }, parseExercise, 'Übung'),
+      );
+    }
+  });
 }
 
 /** Ändert einen Eintrag auf dem gespeicherten Stand (E-180). */

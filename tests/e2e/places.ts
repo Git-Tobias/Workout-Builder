@@ -49,6 +49,7 @@ export const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   ['#/profil', /^Pausiert/],
   ['#/profil', /^Standardinhalte/],
   ['#/start/std-fran', /^Sammlungen/],
+  ['#/start/test-w-karussell', 'Leichter oder schwerer'],
   ['#/profil', 'Erklärung: So wählt die App aus'],
   ['#/bibliothek/uebung/kb-swing', 'Erklärung: Last'],
   ['#/bibliothek/uebung/pull-up', 'Erklärung: Last'],
