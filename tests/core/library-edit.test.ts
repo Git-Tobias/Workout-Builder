@@ -7,6 +7,7 @@ import {
   resetExercises,
   resetToStandard,
   toggleTempo,
+  withCategories,
   withMine,
   withStandard,
 } from '../../src/core/library/edit';
@@ -121,5 +122,23 @@ describe('Meine Übungen (E-279)', () => {
     expect(resetExercises([marked], START_EXERCISES)).toEqual([]);
     expect(resetExercises([{ ...marked, cue: 'Hüfte' }], START_EXERCISES)).toEqual([marked]);
     expect(finish(marked).mine).toBe(true);
+  });
+});
+
+describe('Kategorien wählen (E-278, E-304)', () => {
+  const plain = blankExercise('x');
+  it('stehen immer in derselben Reihenfolge; ohne Wahl bleibt kein leeres Feld', () => {
+    const both = withCategories(plain, ['grip', 'warmup']);
+    expect(both.categories).toEqual(['warmup', 'grip']);
+    expect(withCategories(both, [])).toEqual(plain);
+  });
+  it('gehören zum Steckbrief: geändert zählt als geändert, Zurücksetzen holt sie zurück', () => {
+    const standard = withCategories(plain, ['skill']);
+    const changed = withCategories(standard, ['grip']);
+    expect(isChanged(changed, standard)).toBe(true);
+    expect(resetToStandard(changed, standard)).toEqual(standard);
+  });
+  it('der Startbestand hält sich an die Reihenfolge', () => {
+    for (const e of START_EXERCISES) expect(withCategories(e, e.categories ?? [])).toEqual(e);
   });
 });

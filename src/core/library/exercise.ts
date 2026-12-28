@@ -21,6 +21,13 @@ export type BodyFocus = (typeof BODY_FOCUS)[number];
 const validFocus = (list: readonly BodyFocus[]): boolean =>
   list.length > 0 && new Set(list).size === list.length && (list.length === 1 || !list.includes('full'));
 
+/**
+ * Tag-Kategorie „Kategorie“ (E-278): wofür eine Übung gut ist. „Ohne Sprünge“ steht nicht dabei, das folgt aus dem Muster
+ * Jump (`fitsCategories`), also muss es niemand pflegen.
+ */
+export const EXERCISE_CATEGORIES = ['warmup', 'mobility', 'skill', 'explosive', 'grip'] as const;
+export type ExerciseCategory = (typeof EXERCISE_CATEGORIES)[number];
+
 export function familyOf(p: Pattern): PatternFamily {
   if (p === 'pushH' || p === 'pushV') return 'push';
   if (p === 'pullH' || p === 'pullV') return 'pull';
@@ -168,6 +175,10 @@ export const ExerciseSchema = z.object({
   tempi: z.array(z.enum(TEMPO_KINDS)).check(z.refine(validTempi, 'Je Einheit höchstens ein Tempo.')),
   /** Eigene Wahl des Body Focus (E-169), Hauptfokus zuerst (E-193); fehlt = Vorschlag aus den Mustern (`focusOf`). */
   focus: z.exactOptional(z.array(z.enum(BODY_FOCUS)).check(z.refine(validFocus, 'Body Focus ohne Doppelte, Full nur allein.'))),
+  /** Kategorien in fester Reihenfolge (E-278); fehlt = keine. Geschrieben über `withCategories`. */
+  categories: z.exactOptional(
+    z.array(z.enum(EXERCISE_CATEGORIES)).check(z.refine((l) => l.length > 0 && new Set(l).size === l.length, 'Keine Kategorie doppelt.')),
+  ),
   equipment: z.optional(KindSchema),
   /** Weiteres Equipment, das die Übung braucht, ohne Gewicht, z. B. Plyo Box beim DB Step-up (E-165), Barbell beim Bar Facing Burpee (E-245). */
   second: z.exactOptional(KindSchema),

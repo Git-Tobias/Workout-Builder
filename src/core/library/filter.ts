@@ -1,17 +1,31 @@
 // Suche und Filter der Übungsliste (FA-31, E-064). Rein und ohne Browser, damit sie testbar ist.
 import { hasGear, type Location } from '../equipment/location';
 import { countedPatterns, type Exercise, familyOf } from './exercise';
-import { allTags, equipTagOf, fitsDirections, fitsFocus, focusOf, hasTags, NO_TAGS, needsNothing, type TagFilter } from './tags';
+import {
+  allTags,
+  type CategoryFilter,
+  equipTagOf,
+  fitsCategories,
+  fitsDirections,
+  fitsFocus,
+  focusOf,
+  hasTags,
+  NO_TAGS,
+  needsNothing,
+  type TagFilter,
+} from './tags';
 
 export interface ExerciseFilter extends TagFilter {
   readonly query: string;
   /** Nur „Meine Übungen“ (E-279). */
   readonly mine: boolean;
+  /** Kategorien (E-278), alle müssen passen. */
+  readonly categories: readonly CategoryFilter[];
   /** Nur Übungen ohne Equipment oder mit passendem Equipment am Ort (E-151); fehlt = alle Orte. */
   readonly place?: Location | undefined;
 }
 
-export const NO_FILTER: ExerciseFilter = { query: '', mine: false, ...NO_TAGS };
+export const NO_FILTER: ExerciseFilter = { query: '', mine: false, categories: [], ...NO_TAGS };
 
 /** Groß-/Kleinschreibung, Bindestriche und Leerzeichen zählen nicht: „pullup“ findet „Pull-up“. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
@@ -19,7 +33,8 @@ export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g
 /** Suchwörter; Satzzeichen und Leerzeichen allein sind keine Suche (B-191). */
 export const searchWords = (query: string): string[] => query.split(/\s+/).map(norm).filter(Boolean);
 
-export const isFiltered = (f: ExerciseFilter): boolean => searchWords(f.query).length > 0 || hasTags(f) || f.mine || !!f.place;
+export const isFiltered = (f: ExerciseFilter): boolean =>
+  searchWords(f.query).length > 0 || hasTags(f) || f.categories.length > 0 || f.mine || !!f.place;
 
 const namesOf = (e: Exercise): string[] => [e.name, ...(e.aliases ?? [])].map(norm);
 
@@ -28,6 +43,7 @@ export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.qu
   if (f.mine && !e.mine) return false;
   if (f.place && !hasGear(f.place, e)) return false;
   if (!allTags(f.families, e.patterns.map(familyOf)) || !fitsFocus(f.focus, focusOf(e))) return false;
+  if (!fitsCategories(f.categories, e)) return false;
   if (!fitsDirections(f.directions, countedPatterns(e))) return false;
   // Jede Übung hat genau einen Equipment-Tag, darum reicht hier eines der gewählten (E-193).
   if (f.equip.length && !f.equip.some((t) => (t === 'none' ? needsNothing(e) : t === equipTagOf(e)))) return false;

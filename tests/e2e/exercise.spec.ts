@@ -58,11 +58,11 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
 test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing');
   const tags = page.getByRole('list', { name: 'Tags' });
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Explosiv', 'Grip', 'Kettlebell']);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('group', { name: 'Body Focus' }).getByRole('button', { name: 'Full' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Explosiv', 'Grip', 'Kettlebell']);
 
   // Mehrere, einer davon ist der Hauptfokus (E-193).
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -75,7 +75,7 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await expect(main.getByRole('radio', { name: 'Upper' })).toBeChecked();
   await main.getByRole('radio', { name: 'Lower' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Kettlebell']);
+  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Explosiv', 'Grip', 'Kettlebell']);
 
   await page.goto('./#/bibliothek/uebungen');
   const pick = async (...tags: string[]) => {
@@ -95,6 +95,32 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   const hits = page.getByRole('list', { name: 'Workout suchen' });
   await expect(hits).toContainText('Fran');
   await expect(hits).not.toContainText('Cindy');
+});
+
+test('Kategorien: im Steckbrief, beim Bearbeiten wählbar, im Filter mit „Ohne Sprünge“ (E-304)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/back-squat');
+  const tags = page.getByRole('list', { name: 'Tags' });
+  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Barbell']);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  const choice = page.getByRole('group', { name: 'Kategorie' });
+  await expect(choice.getByRole('button')).toHaveText(['Warm-up', 'Mobility', 'Skill', 'Explosiv', 'Grip']);
+  await choice.getByRole('button', { name: 'Skill' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Skill', 'Barbell']);
+
+  await page.goto('./#/bibliothek/uebungen');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  const group = sheet.getByRole('group', { name: 'Kategorie' });
+  await group.getByRole('button', { name: 'Explosiv' }).click();
+  await group.getByRole('button', { name: 'Ohne Sprünge' }).click();
+  await expect(sheet.getByText('Ohne Sprünge: alles ohne das Muster Jump.')).toBeVisible();
+  await sheet.getByRole('button', { name: /zeigen$/ }).click();
+  const list = page.getByRole('list', { name: 'Übungen' });
+  await expect(list).toContainText('KB Swing');
+  await expect(list).not.toContainText('Box Jump');
+  await page.getByRole('button', { name: 'Explosiv entfernen' }).click();
+  await expect(list).toContainText('Back Squat');
 });
 
 test('Einseitig: im Steckbrief ohne Ablauf, im Editor je Eintrag wählbar (E-169)', async ({ page }, info) => {

@@ -1,6 +1,16 @@
 // Tags zum Filtern (E-169): Body Focus und Equipment neben den Mustern. Beide folgen aus dem Steckbrief, damit nichts
 // doppelt gepflegt wird: Equipment aus dem Gerät, Body Focus aus den Mustern (überschreibbar mit `focus`).
-import { type BodyFocus, type Exercise, familyOf, kindKey, loadKindOf, type Pattern, type PatternFamily, sortedPatterns } from './exercise';
+import {
+  type BodyFocus,
+  EXERCISE_CATEGORIES,
+  type Exercise,
+  familyOf,
+  kindKey,
+  loadKindOf,
+  type Pattern,
+  type PatternFamily,
+  sortedPatterns,
+} from './exercise';
 
 /** Tag-Kategorie „Equipment“: grobe Gruppen, das genaue Equipment steht im Steckbrief. */
 export const EQUIP_TAGS = ['bodyweight', 'kettlebell', 'dumbbell', 'barbell', 'ball', 'oddObject', 'erg'] as const;
@@ -49,6 +59,14 @@ type FocusFields = Pick<Exercise, 'patterns' | 'focus'>;
 export const focusOf = (e: FocusFields): readonly BodyFocus[] => e.focus ?? suggestedFocus(e);
 /** Nur danach finden sich Workouts, sonst träfe „Core“ fast jedes (E-193). */
 export const mainFocusOf = (e: FocusFields): BodyFocus | undefined => focusOf(e)[0];
+
+/** Zur Wahl beim Filtern: die Kategorien und „Ohne Sprünge“ (E-278). */
+export const CATEGORY_FILTERS = [...EXERCISE_CATEGORIES, 'noJump'] as const;
+export type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
+
+/** Jede gewählte Kategorie passt (wie bei Mustern und Body Focus, E-193); „Ohne Sprünge“ heißt ohne das Muster Jump. */
+export const fitsCategories = (chosen: readonly CategoryFilter[], e: Pick<Exercise, 'categories' | 'patterns'>): boolean =>
+  chosen.every((c) => (c === 'noJump' ? !e.patterns.includes('jump') : !!e.categories?.includes(c)));
 
 /** Gewählte Tags je Kategorie; eine leere Kategorie filtert nicht. */
 export interface TagFilter {
