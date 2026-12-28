@@ -138,7 +138,9 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
   const verdict = verdictOf(ist, it);
   if (verdict === 'ok') return 1;
   const task = (x: Workout) =>
-    x.modules.flatMap((m) => m.entries.flatMap((e) => (it.entryIds.includes(e.id) ? [[e.measure, e.dose, e.target, m.schema]] : [])));
+    x.modules.flatMap((m) =>
+      m.entries.flatMap((e) => (it.entryIds.includes(e.id) ? [[e.measure, e.dose, e.target, m.schema, m.format]] : [])),
+    );
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {
     if (workoutId !== w.id || !review) continue;

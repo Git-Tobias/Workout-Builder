@@ -445,6 +445,8 @@ describe('Zum 2. Mal (E-295)', () => {
   });
   it('andere Menge, anderes Gewicht oder anderes Workout beendet oder zählt nicht', () => {
     expect(times(time(6, wo([entry('kb-swing', 9, RANGE)])), time(6))).toBe(1);
+    // Fünf statt drei Runden sind auch mehr (B-287).
+    expect(times(time(6, wo(w.modules[0]?.entries as Entry[], { format: { kind: 'forTime', rounds: 3 } })), time(6))).toBe(1);
     expect(times(time(6, w, { loads: { [adjustKey(0, 'kb-swing')]: { kg: 20 } } }))).toBe(1);
     expect(times({ ...time(6), workoutId: 'anderes' }, time(6))).toBe(2);
   });
