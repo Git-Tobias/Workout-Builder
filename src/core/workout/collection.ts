@@ -23,11 +23,13 @@ export const parseCollection = (x: unknown): Parsed<Collection> => parseWith(Col
 
 export type NameProblem = 'invalid' | 'taken';
 
+/** Derselbe Name für jemanden, der ihn liest. */
+export const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /** Zwei gleich benannte Sammlungen wären im Filter nicht zu unterscheiden, auch nicht von einer mitgelieferten. */
-export function nameProblem(name: string, taken: readonly string[]): NameProblem | undefined {
-  const plain = (s: string) => s.trim().toLowerCase();
-  if (!name.trim() || name.trim().length > COLLECTION_NAME_MAX) return 'invalid';
-  return taken.some((t) => plain(t) === plain(name)) ? 'taken' : undefined;
+export function nameProblem(name: string, taken: readonly string[], max = COLLECTION_NAME_MAX): NameProblem | undefined {
+  if (!name.trim() || name.trim().length > max) return 'invalid';
+  return taken.some((t) => sameName(t, name)) ? 'taken' : undefined;
 }
 
 /** Workout hinein oder heraus; die Reihenfolge bleibt. */

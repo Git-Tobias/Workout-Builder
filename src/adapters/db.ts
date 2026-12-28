@@ -15,6 +15,7 @@ import { type Collection, parseCollection } from '../core/workout/collection';
 import { linkExercises, problems } from '../core/workout/edit';
 import { type HistoryEntry, parseHistoryEntry } from '../core/workout/history';
 import { type PlannedWorkout, parsePlannedWorkout } from '../core/workout/plan';
+import { parseSavedModule, type SavedModule } from '../core/workout/saved-module';
 import { parseStoredWorkout as parseWorkout, type StoredWorkout } from '../core/workout/schema';
 import { newId } from './ids';
 
@@ -91,7 +92,7 @@ async function changeWorkouts(tx: Transaction, change: <W extends Workout>(w: W)
 }
 
 /** Tabellen mit eigenen Daten; so nennt die Meldung, wo etwas fehlt. */
-export type DataTable = 'exercises' | 'locations' | 'bodyweights' | 'workouts' | 'history' | 'plans' | 'goals' | 'collections';
+export type DataTable = 'exercises' | 'locations' | 'bodyweights' | 'workouts' | 'history' | 'plans' | 'goals' | 'collections' | 'modules';
 
 export class WorkoutDb extends Dexie {
   /** Zeilen, die sich nicht lesen lassen: Die Oberfläche sagt es, sonst fehlten sie unbemerkt (B-158). */
@@ -108,6 +109,8 @@ export class WorkoutDb extends Dexie {
   goals!: EntityTable<WeekGoals, 'week'>;
   /** Eigene Sammlungen (E-273); die mitgelieferten stehen im Code. */
   collections!: EntityTable<Collection, 'id'>;
+  /** Gespeicherte Module (E-285). */
+  modules!: EntityTable<SavedModule, 'id'>;
 
   constructor(name = 'workout-builder') {
     super(name);
@@ -415,6 +418,8 @@ export class WorkoutDb extends Dexie {
       });
     // E-273: eigene Sammlungen.
     this.version(26).stores({ collections: 'id' });
+    // E-285: gespeicherte Module.
+    this.version(27).stores({ modules: 'id' });
   }
 }
 
@@ -595,6 +600,20 @@ export async function removeMembers(db: WorkoutDb, gone: (workoutId: string) => 
     .modify((c: Collection, ref: { value: Collection }) => {
       ref.value = { ...c, workouts: c.workouts.filter((id) => !gone(id)) };
     });
+}
+
+/** Gespeicherte Module nach Name (E-285). */
+export async function loadModules(db: WorkoutDb): Promise<SavedModule[]> {
+  const rows = validRows(db, 'modules', await db.modules.toArray(), parseSavedModule);
+  return rows.sort((a, b) => a.module.title.localeCompare(b.module.title, 'de'));
+}
+
+export async function saveModule(db: WorkoutDb, m: SavedModule): Promise<void> {
+  await db.modules.put(checked(m, parseSavedModule, 'Modul'));
+}
+
+export async function deleteModule(db: WorkoutDb, id: string): Promise<void> {
+  await db.modules.delete(id);
 }
 
 /** Verlauf, neueste Durchführung zuerst. */

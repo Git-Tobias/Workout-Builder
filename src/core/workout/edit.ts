@@ -67,7 +67,7 @@ export function defaultFormat(kind: FormatKind): Format {
   }
 }
 
-const DIRECT: Transition = { kind: 'direct' };
+export const DIRECT: Transition = { kind: 'direct' };
 
 export function newModule(id: string, role: string = 'Hauptteil', kind: FormatKind = 'amrap'): Module {
   return { id, role: kind === 'rest' ? REST_ROLE : role, title: '', format: defaultFormat(kind), entries: [], transition: DIRECT };
@@ -634,13 +634,19 @@ export function moveEntry(w: StoredWorkout, moduleId: string, entryId: string, t
   return insertEntry(without, moved, { ...to, index: same && to.index > index ? to.index - 1 : to.index });
 }
 
+/** Kopie eines Moduls mit neuen Kennungen. */
+export const copyOf = (m: Module, newId: () => string): Module => ({
+  ...m,
+  id: newId(),
+  entries: m.entries.map((e) => ({ ...e, id: newId() })),
+});
+
 /** Modul mit neuen Kennungen direkt dahinter einfügen, für abwechselnd wiederholte Teile (Doku 15, eine Ebene). */
 export function copyModule(w: StoredWorkout, moduleId: string, newId: () => string): StoredWorkout {
   const i = w.modules.findIndex((m) => m.id === moduleId);
   const m = w.modules[i];
   if (!m || w.modules.length >= MAX_MODULES) return w;
-  const copy: Module = { ...m, id: newId(), entries: m.entries.map((e) => ({ ...e, id: newId() })) };
-  return { ...w, modules: [...w.modules.slice(0, i + 1), copy, ...w.modules.slice(i + 1)] };
+  return { ...w, modules: [...w.modules.slice(0, i + 1), copyOf(m, newId), ...w.modules.slice(i + 1)] };
 }
 
 /**

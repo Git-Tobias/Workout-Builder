@@ -2,7 +2,7 @@
 import type { Snippet } from 'svelte';
 import Icon from './Icon.svelte';
 
-// Zeile, die zu einer Unterseite führt: Titel, Zusatz darunter, Wert rechts, Pfeil (Entwurf O-Orte, O-Ort, Profil).
+// Zeile, die weiterführt oder etwas hinzufügt: Titel, Zusatz darunter, Wert rechts, Pfeil oder Plus (Entwurf O-Orte, O-Ort, Profil).
 interface Props {
   title: string;
   sub?: string | undefined;
@@ -12,19 +12,23 @@ interface Props {
   lead?: Snippet | undefined;
   /** Zusatz im Hinweis-Ton, z. B. „nichts Passendes“ (E-154). */
   warn?: boolean;
+  /** Warum es gerade nicht passt („Am Ort fehlt: Rower“); die Zeile ist dann blasser, geht aber (E-285). */
+  gaps?: readonly string[];
+  icon?: 'right' | 'plus';
   onclick: () => void;
 }
-let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
+let { title, sub, value, badge, lead, warn = false, gaps = [], icon = 'right', onclick }: Props = $props();
 </script>
 
 <button class="row" {onclick}>
   {#if lead}<span class="lead">{@render lead()}</span>{/if}
   <span class="text">
-    <span class="title">{title}{#if badge}<span class="badge">{badge}</span>{/if}</span>
+    <span class={['title', { dim: gaps.length }]}>{title}{#if badge}<span class="badge">{badge}</span>{/if}</span>
     {#if sub}<small class={{ warn }}>{sub}</small>{/if}
+    {#each gaps as gap (gap)}<small class="warn">{gap}</small>{/each}
   </span>
   {#if value}<span class="value">{value}</span>{/if}
-  <Icon name="right" />
+  <Icon name={icon} />
 </button>
 
 <style>
@@ -66,6 +70,9 @@ let { title, sub, value, badge, lead, warn = false, onclick }: Props = $props();
     overflow-wrap: anywhere;
     font-size: 16px;
     font-weight: 750;
+  }
+  .dim {
+    color: var(--ink2);
   }
   .badge {
     padding: 2px 10px;

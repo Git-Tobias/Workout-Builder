@@ -15,14 +15,16 @@ import {
   withWorkStep,
   workLimits,
 } from '../../core/workout/edit';
-import { MAX_ROUNDS, MAX_SCHEMA } from '../../core/workout/schema';
-import { ED, FORMAT_KIND_LABEL } from '../../i18n/de';
+import { canSave } from '../../core/workout/saved-module';
+import { MAX_ROUNDS, MAX_SCHEMA, MAX_TITLE } from '../../core/workout/schema';
+import { ED, FORMAT_KIND_LABEL, MOD } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import Preview from '../ui/Preview.svelte';
 import { afterPress } from '../ui/press';
 import Sheet from '../ui/Sheet.svelte';
 import Stepper from '../ui/Stepper.svelte';
 import Switch from '../ui/Switch.svelte';
+import SaveModuleSheet from './SaveModuleSheet.svelte';
 
 // Einstellungen eines Moduls (Doku 15 „Die Felder richten sich nach dem Timer“): Rolle, Timer, Schema, Titel.
 interface Props {
@@ -102,6 +104,8 @@ function close() {
   leaveSchema();
   onclose();
 }
+
+let saving = $state(false);
 
 function applySchema(text: string) {
   schemaText = text;
@@ -259,9 +263,12 @@ function applyDeathBy() {
 
   <label class="field">
     <span>{ED.ownTitle}<small>{ED.ownTitleHint}</small></span>
-    <input class="box" autocomplete="off" maxlength="60" value={m.title} oninput={(e) => onchange({ ...m, title: e.currentTarget.value })} />
+    <input class="box" autocomplete="off" maxlength={MAX_TITLE} value={m.title} oninput={(e) => onchange({ ...m, title: e.currentTarget.value })} />
   </label>
 
+  {#if canSave(m)}
+    <button class="pill outline" onclick={() => (saving = true)}><Icon name="bookmark" />{MOD.save}</button>
+  {/if}
   <div class="actions">
     <button class="pill outline" disabled={isFirst} onclick={() => onmove(-1)} aria-label={ED.up}><Icon name="arrowUp" /></button>
     <button class="pill outline" disabled={isLast} onclick={() => onmove(1)} aria-label={ED.down}><Icon name="arrowDown" /></button>
@@ -270,6 +277,17 @@ function applyDeathBy() {
   </div>
   <button class="pill solid" onclick={close}>{ED.done}</button>
 </Sheet>
+{#if saving}
+  <SaveModuleSheet
+    module={m}
+    onsaved={(title) => {
+      // Der Name ist der eigene Titel, auch hier im Workout.
+      onchange({ ...m, title });
+      close();
+    }}
+    onclose={() => (saving = false)}
+  />
+{/if}
 
 <style>
   .group {

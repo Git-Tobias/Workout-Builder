@@ -401,6 +401,16 @@ export const COLLECTIONS: readonly (readonly [name: string, sources: readonly So
   ['Tests', ['std-fran', 'std-murph', 'std-cindy']],
 ];
 
+/** Gespeicherte Module (E-285), eins davon geht nicht in der Garage. */
+export const MODULES: readonly (readonly [name: string, text: string])[] = [
+  ['Ganzer Körper', 'Warm-up: 3 Runden For Time\n- 8x Goblet Squat w/ 12kg\n- 8x Push-up\n- 30 s Plank'],
+  ['Rudern und Mobilisieren', 'Warm-up: 2 Runden For Time\n- 250 m Row\n- 10x Air Squat\n- 10x Push-up'],
+  ['Swing-Leiter', 'Hauptteil: For Time 21-15-9, Cap 10\n- KB Swing w/ 24kg\n- Burpee'],
+  ['Core zum Schluss', 'Finisher: 3 Runden For Time\n- 15x V-up\n- 30 s Hollow Hold'],
+  ['Zwanzig Minuten Seilspringen und Ausfallschritte im Wechsel', 'Finisher: Tabata\n- Max Single Under\n- Max Reverse Lunge'],
+  ['Locker ausklingen', 'Cool-down: 2 Runden For Time\n- 100x Single Under\n- 30 s Plank'],
+];
+
 /** Ziele je Woche; davor und danach keine. */
 export const GOALS: readonly (readonly [week: number, goals: Omit<WeekGoals, 'week' | 'v'>])[] = [
   [-5, { atp: 'Base 1 · W3 · Build', units: 4, minutes: 100, patterns: { squat: { units: 2 }, pull: { units: 2 }, gait: { units: 1 } } }],
