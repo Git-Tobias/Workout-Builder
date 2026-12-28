@@ -1,6 +1,6 @@
 # Tab Bibliothek
 
-Adressen `#/bibliothek/workouts` und `#/bibliothek/uebungen`; `#/bibliothek` allein zeigt die Workouts. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
+Adressen `#/bibliothek/workouts` und `#/bibliothek/uebungen`; `#/bibliothek` allein zeigt die Workouts. Tab-Seite mit Leiste. Quelle: E-053, E-058, E-064, E-098, E-134..E-141, E-151, E-283, Entwürfe W-Workouts, BI-Bibliothek, BI-Steckbrief, S-Editor.
 
 ## Tab-Seite
 
@@ -27,9 +27,10 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 
 1. **Suchfeld.** Jedes Suchwort muss vorkommen, die Reihenfolge ist egal („swing kb“ findet KB Swing). Es zählen auch die weiteren Namen der Übungen („hspu“, „t2b“), auch in Workouts. Groß/Klein, Leer- und Satzzeichen zählen nicht („pullup“ findet „Pull-up“); allein sind sie keine Suche (B-191).
 2. **Eine Zeile:** fest links die Taste **„Filter“**, daneben die neun Bewegungsmuster mit Symbol (E-191), waagerecht scrollbar. Muster stehen direkt da, weil man nach ihnen am häufigsten wählt; mehrere gewählte müssen alle vorkommen: im Workout irgendwo, bei den Übungen in derselben Übung. Ist beim Öffnen der Liste schon eines gewählt, das rechts nicht mehr ins Bild passt, steht die Zeile gleich dort (E-276). Ist im Blatt etwas gewählt, heißt die Taste „Filter · 2“ (Akzent).
-3. **Was gewählt ist:** je Wahl ein Chip mit ×, ein Tipp nimmt nur sie weg („bis 30 min ×“). Ohne Wahl fehlt die Zeile.
-4. **Zähler** nur mit Suche oder Filter: „18 von 120 Übungen“, mit Mustern „3 von 120 Übungen mit Squat + Push“ (immer lesbar, auch wenn die Taste des Musters aus dem Bild gescrollt ist, E-276), mit Ort dahinter „· machbar in Home Gym“; daneben **„Zurücksetzen“** (Suche, Muster und alles im Blatt, auch der Ort). Ohne Filter steht die Zahl schon im Reiter (E-174).
-5. Nichts gefunden: „Keine Übung passt …“ bzw. „Kein Workout passt …“, mit Mustern „Keine Übung mit Squat + Carry passt. …“, dazu **„Filter zurücksetzen“**.
+3. **Richtung** (E-283), nur solange Push oder Pull gewählt ist: je Muster eine Zeile „Push“ bzw. „Pull“ mit **Horizontal** und **Vertikal**, jedes mit seiner Figur. Ohne Wahl gilt beides. Regeln unter [Richtung](#richtung-bei-push-und-pull-e-283).
+4. **Was gewählt ist:** je Wahl ein Chip mit ×, ein Tipp nimmt nur sie weg („bis 30 min ×“). Ohne Wahl fehlt die Zeile.
+5. **Zähler** nur mit Suche oder Filter: „18 von 120 Übungen“, mit Mustern „3 von 120 Übungen mit Squat + Push“ (immer lesbar, auch wenn die Taste des Musters aus dem Bild gescrollt ist, E-276), mit Richtung „8 von 120 Übungen mit Pull vertikal“, mit Ort dahinter „· machbar in Home Gym“; daneben **„Zurücksetzen“** (Suche, Muster und alles im Blatt, auch der Ort). Ohne Filter steht die Zahl schon im Reiter (E-174).
+6. Nichts gefunden: „Keine Übung passt …“ bzw. „Kein Workout passt …“, mit Mustern „Keine Übung mit Squat + Carry passt. …“, dazu **„Filter zurücksetzen“**.
 
 **Blatt „Filter“:** alle übrigen Filter untereinander, je Gruppe eine Überschrift und ihre Chips. Zuerst, was von außen vorgegeben ist (Ort, Equipment, Dauer), danach, worauf man Lust hat.
 
@@ -43,7 +44,7 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 
 | Was | Verhalten |
 |---|---|
-| **Muster**, **No Equipment** | gelten für beide Hälften: In der einen gewählt oder abgewählt, ist es das auch in der anderen, wie dort angetippt |
+| **Muster** samt Richtung, **No Equipment** | gelten für beide Hälften: In der einen gewählt oder abgewählt, ist es das auch in der anderen, wie dort angetippt |
 | **Ort** | gilt wie bisher überall in der App und bleibt gespeichert |
 | Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorie, Sammlung samt „Meine Übungen“, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
 
@@ -54,6 +55,15 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 Test: `tests/e2e/library.spec.ts`, `tests/app/library-filter.test.ts`.
 
 **Auf Start** bleiben Suche und Filter beim Zurückgehen stehen (B-176); neu geöffnet beginnt die Liste ohne. In Blättern und im Editor beginnt sie immer ohne. Nichts davon ändert die Filter der Bibliothek, außer dem Ort.
+
+### Richtung bei Push und Pull (E-283)
+
+- **Übungen:** höchstens eine Richtung je Muster, denn jede Übung hat höchstens eine (E-268); die andere anzutippen wechselt. Pull vertikal findet Pull-up, aber keine Rows.
+- **Workouts:** Jede gewählte Richtung muss vorkommen, auch in verschiedenen Übungen; Horizontal und Vertikal gehen zusammen.
+- Noch einmal antippen hebt die Richtung auf, dann gilt wieder beides. Wer Push oder Pull abwählt, wählt auch dessen Richtung ab.
+- Sind bei den Workouts beide gewählt, sind sie es auch bei den Übungen; dort zeigt die Liste dann beides und der Zähler nennt nur „Push“.
+
+Test: `tests/core/tags.test.ts`, `tests/core/library-filter.test.ts`, `tests/e2e/library.spec.ts`.
 
 ## Übungen
 

@@ -165,8 +165,8 @@ function open(w: LibraryWorkout) {
   search={WL.search}
   query={filter.query}
   onquery={(query) => set({ query })}
-  families={filter.families}
-  onfamilies={(families) => set({ families })}
+  chosen={filter}
+  onpatterns={set}
   first={sorting}
   {groups}
   {filtered}

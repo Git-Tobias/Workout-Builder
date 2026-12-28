@@ -123,8 +123,9 @@ function families(e: Exercise): string {
   search={LIB.search}
   query={filter.query}
   onquery={(query) => set({ query })}
-  families={filter.families}
-  onfamilies={(families) => set({ families })}
+  chosen={filter}
+  onpatterns={set}
+  oneDirection
   {groups}
   filtered={isFiltered(current)}
   none={shown.length ? undefined : LIB.none}

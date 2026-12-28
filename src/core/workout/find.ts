@@ -1,11 +1,11 @@
 // Workout-Bibliothek (Doku 15 „Workout-Bibliothek“, E-064, E-141): eigene Workouts, Beispiele und der
 // Startbestand in einer Liste, mit Suche und Filtern. Rein, damit es ohne Browser testbar ist.
 import { feasibleAt, type Gaps, gapsAt, type Location, type Need } from '../equipment/location';
-import { type BodyFocus, byId, type Exercise, type PatternFamily } from '../library/exercise';
+import { type BodyFocus, byId, type Exercise, type Pattern, type PatternFamily } from '../library/exercise';
 import { norm, searchWords } from '../library/filter';
 import { allTags, type EquipFilter, equipTagOf, fitsFocus, hasTags, mainFocusOf, NO_TAGS, type TagFilter } from '../library/tags';
 import type { Module, Workout } from '../timer/model';
-import { type Lib, workoutFamilies, workoutSec } from './balance';
+import { type Lib, patternsIn, workoutFamilies, workoutSec } from './balance';
 import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersOf } from './category';
 import { entryNeeds, linkExercises, mainModules, withLibrary } from './edit';
 import { START_GROUPS } from './start-workouts';
@@ -34,6 +34,8 @@ export interface LibraryWorkout extends SourcedWorkout {
   readonly sec: number;
   /** Muster nach Menge sortiert, das häufigste zuerst. */
   readonly families: readonly PatternFamily[];
+  /** Dieselben mit Richtung (E-283). */
+  readonly patterns: readonly Pattern[];
   /** Hauptfokus und Equipment seiner Übungen (E-169, E-193); „none“ nur, wenn das ganze Workout ohne geht (E-244). */
   readonly focus: readonly BodyFocus[];
   readonly equip: readonly EquipFilter[];
@@ -86,6 +88,7 @@ export function describeWorkout(
     workout,
     sec: workoutSec(linked, lib),
     families: workoutFamilies(linked, lib),
+    patterns: patternsIn(linked, lib),
     focus: [...new Set(usedIn(mainModules(linked)).flatMap((e) => mainFocusOf(e) ?? []))],
     equip: [...(goesWithNothing(linked, lib) ? (['none'] as const) : []), ...new Set(used.map(equipTagOf))],
     categories: categoriesOf(linked, lib),
@@ -108,7 +111,8 @@ export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter, search = sea
   // Ohne Übungen und Zeit (leerer Entwurf) ist die Dauer unbekannt.
   if (f.minutes && !(w.sec > 0 && fitsMinutes(w.sec, f.minutes))) return false;
   if ((f.category && !w.categories.includes(f.category)) || (f.timer && !w.timers.includes(f.timer))) return false;
-  if (!allTags(f.families, w.families) || !fitsFocus(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
+  if (!allTags(f.families, w.families) || !allTags(f.directions, w.patterns)) return false;
+  if (!fitsFocus(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
   if (f.place && !feasibleAt(w.needs, f.place)) return false;
   return search.every((p) => w.words.some((word) => word.includes(p)));
 }
