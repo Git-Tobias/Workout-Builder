@@ -58,6 +58,7 @@ function sources(lib: Lib, x: Partial<SuggestSources> = {}, goals?: Partial<Week
     today: MO,
     seconds: (w) => (lib[w.id]?.minutes ?? 15) * 60,
     rpe: () => 8,
+    easy: () => [],
     goals: (week) => (goals ? { week, patterns: {}, v: 1, ...goals } : undefined),
     count: { planned: (w) => counted(w.id), done: (e) => counted(e.workoutId) },
     pool: itemsOf(lib),

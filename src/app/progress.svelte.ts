@@ -12,6 +12,7 @@ import {
 } from '../core/calendar/progress';
 import {
   dayLoad,
+  easyRpeGuess,
   expectedLoad,
   type LoadSources,
   rpeGuess,
@@ -25,7 +26,7 @@ import {
 } from '../core/calendar/volume';
 import type { PatternFamily } from '../core/library/exercise';
 import type { Workout } from '../core/timer/model';
-import { workoutSec } from '../core/workout/balance';
+import { easySecs, workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { counter } from './counted.svelte';
@@ -77,7 +78,16 @@ const seconds = $derived.by(() => {
 });
 
 const rpe = $derived(rpeGuess(historyLog.list));
-const sources = $derived.by((): LoadSources => ({ plans: plans.list, history: historyLog.list, seconds, rpe, today: currentDay.iso }));
+const easy = $derived.by(() => {
+  const lib = library.byId;
+  const guess = easyRpeGuess(historyLog.list);
+  return cached((w: Workout) =>
+    easySecs(linkExercises(w, library.exercises), lib).map(({ module, sec }) => ({ ms: sec * 1000, rpe: guess(w, module) })),
+  );
+});
+const sources = $derived.by(
+  (): LoadSources => ({ plans: plans.list, history: historyLog.list, seconds, rpe, easy, today: currentDay.iso }),
+);
 
 export const volumeSources = (): VolumeSources => ({ ...sources, goals: (w) => goals.get(w) });
 /** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */

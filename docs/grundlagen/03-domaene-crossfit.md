@@ -77,7 +77,7 @@ Die Formate entsprechen `tbl_MCFormat` im ATP. **Die Zone hängt von Tempo und P
 ## Anstrengung messen
 
 - **RPE** (1–10) und **RIR** (Wdh in Reserve, RIR = 10 − RPE): Ziel-RPE je Übung vor dem Workout, RPE je Übung und gesamt danach. Rechenregeln in [11](11-belastung-und-kalender.md).
-- **Belastung** eines Workouts = Gesamt-RPE × Brutto-Minuten (Session-RPE nach Foster) [E-208].
+- **Belastung** eines Workouts = Gesamt-RPE × Brutto-Minuten (Session-RPE nach Foster) [E-208]; Warm-up und Cool-down gehen mit ihrer eigenen RPE ein [E-280].
 - **Pace** (Rudern 2:00/500 m) steht als Tempo im Steckbrief. Puls kommt über die Uhr in Intervals.icu [E-026] **[später]**.
 
 ## Benchmarks

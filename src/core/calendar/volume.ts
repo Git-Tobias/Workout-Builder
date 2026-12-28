@@ -1,7 +1,7 @@
-// Umfang und Belastung je Woche (E-013, E-208): Einheiten, Minuten und Gesamt-RPE × Minuten, für Geplantes geschätzt und
+// Umfang und Belastung je Woche (E-013, E-208): Einheiten, Minuten und Gesamt-RPE × Minuten, Warm-up und Cool-down mit eigener RPE (E-280), für Geplantes geschätzt und
 // gegen den eigenen Schnitt (E-214). Kurz in Woche und Planen, über mehrere Wochen im Reiter „Fortschritt“. Minuten sind Brutto, wie überall in der App (P-05).
-import type { Workout } from '../timer/model';
-import { grossOf, type HistoryEntry } from '../workout/history';
+import type { Module, Workout } from '../timer/model';
+import { easyParts, grossOf, type HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart } from './dates';
 import type { WeekGoals } from './goals';
@@ -9,10 +9,23 @@ import { countedItems, type DayItem } from './week';
 
 const MINUTE = 60_000;
 
-/** Belastung eines Workouts nach Foster: Gesamt-RPE × Minuten. Ohne Gesamt-RPE unbekannt, nicht 0. */
+/** Teil des Workouts mit eigener RPE; ohne sie zählt dort die Gesamt-RPE. */
+interface EasyPart {
+  readonly ms: number;
+  readonly rpe: number | undefined;
+}
+
+/** Zeit × RPE je Teil, der Rest mit der Gesamt-RPE (E-280). */
+const loadFrom = (rpe: number, ms: number, easy: readonly EasyPart[]): number =>
+  Math.round(easy.reduce((sum, p) => sum + ((p.rpe ?? rpe) - rpe) * p.ms, rpe * ms) / MINUTE);
+
+/** Belastung eines Workouts nach Foster: RPE × Minuten. Ohne Gesamt-RPE unbekannt, nicht 0. */
 export function loadOf(e: HistoryEntry): number | undefined {
-  const rpe = e.review?.sessionRpe;
-  return rpe === undefined ? undefined : Math.round((rpe * grossOf(e)) / MINUTE);
+  const { sessionRpe: rpe, easyRpe } = e.review ?? {};
+  if (rpe === undefined) return undefined;
+  // Die meisten Workouts haben keine eigene RPE.
+  const easy = easyRpe ? easyParts(e).map(({ index, ms }) => ({ ms, rpe: easyRpe[index] })) : [];
+  return loadFrom(rpe, grossOf(e), easy);
 }
 
 /** So viele Workouts mit Gesamt-RPE sagen, wie anstrengend ein neues wohl wird. */
@@ -29,16 +42,35 @@ export function rpeGuess(history: readonly HistoryEntry[]): (w: Workout) => numb
   return (w) => last.get(w.id) ?? mean;
 }
 
+/** Erwartete RPE eines Warm-ups oder Cool-downs (E-280): wie beim letzten Mal dieses Moduls, sonst der Schnitt der letzten derselben Rolle. */
+export function easyRpeGuess(history: readonly HistoryEntry[]): (w: Workout, m: Module) => number | undefined {
+  const last = new Map<string, number>();
+  const byRole = new Map<string, number[]>();
+  for (const e of history.filter((x) => x.review?.easyRpe).sort((a, b) => b.endedAt - a.endedAt))
+    for (const { index, module } of easyParts(e)) {
+      const rpe = e.review?.easyRpe?.[index];
+      if (rpe === undefined) continue;
+      const key = `${e.workoutId}|${module.id}`;
+      if (!last.has(key)) last.set(key, rpe);
+      const same = byRole.get(module.role) ?? [];
+      if (same.length < RECENT) byRole.set(module.role, [...same, rpe]);
+    }
+  const means = new Map([...byRole].map(([role, all]) => [role, all.reduce((n, r) => n + r, 0) / all.length]));
+  return (w, m) => last.get(`${w.id}|${m.id}`) ?? means.get(m.role);
+}
+
 /** Womit ein noch nicht gemachtes Workout geschätzt wird. */
 export interface Estimate {
   /** Dauer in Sekunden. */
   readonly seconds: (w: Workout) => number;
   readonly rpe: (w: Workout) => number | undefined;
+  /** Warm-up und Cool-down mit Dauer in ms und erwarteter eigener RPE (E-280). */
+  readonly easy: (w: Workout) => readonly EasyPart[];
 }
 
 export function expectedLoad(w: Workout, est: Estimate): number | undefined {
   const rpe = est.rpe(w);
-  return rpe === undefined ? undefined : Math.round((rpe * est.seconds(w)) / 60);
+  return rpe === undefined ? undefined : loadFrom(rpe, est.seconds(w) * 1000, est.easy(w));
 }
 
 /** Belastung, gemacht oder geschätzt. */

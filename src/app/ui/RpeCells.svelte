@@ -1,7 +1,7 @@
 <script lang="ts">
 import { TARGET_RPES } from '../../core/timer/model';
-import { RPE_MAX, RPE_MIN } from '../../core/workout/review';
-import { DA } from '../../i18n/de';
+import { EASY_RPES, RPES } from '../../core/workout/review';
+import { DA, rpeText } from '../../i18n/de';
 import { radios } from './radios';
 
 // RPE als 6 runde Tasten „≤5 … 10“ statt eines dünnen Reglers (E-145): leicht zu treffen, die Ziel-RPE
@@ -14,11 +14,12 @@ interface Props {
   onchange: (v: number) => void;
   /** Taste „Ohne“ davor, für die Wahl der Ziel-RPE. */
   none?: { readonly label: string; readonly onchoose: () => void };
+  /** Leichtere Tasten für Warm-up und Cool-down (E-280): ≤2 bis ≥7. */
+  easy?: boolean;
 }
-let { label, value, target, onchange, none }: Props = $props();
+let { label, value, target, onchange, none, easy = false }: Props = $props();
 
-const ALL = Array.from({ length: RPE_MAX - RPE_MIN + 1 }, (_, i) => RPE_MIN + i);
-const cells = $derived(none ? TARGET_RPES : ALL);
+const cells = $derived(none ? TARGET_RPES : easy ? EASY_RPES : RPES);
 </script>
 
 <div class="wrap">
@@ -30,7 +31,7 @@ const cells = $derived(none ? TARGET_RPES : ALL);
         aria-checked={value === n}
         aria-label={DA.rpeCell(n, n === target)}
         class={{ target: n === target }}
-        onclick={() => onchange(n)}>{n === RPE_MIN ? `≤${n}` : n}</button
+        onclick={() => onchange(n)}>{rpeText(n, easy)}</button
       >
     {/each}
   </div>

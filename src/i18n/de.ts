@@ -49,7 +49,7 @@ import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe }
 import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Gap } from '../core/workout/logged';
-import { type Review, RPE_MIN } from '../core/workout/review';
+import { EASY_RPE_MAX, EASY_RPE_MIN, type Review, RPE_MIN } from '../core/workout/review';
 import { EQUIP_LABEL_MAX } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
@@ -329,6 +329,9 @@ export const DA = {
   starWord: ['Schlecht', 'Mäßig', 'Okay', 'Gut', 'Top'],
   starsOf: (n: number) => `${num(n)} von 5`,
   sessionRpe: 'Gesamt-RPE',
+  /** Neben „Gesamt-RPE“, wenn Warm-up oder Cool-down eine eigene haben (E-280). */
+  without: (roles: readonly string[]) => `ohne ${[...new Set(roles)].join(' und ')}`,
+  easyOpen: 'Ohne Angabe zählt die Gesamt-RPE.',
   rpeOf: (name: string) => `RPE ${name}`,
   rpeCell: (rpe: number, target: boolean) => `RPE ${num(rpe)}${target ? ', Ziel' : ''}`,
   targetMark: 'Ziel',
@@ -645,6 +648,10 @@ function ago(iso: string, today: string): string {
 }
 
 /** Verlauf: gemachte Workouts ansehen (E-180). */
+/** Die äußeren Tasten stehen auch für alles darunter bzw. darüber; bei Warm-up und Cool-down reichen sie von 2 bis 7 (E-280). */
+export const rpeText = (n: number, easy = false): string =>
+  `${n === (easy ? EASY_RPE_MIN : RPE_MIN) ? '≤' : easy && n === EASY_RPE_MAX ? '≥' : ''}${num(n)}`;
+
 export const HL = {
   title: 'Verlauf',
   count: (n: number) => (n === 1 ? '1 Workout gemacht' : `${num(n)} Workouts gemacht`),
@@ -661,7 +668,8 @@ export const HL = {
   review: 'Bewertung',
   noReview: 'Noch nicht bewertet.',
   gross: 'Brutto',
-  rpe: (n: number) => `RPE ${n <= RPE_MIN ? '≤' : ''}${num(n)}`,
+  rpe: (n: number) => `RPE ${rpeText(Math.max(n, RPE_MIN))}`,
+  easyRpe: (n: number) => `RPE ${rpeText(n, true)}`,
   again: 'Nochmal machen',
   gone: 'Diesen Eintrag gibt es nicht mehr.',
   remove: 'Aus dem Verlauf löschen',
@@ -1126,7 +1134,17 @@ export const GOAL = {
   rpe: (n: number) => `Ziel-RPE ${num(n)}`,
   stop: (n: number) => `bis RPE ${num(n)}`,
   /** 5 heißt „≤5“ und ist nie ein Ziel. */
-  word: { 5: 'leicht', 6: 'moderat', 7: 'anstrengend', 8: 'hart', 9: 'sehr hart', 10: 'maximal' } as Readonly<Record<number, string>>,
+  word: {
+    2: 'kaum spürbar',
+    3: 'sehr locker',
+    4: 'locker',
+    5: 'leicht',
+    6: 'moderat',
+    7: 'anstrengend',
+    8: 'hart',
+    9: 'sehr hart',
+    10: 'maximal',
+  } as Readonly<Record<number, string>>,
   atEnd: (word: string) => `Am Ende ungefähr: ${word}`,
   freePace: (word: string) => `Tempo frei wählen, am Ende ungefähr: ${word}`,
   stopAt: (word: string) => `Aufhören bei ungefähr: ${word}`,
@@ -1173,8 +1191,13 @@ export const HELP = {
     reps: 'Nur eine grobe Richtung: Am Ende eines harten Workouts lässt sich das kaum noch genau spüren.',
     session: 'Aus Gesamt-RPE und Minuten rechnet die App die Belastung.',
   },
+  rpeEasy: 'Bewerte Warm-up und Cool-down für sich und mit der Gesamt-RPE nur den Rest. Zur Orientierung:',
+  rpeEasyMore: 'Aus RPE und Minuten jedes Teils rechnet die App die Belastung.',
   left: (reps: number) => (reps ? `noch ${num(reps)} Wdh` : 'keine mehr'),
   talk: {
+    2: 'wie beim Dehnen',
+    3: 'wie beim Gehen',
+    4: 'Atem etwas schneller',
     5: 'mühelos unterhalten',
     6: 'ganze Sätze',
     7: 'kurze Sätze',
@@ -1183,6 +1206,7 @@ export const HELP = {
     10: 'gar nicht',
   } as Readonly<Record<number, string>>,
   load: 'Wie viel ein Workout dir abverlangt: Dauer mal Anstrengung.',
+  loadEasy: 'Warm-up und Cool-down zählen mit ihrer eigenen RPE, wenn du sie einträgst.',
   average: 'dein Schnitt',
   loadAverage: 'Dein Schnitt kommt aus den 4 Wochen davor. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
   ranges: 'Je mehr Wdh am Stück, desto leichter das Gewicht. Trag je Bereich eines ein, der Editor nimmt dann das passende.',

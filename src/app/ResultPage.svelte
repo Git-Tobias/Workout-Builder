@@ -5,7 +5,7 @@ import { lapsOf, type ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
-import { bestIds, grossOf, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
+import { bestIds, easyResults, grossOf, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { hasMore, ratedRows } from '../core/workout/review';
 import { measuredMs } from '../core/workout/worked';
 import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel } from '../i18n/de';
@@ -37,6 +37,15 @@ const best = $derived(!!entry && bestIds(historyLog.list.filter((e) => e.workout
 const place = $derived(equipment.location(entry?.workout.place)?.name);
 const rated = $derived(entry?.review ? ratedRows(entry.workout, entry.results, entry.review) : []);
 const review = $derived(entry?.review);
+/** Eigene RPE von Warm-up und Cool-down (E-280). */
+const easy = $derived(
+  entry
+    ? easyResults(entry.workout, entry.results).flatMap(({ module, result: { moduleIndex: index } }) => {
+        const rpe = entry.review?.easyRpe?.[index];
+        return rpe === undefined ? [] : [{ index, head: moduleHead(module), rpe }];
+      })
+    : [],
+);
 const known = $derived(!!entry && (!!own.get(entry.workoutId) || samples.some((s) => s.id === entry.workoutId)));
 
 const moduleOf = (r: ModuleResult) => entry?.workout.modules[r.moduleIndex];
@@ -113,7 +122,10 @@ const laps = (r: ModuleResult) =>
 
     <section class="card">
       <div class="line"><h2>{HL.review}</h2>{#if review?.stars}<StarsView value={review.stars} big />{/if}</div>
-      {#if !review || (entry.logged && !review.stars && !rated.length && !hasMore(review))}<p class="hint">{HL.noReview}</p>{/if}
+      {#if !review || (entry.logged && !review.stars && !rated.length && !easy.length && !hasMore(review))}<p class="hint">{HL.noReview}</p>{/if}
+      {#each easy as x (x.index)}
+        <div class="line ex"><b class="head"><Parts text={x.head} /></b><b>{HL.easyRpe(x.rpe)}</b></div>
+      {/each}
       {#each rated as r (r.key)}
         <div class="line ex">
           <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabels([r.load, ...(r.also ?? [])])].filter(Boolean).join(' · ')}</small></span>
@@ -194,6 +206,9 @@ const laps = (r: ModuleResult) =>
     white-space: nowrap;
     font-size: 16px;
     font-weight: 750;
+  }
+  .line .head {
+    white-space: normal;
   }
   .module,
   .ex {

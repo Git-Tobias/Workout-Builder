@@ -28,6 +28,7 @@ const run = (weeks: number, history: HistoryEntry[], more: { plans?: string[]; g
     plans: (more.plans ?? []).map((date, i) => planWorkout(w, date, `p${i}`, i)),
     seconds: () => 1220,
     rpe: () => undefined,
+    easy: () => [],
     goals: (week) => more.goals?.find((g) => g.week === week),
     today: TODAY,
   });
@@ -102,6 +103,7 @@ describe('Mehrere Wochen', () => {
         plans: [],
         seconds: () => 0,
         rpe: () => undefined,
+        easy: () => [],
         today: TODAY,
       }),
     ).toEqual([

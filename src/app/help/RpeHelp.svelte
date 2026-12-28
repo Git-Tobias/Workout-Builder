@@ -1,6 +1,6 @@
 <script lang="ts">
 import { TARGET_RPES } from '../../core/timer/model';
-import { RPE_MIN } from '../../core/workout/review';
+import { EASY_RPES, RPES } from '../../core/workout/review';
 import { DA, GOAL, HELP } from '../../i18n/de';
 import Help from '../ui/Help.svelte';
 
@@ -8,19 +8,21 @@ import Help from '../ui/Help.svelte';
 interface Props {
   /** Ziel in Wdh, Ziel in Zeit, Metern oder Kalorien, oder das ganze Workout. */
   of: 'reps' | 'effort' | 'session';
+  /** Mit eigener RPE für Warm-up und Cool-down (E-280): eine Leiter für beide Reihen. */
+  easy?: boolean;
 }
-let { of }: Props = $props();
-const steps = $derived(of === 'session' ? [RPE_MIN, ...TARGET_RPES] : TARGET_RPES);
+let { of, easy = false }: Props = $props();
+const steps = $derived(of !== 'session' ? TARGET_RPES : easy ? [...new Set([...EASY_RPES, ...RPES])] : RPES);
 </script>
 
 <Help title={of === 'session' ? DA.sessionRpe : GOAL.title} small>
-  <p>{HELP.rpe[of]}</p>
+  <p>{easy ? HELP.rpeEasy : HELP.rpe[of]}</p>
   <ul>
     {#each steps as n (n)}
-      <li><b class="step">{n === RPE_MIN ? `≤${n}` : n}</b><b>{GOAL.word[n]}</b><span>{of === 'reps' ? HELP.left(10 - n) : HELP.talk[n]}</span></li>
+      <li><b class="step">{n === steps[0] && of === 'session' ? `≤${n}` : n}</b><b>{GOAL.word[n]}</b><span>{of === 'reps' ? HELP.left(10 - n) : HELP.talk[n]}</span></li>
     {/each}
   </ul>
-  {#if of !== 'effort'}<p class="more">{HELP.rpeMore[of]}</p>{/if}
+  {#if of !== 'effort'}<p class="more">{easy ? HELP.rpeEasyMore : HELP.rpeMore[of]}</p>{/if}
 </Help>
 
 <style>

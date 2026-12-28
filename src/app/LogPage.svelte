@@ -131,7 +131,9 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
     bind:name
     bind:patterns
     bind:minutes
-    bind:rpe={draft.sessionRpe}
+    {workout}
+    {results}
+    bind:draft
     hint={workout.modules.length ? LOG.estimate(ED.estimate(workoutSec(workout, library.byId))) : undefined}
   />
   <ReviewForm {workout} {results} logged bind:draft />

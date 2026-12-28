@@ -136,6 +136,8 @@ Hinweis zur Vorsicht: Verhältniskennzahlen wie die **Acute:Chronic Workload Rat
 
 **Wie gut ist Gesamt-RPE × Minuten?** Etabliert (Session-RPE nach Foster) und für CrossFit-artiges Training geprüft: starker Zusammenhang mit einer Belastung aus der Herzfrequenz bei „Fran“ und „Fight Gone Bad“ (r = 0,83 bis 0,87, 13 Männer; [Tibana u. a. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6162408/)); in einer zweiten Studie trennte sie harte von lockeren Einheiten besser als die Herzfrequenz (8 Männer; [Falk Neto u. a. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7435063)). Grenzen: kleine Gruppen; sie misst das ganze Training, nicht einen Muskel oder ein Muster. Die RPE sank bis 30 Minuten nach dem Ende, deshalb immer etwa zum gleichen Zeitpunkt eintragen.
 
+**Warm-up und Cool-down für sich** [E-280]: Eine einzige RPE über alles verzerrt, wenn das Warm-up lang und der Hauptteil kurz ist: 15 Minuten locker (5) und 10 Minuten hart (9) wären mit Gesamt-RPE 9 zusammen 225, je Teil gerechnet 165. In einer Studie mit 15 Männern lagen die Teile einer CrossFit-Einheit weit auseinander (Warm-up 5,6, WOD 9,8, Cool-down 2,7), und die Summe der Teile (444) lag nahe an der Bewertung des Ganzen (399; [SciELO](https://www.scielo.br/j/rbme/a/HfVJk9RRXmSrBm96dS5KFMM/?lang=en)). Eine CrossFit-Regel, was zur Zeit zählt, gibt es nicht; die Brutto-Zeit bleibt ganz, so rechnet auch der ATP.
+
 ## Kritik und offene Punkte
 
 - **„Ausführlich“ geht nur automatisch.** Wenn Tobi Belastung selbst eintragen muss, wird das Protokoll lückenhaft. Deshalb müssen Muster, Einheiten und Tempo jeder Übung in der Bibliothek stimmen.

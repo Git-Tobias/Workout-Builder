@@ -1,7 +1,7 @@
 <script lang="ts">
 import { sameContent } from '../core/same';
 import type { HistoryEntry } from '../core/workout/history';
-import { loggedGaps, minutesOf, withLogged } from '../core/workout/logged';
+import { loggedGaps, minutesOf, withLogged, withShares } from '../core/workout/logged';
 import { draftOf, editRows, guessesOf, hasMore, reviewOf } from '../core/workout/review';
 import { DA, ED, EX, failure, HL, kgLabels, LOG } from '../i18n/de';
 import { equipment } from './equipment.svelte';
@@ -31,6 +31,7 @@ let busy = $state(false);
 
 const lib = $derived(library.byId);
 const items = $derived(editRows(entry.workout, entry.results, entry.review, lib, equipment.bodyweight?.kg, draft));
+const results = $derived(entry.logged ? withShares(entry.workout, entry.results, lib) : entry.results);
 const targets = $derived(entry.review?.targets);
 const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as const);
 
@@ -55,7 +56,7 @@ function save() {
     return;
   }
   void attempt(
-    () => historyLog.update(entry.id, (e) => ({ ...(e.logged ? withLogged(e, logged) : e), review })),
+    () => historyLog.update(entry.id, (e) => ({ ...(e.logged ? withLogged(e, logged) : e), results, review })),
     () => router.back(page),
   );
 }
@@ -81,8 +82,8 @@ const remove = () => {
   />
   {#if error && !asking}<p class="error" role="alert">{error}</p>{/if}
 
-  {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} bind:rpe={draft.sessionRpe} />{/if}
-  <ReviewForm workout={entry.workout} results={entry.results} logged={!!entry.logged} bind:draft open={hasMore(entry.review) || (!!entry.logged && !!entry.review?.stars)}>
+  {#if entry.logged}<LogFields free={!!entry.patterns} bind:name={logged.name} bind:patterns={logged.patterns} bind:minutes={logged.minutes} workout={entry.workout} {results} bind:draft />{/if}
+  <ReviewForm workout={entry.workout} {results} logged={!!entry.logged} bind:draft open={hasMore(entry.review) || (!!entry.logged && !!entry.review?.stars)}>
     {#snippet weights()}
       {#if items.length}
         <section class="card">

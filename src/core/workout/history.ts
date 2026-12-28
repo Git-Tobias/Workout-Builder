@@ -25,6 +25,7 @@ const ModuleResultSchema = z.object({
   rounds: z.number().check(z.int(), z.gte(0)),
   windowsDone: z.exactOptional(z.number().check(z.int(), z.gte(0))),
   inserts: z.exactOptional(z.number().check(z.int(), z.gte(0))),
+  share: z.exactOptional(z.number().check(z.gte(0), z.lte(1))),
   capped: z.boolean(),
   skipped: z.boolean(),
 });
@@ -107,14 +108,31 @@ export type Score =
 export const canSetTime = (w: Workout, index: number): boolean =>
   w.modules[index]?.format.kind === 'forTime' && capOwner(w, index + 1) !== index;
 
+type Timed = Pick<HistoryEntry, 'workout' | 'grossMs' | 'results' | 'logged'> & { readonly review?: Times | undefined };
+
+/** Zeit eines Moduls: selbst eingetragen (E-257), sonst gemessen. */
+const ranMs = (e: Timed, r: ModuleResult): number => ownMs(e.workout.modules[r.moduleIndex], r, e.review) ?? measuredMs(r);
+
 /** Brutto samt eingetragener Zeiten (E-257). Beim Nachtragen stehen die Minuten schon für das ganze Workout. */
-export function grossOf(
-  e: Pick<HistoryEntry, 'workout' | 'grossMs' | 'results' | 'logged'> & { readonly review?: Times | undefined },
-): number {
+export function grossOf(e: Timed): number {
   if (e.logged) return e.grossMs;
-  const more = (r: ModuleResult) => (ownMs(e.workout.modules[r.moduleIndex], r, e.review) ?? measuredMs(r)) - measuredMs(r);
-  return e.results.reduce((ms, r) => ms + more(r), e.grossMs);
+  return e.results.reduce((ms, r) => ms + ranMs(e, r) - measuredMs(r), e.grossMs);
 }
+
+/** Warm-up und Cool-down, soweit sie dran waren: Sie haben eine eigene RPE (E-280). */
+export const easyResults = (w: Workout, results: readonly ModuleResult[]): { readonly module: Module; readonly result: ModuleResult }[] =>
+  results.flatMap((result) => {
+    const module = w.modules[result.moduleIndex];
+    return module && isEasy(module) && (result.share ?? measuredMs(result)) > 0 ? [{ module, result }] : [];
+  });
+
+/** Dieselben mit ihrer Zeit; Nachgetragenes kennt nur die ganze Dauer und den geschätzten Anteil. */
+export const easyParts = (e: Timed): { readonly index: number; readonly module: Module; readonly ms: number }[] =>
+  easyResults(e.workout, e.results).map(({ module, result: r }) => ({
+    index: r.moduleIndex,
+    module,
+    ms: e.logged ? e.grossMs * (r.share ?? 0) : ranMs(e, r),
+  }));
 
 /** Hat jemand die Runden selbst eingetragen? Sonst sind sie bei Nachgetragenem nur geschätzt (E-215). */
 export const ownRounds = (e: { readonly review?: Pick<Review, 'rounds'> }, index: number): boolean =>
