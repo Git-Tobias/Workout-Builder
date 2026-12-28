@@ -43,7 +43,7 @@ _Frühere Szenarien „Vorschlag aus dem ATP“ und „Gib mir ein WOD“ ruhen 
 2. Vorlauf 10 s (einstellbar) → Start.
 3. Während des Workouts: Zeit und Runde groß, die Übung im Fokus, die nächste klein; Tippen für „Runde fertig“; Klänge und Vibration.
 4. Danach: Ergebnis je Modul (Zeit, Runden und Wdh), echtes Gewicht und echte Wdh je Übung statt Rx/Scaled (E-213), RPE, Sterne, Notiz (E-059).
-5. Optional: Wdh, Runden oder Gewicht für das nächste Mal ändern [E-288]; das Workout als Kopie weiterentwickeln.
+5. Optional: Wdh, Gewicht, Tempo oder Runden für das nächste Mal ändern [E-288]; das Workout als Kopie weiterentwickeln.
 
 ### S4 – Fremdes Workout abspielen
 Text aus dem Netz oder vom Whiteboard einfügen („Als Text“, E-140, E-246) oder ein Benchmark aus dem Startbestand wählen → mit demselben Begleiter durchführen.

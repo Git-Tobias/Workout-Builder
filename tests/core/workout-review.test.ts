@@ -147,17 +147,17 @@ const item = ({ kg = 24, ...over }: Partial<RateItem> = {}): RateItem => ({
 
 describe('Steigern und Senken', () => {
   it('nächstes vorhandenes Gewicht am Ort, ohne Ausstattung ±2,5 kg', () => {
-    expect(offerFor(item(), 'light', [12, 16, 24, 28, 32])).toMatchObject({ from: 24, to: 28, direction: 'up', range: 'moderate' });
-    expect(offerFor(item(), 'heavy', [12, 16, 24, 28])).toMatchObject({ to: 16, direction: 'down' });
-    expect(offerFor(item(), 'light', undefined, 2.5)).toMatchObject({ to: 26.5 });
-    expect(offerFor(item(), 'ok', [28])).toBeUndefined();
+    expect(offerFor(item(), 6, [12, 16, 24, 28, 32])).toMatchObject({ from: 24, to: 28, direction: 'up', range: 'moderate' });
+    expect(offerFor(item(), 8, [12, 16, 24, 28])).toMatchObject({ to: 16, direction: 'down' });
+    expect(offerFor(item(), 6, undefined, 2.5)).toMatchObject({ to: 26.5 });
+    expect(offerFor(item(), 7, [28])).toBeUndefined();
   });
 
   it('kein Angebot am Ende der Ausstattung', () => {
-    expect(offerFor(item(), 'light', [16, 24])).toBeUndefined();
-    expect(offerFor(item({ kg: 2.5 }), 'heavy', undefined, 2.5)).toBeUndefined();
+    expect(offerFor(item(), 6, [16, 24])).toBeUndefined();
+    expect(offerFor(item({ kg: 2.5 }), 8, undefined, 2.5)).toBeUndefined();
     // B-027: Kettlebell ohne Ausstattung am Ort: kein „24 → 26,5 kg“, so eine KB gibt es nicht.
-    expect(offerFor(item(), 'light')).toBeUndefined();
+    expect(offerFor(item(), 6)).toBeUndefined();
   });
 });
 
@@ -249,12 +249,12 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
   });
   it('Steigern über alle Stufen: weniger Hilfe → nur BW → Zusatzgewicht', () => {
     const steps = [-25, -10, 0, 10, 15];
-    const at = (load?: Load) => rate(pull, load)[0] as RateItem;
-    expect(offerFor(at({ kind: 'assist', kg: 25 }), 'light', steps)).toMatchObject({ from: -25, to: -10, direction: 'up' });
-    expect(offerFor(at({ kind: 'assist', kg: 10 }), 'light', steps)).toMatchObject({ to: 0 });
-    expect(offerFor(at(), 'light', steps)).toMatchObject({ from: 0, to: 10 });
-    expect(offerFor(at({ kind: 'added', kg: 10 }), 'heavy', steps)).toMatchObject({ to: 0, direction: 'down' });
-    expect(offerFor(at({ kind: 'added', kg: 15 }), 'light', steps)).toBeUndefined();
+    const at = (load?: Load) => ({ ...(rate(pull, load)[0] as RateItem), targetRpe: 7 });
+    expect(offerFor(at({ kind: 'assist', kg: 25 }), 5, steps)).toMatchObject({ from: -25, to: -10, direction: 'up' });
+    expect(offerFor(at({ kind: 'assist', kg: 10 }), 5, steps)).toMatchObject({ to: 0 });
+    expect(offerFor(at(), 5, steps)).toMatchObject({ from: 0, to: 10 });
+    expect(offerFor(at({ kind: 'added', kg: 10 }), 10, steps)).toMatchObject({ to: 0, direction: 'down' });
+    expect(offerFor(at({ kind: 'added', kg: 15 }), 5, steps)).toBeUndefined();
   });
   it('1RM-Hinweis als Gesamtlast, der Zusatz auf 2,5 kg abgerundet', () => {
     const [it] = rate(pull, { kind: 'added', kg: 20 }) as [RateItem];

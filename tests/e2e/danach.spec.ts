@@ -37,25 +37,27 @@ const failHistoryOnce = (page: Page) =>
   });
 
 /** Legt ein Workout mit 20 Air Squats an, auf Wunsch mit demselben Modul davor als Warm-up, und öffnet sein Briefing. */
-const openSquats = async (page: Page, id: string, format: Format, warmUp = false) => {
+const openSquats = async (page: Page, id: string, format: Format, warmUp = false, schema?: readonly number[]) => {
   await page.goto('./#/start');
   await expect(page.getByRole('heading', { name: 'Start', level: 1 })).toBeVisible();
   await page.evaluate(
-    ([id, format, warmUp]) =>
+    ([id, format, warmUp, schema]) =>
       new Promise<void>((res, rej) => {
         const r = indexedDB.open('workout-builder');
         r.onerror = () => rej(r.error);
         r.onsuccess = () => {
           const tx = r.result.transaction('workouts', 'readwrite');
-          const entry = { id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose: { mode: 'fixed', value: 20 } };
-          const module = { id: 'm', role: 'Hauptteil', title: '', format, entries: [entry], transition: { kind: 'direct' } };
+          const dose = schema ? { mode: 'schema', factor: 1 } : { mode: 'fixed', value: 20 };
+          const entry = { id: 'a', exerciseId: 'air-squat', name: 'Air Squat', measure: 'reps', dose };
+          const own = schema ? { schema } : {};
+          const module = { id: 'm', role: 'Hauptteil', title: '', format, ...own, entries: [entry], transition: { kind: 'direct' } };
           const modules = warmUp ? [{ ...module, id: 'w', role: 'Warm-up' }, module] : [module];
           tx.objectStore('workouts').put({ id, name: 'Squat Test', status: 'saved', updatedAt: 1, v: 1, modules });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
       }),
-    [id, format, warmUp] as const,
+    [id, format, warmUp, schema] as const,
   );
   await page.goto(`./#/start/${id}`);
   await page.reload();
@@ -774,11 +776,53 @@ test('Nächstes Mal: mehr Wdh und eine Runde mehr ändern das Workout und den k�
     await page.getByRole('button', { name: 'Runde fertig' }).click();
   }
   await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+  await page.getByRole('radiogroup', { name: 'RPE Air Squat' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
   await expect(page.getByText('ohne Tipp bleibt alles')).toBeVisible();
+  // Mit 22 statt 20 Wdh ist es eine neue Aufgabe, also noch kein zweites Mal (E-295).
+  await expect(page.getByText('zum 2. Mal zu leicht')).toHaveCount(0);
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
   expect(await store(false)).toEqual(['3 × 22', '3 × 22']);
+  await page.goto('./#/start/e2e-next');
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.clock.fastForward(60_000);
+    await page.getByRole('button', { name: 'Runde fertig' }).click();
+  }
+  await page.getByRole('radiogroup', { name: 'RPE Air Squat' }).getByRole('radio', { name: 'RPE 5', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Nächstes Mal Air Squat' })).toContainText('zum 2. Mal zu leicht');
+});
+
+test('Nächstes Mal: 21-15-9 wächst als Ganzes (E-296)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install({ time: new Date('2026-12-23T12:00:00Z') });
+  await openSquats(page, 'e2e-schema', { kind: 'forTime', rounds: 3 }, false, [21, 15, 9]);
+  const train = async () => {
+    await page.goto('./#/start/e2e-schema');
+    await page.getByRole('button', { name: 'Starten', exact: true }).click();
+    for (let i = 0; i < 3; i++) {
+      await page.clock.fastForward(65_000);
+      await page.getByRole('button', { name: 'Runde fertig' }).click();
+    }
+    await page.getByRole('radiogroup', { name: 'Gesamt-RPE' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'RPE Air Squat' }).getByRole('radio', { name: 'RPE 6', exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
+  };
+  const schema = page.getByRole('group', { name: 'Nächstes Mal Schema' });
+  const save = async () => {
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
+  };
+  await train();
+  await expect(schema).toContainText('21-15-9, dann ≈ 4 statt 3 min');
+  await save();
+  // Nichts angetippt: Beim nächsten Mal steht dasselbe da.
+  await train();
+  await schema.getByRole('button', { name: '24-18-12', exact: true }).click();
+  await save();
+  await page.goto('./#/start/e2e-schema');
+  await expect(page.getByText('24-18-12').first()).toBeVisible();
 });
 
 test('Nächstes Mal im EMOM: Passen zwei Vorschläge nur einzeln ins Fenster, nimmt der zweite den ersten zurück (B-263)', async ({

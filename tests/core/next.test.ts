@@ -2,12 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
+import { fromPace, paceUnit, toPace } from '../../src/core/rules/pace';
 import { RANGE_REPS, type Range } from '../../src/core/rules/ranges';
 import { splitSides } from '../../src/core/timer/dose';
 import type { ModuleResult } from '../../src/core/timer/engine';
-import type { Entry, Format, Load, Module, Workout } from '../../src/core/timer/model';
-import { applySteps, fitting, nextAmount, nextFor, nextRounds, pctAt } from '../../src/core/workout/next';
-import { maxRepsAt, offerFor, rateItems, verdictOf } from '../../src/core/workout/review';
+import type { Entry, Format, Load, Module, Target, TempoKind, Workout } from '../../src/core/timer/model';
+import type { HistoryEntry } from '../../src/core/workout/history';
+import { applySteps, fitting, nextAmount, nextFor, nextPace, nextRounds, nextSchema, timesInRow } from '../../src/core/workout/next';
+import { maxRepsAt, offerFor, pctAt, type RateItem, type Review, rateItems } from '../../src/core/workout/review';
+import { adjustKey } from '../../src/core/workout/used-load';
 import { NEXT } from '../../src/i18n/de';
 
 const lib = byId(START_EXERCISES);
@@ -46,7 +49,7 @@ function next(w: Workout, ist: number, loads?: readonly number[], own: Workout |
   const row = rateItems(w, [result()], lib, 80)[0];
   if (!row) throw new Error('keine Zeile');
   const it = target === undefined ? row : { ...row, targetRpe: target };
-  const offer = offerFor(it, verdictOf(ist, it), loads);
+  const offer = offerFor(it, ist, loads);
   return nextFor(it, ist, offer, offer?.to, { workout: w, own, lib });
 }
 const short = (options: ReturnType<typeof next>) =>
@@ -108,7 +111,7 @@ describe('Übungen', () => {
     expect(short(next(full, 6, KB))).toEqual([]);
   });
   it('kleiner Sprung: das Gewicht zuerst, mit gleichen Wdh', () => {
-    expect(short(next(wo([entry('front-squat', 10, { ...RANGE, kg: 60 })]), 5, BAR))).toEqual(['62.5 kg', '11']);
+    expect(short(next(wo([entry('front-squat', 10, { ...RANGE, kg: 60 })]), 6, BAR))).toEqual(['62.5 kg', '11']);
   });
   it('zu schwer: weniger Wdh zuerst, wenn das leichtere Gewicht zu leicht wäre', () => {
     expect(short(next(wo([entry('kb-swing', 10, RANGE)]), 8, KB))).toEqual(['9', '20 kg']);
@@ -123,7 +126,7 @@ describe('Übungen', () => {
       ...(() => {
         const it = rateItems(w, [result()], lib)[0];
         if (!it) throw new Error('keine Zeile');
-        return [it, 6, offerFor(it, 'light', KB), 28, { workout: w, own: undefined, lib }] as const;
+        return [it, 6, offerFor(it, 6, KB), 28, { workout: w, own: undefined, lib }] as const;
       })(),
     );
     expect(rest).toEqual([]);
@@ -154,7 +157,7 @@ describe('Übungen', () => {
     const [it1] = rateItems(w, [result()], lib, 80, { loads: { '0|kb-swing': { kg: 16 } } });
     if (!it1) throw new Error('keine Zeile');
     const c = { workout: w, own: w, lib };
-    expect(short(nextFor(it1, 5, offerFor(it1, 'light', KB), 20, c))).toEqual(['20 kg']);
+    expect(short(nextFor(it1, 5, offerFor(it1, 5, KB), 20, c))).toEqual(['20 kg']);
     const [it2] = rateItems(w, [result()], lib);
     if (!it2) throw new Error('keine Zeile');
     expect(short(nextFor(it2, 6, undefined, undefined, { ...c, short: new Set(['kb-swing']) }))).toEqual([]);
@@ -246,6 +249,266 @@ describe('Übungen', () => {
   });
 });
 
+describe('Schritt passend zur RPE (E-294)', () => {
+  const squat = (reps: number, kg: number) => wo([entry('front-squat', reps, { ...RANGE, kg })]);
+  const at = (w: Workout, ist: number, target: number, loads = BAR) => short(next(w, ist, loads, w, target))[0];
+
+  it('höchstens rund 4 % je Stufe, mehr als drei zählen wie drei', () => {
+    expect([7, 6, 5].map((ist) => at(squat(5, 75), ist, 8))).toEqual(['77.5 kg', '80 kg', '82.5 kg']);
+    expect(at(squat(5, 75), 5, 10)).toBe('82.5 kg');
+    expect([8, 9, 10].map((ist) => at(squat(5, 75), ist, 7))).toEqual(['72.5 kg', '70 kg', '70 kg']);
+  });
+  it('ist nur ein weiteres Gewicht da, eben dieses', () => {
+    const [it] = rateItems(squat(5, 40), [result()], lib);
+    expect(it && offerFor({ ...it, targetRpe: 8 }, 7, [40, 50])?.to).toBe(50);
+  });
+  it('dieselben Wdh passen danach zum Ziel, bei jeder Menge und RPE', () => {
+    for (let reps = 1; reps <= 30; reps++)
+      for (let target = 6; target <= 10; target++)
+        for (let ist = 5; ist < target; ist++) {
+          const it = { ...(rateItems(squat(reps, 80), [result()], lib)[0] as RateItem), targetRpe: target };
+          const to = offerFor(it, ist, BAR)?.to ?? 0;
+          const then = 10 - (maxRepsAt((pctAt(reps + 10 - ist) * to) / 80) - reps);
+          expect(to).toBeGreaterThan(80);
+          // Nur der eine kleinste Schritt darf darüber hinaus gehen.
+          if (to > 82.5) expect([reps, target, ist, then < target + 1]).toEqual([reps, target, ist, true]);
+        }
+  });
+  it('winzige Scheiben: nicht das nächste, sondern das passende', () => {
+    const fine = Array.from({ length: 60 }, (_, i) => 20 + i * 1.25);
+    expect(at(squat(5, 60), 6, 8, fine)).toBe('63.75 kg');
+  });
+  it('ohne Ausstattung mehrere Schritte der Langhantel', () => {
+    const [it] = rateItems(squat(5, 75), [result()], lib);
+    if (!it) throw new Error('keine Zeile');
+    expect(offerFor({ ...it, targetRpe: 8 }, 5, undefined, 2.5)?.to).toBe(82.5);
+    expect(offerFor({ ...it, targetRpe: 7 }, 8, undefined, 2.5)?.to).toBe(72.5);
+  });
+  it('Wdh: ab drei Stufen ein Fünftel', () => {
+    const w = wo([entry('push-up', 20)]);
+    expect([5, 6].map((ist) => short(next(w, ist, undefined, w, 8)))).toEqual([['24'], ['22']]);
+    expect(short(next(w, 10))).toEqual(['16']);
+  });
+  it('m, s und cal: die kleinere Änderung zuerst', () => {
+    const carry = (m: number) => wo([entry('farmer-carry', m, RANGE, { measure: 'meters' })]);
+    expect(short(next(carry(20), 6, KB))).toEqual(['28 kg', '30']);
+    expect(short(next(carry(100), 6, KB))).toEqual(['110', '28 kg']);
+  });
+});
+
+describe('Tempo statt Strecke (E-296)', () => {
+  const pace = (kind: TempoKind, sec: number): Target => ({ kind, per10: fromPace(paceUnit(kind), sec) });
+  const shown = (t: Target | undefined) => t && toPace(paceUnit(t.kind), t.per10);
+  const run = (over: Partial<Entry> = {}, id = 'run') => entry(id, 1000, undefined, { measure: 'meters', ...over });
+  const nextOf = (w: Workout, ist: number, done = result(), over: object = {}) => {
+    const [it] = rateItems(w, [done], lib, 80);
+    if (!it) throw new Error('keine Zeile');
+    return nextFor(it, ist, undefined, undefined, { workout: w, own: w, lib, results: [done], ...over });
+  };
+
+  it.each([
+    ['pace', 270, false, 265, 275],
+    ['pace', 270, true, 260, 280],
+    ['pace', 292, false, 285, 300],
+    ['split500', 120, false, 118, 122],
+    ['split1000', 240, false, 235, 245],
+  ] as const)('%s %i s, weit daneben: %s', (kind, sec, far, up, down) => {
+    expect([true, false].map((x) => shown(nextPace(pace(kind, sec), x, far)))).toEqual([up, down]);
+  });
+  it('das Ziel-Tempo ändert sich, die Strecke nie', () => {
+    const w = wo([run({ target: pace('pace', 270) }), entry('push-up', 10)]);
+    const [only, ...rest] = nextOf(w, 6);
+    expect(rest).toEqual([]);
+    expect(only?.amount).toBeUndefined();
+    expect(shown(only?.pace?.to)).toBe(265);
+    const after = applySteps(w, only?.steps ?? []).modules[0]?.entries[0];
+    expect([after?.dose, shown(after?.target)]).toEqual([{ mode: 'fixed', value: 1000 }, 265]);
+  });
+  it('ohne Ziel-Tempo zählt das gelaufene, wenn der Lauf allein in einem fertigen For Time steht', () => {
+    // 5 Runden in 24:20 sind 4:52 je km.
+    const alone = wo([run()]);
+    const done = result({ endMs: 1_460_000 });
+    const [only] = nextOf(alone, 6, done);
+    expect([only?.pace?.from, shown(only?.pace?.to)]).toEqual([undefined, 285]);
+    expect(shown(applySteps(alone, only?.steps ?? []).modules[0]?.entries[0]?.target)).toBe(285);
+    // Pausen zwischen den Runden sind nicht gelaufen: 4 × 60 s ab.
+    const paused = wo([run()], { format: { kind: 'forTime', rounds: 5, roundRestSec: 60 } });
+    expect(shown(nextOf(paused, 6, result({ endMs: 1_700_000 }))[0]?.pace?.to)).toBe(285);
+  });
+  it('gelaufen ist, was unter „Geschafft“ steht, nicht das Geplante (B-283)', () => {
+    // 2.500 statt 5.000 m in 24:20 sind 9:44 je km.
+    const [only] = nextOf(wo([run()]), 9, result({ endMs: 1_460_000 }), { done: { adjust: { [adjustKey(0, 'run')]: -2500 } } });
+    expect(shown(only?.pace?.to)).toBe(595);
+  });
+  it.each([
+    ['mit anderen Übungen', wo([run(), entry('push-up', 10)]), result(), {}],
+    ['nicht fertig', wo([run()]), result({ rounds: 3, capped: true }), {}],
+    ['mit Ziel-RPE', wo([run({ rpe: 8 })]), result(), {}],
+    ['kein eigenes Workout', wo([run({ target: pace('pace', 270) })]), result(), { own: undefined }],
+    ['Meter fehlen', wo([run({ target: pace('pace', 270) })]), result(), { short: new Set(['run']) }],
+    ['Plan mit anderem Tempo', wo([run({ target: pace('pace', 270) })]), result(), { own: wo([run({ target: pace('pace', 280) })]) }],
+  ])('kein Vorschlag: %s', (_, w, done, over) => {
+    expect(nextOf(w, 5, done, over)).toEqual([]);
+  });
+  it('gilt auch bei Zeit mit Ziel-Tempo; Kalorien wachsen in der Menge', () => {
+    const row = (over: Partial<Entry>) => wo([entry('row', 60, undefined, over), entry('push-up', 10)]);
+    expect(shown(nextOf(row({ measure: 'seconds', target: pace('split500', 120) }), 6)[0]?.pace?.to)).toBe(118);
+    expect(nextOf(row({ measure: 'calories' }), 6)[0]?.amount?.to).toBe(66);
+    // Auch mit Ziel-Tempo (B-289); nur Max-Kalorien haben keine Menge, die wachsen kann.
+    const paced = { measure: 'calories', target: pace('split500', 120) } as const;
+    expect(nextOf(row(paced), 6).map((o) => [o.amount?.to, o.pace])).toEqual([[66, undefined]]);
+    expect(shown(nextOf(row({ ...paced, dose: { mode: 'max' } }), 6)[0]?.pace?.to)).toBe(118);
+  });
+});
+
+describe('Schema (E-296)', () => {
+  it.each([
+    [
+      [21, 15, 9],
+      [24, 18, 12],
+      [18, 12, 6],
+    ],
+    [[10, 9, 8, 7, 6, 5, 4, 3, 2, 1], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2], undefined],
+    [
+      [50, 40, 30, 20, 10],
+      [55, 45, 35, 25, 15],
+      [45, 35, 25, 15, 5],
+    ],
+    [
+      [15, 12, 9],
+      [18, 15, 12],
+      [12, 9, 6],
+    ],
+    [
+      [27, 21, 15, 9],
+      [30, 24, 18, 12],
+      [24, 18, 12, 6],
+    ],
+    [[1, 2, 3], [2, 3, 4], undefined],
+    [[2.5, 1.5], [3.5, 2.5], undefined],
+  ])('%j wird %j oder %j', (schema, up, down) => {
+    expect([nextSchema(schema, true), nextSchema(schema, false)]).toEqual([up, down]);
+  });
+
+  const w = wo([entry('thruster', 0, RANGE, { dose: { mode: 'schema', factor: 1 } })], {
+    schema: [21, 15, 9],
+    format: { kind: 'forTime', rounds: 3 },
+  });
+  const ctx = (own = w) => ({ workout: w, own, lib });
+  const all = result({ rounds: 3, endMs: 450_000 });
+
+  it('alle Stufen geschafft und leicht: größere Stufen, mit neuer Dauer', () => {
+    const next = nextRounds(all, 6, {}, ctx());
+    expect(next).toMatchObject({ step: { kind: 'schema', from: [21, 15, 9], to: [24, 18, 12] }, sec: { from: 450, to: 540 } });
+    const after = applySteps(w, next ? [next.step] : []);
+    expect(after.modules[0]).toMatchObject({ schema: [24, 18, 12], format: { rounds: 3 } });
+    expect(NEXT.schemaNow([21, 15, 9], next?.sec)).toBe('21-15-9, dann ≈ 9 statt 8 min');
+  });
+  it('nicht alle geschafft und sehr schwer: kleinere Stufen; sonst nichts', () => {
+    expect(nextRounds(result({ rounds: 2, capped: true }), 9, {}, ctx())?.step).toMatchObject({ to: [18, 12, 6] });
+    expect(nextRounds(all, 7, {}, ctx())).toBeUndefined();
+    expect(nextRounds(result({ rounds: 2, capped: true }), 8, {}, ctx())).toBeUndefined();
+  });
+  it('über dem Cap oder mit anderem Schema im Original kein Vorschlag', () => {
+    const capped = { ...w, modules: w.modules.map((m) => ({ ...m, format: { kind: 'forTime', rounds: 3, capSec: 500 } as const })) };
+    expect(nextRounds(all, 5, {}, { workout: capped, own: capped, lib })).toBeUndefined();
+    // Schneller als geschätzt: Auch wenn schon die Schätzung über dem Cap liegt, wächst die Zeit mit den Stufen (B-286).
+    const slow = { ...capped, modules: capped.modules.map((m) => ({ ...m, format: { ...m.format, capSec: 120 } })) };
+    expect(nextRounds({ ...all, endMs: 110_000 }, 5, {}, { workout: slow, own: slow, lib })).toBeUndefined();
+    const other = { ...w, modules: w.modules.map((m) => ({ ...m, schema: [15, 12, 9] })) };
+    expect(nextRounds(all, 5, {}, ctx(other))).toBeUndefined();
+    expect(applySteps(other, [{ kind: 'schema', moduleId: 'm', from: [21, 15, 9], to: [24, 18, 12] }])).toBe(other);
+  });
+});
+
+describe('Zum 2. Mal (E-295)', () => {
+  const w = wo([entry('kb-swing', 10, RANGE)]);
+  const [it2] = rateItems(w, [result()], lib);
+  if (!it2) throw new Error('keine Zeile');
+  const time = (rpe: number | undefined, workout = w, over: Partial<Review> = {}): HistoryEntry => ({
+    id: 'h',
+    workoutId: 'w',
+    date: '2026-12-01',
+    endedAt: 0,
+    grossMs: 600_000,
+    results: [result()],
+    workout,
+    review: { stars: 3, rpe: rpe === undefined ? {} : { [it2.key]: rpe }, targets: { [it2.key]: 7 }, extraReps: {}, ...over },
+    v: 1,
+  });
+  const times = (...past: HistoryEntry[]) => timesInRow(it2, 5, w, past, lib);
+
+  it('zählt gleiche Urteile hintereinander, heute mit', () => {
+    expect(times()).toBe(1);
+    expect(times(time(6), time(5))).toBe(3);
+    expect(times(time(6), time(7), time(5))).toBe(2);
+    expect(times(time(9))).toBe(1);
+  });
+  it('ohne RPE für die Übung zählt nicht und unterbricht nicht', () => {
+    expect(times(time(undefined), time(6))).toBe(2);
+  });
+  it('andere Menge, anderes Gewicht oder anderes Workout beendet oder zählt nicht', () => {
+    expect(times(time(6, wo([entry('kb-swing', 9, RANGE)])), time(6))).toBe(1);
+    // Fünf statt drei Runden sind auch mehr (B-287).
+    expect(times(time(6, wo(w.modules[0]?.entries as Entry[], { format: { kind: 'forTime', rounds: 3 } })), time(6))).toBe(1);
+    expect(times(time(6, w, { loads: { [adjustKey(0, 'kb-swing')]: { kg: 20 } } }))).toBe(1);
+    expect(times({ ...time(6), workoutId: 'anderes' }, time(6))).toBe(2);
+  });
+  it('anderer Ablauf der Seiten oder anderer Abstand ist eine andere Menge (B-290)', () => {
+    const swing = (over: Partial<Entry>) => wo([entry('kb-swing', 10, RANGE, over)]);
+    const now = swing({ sides: 'alternating' });
+    const inRow = (before: Workout) => timesInRow(it2, 5, now, [time(6, before)], lib);
+    expect([inRow(now), inRow(swing({ sides: 'perRound' }))]).toEqual([2, 1]);
+    const every = (everySec: number) => swing({ insert: { everySec } });
+    expect(timesInRow(it2, 5, every(60), [time(6, every(120))], lib)).toBe(1);
+  });
+  it('zwei Geräte statt eines sind ein anderes Gewicht, ein anderes Cap davor ist ein anderer Timer (B-292)', () => {
+    const swings = (count?: number) => wo([entry('kb-swing', 10, { ...RANGE, ...(count ? { count } : {}) })]);
+    expect([swings(1), swings(2)].map((before) => times(time(6, before)))).toEqual([2, 1]);
+    // Der AMRAP in der Restzeit steht im zweiten Modul und teilt das Cap des ersten.
+    const rest = (capSec: number): Workout => ({
+      ...w,
+      modules: [
+        { ...(wo([entry('push-up', 10)], { format: { kind: 'forTime', rounds: 1, capSec } }).modules[0] as Module), id: 'davor' },
+        wo([entry('kb-swing', 10, RANGE)], { format: { kind: 'amrapUntilCap' } }).modules[0] as Module,
+      ],
+    });
+    const past = (capSec: number) => ({ ...time(6, rest(capSec)), results: [result(), result({ moduleIndex: 1 })] });
+    expect([600, 900].map((cap) => timesInRow(it2, 5, rest(600), [past(cap)], lib))).toEqual([2, 1]);
+  });
+  it('reihum zählt, wie oft die Übung drankommt; eine geänderte Nachbarübung stört nicht (B-293)', () => {
+    const tabata: Format = { kind: 'intervals', workSec: 40, restSec: 20, rounds: 10, skipLastRest: false };
+    const round = (...others: Entry[]) => wo([entry('kb-swing', 10, RANGE), ...others], { format: tabata });
+    const inRow = (now: Workout, before: Workout) => timesInRow(it2, 5, now, [time(6, before)], lib);
+    expect(inRow(round(entry('push-up', 10)), round())).toBe(1);
+    expect(inRow(round(entry('push-up', 11)), round(entry('push-up', 10)))).toBe(2);
+  });
+  it('stand die Übung damals öfter im Workout, war es mehr (B-291)', () => {
+    const twice = wo([entry('kb-swing', 10, RANGE), entry('push-up', 10), entry('kb-swing', 10, RANGE, { id: 'zweite' })]);
+    expect(times(time(6, twice), time(6))).toBe(1);
+  });
+  it('dazwischen mit anderem Gewicht geplant und bewertet beendet die Reihe, ohne RPE nicht (B-284)', () => {
+    const heavier = wo([entry('kb-swing', 10, { ...RANGE, kg: 28 })]);
+    const [other] = rateItems(heavier, [result()], lib);
+    const between = (rpe: Review['rpe']) => time(undefined, heavier, { rpe, targets: { [other?.key ?? '']: 7 } });
+    expect(times(between({ [other?.key ?? '']: 6 }), time(6))).toBe(1);
+    expect(times(between({}), time(6))).toBe(2);
+    // Steht die Übung zweimal im Workout, sagt die andere Zeile nichts über diese.
+    expect(times(time(undefined, w, { rpe: { [other?.key ?? '']: 6 } }), time(6))).toBe(2);
+  });
+  it('fehlte damals etwas, zählt es für „zu schwer“, aber nicht für „zu leicht“ (B-288)', () => {
+    const missing = { adjust: { [adjustKey(0, 'kb-swing')]: -10 } };
+    expect(times(time(6, w, missing), time(6))).toBe(1);
+    expect(timesInRow(it2, 9, w, [time(9, w, missing), time(9)], lib)).toBe(3);
+  });
+  it('„passt“ ist keine Reihe (B-285)', () => {
+    expect(timesInRow(it2, 7, w, [time(7), time(7)], lib)).toBe(1);
+  });
+  it('so steht es da', () => {
+    expect([NEXT.again(2, true), NEXT.again(3, false)]).toEqual(['zum 2. Mal zu leicht', 'zum 3. Mal zu schwer']);
+  });
+});
+
 describe('Runden', () => {
   const ctx = (w: Workout, own: Workout | undefined = w) => ({ workout: w, own, lib });
   const w = wo([entry('push-up', 10)]);
@@ -253,7 +516,7 @@ describe('Runden', () => {
 
   it('alle geschafft und Gesamt-RPE bis 6: eine mehr, mit der Zeit von heute hochgerechnet', () => {
     expect(nextRounds(result(), 6, {}, ctx(w))).toEqual({
-      step: { kind: 'rounds', moduleId: 'm', from: 5, to: 6 },
+      step: { kind: 'rounds', moduleId: 'm', from: 5, to: 6, sec: 720 },
       sec: { from: 600, to: 720 },
     });
     expect(nextRounds(result(), 7, {}, ctx(w))).toBeUndefined();
@@ -282,13 +545,23 @@ describe('Runden', () => {
   });
   it.each([
     ['AMRAP', at({ format: { kind: 'amrap', durationSec: 600 } })],
-    ['Schema', at({ schema: [21, 15, 9] })],
+    ['Schema im EMOM', at({ schema: [21, 15, 9], format: { kind: 'everyX', intervalSec: 60, rounds: 9 } })],
     ['eine Runde', at({ format: { kind: 'forTime', rounds: 1 } })],
     ['EMOM im Wechsel', at({ format: { kind: 'everyX', intervalSec: 60, rounds: 10, turns: true } })],
     ['Warm-up', at({ role: 'Warm-up' })],
     ['Buy-in', at({ role: 'Buy-in' })],
   ])('%s: kein Vorschlag', (_, other) => {
     expect(nextRounds(result(), 5, {}, ctx(other))).toBeUndefined();
+  });
+  it('das Cap zählt auch im Original und in jedem künftigen Plan (B-282)', () => {
+    const cap = (capSec: number) => at({ format: { kind: 'forTime', rounds: 5, capSec } });
+    const next = (own: Workout) => nextRounds(result(), 6, {}, { workout: cap(800), own, lib });
+    expect(next(cap(650))).toBeUndefined();
+    const step = next(cap(800))?.step;
+    if (!step) throw new Error('kein Vorschlag');
+    expect(applySteps(cap(720), [step]).modules[0]?.format).toMatchObject({ rounds: 6 });
+    const short = cap(650);
+    expect(applySteps(short, [step])).toBe(short);
   });
   it('feste Workouts behalten ihre Runden', () => {
     expect(nextRounds(result(), 5, {}, { workout: w, own: undefined, lib })).toBeUndefined();

@@ -48,7 +48,7 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 | **Workout-Bibliothek** | Startbestand: Tobis Workouts, KB-Komplexe, Girls und Heroes [E-118]; speichern, kopieren, Name, Beschreibung; Liste mit Suche und Filtern [E-244]; Verlauf je Workout mit Ergebnissen und bestem Ergebnis | FA-97, FA-98, FA-101, FA-103 |
 | **Planen** | Workout auf einen Tag legen (Kopie, E-061), einfacher Kalender (Woche/Liste), sofort starten | FA-99 (ohne Intervals), FA-54 (einfach) |
 | **Timer** | For Time, AMRAP, EMOM/EXMOM, Tabata/Intervalle, Pause; Buy-in/Buy-out als eigene Module; Time Cap; Vorlauf, 3-2-1-Piep, eigener Klang je Ereignis (festes Klangschema), Wake Lock; Pause/Fortsetzen, Übersicht, Finish; Runden tippen; **Fokus-Karte**; Seitenlogik; Briefing; Autosave mit Fortsetzen nach Absturz | FA-40 (Teil), FA-41, FA-42, FA-43, FA-72, FA-77, FA-78, FA-79, FA-84, FA-107, FA-109, FA-120 |
-| **Danach** | Ergebnis je Modul (vorausgefüllt), Gesamt-RPE, **RPE je Übung** (≤5 bis 10), Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; „Nächstes Mal“ mit Vorschlägen zu Wdh, Runden und Gewicht [E-288]; e1RM-Hinweis | FA-50, FA-100, FA-122, FA-125, FA-127, FA-38 [E-085] |
+| **Danach** | Ergebnis je Modul (vorausgefüllt), Gesamt-RPE, **RPE je Übung** (≤5 bis 10), Sterne (Pflicht), weitere Bewertung aufklappbar, Notiz; „Nächstes Mal“ mit Vorschlägen zu Wdh, Gewicht, Tempo, Runden und Schema [E-288, E-296]; e1RM-Hinweis | FA-50, FA-100, FA-122, FA-125, FA-127, FA-38 [E-085] |
 | **Daten** | lokal zuerst, Sync über das private GitHub-Daten-Repo, Workouts und Übungen als Datei weitergeben [E-263] | FA-65, FA-67, FA-68, FA-53 |
 | **Qualität** | offline, Timer-Genauigkeit, Lesbarkeit aus 3 m, große Tipp-Ziele, schnelle Live-Bilanz, deutsche Oberfläche | NFA-01 bis NFA-05, NFA-07, NFA-08 |
 
@@ -63,10 +63,12 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | **Finden und planen** | | | |
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | Sechs feste Kategorien für Übungen, zum Filtern: Warm-up, Mobility, Skill, Explosiv, Grip, Ohne Sprünge | E-278 | Filter nach Muster, Equipment und Body Focus | mit der neuen Standardbibliothek |
+| Heute leichter oder schwerer: ein Tipp im Briefing für das ganze Workout, nur für diesen Tag | E-293, F-115 | den Plan für den Tag von Hand anpassen (E-183) | bauen, als Nächstes |
 | **Übungen** | | | |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später, vorerst behalten [E-287] |
 | Kurze Beschreibung mit Bewegungsstandard und Video-Link je Übung | FA-35, E-287 | ein Hinweis je Übung, auch im Timer | mit der neuen Standardbibliothek |
 | **Nach dem Workout** | | | |
+| Entwicklung eines Workouts im Verlauf, zurück auf einen früheren Stand, Bescheid nach dem Speichern mit „Rückgängig“ | E-293, F-114 | Geändertes steht nur im Workout selbst | bauen, als Nächstes |
 | Bodenkontakte und Gewebebelastung über alle Sportarten, mit Liftosaur und Intervals | E-263, FA-26, FA-55, FA-63 | Fortschritt je Muster und als Figur je Körperregion (E-291) | später |
 | **Daten** | | | |
 | Sync über das private Daten-Repo | E-029, M3.3 | jedes Gerät hat seine eigenen Daten | später |
@@ -119,7 +121,7 @@ Gebaut nach Canvas „Entwürfe 3: Danach“, Variante A (eine Seite).
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
 | M3.1 Rechenregeln ✓ | Bewertung am Verlaufseintrag, Ziel-RPE, zu leicht/passt/zu schwer, Steigern/Senken, e1RM-Prüfung (E-145) | Tests grün |
-| M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Wdh und echtes Gewicht je Übung anpassen (E-205, E-213), Sterne (Pflicht), Gesamt-RPE, RPE je Übung, „Nächstes Mal“ für Wdh, Runden und Gewicht (E-288), 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
+| M3.2 Danach-Seite ✓ | Ergebnis prüfen (AMRAP Runden + Wdh), Wdh und echtes Gewicht je Übung anpassen (E-205, E-213), Sterne (Pflicht), Gesamt-RPE, RPE je Übung, „Nächstes Mal“ für Wdh, Gewicht, Tempo, Runden und Schema (E-288, E-296), 1RM-Hinweis, „Mehr bewerten“ mit Notiz; übernommen wird erst beim Speichern (E-146) | ein Workout bewertet, Gewicht gesteigert, 1RM angenommen |
 | M3.2b Verlauf ✓ | Ergebnis ansehen, bearbeiten, löschen; Verlauf im Workout mit bestem Ergebnis; Reiter „Verlauf“ im Kalender; vergangene Wochen mit allen Workouts (E-180); Reiter „Fortschritt“ je Bewegungsmuster (E-203), Einheiten, Minuten und Belastung je Woche (E-208), Belastung geplant, gegen den eigenen Schnitt und je Muster (E-214), Training ohne Timer nachtragen (E-215); Verlauf je Übung im Steckbrief (E-181) | ein gemachtes Workout im Monat, in der Woche und im Verlauf gefunden |
 | M3.3 Sync | Daten-Repo auf GitHub, Token nur für dieses Repo | Handy und PC zeigen denselben Stand |
 | M3.4 Weitergeben | ausgewählte Workouts und Übungen als Datei (E-263); die Sicherung ist der Sync | ein anderer liest die Datei ein und hat dieselben Workouts |
