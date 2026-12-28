@@ -21,11 +21,13 @@ import {
   isEndurance,
   type Kind,
   kindsOfMeasure,
+  MAX_DESCRIPTION,
   measureOfKind,
   TEMPO_MEASURES,
 } from '../core/library/exercise';
 import { START_EXERCISES } from '../core/library/start-exercises';
 import { focusOf, toggled, toggleFocus } from '../core/library/tags';
+import { videoFrom, videoLink } from '../core/library/video';
 import { sameContent } from '../core/same';
 import type { TempoKind } from '../core/timer/model';
 import { CATEGORY_LABEL, EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
@@ -42,6 +44,7 @@ import PickField from './ui/PickField.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
+import YouTube from './ui/YouTube.svelte';
 
 // Steckbrief bearbeiten oder neue Übung anlegen (E-047: jeder Wert anpassbar).
 interface Props {
@@ -78,6 +81,18 @@ function toggle(k: TempoKind) {
   if (draft) update({ tempi: toggleTempo(draft.tempi, k) });
 }
 
+/** Eingefügter Link, wie er dasteht; gespeichert wird nur das Video daraus (E-305). */
+let typed = $state<string | undefined>();
+const link = $derived(typed ?? (draft?.video ? videoLink(draft.video) : ''));
+const badLink = $derived(!!link.trim() && !draft?.video);
+function setLink(text: string) {
+  if (!draft) return;
+  typed = text;
+  const { video: _, ...rest } = draft;
+  const video = videoFrom(text);
+  draft = video ? { ...rest, video } : rest;
+}
+
 function setFocus(list: readonly BodyFocus[]) {
   if (draft) draft = withFocus(draft, list);
 }
@@ -110,7 +125,7 @@ function done(savedId: string) {
 
 async function save() {
   tried = true;
-  if (!draft || problems.length) return;
+  if (!draft || problems.length || badLink) return;
   const clean = finish(draft);
   await saving.once(async () => {
     await library.save(clean);
@@ -121,6 +136,7 @@ async function save() {
 function reset() {
   if (!draft || !standard) return;
   draft = resetToStandard(draft, standard);
+  typed = undefined;
   confirm = undefined;
 }
 
@@ -143,7 +159,7 @@ function cancel() {
 {/snippet}
 
 <main class="page edit">
-  <EditBar title={isNew ? EX.newTitle : EX.editTitle} changed={!sameContent(draft, opened)} busy={!draft} oncancel={cancel} onsave={save} />
+  <EditBar title={isNew ? EX.newTitle : EX.editTitle} changed={badLink || !sameContent(draft, opened)} busy={!draft} oncancel={cancel} onsave={save} />
 
   {#if !draft}
     <p class="card note">{library.status === 'ready' ? EX.notFound : '…'}</p>
@@ -240,15 +256,63 @@ function cancel() {
     </section>
 
     <section class="card">
+      <h2>{EX.howTo}</h2>
+      <label class="field">
+        <span>{EX.description}</span>
+        <textarea
+          class="box"
+          rows="3"
+          maxlength={MAX_DESCRIPTION}
+          value={draft.description ?? ''}
+          oninput={(e) => update({ description: e.currentTarget.value })}
+        ></textarea>
+      </label>
+      <label class="field">
+        <span>{EX.standard} <small>{EX.standardHint}</small></span>
+        <textarea
+          class="box"
+          rows="4"
+          maxlength={MAX_DESCRIPTION}
+          value={draft.standard ?? ''}
+          oninput={(e) => update({ standard: e.currentTarget.value })}
+        ></textarea>
+      </label>
+      <label class="field">
+        <span>{EX.video} <small>{EX.videoHint}</small></span>
+        <input
+          class="box"
+          inputmode="url"
+          autocomplete="off"
+          value={link}
+          aria-invalid={badLink}
+          oninput={(e) => setLink(e.currentTarget.value)}
+        />
+      </label>
+      {#if draft.video}
+        {#key draft.video.id}<YouTube video={draft.video} name={draft.name} figure={draft.patterns[0] ?? 'body'} />{/key}
+      {:else if badLink}
+        <p class="error" role="alert">{EX.videoInvalid}</p>
+      {:else if draft.name.trim()}
+        <a
+          class="chip act"
+          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(draft.name.trim())}`}
+          target="_blank"
+          rel="noopener">{EX.videoSearch}</a
+        >
+      {/if}
+    </section>
+
+    <section class="card">
       <label class="field">
         <span>{EX.cue} <small>{EX.cueHint}</small></span>
         <textarea class="box" rows="2" maxlength="140" value={draft.cue ?? ''} oninput={(e) => update({ cue: e.currentTarget.value })}></textarea>
       </label>
     </section>
 
-    {#if tried && problems.length}
+    {#if tried && (problems.length || badLink)}
       <ul class="error problems" role="alert">
         {#each problems as p (p)}<li>{EDIT_PROBLEM[p]}</li>{/each}
+        {#if badLink}<li>{EX.videoInvalid}</li>{/if}
       </ul>
     {/if}
     {#if saving.error && confirm !== 'delete'}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -307,6 +371,10 @@ function cancel() {
     flex-wrap: wrap;
     gap: 16px 8px;
     padding: 8px 0;
+  }
+  a.chip {
+    align-self: flex-start;
+    text-decoration: none;
   }
   .problems {
     list-style: none;

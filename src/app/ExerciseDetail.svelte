@@ -1,9 +1,11 @@
 <script lang="ts">
+import { hasHowTo } from '../core/library/exercise';
 import { equipTagOf, focusOf } from '../core/library/tags';
 import { CATEGORY_LABEL, EQUIP_TAG_LABEL, EX, FOCUS_LABEL, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import ExerciseHistory from './ExerciseHistory.svelte';
 import ExerciseWorkouts from './ExerciseWorkouts.svelte';
+import HowToSheet from './HowToSheet.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
 import MarkButton from './MarkButton.svelte';
@@ -15,6 +17,7 @@ import { pauses } from './pauses.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
+import LinkRow from './ui/LinkRow.svelte';
 
 // Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Welches Equipment die Übung je Ort nutzt, wählt die Automatik; die Karte zeigt es nur an (E-168).
 interface Props {
@@ -25,6 +28,7 @@ let { id }: Props = $props();
 const e = $derived(library.get(id));
 const target = $derived({ kind: 'exercise', id } as const);
 let pausing = $state(false);
+let showing = $state(false);
 /** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
 const focusLabels = $derived.by(() => {
   if (!e) return [];
@@ -66,16 +70,16 @@ const focusLabels = $derived.by(() => {
     <div class="cols">
       <div>
         <PauseStatus exercise={e} onedit={() => (pausing = true)} />
+        {#if hasHowTo(e)}
+          <section class="card list">
+            <LinkRow title={EX.howTo} sub={EX.howToSub(e)} onclick={() => (showing = true)}>
+              {#snippet lead()}<Icon name={e.video ? 'play' : 'text'} />{/snippet}
+            </LinkRow>
+          </section>
+        {/if}
         <LoadCard exercise={e} />
         <PastCard exercise={e} />
         <PlaceGear exercise={e} />
-
-        {#if e.cue}
-          <section class="card">
-            <h2 class="label">{EX.cue}</h2>
-            <p>{e.cue}</p>
-          </section>
-        {/if}
 
       </div>
       <div>
@@ -87,6 +91,7 @@ const focusLabels = $derived.by(() => {
   {/if}
 </main>
 
+{#if showing && e}<HowToSheet exercise={e} onclose={() => (showing = false)} />{/if}
 {#if pausing && e}<PauseSheet {target} onclose={() => (pausing = false)} />{/if}
 
 <style>
@@ -130,14 +135,6 @@ const focusLabels = $derived.by(() => {
     border-color: var(--acc);
     background: var(--acc);
     color: var(--on-acc);
-  }
-  h2 {
-    margin: 0 0 4px;
-  }
-  .card p {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.4;
   }
   .note {
     display: flex;

@@ -33,7 +33,7 @@ function onkey(e: KeyboardEvent) {
 
 /** Tab kreist im Blatt: Die Seite darunter ist nicht bedienbar. */
 function keepInside(e: KeyboardEvent) {
-  const stops = [...sheet.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]')].filter(
+  const stops = [...sheet.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, iframe, [tabindex]')].filter(
     (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility(),
   );
   const [first, last] = [stops[0], stops.at(-1)];
@@ -41,6 +41,11 @@ function keepInside(e: KeyboardEvent) {
   if (at !== (e.shiftKey ? first : last) && at !== sheet && sheet.contains(at)) return;
   e.preventDefault();
   (e.shiftKey ? last : first)?.focus();
+}
+
+/** Aus einem fremden Rahmen (YouTube) kommt kein Tastendruck an: Landet der Fokus hinter dem Blatt, holt es ihn zurück (B-304). */
+function onfocusin(e: FocusEvent) {
+  if (router.isTop(layer) && e.target instanceof Node && !sheet.contains(e.target)) sheet.focus({ preventScroll: true });
 }
 
 const CLOSE_PX = 80;
@@ -78,7 +83,7 @@ function onrelease(e: PointerEvent) {
 }
 </script>
 
-<svelte:window onkeydown={onkey} />
+<svelte:window onkeydown={onkey} {onfocusin} />
 <div
   class={['scrim', { held: drag }]}
   role="presentation"

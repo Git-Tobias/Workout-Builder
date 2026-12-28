@@ -1,6 +1,6 @@
 <script lang="ts">
 import { daysBetween } from '../core/calendar/dates';
-import type { Exercise } from '../core/library/exercise';
+import { type Exercise, hasHowTo } from '../core/library/exercise';
 import { roundRest } from '../core/timer/dose';
 import type { Load, Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
@@ -34,6 +34,7 @@ import CollectionSheet from './CollectionSheet.svelte';
 import { collections, fixedName } from './collections.svelte';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
+import HowToSheet from './HowToSheet.svelte';
 import EstimateHelp from './help/EstimateHelp.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -103,6 +104,9 @@ let wayId = $state('');
 const way = $derived(ways.find((x) => x.id === wayId));
 const w = $derived(way?.to ?? usual);
 let placing = $state(false);
+/** Übung, deren Ausführung offen ist (E-305). */
+let showing = $state('');
+const shown = $derived(lib.get(showing));
 let varying = $state(false);
 let replanning = $state(false);
 let sorting = $state(false);
@@ -190,6 +194,10 @@ function timing(i: number): string | undefined {
 const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
 </script>
 
+{#snippet line(m: Module, e: Module['entries'][number])}
+  <b>{boardDose(e, m)}</b><span>{e.name}{#if loadLabel(e, m)}{' · '}<span class="part"><LoadText entry={e} module={m} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span>
+{/snippet}
+
 <main class="page broad with-actionbar">
   <BackBar
     backLabel={EX.back}
@@ -228,7 +236,12 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
             <div class="block">
               <h3><Parts text={moduleHead(m)} /></h3>
               {#each m.entries as e (e.id)}
-                <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if loadLabel(e, m)}{' · '}<span class="part"><LoadText entry={e} module={m} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
+                {const ex = $derived(lib.get(e.exerciseId ?? ''))}
+                {#if ex && hasHowTo(ex)}
+                  <button class="wb" aria-haspopup="dialog" onclick={() => (showing = ex.id)}>{@render line(m, e)}<Icon name="right" /></button>
+                {:else}
+                  <p class="wb">{@render line(m, e)}</p>
+                {/if}
               {:else}
                 {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
               {/each}
@@ -284,6 +297,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
   />
 {/if}
 {#if sorting && sorted}<CollectionSheet workoutId={sorted.id} onclose={() => (sorting = false)} />{/if}
+{#if shown}<HowToSheet exercise={shown} link onclose={() => (showing = '')} />{/if}
 {#if varying}
   <ChoiceSheet title={WAY.title} choices={wayChoices} value={way?.id ?? ''} onchoose={vary} onclose={() => (varying = false)} hint={WAY.hint} />
 {/if}
@@ -388,6 +402,25 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
     margin: 0;
     font-size: 16px;
     line-height: 1.5;
+  }
+  /* Öffnet die Ausführung (E-305): Pfeil rechts, 48 px zum Tippen, ohne dass die Zeilen auseinanderrücken. */
+  button.wb {
+    position: relative;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 28px 0 0;
+    text-align: left;
+  }
+  button.wb::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  button.wb > :global(svg) {
+    position: absolute;
+    right: 0;
+    top: calc(50% - 10px);
+    color: var(--ink2);
   }
   /* „Ziel-RPE 7“ bricht nicht am Bindestrich. */
   .part {

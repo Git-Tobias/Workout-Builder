@@ -24,9 +24,10 @@ Jede Übung hat einen **Steckbrief**. Alle Werte sind anpassbar; eine geänderte
 | **Arbeitsgewichte** Heavy · Moderate · Light · Volume (E-070, E-074) | vier Gewichte | Last im Editor |
 | **1RM** mit Datum (E-075) | eigener Wert | Startwerte, „Nach RPE“, 1RM-Hinweis |
 | **Zusatz** und **Körperanteil** bei Körpergewicht (E-157) | – | Zusatzgewicht oder Hilfe, Gesamtlast |
+| **Beschreibung, Bewegungsstandard, YouTube-Video** (E-305) | „Unten: Hüfte tiefer als die Knie“ | Blatt „Ausführung“ in Steckbrief und Briefing |
 | **Hinweis**, dauerhaft (E-049) | „Hüfte explosiv strecken“ | klein im Timer |
 
-**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (gestrichen, E-259) · Bewegungsstandard, Beschreibung und Video (FA-35, mit der neuen Standardbibliothek [E-287]) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten (gestrichen, E-259). Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
+**[später] oder verworfen:** CT-Regionen, Bodenkontakte (FA-63) · Bild (gestrichen, E-259) · Rx-Last, übliche Menge und Wdh-Bereich je Übung · Übergangszeit · verknüpfte leichtere und schwerere Übungen (E-066) · Vererbung zwischen Varianten (gestrichen, E-259). Nichts davon fehlt dem Kreislauf; jedes Feld mehr ist Pflege je Übung.
 
 **Was eine Übung bekommt, folgt nur aus ihrem Equipment**, ohne Ausnahme für einzelne Übungen [E-125, E-159, E-174]:
 

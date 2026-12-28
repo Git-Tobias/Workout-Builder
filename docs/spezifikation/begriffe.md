@@ -36,7 +36,9 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Pausenanteil** | wie viel der Zeit man in For Time und AMRAP verschnauft; damit schätzt die App Dauer und Runden (E-266) | Ausruhanteil, Pause (allein) |
 | **Einseitig** | Seiten einzeln; der Ablauf (Nacheinander · Abwechselnd · Seite je Runde) wird im Editor gewählt | Seitenablauf |
 | **Geschafft**, **Anpassen** | die Menge und die Last je Übung, die es nach dem Workout wirklich war (E-213), und die Taste, um beides zu korrigieren (E-205). „Anpassen“ heißt auch die Taste, die ein geplantes Workout für seinen Tag ändert (E-183); beide ändern nur dieses eine Mal | – |
-| **Hinweis** | dauerhafter Satz im Steckbrief; steht im Timer bei der Übung im Fokus (E-049) | Cue |
+| **Ausführung** | Blatt einer Übung mit Video, Beschreibung, Bewegungsstandard und Hinweis (E-305) | Anleitung |
+| **Bewegungsstandard** | was für eine gültige Wiederholung zählt, Punkt für Punkt | – |
+| **Hinweis** | dauerhafter Satz zur Ausführung; steht im Timer bei der Übung im Fokus (E-049) | Cue |
 | **Notiz** | eigener Satz für ein einziges Workout: im Editor zu einer Übung (E-049), in „Danach“ zum gemachten Workout | Kommentar |
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
 | **Richtung** | bei Push und Pull: **Horizontal** oder **Vertikal**, im Filter ausgeschrieben, sonst kurz H und V („Push H“) (E-268, E-283) | – |

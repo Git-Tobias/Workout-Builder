@@ -19,18 +19,26 @@ test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) =
   await page.getByRole('button', { name: 'Speichern' }).first().click();
 
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
-  await expect(page.getByText('Glocke auf Brusthöhe')).toBeVisible();
+  const howTo = page.getByRole('main').getByRole('button', { name: /^Ausführung/ });
+  await howTo.click();
+  await expect(page.getByRole('dialog').getByText('Glocke auf Brusthöhe')).toBeVisible();
+  await page.keyboard.press('Escape');
   // Dass die Übung vom Startbestand abweicht, steht nicht im Steckbrief (E-172).
   await expect(page.getByText('geändert')).toHaveCount(0);
 
   // Bleibt nach Neuladen, lässt sich auf Standard zurücksetzen.
   await page.reload();
-  await expect(page.getByText('Glocke auf Brusthöhe')).toBeVisible();
+  await howTo.click();
+  await expect(page.getByRole('dialog').getByText('Glocke auf Brusthöhe')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('button', { name: 'Auf Standard zurücksetzen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Zurücksetzen' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await howTo.click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Bewegungsstandard' })).toBeVisible();
   await expect(page.getByText('Glocke auf Brusthöhe')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByLabel(/^Hinweis/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toHaveCount(0);
