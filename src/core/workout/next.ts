@@ -9,7 +9,7 @@ import { capOwner, type ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
-import { AMOUNT_STEP } from './edit';
+import { AMOUNT_STEP, turnsFor } from './edit';
 import { type HistoryEntry, shortIds, taskOf } from './history';
 import { ableAt, entriesFor, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
@@ -142,7 +142,7 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
   const task = (x: Workout) =>
     entriesFor(x, it.key).same.map(({ m, i, entry }) => {
       const owner = x.modules[capOwner(x, i) ?? -1];
-      return [taskOf({ ...m, entries: [entry] }), owner && taskOf(owner), entry.target, entry.load?.count ?? 1];
+      return [taskOf({ ...m, entries: [entry] }), turnsFor(entry, m), owner && taskOf(owner), entry.target, entry.load?.count ?? 1];
     });
   let times = 1;
   for (const { workoutId, workout, results, review } of past) {

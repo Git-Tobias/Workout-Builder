@@ -476,6 +476,13 @@ describe('Zum 2. Mal (E-295)', () => {
     const past = (capSec: number) => ({ ...time(6, rest(capSec)), results: [result(), result({ moduleIndex: 1 })] });
     expect([600, 900].map((cap) => timesInRow(it2, 5, rest(600), [past(cap)], lib))).toEqual([2, 1]);
   });
+  it('reihum zählt, wie oft die Übung drankommt; eine geänderte Nachbarübung stört nicht (B-293)', () => {
+    const tabata: Format = { kind: 'intervals', workSec: 40, restSec: 20, rounds: 10, skipLastRest: false };
+    const round = (...others: Entry[]) => wo([entry('kb-swing', 10, RANGE), ...others], { format: tabata });
+    const inRow = (now: Workout, before: Workout) => timesInRow(it2, 5, now, [time(6, before)], lib);
+    expect(inRow(round(entry('push-up', 10)), round())).toBe(1);
+    expect(inRow(round(entry('push-up', 11)), round(entry('push-up', 10)))).toBe(2);
+  });
   it('stand die Übung damals öfter im Workout, war es mehr (B-291)', () => {
     const twice = wo([entry('kb-swing', 10, RANGE), entry('push-up', 10), entry('kb-swing', 10, RANGE, { id: 'zweite' })]);
     expect(times(time(6, twice), time(6))).toBe(1);
