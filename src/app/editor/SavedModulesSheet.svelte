@@ -1,7 +1,8 @@
 <script lang="ts">
 import type { SavedModule } from '../../core/workout/saved-module';
-import { ED, EX, failure, MOD, moduleLine } from '../../i18n/de';
+import { ED, EX, MOD, moduleLine } from '../../i18n/de';
 import { savedModules } from '../saved-modules.svelte';
+import { Saving } from '../saving.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import InputSheet from '../ui/InputSheet.svelte';
 import LinkRow from '../ui/LinkRow.svelte';
@@ -13,12 +14,12 @@ let { onclose }: { onclose: () => void } = $props();
 
 let picked = $state.raw<SavedModule | undefined>();
 let asking = $state(false);
-let error = $state('');
+const saving = new Saving();
 
 function done() {
   picked = undefined;
   asking = false;
-  error = '';
+  saving.error = '';
 }
 
 async function rename(id: string, name: string) {
@@ -27,12 +28,7 @@ async function rename(id: string, name: string) {
 }
 
 async function remove(s: SavedModule) {
-  try {
-    await savedModules.remove(s.id);
-    done();
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  if (await saving.run(() => savedModules.remove(s.id))) done();
 }
 </script>
 
@@ -64,7 +60,7 @@ async function remove(s: SavedModule) {
       confirmLabel={EX.deleteYes}
       onconfirm={() => remove(s)}
       onclose={() => (asking = false)}
-      {error}
+      error={saving.error}
     />
   {/if}
 {/if}

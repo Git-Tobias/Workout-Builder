@@ -1,8 +1,9 @@
 <script lang="ts">
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, ED, failure, planDay } from '../i18n/de';
+import { CAL, ED, planDay } from '../i18n/de';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
+import { Saving } from './saving.svelte';
 import Sheet from './ui/Sheet.svelte';
 import { undo } from './undo.svelte';
 
@@ -15,39 +16,29 @@ interface Props {
 }
 let { plan, onclose, onremoved = onclose }: Props = $props();
 
-let error = $state('');
-
-/** Scheitert es, steht der Grund im offenen Blatt (P-19). */
-async function attempt(act: () => Promise<void>) {
-  error = '';
-  try {
-    await act();
-  } catch (e) {
-    error = failure(CAL.saveError, e);
-  }
-}
+const saving = new Saving();
 
 function move(day: string) {
   const p = plan;
-  return attempt(async () => {
+  return saving.once(async () => {
     await plans.move(p, day);
     onclose();
     undo.offer(CAL.movedTo(planDay(day)), () => plans.move(p, p.date));
-  });
+  }, CAL.saveError);
 }
 
 function remove() {
   const p = plan;
-  return attempt(async () => {
+  return saving.once(async () => {
     await plans.remove(p.id);
     onremoved();
     undo.offer(CAL.removed(p.workout.name), () => plans.restore(p));
-  });
+  }, CAL.saveError);
 }
 </script>
 
 <Sheet title={plan.workout.name || ED.untitled} {onclose}>
   <DayPicker from={plan.date} onpick={move} />
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   <button class="pill outline danger" onclick={remove}>{CAL.remove}</button>
 </Sheet>

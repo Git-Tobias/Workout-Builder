@@ -2,10 +2,11 @@
 import { untrack } from 'svelte';
 import { directionsOf, PATTERN_FAMILIES, type Pattern, type PatternFamily } from '../core/library/exercise';
 import { type PatternChoice, toggled, toggleFamily, togglePattern } from '../core/library/tags';
-import { directionLabel, directionName, EX, FAMILY_LABEL, failure, LIB } from '../i18n/de';
+import { directionLabel, directionName, FAMILY_LABEL, LIB } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import FilterSheet from './FilterSheet.svelte';
 import type { FilterGroup } from './filter-groups';
+import { Saving } from './saving.svelte';
 import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
 
@@ -67,17 +68,10 @@ function showChosen(row: HTMLElement) {
 }
 
 let open = $state(false);
-let error = $state('');
+const saving = new Saving();
 const place = $derived(equipment.filterPlace);
 
-async function setPlace(id: string | undefined) {
-  error = '';
-  try {
-    await equipment.setFilter(id);
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
-}
+const setPlace = (id: string | undefined) => saving.run(() => equipment.setFilter(id));
 
 const places = $derived<FilterGroup>({
   title: LIB.place,
@@ -148,10 +142,10 @@ function reset() {
     <button class="chip act" aria-label={LIB.resetFilter} onclick={reset}>{LIB.reset}</button>
   </div>
 {/if}
-{#if error && !open}<p class="error" role="alert">{error}</p>{/if}
+{#if saving.error && !open}<p class="error" role="alert">{saving.error}</p>{/if}
 
 {#if open}
-  <FilterSheet groups={all} {show} {error} onreset={active.length ? reset : undefined} onclose={() => (open = false)} />
+  <FilterSheet groups={all} {show} error={saving.error} onreset={active.length ? reset : undefined} onclose={() => (open = false)} />
 {/if}
 
 <style>

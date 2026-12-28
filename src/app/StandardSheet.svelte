@@ -1,9 +1,10 @@
 <script lang="ts">
 import { FIXED_SOURCES, type FixedSource } from '../core/workout/find';
-import { COLL, EX, failure, LIB, WL } from '../i18n/de';
+import { COLL, EX, LIB, WL } from '../i18n/de';
 import { CATALOG } from './catalog';
 import { library } from './library.svelte';
 import SettingError from './SettingError.svelte';
+import { Saving } from './saving.svelte';
 import { settings } from './settings.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -13,7 +14,7 @@ import Switch from './ui/Switch.svelte';
 let { onclose }: { onclose: () => void } = $props();
 
 let asking = $state(false);
-let error = $state('');
+const saving = new Saving();
 
 const hidden = $derived(settings.data.hiddenCollections);
 const size = (s: FixedSource) => CATALOG.filter((x) => x.source === s).length;
@@ -25,13 +26,9 @@ const show = (s: FixedSource, on: boolean) =>
   );
 
 async function reset() {
-  try {
-    await library.reset();
-    if (hidden.length) settings.set('hiddenCollections', []);
-    asking = false;
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  if (!(await saving.run(() => library.reset()))) return;
+  if (hidden.length) settings.set('hiddenCollections', []);
+  asking = false;
 }
 </script>
 
@@ -52,7 +49,7 @@ async function reset() {
   <button class="pill solid" onclick={onclose}>{LIB.done}</button>
 </Sheet>
 {#if asking}
-  <ConfirmSheet title={EX.reset} text={COLL.resetAsk} confirmLabel={EX.resetYes} onconfirm={reset} onclose={() => (asking = false)} {error} />
+  <ConfirmSheet title={EX.reset} text={COLL.resetAsk} confirmLabel={EX.resetYes} onconfirm={reset} onclose={() => (asking = false)} error={saving.error} />
 {/if}
 
 <style>

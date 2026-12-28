@@ -10,7 +10,7 @@ import { withLibrary } from '../core/workout/edit';
 import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/workout/logged';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
-import { ED, equipLabelAt, failure, HL, LOG, WL } from '../i18n/de';
+import { ED, equipLabelAt, HL, LOG, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
 import LogFields from './LogFields.svelte';
@@ -18,6 +18,7 @@ import { library } from './library.svelte';
 import { plans } from './plans.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import EditBar from './ui/EditBar.svelte';
 import PickField from './ui/PickField.svelte';
@@ -61,8 +62,7 @@ let minutes = $state<number | undefined>();
 let draft = $state(draftOf());
 /** Was fehlt, steht erst nach dem ersten „Speichern“ da und verschwindet mit dem Eintragen. */
 let tried = $state(false);
-let error = $state('');
-let busy = $state(false);
+const saving = new Saving();
 
 /** Eingetragenes, nicht die Wahl des Workouts: Die ist mit einem Tipp wieder da. */
 const changed = $derived(!sameContent({ name, patterns, minutes, draft }, { name: '', patterns: [], draft: draftOf() }));
@@ -73,7 +73,7 @@ const NOTHING: Workout = { id: '', name: '', modules: [] };
 const workout = $derived(free || !picked ? NOTHING : picked.workout);
 const results = $derived(loggedResults(workout, library.byId));
 const gaps = $derived(loggedGaps({ free, name, minutes, rpe: draft.sessionRpe }, !!picked));
-const message = $derived(error || (tried && gaps.length ? LOG.missing(gaps) : ''));
+const message = $derived(saving.error || (tried && gaps.length ? LOG.missing(gaps) : ''));
 
 function choose(workout: Workout, plan: PlannedWorkout | undefined) {
   chosen = { workout, planId: plan?.id };
@@ -90,24 +90,20 @@ const endedAt = () =>
 async function save() {
   tried = true;
   const review = reviewOf(draft, undefined, guessesOf(workout, library.byId), true);
-  if (gaps.length || !review || minutes === undefined || busy) return;
-  busy = true;
-  error = '';
+  if (gaps.length || !review || minutes === undefined) return;
   const input = { id: newId(), date: day, endedAt: endedAt(), minutes, review };
-  try {
-    await historyLog.add(free ? loggedFree(input, name, patterns) : loggedWorkout(input, workout, results, picked?.planId));
+  const entry = free ? loggedFree(input, name, patterns) : loggedWorkout(input, workout, results, picked?.planId);
+  await saving.once(async () => {
+    await historyLog.add(entry);
     back();
-  } catch (e) {
-    error = failure(WL.saveError, e);
-  }
-  busy = false;
+  }, WL.saveError);
 }
 
 const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
 </script>
 
 <main class="page">
-  <EditBar title={LOG.title} {changed} {busy} oncancel={back} onsave={save} />
+  <EditBar title={LOG.title} {changed} busy={saving.busy} oncancel={back} onsave={save} />
   <p class="page-sub">{HL.day(day)}</p>
   {#if message}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{message}</p>{/if}
 

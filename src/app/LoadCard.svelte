@@ -22,10 +22,11 @@ import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
 import { tempoAt, withTempo } from '../core/rules/tempo';
 import { bodyKg, loadOfExtra, startTotals, totalOf } from '../core/workout/body';
-import { BWT, EX, EXTRA_LABEL, failure, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
+import { BWT, EXTRA_LABEL, kg, kgLabel, LT, MEASURE_LABEL, num, PACE, RANGE_LABEL, rangeReps, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import WeightHelp from './help/WeightHelp.svelte';
 import { library } from './library.svelte';
+import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -62,19 +63,10 @@ const proposal = $derived.by((): Partial<Record<Range, number>> | undefined => {
   return bodyweight === undefined ? undefined : startTotals(e, oneRm.kg, bodyweight);
 });
 
-let error = $state('');
+const saving = new Saving();
 
 /** Jede Änderung rechnet mit dem gespeicherten Stand, damit schnelle Tipps sich nicht überschreiben (B-060). */
-async function store(change: (x: Exercise) => Exercise): Promise<boolean> {
-  try {
-    error = '';
-    await library.update(e.id, change);
-    return true;
-  } catch (err) {
-    error = failure(EX.saveError, err);
-    return false;
-  }
-}
+const store = (change: (x: Exercise) => Exercise) => saving.run(() => library.update(e.id, change));
 
 function toggle(t: ExtraType) {
   void store((x) => {
@@ -180,7 +172,7 @@ async function applyBody() {
   // Ohne Körpergewicht bleibt die Gesamtlast, wie sie ist; nur das Tempo ändert sich.
   const total = bodyweight === undefined ? undefined : preview;
   if (bodyweight !== undefined && total === undefined) {
-    error = BWT.invalid;
+    saving.error = BWT.invalid;
     return;
   }
   // „Nur BW“ ist der Standard und trägt nichts ein, damit es bei anderem Körpergewicht so bleibt (B-089).
@@ -324,33 +316,33 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
         <span class="kg">{maxReps ? W.reps(maxReps.reps) : W.empty}</span>
       </button>
     {/if}
-    {#if error && !editing}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error && !editing}<p class="error" role="alert">{saving.error}</p>{/if}
   </section>
 {/if}
 
 {#if editing?.kind === 'oneRm'}
   <InputSheet title={W.oneRm} label={W.oneRm} hint={W.oneRmHint} value={editing.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
     {#if old}<p class="hint">{W.oneRmConfirm}</p>{/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'maxReps'}
   <InputSheet title={W.maxReps} label={W.maxReps} hint={W.maxRepsHint(isUnilateral(e))} value={editing.text} numeric read={checkReps} onsave={applyMaxReps} onclose={() => (editing = undefined)}>
     {#if oldMax}<p class="hint">{W.oneRmConfirm}</p>{/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range' && kind === 'weights'}
   {const ed = $derived(editing)}
   <InputSheet title={sheetTitle(ed.range)} label={W.weight} hint={W.weightHint} value={ed.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
     <!-- Speicherfehler stehen im offenen Blatt, sonst bliebe „Übernehmen“ ohne sichtbare Wirkung (B-065, P-19). -->
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range'}
   {const ed = $derived(editing)}
   <Sheet title={sheetTitle(ed.range)} onclose={() => (editing = undefined)}>
     {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions">
       <button class="pill solid" onclick={applyBody}>{W.apply}</button>
     </div>
@@ -360,7 +352,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
   <Sheet title={W.oneRm} onclose={() => (editing = undefined)}>
     {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
     {#if old && bodyweight !== undefined}<p class="hint">{W.oneRmConfirm}</p>{/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions">
       {#if oneRm}<button class="pill outline" onclick={() => applyBodyOneRm(null)}>{W.remove}</button>{/if}
       {#if bodyweight !== undefined}
@@ -372,7 +364,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
   {const ed = $derived(editing)}
   <Sheet title={LT.tempoTitle} onclose={() => (editing = undefined)}>
     {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions"><button class="pill solid" onclick={applyTempo}>{W.apply}</button></div>
   </Sheet>
 {/if}

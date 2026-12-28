@@ -66,6 +66,7 @@ import { notice } from '../notice.svelte';
 import { plans } from '../plans.svelte';
 import { router, shows } from '../router.svelte';
 import { savedModules } from '../saved-modules.svelte';
+import { Saving } from '../saving.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Icon from '../ui/Icon.svelte';
@@ -98,7 +99,7 @@ let { id, planned = false, onstart }: Props = $props();
 let doc = $state.raw<StoredWorkout | undefined>();
 let past = $state.raw<StoredWorkout[]>([]);
 let future = $state.raw<StoredWorkout[]>([]);
-let error = $state('');
+const saving = new Saving();
 let showProblems = $state(router.hint === 'rejected');
 /** Eben aus einem Beispiel kopiert und noch nicht angefasst: Zurück räumt die Kopie wieder weg (P-20). */
 let untouchedCopy = router.hint === 'copy';
@@ -168,14 +169,7 @@ const target = $derived.by(() => {
 let timer: ReturnType<typeof setTimeout> | undefined;
 function persist(w: StoredWorkout) {
   clearTimeout(timer);
-  timer = setTimeout(async () => {
-    try {
-      await store(w);
-      error = '';
-    } catch (e) {
-      error = failure(EX.saveError, e);
-    }
-  }, 300);
+  timer = setTimeout(() => saving.run(() => store(w)), 300);
 }
 /** Ein Entwurf ohne Name und ohne Übungen: Beim Verlassen verschwindet er (B-031), und zu kopieren gibt es nichts. */
 const isBlank = (w: StoredWorkout) => w.status === 'draft' && !w.name.trim() && w.modules.every((m) => m.entries.length === 0);
@@ -195,44 +189,33 @@ let asking = $state(false);
 /** Gelöscht: beim Verlassen nichts mehr sichern (sonst stünde es wieder da). */
 let deleted = false;
 async function removeWorkout() {
-  if (!doc) return;
   clearTimeout(timer);
-  try {
-    await workouts.remove(doc.id);
+  const ok = await saving.once(async () => {
+    await workouts.remove(id);
     deleted = true;
     // Zurück auf die Seite davor, die nicht dieses Workout zeigt (P-13).
     router.back(home, shows(id));
-  } catch (e) {
-    asking = false;
-    error = failure(EX.saveError, e);
-  }
+  });
+  if (!ok) asking = false;
 }
 
 /** Die Kopie steht an Stelle des Originals: Zurück führt vor dessen Editor (E-252). */
 async function copy() {
-  if (!doc) return;
-  try {
-    router.replace(await copyWorkout(doc));
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  const w = doc;
+  if (w) await saving.once(async () => router.replace(await copyWorkout(w)));
 }
 
 /** Ins Original kommt nur, was sich auch starten lässt. */
 function askTakeOver() {
-  error = '';
+  saving.error = '';
   if (missing.length) showProblems = true;
   else asking = true;
 }
 
 async function takeOriginal() {
   if (!doc || !ownOriginal) return;
-  try {
-    await workouts.save(takeOver(ownOriginal, doc, Date.now()));
-    asking = false;
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  const next = takeOver(ownOriginal, doc, Date.now());
+  if (await saving.once(() => workouts.save(next))) asking = false;
 }
 
 /** Zusammengehörige Eingaben (ein Wort tippen, + + +) sind ein Schritt für Rückgängig (B-114). */
@@ -521,15 +504,14 @@ function entryOp(mid: string, eid: string, op: 'up' | 'down' | 'dup' | 'remove')
 async function save() {
   if (!doc) return;
   clearTimeout(timer);
-  try {
-    doc = { ...doc, status: missing.length ? 'draft' : 'saved', updatedAt: Date.now() };
-    await store(doc);
+  const w: StoredWorkout = { ...doc, status: missing.length ? 'draft' : 'saved', updatedAt: Date.now() };
+  doc = w;
+  await saving.once(async () => {
+    await store(w);
     untouchedCopy = false;
     // Eine Kopie steht jetzt in der Liste; das Briefing des Originals darunter ist erledigt (B-023).
     router.back(home, (r) => r.tab === 'start' && r.view === 'briefing' && r.id !== id);
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+  });
 }
 
 /** Springt zu dem, was fehlt (Doku 15 „Vollständigkeits-Check“, B-116). */
@@ -549,13 +531,12 @@ async function start() {
   }
   // Erst sichern, damit das Briefing den aktuellen Stand liest.
   clearTimeout(timer);
-  try {
-    await store(doc);
+  const w = doc;
+  await saving.once(async () => {
+    await store(w);
     untouchedCopy = false;
-    onstart(planned ? { ...doc, id } : doc);
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
+    onstart(planned ? { ...w, id } : w);
+  });
 }
 
 const openModule = $derived.by(() => {
@@ -650,9 +631,9 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     ></textarea>
     <p class="meta">
       <button class="placechip" aria-haspopup="dialog" onclick={() => (placing = true)}>{place?.name ?? ED.noPlace}</button>
-      <span>{[ED.modules(doc.modules.length), error ? '' : saveState].filter(Boolean).join(' · ')}</span>
+      <span>{[ED.modules(doc.modules.length), saving.error ? '' : saveState].filter(Boolean).join(' · ')}</span>
     </p>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     {#each gaps as line (line)}<p class="callout" role="note">{line}</p>{/each}
     {#if !wide.on}
       <button class="stats" aria-haspopup="dialog" onclick={() => (open = { kind: 'balance' })}>
@@ -903,7 +884,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 {/if}
 
 {#if asking && planned && ownOriginal}
-  <ConfirmSheet title={ED.takeOver} text={ED.takeOverAsk(ownOriginal.name)} confirmLabel={ED.takeOverYes} onconfirm={takeOriginal} onclose={() => (asking = false)} {error} />
+  <ConfirmSheet title={ED.takeOver} text={ED.takeOverAsk(ownOriginal.name)} confirmLabel={ED.takeOverYes} onconfirm={takeOriginal} onclose={() => (asking = false)} error={saving.error} />
 {:else if asking && doc}
   <ConfirmSheet title={ED.removeWorkout} text={ED.removeAsk(doc.name)} confirmLabel={ED.removeYes} onconfirm={removeWorkout} onclose={() => (asking = false)} />
 {/if}

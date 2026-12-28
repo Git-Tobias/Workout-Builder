@@ -1,4 +1,4 @@
-import { EVENT_TYPES, type TimerEvent } from '../core/timer/engine';
+import { buildPlan, EVENT_TYPES, replay, type TimerEvent } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type ReviewInput, ReviewInputSchema } from '../core/workout/review';
 import { parseWorkout } from '../core/workout/schema';
@@ -45,6 +45,8 @@ function parseSession(raw: string | null): Session | undefined {
     if (!s.events.every(isEvent)) return undefined;
     const w = s.workout === undefined ? undefined : parseWorkout(s.workout);
     if (w && !w.ok) return undefined;
+    // Kann der Timer daraus nichts rechnen, wirft er hier statt bei jedem Öffnen der App (B-302).
+    if (w) replay(w.value, buildPlan(w.value, s.prepMs), s.events, s.events.at(-1)?.at ?? 0);
     const plan = typeof s.planId === 'string' && s.planId ? { planId: s.planId } : {};
     // Unlesbare Eingaben kosten nur die Eingaben, nie das Ergebnis.
     const input = ReviewInputSchema.safeParse(s.input);

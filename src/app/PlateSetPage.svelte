@@ -1,10 +1,11 @@
 <script lang="ts">
 import { withoutSet, withSet } from '../core/equipment/catalog';
 import type { PlateSet, WeightCount } from '../core/equipment/location';
-import { EX, failure, GEAR, PLACES } from '../i18n/de';
+import { EX, GEAR, PLACES } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { readName } from './read-name';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import InputSheet from './ui/InputSheet.svelte';
@@ -20,17 +21,8 @@ let { locId, setId }: Props = $props();
 const loc = $derived(equipment.location(locId));
 const set = $derived(loc?.sets.find((x) => x.id === setId));
 let sheet = $state<'rename' | 'remove' | undefined>();
-let error = $state('');
+const saving = new Saving();
 const back = () => router.back({ tab: 'profil', view: 'ort', id: locId });
-
-async function run(f: () => Promise<void>) {
-  error = '';
-  try {
-    await f();
-  } catch (e) {
-    error = failure(EX.saveError, e);
-  }
-}
 
 /** Ändert den Satz auf dem gespeicherten Stand des Ortes (B-050). */
 const editSet = (f: (x: PlateSet) => PlateSet) =>
@@ -54,9 +46,9 @@ const readSetName = (t: string) =>
       <p class="page-sub">{loc.name} · {GEAR.setTitle}</p>
     </header>
     <WeightList title={GEAR.weight} items={set.items} defaultCount={2} hint={GEAR.setHint} onchange={setItems} />
-    {#if error && !sheet}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error && !sheet}<p class="error" role="alert">{saving.error}</p>{/if}
     <button class="pill outline" onclick={() => (sheet = 'rename')}>{PLACES.rename}</button>
-    <button class="pill outline danger" onclick={() => ((error = ''), (sheet = 'remove'))}>{GEAR.setRemove}</button>
+    <button class="pill outline danger" onclick={() => ((saving.error = ''), (sheet = 'remove'))}>{GEAR.setRemove}</button>
   {/if}
 </main>
 
@@ -77,13 +69,13 @@ const readSetName = (t: string) =>
     title={GEAR.setRemove}
     text={GEAR.setRemoveAsk(set.name)}
     confirmLabel={GEAR.setRemove}
-    {error}
-    onconfirm={() => run(async () => {
+    error={saving.error}
+    onconfirm={() => saving.once(async () => {
       await equipment.update(locId, (p) => withoutSet(p, setId));
       sheet = undefined;
       back();
     })}
-    onclose={() => ((sheet = undefined), (error = ''))}
+    onclose={() => ((sheet = undefined), (saving.error = ''))}
   />
 {/if}
 

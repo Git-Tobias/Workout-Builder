@@ -4,7 +4,7 @@ import { hasEntries, ownGear, ownKindsIn, toggleBuiltin, withoutGear } from '../
 import type { ExtraType } from '../core/equipment/extra';
 import { type Builtin, type Gear, type Icon, isName } from '../core/equipment/location';
 import { type Kind, ownKind, standardFor } from '../core/library/exercise';
-import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, failure, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
+import { BUILTIN_DE, BUILTIN_LABEL, EQ, EX, fitsText, GEAR, gearName, PLACES } from '../i18n/de';
 import ExtraPicker from './ExtraPicker.svelte';
 import { equipment } from './equipment.svelte';
 import FitsPicker from './FitsPicker.svelte';
@@ -12,6 +12,7 @@ import GearPicker from './GearPicker.svelte';
 import { BUILTIN_GROUPS, isKind, KINDS } from './gear-kinds';
 import IconGrid from './IconGrid.svelte';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import BackBar from './ui/BackBar.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import RadioList from './ui/RadioList.svelte';
@@ -49,27 +50,14 @@ let fits = $state<Kind[]>([]);
 const ownKinds = $derived(ownKindsIn(equipment.data.locations));
 let extras = $state<ExtraType[]>([]);
 let kind = $state<Gear['load']['kind']>('none');
-let error = $state('');
-let sheetError = $state('');
-
-async function save(f: () => Promise<void>, inSheet = false) {
-  error = '';
-  sheetError = '';
-  try {
-    await f();
-  } catch (e) {
-    const msg = failure(EX.saveError, e);
-    if (inSheet) sheetError = msg;
-    else error = msg;
-  }
-}
+const saving = new Saving();
 
 function toggleStd(b: string) {
   if (!place) return;
   const apply = () => equipment.update(id, (p) => toggleBuiltin(p, b as Builtin));
   const filled = place.gear.filter((g) => g.builtin === b && hasEntries(g));
   if (filled.length) drop = { name: BUILTIN_LABEL[b as Builtin], apply };
-  else save(apply);
+  else void saving.run(apply);
 }
 
 function toggleOwn(gid: string) {
@@ -83,23 +71,23 @@ function startCreate() {
   fits = [];
   extras = [];
   kind = 'none';
-  sheetError = '';
+  saving.error = '';
   creating = true;
 }
 
 function create() {
   const n = name.trim();
   if (!isName(n)) {
-    sheetError = EQ.nameInvalid;
+    saving.error = EQ.nameInvalid;
     return;
   }
   // Heißt es wie Standard-Equipment, ist es dieses von selbst (E-166, B-075).
   const g = ownGear(newId(), n, icon, fits, kind, extras);
-  save(async () => {
+  void saving.once(async () => {
     await equipment.saveGear(id, g);
     creating = false;
     router.go({ tab: 'profil', view: 'geraet', id, gear: g.id });
-  }, true);
+  });
 }
 </script>
 
@@ -124,7 +112,7 @@ function create() {
       <h2>{EQ.ownList(own.length)}</h2>
       <GearPicker items={ownItems} selected={new Set(own.map((g) => g.id))} ontoggle={toggleOwn} />
     {/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if saving.error && !drop && !creating}<p class="error" role="alert">{saving.error}</p>{/if}
     <button class="pill outline" onclick={startCreate}>{EQ.create}</button>
   {/if}
 </main>
@@ -135,12 +123,12 @@ function create() {
     title={EQ.drop}
     text={EQ.dropAsk(d.name)}
     confirmLabel={EQ.drop}
-    error={sheetError}
-    onconfirm={() => save(async () => {
+    error={saving.error}
+    onconfirm={() => saving.run(async () => {
       await d.apply();
       drop = undefined;
-    }, true)}
-    onclose={() => ((drop = undefined), (sheetError = ''))}
+    })}
+    onclose={() => ((drop = undefined), (saving.error = ''))}
   />
 {:else if creating}
   <Sheet title={EQ.create} onclose={() => (creating = false)}>
@@ -152,10 +140,10 @@ function create() {
         aria-label={EQ.name}
         autocomplete="off"
         value={name}
-        aria-invalid={!!sheetError}
+        aria-invalid={!!saving.error}
         oninput={(e) => {
           name = e.currentTarget.value;
-          sheetError = '';
+          saving.error = '';
         }}
       />
     </label>
@@ -181,7 +169,7 @@ function create() {
       <span class="lbl">{EQ.kind}</span>
       <RadioList label={EQ.kind} choices={KINDS} value={kind} onchoose={(k) => isKind(k) && (kind = k)} />
     </div>
-    {#if sheetError}<p class="error" role="alert">{sheetError}</p>{/if}
+    {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="pair">
       <button class="pill outline" onclick={() => (creating = false)}>{EX.cancel}</button>
       <button class="pill solid" onclick={create}>{EQ.createShort}</button>
