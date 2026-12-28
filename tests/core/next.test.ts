@@ -122,6 +122,18 @@ describe('Übungen', () => {
   ] as const)('%s: keine andere Menge', (_, entries, over) => {
     expect(short(next(wo([...entries], over), 5))).toEqual([]);
   });
+  it('Zusatz bzw. Gewicht eingetragen, obwohl keins geplant war: kein Vorschlag (B-278)', () => {
+    for (const [id, load] of [
+      ['push-up', { kind: 'added', kg: 10 }],
+      ['goblet-squat', { kg: 24 }],
+    ] as const) {
+      const w = wo([entry(id, 10)]);
+      const [it] = rateItems(w, [result()], lib, 80, { loads: { [`0|${id}`]: load } });
+      if (!it) throw new Error('keine Zeile');
+      expect(it.kg).toBe(load.kg);
+      expect(short(nextFor(it, 5, undefined, undefined, { workout: w, own: w, lib }))).toEqual([]);
+    }
+  });
   it('anderes Gewicht als geplant: nur das Gewicht; fehlen Wdh, nicht mehr davon', () => {
     const w = wo([entry('kb-swing', 10, RANGE)]);
     const [it1] = rateItems(w, [result()], lib, 80, { loads: { '0|kb-swing': { kg: 16 } } });

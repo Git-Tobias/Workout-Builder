@@ -88,7 +88,7 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
     return [{ kind: 'amount', entryIds: ids, measure: now.measure, from: now.value, to }];
   };
   // Mit einem anderen Gewicht als geplant sagt die RPE nur etwas über das Gewicht, mit mehreren (`also`) gar nichts Eindeutiges.
-  const asPlanned = it.planned === undefined || it.kg === it.planned;
+  const asPlanned = it.kg === (it.planned ?? 0);
   if (verdict === 'ok' || !now || !asPlanned || it.also) return load ? [load] : [];
 
   const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
