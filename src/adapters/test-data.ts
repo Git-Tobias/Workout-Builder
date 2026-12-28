@@ -8,6 +8,7 @@ import { parseWith } from '../core/parse';
 import type { Collection } from '../core/workout/collection';
 import type { HistoryEntry } from '../core/workout/history';
 import type { PlannedWorkout } from '../core/workout/plan';
+import type { SavedModule } from '../core/workout/saved-module';
 import type { StoredWorkout } from '../core/workout/schema';
 import { removeMembers, type WorkoutDb } from './db';
 
@@ -34,6 +35,7 @@ interface Rows {
   readonly plans: readonly PlannedWorkout[];
   readonly goals: readonly WeekGoals[];
   readonly collections: readonly Collection[];
+  readonly modules: readonly SavedModule[];
 }
 
 async function readLog(db: WorkoutDb): Promise<Log | undefined> {
@@ -55,6 +57,7 @@ const tables = (db: WorkoutDb) => [
   db.plans,
   db.goals,
   db.collections,
+  db.modules,
   db.settings,
 ];
 
@@ -68,6 +71,7 @@ export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Prom
     const weeks = new Set<unknown>(await db.goals.toCollection().primaryKeys());
     const goals = rows.goals.filter((g) => !weeks.has(g.week));
     const names = new Set((await db.collections.toArray()).map((c) => c.name?.toLowerCase()));
+    const titles = new Set((await db.modules.toArray()).map((m) => m.module?.title?.toLowerCase()));
     const bodyweights = (await db.bodyweights.count()) ? [] : rows.bodyweights;
     await Promise.all([
       db.locations.bulkPut([...rows.locations]),
@@ -78,6 +82,7 @@ export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Prom
       db.plans.bulkPut([...rows.plans]),
       db.goals.bulkPut([...goals]),
       db.collections.bulkPut(rows.collections.filter((c) => !names.has(c.name.toLowerCase()))),
+      db.modules.bulkPut(rows.modules.filter((m) => !titles.has(m.module.title.toLowerCase()))),
     ]);
     const log: Log = {
       date,
@@ -103,6 +108,7 @@ export async function removeTestData(db: WorkoutDb): Promise<void> {
       db.plans.filter((p) => isTest(p.id) || isTest(p.workout?.id)).delete(),
       db.history.filter((e) => isTest(e.id) || isTest(e.workoutId) || isTest(e.planId)).delete(),
       db.goals.bulkDelete(log?.weeks ?? []),
+      db.modules.filter((m) => isTest(m.id)).delete(),
       db.collections
         .filter((c) => isTest(c.id))
         .delete()

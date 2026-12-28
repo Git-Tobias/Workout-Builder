@@ -21,6 +21,11 @@ class Undo {
     this.#timer = setTimeout(() => (this.offered = undefined), SHOWN_MS);
   }
 
+  /** Gilt nicht mehr, zum Beispiel weil die Seite zu ist; Neueres bleibt stehen. */
+  withdraw(run: () => Promise<void>): void {
+    if (this.offered?.run === run) this.offered = undefined;
+  }
+
   async take(): Promise<void> {
     const offer = this.offered;
     clearTimeout(this.#timer);

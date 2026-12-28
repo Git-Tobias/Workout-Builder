@@ -17,6 +17,7 @@ import { type HistoryEntry, recordOf } from '../../core/workout/history';
 import { loggedFree, loggedResults, loggedWorkout } from '../../core/workout/logged';
 import { type PlannedWorkout, planWorkout } from '../../core/workout/plan';
 import { guessesOf, type Review, rateItems } from '../../core/workout/review';
+import { type SavedModule, toSaved } from '../../core/workout/saved-module';
 import type { StoredWorkout } from '../../core/workout/schema';
 import { parseWorkoutText } from '../../core/workout/text';
 import { adjustKey } from '../../core/workout/used-load';
@@ -33,6 +34,7 @@ import {
   type FreeRun,
   GOALS,
   MISSED,
+  MODULES,
   OLD_1RM,
   PAST,
   PLACES,
@@ -66,6 +68,7 @@ export interface TestData {
   readonly plans: readonly PlannedWorkout[];
   readonly goals: readonly WeekGoals[];
   readonly collections: readonly Collection[];
+  readonly modules: readonly SavedModule[];
 }
 
 const id = (kind: string, key: string | number) => `${TEST_ID}${kind}-${key}`;
@@ -205,17 +208,16 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
   const locations = (Object.keys(PLACES) as PlaceKey[]).map(place);
   const placeOf = (w: Workout) => locations.find((l) => l.id === w.place);
 
+  const read = (text: string, key: string, location?: Location) => {
+    let ids = 0;
+    const equipLabel = (ex: Exercise, load?: Entry['load']) => equipLabelAt(ex, location, load);
+    return parseWorkoutText(text, { exercises: all, location, bodyweight: bw, equipLabel, newId: () => `${key}-${++ids}` });
+  };
+
   const workouts = (Object.keys(WORKOUTS) as WorkoutKey[]).map((key, n): StoredWorkout => {
     const spec: WorkoutSpec = WORKOUTS[key];
     const loc = locations.find((l) => spec.place && l.id === placeId(spec.place));
-    let ids = 0;
-    const text = parseWorkoutText(spec.text, {
-      exercises: all,
-      location: loc,
-      bodyweight: bw,
-      equipLabel: (ex, load) => equipLabelAt(ex, loc, load),
-      newId: () => `${key}-${++ids}`,
-    });
+    const text = read(spec.text, key, loc);
     const byRpe = (e: Entry, m: Module): Entry => {
       const ex = lib.get(e.exerciseId ?? '');
       return spec.byRpe && ex && e.rpe !== undefined ? { ...e, load: rpeLoad(ex, e, m, loc, bw) } : e;
@@ -321,5 +323,6 @@ export function testData({ today, exercises, bodyweight, holdPrepSec }: TestData
       workouts: sources.map((s) => sourceOf(s).id),
       v: 1,
     })),
+    modules: MODULES.flatMap(([name, text], i) => read(text, `modul-${i + 1}`).modules.map((m) => toSaved(id('modul', i + 1), m, name))),
   };
 }

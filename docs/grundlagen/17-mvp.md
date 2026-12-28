@@ -43,7 +43,7 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 | **Gewichte** | 1RM je Übung eingeben; **vier Arbeitsgewichte** Heavy/Moderate/Light/Volume direkt einstellbar; einmalige Startwerte aus dem 1RM | FA-124, FA-126 |
 | **Ausstattung** | Eigene Orte mit vorhandenen Gewichten und Anzahl (KB, DB, Scheiben, feste Gewichte), das Equipment am Ort wählt die Automatik [E-168]; Lasten auf Vorhandenes runden; Körpergewicht im Profil, Zusatz und Hilfe im Steckbrief und Editor [E-156 bis E-158] | FA-32, FA-70 (ohne Anzahl-Prüfung) |
 | **Wochenziele** | ATP-Wochenziele je Woche **von Hand** eingeben: Einheiten und Minuten [E-193], Einheiten je Muster, optional Wdh-Ziel (E-088); Vorwoche kopieren; je Muster „zuletzt vor X Tagen“ und Wdh dieser Woche | FA-128, FA-129 [E-083] |
-| **Editor** | Module untereinander (Rolle, Timer, Runden, Rundenpause, Titel, **Wiederholungsschema** wie 21-15-9 mit Faktor je Übung, Übergang inkl. Restzeit-AMRAP [E-102]), Übungen darin (auch dieselbe mehrfach) mit Menge (Wdh, Sekunden, Kalorien, Meter, Max), **Last aus Arbeitsgewicht oder Ziel-RPE** (E-084), Seite, Notiz; Bibliothek daneben mit Muster-Filter und Suche; Drag & Drop (PC) und Antippen (Handy); Rückgängig, Autosave, Vollständigkeits-Check | FA-93, FA-94, FA-95, FA-110, FA-111, FA-114, FA-115, FA-116, FA-89, FA-130 |
+| **Editor** | Module untereinander, einzeln speichern und wieder einsetzen [E-285] (Rolle, Timer, Runden, Rundenpause, Titel, **Wiederholungsschema** wie 21-15-9 mit Faktor je Übung, Übergang inkl. Restzeit-AMRAP [E-102]), Übungen darin (auch dieselbe mehrfach) mit Menge (Wdh, Sekunden, Kalorien, Meter, Max), **Last aus Arbeitsgewicht oder Ziel-RPE** (E-084), Seite, Notiz; Bibliothek daneben mit Muster-Filter und Suche; Drag & Drop (PC) und Antippen (Handy); Rückgängig, Autosave, Vollständigkeits-Check | FA-93, FA-94, FA-95, FA-110, FA-111, FA-114, FA-115, FA-116, FA-89, FA-130 |
 | **Gesamtbilanz** | Wdh und Sätze je Muster gegen das Wochen-Soll, Dauer und Brutto-Zeit, geschätzter Session-Load, Lastrundung | FA-96 (ohne Regel-Hinweise) |
 | **Workout-Bibliothek** | Startbestand: Tobis Workouts, KB-Komplexe, Girls und Heroes [E-118]; speichern, kopieren, Name, Beschreibung; Liste mit Suche und Filtern [E-244]; Verlauf je Workout mit Ergebnissen und bestem Ergebnis | FA-97, FA-98, FA-101, FA-103 |
 | **Planen** | Workout auf einen Tag legen (Kopie, E-061), einfacher Kalender (Woche/Liste), sofort starten | FA-99 (ohne Intervals), FA-54 (einfach) |
@@ -60,8 +60,6 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
-| **Editor** | | | |
-| Module speichern und in andere Workouts einsetzen | FA-102, FA-112, E-284 | Modul duplizieren, Workout kopieren (E-252) | **bauen**, sobald ein Entwurf gewählt ist |
 | **Finden und planen** | | | |
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | Sechs feste Kategorien für Übungen, zum Filtern: Warm-up, Mobility, Skill, Explosiv, Grip, Ohne Sprünge | E-278 | Filter nach Muster, Equipment und Body Focus | mit der neuen Standardbibliothek |

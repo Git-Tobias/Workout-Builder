@@ -111,6 +111,20 @@ test('Auch ein Blatt über einem Blatt steht auf der Tastatur: neue Sammlung (E-
   expect(await typeEverywhere(page, 'Neue Sammlung')).toBe(1);
 });
 
+test('Auch beim Speichern und Umbenennen eines Moduls (E-272, E-285)', async ({ page }) => {
+  await openSheet(page, ['#/bibliothek/workout/test-w-karussell', /^Hauptteil/]);
+  await page.getByRole('button', { name: 'Modul speichern' }).click();
+  expect(await typeEverywhere(page, 'Modul speichern')).toBe(1);
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Escape');
+  await openSheet(page, ['#/bibliothek/workout/test-w-rudern', 'Modul']);
+  await page.getByRole('button', { name: 'Bearbeiten' }).click();
+  await page
+    .getByRole('button', { name: /^Swing-Leiter/ })
+    .last()
+    .click();
+  expect(await typeEverywhere(page, 'Modul ändern')).toBe(1);
+});
+
 test('Ein Blatt mit einem Feld zeigt über der Tastatur auch seine Tasten und die Fehlermeldung (E-272)', async ({ page }) => {
   await openSheet(page, ['#/profil/orte', 'Ort anlegen']);
   await keyboard(page, true);

@@ -82,6 +82,21 @@ test('Sammlungen über den Filter umbenennen und löschen, die Workouts bleiben 
   await expect(row(page, 'Fran')).toHaveCount(1);
 });
 
+test('Zweimal schnell hintereinander übernommen legt nur eine an (B-257)', async ({ page }) => {
+  await page.goto('./#/start/std-fran');
+  await page.getByRole('button', { name: /^Sammlungen/ }).click();
+  await dialog(page, 'Sammlungen').getByRole('button', { name: 'Neue Sammlung' }).click();
+  const field = dialog(page, 'Neue Sammlung').getByRole('textbox');
+  await field.fill('Tests');
+  await field.evaluate((el) => {
+    for (let i = 0; i < 2; i++) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  await expect(dialog(page, 'Neue Sammlung')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: /^Sammlungen/ }).click();
+  await expect(dialog(page, 'Sammlungen').getByRole('button', { name: 'Tests' })).toHaveCount(1);
+});
+
 test('Mitgelieferte Sammlung ausblenden: überall weg, außer was in einer eigenen steht (E-274)', async ({ page }) => {
   await page.goto('./#/start/std-murph');
   await page.getByRole('button', { name: /^Sammlungen/ }).click();

@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from 'svelte';
 import { EX, failure, W } from '../../i18n/de';
 import Sheet from './Sheet.svelte';
 
@@ -14,25 +15,47 @@ interface Props {
   read: (text: string) => { ok: true } | { ok: false; error: string };
   onsave: (text: string) => Promise<void> | void;
   onclose: () => void;
-  children?: import('svelte').Snippet;
+  children?: Snippet;
+  /** Hinweis unter dem Feld, der sich nach dem Getippten richtet. */
+  info?: Snippet<[string]>;
+  /** Aufschrift der Taste, wenn „Übernehmen“ nicht passt. */
+  action?: (text: string) => string;
 }
-let { title, label, hint, value, numeric = false, placeholder, read, onsave, onclose, children }: Props = $props();
+let {
+  title,
+  label,
+  hint,
+  value,
+  numeric = false,
+  placeholder,
+  read,
+  onsave,
+  onclose,
+  children,
+  info,
+  action = () => W.apply,
+}: Props = $props();
 
 // svelte-ignore state_referenced_locally
 let text = $state(value);
 let error = $state('');
+/** Zweimal schnell Enter oder Tippen speichert einmal (B-257). */
+let busy = false;
 
 async function save() {
+  if (busy) return;
   const r = read(text);
   if (!r.ok) {
     error = r.error;
     return;
   }
+  busy = true;
   try {
     await onsave(text);
   } catch (e) {
     error = failure(EX.saveError, e);
   }
+  busy = false;
 }
 </script>
 
@@ -57,10 +80,11 @@ async function save() {
     />
   </label>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {@render info?.(text)}
   {@render children?.()}
   <div class="pair">
     <button class="pill outline" onclick={onclose}>{W.cancel}</button>
-    <button class="pill solid" onclick={save}>{W.apply}</button>
+    <button class="pill solid" onclick={save}>{action(text)}</button>
   </div>
 </Sheet>
 

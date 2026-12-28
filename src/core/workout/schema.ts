@@ -13,6 +13,8 @@ export const MAX_ENTRIES = 40;
 export const MAX_SCHEMA = 50;
 export const MAX_ROUNDS = 200;
 export const MAX_NAME = 80;
+/** Eigener Titel eines Moduls, zugleich der Name eines gespeicherten (E-285). */
+export const MAX_TITLE = 60;
 /** So viele Gewichte je Runde kennt ein Eintrag; danach bleibt es beim letzten. */
 export const MAX_STEPS = 50;
 
@@ -93,10 +95,10 @@ const TransitionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('countdown'), sec }),
 ]);
 
-const ModuleSchema = z.object({
+export const ModuleSchema = z.object({
   id,
   role: z.string().check(z.maxLength(40)),
-  title: z.string().check(z.maxLength(60)),
+  title: z.string().check(z.maxLength(MAX_TITLE)),
   format: FormatSchema,
   schema: z.exactOptional(z.array(z.number().check(z.gt(0), z.lte(10000))).check(z.minLength(1), z.maxLength(MAX_SCHEMA))),
   entries: z.array(EntrySchema).check(z.maxLength(MAX_ENTRIES)),

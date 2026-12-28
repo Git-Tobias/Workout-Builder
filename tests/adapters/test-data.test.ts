@@ -7,12 +7,14 @@ import {
   loadExercises,
   loadGoals,
   loadHistory,
+  loadModules,
   loadPlans,
   loadWorkouts,
   saveBodyweight,
   saveCollection,
   saveExercise,
   saveGoals,
+  saveModule,
   savePlace,
   savePlan,
   saveWorkout,
@@ -21,8 +23,9 @@ import {
 import { addTestData, removeTestData, testDataDate } from '../../src/adapters/test-data';
 import { testData } from '../../src/app/test-data/build';
 import { newPlace } from '../../src/core/equipment/catalog';
-import { newWorkout } from '../../src/core/workout/edit';
+import { newModule, newWorkout } from '../../src/core/workout/edit';
 import { planWorkout } from '../../src/core/workout/plan';
+import { toSaved } from '../../src/core/workout/saved-module';
 
 // Testdaten (E-241), Sätze aus docs/spezifikation/profil.md.
 const TODAY = '2026-12-25';
@@ -35,7 +38,14 @@ async function fresh() {
 async function all(db: WorkoutDb) {
   const { locations, bodyweights } = await loadEquipment(db);
   const rows = { workouts: await loadWorkouts(db), plans: await loadPlans(db), history: await loadHistory(db), goals: await loadGoals(db) };
-  return { ...rows, collections: await loadCollections(db), locations, bodyweights, exercises: await loadExercises(db) };
+  return {
+    ...rows,
+    collections: await loadCollections(db),
+    modules: await loadModules(db),
+    locations,
+    bodyweights,
+    exercises: await loadExercises(db),
+  };
 }
 async function load(db: WorkoutDb) {
   const rows = testData({ today: TODAY, exercises: await loadExercises(db), bodyweight: undefined, holdPrepSec: 3 });
@@ -55,6 +65,7 @@ describe('Testdaten in der Datenbank', () => {
     expect(now.history).toHaveLength(rows.history.length);
     expect(now.plans).toHaveLength(rows.plans.length);
     expect(now.collections).toEqual([...rows.collections].sort((a, b) => a.name.localeCompare(b.name, 'de')));
+    expect(now.modules).toHaveLength(rows.modules.length);
     expect([now.goals.length, now.locations.length, now.bodyweights.length]).toEqual([8, 3, 4]);
     const first = now.workouts[0];
     if (!first) throw new Error('leer');
@@ -78,11 +89,13 @@ describe('Testdaten in der Datenbank', () => {
     if (!swing) throw new Error('KB Swing fehlt');
     await saveExercise(db, { ...swing, weights: { heavy: 40, moderate: 36, light: 32, volume: 28 } });
     await saveCollection(db, { id: 'meine', name: 'tests', workouts: ['meins'], v: 1 });
+    await saveModule(db, toSaved('meins', newModule('m', 'Warm-up'), 'ganzer körper'));
     const before = await all(db);
     await load(db);
     const now = await all(db);
     // Den Namen gibt es schon: Die eigene Sammlung bleibt allein. Ein Test-Workout darin geht mit.
     expect(now.collections.map((c) => c.name)).toEqual(['Hyrox-Vorbereitung', 'tests', 'Urlaub']);
+    expect(now.modules.filter((m) => m.module.title.toLowerCase() === 'ganzer körper').map((m) => m.id)).toEqual(['meins']);
     await saveCollection(db, { id: 'meine', name: 'tests', workouts: ['meins', 'test-w-park'], v: 1 });
     expect(now.bodyweights).toEqual(before.bodyweights);
     expect(now.goals.find((g) => g.week === '2026-12-21')?.atp).toBe('Meine Woche');
