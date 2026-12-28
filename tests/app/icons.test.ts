@@ -17,7 +17,8 @@ const markup = (p: string) =>
     .replace(/<!--[\s\S]*?-->/g, '');
 
 describe('Symbole aus einer Quelle (E-191)', () => {
-  it.each(files('src/app').filter((p) => !/ui\/Icon|\/PastCard/.test(p)))('%s zeichnet kein eigenes Symbol', (p) => {
+  // Die Figur ist kein Symbol, sondern eine Zeichnung (E-291).
+  it.each(files('src/app').filter((p) => !/ui\/Icon|\/PastCard|figure\/BodyFigure/.test(p)))('%s zeichnet kein eigenes Symbol', (p) => {
     expect(markup(p)).not.toMatch(/<svg|[✓✕▾▴⇄▶★☆]|>[×+−↑↓]</);
   });
 

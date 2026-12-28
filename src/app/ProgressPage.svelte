@@ -1,8 +1,10 @@
 <script lang="ts">
+import { tick } from 'svelte';
 import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
 import { type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
-import { CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
+import { BODY, CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
+import BodyMap from './BodyMap.svelte';
 import CalendarTabs from './CalendarTabs.svelte';
 import LoadHelp from './help/LoadHelp.svelte';
 import PatternBar from './PatternBar.svelte';
@@ -34,6 +36,7 @@ const rows = $derived(progressOf(date, span));
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
 const solid = $derived(span > 4 || scale > MAX_FIELDS);
 let choosing = $state(false);
+let patternCard = $state<HTMLElement | undefined>();
 
 const measure = $derived(progressView.measure);
 const bars = $derived.by(() => {
@@ -53,13 +56,23 @@ function toggle(f: PatternFamily) {
   progressView.show(progressView.open === f ? undefined : f);
 }
 
+/** Aus der Figur zum Muster in der Liste (E-291). Die Taste dort ist dann weg, deshalb geht der Fokus mit. */
+async function openPattern(f: PatternFamily) {
+  progressView.show(f);
+  await tick();
+  const row = patternCard?.querySelector<HTMLElement>('[aria-expanded="true"]');
+  row?.focus({ preventScroll: true });
+  row?.scrollIntoView({ block: 'center' });
+}
+
 function choose(id: string) {
   progressView.span = SPANS.find((s) => String(s) === id) ?? (4 satisfies Span);
   choosing = false;
 }
 
 const amount = (r: PatternProgress) =>
-  r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(lastDayOf(r.family), today);
+  (r.paused ? `${PAUSE.paused} · ` : '') +
+  (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(lastDayOf(r.family), today));
 </script>
 
 <main class="page" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
@@ -98,8 +111,19 @@ const amount = (r: PatternProgress) =>
     {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
   </section>
 
-  <section class="card">
-    <h2>{CAL.patterns}</h2>
+  <section class="card" bind:this={patternCard}>
+    <div class="head">
+      <h2>{CAL.patterns}</h2>
+      <Segmented
+        label={BODY.view}
+        options={[{ value: 'list', label: BODY.list }, { value: 'figure', label: BODY.figure }]}
+        value={progressView.view}
+        onchange={(v) => (progressView.view = v)}
+      />
+    </div>
+    {#if progressView.view === 'figure'}
+      <BodyMap {rows} {date} {span} {amount} onopen={openPattern} />
+    {:else}
     {#each rows as r (r.family)}
       {const open = $derived(progressView.open === r.family)}
       <div class="pattern">
@@ -115,7 +139,7 @@ const amount = (r: PatternProgress) =>
                 {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
               </span>
             </span>
-            <small>{r.paused ? `${PAUSE.paused} · ` : ''}{amount(r)}</small>
+            <small>{amount(r)}</small>
           </span>
           <Icon name={open ? 'up' : 'down'} size={16} />
         </button>
@@ -127,6 +151,7 @@ const amount = (r: PatternProgress) =>
       <span><i class="planned"></i>{CAL.planned}</span>
       {#if !solid && rows.some((r) => r.goal?.units)}<span><i class="open"></i>{PROG.open}</span>{/if}
     </p>
+    {/if}
   </section>
 </main>
 

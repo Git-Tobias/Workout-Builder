@@ -5,6 +5,7 @@ import { FIXED_SOURCES, type FixedSource } from './workout/find';
 
 const THEMES = ['auto', 'light', 'dark'] as const;
 const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
+const FIGURES = ['male', 'female'] as const;
 const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
 
 /** Vorschläge in Planen (E-217): bis zum Ziel der Einheiten, an jedem freien Tag oder keine. */
@@ -16,6 +17,8 @@ export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type SuggestMode = (typeof SUGGEST_MODES)[number];
 export type Theme = (typeof THEMES)[number];
 export type SoundLevel = (typeof SOUND_LEVELS)[number];
+/** Welche Figur die Körperregionen zeigt (E-291). */
+export type Figure = (typeof FIGURES)[number];
 export type CalendarStart = (typeof CALENDAR_STARTS)[number];
 
 export interface Settings {
@@ -28,6 +31,7 @@ export interface Settings {
   readonly vibration: boolean;
   /** Was der Tab Kalender öffnet (E-095). */
   readonly calendarStart: CalendarStart;
+  readonly figure: Figure;
   /** Vorlauf vor dem Workout in Sekunden, 0 = keiner. */
   readonly leadInSec: number;
   /** Vorbereitung vor Übungen auf Zeit in Sekunden, 0 = keine (E-123). */
@@ -50,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   finalPush: true,
   vibration: true,
   calendarStart: 'woche',
+  figure: 'male',
   leadInSec: 10,
   holdPrepSec: 3,
   restPercent: 'auto',
@@ -91,6 +96,7 @@ export function parseSettings(raw: string | null): Settings {
     finalPush: onOff(s.finalPush, d.finalPush),
     vibration: onOff(s.vibration, d.vibration),
     calendarStart: oneOf(CALENDAR_STARTS, s.calendarStart, d.calendarStart),
+    figure: oneOf(FIGURES, s.figure, d.figure),
     leadInSec: wholeUpTo(s.leadInSec, MAX_SEC.leadInSec, d.leadInSec),
     holdPrepSec: wholeUpTo(s.holdPrepSec, MAX_SEC.holdPrepSec, d.holdPrepSec),
     suggestMode: oneOf(SUGGEST_MODES, s.suggestMode, d.suggestMode),
