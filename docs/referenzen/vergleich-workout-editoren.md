@@ -36,7 +36,7 @@ Bauen (alle Variablen + Gesamtbilanz) → Starten → geführt durchs Workout �
 | Geplantes Workout als Kopie (E-061) | ja: Hevy fragt „Routine aktualisieren oder Original behalten?“ | richtig |
 | Live-Bilanz je Muster beim Bauen | Liftosaur macht das je Muskelgruppe | richtig; bei uns je Muster (E-048) |
 | **Timer direkt aus dem Modul** (Fokus-Karte, E-054) | nein: Logbücher und Timer sind sonst getrennte Apps | **unser größter Vorteil** |
-| **Muster- und ausstattungsbewusste Filter, Filterprofile** (E-058, E-064) | kaum | **zweiter Vorteil** |
+| **Muster- und ausstattungsbewusste Filter** (E-058, E-244) | kaum | **zweiter Vorteil** |
 
 ## Lücken im Vergleich und was daraus wurde
 
@@ -44,7 +44,7 @@ Bauen (alle Variablen + Gesamtbilanz) → Starten → geführt durchs Workout �
 2. **Rx / Scaled je Übung im Editor.** Je Übung optional eine leichtere Variante hinterlegen (Last, Wdh oder Ersatzübung), im Timer umschaltbar; Ergebnis merkt sich Rx/Scaled. **→ Beschlossen [E-066], [später]**; gebaut ist das echte Gewicht nach dem Workout [E-213].
 3. **Schnelleingabe als Text** (wie Liftosaur und das Whiteboard): „AMRAP 20: 15x KB Swing w/ 32kg, 10x Push-up …“ tippen oder einfügen, die App baut daraus Module und Übungen. Ergänzt Drag & Drop und ist am Handy oft schneller. **→ Gebaut** als „Als Text“ [E-067, E-140, E-246].
 4. **„Nächstes Mal“-Vorschlag** (abgeleitet von Liftosaurs Progression, ohne etwas zu erzeugen): Nach „zu leicht“ oder einem Bestergebnis schlägt die App für die nächste Durchführung eine Anpassung vor (z. B. +4 kg, +1 Runde, kürzeres Cap); Tobi nimmt an oder nicht. **→ Gebaut für das Gewicht je Übung** [E-068], Runden und Wdh **[später]**.
-5. **Programme/Wochenvorlagen** (wie Hevy-Programme, Liftosaur-Wochen): mehrere gespeicherte Workouts als Woche zusammenfassen und mit einem Klick in den Kalender legen. **→ Stufe 2** [E-111], **[später]**.
+5. **Programme/Wochenvorlagen** (wie Hevy-Programme, Liftosaur-Wochen): mehrere gespeicherte Workouts als Woche zusammenfassen und mit einem Klick in den Kalender legen. **→ gestrichen** [E-284]: Vorschläge füllen die freien Tage.
 6. **Ordner zusätzlich zu Tags?** Hevy zeigt, dass Ordner am Handy einfacher sind als Tags. **→ Keine Ordner und keine Tags für Workouts:** Kategorien wie Benchmark, Hybrid und Power erkennt der Filter selbst [E-244].
 
 ## Kritik (ehrlich)

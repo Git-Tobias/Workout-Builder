@@ -43,7 +43,6 @@ Privates Daten-Repo (z. B. „workout-builder-data“): JSON-Dateien für Biblio
 | Bereich | Inhalt | Ablage [Annahme] |
 |---|---|---|
 | Übungsbibliothek | Steckbriefe, eigene Übungen, Hinweise, 1RM, Arbeitsgewichte Heavy/Moderate/Light/Volume | eine Datei je Übung |
-| Filterprofile | gespeicherte Filter | je eine Datei |
 | Ausstattung | Orte, Equipment-Setups, Gewichte und Anzahl | eine Datei je Ort |
 | Workouts | Workout-Bibliothek mit Modulen, Beschreibungen | eine Datei je Workout |
 | Kalender und Durchführungen | geplante Workouts (Kopien), Ergebnisse, Bewertungen, Belastungsprotokoll | eine Datei je Durchführung |
