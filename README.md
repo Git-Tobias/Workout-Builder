@@ -23,3 +23,5 @@ npm run build    # Ausgabe in dist/
 ## Lizenz
 
 Alle Rechte vorbehalten. Das Repo ist öffentlich, damit die App über GitHub Pages läuft; es hat bewusst **keine offene Lizenz** (siehe Entscheidung E-081 in [`docs/entscheidungen/README.md`](docs/entscheidungen/README.md)).
+
+Die Zeichnung der Figur im Fortschritt stammt aus [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) (MIT, Lizenztext in [`public/figur-lizenz.txt`](public/figur-lizenz.txt)).

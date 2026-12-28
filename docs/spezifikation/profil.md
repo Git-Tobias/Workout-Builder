@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, E-291, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -29,6 +29,7 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
 5. Karte **App**:
    - **Darstellung:** System (Standard) · Hell · Dunkel. Gilt sofort für die ganze App, auch für Timer und Danach, und schon beim Öffnen der App. Bei System steht darunter „Wie am Handy oder PC eingestellt.“; stellt das Handy um, folgt die App ohne Neuladen.
    - **Kalender öffnet mit:** Woche (Standard) · Monat · Planen (E-095). Gilt für den Tab Kalender in der Leiste ([kalender.md](kalender.md)). Links wie der Wochenblock auf Heute führen weiter genau dorthin, was sie nennen.
+   - **Figur:** Männlich (Standard) · Weiblich, darunter „Für die Körperregionen im Fortschritt.“ ([kalender.md](kalender.md#figur-e-291), E-291).
    - **Standardinhalte** „alle sichtbar“ bzw. „1 ausgeblendet“ → Blatt, siehe [unten](#standardinhalte-e-274).
 6. Karte **Testdaten** (E-241), siehe [unten](#testdaten-e-241).
 

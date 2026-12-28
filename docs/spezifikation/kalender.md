@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -45,7 +45,7 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 3. **Chip mit dem Zeitraum** (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4); er gilt für alles darunter. Der Zeitraum endet immer mit der Woche des Tages in der Adresse.
 4. **Umfang und Belastung** des Zeitraums in drei Kennzahlen (siehe unten).
 5. **Karte „Je Woche“** mit Umschalter **Minuten | Belastung** (E-208): ein Balken je Woche wie „Wdh je Woche“ unten. In der laufenden und in kommenden Wochen steht Geplantes als Rand darüber; die Zahl nennt nur Gemachtes und steht direkt über ihm (hat der Rand dafür keinen Platz, über beidem), ohne Gemachtes „≈ 240“. Eine gestrichelte Linie zeigt den **Schnitt der 4 Wochen davor** (Regel unten), darunter steht sein Wert (E-214). Bei „Belastung“ erklärt ein [Fragezeichen](README.md#fragezeichen-e-269) neben dem Titel, was sie ist (E-269). Gibt es nichts: „In diesen 8 Wochen nichts gemacht.“ bzw. „Noch kein Workout mit Gesamt-RPE in diesen Wochen.“ Die Wahl bleibt, bis man die App schließt.
-6. **Karte „Bewegungsmuster“:** Je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
+6. **Karte „Bewegungsmuster“** mit Umschalter **Liste | Figur** (E-291); zuerst die Liste, die Wahl bleibt, bis man die App schließt. Die Figur steht [unten](#figur-e-291). Die Liste: je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
    - **Balken mit Ziel:** ein Feld je Einheit: gefüllt = gemacht, Rand = geplant, grau = fehlt zum Ziel. Ohne Ziel nur die Felder, die es gibt, in allen Zeilen gleich breit. Über 12 Wochen ein durchgehender Balken, in allen Zeilen im selben Maßstab. Legende darunter.
    - **Ziel** nur, wenn jede Woche des Zeitraums Ziele hat; es ist die Summe der Wochen. Wochen, in denen das Muster pausiert war, zählen darin 0 (E-286). Sonst stünde Gemachtes aus Wochen ohne Ziel gegen ein zu kleines Soll.
    - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“. Gemacht, aber ohne bekannte Menge (freies Training, E-215): „ohne Menge“, ebenso in der Liste der Workouts. War das Muster im ganzen Zeitraum pausiert, steht davor „pausiert · “ (E-286).
@@ -60,6 +60,34 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 |---|---|
 | Zeitraum-Chip | Blatt „Zeitraum“ mit den drei Wahlen; Antippen wählt und schließt |
 | Workout gemacht / geplant | Ergebnis-Seite / Briefing des Plans |
+
+### Figur (E-291)
+
+Wo die Woche am Körper angekommen ist: ein Körper von vorn und von hinten, männlich oder weiblich nach dem [Profil](profil.md#profil-profil-tab-seite). Test: `tests/core/body.test.ts`, `tests/e2e/figure.spec.ts`.
+
+- **Acht Regionen**, nur aus den Bewegungsmustern. Bei keiner Übung trägt man Muskeln ein (E-048). Kopf, Hände, Knie und Füße gehören zu keiner und sind blass:
+
+| Region | Muster |
+|---|---|
+| Brust, Schultern, Trizeps | Push |
+| Oberer Rücken, Bizeps | Pull |
+| Bauch | Core |
+| Oberschenkel vorn | Squat, Lunge |
+| Gesäß | Squat, Lunge, Hinge |
+| Oberschenkel hinten, unterer Rücken | Hinge |
+| Waden | Jump, Gait |
+| Unterarme, Nacken | Pull, Hinge, Carry |
+
+- **Farbe** = Arbeitszeit je Woche, für alle Regionen im selben Maßstab: **nichts** (grau), **wenig** (unter 3 min), **mittel** (ab 3 min), **viel** (ab 6 min). Je kräftiger, desto mehr. Darunter die Legende mit „Arbeitszeit je Woche, ohne Pausen“. Zahlen stehen nie in der Figur.
+- **Arbeitszeit** ist die gemachte Menge beim Tempo der Übung, wie bei den Vorschlägen (E-218); so zählen Wdh, Meter und Zeit gleich. Trifft eine Übung dieselbe Region über zwei Muster (Squat Clean: Gesäß), zählt sie dort einmal.
+- **Über mehrere Wochen** ist es der Schnitt je Woche. Tage, die noch kommen, und die Zeit vor dem ersten Training verdünnen ihn nicht; mindestens zählt eine Woche.
+- **Freies Training** (E-215) kennt nur Minuten und Muster: Seine Zeit ohne den [Pausenanteil](profil.md#pausenanteil-e-099-e-266) verteilt sich gleich auf seine Muster.
+- **Gemacht, aber ohne bekannte Menge** (keine Runde getippt): „wenig“, denn trainiert wurde es.
+- Geplantes, Warm-up, Cool-down und Ergometer färben nichts.
+- **Region antippen** umrandet sie und zeigt darunter Name, Stufe, „≈ 45 min Arbeit · 11 je Woche“ (bei einer Woche nur „≈ 11 min Arbeit“) und jedes ihrer Muster mit derselben Menge wie in der Liste. Ein zweiter Tipp schließt es. Schmale Regionen treffen auch 24 px daneben. Die Wahl bleibt, bis man die App schließt.
+- **Muster darunter antippen** wechselt in die Liste, klappt dieses Muster auf und holt es ins Bild.
+- **Tastatur und Vorleser** wählen aus den acht Regionen, je mit Stufe („Waden: viel“); die Region mit dem Fokus ist in der Figur umrandet.
+- Die Zeichnung lädt erst, wenn man sie öffnet; ihr Platz ist bis dahin frei, nichts springt. Lässt sie sich nicht laden, steht dort der Grund.
 
 ## Umfang und Belastung (E-013, E-208)
 

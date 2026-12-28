@@ -16,6 +16,10 @@
   --acc-soft: light-dark(#e5e5fe, #2a2c5e);
   /* Zweiter Teil eines Balkens neben --acc (Push V neben Push H, E-203). */
   --acc-2: light-dark(#9a9bfa, #a3a5ff);
+  /* Figur: wenig, mittel, viel Arbeit je Region (E-291). */
+  --level-1: color-mix(in srgb, var(--acc-ink) 42%, var(--surf));
+  --level-2: color-mix(in srgb, var(--acc-ink) 70%, var(--surf));
+  --level-3: var(--acc-ink);
   /* Timer: Arbeit = Akzent-Fläche (E-093), dunkel als tiefes Akzentblau; hell und dunkel mit gleicher Geometrie (E-094). */
   --t-bg: light-dark(#3d3ff5, #2b2db8);
   --t-fg: #ffffff;

@@ -1,3 +1,4 @@
+import type { RegionLoad } from '../core/calendar/body';
 import { daysBetween, utc, weekdayIndex } from '../core/calendar/dates';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
@@ -37,6 +38,7 @@ import {
   tempoMeasuresOf,
 } from '../core/library/exercise';
 import type { Pause } from '../core/library/pause';
+import type { Region } from '../core/library/region';
 import type { EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
@@ -969,6 +971,37 @@ export const PROG = {
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
   each: 'Je Woche',
+} as const;
+
+const atLeastOne = (sec: number) => num(Math.max(1, Math.round(sec / 60)));
+/** Figur mit den Körperregionen (E-291). */
+export const BODY = {
+  view: 'Ansicht',
+  list: 'Liste',
+  figure: 'Figur',
+  regions: 'Körperregion',
+  region: {
+    press: 'Brust, Schultern, Trizeps',
+    pull: 'Oberer Rücken, Bizeps',
+    core: 'Bauch',
+    quads: 'Oberschenkel vorn',
+    glutes: 'Gesäß',
+    hamstrings: 'Oberschenkel hinten, unterer Rücken',
+    calves: 'Waden',
+    grip: 'Unterarme, Nacken',
+  } satisfies Record<Region, string>,
+  level: ['nichts', 'wenig', 'mittel', 'viel'],
+  legend: 'Arbeitszeit je Woche, ohne Pausen',
+  /** Über mehrere Wochen auch der Schnitt, denn nach ihm richtet sich die Farbe. */
+  work: ({ sec, perWeek }: RegionLoad, weeks: number) =>
+    [`≈ ${atLeastOne(sec)} min Arbeit`, ...(weeks > 1 ? [`${atLeastOne(perWeek)} je Woche`] : [])].join(' · '),
+  loadError: 'Die Figur ließ sich nicht laden:',
+  setting: 'Figur',
+  settingHint: 'Für die Körperregionen im Fortschritt.',
+  settings: [
+    { value: 'male', label: 'Männlich' },
+    { value: 'female', label: 'Weiblich' },
+  ],
 } as const;
 
 /** „225 Wdh“, „300 m · 2:00 min“; mit Wdh-Ziel „120/200 Wdh“. */

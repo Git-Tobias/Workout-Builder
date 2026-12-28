@@ -25,6 +25,7 @@ import {
   weeklyVolume,
 } from '../core/calendar/volume';
 import type { PatternFamily } from '../core/library/exercise';
+import type { Region } from '../core/library/region';
 import type { Workout } from '../core/timer/model';
 import { easySecs, workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
@@ -45,6 +46,9 @@ class ProgressView {
   /** Aufgeklapptes Muster und ob seine Workouts alle dastehen (B-135). */
   open = $state<PatternFamily | undefined>();
   allWorkouts = $state(false);
+  /** Karte „Bewegungsmuster“ als Liste oder Figur, und die gewählte Region (E-291). */
+  view = $state<'list' | 'figure'>('list');
+  region = $state<Region | undefined>();
   /** Womit das Diagramm aller Workouts misst (E-208). */
   measure = $state<VolumeMeasure>('minutes');
   /** Dasselbe im aufgeklappten Muster: Menge oder Belastung (E-214). */
@@ -52,6 +56,7 @@ class ProgressView {
 
   show(f: PatternFamily | undefined): void {
     this.open = f;
+    if (f) this.view = 'list';
     this.allWorkouts = false;
   }
 }
