@@ -26,6 +26,16 @@ export const BARBELL_1RM: Readonly<Record<string, number>> = {
   'bench-press': 85,
 };
 
+/** Frühere 1RM (E-290): Wochen davor und wie viel kg weniger. */
+export const PAST_1RM: readonly (readonly [weeks: number, less: number])[] = [
+  [28, 12.5],
+  [19, 7.5],
+  [8, 5],
+];
+
+/** Bei Körpergewicht ein früheres Mal: so viel weniger Gesamtlast und Wdh. */
+export const BODY_EARLIER = { weeks: 10, kg: 5, reps: 2 } as const;
+
 /** Dieses 1RM ist älter als zwölf Wochen (E-109). */
 export const OLD_1RM = 'deadlift';
 

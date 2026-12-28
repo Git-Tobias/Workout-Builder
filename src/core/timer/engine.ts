@@ -76,11 +76,14 @@ export interface Segment {
   readonly durationMs?: number;
 }
 
+/** So viele Rundenzeiten behält ein Ergebnis je Modul. */
+export const MAX_SPLITS = 1000;
+
 export interface ModuleResult {
   readonly moduleIndex: number;
   readonly startMs: number;
   readonly endMs: number;
-  /** Ende jeder abgeschlossenen For-Time-Runde, relativ zum Modulstart (Splits, FA-81). */
+  /** Ende jeder abgeschlossenen For-Time-Runde und jeder getippten AMRAP-Runde, relativ zum Modulstart (FA-81, E-289); ältere AMRAPs haben keine. */
   readonly splitsMs: readonly number[];
   /** Beginn jeder For-Time-Runde wie `splitsMs`; nur mit Pause zwischen den Runden, sonst beginnt sie am Split davor (E-186). */
   readonly roundStartsMs?: readonly number[];
@@ -98,7 +101,7 @@ export interface ModuleResult {
   readonly skipped: boolean;
 }
 
-/** Dauer jeder abgeschlossenen For-Time-Runde, ohne die Pausen dazwischen. */
+/** Dauer jeder abgeschlossenen Runde mit Zeit, ohne die Pausen dazwischen. */
 export const lapsOf = (r: ModuleResult): number[] => r.splitsMs.map((s, i) => s - (r.roundStartsMs?.[i] ?? r.splitsMs[i - 1] ?? 0));
 
 export type Status = 'idle' | 'running' | 'paused' | 'done';
@@ -461,7 +464,9 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
 
   /** Merkt sich `at` relativ zum Modulstart. */
   const note = (times: Map<number, number[]>, moduleIndex: number, at: number) => {
-    times.set(moduleIndex, [...(times.get(moduleIndex) ?? []), at - (c.moduleStart.get(moduleIndex) ?? at)]);
+    const list = times.get(moduleIndex) ?? [];
+    // Ein AMRAP hat beliebig viele Runden, gespeichert werden höchstens so viele Zeiten.
+    if (list.length < MAX_SPLITS) times.set(moduleIndex, [...list, at - (c.moduleStart.get(moduleIndex) ?? at)]);
   };
   const addSplit = (moduleIndex: number, at: number) => note(c.splits, moduleIndex, at);
 
@@ -548,6 +553,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
       case 'amrap':
       case 'amrapUntilCap':
         c.rounds.set(seg.moduleIndex, (c.rounds.get(seg.moduleIndex) ?? 0) + 1);
+        addSplit(seg.moduleIndex, at);
         setFocus(0, at);
         break;
       case 'everyX':

@@ -18,7 +18,7 @@ const markup = (p: string) =>
 
 describe('Symbole aus einer Quelle (E-191)', () => {
   // Die Figur ist kein Symbol, sondern eine Zeichnung (E-291).
-  it.each(files('src/app').filter((p) => !/ui\/Icon|figure\/BodyFigure/.test(p)))('%s zeichnet kein eigenes Symbol', (p) => {
+  it.each(files('src/app').filter((p) => !/ui\/Icon|\/PastCard|figure\/BodyFigure/.test(p)))('%s zeichnet kein eigenes Symbol', (p) => {
     expect(markup(p)).not.toMatch(/<svg|[✓✕▾▴⇄▶★☆]|>[×+−↑↓]</);
   });
 

@@ -11,13 +11,12 @@ import {
   isUnilateral,
   loadKindOf,
   MAX_REPS_LIMIT,
-  maxRepsFrom,
-  oneRmFrom,
   oneRmOf,
   type TempoMeasure,
   takesMaxReps,
   tempoMeasuresOf,
 } from '../core/library/exercise';
+import { withRecord } from '../core/library/past';
 import { parseDecimal, startWeights } from '../core/rules/nuzzo';
 import { fromPace, paceStepper, paceUnitOf, toPace } from '../core/rules/pace';
 import { RANGES, type Range } from '../core/rules/ranges';
@@ -167,10 +166,7 @@ async function applyWeight(text: string) {
   const ed = editing;
   if (!ed || v === undefined) return;
   if (ed.kind === 'oneRm') {
-    const ok = await store((x) => {
-      const { oneRm: before, ...rest } = x;
-      return v === null ? rest : { ...rest, oneRm: oneRmFrom(before, v, todayIso()) };
-    });
+    const ok = await store((x) => withRecord(x, 'oneRm', v, todayIso()));
     if (ok) editing = undefined;
     return;
   }
@@ -199,10 +195,7 @@ async function applyBody() {
 
 /** 1RM als Gesamtlast (E-175); null entfernt es. */
 async function applyBodyOneRm(v: number | null) {
-  const ok = await store((x) => {
-    const { bwOneRm: before, ...rest } = x;
-    return v === null ? rest : { ...rest, bwOneRm: oneRmFrom(before, v, todayIso()) };
-  });
+  const ok = await store((x) => withRecord(x, 'bwOneRm', v, todayIso()));
   if (ok) editing = undefined;
 }
 
@@ -217,10 +210,7 @@ const checkReps = (t: string) => (readReps(t) === undefined ? { ok: false as con
 async function applyMaxReps(text: string) {
   const n = readReps(text);
   if (n === undefined) return;
-  const ok = await store((x) => {
-    const { maxReps: before, ...rest } = x;
-    return n === null ? rest : { ...rest, maxReps: maxRepsFrom(before, n, todayIso()) };
-  });
+  const ok = await store((x) => withRecord(x, 'maxReps', n, todayIso()));
   if (ok) editing = undefined;
 }
 
