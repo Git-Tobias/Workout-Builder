@@ -120,7 +120,6 @@ test('Editor, Briefing, Anpassen: Zurück geht durch jede Seite; Neuladen mit of
 test('Gelöschtes Workout: Zurück führt auf keine seiner Seiten (P-13)', async ({ page }) => {
   await page.goto('./#/heute');
   await page.getByRole('button', { name: 'Bibliothek' }).click();
-  await page.getByRole('radio', { name: /^Workouts/ }).click();
   await newWorkout(page, 'Zurück Löschen');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.getByText('Zurück Löschen', { exact: true }).click();
@@ -129,8 +128,6 @@ test('Gelöschtes Workout: Zurück führt auf keine seiner Seiten (P-13)', async
   await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
   await expect(workoutList(page)).toBeVisible();
   await expect(page.getByText('Zurück Löschen', { exact: true })).toHaveCount(0);
-  await page.goBack();
-  await expect(page).toHaveURL(/#\/bibliothek\/uebungen$/);
   await page.goBack();
   await expect(page).toHaveURL(/#\/heute$/);
 });
@@ -206,6 +203,7 @@ test('Tabs der Leiste sind kein Schritt: Zurück bleibt im Tab, dann Heute (E-22
   await expect(tab(page, 'Heute')).toBeVisible();
   const start = await page.evaluate(() => history.length);
   await tab(page, 'Bibliothek').click();
+  await page.getByRole('radio', { name: /^Übungen/ }).click();
   await page
     .getByRole('button', { name: /^Wall Ball/ })
     .first()
@@ -236,12 +234,13 @@ test('Der offene Tab führt an seinen Anfang und nach oben (E-223)', async ({ pa
   await page.goto('./#/heute');
   await tab(page, 'Bibliothek').click();
   const wallBall = page.getByRole('button', { name: /^Wall Ball/ }).first();
+  await page.getByRole('radio', { name: /^Übungen/ }).click();
   await wallBall.click();
   await expect(page.getByRole('heading', { name: 'Wall Ball', level: 1 })).toBeVisible();
   await tab(page, 'Bibliothek').click();
   await expect(workoutList(page)).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await wallBall.scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: /^Murph/ }).scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
   await tab(page, 'Bibliothek').click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

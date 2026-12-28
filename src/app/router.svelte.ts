@@ -1,4 +1,4 @@
-// Eine Adresse je Seite (#/bibliothek/uebungen …): Zurück-Taste und Wischgeste am Handy funktionieren wie erwartet.
+// Eine Adresse je Seite (#/bibliothek/workouts …): Zurück-Taste und Wischgeste am Handy funktionieren wie erwartet.
 
 import { untrack } from 'svelte';
 import { todayIso } from '../adapters/clock';
@@ -40,7 +40,8 @@ const HOME: Route = { tab: 'heute' };
 
 /** Startseite je Tab, z. B. für die Navigation unten. */
 export function tabHome(t: Tab): Route {
-  if (t === 'bibliothek') return { tab: t, view: 'uebungen' };
+  // Workouts sucht man immer wieder, Übungen sind irgendwann eingerichtet (E-276).
+  if (t === 'bibliothek') return { tab: t, view: 'workouts' };
   if (t === 'profil' || t === 'start') return { tab: t, view: 'main' };
   if (t === 'kalender') return { tab: t, view: 'woche' };
   return { tab: t };
@@ -61,7 +62,7 @@ function parseRoute(hash: string): Route {
     case 'bibliothek':
       if (sub === 'workout' && id) return { tab, view: 'bauen', id };
       if (sub === 'uebung' && id) return { tab, view: mode === 'bearbeiten' || id === 'neu' ? 'bearbeiten' : 'uebung', id };
-      return { tab, view: sub === 'workouts' ? 'workouts' : 'uebungen' };
+      return { tab, view: sub === 'uebungen' ? 'uebungen' : 'workouts' };
     case 'profil':
       if (sub === 'ort' && id) {
         if (mode === 'equipment' && gear) return { tab, view: 'geraet', id, gear };

@@ -4,6 +4,7 @@ import { EX, LIB, num } from '../i18n/de';
 import { withCatalog } from './collections.svelte';
 import ExerciseList from './ExerciseList.svelte';
 import { library } from './library.svelte';
+import { libraryFilter } from './library-filter.svelte';
 import NewWorkoutButton from './NewWorkoutButton.svelte';
 import { type LibraryView, router } from './router.svelte';
 import PlusButton from './ui/PlusButton.svelte';
@@ -38,13 +39,13 @@ let { view, onstart }: Props = $props();
   />
 
   {#if view === 'workouts'}
-    <WorkoutList page="bibliothek" own={own.list} {onstart} />
+    <WorkoutList kept={libraryFilter.workouts} own={own.list} {onstart} />
   {:else if library.status === 'error'}
     <p class="card note">{LIB.loadError}</p>
   {:else if library.status === 'loading'}
     <p class="card note">{LIB.loading}</p>
   {:else}
-    <ExerciseList exercises={library.exercises} />
+    <ExerciseList kept={libraryFilter.exercises} exercises={library.exercises} />
   {/if}
 </main>
 

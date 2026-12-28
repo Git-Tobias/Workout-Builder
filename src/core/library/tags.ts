@@ -80,6 +80,15 @@ export const toggleFocus = toggledAlone<BodyFocus>('full');
 /** Equipment eines Workouts: „No Equipment“ schließt jedes andere aus (E-244). */
 export const toggleEquip = toggledAlone<EquipFilter>('none');
 
+/**
+ * Muster und „No Equipment“ aus der anderen Hälfte der Bibliothek, der Rest von `own` bleibt (E-276).
+ * `toggle` tippt „No Equipment“ nach der Regel der eigenen Liste an.
+ */
+export function withShared<F extends TagFilter>(own: F, from: TagFilter, toggle: typeof toggleEquip): F {
+  const same = own.equip.includes('none') === from.equip.includes('none');
+  return { ...own, families: from.families, equip: same ? own.equip : toggle(own.equip, 'none') };
+}
+
 /** Bewegungsmuster einer Übung: bei Push und Pull höchstens eine Richtung, die neue wählt die andere ab (E-268). */
 export const togglePattern = (list: readonly Pattern[], p: Pattern): Pattern[] =>
   sortedPatterns(list.includes(p) ? toggled(list, p) : [...list.filter((q) => familyOf(q) !== familyOf(p)), p]);

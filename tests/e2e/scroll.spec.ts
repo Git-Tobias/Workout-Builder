@@ -73,7 +73,7 @@ for (const { url, title, query, row } of [
     await nav.getByRole('button', { name: 'Profil', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Profil', level: 1 })).toBeVisible();
     await nav.getByRole('button', { name: title, exact: true }).click();
-    if (url === 'bibliothek/workouts') await page.getByRole('radio', { name: /^Workouts/ }).click();
+    if (url === 'bibliothek/uebungen') await page.getByRole('radio', { name: /^Übungen/ }).click();
     await expect(search).toHaveValue('');
     await expect(push).toHaveAttribute('aria-pressed', 'false');
   });

@@ -41,7 +41,7 @@ Test: `tests/e2e/back.spec.ts`.
 
 - **Was man öffnet, beginnt oben:** jede Seite, jeder Modus und jedes Blatt, egal wie weit die Seite davor gescrollt war.
 - **Lange Listen antworten sofort** (E-256): Workouts und Übungen zeigen die ersten 30 Zeilen gleich, der Rest folgt von selbst darunter, ohne dass etwas springt.
-- **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste. **Suche und Filter** der Liste stehen noch da (B-176); auch nach einem Workout. Wer die Seite neu öffnet, sieht wieder die ganze Liste (E-171).
+- **Zurück führt an die Stelle, an der man war**, z. B. zur angetippten Übung in der Liste. **Suche und Filter** der Liste stehen noch da (B-176); auch nach einem Workout. Wer den Tab neu öffnet, sieht wieder die ganze Liste (E-171); innerhalb der Bibliothek [bleiben sie immer](bibliothek.md#suche-und-filter-e-244) (E-276).
 - **Nach dem Workout** beginnt die Seite, auf der man landet, oben.
 - **Wechsel innerhalb derselben Kalender-Seite** (anderer Tag, andere Woche, anderer Monat), mit Pfeil oder Wisch (E-226), öffnet nichts: Die Seite bleibt stehen.
 - „Modul duplizieren“ öffnet das Blatt der Kopie, also oben.
@@ -210,7 +210,7 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | [start.md](start.md) | Tab Start, Briefing, Sammlungen | 27.12.2026 |
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 26.12.2026 |
-| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 27.12.2026 |
+| [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 28.12.2026 |
 | [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 26.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |
 | [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung, Standardinhalte | 27.12.2026 |

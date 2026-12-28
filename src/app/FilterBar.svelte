@@ -1,4 +1,5 @@
 <script lang="ts">
+import { untrack } from 'svelte';
 import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
 import { toggled } from '../core/library/tags';
 import { EX, FAMILY_LABEL, failure, LIB } from '../i18n/de';
@@ -21,16 +22,29 @@ interface Props {
   first?: FilterGroup;
   /** Ist irgendetwas gewählt oder gesucht? */
   filtered: boolean;
-  /** Nichts gefunden: dann steht statt der Zahl dieser Satz mit „Filter zurücksetzen“. */
-  none?: string | undefined;
-  /** „18 von 45 Workouts“. */
-  count: string;
+  /** Nichts gefunden: dann steht statt der Zahl dieser Satz mit den Mustern und „Filter zurücksetzen“. */
+  none?: ((patterns: string) => string) | undefined;
+  /** „18 von 45 Workouts mit Squat + Push“. */
+  count: (patterns: string) => string;
   /** „18 Workouts zeigen“ im Blatt. */
   show: string;
   /** Suche und Filter der Liste leeren; den Ort leert FilterBar. */
   onreset: () => void;
 }
 let { search, query, onquery, families, onfamilies, groups, first, filtered, none, count, show, onreset }: Props = $props();
+
+/** Auch lesbar, wenn die Taste des Musters aus dem Bild gescrollt ist (E-276). */
+const patterns = $derived(
+  PATTERN_FAMILIES.filter((f) => families.includes(f))
+    .map((f) => FAMILY_LABEL[f])
+    .join(' + '),
+);
+/** Ein schon gewähltes Muster steht beim Öffnen im Bild (E-276). */
+function showChosen(row: HTMLElement) {
+  const chosen = row.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+  const first = row.firstElementChild?.getBoundingClientRect();
+  if (chosen && first && chosen.right > row.getBoundingClientRect().right) row.scrollLeft = chosen.left - first.left;
+}
 
 let open = $state(false);
 let error = $state('');
@@ -71,7 +85,7 @@ function reset() {
   <button class="chip" aria-pressed={active.length > 0} aria-haspopup="dialog" onclick={() => (open = true)}>
     <Icon name="filter" />{LIB.filterCount(active.length)}
   </button>
-  <div class="chips" role="group" aria-label={LIB.patterns}>
+  <div class="chips" role="group" aria-label={LIB.patterns} {@attach (row) => untrack(() => showChosen(row))}>
     {#each PATTERN_FAMILIES as f (f)}
       <button class="chip" aria-pressed={families.includes(f)} onclick={() => onfamilies(toggled(families, f))}><Icon name={f} />{FAMILY_LABEL[f]}</button>
     {/each}
@@ -90,13 +104,13 @@ function reset() {
 
 {#if none}
   <div class="card empty">
-    <p>{none}</p>
+    <p>{none(patterns)}</p>
     {#if filtered}<button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>{/if}
   </div>
 {:else if filtered}
   <!-- Ohne Filter steht die Zahl schon im Reiter (E-174). -->
   <div class="status">
-    <p>{count}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
+    <p>{count(patterns)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
     <button class="chip act" aria-label={LIB.resetFilter} onclick={reset}>{LIB.reset}</button>
   </div>
 {/if}
