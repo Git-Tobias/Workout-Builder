@@ -5,6 +5,7 @@ import { type Parsed, parseWith } from '../parse';
 import { RANGES } from '../rules/ranges';
 import * as z from '../schema';
 import { EXTRA_TYPES, type ExtraType, type Measure, type SideFlow, TEMPO_KINDS, type TempoKind } from '../timer/model';
+import { VideoSchema } from './video';
 
 /** Die neun Bewegungsmuster; Push und Pull werden immer mit Richtung gespeichert (Doku 13, E-021, E-025). */
 export const PATTERNS = ['squat', 'lunge', 'hinge', 'pushH', 'pushV', 'pullH', 'pullV', 'core', 'carry', 'gait', 'jump'] as const;
@@ -156,6 +157,8 @@ export const MAX_KG = 500;
 const kg = z.number().check(z.gt(0), z.lte(MAX_KG));
 export const MAX_REPS_LIMIT = 999;
 const maxReps = z.number().check(z.int(), z.gte(1), z.lte(MAX_REPS_LIMIT));
+/** Zeichen in Beschreibung und Bewegungsstandard (E-305). */
+export const MAX_DESCRIPTION = 400;
 /** Ein Wert je Arbeitsgewicht-Bereich, jeder optional. */
 const perRange = <T>(t: z.Schema<T>) => z.partialRecord(z.enum(RANGES), t);
 /** Größtes speicherbares Tempo je 10 s. */
@@ -193,6 +196,10 @@ export const ExerciseSchema = z.object({
   tempo: z.partialRecord(z.enum(TEMPO_MEASURES), tempoValue),
   /** Dauerhafter Hinweis, im Workout klein bei der Übung (E-049). */
   cue: z.optional(z.string().check(z.maxLength(140))),
+  /** Ausführung (E-305): kurze Beschreibung, Bewegungsstandard mit einem Punkt je Zeile, YouTube-Video. */
+  description: z.exactOptional(z.string().check(z.maxLength(MAX_DESCRIPTION))),
+  standard: z.exactOptional(z.string().check(z.maxLength(MAX_DESCRIPTION))),
+  video: z.exactOptional(VideoSchema),
   /** 1RM je Hand bzw. Gerät, selbst eingegeben (E-075), mit Datum (ISO). Weitere Referenzwerte folgen (E-022). */
   oneRm: z.optional(z.object({ kg, date: z.string() })),
   /** Vier Arbeitsgewichte in kg je Gerät (E-071, E-075); nur bei Geräten mit Gewicht (E-159). */
@@ -307,6 +314,10 @@ export const oneRmFrom = (old: Exercise['oneRm'], kg: number, today: string): No
   dated(old, { kg, date: today }, old?.kg === kg);
 export const maxRepsFrom = (old: Exercise['maxReps'], reps: number, today: string): NonNullable<Exercise['maxReps']> =>
   dated(old, { reps, date: today }, old?.reps === reps);
+
+/** Gibt es etwas zur Ausführung zu zeigen (E-305)? */
+export const hasHowTo = (e: Pick<Exercise, 'description' | 'standard' | 'video' | 'cue'>): boolean =>
+  !!(e.description || e.standard || e.video || e.cue);
 
 /** Zählt die Übung Wdh? Nur dann sagen die Wdh der Bereiche und das 1RM etwas (E-174). */
 export const countsReps = (e: Pick<Exercise, 'tempi'>): boolean => e.tempi.includes('reps');

@@ -1238,6 +1238,25 @@ export const EX = {
   sidesLabel: 'Seiten',
   sides: 'Einseitig',
   sidesHint: 'Den Ablauf der Seiten wählst du im Editor.',
+  /** Ausführung (E-305). */
+  howTo: 'Ausführung',
+  /** Was hinter der Zeile steckt; Beschreibung und Hinweis nur, wenn es sonst nichts gibt. */
+  howToSub: (e: Pick<Exercise, 'video' | 'standard' | 'description'>) =>
+    [e.video ? 'Video' : '', e.standard ? 'Bewegungsstandard' : ''].filter(Boolean).join(' und ') ||
+    (e.description ? 'Beschreibung' : 'Hinweis'),
+  description: 'Beschreibung',
+  standard: 'Bewegungsstandard',
+  standardHint: 'jede Zeile ein Punkt',
+  video: 'YouTube-Video',
+  videoHint: 'Link einfügen, auch mit Startzeit',
+  videoInvalid: 'Das ist kein Link zu einem YouTube-Video.',
+  videoSearch: 'Auf YouTube suchen',
+  videoOf: (name: string) => `Video: ${name}`,
+  videoOpen: 'Auf YouTube öffnen',
+  videoSource: 'YouTube',
+  videoOffline: 'Kein Internet. Das Video läuft nur online.',
+  profile: 'Steckbrief',
+  profileSub: 'Last, Tempo, Verlauf',
   cueHint: 'steht im Workout klein bei der Übung',
   reset: 'Auf Standard zurücksetzen',
   resetConfirm: 'Eigene Änderungen an dieser Übung gehen verloren.',

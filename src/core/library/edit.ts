@@ -79,8 +79,15 @@ export function withMine({ mine: _, ...rest }: Exercise, on: boolean): Exercise 
 
 /** Räumt einen Entwurf auf: Namen ohne Rand, Seitenablauf nur bei einseitig (E-173), Anzahl nur mit Gewichten (E-174), leere Felder weg. */
 export function finish(draft: Exercise): Exercise {
-  const { sides, cue, aliases, ...rest } = draft;
+  const { sides, cue, aliases, description, standard, ...rest } = draft;
   const trimmedCue = cue?.trim();
+  const text = description?.trim();
+  // Eingefügte Aufzählungen bringen ihre Punkte mit; die App setzt eigene.
+  const points = (standard ?? '')
+    .split('\n')
+    .map((p) => p.replace(/^\s*[-–•*]\s+/, '').trim())
+    .filter(Boolean)
+    .join('\n');
   const cleanAliases = (aliases ?? []).map((a) => a.trim()).filter(Boolean);
   return {
     ...rest,
@@ -89,6 +96,8 @@ export function finish(draft: Exercise): Exercise {
     ...(isCountable(draft) ? {} : { equipmentCount: 1 }),
     ...(isUnilateral(draft) ? { sides: sides ?? 'sequential' } : {}),
     ...(trimmedCue ? { cue: trimmedCue } : {}),
+    ...(text ? { description: text } : {}),
+    ...(points ? { standard: points } : {}),
     ...(cleanAliases.length ? { aliases: cleanAliases } : {}),
   };
 }

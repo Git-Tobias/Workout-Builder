@@ -436,6 +436,19 @@ export class WorkoutDb extends Dexie {
             if (categories) e.categories ??= [...categories];
           });
       });
+    // E-305: Beschreibung, Bewegungsstandard und Video der ersten Standardübungen.
+    this.version(29)
+      .stores({})
+      .upgrade((tx) => {
+        const start = byId(START_EXERCISES);
+        return tx
+          .table('exercises')
+          .toCollection()
+          .modify((e: Exercise) => {
+            const { description, standard, video } = start.get(e.id) ?? {};
+            if (description && standard && video) Object.assign(e, { description, standard, video });
+          });
+      });
   }
 }
 

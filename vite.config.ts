@@ -12,6 +12,8 @@ const policy = (inlineScripts: readonly string[]) =>
     `script-src 'self' ${inlineScripts.map((code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`).join(' ')}`,
     "img-src 'self' data:",
     "style-src 'self' 'unsafe-inline'", // Balken und Farben setzen ihre Maße als style-Attribut.
+    // Nur der Player eines Videos, und erst nach dem Antippen (E-305).
+    'frame-src https://www.youtube-nocookie.com',
     "object-src 'none'",
     "form-action 'none'", // Die App schickt nirgends ein Formular ab.
     "base-uri 'none'",

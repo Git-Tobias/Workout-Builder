@@ -129,7 +129,7 @@ Ab 1100 px Fensterbreite nutzt die App den Platz. Darunter und am Handy bleibt a
 | Profil | Training, Vorschläge | Timer, App, Testdaten |
 | Briefing | Ablauf, So läuft es gut | Bereitlegen, Sammlungen, Verlauf |
 | Ergebnis | Ergebnis, Kennzahlen, Bewertung | Verlauf, Seitdem geändert, Nochmal machen |
-| Steckbrief | Last und Tempo, Verlauf der Last, Equipment am Ort, Hinweis | Details, Workouts, Verlauf |
+| Steckbrief | Ausführung, Last und Tempo, Verlauf der Last, Equipment am Ort | Details, Workouts, Verlauf |
 
 - Bleibt eine Seite der Tabelle leer (freies Training hat keinen Verlauf), nimmt die andere den ganzen Platz. Der **Monat** hat nur eine Karte und nutzt die ganze Breite.
 - **Was man ausfüllt, bleibt eine schmale Spalte** in der Mitte, damit man es von oben nach unten durchgeht: Übung bearbeiten, Wochenziele, Nachtragen, Danach, Ergebnis bearbeiten, Orte und Equipment. Blätter kommen weiter von unten.
@@ -237,7 +237,7 @@ Test: `tests/e2e/robust.spec.ts`, `tests/app/failure.test.ts`, `tests/adapters/d
 - **Neue Versionen** sucht die App beim Öffnen und jedes Mal, wenn sie aus dem Hintergrund zurückkommt. Sie lädt sie im Hintergrund und startet sich dafür selbst neu.
 - **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach holt ihn die App nach. Liefert der Browser die neue Version erst später, gilt dieselbe Regel noch einmal (B-161).
 - **Dauerhafter Speicher:** Bei jedem Start bittet die App den Browser, ihre Daten auch bei vollem Gerät nicht zu löschen, bis er es zusagt. Eine Meldung dazu gibt es nicht. Löscht man die Browserdaten selbst, sind sie trotzdem weg.
-- **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy).
+- **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy). Einzige Ausnahme ist der Player eines YouTube-Videos, und erst, wenn man es antippt (E-305).
 - **Größe:** Der übertragene Code bleibt unter 300 kB (E-270). Offline liegt alles bereit außer den Schriftteilen für osteuropäische und vietnamesische Zeichen; ohne Netz erscheinen solche Zeichen in der Schrift des Geräts.
 
 Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/storage.test.ts`.

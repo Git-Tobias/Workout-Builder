@@ -25,6 +25,8 @@ interface Spec {
   readonly m?: number;
   readonly aliases?: readonly string[];
   readonly cue?: string;
+  /** Beschreibung, Bewegungsstandard und YouTube-Video (E-305); die übrigen kommen mit der neuen Bibliothek (E-275). */
+  readonly how?: { readonly text: string; readonly standard: readonly string[]; readonly video: string };
   /** Passender Zusatz bei Körpergewicht (E-157), Vorschlag für den Steckbrief. */
   readonly extras?: readonly ExtraType[];
   /** Körperanteil in %, nur wenn nicht 100 (E-157). */
@@ -56,6 +58,7 @@ function make(s: Spec): Exercise {
     ...(s.sides ? { sides: s.sides } : {}),
     tempo: { ...(s.tempo && first ? { [first]: s.tempo } : {}), ...(s.m ? { meters: s.m } : {}) },
     ...(s.cue ? { cue: s.cue } : {}),
+    ...(s.how ? { description: s.how.text, standard: s.how.standard.join('\n'), video: { id: s.how.video } } : {}),
     ...(s.extras ? { extras: [...s.extras] } : {}),
     ...(s.pct ? { bodyPct: s.pct } : {}),
     source: 'standard',
@@ -78,13 +81,34 @@ const ERG1000: readonly TempoKind[] = ['calories', 'split1000'];
 
 const SPECS: readonly Spec[] = [
   // Squat
-  { name: 'Air Squat', cat: ['warmup'], patterns: ['squat'], tempo: 6.5, extras: VEST },
+  {
+    name: 'Air Squat',
+    how: {
+      text: 'Kniebeuge ohne Gewicht, die Fersen bleiben am Boden.',
+      standard: ['Unten: Hüfte tiefer als die Knie', 'Oben: Hüfte und Knie gestreckt'],
+      video: 'C_VtOYc6j5c',
+    },
+    cat: ['warmup'],
+    patterns: ['squat'],
+    tempo: 6.5,
+    extras: VEST,
+  },
   { name: 'Goblet Squat', cat: ['warmup', 'mobility'], patterns: ['squat'], eq: 'kettlebell', tempo: 4.5 },
   { name: 'Double KB Front Squat', patterns: ['squat'], eq: 'kettlebell', count: 2, tempo: 4 },
   { name: 'Front Squat', patterns: ['squat'], eq: 'barbell', tempo: 4.5 },
   { name: 'Back Squat', patterns: ['squat'], eq: 'barbell', second: 'rack', tempo: 4 },
   { name: 'Overhead Squat', cat: ['skill'], patterns: ['squat'], focus: ['lower', 'core'], eq: 'barbell', tempo: 4 },
-  { name: 'Thruster', patterns: ['squat', 'pushV'], eq: 'barbell', tempo: 4.5 },
+  {
+    name: 'Thruster',
+    how: {
+      text: 'Front Squat und Push Press in einem Zug, ohne Pause dazwischen.',
+      standard: ['Unten: Hüfte tiefer als die Knie', 'Oben: Hantel über dem Kopf, Arme, Hüfte und Knie gestreckt'],
+      video: 'L219ltL15zk',
+    },
+    patterns: ['squat', 'pushV'],
+    eq: 'barbell',
+    tempo: 4.5,
+  },
   { name: 'KB Thruster', patterns: ['squat', 'pushV'], eq: 'kettlebell', count: 2, tempo: 4 },
   { name: 'Wall Ball', patterns: ['squat', 'pushV'], eq: 'wallBall', tempo: 4.5, aliases: ['Wall Ball Shot'] },
   { name: 'Wall Sit', patterns: ['squat'], tempi: SECONDS, extras: VEST },
@@ -101,6 +125,11 @@ const SPECS: readonly Spec[] = [
   // Hinge
   {
     name: 'KB Swing',
+    how: {
+      text: 'Die Kraft kommt aus der Hüfte, die Arme führen die Kettlebell nur.',
+      standard: ['Unten: Kettlebell zwischen den Beinen, Rücken gerade', 'Oben: Hüfte und Knie gestreckt, Kettlebell auf Augenhöhe'],
+      video: 'OPcG_thX6Dc',
+    },
     cat: ['explosive', 'grip'],
     patterns: ['hinge'],
     focus: ['lower', 'core'],
@@ -180,7 +209,19 @@ const SPECS: readonly Spec[] = [
   { name: 'Renegade Row', patterns: ['pullH'], focus: ['upper', 'core'], eq: 'dumbbell', count: 2, sides: 'alternating', tempo: 3.5 },
   { name: 'DB Row', patterns: ['pullH'], eq: 'dumbbell', sides: 'sequential', tempo: 5 },
   // Pull vertikal
-  { name: 'Pull-up', cat: ['grip'], patterns: ['pullV'], eq: 'pullupBar', tempo: 4.5, extras: HANG },
+  {
+    name: 'Pull-up',
+    how: {
+      text: 'Aus dem Hang hochziehen, bis das Kinn über der Stange ist.',
+      standard: ['Unten: Arme ganz gestreckt, Füße in der Luft', 'Oben: Kinn über der Stange'],
+      video: 'HRV5YKKaeVw',
+    },
+    cat: ['grip'],
+    patterns: ['pullV'],
+    eq: 'pullupBar',
+    tempo: 4.5,
+    extras: HANG,
+  },
   { name: 'Chin-up', cat: ['grip'], patterns: ['pullV'], eq: 'pullupBar', tempo: 4, extras: HANG },
   { name: 'Chest to Bar Pull-up', cat: ['grip'], patterns: ['pullV'], eq: 'pullupBar', tempo: 4, aliases: ['C2B'], extras: HANG },
   { name: 'Bar Muscle-up', cat: ['skill', 'grip'], patterns: ['pushV', 'pullV'], eq: 'pullupBar', tempo: 2.5, extras: HANG },
