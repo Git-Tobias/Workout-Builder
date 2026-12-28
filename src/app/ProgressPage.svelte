@@ -74,7 +74,7 @@ const amount = (r: PatternProgress) =>
   (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(lastDayOf(r.family), today));
 </script>
 
-<main class="page" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
+<main class="page broad" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
   <CalendarHead
     view="fortschritt"
     {date}
@@ -90,65 +90,71 @@ const amount = (r: PatternProgress) =>
     {PROG.span(span)}<Icon name="down" size={16} />
   </button>
 
-  <VolumeFacts volume={volumeOf(date, span)} />
-  <section class="card">
-    <div class="head">
-      <div class="titled"><h2>{PROG.each}</h2>{#if measure === 'load'}<LoadHelp />{/if}</div>
-      <Segmented
-        label={PROG.each}
-        options={[{ value: 'minutes', label: CAL.minutes }, { value: 'load', label: PROG.load }]}
-        value={measure}
-        onchange={(m) => (progressView.measure = m)}
-      />
-    </div>
-    {#if bars.some((b) => b.values[0] || b.planned)}
-      <WeekChart {bars} {average} />
-      {#if average}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
-    {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
-  </section>
+  <div class="cols">
+    <div>
+      <VolumeFacts volume={volumeOf(date, span)} />
+      <section class="card">
+        <div class="head">
+          <div class="titled"><h2>{PROG.each}</h2>{#if measure === 'load'}<LoadHelp />{/if}</div>
+          <Segmented
+            label={PROG.each}
+            options={[{ value: 'minutes', label: CAL.minutes }, { value: 'load', label: PROG.load }]}
+            value={measure}
+            onchange={(m) => (progressView.measure = m)}
+          />
+        </div>
+        {#if bars.some((b) => b.values[0] || b.planned)}
+          <WeekChart {bars} {average} />
+          {#if average}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
+        {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
+      </section>
 
-  <section class="card" bind:this={patternCard}>
-    <div class="head">
-      <h2>{CAL.patterns}</h2>
-      <Segmented
-        label={BODY.view}
-        options={[{ value: 'list', label: BODY.list }, { value: 'figure', label: BODY.figure }]}
-        value={progressView.view}
-        onchange={(v) => (progressView.view = v)}
-      />
     </div>
-    {#if progressView.view === 'figure'}
-      <BodyMap {rows} {date} {span} {amount} onopen={openPattern} />
-    {:else}
-    {#each rows as r (r.family)}
-      {const open = $derived(progressView.open === r.family)}
-      <div class="pattern">
-        <button class="row" aria-expanded={open} onclick={() => toggle(r.family)}>
-          <Icon name={r.family} />
-          <span class="text">
-            <span class="top">
-              <b>{FAMILY_LABEL[r.family]}</b>
-              <PatternBar done={r.done} planned={r.planned} goal={r.goal?.units ?? 0} {scale} {solid} />
-              <span class="units">
-                {r.goal?.units ? CAL.soll(r.done, r.goal.units) : num(r.done)}
-                {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
-                {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
+    <div>
+      <section class="card" bind:this={patternCard}>
+        <div class="head">
+          <h2>{CAL.patterns}</h2>
+          <Segmented
+            label={BODY.view}
+            options={[{ value: 'list', label: BODY.list }, { value: 'figure', label: BODY.figure }]}
+            value={progressView.view}
+            onchange={(v) => (progressView.view = v)}
+          />
+        </div>
+        {#if progressView.view === 'figure'}
+          <BodyMap {rows} {date} {span} {amount} onopen={openPattern} />
+        {:else}
+        {#each rows as r (r.family)}
+          {const open = $derived(progressView.open === r.family)}
+          <div class="pattern">
+            <button class="row" aria-expanded={open} onclick={() => toggle(r.family)}>
+              <Icon name={r.family} />
+              <span class="text">
+                <span class="top">
+                  <b>{FAMILY_LABEL[r.family]}</b>
+                  <PatternBar done={r.done} planned={r.planned} goal={r.goal?.units ?? 0} {scale} {solid} />
+                  <span class="units">
+                    {r.goal?.units ? CAL.soll(r.done, r.goal.units) : num(r.done)}
+                    {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
+                    {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
+                  </span>
+                </span>
+                <small>{amount(r)}</small>
               </span>
-            </span>
-            <small>{amount(r)}</small>
-          </span>
-          <Icon name={open ? 'up' : 'down'} size={16} />
-        </button>
-        {#if open}<PatternDetail row={r} {date} {span} />{/if}
-      </div>
-    {/each}
-    <p class="legend" aria-hidden="true">
-      <span><i class="done"></i>{CAL.done}</span>
-      <span><i class="planned"></i>{CAL.planned}</span>
-      {#if !solid && rows.some((r) => r.goal?.units)}<span><i class="open"></i>{PROG.open}</span>{/if}
-    </p>
-    {/if}
-  </section>
+              <Icon name={open ? 'up' : 'down'} size={16} />
+            </button>
+            {#if open}<PatternDetail row={r} {date} {span} />{/if}
+          </div>
+        {/each}
+        <p class="legend" aria-hidden="true">
+          <span><i class="done"></i>{CAL.done}</span>
+          <span><i class="planned"></i>{CAL.planned}</span>
+          {#if !solid && rows.some((r) => r.goal?.units)}<span><i class="open"></i>{PROG.open}</span>{/if}
+        </p>
+        {/if}
+      </section>
+    </div>
+  </div>
 </main>
 
 {#if choosing}

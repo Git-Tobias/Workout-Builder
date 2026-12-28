@@ -43,8 +43,8 @@ Handy: Leiste unten                         PC: Leiste links
 ┌───────────────────────────┐               ┌──────────┬────────────────────────────┐
 │                           │               │ Heute    │                            │
 │        Inhalt             │               │ Biblioth.│        Inhalt              │
-│                           │               │ Kalender │   (Liste | Detail oder     │
-│                           │               │ Profil   │    Bibliothek | Editor)    │
+│                           │               │ Kalender │   (zwei Spalten; im Editor │
+│                           │               │ Profil   │    drei, E-303)            │
 ├─────┬─────┬─────┬─────┬─────┤             │          │                            │
 │Heute│Bibl-│ (▶) │Kalen│Pro- │             └──────────┴────────────────────────────┘
 │     │ioth.│Start│der  │fil  │             (PC: „Start“ als hervorgehobene
@@ -233,8 +233,8 @@ Alle Dateien erzeugt `scripts/logo.mjs`, nichts von Hand ändern. Nur die bewegt
 
 | Punkt | Stand |
 |---|---|
-| Ansichten am PC außer Editor und Timer | noch die Handy-Breite in der Mitte; Entwurf fehlt. Der Timer nutzt das ganze Fenster (E-261) |
 | Übungsfigur: Hintergrund und Aussehen [F-105, F-106] | bis Stufe 2 zurückgestellt |
+| Liste links, geöffnetes Workout rechts am PC | vorerst nicht: zwei Spalten gewählt (E-303), Tobi will es vielleicht später noch einmal ändern |
 | Referenzen für Kalender, Auswertung und PC-Listen | fehlen; bisher nur Referenzen für Editor, Timer und Karten |
 
 ## Prüfregeln [E-097]

@@ -190,7 +190,7 @@ function timing(i: number): string | undefined {
 const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
 </script>
 
-<main class="page with-actionbar">
+<main class="page broad with-actionbar">
   <BackBar
     backLabel={EX.back}
     onback={() => router.back({ tab: 'start', view: 'main' })}
@@ -216,48 +216,54 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
       {#each paused as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
     </div>
 
-    <section class="card board">
-      <div class="chead"><h2>{BR.flow}</h2></div>
-      {#each w.modules as m, i (m.id)}
-        {const prev = $derived(w.modules[i - 1])}
-        {#if prev}
-          <p class="then">{prev.transition.kind === 'direct' ? '' : BR.afterwards(prev.transition)}</p>
-        {/if}
-        <div class="block">
-          <h3><Parts text={moduleHead(m)} /></h3>
-          {#each m.entries as e (e.id)}
-            <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if loadLabel(e, m)}{' · '}<span class="part"><LoadText entry={e} module={m} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
-          {:else}
-            {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
+    <div class="cols">
+      <div>
+        <section class="card board">
+          <div class="chead"><h2>{BR.flow}</h2></div>
+          {#each w.modules as m, i (m.id)}
+            {const prev = $derived(w.modules[i - 1])}
+            {#if prev}
+              <p class="then">{prev.transition.kind === 'direct' ? '' : BR.afterwards(prev.transition)}</p>
+            {/if}
+            <div class="block">
+              <h3><Parts text={moduleHead(m)} /></h3>
+              {#each m.entries as e (e.id)}
+                <p class="wb"><b>{boardDose(e, m)}</b><span>{e.name}{#if loadLabel(e, m)}{' · '}<span class="part"><LoadText entry={e} module={m} /></span>{/if}{#each after(m, e) as x (x)}{' · '}<span class="part">{x}</span>{/each}{#if e.note}<small>{e.note}</small>{/if}</span></p>
+              {:else}
+                {#if m.format.kind !== 'rest'}<p class="hint">{BR.timerOnly}</p>{/if}
+              {/each}
+              {#if roundRest(m)}<p class="hint rounds">{ED.roundRestLabel(roundRest(m))}</p>{/if}
+            </div>
           {/each}
-          {#if roundRest(m)}<p class="hint rounds">{ED.roundRestLabel(roundRest(m))}</p>{/if}
-        </div>
-      {/each}
-    </section>
+        </section>
 
-    <section class="card">
-      <h2>{BR.plan}</h2>
-      {#if w.description}<p class="desc">{w.description}</p>{/if}
-      <div class="titled">
-        <ul class="times">
-          {#each times as t, i (i)}<li>{t}</li>{/each}
-        </ul>
-        {#if times.some((t) => t.includes('≈'))}<EstimateHelp />{/if}
+        <section class="card">
+          <h2>{BR.plan}</h2>
+          {#if w.description}<p class="desc">{w.description}</p>{/if}
+          <div class="titled">
+            <ul class="times">
+              {#each times as t, i (i)}<li>{t}</li>{/each}
+            </ul>
+            {#if times.some((t) => t.includes('≈'))}<EstimateHelp />{/if}
+          </div>
+        </section>
+
       </div>
-    </section>
-
-    {#if ready.length}
-      <section class="card">
-        <div class="chead"><h2>{BR.ready}</h2><span>{BR.readyCount(done.size, ready.length)}</span></div>
-        <ReadyList needs={ready} workout={w} {done} ontoggle={toggle} />
-      </section>
-    {/if}
-    {#if inCollections}
-      <section class="card list">
-        <LinkRow title={COLL.title} sub={COLL.names(inCollections)} onclick={() => (sorting = true)} />
-      </section>
-    {/if}
-    <WorkoutHistory workoutId={w.id} {...usual ? { now: usual } : {}} />
+      <div>
+        {#if ready.length}
+          <section class="card">
+            <div class="chead"><h2>{BR.ready}</h2><span>{BR.readyCount(done.size, ready.length)}</span></div>
+            <ReadyList needs={ready} workout={w} {done} ontoggle={toggle} />
+          </section>
+        {/if}
+        {#if inCollections}
+          <section class="card list">
+            <LinkRow title={COLL.title} sub={COLL.names(inCollections)} onclick={() => (sorting = true)} />
+          </section>
+        {/if}
+        <WorkoutHistory workoutId={w.id} {...usual ? { now: usual } : {}} />
+      </div>
+    </div>
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
     <div class="actionbar">

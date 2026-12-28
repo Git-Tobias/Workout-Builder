@@ -175,7 +175,7 @@ test('Kalender: Der Umschalter bleibt beim Wechseln unter dem Finger, auch im le
 test('Workout: „Verlauf“ ganz unten mit allen Malen; „Nochmal machen“ führt zurück ins Briefing', async ({ page }) => {
   await seed(page);
   await page.goto('./#/start/wa');
-  const last = page.locator('main > section').last();
+  const last = page.locator('main section').last();
   await expect(last.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
   await expect(last).toContainText('3× gemacht, zuletzt heute');
   await expect(last.getByRole('button')).toHaveCount(3);
@@ -203,7 +203,7 @@ test('Vergangene Woche aus dem Monat: erster Tag mit Workout, darunter die übri
 test('Steckbrief: „Verlauf“ der Übung ganz unten mit Workout, Last und RPE je Mal; Tipp öffnet das Ergebnis', async ({ page }) => {
   await seed(page);
   await page.goto('./#/bibliothek/uebung/front-squat');
-  const last = page.locator('main > section').last();
+  const last = page.locator('main section').last();
   await expect(last.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
   await expect(last).toContainText('4× gemacht, zuletzt heute');
   await expect(last.getByRole('button')).toHaveCount(4);

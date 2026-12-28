@@ -19,7 +19,7 @@ interface Props {
 let { view, onstart }: Props = $props();
 </script>
 
-<main class="page">
+<main class="page broad">
   <div class="title-row">
     <h1 class="page-title">{LIB.title}</h1>
     {#if view === 'workouts'}

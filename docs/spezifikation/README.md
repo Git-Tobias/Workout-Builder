@@ -15,7 +15,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 
 | Begriff | Bedeutung |
 |---|---|
-| **Tab** | einer der fünf Punkte der Leiste unten: Heute, Bibliothek, Start, Kalender, Profil (E-098). Start ist der erhöhte Mittelknopf |
+| **Tab** | einer der fünf Punkte der Leiste unten: Heute, Bibliothek, Start, Kalender, Profil (E-098). Start ist der erhöhte Mittelknopf. [Am PC](#am-pc-e-303) steht die Leiste links |
 | **Tab-Seite** | die Seite, die ein Tab öffnet: breiter Titel (40 px), Leiste unten sichtbar |
 | **Unterseite** | aus einem Tab geöffnet (Steckbrief, Editor, Briefing, Wochenziele …): Kopfzeile mit Zurück, ruhiger Titel; Vollbild-Unterseiten ohne Leiste, Aktionen in fester Leiste unten |
 | **Modus** | Timer und Danach: ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil; die Zurück-Taste des Geräts beendet nie ein Workout (siehe unten) |
@@ -112,6 +112,29 @@ Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
 
 Test: `tests/app/type-scale.test.ts`.
 
+## Am PC (E-303)
+
+Ab 1100 px Fensterbreite nutzt die App den Platz. Darunter und am Handy bleibt alles in einer Spalte. Inhalt, Reihenfolge und Tasten sind überall dieselben, nur die Anordnung ändert sich. Test: `tests/e2e/pc.spec.ts`.
+
+- **Leiste links** statt unten: oben **Start** als gefüllte Taste, darunter Heute, Bibliothek, Kalender und Profil. Der offene Tab ist hinterlegt; ist es Start, ist keiner der anderen hinterlegt. Seiten, die am Handy keine Leiste haben, haben auch hier keine.
+- **Listen in zwei Spalten:** Workouts, Übungen und Verlauf zeigen zwei Zeilen nebeneinander, gelesen von links nach rechts. Antippen öffnet wie am Handy eine eigene Seite.
+- **Karten in zwei Spalten:**
+
+| Seite | links | rechts |
+|---|---|---|
+| Heute | Fortsetzen, Workouts von heute oder Vorschlag | Woche |
+| Woche | Tage, gewählter Tag, übrige Tage | Zahlen, Belastung, Bewegungsmuster |
+| Fortschritt | Zahlen, je Woche | Bewegungsmuster |
+| Planen | Zahlen, Belastung, Bewegungsmuster | die sieben Tage |
+| Profil | Training, Vorschläge | Timer, App, Testdaten |
+| Briefing | Ablauf, So läuft es gut | Bereitlegen, Sammlungen, Verlauf |
+| Ergebnis | Ergebnis, Kennzahlen, Bewertung | Verlauf, Seitdem geändert, Nochmal machen |
+| Steckbrief | Last und Tempo, Verlauf der Last, Equipment am Ort, Hinweis | Details, Workouts, Verlauf |
+
+- Bleibt eine Seite der Tabelle leer (freies Training hat keinen Verlauf), nimmt die andere den ganzen Platz. Der **Monat** hat nur eine Karte und nutzt die ganze Breite.
+- **Was man ausfüllt, bleibt eine schmale Spalte** in der Mitte, damit man es von oben nach unten durchgeht: Übung bearbeiten, Wochenziele, Nachtragen, Danach, Ergebnis bearbeiten, Orte und Equipment. Blätter kommen weiter von unten.
+- Eigene Aufteilungen haben der [Editor](bibliothek.md) und der [Timer](timer.md#querformat-am-pc-e-261).
+
 ## Tastatur und Vorleser (E-248)
 
 - **Was man sieht, wird auch vorgelesen:** Zeilen, die man antippt, heißen so, wie ihr Text lautet, samt Zustand („gemacht“, „geplant“, „verpasst“), auch wenn der nur als Zeichen da ist.
@@ -139,7 +162,7 @@ Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür
 
 - Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), für Übungen, die man in der Liste aus „Meine Übungen“ nimmt ([bibliothek.md](bibliothek.md#meine-übungen-e-279)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)) oder auf Heute etwas aktiviert. Dieselbe Leiste steht nach dem Speichern und Einsetzen eines Moduls ([bibliothek.md](bibliothek.md#module-speichern-e-285)), nach dem Speichern in Danach mit gewählten Vorschlägen und nach „Auf diesen Stand zurück“ oder „So übernehmen“ ([E-297](verlauf.md)).
 - „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste. Verschobenes liegt wieder auf dem Tag davor (E-237).
-- Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
+- Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten (am PC links, E-303) noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
 - Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.
 - Solange die Leiste steht, wartet ein Update der App.
 

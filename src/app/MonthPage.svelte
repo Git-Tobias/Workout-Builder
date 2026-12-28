@@ -38,7 +38,7 @@ function openWeek(w: MonthWeek) {
 }
 </script>
 
-<main class="page" {@attach swipe(shift)}>
+<main class="page broad" {@attach swipe(shift)}>
   <CalendarHead
     view="monat"
     {date}
@@ -99,6 +99,11 @@ function openWeek(w: MonthWeek) {
     padding: 4px 0;
     border-radius: 18px;
     color: var(--ink);
+  }
+  @media (min-width: 1100px) {
+    .week {
+      min-height: 72px;
+    }
   }
   .week.current {
     background: var(--acc-soft);

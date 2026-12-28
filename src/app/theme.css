@@ -213,6 +213,62 @@ button:disabled {
   padding: 4px 16px;
 }
 
+/* PC ab 1100 px (E-303; gleiche Grenze in wide.svelte.ts und BottomNav): Leiste links, Ansichten breit und in zwei Spalten.
+   Am Handy gibt es die Hüllen `.cols` nicht, alles steht untereinander. */
+:root {
+  /* Platz für die Leiste links und Abstand fester Meldungen vom unteren Rand. */
+  --side: 0px;
+  --below: 16px;
+}
+html:has(.nav, .actionbar) {
+  --below: 100px;
+}
+.cols,
+.cols > div {
+  display: contents;
+}
+@media (min-width: 1100px) {
+  html:has(.nav) {
+    --side: 200px;
+    --below: 24px;
+  }
+  body {
+    padding-left: var(--side);
+  }
+  html:has(.nav) .page {
+    padding-bottom: 40px;
+  }
+  .page.broad {
+    max-width: 1160px;
+    padding-inline: 40px;
+  }
+  /* Bleibt eine Spalte leer, bekommt die andere den ganzen Platz. */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    align-items: start;
+    gap: 12px;
+  }
+  .cols > div:has(> *) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  /* Listen einer Seite: zwei Zeilen nebeneinander, ohne Linie am oberen und unteren Rand. */
+  .broad > .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .broad > .list > :nth-child(2) {
+    border-top: 0;
+  }
+  .broad > .list > :nth-last-child(2):nth-child(odd) {
+    border-bottom: 0;
+  }
+}
+
 /* Nur für Vorleser. */
 .sr {
   position: absolute;
@@ -291,10 +347,10 @@ button:disabled {
   position: sticky;
   z-index: 5;
   top: 8px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--below) + env(safe-area-inset-bottom));
 }
-html:not([data-keyboard]) body:has(.nav, .actionbar) .page > .error:not(.missing) {
-  bottom: calc(100px + env(safe-area-inset-bottom));
+[data-keyboard] .page > .error:not(.missing) {
+  bottom: calc(16px + env(safe-area-inset-bottom));
 }
 .page-sub {
   margin: 0;
@@ -410,6 +466,13 @@ textarea {
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
   background: var(--bg);
   border-top: 1px solid var(--line);
+}
+/* PC: Der Hintergrund deckt die ganze Breite, die Tasten bleiben so breit wie sonst. */
+@media (min-width: 1100px) {
+  .actionbar {
+    max-width: none;
+    padding-inline: calc(50% - 260px);
+  }
 }
 .actionbar .pill {
   flex: 1;

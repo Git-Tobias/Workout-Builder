@@ -27,7 +27,7 @@ if (!router.returned) last = keep(NO_WORKOUT_FILTER);
 const kept = last;
 </script>
 
-<main class="page">
+<main class="page broad">
   <div class="title-row">
     <h1 class="page-title">{NAV.start}</h1>
     <NewWorkoutButton />
