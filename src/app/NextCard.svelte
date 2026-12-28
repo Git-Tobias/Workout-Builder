@@ -48,11 +48,6 @@ let { rows, chosen, onchoose }: Props = $props();
   .head span {
     margin-left: auto;
   }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
   /* Reicht der Platz nicht, stehen die Tasten unter dem Namen. */
   .row {
     display: flex;
@@ -71,16 +66,11 @@ let { rows, chosen, onchoose }: Props = $props();
   }
   .what b {
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 750;
   }
-  .head span,
-  small,
-  .hint {
+  .head span {
     font-size: 13px;
     color: var(--ink2);
-  }
-  .hint {
-    margin: 0;
   }
   .again {
     font-weight: 750;

@@ -25,7 +25,7 @@ function pick(on: boolean) {
 
 <style>
   /* Name wie in den Zeilen darüber und darunter. */
-  .setting :global(.label) {
+  .setting :global(.name) {
     font-weight: 750;
   }
 </style>

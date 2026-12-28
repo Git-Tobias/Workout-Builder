@@ -100,11 +100,6 @@ function open(it: DayItem) {
     border-radius: var(--r-inner);
     background: var(--bg);
   }
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 750;
-  }
   ul {
     list-style: none;
     margin: 0;
@@ -165,9 +160,7 @@ function open(it: DayItem) {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  small,
-  .amount,
-  .none {
+  .amount {
     font-size: 13px;
     color: var(--ink2);
   }
@@ -175,9 +168,6 @@ function open(it: DayItem) {
     grid-area: 1 / 2 / 3 / 3;
     font-weight: 700;
     white-space: nowrap;
-  }
-  .none {
-    margin: 0;
   }
   .hint {
     margin-top: 8px;

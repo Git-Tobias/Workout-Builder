@@ -98,10 +98,6 @@ const sub = $derived(sets ? [name, scale].filter(Boolean).join(' · ') : (famili
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .res {
     flex: none;
     display: flex;

@@ -69,7 +69,7 @@ const focusLabels = $derived.by(() => {
 
     {#if e.cue}
       <section class="card">
-        <h2>{EX.cue}</h2>
+        <h2 class="label">{EX.cue}</h2>
         <p>{e.cue}</p>
       </section>
     {/if}
@@ -95,16 +95,9 @@ const focusLabels = $derived.by(() => {
   }
   h1 {
     min-width: 0;
-    overflow-wrap: anywhere;
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
   }
   .sub {
     margin: -4px 0 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .tags {
     list-style: none;
@@ -133,9 +126,6 @@ const focusLabels = $derived.by(() => {
   }
   h2 {
     margin: 0 0 4px;
-    font-size: 13px;
-    font-weight: 650;
-    color: var(--ink2);
   }
   .card p {
     margin: 0;
@@ -146,9 +136,6 @@ const focusLabels = $derived.by(() => {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .note p {
     margin: 0;

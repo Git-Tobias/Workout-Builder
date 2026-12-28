@@ -337,23 +337,6 @@ function noOffer(it: RateItem, up: boolean): string {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-  }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  .sub,
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .sub {
-    font-size: 14px;
   }
   .center {
     text-align: center;
@@ -392,7 +375,7 @@ function noOffer(it: RateItem, up: boolean): string {
   }
   .name {
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 750;
   }
   .kg {
     display: inline-flex;

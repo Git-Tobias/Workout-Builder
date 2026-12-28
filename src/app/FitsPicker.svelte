@@ -31,7 +31,7 @@ const groups = $derived([
 <p class="hint">{EQ.fitsIntro}</p>
 <div role="group" aria-label={EQ.fits}>
   {#each groups as g (g.label)}
-    <span class="lbl">{g.label}</span>
+    <span class="label">{g.label}</span>
     <div class="choices">
       {#each g.items as e (e)}
         {const on = $derived(e === locked || selected.includes(e))}
@@ -55,16 +55,7 @@ const groups = $derived([
     opacity: 1;
   }
   /* Gruppen deutlich weiter voneinander als Chip-Zeilen (Nähe, Gestalt). */
-  .lbl {
-    display: block;
+  .label {
     margin-top: 16px;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-  }
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>

@@ -182,20 +182,21 @@ test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, 
 
 test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-23/planen');
-  const day = (text: string) => page.locator('li.day').filter({ hasText: text });
+  const day = (d: number) =>
+    page.locator('li.day', { has: page.getByRole('button', { name: new RegExp(`^Workout hinzufügen · \\w\\w ${d}\\.`) }) });
   const proposals = page.getByText('Vorschlag', { exact: true });
   // Ziel 3, gemacht 1: zwei Vorschläge. Nach Di 22. liegt am meisten Pause bei Do 24. und Sa 26.
   await expect(proposals).toHaveCount(2);
-  await expect(day('24.')).toContainText('offen');
+  await expect(day(24)).toContainText('offen');
   await expect(page.locator('dl')).not.toContainText('geplant');
 
-  const what = day('26.').locator('.what');
+  const what = day(26).locator('.what');
   const name = (await what.locator('b').textContent()) ?? '';
-  const first = (await day('24.').locator('.what b').textContent()) ?? '';
-  await day('24.')
+  const first = (await day(24).locator('.what b').textContent()) ?? '';
+  await day(24)
     .getByRole('button', { name: `${first} einplanen · Do 24. Dez` })
     .click();
-  await expect(day('24.').getByRole('button', { name: first, exact: true })).toBeVisible();
+  await expect(day(24).getByRole('button', { name: first, exact: true })).toBeVisible();
   await expect(page.locator('dl')).toContainText('+1 geplant');
   // Der andere bleibt, wo er war.
   await expect(proposals).toHaveCount(1);
@@ -203,7 +204,7 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
 
   // Antippen zeigt andere, der Vorschlag steht oben und ist als einziger so benannt (E-231), über das + genauso.
   const sheet = page.getByRole('dialog');
-  for (const open of [what, day('26.').getByRole('button', { name: /^Workout hinzufügen/ })]) {
+  for (const open of [what, day(26).getByRole('button', { name: /^Workout hinzufügen/ })]) {
     await open.click();
     await expect(sheet.locator('.rowbtn')).toHaveCount(5);
     await expect(sheet.locator('.rowbtn').first().locator('.name')).toHaveText(name);
@@ -216,7 +217,7 @@ test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen
   await sheet.getByRole('radio', { name: 'Alle Workouts' }).click();
   await sheet.getByRole('searchbox', { name: 'Workout suchen' }).fill('Pull kurz');
   await sheet.getByText('Pull kurz', { exact: true }).click();
-  await expect(day('26.').getByRole('button', { name: 'Pull kurz', exact: true })).toBeVisible();
+  await expect(day(26).getByRole('button', { name: 'Pull kurz', exact: true })).toBeVisible();
   await expect(proposals).toHaveCount(0);
 });
 

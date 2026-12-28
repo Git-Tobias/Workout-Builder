@@ -39,11 +39,3 @@ async function save(text: string) {
     <p class={same ? 'callout' : 'hint'} role="status">{same ? MOD.taken(same.module.title) : MOD.info(roleOf(m))}</p>
   {/snippet}
 </InputSheet>
-
-<style>
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-</style>

@@ -240,6 +240,7 @@ const main = $derived.by((): { label: string; run: () => void; disabled?: boolea
   if (seg?.kind !== 'work') return { label: isLastSegment ? T.complete : T.continue, run: () => ctl.act('next') };
   if (timeDriven) return { label: T.auto, run: () => {}, disabled: true };
   if (kind === 'forTime') {
+    if (totalRounds === 1) return { label: T.complete, run: () => ctl.act('round') };
     const nextVal = module?.schema?.[seg.round]; // Stufe der nächsten Runde, nach der letzten keine
     return { label: nextVal ? `${T.roundDone} → ${num(nextVal)}` : T.roundDone, run: () => ctl.act('round') };
   }

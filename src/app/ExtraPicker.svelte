@@ -21,11 +21,3 @@ let { selected, noWeights = false, ontoggle }: Props = $props();
   {selected}
   ontoggle={(id) => ontoggle(id as ExtraType)}
 />
-
-<style>
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-</style>

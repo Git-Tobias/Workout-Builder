@@ -375,21 +375,8 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
     flex-direction: column;
     gap: 4px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
   .label {
     margin-top: 4px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
   }
   .chips {
     display: flex;

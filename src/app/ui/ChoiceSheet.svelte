@@ -23,11 +23,3 @@ let { title, choices, value, onchoose, onclose, hint, error }: Props = $props();
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if hint}<p class="hint">{hint}</p>{/if}
 </Sheet>
-
-<style>
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-</style>

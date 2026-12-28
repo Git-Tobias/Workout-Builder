@@ -59,12 +59,6 @@ async function reset() {
     gap: 8px;
     padding-bottom: 8px;
   }
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
   p {
     margin: 0;
     font-size: 14px;

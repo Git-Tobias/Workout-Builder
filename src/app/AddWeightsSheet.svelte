@@ -117,20 +117,7 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
 
 <style>
   .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     min-width: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  .field > span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  small {
-    font-size: 12px;
   }
   input {
     width: 100%;
@@ -139,11 +126,6 @@ const edit = (set: (v: string) => void) => (e: Event & { currentTarget: HTMLInpu
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-  }
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .pair {
     display: flex;

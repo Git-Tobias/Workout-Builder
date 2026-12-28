@@ -37,9 +37,4 @@ function pick(v: Settings[K]) {
     font-size: 16px;
     font-weight: 750;
   }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
 </style>

@@ -104,12 +104,12 @@ function create() {
       <p class="page-sub">{place.name}</p>
     </header>
     {#each groups as g (g.id)}
-      <h2>{EQ.fitsGroup[g.id]}</h2>
+      <h2 class="section">{EQ.fitsGroup[g.id]}</h2>
       {#if g.id === 'extra'}<p class="hint">{EQ.extraGroupHint}</p>{/if}
       <GearPicker items={g.items} selected={chosen} ontoggle={toggleStd} />
     {/each}
     {#if own.length}
-      <h2>{EQ.ownList(own.length)}</h2>
+      <h2 class="section">{EQ.ownList(own.length)}</h2>
       <GearPicker items={ownItems} selected={new Set(own.map((g) => g.id))} ontoggle={toggleOwn} />
     {/if}
     {#if saving.error && !drop && !creating}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -132,11 +132,12 @@ function create() {
   />
 {:else if creating}
   <Sheet title={EQ.create} onclose={() => (creating = false)}>
-    <p class="lbl">{EQ.icon}</p>
+    <p class="label">{EQ.icon}</p>
     <IconGrid value={icon} onchange={(i) => (icon = i)} />
     <label class="field">
-      <span class="lbl">{EQ.name}</span>
+      <span>{EQ.name}</span>
       <input
+        class="box"
         aria-label={EQ.name}
         autocomplete="off"
         value={name}
@@ -148,7 +149,7 @@ function create() {
       />
     </label>
     <div class="field">
-      <span class="lbl">{EQ.fits}</span>
+      <span class="label">{EQ.fits}</span>
       <FitsPicker
         selected={fits}
         locked={name.trim() ? (standardFor(name) ?? ownKind(name)) : undefined}
@@ -158,7 +159,7 @@ function create() {
       />
     </div>
     <div class="field">
-      <span class="lbl">{EQ.asExtra}</span>
+      <span class="label">{EQ.asExtra}</span>
       <ExtraPicker
         selected={extras}
         noWeights={kind === 'none'}
@@ -166,7 +167,7 @@ function create() {
       />
     </div>
     <div class="field">
-      <span class="lbl">{EQ.kind}</span>
+      <span class="label">{EQ.kind}</span>
       <RadioList label={EQ.kind} choices={KINDS} value={kind} onchoose={(k) => isKind(k) && (kind = k)} />
     </div>
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -178,56 +179,16 @@ function create() {
 {/if}
 
 <style>
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.1;
-  }
-  h2 {
-    margin: 8px 0 -4px 4px;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
   .note {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
   }
   .note p {
     margin: 0;
   }
   .hint {
     margin: 0 0 -4px 4px;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .lbl {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  input {
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: var(--r-inner);
-    border: 2px solid var(--line2);
-    background: var(--surf);
-    color: var(--ink);
-    font: inherit;
-    font-size: 16px;
   }
   .pair {
     display: flex;

@@ -72,11 +72,6 @@ let { label, choices, value, onchoose }: Props = $props();
     font-size: 16px;
     font-weight: 750;
   }
-  small {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
   small.warn {
     color: var(--warn-fg);
   }

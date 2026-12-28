@@ -18,7 +18,7 @@ let { label, value, hideLabel = false, lead, children, onclick }: Props = $props
 
 <div class="pick">
   {#if !hideLabel}<span class="label" aria-hidden="true">{label}</span>{/if}
-  <button class="field" aria-haspopup="dialog" aria-label="{label}: {value}" {onclick}>
+  <button class="choose" aria-haspopup="dialog" aria-label="{label}: {value}" {onclick}>
     {#if lead}<span class="lead">{@render lead()}</span>{/if}
     <span class="value">{#if children}{@render children()}{:else}{value}{/if}</span>
     <Icon name="down" />
@@ -34,11 +34,9 @@ let { label, value, hideLabel = false, lead, children, onclick }: Props = $props
   /* Vor einem beschrifteten Feld mehr Abstand als zwischen Beschriftung und Feld (Nähe). */
   .label {
     margin-top: 8px;
-    font-size: 14px;
-    color: var(--ink2);
   }
   /* Wie die Eingabefelder der Seite. */
-  .field {
+  .choose {
     width: 100%;
     min-height: 56px;
     display: flex;
@@ -68,7 +66,7 @@ let { label, value, hideLabel = false, lead, children, onclick }: Props = $props
     font-weight: 750;
     overflow-wrap: anywhere;
   }
-  .field > :global(svg:last-child) {
+  .choose > :global(svg:last-child) {
     flex: none;
     color: var(--ink2);
   }

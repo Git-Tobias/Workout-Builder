@@ -55,11 +55,6 @@ const toggle = (d: number) =>
     flex-direction: column;
     gap: 20px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-  }
   .setting {
     display: flex;
     flex-direction: column;

@@ -5,7 +5,7 @@ import { type PatternProgress, reached } from '../core/calendar/progress';
 import type { PatternFamily } from '../core/library/exercise';
 import { BODY, CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
 import BodyMap from './BodyMap.svelte';
-import CalendarTabs from './CalendarTabs.svelte';
+import CalendarHead from './CalendarHead.svelte';
 import LoadHelp from './help/LoadHelp.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
@@ -14,7 +14,6 @@ import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
-import PrevNext from './ui/PrevNext.svelte';
 import Segmented from './ui/Segmented.svelte';
 import { swipe } from './ui/swipe';
 import VolumeFacts from './VolumeFacts.svelte';
@@ -76,19 +75,16 @@ const amount = (r: PatternProgress) =>
 </script>
 
 <main class="page" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
-  <div>
-    <h1 class="page-title">{CAL.progress}</h1>
-    <div class="sub">
-      <p class="page-sub">
-        <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}</span>
-        {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
-      </p>
-      {#if !isCurrent}<button class="chip act" onclick={() => show(today)}>{CAL.toToday}</button>{/if}
-      <PrevNext prevLabel={PROG.earlier} nextLabel={PROG.later} onprev={() => show(addDays(date, -7 * span))} onnext={() => show(addDays(date, 7 * span))} />
-    </div>
-  </div>
-
-  <CalendarTabs view="fortschritt" {date} />
+  <CalendarHead
+    view="fortschritt"
+    {date}
+    title={CAL.progress}
+    ontoday={isCurrent ? undefined : () => show(today)}
+    arrows={{ prevLabel: PROG.earlier, nextLabel: PROG.later, onprev: () => show(addDays(date, -7 * span)), onnext: () => show(addDays(date, 7 * span)) }}
+  >
+    <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}</span>
+    {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
+  </CalendarHead>
 
   <button class="chip span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
     {PROG.span(span)}<Icon name="down" size={16} />
@@ -166,31 +162,18 @@ const amount = (r: PatternProgress) =>
 {/if}
 
 <style>
-  .sub,
   .head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-  }
-  .sub p {
-    flex: 1;
-  }
-  .head {
+    gap: 8px;
     margin-bottom: 8px;
-  }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 750;
   }
   .span {
     align-self: flex-start;
   }
   .none {
     margin: 8px 0 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
   /* Legende zur gestrichelten Linie im Diagramm. */
   .avg {
@@ -245,10 +228,6 @@ const amount = (r: PatternProgress) =>
     gap: 2px;
     font-size: 14px;
     font-weight: 800;
-  }
-  small {
-    font-size: 13px;
-    color: var(--ink2);
   }
   .legend {
     display: flex;

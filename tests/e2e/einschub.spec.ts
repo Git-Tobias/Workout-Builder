@@ -26,7 +26,7 @@ test('im Blatt wählen, steht am Ende, zählt im Timer herunter und in Danach mi
   await newWorkout(page, ['# Takt', 'AMRAP 9', '- 10x Burpee', '- 5x Pull-up']);
   await page.locator('[data-entry]', { hasText: 'Burpee' }).click();
   const sheet = page.getByRole('dialog', { name: 'Burpee' });
-  await sheet.getByRole('radio', { name: 'alle X Minuten' }).click();
+  await sheet.getByRole('radio', { name: 'Alle X Minuten' }).click();
   await expect(sheet.getByText('Erster Einschub nach 4:00. Die Uhr läuft weiter.')).toBeVisible();
   await expect(sheet.getByRole('radio', { name: 'Max' })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Je Einschub weniger' }).click();
@@ -36,7 +36,7 @@ test('im Blatt wählen, steht am Ende, zählt im Timer herunter und in Danach mi
   await expect(entries.last()).toContainText('alle 4:00');
   // Höchstens einer je Modul.
   await entries.first().click();
-  await expect(page.getByRole('dialog', { name: 'Pull-up' }).getByRole('radio', { name: 'alle X Minuten' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Pull-up' }).getByRole('radio', { name: 'Alle X Minuten' })).toHaveCount(0);
   await page.getByRole('dialog', { name: 'Pull-up' }).getByRole('button', { name: 'Fertig' }).click();
 
   await start(page);

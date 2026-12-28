@@ -83,8 +83,6 @@ let { title, sub, value, badge, lead, warn = false, gaps = [], icon = 'right', o
     font-weight: 700;
   }
   small {
-    font-size: 13px;
-    color: var(--ink2);
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;

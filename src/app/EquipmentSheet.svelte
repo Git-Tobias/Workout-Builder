@@ -65,8 +65,5 @@ function choose(id: string) {
   }
   h3 {
     margin: 12px 0 0 4px;
-    font-size: 13px;
-    font-weight: 750;
-    color: var(--ink2);
   }
 </style>

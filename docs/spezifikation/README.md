@@ -7,7 +7,7 @@ Die Grundlagen-Dokumente (`docs/grundlagen/`) erklären **warum**. Die Spezifika
 - **Erst die Spezifikation, dann der Code.** Jede Änderung an Verhalten oder Oberfläche ändert zuerst die passende Datei hier, dann kommen Tests aus genau diesen Sätzen, dann der kleinste Code, der sie erfüllt. Kein App-PR ohne aktualisierte Spezifikation.
 - **Ein Satz = eine prüfbare Regel.** Wo möglich nennt der Satz den Test, der ihn prüft (`Test:`).
 - **Lücken sichtbar machen.** Was noch nicht geklärt ist, steht als `[F-xx]` (Frage an Tobi) oder `[Annahme]` (Vorschlag von Claude). Was der Code heute anders macht als hier beschrieben, steht unter „Abweichungen“ der Seite, bis es behoben ist.
-- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 26.12.2026 (Gesamtprüfung, B-197 bis B-222).
+- **Stand** in der Tabelle unten = letzter Abgleich von Spezifikation und App. Der letzte Abgleich aller Tabs war am 28.12.2026 (Gesamtprüfung, B-301 bis B-303).
 - **Beschlossen, aber noch nicht gebaut** steht nicht hier, sondern in [einer Liste in Doku 17](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2). Diese Dateien beschreiben nur, was die App heute tut.
 - Texte stehen wörtlich in `src/i18n/de.ts`; hier steht nur, welcher Text wo erscheint, wenn er für das Verhalten wichtig ist.
 
@@ -104,6 +104,13 @@ Test: `tests/e2e/help.spec.ts`; `tests/app/help.test.ts` findet offene Hinweiss�
 - **Ohne Änderung keine Frage,** auch nicht, wenn man sie selbst zurückgenommen hat. Beim Nachtragen zählt die Wahl des Workouts nicht als Änderung, die ist mit einem Tipp wieder da.
 
 Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
+
+## Schreibweise und Schrift (E-300)
+
+- **Was man antippt, beginnt groß:** jede Taste, jede Wahl in einem Umschalter und jeder Chip („Gleich · Schwerer · Leichter“). Klein beginnt nur, was hinter oder unter einem Namen steht und ihn ergänzt („nichts“, „ohne Grenze“, „nicht eingetragen“).
+- **Gleiches sieht überall gleich aus:** Seitentitel, Kartentitel, Beschriftung, Hinweis und Feld haben je eine Größe und Stärke für die ganze App ([Schriftrollen](../grundlagen/18-design-grundlagen.md#schriftrollen-e-300)).
+
+Test: `tests/app/type-scale.test.ts`.
 
 ## Tastatur und Vorleser (E-248)
 

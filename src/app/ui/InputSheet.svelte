@@ -89,21 +89,6 @@ async function save() {
 </Sheet>
 
 <style>
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  .field > span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  small {
-    font-size: 12px;
-  }
   .pair {
     display: flex;
     gap: 10px;

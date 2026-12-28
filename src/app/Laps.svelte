@@ -99,9 +99,6 @@ const listed = $derived(cell < 36 && !marked.length);
     font-weight: 750;
   }
   .hint {
-    margin: 0;
-    font-size: 13px;
     line-height: 1.4;
-    color: var(--ink2);
   }
 </style>

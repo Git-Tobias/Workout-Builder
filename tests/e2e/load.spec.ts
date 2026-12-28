@@ -67,10 +67,11 @@ test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag
 
   await page.getByRole('button', { name: 'Planen', exact: true }).click();
   await expect(page.getByText('Schnitt der 4 Wochen davor: 200')).toBeVisible();
-  const day = (text: string) => page.locator('li.day').filter({ hasText: text });
-  await expect(day('22.')).toContainText('Belastung 720');
-  await expect(day('25.')).toContainText('Belastung ≈ 160');
-  await expect(day('24.').locator('.load')).toHaveCount(0);
+  const day = (d: number) =>
+    page.locator('li.day', { has: page.getByRole('button', { name: new RegExp(`^Workout hinzufügen · \\w\\w ${d}\\.`) }) });
+  await expect(day(22)).toContainText('Belastung 720');
+  await expect(day(25)).toContainText('Belastung ≈ 160');
+  await expect(day(24).locator('.load')).toHaveCount(0);
 
   // Zwischen Hyrox gestern und dem Plan am Freitag.
   await page.getByRole('button', { name: 'Workout hinzufügen · Mi 23. Dez · heute' }).click();

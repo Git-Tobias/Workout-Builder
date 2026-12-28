@@ -532,16 +532,6 @@ const mismatch = $derived.by(() => {
 </Sheet>
 
 <style>
-  .sub {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 650;
-    color: var(--ink2);
-  }
   .group {
     display: flex;
     flex-direction: column;
@@ -567,16 +557,6 @@ const mismatch = $derived.by(() => {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  .label small {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
   .mismatch {
     display: flex;

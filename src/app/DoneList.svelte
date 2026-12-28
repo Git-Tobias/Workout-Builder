@@ -44,8 +44,6 @@ const planText = (r: DoneEntry) => (changed(r) ? label(r.loads.map((l) => l.plan
     white-space: nowrap;
   }
   small {
-    font-size: 13px;
-    color: var(--ink2);
     white-space: nowrap;
   }
 </style>

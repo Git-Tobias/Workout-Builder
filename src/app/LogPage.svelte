@@ -153,12 +153,6 @@ const back = () => router.back({ tab: 'kalender', view: 'woche', date: day });
   .page-sub {
     text-align: center;
   }
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 750;
-    color: var(--ink2);
-  }
   .list {
     margin: 0;
     padding: 0 16px;

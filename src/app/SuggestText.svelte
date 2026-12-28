@@ -37,7 +37,6 @@ const today = $derived(day === currentDay.iso);
     font-weight: 750;
     overflow-wrap: anywhere;
   }
-  small,
   .why {
     font-size: 13px;
     color: var(--ink2);

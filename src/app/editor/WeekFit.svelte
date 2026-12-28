@@ -47,11 +47,6 @@ const label = (fs: readonly (keyof typeof FAMILY_LABEL)[]) => fs.map((f) => FAMI
     padding-top: 10px;
     border-top: 1px solid var(--line);
   }
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 750;
-  }
   p {
     margin: 0;
     font-size: 13px;

@@ -65,9 +65,4 @@ const text = $derived(value.map((p) => PATTERN_LABEL[p]).join(', ') || EX.noPatt
     background: var(--acc-soft);
     color: var(--acc-ink);
   }
-  .hint {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
 </style>

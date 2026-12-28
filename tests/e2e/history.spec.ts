@@ -126,6 +126,21 @@ test('Kalender „Verlauf“: alle Male je Monat, Eintrag löschen führt zurüc
   await expect(page.getByRole('button', { name: /Zweites/ })).toHaveCount(0);
 });
 
+test('Kalender: Der Umschalter bleibt beim Wechseln unter dem Finger, auch im leeren Verlauf (B-303)', async ({ page }) => {
+  for (const filled of [false, true]) {
+    if (filled) await seed(page);
+    const tops: number[] = [];
+    for (const name of ['Woche', 'Monat', 'Fortschritt', 'Verlauf']) {
+      await page.goto('./#/kalender/2026-12-22');
+      await page.getByRole('radio', { name }).click();
+      await expect(page.getByRole('radio', { name })).toBeChecked();
+      tops.push((await page.getByRole('radiogroup', { name: 'Ansicht' }).first().boundingBox())?.y ?? 0);
+    }
+    expect(tops[0]).toBeGreaterThan(40);
+    expect(new Set(tops.map(Math.round)).size, tops.join(' ')).toBe(1);
+  }
+});
+
 test('Workout: „Verlauf“ ganz unten mit allen Malen; „Nochmal machen“ führt zurück ins Briefing', async ({ page }) => {
   await seed(page);
   await page.goto('./#/start/wa');

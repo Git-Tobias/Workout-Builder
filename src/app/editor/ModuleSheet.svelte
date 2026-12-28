@@ -295,11 +295,6 @@ function applyDeathBy() {
     flex-direction: column;
     gap: 8px;
   }
-  .label {
-    font-size: 14px;
-    font-weight: 650;
-    color: var(--ink2);
-  }
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -312,21 +307,6 @@ function applyDeathBy() {
     display: flex;
     align-items: center;
     font-size: 16px;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-  .field > span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  small {
-    font-size: 12px;
   }
   input {
     font-size: 18px;

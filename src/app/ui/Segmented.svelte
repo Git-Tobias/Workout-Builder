@@ -32,7 +32,7 @@ let { label, options, value, onchange }: Props = $props();
     flex: 1;
     min-width: max-content;
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 8px;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 600;

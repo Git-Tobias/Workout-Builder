@@ -5,7 +5,7 @@ import type { Suggestion } from '../core/calendar/suggest';
 import { dayItems } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
+import { CAL, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
@@ -19,6 +19,7 @@ import { Saving } from './saving.svelte';
 import { openIn, picksFor, weekSuggestions } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import BackBar from './ui/BackBar.svelte';
+import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import Segmented from './ui/Segmented.svelte';
@@ -79,7 +80,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
 <main class="page">
   <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: finish }} />
   <div>
-    <h1 class="title">{CAL.planTitle(kw.week)}</h1>
+    <h1>{CAL.planTitle(kw.week)}</h1>
     <p class="page-sub">{CAL.planHint}</p>
   </div>
   {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -95,7 +96,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
       {const s = $derived(proposed.get(d))}
       {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
       <li class={['card day', { today: d === today, free: !s && !items.length }]}>
-        <span class="dlabel"><span class="wd">{CAL.weekday(i)}</span><span class="num">{dayOfMonth(d)}.</span></span>
+        <DayCell date={d} today={d === today} />
         <div class="chips">
           {#if s}
             <div class="proposal">
@@ -124,7 +125,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
 
 {#if picking}
   <Sheet title={CAL.pickTitle(picking.label)} onclose={() => (picking = undefined)}>
-    {#each neighboursOf(picking.day) as n (n.side)}<p class="open">{CAL.neighbour(n)}</p>{/each}
+    {#each neighboursOf(picking.day) as n (n.side)}<p class="hint">{CAL.neighbour(n)}</p>{/each}
     <Segmented
       label={CAL.pickTitle(picking.label)}
       options={[
@@ -135,7 +136,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
       onchange={(v) => (chosen = v)}
     />
     {#if tab === 'suggest'}
-      <p class="open">{open.length ? CAL.openPatterns(open.join(', ')) : CAL.noOpen}</p>
+      <p class="hint">{open.length ? CAL.openPatterns(open.join(', ')) : CAL.noOpen}</p>
       {#if suggestions.length}
         {const p = $derived(picking)}
         <ul class="card list" aria-label={CAL.suggest}>
@@ -144,7 +145,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
           {/each}
         </ul>
       {:else}
-        <p class="open">{CAL.noFit}</p>
+        <p class="hint">{CAL.noFit}</p>
       {/if}
     {:else}
       <WorkoutList own={saved} onstart={pick} />
@@ -155,11 +156,6 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
 {#if moving}<ReplanSheet plan={moving} onclose={() => (moving = undefined)} />{/if}
 
 <style>
-  .title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-  }
   .days {
     list-style: none;
     margin: 0;
@@ -177,22 +173,6 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
   }
   .day.today {
     box-shadow: inset 0 0 0 2px var(--acc);
-  }
-  .dlabel {
-    padding-top: 2px;
-    width: 36px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .wd {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink2);
-  }
-  .num {
-    font-size: 16px;
-    font-weight: 800;
   }
   .chips {
     flex: 1;
@@ -281,11 +261,6 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
   .free .add::after {
     inset: 0;
     border-radius: var(--r-card);
-  }
-  .open {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink2);
   }
   .list {
     list-style: none;

@@ -48,11 +48,3 @@ let { view, onstart }: Props = $props();
     <ExerciseList kept={libraryFilter.exercises} exercises={library.exercises} />
   {/if}
 </main>
-
-<style>
-  .note {
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink2);
-  }
-</style>

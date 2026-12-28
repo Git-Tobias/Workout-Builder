@@ -74,8 +74,4 @@ let { label, items, selected, ontoggle }: Props = $props();
     font-size: 16px;
     font-weight: 750;
   }
-  small {
-    font-size: 14px;
-    color: var(--ink2);
-  }
 </style>

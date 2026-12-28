@@ -192,7 +192,7 @@ test('Ab zwei Modulen: Balken je Modul füllen sich, der Modulname öffnet den A
   expect((await bars(page))[2]).toBe(0);
 });
 
-test('Nur eine Runde: Die Statuszeile nennt keine Runde, nur das Cap (E-281)', async ({ page }) => {
+test('Nur eine Runde: Die Statuszeile nennt keine Runde, nur das Cap, und die Taste heißt „Fertig“ (E-281, E-301)', async ({ page }) => {
   const once = {
     ...direct,
     id: 'm3',
@@ -204,7 +204,7 @@ test('Nur eine Runde: Die Statuszeile nennt keine Runde, nur das Cap (E-281)', a
   await startModules(page, [once, { ...once, id: 'm4', format: { kind: 'forTime', rounds: 1 } }]);
   await page.clock.runFor(15_000);
   await expect(status).toHaveText(/^Cap noch 0:5\d$/);
-  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
   await expect(page.getByRole('button', { name: /Modul 2 von 2/ })).toBeVisible();
   await expect(status).toHaveText('');
 });
