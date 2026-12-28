@@ -1,11 +1,11 @@
 // „Heute leichter oder schwerer“ (E-298): eine Fassung des ganzen Workouts nur für einen Start; das Original bleibt.
 import { type Exercise, hasWeights } from '../library/exercise';
 import { sameContent } from '../same';
-import { splitEntries, takesTurns } from '../timer/dose';
+import { splitEntries, takesTurns, timerSets } from '../timer/dose';
 import type { Entry, Load, Module, Workout } from '../timer/model';
 import { forTimeSec, type Lib } from './balance';
 import { isEasy } from './edit';
-import { applyFitting, fitsWindow, loadWith, nextAmount, nextSchema, type Step } from './next';
+import { applyFitting, fitsWindow, loadWith, nextAmount, nextSchema, type Step, withSchema } from './next';
 import { loadsBeyond, stepOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg } from './used-load';
@@ -58,9 +58,10 @@ function resized(m: Module, up: boolean, c: Context): Module {
 /** Feste Mengen und das Schema; im AMRAP hieße weniger je Übung nur mehr Runden. */
 function refilled(m: Module, up: boolean, c: Context): Module {
   if (m.format.kind === 'amrap' || m.format.kind === 'amrapUntilCap') return m;
-  const steps = m.entries.flatMap(({ id, measure, dose, load }): Step[] => {
+  const steps = m.entries.flatMap((e): Step[] => {
+    const { id, measure, dose, load } = e;
     // „Nach RPE“ hieße weniger Wdh mehr Gewicht.
-    if (dose.mode !== 'fixed' || load?.byRpe) return [];
+    if (dose.mode !== 'fixed' || load?.byRpe || timerSets(e, m)) return [];
     const to = nextAmount(measure, dose.value, up, shareOf(up, c));
     return to >= 1 ? [{ kind: 'amount', entryIds: [id], measure, from: dose.value, to }] : [];
   });
@@ -73,7 +74,7 @@ function rescaled(m: Module, up: boolean, c: Context): Module {
   // Folgt „Nach RPE“ dem Schema, bleibt auch das Schema (B-295).
   if (!m.schema || m.entries.some((e) => e.load?.byRpe && e.dose.mode === 'schema')) return m;
   const schema = c.rested && !up ? m.schema.map((x) => Math.max(1, Math.round(x / 2))) : nextSchema(m.schema, up);
-  const next = schema ? { ...m, schema } : m;
+  const next = schema ? withSchema(m, schema) : m;
   return fitsWindow(m, next, c.lib) ? next : m;
 }
 

@@ -121,6 +121,15 @@ describe('Weniger und mehr je Übung', () => {
     const full = wo(mod({ kind: 'everyX', intervalSec: 30, rounds: 10 }, [entry('push-up', 20)]));
     expect([way(full, 'amount', true), way(full, 'amount', false)]).toEqual(['', 'Push-up 20 → 16 Wdh']);
   });
+  it('in Intervallen gibt der Timer die Haltezeit vor, ein Schema ohne Übung darauf ändert nichts (B-297)', () => {
+    const plank = entry('plank', 40, undefined, { measure: 'seconds' });
+    const w = wo(mod({ kind: 'intervals', workSec: 40, restSec: 20, rounds: 8, skipLastRest: false }, [plank, push]));
+    expect(way(w, 'amount', false)).toBe('Push-up 10 → 8 Wdh');
+    expect(way(wo(mod(time(3), [push], { schema: [21, 15, 9] })), 'amount', false)).toBe('Push-up 10 → 8 Wdh');
+    // Auf 5 s gerundet bleibt es in jeder Stufe bei 5 s.
+    const short = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });
+    expect(way(wo(mod(time(3), [short], { schema: [1, 2, 3] })), 'amount', true)).toBe('');
+  });
   it('auch ein größeres Schema muss ins Fenster passen (B-294)', () => {
     const hold = entry('plank', 0, undefined, { measure: 'seconds', dose: { mode: 'schema', factor: 1 } });
     const emom = (intervalSec: number) => wo(mod({ kind: 'everyX', intervalSec, rounds: 3 }, [hold], { schema: [60, 55, 50] }));

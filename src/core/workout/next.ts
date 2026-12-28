@@ -4,7 +4,7 @@ import { type Exercise, hasWeights, kindOf } from '../library/exercise';
 import { fromPace, paceStepper, paceUnit, toPace } from '../rules/pace';
 import { RANGE_REPS } from '../rules/ranges';
 import { sameContent } from '../same';
-import { roundCount, sourceId } from '../timer/dose';
+import { resolveDose, roundCount, sourceId, timerSets } from '../timer/dose';
 import { capOwner, type ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/model';
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
@@ -89,11 +89,11 @@ export function nextPace({ kind, per10 }: Target, up: boolean, far = false): Tar
 
 const entriesOf = (w: Workout, ids: readonly string[]): Entry[] => w.modules.flatMap((m) => m.entries.filter((e) => ids.includes(e.id)));
 
-/** Die eine feste Menge aller Einträge; bei Max, Schema, Gewicht je Runde oder verschiedenen Mengen keine. */
+/** Die eine feste Menge aller Einträge; bei Max, Schema, Gewicht je Runde, Haltezeit vom Timer (B-297) oder verschiedenen Mengen keine. */
 export function sharedAmount(w: Workout, ids: readonly string[]): { readonly measure: Measure; readonly value: number } | undefined {
   const entries = entriesOf(w, ids);
   const [first] = entries;
-  if (first?.dose.mode !== 'fixed') return undefined;
+  if (first?.dose.mode !== 'fixed' || w.modules.some((m) => m.entries.some((e) => ids.includes(e.id) && timerSets(e, m)))) return undefined;
   const { measure } = first;
   const { value } = first.dose;
   const same = entries.every(
@@ -314,6 +314,13 @@ export function nextSchema(schema: readonly number[], up: boolean): number[] | u
   return Math.min(...to) >= 1 ? to : undefined;
 }
 
+/** Mit anderem Schema, wenn sich dadurch eine Menge ändert: Dafür muss ihm eine Übung folgen, und gerundet wird auch (B-297). */
+export function withSchema(m: Module, schema: readonly number[]): Module {
+  const doses = (x: Module) => schema.map((_, i) => x.entries.map((e) => resolveDose(e, x, i + 1).value ?? null));
+  const next = { ...m, schema };
+  return sameContent(doses(m), doses(next)) ? m : next;
+}
+
 /**
  * Eine Runde mehr, wenn alle geschafft sind und es leicht war, eine weniger, wenn welche fehlen und es sehr schwer war; mit Schema
  * wachsen die Stufen (E-296). Beim AMRAP sind die Runden das Ergebnis; Stufen und EMOM im Wechsel geben ihre Zahl vor.
@@ -328,7 +335,7 @@ export function nextRounds(result: ModuleResult, rpe: number | undefined, done: 
   const step = (up: boolean): NextRounds['step'] | undefined => {
     if (!m.schema?.length) return { kind: 'rounds', moduleId: m.id, from: all, to: up ? all + 1 : all - 1 };
     const to = nextSchema(m.schema, up);
-    return to && { kind: 'schema', moduleId: m.id, from: m.schema, to };
+    return to && withSchema(m, to) !== m ? { kind: 'schema', moduleId: m.id, from: m.schema, to } : undefined;
   };
   if (rounds < all) {
     const less = rpe >= HARD_SESSION && (m.schema?.length || all > 2) ? step(false) : undefined;

@@ -3,8 +3,8 @@ import { patternCounter } from '../../src/core/calendar/week';
 import type { Location } from '../../src/core/equipment/location';
 import { type Exercise, familyOf, followsBody, hasWeights, oneRmOf } from '../../src/core/library/exercise';
 import { MAX_REPS, NUZZO_MEAN } from '../../src/core/rules/nuzzo';
-import { roundCount } from '../../src/core/timer/dose';
-import type { Load, Module } from '../../src/core/timer/model';
+import { resolveDose, roundCount } from '../../src/core/timer/dose';
+import type { Load, Module, Workout } from '../../src/core/timer/model';
 import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
 import { changesBetween } from '../../src/core/workout/changes';
@@ -40,6 +40,10 @@ function content(modules: readonly Module[]): string {
   };
   return JSON.stringify(plain(modules), null, 1);
 }
+
+/** Mengen, wie der Timer sie zeigt, je Übung und Stufe. */
+const shownDoses = (w: Workout) =>
+  w.modules.map((m) => m.entries.map((e) => (m.schema?.length ? m.schema : [0]).map((_, i) => resolveDose(e, m, i + 1).value ?? null)));
 
 const workouts = Array.from({ length: RUNS }, randomWorkout);
 const startable = workouts.filter((w) => !problems(w).length);
@@ -86,6 +90,8 @@ describe('Zufällige Workouts', () => {
             // Ein AMRAP in der Restzeit wird länger, wenn das Modul davor kürzer wird.
             const shared = w.modules.some((m) => m.format.kind === 'amrapUntilCap');
             if (lever !== 'load' && !shared) expect(up ? after >= before : after <= before, text).toBe(true);
+            // Es ändert sich auch, was der Timer zeigt, nicht nur, was gespeichert ist (B-297).
+            if (lever === 'amount') expect(shownDoses(to), text).not.toEqual(shownDoses(w));
             const there = atPlace(to, lib, loc, label, BODYWEIGHT);
             for (const [i, m] of w.modules.entries()) {
               const next = there.modules[i] as Module;

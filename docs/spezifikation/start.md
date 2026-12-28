@@ -100,7 +100,7 @@ Regeln:
 
 Für Tage, an denen das Workout passt, die Form aber nicht. Eine Wahl für das ganze Workout, **nur für diesen Start**: Original, Plan und Arbeitsgewichte bleiben, wie sie sind. Ohne Wahl ist alles wie immer.
 
-Antippen des Chips öffnet das Blatt „Heute leichter oder schwerer“. Zuerst „Wie es ist“ (gewählt), dann je Weg eine Zeile, darunter die neue Dauer und was sich ändert („≈ 12 statt 15 min · 5 → 4 Runden“); ab drei Änderungen steht nur die erste da und „und 3 weitere“, denn nach der Wahl zeigt der Ablauf alles. Unten: „Gilt nur für diesen Start.“ Ein Weg, der hier nichts ändern kann, fehlt.
+Antippen des Chips öffnet das Blatt „Heute leichter oder schwerer“. Zuerst „Wie es ist“ (gewählt), dann je Weg eine Zeile, darunter die neue Dauer und was sich ändert („≈ 12 statt 15 min · 5 → 4 Runden“); ab drei Änderungen steht nur die erste da und „und 3 weitere“, denn nach der Wahl zeigt der Ablauf alles. Unten: „Gilt nur für diesen Start.“ Ein Weg, der hier nichts ändern kann, fehlt: etwa Haltezeiten in Intervallen (dort gibt der Timer die Zeit vor) oder ein Schema, dem keine Übung folgt (B-297).
 
 | Zeile | Was sie ändert |
 |---|---|
