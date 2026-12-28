@@ -46,59 +46,65 @@ async function save(t: string) {
 }
 </script>
 
-<main class="page">
+<main class="page broad">
   <h1 class="page-title">{NAV.profile}</h1>
-  <section class="card">
-    <h2>{PROFILE.training}</h2>
-    <LinkRow
-      title={PROFILE.bodyweight}
-      value={bw ? `${kg(bw.kg)} · ${shortDate(bw.date)}` : PROFILE.bodyweightNone}
-      onclick={() => (editing = true)}
-    />
-    <LinkRow
-      title={PAUSE.title}
-      value={PAUSE.value(pausedPatterns, pauses.active.length - pausedPatterns)}
-      onclick={() => (pausing = true)}
-    />
-    <LinkRow
-      title={PROFILE.places}
-      value={PROFILE.placesCount(equipment.data.locations.length)}
-      onclick={() => router.go({ tab: 'profil', view: 'orte' })}
-    />
-    <LinkRow title={REST.title} value={REST.value(library.restPercent, restFrom)} onclick={() => (resting = true)} />
-  </section>
-  <SuggestSettings />
-  <section class="card settings">
-    <h2>{SET.timer}</h2>
-    <SoundChoice onpick={(level) => void preview('go', level)} />
-    <div class="rows">
-      <SettingSwitch
-        name="finalPush"
-        label={SET.finalPush}
-        hint={settings.data.sound === 'off' ? SET.soundOff : SET.finalPushHint}
-        onpick={(on) => on && void preview('finalPush', settings.data.sound)}
-      />
-      {#if canVibrate()}
-        <SettingSwitch name="vibration" label={SET.vibration} hint={SET.vibrationHint} onpick={(on) => on && vibrate('go')} />
-      {/if}
-      <SettingNumber name="leadInSec" label={SET.leadIn} unit={SET.leadInUnit} step={5} />
-      <SettingNumber name="holdPrepSec" label={SET.holdPrep} unit={SET.holdPrepUnit} step={1} />
+  <div class="cols">
+    <div>
+      <section class="card">
+        <h2>{PROFILE.training}</h2>
+        <LinkRow
+          title={PROFILE.bodyweight}
+          value={bw ? `${kg(bw.kg)} · ${shortDate(bw.date)}` : PROFILE.bodyweightNone}
+          onclick={() => (editing = true)}
+        />
+        <LinkRow
+          title={PAUSE.title}
+          value={PAUSE.value(pausedPatterns, pauses.active.length - pausedPatterns)}
+          onclick={() => (pausing = true)}
+        />
+        <LinkRow
+          title={PROFILE.places}
+          value={PROFILE.placesCount(equipment.data.locations.length)}
+          onclick={() => router.go({ tab: 'profil', view: 'orte' })}
+        />
+        <LinkRow title={REST.title} value={REST.value(library.restPercent, restFrom)} onclick={() => (resting = true)} />
+      </section>
+      <SuggestSettings />
     </div>
-  </section>
-  <section class="card settings">
-    <h2>{SET.app}</h2>
-    <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
-    <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
-    <SettingChoice name="figure" label={BODY.setting} options={BODY.settings} hint={BODY.settingHint} />
-    <div class="link">
-      <LinkRow
-        title={COLL.standard}
-        value={settings.data.hiddenCollections.length ? COLL.hidden(settings.data.hiddenCollections.length) : COLL.allShown}
-        onclick={() => (standard = true)}
-      />
+    <div>
+      <section class="card settings">
+        <h2>{SET.timer}</h2>
+        <SoundChoice onpick={(level) => void preview('go', level)} />
+        <div class="rows">
+          <SettingSwitch
+            name="finalPush"
+            label={SET.finalPush}
+            hint={settings.data.sound === 'off' ? SET.soundOff : SET.finalPushHint}
+            onpick={(on) => on && void preview('finalPush', settings.data.sound)}
+          />
+          {#if canVibrate()}
+            <SettingSwitch name="vibration" label={SET.vibration} hint={SET.vibrationHint} onpick={(on) => on && vibrate('go')} />
+          {/if}
+          <SettingNumber name="leadInSec" label={SET.leadIn} unit={SET.leadInUnit} step={5} />
+          <SettingNumber name="holdPrepSec" label={SET.holdPrep} unit={SET.holdPrepUnit} step={1} />
+        </div>
+      </section>
+      <section class="card settings">
+        <h2>{SET.app}</h2>
+        <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
+        <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
+        <SettingChoice name="figure" label={BODY.setting} options={BODY.settings} hint={BODY.settingHint} />
+        <div class="link">
+          <LinkRow
+            title={COLL.standard}
+            value={settings.data.hiddenCollections.length ? COLL.hidden(settings.data.hiddenCollections.length) : COLL.allShown}
+            onclick={() => (standard = true)}
+          />
+        </div>
+      </section>
+      <TestDataCard />
     </div>
-  </section>
-  <TestDataCard />
+  </div>
 </main>
 
 {#if editing}

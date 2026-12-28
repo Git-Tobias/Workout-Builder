@@ -64,7 +64,7 @@ function open(it: DayItem) {
 }
 </script>
 
-<main class="page" {@attach swipe((n) => show(addDays(day, 7 * n)))}>
+<main class="page broad" {@attach swipe((n) => show(addDays(day, 7 * n)))}>
   <CalendarHead
     view="woche"
     date={day}
@@ -76,52 +76,58 @@ function open(it: DayItem) {
     {#if goal?.atp}<span class="line atp">{goal.atp}</span>{/if}
   </CalendarHead>
 
-  <div class="strip" role="group" aria-label={CAL.days}>
-    {#each days as d, i (d)}
-      <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
-        <span class="wd">{CAL.weekday(i)}</span>
-        <span class="num">{dayOfMonth(d)}</span>
-        <DayMark date={d} />
-      </button>
-    {/each}
+  <div class="cols">
+    <div>
+      <div class="strip" role="group" aria-label={CAL.days}>
+        {#each days as d, i (d)}
+          <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
+            <span class="wd">{CAL.weekday(i)}</span>
+            <span class="num">{dayOfMonth(d)}</span>
+            <DayMark date={d} />
+          </button>
+        {/each}
+      </div>
+
+      <section class="card">
+        <div class="rhead">
+          <h2 class="dhead">{CAL.dayHead(day, days.indexOf(day), day === today)}</h2>
+          <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>{CAL.plan}</button>
+        </div>
+        {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
+          {@render row(it)}
+        {:else}
+          <p class="none">{CAL.nothing}</p>
+        {/each}
+        {#if day <= today}
+          <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{LOG.title}</button>
+        {/if}
+      </section>
+
+      {#if others.length}
+        <section class="card">
+          <h2 class="dhead">{CAL.others}</h2>
+          {#each others as o (o.it.kind === 'done' ? o.it.entry.id : o.it.plan.id)}
+            {@render row(o.it, o.d)}
+          {/each}
+        </section>
+      {/if}
+
+    </div>
+    <div>
+      <VolumeFacts volume={volumeOf(day, 1)} />
+      <WeekLoad volume={volumeOf(day, 1)} average={averageOf(day, 'load')} />
+
+      <section class="card">
+        <div class="rhead">
+          <h2 class="dhead">{CAL.patterns}</h2>
+          <button class="link" aria-label={goal ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
+            >{goal ? CAL.goals : CAL.setGoals}</button
+          >
+        </div>
+        {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{CAL.noPatterns}</p>{/if}
+      </section>
+    </div>
   </div>
-
-  <section class="card">
-    <div class="rhead">
-      <h2 class="dhead">{CAL.dayHead(day, days.indexOf(day), day === today)}</h2>
-      <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>{CAL.plan}</button>
-    </div>
-    {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-      {@render row(it)}
-    {:else}
-      <p class="none">{CAL.nothing}</p>
-    {/each}
-    {#if day <= today}
-      <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{LOG.title}</button>
-    {/if}
-  </section>
-
-  {#if others.length}
-    <section class="card">
-      <h2 class="dhead">{CAL.others}</h2>
-      {#each others as o (o.it.kind === 'done' ? o.it.entry.id : o.it.plan.id)}
-        {@render row(o.it, o.d)}
-      {/each}
-    </section>
-  {/if}
-
-  <VolumeFacts volume={volumeOf(day, 1)} />
-  <WeekLoad volume={volumeOf(day, 1)} average={averageOf(day, 'load')} />
-
-  <section class="card">
-    <div class="rhead">
-      <h2 class="dhead">{CAL.patterns}</h2>
-      <button class="link" aria-label={goal ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
-        >{goal ? CAL.goals : CAL.setGoals}</button
-      >
-    </div>
-    {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{CAL.noPatterns}</p>{/if}
-  </section>
 </main>
 
 {#snippet row(it: DayItem, d?: string)}

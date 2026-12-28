@@ -17,18 +17,15 @@ import { undo } from './undo.svelte';
 </div>
 
 <style>
-  /* Über der Leiste unten samt Mittelknopf oder über den Aktionstasten, unter Blättern (z-index 20). */
+  /* Mittig über dem Inhalt, über der Leiste unten samt Mittelknopf oder über den Aktionstasten, unter Blättern (z-index 20). */
   .place {
     position: fixed;
-    inset: auto 0 calc(16px + env(safe-area-inset-bottom)) 0;
+    inset: auto 0 calc(var(--below) + env(safe-area-inset-bottom)) var(--side);
     z-index: 15;
     max-width: 560px;
     margin: 0 auto;
     padding: 0 20px;
     pointer-events: none;
-  }
-  :global(body:has(.nav, .actionbar)) .place {
-    bottom: calc(100px + env(safe-area-inset-bottom));
   }
   /* Umgekehrte Farben der Seite: fällt auf, ohne eine Signalfarbe zu brauchen (E-179). */
   .bar {

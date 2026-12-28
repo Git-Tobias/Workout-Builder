@@ -104,7 +104,7 @@ const laps = (r: ModuleResult) => {
 };
 </script>
 
-<main class="page">
+<main class="page broad">
   <BackBar
     backLabel={EX.back}
     onback={() => router.back(entry ? { tab: 'kalender', view: 'verlauf', date: entry.date } : { tab: 'kalender', view: 'woche' })}
@@ -118,64 +118,70 @@ const laps = (r: ModuleResult) => {
       <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>
     </div>
 
-    <section class="card">
-      {#if entry.patterns}
-        <h2 class="label">{CAL.patterns}</h2>
-        <p class="free">{entry.patterns.map((p) => PATTERN_LABEL[p]).join(' · ') || LOG.noPatterns}</p>
-      {/if}
-      {#if main}
-        {const m = $derived(moduleOf(main))}
-        {#if m}<h2 class="label"><Parts text={moduleHead(m)} /></h2>{/if}
-        {#if label(main)}<p class="big">{label(main)}</p>{/if}
-        {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
-        {@render lapRow(main)}
-      {/if}
-      {#each rest as r (r.moduleIndex)}
-        {const m = $derived(moduleOf(r))}
-        <div class="module">
-          <div class="line"><h2 class="label">{#if m}<Parts text={moduleHead(m)} />{/if}</h2><b>{label(r)}</b></div>
-          {@render lapRow(r)}
-        </div>
-      {/each}
-    </section>
+    <div class="cols">
+      <div>
+        <section class="card">
+          {#if entry.patterns}
+            <h2 class="label">{CAL.patterns}</h2>
+            <p class="free">{entry.patterns.map((p) => PATTERN_LABEL[p]).join(' · ') || LOG.noPatterns}</p>
+          {/if}
+          {#if main}
+            {const m = $derived(moduleOf(main))}
+            {#if m}<h2 class="label"><Parts text={moduleHead(m)} /></h2>{/if}
+            {#if label(main)}<p class="big">{label(main)}</p>{/if}
+            {#if best}<p class="best">{HL.bestSoFar}</p>{/if}
+            {@render lapRow(main)}
+          {/if}
+          {#each rest as r (r.moduleIndex)}
+            {const m = $derived(moduleOf(r))}
+            <div class="module">
+              <div class="line"><h2 class="label">{#if m}<Parts text={moduleHead(m)} />{/if}</h2><b>{label(r)}</b></div>
+              {@render lapRow(r)}
+            </div>
+          {/each}
+        </section>
 
-    <Facts items={facts(entry)} />
+        <Facts items={facts(entry)} />
 
-    <section class="card">
-      <div class="line"><h2>{HL.review}</h2>{#if review?.stars}<StarsView value={review.stars} big />{/if}</div>
-      {#if !review || (entry.logged && !review.stars && !rated.length && !easy.length && !hasMore(review))}<p class="hint">{HL.noReview}</p>{/if}
-      {#each easy as x (x.index)}
-        <div class="line ex"><b class="head"><Parts text={x.head} /></b><b>{HL.easyRpe(x.rpe)}</b></div>
-      {/each}
-      {#each rated as r (r.key)}
-        <div class="line ex">
-          <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabels([r.load, ...(r.also ?? [])])].filter(Boolean).join(' · ')}</small></span>
-          <span class="col right"><b>{HL.rpe(r.rpe)}</b>{#if r.verdict}<small>{DA.verdict[r.verdict]}</small>{/if}</span>
-        </div>
-      {/each}
-      {#each [[DA.fun, review?.fun], [DA.stimulus, review?.stimulus], [DA.flow, review?.flow]] as const as [name, value] (name)}
-        {#if value !== undefined}<div class="line ex"><b>{name}</b><StarsView {value} /></div>{/if}
-      {/each}
-      {#if review?.again !== undefined}<div class="line ex"><b>{DA.again}</b><b>{review.again ? DA.yes : DA.no}</b></div>{/if}
-      {#if review?.note}<p class="note">{review.note}</p>{/if}
-    </section>
+        <section class="card">
+          <div class="line"><h2>{HL.review}</h2>{#if review?.stars}<StarsView value={review.stars} big />{/if}</div>
+          {#if !review || (entry.logged && !review.stars && !rated.length && !easy.length && !hasMore(review))}<p class="hint">{HL.noReview}</p>{/if}
+          {#each easy as x (x.index)}
+            <div class="line ex"><b class="head"><Parts text={x.head} /></b><b>{HL.easyRpe(x.rpe)}</b></div>
+          {/each}
+          {#each rated as r (r.key)}
+            <div class="line ex">
+              <span class="col"><b>{r.name}</b><small>{[r.range ?? '', kgLabels([r.load, ...(r.also ?? [])])].filter(Boolean).join(' · ')}</small></span>
+              <span class="col right"><b>{HL.rpe(r.rpe)}</b>{#if r.verdict}<small>{DA.verdict[r.verdict]}</small>{/if}</span>
+            </div>
+          {/each}
+          {#each [[DA.fun, review?.fun], [DA.stimulus, review?.stimulus], [DA.flow, review?.flow]] as const as [name, value] (name)}
+            {#if value !== undefined}<div class="line ex"><b>{name}</b><StarsView {value} /></div>{/if}
+          {/each}
+          {#if review?.again !== undefined}<div class="line ex"><b>{DA.again}</b><b>{review.again ? DA.yes : DA.no}</b></div>{/if}
+          {#if review?.note}<p class="note">{review.note}</p>{/if}
+        </section>
 
-    {#if !entry.patterns}<WorkoutHistory workoutId={entry.workoutId} current={entry.id} />{/if}
+      </div>
+      <div>
+        {#if !entry.patterns}<WorkoutHistory workoutId={entry.workoutId} current={entry.id} />{/if}
 
-    {#if since}
-      <section class="card">
-        <h2>{HL.since(!!entry.workout.today)}</h2>
-        <p class="hint"><Parts text={since} /></p>
-        <button class="pill outline" onclick={() => takeBack(entry)}>{HL.takeBack(!!entry.workout.today)}</button>
-      </section>
-    {/if}
+        {#if since}
+          <section class="card">
+            <h2>{HL.since(!!entry.workout.today)}</h2>
+            <p class="hint"><Parts text={since} /></p>
+            <button class="pill outline" onclick={() => takeBack(entry)}>{HL.takeBack(!!entry.workout.today)}</button>
+          </section>
+        {/if}
 
-    {#if known}
-      <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: entry.workoutId })}>
-        <Icon name="play" />
-        {HL.again}
-      </button>
-    {/if}
+        {#if known}
+          <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: entry.workoutId })}>
+            <Icon name="play" />
+            {HL.again}
+          </button>
+        {/if}
+      </div>
+    </div>
   {/if}
 </main>
 

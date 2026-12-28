@@ -32,7 +32,7 @@ const months = $derived(byMonth(found));
 const year = $derived(currentDay.iso.slice(0, 4));
 </script>
 
-<main class="page">
+<main class="page broad">
   <CalendarHead view="verlauf" {date} title={HL.title}>
     {all.length ? HL.count(all.length) : ''}
   </CalendarHead>

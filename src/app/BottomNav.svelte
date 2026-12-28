@@ -82,4 +82,48 @@ function go(t: Tab) {
     border: 4px solid var(--surf);
     box-shadow: 0 6px 16px rgba(61, 63, 245, 0.35);
   }
+  /* PC (E-303): Leiste links, Start als Taste ganz oben. `reading-flow` lässt Tab derselben Reihenfolge folgen. */
+  @media (min-width: 1100px) {
+    .nav {
+      inset: 0 auto 0 0;
+      width: var(--side);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 24px 12px;
+      overflow-y: auto;
+      border-top: 0;
+      border-right: 1px solid var(--line);
+      reading-flow: flex-visual;
+    }
+    .item {
+      flex: none;
+      min-height: 48px;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 16px;
+    }
+    .item.on {
+      background: var(--acc-soft);
+    }
+    .item.start {
+      order: -1;
+      min-height: 56px;
+      margin-bottom: 12px;
+      background: var(--acc);
+      color: var(--on-acc);
+      font-weight: 750;
+    }
+    .disc {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
 </style>

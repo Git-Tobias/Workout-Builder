@@ -40,44 +40,50 @@ const meta = (it: DayItem) =>
     .join(' · ');
 </script>
 
-<main class="page">
+<main class="page broad">
   <h1 class="page-title">{NAV.today}</h1>
   <p class="page-sub"><Parts text={TODAY.day(today, items.length === 0)} /></p>
-  {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
-  <PauseNews />
+  <div class="cols">
+    <div>
+      {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
+      <PauseNews />
 
-  {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-    {#if it.kind === 'done'}
-      <button class="card done" onclick={() => router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id })}>
+      {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
+        {#if it.kind === 'done'}
+          <button class="card done" onclick={() => router.go({ tab: 'kalender', view: 'ergebnis', id: it.entry.id })}>
+            <span class="text">
+              <span class="kicker">{CAL.done}</span>
+              <span class="dname">{it.workout.name || ED.untitled}</span>
+              <span class="meta">{meta(it)}</span>
+            </span>
+            <DoneMark />
+          </button>
+        {:else}
+          <section class="card today planned">
+            <p class="kicker">{CAL.planned}</p>
+            <h2>{it.workout.name || ED.untitled}</h2>
+            <p class="meta">{meta(it)}</p>
+            <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: it.plan.id })}>
+              <Icon name="play" />
+              {ED.briefingStart}
+            </button>
+          </section>
+        {/if}
+      {:else}
+        <FitCard />
+      {/each}
+
+    </div>
+    <div>
+      <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
         <span class="text">
-          <span class="kicker">{CAL.done}</span>
-          <span class="dname">{it.workout.name || ED.untitled}</span>
-          <span class="meta">{meta(it)}</span>
+          <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
+          <span class="meta">{TODAY.weekDone(weekDone, weekPlanned, weekMissed)}</span>
         </span>
-        <DoneMark />
+        <Icon name="right" />
       </button>
-    {:else}
-      <section class="card today planned">
-        <p class="kicker">{CAL.planned}</p>
-        <h2>{it.workout.name || ED.untitled}</h2>
-        <p class="meta">{meta(it)}</p>
-        <button class="pill solid" onclick={() => router.go({ tab: 'start', view: 'briefing', id: it.plan.id })}>
-          <Icon name="play" />
-          {ED.briefingStart}
-        </button>
-      </section>
-    {/if}
-  {:else}
-    <FitCard />
-  {/each}
-
-  <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
-    <span class="text">
-      <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
-      <span class="meta">{TODAY.weekDone(weekDone, weekPlanned, weekMissed)}</span>
-    </span>
-    <Icon name="right" />
-  </button>
+    </div>
+  </div>
 </main>
 
 <style>

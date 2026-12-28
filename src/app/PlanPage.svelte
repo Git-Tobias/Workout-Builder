@@ -77,7 +77,7 @@ function pick(w: Workout) {
 const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), CAL.saveError);
 </script>
 
-<main class="page">
+<main class="page broad">
   <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: finish }} />
   <div>
     <h1>{CAL.planTitle(kw.week)}</h1>
@@ -85,42 +85,48 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
   </div>
   {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
-  <VolumeFacts volume={volumeOf(date, 1)} />
-  <WeekLoad volume={volumeOf(date, 1)} average={averageOf(date, 'load')} />
-  {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
+  <div class="cols">
+    <div>
+      <VolumeFacts volume={volumeOf(date, 1)} />
+      <WeekLoad volume={volumeOf(date, 1)} average={averageOf(date, 'load')} />
+      {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
 
-  <ul class="days">
-    {#each days as d, i (d)}
-      {const label = $derived(CAL.dayHead(d, i, d === today))}
-      {const items = $derived(dayItems(d, plans.list, historyLog.list))}
-      {const s = $derived(proposed.get(d))}
-      {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
-      <li class={['card day', { today: d === today, free: !s && !items.length }]}>
-        <DayCell date={d} today={d === today} />
-        <div class="chips">
-          {#if s}
-            <div class="proposal">
-              <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
-              <button class="chip act accept" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
+    </div>
+    <div>
+      <ul class="days">
+        {#each days as d, i (d)}
+          {const label = $derived(CAL.dayHead(d, i, d === today))}
+          {const items = $derived(dayItems(d, plans.list, historyLog.list))}
+          {const s = $derived(proposed.get(d))}
+          {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
+          <li class={['card day', { today: d === today, free: !s && !items.length }]}>
+            <DayCell date={d} today={d === today} />
+            <div class="chips">
+              {#if s}
+                <div class="proposal">
+                  <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
+                  <button class="chip act accept" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
+                </div>
+              {/if}
+              {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
+                {#if it.kind === 'done'}
+                  <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><DoneMark size={16} /></span>
+                {:else}
+                  <button class="chip planned" onclick={() => (moving = it.plan)}><span class="name">{it.workout.name || ED.untitled}</span></button>
+                {/if}
+              {/each}
+              {#if l.done + l.planned}
+                <div class="load"><DayLoad {...l} scale={hardest} /></div>
+              {/if}
             </div>
-          {/if}
-          {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
-            {#if it.kind === 'done'}
-              <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><DoneMark size={16} /></span>
-            {:else}
-              <button class="chip planned" onclick={() => (moving = it.plan)}><span class="name">{it.workout.name || ED.untitled}</span></button>
-            {/if}
-          {/each}
-          {#if l.done + l.planned}
-            <div class="load"><DayLoad {...l} scale={hardest} /></div>
-          {/if}
-        </div>
-        <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
-          <Icon name="plus" size={20} />
-        </button>
-      </li>
-    {/each}
-  </ul>
+            <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
+              <Icon name="plus" size={20} />
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  </div>
 </main>
 
 {#if picking}

@@ -35,7 +35,7 @@ const focusLabels = $derived.by(() => {
 });
 </script>
 
-<main class="page">
+<main class="page broad">
   <BackBar
     backLabel={EX.back}
     onback={() => router.back({ tab: 'bibliothek', view: 'uebungen' })}
@@ -62,21 +62,27 @@ const focusLabels = $derived.by(() => {
       <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
     </ul>
 
-    <PauseStatus exercise={e} onedit={() => (pausing = true)} />
-    <LoadCard exercise={e} />
-    <PastCard exercise={e} />
-    <PlaceGear exercise={e} />
+    <div class="cols">
+      <div>
+        <PauseStatus exercise={e} onedit={() => (pausing = true)} />
+        <LoadCard exercise={e} />
+        <PastCard exercise={e} />
+        <PlaceGear exercise={e} />
 
-    {#if e.cue}
-      <section class="card">
-        <h2 class="label">{EX.cue}</h2>
-        <p>{e.cue}</p>
-      </section>
-    {/if}
+        {#if e.cue}
+          <section class="card">
+            <h2 class="label">{EX.cue}</h2>
+            <p>{e.cue}</p>
+          </section>
+        {/if}
 
-    <DetailsCard exercise={e} onpause={pauses.find(target) ? undefined : () => (pausing = true)} />
-    <ExerciseWorkouts exerciseId={e.id} />
-    <ExerciseHistory exerciseId={e.id} />
+      </div>
+      <div>
+        <DetailsCard exercise={e} onpause={pauses.find(target) ? undefined : () => (pausing = true)} />
+        <ExerciseWorkouts exerciseId={e.id} />
+        <ExerciseHistory exerciseId={e.id} />
+      </div>
+    </div>
   {/if}
 </main>
 
