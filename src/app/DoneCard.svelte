@@ -2,19 +2,21 @@
 import { signedLoads } from '../core/equipment/extra';
 import { extrasOf, followsBody, hasWeights, MAX_KG } from '../core/library/exercise';
 import { roundCount } from '../core/timer/dose';
-import { lapsOf, type ModuleResult } from '../core/timer/engine';
+import type { ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Module } from '../core/timer/model';
 import { adjustTo, type DoneEntry, type DoneLoad, doneEntries, roundReps } from '../core/workout/balance';
 import { loadOfExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
 import { ownRounds } from '../core/workout/history';
+import { lapsIn } from '../core/workout/laps';
 import { MAX_TIME_MS, offerLoads, type ReviewDraft } from '../core/workout/review';
 import { adjustKey, comparedToPlan, signedKg } from '../core/workout/used-load';
 import { measuredMs, workedOf } from '../core/workout/worked';
 import { amountOf, DA, doneName, INSERT, kgLabel, LIB, MEASURE_LABEL, moduleHead, num, sidedName, T } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
+import Laps from './Laps.svelte';
 import { library } from './library.svelte';
 import Parts from './ui/Parts.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -46,6 +48,7 @@ const all = $derived(roundCount(m));
 const worked = $derived(workedOf(m, r, draft));
 const rows = $derived(doneEntries(m, lib, worked));
 const perRound = $derived(roundReps(m, worked.rounds + 1, lib, worked.guess));
+const lapList = $derived(lapsIn(m, r, worked.rounds));
 const extra = $derived(worked.extraReps ?? 0);
 /** Selbst eingetragene Zeit. */
 const own = $derived(draft.times[i]);
@@ -163,17 +166,14 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
         <small>{DA.extraReps}</small>
       </div>
     </div>
+    {#if lapList}<Laps {...lapList} />{/if}
   {:else if own !== undefined}
     <p class="value">{time(own)}</p>
   {:else if !logged}
     <p class="value">
       {time(measuredMs(r))}{#if r.capped || r.skipped}<span class="note">{` · ${r.capped ? T.capped : T.endedEarly}`}</span>{/if}
     </p>
-    {#if r.splitsMs.length > 1}
-      <p class="splits">
-        {#each lapsOf(r) as lap, k (k)}<span>{time(lap)}</span>{/each}
-      </p>
-    {/if}
+    {#if lapList}<Laps {...lapList} />{/if}
     {#if early}<div class="lines">{@render roundLines(all)}</div>{/if}
   {/if}
   {#if rows.length || timed}
@@ -298,20 +298,6 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
   .note {
     font-size: 16px;
     color: var(--ink2);
-  }
-  .splits {
-    margin: 0;
-    display: flex;
-    gap: 8px;
-  }
-  .splits span {
-    flex: 1;
-    text-align: center;
-    padding: 8px 0;
-    border-radius: var(--r-inner);
-    background: var(--chip);
-    font-size: 16px;
-    font-weight: 800;
   }
   /* Eine Linie zwischen allen Zeilen, wie in den Listen. */
   .lines > :global(* + *) {

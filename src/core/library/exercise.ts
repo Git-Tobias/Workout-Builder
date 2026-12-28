@@ -198,6 +198,10 @@ export const ExerciseSchema = z.object({
   bwOneRm: z.exactOptional(z.object({ kg, date: z.string() })),
   /** Max-Wdh am Stück nur mit Körpergewicht, bei einseitigen Übungen je Seite (E-267). */
   maxReps: z.exactOptional(z.object({ reps: maxReps, date: z.string() })),
+  /** Frühere Werte mit ihrem Tag, der älteste zuerst (E-290); geschrieben nur über `withRecord`. */
+  pastOneRm: z.exactOptional(z.array(z.object({ kg, date: z.string() }))),
+  pastBwOneRm: z.exactOptional(z.array(z.object({ kg, date: z.string() }))),
+  pastMaxReps: z.exactOptional(z.array(z.object({ reps: maxReps, date: z.string() }))),
   /** Mit Lesezeichen in „Meine Übungen“ (E-279). */
   mine: z.exactOptional(z.literal(true)),
   source: z.enum(['standard', 'own']),

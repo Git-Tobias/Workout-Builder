@@ -94,6 +94,12 @@ export async function addTestData(db: WorkoutDb, date: string, rows: Rows): Prom
   });
 }
 
+/** Übung ohne Gewichte, 1RM und Max-Wdh samt Verlauf: Testdaten bekommt nur, wer vorher nichts davon hatte. */
+function withoutValues({ weights: _w, oneRm: _o, bwTotals: _t, bwOneRm: _b, maxReps: _m, ...known }: Exercise): Exercise {
+  const { pastOneRm: _po, pastBwOneRm: _pb, pastMaxReps: _pm, ...rest } = known;
+  return rest;
+}
+
 /** Nimmt alles wieder weg, auch Pläne und Ergebnisse, die zu einem Test-Workout gehören. */
 export async function removeTestData(db: WorkoutDb): Promise<void> {
   await db.transaction('rw', tables(db), async () => {
@@ -114,7 +120,7 @@ export async function removeTestData(db: WorkoutDb): Promise<void> {
         .delete()
         .then(() => removeMembers(db, isTest)),
       db.bodyweights.bulkDelete(log?.days ?? []),
-      db.exercises.bulkPut(given.map(({ weights: _w, oneRm: _o, bwTotals: _t, bwOneRm: _b, maxReps: _m, ...rest }) => rest)),
+      db.exercises.bulkPut(given.map(withoutValues)),
       db.settings.delete(KEY),
     ]);
   });

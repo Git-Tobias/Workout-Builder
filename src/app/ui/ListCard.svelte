@@ -11,8 +11,10 @@ interface Props {
   /** Diese Zeile ist immer zu sehen, auch wenn sie weiter hinten steht. */
   current?: string | undefined;
   row: Snippet<[T]>;
+  /** Zwischen Titel und Liste, etwa ein Diagramm. */
+  top?: Snippet;
 }
-let { title, hint, items, id, current, row }: Props = $props();
+let { title, hint, items, id, current, row, top }: Props = $props();
 
 const FIRST = 5;
 let all = $state(false);
@@ -25,6 +27,7 @@ const shown = $derived(
   <section class="card">
     <h2>{title}</h2>
     {#if hint}<p class="hint">{hint}</p>{/if}
+    {@render top?.()}
     <div class="rows">
       {#each shown as x (id(x))}{@render row(x)}{/each}
     </div>

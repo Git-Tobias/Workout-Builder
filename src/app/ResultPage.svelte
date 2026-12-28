@@ -1,17 +1,19 @@
 <script lang="ts">
 import { loadOf } from '../core/calendar/volume';
 import { roundCount } from '../core/timer/dose';
-import { lapsOf, type ModuleResult } from '../core/timer/engine';
+import type { ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
 import { bestIds, easyResults, grossOf, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
+import { lapsIn } from '../core/workout/laps';
 import { hasMore, ratedRows } from '../core/workout/review';
 import { measuredMs } from '../core/workout/worked';
 import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import { historyLog } from './history.svelte';
+import Laps from './Laps.svelte';
 import { library } from './library.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -79,8 +81,10 @@ function facts(e: HistoryEntry): Fact[] {
   ];
 }
 /** Zu einer eingetragenen Zeit passen die gemessenen Runden nicht mehr (E-257). */
-const laps = (r: ModuleResult) =>
-  r.splitsMs.length > 1 && entry?.review?.times?.[r.moduleIndex] === undefined ? lapsOf(r).map(clock) : [];
+const laps = (r: ModuleResult) => {
+  const m = moduleOf(r);
+  return m && entry && entry.review?.times?.[r.moduleIndex] === undefined ? lapsIn(m, r, workedIn(entry, r.moduleIndex).rounds) : undefined;
+};
 </script>
 
 <main class="page">
@@ -152,7 +156,7 @@ const laps = (r: ModuleResult) =>
 
 {#snippet lapRow(r: ModuleResult)}
   {const list = $derived(laps(r))}
-  {#if list.length}<p class="laps">{#each list as l, i (i)}<span>{l}</span>{/each}</p>{/if}
+  {#if list}<Laps {...list} />{/if}
   {#if done(r).length}<DoneList rows={done(r)} />{/if}
 {/snippet}
 
@@ -219,19 +223,6 @@ const laps = (r: ModuleResult) =>
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-  .laps {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .laps span {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--chip);
-    font-size: 13px;
-    font-weight: 700;
   }
   .col {
     display: flex;
