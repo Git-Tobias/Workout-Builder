@@ -56,7 +56,7 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 
 ### Beschlossen, aber noch nicht gebaut (Stufe 2)
 
-Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263, die offenen Punkte zum Timer [E-281] und drei zum Planen und Bauen [E-284] hat er am 28.12.2026 gestrichen. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
+Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263, die offenen Punkte zum Timer [E-281] drei zum Planen und Bauen [E-284] und den 10-Sekunden-Test [E-287] hat er am 28.12.2026 gestrichen. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
@@ -64,12 +64,11 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | Sechs feste Kategorien für Übungen, zum Filtern: Warm-up, Mobility, Skill, Explosiv, Grip, Ohne Sprünge | E-278 | Filter nach Muster, Equipment und Body Focus | mit der neuen Standardbibliothek |
 | **Übungen** | | | |
-| Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später |
-| 10-Sekunden-Test fürs Tempo | E-100 | geeichte Start-Tempi (E-251), von Hand änderbar | später |
-| Bewegungsstandard, Beschreibung und Video je Übung | FA-35 | ein Hinweis je Übung, auch im Timer | später |
+| Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später, vorerst behalten [E-287] |
+| Kurze Beschreibung mit Bewegungsstandard und Video-Link je Übung | FA-35, E-287 | ein Hinweis je Übung, auch im Timer | mit der neuen Standardbibliothek |
 | **Nach dem Workout** | | | |
 | Belastung je Körperregion als Figur, wenn Liftosaur und Intervals dazukommen; dazu Bodenkontakte und Gewebebelastung über alle Sportarten | E-263, FA-26, FA-55, FA-56, FA-63 | Fortschritt je Muster, Belastung je Woche und Muster | später |
-| „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | später |
+| „Nächstes Mal“ über das Gewicht hinaus (Wdh, Runden, erst mehr Wdh und dann mehr Gewicht) | E-068, FA-122, FA-125 | Steigern oder Senken je Übung, 1RM-Hinweis | wird gebaut, Entwurf offen |
 | Rundenzeiten auswerten (schnellste, langsamste, Abfall) und 1RM im Verlauf zeigen | FA-52, FA-81 | Zeit je Runde steht im Ergebnis, das Datum am 1RM | später |
 | **Daten** | | | |
 | Sync über das private Daten-Repo | E-029, M3.3 | jedes Gerät hat seine eigenen Daten | später |
@@ -88,6 +87,8 @@ Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem S
 **Am 28.12.2026 gestrichen [E-281]**, mit dem, was stattdessen geht: Ansagen (Klänge und Vibration; die Pause zeigt schon die nächste Übung) · Pacer, auch als Vergleich mit dem letzten Mal im Timer (Zeit je Runde nach dem Workout) · Vorbereitung je Übung (ein Wert für alle im Profil) · Takt je Wdh und alle X Sekunden (3-2-1 und Endspurt) · Handy als Fernbedienung und Bluetooth-Taste (am PC die Leertaste).
 
 **Ebenfalls am 28.12.2026 gestrichen [E-284]**, mit dem, was stattdessen geht: Wochenvorlagen (Vorschläge für alle freien Tage, Ziele der Vorwoche kopieren) · Filterprofile (Filter bleiben in der Bibliothek an [E-276], eigene Sammlungen [E-273]) · Module einklappen und am PC als Ganzes ziehen (↑ ↓ im Blatt des Moduls).
+
+**Und am 28.12.2026 gestrichen [E-287]:** 10-Sekunden-Test fürs Tempo (geeichte Start-Tempi [E-251], im Steckbrief von Hand änderbar).
 
 ## Reihenfolge beim Bauen [E-088]
 
