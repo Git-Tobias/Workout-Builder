@@ -3,6 +3,7 @@ import { PAUSE } from '../i18n/de';
 import { nameOf, pauses } from './pauses.svelte';
 import SettingError from './SettingError.svelte';
 import { currentDay } from './today.svelte';
+import { undo } from './undo.svelte';
 
 // Heute sagt Bescheid (E-286): was von selbst wieder aktiv ist, und fragt nach vier Wochen ohne Enddatum einmal nach.
 const ended = $derived(pauses.news.ended);
@@ -21,7 +22,7 @@ const long = $derived(pauses.news.long[0]);
       <p>{PAUSE.asked(long, currentDay.iso)}</p>
     </div>
     <div class="pair">
-      <button class="pill outline" onclick={() => pauses.end(long)}>{PAUSE.activate}</button>
+      <button class="pill outline" onclick={() => undo.offer(PAUSE.undone(nameOf(long), pauses.over(long)), pauses.end(long))}>{PAUSE.activate}</button>
       <button class="pill outline" onclick={() => pauses.settle([long])}>{PAUSE.keep}</button>
     </div>
   </section>

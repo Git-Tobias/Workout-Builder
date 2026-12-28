@@ -1535,7 +1535,10 @@ export const PAUSE = {
   isPaused: (name: string) => `${name} ist pausiert`,
   effect: 'Wird nicht vorgeschlagen, bleibt aber wählbar.',
   affected: (n: number, p: Pattern) => `Betrifft ${n === 1 ? '1 Übung' : `${num(n)} Übungen`}, z. B. ${PATTERN_EXAMPLES[p].join(', ')}.`,
-  effectPattern: 'Kein Wochenziel, keine Vorschläge, aber weiter wählbar.',
+  effectPattern: 'Keine Vorschläge, aber weiter wählbar.',
+  goalEnds: 'Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.',
+  /** Bei Push und Pull bleibt das Ziel, solange die andere Richtung aktiv ist. */
+  goalStays: (other: Pattern) => `Das Wochenziel für ${FAMILY_LABEL[familyOf(other)]} bleibt und gilt für ${PATTERN_LABEL[other]}.`,
   howLong: 'Wie lange?',
   noEnd: 'Ohne Enddatum',
   noEndSub: 'bis du wieder aktivierst',

@@ -1,10 +1,12 @@
 <script lang="ts">
-import { addDays } from '../core/calendar/dates';
-import type { Target } from '../core/library/pause';
+import { addDays, weekStart } from '../core/calendar/dates';
+import { familyOf, patternsOf } from '../core/library/exercise';
+import { pausedOn, sameTarget, type Target } from '../core/library/pause';
 import { PAUSE } from '../i18n/de';
 import { library } from './library.svelte';
 import PauseDate from './PauseDate.svelte';
 import { nameOf, pauses } from './pauses.svelte';
+import { settings } from './settings.svelte';
 import { currentDay } from './today.svelte';
 import RadioList from './ui/RadioList.svelte';
 import Sheet from './ui/Sheet.svelte';
@@ -22,6 +24,12 @@ let { target, quiet = false, onclose }: Props = $props();
 const name = $derived(nameOf(target));
 const running = $derived(pauses.find(target));
 const affected = $derived(target.kind === 'pattern' ? library.exercises.filter((e) => e.patterns.includes(target.id)).length : 0);
+/** Die andere Richtung von Push oder Pull, wenn das Ziel dieser Woche für sie bleibt. */
+const other = $derived.by(() => {
+  if (target.kind !== 'pattern') return undefined;
+  const resting = pausedOn(addDays(weekStart(currentDay.iso), 6), settings.data.pauses);
+  return patternsOf(familyOf(target.id)).find((id) => id !== target.id && !resting.some((p) => sameTarget(p, { kind: 'pattern', id })));
+});
 let dating = $state(false);
 
 const NO_END = 'open';
@@ -53,6 +61,7 @@ function choose(id: string) {
     {#if target.kind === 'pattern'}
       <p>{PAUSE.affected(affected, target.id)}</p>
       <p>{PAUSE.effectPattern}</p>
+      <p>{other ? PAUSE.goalStays(other) : PAUSE.goalEnds}</p>
     {:else}
       <p>{PAUSE.effect}</p>
     {/if}

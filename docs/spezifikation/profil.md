@@ -67,7 +67,7 @@ Was gerade nicht geht oder nicht guttut, bleibt eine Zeit lang außen vor: einze
 - **„Aktivieren“** gilt sofort. Die Zeile bleibt mit „wieder aktiv“ und **„Rückgängig“** stehen, bis man das Blatt schließt, denn die Leiste [Rückgängig](README.md#rückgängig-e-225) läge darunter.
 
 **Blatt „KB Swing pausieren“** (Dauer; läuft schon eine Pause, heißt es „KB Swing ist pausiert“):
-- Oben, was es bewirkt: „Wird nicht vorgeschlagen, bleibt aber wählbar.“; beim Muster „Betrifft 14 Übungen, z. B. Strict Press, Dip.“ und „Kein Wochenziel, keine Vorschläge, aber weiter wählbar.“
+- Oben, was es bewirkt: „Wird nicht vorgeschlagen, bleibt aber wählbar.“; beim Muster „Betrifft 14 Übungen, z. B. Strict Press, Dip.“ und „Keine Vorschläge, aber weiter wählbar.“, dazu das Wochenziel (B-259): „Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.“, bei Push und Pull, solange die andere Richtung am Sonntag aktiv ist, „Das Wochenziel für Push bleibt und gilt für Push H.“
 - **Ohne Enddatum** · **1 Woche** · **2 Wochen** · **4 Wochen**, je mit dem letzten Tag („bis So 10. Jan“), und **Eigenes Datum**. Ein Tipp genügt: Das Blatt schließt, unten steht „KB Swing pausiert“ mit Rückgängig (aus der Übersicht geöffnet nicht, dort steht die neue Zeile mit „Aktivieren“).
 - **Eigenes Datum** öffnet „Pausieren bis einschließlich“: fünf Wochen ab dieser, mit Pfeilen für spätere. Vergangene Tage sind gesperrt.
 - Läuft schon eine Pause, ist ihre Dauer gewählt, und darunter steht **„Aktivieren“** (aus der Übersicht geöffnet nicht, dort steht es in der Zeile). Eine neue Dauer rechnet ab heute; „seit“ bleibt der erste Tag.

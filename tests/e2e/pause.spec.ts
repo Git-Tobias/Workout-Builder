@@ -178,11 +178,28 @@ test('Heute sagt Bescheid, wenn eine Pause abgelaufen ist, und fragt nach vier W
   await page.reload();
   await expect(card).toContainText('Core noch pausieren?');
   await expect(card).toContainText('Pausiert seit 28. Dez, ohne Enddatum.');
+  await card.getByRole('button', { name: 'Aktivieren' }).click();
+  await expect(card).toHaveCount(0);
+  await undoBar(page).click();
   await card.getByRole('button', { name: 'Weiter pausieren' }).click();
   await expect(card).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Heute', exact: true })).toBeVisible();
   await expect(card).toHaveCount(0);
+});
+
+test('Die Wahl der Dauer sagt, was mit dem Wochenziel wird (B-259)', async ({ page }) => {
+  await openOverview(page);
+  const length = (name: string) => page.getByRole('dialog', { name: `${name} pausieren` });
+  await paused(page).getByRole('button', { name: 'Squat', exact: true }).click();
+  await expect(length('Squat')).toContainText('Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.');
+  await page.keyboard.press('Escape');
+  await paused(page).getByRole('button', { name: 'Push V', exact: true }).click();
+  await expect(length('Push V')).toContainText('Das Wochenziel für Push bleibt und gilt für Push H.');
+  await page.keyboard.press('Escape');
+  await pausePattern(page, 'Push H', /^2 Wochen/);
+  await paused(page).getByRole('button', { name: 'Push V', exact: true }).click();
+  await expect(length('Push V')).toContainText('Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.');
 });
 
 test('Ist das Muster noch pausiert, heißt die Übung nirgends „wieder aktiv“ (B-258)', async ({ page }) => {
