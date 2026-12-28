@@ -146,6 +146,32 @@ describe('Übungen', () => {
     expect(short(next(emom(Math.ceil(need * 1.2)), 5))).toEqual(['22']);
     expect(short(next(emom(Math.ceil(need)), 9))).toEqual(['18']);
   });
+  it('im EMOM im Wechsel zählt das Fenster jeder Übung für sich', () => {
+    const plank = (value: number) => ({ ...entry('plank', value), measure: 'seconds' }) as const;
+    const turns = (first: Entry, value: number) =>
+      wo([first, plank(value)], { format: { kind: 'everyX', intervalSec: 60, rounds: 10, turns: true } });
+    const swing = entry('kb-swing', 10, RANGE);
+    const plankAt = (w: Workout) => {
+      const it = rateItems(w, [result()], lib).find((x) => x.exerciseId === 'plank');
+      if (!it) throw new Error('keine Zeile');
+      return short(nextFor(it, 5, undefined, undefined, { workout: w, own: w, lib }));
+    };
+    expect(plankAt(turns(swing, 60))).toEqual([]);
+    expect(plankAt(turns(swing, 40))).toEqual(['45']);
+    // Ist eine andere Übung schon zu lang, hindert das diese nicht.
+    expect(plankAt(turns(entry('kb-swing', 200, RANGE), 40))).toEqual(['45']);
+  });
+  it('verschiedene Lasten unter einer RPE: kein Vorschlag, auch nicht für die Wdh', () => {
+    const e = (id: string) => ({ ...entry('kb-swing', 10, RANGE), id });
+    const one = wo([e('a')]);
+    const [m] = one.modules;
+    if (!m) throw new Error('kein Modul');
+    const two = { ...one, modules: [m, { ...m, id: 'm2', entries: [e('b')] }] };
+    const [it] = rateItems(two, [result(), { ...result(), moduleIndex: 1 }], lib, 80, { loads: { '1|b': { kg: 16 } } });
+    if (!it) throw new Error('keine Zeile');
+    expect(it.also).toHaveLength(1);
+    expect(short(nextFor(it, 5, undefined, undefined, { workout: two, own: two, lib }))).toEqual([]);
+  });
   it('von Hand eingetragenes Gewicht ändert das Workout, nicht das Arbeitsgewicht', () => {
     const w = wo([entry('kb-swing', 7, { range: 'Moderate', kg: 24 })]);
     const option = next(w, 6, KB).find((o) => o.load);

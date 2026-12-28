@@ -6,7 +6,7 @@ import { RANGE_REPS } from '../rules/ranges';
 import { roundCount } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Entry, Load, Measure, Module, Workout } from '../timer/model';
-import { fitsWindow, type Lib, moduleSec } from './balance';
+import { type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP, isEasy } from './edit';
 import { maxRepsAt, type Offer, type RateItem, verdictOf } from './review';
@@ -85,9 +85,9 @@ export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, mov
     if (!now || !c.own || sharedAmount(c.own, it.entryIds)?.value !== now.value || mine.length !== done.length) return [];
     return [{ kind: 'amount', entryIds: it.entryIds, measure: now.measure, from: now.value, to }];
   };
-  // Mit einem anderen Gewicht als geplant sagt die RPE nur etwas über das Gewicht.
+  // Mit einem anderen Gewicht als geplant sagt die RPE nur etwas über das Gewicht, mit mehreren (`also`) gar nichts Eindeutiges.
   const asPlanned = it.planned === undefined || it.kg === it.planned;
-  if (verdict === 'ok' || !now || !asPlanned) return load ? [load] : [];
+  if (verdict === 'ok' || !now || !asPlanned || it.also) return load ? [load] : [];
 
   const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
   const to = nextAmount(now.measure, now.value, up);
@@ -125,11 +125,17 @@ export function loadWith(ex: Exercise, load: Load | undefined, to: number): Load
   return withUsed(load, used) ?? used;
 }
 
-/** Mehr passt nur, solange die Runde im EMOM nicht über ihr Fenster hinausgeht. */
+/** Mehr passt nur, solange kein Fenster im EMOM dadurch zu voll wird. */
 function fitsAfter(step: AmountStep, { own, lib }: Context): boolean {
   if (!own || step.to < step.from) return true;
   const after = applySteps(own, [step]);
-  return own.modules.every((m, i) => m === after.modules[i] || fitsWindow(after.modules[i] as Module, lib));
+  return own.modules.every((m, i) => {
+    const changed = after.modules[i] as Module;
+    const { format } = m;
+    if (changed === m || format.kind !== 'everyX') return true;
+    const before = windowWork(m, lib);
+    return windowWork(changed, lib).every((sec, k) => sec <= format.intervalSec || sec === before[k]);
+  });
 }
 
 /** Gesamt-RPE, bis zu der eine Runde mehr und ab der eine weniger vorgeschlagen wird. */
