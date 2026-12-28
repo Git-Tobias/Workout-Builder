@@ -8,7 +8,7 @@ import type { Module } from '../timer/model';
 const EVEN = 0.05;
 /** Kürzer als dieser Teil der mittleren Runde ist keine Runde, sondern ein nachgeholter Tipp. */
 const SLIP = 1 / 3;
-/** Erst ab drei Runden sagt „zum Ende“ etwas. */
+/** Bei zwei Runden stehen beide Zeiten schon über ihren Balken; erst ab drei sagt „zum Ende“ etwas. */
 const MIN_LAPS = 3;
 
 export interface Lap {
