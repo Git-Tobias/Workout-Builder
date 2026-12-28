@@ -203,14 +203,6 @@ function open(w: LibraryWorkout) {
 {#if editing}<CollectionsSheet onclose={() => (editing = false)} />{/if}
 
 <style>
-  .section {
-    margin: 8px 0 -4px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink2);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
   .list {
     list-style: none;
     margin: 0;

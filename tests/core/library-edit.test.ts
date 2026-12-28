@@ -7,6 +7,7 @@ import {
   resetExercises,
   resetToStandard,
   toggleTempo,
+  withMine,
   withStandard,
 } from '../../src/core/library/edit';
 import { byId, type Exercise } from '../../src/core/library/exercise';
@@ -105,5 +106,20 @@ describe('Alle Standardübungen zurücksetzen (E-274)', () => {
       expect(new Set(names(...list)).size).toBe(3);
     // Ohne die eigene Übung geht jeder Name zurück.
     expect(names(swing, burpee)).toEqual([start('kb-swing').name, start('burpee').name]);
+  });
+});
+
+describe('Meine Übungen (E-279)', () => {
+  it('Lesezeichen an und aus lässt den Rest der Übung unverändert', () => {
+    const marked = withMine(swing, true);
+    expect(marked).toEqual({ ...swing, mine: true });
+    expect(withMine(marked, false)).toEqual(swing);
+  });
+  it('gilt nicht als Änderung und bleibt beim Zurücksetzen, beim Speichern ebenso', () => {
+    const marked = withMine(swing, true);
+    expect(isChanged(marked, swing)).toBe(false);
+    expect(resetExercises([marked], START_EXERCISES)).toEqual([]);
+    expect(resetExercises([{ ...marked, cue: 'Hüfte' }], START_EXERCISES)).toEqual([marked]);
+    expect(finish(marked).mine).toBe(true);
   });
 });

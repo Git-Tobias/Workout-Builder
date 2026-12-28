@@ -238,3 +238,25 @@ describe('Weiteres Equipment ohne Gerät (E-245, B-193)', () => {
     expect(feasibleAt(needs, withGear(park, builtinGear('barbell')))).toBe(true);
   });
 });
+
+describe('Meine Übungen (E-279)', () => {
+  const names = (f: Partial<typeof NO_FILTER>, lib = LIB) => filterExercises(lib, { ...NO_FILTER, ...f }).map((e) => e.name);
+  const marked = LIB.map((e) =>
+    e.name === 'Run' || e.name === 'KB Swing' || e.name === 'Handstand Push-up' ? { ...e, mine: true as const } : e,
+  );
+
+  it('stehen vorn, beide Teile nach Name', () => {
+    expect(names({}, marked)).toEqual(['Handstand Push-up', 'KB Swing', 'Run', 'Air Squat', 'Bar Hop', 'Deadlift', 'Pull-up', 'Row']);
+  });
+  it('auch bei Suche und Muster: vorn, selbst wenn eine andere besser zur Suche passt', () => {
+    expect(names({ query: 'pu' }, marked)).toEqual(['Handstand Push-up', 'Pull-up']);
+    expect(names({ query: 'pu' })).toEqual(['Pull-up', 'Handstand Push-up']);
+    expect(names({ families: ['hinge'] }, marked)).toEqual(['KB Swing', 'Deadlift']);
+  });
+  it('der Filter zeigt nur sie und verbindet sich mit den anderen', () => {
+    expect(names({ mine: true }, marked)).toEqual(['Handstand Push-up', 'KB Swing', 'Run']);
+    expect(names({ mine: true, families: ['hinge'] }, marked)).toEqual(['KB Swing']);
+    expect(names({ mine: true })).toEqual([]);
+    expect([isFiltered({ ...NO_FILTER, mine: true }), isFiltered(NO_FILTER)]).toEqual([true, false]);
+  });
+});

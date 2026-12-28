@@ -1,4 +1,5 @@
 <script lang="ts">
+import { withMine } from '../core/library/edit';
 import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
@@ -8,10 +9,13 @@ import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
 import FilterBar from './FilterBar.svelte';
 import { filterGroup } from './filter-groups';
+import { library } from './library.svelte';
 import { type Kept, keep } from './library-filter.svelte';
+import MarkButton from './MarkButton.svelte';
 import { router } from './router.svelte';
 import { growing } from './ui/growing.svelte';
 import Icon from './ui/Icon.svelte';
+import { undo } from './undo.svelte';
 
 interface Props {
   exercises: readonly Exercise[];
@@ -35,6 +39,34 @@ const filter = $derived(kept.value);
 const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
 const shown = $derived(filterExercises(exercises, current));
 const rows = growing(() => exercises.length);
+/** „Meine Übungen“ stehen vorn (E-279); ohne eine unter den Treffern bleibt es eine Liste ohne Überschriften. */
+const mineCount = $derived(shown.filter((e) => e.mine).length);
+const parts = $derived.by(() => {
+  const visible = shown.slice(0, rows.count);
+  const all = mineCount
+    ? [
+        { key: 'mine', title: LIB.part(LIB.mine, mineCount), list: visible.filter((e) => e.mine) },
+        { key: 'others', title: LIB.part(LIB.others, shown.length - mineCount), list: visible.filter((e) => !e.mine) },
+      ]
+    : [{ key: 'others', title: '', list: visible }];
+  return all.filter((p) => p.list.length);
+});
+
+/** Wechselt die Zeile mit dem Fokus gleich in den anderen Teil, geht es mit der Tastatur bei der nächsten weiter (P-38). */
+let beside: HTMLElement | null | undefined;
+$effect.pre(() => {
+  void parts;
+  const row = document.activeElement?.closest('.mark')?.closest('li');
+  beside = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>('.mark');
+});
+$effect(() => {
+  void parts;
+  if (beside?.isConnected && document.activeElement === document.body) beside.focus({ preventScroll: true });
+});
+
+function marked(e: Exercise, on: boolean) {
+  if (!on) undo.offer(LIB.unmarked(e.name), () => library.update(e.id, (x) => withMine(x, true)));
+}
 
 const set = (change: Partial<ExerciseFilter>) => (kept.value = { ...filter, ...change });
 const hits = (change: Partial<ExerciseFilter>) => exercises.some((e) => matches(e, { ...current, ...change }));
@@ -49,6 +81,18 @@ const groups = $derived([
     hits: (equip) => hits({ equip }),
     any: true,
   }),
+  ...(filter.mine || exercises.some((e) => e.mine)
+    ? [
+        filterGroup({
+          title: LIB.collection,
+          options: ['mine'],
+          label: () => LIB.mine,
+          chosen: filter.mine ? ['mine'] : [],
+          onchange: (list) => set({ mine: list.length > 0 }),
+          hits: (list) => hits({ mine: list.length > 0 }),
+        }),
+      ]
+    : []),
   filterGroup({
     title: LIB.focus,
     options: BODY_FOCUS,
@@ -88,9 +132,10 @@ function families(e: Exercise): string {
   onreset={() => (kept.value = NO_FILTER)}
 />
 
-{#if shown.length}
-  <ul class="card list" aria-label={LIB.exercises}>
-    {#each shown.slice(0, rows.count) as e (e.id)}
+{#each parts as part (part.key)}
+  {#if part.title}<h2 class="section">{part.title}</h2>{/if}
+  <ul class="card list" aria-label={part.title || LIB.exercises}>
+    {#each part.list as e (e.id)}
       {const at = $derived(places?.get(e.id))}
       <li>
         <button
@@ -104,16 +149,13 @@ function families(e: Exercise): string {
             <span class="meta">{#if e.patterns.length}<span class="pat">{families(e)}</span>{/if}{meta(e)}</span>
           </span>
           {#if at}<span class="at" role="img" aria-label={ED.pickedAt(at)}>{ED.pickedShort(at)}</span>{/if}
-          {#if onpick}
-            <Icon name="plus" />
-          {:else}
-            <Icon name="right" />
-          {/if}
+          {#if onpick}<Icon name="plus" />{/if}
         </button>
+        {#if !onpick}<MarkButton exercise={e} onchange={(on) => marked(e, on)} />{/if}
       </li>
     {/each}
   </ul>
-{/if}
+{/each}
 
 <style>
   .list {
@@ -121,10 +163,17 @@ function families(e: Exercise): string {
     margin: 0;
   }
   li {
+    display: flex;
+    align-items: center;
     border-bottom: 1px solid var(--line);
   }
+  /* Bündig mit dem Rand der Karte, die Tippfläche ragt darüber hinaus. */
+  li > :global(.mark) {
+    margin-right: -12px;
+  }
   .rowbtn {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     min-height: 60px;
     display: flex;
     align-items: center;

@@ -138,7 +138,7 @@ Freitext ist mehrdeutig. Deshalb zeigt die App immer, was sie verstanden hat und
 
 ## Filter [E-058, E-244]
 
-Tobi baut aus der ganzen Übungsbibliothek. Er filtert z. B. nach Hinge und Push, weil die diese Woche dran sind. Filter lassen sich frei kombinieren; was gewählt ist, steht mit × über der Liste. Was zu seinem Equipment passt, zeigt der Ort; eine von Hand gepflegte Auswahl gibt es nicht [E-171].
+Tobi baut aus der ganzen Übungsbibliothek. Er filtert z. B. nach Hinge und Push, weil die diese Woche dran sind. Filter lassen sich frei kombinieren; was gewählt ist, steht mit × über der Liste. Was zu seinem Equipment passt, zeigt der Ort; was er oft nimmt, merkt er mit einem Lesezeichen vor: „Meine Übungen“ stehen in jeder Liste oben [E-279].
 
 **[später]** Filterprofile [E-064]: Kombinationen mit Namen speichern („30 min, Hinge + Push, zu Hause“).
 

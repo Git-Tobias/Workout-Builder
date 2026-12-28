@@ -6,6 +6,7 @@ import ExerciseHistory from './ExerciseHistory.svelte';
 import ExerciseWorkouts from './ExerciseWorkouts.svelte';
 import LoadCard from './LoadCard.svelte';
 import { library } from './library.svelte';
+import MarkButton from './MarkButton.svelte';
 import PlaceGear from './PlaceGear.svelte';
 import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
@@ -43,7 +44,10 @@ const focusLabels = $derived.by(() => {
       <button class="pill outline" onclick={() => router.go({ tab: 'bibliothek', view: 'uebungen' })}>{EX.toList}</button>
     </div>
   {:else}
-    <h1>{e.name}</h1>
+    <div class="head">
+      <h1>{e.name}</h1>
+      <MarkButton exercise={e} big />
+    </div>
     {#if e.source === 'own'}<p class="sub">{EX.own}</p>{/if}
     <!-- Muster gefüllt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169, E-204). -->
     <ul class="tags" aria-label={EX.tags}>
@@ -69,7 +73,19 @@ const focusLabels = $derived.by(() => {
 </main>
 
 <style>
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  /* Tippfläche ragt über Zeile und Rand hinaus: Das Zeichen steht auf Höhe der ersten Zeile und bündig mit den Karten. */
+  .head > :global(.mark) {
+    margin: -8px -10px -8px 0;
+  }
   h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     font-size: 30px;
     font-weight: 800;
