@@ -67,7 +67,7 @@ const ran = (n: number) =>
 const rateItems = (w: Workout, l: ReadonlyMap<string, Exercise>, bw?: number) => rateReached(w, ran(w.modules.length), l, bw);
 
 describe('Danach: Übungen mit Gewicht', () => {
-  it('nur Übungen mit Arbeitsgewicht und Last, gleiche Übung + gleiches Gewicht nur einmal', () => {
+  it('jede Übung bekommt eine Zeile (E-288), gleiche Übung + gleiches Gewicht nur einmal', () => {
     const w = wo(
       mod('amrap', [
         entry(swing, 'a', { dose: { mode: 'fixed', value: 10 }, load: { range: 'Moderate', kg: 24 } }),
@@ -77,7 +77,13 @@ describe('Danach: Übungen mit Gewicht', () => {
       mod('amrap', [entry(swing, 'd', { dose: { mode: 'fixed', value: 10 }, load: { range: 'Moderate', kg: 24 } })]),
     );
     const items = rateItems(w, lib);
-    expect(items.map((i) => `${i.name} ${i.load.kg} ${i.range}`)).toEqual(['KB Swing 24 moderate', 'KB Swing 12 light']);
+    expect(items.map((i) => `${i.name} ${i.load.kg} ${i.range}`)).toEqual([
+      'KB Swing 24 moderate',
+      'Push-up undefined heavy',
+      'KB Swing 12 light',
+    ]);
+    expect(items.map((i) => i.entryIds)).toEqual([['a', 'd'], ['b'], ['c']]);
+    expect(items[1]).toMatchObject({ targetRpe: 7, verdictOnly: true });
     expect(items[0]?.reps).toEqual([10, 10]);
   });
 
@@ -128,6 +134,7 @@ describe('zu leicht / passt / zu schwer', () => {
 const item = ({ kg = 24, ...over }: Partial<RateItem> = {}): RateItem => ({
   key: 'k',
   exerciseId: 'kb-swing',
+  entryIds: ['a'],
   name: 'KB Swing',
   range: 'moderate',
   load: { kg },
@@ -217,7 +224,7 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
   const rate = (ex: Exercise, load?: Load, bw: number | undefined = 80) =>
     rateItems(wo(mod('amrap', [entry(ex, 'a', load ? { load } : {})])), libOf(ex), bw);
 
-  it('Zeile bei jedem Zusatz, nur BW nur mit 1RM; die Gesamtlast zählt', () => {
+  it('Zeile bei jedem Zusatz und nur mit BW, dort etwas zu steigern nur mit 1RM; die Gesamtlast zählt', () => {
     expect(rate(plain, { range: 'Heavy', kind: 'added', kg: 15, via: 'vest' })[0]).toMatchObject({
       kg: 15,
       moved: 95,
@@ -225,10 +232,11 @@ describe('Körpergewicht: Zusatz bewerten (E-177)', () => {
       targetRpe: 7,
     });
     expect(rate(plain, { kind: 'assist', kg: 20 })[0]).toMatchObject({ kg: -20, moved: 60 });
-    expect(rate(plain)).toEqual([]);
+    expect(rate(plain)[0]).toMatchObject({ kg: 0, load: { kind: 'bodyweight' }, verdictOnly: true });
     expect(rate(pull)[0]).toMatchObject({ kg: 0, moved: 80, load: { kind: 'bodyweight' } });
+    expect(rate(pull)[0]?.verdictOnly).toBeUndefined();
     // Zusatz fehlte am Ort: es war nur BW.
-    expect(rate(plain, { kind: 'added', want: 13 })).toEqual([]);
+    expect(rate(plain, { kind: 'added', want: 13 })[0]).toMatchObject({ kg: 0, verdictOnly: true });
     // Genutzt wurden 11 kg, nicht das Ziel 13.
     expect(rate(plain, { kind: 'added', kg: 11, want: 13 })[0]?.kg).toBe(11);
   });

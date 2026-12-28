@@ -1,0 +1,195 @@
+// „Nächstes Mal“ (E-068, E-288): Vorschläge nach der Bewertung, je Übung Menge oder Gewicht, dazu die Runden. Wdh, Runden und von
+// Hand eingetragene Gewichte ändern das eigene Workout, Gewichte aus einem Bereich das Arbeitsgewicht. Übernommen wird nur Gewähltes.
+import { type Exercise, hasWeights } from '../library/exercise';
+import { NUZZO_MEAN } from '../rules/nuzzo';
+import { RANGE_REPS } from '../rules/ranges';
+import { roundCount } from '../timer/dose';
+import type { ModuleResult } from '../timer/engine';
+import type { Entry, Load, Measure, Module, Workout } from '../timer/model';
+import { fitsWindow, type Lib, moduleSec } from './balance';
+import { loadOfExtra } from './body';
+import { AMOUNT_STEP, isEasy } from './edit';
+import { maxRepsAt, type Offer, type RateItem, verdictOf } from './review';
+import { MAX_ROUNDS } from './schema';
+import { signedKg, withUsed } from './used-load';
+import { type Corrections, measuredMs, ownMs, workedOf } from './worked';
+
+/** Änderung am Workout; sie gilt nur, wo noch steht, wovon sie ausging. */
+export type Step =
+  | { readonly kind: 'amount'; readonly entryIds: readonly string[]; readonly measure: Measure; readonly from: number; readonly to: number }
+  | { readonly kind: 'load'; readonly entryIds: readonly string[]; readonly from: number; readonly load: Load }
+  | { readonly kind: 'rounds'; readonly moduleId: string; readonly from: number; readonly to: number };
+type AmountStep = Extract<Step, { kind: 'amount' }>;
+type RoundsStep = Extract<Step, { kind: 'rounds' }>;
+
+export interface NextOption {
+  /** Neues Gewicht, auch wenn es nur in diesem Workout gilt; `offer` steht dabei, wenn es das Arbeitsgewicht ändert. */
+  readonly load?: Load;
+  readonly offer?: Offer;
+  readonly amount?: AmountStep;
+  readonly steps: readonly Step[];
+}
+
+/** Rund ein Zehntel mehr oder weniger, mindestens ein Schritt; ab 200 m in Schritten von 50 m. */
+export function nextAmount(measure: Measure, value: number, up: boolean): number {
+  const step = measure === 'meters' && value >= 200 ? 50 : AMOUNT_STEP[measure];
+  const by = Math.max(step, Math.round((value * 0.1) / step) * step);
+  return up ? value + by : value - by;
+}
+
+/** %1RM, mit dem so viele Wdh gerade noch gehen: die Umkehrung von `maxRepsAt`. */
+export function pctAt(max: number): number {
+  for (let i = 1; i < NUZZO_MEAN.length; i++) {
+    const [hiPct, hiReps] = NUZZO_MEAN[i - 1] as readonly [number, number];
+    const [loPct, loReps] = NUZZO_MEAN[i] as readonly [number, number];
+    if (max <= loReps) return hiPct - (Math.max(0, max - hiReps) / (loReps - hiReps)) * (hiPct - loPct);
+  }
+  return (NUZZO_MEAN[NUZZO_MEAN.length - 1] as readonly [number, number])[0];
+}
+
+const entriesOf = (w: Workout, ids: readonly string[]): Entry[] => w.modules.flatMap((m) => m.entries.filter((e) => ids.includes(e.id)));
+
+/** Die eine feste Menge aller Einträge; bei Max, Schema, Gewicht je Runde oder verschiedenen Mengen keine. */
+export function sharedAmount(w: Workout, ids: readonly string[]): { readonly measure: Measure; readonly value: number } | undefined {
+  const entries = entriesOf(w, ids);
+  const [first] = entries;
+  if (first?.dose.mode !== 'fixed') return undefined;
+  const { measure } = first;
+  const { value } = first.dose;
+  const same = entries.every(
+    (e) => e.dose.mode === 'fixed' && e.dose.value === value && e.measure === measure && !e.ramp && !e.load?.byRpe,
+  );
+  return same ? { measure, value } : undefined;
+}
+
+interface Context {
+  /** Das gemachte Workout. */
+  readonly workout: Workout;
+  /** Das eigene Original; feste Workouts und Beispiele haben keins und behalten ihre Mengen. */
+  readonly own: Workout | undefined;
+  readonly lib: Lib;
+  /** Übungen, bei denen vom Geplanten etwas fehlt (`shortIds`). */
+  readonly short?: ReadonlySet<string>;
+}
+
+/** Vorschläge zu einer bewerteten Übung, der beste zuerst. `moved` ist die bewegte Last mit dem angebotenen Gewicht. */
+export function nextFor(it: RateItem, ist: number, offer: Offer | undefined, moved: number | undefined, c: Context): NextOption[] {
+  const verdict = verdictOf(ist, it);
+  const up = verdict === 'light';
+  const done = entriesOf(c.workout, it.entryIds);
+  const mine = c.own ? entriesOf(c.own, it.entryIds) : [];
+  const load = offer && loadOption(it, offer, done, mine, c);
+
+  const now = sharedAmount(c.workout, it.entryIds);
+  const change = (to: number): AmountStep[] => {
+    if (!now || !c.own || sharedAmount(c.own, it.entryIds)?.value !== now.value || mine.length !== done.length) return [];
+    return [{ kind: 'amount', entryIds: it.entryIds, measure: now.measure, from: now.value, to }];
+  };
+  // Mit einem anderen Gewicht als geplant sagt die RPE nur etwas über das Gewicht.
+  const asPlanned = it.planned === undefined || it.kg === it.planned;
+  if (verdict === 'ok' || !now || !asPlanned) return load ? [load] : [];
+
+  const { min, max = Number.POSITIVE_INFINITY } = RANGE_REPS[it.range];
+  const to = nextAmount(now.measure, now.value, up);
+  // Über den Bereich hinaus passt das Arbeitsgewicht nicht mehr dazu; ohne anderes Gewicht am Ort geht es nur über die Wdh.
+  const missed = up && c.short?.has(it.exerciseId);
+  const inRange = !load || now.measure !== 'reps' || (to >= min && to <= max);
+  const amount = to >= 1 && inRange && !missed ? change(to).flatMap((s) => (fitsAfter(s, c) ? [{ amount: s, steps: [s] }] : [])) : [];
+  if (!load) return amount;
+  if (now.measure !== 'reps' || moved === undefined || !it.moved) return [...amount, load];
+
+  // Wie schwer wären dieselben Wdh mit dem neuen Gewicht?
+  const able = maxRepsAt((pctAt(now.value + 10 - ist) * moved) / it.moved);
+  const then = verdictOf(10 - (able - now.value), it);
+  if (then === 'ok' || then === verdict) return [load, ...amount];
+  const fewer = up ? change(Math.max(min, Math.floor(able - (10 - it.targetRpe)))).filter((s) => s.to < s.from) : [];
+  return [...amount, { ...load, ...(fewer[0] ? { amount: fewer[0] } : {}), steps: [...load.steps, ...fewer] }];
+}
+
+/** Neues Gewicht: aus dem Bereich das Arbeitsgewicht, von Hand eingetragen im eigenen Workout. */
+function loadOption(it: RateItem, offer: Offer, done: readonly Entry[], mine: readonly Entry[], c: Context): NextOption | undefined {
+  const ex = c.lib.get(it.exerciseId);
+  if (!ex) return undefined;
+  const byHand = mine.filter((e) => !e.load?.fromRange && plannedKg(ex, e) === offer.from);
+  const steps = byHand.map((e): Step => ({ kind: 'load', entryIds: [e.id], from: offer.from, load: loadWith(ex, e.load, offer.to) }));
+  const inLibrary = !c.own || done.some((e) => e.load?.fromRange);
+  if (!inLibrary && !steps.length) return undefined;
+  return { load: loadWith(ex, it.load, offer.to), ...(inLibrary ? { offer } : {}), steps };
+}
+
+const plannedKg = (ex: Exercise, e: Entry): number | undefined => signedKg(e.load) ?? (hasWeights(ex) ? undefined : 0);
+
+/** Dieselbe Last mit anderem Gewicht bzw. Zusatz. */
+export function loadWith(ex: Exercise, load: Load | undefined, to: number): Load {
+  const used = hasWeights(ex) ? { ...(load?.kind ? { kind: load.kind } : {}), kg: to } : loadOfExtra(to);
+  return withUsed(load, used) ?? used;
+}
+
+/** Mehr passt nur, solange die Runde im EMOM nicht über ihr Fenster hinausgeht. */
+function fitsAfter(step: AmountStep, { own, lib }: Context): boolean {
+  if (!own || step.to < step.from) return true;
+  const after = applySteps(own, [step]);
+  return own.modules.every((m, i) => m === after.modules[i] || fitsWindow(after.modules[i] as Module, lib));
+}
+
+/** Gesamt-RPE, bis zu der eine Runde mehr und ab der eine weniger vorgeschlagen wird. */
+export const EASY_SESSION = 6;
+export const HARD_SESSION = 9;
+
+export interface NextRounds {
+  readonly step: RoundsStep;
+  /** Dauer vorher und nachher in s; fehlt, wenn nicht alle Runden gemacht sind. */
+  readonly sec?: { readonly from: number; readonly to: number };
+}
+
+/**
+ * Eine Runde mehr, wenn alle geschafft sind und es leicht war, eine weniger, wenn welche fehlen und es sehr schwer war. Beim AMRAP
+ * sind die Runden das Ergebnis; Schema, Stufen und EMOM im Wechsel geben ihre Zahl vor.
+ */
+export function nextRounds(result: ModuleResult, rpe: number | undefined, done: Corrections, c: Context): NextRounds | undefined {
+  const m = c.workout.modules[result.moduleIndex];
+  const mine = c.own?.modules.find((x) => x.id === m?.id);
+  const all = m && freeRounds(m);
+  if (!m || !mine || all === undefined || freeRounds(mine) !== all || rpe === undefined) return undefined;
+  const { rounds } = workedOf(m, result, done);
+  const step = (to: number): RoundsStep => ({ kind: 'rounds', moduleId: m.id, from: all, to });
+  if (rounds < all) return rpe >= HARD_SESSION && all > 2 ? { step: step(all - 1) } : undefined;
+  if (rpe > EASY_SESSION || all >= MAX_ROUNDS) return undefined;
+  if (m.format.kind !== 'forTime') {
+    const after = applySteps({ ...c.workout, modules: [m] }, [step(all + 1)]).modules[0] as Module;
+    return { step: step(all + 1), sec: { from: moduleSec(m, c.lib) ?? 0, to: moduleSec(after, c.lib) ?? 0 } };
+  }
+  const from = (ownMs(m, result, done) ?? measuredMs(result)) / 1000;
+  const to = (from / all) * (all + 1);
+  return m.format.capSec && to > m.format.capSec ? undefined : { step: step(all + 1), sec: { from, to } };
+}
+
+/** Runden, die sich einzeln ändern lassen; undefined, wenn etwas anderes ihre Zahl vorgibt oder es nur eine gibt. */
+function freeRounds(m: Module): number | undefined {
+  const f = m.format;
+  if (isEasy(m) || m.schema?.length || !('rounds' in f) || f.rounds < 2) return undefined;
+  if ((f.kind === 'intervals' && f.stepSec) || (f.kind === 'everyX' && f.turns)) return undefined;
+  // Reihum hat ein Intervall je Übung eine Runde: Eine mehr hieße, dass nur die erste öfter drankommt.
+  if (f.kind === 'intervals' && m.entries.length > 1) return undefined;
+  return roundCount(m);
+}
+
+/** Wendet Gewähltes an. Was inzwischen anders ist, bleibt; ändert sich nichts, kommt dasselbe Workout zurück. */
+export function applySteps<W extends Workout>(w: W, steps: readonly Step[]): W {
+  const modules = w.modules.map((m) => steps.reduce(stepModule, m));
+  return modules.some((m, i) => m !== w.modules[i]) ? { ...w, modules } : w;
+}
+
+function stepModule(m: Module, s: Step): Module {
+  if (s.kind === 'rounds') {
+    return m.id === s.moduleId && 'rounds' in m.format && m.format.rounds === s.from ? { ...m, format: { ...m.format, rounds: s.to } } : m;
+  }
+  const entries = m.entries.map((e) => (s.entryIds.includes(e.id) ? stepEntry(e, s) : e));
+  return entries.some((e, i) => e !== m.entries[i]) ? { ...m, entries } : m;
+}
+
+function stepEntry(e: Entry, s: Exclude<Step, RoundsStep>): Entry {
+  if (s.kind === 'load') return (signedKg(e.load) ?? 0) === s.from && !e.load?.fromRange ? { ...e, load: s.load } : e;
+  const same = e.dose.mode === 'fixed' && e.dose.value === s.from && e.measure === s.measure;
+  return same ? { ...e, dose: { mode: 'fixed', value: s.to } } : e;
+}

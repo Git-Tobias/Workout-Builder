@@ -7,6 +7,7 @@ import type { Exercise } from '../core/library/exercise';
 import type { ModuleResult, TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
 import { type HistoryEntry, recordOf, usageByWorkout } from '../core/workout/history';
+import type { Step } from '../core/workout/next';
 import type { Review } from '../core/workout/review';
 import { NOTICE } from '../i18n/de';
 import { LiveStore } from './live-store.svelte';
@@ -16,6 +17,8 @@ export interface Finished {
   readonly results: readonly ModuleResult[];
   readonly review: Review;
   readonly exercises: readonly Exercise[];
+  /** Gewählte Änderungen am Workout für das nächste Mal (E-288). */
+  readonly steps: readonly Step[];
 }
 
 class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
@@ -55,7 +58,7 @@ class HistoryStore extends LiveStore<readonly HistoryEntry[]> {
     const seen = { ...view, results: finished.results };
     const entry = recordOf(workout, seen, newId(), endedAt, todayIso(new Date(endedAt)), planId, finished.review);
     if (!entry) return;
-    await saveFinished(this.db, entry, finished.exercises);
+    await saveFinished(this.db, entry, finished.exercises, finished.steps);
   }
 }
 

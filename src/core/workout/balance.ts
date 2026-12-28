@@ -128,6 +128,12 @@ function roundSec(m: Module, round: number, lib: Lib): number {
   return sec;
 }
 
+/** Passt die reine Arbeit einer Runde in ihr Fenster? Nur EMOM hat eins. */
+export function fitsWindow(m: Module, lib: Lib): boolean {
+  if (m.format.kind !== 'everyX') return true;
+  return entriesIn(m, 1).reduce((sec, e) => sec + workSec(e, m, 1, lib), 0) <= m.format.intervalSec;
+}
+
 /** Reine Arbeitszeit eines Satzes in s, beide Seiten zusammen. */
 function workSec(e: Entry, m: Module, round: number, lib: Lib): number {
   const v = perSet(e, m, round, lib) * sidesOf(e, m);

@@ -90,9 +90,10 @@ describe('Danach', () => {
     return rateItems(w, [result(0, { rounds: 3 }), result(1)], known).map((it) => it.exerciseId);
   };
   it('fragt nach keiner RPE und bietet damit auch kein Gewicht und kein 1RM an', () => {
-    expect(rated('Buy-in')).toEqual(['front-squat']);
-    expect(rated('Warm-up')).toEqual([]);
-    expect(rated('Cool-down')).toEqual([]);
+    const main = rated('Warm-up');
+    expect(main).not.toContain('front-squat');
+    expect(rated('Buy-in')).toEqual(['front-squat', ...main]);
+    expect(rated('Cool-down')).toEqual(main);
   });
   it('dieselbe Last in Warm-up und Hauptteil: Die RPE und das genutzte Gewicht gehören zum Hauptteil', () => {
     const w = wod('Warm-up: 1 Runde For Time', '- 5x Front Squat 40 kg', '', 'Hauptteil: 1 Runde For Time', '- 5x Front Squat 40 kg');

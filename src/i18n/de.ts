@@ -343,9 +343,6 @@ export const DA = {
   weightsHint: 'Nicht angetippt bleibt offen.',
   verdict: { light: 'zu leicht', ok: 'passt', heavy: 'zu schwer', open: 'noch offen' },
   target: (rpe: number, range?: string) => [range, GOAL.rpe(rpe)].filter(Boolean).join(' · '),
-  offerUp: (name: string) => `${name} steigern?`,
-  offerDown: (name: string) => `${name} senken?`,
-  offerLine: (range: string, from: string, to: string) => `${range} ${from} → ${to}`,
   noOffer: (up: boolean) =>
     up
       ? 'Kein schwereres Gewicht am Ort eingetragen (Profil › Orte und Equipment).'
@@ -381,6 +378,25 @@ export const DA = {
   note: 'Notiz',
   notePlaceholder: 'Was willst du dir merken?',
   needStars: 'Zum Speichern erst Sterne vergeben.',
+} as const;
+
+/** „Nächstes Mal“ nach der Bewertung (E-288). */
+export const NEXT = {
+  title: 'Nächstes Mal',
+  onlyChosen: 'nur, was du antippst',
+  oneOnly: 'Am besten nur eins davon ändern.',
+  of: (name: string) => `Nächstes Mal ${name}`,
+  rounds: 'Runden',
+  /** „5, mit einer mehr ≈ 15 statt 13 min“; sind die Minuten gerundet gleich, reicht eine Zahl. */
+  roundsNow: (n: number, sec?: { readonly from: number; readonly to: number }) => {
+    if (!sec) return `${num(n)}, nicht alle geschafft`;
+    const [from, to] = [sec.from, sec.to].map((s) => num(Math.max(1, Math.round(s / 60))));
+    return `${num(n)}, mit einer mehr ≈ ${to}${from === to ? '' : ` statt ${from}`} min`;
+  },
+  roundsTo: (n: number) => `${num(n)} Runden`,
+  /** „10 Wdh · 24 kg“; was sich nicht ändert, fehlt in der Taste. */
+  value: (amount: { readonly measure: Measure; readonly value: number } | undefined, load: Load | undefined) =>
+    [amount && `${num(amount.value)} ${MEASURE_UNIT[amount.measure]}`, load && kgLabel(load)].filter(Boolean).join(' · '),
 } as const;
 
 // Bibliothek und Navigation.
@@ -1260,6 +1276,19 @@ export const HELP = {
       'Nur, wenn jeder Teil allein schon eine volle Übung wäre: Ein Thruster ist Squat und Push V. Jedes Muster zählt alle Wdh voll.',
     ],
     ['Beide Richtungen', 'Nimm die schwerere. Der Dip gilt als Push V, obwohl er auch die Brust fordert.'],
+  ] as readonly (readonly [string, string])[],
+  next: 'Aus deiner RPE wird ein Vorschlag, der beste steht links. Übernommen wird nur, was du antippst, und erst beim Speichern.',
+  nextPoints: [
+    [
+      'Erst Wdh, dann Gewicht',
+      'Wäre das nächste Gewicht ein zu großer Sprung, kommen erst mehr Wdh. Am Ende des Bereichs dann mehr Gewicht mit weniger Wdh.',
+    ],
+    ['Runden', 'Eine mehr, wenn alle geschafft sind und die Gesamt-RPE höchstens 6 war. Eine weniger ab 9, wenn welche fehlen.'],
+    [
+      'Wo es gilt',
+      'Wdh, Runden und von Hand eingetragene Gewichte: in diesem Workout, auch an Tagen, für die es schon geplant ist. Gewichte aus einem Bereich: in allen Workouts.',
+    ],
+    ['Feste Workouts', 'Cindy, Murph und die anderen behalten ihre Wdh und Runden. In einer Kopie kannst du sie ändern.'],
   ] as readonly (readonly [string, string])[],
   estimateTitle: 'So schätzt die App',
   estimate: 'Aus der Menge und deinem Tempo wird die Arbeit. Dazu kommt, was du verschnaufst.',

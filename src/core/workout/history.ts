@@ -186,7 +186,7 @@ function isShort(e: HistoryEntry, index: number): boolean {
 }
 
 /** Das Modul, das für das Workout steht: der Hauptteil, sonst das längste; nie Pause, Warm-up oder Cool-down (E-277). */
-export function mainResult(e: HistoryEntry): ModuleResult | undefined {
+export function mainResult(e: Omit<Timed, 'grossMs'>): ModuleResult | undefined {
   const all = e.results.filter((r) => {
     const m = e.workout.modules[r.moduleIndex];
     return m && m.format.kind !== 'rest' && !isEasy(m);

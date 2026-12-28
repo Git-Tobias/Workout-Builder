@@ -5,7 +5,8 @@ import { type TimerView, UNDO_WINDOW_MS } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { bodyKg, loadOfExtra, totalOf } from '../core/workout/body';
-import { grossOf, shortIds } from '../core/workout/history';
+import { grossOf, mainResult, shortIds } from '../core/workout/history';
+import { loadWith, type NextOption, nextFor, nextRounds, type Step, sharedAmount } from '../core/workout/next';
 import {
   BARBELL_STEP_KG,
   draftOf,
@@ -27,16 +28,18 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, RANGE_LABEL, T, W, WL } from '../i18n/de';
+import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import type { Finished } from './history.svelte';
 import { library } from './library.svelte';
+import NextCard, { type NextRow } from './NextCard.svelte';
 import ReviewForm from './ReviewForm.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import RpeCells from './ui/RpeCells.svelte';
+import { workouts } from './workouts.svelte';
 
 // „Danach“ (Variante A, eine Seite, E-085, E-145): Ergebnis aus dem Timer prüfen, Sterne (Pflicht),
-// Gesamt-RPE, je Übung mit Last eine RPE-Reihe mit Steigern/Senken, 1RM-Hinweis, mehr aufklappbar.
+// Gesamt-RPE, je Übung eine RPE-Reihe, Vorschläge für das nächste Mal, 1RM-Hinweis, mehr aufklappbar.
 // Übernommen wird erst beim Speichern; „Verwerfen“ ändert nichts.
 interface Props {
   workout: Workout;
@@ -71,8 +74,7 @@ const time = (ms: number) => formatClock(ms, false);
 const kept = input;
 let draft = $state(draftOf(kept?.review));
 const rpe = $derived(draft.rpe);
-/** Ja/Nein je Angebot und je 1RM-Hinweis. Der Schlüssel enthält das neue Gewicht: Steht ein anderes da, fragt es neu (B-144). */
-const offerKey = (row: string, o: Offer) => `${row}→${o.to}`;
+/** Gewählte Vorschläge und Ja/Nein je 1RM-Hinweis. Der Schlüssel enthält das Neue: Steht etwas anderes da, ist nichts gewählt (B-144). */
 const hintKey = (h: E1rmHint) => `${h.exerciseId}→${h.to}`;
 const maxKey = (h: MaxHint) => `${h.exerciseId}→${h.to} Wdh`;
 let offerSaid = $state<Record<string, boolean>>({ ...kept?.offers });
@@ -93,16 +95,47 @@ function loadsFor(it: RateItem): number[] | undefined {
 }
 // Ohne Ausstattung am Ort nur bei der Langhantel ein fester Schritt (B-027).
 const stepFor = (it: RateItem) => (lib.get(it.exerciseId)?.equipment === 'barbell' ? BARBELL_STEP_KG : undefined);
-const offers = $derived(
-  new Map(
-    items.flatMap((it): [string, Offer][] => {
-      const ist = rpe[it.key];
-      const o = ist === undefined ? undefined : offerFor(it, verdictOf(ist, it), loadsFor(it), stepFor(it));
-      return o ? [[it.key, o]] : [];
-    }),
-  ),
-);
 const short = $derived(shortIds(workout, view.results, draft, lib));
+const context = $derived({ workout, own: workouts.get(workout.id), lib, short });
+
+interface Choice {
+  readonly key: string;
+  readonly label: string;
+  readonly option: Pick<NextOption, 'offer' | 'steps'>;
+}
+type Row = Omit<NextRow, 'options'> & { readonly options: readonly Choice[] };
+
+function rowOf(it: RateItem): Row | undefined {
+  const ist = rpe[it.key];
+  const ex = lib.get(it.exerciseId);
+  if (ist === undefined || !ex) return undefined;
+  const offer = offerFor(it, verdictOf(ist, it), loadsFor(it), stepFor(it));
+  const moved = offer && (followsBody(ex) ? totalOf(ex, offer.to, bodyweight) : offer.to);
+  const options = nextFor(it, ist, offer, moved, context).map((option) => {
+    const label = NEXT.value(option.amount && { ...option.amount, value: option.amount.to }, option.load);
+    return { key: `${it.key}→${label}`, label, option };
+  });
+  if (!options.length) return undefined;
+  const load = it.planned === undefined ? undefined : loadWith(ex, it.load, it.planned);
+  return { key: it.key, name: it.name, now: NEXT.value(sharedAmount(workout, it.entryIds), load), options };
+}
+
+const rounds = $derived.by((): Row[] => {
+  const main = mainResult({ workout, results: view.results, review: draft });
+  const next = main && nextRounds(main, draft.sessionRpe, draft, context);
+  if (!next) return [];
+  const label = NEXT.roundsTo(next.step.to);
+  const options = [{ key: `rounds→${label}`, label, option: { steps: [next.step] } }];
+  return [{ key: 'rounds', name: NEXT.rounds, now: NEXT.roundsNow(next.step.from, next.sec), options }];
+});
+const nextRows = $derived([...rounds, ...items.flatMap((it) => rowOf(it) ?? [])]);
+const hasNext = $derived(new Set(nextRows.map((r) => r.key)));
+
+function choose(row: NextRow, key: string) {
+  const on = !offerSaid[key];
+  for (const o of row.options) delete offerSaid[o.key];
+  if (on) offerSaid[key] = true;
+}
 const hints = $derived(
   e1rmHints(
     items.filter((it) => !short.has(it.exerciseId)),
@@ -122,8 +155,10 @@ async function save() {
   const targets = Object.fromEntries(items.map((it) => [it.key, it.targetRpe]));
   const review = reviewOf(draft, targets, guessesOf(workout, lib));
   if (!review || saving) return;
+  const chosen = nextRows.flatMap((r) => r.options.filter((o) => offerSaid[o.key]).map((o) => o.option));
+  const steps: Step[] = chosen.flatMap((o) => o.steps);
   const taken = {
-    offers: [...offers].flatMap(([k, o]) => (offerSaid[offerKey(k, o)] ? [o] : [])),
+    offers: chosen.flatMap((o) => o.offer ?? []),
     oneRms: hints.filter((h) => hintSaid[hintKey(h)]),
     maxReps: newMax.filter((h) => hintSaid[maxKey(h)]),
   };
@@ -136,7 +171,7 @@ async function save() {
   saving = true;
   error = '';
   try {
-    await onsave({ results: view.results, review, exercises });
+    await onsave({ results: view.results, review, exercises, steps });
   } catch (e) {
     console.error('Durchführung ließ sich nicht speichern:', e);
     error = failure(WL.saveError, e);
@@ -150,8 +185,6 @@ const isBody = (id: string) => {
   const ex = lib.get(id);
   return !!ex && followsBody(ex);
 };
-/** Gewicht bzw. Zusatz in der Schreibweise der App: „62,5 kg“, „BW + 12,5 kg“, „BW“. */
-const lastOf = (o: Offer, v: number) => (isBody(o.exerciseId) ? (kgLabel(loadOfExtra(v)) ?? '') : kg(v));
 /** Was die Gesamtlast eines 1RM heute heißt: „BW + 35 kg“. */
 function todayOf(h: E1rmHint): string {
   const ex = lib.get(h.exerciseId);
@@ -193,7 +226,6 @@ function noOffer(it: RateItem, up: boolean): string {
           {#each items as it (it.key)}
             {const ist = $derived(rpe[it.key])}
             {const v = $derived(ist === undefined ? undefined : verdictOf(ist, it))}
-            {const o = $derived(offers.get(it.key))}
             <div class="ex">
               <div class="ex-head">
                 <span class="name">{it.name}{#if chipOf(it)}{' '}<span class="kg">{chipOf(it)}</span>{/if}</span>
@@ -201,29 +233,15 @@ function noOffer(it: RateItem, up: boolean): string {
               </div>
               <p class="hint">{DA.target(it.targetRpe, it.verdictOnly ? undefined : RANGE_LABEL[it.range])}</p>
               <RpeCells label={DA.rpeOf(it.name)} value={ist} target={it.targetRpe} onchange={(x) => (draft.rpe[it.key] = x)} />
-              {#if v && !it.verdictOnly && (v !== 'ok' || it.kg !== it.planned) && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
+              {#if v && !it.verdictOnly && !hasNext.has(it.key) && (v !== 'ok' || it.kg !== it.planned) && nextLoad(it, v, loadsFor(it), stepFor(it)) === undefined}
                 <p class="hint">{noOffer(it, v === 'light')}</p>
-              {:else if o}
-                <div class="offer">
-                  <strong>{o.direction === 'up' ? DA.offerUp(it.name) : DA.offerDown(it.name)}</strong>
-                  <span class="hint">{DA.offerLine(RANGE_LABEL[o.range], lastOf(o, o.from), lastOf(o, o.to))}</span>
-                  {#if offerSaid[offerKey(it.key, o)] === undefined}
-                    <div class="yn">
-                      <button class="pill solid" onclick={() => (offerSaid[offerKey(it.key, o)] = true)}>{DA.yes}</button>
-                      <button class="pill plain" onclick={() => (offerSaid[offerKey(it.key, o)] = false)}>{DA.no}</button>
-                    </div>
-                  {:else}
-                    <div class="said">
-                      <span>{offerSaid[offerKey(it.key, o)] ? DA.takenYes : DA.takenNo}</span>
-                      <button class="link" onclick={() => delete offerSaid[offerKey(it.key, o)]}>{DA.change}</button>
-                    </div>
-                  {/if}
-                </div>
               {/if}
             </div>
           {/each}
         </section>
       {/if}
+
+      {#if nextRows.length}<NextCard rows={nextRows} chosen={(key) => !!offerSaid[key]} onchoose={choose} />{/if}
 
       {#each hints as h (h.exerciseId)}
         <section class="card">
@@ -355,17 +373,6 @@ function noOffer(it: RateItem, up: boolean): string {
   .verdict.open {
     color: var(--ink2);
   }
-  .offer {
-    background: var(--acc-soft);
-    border-radius: var(--r-inner);
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .offer strong {
-    font-size: 16px;
-  }
   .yn {
     display: flex;
     gap: 8px;
@@ -374,9 +381,6 @@ function noOffer(it: RateItem, up: boolean): string {
     flex: 1;
     min-height: 48px;
     font-size: 14px;
-  }
-  .plain {
-    background: var(--surf);
   }
   .soft {
     background: var(--acc-soft);
