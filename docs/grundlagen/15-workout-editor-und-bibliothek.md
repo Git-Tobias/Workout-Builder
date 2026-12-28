@@ -43,7 +43,7 @@ Ein **Modul** hat einen eigenen Timer aus dem [Timer-Katalog](06-workout-begleit
 
 **Einschub** [E-042, E-264]: Eine Übung kommt alle X Minuten statt in jeder Runde, während das Modul weiterläuft; je Modul höchstens eine.
 
-**[später]:** Module speichern und in andere Workouts einsetzen.
+**Gespeicherte Module** [E-285]: Ein Modul mit Namen steht bei „+ Modul“ nach Rolle zur Wahl und kommt immer als Kopie ins Workout ([Spezifikation](../spezifikation/bibliothek.md#module-speichern-e-285)).
 
 ### Eine Ebene: Module mit Runden untereinander [E-062]
 

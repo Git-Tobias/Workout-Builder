@@ -179,6 +179,8 @@ laufendes Workout (Session): Kopie, Ereignisse mit Zeitstempel ── in localSt
   ▼ Speichern in „Danach“
 Verlauf (HistoryEntry): Kopie, Tag, Brutto-Zeit, Ergebnis je Modul, Bewertung (Review) mit RPE, Gewicht, Wdh je Übung
 
+Gespeichertes Modul (SavedModule) ── ein Modul, eingesetzt als Kopie (E-285)
+
 Wochenziele (WeekGoals) je Woche · Körpergewicht (Bodyweight) je Tag · Einstellungen (Settings)
 ```
 

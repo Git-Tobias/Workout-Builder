@@ -73,6 +73,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Original** | das Workout in der Bibliothek, von dem eine geplante Kopie stammt | Vorlage (heißen nur fertige Schemata wie „1 bis 10“) |
 | **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
 | **Workout kopieren** | macht daraus ein zweites, unabhängiges eigenes Workout, um ein ähnliches zu bauen (E-252). Module und Übungen im Editor werden **dupliziert** | – |
+| **Gespeichertes Modul** | ein Modul mit Namen, das man bei „+ Modul“ in jedes Workout einsetzt, immer als Kopie (E-285) | Vorlage, Baustein, Modul-Bibliothek |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |
 
 ## Hilfe

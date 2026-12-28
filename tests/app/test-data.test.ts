@@ -11,6 +11,7 @@ import { parseCollection } from '../../src/core/workout/collection';
 import { gapsOf } from '../../src/core/workout/edit';
 import { parseHistoryEntry } from '../../src/core/workout/history';
 import { parsePlannedWorkout } from '../../src/core/workout/plan';
+import { parseSavedModule } from '../../src/core/workout/saved-module';
 import { parseStoredWorkout } from '../../src/core/workout/schema';
 
 // Testdaten (E-241), Sätze aus docs/spezifikation/profil.md.
@@ -27,6 +28,7 @@ describe('Testdaten', () => {
       [data.history, parseHistoryEntry],
       [data.plans, parsePlannedWorkout],
       [data.collections, parseCollection],
+      [data.modules, parseSavedModule],
     ] as const) {
       for (const row of rows) {
         expect(parse(row), row.id).toMatchObject({ ok: true });
@@ -42,6 +44,16 @@ describe('Testdaten', () => {
   it('Sammlungen nennen nur Workouts, die es gibt (E-273)', () => {
     const known = new Set([...data.workouts, ...CATALOG_WORKOUTS].map((w) => w.id));
     expect(data.collections.flatMap((c) => c.workouts).filter((id) => !known.has(id))).toEqual([]);
+  });
+
+  it('gespeicherte Module: verschiedene Rollen und Namen, nur eins geht nicht in der Garage (E-285)', () => {
+    expect(data.modules.map((s) => s.module.role)).toEqual(['Warm-up', 'Warm-up', 'Hauptteil', 'Finisher', 'Finisher', 'Cool-down']);
+    expect(new Set(data.modules.map((s) => s.module.title)).size).toBe(data.modules.length);
+    expect(data.modules.flatMap((s) => s.module.entries.filter((e) => !e.exerciseId))).toEqual([]);
+    const lib = new Map([...START_EXERCISES, ...data.exercises].map((e) => [e.id, e]));
+    const garage = data.locations.find((l) => l.name === 'Garage');
+    const stuck = data.modules.filter((s) => gapsOf({ id: 'w', name: '', modules: [s.module] }, lib, garage).missing.length);
+    expect(stuck.map((s) => s.module.title)).toEqual(['Rudern und Mobilisieren']);
   });
 
   it('decken jeden Timer, jede Rolle und jede Messart ab, mit verschiedenen Namen', () => {

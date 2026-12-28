@@ -40,7 +40,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-99 | Vorlage an einem Tag **planen** (App-Kalender + Intervals.icu) oder **sofort starten**; geplantes Workout ist eine Kopie, Änderungen nur auf Wunsch zurück in die Vorlage | M [E-061] | ✓ ohne Intervals |
 | FA-100 | **Bewertung je Durchführung** (Schnellbewertung nach dem Workout: Sterne Pflicht, weitere Kriterien aufklappbar) und Zusammenfassung an der Vorlage; Kriterien später anpassbar | M [E-059, E-085] | ✓, Kriterien fest |
 | FA-101 | Beschreibungen auf drei Ebenen: Vorlage (Ziel, Pacing, Scaling), Modul, Durchführung (Notiz); dazu Hinweise je Übung (E-049) | M | ✓ Workout, Ergebnis und Übung; am Modul nur der Titel (E-259) |
-| FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S | wird gebaut, Entwurf in Arbeit (E-284) |
+| FA-102 | Modul-Bibliothek: einzelne Module speichern und in andere Workouts einfügen (als Kopie) | S | ✓ (E-285) |
 | FA-103 | Vorlagen duplizieren und als Variante kennzeichnen | S | ✓ kopieren (E-252), ohne Kennzeichen als Variante |
 | FA-104 | Startbestand: Tobis Beispiel-Workouts, KB-Komplexe, Benchmarks, Heroes als Vorlagen | S | ✓ |
 | FA-105 | „Was passt heute?“: vorhandene Workouts so vorschlagen, dass die ganze Woche passt (offene Muster, Erholung, Umfang, Abwechslung, Bewertung), nicht machbare weglassen (kein Zufall, nichts Neues); dazu Vorschläge an freien Tagen in Planen | S [E-063, E-217, E-218] | ✓ |
@@ -50,7 +50,7 @@ Konzept: [15](15-workout-editor-und-bibliothek.md).
 | FA-109 | In selbstgesteuerten Modulen (AMRAP, For Time, EXMOM-Runde) Fokus per Tippen/Taste freiwillig zur nächsten Übung weiterschalten bzw. jede Übung direkt antippen; ganze Runde bleibt sichtbar, lange Listen scrollen; nach einer selbst gewählten Zeit-Übung geht es von selbst weiter (nächste Übung bzw. Runde) | M [E-055, E-127] | ✓ |
 | FA-110 | Editor als **Baum von oben nach unten**: Module (Kopf mit Rolle, Timer, Runden/Zeit/Cap in einer Zeile, einklappbar) und darunter verschachtelt die Übungen; Felder je nach Timer-Art | M [E-056] | ✓ als Karten untereinander, Felder im Blatt; einklappen gestrichen (E-284) |
 | FA-111 | **Bibliothek neben dem Workout** mit Filtern (Muster, Favoriten, Equipment am Ort, unilateral, Suche); Übungen per **Drag & Drop** (PC) oder **Antippen/Auswahl** (Handy) ins aktive Modul; Übungen und Module am Griff umsortieren, auch zwischen Modulen | M [E-056] | ✓ |
-| FA-112 | Module aus der Modul-Bibliothek und Vorlagen aus der Workout-Bibliothek als Startpunkt hineinziehen | S [E-056] | wird gebaut, siehe FA-102 |
+| FA-112 | Module aus der Modul-Bibliothek und Vorlagen aus der Workout-Bibliothek als Startpunkt hineinziehen | S [E-056] | ✓ Module über „+ Modul“ (E-285), Workouts über Kopieren (E-252) |
 | FA-113 | Vorbelegung neu eingefügter Übungen (Standard-Dosierung aus dem Steckbrief oder letzte Werte; Last auf Ausstattung gerundet) | S [E-056] | teils: feste Startmenge je Einheit, Gewicht aus dem Bereich |
 | FA-114 | Rückgängig/Wiederholen; automatisches Speichern als Entwurf; Speichern als Vorlage | M [E-056] | ✓ |
 | FA-115 | Speichern auch unvollständig (Entwurf); vor dem Start Vollständigkeits-Check mit Sprung zu fehlenden Werten | M [E-056] | ✓ |

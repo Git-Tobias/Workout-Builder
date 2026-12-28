@@ -52,7 +52,7 @@ import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Gap } from '../core/workout/logged';
 import { EASY_RPE_MAX, EASY_RPE_MIN, type Review, RPE_MIN } from '../core/workout/review';
-import { EQUIP_LABEL_MAX } from '../core/workout/schema';
+import { EQUIP_LABEL_MAX, MAX_TITLE } from '../core/workout/schema';
 
 // Alle Oberflächentexte an einem Ort (Doku 16, Ordnerstruktur).
 
@@ -646,6 +646,28 @@ export const COLL = {
     'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh, Tempo und Lesezeichen, alles Eigene und dein Verlauf.',
 } as const;
 
+/** Gespeicherte Module (E-285). */
+export const MOD = {
+  save: 'Modul speichern',
+  name: 'Name',
+  placeholder: 'z. B. Ganzer Körper',
+  invalid: `Bitte einen Namen eingeben (höchstens ${MAX_TITLE} Zeichen).`,
+  info: (role: string) => `Steht dann bei „+ Modul“ unter ${role}. Eingesetzt wird immer eine Kopie.`,
+  taken: (name: string) => `„${name}“ gibt es schon. Workouts, in denen es steht, bleiben beim Ersetzen gleich.`,
+  saveYes: 'Speichern',
+  replace: 'Ersetzen',
+  saved: (name: string) => `„${name}“ gespeichert`,
+  add: 'Modul hinzufügen',
+  empty: 'Leeres Modul',
+  edit: 'Bearbeiten',
+  inserted: (name: string) => `„${name}“ eingesetzt`,
+  list: 'Gespeicherte Module',
+  none: 'Kein gespeichertes Modul mehr. Speichern geht im Editor im Blatt „Modul“.',
+  change: 'Modul ändern',
+  remove: 'Modul löschen',
+  removeAsk: (name: string) => `„${name}“ löschen? Workouts, in denen es steht, bleiben gleich.`,
+} as const;
+
 /** „heute“, „gestern“, „vor 12 Tagen“, ab einem Monat das Datum, in einem anderen Jahr mit Jahr (B-185). */
 function ago(iso: string, today: string): string {
   const d = daysBetween(iso, today);
@@ -746,6 +768,7 @@ const DATA_LABEL = {
   plans: 'Geplante Workouts',
   goals: 'Wochenziele',
   collections: 'Eigene Sammlungen',
+  modules: 'Gespeicherte Module',
 } as const;
 
 export const NOTICE = {
@@ -764,6 +787,7 @@ export const NOTICE = {
     goals: 'Die Wochenziele ließen sich nicht laden:',
     history: 'Der Verlauf ließ sich nicht laden:',
     collections: 'Eigene Sammlungen ließen sich nicht laden:',
+    modules: 'Gespeicherte Module ließen sich nicht laden:',
     equipment: 'Orte und Equipment ließen sich nicht laden:',
     testData: 'Ob Testdaten da sind, ließ sich nicht laden:',
   },
@@ -1745,6 +1769,9 @@ export function editorTitle(m: Module): string {
   return m.schema?.length || f.rounds === 1 ? FORMAT_KIND_LABEL.forTime : `${FORMAT_KIND_LABEL.forTime} · ${ED.roundsCount(f.rounds)}`;
 }
 
+/** Eigener Titel, der mehr sagt als der Timer. */
+export const ownTitle = (m: Module): string => (m.title === shortTitle(m.format) ? '' : m.title);
+
 /** Kurzer Modultitel, wenn keiner eingetragen ist (Timer-Kopfzeile „Rolle · Titel“). */
 export function shortTitle(f: Format): string {
   if (f.kind === 'intervals' && f.workSec === 20 && f.restSec === 10 && f.rounds === 8 && !f.stepSec) return 'Tabata';
@@ -1996,6 +2023,14 @@ export const entriesLine = (m: Module): string =>
       return [dose, e.name, e.side && `(${SIDE[e.side]})`, loadLabel(e, m), e.insert && INSERT.every(e.insert)].filter(Boolean).join(' ');
     })
     .join(' · ');
+
+/** Was in einem Modul steckt, für Listen: „For Time · 3 Runden · 8 Goblet Squat 12 kg · 30 s Plank“ (E-285). */
+export const moduleLine = (m: Module): string =>
+  [editorTitle(m), m.schema?.length ? shortSchema(m.schema) : '', entriesLine(m)]
+    .filter(Boolean)
+    .join(' · ')
+    // „12 kg“ bricht nicht um, und keine Zeile beginnt mit „·“ (P-12).
+    .replace(/ (?=·|(?:kg|cal|m|s)\b)/g, '\u00a0');
 
 /** „Kettlebell 16 · 24 kg“, „Weste 10 kg“, „Strecke 200 m“. */
 export function needLabel(n: Need): string {

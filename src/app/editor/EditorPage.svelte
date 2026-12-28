@@ -31,6 +31,7 @@ import {
   withLibrary,
 } from '../../core/workout/edit';
 import { type PlannedWorkout, sameWorkout, takeOver } from '../../core/workout/plan';
+import { insertModule } from '../../core/workout/saved-module';
 import type { StoredWorkout } from '../../core/workout/schema';
 import {
   BR,
@@ -47,10 +48,11 @@ import {
   goalLabel,
   INSERT,
   loadLabel,
+  MOD,
+  ownTitle,
   PACE,
   placeSummary,
   shortSchema,
-  shortTitle,
   shortTotal,
   sideAmount,
 } from '../../i18n/de';
@@ -63,14 +65,17 @@ import { library } from '../library.svelte';
 import { notice } from '../notice.svelte';
 import { plans } from '../plans.svelte';
 import { router, shows } from '../router.svelte';
+import { savedModules } from '../saved-modules.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import Icon from '../ui/Icon.svelte';
 import LoadText from '../ui/LoadText.svelte';
 import Parts from '../ui/Parts.svelte';
 import Sheet from '../ui/Sheet.svelte';
+import { undo as undoBar } from '../undo.svelte';
 import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
+import AddModuleSheet from './AddModuleSheet.svelte';
 import BalanceList from './BalanceList.svelte';
 import { ENTRY_DRAG, EXERCISE_DRAG } from './drag';
 import EntrySheet from './EntrySheet.svelte';
@@ -104,7 +109,8 @@ type Open =
   /** `added`: seit dem Öffnen eingefügte Übungen, der Reihe nach (E-186). */
   | { kind: 'pick'; module: string; added: readonly string[] }
   | { kind: 'balance' }
-  | { kind: 'text' };
+  | { kind: 'text' }
+  | { kind: 'add' };
 let open = $state<Open | undefined>();
 /** Modul, in das Klick oder Enter in der Bibliothek einfügt (PC); zuletzt berührt, sonst das letzte mit Übungen. */
 let active = $state<string | undefined>();
@@ -320,6 +326,33 @@ function addModule() {
   open = { kind: 'module', id: m.id };
 }
 
+/** Ohne gespeicherte Module gibt es nichts auszuwählen (E-285). */
+function askModule() {
+  if (savedModules.list.length) open = { kind: 'add' };
+  else addModule();
+}
+
+let inserted: { id: string; doc: StoredWorkout } | undefined;
+/** Kopie eines gespeicherten Moduls, mit den Lasten von heute an diesem Ort. */
+function insertSaved(m: Module) {
+  if (!doc || full) return;
+  const { workout, id: copyId } = insertModule(doc, m, newId);
+  change(current(workout));
+  inserted = { id: copyId, doc };
+  open = undefined;
+  active = copyId;
+  undoBar.offer(MOD.inserted(m.title), takeOut);
+  tick().then(() => document.querySelector(`[data-module="${copyId}"]`)?.scrollIntoView({ block: 'center' }));
+}
+
+/** Nimmt nur das eingesetzte Modul heraus; was danach geändert wurde, bleibt. */
+async function takeOut() {
+  if (!inserted) return;
+  if (doc === inserted.doc) undo();
+  else removeModule(inserted.id);
+}
+onDestroy(() => undoBar.withdraw(takeOut));
+
 /** Übung an eine Stelle setzen; ohne Stelle ans Ende des aktiven Moduls (gibt es keins, ein neues). */
 function placeExercise(ex: Exercise, slot?: Slot) {
   if (!doc) return;
@@ -526,7 +559,7 @@ async function start() {
 }
 
 const openModule = $derived.by(() => {
-  if (!open || open.kind === 'balance' || open.kind === 'text' || !doc) return undefined;
+  if (!open || open.kind === 'balance' || open.kind === 'text' || open.kind === 'add' || !doc) return undefined;
   const mid = 'module' in open ? open.module : open.id;
   return doc.modules.find((m) => m.id === mid);
 });
@@ -653,6 +686,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
       <section
         class={['card module', { bad: showProblems && missing.some((p) => 'moduleId' in p && p.moduleId === m.id), active: wide.on && target?.id === m.id }]}
         aria-label="{m.role} · {editorTitle(m)}"
+        data-module={m.id}
         ondragover={(ev) => dragOver(ev, m, m.entries.length)}
         ondrop={dropHere}
         onfocusin={() => (active = m.id)}
@@ -660,7 +694,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
       >
         <button class="mhead" aria-haspopup="dialog" onclick={() => (open = { kind: 'module', id: m.id })}>
           <span class="mtext">
-            <small>{m.role}{m.title && m.title !== shortTitle(m.format) ? ` · ${m.title}` : ''}</small>
+            <small>{[m.role, ownTitle(m)].filter(Boolean).join(' · ')}</small>
             <b><Parts text={editorTitle(m)} />{#if m.schema?.length}{' '}<span class="schema">{shortSchema(m.schema)}</span>{/if}</b>
           </span>
           <span class="mmeta">{moduleMeta(m, i)}</span>
@@ -737,13 +771,13 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     </div>
 
     {#if wide.on}
-      <button class="pill outline addmod" disabled={full} onclick={addModule}>
+      <button class="pill outline addmod" disabled={full} onclick={askModule}>
         <Icon name="plus" />
         {ED.addModule}
       </button>
     {:else}
       <div class="actionbar">
-        <button class="pill outline" disabled={full} onclick={addModule}>
+        <button class="pill outline" disabled={full} onclick={askModule}>
           <Icon name="plus" />
           {ED.addModule}
         </button>
@@ -797,6 +831,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
       onclose={() => (open = undefined)}
     />
   {/key}
+{:else if doc && open?.kind === 'add'}
+  <AddModuleSheet {place} onempty={addModule} onpick={insertSaved} onclose={() => (open = undefined)} />
 {:else if open?.kind === 'transition' && openModule}
   {const from = $derived(openModule)}
   <TransitionSheet transition={from.transition} onchange={(transition) => setModule({ ...from, transition })} onclose={() => (open = undefined)} />

@@ -200,7 +200,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 | Speichern | geht immer, zurück auf die Seite davor (Liste oder Briefing; bei einer Kopie siehe [start.md](start.md)). Vollständig: Status „gespeichert“. Fehlt etwas zum Starten, bleibt es **Entwurf** und steht so in der Liste (E-184, B-115). Das gilt auch, wenn einem schon gespeicherten Workout später etwas fehlt (B-254) |
 | Zurück | schließt zuerst ein offenes Blatt, dann den Editor (E-190); der Stand ist schon gesichert (Entwurf bleibt Entwurf) |
 | Starten | fehlt etwas: rote Box „Zum Starten fehlt noch …“ und betroffene Module rot umrandet (E-179); jede Zeile darin ist antippbar und öffnet, was fehlt: Name, Übungsliste oder Blatt Modul (E-184, B-116); sonst sichern und Briefing |
-| Modul | hängt ein Modul an und öffnet sein Blatt; ab 20 Modulen gesperrt (E-184, B-110) |
+| Modul | hängt ein Modul an und öffnet sein Blatt; gibt es gespeicherte Module, öffnet sich erst die Auswahl „Modul hinzufügen“ ([Module speichern](#module-speichern-e-285)); ab 20 Modulen gesperrt (E-184, B-110) |
 | + Übung | die ganze Zeile, nicht nur Symbol und Wort (E-233), öffnet die Übungsauswahl; ab 40 Übungen im Modul ausgeblendet |
 | Workout kopieren | (E-252) legt „Name (Kopie)“ mit allem an, was gerade im Editor steht, und zeigt sie an Stelle des Originals: Zurück führt auf die Seite davor, nicht ins Original. Die Kopie ist ein Entwurf, bis man sie speichert, und bleibt auch ohne Änderung (P-20: löschen geht jederzeit). Ein Workout ohne Namen bleibt auch als Kopie ohne Namen. Fehlt, solange das Workout weder Name noch Übung hat |
 | Workout löschen | Rückfrage „„Name“ löschen?“; löscht das Workout und führt auf die letzte Seite davor, die nicht dieses Workout zeigt, sonst zur Liste (P-13). Pläne und Verlauf bleiben, weil sie Kopien sind |
@@ -210,7 +210,7 @@ Modul-Karte: Kopf (Rolle · eigener Titel, groß der Timer mit Runden oder Schem
 
 **Zahlen eingeben** (E-184): Jede Zahl zwischen − und + lässt sich antippen und eintippen, mit Komma, wo Kommazahlen gehen. Übernommen wird beim Verlassen des Feldes, mit Enter und beim Schließen des Blattes. Wer nach dem Tippen gleich eine Taste drückt, trifft sie immer, auch wenn mit der neuen Zahl darüber eine Zeile dazukommt oder wegfällt; die Taste rechnet schon mit der neuen Zahl (B-248). Keine Zahl: der alte Wert bleibt. Außerhalb der Grenzen gilt die Grenze. ± springt zum nächsten vollen Schritt (225 m wird 230 m), beim Gewicht am Ort zum nächsten vorhandenen; geht es nicht weiter, ist die Taste gesperrt. Nur eine Pace („2:00“) geht allein mit ±.
 
-**Blatt Modul:** Rolle (Chips; fehlt beim Timer Pause, der immer die Rolle „Pause“ hat), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden bis 200, bei For Time Pause zwischen den Runden, Cap, Dauer, Intervall, beim EMOM „Im Wechsel“, Arbeit/Pause bis 3600 s, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“, beim EMOM auch „Death By“, „Ohne“; nicht bei Intervallen und Pause), eigener Titel, ↑ ↓, **Duplizieren** (Kopie direkt dahinter, ihr Blatt öffnet sich; für A, B, A, B), Entfernen, Fertig.
+**Blatt Modul:** Rolle (Chips; fehlt beim Timer Pause, der immer die Rolle „Pause“ hat), Timer (For Time, AMRAP, EMOM/Alle …, Intervalle, Pause, …), je Timer die Felder (Runden bis 200, bei For Time Pause zwischen den Runden, Cap, Dauer, Intervall, beim EMOM „Im Wechsel“, Arbeit/Pause bis 3600 s, letzte Pause weglassen), Schema (frei oder Vorlagen passend zum Timer, „1 bis 10“, beim EMOM auch „Death By“, „Ohne“; nicht bei Intervallen und Pause), eigener Titel, [**Modul speichern**](#module-speichern-e-285), ↑ ↓, **Duplizieren** (Kopie direkt dahinter, ihr Blatt öffnet sich; für A, B, A, B), Entfernen, Fertig.
 - **Warm-up und Cool-down** (E-277): Ist eine der beiden Rollen gewählt, steht unter den Chips „Zählt zur Dauer, aber nicht zu den Mustern.“ ([Regel](kalender.md#regeln)). Allein ergeben sie kein Workout: Ohne ein weiteres Modul (eine Pause reicht nicht) fehlt zum Starten „ein Modul neben Warm-up und Cool-down“; Antippen legt eines an. Womit man beim Bauen anfängt, ist egal, bis dahin bleibt es ein Entwurf.
 - **Schema setzen** (B-108): gilt sofort für alle Übungen mit Wdh oder Kalorien und fester Menge; Meter und Zeit behalten ihre Menge je Runde (Run 200 m), lassen sich aber auf „Schema“ stellen. Wird ein vorhandenes Schema geändert, bleiben eigene Mengen eigene.
 - **Schema und Runden sind eins** (B-148): Bei For Time ist die Rundenzahl immer die Zahl der Stufen. Auch ein Schema mit nur einer Stufe („For Time 5“) bleibt „Als Text“ erhalten (B-146).
@@ -335,6 +335,30 @@ Test: `tests/core/insert.test.ts`, Endtest `einschub.spec.ts`.
 - **Hin und zurück ändert nichts** (B-113): Was der Text nicht zeigt (Übergang, eigener Titel, letzte Pause), bleibt beim Übernehmen am passenden Modul; Einheit und Faktor stehen ausgeschrieben.
 
 **PC ab 1100 px:** drei Spalten (Bibliothek · Workout · Bilanz mit Bereitlegen und „Briefing und Start“); Ziehen aus der Bibliothek und zwischen Modulen mit Linie an der Zielstelle; Tastatur Alt+↑/↓, Entf, Strg+Z, Strg+Umschalt+Z / Strg+Y, „/“ sucht. Bei offenem Blatt, auch bei Ort, Löschen und Übernehmen, gelten Strg+Z, Strg+Y und „/“ nicht (B-201).
+
+### Module speichern (E-285)
+
+Ein Modul, das man wieder braucht (Warm-up, Finisher), speichert man einmal und setzt es in jedes Workout ein. Eingesetzt wird **immer eine Kopie**: Was man danach am Workout ändert, ändert das gespeicherte Modul nicht, und umgekehrt.
+
+**Speichern:** Taste **„Modul speichern“** im Blatt Modul, für jede Rolle und jeden Timer. Sie fehlt, solange keine Übung im Modul steht, bei Pause und beim „AMRAP in der Restzeit“, der nur mit dem Modul davor läuft.
+- Blatt „Modul speichern“ mit dem Namen (1–60 Zeichen). Hat das Modul schon einen eigenen Titel, steht er da. Darunter steht, wo es dann zu finden ist: „Steht dann bei „+ Modul“ unter Warm-up. Eingesetzt wird immer eine Kopie.“
+- Der Name ist der **eigene Titel** des Moduls. Er steht danach auch im Workout am Modul und im Timer.
+- **Gibt es den Namen schon** (Groß- und Kleinschreibung egal), steht statt des Hinweises: „„Ganzer Körper“ gibt es schon. Workouts, in denen es steht, bleiben beim Ersetzen gleich.“ Die Taste heißt dann **„Ersetzen“**. So ändert man auch den Inhalt: einsetzen, ändern, unter demselben Namen speichern.
+- Danach schließen beide Blätter, unten steht 8 Sekunden lang „„Ganzer Körper“ gespeichert · Rückgängig“. Rückgängig stellt her, was vorher gespeichert war; der Titel im Workout bleibt.
+- Gespeichert wird alles am Modul: Timer, Schema, Übungen mit Menge, Last, Seiten, Zielen und Notizen, nur nicht der Übergang zum nächsten Modul.
+
+**Einsetzen:** Taste „+ Modul“. Ohne gespeicherte Module legt sie wie immer gleich ein leeres an. Sonst öffnet sie das Blatt **„Modul hinzufügen“**:
+- Gruppen nach Rolle in der Reihenfolge Warm-up · Buy-in · Hauptteil · Finisher · Buy-out · Cool-down, darin nach Name; leere Gruppen fehlen, eine unbekannte Rolle steht unter Hauptteil. Je Zeile Name, Inhalt („For Time · 3 Runden · 8 Goblet Squat 12 kg · 8 Push-up · 30 s Plank“), rechts die Dauer und +.
+- Mit Ort am Workout stehen die Lasten wie dort. Was dort nicht geht, steht in seiner Gruppe unten, blasser und mit Grund („Am Ort fehlt: Rower“). Einsetzen geht trotzdem.
+- Der Fuß bleibt stehen: **„Bearbeiten“** und **„Leeres Modul“** (wie ohne gespeicherte Module).
+- Antippen setzt eine Kopie ein und zeigt sie. Sie kommt **nach ihrer Rolle** an die passende Stelle: hinter das letzte Modul, dessen Rolle in der Reihenfolge oben davor kommt oder gleich ist. Ein Warm-up steht also vorn, ein Cool-down am Ende. Eine Pause zählt wie Hauptteil, und ein „AMRAP in der Restzeit“ bleibt immer direkt hinter seinem Modul. Danach geht es direkt weiter.
+- Steht im Workout noch ein **unberührtes leeres Modul**, wie es ein neues Workout mitbringt, nimmt ein Hauptteil dessen Platz ein.
+- Lasten aus einem Bereich folgen dem Steckbrief von heute und runden am Ort des Workouts, von Hand eingetragene bleiben (siehe „Was dem Steckbrief folgt“ oben).
+- Unten steht „„Ganzer Körper“ eingesetzt · Rückgängig“, das nimmt nur dieses Modul wieder heraus. Verlässt man den Editor, geht die Leiste mit. Rückgängig oben im Editor geht ebenso.
+
+**Bearbeiten:** Blatt „Gespeicherte Module“, dieselben Gruppen. Antippen öffnet „Modul ändern“ mit dem Namen (ein Name, den ein anderes trägt, geht nicht) und **„Modul löschen“** mit Rückfrage. Workouts bleiben beim Umbenennen und Löschen, wie sie sind.
+
+Das alles gilt auch beim Anpassen eines geplanten Workouts. Wird eine Übung gelöscht, bleibt sie im gespeicherten Modul stehen, wie in jedem Workout.
 
 ## Regeln
 

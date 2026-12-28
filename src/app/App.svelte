@@ -41,6 +41,7 @@ import type { Resumable } from './resumable';
 import { landOnTop, type Route, router } from './router.svelte';
 import SelectPage from './SelectPage.svelte';
 import StartPage from './StartPage.svelte';
+import { savedModules } from './saved-modules.svelte';
 import { settings } from './settings.svelte';
 import Timer from './Timer.svelte';
 import TodayPage from './TodayPage.svelte';
@@ -59,7 +60,7 @@ let { onready }: { onready: () => void } = $props();
 const db = new WorkoutDb();
 db.onUnreadable = (table, count) => notice.unreadable(table, count);
 onDestroy(notice.watch());
-const stores = [library, equipment, own, historyLog, plans, goals, collections, testDataStore];
+const stores = [library, equipment, own, historyLog, plans, goals, collections, savedModules, testDataStore];
 for (const store of stores) store.init(db);
 
 /** Ohne die Daten stünde beim Öffnen kurz „noch nichts geplant“ da, und die Vorschläge wechselten mehrmals (B-226). Hängt der Speicher, kommt die Seite trotzdem. */

@@ -56,8 +56,9 @@ Test: `tests/e2e/scroll.spec.ts`.
 - Wischen tut genau dasselbe wie Tipp daneben: Getippte Zahlen sind übernommen, eine Rückfrage ist abgebrochen, bei Blatt über Blatt schließt nur das obere.
 - Im Inhalt des Blattes scrollt Wischen nur, es schließt nie.
 - **Der erste Tipp wirkt** (B-247): Nach dem Wischen, egal ob das Blatt dabei schließt, tut gleich der nächste Tipp, was er soll. Dasselbe gilt nach dem Wischen im Kalender.
+- **Einmal ist einmal** (B-257): Wer in einem Blatt mit einem Feld zweimal schnell Enter oder die Taste rechts drückt, speichert nur einmal.
 
-Test: `tests/e2e/sheet.spec.ts`.
+Test: `tests/e2e/sheet.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).
 
 ## Fragezeichen (E-269)
 
@@ -120,7 +121,7 @@ Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür
 
 ## Rückgängig (E-225)
 
-- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), für Übungen, die man in der Liste aus „Meine Übungen“ nimmt ([bibliothek.md](bibliothek.md#meine-übungen-e-279)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)).
+- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), für Übungen, die man in der Liste aus „Meine Übungen“ nimmt ([bibliothek.md](bibliothek.md#meine-übungen-e-279)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)). Dieselbe Leiste steht nach dem Speichern und Einsetzen eines Moduls ([bibliothek.md](bibliothek.md#module-speichern-e-285)).
 - „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste. Verschobenes liegt wieder auf dem Tag davor (E-237).
 - Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
 - Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.
@@ -183,7 +184,7 @@ Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien
 - **Die Meldung bleibt im Bild,** egal wie weit die Seite gescrollt ist (B-198).
 - **Fehler beim Verlassen einer Seite** (Editor) stehen oben auf der nächsten, auch beim Scrollen, bis man sie schließt.
 - **Solange etwas lädt,** steht „…“ oder „wird geladen“, nie „gibt es nicht mehr“ (B-199).
-- **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, Sammlungen, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
+- **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, gespeicherte Module, Sammlungen, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
 - **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158). Dazu gehört auch ein Tag, den es nicht gibt („2026-13-45“, B-228).
 - **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
 - **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“ und „Zu Heute“; die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
