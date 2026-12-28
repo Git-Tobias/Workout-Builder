@@ -8,6 +8,7 @@ import type { Module, Workout } from '../timer/model';
 import { type Lib, patternsIn, workoutFamilies, workoutSec } from './balance';
 import { type Category, categoriesOf, goesWithNothing, type TimerFilter, timersOf } from './category';
 import { entryNeeds, linkExercises, mainModules, withLibrary } from './edit';
+import type { HistoryEntry } from './history';
 import { START_GROUPS } from './start-workouts';
 
 /** Mitgelieferte Sammlungen; sie lassen sich ausblenden, nie löschen (E-274). */
@@ -100,6 +101,20 @@ export function describeWorkout(
     needs: entryNeeds(linked, lib),
   };
 }
+/** Wonach man ein gemachtes Workout findet (E-302): Name, Titel, Übungen von damals und unter heutigem Namen, Wörter der Notiz. */
+export function historyWords(e: Pick<HistoryEntry, 'workout' | 'review'>, lib: Lib): string[] {
+  const entries = e.workout.modules.flatMap((m) => m.entries);
+  const today = entries.flatMap((x) => lib.get(x.exerciseId ?? '') ?? []);
+  const names = [
+    e.workout.name,
+    ...e.workout.modules.map((m) => m.title ?? ''),
+    ...entries.map((x) => x.name),
+    ...today.flatMap((x) => [x.name, ...(x.aliases ?? [])]),
+  ];
+  // Die Notiz wortweise: Am Stück gelesen fände „eran“ auch „ruhiger anfangen“.
+  return [...new Set([...names.map(norm), ...searchWords(e.review?.note ?? '')])].filter(Boolean);
+}
+
 export const describeWorkouts = (list: readonly SourcedWorkout[], exercises: readonly Exercise[], bw?: number): LibraryWorkout[] =>
   list.map((x) => ({ ...describeWorkout(x.workout, exercises, bw), ...x }));
 
@@ -107,6 +122,9 @@ export const describeWorkouts = (list: readonly SourcedWorkout[], exercises: rea
 export function workoutsWith(list: readonly SourcedWorkout[], exercises: readonly Exercise[], exerciseId: string): SourcedWorkout[] {
   return list.filter((x) => linkExercises(x.workout, exercises).modules.some((m) => m.entries.some((e) => e.exerciseId === exerciseId)));
 }
+
+export const hasWords = (words: readonly string[], search: readonly string[]): boolean =>
+  search.every((p) => words.some((w) => w.includes(p)));
 
 /** Jedes Suchwort muss im Namen, einem Modultitel oder einer Übung stehen: „fran thruster“, „pullup“, „hspu“. */
 export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter, search = searchWords(f.query)): boolean {
@@ -117,7 +135,7 @@ export function matchesWorkout(w: LibraryWorkout, f: WorkoutFilter, search = sea
   if (!allTags(f.families, w.families) || !allTags(f.directions, w.patterns)) return false;
   if (!fitsFocus(f.focus, w.focus) || !allTags(f.equip, w.equip)) return false;
   if (f.place && !feasibleAt(w.needs, f.place)) return false;
-  return search.every((p) => w.words.some((word) => word.includes(p)));
+  return hasWords(w.words, search);
 }
 
 /**

@@ -6,6 +6,7 @@ import { directionLabel, directionName, FAMILY_LABEL, LIB } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import FilterSheet from './FilterSheet.svelte';
 import type { FilterGroup } from './filter-groups';
+import ListStatus from './ListStatus.svelte';
 import { Saving } from './saving.svelte';
 import Icon from './ui/Icon.svelte';
 import SearchField from './ui/SearchField.svelte';
@@ -130,18 +131,13 @@ function reset() {
   </div>
 {/if}
 
-{#if none}
-  <div class="card empty">
-    <p>{none(patterns)}</p>
-    {#if filtered}<button class="pill outline" onclick={reset}>{LIB.resetFilter}</button>{/if}
-  </div>
-{:else if filtered}
-  <!-- Ohne Filter steht die Zahl schon im Reiter (E-174). -->
-  <div class="status">
-    <p>{count(patterns)}{#if place}{` · ${LIB.placeAt(place.name)}`}{/if}</p>
-    <button class="chip act" aria-label={LIB.resetFilter} onclick={reset}>{LIB.reset}</button>
-  </div>
-{/if}
+<!-- Ohne Filter steht die Zahl schon im Reiter (E-174). -->
+<ListStatus
+  none={none?.(patterns)}
+  count={filtered ? `${count(patterns)}${place ? ` · ${LIB.placeAt(place.name)}` : ''}` : undefined}
+  reset={LIB.resetFilter}
+  onreset={filtered ? reset : undefined}
+/>
 {#if saving.error && !open}<p class="error" role="alert">{saving.error}</p>{/if}
 
 {#if open}
@@ -191,27 +187,5 @@ function reset() {
     max-width: 180px;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  p {
-    margin: 0;
-  }
-  .status p {
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .empty {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .empty p {
-    font-size: 14px;
-    color: var(--ink2);
   }
 </style>

@@ -767,6 +767,9 @@ export const HL = {
   /** „Di 22. Dez 2026“. */
   day: (iso: string): string => `${CAL.weekday(weekdayIndex(iso))} ${shortDate(iso)} ${iso.slice(0, 4)}`,
   empty: 'Noch nichts gemacht.',
+  search: 'Workout, Übung oder Notiz',
+  none: 'Kein Workout passt. Anders suchen.',
+  resetSearch: 'Suche zurücksetzen',
   older: 'Ältere zeigen',
   showAll: (n: number) => `Alle ${num(n)} zeigen`,
   best: 'Bestes',
