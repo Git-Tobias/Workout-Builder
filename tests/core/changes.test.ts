@@ -52,6 +52,14 @@ describe('Was sich geändert hat', () => {
     ['nichts', wo([swing]), wo([swing]), ''],
     ['eine Übung mehr', wo([swing]), wo([swing, entry('Burpee', 5)]), 'Aufbau geändert'],
     ['anderes Cap', wo([swing]), wo([swing], { format: { kind: 'forTime', rounds: 4, capSec: 600 } }), 'Aufbau geändert'],
+    ['Pause zum nächsten Modul (B-296)', wo([swing]), wo([swing], { transition: { kind: 'rest', sec: 60 } }), 'Aufbau geändert'],
+    ['andere Rolle', wo([swing]), wo([swing], { role: 'Finisher' }), 'Aufbau geändert'],
+    [
+      'anderer Seitenablauf',
+      wo([entry('KB Press', 8, { sides: 'alternating' })]),
+      wo([entry('KB Press', 8, { sides: 'perRound' })]),
+      'Aufbau geändert',
+    ],
     [
       'Wdh und eine Übung mehr',
       wo([swing]),
@@ -61,9 +69,9 @@ describe('Was sich geändert hat', () => {
   ])('%s', (_, a, b, expected) => {
     expect(text(a, b)).toBe(expected);
   });
-  it('am Ort anders gerundet, andere Notiz oder anderer Name ist keine Änderung', () => {
+  it('am Ort anders gerundet, andere Notiz, anderer Name oder andere Ziel-RPE ist keine Änderung', () => {
     const at = (kg: number, over: Partial<Entry> = {}) => wo([entry('Squat', 5, { load: { kg, want: 62.5 }, ...over })]);
-    expect(text(at(60), at(62.5, { note: 'tief', cue: 'Brust hoch', prepSec: 3 }))).toBe('');
+    expect(text(at(60), at(62.5, { note: 'tief', cue: 'Brust hoch', prepSec: 3, rpe: 8 }))).toBe('');
   });
   it('„nacheinander“ ist eine Übung, ob geteilt wie im Verlauf oder nicht', () => {
     const at = (n: number) => wo([entry('KB Press', n, { sides: 'sequential' })]);

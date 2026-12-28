@@ -25,7 +25,7 @@ export type Change =
 
 export interface Changes {
   readonly list: readonly Change[];
-  /** Auch der Aufbau ist ein anderer: Module, Übungen, Timer, Cap. */
+  /** Auch der Aufbau ist ein anderer: Module, Übungen, Timer, Cap, Pausen, Seitenablauf. */
   readonly rebuilt: boolean;
 }
 
@@ -33,6 +33,8 @@ export interface Changes {
 const shapeOf = ({ modules }: Workout) =>
   modules.map((m) => [
     m.id,
+    m.role,
+    m.transition,
     { ...m.format, rounds: 0, ...(m.format.kind === 'amrap' ? { durationSec: 0 } : {}) },
     m.schema?.length,
     m.entries.map((e) => [

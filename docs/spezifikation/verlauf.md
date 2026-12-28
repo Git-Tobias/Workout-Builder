@@ -49,7 +49,7 @@ Karte **„Verlauf“** mit „3× gemacht, zuletzt vor 7 Tagen“ und den letzt
 
 - **Je Mal** steht unter dem Datum, was gegenüber dem Mal davor anders war: „KB Swing 10 → 11 Wdh · 4 → 5 Runden“. Verglichen wird, was geplant war, nicht was man geschafft hat. Beim ersten Mal und ohne Unterschied steht nichts da.
 - **Oben in der Karte** im Briefing, wenn das Workout jetzt anders ist als beim letzten Mal: „Seit dem letzten Mal: KB Swing 11 → 12 Wdh“.
-- Genannt werden Wdh, cal, m, s, Gewicht, Ziel-Tempo, Runden, Schema und die Zeit eines AMRAP („20 → 16 min“), egal ob über „Nächstes Mal“ oder im Editor geändert. Bei einer Übung steht alles zusammen: „KB Swing 12 → 8 Wdh, 24 → 28 kg“. Alles andere, etwa eine Übung mehr, ein anderer Timer oder ein anderes Cap, heißt kurz „Aufbau geändert“. Beim Gewicht zählt das Ziel, nicht was der Ort daraus gerundet hat; Seiten, Namen und Notizen zählen nicht.
+- Genannt werden Wdh, cal, m, s, Gewicht, Ziel-Tempo, Runden, Schema und die Zeit eines AMRAP („20 → 16 min“), egal ob über „Nächstes Mal“ oder im Editor geändert. Bei einer Übung steht alles zusammen: „KB Swing 12 → 8 Wdh, 24 → 28 kg“. Alles andere, etwa eine Übung mehr, ein anderer Timer, ein anderes Cap, eine andere Pause zwischen Modulen oder ein anderer Ablauf der Seiten, heißt kurz „Aufbau geändert“ (B-296). Beim Gewicht zählt das Ziel, nicht was der Ort daraus gerundet hat; Namen, Notizen und die Ziel-RPE zählen nicht.
 
 ## Verlauf einer Übung (Steckbrief, ganz unten, E-181)
 

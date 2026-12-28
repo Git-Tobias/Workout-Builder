@@ -181,12 +181,15 @@ describe('„Nächstes Mal“ in der Datenbank (E-288)', () => {
     await savePlan(db, planWorkout(at(7), '2027-01-04', 'same', 1));
     await savePlan(db, planWorkout(at(3), '2027-01-05', 'adapted', 1));
     await savePlan(db, planWorkout(at(7), '2026-12-20', 'past', 1));
+    // Nur für den Tag mit Pause danach: auch das ist nicht mehr wie das Workout (B-296).
+    const paused = { ...at(7), modules: at(7).modules.map((m) => ({ ...m, transition: { kind: 'rest', sec: 60 } as const })) };
+    await savePlan(db, planWorkout(paused, '2027-01-06', 'paused', 1));
     const before = await takeBack(db, 'w', at(5), '2026-12-28', 5);
     expect((await loadWorkouts(db)).map((w) => [rounds(w), w.updatedAt])).toEqual([[5, 5]]);
-    expect(await plans(db)).toEqual({ same: 5, adapted: 3, past: 7 });
+    expect(await plans(db)).toEqual({ same: 5, adapted: 3, past: 7, paused: 7 });
     await restoreBefore(db, before);
     expect((await loadWorkouts(db)).map(rounds)).toEqual([7]);
-    expect(await plans(db)).toEqual({ same: 7, adapted: 3, past: 7 });
+    expect(await plans(db)).toEqual({ same: 7, adapted: 3, past: 7, paused: 7 });
     await expect(takeBack(db, 'weg', at(5), '2026-12-28', 5)).rejects.toThrow(/nicht gefunden/);
   });
 
