@@ -40,7 +40,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 |---|---|---|
 | pausiert | **Fortsetzen** | Uhr läuft weiter |
 | Vorlauf, Pause, Übergang | **Weiter** (letzter Abschnitt: **Fertig**) | überspringt nur diesen Abschnitt, nie das Modul (E-131); in der ersten Sekunde nach „Runde fertig“ ohne Wirkung, weil beide Tasten an derselben Stelle liegen (E-186) |
-| For Time | **Runde fertig** bzw. „Runde fertig → 15“ (nächste Stufe) | nächste Runde; nach der letzten Ende des Moduls |
+| For Time | **Runde fertig** bzw. „Runde fertig → 15“ (nächste Stufe) | nächste Runde; nach der letzten Ende des Moduls. Hat das Modul nur eine Runde (Murph, Buy-in), heißt die Taste **Fertig** (E-301) |
 | AMRAP, AMRAP in der Restzeit | **Runde +1** | zählt eine Runde; nächste Stufe/Seite folgt der getippten Runde (P-04) |
 | EMOM/Alle … | **Runde fertig** | Rest des Fensters wird Pause; im Rest gesperrt (E-039) |
 | zeitgesteuert (Intervalle, nur Haltezeiten) | „Läuft automatisch“ (keine Taste) | — |

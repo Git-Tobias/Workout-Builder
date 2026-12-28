@@ -459,7 +459,7 @@ test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt
   await openSquats(page, 'e2e-sperre', { kind: 'forTime', rounds: 1 });
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(15_000);
-  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   const save = page.getByRole('button', { name: 'Speichern' });
@@ -552,7 +552,7 @@ test('„Verwerfen“ fragt nach: Abbrechen behält alles, erst die Bestätigung
   await openSquats(page, 'e2e-verwerfen', { kind: 'forTime', rounds: 1 });
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(15_000);
-  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
   const four = page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' });
   await four.click();
 
@@ -649,7 +649,7 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   await page.reload();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(15_000);
-  await page.getByRole('button', { name: 'Runde fertig' }).click();
+  await page.getByRole('button', { name: 'Fertig', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await expect(page.getByText('Gemacht wie geplant')).toHaveCount(0);
 
