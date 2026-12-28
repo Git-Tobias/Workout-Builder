@@ -1,7 +1,7 @@
 // Gespeicherte Workouts (Doku 15). Das Modell ist das des Timers; hier kommt die Prüfung beim Lesen dazu.
-import * as z from 'zod/mini';
 import { MAX_KG, MAX_TEMPO } from '../library/exercise';
 import { type Parsed, parseWith } from '../parse';
+import * as z from '../schema';
 import { EXTRA_TYPES, TARGET_RPES, TEMPO_KINDS, type Workout } from '../timer/model';
 
 /** Längste Gerätebeschriftung eines Eintrags (B-057). */
@@ -83,7 +83,7 @@ const FormatSchema = z.discriminatedUnion('kind', [
     workSec: sec,
     restSec: sec,
     rounds,
-    stepSec: z.exactOptional(z.int().check(z.gte(-3600), z.lte(3600))),
+    stepSec: z.exactOptional(z.number().check(z.int(), z.gte(-3600), z.lte(3600))),
     skipLastRest: z.boolean(),
   }),
   z.object({ kind: z.literal('rest'), durationSec: sec }),

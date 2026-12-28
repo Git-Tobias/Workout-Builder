@@ -1,9 +1,9 @@
 // Wochenziele von Hand (E-083, E-088, E-119, E-144): je Woche der ATP-Name, Einheiten und Minuten und je
 // Muster Einheiten, optional mit Wdh-Ziel. Sie sind das Soll für Kalender, Planen und Editor-Bilanz.
-import * as z from 'zod/mini';
 import { PATTERN_FAMILIES, type PatternFamily } from '../library/exercise';
 import { type Pause, pausedFamilies, pausedOn } from '../library/pause';
 import { DaySchema, type Parsed, parseWith } from '../parse';
+import * as z from '../schema';
 import { addDays } from './dates';
 
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));

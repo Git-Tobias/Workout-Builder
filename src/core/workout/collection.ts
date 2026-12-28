@@ -1,7 +1,7 @@
 // Eigene Sammlungen (E-273): ein Name und die Kennungen der Workouts darin, eigene wie mitgelieferte. Das Workout selbst
 // bleibt eines und weiß nichts davon, deshalb gehen auch mitgelieferte in mehrere.
-import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
+import * as z from '../schema';
 
 export const COLLECTION_NAME_MAX = 40;
 

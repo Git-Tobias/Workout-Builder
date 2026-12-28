@@ -30,11 +30,11 @@ const uses = (dir: string, banned: RegExp) =>
 
 describe('Schichten', () => {
   it('der Kern importiert nur aus dem Kern', () => {
-    expect(strayImports('src/core', ['src/core'], ['zod/mini'])).toEqual([]);
+    expect(strayImports('src/core', ['src/core'], [])).toEqual([]);
   });
 
   it('Adapter importieren nur Kern und Adapter', () => {
-    expect(strayImports('src/adapters', ['src/core', 'src/adapters'], ['zod/mini', 'dexie', 'virtual:pwa-register'])).toEqual([]);
+    expect(strayImports('src/adapters', ['src/core', 'src/adapters'], ['dexie', 'virtual:pwa-register'])).toEqual([]);
   });
 
   it('der Kern fragt weder Uhr noch Zufall: Beides kommt als Wert herein', () => {

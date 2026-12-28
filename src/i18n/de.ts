@@ -398,13 +398,13 @@ export const DA = {
   needStars: 'Zum Speichern erst Sterne vergeben.',
 } as const;
 
-/** „Nächstes Mal“ nach der Bewertung (E-288). */
 /** „≈ 15 statt 13 min“; sind die Minuten gerundet gleich, reicht eine Zahl. */
 function newMin(sec: { readonly from: number; readonly to: number }): string {
   const [from, to] = [sec.from, sec.to].map((s) => num(Math.max(1, Math.round(s / 60))));
   return `≈ ${to}${from === to ? '' : ` statt ${from}`} min`;
 }
 
+/** „Nächstes Mal“ nach der Bewertung (E-288). */
 export const NEXT = {
   title: 'Nächstes Mal',
   onlyChosen: 'ohne Tipp bleibt alles',
@@ -735,7 +735,6 @@ function ago(iso: string, today: string): string {
   return `am ${PAST.day(iso, today)}`;
 }
 
-/** Verlauf: gemachte Workouts ansehen (E-180). */
 /** Die äußeren Tasten stehen auch für alles darunter bzw. darüber; bei Warm-up und Cool-down reichen sie von 2 bis 7 (E-280). */
 export const rpeText = (n: number, easy = false): string =>
   `${n === (easy ? EASY_RPE_MIN : RPE_MIN) ? '≤' : easy && n === EASY_RPE_MAX ? '≥' : ''}${num(n)}`;
@@ -758,6 +757,7 @@ function changeText(c: Change): string {
   return `${c.name} ${parts.filter(Boolean).join(', ')}`;
 }
 
+/** Verlauf: gemachte Workouts ansehen (E-180). */
 export const HL = {
   title: 'Verlauf',
   count: (n: number) => (n === 1 ? '1 Workout gemacht' : `${num(n)} Workouts gemacht`),

@@ -1,9 +1,9 @@
 // Verlauf (Doku 15 „Verlauf“, E-141): Jede behaltene Durchführung wird gespeichert, mit dem Workout als
 // Schnappschuss, damit spätere Änderungen am Workout alte Ergebnisse nicht verfälschen. Die Bewertung aus
 // „Danach“ ist ein optionales Feld: alte Einträge bleiben gültig, deshalb bleibt v: 1.
-import * as z from 'zod/mini';
 import { type Exercise, PATTERNS, type Pattern } from '../library/exercise';
 import { DaySchema, type Parsed, parseWith } from '../parse';
+import * as z from '../schema';
 import { roundCount } from '../timer/dose';
 import { capOwner, MAX_SPLITS, type ModuleResult, type TimerView } from '../timer/engine';
 import type { Module, Workout } from '../timer/model';

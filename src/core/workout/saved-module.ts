@@ -1,8 +1,8 @@
 // Gespeicherte Module (E-285, docs/spezifikation/bibliothek.md „Module speichern“): ein Modul mit Namen, das als Kopie in jedes
 // Workout kommt. Der Name ist der eigene Titel des Moduls.
-import * as z from 'zod/mini';
 import { type Parsed, parseWith } from '../parse';
 import { sameContent } from '../same';
+import * as z from '../schema';
 import type { Module } from '../timer/model';
 import { sameName } from './collection';
 import { copyOf, DIRECT, newModule, ROLES } from './edit';

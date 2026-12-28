@@ -115,7 +115,8 @@ export class WorkoutDb extends Dexie {
   modules!: EntityTable<SavedModule, 'id'>;
 
   constructor(name = 'workout-builder') {
-    super(name);
+    // Gelesenes wird nur weitergereicht oder beim Prüfen neu gebaut, nie verändert: Dexie braucht dafür keine Kopie (E-299).
+    super(name, { cache: 'immutable' });
     this.version(1).stores({ exercises: 'id, name' });
     // M2.3b: Orte und Ausstattung, Körpergewicht (Doku 14). Neue Tabellen, Übungen bleiben unverändert.
     this.version(2).stores({ locations: 'id', bodyweights: 'date', settings: 'key' });
@@ -449,11 +450,13 @@ function checked<T>(x: T, parse: (x: unknown) => Parsed<T>, what: string): T {
  */
 export async function addMissingStandard(db: WorkoutDb, start: readonly Exercise[] = START_EXERCISES): Promise<number> {
   return db.transaction('rw', db.exercises, async () => {
-    const rows = await db.exercises.toArray();
-    const have = new Set(rows.map((e: { id: string }) => e.id));
+    // Bei jedem Start: Die Kennungen genügen, solange keine fehlt.
+    const have = new Set(await db.exercises.toCollection().primaryKeys());
+    const absent = start.filter((e) => !have.has(e.id));
+    if (!absent.length) return 0;
     // Gibt es schon eine Übung mit diesem Namen (eigene „Sled Push“), kommt die Standardübung nicht dazu (E-166).
-    const names = new Set(rows.map((e: { name?: string }) => (e.name ?? '').trim().toLowerCase()));
-    const missing = start.filter((e) => !have.has(e.id) && !names.has(e.name.toLowerCase()));
+    const names = new Set((await db.exercises.toArray()).map((e: { name?: string }) => (e.name ?? '').trim().toLowerCase()));
+    const missing = absent.filter((e) => !names.has(e.name.toLowerCase()));
     if (missing.length) await db.exercises.bulkAdd(missing);
     return missing.length;
   });
@@ -556,9 +559,17 @@ export async function saveBodyweight(db: WorkoutDb, b: Bodyweight): Promise<void
   await db.bodyweights.put(checked(b, parseBodyweight, 'Körpergewicht'));
 }
 
+/**
+ * Alle Zeilen, die neueste zuerst. Vorwärts gelesen und dann gedreht: Rückwärts holen ältere Browser (Safari) jede Zeile
+ * einzeln (E-299).
+ */
+async function newestFirst<T>(db: WorkoutDb, table: DataTable, index: string, parse: (x: unknown) => Parsed<T>): Promise<T[]> {
+  return validRows(db, table, await db.table<unknown>(table).orderBy(index).toArray(), parse).reverse();
+}
+
 /** Eigene Workouts, zuletzt geänderte zuerst. Was sich nicht starten lässt, ist ein Entwurf, egal wie es gespeichert ist (B-254). */
 export async function loadWorkouts(db: WorkoutDb): Promise<StoredWorkout[]> {
-  const rows = validRows(db, 'workouts', await db.workouts.orderBy('updatedAt').reverse().toArray(), parseWorkout);
+  const rows = await newestFirst(db, 'workouts', 'updatedAt', parseWorkout);
   return rows.map((w) => (w.status === 'saved' && problems(w).length ? { ...w, status: 'draft' } : w));
 }
 
@@ -643,7 +654,7 @@ export async function deleteModule(db: WorkoutDb, id: string): Promise<void> {
 
 /** Verlauf, neueste Durchführung zuerst. */
 export async function loadHistory(db: WorkoutDb): Promise<HistoryEntry[]> {
-  return validRows(db, 'history', await db.history.orderBy('endedAt').reverse().toArray(), parseHistoryEntry);
+  return newestFirst(db, 'history', 'endedAt', parseHistoryEntry);
 }
 
 /** Eine Durchführung und die dabei bestätigten Gewichte und 1RM: alles oder nichts, in einer Transaktion (B-142). */

@@ -49,7 +49,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Ressourcen schließen | Im Browser: IndexedDB-Transaktionen kurz halten, **AbortController** für Listener und Netzaufrufe, Wake Lock und AudioContext freigeben, Event-Listener und Intervalle beim Verlassen einer Ansicht entfernen (sonst Speicherlecks im langen Training). |
 | N+1 vermeiden | IndexedDB mit Sammelabfragen, in Schleifen Maps (`byId`) statt `find`. Was mehrere Seiten aus allen Workouts oder Trainings rechnen, steht in `src/app/counted.svelte.ts` und wird je Stück einmal gerechnet [E-256]. Beim Sync **[später]** keine Anfrage je Datei, sondern geänderte Dateien gebündelt in **einem Commit** (Git-Daten-API) und Änderungen über einen Vergleich der Baumstruktur. |
 | Asynchron, nicht blockierend | Gilt; alle Netz- und Speicherzugriffe asynchron. |
-| Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, Web Crypto, `structuredClone`, `<dialog>`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), **Zod** (strikte Schemas), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
+| Wenige Abhängigkeiten | Gilt. „Standardbibliothek“ heißt hier: Web-Plattform (Intl, Web Crypto, `structuredClone`, `<dialog>`, Web Locks). Externe Pakete nur mit klarem Vorteil: **Dexie** (stabiles IndexedDB), Svelte, Vite. Jede neue Abhängigkeit braucht eine Begründung im PR. |
 
 **Leistungsziele [E-105]** (in der CI gemessen, ein Verstoß ist ein Fehler):
 
@@ -68,7 +68,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 | Leitlinie | Übertragung |
 |---|---|
-| Zero Trust bei Eingaben | Gilt: Alles von außen wird geprüft: jede Zeile aus der lokalen Datenbank und der laufende Timer-Stand (**Zod**), Text-Eingabe (E-067) und Adressen. Sync-Daten, Importe und Antworten von GitHub, Intervals.icu und Liftosaur **[später]** genauso. |
+| Zero Trust bei Eingaben | Gilt: Alles von außen wird geprüft: jede Zeile aus der lokalen Datenbank und der laufende Timer-Stand (strikte Schemas, `core/schema.ts`), Text-Eingabe (E-067) und Adressen. Sync-Daten, Importe und Antworten von GitHub, Intervals.icu und Liftosaur **[später]** genauso. |
 | Injektionsschutz | Es gibt keine SQL-Datenbank. Gegenstück im Browser: **kein HTML aus Strings**, kein `eval`, strikte **Content Security Policy**. IndexedDB-Abfragen laufen über Schlüssel, nie über zusammengesetzte Texte. |
 | Geheimnisse und Konfiguration | **Wichtig:** Alles, was in den Build einer statischen Web-App kommt, ist öffentlich. Deshalb gibt es **keine Geheimnisse im Build und keine Umgebungsvariablen mit Schlüsseln.** Heute hat die App keine. Der GitHub-Token **[später]** wird zur Laufzeit eingegeben und nur lokal gespeichert; verlangt Intervals.icu OAuth, dann mit PKCE ohne Client-Geheimnis. |
 | Kryptografie und Rechte | Keine eigenen Passwörter, keine eigene Kryptografie. Beim Sync **[später]** setzt GitHub die Rechte durch: Token nur mit Lese-/Schreibrecht auf das eine Daten-Repo (Least Privilege). Ehrlich: Den Token im Browser zu verschlüsseln bringt nichts, solange der Schlüssel daneben liegt; Schutz ist das gesperrte Gerät. Option „Token nicht dauerhaft speichern“ [Annahme]. |
@@ -96,7 +96,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Sync (FA-65) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
-6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen, mit über Jahre verteilten Daten. Stand 26.12.2026, Browser vierfach gebremst, 1.000 Trainings: Beim Öffnen der App steht „Heute“ nach rund 0,5 s da (200 eigene Workouts, bei 1.000 nach 0,7 s, ohne Daten nach 0,3 s), der Tab „Start“ antwortet nach 0,1 bis 0,2 s (beim ersten Mal bis 0,4 s) [E-256].
+6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen, mit über Jahre verteilten Daten. Stand 28.12.2026, Browser vierfach gebremst, 200 eigene Workouts und 1.000 Trainings: Beim Öffnen steht „Heute“ nach 0,45 s da, „Start“ nach 0,64 s (ohne viele Daten 0,27 und 0,34 s); ein Tabwechsel arbeitet 0,2 bis 0,3 s. Der laufende Timer braucht 3 % der gebremsten Rechenzeit [E-256, E-299].
 
 ## Technik-Stack
 
@@ -107,7 +107,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Build | **Vite** | 8.4 | Standard für beide Frameworks, schnell | – |
 | PWA | **vite-plugin-pwa** | 2.0 | Manifest, Service Worker, Offline, Update-Hinweis | eigener Service Worker |
 | Lokale Daten | **IndexedDB über Dexie** (der laufende Timer sichert in `localStorage` [E-121]) | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
-| Datenprüfung | **Zod** (Schemas, `zod/mini` für kleine Bundles [E-121]) | 4.6 | Prüft alles, was von außen kommt (Sync, Import, Text-Parser); in Tobis Leitlinien genannt | Valibot 1.6 |
+| Datenprüfung | **Eigener Baustein** `core/schema.ts`, geschrieben wie `zod/mini` [E-299] | – | Prüft alles, was von außen kommt; dreimal so schnell bei langem Verlauf und 7 kB kleiner. Die Tests vergleichen ihn mit **Zod** (nur Entwicklung) | Zod 4.6 (bis E-299), Valibot 1.6 |
 | Unit-Tests | **Vitest** | 5.1 | Gleiche Konfiguration wie Vite, schnell | – |
 | Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
 | Barrierefreiheit | **axe-core** (nur in den Endtests) [E-248] | 4.14 | Prüft Kontrast, Namen und Überschriften auf jeder Seite, statt sie von Hand zu suchen | – |
@@ -129,7 +129,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
                 │ ruft auf                              │ nutzt
 ┌───────────────▼──────────────┐        ┌───────────────▼──────────────┐
 │ Kern (reines TypeScript)     │        │ Adapter (Browser, Netz)      │
-│ · Datenmodell + Schemas (Zod)│◄───────│ · Datenbank (Dexie)          │
+│ · Datenmodell + Schemas      │◄───────│ · Datenbank (Dexie)          │
 │ · Rechenregeln               │ Ports  │ · Töne, Vibration, Wake Lock │
 │ · Timer-Engine               │        │ · Uhr (Zeitquelle)           │
 │ · Text-Parser (E-067)        │        │ · PWA: offline, Updates      │

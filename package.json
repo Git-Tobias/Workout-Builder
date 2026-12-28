@@ -30,12 +30,12 @@
     "typescript": "6.0.3",
     "vite": "8.4.6",
     "vite-plugin-pwa": "2.0.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
-    "dexie": "4.4.7",
-    "zod": "4.6.7"
+    "dexie": "4.4.7"
   },
   "overrides": {
     "workbox-build": {
