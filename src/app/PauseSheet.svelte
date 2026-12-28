@@ -58,7 +58,7 @@ function choose(id: string) {
     {/if}
   </div>
   <RadioList label={PAUSE.howLong} {choices} {value} onchoose={choose} />
-  {#if running && !quiet}<button class="pill solid" onclick={() => finish(PAUSE.undone(name), pauses.end(target))}>{PAUSE.activate}</button>{/if}
+  {#if running && !quiet}<button class="pill solid" onclick={() => finish(PAUSE.undone(name, pauses.over(target)), pauses.end(target))}>{PAUSE.activate}</button>{/if}
 </Sheet>
 {#if dating}<PauseDate until={running?.until} onpick={take} onclose={() => (dating = false)} />{/if}
 

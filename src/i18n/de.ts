@@ -1510,7 +1510,8 @@ export const PAUSE = {
   pause: 'Pausieren',
   activate: 'Aktivieren',
   activateFor: (name: string) => `${name} aktivieren`,
-  active: 'wieder aktiv',
+  /** `over`: ein Muster der Übung, das noch pausiert ist. */
+  active: (over?: Pattern) => (over ? `noch über ${PATTERN_LABEL[over]} pausiert` : 'wieder aktiv'),
   value: (patterns: number, exercises: number) =>
     [patterns ? `${num(patterns)} Muster` : '', exercises ? (exercises === 1 ? '1 Übung' : `${num(exercises)} Übungen`) : '']
       .filter(Boolean)
@@ -1547,7 +1548,7 @@ export const PAUSE = {
   /** „Dezember – Januar“. */
   months: (first: string, last: string) => [...new Set([CAL.monthName(first), CAL.monthName(last)])].join(' – '),
   done: (name: string) => `${name} pausiert`,
-  undone: (name: string) => `${name} wieder aktiv`,
+  undone: (name: string, over?: Pattern) => `${name} ${PAUSE.active(over)}`,
   /** Hinweis im Briefing; bei einem Muster mit den Übungen, die es betrifft. */
   inWorkout(name: string, p: Pause, exercises: readonly string[], today: string): string {
     return `${this.isPaused(name)} ${this.span(p, today)}${p.kind === 'pattern' ? `: ${exercises.join(', ')}` : ''}`;

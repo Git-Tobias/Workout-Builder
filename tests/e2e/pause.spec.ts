@@ -185,6 +185,40 @@ test('Heute sagt Bescheid, wenn eine Pause abgelaufen ist, und fragt nach vier W
   await expect(card).toHaveCount(0);
 });
 
+test('Ist das Muster noch pausiert, heißt die Übung nirgends „wieder aktiv“ (B-258)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebung/kb-swing');
+  const pauseSwing = async () => {
+    await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
+    await page.getByRole('radio', { name: /^1 Woche/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  await pauseSwing();
+  await openOverview(page);
+  await pausePattern(page, 'Hinge', /^2 Wochen/);
+  await row(page, 'KB Swing').getByRole('button', { name: 'KB Swing aktivieren' }).click();
+  await expect(row(page, 'KB Swing')).toContainText('noch über Hinge pausiert');
+  await closeSheet(page);
+
+  await page.goto('./#/bibliothek/uebung/kb-swing');
+  await pauseSwing();
+  const status = page.getByRole('region', { name: 'Pausiert' });
+  await status.getByRole('button', { name: 'Aktivieren' }).click();
+  await expect(page.getByText('KB Swing noch über Hinge pausiert')).toBeVisible();
+  await expect(status).toContainText('Hinge ist pausiert');
+  await pauseSwing();
+
+  // Die eigene Pause ist um, die von Hinge läuft noch eine Woche.
+  await page.clock.setSystemTime(new Date('2027-01-04T10:00:00'));
+  await page.goto('./#/heute');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
+  const card = page.getByRole('region', { name: 'Pausiert' });
+  await expect(card).toHaveCount(0);
+  await page.clock.setSystemTime(new Date('2027-01-11T10:00:00'));
+  await page.reload();
+  await expect(card).toContainText('Hinge und KB Swing sind wieder aktiv.');
+});
+
 test('Lässt sich nichts speichern, steht der Fehler im Steckbrief (P-19)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing');
   await page.evaluate(() => {

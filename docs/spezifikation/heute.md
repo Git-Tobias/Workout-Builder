@@ -7,7 +7,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 1. **Titel** „Heute“, darunter der Tag ausgeschrieben („Donnerstag, 17. Dezember“). Ist heute nichts geplant und nichts gemacht, steht dahinter **„nichts geplant“** („Donnerstag, 17. Dezember · nichts geplant“, E-282): So wirken die Vorschläge darunter nicht wie ein Plan.
 2. **Weiter-Karte** „Workout läuft noch“ – nur wenn ein Workout unterbrochen wurde und noch nicht zu Ende ist; ist es fertig, aber noch nicht gespeichert, heißt sie „Noch nicht gespeichert“ (E-206, siehe unten).
    **Karte zu Pausen** (E-286), wenn es etwas zu sagen gibt:
-   - Ist eine [Pause](profil.md#pausieren-e-286) abgelaufen: „Push V ist wieder aktiv.“, bei mehreren „Push V und KB Swing sind wieder aktiv.“, mit **„OK“**.
+   - Ist eine [Pause](profil.md#pausieren-e-286) abgelaufen: „Push V ist wieder aktiv.“, bei mehreren „Push V und KB Swing sind wieder aktiv.“, mit **„OK“**. Eine Übung, deren Muster noch pausiert ist, kommt erst dazu, wenn auch das wieder aktiv ist (B-258).
    - Läuft eine ohne Enddatum seit vier Wochen: „Push V noch pausieren?“, darunter „Pausiert seit 28. Dez, ohne Enddatum.“, mit **„Aktivieren“** und **„Weiter pausieren“**. Gefragt wird je Pause einmal, bei mehreren nacheinander.
    Die Karte bleibt, bis man antwortet. Wer selbst aktiviert, bekommt keinen Bescheid.
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):

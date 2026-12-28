@@ -28,7 +28,7 @@ let overview = $state(false);
       {#if p.kind === 'pattern'}<Icon name="right" />{/if}
     </button>
     {#if p.kind === 'exercise'}
-      <button class="chip act" onclick={() => undo.offer(PAUSE.undone(nameOf(p)), pauses.end(p))}>{PAUSE.activate}</button>
+      <button class="chip act" onclick={() => undo.offer(PAUSE.undone(nameOf(p), pauses.over(p)), pauses.end(p))}>{PAUSE.activate}</button>
     {/if}
   </section>
 {/if}

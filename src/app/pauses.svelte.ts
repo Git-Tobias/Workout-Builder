@@ -1,6 +1,6 @@
 // Pausierte Übungen und Muster für die Oberfläche (E-286). Gespeichert wird in den Einstellungen dieses Geräts.
 import { aimsOf, type WeekAims } from '../core/calendar/goals';
-import type { Exercise } from '../core/library/exercise';
+import type { Exercise, Pattern } from '../core/library/exercise';
 import { news, type Pause, pause, pausedOn, pauseOf, restore, resume, sameTarget, settle, type Target } from '../core/library/pause';
 import { PATTERN_LABEL } from '../i18n/de';
 import { goals } from './goals.svelte';
@@ -12,7 +12,11 @@ class Pauses {
   /** Ohne Pausen gelöschter Übungen. */
   readonly #all = $derived(settings.data.pauses.filter((p) => p.kind === 'pattern' || library.get(p.id)));
   readonly active = $derived(pausedOn(currentDay.iso, this.#all));
-  readonly news = $derived(news(this.#all, currentDay.iso));
+  /** Eine Übung, deren Muster noch pausiert ist, meldet Heute erst, wenn auch das wieder aktiv ist (B-258). */
+  readonly news = $derived.by(() => {
+    const { ended, long } = news(this.#all, currentDay.iso);
+    return { ended: ended.filter((p) => !this.over(p)), long };
+  });
 
   find(target: Target): Pause | undefined {
     return this.active.find((p) => sameTarget(p, target));
@@ -20,6 +24,13 @@ class Pauses {
   /** Warum die Übung an diesem Tag pausiert ist. */
   of(e: Exercise, day = currentDay.iso): Pause | undefined {
     return pauseOf(e, day === currentDay.iso ? this.active : pausedOn(day, this.#all));
+  }
+
+  /** Das Muster, über das eine Übung auch ohne eigene Pause pausiert ist. */
+  over(target: Target): Pattern | undefined {
+    const e = target.kind === 'exercise' ? library.get(target.id) : undefined;
+    const patterns = this.active.filter((p) => p.kind === 'pattern');
+    return e && patterns.find((p) => p === pauseOf(e, patterns))?.id;
   }
 
   /** Beide geben zurück, was den Stand davor wiederherstellt. */

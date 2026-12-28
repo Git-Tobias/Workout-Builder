@@ -34,7 +34,7 @@ function activate(pause: Pause) {
   <li>
     <button class="main" onclick={() => (editing = pause)}>
       {#if pause.kind === 'pattern'}<span class="lead"><Icon name={pause.id} size={24} /></span>{/if}
-      <span class="text"><b>{nameOf(pause)}</b> <small>{undo ? PAUSE.active : PAUSE.spanLong(pause, currentDay.iso)}</small></span>
+      <span class="text"><b>{nameOf(pause)}</b> <small>{undo ? PAUSE.active(pauses.over(pause)) : PAUSE.spanLong(pause, currentDay.iso)}</small></span>
     </button>
     <button class="chip act" aria-label={undo ? `${ED.undo}: ${nameOf(pause)}` : PAUSE.activateFor(nameOf(pause))} onclick={() => (undo ? undo() : activate(pause))}>
       {undo ? ED.undo : PAUSE.activate}
