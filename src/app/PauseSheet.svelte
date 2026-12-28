@@ -13,7 +13,7 @@ import { undo } from './undo.svelte';
 // Wie lange pausieren (E-286)? Ein Tipp genügt. Läuft schon eine Pause, ändert er ihre Dauer.
 interface Props {
   target: Target;
-  /** In der Übersicht steht das Ergebnis gleich da, „Rückgängig“ läge unter dem Blatt. */
+  /** In der Übersicht stehen Ergebnis, „Aktivieren“ und „Rückgängig“ in der Zeile, die Leiste läge unter dem Blatt. */
   quiet?: boolean;
   onclose: () => void;
 }
@@ -58,7 +58,7 @@ function choose(id: string) {
     {/if}
   </div>
   <RadioList label={PAUSE.howLong} {choices} {value} onchoose={choose} />
-  {#if running}<button class="pill solid" onclick={() => finish(PAUSE.undone(name), pauses.end(target))}>{PAUSE.activate}</button>{/if}
+  {#if running && !quiet}<button class="pill solid" onclick={() => finish(PAUSE.undone(name), pauses.end(target))}>{PAUSE.activate}</button>{/if}
 </Sheet>
 {#if dating}<PauseDate until={running?.until} onpick={take} onclose={() => (dating = false)} />{/if}
 

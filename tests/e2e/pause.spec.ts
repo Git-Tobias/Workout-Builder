@@ -73,6 +73,17 @@ test('Übersicht: Muster pausieren, aktivieren und rückgängig machen; der Stec
   await expect(paused(page)).toContainText('Antippen pausiert ein Muster.');
   await pausePattern(page, 'Push V', /^2 Wochen/);
   await expect(row(page, 'Push V')).toContainText('bis 10. Jan · noch 14 Tage');
+  await row(page, 'Push V')
+    .getByRole('button', { name: /^Push V bis/ })
+    .click();
+  const length = page.getByRole('dialog', { name: 'Push V ist pausiert' });
+  await expect(length.getByRole('button', { name: 'Aktivieren' })).toHaveCount(0);
+  await length.getByRole('radio', { name: /^4 Wochen/ }).click();
+  await expect(row(page, 'Push V')).toContainText('bis 24. Jan');
+  await row(page, 'Push V')
+    .getByRole('button', { name: /^Push V bis/ })
+    .click();
+  await length.getByRole('radio', { name: /^2 Wochen/ }).click();
   await expect(paused(page).getByRole('button', { name: 'Push V', exact: true })).toHaveCount(0);
   await row(page, 'Push V').getByRole('button', { name: 'Push V aktivieren' }).click();
   await expect(row(page, 'Push V')).toContainText('wieder aktiv');

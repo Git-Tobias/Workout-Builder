@@ -70,7 +70,7 @@ Was gerade nicht geht oder nicht guttut, bleibt eine Zeit lang außen vor: einze
 - Oben, was es bewirkt: „Wird nicht vorgeschlagen, bleibt aber wählbar.“; beim Muster „Betrifft 14 Übungen, z. B. Strict Press, Dip.“ und „Kein Wochenziel, keine Vorschläge, aber weiter wählbar.“
 - **Ohne Enddatum** · **1 Woche** · **2 Wochen** · **4 Wochen**, je mit dem letzten Tag („bis So 10. Jan“), und **Eigenes Datum**. Ein Tipp genügt: Das Blatt schließt, unten steht „KB Swing pausiert“ mit Rückgängig (aus der Übersicht geöffnet nicht, dort steht die neue Zeile mit „Aktivieren“).
 - **Eigenes Datum** öffnet „Pausieren bis einschließlich“: fünf Wochen ab dieser, mit Pfeilen für spätere. Vergangene Tage sind gesperrt.
-- Läuft schon eine Pause, ist ihre Dauer gewählt, und darunter steht **„Aktivieren“**. Eine neue Dauer rechnet ab heute; „seit“ bleibt der erste Tag.
+- Läuft schon eine Pause, ist ihre Dauer gewählt, und darunter steht **„Aktivieren“** (aus der Übersicht geöffnet nicht, dort steht es in der Zeile). Eine neue Dauer rechnet ab heute; „seit“ bleibt der erste Tag.
 
 **Regeln:**
 - **„Bis 10. Jan“ ist der letzte pausierte Tag.** Am 11. ist alles von selbst wieder aktiv. 1 Woche ab Mo 28. Dez endet also So 3. Jan.
