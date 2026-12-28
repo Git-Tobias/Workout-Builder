@@ -88,8 +88,8 @@ async function save(t: string) {
   <section class="card settings">
     <h2>{SET.app}</h2>
     <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
-    <SettingChoice name="figure" label={BODY.setting} options={BODY.settings} hint={BODY.settingHint} />
     <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
+    <SettingChoice name="figure" label={BODY.setting} options={BODY.settings} hint={BODY.settingHint} />
     <div class="link">
       <LinkRow
         title={COLL.standard}
