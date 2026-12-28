@@ -175,4 +175,4 @@ Keine bekannten.
 
 ## Offen
 
-Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Sync, Export, Ansagen), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).
+Nichts. Was beschlossen, aber noch nicht gebaut ist (z. B. Sync, Export), steht in [einer Liste](../grundlagen/17-mvp.md#beschlossen-aber-noch-nicht-gebaut-stufe-2).

@@ -73,7 +73,7 @@ Läuft ein Modul **nur auf Zeit** (Tabata, Intervalle, EMOM nur mit Zeit-Übunge
 ### Haltezeiten und Zeit-Übungen [E-122, E-123, E-127]
 
 - Übungen mit fester Zeit (Plank 30 s) zeigen im Fokus einen Ladebalken und die Restsekunden, mit Ton zu Beginn und Ende. Ist die Zeit um, geht es **von selbst** weiter; nach der letzten Übung schließt die Runde ab.
-- **Vorbereitung** vor jeder Haltezeit (Standard 3 s, im Profil für alle einstellbar), damit man in Position kommt. Sie entfällt, wenn die Runde selbst schon mit 3-2-1 beginnt. Je Übung einstellbar: **[später]**.
+- **Vorbereitung** vor jeder Haltezeit (Standard 3 s, im Profil für alle einstellbar), damit man in Position kommt. Sie entfällt, wenn die Runde selbst schon mit 3-2-1 beginnt. Je Übung einstellbar ist sie nicht [E-281].
 
 ### Schema im Timer [E-102]
 
@@ -97,7 +97,7 @@ Wdh · Zeit · Kalorien · Meter · **Max**. Ohne Ziel-RPE heißt Max: so viele 
 
 ## Aus der Timer-Recherche [E-044, E-045]
 
-Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat alles eingeplant:
+Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatte alles eingeplant und am 28.12.2026 gestrichen, was davon noch offen war [E-281]:
 
 | Was | Stand |
 |---|---|
@@ -105,9 +105,10 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hat 
 | Zeiten je Runde nach dem Workout (FA-81) | ✓, ohne Vergleich mit einem Soll |
 | Letzte Pause weglassen, Übergang mit Countdown (FA-83) | ✓ |
 | Automatisch speichern, auch mitten im Workout (FA-84) | ✓ |
-| Pacer: vor oder hinter Plan (FA-80) | **[später]** |
-| Ansagen: nächste Übung, Halbzeit, letzte Runde (FA-82, E-113) | **[später]** |
-| Takt-Signal, Handy als Fernbedienung, Notiz mitten im Workout (FA-85) | später oder nie |
+| Pacer: vor oder hinter Plan (FA-80) | gestrichen [E-281] |
+| Ansagen: nächste Übung, Halbzeit, letzte Runde (FA-82, E-113) | gestrichen [E-281] |
+| Takt-Signal, Handy als Fernbedienung (FA-85) | gestrichen [E-281] |
+| Notiz mitten im Workout (FA-85) | später oder nie |
 
 ## Klänge und Vibration [E-050, E-051, E-201, E-224]
 

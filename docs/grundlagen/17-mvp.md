@@ -52,18 +52,15 @@ Gebaut bis auf die Zeile „Daten“ (Sync, Export). Einzelheiten, die beschloss
 | **Daten** | lokal zuerst, Sync über das private GitHub-Daten-Repo, Workouts und Übungen als Datei weitergeben [E-263] | FA-65, FA-67, FA-68, FA-53 |
 | **Qualität** | offline, Timer-Genauigkeit, Lesbarkeit aus 3 m, große Tipp-Ziele, schnelle Live-Bilanz, deutsche Oberfläche | NFA-01 bis NFA-05, NFA-07, NFA-08 |
 
-**Tabata Timer als Mindeststandard (E-052):** Die Kernfunktionen (Arbeits-/Pausenzeiten, Runden, Zyklen, Vorlauf, Klänge, Bildschirm an) sind im MVP. Ansagen kommen später (Liste unten), eigene Klänge nicht [E-259].
+**Tabata Timer als Mindeststandard (E-052):** Die Kernfunktionen (Arbeits-/Pausenzeiten, Runden, Zyklen, Vorlauf, Klänge, Bildschirm an) sind im MVP. Ansagen [E-281] und eigene Klänge [E-259] gibt es nicht.
 
 ### Beschlossen, aber noch nicht gebaut (Stufe 2)
 
-Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
+Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann (P-39). In den anderen Dokumenten steht an solchen Stellen **[später]**. Tobi hat sie am 26.12.2026 Punkt für Punkt durchgesehen [E-259]: **bauen** kommt als Nächstes, „später“ bleibt stehen, Gestrichenes steht unter „Bewusst nicht“. Seine letzten fünf Antworten stehen in E-263, die offenen Punkte zum Timer hat er am 28.12.2026 gestrichen [E-281]. Was gebaut ist, verlässt die Liste und steht in der [Spezifikation](../spezifikation/README.md).
 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
-| **Editor und Timer** | | | |
-| Ansagen („Gleich 15 KB Swing“), abschaltbar | E-113, FA-82 | Klänge und Vibration | später |
-| Pacer: vor oder hinter Plan | E-045, FA-80 | Zeit je Runde nach dem Workout | später |
-| Vorbereitung je Übung | E-123 | ein Wert für alle im Profil | später |
+| **Editor** | | | |
 | Module einklappen und am PC als Ganzes ziehen | FA-110 | ↑ ↓ im Blatt des Moduls | später |
 | **Finden und planen** | | | |
 | Filterprofile speichern | E-064, FA-118, FA-119 | Filter bleiben stehen, bis man die Seite neu öffnet | später |
@@ -88,11 +85,13 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 
 ### Später oder nie
 
-Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem Schlüssel [E-115]), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Takt und Fernbedienung (FA-85, FA-92).
+Generator (E-053), KI als Option (z. B. Whiteboard-Foto lesen, nur mit eigenem Schlüssel [E-115]), Athletenprofil mit Beschwerden (FA-33), kg/lb-Umschaltung (NFA-09), Notiz mitten im Workout (FA-85).
 
 **Bewusst nicht:** ATP-Import oder ATP-Editor (Wochenziele immer von Hand, E-119), Sätze und Gewichte aus Liftosaur anzeigen (E-107), Orte aus Liftosaur (E-259), Workouts auf die Uhr (E-114), Strava oder Health (E-117), Konten und Server (E-116).
 
 **Am 26.12.2026 gestrichen [E-259]**, mit dem, was stattdessen geht: eigene Klangdateien, Tasten und Zeitformat im Timer (vier Lautstärken) · Zählrichtung umschalten (mit Cap steht „Cap noch 4:10“ daneben) · Wdh als Bereich (eine Zahl oder Max) · Übungen im Intervall blockweise (zwei Module) · nur eine Seite trainieren (Notiz an der Übung) · Pacing-Tipp und Beschreibung je Modul (Beschreibung des Workouts, Notiz je Übung) · Tags, Favorit und Archiv (Kategorien, Sterne, Sortieren, seit E-273 eigene Sammlungen) · Umplanen durch Ziehen am PC („Umplanen“, dann der Tag) · Übungsbilder · verwandte Übungen teilen Werte · Grenzen der Bereiche je Übung · Push und Pull mit eigenen Zielen je Richtung (der Fortschritt zeigt sie).
+
+**Am 28.12.2026 gestrichen [E-281]**, mit dem, was stattdessen geht: Ansagen (Klänge und Vibration; die Pause zeigt schon die nächste Übung) · Pacer, auch als Vergleich mit dem letzten Mal im Timer (Zeit je Runde nach dem Workout) · Vorbereitung je Übung (ein Wert für alle im Profil) · Takt je Wdh und alle X Sekunden (3-2-1 und Endspurt) · Handy als Fernbedienung und Bluetooth-Taste (am PC die Leertaste).
 
 ## Reihenfolge beim Bauen [E-088]
 

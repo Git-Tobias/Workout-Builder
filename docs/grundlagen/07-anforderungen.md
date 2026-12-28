@@ -96,8 +96,8 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-88 | Dauerhafter Hinweis je Übung (Steckbrief), im Workout klein angezeigt; zusätzlich Notiz je Übung nur für ein Workout | M [E-049] | ✓ (E-252) |
 | FA-89 | Dosierung je Übung im Workout wählbar: Wdh, Sekunden (auch je Seite), Kalorien/Meter oder Max Reps; bei Max Reps Soll schätzen, Ist nach dem Workout eintragen | M [E-049] | ✓ |
 | FA-90 | Klangschema: eigener, unterscheidbarer Klang je Ereignis (Start/Ende Workout, Start/Ende Runde, letzte Runde, Warnung, Seitenwechsel, Einschub, Übergang, Time Cap); Klangpakete; je Ereignis Klang, Lautstärke, an/aus, Vorhören; nie zwei Klänge gleichzeitig | M [E-051] | teils: feste Klänge, eine Lautstärke; letzte Runde ✓ (E-260), Einschub ✓ (E-264), Halbzeit und Seitenwechsel nicht (E-259) |
-| FA-91 | Aus Tobis Tabata Timer: eigene Klänge importieren; Hinweis und Workout-Notiz optional vorlesen; sichtbare Tasten im Timer wählbar; Zeitformat (nur Sekunden oder h:m:s) | M [E-052] | nein, gestrichen (E-259); Vorlesen siehe FA-82 |
-| FA-92 | Optional: Takt je Wdh (Metronom aus „Zeit je Wdh“); Bild/GIF der Übung in der Trainingsansicht; App-Verknüpfungen auf dem Startbildschirm (z. B. „Heutiges MC starten“) | S [E-052] | teils: Kurzbefehle am Startbildschirm ✓ (E-227) |
+| FA-91 | Aus Tobis Tabata Timer: eigene Klänge importieren; Hinweis und Workout-Notiz optional vorlesen; sichtbare Tasten im Timer wählbar; Zeitformat (nur Sekunden oder h:m:s) | M [E-052] | nein, gestrichen (E-259), Vorlesen auch (E-281) |
+| FA-92 | Optional: Takt je Wdh (Metronom aus „Zeit je Wdh“); Bild/GIF der Übung in der Trainingsansicht; App-Verknüpfungen auf dem Startbildschirm (z. B. „Heutiges MC starten“) | S [E-052] | teils: Kurzbefehle am Startbildschirm ✓ (E-227); Takt gestrichen (E-281) |
 | FA-31 | Eigene Übungen ergänzen | S | ✓ |
 | FA-32 | Trainingsorte mit eigener Ausstattung (z. B. Studio, zu Hause, Reise); Geräte mit Last-Setup (Scheiben, feste Gewichte mit Anzahl, Block, Bänder) und MetCon-Geräte (Ergometer, Box, Rig …) nach [14](14-ausstattung.md) | M [E-035] | ✓ |
 | FA-70 | Jede Übung je Trainingsort mit einem Gerät verbinden; Bibliothek und Editor filtern nach vorhandener Ausstattung und rundet Lasten auf vorhandene Gewichte (Ziel-RPE danach neu anzeigen) | M [E-035] | ✓ |
@@ -120,7 +120,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-34 | Benchmark-WODs als Vorlagen und Tests (deckt sich mit FA-104) | S [F-14] | ✓ |
 | FA-35 | Kurze Bewegungsbeschreibung/Standard; Videolink je Übung; fehlertolerante Suche in der Bibliothek | S [E-041] | teils: Suche ✓ |
 | FA-74 | Übungen oder Muster **befristet** ausschließen (z. B. „keine Overhead-Übungen bis 31.12.“), danach automatisch wieder frei | S [E-041] | später |
-| FA-86 | Alle Timer-Variablen einstellbar (Vorlauf, Signale, Ansagen, Übergänge, Takt, Zählrichtung, Farben, Lautstärke …): Standards in den Einstellungen, Anpassung je Workout; gut ins Design integriert, ohne die Trainingsansicht zu überladen | M [E-045] | teils: Vorlauf, Vorbereitung, Lautstärke, Endspurt, Vibration (E-200) |
+| FA-86 | Alle Timer-Variablen einstellbar (Vorlauf, Signale, Ansagen, Übergänge, Takt, Zählrichtung, Farben, Lautstärke …): Standards in den Einstellungen, Anpassung je Workout; gut ins Design integriert, ohne die Trainingsansicht zu überladen | M [E-045] | teils: Vorlauf, Vorbereitung, Lautstärke, Endspurt, Vibration (E-200); Ansagen und Takt gestrichen (E-281) |
 | FA-75 | Timer-Einstellungen als Vorlage speichern und als Link teilen | K [E-041] | nein; Text einfügen und kopieren ✓ |
 
 ### Begleitung
@@ -134,14 +134,14 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 | FA-77 | Timer pausieren und fortsetzen; jederzeit Übersicht über alle Übungen und die Reihenfolge; Workout regulär oder vorzeitig beenden (Finish) | M [E-043] | ✓ |
 | FA-78 | Nach dem Finish Runden + Wdh bzw. Zeit immer nachtragen oder korrigieren können (vorausgefüllt aus den Tipps) | M [E-043, E-257] | ✓ |
 | FA-44 | Kombinierte Abschnitte (Kraft + Metcon in einer Session) | S | nein, Kraft bleibt in Liftosaur (E-009) |
-| FA-45 | Sprachansagen (siehe FA-82) | S [E-044] | später |
+| FA-45 | Sprachansagen (siehe FA-82) | S [E-044] | nein, gestrichen (E-281) |
 | FA-79 | Briefing vor dem Start: ganzes Workout, Stimulus, Pacing-Tipp, geschätzte Dauer, Equipment und Gewichte zum Bereitlegen | M [E-044, E-045] | ✓ ohne Pacing-Tipp (gestrichen, E-259) |
-| FA-80 | Pacer: Soll-Rundenzeit aus der Dauer-Schätzung bzw. dem Bestergebnis, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] | später |
+| FA-80 | Pacer: Soll-Rundenzeit aus der Dauer-Schätzung bzw. dem Bestergebnis, Anzeige vor/hinter Plan, hochgerechnete AMRAP-Runden | S [E-044, E-045] | nein, gestrichen (E-281) |
 | FA-81 | Splits-Auswertung nach dem Workout (Zeit je Runde, schnellste/langsamste Runde, Abfall, Soll/Ist) | S [E-044, E-045] | teils: Zeit je Runde ✓ |
-| FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, E-045] | später |
+| FA-82 | Ansagen: nächste Übung mit Wdh und Last; Halbzeit, noch 5 min, letzte Minute, letzte Runde | S [E-044, E-045] | nein, gestrichen (E-281) |
 | FA-83 | Übergänge: Tabata-Pause nach letzter Runde wahlweise streichen; Übergangs-Countdown zwischen Teilen einstellbar | S [E-044, E-045] | ✓ |
 | FA-84 | Automatisch speichern, auch Zwischenstände während des Workouts; nichts geht durch Zurück oder App-Wechsel verloren | M [E-044, E-045] | ✓ |
-| FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, E-045] | später |
+| FA-85 | Später: Takt-Signal alle X s; Handy als Fernbedienung für den PC-Bildschirm; Notiz mitten im Workout | K [E-044, E-045] | Takt und Fernbedienung gestrichen (E-281); Notiz später oder nie |
 | FA-46 | Selbst gebaute Workouts abspielen (seit E-053 der Normalfall, siehe FA-93 ff.) | M | ✓ |
 | FA-47 | Layout für großen Bildschirm (Desktop/Laptop, Querformat, aus 3–5 m lesbar, Tastaturbedienung) | M [E-016] | ✓ (E-261) |
 | FA-49 | Infos zum Workout (Übungen, Wdh, Lasten, Ergebnis, Session-RPE/-Load, Ist-RPE je Übung, Muster-Zahlen, Notiz) an die per Uhr/anderer App aufgezeichnete Intervals.icu-Aktivität anhängen; passende Aktivität vorschlagen | M [E-026] | später |
