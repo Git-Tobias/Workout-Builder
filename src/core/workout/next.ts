@@ -10,7 +10,7 @@ import type { Entry, Load, Measure, Module, Target, Workout } from '../timer/mod
 import { doneEntries, forTimeSec, type Lib, moduleSec, windowWork } from './balance';
 import { loadOfExtra } from './body';
 import { AMOUNT_STEP } from './edit';
-import type { HistoryEntry } from './history';
+import { type HistoryEntry, shortIds } from './history';
 import { ableAt, FAR_OFF, type Offer, type RateItem, ratedRows, stagesOff, verdictOf } from './review';
 import { MAX_ROUNDS } from './schema';
 import { signedKg, withUsed } from './used-load';
@@ -134,7 +134,7 @@ const sameTarget = (a: Target | undefined, b: Target | undefined): boolean => a?
  * Das wievielte Mal hintereinander dasselbe Urteil, heute mitgezählt (E-295). Nur in diesem Workout, mit demselben Gewicht und
  * derselben Aufgabe; ein Mal ohne RPE für die Übung sagt nichts, „passt“ ist keine Reihe (B-285). `past`: neueste zuerst.
  */
-export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[]): number {
+export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly HistoryEntry[], lib: Lib): number {
   const verdict = verdictOf(ist, it);
   if (verdict === 'ok') return 1;
   const task = (x: Workout) =>
@@ -152,6 +152,8 @@ export function timesInRow(it: RateItem, ist: number, w: Workout, past: readonly
     }
     const row = ratedRows(workout, results, review).find((r) => r.key === it.key);
     if (row?.verdict !== verdict || row.also || (signedKg(row.load) ?? 0) !== it.kg || !sameContent(task(workout), task(w))) break;
+    // Leicht, aber weniger gemacht als geplant, ist nicht dasselbe wie leicht (B-288).
+    if (verdict === 'light' && shortIds(workout, results, review, lib).has(it.exerciseId)) break;
     times++;
   }
   return times;

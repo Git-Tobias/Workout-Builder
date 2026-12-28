@@ -432,7 +432,7 @@ describe('Zum 2. Mal (E-295)', () => {
     review: { stars: 3, rpe: rpe === undefined ? {} : { [it2.key]: rpe }, targets: { [it2.key]: 7 }, extraReps: {}, ...over },
     v: 1,
   });
-  const times = (...past: HistoryEntry[]) => timesInRow(it2, 5, w, past);
+  const times = (...past: HistoryEntry[]) => timesInRow(it2, 5, w, past, lib);
 
   it('zählt gleiche Urteile hintereinander, heute mit', () => {
     expect(times()).toBe(1);
@@ -459,8 +459,13 @@ describe('Zum 2. Mal (E-295)', () => {
     // Steht die Übung zweimal im Workout, sagt die andere Zeile nichts über diese.
     expect(times(time(undefined, w, { rpe: { [other?.key ?? '']: 6 } }), time(6))).toBe(2);
   });
+  it('fehlte damals etwas, zählt es für „zu schwer“, aber nicht für „zu leicht“ (B-288)', () => {
+    const missing = { adjust: { [adjustKey(0, 'kb-swing')]: -10 } };
+    expect(times(time(6, w, missing), time(6))).toBe(1);
+    expect(timesInRow(it2, 9, w, [time(9, w, missing), time(9)], lib)).toBe(3);
+  });
   it('„passt“ ist keine Reihe (B-285)', () => {
-    expect(timesInRow(it2, 7, w, [time(7), time(7)])).toBe(1);
+    expect(timesInRow(it2, 7, w, [time(7), time(7)], lib)).toBe(1);
   });
   it('so steht es da', () => {
     expect([NEXT.again(2, true), NEXT.again(3, false)]).toEqual(['zum 2. Mal zu leicht', 'zum 3. Mal zu schwer']);

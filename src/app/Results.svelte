@@ -127,7 +127,7 @@ function rowOf(it: RateItem): Row | undefined {
   });
   if (!options.length) return undefined;
   const load = it.planned === undefined ? undefined : loadWith(ex, it.load, it.planned);
-  const times = timesInRow(it, ist, workout, historyLog.list);
+  const times = timesInRow(it, ist, workout, historyLog.list, lib);
   const again = times > 1 && { again: NEXT.again(times, verdictOf(ist, it) === 'light') };
   return { key: it.key, name: it.name, now: NEXT.value(sharedAmount(workout, it.entryIds), load, paceNow(it, context)), ...again, options };
 }
