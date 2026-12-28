@@ -1,8 +1,8 @@
 <script lang="ts">
 import { untrack } from 'svelte';
-import { PATTERN_FAMILIES, type PatternFamily } from '../core/library/exercise';
-import { toggled } from '../core/library/tags';
-import { EX, FAMILY_LABEL, failure, LIB } from '../i18n/de';
+import { directionsOf, PATTERN_FAMILIES, type Pattern, type PatternFamily } from '../core/library/exercise';
+import { type PatternChoice, toggled, toggleFamily, togglePattern } from '../core/library/tags';
+import { directionLabel, directionName, EX, FAMILY_LABEL, failure, LIB } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import FilterSheet from './FilterSheet.svelte';
 import type { FilterGroup } from './filter-groups';
@@ -15,8 +15,10 @@ interface Props {
   search: string;
   query: string;
   onquery: (query: string) => void;
-  families: readonly PatternFamily[];
-  onfamilies: (families: PatternFamily[]) => void;
+  chosen: PatternChoice;
+  onpatterns: (change: Partial<PatternChoice>) => void;
+  /** Übungen haben je Muster höchstens eine Richtung, Workouts auch beide (E-283). */
+  oneDirection?: boolean;
   groups: readonly FilterGroup[];
   /** Steht im Blatt noch vor dem Ort. */
   first?: FilterGroup;
@@ -31,14 +33,32 @@ interface Props {
   /** Suche und Filter der Liste leeren; den Ort leert FilterBar. */
   onreset: () => void;
 }
-let { search, query, onquery, families, onfamilies, groups, first, filtered, none, count, show, onreset }: Props = $props();
+let {
+  search,
+  query,
+  onquery,
+  chosen,
+  onpatterns,
+  oneDirection = false,
+  groups,
+  first,
+  filtered,
+  none,
+  count,
+  show,
+  onreset,
+}: Props = $props();
 
+const families = $derived(PATTERN_FAMILIES.filter((f) => chosen.families.includes(f)));
+/** „Pull vertikal“; ohne Richtung nur „Pull“, ebenso mit beiden, wo eine reicht. */
+function named(f: PatternFamily): string[] {
+  const all = directionsOf(f);
+  const on = all.filter((p) => chosen.directions.includes(p));
+  return !on.length || (oneDirection && on.length === all.length) ? [FAMILY_LABEL[f]] : on.map(directionName);
+}
+const pickDirection = (p: Pattern) => onpatterns({ directions: (oneDirection ? togglePattern : toggled)(chosen.directions, p) });
 /** Auch lesbar, wenn die Taste des Musters aus dem Bild gescrollt ist (E-276). */
-const patterns = $derived(
-  PATTERN_FAMILIES.filter((f) => families.includes(f))
-    .map((f) => FAMILY_LABEL[f])
-    .join(' + '),
-);
+const patterns = $derived(families.flatMap(named).join(' + '));
 /** Ein schon gewähltes Muster steht beim Öffnen im Bild (E-276). */
 function showChosen(row: HTMLElement) {
   const chosen = row.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
@@ -87,10 +107,24 @@ function reset() {
   </button>
   <div class="chips" role="group" aria-label={LIB.patterns} {@attach (row) => untrack(() => showChosen(row))}>
     {#each PATTERN_FAMILIES as f (f)}
-      <button class="chip" aria-pressed={families.includes(f)} onclick={() => onfamilies(toggled(families, f))}><Icon name={f} />{FAMILY_LABEL[f]}</button>
+      <button class="chip" aria-pressed={families.includes(f)} onclick={() => onpatterns(toggleFamily(chosen, f))}><Icon name={f} />{FAMILY_LABEL[f]}</button>
     {/each}
   </div>
 </div>
+
+{#each families as f (f)}
+  {const directions = directionsOf(f)}
+  {#if directions.length}
+    <div class="directions" role="group" aria-label={FAMILY_LABEL[f]}>
+      <span>{FAMILY_LABEL[f]}</span>
+      {#each directions as p (p)}
+        <button class="chip" aria-pressed={chosen.directions.includes(p)} onclick={() => pickDirection(p)}>
+          <Icon name={p} />{directionLabel(p)}
+        </button>
+      {/each}
+    </div>
+  {/if}
+{/each}
 
 {#if active.length}
   <div class="chips active" role="group" aria-label={LIB.active}>
@@ -138,6 +172,18 @@ function reset() {
     padding: 8px 20px 8px 2px;
     margin: -8px -20px -8px -2px;
     scrollbar-width: none;
+  }
+  .directions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Push und Pull untereinander: Die Tasten stehen bündig. */
+  .directions span {
+    min-width: 36px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink2);
   }
   .active {
     padding-left: 20px;

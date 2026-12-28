@@ -13,6 +13,15 @@ test('Muster gelten für beide Hälften, in beide Richtungen und auch beim Abwä
   expect(workouts.value.families).toEqual(['push']);
 });
 
+test('Die Richtung von Push und Pull gilt für beide Hälften, auch beide zugleich (E-283)', () => {
+  workouts.value = { ...workouts.value, families: ['push'], directions: ['pushH', 'pushV'] };
+  exercises.value = { ...exercises.value, query: 'press' };
+  expect(exercises.value.directions).toEqual(['pushH', 'pushV']);
+  expect(workouts.value.directions).toEqual(['pushH', 'pushV']);
+  exercises.value = { ...exercises.value, directions: ['pushV'] };
+  expect(workouts.value.directions).toEqual(['pushV']);
+});
+
 test('Suchtext und alle übrigen Filter merkt sich jede Hälfte für sich (E-276)', () => {
   const own = { query: 'fran', sources: ['girls'], minutes: 20, category: 'hybrid', timer: 'amrap', order: 'best' } as const;
   workouts.value = { ...workouts.value, ...own, equip: ['kettlebell'], focus: ['upper'] };

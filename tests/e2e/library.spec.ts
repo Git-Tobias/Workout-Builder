@@ -266,6 +266,36 @@ test('Kein vergessener Filter: Muster rechts außen steht im Bild, die leere Lis
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('KB Swing');
 });
 
+test('Push und Pull nach Richtung: eigene Zeile, Übungen eine, Workouts beide (E-283)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebungen');
+  const list = page.getByRole('list', { name: 'Übungen' });
+  const way = (family: string, name: string) => page.getByRole('group', { name: family, exact: true }).getByRole('button', { name });
+  await expect(way('Pull', 'Vertikal')).toHaveCount(0);
+  await pattern(page, 'Pull').click();
+  await expect(list).toContainText('Ring Row');
+  await way('Pull', 'Vertikal').click();
+  await expect(page.getByText(/^\d+ von \d+ Übungen mit Pull vertikal$/)).toBeVisible();
+  await expect(list).toContainText('Pull-up');
+  await expect(list).not.toContainText('Ring Row');
+  // Die andere antippen wechselt.
+  await way('Pull', 'Horizontal').click();
+  await expect(way('Pull', 'Vertikal')).toHaveAttribute('aria-pressed', 'false');
+  await expect(list).toContainText('Ring Row');
+
+  await half(page, 'Workouts').click();
+  await expect(way('Pull', 'Horizontal')).toHaveAttribute('aria-pressed', 'true');
+  await way('Pull', 'Vertikal').click();
+  await expect(page.getByText(/mit Pull horizontal \+ Pull vertikal/)).toBeVisible();
+  await half(page, 'Übungen').click();
+  await expect(page.getByText(/^\d+ von \d+ Übungen mit Pull$/)).toBeVisible();
+
+  // Mit dem Muster geht auch seine Richtung.
+  await pattern(page, 'Pull').click();
+  await pattern(page, 'Pull').click();
+  await expect(way('Pull', 'Horizontal')).toHaveAttribute('aria-pressed', 'false');
+  await expect(way('Pull', 'Vertikal')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('Übungsauswahl im Editor beginnt ohne Filter und ändert die der Bibliothek nicht (E-276)', async ({ page }) => {
   await page.goto('./#/bibliothek/workouts');
   await pattern(page, 'Squat').click();

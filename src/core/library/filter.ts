@@ -1,7 +1,7 @@
 // Suche und Filter der Übungsliste (FA-31, E-064). Rein und ohne Browser, damit sie testbar ist.
 import { hasGear, type Location } from '../equipment/location';
-import { type Exercise, familyOf } from './exercise';
-import { allTags, equipTagOf, fitsFocus, focusOf, hasTags, NO_TAGS, needsNothing, type TagFilter } from './tags';
+import { countedPatterns, type Exercise, familyOf } from './exercise';
+import { allTags, equipTagOf, fitsDirections, fitsFocus, focusOf, hasTags, NO_TAGS, needsNothing, type TagFilter } from './tags';
 
 export interface ExerciseFilter extends TagFilter {
   readonly query: string;
@@ -28,6 +28,7 @@ export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.qu
   if (f.mine && !e.mine) return false;
   if (f.place && !hasGear(f.place, e)) return false;
   if (!allTags(f.families, e.patterns.map(familyOf)) || !fitsFocus(f.focus, focusOf(e))) return false;
+  if (!fitsDirections(f.directions, countedPatterns(e))) return false;
   // Jede Übung hat genau einen Equipment-Tag, darum reicht hier eines der gewählten (E-193).
   if (f.equip.length && !f.equip.some((t) => (t === 'none' ? needsNothing(e) : t === equipTagOf(e)))) return false;
   if (!words.length) return true;

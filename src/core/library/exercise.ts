@@ -27,6 +27,10 @@ export function familyOf(p: Pattern): PatternFamily {
   return p;
 }
 
+/** Die Richtungen eines Musters, bei Push und Pull horizontal und vertikal (E-268); die übrigen haben keine. */
+export const directionsOf = (f: PatternFamily): readonly Pattern[] =>
+  f === 'push' || f === 'pull' ? PATTERNS.filter((p) => familyOf(p) === f) : [];
+
 /** Muster ohne Richtung, bei denen eine Übung mit Wdh und Einheiten voll zählt (E-204): Thruster = Squat und Push. */
 export const countedFamilies = (e: Pick<Exercise, 'patterns'>): readonly PatternFamily[] => countedPatterns(e).map(familyOf);
 

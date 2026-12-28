@@ -12,6 +12,7 @@ import type { LibraryWorkout, WorkoutSource } from '../../src/core/workout/find'
 import type { HistoryEntry } from '../../src/core/workout/history';
 import { random } from './random';
 
+const patternOf = (f: string): Pattern => (f === 'push' ? 'pushH' : f === 'pull' ? 'pullH' : (f as Pattern));
 const item = (
   id: string,
   families: PatternFamily[] = [],
@@ -22,6 +23,7 @@ const item = (
   source,
   sec: 900,
   families,
+  patterns: families.map(patternOf),
   focus: [],
   equip: [],
   categories: [],
@@ -33,7 +35,6 @@ const item = (
 
 /** Eine kleine Bibliothek: je Workout Arbeitszeit je Muster in s, dazu 1 Wdh je 3 s; Push und Pull waagerecht. */
 type Lib = Record<string, { work: Partial<Record<PatternFamily, number>>; minutes?: number; exercises?: readonly string[] }>;
-const patternOf = (f: string): Pattern => (f === 'push' ? 'pushH' : f === 'pull' ? 'pullH' : (f as Pattern));
 const itemsOf = (lib: Lib) =>
   Object.entries(lib).map(([id, x]) => item(id, Object.keys(x.work) as PatternFamily[], 'own', { sec: (x.minutes ?? 15) * 60 }));
 

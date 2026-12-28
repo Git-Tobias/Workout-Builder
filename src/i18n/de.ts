@@ -26,6 +26,7 @@ import {
   EQUIPMENT_NAME,
   type Equipment,
   type Exercise,
+  familyOf,
   isOwnKind,
   type Kind,
   MAX_REPS_LIMIT,
@@ -430,6 +431,11 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
   gait: 'Gait',
   jump: 'Jump',
 };
+
+/** Richtung bei Push und Pull im Filter (E-283); neben dem Muster reicht sie allein. */
+export const directionLabel = (p: Pattern) => (p === 'pushH' || p === 'pullH' ? 'Horizontal' : 'Vertikal');
+/** „Pull vertikal“. */
+export const directionName = (p: Pattern) => `${FAMILY_LABEL[familyOf(p)]} ${directionLabel(p).toLowerCase()}`;
 
 /** Tags zum Filtern (E-169), englisch wie die Muster. */
 export const FOCUS_LABEL: Record<BodyFocus, string> = { upper: 'Upper', lower: 'Lower', full: 'Full', core: 'Core' };

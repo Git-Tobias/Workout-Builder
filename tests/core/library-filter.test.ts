@@ -6,7 +6,7 @@ import { feasibleAt } from '../../src/core/equipment/location';
 import { blankExercise } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
 import { filterExercises, isFiltered, NO_FILTER } from '../../src/core/library/filter';
-import { needsNothing, only, toggleEquip } from '../../src/core/library/tags';
+import { needsNothing, only, toggleEquip, toggleFamily } from '../../src/core/library/tags';
 import type { Entry, Load, Module } from '../../src/core/timer/model';
 import type { Category } from '../../src/core/workout/category';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
@@ -258,5 +258,44 @@ describe('Meine Übungen (E-279)', () => {
     expect(names({ mine: true, families: ['hinge'] }, marked)).toEqual(['KB Swing']);
     expect(names({ mine: true })).toEqual([]);
     expect([isFiltered({ ...NO_FILTER, mine: true }), isFiltered(NO_FILTER)]).toEqual([true, false]);
+  });
+});
+
+describe('Push und Pull nach Richtung (E-283)', () => {
+  const all = [
+    ...LIB,
+    ex('Ring Row', { patterns: ['pullH'], equipment: 'rings' }),
+    ex('Push-up', { patterns: ['pushH'] }),
+    ex('Muscle-up', { patterns: ['pushV', 'pullV'], equipment: 'rings' }),
+  ];
+  const names = (f: Partial<typeof NO_FILTER>) => filterExercises(all, { ...NO_FILTER, ...f }).map((e) => e.name);
+  it('Übungen: ohne Richtung beide, sonst nur die gewählte', () => {
+    expect(names({ families: ['pull'] })).toEqual(['Muscle-up', 'Pull-up', 'Ring Row']);
+    expect(names({ families: ['pull'], directions: ['pullV'] })).toEqual(['Muscle-up', 'Pull-up']);
+    expect(names({ families: ['pull'], directions: ['pullH'] })).toEqual(['Ring Row']);
+  });
+  it('Übungen: Push und Pull je mit eigener Richtung müssen beide passen', () => {
+    expect(names({ families: ['push', 'pull'], directions: ['pushV', 'pullV'] })).toEqual(['Muscle-up']);
+    expect(names({ families: ['push', 'pull'], directions: ['pushH', 'pullV'] })).toEqual([]);
+  });
+  it('Übungen: beide Richtungen, von den Workouts übernommen, zeigen beides', () => {
+    expect(names({ families: ['pull'], directions: ['pullH', 'pullV'] })).toEqual(names({ families: ['pull'] }));
+  });
+  it('Workouts: jede gewählte Richtung kommt vor, auch in verschiedenen Übungen', () => {
+    const list = [
+      wod('Beide', [mod([['Pull-up'], ['Ring Row']])]),
+      wod('Nur vertikal', [mod([['Pull-up']])]),
+      wod('Nur zum Aufwärmen', [mod([['Ring Row']], { role: 'Warm-up' }), mod([['Pull-up']])]),
+    ];
+    const hits = (directions: WorkoutFilter['directions']) =>
+      filterWorkouts(describeWorkouts(list, all), { ...NO_WORKOUT_FILTER, families: ['pull'], directions }).map((w) => w.workout.name);
+    expect(hits([])).toHaveLength(3);
+    expect(hits(['pullH'])).toEqual(['Beide']);
+    expect(hits(['pullH', 'pullV'])).toEqual(['Beide']);
+  });
+  it('wer das Muster abwählt, wählt auch seine Richtung ab, die andere bleibt', () => {
+    const chosen = { families: ['push', 'pull'], directions: ['pushV', 'pullH'] } as const;
+    expect(toggleFamily(chosen, 'push')).toEqual({ families: ['pull'], directions: ['pullH'] });
+    expect(toggleFamily(chosen, 'squat')).toEqual({ families: ['push', 'pull', 'squat'], directions: ['pushV', 'pullH'] });
   });
 });

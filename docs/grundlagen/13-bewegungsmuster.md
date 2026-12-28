@@ -1,6 +1,6 @@
 # 13 – Bewegungsmuster
 
-_Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204, E-268] und gebaut. Hier steht das Warum; was die App zeigt, steht in der Spezifikation: [Kalender](../spezifikation/kalender.md) (zählen und Ziele), [Verlauf](../spezifikation/verlauf.md), [Bibliothek](../spezifikation/bibliothek.md). Die Muster weichen bewusst vom ATP ab; Tobi will ihn später angleichen._
+_Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204, E-268, E-283] und gebaut. Hier steht das Warum; was die App zeigt, steht in der Spezifikation: [Kalender](../spezifikation/kalender.md) (zählen und Ziele), [Verlauf](../spezifikation/verlauf.md), [Bibliothek](../spezifikation/bibliothek.md). Die Muster weichen bewusst vom ATP ab; Tobi will ihn später angleichen._
 
 ## Die neun Muster
 
@@ -17,7 +17,7 @@ _Status: gültig, von Tobi festgelegt [E-021, E-025, E-202, E-204, E-268] und ge
 | **Jump** | Absprung und Landung | Box Jump, Broad Jump, Burpee-Sprung, Double und Single Unders | Jump |
 
 - **Einbeinige Hüftübungen** (z. B. Single-Leg RDL) zählen zu **Hinge**, nicht zu Lunge: Entscheidend ist, ob Knie oder Hüfte führt [Annahme].
-- **Push und Pull** werden immer mit Richtung gespeichert. Gezählt werden beide Richtungen als **ein** Muster, in den Wochenzielen genauso; der Fortschritt zeigt darunter, wie sich die Menge auf horizontal und vertikal verteilt [E-203]. Getrennte Ziele je Richtung gibt es nicht [E-259].
+- **Push und Pull** werden immer mit Richtung gespeichert. Gezählt werden beide Richtungen als **ein** Muster, in den Wochenzielen genauso; der Fortschritt zeigt darunter, wie sich die Menge auf horizontal und vertikal verteilt [E-203]. Getrennte Ziele je Richtung gibt es nicht [E-259]. Der Filter grenzt auf Wunsch auf eine Richtung ein, etwa um einen Ersatz für Pull-ups zu finden [E-283].
 
 ## Horizontal oder vertikal? [E-268]
 

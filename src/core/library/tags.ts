@@ -55,8 +55,12 @@ export interface TagFilter {
   readonly families: readonly PatternFamily[];
   readonly focus: readonly BodyFocus[];
   readonly equip: readonly EquipFilter[];
+  /** Richtungen gewählter Muster (E-283), nie ohne ihr Muster in `families`; keine eines Musters = beide. */
+  readonly directions: readonly Pattern[];
 }
-export const NO_TAGS: TagFilter = { families: [], focus: [], equip: [] };
+/** Was die Leiste der Muster ändert. */
+export type PatternChoice = Pick<TagFilter, 'families' | 'directions'>;
+export const NO_TAGS: TagFilter = { families: [], focus: [], equip: [], directions: [] };
 export const hasTags = (t: TagFilter): boolean => t.families.length + t.focus.length + t.equip.length > 0;
 
 /** An- oder abwählen. */
@@ -86,8 +90,14 @@ export const toggleEquip = toggledAlone<EquipFilter>('none');
  */
 export function withShared<F extends TagFilter>(own: F, from: TagFilter, toggle: typeof toggleEquip): F {
   const same = own.equip.includes('none') === from.equip.includes('none');
-  return { ...own, families: from.families, equip: same ? own.equip : toggle(own.equip, 'none') };
+  return { ...own, families: from.families, directions: from.directions, equip: same ? own.equip : toggle(own.equip, 'none') };
 }
+
+/** Muster im Filter an- oder abwählen; seine Richtung geht mit ihm (E-283). */
+export const toggleFamily = ({ families, directions }: PatternChoice, f: PatternFamily): PatternChoice => ({
+  families: toggled(families, f),
+  directions: directions.filter((p) => familyOf(p) !== f),
+});
 
 /** Bewegungsmuster einer Übung: bei Push und Pull höchstens eine Richtung, die neue wählt die andere ab (E-268). */
 export const togglePattern = (list: readonly Pattern[], p: Pattern): Pattern[] =>
@@ -95,6 +105,10 @@ export const togglePattern = (list: readonly Pattern[], p: Pattern): Pattern[] =
 
 /** Jeder gewählte Tag kommt vor: in der Übung selbst bzw. in mindestens einer Übung des Workouts (E-058, E-193). */
 export const allTags = <T>(chosen: readonly T[], has: readonly T[]): boolean => chosen.every((x) => has.includes(x));
+
+/** Übung in einer der gewählten Richtungen je Muster (E-283); beide kommen nur aus den Workouts, dann ist es egal. */
+export const fitsDirections = (chosen: readonly Pattern[], has: readonly Pattern[]): boolean =>
+  chosen.every((p) => has.some((q) => chosen.includes(q) && familyOf(q) === familyOf(p)));
 
 /** Body Focus einer Übung bzw. eines Workouts: alle gewählten; Upper und Lower zusammen (auch mit Core) heißt ganzer Körper, also Full. */
 export const fitsFocus = (chosen: readonly BodyFocus[], has: readonly BodyFocus[]): boolean =>

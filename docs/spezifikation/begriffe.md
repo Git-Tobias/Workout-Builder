@@ -39,6 +39,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Hinweis** | dauerhafter Satz im Steckbrief; steht im Timer bei der Übung im Fokus (E-049) | Cue |
 | **Notiz** | eigener Satz für ein einziges Workout: im Editor zu einer Übung (E-049), in „Danach“ zum gemachten Workout | Kommentar |
 | **Bewegungsmuster** | Squat, Lunge, Hinge, Push, Pull, Core, Carry, Gait, Jump; so in Überschriften. Kurz **Muster**, wo es eng ist und in Sätzen (E-193). Eine Übung kann mehrere haben, alle gleichwertig (E-204) | Hauptmuster, Nebenmuster, Faktor (E-204) |
+| **Richtung** | bei Push und Pull: **Horizontal** oder **Vertikal**, im Filter ausgeschrieben, sonst kurz H und V („Push H“) (E-268, E-283) | – |
 | **Tags** | Merkmale zum Filtern: Bewegungsmuster, Body Focus, Equipment | – |
 | **Filter** | die Taste und das Blatt mit allem, wonach man Übungen oder Workouts eingrenzt (E-244) | – |
 | **No Equipment** | Übung oder ganzes Workout, für das man nichts braucht; Laufen zählt dazu (E-244). Enger als **Bodyweight** | – |
