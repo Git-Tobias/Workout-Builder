@@ -59,6 +59,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 | Übung | echtes Gewicht (E-213), **Ziel-RPE und echte RPE** (E-017) | ✓ |
 | Muster | Einheiten, Wdh, Meter, Sekunden; jedes Muster einer Übung zählt voll (E-204) | ✓ |
 | Puls | Verlauf, Durchschnitt, Zonen aus der Aktivität der Uhr (E-026) | **[später]** mit Intervals |
+| Region | Arbeitszeit je Körperregion, aus den Mustern [E-291] | ✓ |
 | Gewebe | **Bodenkontakte** (Jump und Gait), CT-Regionen wie ACH, SHO, LBK, ELB | **[später]** |
 
 **Keine Doppelzählung mit dem ATP:** Dort zählen MC-Workouts weder zu S noch zu H (ATP 4.2). Das Protokoll nach Mustern ist eine eigene, zusätzliche Sicht auf die MC-Belastung.
@@ -68,25 +69,18 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 - **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
 - **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
 - **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
-- **[später]** Belastung je Körperregion als Figur, siehe unten.
+- **Figur** mit der Belastung je Körperregion [E-291], siehe unten.
 
-### Figur: Belastung je Körperregion [E-263] [später]
+### Figur: Belastung je Körperregion [E-291]
 
-Von vorn und hinten. Im Profil stellt man ein, ob die männliche oder die weibliche Figur erscheint, je nachdem, wer die App nutzt; zu sehen ist immer nur eine. Je kräftiger die Farbe, desto mehr Wdh in der Woche; die Zahl kommt beim Antippen. Die Farben folgen aus den Bewegungsmustern, bei keiner Übung trägt man Muskeln ein (E-048). Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat immer dieselbe Farbe:
+Was genau zu sehen ist, mit der Tabelle der acht Regionen, steht in der [Spezifikation](../spezifikation/kalender.md#figur-e-291). Hier das Warum:
 
-| Region | Muster |
-|---|---|
-| Brust, Schultern, Trizeps | Push |
-| oberer Rücken, Bizeps | Pull |
-| Bauch | Core |
-| Oberschenkel vorn | Squat, Lunge |
-| Gesäß | Squat, Lunge, Hinge |
-| Oberschenkel hinten, unterer Rücken | Hinge |
-| Waden | Jump, Gait |
-| Unterarme, Nacken | Carry |
-
-- **Erst mit Liftosaur und Intervals:** Ohne schwere Krafteinheiten und Läufe sähe die Rückseite ausgeruht aus, obwohl sie es nicht ist.
-- **Zeichnung:** aus dem Paket `react-native-body-highlighter` 3.2.0 von Hicham Elabbassi, MIT, beide Figuren. Nur die Pfade kommen in die App, unverändert: Vereinfachte oder verschmolzene Umrisse sahen schlechter aus. Urheber und Lizenztext müssen mit der App ausgeliefert werden. Beide Figuren sind gepackt 39 kB groß, sie laden also erst, wenn man sie öffnet (E-222).
+- **Alles läuft über die Muster** (Tobi, E-048, E-291), auch was später aus Liftosaur und Intervals kommt: Ein Lauf ist Gait und färbt die Waden. Deshalb gibt es nur acht Regionen, und was dasselbe Muster belastet, hat dieselbe Farbe. Was in kein Muster passt, fehlt: reine Wadenübungen, Row, Bike und Ski (E-025).
+- **Arbeitszeit statt Wdh:** Laufen und Tragen haben keine Wdh, Waden und Unterarme blieben sonst grau. Umgekehrt würden 200 Single Unders jede andere Region blass machen.
+- **Feste Grenzen statt „im Vergleich zur stärksten Region“:** Sonst sähe eine Woche mit einem kurzen Workout genauso kräftig aus wie eine mit fünf. 3 Minuten gelten auch bei den Vorschlägen als genug für ein Muster (E-218), 6 sind das Doppelte [Annahme]. In den Testdaten verteilen sich die Stufen damit etwa gleich.
+- **Unterarme auch bei Pull und Hinge:** Dort hält man das Gewicht genauso. Nur mit Carry wären sie in 7 von 11 Trainingswochen der Testdaten grau geblieben, trotz Pull-ups und Swings.
+- **Grenze:** Zeit sieht kein Gewicht. Fünf schwere Deadlifts zählen weniger als fünfzig leichte Swings.
+- **Zeichnung:** aus dem Paket `react-native-body-highlighter` 3.2.0 von Hicham Elabbassi, MIT, beide Figuren. Umrisse nie vereinfachen oder verschmelzen, das sah schlechter aus; nur die Koordinaten sind auf eine Nachkommastelle gerundet (höchstens ein Viertel Bildpunkt am Handy, spart 11 kB). Urheber und Lizenztext liegen mit der App in `public/figur-lizenz.txt`. Jede Figur ist gepackt etwa 14 kB groß und lädt erst, wenn man sie öffnet (E-222).
 
 ## Vorschläge für heute und die Woche [E-218]
 

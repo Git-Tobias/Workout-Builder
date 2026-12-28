@@ -11,6 +11,7 @@ import {
   type Pattern,
   type PatternFamily,
 } from '../library/exercise';
+import { type Region, regionsOf } from '../library/region';
 import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import {
@@ -489,16 +490,24 @@ export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, li
   return out;
 }
 
-/** Arbeitszeit je Muster in s, Menge ÷ Tempo: macht Wdh, Meter und Zeit vergleichbar (E-218). */
-export function workTime(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, number> {
-  const out = new Map<Pattern, number>();
+/** Arbeitszeit in s je Schlüssel einer Übung, Menge ÷ Tempo: macht Wdh, Meter und Zeit vergleichbar (E-218). */
+function timeBy<K>(w: Workout, lib: Lib, worked: WorkedIn, keysOf: (ex: Exercise) => readonly K[]): Map<K, number> {
+  const out = new Map<K, number>();
   eachSet(w, lib, worked, (ex, e, _, n) => {
     if (e.measure === 'calories') return;
     const sec = e.measure === 'seconds' ? n : (n / tempoOf(e, lib)) * 10;
-    for (const p of countedPatterns(ex)) out.set(p, (out.get(p) ?? 0) + sec);
+    for (const k of keysOf(ex)) out.set(k, (out.get(k) ?? 0) + sec);
   });
   return out;
 }
+
+/** Arbeitszeit je Muster in s. */
+export const workTime = (w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, number> =>
+  timeBy(w, lib, worked, countedPatterns);
+
+/** Arbeitszeit je Körperregion in s (E-291). */
+export const regionTime = (w: Workout, lib: Lib, worked: WorkedIn): Map<Region, number> =>
+  timeBy(w, lib, worked, (ex) => regionsOf(countedPatterns(ex)));
 
 /**
  * Menge je Muster, Wdh auch je Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem

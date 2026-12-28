@@ -115,6 +115,7 @@ Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Lis
 | `--ink` / `--ink2` | #0F1012 / #5E6070 | #F4F4F0 / #9A9CA6 | Schrift / Nebenschrift |
 | `--acc` | #3D3FF5 | #3D3FF5 | Akzent-Fläche: Hauptaktion, gewählt, geplant; im Kalender auch gemacht |
 | `--acc-ink` / `--acc-soft` | #3D3FF5 / #E5E5FE | #A3A5FF / #2A2C5E | Akzent als Schrift / als zarte Fläche |
+| `--level-1` bis `--level-3` | 42, 70, 100 % `--acc-ink` auf `--surf` | ebenso | Figur: wenig, mittel, viel; nichts = `--line2` [E-291] |
 | `--done-ink` / `--done-soft` | #0B6B4C / #D9F3E7 | #6FE0B6 / #12382B | erledigt, nur als Haken |
 | `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Hinweis (Bronze) |
 | `--err` / `--err-soft` | #B3261E / #FBE5E2 | #F2B8B5 / #41201D | Fehler, Löschen, Verwerfen |
@@ -149,6 +150,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Balken je Runde | Rundenzeiten eines Moduls: kräftig in `--acc-ink` = schnellste und langsamste, darunter ein Satz [E-289] | `Laps` |
 | Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
+| Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
 | Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279] | `MarkButton` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |
 | Grüner Haken | erledigt | `ui/DoneMark` |

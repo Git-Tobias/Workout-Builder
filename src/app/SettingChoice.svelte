@@ -1,4 +1,4 @@
-<script lang="ts" generics="K extends 'theme' | 'sound' | 'calendarStart' | 'suggestMode'">
+<script lang="ts" generics="K extends 'theme' | 'sound' | 'calendarStart' | 'figure' | 'suggestMode'">
 import type { Settings } from '../core/settings';
 import SettingError from './SettingError.svelte';
 import { settings } from './settings.svelte';

@@ -4,7 +4,7 @@ import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { learnedRest } from '../core/workout/rest-share';
-import { COLL, kg, NAV, num, PAUSE, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
+import { BODY, COLL, kg, NAV, num, PAUSE, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import PauseOverview from './PauseOverview.svelte';
@@ -89,6 +89,7 @@ async function save(t: string) {
     <h2>{SET.app}</h2>
     <SettingChoice name="theme" label={SET.theme} options={SET.themes} hint={settings.data.theme === 'auto' ? SET.themeAuto : undefined} />
     <SettingChoice name="calendarStart" label={SET.calendar} options={SET.calendars} />
+    <SettingChoice name="figure" label={BODY.setting} options={BODY.settings} hint={BODY.settingHint} />
     <div class="link">
       <LinkRow
         title={COLL.standard}
