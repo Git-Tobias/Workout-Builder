@@ -128,6 +128,14 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
   await expect(card.getByRole('img', { name: 'fehlt' })).toBeVisible();
 });
 
+test('Equipment am Ort nennt auch weiteres Equipment mit „+“ (E-307)', async ({ page }) => {
+  await createPlace(page, 'Home Gym');
+  await selectGear(page, ['Barbell', 'Bench']);
+  await page.goto('./#/bibliothek/uebung/bench-press');
+  const card = page.locator('section', { has: page.getByRole('heading', { name: 'Equipment am Ort' }) });
+  await expect(card.getByRole('listitem')).toHaveText([/Home Gym\s*Barbell \+ Bench · /]);
+});
+
 test('Ort je Workout: Editor speichert den Ort, Briefing wechselt nur für diesen Start (E-154)', async ({ page }) => {
   await createPlace(page, 'Home Gym');
   await selectGear(page, ['Kettlebell']);

@@ -24,6 +24,7 @@ const rows = $derived.by(() => {
   const add = (icon: IconName, label: string, values: readonly string[]) =>
     values.length && list.push({ icon, label, value: values.join(', ') });
   add(e.patterns[0] ?? 'none', EX.patterns, e.patterns.length ? e.patterns.map((p) => PATTERN_LABEL[p]) : [EX.noPatterns]);
+  add(e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'body', EX.equipment, [exerciseEquipLabel(e)]);
   add(
     'focus',
     LIB.focus,
@@ -34,7 +35,6 @@ const rows = $derived.by(() => {
     LIB.category,
     (e.categories ?? []).map((c) => CATEGORY_LABEL[c]),
   );
-  add(e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'body', EX.equipment, [exerciseEquipLabel(e)]);
   add('stopwatch', EX.units, [oneOf(measuresOf(e).map((m) => MEASURE_LABEL[m]))]);
   // Beidseitig ist der Normalfall und sagt nichts (E-174).
   if (isUnilateral(e)) add('sides', EX.sidesLabel, [EX.sides]);

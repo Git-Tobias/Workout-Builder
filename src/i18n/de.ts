@@ -541,7 +541,7 @@ export function gapLines(g: Gaps, loc: Location): string[] {
 /** „Kettlebell“, bei Double „2 × Kettlebell“ (E-127). */
 const counted = (e: Pick<Exercise, 'equipmentCount'>, name: string) => (e.equipmentCount > 1 ? `${e.equipmentCount} × ${name}` : name);
 /** Weiteres Equipment hinten an: „Dumbbell + Plyo Box“ (E-165). */
-const withSecond = (base: string, second: string | undefined) => (second ? `${base} + ${second}` : base);
+export const withSecond = (base: string, second: string | undefined) => (second ? `${base} + ${second}` : base);
 
 /** Gerät in Listen: „Kettlebell“, „2 × Kettlebell“, „Dumbbell + Plyo Box“, ohne Gerät „Körpergewicht“ oder „Körpergewicht + Barbell“ (E-127, E-165, E-245). */
 export function exerciseEquipLabel(e: Exercise): string {
@@ -1234,9 +1234,6 @@ export const EX = {
   tempi: 'Einheiten und Tempo',
   tempiHint: 'Damit zählt der Editor die Übung. Zeit geht immer.',
   units: 'Einheiten',
-  tags: 'Tags',
-  /** Kleine Zeile unter den Tags: selbst angelegt, Kategorien (E-306). */
-  labels: 'Kennzeichen',
   preselected: 'Im Editor vorgewählt',
   equipment: 'Equipment',
   noEquipment: 'Keins (Körpergewicht)',

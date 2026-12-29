@@ -2,7 +2,7 @@
 import { iconOf } from '../core/equipment/catalog';
 import { autoGear, gearFor, type Location, missingKinds } from '../core/equipment/location';
 import type { Exercise } from '../core/library/exercise';
-import { EX, gearName, missingLabel, placeGearSummary } from '../i18n/de';
+import { EX, gearName, missingLabel, placeGearSummary, withSecond } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import Icon from './ui/Icon.svelte';
 
@@ -16,6 +16,7 @@ const kind = $derived(e.equipment ?? e.second);
 
 function rowOf(loc: Location) {
   const g = gearFor(loc, e) ?? (kind && autoGear(loc, kind));
+  const second = e.equipment && e.second && autoGear(loc, e.second);
   const missing = missingKinds(loc, e);
   return {
     loc,
@@ -24,7 +25,7 @@ function rowOf(loc: Location) {
     text: missing.length
       ? EX.placeMissing(missing.map(missingLabel).join(' · '))
       : g
-        ? [gearName(g), placeGearSummary(g, loc)].filter(Boolean).join(' · ')
+        ? [withSecond(gearName(g), second ? gearName(second) : undefined), placeGearSummary(g, loc)].filter(Boolean).join(' · ')
         : '',
   };
 }

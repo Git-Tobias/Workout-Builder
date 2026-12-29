@@ -1,14 +1,40 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
+
+/** Kopf des Steckbriefs (E-307): Figuren der Muster, darunter eine Zeile Text. */
+const patternsOf = (page: Page) => page.getByRole('list', { name: 'Bewegungsmuster' }).getByRole('listitem');
+const factsOf = (page: Page) => page.locator('.facts p');
+
+test('Kopf zeigt das ganze Equipment, weiteres mit „+“, und nichts doppelt (E-307, B-305)', async ({ page }) => {
+  for (const [id, facts] of [
+    ['bar-facing-burpee', 'Körpergewicht + Barbell · Full'],
+    ['db-step-up', '2 × Dumbbell + Plyo Box · Lower'],
+    ['plank', 'Körpergewicht · Warm-up'],
+  ] as const) {
+    await page.goto(`./#/bibliothek/uebung/${id}`);
+    await expect(factsOf(page)).toHaveText(facts);
+  }
+  await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Körpergewicht' })).toBeVisible();
+  // Heißt die Übung wie ihr Equipment, steht es nur in den Details.
+  await page.goto('./#/bibliothek/uebung/airbike');
+  await expect(page.getByRole('heading', { name: 'Airbike', level: 1 })).toBeVisible();
+  await expect(factsOf(page).filter({ hasText: 'Airbike' })).toHaveCount(0);
+  await expect(patternsOf(page)).toHaveCount(0);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Equipment Airbike' })).toBeVisible();
+});
 
 test('Steckbrief: ansehen, bearbeiten, zurücksetzen (M2.2)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: /^KB Swing/ }).click();
   await expect(page.getByRole('heading', { name: 'KB Swing', level: 1 })).toBeVisible();
-  // Details: je Angabe eine Zeile, oben nicht noch einmal (E-170).
+  // Details: je Angabe eine Zeile, auch was schon oben steht (E-170, E-307).
   const row = (text: string) => page.getByRole('listitem').filter({ hasText: text });
   await expect(row('Equipment Kettlebell')).toBeVisible();
+  await expect(row('Bewegungsmuster Hinge')).toBeVisible();
+  await expect(row('Body Focus Lower, Core')).toBeVisible();
+  await expect(row('Kategorie Explosiv, Grip')).toBeVisible();
   await expect(row('Einheiten Wdh oder Zeit')).toBeVisible();
+  await expect(row('Standardübung in der App enthalten')).toBeVisible();
   // „Beidseitig“ sagt nichts, nur „Einseitig“ steht da (E-174).
   await expect(page.getByText('Beidseitig')).toHaveCount(0);
 
@@ -63,15 +89,15 @@ test('Einheiten und Tempo: je Einheit höchstens eins, das erste ist im Editor v
   await expect(page.getByRole('button', { name: /^Meter .*4:10 min\/km/ })).toBeVisible();
 });
 
-test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {
+test('Angaben: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Workouts (E-169)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/kb-swing');
-  const tags = page.getByRole('list', { name: 'Tags' });
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Core', 'Kettlebell']);
-  await expect(page.getByRole('list', { name: 'Kennzeichen' }).getByRole('listitem')).toHaveText(['Explosiv', 'Grip']);
+  await expect(patternsOf(page)).toHaveText(['Hinge']);
+  // Erst Equipment, dann Body Focus, dann der Rest (E-307).
+  await expect(factsOf(page)).toHaveText('Kettlebell · Lower · Core · Explosiv · Grip');
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await page.getByRole('group', { name: 'Body Focus' }).getByRole('button', { name: 'Full' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Full', 'Kettlebell']);
+  await expect(factsOf(page)).toHaveText('Kettlebell · Full · Explosiv · Grip');
 
   // Mehrere, einer davon ist der Hauptfokus (E-193).
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -84,7 +110,7 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
   await expect(main.getByRole('radio', { name: 'Upper' })).toBeChecked();
   await main.getByRole('radio', { name: 'Lower' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Hinge', 'Lower', 'Upper', 'Kettlebell']);
+  await expect(factsOf(page)).toHaveText('Kettlebell · Lower · Upper · Explosiv · Grip');
 
   await page.goto('./#/bibliothek/uebungen');
   const pick = async (...tags: string[]) => {
@@ -108,17 +134,14 @@ test('Tags: oben im Steckbrief, Body Focus änderbar, Filter in Übungen und Wor
 
 test('Kategorien: im Steckbrief, beim Bearbeiten wählbar, im Filter mit „Ohne Sprünge“ (E-304)', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/back-squat');
-  const tags = page.getByRole('list', { name: 'Tags' });
-  const labels = page.getByRole('list', { name: 'Kennzeichen' });
-  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Barbell']);
-  await expect(labels).toHaveCount(0);
+  await expect(patternsOf(page)).toHaveText(['Squat']);
+  await expect(factsOf(page)).toHaveText('Barbell + Squat Rack · Lower');
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   const choice = page.getByRole('group', { name: 'Kategorie' });
   await expect(choice.getByRole('button')).toHaveText(['Warm-up', 'Mobility', 'Skill', 'Explosiv', 'Grip']);
   await choice.getByRole('button', { name: 'Skill' }).click();
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  await expect(tags.getByRole('listitem')).toHaveText(['Squat', 'Lower', 'Barbell']);
-  await expect(labels.getByRole('listitem')).toHaveText(['Skill']);
+  await expect(factsOf(page)).toHaveText('Barbell + Squat Rack · Lower · Skill');
 
   await page.goto('./#/bibliothek/uebungen');
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
@@ -177,7 +200,7 @@ test('Eigene Übung anlegen, in der Liste finden und löschen (M2.2)', async ({ 
   await expect(page.getByRole('button', { name: 'Equipment: Sandbag' })).toBeVisible();
   await page.getByRole('button', { name: 'Übung anlegen' }).click();
   await expect(page.getByRole('heading', { name: 'Sandbag Clean', level: 1 })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Kennzeichen' }).getByRole('listitem')).toHaveText(['Eigene Übung']);
+  await expect(factsOf(page)).toHaveText('Sandbag · Lower · Eigene');
 
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(page.getByRole('list', { name: 'Übungen' })).toContainText('Sandbag Clean');
@@ -224,10 +247,7 @@ test('Bewegungsmuster: mehrere im Blatt wählen, Feld und Tags zeigen sie gleich
   await expect(field).toBeVisible();
   expect(await field.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Speichern' }).first().click();
-  const tags = page.getByRole('list', { name: 'Tags' }).getByRole('listitem');
-  await expect(tags.nth(0)).toHaveText('Squat');
-  await expect(tags.nth(1)).toHaveText('Hinge');
-  await expect(tags.nth(2)).toHaveText('Pull V');
+  await expect(patternsOf(page)).toHaveText(['Squat', 'Hinge', 'Pull V']);
 
   // Ohne Muster steht „Keins“, wie bei den Ergometern.
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
