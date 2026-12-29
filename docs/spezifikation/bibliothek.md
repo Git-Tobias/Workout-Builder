@@ -90,7 +90,7 @@ Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung
 - **Lesezeichen** im Steckbrief neben dem Namen: gefüllt = Favorit, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
 - **In der Liste** stehen sie oben unter „Favoriten · 16“, darunter alle anderen unter „Weitere Übungen · 86“, zuletzt Pausierte; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern kein Favorit und keine pausierte, bleibt es eine Liste ohne Überschriften.
 - Wechselt eine Übung in der Liste den Teil, bleibt die Tastatur an der Stelle, bei der nächsten Zeile.
-- Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing kein Favorit mehr“). Die Übung selbst bleibt immer erhalten.
+- **Hinweis** (E-314): Nach jedem Wechsel, im Steckbrief wie in der Liste, steht kurz unten die Leiste mit [„Rückgängig“](README.md#rückgängig-e-225): „KB Swing ist jetzt Favorit“ oder „KB Swing ist kein Favorit mehr“. Die Übung selbst bleibt immer erhalten.
 - **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Lesezeichen nicht, und eine Übung mit Lesezeichen gilt nicht als geändert.
 
 Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `tests/e2e/favorites.spec.ts`.

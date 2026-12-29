@@ -41,12 +41,28 @@ test('Herausnehmen lässt sich rückgängig machen; ohne Favoriten bleibt eine L
   await markSwingAndSquat(page);
   await toggle(page, 'KB Swing', 'entfernen');
   await expect(page.getByRole('heading', { name: 'Favoriten · 1' })).toBeVisible();
-  await expect(page.getByText('KB Swing kein Favorit mehr')).toBeVisible();
+  await expect(page.getByText('KB Swing ist kein Favorit mehr')).toBeVisible();
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(page.getByRole('heading', { name: 'Favoriten · 2' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Übung suchen' }).fill('thruster');
   await expect(page.getByRole('list', { name: 'Übungen', exact: true })).toContainText('KB Thruster');
   await expect(page.getByRole('heading', { name: /Übungen · / })).toHaveCount(0);
+});
+
+test('Hinweis nach jedem Wechsel, mit „Rückgängig“ (E-314)', async ({ page }) => {
+  await page.goto('./#/bibliothek/uebungen');
+  await toggle(page, 'KB Swing', 'hinzufügen');
+  await expect(page.getByText('KB Swing ist jetzt Favorit')).toBeVisible();
+  await page.goto('./#/bibliothek/uebung/deadlift');
+  await mark(page, 'Deadlift').click();
+  await expect(page.getByText('Deadlift ist jetzt Favorit')).toBeVisible();
+  // Gleich wieder heraus: Die Leiste sagt den neuen Stand, nicht den alten.
+  await mark(page, 'Deadlift').click();
+  await expect(page.getByText('Deadlift ist kein Favorit mehr')).toBeVisible();
+  await expect(page.getByText('ist jetzt Favorit')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(mark(page, 'Deadlift')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(0);
 });
 
 test('Tastatur: Nach dem Hinzufügen geht es bei der nächsten Zeile weiter', async ({ page }) => {
