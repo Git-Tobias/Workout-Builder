@@ -65,7 +65,7 @@ test('Verpasstes heißt überall verpasst und zählt nie als geplant (B-184); de
   await expect(page.getByText('+3 geplant')).toBeVisible();
   await page.goto('./#/kalender/2026-12-25/monat');
   await expect(page.getByText('2026 · 15 gemacht · 4 geplant')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'KW 52: 3 gemacht, 3 geplant' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^KW 52 Base 2 · W4 · Peak 3\/5 Einheiten · .* · 3 geplant$/ })).toBeVisible();
   const back = page.getByRole('button', { name: 'Zu heute' });
   await expect(back).toHaveCount(0);
   await page.getByRole('button', { name: 'Voriger Monat' }).click();

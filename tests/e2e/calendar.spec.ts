@@ -86,7 +86,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
 
   await page.goto('./#/kalender/2026-12-17/monat');
   await expect(page.getByRole('heading', { name: 'Dezember', level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: /^KW 52:/ }).click();
+  await page.getByRole('button', { name: /^KW 52/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-21$/);
   await expect(page.getByRole('heading', { name: 'Woche 52', level: 1 })).toBeVisible();
   await page.getByRole('radio', { name: 'Monat' }).click();

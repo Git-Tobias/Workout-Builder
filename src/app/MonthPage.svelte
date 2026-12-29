@@ -1,25 +1,23 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
-import { type MonthWeek, monthWeeks } from '../core/calendar/week';
-import { CAL, dayOfMonth, num } from '../i18n/de';
+import { type MonthWeek, monthOf } from '../core/calendar/week';
+import { CAL } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { historyLog } from './history.svelte';
+import MonthRow from './MonthRow.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import { swipe } from './ui/swipe';
 
-// Kalender-Monat (Entwurf KW-Monat, E-095, E-143): Wochenzeilen mit Gemachtem und Geplantem; eine Woche
-// antippen öffnet sie.
+// Kalender-Monat (Entwurf KW-Monat, E-095, E-143, E-309): je Woche eine Taste mit ATP-Name, Zahlen und Tagen; antippen öffnet sie.
 interface Props {
   date: string;
 }
 let { date }: Props = $props();
 
 const today = $derived(currentDay.iso);
-const weeks = $derived(monthWeeks(date, plans.list, historyLog.list, today));
-const done = $derived(weeks.reduce((n, w) => n + w.done, 0));
-const planned = $derived(weeks.reduce((n, w) => n + w.planned, 0));
+const month = $derived(monthOf(date, plans.list, historyLog.list, today));
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'monat', date: d });
 
@@ -46,31 +44,15 @@ function openWeek(w: MonthWeek) {
     ontoday={date.slice(0, 7) === today.slice(0, 7) ? undefined : () => show(today)}
     arrows={{ prevLabel: CAL.prevMonth, nextLabel: CAL.nextMonth, onprev: () => shift(-1), onnext: () => shift(1) }}
   >
-    {CAL.monthSub(date, done, planned)}
+    {CAL.monthSub(date, month.done, month.planned)}
   </CalendarHead>
 
   <section class="card grid">
-    <div class="row labels" aria-hidden="true">
-      <span></span>
+    <div class="labels" aria-hidden="true">
       {#each [0, 1, 2, 3, 4, 5, 6] as i (i)}<span>{CAL.weekday(i)}</span>{/each}
     </div>
-    {#each weeks as w (w.start)}
-      <button
-        class={['row week', { current: weekStart(today) === w.start }]}
-        onclick={() => openWeek(w)}
-        aria-current={weekStart(today) === w.start ? 'date' : undefined}
-      >
-        <span class="sr">{CAL.weekRow(w.week, w.done, w.planned)}</span>
-        <span class="kw" aria-hidden="true"
-          ><span>{CAL.kw(w.week)}</span>{#if w.done || w.planned}<b>{num(w.done)}{#if w.planned}<i>{' '}+{num(w.planned)}</i>{/if}</b>{/if}</span
-        >
-        {#each w.days as d (d.date)}
-          <span class={['cell', { out: !d.inMonth }]} aria-hidden="true">
-            <span class={['n', { today: d.date === today }]}>{dayOfMonth(d.date)}</span>
-            <span class="bar {d.inMonth ? (d.mark ?? '') : ''}"></span>
-          </span>
-        {/each}
-      </button>
+    {#each month.weeks as w (w.start)}
+      <MonthRow week={w} {today} onopen={() => openWeek(w)} />
     {/each}
   </section>
 </main>
@@ -82,85 +64,13 @@ function openWeek(w: MonthWeek) {
     gap: 2px;
     padding: 12px 8px;
   }
-  .row {
-    display: grid;
-    grid-template-columns: 48px repeat(7, 1fr);
-    align-items: center;
-  }
   .labels {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
     font-size: 12px;
     font-weight: 700;
     color: var(--ink2);
     text-align: center;
     padding-bottom: 4px;
-  }
-  .week {
-    min-height: 52px;
-    padding: 4px 0;
-    border-radius: 18px;
-    color: var(--ink);
-  }
-  @media (min-width: 1100px) {
-    .week {
-      min-height: 72px;
-    }
-  }
-  .week.current {
-    background: var(--acc-soft);
-  }
-  .kw {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .kw b {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .kw i {
-    font-style: normal;
-    font-weight: 650;
-    color: var(--ink2);
-  }
-  .cell {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  /* Tage der Nachbarmonate: leiser, aber lesbar. */
-  .cell.out {
-    font-weight: 500;
-    color: var(--ink2);
-  }
-  .n {
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-  }
-  .n.today {
-    box-shadow: inset 0 0 0 2px var(--acc);
-    color: var(--acc-ink);
-    background: var(--surf);
-  }
-  .bar {
-    width: 18px;
-    height: 5px;
-    border-radius: 3px;
-  }
-  .bar.done {
-    background: var(--acc);
-  }
-  .bar.planned {
-    box-shadow: inset 0 0 0 1.5px var(--acc);
   }
 </style>

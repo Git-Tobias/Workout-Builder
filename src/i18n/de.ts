@@ -1024,10 +1024,9 @@ export const CAL = {
   others: 'Außerdem in dieser Woche',
   monthName: dayText({ month: 'long' }),
   monthSub: (iso: string, done: number, planned: number) =>
-    [iso.slice(0, 4), done ? `${num(done)} gemacht` : '', planned ? `${num(planned)} geplant` : ''].filter(Boolean).join(' · '),
+    [iso.slice(0, 4), done ? `${num(done)} gemacht` : '', planned ? CAL.planCount(planned) : ''].filter(Boolean).join(' · '),
   prevMonth: 'Voriger Monat',
   nextMonth: 'Nächster Monat',
-  weekRow: (week: number, done: number, planned: number) => `KW ${num(week)}: ${num(done)} gemacht, ${num(planned)} geplant`,
   kw: (week: number) => `KW ${num(week)}`,
   suggest: 'Passt in die Woche',
   all: 'Alle Workouts',
@@ -1047,6 +1046,9 @@ export const CAL = {
   setGoals: 'Ziele eintragen',
   units: (n: number) => (n === 1 ? 'Einheit' : 'Einheiten'),
   minutes: 'Minuten',
+  /** Kurz, in der Zeile einer Woche im Monat (E-309). */
+  min: 'min',
+  planCount: (n: number) => `${num(n)} geplant`,
   /** Geplante Minuten sind geschätzt. */
   aboutPlanned: (n: number) => `≈ ${num(n)} geplant`,
   /** Belastung der Woche gegen den eigenen Schnitt (E-214). */
@@ -1168,6 +1170,9 @@ export const GOALS = {
   atpPlaceholder: 'z. B. Base 2 · W3 · Build',
   units: 'Einheiten',
   minutes: 'Minuten',
+  /** Ziel einer kommenden Woche im Monat: „Ziel 5 Einheiten · 120 min“ (E-309). */
+  short: (g: { readonly units?: number; readonly minutes?: number }) =>
+    `Ziel ${[g.units ? `${num(g.units)} ${CAL.units(g.units)}` : '', g.minutes ? `${num(g.minutes)} ${CAL.min}` : ''].filter(Boolean).join(' · ')}`,
   prev: (v: number | undefined) => (v === undefined ? '' : `Vorwoche ${num(v)}`),
   patterns: 'Bewegungsmuster',
   patternsHint: 'Einheiten je Woche, Wdh-Ziel optional',

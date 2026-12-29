@@ -5,7 +5,7 @@ import { addDays, weekDays } from '../../src/core/calendar/dates';
 import { lastDay, patternProgress, weeklyAmounts, weeklyPatternLoad } from '../../src/core/calendar/progress';
 import { type SuggestSources, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
 import { easyRpeGuess, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
-import { dayItems, monthWeeks, patternCounter } from '../../src/core/calendar/week';
+import { dayItems, monthOf, patternCounter } from '../../src/core/calendar/week';
 import { byId, PATTERN_FAMILIES } from '../../src/core/library/exercise';
 import type { Workout } from '../../src/core/timer/model';
 import { easySecs, workoutSec } from '../../src/core/workout/balance';
@@ -71,7 +71,7 @@ describe(`${WORKOUTS} Workouts und ${TRAININGS} Trainings`, () => {
     ['Vorschläge für einen Tag', () => suggestDay(TODAY, items, { free: weekDays(TODAY) }, sources)],
     ['Vorschläge für eine Woche', () => suggestWeek(free[0] ?? TODAY, { free }, sources)],
     ['Woche im Kalender', () => weekDays(TODAY).map((d) => dayItems(d, plans, history))],
-    ['Monat im Kalender', () => monthWeeks(TODAY, plans, history, TODAY)],
+    ['Monat im Kalender', () => monthOf(TODAY, plans, history, TODAY).weeks.map((w) => volume(w.start, 1, sources))],
     ['Fortschritt über 12 Wochen', () => patternProgress(TODAY, 12, { ...sources, count: patternCounter(EXERCISES) })],
     ['zuletzt je Muster', () => PATTERN_FAMILIES.map((f) => lastDay(f, history, patternCounter(EXERCISES)))],
     [
