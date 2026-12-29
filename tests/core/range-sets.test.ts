@@ -6,7 +6,7 @@ import { RANGES } from '../../src/core/rules/ranges';
 import { splitEntries } from '../../src/core/timer/dose';
 import type { Entry, Load, Module, Workout } from '../../src/core/timer/model';
 import { type Worked, weightSets } from '../../src/core/workout/balance';
-import { newWorkout } from '../../src/core/workout/edit';
+import { newWorkout, withSteps } from '../../src/core/workout/edit';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import type { Review } from '../../src/core/workout/review';
 import { parseWorkoutText } from '../../src/core/workout/text';
@@ -198,6 +198,21 @@ describe('Angefangen, gefehlt, zusätzlich', () => {
     expect(counts(max, { rounds: 0, ...adjust(25) })).toEqual([0, 0, 0, 1]);
     const insert = moduleOf('AMRAP 12', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min');
     expect(weightSets(insert, lib, { rounds: 3, adjust: (id) => (id === insert.entries[1]?.id ? 5 : undefined) })).toHaveLength(1);
+  });
+  it('ohne Runden eingetragene Wdh füllen Runde für Runde, mit Schema und Gewicht je Runde', () => {
+    const m = free(moduleOf('AMRAP 12 5-10-15', '- Deadlift w/ 60kg'));
+    expect(counts(m, { rounds: 0, ...adjust(30) })).toEqual(counts(m, { rounds: 3 }));
+    expect(counts(m, { rounds: 0, ...adjust(12) })).toEqual([1, 1, 0, 0]);
+    const heavier = withLoad(moduleOf('AMRAP 12', '- 5x Deadlift w/ 60kg +10kg je Runde'), { range: 'Moderate' });
+    const ramped = {
+      ...heavier,
+      entries: heavier.entries.map((e) => withSteps(e, heavier, lib.get('deadlift'), undefined, () => undefined)),
+    };
+    expect(counts(ramped, { rounds: 0, ...adjust(15) })).toEqual(counts(ramped, { rounds: 3 }));
+    // Ein Einschub, der nie dran war und doch eingetragen ist.
+    const insert = moduleOf('AMRAP 12', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min');
+    const id = insert.entries[1]?.id;
+    expect(counts(insert, { rounds: 3, adjust: (x) => (x === id ? 12 : undefined) })).toEqual([3, 0, 0, 0]);
   });
   it('nichts gemacht ist kein Satz', () => {
     expect(counts(five, { rounds: 0 })).toEqual([0, 0, 0, 0]);

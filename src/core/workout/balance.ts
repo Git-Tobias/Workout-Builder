@@ -301,47 +301,54 @@ const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e
 export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['guess']): number =>
   Math.floor(repsIn(m, round).reduce((sum, e) => sum + guessedSet(e, m, round, lib, guess) * sidesOf(e, m), 0));
 
+/** Ein ganzer Satz; `turn` ist der wievielte Einsatz der Übung. */
+function fullSet(entry: Entry, m: Module, round: number, turn: number, lib: Lib, guess: Worked['guess']): WorkedSet {
+  const size = guessedSet(entry, m, round, lib, guess);
+  return { entry, perSet: size, n: size * sidesOf(entry, m), step: stepOf(entry, m, turn), side: entrySide(entry, turn) };
+}
+
+/** Alle Sätze einer ganzen Runde, ohne den Einschub. */
+function roundSets(m: Module, round: number, lib: Lib, guess: Worked['guess']): WorkedSet[] {
+  const turn = turnIn(m, round);
+  return entriesIn(m, round).map((e) => fullSet(e, m, round, turn, lib, guess));
+}
+
+/** Der `k`-te Einschub, immer mit derselben Menge. */
+const insertSet = (e: Entry, m: Module, k: number, lib: Lib, guess: Worked['guess']): WorkedSet => ({
+  ...fullSet(e, m, 1, 1, lib, guess),
+  side: entrySide(e, k),
+});
+
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjust, guess }: Worked): WorkedSet[] {
-  const size = (e: Entry, r: number) => guessedSet(e, m, r, lib, guess);
-  const place = (e: Entry, r: number) => {
-    const turn = turnIn(m, r);
-    return { step: stepOf(e, m, turn), side: entrySide(e, turn) };
-  };
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {
     const share = Math.min(1, rounds - (r - 1));
-    for (const e of entriesIn(m, r)) {
-      const v = size(e, r);
-      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share, ...place(e, r) });
-    }
+    for (const s of roundSets(m, r, lib, guess)) out.push(share < 1 ? { ...s, n: s.n * share } : s);
   }
   const insert = insertOf(m);
-  if (insert) {
-    const v = size(insert, 1);
-    for (let k = 0; k < inserts; k++)
-      out.push({ entry: insert, perSet: v, n: v * sidesOf(insert, m), step: 1, side: entrySide(insert, k + 1) });
-  }
+  if (insert) for (let k = 1; k <= inserts; k++) out.push(insertSet(insert, m, k, lib, guess));
   let left = extraReps;
-  for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
-    for (const e of repsIn(m, r)) {
-      const v = size(e, r);
-      const n = Math.min(left, v * sidesOf(e, m));
-      out.push({ entry: e, perSet: v, n, ...place(e, r) });
+  for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS; r++) {
+    const sets = roundSets(m, r, lib, guess).filter((s) => s.entry.measure === 'reps');
+    if (!sets.length) break;
+    for (const s of sets) {
+      const n = Math.min(left, s.n);
+      out.push({ ...s, n });
       left -= n;
     }
   }
-  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, e, adjust(e.id) ?? 0, size(e, 1)), out) : out;
+  return adjust ? m.entries.reduce((sets, e) => adjusted(sets, adjust(e.id) ?? 0, fullSet(e, m, 1, 1, lib, guess)), out) : out;
 }
 
-/** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz dazu. */
-function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number): WorkedSet[] {
+/** Fehlendes geht vom Ende ab, denn dort lassen die Kräfte nach; Zusätzliches kommt als eigener Satz wie der erste dazu. */
+function adjusted(sets: WorkedSet[], change: number, first: WorkedSet): WorkedSet[] {
   if (change === 0) return sets;
+  const { entry } = first;
   // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
   const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
   const by = change + Math.round(total) - total;
-  if (by > 0)
-    return [...sets, { step: 1, side: entrySide(entry, 1), entry, perSet: size, ...sets.find((s) => s.entry.id === entry.id), n: by }];
+  if (by > 0) return [...sets, { ...(sets.find((s) => s.entry.id === entry.id) ?? first), n: by }];
   let missing = -by;
   const out = [...sets];
   for (let i = out.length - 1; i >= 0 && missing > ROUNDING; i--) {
@@ -468,7 +475,7 @@ export function weightSets(m: Module, lib: Lib, worked: Worked): RangeSets[] {
   for (const entry of m.entries) {
     const exercise = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
     if (!exercise) continue;
-    for (const { set, reps } of countedSets(entry, m, before, after)) {
+    for (const { set, reps } of countedSets(entry, m, before, after, (n) => filledSets(entry, m, n, lib, worked.guess))) {
       const load = withUsed(set.entry.load, worked.load?.(entry.id, entry.ramp?.steps.length ? set.step : undefined));
       if (!hasWeights(exercise) && !(load?.kind === 'added' && load.kg)) continue;
       const range = rangeOfSet(set.entry, m, reps);
@@ -482,11 +489,30 @@ export function weightSets(m: Module, lib: Lib, worked: Worked): RangeSets[] {
   return [...rows.values()].map(({ exercise, range, both, L, R }) => ({ exercise, range, sets: both + Math.max(L, R) }));
 }
 
+/** So viele Sätze eines Eintrags, wie `total` füllt, Runde für Runde: Eingetragen ist nur die Menge, keine Runde. */
+function filledSets(entry: Entry, m: Module, total: number, lib: Lib, guess: Worked['guess']): WorkedSet[] {
+  const out: WorkedSet[] = [];
+  let left = total;
+  for (let r = 1; left > ROUNDING && r <= MAX_ROUNDS; r++)
+    for (const s of entry.insert ? [insertSet(entry, m, r, lib, guess)] : roundSets(m, r, lib, guess))
+      if (s.entry.id === entry.id) {
+        out.push({ ...s, n: Math.min(left, s.n) });
+        left -= s.n;
+      }
+  return out;
+}
+
 /**
  * Welche Sätze eines Eintrags zählen, mit ihren Wdh je Seite. Fehlendes streicht hinten ganze Sätze; Zusätzliches keinen neuen,
  * außer es gab noch keinen. Bei Max sagt die Menge nichts über die Zahl der Sätze, dafür der Schnitt etwas über ihre Wdh.
  */
-function countedSets(entry: Entry, m: Module, before: readonly WorkedSet[], after: readonly WorkedSet[]) {
+function countedSets(
+  entry: Entry,
+  m: Module,
+  before: readonly WorkedSet[],
+  after: readonly WorkedSet[],
+  filled: (total: number) => readonly WorkedSet[],
+) {
   const mine = (sets: readonly WorkedSet[]) => sets.filter((s) => s.entry.id === entry.id && s.n > 0);
   const total = (sets: readonly WorkedSet[]) => sets.reduce((n, s) => n + s.n, 0);
   const [was, done] = [mine(before), mine(after)];
@@ -494,11 +520,7 @@ function countedSets(entry: Entry, m: Module, before: readonly WorkedSet[], afte
   if (!extra) return [];
   const isMax = entry.dose.mode === 'max';
   const size = (s: WorkedSet) => s.perSet * sidesOf(s.entry, m);
-  const filled = Array.from({ length: isMax ? 1 : Math.ceil(extra.n / size(extra)) }, (_, i) => ({
-    ...extra,
-    side: entrySide(entry, i + 1),
-  }));
-  const sets = !was.length ? filled : isMax || total(done) > total(was) ? was : done;
+  const sets = was.length ? (isMax || total(done) > total(was) ? was : done) : isMax ? [extra] : filled(extra.n);
   const average = isMax && total(done) !== total(was) ? total(done) / sets.length : undefined;
   return sets.map((set) => ({ set, reps: (average ?? size(set)) / (bothSides(set.entry) ? 2 : 1) }));
 }
