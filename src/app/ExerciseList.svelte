@@ -40,7 +40,7 @@ const filter = $derived(kept.value);
 const current = $derived<ExerciseFilter>({ ...filter, place: equipment.filterPlace });
 const shown = $derived(filterExercises(exercises, current));
 const rows = growing(() => exercises.length);
-/** „Meine Übungen“ stehen vorn (E-279), Pausiertes unten (E-286); ohne beides bleibt es eine Liste ohne Überschriften. */
+/** Favoriten stehen vorn (E-279), Pausiertes unten (E-286); ohne beides bleibt es eine Liste ohne Überschriften. */
 const parts = $derived.by(() => {
   const of = (key: string, title: string, list: readonly Exercise[]) => ({ key, title: LIB.part(title, list.length), list });
   const active = shown.filter((e) => !pauses.of(e));

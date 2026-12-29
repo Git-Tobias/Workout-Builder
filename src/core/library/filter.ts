@@ -17,7 +17,7 @@ import {
 
 export interface ExerciseFilter extends TagFilter {
   readonly query: string;
-  /** Nur „Meine Übungen“ (E-279). */
+  /** Nur Favoriten (E-279). */
   readonly mine: boolean;
   /** Kategorien (E-278), alle müssen passen. */
   readonly categories: readonly CategoryFilter[];
@@ -52,7 +52,7 @@ export function matches(e: Exercise, f: ExerciseFilter, words = searchWords(f.qu
   return words.every((w) => names.some((n) => n.includes(w)));
 }
 
-/** Treffer nach Name sortiert, „Meine Übungen“ vorn (E-279); bei einer Suche je zuerst Namen, die mit der Suche beginnen, dann die mit der Suche am Stück („l sit“ vor Wall Sit). */
+/** Treffer nach Name sortiert, Favoriten vorn (E-279); bei einer Suche je zuerst Namen, die mit der Suche beginnen, dann die mit der Suche am Stück („l sit“ vor Wall Sit). */
 export function filterExercises(all: readonly Exercise[], f: ExerciseFilter): Exercise[] {
   const words = searchWords(f.query);
   const q = words.join('');

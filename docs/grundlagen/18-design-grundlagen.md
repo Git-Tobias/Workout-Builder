@@ -167,7 +167,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
-| Lesezeichen | merkt eine Übung vor: gefüllt in `--acc-ink` = in „Meine Übungen“, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
+| Lesezeichen | macht eine Übung zum Favoriten: gefüllt in `--acc-ink` = Favorit, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279, E-308]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
 | Kopf des Übungssteckbriefs | Name (30), Muster mit Figur (16 / 700, `--acc-ink`), darunter eine Zeile Text (14, `--ink2`), „Eigene“ fett; keine Chips, weil nichts antippbar ist [E-307] | `ExerciseDetail` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
