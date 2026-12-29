@@ -4,37 +4,34 @@ import { RANGES, type Range } from '../core/rules/ranges';
 import { num, PROG, RANGE_LABEL } from '../i18n/de';
 import RangesHelp from './help/RangesHelp.svelte';
 import RangeBar from './RangeBar.svelte';
-import RangeKey from './RangeKey.svelte';
 import Icon from './ui/Icon.svelte';
 
-// „Sätze mit Gewicht“ mit Summe und geteiltem Balken (E-321); mit `onpick` ist je Bereich eine Taste darunter.
+// „Sätze mit Gewicht“ über der Figur (E-321): Summe, geteilter Balken und je Bereich eine Taste.
 interface Props {
   sets: ByRange;
-  /** Workouts, deren Sätze fehlen; nur der Balken aller Muster sagt es und erklärt, was zählt. */
-  missing?: number | undefined;
-  chosen?: Range | undefined;
-  onpick?: (r: Range) => void;
+  /** Workouts, deren Sätze fehlen. */
+  missing: number;
+  chosen: Range | undefined;
+  onpick: (r: Range) => void;
 }
 let { sets, missing, chosen, onpick }: Props = $props();
 </script>
 
 <div class="sets">
   <div class="top">
-    <div class="titled"><h3>{PROG.sets}</h3>{#if missing !== undefined}<RangesHelp />{/if}</div>
+    <div class="titled"><h3>{PROG.sets}</h3><RangesHelp /></div>
     <b>{num(sumOf(sets))}</b>
   </div>
-  <RangeBar {sets} {chosen} tall={!!onpick} />
-  {#if onpick}
-    <div class="pick" role="group" aria-label={PROG.pickRange}>
-      {#each RANGES as r (r)}
-        <button aria-pressed={chosen === r} onclick={() => onpick(r)}>
-          <strong>{#if chosen !== r}<i style:background="var(--range-{r})"></i>{/if}{num(sets[r])}</strong>
-          <span>{RANGE_LABEL[r]}</span>
-          {#if chosen === r}<em><Icon name="close" size={16} /></em>{/if}
-        </button>
-      {/each}
-    </div>
-  {:else}<RangeKey {sets} />{/if}
+  <RangeBar {sets} {chosen} tall />
+  <div class="pick" role="group" aria-label={PROG.pickRange}>
+    {#each RANGES as r (r)}
+      <button aria-pressed={chosen === r} onclick={() => onpick(r)}>
+        <strong>{#if chosen !== r}<i style:background="var(--range-{r})"></i>{/if}{num(sets[r])}</strong>
+        <span>{RANGE_LABEL[r]}</span>
+        {#if chosen === r}<em><Icon name="close" size={16} /></em>{/if}
+      </button>
+    {/each}
+  </div>
   {#if missing}<p>{PROG.missingSets(missing)}</p>{/if}
 </div>
 

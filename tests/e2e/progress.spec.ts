@@ -60,7 +60,17 @@ async function seed(page: Page): Promise<void> {
   await page.reload();
 }
 
-const pull = (page: Page) => page.getByRole('button', { name: /^Pull \d/ });
+const row = (page: Page, family: string) => page.getByRole('button', { name: new RegExp(`^${family} `) });
+const pull = (page: Page) => row(page, 'Pull');
+const period = (page: Page) => page.locator('.page-sub');
+/** Die vier Zahlen des Zeitraums, zugleich die Wahl des Diagramms. */
+const totals = (page: Page) => page.getByRole('radiogroup', { name: 'Diagramm' }).getByRole('radio');
+const total = (page: Page, name: RegExp) => page.getByRole('radiogroup', { name: 'Diagramm' }).getByRole('radio', { name });
+const weeks = (page: Page, group = 'Woche wählen') => page.getByRole('radiogroup', { name: group, exact: true }).getByRole('radio');
+const week = (page: Page, says: string, group = 'Woche wählen') =>
+  page.getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: says, exact: true });
+const show = (page: Page, view: 'Einheiten' | 'Bereiche' | 'Figur') =>
+  page.getByRole('radiogroup', { name: 'Ansicht' }).getByRole('radio', { name: view }).click();
 async function choose(page: Page, span: string): Promise<void> {
   await page.getByRole('button', { name: /^Zeitraum: / }).click();
   await page.getByRole('radio', { name: span, exact: true }).click();
@@ -68,30 +78,39 @@ async function choose(page: Page, span: string): Promise<void> {
 }
 
 test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', async ({ page }) => {
-  await expect(page.getByText('Woche 49 bis 52')).toBeVisible();
+  await expect(period(page)).toHaveText('Woche 49 bis 52 · aktuell');
+  // Zuerst „Bereiche“: Ring Rows und Klimmzüge ohne Zusatz haben keinen, die Einheiten stehen darunter.
+  await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 4 Einheiten · 130 Wdh');
+  await expect(row(page, 'Squat')).toHaveAccessibleName('Squat noch nie 0 Einheiten');
+  await show(page, 'Einheiten');
   // Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
-  await expect(pull(page)).toHaveAccessibleName(/^Pull 4 \+1 geplant 130 Wdh$/);
-  await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 1 5.000 m');
-  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat 0 noch nie');
+  await expect(pull(page)).toHaveAccessibleName('Pull 4 +1 geplant 130 Wdh');
+  await expect(row(page, 'Gait')).toHaveAccessibleName('Gait 1 5.000 m');
+  await expect(row(page, 'Squat')).toHaveAccessibleName('Squat 0 noch nie');
 
   await choose(page, '1 Woche');
-  await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
-  await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 \+1 geplant 35 Wdh$/);
+  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez · diese Woche');
+  await expect(pull(page)).toHaveAccessibleName('Pull 1/2 +1 geplant 35 Wdh');
+  await show(page, 'Bereiche');
+  await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 35 Wdh');
   await page.getByRole('button', { name: 'Früher' }).click();
-  await expect(page.getByText('Woche 51 · 14.–20. Dez')).toBeVisible();
-  await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 25 Wdh$/);
-  await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 0 nichts gemacht');
+  await expect(period(page)).toHaveText('Woche 51 · 14.–20. Dez');
+  await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 25 Wdh');
+  await expect(row(page, 'Gait')).toHaveAccessibleName('Gait nichts gemacht 0 Einheiten');
   await page.getByRole('button', { name: 'Zu heute' }).click();
-  await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
+  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez · diese Woche');
 });
 
-test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die Stelle', async ({ page }) => {
+test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stelle', async ({ page }) => {
+  const chart = 'Pull: Woche wählen';
   await pull(page).click();
-  await expect(page.getByRole('heading', { name: 'Wdh je Woche' })).toBeVisible();
-  const chart = page.getByRole('list').filter({ hasText: 'Woche 52: 35' });
-  await expect(chart.getByRole('listitem')).toHaveCount(8);
-  await expect(chart).toContainText('Woche 45: 0');
-  await expect(page.getByRole('listitem').filter({ hasText: 'Pull H' })).toContainText('2 Einheiten, +1 geplant');
+  await expect(page.getByRole('heading', { name: 'Je Woche' })).toBeVisible();
+  // Nur, was es gibt: keine Sätze, keine Strecke, keine Zeit.
+  await expect(page.getByRole('radiogroup', { name: 'Pull je Woche' }).getByRole('radio')).toHaveText(['Wdh', 'Belastung']);
+  await expect(weeks(page, chart)).toHaveCount(8);
+  await expect(week(page, 'Woche 52: 35 Wdh · 1 Einheit', chart)).toBeVisible();
+  await expect(week(page, 'Woche 45: nichts gemacht', chart)).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Pull H' })).toContainText('in 2 Einheiten, +1 geplant');
   await expect(page.getByRole('listitem').filter({ hasText: 'Pull H' })).toContainText('70 Wdh');
   await expect(page.getByRole('listitem').filter({ hasText: 'Pull V' })).toContainText('60 Wdh');
 
@@ -103,55 +122,139 @@ test('Muster aufklappen: Wdh je Woche, Richtung, Workouts; Zurück behält die S
   await expect(rows).toHaveCount(5);
 
   await choose(page, '12 Wochen');
-  await expect(chart.getByRole('listitem')).toHaveCount(12);
+  await expect(weeks(page, chart)).toHaveCount(12);
+  // Auch die gewählten Wochen bleiben.
+  await total(page, /Einheiten$/).click();
+  await week(page, 'Woche 51: 1 Einheit').click();
+  await week(page, 'Woche 50: 40 Wdh · 1 Einheit', chart).click();
   await page.getByRole('button', { name: /^Klimmzug B/ }).click();
   await expect(page).toHaveURL(/\/ergebnis\/h-2026-12-21$/);
   await page.goBack();
-  await expect(page.getByText('Woche 41 bis 52')).toBeVisible();
+  await expect(period(page)).toHaveText('Woche 41 bis 52 · aktuell');
   await expect(pull(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(week(page, 'Woche 51: 1 Einheit')).toBeChecked();
+  await expect(week(page, 'Woche 50: 40 Wdh · 1 Einheit', chart)).toBeChecked();
   // Auch die ganze Liste bleibt offen, sonst fehlte die Zeile, aus der man kommt (B-135).
   await page.getByRole('button', { name: /^Rudern A/ }).click();
   await expect(page).toHaveURL(/\/ergebnis\/h-2026-12-01$/);
   await page.goBack();
   await expect(rows).toHaveCount(5);
 
-  // Immer nur eins offen; ein Lauf misst in Kilometern.
-  await page.getByRole('button', { name: /^Gait/ }).click();
+  // Immer nur eins offen; ein Lauf misst in Kilometern, ohne Gesamt-RPE gibt es nur sie.
+  await row(page, 'Gait').click();
   await expect(pull(page)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByRole('heading', { name: 'Kilometer je Woche' })).toBeVisible();
-  await page.getByRole('button', { name: /^Gait/ }).click();
-  await expect(page.getByRole('heading', { name: 'Kilometer je Woche' })).toHaveCount(0);
-  await page.getByRole('button', { name: /^Squat/ }).click();
+  await expect(page.getByRole('heading', { name: 'km je Woche' })).toBeVisible();
+  await expect(weeks(page, 'Gait: Woche wählen').last()).toHaveAccessibleName('Woche 52: 5.000 m · 1 Einheit');
+  await row(page, 'Gait').click();
+  await expect(page.getByRole('heading', { name: 'km je Woche' })).toHaveCount(0);
+  await row(page, 'Squat').click();
   await expect(page.getByText('In diesen 12 Wochen nichts gemacht.')).toBeVisible();
 });
 
-test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je Woche (E-208)', async ({ page }) => {
-  const facts = page.locator('dl > div');
-  const week = [/^2\/3 Einheiten \+1 geplant$/, /^75\/60 Ziel erreicht Minuten ≈ \d+ geplant$/, /^240 Belastung ≈ \d+ geplant 1 ohne RPE$/];
-  const read = () =>
-    facts.evaluateAll((els) => els.map((e) => [...e.children].map((c) => c.textContent?.trim().replace(/\s+/g, ' ')).join(' ')));
-  const shows = async (want: RegExp[]) => {
-    await expect(facts).toHaveCount(3);
-    const got = await read();
-    for (const [i, w] of want.entries()) expect(got[i]).toMatch(w);
-  };
-  // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes.
-  await shows([/^5 Einheiten/, /^78 Minuten/, /^240 Belastung ≈ \d+ geplant 4 ohne RPE$/]);
-  await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 75' })).toContainText('Woche 50: 1');
-  await page.getByRole('radio', { name: 'Belastung' }).click();
-  await expect(page.getByRole('list').filter({ hasText: 'Woche 52: 240' })).toContainText('Woche 50: 0');
+test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je Woche (E-208, E-324)', async ({ page }) => {
+  const names = (want: string[]) => Promise.all(want.map((name, i) => expect(totals(page).nth(i)).toHaveAccessibleName(name)));
+  // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes. Sätze stehen zuerst da, hier hat keiner Gewicht.
+  await names(['5 Einheiten', '78 Minuten', '240 Belastung', '0 Sätze']);
+  await expect(totals(page).nth(3)).toBeChecked();
+  await expect(page.getByText('Keine Sätze mit Gewicht in diesen 8 Wochen.')).toBeVisible();
+  await totals(page).nth(1).click();
+  await expect(weeks(page)).toHaveCount(8);
+  await expect(weeks(page).last()).toHaveAccessibleName(/^Woche 52: 75 Minuten · 2 Einheiten · ≈ \d+ geplant$/);
+  await expect(week(page, 'Woche 50: 1 Minute · 1 Einheit')).toBeVisible();
+  await expect(week(page, 'Woche 48: nichts gemacht')).toBeVisible();
+  await totals(page).nth(2).click();
+  await expect(weeks(page).last()).toHaveAccessibleName(/^Woche 52: Belastung 240 · 2 Einheiten · ≈ \d+ geplant · 1 ohne RPE$/);
+  // Ohne jede RPE ist die Belastung unbekannt, nicht 0: ein Punkt statt nichts (B-327).
+  await expect(week(page, 'Woche 50: 1 Einheit · 1 ohne RPE')).toBeVisible();
+  await expect(page.getByText('mit Workout ohne RPE')).toBeVisible();
+  await expect(page.locator('.weeks em')).toHaveCount(4);
+  await expect(page.locator('.line')).toContainText(/≈ \d+ geplant · 4 ohne RPE/);
   await expect(page.getByRole('button', { name: 'Erklärung: Belastung' })).toBeVisible();
+  await totals(page).nth(0).click();
+  await expect(weeks(page).last()).toHaveAccessibleName('Woche 52: 2 Einheiten · +1 geplant');
+  await expect(page.locator('.weeks em')).toHaveCount(0);
+
   await choose(page, '1 Woche');
-  await shows(week);
+  await names(['2/3 Einheiten', '75/60 Ziel erreicht Minuten', '240 Belastung', '0 Sätze']);
 
   // Woche und Planen zeigen dasselbe, das Ergebnis seinen Teil.
+  const facts = page.locator('dl > div');
+  const shows = async (want: RegExp[]) => {
+    await expect(facts).toHaveCount(3);
+    const got = await facts.evaluateAll((els) =>
+      els.map((e) => [...e.children].map((c) => c.textContent?.trim().replace(/\s+/g, ' ')).join(' ')),
+    );
+    for (const [i, w] of want.entries()) expect(got[i]).toMatch(w);
+  };
   for (const view of ['', '/planen']) {
     await page.goto(`./#/kalender/2026-12-23${view}`);
     await expect(page.getByRole('heading', { level: 1, name: /Woche 52/ })).toBeVisible();
-    await shows(week);
+    await shows([
+      /^2\/3 Einheiten \+1 geplant$/,
+      /^75\/60 Ziel erreicht Minuten ≈ \d+ geplant$/,
+      /^240 Belastung ≈ \d+ geplant 1 ohne RPE$/,
+    ]);
   }
   await page.goto('./#/kalender/ergebnis/h-2026-12-21');
   await shows([/^30:00 Brutto$/, /^8 Gesamt-RPE$/, /^240 Belastung$/]);
+});
+
+test('Woche antippen: ihre Werte, noch einmal oder × zeigt wieder den Zeitraum, ein anderer Zeitraum auch (E-324)', async ({ page }) => {
+  await total(page, /Einheiten$/).click();
+  const line = page.locator('.line');
+  await expect(line).toHaveText('Woche 49 bis 52 +1 geplant');
+  const last = week(page, 'Woche 52: 2 Einheiten · +1 geplant');
+  await last.click();
+  await expect(line).toHaveText('Woche 52 2 Einheiten · +1 geplant');
+  // Die Tasten oben gelten weiter für den Zeitraum.
+  await expect(totals(page).first()).toHaveAccessibleName('5 Einheiten');
+  // Dieselbe Woche in einer anderen Zahl.
+  await total(page, /Minuten$/).click();
+  await expect(line).toHaveText(/^Woche 52 75 Minuten · 2 Einheiten · ≈ \d+ geplant\s*$/);
+  await total(page, /Einheiten$/).click();
+  await last.click();
+  await expect(last).not.toBeChecked();
+  await expect(line).toHaveText('Woche 49 bis 52 +1 geplant');
+
+  // Auch eine leere Woche vor dem Zeitraum, über die ganze Höhe der Spalte.
+  const empty = week(page, 'Woche 46: nichts gemacht');
+  const box = await empty.boundingBox();
+  expect(box?.height).toBeGreaterThan(100);
+  await empty.click({ position: { x: 4, y: 4 } });
+  await expect(line).toHaveText('Woche 46 nichts gemacht');
+  await page.getByRole('button', { name: 'Wieder den ganzen Zeitraum zeigen' }).click();
+  await expect(line).toHaveText('Woche 49 bis 52 +1 geplant');
+  // Das × ist weg, der Fokus bleibt im Diagramm.
+  await expect(empty).toBeFocused();
+
+  for (const leave of [
+    () => choose(page, '12 Wochen'),
+    async () => {
+      await page.getByRole('button', { name: 'Später' }).click();
+      await page.getByRole('button', { name: 'Zu heute' }).click();
+    },
+  ]) {
+    await weeks(page).nth(-2).click();
+    await expect(weeks(page).nth(-2)).toBeChecked();
+    await leave();
+    await expect(weeks(page)).toHaveCount(12);
+    await expect(page.locator('.weeks [aria-checked="true"]')).toHaveCount(0);
+  }
+});
+
+test('Diagramm mit der Tastatur: ein Halt, Pfeile gehen durch die Wochen, Leertaste wählt (P-38)', async ({ page }) => {
+  await total(page, /Einheiten$/).focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(weeks(page).first()).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(weeks(page).last()).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(weeks(page).last()).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Wieder den ganzen Zeitraum zeigen' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(weeks(page).last()).toBeFocused();
 });
 
 test('Woche und Planen: ein offenes Wdh-Ziel passt bei 360 px in sein Feld (B-134)', async ({ page }) => {
@@ -190,21 +293,10 @@ test('Woche und Planen: ein offenes Wdh-Ziel passt bei 360 px in sein Feld (B-13
   }
 });
 
-test('Fortschritt: Kartentitel und Umschalter passen bei 360 px nebeneinander (P-12)', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto('./#/kalender/2026-12-23/fortschritt');
-  for (const name of ['Je Woche', 'Bewegungsmuster']) {
-    const card = page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
-    const inside = await card.evaluate((el) => el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).paddingRight));
-    const tabs = await card.getByRole('radiogroup').boundingBox();
-    expect(tabs).not.toBeNull();
-    expect((tabs?.x ?? 0) + (tabs?.width ?? 0)).toBeLessThanOrEqual(inside + 0.5);
-  }
-});
-
 for (const width of [360, 390]) {
   test(`Umschalter und Zeilen passen bei ${width} px (P-12)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
+    await total(page, /Minuten$/).click();
     await choose(page, '1 Woche');
     await pull(page).click();
     // Kein sichtbarer Text ist breiter als sein Kasten; die größeren Tippflächen zählen nicht mit.

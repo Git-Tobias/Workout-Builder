@@ -10,13 +10,15 @@ interface Props {
   /** Ein durchgehender Balken statt einzelner Felder, wenn es viele sind. */
   solid?: boolean;
   thin?: boolean;
+  /** Auch mit Ziel im gemeinsamen Maßstab, das Ziel als Strich: 3 Einheiten sind überall gleich lang (E-324). */
+  even?: boolean;
 }
-let { done, planned, goal, scale, solid = false, thin = false }: Props = $props();
+let { done, planned, goal, scale, solid = false, thin = false, even = false }: Props = $props();
 const fields = $derived(Math.max(goal, done + planned));
 const kind = (i: number) => (i < done ? 'done' : i < done + planned ? 'planned' : 'open');
 </script>
 
-<span class={['bar', { thin, free: !goal }]} style:--n={scale} aria-hidden="true">
+<span class={['bar', { thin, even, free: !goal }]} style:--n={scale} aria-hidden="true">
   {#if solid}
     {#if done}<i class="done" style:flex-grow={done}></i>{/if}
     {#if planned}<i class="planned" style:flex-grow={planned}></i>{/if}
@@ -24,10 +26,12 @@ const kind = (i: number) => (i < done ? 'done' : i < done + planned ? 'planned' 
   {:else}
     {#each { length: fields }, i}<i class={kind(i)}></i>{/each}
   {/if}
+  {#if even && goal}<em style:--goal={goal}></em>{/if}
 </span>
 
 <style>
   .bar {
+    position: relative;
     display: flex;
     gap: 3px;
     width: 100%;
@@ -44,11 +48,27 @@ const kind = (i: number) => (i < done ? 'done' : i < done + planned ? 'planned' 
   .free i:not([style]) {
     flex: 0 0 min(24px, calc((100% - (var(--n) - 1) * 3px) / var(--n)));
   }
+  /* Dieselbe Farbe wie das Diagramm daneben, dunkel heller. */
+  .even {
+    --bar: var(--acc-ink);
+  }
+  .even i:not([style]) {
+    flex: 0 0 calc((100% - (var(--n) - 1) * 3px) / var(--n));
+  }
+  /* In der Lücke hinter dem letzten Feld des Ziels. */
+  em {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: calc((100% + 3px) * var(--goal) / var(--n) - 2.5px);
+    width: 2px;
+    background: var(--ink);
+  }
   .done {
-    background: var(--acc);
+    background: var(--bar, var(--acc));
   }
   .planned {
-    box-shadow: inset 0 0 0 2px var(--acc);
+    box-shadow: inset 0 0 0 2px var(--bar, var(--acc));
   }
   /* Schmaler sähe der Rand wie eine Null aus. */
   .planned[style] {

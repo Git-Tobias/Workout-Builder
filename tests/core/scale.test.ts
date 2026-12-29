@@ -2,8 +2,8 @@
 // der üblichen Zeit, damit ein langsamer Rechner nicht stört; was mit jedem Paar aus Workout und Training wächst, fällt trotzdem auf.
 import { describe, expect, it } from 'vitest';
 import { addDays, weekDays } from '../../src/core/calendar/dates';
-import { lastDay, patternProgress, weeklyAmounts, weeklyPatternLoad } from '../../src/core/calendar/progress';
-import { rangeSets, setCounter } from '../../src/core/calendar/sets';
+import { lastDay, patternProgress, weeklyPattern } from '../../src/core/calendar/progress';
+import { rangeSets, setCounter, weeklySets } from '../../src/core/calendar/sets';
 import { type SuggestSources, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
 import { easyRpeGuess, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
 import { dayItems, monthOf, patternCounter } from '../../src/core/calendar/week';
@@ -75,11 +75,9 @@ describe(`${WORKOUTS} Workouts und ${TRAININGS} Trainings`, () => {
     ['Monat im Kalender', () => monthOf(TODAY, plans, history, TODAY).weeks.map((w) => volume(w.start, 1, sources))],
     ['Fortschritt über 12 Wochen', () => patternProgress(TODAY, 12, { ...sources, count: patternCounter(EXERCISES) })],
     ['zuletzt je Muster', () => PATTERN_FAMILIES.map((f) => lastDay(f, history, patternCounter(EXERCISES)))],
-    [
-      'Diagramm eines Musters',
-      () => [weeklyAmounts('hinge', TODAY, 12, history, count), weeklyPatternLoad('hinge', TODAY, 12, history, count)],
-    ],
+    ['Diagramm eines Musters', () => weeklyPattern('hinge', TODAY, 12, history, count)],
     ['Sätze je Bereich über 12 Wochen', () => rangeSets(TODAY, 12, history, setCounter(EXERCISES), TODAY)],
+    ['Sätze je Bereich und Woche', () => weeklySets(TODAY, 12, history, setCounter(EXERCISES))],
     [
       'Umfang und Belastung',
       () => [volume(TODAY, 12, sources), weeklyVolume(TODAY, 12, sources), weekAverage(TODAY, 'load', history, TODAY)],

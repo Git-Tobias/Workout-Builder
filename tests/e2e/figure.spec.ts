@@ -20,7 +20,7 @@ async function tap(page: Page, key: string) {
   if (!spot) throw new Error(`${key} ist nirgends zu treffen`);
   await page.mouse.click(spot.x, spot.y);
 }
-const view = (page: Page, name: 'Liste' | 'Figur') =>
+const view = (page: Page, name: 'Bereiche' | 'Figur') =>
   page.getByRole('radiogroup', { name: 'Ansicht' }).getByRole('radio', { name, exact: true });
 
 async function openFigure(page: Page) {
@@ -76,12 +76,12 @@ test('Laufen färbt nur die Waden; Antippen zeigt Stufe, Zeit und Muster, ein zw
   await expect(page.getByRole('heading', { name: 'Waden' })).toHaveCount(0);
 });
 
-test('ein Muster unter der Figur öffnet es in der Liste, im Bild und mit Fokus', async ({ page }) => {
+test('ein Muster unter der Figur öffnet es unter „Bereiche“, im Bild und mit Fokus', async ({ page }) => {
   await loadTestData(page);
   await openFigure(page);
   await tap(page, 'glutes');
   await page.getByRole('button', { name: /^Hinge/ }).click();
-  await expect(view(page, 'Liste')).toBeChecked();
+  await expect(view(page, 'Bereiche')).toBeChecked();
   const row = page.getByRole('button', { name: /^Hinge/ });
   await expect(row).toHaveAttribute('aria-expanded', 'true');
   await expect(row).toBeFocused();

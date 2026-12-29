@@ -1,42 +1,79 @@
 <script lang="ts">
 import { isoWeek } from '../core/calendar/dates';
-import { chartUnit, inUnit, type PatternProgress } from '../core/calendar/progress';
+import { chartUnits, inUnit, type PatternProgress } from '../core/calendar/progress';
 import { type ByRange, sumOf } from '../core/calendar/sets';
 import { loadOf } from '../core/calendar/volume';
 import { type DayItem, dateOf } from '../core/calendar/week';
+import { RANGES } from '../core/rules/ranges';
 import { amountLabel, CAL, doneAmountLabel, ED, FAMILY_LABEL, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
-import { patternLoadsOf, progressView, weeksOf } from './progress.svelte';
-import RangeSets from './RangeSets.svelte';
+import { type PatternMeasure, progressView, weekSetsOf, weeksOf } from './progress.svelte';
 import { router } from './router.svelte';
 import Segmented from './ui/Segmented.svelte';
-import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
+import WeekChart, { hasBars, MIN_WEEKS, type WeekBar } from './WeekChart.svelte';
+import WeekLine from './WeekLine.svelte';
 
-// Aufgeklapptes Muster im Fortschritt (E-203): Sätze je Bereich (E-321), Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
+// Aufgeklapptes Muster im Fortschritt (E-203, E-324): je Woche, Push und Pull nach Richtung, die Workouts dahinter.
 interface Props {
   row: PatternProgress;
   date: string;
   span: number;
-  /** Sätze mit Gewicht dieses Musters (E-321). */
+  /** „Woche 50 bis 53“. */
+  period: string;
+  /** Sätze mit Gewicht dieses Musters im Zeitraum (E-321). */
   sets: ByRange;
 }
-let { row, date, span, sets }: Props = $props();
+let { row, date, span, period, sets }: Props = $props();
 
 const FIRST = 3;
 
 const n = $derived(Math.max(MIN_WEEKS, span));
 const weeks = $derived(weeksOf(row.family, date, n));
-const unit = $derived(chartUnit(weeks));
-const loads = $derived(patternLoadsOf(row.family, date, n));
-const anyLoad = $derived(loads.some(Boolean));
-/** Nur eins von beiden da: keine Wahl. */
-const byLoad = $derived(anyLoad && (!unit || progressView.patternMeasure === 'load'));
+const weekSets = $derived(weekSetsOf(date, n));
+/** Alles, was es in diesen Wochen gibt; sonst verschwiege das Diagramm Training (B-325). */
+const options = $derived<{ value: PatternMeasure; label: string }[]>([
+  ...(weekSets.some((w) => sumOf(w.families[row.family])) ? [{ value: 'sets' as const, label: PROG.setsWord(2) }] : []),
+  ...chartUnits(weeks).map((u) => ({ value: u, label: PROG.chartUnit[u] })),
+  ...(weeks.some((w) => w.load) ? [{ value: 'load' as const, label: PROG.load }] : []),
+]);
+const measure = $derived((options.find((o) => o.value === progressView.patternMeasure) ?? options[0])?.value);
 const bars = $derived(
-  weeks.map((w, i) => ({
-    week: isoWeek(w.start).week,
-    inSpan: i >= n - span,
-    values: byLoad ? [loads[i] ?? 0] : unit ? w.amounts.map((a) => inUnit(a, unit)) : [],
-  })),
+  weeks.map((w, i): WeekBar => {
+    const own = weekSets[i]?.families[row.family];
+    const count = own ? sumOf(own) : 0;
+    const units = PROG.units(w.units);
+    const of = {
+      sets: { parts: RANGES.map((r) => own?.[r] ?? 0), missing: !count, says: [PROG.setCount(count), units] },
+      load: {
+        parts: [w.load],
+        missing: w.unrated > 0,
+        says: [...(w.unrated < w.units ? [PROG.loadIs(w.load)] : []), units, ...(w.unrated ? [PROG.unrated(w.unrated)] : [])],
+      },
+    };
+    const value = measure && measure !== 'sets' && measure !== 'load' ? inUnit(w.amount, measure) : 0;
+    const { parts, missing, says } =
+      measure === 'sets' || measure === 'load'
+        ? of[measure]
+        : { parts: [value], missing: !value, says: [doneAmountLabel(w.amount), units] };
+    return {
+      start: w.start,
+      inSpan: i >= n - span,
+      parts,
+      mark: !!w.units && missing,
+      facts: w.units ? says.join(' · ') : PROG.none,
+    };
+  }),
 );
+const week = $derived(bars.findIndex((b) => b.start === progressView.patternWeek));
+const chosen = $derived(bars[week]);
+const mark = $derived.by(() => {
+  if (measure === 'load') return PROG.withoutRpe;
+  if (measure !== 'sets') return measure ? PROG.without(PROG.noUnit[measure]) : '';
+  const marked = weekSets.filter((_, i) => bars[i]?.mark);
+  return PROG.without(
+    ...(marked.some((w) => !w.unknown.has(row.family)) ? [PROG.noWeight] : []),
+    ...(marked.some((w) => w.unknown.has(row.family)) ? [PROG.unknownSets] : []),
+  );
+});
 const shown = $derived(progressView.allWorkouts ? row.items : row.items.slice(0, FIRST));
 
 const id = (it: DayItem) => (it.kind === 'done' ? it.entry.id : it.plan.id);
@@ -47,33 +84,40 @@ function open(it: DayItem) {
 </script>
 
 <div class="more">
-  {#if sumOf(sets)}<div class="split"><RangeSets {sets} /></div>{/if}
-  {#if unit && anyLoad}
-    <Segmented
-      label={PROG.each}
-      options={[{ value: 'amount', label: PROG.chartUnit[unit] }, { value: 'load', label: PROG.load }]}
-      value={progressView.patternMeasure}
-      onchange={(m) => (progressView.patternMeasure = m)}
+  {#if measure && hasBars(bars)}
+    <div class="head">
+      <h3>{options.length > 1 ? PROG.each : PROG.only(options[0]?.label ?? '')}</h3>
+      {#if options.length > 1}
+        <Segmented label={PROG.only(FAMILY_LABEL[row.family])} {options} value={measure} onchange={(m) => (progressView.patternMeasure = m)} />
+      {/if}
+    </div>
+    <WeekChart
+      label={PROG.pickWeekOf(FAMILY_LABEL[row.family])}
+      {bars}
+      ranges={measure === 'sets'}
+      {mark}
+      chosen={chosen?.start}
+      onpick={(w) => (progressView.patternWeek = w)}
     />
-  {/if}
-  {#if byLoad}
-    <h3>{PROG.loadPerWeek}</h3>
-    <WeekChart {bars} />
-    <p class="none hint">{PROG.patternLoadHint(FAMILY_LABEL[row.family])}</p>
-  {:else if unit}
-    <h3>{PROG.perWeek[unit]}</h3>
-    <WeekChart {bars} />
+    {#if measure === 'sets' || chosen}
+      <WeekLine
+        title={chosen ? CAL.title(isoWeek(chosen.start).week) : period}
+        facts={chosen?.facts ?? PROG.setCount(sumOf(sets))}
+        sets={measure === 'sets' ? (chosen ? weekSets[week]?.families[row.family] : sets) : undefined}
+        onclear={chosen && (() => (progressView.patternWeek = undefined))}
+      />
+    {/if}
+    {#if measure === 'load'}<p class="none hint">{PROG.patternLoadHint(FAMILY_LABEL[row.family])}</p>{/if}
   {:else if !row.items.length}
     <p class="none">{PROG.noWeeks(n)}</p>
   {/if}
 
   {#if row.parts.length && row.items.length}
     <ul class="parts">
-      {#each row.parts as p, k (p.pattern)}
+      {#each row.parts as p (p.pattern)}
         <li>
-          <i class={{ second: k === 1 }} aria-hidden="true"></i>
           <b>{PATTERN_LABEL[p.pattern]}</b>
-          <span>{PROG.units(p.done)}{p.planned ? `, ${CAL.plusPlanned(p.planned)}` : ''}</span>
+          <span>{p.done ? PROG.inUnits(p.done) : PROG.none}{p.planned ? `, ${CAL.plusPlanned(p.planned)}` : ''}</span>
           <strong>{p.done ? doneAmountLabel(p.amount) : amountLabel(p.amount)}</strong>
         </li>
       {/each}
@@ -98,6 +142,7 @@ function open(it: DayItem) {
 <style>
   .more {
     --chart-bg: var(--bg);
+    --chart-span: var(--surf);
     display: flex;
     flex-direction: column;
     margin-bottom: 12px;
@@ -110,29 +155,28 @@ function open(it: DayItem) {
     margin: 0;
     padding: 0;
   }
-  i {
-    background: var(--acc);
-  }
-  i.second {
-    background: var(--acc-2);
+  /* Passen alle fünf Tasten nicht neben den Titel, stehen sie darunter. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    margin-bottom: 8px;
   }
   .parts {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-top: 10px;
+    margin-top: 14px;
   }
   .parts li {
     display: grid;
-    grid-template-columns: 12px 52px 1fr auto;
+    grid-template-columns: 52px 1fr auto;
     align-items: center;
     gap: 8px;
     font-size: 13px;
     color: var(--ink2);
-  }
-  .parts i {
-    height: 12px;
-    border-radius: 4px;
   }
   .parts b,
   .parts strong {
@@ -141,10 +185,7 @@ function open(it: DayItem) {
     color: var(--ink);
     white-space: nowrap;
   }
-  .split {
-    margin-bottom: 14px;
-  }
-  h3:not(:first-child) {
+  .more > h3:not(:first-child) {
     margin-top: 14px;
   }
   .workouts button {
@@ -169,12 +210,10 @@ function open(it: DayItem) {
     white-space: nowrap;
   }
   .amount {
-    font-size: 13px;
-    color: var(--ink2);
-  }
-  .amount {
     grid-area: 1 / 2 / 3 / 3;
+    font-size: 13px;
     font-weight: 700;
+    color: var(--ink2);
     white-space: nowrap;
   }
   .hint {

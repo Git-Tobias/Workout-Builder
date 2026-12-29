@@ -6,6 +6,8 @@ const swipe = (page: Page, by: number, how?: Parameters<typeof drag>[3]) =>
   drag(page, { x: by < 0 ? 320 : 90, y: 420 }, { x: (by < 0 ? 320 : 90) + by, y: 424 }, how);
 /** Seite wieder an ihrem Platz. */
 const settled = (page: Page) => expect.poll(async () => (await page.getByRole('main').boundingBox())?.x).toBe(0);
+/** Zeitraum unter dem Titel; im Fortschritt nennt ihn auch die Zeile unter dem Diagramm. */
+const period = (page: Page, name: string) => page.getByText(name, { exact: true }).first();
 const title = (page: Page, name: string) => page.getByRole('heading', { name, level: 1 });
 
 test.describe('Wischen im Kalender (E-226)', () => {
@@ -58,9 +60,9 @@ test.describe('Wischen im Kalender (E-226)', () => {
     await swipe(page, 150);
     await expect(title(page, 'November')).toBeVisible();
     await page.goto('./#/kalender/2026-12-17/fortschritt');
-    await expect(page.getByText('Woche 48 bis 51')).toBeVisible();
+    await expect(period(page, 'Woche 48 bis 51')).toBeVisible();
     await swipe(page, -150);
-    await expect(page.getByText('Woche 52 bis 2')).toBeVisible();
+    await expect(period(page, 'Woche 52 bis 2')).toBeVisible();
   });
 
   test('Nur die aktuelle Woche heißt „diese Woche“, als Text; sonst führt „Zu heute“ zurück (B-183, E-240)', async ({ page }, info) => {
@@ -72,7 +74,7 @@ test.describe('Wischen im Kalender (E-226)', () => {
       ['/fortschritt', 'Woche 48 bis 51', 'Woche 44 bis 47', 'Woche 48 bis 51 · aktuell'],
     ] as const) {
       await page.goto(`./#/kalender/2026-12-17${path}`);
-      await expect(page.getByText(now, { exact: true })).toBeVisible();
+      await expect(period(page, now)).toBeVisible();
       await expect(back).toHaveCount(0);
       // Ein Hinweis, keine Taste.
       await expect(page.getByText(hint, { exact: true })).toBeVisible();
@@ -80,14 +82,14 @@ test.describe('Wischen im Kalender (E-226)', () => {
       const tabs = page.getByRole('radio', { name: 'Monat' });
       const y = (await tabs.boundingBox())?.y;
       await swipe(page, 150);
-      await expect(page.getByText(before, { exact: true })).toBeVisible();
+      await expect(period(page, before)).toBeVisible();
       await settled(page);
       await expect(page.getByText(/diese Woche|aktuell/i)).toHaveCount(0);
       // Die Taste kommt dazu, ohne dass darunter etwas springt oder rechts übersteht.
       expect((await tabs.boundingBox())?.y).toBe(y);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await back.click();
-      await expect(page.getByText(now, { exact: true })).toBeVisible();
+      await expect(period(page, now)).toBeVisible();
       await expect(back).toHaveCount(0);
     }
   });

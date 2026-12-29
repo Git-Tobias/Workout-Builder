@@ -2,15 +2,8 @@
 
 import { cached } from '../core/cached';
 import { type Neighbour, neighbours } from '../core/calendar/neighbours';
-import {
-  lastDay,
-  type PatternProgress,
-  patternProgress,
-  type WeekAmounts,
-  weeklyAmounts,
-  weeklyPatternLoad,
-} from '../core/calendar/progress';
-import { type PeriodSets, rangeSets } from '../core/calendar/sets';
+import { type ChartUnit, lastDay, type PatternProgress, type PatternWeek, patternProgress, weeklyPattern } from '../core/calendar/progress';
+import { type PeriodSets, rangeSets, type WeekSets, weeklySets } from '../core/calendar/sets';
 import {
   type Average,
   type DayLoad,
@@ -44,26 +37,37 @@ import { currentDay } from './today.svelte';
 export const SPANS = [1, 4, 12] as const;
 export type Span = (typeof SPANS)[number];
 
+export type Measure = 'units' | VolumeMeasure | 'sets';
+export type PatternMeasure = ChartUnit | 'load' | 'sets';
+
 /** Bleibt bis zum Schließen der App: Zurück aus einem Workout führt an dieselbe Stelle. */
 class ProgressView {
   span = $state<Span>(4);
   /** Aufgeklapptes Muster und ob seine Workouts alle dastehen (B-135). */
   open = $state<PatternFamily | undefined>();
   allWorkouts = $state(false);
-  /** Karte „Bewegungsmuster“ als Liste oder Figur, und die gewählte Region (E-291). */
-  view = $state<'list' | 'figure'>('list');
+  /** Karte „Bewegungsmuster“ nach Einheiten, Bereichen oder als Figur (E-324), und die gewählte Region (E-291). */
+  view = $state<'units' | 'ranges' | 'figure'>('ranges');
   region = $state<Region | undefined>();
   /** Bereich, dessen Sätze die Figur zeigt; ohne ihn die Arbeitszeit (E-321). */
   range = $state<Range | undefined>();
-  /** Womit das Diagramm aller Workouts misst (E-208). */
-  measure = $state<VolumeMeasure>('minutes');
-  /** Dasselbe im aufgeklappten Muster: Menge oder Belastung (E-214). */
-  patternMeasure = $state<'amount' | 'load'>('amount');
+  /** Was das Diagramm aller Workouts zeigt (E-208, E-324), und seine gewählte Woche (ihr Montag). */
+  measure = $state<Measure>('sets');
+  week = $state<string | undefined>();
+  /** Dasselbe im aufgeklappten Muster. */
+  patternMeasure = $state<PatternMeasure>('sets');
+  patternWeek = $state<string | undefined>();
 
   show(f: PatternFamily | undefined): void {
     this.open = f;
-    if (f) this.view = 'list';
+    if (f && this.view === 'figure') this.view = 'ranges';
     this.allWorkouts = false;
+    this.patternWeek = undefined;
+  }
+  /** Ein anderer Zeitraum beginnt ohne gewählte Woche. */
+  clearWeeks(): void {
+    this.week = undefined;
+    this.patternWeek = undefined;
   }
 }
 export const progressView = new ProgressView();
@@ -81,10 +85,12 @@ export const progressOf = (date: string, weeks: number, list: readonly PlannedWo
 /** Sätze mit Gewicht über `weeks` Wochen bis zur Woche von `date` (E-321). */
 export const setsOf = (date: string, weeks: number): PeriodSets => rangeSets(date, weeks, historyLog.list, setsIn(), currentDay.iso);
 
+export const weekSetsOf = (date: string, weeks: number): WeekSets[] => weeklySets(date, weeks, historyLog.list, setsIn());
+
 export const lastDayOf = (family: PatternFamily): string | undefined => lastDay(family, historyLog.list, counter());
 
-export const weeksOf = (family: PatternFamily, date: string, weeks: number): WeekAmounts[] =>
-  weeklyAmounts(family, date, weeks, historyLog.list, counter());
+export const weeksOf = (family: PatternFamily, date: string, weeks: number): PatternWeek[] =>
+  weeklyPattern(family, date, weeks, historyLog.list, counter());
 
 const seconds = $derived.by(() => {
   const lib = library.byId;
@@ -115,5 +121,3 @@ export const averageOf = (date: string, measure: VolumeMeasure): Average | undef
 export const dayLoadOf = (date: string): DayLoad => dayLoad(date, sources);
 export const expectedLoadOf = (w: Workout): number | undefined => expectedLoad(w, sources);
 export const neighboursOf = (date: string): Neighbour[] => neighbours(date, counter(), sources);
-export const patternLoadsOf = (family: PatternFamily, date: string, weeks: number): number[] =>
-  weeklyPatternLoad(family, date, weeks, historyLog.list, counter());

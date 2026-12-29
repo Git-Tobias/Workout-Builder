@@ -85,27 +85,29 @@ test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag
 
 test('Fortschritt: Schnitt und Geplantes im Diagramm, Belastung je Muster', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-23/fortschritt');
-  await page.getByRole('radio', { name: 'Belastung' }).click();
-  await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Woche 52: 720, ≈ 160 geplant' })).toBeVisible();
+  await page.getByRole('radio', { name: '1.320 Belastung' }).click();
+  // Der Schnitt nennt seine Wochen: „davor“ läse sich hier wie vor dem Zeitraum (B-326).
+  await expect(page.getByText('Schnitt aus 3 der Wochen 48 bis 51: 200')).toBeVisible();
+  await expect(page.getByText('Woche 49 bis 52 ≈ 160 geplant')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Woche 52: Belastung 720 · 1 Einheit · ≈ 160 geplant' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Squat/ }).click();
-  await expect(page.getByRole('heading', { name: 'Wdh je Woche' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Je Woche' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Hyrox 22\. Dez · Belastung 720 180 Wdh$/ })).toBeVisible();
-  await page.getByRole('radio', { name: 'Belastung' }).last().click();
-  await expect(page.getByRole('heading', { name: 'Belastung je Woche' })).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Squat je Woche' }).getByRole('radio', { name: 'Belastung' }).click();
   await expect(page.getByText('Belastung aller Workouts mit Squat, nicht nur von Squat')).toBeVisible();
   // Die Wahl gilt auch für das nächste Muster.
   await page.getByRole('button', { name: /^Push/ }).click();
   await expect(page.getByText('Belastung aller Workouts mit Push, nicht nur von Push')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Woche 52: Belastung 720 · 1 Einheit', exact: true })).toBeVisible();
 });
 
 test('Alles passt bei 360 px, auch vierstellige Zahlen (P-12)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const view of ['', '/planen', '/fortschritt']) {
     await page.goto(`./#/kalender/2026-12-23${view}`);
-    if (view === '/fortschritt') await page.getByRole('radio', { name: 'Belastung' }).click();
-    await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
+    if (view === '/fortschritt') await page.getByRole('radio', { name: '1.320 Belastung' }).click();
+    await expect(page.getByText(/^Schnitt aus 3 der (4 Wochen davor|Wochen 48 bis 51): 200$/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../../src/core/calendar/dates';
 import { aimsOf, emptyGoals, type WeekGoals } from '../../src/core/calendar/goals';
-import { chartUnit, inUnit, lastDay, missing, patternProgress, reached, relevant, weeklyAmounts } from '../../src/core/calendar/progress';
+import { chartUnits, inUnit, lastDay, missing, patternProgress, reached, relevant, weeklyPattern } from '../../src/core/calendar/progress';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise, Pattern } from '../../src/core/library/exercise';
 import type { Pause } from '../../src/core/library/pause';
@@ -172,26 +172,38 @@ describe('Pausiert (E-286)', () => {
   });
 });
 
-describe('Balkendiagramm', () => {
-  const weeks = (family: 'pull' | 'gait' | 'core' | 'squat', ...history: HistoryEntry[]) => weeklyAmounts(family, TODAY, 8, history, count);
-  it('acht Wochen bis zur gewählten, je Richtung', () => {
+describe('Balken je Woche', () => {
+  const weeks = (family: 'pull' | 'gait' | 'core' | 'squat', ...history: HistoryEntry[]) => weeklyPattern(family, TODAY, 8, history, count);
+  it('acht Wochen bis zur gewählten, beide Richtungen zusammen; ein Workout ist eine Einheit', () => {
     const w = weeks(
       'pull',
       done('2026-11-02', ['row', 7]),
       done('2026-12-21', ['row', 12], ['pullup', 5]),
-      done('2026-10-25', ['row', 99]),
+      done('2026-12-27', ['pullup', 1]),
+      done('2026-12-28', ['row', 99]),
+      done('2026-11-01', ['row', 99]),
     );
     expect(w).toHaveLength(8);
-    expect(w[0]).toMatchObject({ start: '2026-11-02', amounts: [{ reps: 7 }, { reps: 0 }] });
-    expect(w[7]).toMatchObject({ start: '2026-12-21', amounts: [{ reps: 12 }, { reps: 5 }] });
+    expect(w[0]).toMatchObject({ start: '2026-11-02', units: 1, amount: { reps: 7 } });
+    expect(w[1]).toMatchObject({ start: '2026-11-09', units: 0, amount: { reps: 0 } });
+    expect(w[7]).toMatchObject({ start: '2026-12-21', units: 2, amount: { reps: 18 } });
   });
-  it('misst in Wdh, sonst Meter, ab 1000 m Kilometer, sonst Minuten', () => {
-    expect(chartUnit(weeks('pull', done(TODAY, ['row', 5])))).toBe('reps');
-    expect(chartUnit(weeks('gait', done(TODAY, ['run', 800, 'meters'])))).toBe('meters');
+  it('jede Einheit, die es gibt, lässt sich zeigen; ab 1000 m in einer Woche Kilometer (B-325)', () => {
+    expect(chartUnits(weeks('pull', done(TODAY, ['row', 5])))).toEqual(['reps']);
+    expect(chartUnits(weeks('gait', done(TODAY, ['run', 800, 'meters'])))).toEqual(['meters']);
     const km = weeks('gait', done(TODAY, ['run', 1600, 'meters']));
-    expect(chartUnit(km)).toBe('km');
-    expect(inUnit(km[7]?.amounts[0] ?? { reps: 0, meters: 0, seconds: 0 }, 'km')).toBe(1.6);
-    expect(chartUnit(weeks('core', done(TODAY, ['plank', 90, 'seconds'])))).toBe('minutes');
-    expect(chartUnit(weeks('squat', done(TODAY, ['row', 5])))).toBeUndefined();
+    expect(chartUnits(km)).toEqual(['km']);
+    expect(inUnit(km[7]?.amount ?? { reps: 0, meters: 0, seconds: 0 }, 'km')).toBe(1.6);
+    // Situps in einer Woche, Stillhalten in der anderen: Beides war Training.
+    expect(chartUnits(weeks('core', done('2026-12-15', ['plank', 30]), done(TODAY, ['plank', 90, 'seconds'])))).toEqual([
+      'reps',
+      'minutes',
+    ]);
+    expect(chartUnits(weeks('squat', done(TODAY, ['row', 5])))).toEqual([]);
+  });
+  it('eine Woche ohne bekannte Menge zählt trotzdem als trainiert (B-325)', () => {
+    const free: HistoryEntry = { ...done(TODAY), patterns: ['gait'] };
+    expect(weeks('gait', free)[7]).toMatchObject({ units: 1, amount: { reps: 0, meters: 0, seconds: 0 } });
+    expect(chartUnits(weeks('gait', free))).toEqual([]);
   });
 });

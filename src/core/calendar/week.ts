@@ -7,7 +7,7 @@ import { type Amount, amounts, balance, doneEntries, type Lib, patternsIn, worko
 import { linkExercises, mainModules } from '../workout/edit';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
-import { addDays, isoWeek, weekDays, weekStart } from './dates';
+import { addDays, isoWeek, weekDays, weekStart, weekStarts } from './dates';
 
 export type DayItem =
   | { readonly kind: 'done'; readonly entry: HistoryEntry; readonly workout: Workout }
@@ -42,6 +42,13 @@ export const countedItems = (
 
 export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
   itemsBetween(date, date, plans, history);
+
+/** Gemachtes je Woche, die letzten `weeks` bis zur Woche von `date`; leere Wochen bleiben stehen. */
+export const inWeeks = (date: string, weeks: number, history: readonly HistoryEntry[]) =>
+  weekStarts(date, weeks).map((start) => {
+    const end = addDays(start, 6);
+    return { start, entries: history.filter((e) => e.date >= start && e.date <= end) };
+  });
 
 export type Mark = DayItem['kind'];
 /** Je Workout eines Tages ein Zeichen, damit man dieselbe Zahl sieht, die daneben steht; Verpasstes hat keins (B-311). */

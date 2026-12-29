@@ -3,7 +3,7 @@
 import type { Module, Workout } from '../timer/model';
 import { easyParts, grossOf, type HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
-import { addDays, weekStart } from './dates';
+import { addDays, weekStart, weekStarts } from './dates';
 import type { WeekAims } from './goals';
 import { countedItems, type DayItem } from './week';
 
@@ -127,7 +127,7 @@ export function dayLoad(date: string, src: LoadSources): DayLoad {
 export function volume(date: string, weeks: number, src: VolumeSources): Volume {
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const { done, planned } = split(countedItems(from, addDays(from, 7 * weeks - 1), src.plans, src.history, src.today));
-  const goals = Array.from({ length: weeks }, (_, i) => src.goals(addDays(from, 7 * i)));
+  const goals = weekStarts(date, weeks).map((week) => src.goals(week));
   const sumOf = (key: 'units' | 'minutes') => (goals.every((g) => g?.[key]) ? goals.reduce((n, g) => n + (g?.[key] ?? 0), 0) : 0);
   const [units, minutes] = [sumOf('units'), sumOf('minutes')];
   return {
@@ -147,30 +147,39 @@ export type VolumeMeasure = 'minutes' | 'load';
 export interface WeekVolume {
   /** Montag der Woche. */
   readonly start: string;
+  readonly units: number;
   readonly minutes: number;
   readonly load: number;
-  /** Noch offen ab heute, geschätzt. */
-  readonly planned: { readonly minutes: number; readonly load: number };
+  /** Gemachte Workouts ohne Gesamt-RPE: Sie fehlen in der Belastung (B-327). */
+  readonly unrated: number;
+  /** Noch offen ab heute, Minuten und Belastung geschätzt. */
+  readonly planned: Volume['planned'];
 }
 
 /** Gemachtes und Geplantes je Woche, die letzten `weeks` bis zur Woche von `date`. */
-export function weeklyVolume(date: string, weeks: number, src: LoadSources): WeekVolume[] {
-  const from = addDays(weekStart(date), -7 * (weeks - 1));
-  return Array.from({ length: weeks }, (_, i) => {
-    const start = addDays(from, 7 * i);
+export const weeklyVolume = (date: string, weeks: number, src: LoadSources): WeekVolume[] =>
+  weekStarts(date, weeks).map((start) => {
     const { done, planned } = split(countedItems(start, addDays(start, 6), src.plans, src.history, src.today));
-    return { start, minutes: grossMinutes(done), load: loadSum(done), planned: plannedSum(planned, src) };
+    return {
+      start,
+      units: done.length,
+      minutes: grossMinutes(done),
+      load: loadSum(done),
+      unrated: unratedIn(done),
+      planned: { units: planned.length, ...plannedSum(planned, src) },
+    };
   });
-}
 
 export interface Average {
   readonly value: number;
   /** Aus so vielen der vier Wochen; die übrigen sind unbekannt oder lagen vor dem ersten Training (B-313). */
   readonly weeks: number;
+  /** Montag der ersten dieser vier Wochen. */
+  readonly from: string;
 }
 
 /** Der eigene Schnitt aus so vielen Wochen, und so viele müssen mindestens bekannt sein. */
-const AVERAGE_WEEKS = 4;
+export const AVERAGE_WEEKS = 4;
 const AVERAGE_MIN = 2;
 const earliest = (days: readonly string[]): string => days.toSorted()[0] ?? '';
 
@@ -181,11 +190,12 @@ const earliest = (days: readonly string[]): string => days.toSorted()[0] ?? '';
 export function weekAverage(date: string, measure: VolumeMeasure, history: readonly HistoryEntry[], today: string): Average | undefined {
   const end = earliest([weekStart(date), weekStart(today)]);
   const first = weekStart(earliest([end, ...history.map((e) => e.date)]));
-  const known = Array.from({ length: AVERAGE_WEEKS }, (_, i) => addDays(end, -7 * (i + 1)))
+  const from = addDays(end, -7 * AVERAGE_WEEKS);
+  const known = weekStarts(addDays(end, -7), AVERAGE_WEEKS)
     .filter((start) => start >= first)
     .map((start) => history.filter((e) => weekStart(e.date) === start))
     .filter((es) => measure === 'minutes' || es.every((e) => loadOf(e) !== undefined));
   if (known.length < AVERAGE_MIN) return undefined;
   const sum = known.reduce((n, es) => n + (measure === 'load' ? loadSum(es) : grossMinutes(es)), 0);
-  return { value: Math.round(sum / known.length), weeks: known.length };
+  return { value: Math.round(sum / known.length), weeks: known.length, from };
 }

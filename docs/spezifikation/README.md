@@ -85,8 +85,8 @@ Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
 | **Ziel-RPE** | Blatt Eintrag, neben „Ziel-RPE“ | 6 bis 10 mit ihrem Wort; bei Wdh daneben, wie viele ungefähr noch gingen (10 − RPE), sonst wie gut man noch sprechen könnte |
 | **Gesamt-RPE** | Danach, Ergebnis bearbeiten, Nachtragen, neben „Gesamt-RPE“ | ≤5 bis 10 mit ihrem Wort und wie gut man noch sprechen konnte; mit Warm-up oder Cool-down eine Leiter von ≤2 bis 10 für beide Reihen (E-280) |
 | **Nächstes Mal** | Danach, neben dem Titel der Karte (E-288) | 12 Wdh mit 24 kg → 8 Wdh mit 28 kg |
-| **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte „Je Woche“, solange „Belastung“ gewählt ist | 20 Minuten × RPE 8 = 160, dazu der Satz zu Warm-up und Cool-down (E-280); bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
-| **Sätze mit Gewicht** (E-321) | Fortschritt, Karte „Bewegungsmuster“, neben „Sätze mit Gewicht“ über allen Mustern | die vier Bereiche mit ihren Wdh, darunter „Welcher Bereich“ und „Was zählt“ |
+| **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte mit den Gesamtwerten, solange „Belastung“ und keine Woche gewählt ist | 20 Minuten × RPE 8 = 160, dazu der Satz zu Warm-up und Cool-down (E-280); bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
+| **Sätze mit Gewicht** (E-321) | Fortschritt: Karte mit den Gesamtwerten, solange „Sätze“ und keine Woche gewählt ist, und Karte „Bewegungsmuster“ neben „Sätze mit Gewicht“ (Bereiche, Figur) | die vier Bereiche mit ihren Wdh, darunter „Welcher Bereich“, „Was zählt“ und „Alle zusammen“ (E-324) |
 | **Last** | Steckbrief, neben dem Titel der Karte „Last und Tempo“ bzw. „Last“, wenn sie Arbeitsgewichte oder Zusatz hat | mit Gewicht: Vorschlag aus 1RM 100 kg; bei Körpergewicht: 80 kg + 10 kg Dip Belt = 90 kg |
 | **Bewegungsmuster** | Übung bearbeiten, im Blatt Bewegungsmuster neben dem Hinweis | Push H, Push V, Pull H, Pull V mit Richtung und Beispielen |
 | **Kategorie** eines Workouts (E-319) | Blatt „Filter“ der Workouts, neben „Kategorie“ | Hybrid, Ausdauer, Power, Strength, Bodyweight mit je einem Satz und Beispiel; die Grenzen für Wdh sind dieselben, nach denen der Filter sucht |
@@ -127,7 +127,7 @@ Ab 1100 px Fensterbreite nutzt die App den Platz. Darunter und am Handy bleibt a
 |---|---|---|
 | Heute | Fortsetzen, Workouts von heute oder Vorschlag | Woche |
 | Woche | Tage, gewählter Tag, übrige Tage | Zahlen, Belastung, Bewegungsmuster |
-| Fortschritt | Zahlen, je Woche | Bewegungsmuster |
+| Fortschritt | Gesamtwerte mit Diagramm | Bewegungsmuster |
 | Planen | Zahlen, Belastung, Bewegungsmuster | die sieben Tage |
 | Profil | Training, Vorschläge | Timer, App, Testdaten |
 | Briefing | Ablauf, So läuft es gut | Bereitlegen, Sammlungen, Verlauf |
