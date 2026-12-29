@@ -48,14 +48,14 @@ test('Max-Wdh eintragen, im Editor die RPE ausgeruht, nach „Max“ den neuen W
   const done = page.getByRole('dialog');
   // Auch genau die geschätzte Zahl gilt als eingetragen (B-246).
   await expect(done.getByText('geschätzt')).toBeVisible();
-  await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
+  await done.getByRole('textbox', { name: 'Pull-up', exact: true }).press('Enter');
   await expect(done.getByText('geschätzt')).toBeVisible();
-  const guess = await done.getByRole('textbox', { name: /Pull-up/ }).inputValue();
-  await done.getByRole('textbox', { name: /Pull-up/ }).pressSequentially(guess);
-  await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
+  const guess = await done.getByRole('textbox', { name: 'Pull-up', exact: true }).inputValue();
+  await done.getByRole('textbox', { name: 'Pull-up', exact: true }).pressSequentially(guess);
+  await done.getByRole('textbox', { name: 'Pull-up', exact: true }).press('Enter');
   await expect(done.getByText('geschätzt')).toHaveCount(0);
-  await done.getByRole('textbox', { name: /Pull-up/ }).fill('27');
-  await done.getByRole('textbox', { name: /Pull-up/ }).press('Enter');
+  await done.getByRole('textbox', { name: 'Pull-up', exact: true }).fill('27');
+  await done.getByRole('textbox', { name: 'Pull-up', exact: true }).press('Enter');
   await done.getByRole('button', { name: 'Fertig' }).click();
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Pull-up: neue Max-Wdh?' }) });
   await expect(card).toContainText('27 Wdh in 2 Sätzen, also mindestens einer mit 14.');

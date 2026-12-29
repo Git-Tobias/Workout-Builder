@@ -1,12 +1,12 @@
 <script lang="ts">
-import { signedLoads } from '../core/equipment/extra';
+import { extraKind, signedLoads } from '../core/equipment/extra';
 import { extrasOf, followsBody, hasWeights, MAX_KG } from '../core/library/exercise';
 import { roundCount } from '../core/timer/dose';
 import type { ModuleResult } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Module } from '../core/timer/model';
 import { adjustTo, type DoneEntry, type DoneLoad, doneEntries, roundReps } from '../core/workout/balance';
-import { loadOfExtra } from '../core/workout/body';
+import { loadOfExtra, readExtra } from '../core/workout/body';
 import { AMOUNT_STEP } from '../core/workout/edit';
 import { ownRounds } from '../core/workout/history';
 import { lapsIn } from '../core/workout/laps';
@@ -18,9 +18,9 @@ import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
 import Laps from './Laps.svelte';
 import { library } from './library.svelte';
+import Counter from './ui/Counter.svelte';
 import Parts from './ui/Parts.svelte';
 import Sheet from './ui/Sheet.svelte';
-import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
 
 // Ergebnis eines Moduls in „Danach“ und beim Bearbeiten: Runden bzw. Zeit aus dem Timer und was je Übung geschafft ist, alles
@@ -100,7 +100,7 @@ const loc = $derived(equipment.location(place));
 function loadRow(
   { entry }: DoneEntry,
   { plan: planned, load }: DoneLoad,
-): { body: boolean; plan: number | undefined; stops: number[] } | undefined {
+): { body: boolean; plan: number | undefined; stops: number[]; side: number } | undefined {
   const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
   const plan = signedKg(planned);
   const now = signedKg(load);
@@ -110,12 +110,14 @@ function loadRow(
   if (body) {
     const stops = ex && loc ? signedLoads(loc, planned, extrasOf(ex)) : [];
     const can = loc ? stops.length > 1 : !!ex && extrasOf(ex).length > 0;
-    return plan || now || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [] } : undefined;
+    // Wohin eine getippte Zahl ohne Vorzeichen geht, wenn gerade nur BW dasteht: wie geplant, sonst Gewicht dazu, wenn es das gibt.
+    const up = stops.length > 1 ? stops.some((v) => v > 0) : !ex || extrasOf(ex).some((t) => extraKind(t) === 'added');
+    return plan || now || can ? { body, plan: plan ?? 0, stops: stops.length > 1 ? stops : [], side: plan || (up ? 1 : -1) } : undefined;
   }
   if (plan === undefined && now === undefined && !(ex && hasWeights(ex))) return undefined;
   const at = (ex && hasWeights(ex) && offerLoads(ex, planned ?? {}, loc, undefined)) || [];
   // Ohne geplantes Gewicht führt − wieder zurück auf „nichts“.
-  return { body, plan, stops: at.length && plan === undefined ? [0, ...at] : at };
+  return { body, plan, side: 1, stops: at.length && plan === undefined ? [0, ...at] : at };
 }
 
 function setLoad(d: DoneEntry, step: number | undefined, body: boolean, plan: number | undefined, v: number) {
@@ -150,19 +152,11 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
   {#if all === undefined}
     <div class="two">
       <div class="count" role="group" aria-label={T.rounds}>
-        <span class="ctl">
-          <StepButton label={T.rounds} dir="less" disabled={worked.rounds <= 0} onclick={() => setRounds(worked.rounds - 1)} />
-          <output class="big">{num(worked.rounds)}</output>
-          <StepButton label={T.rounds} dir="more" disabled={worked.rounds >= MAX} onclick={() => setRounds(worked.rounds + 1)} />
-        </span>
+        <Counter label={T.rounds} value={worked.rounds} guessed={logged && draft.rounds[i] === undefined} step={1} min={0} max={MAX} size="result" onchange={setRounds} />
         <small>{T.rounds}{#if r.skipped}{` · ${T.endedEarly}`}{/if}</small>
       </div>
       <div class="count" role="group" aria-label={DA.extraReps}>
-        <span class="ctl">
-          <StepButton label={MEASURE_LABEL.reps} dir="less" disabled={extra <= 0} onclick={() => setExtra(extra - 1)} />
-          <output class="big">{num(extra)}</output>
-          <StepButton label={MEASURE_LABEL.reps} dir="more" disabled={extra >= MAX} onclick={() => setExtra(extra + 1)} />
-        </span>
+        <Counter label={MEASURE_LABEL.reps} field={DA.extraReps} value={extra} step={1} min={0} max={MAX} size="result" onchange={setExtra} />
         <small>{DA.extraReps}</small>
       </div>
     </div>
@@ -207,7 +201,8 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
               min={-MAX_KG}
               max={MAX_KG}
               stops={load.stops}
-              format={(v) => kgLabel(loadOfExtra(v)) ?? ''}
+              size="wide"
+              format={{ show: (v) => kgLabel(loadOfExtra(v)) ?? '', read: (t) => readExtra(t, signedKg(l.load) || load.side) }}
               onchange={(v) => setLoad(d, l.step, true, load.plan, v)}
             />
           {:else if load}
@@ -270,18 +265,8 @@ const hint = (d: DoneEntry) => (d.entry.measure === 'reps' ? compared(d) : `${ME
     font-size: 13px;
     color: var(--ink2);
   }
-  .ctl {
-    display: flex;
-    align-items: center;
+  .count > :global(.ctl) {
     gap: 6px;
-  }
-  .big {
-    font-size: 40px;
-    font-weight: 800;
-    font-stretch: 75%;
-    min-width: 44px;
-    text-align: center;
-    line-height: 1;
   }
   .value {
     margin: 0;

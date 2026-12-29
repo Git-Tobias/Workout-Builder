@@ -28,6 +28,14 @@ test('im Blatt wählen, steht am Ende, zählt im Timer herunter und in Danach mi
   const sheet = page.getByRole('dialog', { name: 'Burpee' });
   await sheet.getByRole('radio', { name: 'Alle X Minuten' }).click();
   await expect(sheet.getByText('Erster Einschub nach 4:00. Die Uhr läuft weiter.')).toBeVisible();
+  // Genau eintippen, ohne Doppelpunkt; eine Ziffer allein sind Minuten (E-318).
+  const every = sheet.getByRole('textbox', { name: 'Alle (min)' });
+  await every.fill('415');
+  await every.press('Enter');
+  await expect(sheet.getByText('Erster Einschub nach 4:15.')).toBeVisible();
+  await every.fill('4');
+  await every.press('Enter');
+  await expect(every).toHaveValue('4:00');
   await expect(sheet.getByRole('radio', { name: 'Max' })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Je Einschub weniger' }).click();
   await sheet.getByRole('button', { name: 'Fertig' }).click();

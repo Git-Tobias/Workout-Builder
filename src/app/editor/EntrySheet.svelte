@@ -76,6 +76,7 @@ import {
 import RpeHelp from '../help/RpeHelp.svelte';
 import Icon from '../ui/Icon.svelte';
 import NumberField from '../ui/NumberField.svelte';
+import { CLOCK } from '../ui/number-format';
 import Preview from '../ui/Preview.svelte';
 import RpeCells from '../ui/RpeCells.svelte';
 import Segmented from '../ui/Segmented.svelte';
@@ -353,7 +354,7 @@ const mismatch = $derived.by(() => {
         step={30}
         min={MIN_INSERT_SEC}
         max={3600}
-        format={INSERT.clock}
+        format={CLOCK}
         onchange={(everySec) => onchange({ ...e, insert: { everySec } })}
       />
       <p class="hint">{INSERT.hint(e.insert)}</p>
@@ -407,7 +408,7 @@ const mismatch = $derived.by(() => {
         unit={PACE.unit(u, measureOfKind(t.kind))}
         value={toPace(u, t.per10)}
         {...paceStepper(u, measureOfKind(t.kind))}
-        format={(v) => PACE.value(u, v)}
+        format={u.kind === 'split' ? CLOCK : undefined}
         onchange={(v) => onchange({ ...e, target: { kind: t.kind, per10: fromPace(u, v) } })}
       />
     {/if}

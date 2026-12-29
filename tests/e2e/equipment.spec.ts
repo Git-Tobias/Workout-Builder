@@ -59,7 +59,7 @@ test('Orte und Equipment: Ort, Gewichte, Scheiben-Satz, Bedingung (E-154)', asyn
   await expect(page.getByRole('group', { name: '20 kg' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '16 kg weniger' })).toBeDisabled();
   await page.getByRole('button', { name: '16 kg mehr' }).click();
-  await expect(page.getByRole('group', { name: '16 kg' })).toContainText('2');
+  await expect(page.getByRole('textbox', { name: 'Anzahl 16 kg' })).toHaveValue('2');
   // Einstellungen gelten nur hier; Standard-Equipment hat keinen eigenen Namen oder Symbol.
   await expect(page.getByRole('heading', { name: 'Einstellungen · nur Home Gym' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Symbol/ })).toHaveCount(0);

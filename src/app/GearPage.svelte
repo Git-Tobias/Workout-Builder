@@ -59,12 +59,12 @@ const store = (f: (g: Gear) => Gear) => equipment.changeGear(locId, gearId, f);
 const change = (f: (g: Gear) => Gear) => saving.run(() => store(f));
 
 /** Gewichte und Bänder: Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
-const saveLoad = (load: Load) => store((g) => ({ ...g, load }));
-async function setItems(items: WeightCount[]) {
-  const l = gear?.load;
-  if (l?.kind === 'fixed') await saveLoad({ ...l, items });
-  else if (l?.kind === 'plates' || l?.kind === 'stack') await saveLoad({ ...l, own: items });
-}
+const changeLoad = (f: (l: Load) => Load) => store((g) => ({ ...g, load: f(g.load) }));
+const setItems = (f: (items: readonly WeightCount[]) => WeightCount[]) =>
+  changeLoad((l) => {
+    if (l.kind === 'fixed') return { ...l, items: f(l.items) };
+    return l.kind === 'plates' || l.kind === 'stack' ? { ...l, own: f(l.own ?? []) } : l;
+  });
 
 /** Quelle der Scheiben: ein Satz des Ortes oder „eigene“ (E-154). */
 function setSource(v: string) {
@@ -94,16 +94,13 @@ function askKind(kind: Gear['load']['kind']) {
   if (hasEntries(gear)) pendingKind = kind;
   else setKind(kind);
 }
-async function setBands(items: Band[]) {
-  const l = gear?.load;
-  if (l?.kind === 'bands') await saveLoad({ ...l, items });
-}
-async function setCombine(on: boolean) {
-  const l = gear?.load;
-  if (l?.kind !== 'bands') return;
-  const { combine: _, ...rest } = l;
-  await saveLoad(on ? rest : { ...rest, combine: false });
-}
+const setBands = (f: (items: readonly Band[]) => Band[]) => changeLoad((l) => (l.kind === 'bands' ? { ...l, items: f(l.items) } : l));
+const setCombine = (on: boolean) =>
+  changeLoad((l) => {
+    if (l.kind !== 'bands') return l;
+    const { combine: _, ...rest } = l;
+    return on ? rest : { ...rest, combine: false };
+  });
 
 const setKind = (kind: Gear['load']['kind']) => change((g) => ({ ...g, load: loadFor(kind, g.type) }));
 
@@ -248,16 +245,15 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
     onclose={close}
   />
 {:else if gear && sheet === 'base' && (gear.load.kind === 'plates' || gear.load.kind === 'stack')}
-  {const l = $derived(gear.load)}
   <InputSheet
     title={GEAR.base}
     label={GEAR.base}
     hint={`kg, ${GEAR.baseHint}`}
-    value={num(l.base)}
+    value={num(gear.load.base)}
     numeric
     read={readKg}
     onsave={async (t) => {
-      await saveLoad({ ...l, base: parseDecimal(t) ?? 0 });
+      await changeLoad((l) => (l.kind === 'plates' || l.kind === 'stack' ? { ...l, base: parseDecimal(t) ?? 0 } : l));
       sheet = undefined;
     }}
     onclose={close}

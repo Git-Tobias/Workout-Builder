@@ -29,6 +29,7 @@ import { library } from './library.svelte';
 import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import InputSheet from './ui/InputSheet.svelte';
+import { CLOCK } from './ui/number-format';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import Stepper from './ui/Stepper.svelte';
@@ -78,7 +79,7 @@ function toggle(t: ExtraType) {
 }
 
 function setPct(v: number) {
-  void store((x) => {
+  return store((x) => {
     const { bodyPct: _, ...rest } = x;
     return v === 100 ? rest : { ...rest, bodyPct: v };
   });
@@ -103,6 +104,7 @@ type Editing =
   | { kind: 'oneRm'; text: string }
   | { kind: 'bwOneRm'; mode: Mode; kg: number }
   | { kind: 'maxReps'; text: string };
+/** Felder ändern `editing` nur in sich: Ein neues Objekt öffnete das Blatt wieder, wenn die letzte Zahl erst beim Schließen ankommt (B-317). */
 let editing = $state<Editing | undefined>();
 
 const temposAt = (r?: Range): Tempos => Object.fromEntries(measures.map((m) => [m, tempoAt(e, m, r)]));
@@ -232,7 +234,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
       unit={PACE.unit(u, m)}
       value={toPace(u, tempos[m] ?? tempoAt(e, m))}
       {...paceStepper(u, m)}
-      format={(v) => PACE.value(u, v)}
+      format={u.kind === 'split' ? CLOCK : undefined}
       onchange={(v) => set({ ...tempos, [m]: fromPace(u, v) })}
     />
   {/each}
@@ -333,15 +335,15 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 {:else if editing?.kind === 'range' && kind === 'weights'}
   {const ed = $derived(editing)}
   <InputSheet title={sheetTitle(ed.range)} label={W.weight} hint={W.weightHint} value={ed.text} numeric read={check} onsave={applyWeight} onclose={() => (editing = undefined)}>
-    {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
+    {@render tempoSteppers(ed.tempos, (tempos) => (ed.tempos = tempos))}
     <!-- Speicherfehler stehen im offenen Blatt, sonst bliebe „Übernehmen“ ohne sichtbare Wirkung (B-065, P-19). -->
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
   </InputSheet>
 {:else if editing?.kind === 'range'}
   {const ed = $derived(editing)}
   <Sheet title={sheetTitle(ed.range)} onclose={() => (editing = undefined)}>
-    {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
-    {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
+    {@render bodyFields(ed, (v) => Object.assign(ed, v))}
+    {@render tempoSteppers(ed.tempos, (tempos) => (ed.tempos = tempos))}
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions">
       <button class="pill solid" onclick={applyBody}>{W.apply}</button>
@@ -350,7 +352,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 {:else if editing?.kind === 'bwOneRm'}
   {const ed = $derived(editing)}
   <Sheet title={W.oneRm} onclose={() => (editing = undefined)}>
-    {@render bodyFields(ed, (v) => (editing = { ...ed, ...v }))}
+    {@render bodyFields(ed, (v) => Object.assign(ed, v))}
     {#if old && bodyweight !== undefined}<p class="hint">{W.oneRmConfirm}</p>{/if}
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions">
@@ -363,7 +365,7 @@ const sheetTitle = (r: Range) => (reps ? `${RANGE_LABEL[r]} · ${rangeReps(r)}` 
 {:else if editing?.kind === 'tempo'}
   {const ed = $derived(editing)}
   <Sheet title={LT.tempoTitle} onclose={() => (editing = undefined)}>
-    {@render tempoSteppers(ed.tempos, (tempos) => (editing = { ...ed, tempos }))}
+    {@render tempoSteppers(ed.tempos, (tempos) => (ed.tempos = tempos))}
     {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
     <div class="actions"><button class="pill solid" onclick={applyTempo}>{W.apply}</button></div>
   </Sheet>

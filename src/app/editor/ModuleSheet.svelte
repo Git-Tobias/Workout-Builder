@@ -177,7 +177,7 @@ function applyDeathBy() {
       }}
     />
     {#if f.capSec !== undefined}
-      <Stepper label={ED.capMin} value={f.capSec / 60} step={1} min={1} max={120} onchange={(v) => setFormat({ ...f, capSec: v * 60 })} />
+      <Stepper label={ED.capMin} value={f.capSec / 60} step={1} whole={false} min={1} max={120} onchange={(v) => setFormat({ ...f, capSec: Math.round(v * 60) })} />
     {/if}
   {:else if f.kind === 'amrap' || f.kind === 'rest'}
     <Stepper label={ED.duration} value={f.durationSec / 60} step={0.5} min={0.5} max={120} onchange={(v) => setFormat({ ...f, durationSec: Math.round(v * 60) })} />

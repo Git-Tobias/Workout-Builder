@@ -3,10 +3,10 @@ import { readKg } from '../core/equipment/loads';
 import { BAND_COLORS, type Band, type BandColor } from '../core/equipment/location';
 import { BAND_COLOR_LABEL, bandName, GEAR, kg, num, W } from '../i18n/de';
 import { Saving } from './saving.svelte';
+import Counter from './ui/Counter.svelte';
 import Icon from './ui/Icon.svelte';
 import { radios } from './ui/radios';
 import Sheet from './ui/Sheet.svelte';
-import StepButton from './ui/StepButton.svelte';
 import Stepper from './ui/Stepper.svelte';
 import Switch from './ui/Switch.svelte';
 
@@ -15,8 +15,8 @@ import Switch from './ui/Switch.svelte';
 interface Props {
   items: readonly Band[];
   combine: boolean;
-  /** Speichern; ein Fehler steht im offenen Blatt bzw. in der Karte (P-19). */
-  onchange: (items: Band[]) => Promise<void>;
+  /** Ändert die gespeicherte Liste (B-316); ein Fehler steht im offenen Blatt bzw. in der Karte (P-19). */
+  onchange: (change: (items: readonly Band[]) => Band[]) => Promise<void>;
   oncombine: (on: boolean) => Promise<void>;
 }
 let { items, combine, onchange, oncombine }: Props = $props();
@@ -56,12 +56,12 @@ async function save() {
   }
   const band: Band = { kg: v, count: draft.count, color: draft.color, ...(name && name !== BAND_COLOR_LABEL[draft.color] ? { name } : {}) };
   const i = draft.index;
-  if (await saving.once(() => onchange(i === undefined ? [...items, band] : items.map((x, j) => (j === i ? band : x))))) draft = undefined;
+  if (await saving.once(() => onchange((now) => (i === undefined ? [...now, band] : now.map((x, j) => (j === i ? band : x))))))
+    draft = undefined;
 }
 
-const setCount = (i: number, c: number) =>
-  saving.run(() => onchange(items.map((b, j) => (j === i ? { ...b, count: Math.max(1, Math.min(99, c)) } : b))));
-const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j !== i)));
+const setCount = (i: number, count: number) => saving.run(() => onchange((now) => now.map((b, j) => (j === i ? { ...b, count } : b))));
+const remove = (i: number) => saving.run(() => onchange((now) => now.filter((_, j) => j !== i)));
 </script>
 
 <section class="card">
@@ -76,9 +76,7 @@ const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j
         <span class="name"><b>{bandName(b)}</b><small>{GEAR.bandCounts(kg(b.kg))}</small></span>
       </button>
       <span class="ctl">
-        <StepButton label={bandName(b)} dir="less" disabled={b.count <= 1} onclick={() => setCount(i, b.count - 1)} />
-        <output>{b.count}</output>
-        <StepButton label={bandName(b)} dir="more" disabled={b.count >= 99} onclick={() => setCount(i, b.count + 1)} />
+        <Counter label={bandName(b)} field={GEAR.countOf(bandName(b))} value={b.count} step={1} min={1} max={99} size="small" onchange={(n) => setCount(i, n)} />
         <button class="x" aria-label={GEAR.removeItem(bandName(b))} onclick={() => remove(i)}>
           <Icon name="close" size={16} />
         </button>
@@ -176,12 +174,6 @@ const remove = (i: number) => saving.run(() => onchange(items.filter((_, j) => j
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  output {
-    min-width: 32px;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 750;
   }
   .x {
     position: relative;
