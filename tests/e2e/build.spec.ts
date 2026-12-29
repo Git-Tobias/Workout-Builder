@@ -43,8 +43,8 @@ test('die App bleibt klein: unter 300 kB Code, wie er übertragen wird', () => {
   const size = code.reduce((sum, f) => sum + gzipSync(readFileSync(`dist/assets/${f}`)).length, 0);
   expect(size).toBeGreaterThan(0);
   expect(size).toBeLessThan(300_000);
-  // Vorwarnung (E-270): erst Tobi Bescheid geben und kürzen, was ohne Verlust geht, danach diese Zahl anheben.
-  expect(size, 'Größengrenze fast erreicht: Tobi Bescheid geben (E-270)').toBeLessThan(290_000);
+  // Vorwarnung (E-270, E-312): erst Tobi Bescheid geben und kürzen, was ohne Verlust geht, danach diese Zahl anheben.
+  expect(size, 'Größengrenze fast erreicht: Tobi Bescheid geben (E-312)').toBeLessThan(295_000);
 });
 
 test('die App lädt nur eigenen Code, und die Regel dafür sperrt nichts, was sie braucht', async ({ page }) => {
