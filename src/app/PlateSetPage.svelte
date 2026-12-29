@@ -31,7 +31,7 @@ const editSet = (f: (x: PlateSet) => PlateSet) =>
     return x ? withSet(p, f(x)) : p;
   });
 /** Fehler zeigt die Liste selbst, im Blatt oder an der Karte (P-19). */
-const setItems = (items: WeightCount[]) => editSet((x) => ({ ...x, items }));
+const setItems = (f: (items: readonly WeightCount[]) => WeightCount[]) => editSet((x) => ({ ...x, items: f(x.items) }));
 const readSetName = (t: string) =>
   loc?.sets.some((x) => x.name === t.trim() && x.id !== setId) ? { ok: false as const, error: PLACES.setExists } : readName(t);
 </script>

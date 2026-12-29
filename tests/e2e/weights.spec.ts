@@ -20,7 +20,7 @@ test('Arbeitsgewichte im Steckbrief: 1RM, Startwerte, einzeln ändern (M2.3a)', 
 
   await page.getByRole('button', { name: /^Moderate .* 75 kg/ }).click();
   const m = page.getByRole('dialog', { name: /Moderate/ });
-  await m.getByRole('textbox').fill('77,5');
+  await m.getByRole('textbox', { name: 'Gewicht' }).fill('77,5');
   await m.getByRole('button', { name: 'Tempo mehr' }).click();
   await m.getByRole('button', { name: 'Übernehmen' }).click();
   // Grundtempo 4,5, Moderate-Vorschlag 4; eins mehr = 4,5 (E-159).
@@ -198,7 +198,7 @@ test('Arbeitsgewicht nach dem Workout eingetragen: Briefing und Editor zeigen es
     await page.goto('./#/bibliothek/uebung/kb-swing');
     await page.getByRole('button', { name: /^Light/ }).click();
     const sheet = page.getByRole('dialog', { name: /Light/ });
-    await sheet.getByRole('textbox').fill(kg);
+    await sheet.getByRole('textbox', { name: 'Gewicht' }).fill(kg);
     await sheet.getByRole('button', { name: 'Übernehmen' }).click();
     await expect(page.getByRole('button', { name: new RegExp(`^Light .*${kg} kg`) })).toBeVisible();
   };

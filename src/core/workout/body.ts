@@ -22,6 +22,17 @@ const signedExtra = (load: Load): number => {
 /** Zusatz mit Vorzeichen als Last, damit überall dieselbe Schreibweise steht („BW + 20 kg“, „BW“, „BW − 25 kg“). */
 export const loadOfExtra = (v: number): Load => (v === 0 ? { kind: 'bodyweight' } : { kind: v > 0 ? 'added' : 'assist', kg: Math.abs(v) });
 
+/**
+ * Getippter Zusatz mit Vorzeichen: „12,5“, „+ 10“, „BW − 25 kg“, „BW“ (E-320). Nicht jede Zahlentastatur hat ein Minus;
+ * ohne Vorzeichen gilt `side`: 1 = Gewicht dazu, −1 = Hilfe.
+ */
+export function readExtra(text: string, side: number): number | undefined {
+  const [, sign, digits] = /([+\-−–])?\s*(\d+(?:[.,]\d+)?)/.exec(text) ?? [];
+  if (digits === undefined) return /bw/i.test(text) ? 0 : undefined;
+  const v = Math.round(Number(digits.replace(',', '.')) * 100) / 100;
+  return v && (sign ? sign !== '+' : side < 0) ? -v : v;
+}
+
 /** Gesamtlast aus Körpergewicht und Zusatz; undefined ohne Körpergewicht oder wenn nichts Sinnvolles übrig bleibt. */
 export function totalOf(ex: Exercise, extra: number, bw: number | undefined): number | undefined {
   if (bw === undefined) return undefined;

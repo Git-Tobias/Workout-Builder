@@ -20,11 +20,11 @@ export function paceUnit(k: TempoKind): PaceUnit {
 /** Einheit für eine Messart der Übung; ohne gewähltes Tempo je 10 s (Meter) bzw. cal/min. */
 export const paceUnitOf = (e: Pick<Exercise, 'tempi'>, m: TempoMeasure): PaceUnit => paceUnit(kindOf(e, m) ?? m);
 
-/** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit. */
-export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: number; max: number } {
+/** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit; `whole` false: Kommazahlen trotz ganzer Schritte (E-320). */
+export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: number; max: number; whole?: boolean } {
   // Der schnellste Split darf nicht über dem speicherbaren Tempo liegen (B-064): 1.000 m ab 0:50, 500 m ab 0:30.
   if (u.kind === 'split') return { step: 5, min: Math.max(30, Math.ceil((u.per * 10) / MAX_TEMPO / 5) * 5), max: 1200 };
-  if (u.kind === 'perMin') return { step: 1, min: 1, max: 120 };
+  if (u.kind === 'perMin') return { step: 1, min: 1, max: 120, whole: false };
   if (u.kind === 'perHour') return { step: 10, min: 10, max: 7200 };
   return { step: 0.5, min: 0.5, max: m === 'meters' ? 200 : 60 };
 }
@@ -37,10 +37,10 @@ export function toPace(u: PaceUnit, per10: number): number {
   return per10;
 }
 
-/** Anzeige → Menge je 10 s, so wie sie gespeichert wird. */
+/** Anzeige → Menge je 10 s, so wie sie gespeichert wird; cal/min auf eine Stelle, wie `toPace` sie zeigt. */
 export function fromPace(u: PaceUnit, shown: number): number {
   if (u.kind === 'split') return (u.per * 10) / shown;
-  if (u.kind === 'perMin') return shown / 6;
+  if (u.kind === 'perMin') return Math.round(shown * 10) / 60;
   if (u.kind === 'perHour') return shown / 360;
   return shown;
 }

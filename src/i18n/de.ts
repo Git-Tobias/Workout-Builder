@@ -1964,6 +1964,8 @@ export const PLACES = {
 } as const;
 
 export const GEAR = {
+  /** Name des Feldes für Vorleser: „Anzahl 16 kg“. */
+  countOf: (what: string) => `Anzahl ${what}`,
   noWeights: 'noch keine Gewichte',
   noGear: 'noch kein Equipment',
   noPlates: 'keine Scheiben',
@@ -2001,7 +2003,7 @@ export const GEAR = {
   bandName: 'Name',
   bandNameHint: 'leer = Farbe',
   bandKg: 'Zählt als kg',
-  bandCounts: (w: string) => `zählt als ${w}`,
+  bandCounts: (w: string) => `zählt als ${w.replace(' ', '\u00a0')}`,
   bandInvalid: 'Bitte „zählt als“ über 0 und bis 500 kg eingeben.',
   combine: 'Bänder kombinierbar',
   combineOn: 'mehrere Bänder zugleich, ihre Werte zählen zusammen',
@@ -2286,7 +2288,6 @@ export const INSERT = {
   when: { round: 'In jeder Runde', insert: 'Alle X Minuten' },
   step: 'Alle (min)',
   value: 'Je Einschub',
-  clock: min,
   hint: ({ everySec }: Insert) => `Erster Einschub nach ${min(everySec)}. Die Uhr läuft weiter.`,
   /** „alle 4:00“ in Editor, Briefing, Ablauf und Danach. */
   every: ({ everySec }: Insert) => `alle\u00a0${min(everySec)}`,
