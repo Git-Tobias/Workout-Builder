@@ -677,7 +677,7 @@ export const WL = {
   categoryHint: {
     hybrid: 'Hybrid: Laufen oder Ergometer und dazu andere Übungen.',
     endurance: 'Ausdauer: nur Laufen oder Ergometer.',
-    power: 'Power: nur Übungen mit Gewicht, eher schwer, höchstens 12 Wdh je Satz.',
+    power: 'Power: nur Übungen mit Gewicht, eher schwer, höchstens 8 Wdh je Satz.',
     bodyweight: 'Bodyweight: kein Gewicht in der Hand, auch mit Stange, Ringen oder Box.',
   } satisfies Record<Category, string>,
   timer: 'Timer',

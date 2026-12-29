@@ -113,9 +113,9 @@ describe('Kategorie eines Workouts (E-244)', () => {
     ['nur Laufen und Rudern', [mod([RUN, ['Row', 500, { measure: 'meters' }]])], ['endurance']],
     ['nur Laufen ist kein Bodyweight', [mod([RUN])], ['endurance']],
     ['nur Körpergewicht, auch an der Stange', [mod([['Air Squat', 15], ['Pull-up']])], ['bodyweight']],
-    ['schwer mit wenigen Wdh', [mod([['Deadlift', 12]])], ['power']],
+    ['schwer mit höchstens 8 Wdh (E-317)', [mod([['Deadlift', 8]])], ['power']],
     ['Klimmzug mit Zusatzgewicht', [mod([['Deadlift'], ['Pull-up', 5, { load: { kg: 10, kind: 'added' } }]])], ['power']],
-    ['mehr als 12 Wdh', [mod([['Deadlift', 13]])], []],
+    ['mehr als 8 Wdh', [mod([['Deadlift', 9]])], []],
     ['wenige Wdh, aber leichter Bereich', [mod([['Deadlift', 5, { load: { range: 'Light' } }]])], []],
     ['ein Teil ohne Gewicht: Power gilt nur für das ganze Workout', [mod([['Deadlift'], ['Air Squat']])], []],
     ['Max ohne Bereich ist nicht sicher schwer', [mod([['Deadlift', 'max']])], []],
@@ -135,8 +135,8 @@ describe('Kategorie eines Workouts (E-244)', () => {
           entries: [{ ...entry(['Deadlift'], 0), dose: { mode: 'schema', factor: 1 } }],
         }),
       ).categories;
-    expect(at([9, 6, 3])).toEqual(['power']);
-    expect(at([21, 15, 9])).toEqual([]);
+    expect(at([8, 5, 3])).toEqual(['power']);
+    expect(at([9, 6, 3])).toEqual([]);
   });
 });
 

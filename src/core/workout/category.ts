@@ -1,7 +1,6 @@
 // Kategorien ganzer Workouts zum Filtern (E-244). Sie folgen aus den Übungen und Mengen, niemand muss sie pflegen.
 import { type Exercise, hasWeights, isEndurance } from '../library/exercise';
 import { equipTagOf, needsNothing } from '../library/tags';
-import { RANGE_REPS } from '../rules/ranges';
 import { resolveDose } from '../timer/dose';
 import type { Entry, Module, Workout } from '../timer/model';
 import { type FormatKind, mainModules, targetKg } from './edit';
@@ -39,8 +38,11 @@ function mostReps({ entry, module }: Used): number | undefined {
   return sets.includes(undefined) ? undefined : Math.max(...sets.map((v) => v ?? 0));
 }
 
+/** So viele Wdh je Satz sind bei „Power“ höchstens erlaubt (E-317). */
+const POWER_REPS = 8;
+
 /**
- * Eher schwer, wenige Wdh: eine Übung mit Gewicht, höchstens 12 Wdh je Satz und kein leichter Bereich. Wo es keine Wdh gibt
+ * Eher schwer, wenige Wdh: eine Übung mit Gewicht, höchstens `POWER_REPS` je Satz und kein leichter Bereich. Wo es keine Wdh gibt
  * (Max, Meter, Zeit), muss der Bereich Heavy oder Moderate sein.
  */
 function isHeavy(u: Used): boolean {
@@ -48,7 +50,7 @@ function isHeavy(u: Used): boolean {
   const range = u.entry.load?.range;
   if (range === 'Light' || range === 'Volume') return false;
   const reps = u.entry.measure === 'reps' ? mostReps(u) : undefined;
-  return reps === undefined ? range !== undefined : reps <= (RANGE_REPS.moderate.max ?? 0);
+  return reps === undefined ? range !== undefined : reps <= POWER_REPS;
 }
 
 /** Jede Kategorie beschreibt das ganze Workout ohne Warm-up und Cool-down (E-277). Eine unbekannte Übung passt nie zu „nur …“. */
