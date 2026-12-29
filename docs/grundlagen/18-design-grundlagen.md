@@ -168,7 +168,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
 | Lesezeichen | macht eine Übung zum Favoriten: gefüllt in `--acc-ink` = Favorit, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279, E-308]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
-| Etikett | ordnet ein, lässt sich nicht antippen: klein (13 / 700), Radius 8, Grund `--chip`; blau (`--acc-soft`) nur „Eigene Übung“ [E-306] | `ExerciseDetail` |
+| Kopf des Übungssteckbriefs | Name (30), Muster mit Figur (16 / 700, `--acc-ink`), darunter eine Zeile Text (14, `--ink2`), „Eigene“ fett; keine Chips, weil nichts antippbar ist [E-307] | `ExerciseDetail` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |
 | Grüner Haken | erledigt | `ui/DoneMark` |
 | Fragezeichen | Erklärung zu einem Wort, das ein kurzer Satz nicht klärt: Ring in `--ink2` neben der Überschrift, sichtbar 20 px (neben kleinen Überschriften 16), Tippfläche 48; das Blatt hat ein Bild aus Bausteinen der App. Wo es stehen darf, regelt die [Spezifikation](../spezifikation/README.md#fragezeichen-e-269) [E-269] | `ui/Help`, Inhalte in `help/` |
@@ -210,7 +210,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 
 **Muster** haben ein Symbol: eine Figur in der Haltung, die das Muster ausmacht. Push H und Push V, Pull H und Pull V sind verschieden; ohne Richtung haben Push und Pull eigene Figuren: eine drückt gegen eine Wand, eine zieht daran [E-194].
 
-- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Bewegungsmuster“, Tags im Steckbrief, Wochenziele, Fortschritt, Bilanz.
+- **Mit Symbol**, wo man ein Muster sucht oder vergleicht: Filter-Chips, Auswahl und Karte „Bewegungsmuster“, Kopf des Steckbriefs, Wochenziele, Fortschritt, Bilanz.
 - **Ohne Symbol** in Fließzeilen („Hinge · Push · Squat“): Dort sind es zu viele auf engem Raum, das Wort ist schneller.
 - Das Symbol steht nie allein, das Wort bleibt immer dabei.
 

@@ -1,7 +1,8 @@
 <script lang="ts">
 import { iconOf } from '../core/equipment/catalog';
 import { type Exercise, isUnilateral, measuresOf } from '../core/library/exercise';
-import { EX, exerciseEquipLabel, MEASURE_LABEL, oneOf, PAUSE } from '../i18n/de';
+import { focusOf } from '../core/library/tags';
+import { CATEGORY_LABEL, EX, exerciseEquipLabel, FOCUS_LABEL, LIB, MEASURE_LABEL, oneOf, PATTERN_LABEL, PAUSE } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import Icon from './ui/Icon.svelte';
 import type { IconName } from './ui/icons';
@@ -17,14 +18,29 @@ let { exercise: e, onpause }: Props = $props();
 
 type Row = { icon: IconName; label: string; value: string };
 
+/** Alles zur Übung an einer Stelle, auch was schon unter dem Namen steht (E-307). */
 const rows = $derived.by(() => {
-  const list: Row[] = [
-    { icon: e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'body', label: EX.equipment, value: exerciseEquipLabel(e) },
-    { icon: 'stopwatch', label: EX.units, value: oneOf(measuresOf(e).map((m) => MEASURE_LABEL[m])) },
-  ];
+  const list: Row[] = [];
+  const add = (icon: IconName, label: string, values: readonly string[]) =>
+    values.length && list.push({ icon, label, value: values.join(', ') });
+  add(e.patterns[0] ?? 'none', EX.patterns, e.patterns.length ? e.patterns.map((p) => PATTERN_LABEL[p]) : [EX.noPatterns]);
+  add(e.equipment ? iconOf(equipment.data.locations, e.equipment) : 'body', EX.equipment, [exerciseEquipLabel(e)]);
+  add(
+    'focus',
+    LIB.focus,
+    focusOf(e).map((f) => FOCUS_LABEL[f]),
+  );
+  add(
+    'tag',
+    LIB.category,
+    (e.categories ?? []).map((c) => CATEGORY_LABEL[c]),
+  );
+  add('stopwatch', EX.units, [oneOf(measuresOf(e).map((m) => MEASURE_LABEL[m]))]);
   // Beidseitig ist der Normalfall und sagt nichts (E-174).
-  if (isUnilateral(e)) list.push({ icon: 'sides', label: EX.sidesLabel, value: EX.sides });
-  if (e.aliases?.length) list.push({ icon: 'names', label: EX.aliases, value: e.aliases.join(', ') });
+  if (isUnilateral(e)) add('sides', EX.sidesLabel, [EX.sides]);
+  add('names', EX.aliases, e.aliases ?? []);
+  if (e.source === 'own') add('library', EX.own, [EX.ownFrom]);
+  else add('library', EX.standardExercise, [EX.standardFrom]);
   return list;
 });
 </script>

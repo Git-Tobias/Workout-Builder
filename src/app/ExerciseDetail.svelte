@@ -1,7 +1,8 @@
 <script lang="ts">
 import { hasHowTo } from '../core/library/exercise';
-import { equipTagOf, focusOf } from '../core/library/tags';
-import { CATEGORY_LABEL, EQUIP_TAG_LABEL, EX, FOCUS_LABEL, PATTERN_LABEL } from '../i18n/de';
+import { sameName } from '../core/library/match';
+import { focusOf } from '../core/library/tags';
+import { CATEGORY_LABEL, EX, exerciseEquipLabel, FOCUS_LABEL, LIB, PATTERN_LABEL } from '../i18n/de';
 import DetailsCard from './DetailsCard.svelte';
 import ExerciseHistory from './ExerciseHistory.svelte';
 import ExerciseWorkouts from './ExerciseWorkouts.svelte';
@@ -18,6 +19,7 @@ import { router } from './router.svelte';
 import BackBar from './ui/BackBar.svelte';
 import Icon from './ui/Icon.svelte';
 import LinkRow from './ui/LinkRow.svelte';
+import Parts from './ui/Parts.svelte';
 
 // Steckbrief ansehen (Doku 12, Entwurf BI-Steckbrief). Welches Equipment die Übung je Ort nutzt, wählt die Automatik; die Karte zeigt es nur an (E-168).
 interface Props {
@@ -29,13 +31,17 @@ const e = $derived(library.get(id));
 const target = $derived({ kind: 'exercise', id } as const);
 let pausing = $state(false);
 let showing = $state(false);
-/** Plank: Muster Core und Body Focus Core sind dasselbe Wort, einmal reicht (E-174). */
-const focusLabels = $derived.by(() => {
-  if (!e) return [];
+/** Unter dem Muster: Equipment, Body Focus, Kategorien (E-307). Was der Name oder ein Muster schon sagt, fehlt (Rower, Plank: E-174). */
+const facts = $derived.by(() => {
+  if (!e) return '';
   const patterns = e.patterns.map((p) => PATTERN_LABEL[p]);
-  return focusOf(e)
-    .map((f) => FOCUS_LABEL[f])
-    .filter((label) => !patterns.includes(label));
+  const equip = exerciseEquipLabel(e);
+  const focus = focusOf(e).map((f) => FOCUS_LABEL[f]);
+  return [
+    ...(sameName(equip, e.name) ? [] : [equip]),
+    ...focus.filter((label) => !patterns.includes(label)),
+    ...(e.categories ?? []).map((c) => CATEGORY_LABEL[c]),
+  ].join(' · ');
 });
 </script>
 
@@ -58,18 +64,15 @@ const focusLabels = $derived.by(() => {
       <h1>{e.name}</h1>
       <MarkButton exercise={e} />
     </div>
-    <!-- Muster gefüllt, übrige Tags nur mit Rand: das Wichtigste zuerst (E-169, E-204). Kategorien darunter, kleiner (E-306). -->
-    <ul class="tags" aria-label={EX.tags}>
-      {#each e.patterns as p (p)}<li class="pattern"><Icon name={p} />{PATTERN_LABEL[p]}</li>{/each}
-      {#each focusLabels as label (label)}<li>{label}</li>{/each}
-      <li>{EQUIP_TAG_LABEL[equipTagOf(e)]}</li>
-    </ul>
-    {#if e.source === 'own' || e.categories?.length}
-      <ul class="labels" aria-label={EX.labels}>
-        {#if e.source === 'own'}<li class="own">{EX.own}</li>{/if}
-        {#each e.categories ?? [] as c (c)}<li>{CATEGORY_LABEL[c]}</li>{/each}
-      </ul>
-    {/if}
+    <!-- Muster mit Figur, der Rest als eine Zeile Text: Hier ist nichts antippbar (E-307). -->
+    <div class="facts">
+      {#if e.patterns.length}
+        <ul aria-label={EX.patterns}>{#each e.patterns as p (p)}<li><Icon name={p} />{PATTERN_LABEL[p]}</li>{/each}</ul>
+      {/if}
+      {#if facts || e.source === 'own'}
+        <p>{#if facts}<Parts text={facts} />{/if}{#if e.source === 'own'}{facts ? '\u00a0· ' : ''}<b>{LIB.own}</b>{/if}</p>
+      {/if}
+    </div>
 
     <div class="cols">
       <div>
@@ -112,50 +115,37 @@ const focusLabels = $derived.by(() => {
   h1 {
     min-width: 0;
   }
-  .tags {
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: -2px;
+  }
+  .facts ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--acc-ink);
   }
-  .tags li {
-    min-height: 32px;
+  .facts li {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1.5px solid var(--line2);
+  }
+  .facts p {
+    margin: 0;
     font-size: 14px;
-    font-weight: 650;
+    line-height: 1.4;
     color: var(--ink2);
   }
-  .tags .pattern {
-    border-color: var(--acc);
-    background: var(--acc);
-    color: var(--on-acc);
-  }
-  .labels {
-    list-style: none;
-    margin: -2px 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .labels li {
-    padding: 4px 8px;
-    border-radius: 8px;
-    background: var(--chip);
-    font-size: 13px;
+  .facts b {
     font-weight: 700;
-    color: var(--ink2);
-  }
-  .labels .own {
-    background: var(--acc-soft);
-    color: var(--acc-ink);
+    color: var(--ink);
   }
   .note {
     display: flex;
