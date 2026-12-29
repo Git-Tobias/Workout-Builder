@@ -58,7 +58,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar |
 | Timer-Abweichung über 60 min | unter 0,1 s (Zeit aus `performance.now()`, nie aus gezählten Ticks) |
 | Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
-| Bundle | unter 300 kB komprimierter Code, geprüft in jeder CI (E-207, E-270); ab 290 kB Tobi Bescheid geben und zuerst kürzen, was ohne Verlust geht. Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
+| Bundle | unter 300 kB komprimierter Code, geprüft in jeder CI (E-207, E-270); ab 295 kB (E-312) Tobi Bescheid geben und zuerst kürzen, was ohne Verlust geht. Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
 
 **Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Einheiten, Arten von Gewichten, Schemas, Equipment, Filter und Symbole sind je ein Eintrag in einer Tabelle mit festem Typ; fehlt irgendwo ein Fall, meldet es der Compiler. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
 
