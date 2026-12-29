@@ -62,7 +62,7 @@ import type {
   Workout,
 } from '../core/timer/model';
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
-import type { Category, TimerFilter } from '../core/workout/category';
+import { type Category, POWER, STRENGTH, type TimerFilter } from '../core/workout/category';
 import type { Change, Changes } from '../core/workout/changes';
 import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { Order, WorkoutSource } from '../core/workout/find';
@@ -629,9 +629,9 @@ export const LIB = {
   equipHint: {
     none: 'No Equipment: geht überall, auch Laufen zählt dazu.',
     bodyweight: 'Bodyweight: auch mit Stange, Ringen oder Box.',
+    oddObject: 'Odd Object: Sandbag, Sled und eigenes Equipment mit Gewichten.',
   } as Readonly<Partial<Record<EquipFilter, string>>>,
   category: 'Kategorie',
-  categoryHint: { noJump: 'Ohne Sprünge: alles ohne das Muster Jump.' } as Readonly<Partial<Record<CategoryFilter, string>>>,
   /** Übungen mit Lesezeichen (E-279, E-308). */
   collection: 'Sammlung',
   mine: 'Favoriten',
@@ -673,15 +673,13 @@ export const WL = {
   orders: { longAgo: 'Lange nicht gemacht', best: 'Beste zuerst' } satisfies Record<Order, string>,
   duration: 'Dauer bis … min',
   category: 'Kategorie',
-  categories: { hybrid: 'Hybrid', endurance: 'Ausdauer', power: 'Power', bodyweight: 'Bodyweight' } satisfies Record<Category, string>,
-  categoryHint: {
-    hybrid: 'Hybrid: Laufen oder Ergometer und dazu andere Übungen.',
-    endurance: 'Ausdauer: nur Laufen oder Ergometer.',
-    power: 'Power: nur Übungen mit Gewicht, eher schwer, höchstens 8 Wdh je Satz.',
-    bodyweight: 'Bodyweight: kein Gewicht in der Hand, auch mit Stange, Ringen oder Box.',
-  } satisfies Record<Category, string>,
+  categories: { hybrid: 'Hybrid', endurance: 'Ausdauer', power: 'Power', strength: 'Strength', bodyweight: 'Bodyweight' } satisfies Record<
+    Category,
+    string
+  >,
   timer: 'Timer',
   timers: { forTime: 'For Time', amrap: 'AMRAP', everyX: 'EMOM', intervals: 'Intervalle' } satisfies Record<TimerFilter, string>,
+  timerHint: { everyX: 'EMOM: jedes feste Intervall, auch „Alle 3:00“.' } as Readonly<Partial<Record<TimerFilter, string>>>,
   /** Steckbrief einer Übung (E-182). */
   inWorkouts: (n: number) => (n === 1 ? 'In 1 Workout' : `In ${num(n)} Workouts`),
   notHere: (n: number) => `Hier nicht machbar · ${num(n)}`,
@@ -1530,6 +1528,29 @@ export const HELP = {
     ],
     ['Feste Workouts', 'Cindy, Murph und die anderen behalten ihre Wdh und Runden. In einer Kopie kannst du sie ändern.'],
   ] as readonly (readonly [string, string])[],
+  /** Kategorien im Filter (E-319), mit denselben Grenzen, nach denen er sucht. */
+  workoutCategories: {
+    intro:
+      'Folgt aus Übungen, Wdh und Timer, du trägst nichts ein. Ein Workout kann in mehreren stehen oder in keiner. Warm-up und Cool-down zählen nicht.',
+    of: {
+      hybrid: 'Laufen oder Ergometer und dazu andere Übungen, z.\u00a0B. 400 m Run und 21 KB Swings.',
+      endurance: 'Nur Laufen oder Ergometer.',
+      power: `Eher schwer: nur Übungen mit Gewicht, höchstens ${num(POWER.reps)} Wdh je Satz. Der Timer ist egal, z.\u00a0B. AMRAP 12 mit 5 Power Cleans.`,
+      strength: `Für Maximalkraft: nur Übungen mit Gewicht, höchstens ${num(STRENGTH.reps)} Wdh je Satz und Pause dazwischen, z.\u00a0B. alle 3 Minuten 3 Deadlifts.`,
+      bodyweight: 'Kein Gewicht in der Hand, auch mit Stange, Ringen oder Box.',
+    } satisfies Record<Category, string>,
+  },
+  exerciseCategories: {
+    intro: 'Wofür eine Übung gut ist. Sie kann in mehreren stehen oder in keiner.',
+    of: {
+      warmup: 'Leicht genug zum Aufwärmen, z.\u00a0B. Row oder Ring Row.',
+      mobility: 'Für die Beweglichkeit, z.\u00a0B. Goblet Squat oder Good Morning.',
+      skill: 'Braucht Technik und Übung, z.\u00a0B. Double Under oder Handstand Walk.',
+      explosive: 'Schnell aus der Hüfte oder als Sprung, z.\u00a0B. KB Swing oder Box Jump.',
+      grip: 'Fordert den Griff, z.\u00a0B. Farmer Carry oder Deadlift.',
+      noJump: 'Alles ohne das Muster Jump.',
+    } satisfies Record<CategoryFilter, string>,
+  },
   estimateTitle: 'So schätzt die App',
   estimate: 'Aus der Menge und deinem Tempo wird die Arbeit. Dazu kommt, was du verschnaufst.',
   work: 'Arbeit',
