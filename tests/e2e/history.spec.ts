@@ -194,7 +194,9 @@ test('Vergangene Woche aus dem Monat: erster Tag mit Workout, darunter die übri
   await expect(page).toHaveURL(/#\/kalender\/2026-12-08$/);
   await expect(page.getByRole('button', { name: /^Zweites .*gemacht$/ })).toContainText('Brutto 12:25');
   const others = page.locator('section', { has: page.getByRole('heading', { name: 'Außerdem in dieser Woche' }) });
-  await expect(others.getByRole('button')).toHaveCount(2);
+  // Je Workout eine Zeile; das verpasste hat darunter zwei Tasten (E-313).
+  await expect(others.locator('.entry')).toHaveCount(2);
+  await expect(others.locator('.entry').getByRole('button')).toHaveCount(4);
   await expect(others.getByRole('button', { name: /^Fr 11 Zweites/ })).toBeVisible();
   await others.getByRole('button', { name: /^Do 10 Squat Test/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/ergebnis\/h2$/);
