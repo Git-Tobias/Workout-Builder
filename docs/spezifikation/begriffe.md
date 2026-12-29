@@ -50,7 +50,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Bodyweight · Kettlebell · Dumbbell · Barbell · Ball · Odd Object · Erg** | Equipment-Tags, grobe Gruppen; das genaue Equipment heißt weiter Rower, Sandbag … | – |
 | **Kategorie** einer Übung: **Warm-up · Mobility · Skill · Explosiv · Grip**, im Filter auch **Ohne Sprünge** | wofür eine Übung gut ist (E-278, E-304). Nicht die **Rolle** Warm-up eines Moduls: Nur die entscheidet, was zählt | – |
 | **Kategorie** eines Workouts: **Hybrid · Ausdauer · Power · Bodyweight** | was für ein Workout es als Ganzes ist (E-244): Laufen oder Ergometer mit anderen Übungen · nur Laufen oder Ergometer · nur schwere Gewichte mit wenigen Wdh · nur Übungen ohne eigenes Gewicht | – |
-| **Favoriten** | Übungen mit **Herz**, stehen in jeder Übungsliste oben (E-279, E-308). Etwas anderes als eine **eigene Übung**, die man selbst angelegt hat | Meine Übungen, Lesezeichen, vorgemerkt |
+| **Favoriten** | Übungen mit **Lesezeichen**, stehen in jeder Übungsliste oben (E-279, E-308). Etwas anderes als eine **eigene Übung**, die man selbst angelegt hat | Meine Übungen, vorgemerkt |
 | **Sammlung** | Gruppe von Workouts; bei Übungen nur „Favoriten“ (E-279). Fest: Eigene, Beispiele, KB-Komplexe, The Girls, Heroes (E-244). **Eigene Sammlung:** selbst angelegt, jedes Workout kann in mehrere (E-273) | Herkunft, Ordner, Tag, Favorit |
 | **Standardinhalte** | was die App mitbringt: Standardübungen und mitgelieferte Sammlungen (E-274) | Startbestand (nur in der Doku) |
 

@@ -30,7 +30,7 @@ test('Lange drücken macht eine Übung zum Favoriten: oben, nirgends doppelt, bl
   await expect(page.getByRole('heading', { name: 'Favoriten · 2' })).toBeVisible();
   await expect(mine(page).getByRole('listitem')).toContainText(['Air Squat', 'KB Swing']);
   await expect(row(page, 'KB Swing')).toHaveCount(1);
-  // Kein Herz in den Zeilen, die Überschrift sagt es schon.
+  // Kein Lesezeichen in den Zeilen, die Überschrift sagt es schon.
   await expect(page.getByRole('button', { name: /^Favorit:/ })).toHaveCount(0);
   await page.reload();
   await expect(mine(page).getByRole('listitem')).toHaveCount(2);
@@ -70,7 +70,7 @@ test('Tastatur: Nach dem Hinzufügen geht es bei der nächsten Zeile weiter', as
   await expect(row(page, 'American KB Swing')).toBeFocused();
 });
 
-test('Herz im Steckbrief gilt auch in der Übungsauswahl des Editors', async ({ page }) => {
+test('Lesezeichen im Steckbrief gilt auch in der Übungsauswahl des Editors', async ({ page }) => {
   await page.goto('./#/bibliothek/uebung/deadlift');
   await expect(mark(page, 'Deadlift')).toHaveAttribute('aria-pressed', 'false');
   await mark(page, 'Deadlift').click();

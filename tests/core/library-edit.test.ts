@@ -111,7 +111,7 @@ describe('Alle Standardübungen zurücksetzen (E-274)', () => {
 });
 
 describe('Favoriten (E-279)', () => {
-  it('Herz an und aus lässt den Rest der Übung unverändert', () => {
+  it('Lesezeichen an und aus lässt den Rest der Übung unverändert', () => {
     const marked = withMine(swing, true);
     expect(marked).toEqual({ ...swing, mine: true });
     expect(withMine(marked, false)).toEqual(swing);

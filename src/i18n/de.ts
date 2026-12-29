@@ -629,7 +629,7 @@ export const LIB = {
   } as Readonly<Partial<Record<EquipFilter, string>>>,
   category: 'Kategorie',
   categoryHint: { noJump: 'Ohne Sprünge: alles ohne das Muster Jump.' } as Readonly<Partial<Record<CategoryFilter, string>>>,
-  /** Übungen mit Herz (E-279, E-308). */
+  /** Übungen mit Lesezeichen (E-279, E-308). */
   collection: 'Sammlung',
   mine: 'Favoriten',
   others: 'Weitere Übungen',

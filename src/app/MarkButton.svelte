@@ -4,7 +4,7 @@ import { LIB } from '../i18n/de';
 import { mark } from './mark';
 import Icon from './ui/Icon.svelte';
 
-// Herz im Steckbrief neben dem Namen (E-279, E-308): macht die Übung zum Favoriten.
+// Lesezeichen im Steckbrief neben dem Namen (E-279, E-308): macht die Übung zum Favoriten.
 interface Props {
   exercise: Exercise;
 }
@@ -12,7 +12,7 @@ let { exercise }: Props = $props();
 </script>
 
 <button class={['mark', { on: exercise.mine }]} aria-pressed={!!exercise.mine} aria-label={LIB.favorite(exercise.name)} onclick={() => mark(exercise, !exercise.mine)}>
-  <Icon name="heart" size={28} filled={!!exercise.mine} />
+  <Icon name="bookmark" size={28} filled={!!exercise.mine} />
 </button>
 
 <style>

@@ -26,7 +26,6 @@ const BANNED: readonly RegExp[] = [
   /\bCal\b/,
   /\bMC\b/,
   /Meine Übungen/,
-  /Lesezeichen/,
   /[Vv]orgemerkt/,
 ];
 

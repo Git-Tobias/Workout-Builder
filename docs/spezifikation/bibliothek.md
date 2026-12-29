@@ -85,13 +85,13 @@ Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung
 
 ### Favoriten (E-279, E-308)
 
-Übungen, die man oft braucht, mit einem **Herz**. Am Anfang ist keine dabei. Favorit kann jede Übung sein, mitgeliefert oder selbst angelegt; eine **eigene Übung** ist nicht von selbst Favorit.
+Übungen, die man oft braucht, mit einem **Lesezeichen**. Am Anfang ist keine dabei. Favorit kann jede Übung sein, mitgeliefert oder selbst angelegt; eine **eigene Übung** ist nicht von selbst Favorit.
 
-- **Herz** im Steckbrief neben dem Namen: gefüllt = Favorit, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
+- **Lesezeichen** im Steckbrief neben dem Namen: gefüllt = Favorit, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
 - **In der Liste** stehen sie oben unter „Favoriten · 16“, darunter alle anderen unter „Weitere Übungen · 86“, zuletzt Pausierte; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern kein Favorit und keine pausierte, bleibt es eine Liste ohne Überschriften.
 - Wechselt eine Übung in der Liste den Teil, bleibt die Tastatur an der Stelle, bei der nächsten Zeile.
 - Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing kein Favorit mehr“). Die Übung selbst bleibt immer erhalten.
-- **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Herz nicht, und eine Übung mit Herz gilt nicht als geändert.
+- **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Lesezeichen nicht, und eine Übung mit Lesezeichen gilt nicht als geändert.
 
 Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `tests/e2e/favorites.spec.ts`.
 
@@ -99,7 +99,7 @@ Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `t
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px), rechts daneben das [Herz](#favoriten-e-279-e-308). Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
+1. Name (30 px), rechts daneben das [Lesezeichen](#favoriten-e-279-e-308). Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
 2. **Tags** (E-169): jedes Bewegungsmuster gefüllt und mit seinem Symbol (E-191, E-204), dahinter nur mit Rand Body Focus, Hauptfokus zuerst („Upper“, „Lower“), und Equipment-Tag („Kettlebell“). Heißt ein Body Focus wie ein Muster, das schon dasteht (Plank: Core), steht er nicht noch einmal da (E-174). Regeln unter [Tags](#tags-e-169).
    Darunter eine Zeile mit kleinen **Etiketten** (E-306): zuerst „Eigene Übung“ in Blau, nur bei selbst angelegten, dann grau die Kategorien („Explosiv“, „Grip“, E-304). Gibt es nichts davon, fehlt die Zeile.
    Ist die Übung pausiert, steht darunter die Karte [„Pausiert“](#pausieren-im-steckbrief-e-286).
