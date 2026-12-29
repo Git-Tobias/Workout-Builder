@@ -70,7 +70,7 @@ Test: `tests/e2e/once.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).
 
 ## Fragezeichen (E-269)
 
-Ein kleines **?** im Ring, grau wie Nebenschrift, steht direkt neben dem Wort, das eine Frage aufwirft. Antippen öffnet ein Blatt mit einem oder zwei Sätzen, einem kleinen Bild aus Bausteinen der App und bei Bedarf ein paar Stichworten. Zurück schließt nur dieses Blatt, auch über einem anderen Blatt; an den Eingaben ändert sich nichts. Vorleser hören „Erklärung: Belastung“.
+Ein kleines **?** im Ring, grau wie Nebenschrift, steht direkt neben dem Wort, das eine Frage aufwirft. Antippen öffnet ein Blatt mit einem oder zwei Sätzen, einem kleinen Bild aus Bausteinen der App und bei Bedarf ein paar Stichworten. Geht es nur um Wörter zur Wahl, steht statt des Bildes je Wort ein Satz mit Beispiel (E-319). Zurück schließt nur dieses Blatt, auch über einem anderen Blatt; an den Eingaben ändert sich nichts. Vorleser hören „Erklärung: Belastung“.
 
 **Nur wo alle vier Punkte zutreffen**, sonst bleibt es bei einem klaren Namen oder einem kurzen Satz:
 1. Der Inhalt wirft eine Frage auf, die der Name nicht beantwortet.
@@ -88,6 +88,8 @@ Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
 | **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte „Je Woche“, solange „Belastung“ gewählt ist | 20 Minuten × RPE 8 = 160, dazu der Satz zu Warm-up und Cool-down (E-280); bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
 | **Last** | Steckbrief, neben dem Titel der Karte „Last und Tempo“ bzw. „Last“, wenn sie Arbeitsgewichte oder Zusatz hat | mit Gewicht: Vorschlag aus 1RM 100 kg; bei Körpergewicht: 80 kg + 10 kg Dip Belt = 90 kg |
 | **Bewegungsmuster** | Übung bearbeiten, im Blatt Bewegungsmuster neben dem Hinweis | Push H, Push V, Pull H, Pull V mit Richtung und Beispielen |
+| **Kategorie** eines Workouts (E-319) | Blatt „Filter“ der Workouts, neben „Kategorie“ | Hybrid, Ausdauer, Power, Strength, Bodyweight mit je einem Satz und Beispiel; die Grenzen für Wdh sind dieselben, nach denen der Filter sucht |
+| **Kategorie** einer Übung (E-319) | Blatt „Filter“ der Übungen und Übung bearbeiten, neben „Kategorie“ | Warm-up, Mobility, Skill, Explosiv, Grip mit je einem Satz und Beispielen, im Filter auch „Ohne Sprünge“ |
 | **So schätzt die App** | Bilanz im Editor; Briefing neben den Zeiten, wenn dort „≈“ steht | 6:00 Arbeit + 4:00 Verschnaufen = ≈ 10:00, darunter der eigene Pausenanteil |
 | **So wählt die App aus** | Profil, neben „Vorschläge“ | die sechs Regeln, je mit Symbol |
 

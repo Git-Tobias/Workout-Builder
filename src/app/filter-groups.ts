@@ -16,8 +16,10 @@ export interface FilterOption {
 export interface FilterGroup {
   readonly title: string;
   readonly options: readonly FilterOption[];
-  /** Was die gewählten Optionen genau heißen. */
+  /** Was die gewählten Optionen genau heißen, wenn ein kurzer Satz reicht. */
   readonly hint?: string | undefined;
+  /** Sonst ein Fragezeichen neben der Überschrift, das alle Optionen erklärt (E-319), auch die gesperrten. */
+  readonly help?: { readonly intro: string; readonly items: readonly (readonly [name: string, text: string])[] } | undefined;
   /** Kleine Taste neben der Überschrift. */
   readonly action?: { readonly label: string; readonly name: string; readonly run: () => void } | undefined;
 }
@@ -28,6 +30,7 @@ interface Spec<T extends string | number> {
   readonly label: (x: T) => string;
   readonly active?: (x: T) => string;
   readonly hint?: (x: T) => string | undefined;
+  readonly help?: { readonly intro: string; readonly of: Readonly<Record<T, string>> };
   readonly chosen: readonly T[];
   readonly onchange: (list: T[]) => void;
   /** Gibt es mit dieser Wahl Treffer? */
@@ -43,6 +46,7 @@ export function filterGroup<T extends string | number>({
   label,
   active = label,
   hint,
+  help,
   chosen,
   onchange,
   hits,
@@ -52,6 +56,7 @@ export function filterGroup<T extends string | number>({
   return {
     title,
     hint: chosen.flatMap((x) => hint?.(x) ?? []).join(' ') || undefined,
+    help: help && { intro: help.intro, items: options.map((x) => [label(x), help.of[x]] as const) },
     options: options.map((x) => ({
       key: `${title}:${x}`,
       label: label(x),

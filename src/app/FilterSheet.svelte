@@ -1,6 +1,7 @@
 <script lang="ts">
 import { LIB } from '../i18n/de';
 import type { FilterGroup } from './filter-groups';
+import TermsHelp from './help/TermsHelp.svelte';
 import Sheet from './ui/Sheet.svelte';
 
 // Blatt „Filter“ (E-244): alle Filter der Liste auf einen Blick, jede Wahl wirkt sofort. Die Taste unten nennt die Treffer.
@@ -20,7 +21,7 @@ let { groups, show, error, onreset, onclose }: Props = $props();
   {#each groups as g (g.title)}
     <section>
       <div class="top">
-        <h3>{g.title}</h3>
+        <div class="titled"><h3>{g.title}</h3>{#if g.help}<TermsHelp title={g.title} {...g.help} />{/if}</div>
         {#if g.action}<button class="chip act" aria-label={g.action.name} onclick={g.action.run}>{g.action.label}</button>{/if}
       </div>
       <div class="options" role="group" aria-label={g.title}>

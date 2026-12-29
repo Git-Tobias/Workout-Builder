@@ -149,7 +149,6 @@ test('Kategorien: im Steckbrief, beim Bearbeiten wählbar, im Filter mit „Ohne
   const group = sheet.getByRole('group', { name: 'Kategorie' });
   await group.getByRole('button', { name: 'Explosiv' }).click();
   await group.getByRole('button', { name: 'Ohne Sprünge' }).click();
-  await expect(sheet.getByText('Ohne Sprünge: alles ohne das Muster Jump.')).toBeVisible();
   await sheet.getByRole('button', { name: /zeigen$/ }).click();
   const list = page.getByRole('list', { name: 'Übungen' });
   await expect(list).toContainText('KB Swing');

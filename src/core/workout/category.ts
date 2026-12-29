@@ -1,12 +1,11 @@
 // Kategorien ganzer Workouts zum Filtern (E-244). Sie folgen aus den Übungen und Mengen, niemand muss sie pflegen.
 import { type Exercise, hasWeights, isEndurance } from '../library/exercise';
 import { equipTagOf, needsNothing } from '../library/tags';
-import { RANGE_REPS } from '../rules/ranges';
-import { resolveDose } from '../timer/dose';
-import type { Entry, Module, Workout } from '../timer/model';
-import { type FormatKind, mainModules, targetKg } from './edit';
+import { resolveDose, roundCount, roundRest } from '../timer/dose';
+import type { Entry, Module, Workout, WorkRange } from '../timer/model';
+import { type FormatKind, loadsOver, mainModules, targetKg } from './edit';
 
-export const CATEGORIES = ['hybrid', 'endurance', 'power', 'bodyweight'] as const;
+export const CATEGORIES = ['hybrid', 'endurance', 'power', 'strength', 'bodyweight'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** Timer zum Filtern; „AMRAP in der Restzeit“ ist ein AMRAP, eine Pause kein Timer, den man sucht. */
@@ -39,16 +38,33 @@ function mostReps({ entry, module }: Used): number | undefined {
   return sets.includes(undefined) ? undefined : Math.max(...sets.map((v) => v ?? 0));
 }
 
+interface Weighty {
+  readonly reps: number;
+  readonly ranges: readonly WorkRange[];
+}
+/** So viele Wdh je Satz und diese Bereiche erlaubt Power (E-317), und für Maximalkraft Strength (E-318). */
+export const POWER: Weighty = { reps: 8, ranges: ['Heavy', 'Moderate'] };
+export const STRENGTH: Weighty = { reps: 6, ranges: ['Heavy'] };
+
 /**
- * Eher schwer, wenige Wdh: eine Übung mit Gewicht, höchstens 12 Wdh je Satz und kein leichter Bereich. Wo es keine Wdh gibt
- * (Max, Meter, Zeit), muss der Bereich Heavy oder Moderate sein.
+ * Eine Übung mit Gewicht, höchstens so viele Wdh je Satz; wo es keine gibt (Max, Meter, Zeit), muss der Bereich gewählt sein.
+ * Bei Gewicht je Runde zählt jede (B-319).
  */
-function isHeavy(u: Used): boolean {
-  if (!u.ex || !(hasWeights(u.ex) || u.entry.load?.kind === 'added')) return false;
-  const range = u.entry.load?.range;
-  if (range === 'Light' || range === 'Volume') return false;
-  const reps = u.entry.measure === 'reps' ? mostReps(u) : undefined;
-  return reps === undefined ? range !== undefined : reps <= (RANGE_REPS.moderate.max ?? 0);
+function isWeighty(u: Used, { reps: most, ranges }: Weighty): boolean {
+  const { ex, entry, module } = u;
+  if (!ex) return false;
+  const reps = entry.measure === 'reps' ? mostReps(u) : undefined;
+  if (reps !== undefined && reps > most) return false;
+  return loadsOver(entry, module).every(
+    ({ kind, range }) => (hasWeights(ex) || kind === 'added') && (range ? ranges.includes(range) : reps !== undefined),
+  );
+}
+
+/** Gibt der Timer Pause (E-318)? Beim EMOM ist sie der Rest des Fensters; Intervalle können ihre letzte streichen (B-318). */
+function hasPauses(m: Module): boolean {
+  const f = m.format;
+  if (f.kind === 'intervals') return f.restSec > 0 && ((roundCount(m) ?? 1) > 1 || !f.skipLastRest);
+  return f.kind === 'everyX' || roundRest(m) > 0;
 }
 
 /** Jede Kategorie beschreibt das ganze Workout ohne Warm-up und Cool-down (E-277). Eine unbekannte Übung passt nie zu „nur …“. */
@@ -59,7 +75,8 @@ export function categoriesOf(w: Workout, lib: Lib): Category[] {
   const is: Record<Category, boolean> = {
     hybrid: endurance > 0 && endurance < used.length,
     endurance: endurance === used.length,
-    power: used.every(isHeavy),
+    power: used.every((u) => isWeighty(u, POWER)),
+    strength: used.every((u) => isWeighty(u, STRENGTH) && hasPauses(u.module)),
     bodyweight: endurance < used.length && used.every((u) => u.ex && equipTagOf(u.ex) === 'bodyweight'),
   };
   return CATEGORIES.filter((c) => is[c]);

@@ -19,7 +19,7 @@ CrossFit beschreibt sich in den offiziellen Lehrmaterialien als **„ständig va
 | **G** | Gymnastics (Körpergewicht) | Air Squat, Push-up, Pull-up, Toes-to-Bar, Handstand Push-up, Muscle-up, Rope Climb, Pistol, Box Jump, Burpee, Sit-up, Handstand Walk |
 | **W** | Weightlifting (Gewicht von außen) | Deadlift, Squat-Varianten, Press, Push Press, Jerk, Clean, Snatch, Thruster, KB Swing, Wall Ball, Sandbag, Farmer Carry |
 
-Klassische Strukturen: **Single** (eine Übung), **Couplet** (2), **Triplet** (3), **Chipper** (viele, meist einmal durch). In der App ordnet man nicht nach Modalität, sondern nach [Bewegungsmuster](13-bewegungsmuster.md), Equipment-Tag und Kategorie (Hybrid, Ausdauer, Power, Bodyweight) [E-244].
+Klassische Strukturen: **Single** (eine Übung), **Couplet** (2), **Triplet** (3), **Chipper** (viele, meist einmal durch). In der App ordnet man nicht nach Modalität, sondern nach [Bewegungsmuster](13-bewegungsmuster.md), Equipment-Tag und Kategorie (Hybrid, Ausdauer, Power, Strength, Bodyweight) [E-244, E-318].
 
 ## Zeitdomänen und Energiesysteme
 

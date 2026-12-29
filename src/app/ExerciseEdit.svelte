@@ -30,9 +30,10 @@ import { focusOf, toggled, toggleFocus } from '../core/library/tags';
 import { videoFrom, videoLink } from '../core/library/video';
 import { sameContent } from '../core/same';
 import type { TempoKind } from '../core/timer/model';
-import { CATEGORY_LABEL, EDIT_PROBLEM, EX, FOCUS_LABEL, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
+import { CATEGORY_LABEL, EDIT_PROBLEM, EX, FOCUS_LABEL, HELP, kindLabel, LIB, MEASURE_LABEL, TEMPO_KIND_LABEL } from '../i18n/de';
 import EquipmentSheet from './EquipmentSheet.svelte';
 import { equipment } from './equipment.svelte';
+import TermsHelp from './help/TermsHelp.svelte';
 import { library } from './library.svelte';
 import PatternCard from './PatternCard.svelte';
 import { router, shows } from './router.svelte';
@@ -202,7 +203,14 @@ function cancel() {
 
     <section class="card">
       <div>
-        <h2>{LIB.category}</h2>
+        <div class="titled">
+          <h2>{LIB.category}</h2>
+          <TermsHelp
+            title={LIB.category}
+            intro={HELP.exerciseCategories.intro}
+            items={EXERCISE_CATEGORIES.map((c) => [CATEGORY_LABEL[c], HELP.exerciseCategories.of[c]] as const)}
+          />
+        </div>
         <p class="sub">{EX.categoryHint}</p>
       </div>
       <div class="chips" role="group" aria-label={LIB.category}>
