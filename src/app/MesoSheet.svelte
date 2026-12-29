@@ -28,11 +28,9 @@ import { undo } from './undo.svelte';
 interface Props {
   /** Montag, mit dem es beginnt; ohne ihn hinter der letzten benannten Woche. */
   from?: string;
-  /** Neue Namen je Montag, auch nach „Rückgängig“; `undefined` = keiner. */
-  onnamed?: (names: ReadonlyMap<string, string | undefined>) => void;
   onclose: () => void;
 }
-let { from, onnamed, onclose }: Props = $props();
+let { from, onclose }: Props = $props();
 
 const saving = new Saving();
 /** Nur beim Öffnen vorgeschlagen; danach gilt, was gewählt ist. */
@@ -62,19 +60,13 @@ const choices = Object.entries(MICRO_GROUPS).flatMap(([group, all]) =>
 
 function pick(next: string) {
   picked = next;
-  chosenNumber = undefined;
   chosen = {};
 }
 
 const save = () =>
   saving.once(async () => {
-    const next = new Map(names);
-    const before = await goals.rename(next);
-    onnamed?.(next);
-    undo.offer(MESO.done(next.size), async () => {
-      await goals.rename(before);
-      onnamed?.(before);
-    });
+    const before = await goals.rename(names);
+    undo.offer(MESO.done(before.size), async () => void (await goals.rename(before)));
     onclose();
   });
 </script>

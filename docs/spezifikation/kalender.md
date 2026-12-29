@@ -205,7 +205,7 @@ Ein Blatt, das allen Wochen eines Mesozyklus auf einmal ihren ATP-Namen gibt: �
 3. **Wochen** 1–12, Standard 4.
 4. **„Ab Woche 52“** mit Datum des Montags und Pfeilen. Im Monat beginnt es hinter der letzten benannten Woche, frühestens in dieser; aus den Wochenzielen in der Woche, die offen ist.
 5. **Je Woche eine Zeile:** „KW 52“, „Base 3 · W1“ und rechts der Mikrozyklus. Antippen öffnet die Wahl der elf Mikrozyklen aus dem ATP mit ihrer Gruppe (Aufbau, Hohe Belastung, Entlastung, Sonderwoche). Vorgeschlagen sind Build und zuletzt Deload, bei Peak Peak und zuletzt Taper, bei Transition nur Transition; eine einzelne Woche ist nie die leichte. Selbst Gewähltes bleibt, bis man einen anderen Namen antippt. Hat die Woche schon einen anderen Namen, steht darunter „bisher Base 2 · W4 · Deload“.
-6. **„4 Wochen benennen“** speichert alle oder keine und schließt das Blatt. Unten steht „4 Wochen benannt · Rückgängig“ ([E-225](README.md#rückgängig-e-225)), das die alten Namen zurückholt. In den Wochenzielen steht der neue Name gleich im Feld, anderes Ungespeichertes bleibt.
+6. **„4 Wochen benennen“** speichert alle oder keine und schließt das Blatt. Unten steht „4 Wochen benannt · Rückgängig“ ([E-225](README.md#rückgängig-e-225)), das die alten Namen zurückholt, auch in Wochenzielen, die gerade offen sind (B-306). In den Wochenzielen steht der neue Name gleich im Feld, anderes Ungespeichertes bleibt.
 
 Tests: `tests/core/meso.test.ts`, `tests/adapters/goals.test.ts`, `tests/e2e/meso.spec.ts`.
 

@@ -37,9 +37,18 @@ const resting = $derived(pausedOn(days[6] ?? date, settings.data.pauses));
 const isPaused = (f: PatternFamily) => familyPause(f, resting).whole;
 let overview = $state(false);
 
+const withAtp = ({ atp: _old, ...rest }: WeekGoals, atp: string | undefined): WeekGoals => (atp ? { ...rest, atp } : rest);
+
 // Erst wenn die gespeicherten Ziele da sind: Ein leerer Entwurf würde sie beim Speichern überschreiben (B-200).
+// Danach folgt er nur dem Namen, den „Mesozyklus anlegen“ und sein „Rückgängig“ von außen ändern (B-306).
 $effect(() => {
-  if (draft === undefined && goals.status === 'ready') draft = opened = goals.get(week) ?? emptyGoals(week);
+  if (goals.status !== 'ready') return;
+  const saved = goals.get(week);
+  if (!draft || !opened) draft = opened = saved ?? emptyGoals(week);
+  else if (saved?.atp !== opened.atp) {
+    draft = withAtp(draft, saved?.atp);
+    opened = withAtp(opened, saved?.atp);
+  }
 });
 
 const back = () => router.back({ tab: 'kalender', view: 'woche', date });
@@ -71,19 +80,11 @@ function setNumber(key: 'units' | 'minutes', v: number) {
   draft = v > 0 ? { ...rest, [key]: v } : rest;
 }
 
-const withAtp = ({ atp: _old, ...rest }: WeekGoals, atp: string | undefined): WeekGoals => (atp ? { ...rest, atp } : rest);
-
 function setAtp(text: string) {
   if (draft) draft = withAtp(draft, text.trim().slice(0, 60));
 }
 
 let naming = $state(false);
-/** Das Blatt hat den Namen schon gespeichert, er ist hier also nichts Ungespeichertes (E-310). */
-function onnamed(names: ReadonlyMap<string, string | undefined>) {
-  if (!names.has(week) || !draft || !opened) return;
-  draft = withAtp(draft, names.get(week));
-  opened = withAtp(opened, names.get(week));
-}
 
 /** Ein ungültiges Wdh-Ziel verschwindet mit seinem Feld, wenn das Muster gerade pausiert wurde. */
 function closeOverview() {
@@ -166,7 +167,7 @@ async function save() {
   {/if}
 </main>
 
-{#if naming}<MesoSheet from={week} {onnamed} onclose={() => (naming = false)} />{/if}
+{#if naming}<MesoSheet from={week} onclose={() => (naming = false)} />{/if}
 {#if overview}<PauseOverview onclose={closeOverview} />{/if}
 
 <style>

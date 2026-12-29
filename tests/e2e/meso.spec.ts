@@ -87,3 +87,26 @@ test('Ein vorhandener Name steht als „bisher“ da; nächstes Mal beginnt es d
   await sheet(page).getByRole('button', { name: 'Wochen weniger' }).click();
   await expect(sheet(page).getByRole('listitem')).toHaveText([/Peak 1 · W1/, /Peak 1 · W2\s*Peak/, /Peak 1 · W3\s*Taper/]);
 });
+
+test('Rückgängig wirkt auch in Wochenzielen, die man erst danach geöffnet hat (B-306)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-23/monat');
+  await page.getByRole('button', { name: title }).click();
+  await sheet(page).getByRole('button', { name: '4 Wochen benennen' }).click();
+  await page.getByRole('button', { name: /^KW 52 Base 1 · W1/ }).click();
+  await page.getByRole('button', { name: 'Ziele eintragen' }).click();
+  const field = page.getByRole('textbox', { name: 'ATP-Woche' });
+  await expect(field).toHaveValue('Base 1 · W1 · Build');
+  await page.getByRole('button', { name: 'Einheiten mehr' }).first().click();
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(field).toHaveValue('');
+  // Anderes Ungespeichertes bleibt.
+  await expect(page.getByRole('textbox', { name: 'Einheiten', exact: true })).toHaveValue('1');
+});
+
+test('Eine selbst eingestellte Nummer bleibt bei einem anderen Namen (B-307)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-23/monat');
+  await page.getByRole('button', { name: title }).click();
+  await sheet(page).getByRole('button', { name: 'Nummer mehr' }).click();
+  await sheet(page).getByRole('button', { name: 'Peak', exact: true }).click();
+  await expect(sheet(page).getByRole('listitem').first()).toHaveText(/Peak 2 · W1/);
+});
