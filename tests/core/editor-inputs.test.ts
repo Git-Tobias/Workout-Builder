@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
-import { resolveDose, turnOf } from '../../src/core/timer/dose';
+import { entrySide, resolveDose, turnOf } from '../../src/core/timer/dose';
 import { buildPlan, replay } from '../../src/core/timer/engine';
 import type { Entry, Format, Module } from '../../src/core/timer/model';
 import { balance, estimatedRounds, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
@@ -20,7 +20,7 @@ import {
 } from '../../src/core/workout/edit';
 import { parseStoredWorkout, type StoredWorkout } from '../../src/core/workout/schema';
 import { type ParsedText, parseWorkoutText, workoutToText } from '../../src/core/workout/text';
-import { entryDoseLabel, entrySide } from '../../src/i18n/de';
+import { entryDoseLabel } from '../../src/i18n/de';
 
 // Durchsicht des Editors mit allen Eingaben (E-184, B-103 bis B-113).
 const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));

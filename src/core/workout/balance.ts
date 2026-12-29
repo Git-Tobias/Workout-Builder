@@ -17,6 +17,7 @@ import { type Range, rangeForReps } from '../rules/ranges';
 import { FALLBACK_TEMPO, tempoAt } from '../rules/tempo';
 import {
   entryIn,
+  entrySide,
   type InsertEntry,
   insertOf,
   insertSec,
@@ -35,7 +36,7 @@ import {
   workIn,
   workSteps,
 } from '../timer/dose';
-import type { Entry, Load, Module, Workout } from '../timer/model';
+import type { Entry, Load, Module, Side, Workout } from '../timer/model';
 import { DEFAULT_VALUE, isEasy, mainModules } from './edit';
 import { type UsedLoad, withUsed } from './used-load';
 
@@ -290,6 +291,8 @@ interface WorkedSet {
   readonly n: number;
   /** Schritt des Gewichts (E-262). */
   readonly step: number;
+  /** Welche Seite dran war; fehlt bei beiden zusammen und ohne Seiten. */
+  readonly side: Side | undefined;
 }
 
 const repsIn = (m: Module, round: number) => entriesIn(m, round).filter((e) => e.measure === 'reps');
@@ -301,26 +304,30 @@ export const roundReps = (m: Module, round: number, lib: Lib, guess?: Worked['gu
 /** Jeder Satz eines Moduls mit seiner Menge; angebrochene Runden zählen anteilig, `extraReps` in der Reihenfolge der Übungen. */
 function setsIn(m: Module, lib: Lib, { rounds, extraReps = 0, inserts = 0, adjust, guess }: Worked): WorkedSet[] {
   const size = (e: Entry, r: number) => guessedSet(e, m, r, lib, guess);
-  const step = (e: Entry, r: number) => stepOf(e, m, e.ramp ? turnIn(m, r) : r);
+  const place = (e: Entry, r: number) => {
+    const turn = turnIn(m, r);
+    return { step: stepOf(e, m, turn), side: entrySide(e, turn) };
+  };
   const out: WorkedSet[] = [];
   for (let r = 1; r <= Math.ceil(rounds); r++) {
     const share = Math.min(1, rounds - (r - 1));
     for (const e of entriesIn(m, r)) {
       const v = size(e, r);
-      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share, step: step(e, r) });
+      out.push({ entry: e, perSet: v, n: v * sidesOf(e, m) * share, ...place(e, r) });
     }
   }
   const insert = insertOf(m);
   if (insert) {
     const v = size(insert, 1);
-    for (let k = 0; k < inserts; k++) out.push({ entry: insert, perSet: v, n: v * sidesOf(insert, m), step: 1 });
+    for (let k = 0; k < inserts; k++)
+      out.push({ entry: insert, perSet: v, n: v * sidesOf(insert, m), step: 1, side: entrySide(insert, k + 1) });
   }
   let left = extraReps;
   for (let r = rounds + 1; left > 0 && r <= rounds + MAX_ROUNDS && repsIn(m, r).length; r++) {
     for (const e of repsIn(m, r)) {
       const v = size(e, r);
       const n = Math.min(left, v * sidesOf(e, m));
-      out.push({ entry: e, perSet: v, n, step: step(e, r) });
+      out.push({ entry: e, perSet: v, n, ...place(e, r) });
       left -= n;
     }
   }
@@ -333,7 +340,8 @@ function adjusted(sets: WorkedSet[], entry: Entry, change: number, size: number)
   // Eine Schätzung ist ein Bruch, eingetragen wird gegen die gerundete Zahl: Danach steht genau die eingetragene da (B-141).
   const total = sets.reduce((n, s) => (s.entry.id === entry.id ? n + s.n : n), 0);
   const by = change + Math.round(total) - total;
-  if (by > 0) return [...sets, { step: 1, entry, perSet: size, ...sets.find((s) => s.entry.id === entry.id), n: by }];
+  if (by > 0)
+    return [...sets, { step: 1, side: entrySide(entry, 1), entry, perSet: size, ...sets.find((s) => s.entry.id === entry.id), n: by }];
   let missing = -by;
   const out = [...sets];
   for (let i = out.length - 1; i >= 0 && missing > ROUNDING; i--) {
@@ -449,7 +457,8 @@ export interface RangeSets {
 
 /**
  * Gemachte Sätze mit Gewicht je Übung und Bereich, Regeln in der Spezifikation „Sätze mit Gewicht“ (E-321). Es zählen Sätze,
- * keine Wdh. Links und rechts sind zusammen einer, auch als zwei Zeilen im Verlauf (E-128): Es gilt die Seite mit mehr Sätzen.
+ * keine Wdh. Links und rechts sind zusammen einer, auch als zwei Zeilen im Verlauf (E-128) und bei „Seite je Runde“: Es gilt je
+ * Bereich die Seite mit mehr Sätzen.
  */
 export function weightSets(m: Module, lib: Lib, worked: Worked): RangeSets[] {
   if (isEasy(m)) return [];
@@ -467,11 +476,10 @@ export function weightSets(m: Module, lib: Lib, worked: Worked): RangeSets[] {
       const key = `${sourceId(entry)}|${range}`;
       const row = rows.get(key) ?? { exercise, range, both: 0, L: 0, R: 0 };
       rows.set(key, row);
-      // „Seite je Runde“: Zwei Runden sind ein Satz.
-      row[set.entry.side ?? 'both'] += entry.sides === 'perRound' ? 0.5 : 1;
+      row[set.side ?? 'both']++;
     }
   }
-  return [...rows.values()].map(({ exercise, range, both, L, R }) => ({ exercise, range, sets: Math.ceil(both) + Math.max(L, R) }));
+  return [...rows.values()].map(({ exercise, range, both, L, R }) => ({ exercise, range, sets: both + Math.max(L, R) }));
 }
 
 /**
@@ -486,7 +494,10 @@ function countedSets(entry: Entry, m: Module, before: readonly WorkedSet[], afte
   if (!extra) return [];
   const isMax = entry.dose.mode === 'max';
   const size = (s: WorkedSet) => s.perSet * sidesOf(s.entry, m);
-  const filled = Array.from({ length: isMax ? 1 : Math.ceil(extra.n / size(extra)) }, () => extra);
+  const filled = Array.from({ length: isMax ? 1 : Math.ceil(extra.n / size(extra)) }, (_, i) => ({
+    ...extra,
+    side: entrySide(entry, i + 1),
+  }));
   const sets = !was.length ? filled : isMax || total(done) > total(was) ? was : done;
   const average = isMax && total(done) !== total(was) ? total(done) / sets.length : undefined;
   return sets.map((set) => ({ set, reps: (average ?? size(set)) / (bothSides(set.entry) ? 2 : 1) }));

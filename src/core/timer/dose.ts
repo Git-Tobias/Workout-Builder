@@ -130,6 +130,10 @@ export function entryIn(entry: Entry, module: Module, turn: number): Entry {
 /** Seite einer Runde bei „Seite je Runde wechseln“: ungerade links, gerade rechts. */
 export const roundSide = (round: number): Side => (round % 2 === 1 ? 'L' : 'R');
 
+/** Feste Seite einer Zeile (aus „nacheinander“, E-128) oder die Seite der Runde bei „Seite je Runde“. */
+export const entrySide = (entry: Entry, round: number): Side | undefined =>
+  entry.side ?? (entry.sides === 'perRound' ? roundSide(round) : undefined);
+
 /**
  * Haltezeit eines Eintrags in einer Runde (fehlt ohne feste Zeit). Die Dosis gilt je Seite, „abwechselnd“
  * dauert deshalb doppelt so lang. `sideRound` zählt die Runden für „Seite je Runde“; im AMRAP sind das
@@ -140,7 +144,7 @@ export function entryHold(entry: Entry, module: Module, round: number, sideRound
   if (d === undefined || d <= 0) return undefined;
   const prepMs = Math.max(0, entry.prepSec ?? 0) * 1000;
   if (entry.sides === 'alternating') return { prepMs, durationMs: 2 * d };
-  const side = entry.side ?? (entry.sides === 'perRound' ? roundSide(sideRound) : undefined);
+  const side = entrySide(entry, sideRound);
   return side ? { prepMs, durationMs: d, side } : { prepMs, durationMs: d };
 }
 

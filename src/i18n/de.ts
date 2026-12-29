@@ -44,7 +44,7 @@ import type { CategoryFilter, EquipFilter, EquipTag } from '../core/library/tags
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
-import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
+import { entrySide, isFixedTime, type ResolvedDose, resolveDose, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type {
@@ -194,11 +194,6 @@ export function equipLabel(entry: Entry): string | undefined {
 }
 
 const SIDE: Record<Side, string> = { L: 'Links', R: 'Rechts' };
-
-/** Feste Seite einer Zeile (aus „nacheinander“, E-128) oder die Seite der Runde bei „Seite je Runde“. */
-export function entrySide(entry: Entry, round: number): Side | undefined {
-  return entry.side ?? (entry.sides === 'perRound' ? roundSide(round) : undefined);
-}
 
 /** Seite unter dem Namen (E-028, E-127, E-128): „Links“, „Rechts“ oder „je Seite, abwechselnd“. */
 export function sideLabel(entry: Entry, round: number): string | undefined {

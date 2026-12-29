@@ -83,6 +83,12 @@ describe('Ein Satz ist eine Übung in einer Runde', () => {
   it('Seite je Runde: die Seite mit mehr Runden', () => {
     const m = moduleOf('5 Runden For Time', '- 5x KB Snatch w/ 20kg Seite je Runde');
     expect([1, 2, 3, 5].map((rounds) => counts(m, { rounds })[0])).toEqual([1, 1, 2, 3]);
+    // Links macht hier immer 5 Wdh, rechts immer 10: von jedem zwei Sätze.
+    const uneven = free(moduleOf('For Time 5-10-5-10', '- KB Snatch w/ 20kg Seite je Runde'));
+    expect(counts(uneven, { rounds: 4 })).toEqual([2, 2, 0, 0]);
+    expect(counts(uneven, { rounds: 3 })).toEqual([2, 1, 0, 0]);
+    // Ohne Runden eingetragen wechseln die Seiten ebenso: 15 Wdh sind drei Runden.
+    expect(counts(moduleOf('AMRAP 12', '- 5x KB Snatch w/ 20kg Seite je Runde'), { rounds: 0, ...adjust(15) })).toEqual([2, 0, 0, 0]);
   });
   it('ein Einschub zählt, so oft er dran war', () => {
     const m = moduleOf('AMRAP 12', '- 10x Push-up', '- 5x Deadlift w/ 60kg alle 4 min');
