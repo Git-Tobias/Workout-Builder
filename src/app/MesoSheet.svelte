@@ -28,9 +28,11 @@ import { undo } from './undo.svelte';
 interface Props {
   /** Montag, mit dem es beginnt; ohne ihn hinter der letzten benannten Woche. */
   from?: string;
+  /** Die Wochen heißen jetzt so (Montag → Name). */
+  onnamed?: (names: ReadonlyMap<string, string>) => void;
   onclose: () => void;
 }
-let { from, onclose }: Props = $props();
+let { from, onnamed, onclose }: Props = $props();
 
 const saving = new Saving();
 /** Nur beim Öffnen vorgeschlagen; danach gilt, was gewählt ist. */
@@ -66,6 +68,7 @@ function pick(next: string) {
 const save = () =>
   saving.once(async () => {
     const before = await goals.rename(names);
+    onnamed?.(names);
     undo.offer(MESO.done(before.size), async () => void (await goals.rename(before)));
     onclose();
   });

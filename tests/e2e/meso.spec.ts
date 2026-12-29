@@ -110,3 +110,17 @@ test('Eine selbst eingestellte Nummer bleibt bei einem anderen Namen (B-307)', a
   await sheet(page).getByRole('button', { name: 'Peak', exact: true }).click();
   await expect(sheet(page).getByRole('listitem').first()).toHaveText(/Peak 2 · W1/);
 });
+
+test('Der vergebene Name steht im Feld, auch wenn die Woche schon so heißt und das Feld geändert war (B-309)', async ({ page }) => {
+  await goalsOf(page, '2026-12-23');
+  const field = page.getByRole('textbox', { name: 'ATP-Woche' });
+  await field.fill('Base 1 · W1 · Build');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { name: 'Wochenziele' })).toHaveCount(0);
+  await goalsOf(page, '2026-12-23');
+  await expect(field).toHaveValue('Base 1 · W1 · Build');
+  await field.fill('Urlaub');
+  await page.getByRole('button', { name: title }).click();
+  await sheet(page).getByRole('button', { name: '4 Wochen benennen' }).click();
+  await expect(field).toHaveValue('Base 1 · W1 · Build');
+});

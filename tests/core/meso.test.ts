@@ -41,6 +41,13 @@ describe('Mesozyklus anlegen (E-310, docs/spezifikation/kalender.md)', () => {
     expect(nextNumber('Base', '2026-12-21', named(['2026-12-14', 'Base 20 · W4']))).toBe(MAX_NUMBER);
   });
 
+  it('eine Zahl über 20 gehört zum eigenen Namen, nicht zur Nummer (B-308)', () => {
+    const weeks = named(['2026-12-14', 'Hyrox 2027 · W4 · Deload']);
+    expect(lastName('2026-12-21', weeks)).toBe('Hyrox 2027');
+    expect(nextNumber('Hyrox 2027', '2026-12-21', weeks)).toBe(0);
+    expect(nextNumber('Hyrox 2027', '2026-12-21', named(['2026-12-14', 'Hyrox 2027 2 · W4 · Deload']))).toBe(3);
+  });
+
   it('beginnt ohne Vorgänger bei „Base 1“; frei Geschriebenes gehört zu keinem Mesozyklus', () => {
     const weeks = named(['2026-12-14', 'Urlaub'], ['2026-12-07']);
     expect(lastName('2026-12-21', weeks)).toBe('Base');

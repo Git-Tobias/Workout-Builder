@@ -41,9 +41,9 @@ export const weekNames = ({ start, name, number, micros }: Meso): Map<string, st
 
 type Named = Pick<WeekGoals, 'week' | 'atp'>;
 
-/** Name und Nummer aus „Base 2 · W4 · Peak“; anders Geschriebenes gehört zu keinem Mesozyklus. */
+/** Name und Nummer (1–20) aus „Base 2 · W4 · Peak“; „Hyrox 2027“ ist ganz Name (B-308), anders Geschriebenes gehört zu keinem Mesozyklus. */
 function mesoOf({ atp }: Named): { name: string; number: number } | undefined {
-  const m = /^(.+?)(?: (\d+))? · W\d+( · |$)/.exec(atp ?? '');
+  const m = /^(.+?)(?: ([1-9]|1\d|20))? · W\d+( · |$)/.exec(atp ?? '');
   return m?.[1] ? { name: m[1], number: Number(m[2] ?? 0) } : undefined;
 }
 

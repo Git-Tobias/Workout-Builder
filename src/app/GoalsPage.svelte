@@ -85,6 +85,11 @@ function setAtp(text: string) {
 }
 
 let naming = $state(false);
+/** Gilt auch, wenn die Woche schon so hieß und nur das Feld geändert war (B-309). */
+function onnamed(names: ReadonlyMap<string, string>) {
+  const name = names.get(week);
+  if (name) setAtp(name);
+}
 
 /** Ein ungültiges Wdh-Ziel verschwindet mit seinem Feld, wenn das Muster gerade pausiert wurde. */
 function closeOverview() {
@@ -167,7 +172,7 @@ async function save() {
   {/if}
 </main>
 
-{#if naming}<MesoSheet from={week} onclose={() => (naming = false)} />{/if}
+{#if naming}<MesoSheet from={week} {onnamed} onclose={() => (naming = false)} />{/if}
 {#if overview}<PauseOverview onclose={closeOverview} />{/if}
 
 <style>
