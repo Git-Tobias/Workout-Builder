@@ -32,12 +32,13 @@ export function setCounter(exercises: readonly Exercise[], lib: Lib = byId(exerc
     if (!e.patterns)
       linkExercises(e.workout, exercises).modules.forEach((m, i) => {
         const worked = workedIn(e, i);
-        const mine = weightSets(m, lib, worked);
-        sets.push(...mine);
+        sets.push(...weightSets(m, lib, worked));
         // Gemacht, aber keine Runde getippt oder geschafft und nichts eingetragen: Niemand weiß, wie viel. Die Einheit zählt trotzdem.
         const done = e.results.some((r) => r.moduleIndex === i);
         const unknown = done && !worked.rounds && !worked.extraReps && !ownRounds(e, i);
-        if (unknown && weightSets(m, lib, { ...worked, rounds: 1 }).length > mine.length) missing = true;
+        // Übungen mit eigener Menge sind bekannt, auch mit 0: Sie fallen hier ganz weg.
+        const adjust = (id: string) => (worked.adjust?.(id) === undefined ? undefined : Number.NEGATIVE_INFINITY);
+        if (unknown && weightSets(m, lib, { ...worked, rounds: 1, adjust }).length) missing = true;
       });
     return { sets, missing };
   });

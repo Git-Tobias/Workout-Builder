@@ -335,6 +335,15 @@ describe('Hinweis, wenn Runden und Wdh fehlen', () => {
     const id = amrap.entries[0]?.id ?? '';
     expect(missing(done(TODAY, amrap, { review: { adjust: { [adjustKey(0, id)]: 20 } } }))).toBe(0);
   });
+  it('auch 0 ist eingetragen: Bei Max bestätigt sie, dass es keine Wdh waren', () => {
+    const max = moduleOf('AMRAP 12', '- max Deadlift w/ 60kg');
+    const two = moduleOf('AMRAP 12', '- max Deadlift w/ 60kg', '- 5x Front Squat w/ 40kg');
+    const zero = (m: Module) => ({ review: { adjust: { [adjustKey(0, m.entries[0]?.id ?? '')]: 0 } } });
+    expect(missing(done(TODAY, max))).toBe(1);
+    expect(missing(done(TODAY, max, zero(max)))).toBe(0);
+    // Vom Front Squat weiß weiter niemand, wie viele es waren.
+    expect(missing(done(TODAY, two, zero(two)))).toBe(1);
+  });
   it('For Time, bei dem das Cap in der ersten Runde kam', () => {
     const m = moduleOf('For Time, Cap 10 min', '- 50x Deadlift w/ 60kg');
     expect(missing(done(TODAY, m, { capped: true }))).toBe(1);
