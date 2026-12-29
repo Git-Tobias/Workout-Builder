@@ -1,5 +1,6 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
+import { hasGoals } from '../core/calendar/goals';
 import { relevant } from '../core/calendar/progress';
 import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
@@ -120,8 +121,8 @@ function open(it: DayItem) {
       <section class="card">
         <div class="rhead">
           <h2 class="dhead">{CAL.patterns}</h2>
-          <button class="link" aria-label={goal ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
-            >{goal ? CAL.goals : CAL.setGoals}</button
+          <button class="link" aria-label={hasGoals(goal) ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
+            >{hasGoals(goal) ? CAL.goals : CAL.setGoals}</button
           >
         </div>
         {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{CAL.noPatterns}</p>{/if}

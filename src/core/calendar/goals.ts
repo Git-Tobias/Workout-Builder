@@ -48,9 +48,20 @@ export const parseWeekGoals = (x: unknown): Parsed<WeekGoals> => parseWith(WeekG
 
 export const emptyGoals = (week: string): WeekGoals => ({ week, patterns: {}, v: 1 });
 
-/** „Vorwoche kopieren“ (E-083): alles außer der Woche selbst. */
-export function copyGoals(from: WeekGoals, week: string): WeekGoals {
-  return { ...from, week };
+/** Steht mehr da als der Name der Woche? */
+export const hasGoals = (g: WeekGoals | undefined): g is WeekGoals =>
+  !!g && (!!g.units || !!g.minutes || Object.keys(g.patterns).length > 0);
+
+/** „Vorwoche kopieren“ (E-083): alle Ziele; ein eigener Name der Woche bleibt, sonst hieße W2 wieder W1 (E-310). */
+export function copyGoals(from: WeekGoals, into: WeekGoals): WeekGoals {
+  return { ...from, week: into.week, ...(into.atp ? { atp: into.atp } : {}) };
+}
+
+/** Neuer Name, Ziele bleiben. Ohne Namen und ohne Ziele bleibt nichts übrig. */
+export function renamed(g: WeekGoals, atp: string | undefined): WeekGoals | undefined {
+  const { atp: _old, ...rest } = g;
+  if (atp) return { ...rest, atp };
+  return hasGoals(rest) ? rest : undefined;
 }
 
 /** Soll je Muster: die Wochenziele, ein Wdh-Ziel allein steht für eine Einheit; ohne Musterziele jedes Muster einmal (E-143). Pausiertes fällt weg. */

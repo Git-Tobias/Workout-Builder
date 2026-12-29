@@ -45,6 +45,7 @@ export const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   ['#/bibliothek/workout/test-w-rudern', 'Modul'],
   [`#/kalender/${DAY}/planen`, /^Workout hinzufügen · So/],
   [`#/kalender/${DAY}/fortschritt`, /^Zeitraum/],
+  [`#/kalender/${DAY}/monat`, 'Mesozyklus anlegen'],
   ['#/start/test-plan-1', 'Umplanen'],
   ['#/profil', /^Körpergewicht/],
   ['#/profil', /^Pausiert/],

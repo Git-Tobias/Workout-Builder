@@ -1,11 +1,12 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { copyGoals, emptyGoals, type PatternGoal, type WeekGoals } from '../core/calendar/goals';
+import { copyGoals, emptyGoals, hasGoals, type PatternGoal, type WeekGoals } from '../core/calendar/goals';
 import { PATTERN_FAMILIES, type PatternFamily, patternsOf } from '../core/library/exercise';
 import { familyPause, pausedOn } from '../core/library/pause';
 import { sameContent } from '../core/same';
-import { CAL, FAMILY_LABEL, GOALS, PATTERN_LABEL, PAUSE } from '../i18n/de';
+import { CAL, FAMILY_LABEL, GOALS, MESO, PATTERN_LABEL, PAUSE } from '../i18n/de';
 import { goals } from './goals.svelte';
+import MesoSheet from './MesoSheet.svelte';
 import PauseOverview from './PauseOverview.svelte';
 import { nameOf } from './pauses.svelte';
 import { router } from './router.svelte';
@@ -70,11 +71,18 @@ function setNumber(key: 'units' | 'minutes', v: number) {
   draft = v > 0 ? { ...rest, [key]: v } : rest;
 }
 
+const withAtp = ({ atp: _old, ...rest }: WeekGoals, atp: string | undefined): WeekGoals => (atp ? { ...rest, atp } : rest);
+
 function setAtp(text: string) {
-  if (!draft) return;
-  const { atp: _old, ...rest } = draft;
-  const t = text.trim().slice(0, 60);
-  draft = t ? { ...rest, atp: t } : rest;
+  if (draft) draft = withAtp(draft, text.trim().slice(0, 60));
+}
+
+let naming = $state(false);
+/** Das Blatt hat den Namen schon gespeichert, er ist hier also nichts Ungespeichertes (E-310). */
+function onnamed(names: ReadonlyMap<string, string | undefined>) {
+  if (!names.has(week) || !draft || !opened) return;
+  draft = withAtp(draft, names.get(week));
+  opened = withAtp(opened, names.get(week));
 }
 
 /** Ein ungültiges Wdh-Ziel verschwindet mit seinem Feld, wenn das Muster gerade pausiert wurde. */
@@ -100,7 +108,7 @@ async function save() {
       <h2 class="title">{CAL.title(isoWeek(date).week)}</h2>
       <p class="page-sub">{CAL.range(days[0] ?? date, days[6] ?? date)}</p>
     </div>
-    <button class="pill outline copy" disabled={!prev} onclick={() => prev && (draft = copyGoals(prev, week))}>{GOALS.copy}</button>
+    <button class="pill outline copy" disabled={!draft || !hasGoals(prev)} onclick={() => draft && prev && (draft = copyGoals(prev, draft))}>{GOALS.copy}</button>
   </div>
   {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
 
@@ -111,6 +119,7 @@ async function save() {
       <span>{GOALS.atp}</span>
       <input class="box" type="text" maxlength="60" placeholder={GOALS.atpPlaceholder} value={draft.atp ?? ''} oninput={(e) => setAtp(e.currentTarget.value)} />
     </label>
+    <button class="chip act meso" onclick={() => (naming = true)}>{MESO.title}</button>
 
     <section class="card">
       <Stepper label={GOALS.units} unit={GOALS.prev(prev?.units)} value={draft.units ?? 0} step={1} min={0} max={21} onchange={(v) => setNumber('units', v)} />
@@ -157,6 +166,7 @@ async function save() {
   {/if}
 </main>
 
+{#if naming}<MesoSheet from={week} {onnamed} onclose={() => (naming = false)} />{/if}
 {#if overview}<PauseOverview onclose={closeOverview} />{/if}
 
 <style>
@@ -175,6 +185,9 @@ async function save() {
     min-height: 48px;
     padding: 0 16px;
     font-size: 14px;
+  }
+  .meso {
+    align-self: flex-start;
   }
   .card {
     display: flex;

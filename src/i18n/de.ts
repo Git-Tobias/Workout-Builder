@@ -1187,6 +1187,25 @@ export const GOALS = {
   weekFitDone: 'Alle Muster der Woche sind gemacht oder geplant.',
 } as const;
 
+/** Blatt „Mesozyklus anlegen“ (E-310). */
+export const MESO = {
+  title: 'Mesozyklus anlegen',
+  name: 'Name des Mesozyklus',
+  own: 'Eigener Name',
+  placeholder: 'z. B. Hyrox',
+  number: 'Nummer',
+  noNumber: '0 = ohne',
+  weeks: 'Wochen',
+  from: (week: number) => `Ab Woche ${num(week)}`,
+  earlier: 'Eine Woche früher',
+  later: 'Eine Woche später',
+  was: (name: string) => `bisher ${name}`,
+  micro: (kw: string, micro: string) => `${kw}: ${micro}`,
+  groups: { build: 'Aufbau', hard: 'Hohe Belastung', easy: 'Entlastung', special: 'Sonderwoche' },
+  save: (n: number) => `${num(n)} ${n === 1 ? 'Woche' : 'Wochen'} benennen`,
+  done: (n: number) => `${num(n)} ${n === 1 ? 'Woche' : 'Wochen'} benannt`,
+} as const;
+
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
 /** Auswahl als Satzteil: „Kalorien, Meter oder Zeit“. */
 export const oneOf = (list: string[]) => new Intl.ListFormat('de', { type: 'disjunction' }).format(list);

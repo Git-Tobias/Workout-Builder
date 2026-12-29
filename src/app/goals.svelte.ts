@@ -1,5 +1,5 @@
 // Wochenziele für die Oberfläche (E-144): live aus der Datenbank, je Woche (Montag) ein Eintrag.
-import { loadGoals, saveGoals } from '../adapters/db';
+import { loadGoals, renameWeeks, saveGoals } from '../adapters/db';
 import type { WeekGoals } from '../core/calendar/goals';
 import { NOTICE } from '../i18n/de';
 import { LiveStore } from './live-store.svelte';
@@ -16,6 +16,11 @@ class GoalStore extends LiveStore<readonly WeekGoals[]> {
 
   async save(g: WeekGoals): Promise<void> {
     await saveGoals(this.db, g);
+  }
+
+  /** Namen je Montag; zurück kommen die alten, für „Rückgängig“. */
+  rename(names: ReadonlyMap<string, string | undefined>): Promise<Map<string, string | undefined>> {
+    return renameWeeks(this.db, names);
   }
 }
 

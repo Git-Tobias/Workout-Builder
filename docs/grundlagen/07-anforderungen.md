@@ -77,7 +77,7 @@ _Wochenziele kommen von Hand in die App (E-083, E-119, FA-128), nicht per Import
 |---|---|---|---|
 | FA-20 | ATP importieren (Format abhängig von F-05) | M | nein (E-119) |
 | FA-21 | Heutige Planvorgabe anzeigen | M | ✓ auf „Heute“ |
-| FA-22 | ATP in der App anlegen/bearbeiten | S [F-08] | nein (E-119) |
+| FA-22 | ATP in der App anlegen/bearbeiten | S [F-08] | nein (E-119), nur die Wochennamen (E-310) |
 | FA-23 | Wochenübersicht mit geplanten und absolvierten Einheiten | S | ✓ |
 | FA-24 | Wochenziele aus dem ATP lesen (Format siehe F-30): Mikrozyklus-Typ, MetCon-Minuten je Zone, Format, MC-Gruppen, Kraftvorgaben | M | nein, von Hand (E-119) |
 | FA-25 | „Verplant \| offen“ je Wochenziel anzeigen (wie im ATP) und die nächste Einheit gezielt auf offene Ziele ausrichten | M | ✓ |

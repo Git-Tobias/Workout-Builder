@@ -1,13 +1,15 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
 import { type MonthWeek, monthOf } from '../core/calendar/week';
-import { CAL } from '../i18n/de';
+import { CAL, MESO } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { historyLog } from './history.svelte';
+import MesoSheet from './MesoSheet.svelte';
 import MonthRow from './MonthRow.svelte';
 import { plans } from './plans.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
+import Icon from './ui/Icon.svelte';
 import { swipe } from './ui/swipe';
 
 // Kalender-Monat (Entwurf KW-Monat, E-095, E-143, E-309): je Woche eine Taste mit ATP-Name, Zahlen und Tagen; antippen öffnet sie.
@@ -18,6 +20,8 @@ let { date }: Props = $props();
 
 const today = $derived(currentDay.iso);
 const month = $derived(monthOf(date, plans.list, historyLog.list, today));
+
+let naming = $state(false);
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'monat', date: d });
 
@@ -55,7 +59,10 @@ function openWeek(w: MonthWeek) {
       <MonthRow week={w} {today} onopen={() => openWeek(w)} />
     {/each}
   </section>
+  <button class="pill outline" onclick={() => (naming = true)}><Icon name="plus" size={20} />{MESO.title}</button>
 </main>
+
+{#if naming}<MesoSheet onclose={() => (naming = false)} />{/if}
 
 <style>
   .grid {
