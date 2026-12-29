@@ -1577,6 +1577,7 @@ export const HELP = {
   restText: (share: string) => `Zählt nur in For Time und AMRAP, zurzeit ${share} der Zeit. Einstellen kannst du ihn im Profil.`,
   amrap: 'AMRAP',
   amrapText: 'Hier steht die Zeit fest, geschätzt werden die Runden.',
+  plannedSets: 'Je Bereich steht, wie viele Sätze mit Gewicht oder schwererem Zusatz du planst, gezählt wie im Fortschritt.',
   suggestHow: 'So wählt die App aus',
   suggestIntro: 'Die App sucht die beste Woche, nicht nur das beste Workout für einen Tag. Gemachtes und Geplantes zählt mit.',
   suggestRules: [
@@ -2248,7 +2249,9 @@ export const ED = {
     const others = rows - rest === 1 ? 'die andere' : 'die anderen je';
     return `Reihum: ${first}${rest === 1 ? '' : ' je'} ${num(each + 1)}×, ${others} ${num(each)}×.`;
   },
-  rangeMismatch: (reps: string, fits: string, chosen: string) => `${reps} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
+  /** Der Schnitt eines Schemas steht mit einer Stelle da und nie aufgerundet: 6,5 sind Heavy, 7 wären es nicht (B-323). */
+  rangeMismatch: (reps: number, fits: string, chosen: string) =>
+    `${num(Math.floor(reps * 10) / 10)} Wdh passen zu ${fits}, nicht zu ${chosen}.`,
   takeRange: (r: string, kg?: string) => (kg ? `${r} nehmen · ${kg}` : `${r} nehmen`),
   empty: 'Noch keine Übung. Ohne Übungen läuft das Modul als reiner Timer.',
   problemsTitle: 'Zum Starten fehlt noch',

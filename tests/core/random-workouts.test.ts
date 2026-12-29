@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
+import { setCounter } from '../../src/core/calendar/sets';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Location } from '../../src/core/equipment/location';
-import { type Exercise, familyOf, followsBody, hasWeights, oneRmOf } from '../../src/core/library/exercise';
+import { countedFamilies, type Exercise, familyOf, followsBody, hasWeights, oneRmOf } from '../../src/core/library/exercise';
 import { MAX_REPS, NUZZO_MEAN } from '../../src/core/rules/nuzzo';
+import { rangeForReps } from '../../src/core/rules/ranges';
 import { resolveDose, roundCount } from '../../src/core/timer/dose';
 import type { Load, Module, Workout } from '../../src/core/timer/model';
-import { balance, doneEntries, moduleSecAt, workoutSec } from '../../src/core/workout/balance';
+import { balance, doneEntries, moduleSecAt, plannedSets, workoutSec } from '../../src/core/workout/balance';
 import { bodyKg, loadOfExtra } from '../../src/core/workout/body';
 import { changesBetween } from '../../src/core/workout/changes';
-import { atPlace, isOpenRpe, mainModules, mapEntry, problems, rampSize, typicalReps } from '../../src/core/workout/edit';
+import {
+  atPlace,
+  isOpenRpe,
+  mainModules,
+  mapEntry,
+  problems,
+  rampSize,
+  typicalReps,
+  withFollowedRanges,
+} from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { type HistoryEntry, parseHistoryEntry, workedIn } from '../../src/core/workout/history';
 import { fitsWindow } from '../../src/core/workout/next';
@@ -136,11 +147,55 @@ describe('Zufällige Workouts', () => {
       const amounts = [...counter.done(record).amounts];
       for (const t of balance(record.workout, lib, (i) => workedIn(record, i))) {
         const reps = amounts.reduce((n, [p, a]) => (familyOf(p) === t.family ? n + a.reps : n), 0);
-        // Beide runden für sich, je Richtung und je Bereich höchstens um eine halbe Wdh.
-        expect(Math.abs(reps - t.amount.reps)).toBeLessThanOrEqual(4);
+        // Beide runden für sich, je Richtung höchstens um eine halbe Wdh.
+        expect(Math.abs(reps - t.amount.reps)).toBeLessThanOrEqual(2);
       }
       expect(workoutSec(w, lib)).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it('Sätze je Bereich: Lief alles wie geplant, zeigt der Fortschritt dasselbe wie vorher die Bilanz (E-322)', () => {
+    const count = setCounter(EXERCISES, lib);
+    let compared = 0;
+    for (const w of startable) {
+      if (mainModules(w).some((m) => m.format.kind !== 'rest' && (roundCount(m) === undefined || m.entries.some((e) => e.insert))))
+        continue;
+      const { review: _, ...record } = played(w);
+      if (record.results.length < w.modules.length || record.results.some((r) => r.capped || r.skipped)) continue;
+      const done = new Map<string, Partial<Record<string, number>>>();
+      for (const { exercise, range, sets } of count(record).sets)
+        for (const f of countedFamilies(exercise)) done.set(f, { ...done.get(f), [range]: (done.get(f)?.[range] ?? 0) + sets });
+      expect(plannedSets(w, lib), workoutToText(w)).toEqual(done);
+      compared++;
+    }
+    expect(compared).toBeGreaterThan(RUNS / 20);
+  });
+
+  it('neue Wdh: Der Bereich passt danach oder war schon vorher bewusst anders, ein Gewicht von Hand bleibt (E-323)', () => {
+    let followed = 0;
+    for (const w of workouts) {
+      const loc = locationOf(w);
+      const value = pick([3, 8, 15, 30]);
+      const next = {
+        ...w,
+        modules: w.modules.map((m) => ({ ...m, entries: m.entries.map((e) => ({ ...e, dose: { mode: 'fixed' as const, value } })) })),
+      };
+      const out = withFollowedRanges(w, next, lib, loc, label, BODYWEIGHT);
+      expect(parseStoredWorkout(JSON.parse(JSON.stringify(out)))).toMatchObject({ ok: true });
+      for (const [i, m] of out.modules.entries())
+        for (const [k, e] of m.entries.entries()) {
+          const [was, old] = [w.modules[i], w.modules[i]?.entries[k]];
+          if (!was || !old) continue;
+          const fits = rangeForReps(value);
+          const before = old.load?.range?.toLowerCase();
+          if (!before || e.measure !== 'reps') expect(e.load).toEqual(old.load);
+          else if (before === rangeForReps(typicalReps(old, was) ?? 10)) expect(e.load?.range?.toLowerCase()).toBe(fits);
+          else expect(e.load).toEqual(old.load);
+          if (!old.load?.fromRange) expect(e.load?.kg).toBe(old.load?.kg);
+          if (e.load?.range !== old.load?.range) followed++;
+        }
+    }
+    expect(followed).toBeGreaterThan(RUNS / 10);
   });
 
   it('Ziel-RPE: nur ein Ziel je Übung, „Nach RPE“ nie schwerer als die Tabelle, jede Zeile in „Danach“ passt (E-211)', () => {

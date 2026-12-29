@@ -6,7 +6,7 @@ import { entryPace, secondsFor } from '../../core/rules/pace';
 import { roundModule, roundRest } from '../../core/timer/dose';
 import { formatClock } from '../../core/timer/format';
 import type { Entry, Module, Workout } from '../../core/timer/model';
-import { balance, moduleSecAt, needs, workoutSec } from '../../core/workout/balance';
+import { balance, moduleSecAt, needs, plannedSets, workoutSec } from '../../core/workout/balance';
 import {
   acceptsEntries,
   atPlace,
@@ -27,6 +27,7 @@ import {
   type Problem,
   problems,
   type Slot,
+  withFollowedRanges,
   withInsertLast,
   withLibrary,
 } from '../../core/workout/edit';
@@ -159,6 +160,7 @@ function choosePlace(id: string) {
 }
 const total = $derived(doc ? workoutSec(doc, byId) : 0);
 const totals = $derived(doc ? balance(doc, byId) : []);
+const sets = $derived(doc ? plannedSets(doc, byId) : undefined);
 const missing = $derived(doc ? problems(doc) : []);
 const ready = $derived(doc ? needs(doc, byId, (e) => gearParts(e, byId.get(e.exerciseId ?? ''), place)) : []);
 const target = $derived.by(() => {
@@ -222,18 +224,23 @@ async function takeOriginal() {
 const SAME_STEP_MS = 1000;
 let lastStep: { key: string; at: number } | undefined;
 
-/** Lasten „Nach RPE“ (E-211) und Gewichte je Runde (E-262) folgen Wdh, Schema, Timer und Ziel, egal wo man sie ändert. */
-function settled(changed: StoredWorkout): StoredWorkout {
+/**
+ * Bereiche (E-323), Lasten „Nach RPE“ (E-211) und Gewichte je Runde (E-262) folgen Wdh, Schema, Timer und Ziel, egal wo man sie
+ * ändert.
+ */
+function settled(before: StoredWorkout, changed: StoredWorkout): StoredWorkout {
   // Der Einschub steht am Ende, egal wohin eine Übung kam oder welcher Timer gilt (E-264).
-  const w = { ...changed, modules: changed.modules.map(withInsertLast) };
+  const ordered = { ...changed, modules: changed.modules.map(withInsertLast) };
+  const w = withFollowedRanges(before, ordered, byId, equipment.location(ordered.place), equipLabelAt, equipment.bodyweight?.kg);
   return w.modules.some((m) => m.entries.some((e) => e.load?.byRpe || e.ramp))
     ? atPlace(w, byId, equipment.location(w.place), equipLabelAt, equipment.bodyweight?.kg)
     : w;
 }
 
 function change(changed: StoredWorkout, key?: string) {
-  const next = settled(changed);
-  if (!doc || sameWorkout(doc, next)) return;
+  if (!doc) return;
+  const next = settled(doc, changed);
+  if (sameWorkout(doc, next)) return;
   const at = Date.now();
   const same = key !== undefined && lastStep?.key === key && at - lastStep.at < SAME_STEP_MS && past.length > 0;
   lastStep = key === undefined ? undefined : { key, at };
@@ -778,7 +785,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
           <b>{ED.estimate(total)}</b>
           <span>{ED.modules(doc.modules.length)} · {ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
-        <BalanceList {totals} easy={doc.modules.some(isEasy)} />
+        <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} />
         <WeekFit workout={doc} {plan} />
       </section>
       {#if ready.length}
@@ -849,8 +856,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   />
 {:else if doc && open?.kind === 'balance'}
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
-    <div class="titled"><p class="sheethint">{ED.balanceHint}</p><EstimateHelp /></div>
-    <BalanceList {totals} easy={doc.modules.some(isEasy)} />
+    <div class="titled"><p class="sheethint">{ED.balanceHint}</p><EstimateHelp sets /></div>
+    <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} />
     <WeekFit workout={doc} {plan} />
     {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>

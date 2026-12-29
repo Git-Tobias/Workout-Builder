@@ -254,7 +254,19 @@ export const usesLoad = (ex: Exercise): boolean => hasRanges(ex) && (hasWeights(
  */
 export function startRange(ex: Exercise, e: Entry, m: Module): WorkRange | undefined {
   if (!hasWeights(ex) && e.measure !== 'reps') return undefined;
-  return workRangeFor(typicalReps(e, m) ?? 10);
+  return workRangeFor(typicalReps(e, m) ?? DEFAULT_VALUE.reps);
+}
+
+/**
+ * Bereich nach einer Änderung der Wdh (E-323): Passte er vorher zu ihnen, passt er auch danach. undefined, wenn er bleibt: weil er
+ * passt, bewusst anders oder gerade gewählt ist, oder weil es keine Wdh gibt.
+ */
+export function followedRange(before: Entry, was: Module, e: Entry, m: Module): WorkRange | undefined {
+  const range = e.load?.range;
+  const reps = typicalReps(e, m);
+  if (!range || range !== before.load?.range || reps === undefined) return undefined;
+  const now = workRangeFor(reps);
+  return now !== range && range === workRangeFor(typicalReps(before, was) ?? DEFAULT_VALUE.reps) ? now : undefined;
 }
 
 /**
@@ -512,6 +524,32 @@ export function atPlace<W extends Workout>(
   if (loc) out.place = loc.id;
   else delete out.place;
   return out;
+}
+
+/**
+ * Nach einer Änderung im Editor folgen die Bereiche den Wdh und das Gewicht dem Steckbrief, außer es ist von Hand eingetragen
+ * (E-323). Neue und kopierte Einträge haben kein Vorher und bleiben.
+ */
+export function withFollowedRanges<W extends Workout>(
+  before: Workout,
+  w: W,
+  lib: ReadonlyMap<string, Exercise>,
+  loc: Location | undefined,
+  label: EquipLabel,
+  bw?: number,
+): W {
+  const old = new Map(before.modules.flatMap((module) => module.entries.map((entry) => [entry.id, { entry, module }] as const)));
+  const followed = (e: Entry, m: Module): Entry => {
+    const was = old.get(e.id);
+    const ex = lib.get(e.exerciseId ?? '');
+    const range = was && ex && followedRange(was.entry, was.module, e, m);
+    if (!range) return e;
+    const load = e.load?.fromRange ? entryLoad(ex, range, loc, bw, e.load) : { ...e.load, range };
+    const { equipment: _, ...rest } = e;
+    const name = label(ex, loc, load);
+    return withSteps({ ...rest, ...(name ? { equipment: name } : {}), load }, m, ex, loc, label, bw);
+  };
+  return { ...w, modules: w.modules.map((m) => ({ ...m, entries: m.entries.map((e) => followed(e, m)) })) };
 }
 
 /** Keine Gründe: ohne Ort oder alles machbar. */

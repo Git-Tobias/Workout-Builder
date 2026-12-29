@@ -20,6 +20,7 @@ import {
   type Target,
   type TempoKind,
   type Workout,
+  type WorkRange,
 } from '../timer/model';
 import { align } from './align';
 import { keepRange, sameLoad } from './body';
@@ -30,6 +31,7 @@ import {
   defaultFormat,
   entryFrom,
   entryLoad,
+  followedRange,
   isOpenRpe,
   MAX_WORK_SEC,
   newModule,
@@ -785,8 +787,11 @@ function sameDose(a: Line, b: Line): boolean {
   return a.entry.measure === b.entry.measure && amount(a) !== undefined && amount(a) === amount(b);
 }
 
+/** Last eines Eintrags in einem neuen Bereich. */
+type LoadIn = (e: Entry, range: WorkRange) => Load;
+
 /** Teile der Zeile, die gleich dastehen, behalten ihren Wert: Der Text rundet und nennt nicht alles (Bereich, Equipment des Ortes, Notiz). */
-function untouched(now: Line, before: Line): Entry {
+function untouched(now: Line, before: Line, loadIn: LoadIn): Entry {
   const { load, equipment, sides, target, ramp, ...rest } = now.entry;
   const old = before.entry;
   const same = (part: keyof LineParts) => now.parts[part] === before.parts[part];
@@ -800,7 +805,7 @@ function untouched(now: Line, before: Line): Entry {
   const keptSides = same('sides') ? old.sides : sides;
   const keptTarget = same('target') ? old.target : target;
   const keptRamp = same('ramp') ? old.ramp : ramp;
-  return {
+  const entry: Entry = {
     ...rest,
     measure,
     dose,
@@ -811,10 +816,17 @@ function untouched(now: Line, before: Line): Entry {
     ...(keptTarget ? { target: keptTarget } : {}),
     ...(old.note ? { note: old.note } : {}),
   };
+  const range = followedRange(old, before.module, entry, now.module);
+  return range ? { ...entry, load: loadIn(entry, range) } : entry;
 }
 
 /** Übernimmt je Übung, was im Text unverändert ist (B-147); zugeordnet wird, bevor verglichen wird (B-094). */
-function withUntouched(modules: readonly Module[], before: readonly Module[], written: ReadonlyMap<string, LineParts>): Module[] {
+function withUntouched(
+  modules: readonly Module[],
+  before: readonly Module[],
+  written: ReadonlyMap<string, LineParts>,
+  loadIn: LoadIn,
+): Module[] {
   const lines = (list: readonly Module[]) =>
     list.flatMap((module) =>
       module.entries.map((entry): Line => ({ entry, module, parts: written.get(entry.id) ?? partsOf(entry, module) })),
@@ -836,7 +848,7 @@ function withUntouched(modules: readonly Module[], before: readonly Module[], wr
     );
     now.forEach((l, i) => {
       const pair = pairs[i];
-      if (pair) kept.set(l.entry.id, untouched(l, pair));
+      if (pair) kept.set(l.entry.id, untouched(l, pair, loadIn));
     });
   }
   return modules.map((m) => ({ ...m, entries: m.entries.map((e) => kept.get(e.id) ?? e) }));
@@ -1080,9 +1092,15 @@ export function parseWorkoutText(text: string, o: TextOptions): ParsedText {
   });
   closeWindows();
   closeRound();
-  const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written);
-  // Schema und Runden stehen erst jetzt fest, und mit ihnen, wie viele Gewichte es gibt (E-262).
   const byId = new Map(o.exercises.map((x) => [x.id, x]));
+  // Folgt der Bereich neuen Wdh, bleibt das Gewicht, das im Text steht; ohne eines kommt es aus dem Steckbrief (E-323).
+  const loadIn: LoadIn = (e, range) => {
+    const ex = byId.get(e.exerciseId ?? '');
+    const isWritten = e.load?.kg !== undefined || e.load?.kind !== undefined;
+    return isWritten || !ex ? { ...keepRange(e.load ?? {}, undefined), range } : entryLoad(ex, range, o.location, o.bodyweight, e.load);
+  };
+  const kept = withUntouched(withUnwritten(modules.slice(0, MAX_MODULES), before), before, written, loadIn);
+  // Schema und Runden stehen erst jetzt fest, und mit ihnen, wie viele Gewichte es gibt (E-262).
   const label = (ex: Exercise, _: Location | undefined, load?: Load) => o.equipLabel(ex, load);
   const ready = kept.map((m) => ({
     ...m,

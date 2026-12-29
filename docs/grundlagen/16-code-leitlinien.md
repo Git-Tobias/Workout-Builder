@@ -216,7 +216,7 @@ Später dazu kommt der Bezug zu Intervals.icu (E-011).
 | Gewichte Keine/Einzeln/Scheiben je Seite/Scheiben an einer Stelle/Bänder · Scheiben-Satz | `Load` mit `kind` `none`/`fixed`/`plates`/`stack`/`bands` · `PlateSet` |
 | Zusatz | `ExtraType` |
 | Körpergewicht | `Bodyweight` |
-| Bilanz (Wdh je Muster und Bereich) · Bereitlegen | `balance` → `PatternTotal` · `needs` → `Need` |
+| Bilanz (Menge je Muster) · ihre Sätze je Bereich · Bereitlegen | `balance` → `PatternTotal` · `plannedSets` · `needs` → `Need` |
 | Briefing | `BriefingPage` |
 | Workout-Bibliothek · Herkunft · Startbestand | `LibraryWorkout` · `WorkoutSource` · `startWorkouts` |
 | Geplantes Workout · Fortschritt je Muster · Wochenziele | `PlannedWorkout` · `patternProgress` → `PatternProgress` · `WeekGoals` |

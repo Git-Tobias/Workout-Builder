@@ -326,7 +326,7 @@ const mismatch = $derived.by(() => {
   const fitsKey = rangeForReps(reps);
   const fits = (fitsKey.charAt(0).toUpperCase() + fitsKey.slice(1)) as WorkRange;
   if (fits === chosen) return undefined;
-  return { reps: num(Math.round(reps)), fits, chosen, load: entryLoad(ex, fits, location, bodyweight, e.load) };
+  return { reps, fits, chosen, load: entryLoad(ex, fits, location, bodyweight, e.load) };
 });
 </script>
 
