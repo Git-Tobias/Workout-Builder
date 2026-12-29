@@ -5,7 +5,7 @@ import { mark } from './mark';
 import { router } from './router.svelte';
 import Sheet from './ui/Sheet.svelte';
 
-// Lange auf eine Übung drücken (E-306), wie bei den Workouts (WorkoutMenu): vormerken oder bearbeiten, ohne sie zu öffnen. Nur eine Abkürzung.
+// Lange auf eine Übung drücken (E-306), wie bei den Workouts (WorkoutMenu): Favorit oder bearbeiten, ohne sie zu öffnen. Nur eine Abkürzung.
 interface Props {
   exercise: Exercise;
   onclose: () => void;

@@ -46,7 +46,7 @@ Für Übungen und Workouts gleich, überall, wo eine der beiden Listen steht (Bi
 |---|---|
 | **Muster** samt Richtung, **No Equipment** | gelten für beide Hälften: In der einen gewählt oder abgewählt, ist es das auch in der anderen, wie dort angetippt |
 | **Ort** | gilt wie bisher überall in der App und bleibt gespeichert |
-| Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorien, Sammlung samt „Meine Übungen“, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
+| Suchtext und alles Übrige im Blatt (Sortieren, anderes Equipment, Dauer, Kategorien, Sammlung samt „Favoriten“, Timer, Body Focus) | merkt sich jede Hälfte für sich; beim Zurückwechseln ist es wieder da |
 
 - Sie bleiben beim Umschalten, beim Öffnen von Workout, Übung oder Editor und zurück, nach einem Workout und beim Tipp auf „Bibliothek“, während man schon darin ist.
 - **„Zurücksetzen“** leert die sichtbare Liste, also auch Muster, No Equipment und Ort für beide. Was sich die andere Hälfte für sich gemerkt hat, bleibt.
@@ -72,34 +72,34 @@ Test: `tests/core/tags.test.ts`, `tests/core/library-filter.test.ts`, `tests/e2e
    - **Ort** zeigt nur Übungen ohne Equipment oder mit Equipment am Ort (Regel in [profil.md](profil.md#regeln)).
    - **Equipment**: **No Equipment** und die [Tags](#tags-e-169). Hier reicht eines der gewählten, denn jede Übung hat genau einen Tag. **No Equipment** heißt: gar nichts nötig, auch kein weiteres Equipment; Laufen zählt dazu, weil man es überall kann (E-244). „Bodyweight“ ist weiter gefasst, dort gehören auch Pull-up Bar, Rings und Plyo Box dazu. Sobald eines der beiden gewählt ist, steht der Unterschied darunter.
    - **Kategorie** (E-278, E-304): **Warm-up · Mobility · Skill · Explosiv · Grip · Ohne Sprünge**, wofür eine Übung gut ist. Alle gewählten müssen passen (UND): Explosiv + Ohne Sprünge findet KB Swing, aber keinen Box Jump. Ist „Ohne Sprünge“ gewählt, steht darunter „Ohne Sprünge: alles ohne das Muster Jump.“ Ohne Kategorie in der Bibliothek ist ein Chip blass und gesperrt wie überall. Regeln unter [Tags](#tags-e-169).
-   - **Sammlung** (E-279): **Meine Übungen** zeigt nur diese. Ist keine Übung vorgemerkt, fehlt die Gruppe.
+   - **Sammlung** (E-279): **Favoriten** zeigt nur diese. Ist keine Übung Favorit, fehlt die Gruppe.
    - **Body Focus**: alle gewählten müssen passen (UND, E-193), wie bei den Mustern: Hinge + Core findet KB Swing, Upper + Core findet Push-up. **Full** steht immer allein: Es wählt die anderen ab und umgekehrt. Upper + Lower findet auch Übungen mit Full, denn genau das heißt Full; mit Core dazu ebenso, weil Full den ganzen Körper meint. Upper + Core oder Lower + Core dagegen sucht gezielt und findet Full nicht. Tests: `tests/core/tags.test.ts`, `library-filter.test.ts`.
-3. [Meine Übungen](#meine-übungen-e-279) stehen zuerst, auch bei Suche und Filter. Innerhalb der beiden Teile stehen bei einer Suche zuerst Namen, die so beginnen, dann die mit der Suche am Stück, dann die übrigen („l sit“: L Sit vor Wall Sit).
-   **[Pausierte](profil.md#pausieren-e-286) Übungen** stehen ganz unten unter „Pausiert · 9“, auch vorgemerkte (E-286): Name blasser, darunter mit Pause-Zeichen der Grund, „bis 10. Jan“, „seit 28. Dez“ oder „über Push V, bis 10. Jan“. Antippen wirkt wie bei jeder Zeile, im Editor fügt es sie ein.
+3. [Favoriten](#favoriten-e-279-e-308) stehen zuerst, auch bei Suche und Filter. Innerhalb der beiden Teile stehen bei einer Suche zuerst Namen, die so beginnen, dann die mit der Suche am Stück, dann die übrigen („l sit“: L Sit vor Wall Sit).
+   **[Pausierte](profil.md#pausieren-e-286) Übungen** stehen ganz unten unter „Pausiert · 9“, auch Favoriten (E-286): Name blasser, darunter mit Pause-Zeichen der Grund, „bis 10. Jan“, „seit 28. Dez“ oder „über Push V, bis 10. Jan“. Antippen wirkt wie bei jeder Zeile, im Editor fügt es sie ein.
 4. Liste: Name; darunter Musterfamilien · Equipment. Ergometer ohne Muster: nur Equipment bzw. „ohne Muster“, wenn das Equipment schon im Namen steckt. Bei selbst angelegten steht dahinter „Eigene“ (E-306). Rechts der Pfeil wie bei den Workouts, denn Antippen öffnet den Steckbrief. Mehr steht in der Zeile nicht: Kategorien findet man über den Filter und im Steckbrief.
 5. Lädt die Bibliothek noch: „Bibliothek wird geladen …“; Fehler: „Die Bibliothek ließ sich nicht laden.“
 
 Antippen einer Zeile → Steckbrief. Im Editor dagegen fügt Antippen die Übung ein (+ statt Pfeil) und am PC lassen sich Zeilen ziehen.
 
-**Lange drücken** (E-306; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen der Übung und zwei Tasten, **„In „Meine Übungen“ aufnehmen“** bzw. **„Aus „Meine Übungen“ nehmen“** und **„Bearbeiten“**. Nur eine Abkürzung, beides geht auch im Steckbrief. In der Übungsauswahl des Editors gibt es sie nicht.
+**Lange drücken** (E-306; halbe Sekunde, am PC Rechtsklick): Blatt mit dem Namen der Übung und zwei Tasten, **„Zu Favoriten hinzufügen“** bzw. **„Aus Favoriten entfernen“** und **„Bearbeiten“**. Nur eine Abkürzung, beides geht auch im Steckbrief. In der Übungsauswahl des Editors gibt es sie nicht.
 
-### Meine Übungen (E-279)
+### Favoriten (E-279, E-308)
 
-Übungen, die man oft braucht, mit einem **Lesezeichen**. Am Anfang ist keine dabei.
+Übungen, die man oft braucht, mit einem **Herz**. Am Anfang ist keine dabei. Favorit kann jede Übung sein, mitgeliefert oder selbst angelegt; eine **eigene Übung** ist nicht von selbst Favorit.
 
-- **Lesezeichen** im Steckbrief neben dem Namen: gefüllt = in „Meine Übungen“, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
-- **In der Liste** stehen sie oben unter „Meine Übungen · 16“, darunter alle anderen unter „Weitere Übungen · 86“, zuletzt Pausierte; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern keine vorgemerkte und keine pausierte, bleibt es eine Liste ohne Überschriften.
+- **Herz** im Steckbrief neben dem Namen: gefüllt = Favorit, nur Rand = nicht. Antippen wechselt und gilt sofort, auch im Editor. In der Liste geht es mit langem Drücken; ein Zeichen in der Zeile gibt es nicht, die Überschrift sagt es schon (E-306).
+- **In der Liste** stehen sie oben unter „Favoriten · 16“, darunter alle anderen unter „Weitere Übungen · 86“, zuletzt Pausierte; keine steht doppelt da. Das gilt auch in der Übungsauswahl des Editors. Mit Suche oder Filter zählen die Überschriften nur die Treffer. Ist unter den Treffern kein Favorit und keine pausierte, bleibt es eine Liste ohne Überschriften.
 - Wechselt eine Übung in der Liste den Teil, bleibt die Tastatur an der Stelle, bei der nächsten Zeile.
-- Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing nicht mehr vorgemerkt“). Die Übung selbst bleibt immer erhalten.
-- **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Lesezeichen nicht, und eine Übung mit Lesezeichen gilt nicht als geändert.
+- Wer eine Übung in der Liste herausnimmt, kann das kurz [rückgängig machen](README.md#rückgängig-e-225), denn sie verschwindet unter dem Finger („KB Swing kein Favorit mehr“). Die Übung selbst bleibt immer erhalten.
+- **Bearbeiten und „Auf Standard zurücksetzen“** ändern das Herz nicht, und eine Übung mit Herz gilt nicht als geändert.
 
-Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `tests/e2e/my-exercises.spec.ts`.
+Test: `tests/core/library-filter.test.ts`, `tests/core/library-edit.test.ts`, `tests/e2e/favorites.spec.ts`.
 
 ## Steckbrief (`#/bibliothek/uebung/<id>`, Unterseite)
 
 Kopfzeile: Zurück, rechts **„Bearbeiten“**. Inhalt von oben:
 
-1. Name (30 px), rechts daneben das [Lesezeichen](#meine-übungen-e-279). Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
+1. Name (30 px), rechts daneben das [Herz](#favoriten-e-279-e-308). Ob eine Übung vom Startbestand abweicht, steht hier nicht (E-172); das zeigt beim Bearbeiten die Taste „Auf Standard zurücksetzen“. Equipment und Seiten stehen in den Details, nicht zusätzlich hier (E-170).
 2. **Tags** (E-169): jedes Bewegungsmuster gefüllt und mit seinem Symbol (E-191, E-204), dahinter nur mit Rand Body Focus, Hauptfokus zuerst („Upper“, „Lower“), und Equipment-Tag („Kettlebell“). Heißt ein Body Focus wie ein Muster, das schon dasteht (Plank: Core), steht er nicht noch einmal da (E-174). Regeln unter [Tags](#tags-e-169).
    Darunter eine Zeile mit kleinen **Etiketten** (E-306): zuerst „Eigene Übung“ in Blau, nur bei selbst angelegten, dann grau die Kategorien („Explosiv“, „Grip“, E-304). Gibt es nichts davon, fehlt die Zeile.
    Ist die Übung pausiert, steht darunter die Karte [„Pausiert“](#pausieren-im-steckbrief-e-286).

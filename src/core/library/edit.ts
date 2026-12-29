@@ -72,7 +72,7 @@ export function withCategories({ categories: _, ...rest }: Exercise, list: reado
   return categories.length ? { ...rest, categories } : rest;
 }
 
-/** Lesezeichen setzen oder wegnehmen (E-279). */
+/** Favorit setzen oder wegnehmen (E-279). */
 export function withMine({ mine: _, ...rest }: Exercise, on: boolean): Exercise {
   return on ? { ...rest, mine: true } : rest;
 }
@@ -102,7 +102,7 @@ export function finish(draft: Exercise): Exercise {
   };
 }
 
-/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich, frühere Werte (E-290), Lesezeichen (E-279). */
+/** Persönliche Werte statt Steckbrief-Standards: Tempo (E-159), 1RM, Arbeitsgewichte (auch BW), Tempo je Bereich, frühere Werte (E-290), Favorit (E-279). */
 function personal(e: Exercise): Partial<Exercise> {
   return {
     tempo: e.tempo,

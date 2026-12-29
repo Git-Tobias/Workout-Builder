@@ -629,16 +629,16 @@ export const LIB = {
   } as Readonly<Partial<Record<EquipFilter, string>>>,
   category: 'Kategorie',
   categoryHint: { noJump: 'Ohne Sprünge: alles ohne das Muster Jump.' } as Readonly<Partial<Record<CategoryFilter, string>>>,
-  /** Übungen mit Lesezeichen (E-279). */
+  /** Übungen mit Herz (E-279, E-308). */
   collection: 'Sammlung',
-  mine: 'Meine Übungen',
+  mine: 'Favoriten',
   others: 'Weitere Übungen',
   part: (title: string, n: number) => `${title} · ${num(n)}`,
   own: 'Eigene',
-  putIn: 'In „Meine Übungen“ aufnehmen',
-  takeOut: 'Aus „Meine Übungen“ nehmen',
-  bookmark: (name: string) => `Lesezeichen: ${name}`,
-  unmarked: (name: string) => `${name} nicht mehr vorgemerkt`,
+  putIn: 'Zu Favoriten hinzufügen',
+  takeOut: 'Aus Favoriten entfernen',
+  favorite: (name: string) => `Favorit: ${name}`,
+  unmarked: (name: string) => `${name} kein Favorit mehr`,
   place: 'Ort',
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
@@ -716,7 +716,7 @@ export const COLL = {
   changed: (n: number) => (n === 1 ? '1 Übung geändert' : `${num(n)} Übungen geändert`),
   unchanged: 'Alles auf Standard.',
   resetAsk:
-    'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh, Tempo und Lesezeichen, alles Eigene und dein Verlauf.',
+    'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh, Tempo und Favoriten, alles Eigene und dein Verlauf.',
 } as const;
 
 /** Gespeicherte Module (E-285). */

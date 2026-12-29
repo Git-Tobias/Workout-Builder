@@ -239,7 +239,7 @@ describe('Weiteres Equipment ohne Gerät (E-245, B-193)', () => {
   });
 });
 
-describe('Meine Übungen (E-279)', () => {
+describe('Favoriten (E-279)', () => {
   const names = (f: Partial<typeof NO_FILTER>, lib = LIB) => filterExercises(lib, { ...NO_FILTER, ...f }).map((e) => e.name);
   const marked = LIB.map((e) =>
     e.name === 'Run' || e.name === 'KB Swing' || e.name === 'Handstand Push-up' ? { ...e, mine: true as const } : e,
