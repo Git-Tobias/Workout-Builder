@@ -7,11 +7,11 @@ import { undo } from './undo.svelte';
 
 const set = (id: string, on: boolean) => library.update(id, (e) => withMine(e, on));
 
-/** Macht eine Übung zum Favoriten oder nimmt sie heraus (E-279). In der Liste verschwindet sie dabei unter dem Finger, dort mit „Rückgängig“. */
-export async function mark({ id, name }: Exercise, on: boolean, inList = false): Promise<void> {
+/** Macht eine Übung zum Favoriten oder nimmt sie heraus (E-279). Die Leiste sagt es und nimmt es zurück (E-314). */
+export async function mark({ id, name }: Exercise, on: boolean): Promise<void> {
   try {
     await set(id, on);
-    if (inList && !on) undo.offer(LIB.unmarked(name), () => set(id, true));
+    undo.offer(LIB.marked(name, on), () => set(id, !on));
   } catch (e) {
     notice.report(EX.saveError, e);
   }
