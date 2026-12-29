@@ -190,7 +190,7 @@ test('Workout: „Verlauf“ ganz unten mit allen Malen; „Nochmal machen“ f�
 test('Vergangene Woche aus dem Monat: erster Tag mit Workout, darunter die übrigen Tage, gemacht und geplant', async ({ page }) => {
   await seed(page);
   await page.goto('./#/kalender/2026-12-22/monat');
-  await page.getByRole('button', { name: /^KW 50:/ }).click();
+  await page.getByRole('button', { name: /^KW 50/ }).click();
   await expect(page).toHaveURL(/#\/kalender\/2026-12-08$/);
   await expect(page.getByRole('button', { name: /^Zweites .*gemacht$/ })).toContainText('Brutto 12:25');
   const others = page.locator('section', { has: page.getByRole('heading', { name: 'Außerdem in dieser Woche' }) });

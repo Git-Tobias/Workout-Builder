@@ -121,30 +121,36 @@ export interface MonthWeek {
   readonly start: string;
   readonly week: number;
   readonly days: readonly { readonly date: string; readonly inMonth: boolean; readonly mark: Mark }[];
+}
+
+export interface Month {
+  readonly weeks: readonly MonthWeek[];
+  /** Nur Tage des Monats; die Zahlen einer ganzen Woche rechnet `volume` (E-309). */
   readonly done: number;
   readonly planned: number;
 }
 
-/** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag gemacht schlägt geplant, je Woche die Zahlen. */
-export function monthWeeks(month: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[], today: string): MonthWeek[] {
-  const m = month.slice(0, 7);
-  const out: MonthWeek[] = [];
+/** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag gemacht schlägt geplant. */
+export function monthOf(date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[], today: string): Month {
+  const m = date.slice(0, 7);
+  const inMonth = (d: string) => d.slice(0, 7) === m;
   const first = weekStart(`${m}-01`);
   const all = itemsBetween(first, addDays(first, 41), plans, history);
-  for (let start = first; start.slice(0, 7) <= m; start = addDays(start, 7)) {
-    const days = weekDays(start).map((date) => {
-      const items = all.filter((it) => dateOf(it) === date);
-      const mark: Mark = items.some((i) => i.kind === 'done') ? 'done' : items.length ? 'planned' : undefined;
-      return { date, inMonth: date.slice(0, 7) === m, mark, items };
-    });
-    const inMonth = days.filter((d) => d.inMonth).flatMap((d) => d.items);
-    out.push({
+  const markOf = (d: string): Mark => {
+    const items = all.filter((it) => dateOf(it) === d);
+    return items.some((i) => i.kind === 'done') ? 'done' : items.length ? 'planned' : undefined;
+  };
+  const weeks: MonthWeek[] = [];
+  for (let start = first; start.slice(0, 7) <= m; start = addDays(start, 7))
+    weeks.push({
       start,
       week: isoWeek(start).week,
-      days: days.map(({ date, inMonth: m, mark }) => ({ date, inMonth: m, mark })),
-      done: inMonth.filter((i) => i.kind === 'done').length,
-      planned: inMonth.filter((i) => i.kind === 'planned' && !isMissed(i, today)).length,
+      days: weekDays(start).map((d) => ({ date: d, inMonth: inMonth(d), mark: markOf(d) })),
     });
-  }
-  return out;
+  const counted = all.filter((it) => inMonth(dateOf(it)));
+  return {
+    weeks,
+    done: counted.filter((it) => it.kind === 'done').length,
+    planned: counted.filter((it) => it.kind === 'planned' && !isMissed(it, today)).length,
+  };
 }

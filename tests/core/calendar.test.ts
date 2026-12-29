@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates';
 import { copyGoals, emptyGoals, openCounts, parseWeekGoals } from '../../src/core/calendar/goals';
 import { patternProgress } from '../../src/core/calendar/progress';
-import { dayItems, monthWeeks, patternCounter } from '../../src/core/calendar/week';
+import { dayItems, monthOf, patternCounter } from '../../src/core/calendar/week';
 import { BodyweightSchema } from '../../src/core/equipment/location';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { parseWith } from '../../src/core/parse';
@@ -112,19 +112,19 @@ describe('Planen und Woche (E-061, E-142)', () => {
 });
 
 describe('Monat (E-143)', () => {
-  it('Dezember 2026: sechs Wochenzeilen ab Mo 30. Nov, Zahlen nur aus dem Monat', () => {
+  it('Dezember 2026: fünf Wochen ab Mo 30. Nov; die Summe zählt nur Tage des Monats, Balken haben alle', () => {
     const plans = [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)];
     const history = [entry(get('Cindy'), '2026-11-30'), entry(get('Fran'), '2026-12-01')];
-    const weeks = monthWeeks('2026-12-17', plans, history, '2026-12-17');
-    expect(weeks.map((w) => w.week)).toEqual([49, 50, 51, 52, 53]);
-    expect(weeks[0]).toMatchObject({ start: '2026-11-30', done: 1, planned: 0 });
-    expect(weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
-    expect(weeks[2]).toMatchObject({ planned: 1 });
+    const month = monthOf('2026-12-17', plans, history, '2026-12-17');
+    expect(month.weeks.map((w) => w.week)).toEqual([49, 50, 51, 52, 53]);
+    expect(month).toMatchObject({ done: 1, planned: 1 });
+    expect(month.weeks[0]?.start).toBe('2026-11-30');
+    expect(month.weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
   });
   it('ein verpasster Plan zählt nicht als geplant, sein Tag bleibt markiert (B-184)', () => {
-    const weeks = monthWeeks('2026-12-17', [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], [], '2026-12-19');
-    expect(weeks[2]).toMatchObject({ done: 0, planned: 0 });
-    expect(weeks[2]?.days[4]?.mark).toBe('planned');
+    const month = monthOf('2026-12-17', [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], [], '2026-12-19');
+    expect(month).toMatchObject({ done: 0, planned: 0 });
+    expect(month.weeks[2]?.days[4]?.mark).toBe('planned');
   });
 });
 

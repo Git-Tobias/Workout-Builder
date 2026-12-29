@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, E-309, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -34,7 +34,14 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 
 1. Titel Monatsname („Dezember“), darunter „2026 · 6 gemacht · 2 geplant“, Pfeile voriger/nächster Monat (springt auf den 1.). In jedem anderen als dem aktuellen Monat steht vor den Pfeilen die Taste **„Zu heute“** wie in der Woche (E-242).
 2. Umschalter wie in der Woche. Zurück zur Woche: im aktuellen Monat auf heute, sonst auf den gewählten Tag.
-3. **Raster:** je Woche eine Taste: „KW 51“ mit „3 +1“ (gemacht +geplant; wie überall zählen Pläne nur ab heute, B-184), sieben Zellen mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass; aktuelle Woche hervorgehoben. Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
+3. **Je Woche eine Taste** (E-309), die aktuelle hervorgehoben:
+   - **„KW 51“ und der ATP-Name** aus den Wochenzielen; ein langer Name kürzt mit „…“. Ohne Namen steht nur „KW 51“.
+   - **Einheiten und Minuten** wie in [Umfang und Belastung](#umfang-und-belastung-e-013-e-208): „2/5 Einheiten · 20/120 min · 3 geplant“, mit ✓ am erreichten Ziel. Ohne Ziel nur das Gemachte („1 Einheit · 30 min“). Eine kommende Woche nennt ihr Ziel: „Ziel 4 Einheiten · 110 min · 1 geplant“. Eine vergangene oder laufende Woche mit Ziel, in der nichts gemacht ist, zeigt „0/3 Einheiten · 0/60 min“. Gibt es weder Ziel noch Gemachtes noch Geplantes, fehlt die Zeile. Sie bricht nur am „·“ um.
+   - **Sieben Tage** mit Datum und Balken (gemacht/geplant); Tage außerhalb des Monats blass, ihr Balken bleibt.
+   - **Name, Zahlen und Balken gelten für die ganze Woche**, auch am Monatsrand. Nur die Summe unter dem Titel zählt den Monat.
+   - Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
+
+   Belastung und Muster stehen bewusst nicht hier, sondern im Fortschritt. Test: `tests/e2e/month.spec.ts`.
 
 ## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
 
