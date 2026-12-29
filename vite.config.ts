@@ -43,7 +43,7 @@ function cssHash({ hash, css }: { hash: (text: string) => string; css: string })
 export default defineConfig({
   base: '/Workout-Builder/',
   plugins: [
-    svelte({ compilerOptions: { cssHash } }),
+    svelte({ compilerOptions: { cssHash, discloseVersion: false } }),
     csp,
     // Installierbar wie eine App und offline nutzbar (E-030, E-124). Updates greifen erst, wenn kein Workout läuft (main.ts).
     VitePWA({

@@ -43,7 +43,9 @@ export const countedItems = (
 export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
   itemsBetween(date, date, plans, history);
 
-export type Mark = 'done' | 'planned' | undefined;
+export type Mark = DayItem['kind'];
+/** Je Workout eines Tages ein Zeichen, damit man dieselbe Zahl sieht, die daneben steht; Verpasstes hat keins (B-311). */
+export const marksOf = (items: readonly DayItem[], today: string): Mark[] => items.flatMap((it) => (isMissed(it, today) ? [] : it.kind));
 
 /** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung, dazu Menge und Arbeitszeit je Muster. */
 export interface CountedPatterns {
@@ -120,7 +122,7 @@ export interface MonthWeek {
   /** Montag der Woche. */
   readonly start: string;
   readonly week: number;
-  readonly days: readonly { readonly date: string; readonly inMonth: boolean; readonly mark: Mark }[];
+  readonly days: readonly { readonly date: string; readonly inMonth: boolean; readonly marks: readonly Mark[] }[];
 }
 
 export interface Month {
@@ -130,22 +132,19 @@ export interface Month {
   readonly planned: number;
 }
 
-/** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag gemacht schlägt geplant. */
+/** Monat als Wochenzeilen (Entwurf KW-Monat): je Tag die Zeichen seiner Workouts. */
 export function monthOf(date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[], today: string): Month {
   const m = date.slice(0, 7);
   const inMonth = (d: string) => d.slice(0, 7) === m;
   const first = weekStart(`${m}-01`);
   const all = itemsBetween(first, addDays(first, 41), plans, history);
-  const markOf = (d: string): Mark => {
-    const items = all.filter((it) => dateOf(it) === d);
-    return items.some((i) => i.kind === 'done') ? 'done' : items.length ? 'planned' : undefined;
-  };
+  const onDay = (d: string) => all.filter((it) => dateOf(it) === d);
   const weeks: MonthWeek[] = [];
   for (let start = first; start.slice(0, 7) <= m; start = addDays(start, 7))
     weeks.push({
       start,
       week: isoWeek(start).week,
-      days: weekDays(start).map((d) => ({ date: d, inMonth: inMonth(d), mark: markOf(d) })),
+      days: weekDays(start).map((d) => ({ date: d, inMonth: inMonth(d), marks: marksOf(onDay(d), today) })),
     });
   const counted = all.filter((it) => inMonth(dateOf(it)));
   return {

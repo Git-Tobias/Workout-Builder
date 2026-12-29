@@ -27,19 +27,22 @@ test('„+ Übung“ und „+ Nachtragen“ gehen auch neben dem Wort (E-233)', 
 
 test('Planen: am leeren Tag öffnet die ganze Karte die Auswahl, sonst nur das + (E-233)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
-  await page.goto('./#/kalender/2026-12-17/planen');
-  const monday = page.locator('li.day').first();
+  // Nächste Woche: alle Tage noch vor uns, einer ohne Vorschlag (B-312).
+  await page.goto('./#/kalender/2026-12-23/planen');
+  await expect(page.getByText('Vorschlag', { exact: true }).first()).toBeVisible();
+  const empty = await page.locator('li.day').evaluateAll((all) => all.findIndex((d) => !d.querySelector('.proposal')));
+  const day = page.locator('li.day').nth(empty);
   const middle = async () => {
-    await monday.scrollIntoViewIfNeeded();
-    const box = await monday.boundingBox();
-    if (!box) throw new Error('Montag fehlt');
+    await day.scrollIntoViewIfNeeded();
+    const box = await day.boundingBox();
+    if (!box) throw new Error('Tag fehlt');
     await page.mouse.click(box.x + box.width / 2, box.y + box.height - 6);
   };
-  const sheet = page.getByRole('dialog', { name: 'Workout für Mo 14. Dez' });
+  const sheet = page.getByRole('dialog', { name: /^Workout für / });
   await middle();
   await expect(sheet).toBeVisible();
   await sheet.locator('.rowbtn').first().click();
-  await expect(monday.locator('.chip.planned')).toBeVisible();
+  await expect(day.locator('.chip.planned')).toBeVisible();
   await middle();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

@@ -122,7 +122,7 @@ describe('Geplante Belastung', () => {
 });
 
 describe('Eigener Schnitt', () => {
-  const load = (history: HistoryEntry[], date = TODAY) => weekAverage(date, 'load', history, TODAY);
+  const load = (history: HistoryEntry[], date = TODAY) => weekAverage(date, 'load', history, TODAY)?.value;
   const four = [done('2026-11-23', A, 100, 10), done('2026-11-25', A, 10, 8), done('2026-12-01', A, 20, 8), done('2026-12-16', A, 20, 6)];
 
   it('Mittel der vier abgeschlossenen Wochen davor, eine leere zählt als 0, die laufende nie', () => {
@@ -136,7 +136,9 @@ describe('Eigener Schnitt', () => {
   it('Wochen mit unbekannter Belastung bleiben draußen, bei Minuten nicht', () => {
     const history = [...four, done('2026-12-02', A, 30)];
     expect(load(history)).toBe(400);
-    expect(weekAverage(TODAY, 'minutes', history, TODAY)).toBe(45);
+    expect(weekAverage(TODAY, 'minutes', history, TODAY)).toEqual({ value: 45, weeks: 4 });
+    // Aus so vielen Wochen ist er wirklich, das steht daneben (B-313).
+    expect(weekAverage(TODAY, 'load', history, TODAY)).toEqual({ value: 400, weeks: 3 });
   });
   it('braucht zwei bekannte Wochen', () => {
     expect(load([done('2026-12-16', A, 20, 6)])).toBeUndefined();

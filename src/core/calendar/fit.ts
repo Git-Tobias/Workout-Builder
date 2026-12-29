@@ -186,7 +186,7 @@ export function weekOf(date: string, src: FitSources): Week {
   const goals = src.goals(start);
   const recent = countedItems(addDays(src.today, -PEAK.days), src.today, [], src.history, src.today).map((it) => placedUnit(it, src));
   const usual = usualLoad(src.history);
-  const average = weekAverage(date, 'load', src.history, src.today);
+  const average = weekAverage(date, 'load', src.history, src.today)?.value;
   return {
     placed,
     units,

@@ -2,7 +2,7 @@
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { relevant } from '../core/calendar/progress';
 import type { Suggestion } from '../core/calendar/suggest';
-import { dayItems } from '../core/calendar/week';
+import { dayItems, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
@@ -99,7 +99,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
           {const items = $derived(dayItems(d, plans.list, historyLog.list))}
           {const s = $derived(proposed.get(d))}
           {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
-          <li class={['card day', { today: d === today, free: !s && !items.length }]}>
+          <li class={['card day', { today: d === today, free: d >= today && !s && !items.length }]}>
             <DayCell date={d} today={d === today} />
             <div class="chips">
               {#if s}
@@ -112,16 +112,20 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
                 {#if it.kind === 'done'}
                   <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><DoneMark size={16} /></span>
                 {:else}
-                  <button class="chip planned" onclick={() => (moving = it.plan)}><span class="name">{it.workout.name || ED.untitled}</span></button>
+                  <button class={['chip', { planned: d >= today }]} onclick={() => (moving = it.plan)}
+                    ><span class="name">{it.workout.name || ED.untitled}</span>{isMissed(it, today) ? ` · ${CAL.missed}` : ''}</button
+                  >
                 {/if}
               {/each}
               {#if l.done + l.planned}
                 <div class="load"><DayLoad {...l} scale={hardest} /></div>
               {/if}
             </div>
-            <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
-              <Icon name="plus" size={20} />
-            </button>
+            {#if d >= today}
+              <button class="add" aria-label="{CAL.add} · {label}" onclick={() => choose(d, label, s)}>
+                <Icon name="plus" size={20} />
+              </button>
+            {/if}
           </li>
         {/each}
       </ul>

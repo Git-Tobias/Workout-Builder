@@ -2,14 +2,14 @@
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { hasGoals } from '../core/calendar/goals';
 import { relevant } from '../core/calendar/progress';
-import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
+import { type DayItem, dayItems, familiesOf, isMissed, marksOf } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { grossOf } from '../core/workout/history';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
-import DayMark from './DayMark.svelte';
+import DayMarks from './DayMarks.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
@@ -38,9 +38,11 @@ const kw = $derived(isoWeek(day));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
 const rows = $derived(relevant(progressOf(day, 1)));
 const goal = $derived(goals.get(weekStart(day)));
-const marks = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
+const week = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
 /** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
-const others = $derived(days.flatMap((d, i) => (d === day ? [] : (marks[i] ?? []).map((it) => ({ d, it })))));
+const others = $derived(days.flatMap((d, i) => (d === day ? [] : (week[i] ?? []).map((it) => ({ d, it })))));
+/** Eine Woche, die vorbei ist, lässt sich nicht mehr planen (B-312). */
+const isOver = $derived(weekStart(day) < weekStart(today));
 const isThisWeek = $derived(weekStart(day) === weekStart(today));
 
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
@@ -81,10 +83,11 @@ function open(it: DayItem) {
     <div>
       <div class="strip" role="group" aria-label={CAL.days}>
         {#each days as d, i (d)}
-          <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={CAL.dayHead(d, i, d === today)}>
+          {const marks = $derived(marksOf(week[i] ?? [], today))}
+          <button class={['day', { today: d === today }]} aria-pressed={d === day} onclick={() => show(d)} aria-label={[CAL.dayHead(d, i, d === today), ...marks.map((m) => CAL[m])].join(' · ')}>
             <span class="wd">{CAL.weekday(i)}</span>
             <span class="num">{dayOfMonth(d)}</span>
-            <DayMark date={d} />
+            <DayMarks {marks} />
           </button>
         {/each}
       </div>
@@ -92,12 +95,12 @@ function open(it: DayItem) {
       <section class="card">
         <div class="rhead">
           <h2 class="dhead">{CAL.dayHead(day, days.indexOf(day), day === today)}</h2>
-          <button class="link" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>{CAL.plan}</button>
+          {#if !isOver}<button class="link" onclick={() => router.go({ tab: 'kalender', view: 'planen', date: day })}>{CAL.plan}</button>{/if}
         </div>
         {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
           {@render row(it)}
         {:else}
-          <p class="none">{CAL.nothing}</p>
+          <p class="none">{day < today ? CAL.nothingDone : CAL.nothing}</p>
         {/each}
         {#if day <= today}
           <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{LOG.title}</button>
@@ -125,7 +128,7 @@ function open(it: DayItem) {
             >{hasGoals(goal) ? CAL.goals : CAL.setGoals}</button
           >
         </div>
-        {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{CAL.noPatterns}</p>{/if}
+        {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{isOver ? CAL.nothingDone : CAL.noPatterns}</p>{/if}
       </section>
     </div>
   </div>
@@ -143,7 +146,7 @@ function open(it: DayItem) {
     {#if it.kind === 'done'}
       <span title={CAL.done}><DoneMark /><span class="sr">{CAL.done}</span></span>
     {:else}
-      <span class="state play" title={mark}>
+      <span class={['state', { play: mark }]} title={mark}>
         <Icon name="play" />
         <span class="sr">{mark}</span>
       </span>
@@ -253,6 +256,8 @@ function open(it: DayItem) {
     border-radius: 50%;
     display: grid;
     place-items: center;
+    background: var(--chip);
+    color: var(--ink2);
   }
   .state.play {
     background: var(--acc);

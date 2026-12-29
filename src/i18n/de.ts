@@ -3,6 +3,7 @@ import { daysBetween, utc, weekdayIndex } from '../core/calendar/dates';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import type { Suggestion } from '../core/calendar/suggest';
+import type { Average } from '../core/calendar/volume';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
@@ -87,6 +88,8 @@ const dayText = (options: Intl.DateTimeFormatOptions) => {
 
 /** Zahlen deutsch: „0,5“. */
 export const num = digits(2);
+/** „1 Runde“, „3 Runden“. */
+const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 
 const dayAndMonth = dayText({ day: 'numeric', month: 'short' });
 /** „Jan“ im Raster der Tage. */
@@ -621,7 +624,7 @@ export const LIB = {
   active: 'Aktive Filter',
   removeFilter: (name: string) => `${name} entfernen`,
   reset: 'Zurücksetzen',
-  show: (n: number) => (n === 1 ? '1 Übung zeigen' : `${num(n)} Übungen zeigen`),
+  show: (n: number) => `${plural(n, 'Übung', 'Übungen')} zeigen`,
   /** Unter der Gruppe, sobald es gewählt ist: was genau dazugehört (E-244). */
   equipHint: {
     none: 'No Equipment: geht überall, auch Laufen zählt dazu.',
@@ -665,7 +668,7 @@ export const WL = {
     string
   >,
   count: (n: number, all: number, patterns: string) => `${num(n)} von ${num(all)} Workouts${withPatterns(patterns)}`,
-  show: (n: number) => (n === 1 ? '1 Workout zeigen' : `${num(n)} Workouts zeigen`),
+  show: (n: number) => `${plural(n, 'Workout', 'Workouts')} zeigen`,
   sort: 'Sortieren',
   orders: { longAgo: 'Lange nicht gemacht', best: 'Beste zuerst' } satisfies Record<Order, string>,
   duration: 'Dauer bis … min',
@@ -702,7 +705,7 @@ export const COLL = {
   change: 'Sammlung ändern',
   name: 'Name der Sammlung',
   placeholder: 'z. B. Urlaub',
-  size: (n: number) => (n === 1 ? '1 Workout' : `${num(n)} Workouts`),
+  size: (n: number) => plural(n, 'Workout', 'Workouts'),
   remove: 'Sammlung löschen',
   removeAsk: (name: string) => `„${name}“ löschen? Die Workouts darin bleiben.`,
   names: (names: readonly string[]) => names.join(' · '),
@@ -713,7 +716,7 @@ export const COLL = {
   hidden: (n: number) => `${num(n)} ausgeblendet`,
   hiddenHint: 'Workouts daraus bleiben sichtbar, wenn sie in einer eigenen Sammlung sind.',
   exercises: 'Standardübungen',
-  changed: (n: number) => (n === 1 ? '1 Übung geändert' : `${num(n)} Übungen geändert`),
+  changed: (n: number) => `${plural(n, 'Übung', 'Übungen')} geändert`,
   unchanged: 'Alles auf Standard.',
   resetAsk:
     'Alle Standardübungen und Sammlungen sind wieder wie am Anfang. Es bleiben: Gewichte, 1RM, Max-Wdh, Tempo und Favoriten, alles Eigene und dein Verlauf.',
@@ -775,7 +778,7 @@ function changeText(c: Change): string {
 /** Verlauf: gemachte Workouts ansehen (E-180). */
 export const HL = {
   title: 'Verlauf',
-  count: (n: number) => (n === 1 ? '1 Workout gemacht' : `${num(n)} Workouts gemacht`),
+  count: (n: number) => `${plural(n, 'Workout', 'Workouts')} gemacht`,
   /** „Dezember · 6“, Vorjahre „Dezember 2025 · 6“. */
   month: (month: string, n: number, year: string): string =>
     `${CAL.monthName(month)}${month.startsWith(year) ? '' : ` ${month.slice(0, 4)}`} · ${num(n)}`,
@@ -806,7 +809,7 @@ export const HL = {
   remove: 'Aus dem Verlauf löschen',
   /** Nachtragen (E-215). */
   logged: 'nachgetragen',
-  aboutRounds: (n: number) => `≈ ${num(n)} ${n === 1 ? 'Runde' : 'Runden'}`,
+  aboutRounds: (n: number) => `≈ ${plural(n, 'Runde', 'Runden')}`,
   removeAsk: (day: string) => `Ergebnis und Bewertung vom ${day} gehen verloren. Das lässt sich nicht rückgängig machen.`,
 } as const;
 
@@ -869,7 +872,7 @@ const GAP_LABEL: Record<Gap, string> = { workout: 'Workout', name: 'Name', minut
 
 /** „6 Runden + 5“, „6:42“, „Cap erreicht“, „beendet nach 4:10“. */
 export function scoreLabel(s: Score): string {
-  if (s.kind === 'rounds') return `${num(s.rounds)} ${s.rounds === 1 ? 'Runde' : 'Runden'}${s.reps ? ` + ${num(s.reps)}` : ''}`;
+  if (s.kind === 'rounds') return `${plural(s.rounds, 'Runde', 'Runden')}${s.reps ? ` + ${num(s.reps)}` : ''}`;
   if (s.end === 'capped') return T.capped;
   return s.end === 'skipped' ? `beendet nach ${formatClock(s.ms, false)}` : formatClock(s.ms, false);
 }
@@ -998,6 +1001,7 @@ export const CAL = {
   weekday: (i: number) => WEEKDAY_SHORT[i] ?? '',
   dayHead: (iso: string, i: number, today: boolean) => `${WEEKDAY_SHORT[i] ?? ''} ${shortDate(iso)}${today ? ' · heute' : ''}`,
   nothing: 'Nichts geplant.',
+  nothingDone: 'Nichts gemacht.',
   done: 'gemacht',
   planned: 'geplant',
   /** War für einen Tag vor heute geplant und ist nicht gemacht (B-184). */
@@ -1053,7 +1057,7 @@ export const CAL = {
   aboutPlanned: (n: number) => `≈ ${num(n)} geplant`,
   /** Belastung der Woche gegen den eigenen Schnitt (E-214). */
   weekLoad: 'Belastung der Woche',
-  average: (n: number) => `Schnitt der 4 Wochen davor: ${num(n)}`,
+  average: ({ value, weeks }: Average) => `Schnitt ${weeks < 4 ? `aus ${num(weeks)} ` : ''}der 4 Wochen davor: ${num(value)}`,
   /** Belastung eines Tages: „240 +≈ 160“, Gemachtes und Geschätztes getrennt (P-16). */
   dayLoad: (done: number, planned: number) =>
     [done ? num(done) : '', planned ? `${done ? '+' : ''}≈ ${num(planned)}` : ''].filter(Boolean).join(' '),
@@ -1091,9 +1095,10 @@ export const PROG = {
   earlier: 'Früher',
   later: 'Später',
   spanTitle: 'Zeitraum',
-  span: (n: number) => (n === 1 ? '1 Woche' : `${num(n)} Wochen`),
-  units: (n: number) => `${num(n)} ${n === 1 ? 'Einheit' : 'Einheiten'}`,
+  span: (n: number) => plural(n, 'Woche', 'Wochen'),
+  units: (n: number) => `${num(n)} ${CAL.units(n)}`,
   last: (iso: string | undefined, today: string) => (iso ? `zuletzt ${ago(iso, today)}` : 'noch nie'),
+  none: 'nichts gemacht',
   open: 'fehlt zum Ziel',
   perWeek: { reps: 'Wdh je Woche', meters: 'Meter je Woche', km: 'Kilometer je Woche', minutes: 'Minuten je Woche' } satisfies Record<
     ChartUnit,
@@ -1202,8 +1207,8 @@ export const MESO = {
   was: (name: string) => `bisher ${name}`,
   micro: (kw: string, micro: string) => `${kw}: ${micro}`,
   groups: { build: 'Aufbau', hard: 'Hohe Belastung', easy: 'Entlastung', special: 'Sonderwoche' },
-  save: (n: number) => `${num(n)} ${n === 1 ? 'Woche' : 'Wochen'} benennen`,
-  done: (n: number) => `${num(n)} ${n === 1 ? 'Woche' : 'Wochen'} benannt`,
+  save: (n: number) => `${plural(n, 'Woche', 'Wochen')} benennen`,
+  done: (n: number) => `${plural(n, 'Woche', 'Wochen')} benannt`,
 } as const;
 
 export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Wdh', seconds: 'Zeit', calories: 'Kalorien', meters: 'Meter' };
@@ -1482,7 +1487,8 @@ export const HELP = {
   load: 'Wie viel ein Workout dir abverlangt: Dauer mal Anstrengung.',
   loadEasy: 'Warm-up und Cool-down zählen mit ihrer eigenen RPE, wenn du sie einträgst.',
   average: 'dein Schnitt',
-  loadAverage: 'Dein Schnitt kommt aus den 4 Wochen davor. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
+  loadAverage:
+    'Dein Schnitt kommt aus den 4 Wochen davor, ohne Wochen mit fehlender Gesamt-RPE. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
   ranges: 'Je mehr Wdh am Stück, desto leichter das Gewicht. Trag je Bereich eines ein, der Editor nimmt dann das passende.',
   rangesFree: 'Trag je Bereich ein Gewicht ein, im Editor wählst du dann den passenden.',
   extra: 'Was du anwählst, bietet der Editor an, wenn es am Ort da ist. Ein Band macht leichter, alles andere schwerer.',
@@ -1735,7 +1741,7 @@ export const PROFILE = {
   bodyweightNone: 'nicht eingetragen',
   bodyweightHint: 'kg, gilt ab heute',
   places: 'Orte und Equipment',
-  placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : n === 1 ? '1 Ort' : `${num(n)} Orte`),
+  placesCount: (n: number) => (n === 0 ? 'noch kein Ort' : plural(n, 'Ort', 'Orte')),
   history: 'Verlauf',
 } as const;
 
@@ -1774,9 +1780,8 @@ export const PAUSE = {
   /** `over`: ein Muster der Übung, das noch pausiert ist. */
   active: (over?: Pattern) => (over ? `noch über ${PATTERN_LABEL[over]} pausiert` : 'wieder aktiv'),
   value: (patterns: number, exercises: number) =>
-    [patterns ? `${num(patterns)} Muster` : '', exercises ? (exercises === 1 ? '1 Übung' : `${num(exercises)} Übungen`) : '']
-      .filter(Boolean)
-      .join(' · ') || 'nichts',
+    [patterns ? `${num(patterns)} Muster` : '', exercises ? plural(exercises, 'Übung', 'Übungen') : ''].filter(Boolean).join(' · ') ||
+    'nichts',
   patterns: 'Bewegungsmuster',
   pick: (some: boolean) => (some ? 'Noch eins pausieren:' : 'Antippen pausiert ein Muster.'),
   exercises: 'Übungen',
@@ -1795,7 +1800,7 @@ export const PAUSE = {
   start: (name: string) => `${name} pausieren`,
   isPaused: (name: string) => `${name} ist pausiert`,
   effect: 'Wird nicht vorgeschlagen, bleibt aber wählbar.',
-  affected: (n: number, p: Pattern) => `Betrifft ${n === 1 ? '1 Übung' : `${num(n)} Übungen`}, z. B. ${PATTERN_EXAMPLES[p].join(', ')}.`,
+  affected: (n: number, p: Pattern) => `Betrifft ${plural(n, 'Übung', 'Übungen')}, z. B. ${PATTERN_EXAMPLES[p].join(', ')}.`,
   effectPattern: 'Keine Vorschläge, aber weiter wählbar.',
   goalEnds: 'Das Wochenziel entfällt, wenn die Pause bis Sonntag reicht.',
   /** Bei Push und Pull bleibt das Ziel, solange die andere Richtung aktiv ist. */
@@ -1803,7 +1808,7 @@ export const PAUSE = {
   howLong: 'Wie lange?',
   noEnd: 'Ohne Enddatum',
   noEndSub: 'bis du wieder aktivierst',
-  weeks: (n: number) => (n === 1 ? '1 Woche' : `${num(n)} Wochen`),
+  weeks: (n: number) => plural(n, 'Woche', 'Wochen'),
   until: (iso: string) => `bis ${planDay(iso)}`,
   ownDate: 'Eigenes Datum',
   dateTitle: 'Pausieren bis einschließlich',
@@ -1930,7 +1935,7 @@ export const PLACES = {
   ruleMin: 'Mindestens 2 wählen.',
   ruleRemove: 'Bedingung löschen',
   ruleSave: 'Anlegen',
-  ruleCount: (n: number) => (n === 1 ? '1 Bedingung' : `${num(n)} Bedingungen`),
+  ruleCount: (n: number) => plural(n, 'Bedingung', 'Bedingungen'),
   ruleTooFew: 'Eine Bedingung geht erst ab zwei Stück Equipment.',
   apply: 'Übernehmen',
 } as const;
@@ -2099,7 +2104,7 @@ export const ED = {
   takeOverAsk: (n: string) =>
     `„${n || 'Ohne Namen'}“ in der Bibliothek wird durch diese Fassung ersetzt. Andere geplante Tage und der Verlauf bleiben.`,
   takeOverYes: 'Übernehmen',
-  modules: (n: number) => (n === 1 ? '1 Modul' : `${num(n)} Module`),
+  modules: (n: number) => plural(n, 'Modul', 'Module'),
   noPlace: 'kein Ort',
   placeTitle: 'Ort für dieses Workout',
   placeNone: 'Kein Ort',
@@ -2220,7 +2225,7 @@ export const ED = {
   removeWorkout: 'Workout löschen',
   removeAsk: (n: string) => `„${n || 'Ohne Namen'}“ löschen? Pläne und Verlauf bleiben. Das lässt sich nicht rückgängig machen.`,
   removeYes: 'Löschen',
-  roundsCount: (n: number) => (n === 1 ? '1 Runde' : `${num(n)} Runden`),
+  roundsCount: (n: number) => plural(n, 'Runde', 'Runden'),
   untitled: 'Ohne Namen',
   notFound: 'Dieses Workout gibt es nicht mehr.',
   note: 'So läuft es gut',
@@ -2235,14 +2240,14 @@ export const ED = {
     into
       ? `Ziehen an eine Stelle; Klick oder Enter fügt in „${into}“ ein.`
       : 'Ziehen an eine Stelle; Klick fügt ein neues Modul mit der Übung an.',
-  entries: (n: number) => (n === 1 ? '1 Übung' : `${num(n)} Übungen`),
+  entries: (n: number) => plural(n, 'Übung', 'Übungen'),
   briefingStart: 'Briefing und Start',
   keys: 'Alt+↑/↓ verschiebt · Entf löscht · Strg+Z rückgängig, Strg+Umschalt+Z wiederholt · / sucht',
   text: 'Als Text',
   textTitle: 'Workout als Text',
   textHint: 'Z. B. „AMRAP 20“, darunter „15x KB Swing w/ 24kg“. „Rückgängig“ nimmt das Übernehmen zurück.',
   textPreview: (modules: number, entries: number, unknown: number) =>
-    `${modules === 1 ? '1 Modul' : `${num(modules)} Module`} · ${entries === 1 ? '1 Übung' : `${num(entries)} Übungen`}${unknown ? ` · ${num(unknown)} unbekannt` : ''}`,
+    `${plural(modules, 'Modul', 'Module')} · ${plural(entries, 'Übung', 'Übungen')}${unknown ? ` · ${num(unknown)} unbekannt` : ''}`,
   textUnknown: (line: number, name: string, similar: boolean) =>
     `Zeile ${num(line)}: „${name}“ kenne ich nicht.${similar ? ' Meintest du …' : ''}`,
   textUnread: (line: number, text: string) => `Zeile ${num(line)}: „${text}“ fehlt im Workout.`,
@@ -2317,7 +2322,7 @@ export const BR = {
   afterwards: (t: Transition) => (t.kind === 'direct' ? 'dann direkt' : `dann ${t.kind === 'rest' ? 'Pause' : 'Countdown'} ${min(t.sec)}`),
   rounds: (n: number) => {
     const k = Math.max(1, Math.round(n));
-    return `≈ ${num(k)} ${k === 1 ? 'Runde' : 'Runden'}`;
+    return `≈ ${plural(k, 'Runde', 'Runden')}`;
   },
   adjust: 'Anpassen',
   replan: 'Umplanen',

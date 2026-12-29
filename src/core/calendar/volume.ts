@@ -155,6 +155,12 @@ export function weeklyVolume(date: string, weeks: number, src: LoadSources): Wee
   });
 }
 
+export interface Average {
+  readonly value: number;
+  /** Aus so vielen der vier Wochen; die übrigen sind unbekannt oder lagen vor dem ersten Training (B-313). */
+  readonly weeks: number;
+}
+
 /** Der eigene Schnitt aus so vielen Wochen, und so viele müssen mindestens bekannt sein. */
 const AVERAGE_WEEKS = 4;
 const AVERAGE_MIN = 2;
@@ -164,7 +170,7 @@ const earliest = (days: readonly string[]): string => days.toSorted()[0] ?? '';
  * Eigener Schnitt je Woche (E-214): die letzten vier abgeschlossenen Wochen vor der Woche von `date`. Wochen ohne Training zählen als
  * 0, aber erst ab dem ersten Workout; Wochen mit unbekannter Belastung bleiben draußen.
  */
-export function weekAverage(date: string, measure: VolumeMeasure, history: readonly HistoryEntry[], today: string): number | undefined {
+export function weekAverage(date: string, measure: VolumeMeasure, history: readonly HistoryEntry[], today: string): Average | undefined {
   const end = earliest([weekStart(date), weekStart(today)]);
   const first = weekStart(earliest([end, ...history.map((e) => e.date)]));
   const known = Array.from({ length: AVERAGE_WEEKS }, (_, i) => addDays(end, -7 * (i + 1)))
@@ -173,5 +179,5 @@ export function weekAverage(date: string, measure: VolumeMeasure, history: reado
     .filter((es) => measure === 'minutes' || es.every((e) => loadOf(e) !== undefined));
   if (known.length < AVERAGE_MIN) return undefined;
   const sum = known.reduce((n, es) => n + (measure === 'load' ? loadSum(es) : grossMinutes(es)), 0);
-  return Math.round(sum / known.length);
+  return { value: Math.round(sum / known.length), weeks: known.length };
 }

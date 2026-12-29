@@ -43,6 +43,8 @@ const TONES: Record<Cue, readonly { f: number; at: number; dur: number }[]> = {
 const GAIN: Record<SoundLevel, number> = { off: 0, quiet: 0.08, normal: 0.25, loud: 0.75 };
 
 let ctx: AudioContext | undefined;
+/** Ohne Ton geht es weiter. */
+const silent = (err: unknown) => console.warn('Audio nicht verfügbar', err);
 
 /** Muss aus einer Nutzer-Geste heraus aufgerufen werden (Start-Taste), sonst bleibt der Ton am Handy stumm. */
 export function unlockAudio(): void {
@@ -50,7 +52,7 @@ export function unlockAudio(): void {
     ctx ??= new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();
   } catch (err) {
-    console.warn('Audio nicht verfügbar', err);
+    silent(err);
   }
 }
 
@@ -60,7 +62,7 @@ export async function preview(cue: Cue, level: SoundLevel): Promise<void> {
   try {
     await ctx?.resume();
   } catch (err) {
-    console.warn('Audio nicht verfügbar', err);
+    silent(err);
   }
   play(cue, level);
 }
@@ -69,7 +71,7 @@ export function play(cue: Cue, level: SoundLevel): void {
   if (level === 'off' || !ctx) return;
   if (ctx.state !== 'running') {
     // Anruf oder Wechsel des Kopfhörers können den Ton anhalten; ohne das hier bliebe der Rest des Workouts stumm (B-160).
-    ctx.resume().catch((err: unknown) => console.warn('Audio nicht verfügbar', err));
+    ctx.resume().catch(silent);
     return;
   }
   const loud = GAIN[level];

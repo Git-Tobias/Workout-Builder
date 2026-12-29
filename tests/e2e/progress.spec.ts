@@ -80,7 +80,7 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', 
   await page.getByRole('button', { name: 'Früher' }).click();
   await expect(page.getByText('Woche 51 · 14.–20. Dez')).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName(/^Pull 1\/2 25 Wdh$/);
-  await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 0 zuletzt gestern');
+  await expect(page.getByRole('button', { name: /^Gait/ })).toHaveAccessibleName('Gait 0 nichts gemacht');
   await page.getByRole('button', { name: 'Zu heute' }).click();
   await expect(page.getByText('Woche 52 · 21.–27. Dez')).toBeVisible();
 });

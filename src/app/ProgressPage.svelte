@@ -30,6 +30,8 @@ const today = $derived(currentDay.iso);
 const span = $derived(progressView.span);
 const to = $derived(weekStart(date));
 const from = $derived(addDays(to, -7 * (span - 1)));
+/** Vorbei: Dann hilft „zuletzt gestern“ nicht, es war nicht in diesem Zeitraum (B-314). */
+const isPast = $derived(to < weekStart(today));
 const isCurrent = $derived(to === weekStart(today));
 const rows = $derived(progressOf(date, span));
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
@@ -71,7 +73,7 @@ function choose(id: string) {
 
 const amount = (r: PatternProgress) =>
   (r.paused ? `${PAUSE.paused} · ` : '') +
-  (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : PROG.last(lastDayOf(r.family), today));
+  (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : isPast ? PROG.none : PROG.last(lastDayOf(r.family), today));
 </script>
 
 <main class="page broad" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
@@ -104,8 +106,8 @@ const amount = (r: PatternProgress) =>
           />
         </div>
         {#if bars.some((b) => b.values[0] || b.planned)}
-          <WeekChart {bars} {average} />
-          {#if average}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
+          <WeekChart {bars} average={average?.value} />
+          {#if average?.value}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
         {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
       </section>
 

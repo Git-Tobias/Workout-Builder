@@ -65,7 +65,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   // Feste Uhr: Die aktuelle Woche öffnet auf heute, jede andere auf Montag (B-083).
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/kalender/2026-12-17/planen');
-  await page.getByRole('button', { name: /^Workout hinzufügen · Mo 14/ }).click();
+  await page.getByRole('button', { name: /^Workout hinzufügen · Sa 19/ }).click();
   const sheet = page.getByRole('dialog');
   // Leere Woche: alles ist offen, Vorschläge decken die meisten Muster ab.
   const first = sheet.locator('.rowbtn').first();
@@ -94,6 +94,7 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
 });
 
 test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, offene Muster beim Planen (E-144)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/kalender/2026-12-17');
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
   await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
@@ -132,6 +133,7 @@ test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, off
 });
 
 test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläge (B-084)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   // Tippt im selben Moment, in dem die Taste erscheint, also bevor die Übungen aus der Datenbank da sind.
   await page.addInitScript(() => {
     const seen = new MutationObserver(() => {
