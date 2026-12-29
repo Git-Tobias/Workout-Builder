@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
-import { entryIn, isTimeDriven, nextTurn, resolveDose, roundModule, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
+import { entryIn, entrySide, isTimeDriven, nextTurn, resolveDose, roundModule, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type { Entry } from '../core/timer/model';
@@ -9,7 +9,6 @@ import {
   capLabel,
   doseLabel,
   ED,
-  entrySide,
   equipLabel,
   goalLabel,
   INSERT,

@@ -2,6 +2,7 @@
 import { tick } from 'svelte';
 import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
 import { type PatternProgress, reached } from '../core/calendar/progress';
+import { sumOf } from '../core/calendar/sets';
 import type { PatternFamily } from '../core/library/exercise';
 import { BODY, CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
 import BodyMap from './BodyMap.svelte';
@@ -9,7 +10,8 @@ import CalendarHead from './CalendarHead.svelte';
 import LoadHelp from './help/LoadHelp.svelte';
 import PatternBar from './PatternBar.svelte';
 import PatternDetail from './PatternDetail.svelte';
-import { averageOf, lastDayOf, progressOf, progressView, SPANS, type Span, volumeOf, volumesOf } from './progress.svelte';
+import { averageOf, lastDayOf, progressOf, progressView, SPANS, type Span, setsOf, volumeOf, volumesOf } from './progress.svelte';
+import RangeSets from './RangeSets.svelte';
 import { router } from './router.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
@@ -34,6 +36,7 @@ const from = $derived(addDays(to, -7 * (span - 1)));
 const isPast = $derived(to < weekStart(today));
 const isCurrent = $derived(to === weekStart(today));
 const rows = $derived(progressOf(date, span));
+const sets = $derived(setsOf(date, span));
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
 const solid = $derived(span > 4 || scale > MAX_FIELDS);
 let choosing = $state(false);
@@ -124,8 +127,9 @@ const amount = (r: PatternProgress) =>
           />
         </div>
         {#if progressView.view === 'figure'}
-          <BodyMap {rows} {date} {span} {amount} onopen={openPattern} />
+          <BodyMap {rows} {date} {span} {sets} {amount} onopen={openPattern} />
         {:else}
+        {#if sumOf(sets.total) || sets.missing}<div class="split"><RangeSets sets={sets.total} missing={sets.missing} /></div>{/if}
         {#each rows as r (r.family)}
           {const open = $derived(progressView.open === r.family)}
           <div class="pattern">
@@ -145,7 +149,7 @@ const amount = (r: PatternProgress) =>
               </span>
               <Icon name={open ? 'up' : 'down'} size={16} />
             </button>
-            {#if open}<PatternDetail row={r} {date} {span} />{/if}
+            {#if open}<PatternDetail row={r} {date} {span} sets={sets.families[r.family]} />{/if}
           </div>
         {/each}
         <p class="legend" aria-hidden="true">
@@ -193,6 +197,10 @@ const amount = (r: PatternProgress) =>
     width: 20px;
     border-top: 2px dashed var(--ink);
   }
+  .split {
+    margin: 12px 0;
+  }
+  .split + .pattern,
   .pattern + .pattern {
     border-top: 1px solid var(--line);
   }

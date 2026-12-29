@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen[/<planId>]`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, E-309, E-310, E-311, E-313, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen[/<planId>]`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, E-309, E-310, E-311, E-313, E-321, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -57,11 +57,12 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 3. **Chip mit dem Zeitraum** (**1 Woche · 4 Wochen · 12 Wochen**, Standard 4); er gilt für alles darunter. Der Zeitraum endet immer mit der Woche des Tages in der Adresse.
 4. **Umfang und Belastung** des Zeitraums in drei Kennzahlen (siehe unten).
 5. **Karte „Je Woche“** mit Umschalter **Minuten | Belastung** (E-208): ein Balken je Woche wie „Wdh je Woche“ unten. In der laufenden und in kommenden Wochen steht Geplantes als Rand darüber; die Zahl nennt nur Gemachtes und steht direkt über ihm (hat der Rand dafür keinen Platz, über beidem), ohne Gemachtes „≈ 240“. Eine gestrichelte Linie zeigt den **Schnitt der 4 Wochen davor** (Regel unten), darunter steht sein Wert (E-214). Bei „Belastung“ erklärt ein [Fragezeichen](README.md#fragezeichen-e-269) neben dem Titel, was sie ist (E-269). Gibt es nichts: „In diesen 8 Wochen nichts gemacht.“ bzw. „Noch kein Workout mit Gesamt-RPE in diesen Wochen.“ Die Wahl bleibt, bis man die App schließt.
-6. **Karte „Bewegungsmuster“** mit Umschalter **Liste | Figur** (E-291); zuerst die Liste, die Wahl bleibt, bis man die App schließt. Die Figur steht [unten](#figur-e-291). Die Liste: je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
+6. **Karte „Bewegungsmuster“** mit Umschalter **Liste | Figur** (E-291); zuerst die Liste, die Wahl bleibt, bis man die App schließt. Die Figur steht [unten](#figur-e-291). Die Liste: zuerst die [Sätze mit Gewicht](#sätze-mit-gewicht-e-321) aller Muster als geteilter Balken mit Namen und Zahlen (fehlt, wenn es keinen Satz und keinen Hinweis dazu gibt), dann je Muster in fester Reihenfolge eine Zeile: Symbol, Name, Balken, Einheiten („4/8“, ohne Ziel „4“, ✓ wenn erreicht), darunter die Menge.
    - **Balken mit Ziel:** ein Feld je Einheit: gefüllt = gemacht, Rand = geplant, grau = fehlt zum Ziel. Ohne Ziel nur die Felder, die es gibt, in allen Zeilen gleich breit. Über 12 Wochen ein durchgehender Balken, in allen Zeilen im selben Maßstab. Legende darunter.
    - **Ziel** nur, wenn jede Woche des Zeitraums Ziele hat; es ist die Summe der Wochen. Wochen, in denen das Muster pausiert war, zählen darin 0 (E-286). Sonst stünde Gemachtes aus Wochen ohne Ziel gegen ein zu kleines Soll.
    - **Menge:** „225 Wdh“, dazu Meter und Zeit, wenn es sie gibt („300 m · 2:00 min“); mit Wdh-Ziel „120/200 Wdh“. Nichts gemacht: „zuletzt vor 12 Tagen“ bzw. „noch nie“; endet der Zeitraum vor dieser Woche, nur „nichts gemacht“ (B-314). Gemacht, aber ohne bekannte Menge (freies Training, E-215): „ohne Menge“, ebenso in der Liste der Workouts. War das Muster im ganzen Zeitraum pausiert, steht davor „pausiert · “ (E-286).
 7. **Muster antippen** klappt es an Ort und Stelle auf, ein zweiter Tipp zu; offen ist immer nur eins. Darin steht nur, was die Zeile noch nicht sagt:
+   - **„Sätze mit Gewicht“** dieses Musters als geteilter Balken mit Namen und Zahlen (E-321); fehlt ohne einen Satz. Push und Pull haben je einen Balken, nicht je Richtung.
    - **„Wdh je Woche“:** ein Balken je Woche mit Wert und Wochennummer, bei 1 und 4 Wochen die letzten acht Wochen (die des Zeitraums kräftig), sonst zwölf. Ohne Wdh stattdessen „Meter“, „Kilometer“ (ab 1000 m in einer Woche) oder „Minuten je Woche“. Werden die Zahlen für die Spalten zu breit, steht nur die an der höchsten Woche.
    - **Umschalter „Wdh | Belastung“** (E-214; statt Wdh auch Meter, Kilometer, Minuten): „Belastung je Woche“ zählt jedes Workout, in dem das Muster vorkam, mit seiner ganzen Belastung; darunter steht „Belastung aller Workouts mit Squat, nicht nur von Squat“. Aufgeteilt wird sie nicht, denn keine RPE gilt für ein einzelnes Muster. Nur da, wenn es Mengen und Belastung gibt; gibt es nur Belastung, steht nur sie. Die Wahl bleibt, bis man die App schließt.
    - **Push und Pull** sind nach Richtung geteilt (H unten kräftig, V darüber hell), darunter je Richtung Einheiten (+geplant) und Menge.
@@ -73,9 +74,25 @@ Die eine Stelle für alles Genaue: Umfang und Belastung je Woche und die Bewegun
 | Zeitraum-Chip | Blatt „Zeitraum“ mit den drei Wahlen; Antippen wählt und schließt |
 | Workout gemacht / geplant | Ergebnis-Seite / Briefing des Plans |
 
+### Sätze mit Gewicht (E-321)
+
+Wie sich das Training auf Heavy, Moderate, Light und Volume verteilt, zum Vergleichen und um zu sehen, wo etwas fehlt. Nur ein Protokoll: ohne Ziel, Idealwert oder Vorschlag. Test: `tests/core/range-sets.test.ts`, `tests/e2e/ranges.spec.ts`.
+
+- **Ein Satz** ist eine Übung in einer Runde bzw. einem Intervall (E-014), auch wenn man absetzt. Links und rechts zusammen sind ein Satz, und fehlt nur auf einer Seite etwas, zählt die andere; bei „Seite je Runde“ zählt je Bereich die Seite mit mehr Runden, drei Runden sind also zwei Sätze.
+- **Was zählt:** gemachte Sätze von Übungen, deren Equipment Gewichte hat, und von Körpergewichtsübungen mit Zusatz, der schwerer macht („BW + 10 kg“). Nicht: nur Körpergewicht, Bänder, Geplantes, Warm-up, Cool-down und freies Training. Es gilt die Last, die es wirklich war (E-213): Den geplanten Dip Belt weggelassen, zählt der Satz nicht.
+- **Bereich:** der im Editor gewählte, sonst nach den Wdh je Satz (1–6 Heavy, 7–12 Moderate, 13–19 Light, ab 20 Volume). Ein anderes Gewicht als geplant ändert ihn nicht. Nach Metern oder Zeit (Carry, Sled) zählt nur, was einen gewählten Bereich hat.
+- **Gewicht je Runde** (E-262): Ändern sich auch die Wdh (10-8-6-4-2), entscheiden die Wdh jeder Runde. Bleiben sie gleich, gilt der gewählte Bereich der ersten Runde und wandert mit dem Gewicht mit.
+- **Angefangen zählt ganz:** Ein Satz, von dem etwas fehlt, ist ein Satz. Fehlen so viele Wdh, dass hinten ganze Sätze wegfallen, zählen diese nicht. Zusätzliche Wdh machen keinen neuen Satz; nur wer bei einem AMRAP statt der Runden die Wdh einer Übung einträgt, bekommt so viele Sätze, wie sie füllen, Runde für Runde nach dem Schema. Bei „Max“ zählt jede Runde, in der etwas ging; ohne gewählten Bereich entscheidet der Schnitt der eingetragenen Wdh je Satz, sonst die Schätzung.
+- **Muster und Regionen** zählen jede ihrer Übungen voll (Thruster = Squat und Push), der Balken über alle Muster jeden Satz nur einmal.
+- **Nichts eingetragen:** Ist keine Runde getippt oder geschafft und auch sonst nichts eingetragen, weiß niemand, wie viele Sätze es waren: ein AMRAP ohne getippte Runden, ein For Time, bei dem das Cap oder „Workout beenden“ schon in der ersten Runde kam. Dann steht unter dem Balken aller Muster „1 Workout ohne eingetragene Runden oder Wdh fehlt darin.“
+- **Balken:** ein Teil je Bereich, Heavy links, Breite = Sätze, je schwerer, desto kräftiger. Die Zahlen stehen mit Namen darunter, auch die 0; die Summe steht oben rechts.
+- Ein [Fragezeichen](README.md#fragezeichen-e-269) neben „Sätze mit Gewicht“ über allen Mustern erklärt Satz, Bereich und was zählt.
+
 ### Figur (E-291)
 
-Wo die Woche am Körper angekommen ist: ein Körper von vorn und von hinten, männlich oder weiblich nach dem [Profil](profil.md#profil-profil-tab-seite). Test: `tests/core/body.test.ts`, `tests/e2e/figure.spec.ts`.
+Wo die Woche am Körper angekommen ist: ein Körper von vorn und von hinten, männlich oder weiblich nach dem [Profil](profil.md#profil-profil-tab-seite). Test: `tests/core/body.test.ts`, `tests/e2e/figure.spec.ts`, `tests/e2e/ranges.spec.ts`.
+
+- **Über der Figur** (E-321) steht der Balken [Sätze mit Gewicht](#sätze-mit-gewicht-e-321) aller Muster, auch mit 0 Sätzen, darunter je Bereich eine Taste mit Zahl und Name. Antippen wählt den Bereich: Die Figur zeigt dann seine Sätze, sein Teil des Balkens steht höher als die anderen, und die Taste ist gefüllt und hat ein ×. Ein zweiter Tipp nimmt die Wahl zurück. Zuerst ist keiner gewählt; die Wahl bleibt, bis man die App schließt.
 
 - **Acht Regionen**, nur aus den Bewegungsmustern. Bei keiner Übung trägt man Muskeln ein (E-048). Kopf, Hände, Knie und Füße gehören zu keiner und sind blass:
 
@@ -90,13 +107,14 @@ Wo die Woche am Körper angekommen ist: ein Körper von vorn und von hinten, mä
 | Waden | Jump, Gait |
 | Unterarme, Nacken | Pull, Hinge, Carry |
 
-- **Farbe** = Arbeitszeit je Woche, für alle Regionen im selben Maßstab: **nichts** (grau), **wenig** (unter 3 min), **mittel** (ab 3 min), **viel** (ab 6 min). Je kräftiger, desto mehr. Darunter die Legende mit „Arbeitszeit je Woche, ohne Pausen“. Zahlen stehen nie in der Figur.
+- **Farbe ohne gewählten Bereich** = Arbeitszeit je Woche, für alle Regionen im selben Maßstab: **nichts** (grau), **wenig** (unter 3 min), **mittel** (ab 3 min), **viel** (ab 6 min). Verglichen werden ganze Minuten, wie sie unter der Figur stehen (B-321). Je kräftiger, desto mehr. Darunter die Legende mit „Arbeitszeit je Woche, ohne Pausen“. Zahlen stehen nie in der Figur.
+- **Farbe mit gewähltem Bereich** (E-321) = Sätze dieses Bereichs je Woche: **nichts**, **wenig** (unter 3), **mittel** (ab 3), **viel** (ab 6). Die Legende sagt „Heavy: Sätze je Woche“.
 - **Arbeitszeit** ist die gemachte Menge beim Tempo der Übung, wie bei den Vorschlägen (E-218); so zählen Wdh, Meter und Zeit gleich. Trifft eine Übung dieselbe Region über zwei Muster (Squat Clean: Gesäß), zählt sie dort einmal.
 - **Über mehrere Wochen** ist es der Schnitt je Woche. Tage, die noch kommen, und die Zeit vor dem ersten Training verdünnen ihn nicht; mindestens zählt eine Woche.
 - **Freies Training** (E-215) kennt nur Minuten und Muster: Seine Zeit ohne den [Pausenanteil](profil.md#pausenanteil-e-099-e-266) verteilt sich gleich auf seine Muster.
 - **Gemacht, aber ohne bekannte Menge** (keine Runde getippt): „wenig“, denn trainiert wurde es.
 - Geplantes, Warm-up, Cool-down und Ergometer färben nichts.
-- **Region antippen** umrandet sie und zeigt darunter Name, Stufe, „≈ 45 min Arbeit · 11 je Woche“ (bei einer Woche nur „≈ 11 min Arbeit“) und jedes ihrer Muster mit derselben Menge wie in der Liste. Ein zweiter Tipp schließt es. Schmale Regionen treffen auch 24 px daneben. Die Wahl bleibt, bis man die App schließt.
+- **Region antippen** umrandet sie und zeigt darunter Name, Stufe, „≈ 45 min Arbeit · 11 je Woche“ (bei einer Woche nur „≈ 11 min Arbeit“) und jedes ihrer Muster mit derselben Menge wie in der Liste. Dazwischen steht der Balken mit den Sätzen der Region, ohne einen Satz „Keine Sätze mit Gewicht.“ (E-321). Ist ein Bereich gewählt, stehen statt der Arbeitszeit seine Sätze da („13 Sätze Heavy · 3,3 je Woche“ bzw. „kein Satz Heavy“) und bei jedem Muster ebenso („5 Sätze Heavy“); hat die Region gar keinen Satz, bleibt dort die Menge. Ein zweiter Tipp schließt es. Schmale Regionen treffen auch 24 px daneben. Die Wahl bleibt, bis man die App schließt.
 - **Muster darunter antippen** wechselt in die Liste, klappt dieses Muster auf und holt es ins Bild.
 - **Tastatur und Vorleser** wählen aus den acht Regionen, je mit Stufe („Waden: viel“); die Region mit dem Fokus ist in der Figur umrandet.
 - Die Zeichnung lädt erst, wenn man sie öffnet; ihr Platz ist bis dahin frei, nichts springt. Lässt sie sich nicht laden, steht dort der Grund.

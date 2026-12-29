@@ -20,12 +20,16 @@ export interface RegionLoad {
 }
 
 /**
- * Ab hier mittel und viel, in s je Woche. 3 Minuten gelten auch bei den Vorschlägen als genug für ein Muster (E-218). Feste
- * Grenzen: So heißt dieselbe Farbe in jeder Woche und für jede Region dasselbe.
+ * Ab hier mittel und viel, in Minuten je Woche. 3 Minuten gelten auch bei den Vorschlägen als genug für ein Muster (E-218). Feste
+ * Grenzen: So heißt dieselbe Farbe in jeder Woche und für jede Region dasselbe. Verglichen werden ganze Minuten, wie sie dastehen,
+ * sonst wäre „3 je Woche“ hier wenig und dort mittel (B-321).
  */
-const MEDIUM = 180;
-const MUCH = 360;
-const levelOf = (perWeek: number): Level => (perWeek < MEDIUM ? 1 : perWeek < MUCH ? 2 : 3);
+const MEDIUM = 3;
+const MUCH = 6;
+const levelOf = (sec: number): Level => {
+  const minutes = Math.round(sec / 60);
+  return minutes < MEDIUM ? 1 : minutes < MUCH ? 2 : 3;
+};
 
 /** Gemachte Arbeitszeit eines Trainings je Region in s; 0 = belastet, aber ohne bekannte Menge. */
 export type RegionCounter = (e: HistoryEntry) => ReadonlyMap<Region, number>;
@@ -45,19 +49,24 @@ export function regionCounter(count: PatternCounter, exercises: readonly Exercis
   });
 }
 
-/** `weeks` Wochen bis zur Woche von `date`. Künftige Tage und die vor dem ersten Training verdünnen den Schnitt nicht. */
-export function bodyLoad(date: string, weeks: number, history: readonly HistoryEntry[], count: RegionCounter, today: string): RegionLoad[] {
+/**
+ * Trainings der `weeks` Wochen bis zur Woche von `date`, und durch wie viele Wochen ein Schnitt teilt: Künftige Tage und die vor
+ * dem ersten Training verdünnen ihn nicht.
+ */
+export function periodOf(date: string, weeks: number, history: readonly HistoryEntry[], today: string) {
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const to = addDays(from, 7 * weeks - 1);
-  const sums = new Map<Region, number>();
   let first = today;
-  for (const h of history) {
-    if (h.date < first) first = h.date;
-    if (h.date < from || h.date > to) continue;
-    for (const [r, sec] of count(h)) sums.set(r, (sums.get(r) ?? 0) + sec);
-  }
+  for (const h of history) if (h.date < first) first = h.date;
   const days = Math.min(...[to, today].flatMap((end) => [from, first].map((start) => daysBetween(start, end)))) + 1;
-  const n = Math.max(1, days / 7);
+  return { entries: history.filter((h) => h.date >= from && h.date <= to), weeks: Math.max(1, days / 7) };
+}
+
+/** Arbeitszeit je Region in `weeks` Wochen bis zur Woche von `date`. */
+export function bodyLoad(date: string, weeks: number, history: readonly HistoryEntry[], count: RegionCounter, today: string): RegionLoad[] {
+  const { entries, weeks: n } = periodOf(date, weeks, history, today);
+  const sums = new Map<Region, number>();
+  for (const h of entries) for (const [r, sec] of count(h)) sums.set(r, (sums.get(r) ?? 0) + sec);
   return REGIONS.map((region) => {
     const sec = sums.get(region);
     return { region, sec: sec ?? 0, perWeek: (sec ?? 0) / n, level: sec === undefined ? 0 : levelOf(sec / n) };

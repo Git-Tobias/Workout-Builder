@@ -44,7 +44,7 @@ import type { CategoryFilter, EquipFilter, EquipTag } from '../core/library/tags
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
-import { isFixedTime, type ResolvedDose, resolveDose, roundSide, workSteps } from '../core/timer/dose';
+import { entrySide, isFixedTime, type ResolvedDose, resolveDose, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
 import type {
@@ -194,11 +194,6 @@ export function equipLabel(entry: Entry): string | undefined {
 }
 
 const SIDE: Record<Side, string> = { L: 'Links', R: 'Rechts' };
-
-/** Feste Seite einer Zeile (aus „nacheinander“, E-128) oder die Seite der Runde bei „Seite je Runde“. */
-export function entrySide(entry: Entry, round: number): Side | undefined {
-  return entry.side ?? (entry.sides === 'perRound' ? roundSide(round) : undefined);
-}
 
 /** Seite unter dem Namen (E-028, E-127, E-128): „Links“, „Rechts“ oder „je Seite, abwechselnd“. */
 export function sideLabel(entry: Entry, round: number): string | undefined {
@@ -1118,6 +1113,13 @@ export const PROG = {
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
   each: 'Je Woche',
+  /** Je Bereich gezählt (E-321). */
+  sets: 'Sätze mit Gewicht',
+  noSets: 'Keine Sätze mit Gewicht.',
+  setsIn: (n: number, r: Range) => `${n ? plural(n, 'Satz', 'Sätze') : 'kein Satz'} ${RANGE_LABEL[r]}`,
+  missingSets: (n: number) =>
+    `${plural(n, 'Workout', 'Workouts')} ohne eingetragene Runden oder Wdh ${n === 1 ? 'fehlt' : 'fehlen'} darin.`,
+  pickRange: 'Bereich in der Figur zeigen',
 } as const;
 
 const atLeastOne = (sec: number) => num(Math.max(1, Math.round(sec / 60)));
@@ -1142,6 +1144,10 @@ export const BODY = {
   /** Über mehrere Wochen auch der Schnitt, denn nach ihm richtet sich die Farbe. */
   work: ({ sec, perWeek }: RegionLoad, weeks: number) =>
     [`≈ ${atLeastOne(sec)} min Arbeit`, ...(weeks > 1 ? [`${atLeastOne(perWeek)} je Woche`] : [])].join(' · '),
+  /** Farbe und Zeile zu einem gewählten Bereich (E-321). */
+  rangeLegend: (r: Range) => `${RANGE_LABEL[r]}: Sätze je Woche`,
+  sets: (n: number, r: Range, perWeek: number, weeks: number) =>
+    [PROG.setsIn(n, r), ...(n && weeks > 1 ? [`${PROG.value(perWeek)} je Woche`] : [])].join(' · '),
   loadError: 'Die Figur ließ sich nicht laden:',
   setting: 'Figur',
   settingHint: 'Für die Körperregionen im Fortschritt.',
@@ -1491,6 +1497,17 @@ export const HELP = {
     'Dein Schnitt kommt aus den 4 Wochen davor, ohne Wochen mit fehlender Gesamt-RPE. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
   ranges: 'Je mehr Wdh am Stück, desto leichter das Gewicht. Trag je Bereich eines ein, der Editor nimmt dann das passende.',
   rangesFree: 'Trag je Bereich ein Gewicht ein, im Editor wählst du dann den passenden.',
+  sets: 'Eine Übung in einer Runde ist ein Satz, auch wenn du dazwischen absetzt. Links und rechts zusammen sind einer.',
+  setsPoints: [
+    [
+      'Welcher Bereich',
+      'Der im Editor gewählte, sonst entscheiden die Wdh je Satz. Ändern sich mit dem Gewicht auch die Wdh, zählen die Wdh jeder Runde.',
+    ],
+    [
+      'Was zählt',
+      'Gemachte Sätze mit Gewicht oder mit Zusatz, der schwerer macht. Nur Körpergewicht, Bänder, Warm-up, Cool-down und freies Training zählen nicht.',
+    ],
+  ] as readonly (readonly [string, string])[],
   extra: 'Was du anwählst, bietet der Editor an, wenn es am Ort da ist. Ein Band macht leichter, alles andere schwerer.',
   share: 'So viel deines Körpergewichts bewegst du: beim Pull-up alles, beim Push-up etwa 65 %.',
   oneRm: 'Das Gewicht, das genau einmal geht. Ist noch kein Bereich eingetragen, schlägt die App daraus alle vier vor.',

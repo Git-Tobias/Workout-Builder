@@ -129,7 +129,7 @@ test('schmale Regionen treffen auch knapp daneben', async ({ page }) => {
 test('mit der Tastatur: ein Halt, Pfeile gehen durch die Regionen und umranden sie, Leertaste wählt', async ({ page }) => {
   await loadTestData(page);
   await openFigure(page);
-  await view(page, 'Figur').focus();
+  await page.getByRole('button', { name: /Volume$/ }).focus();
   await page.keyboard.press('Tab');
   await expect(region(page, /^Brust/)).toBeFocused();
   await expect(page.locator('.figure .mark')).not.toHaveCount(0);

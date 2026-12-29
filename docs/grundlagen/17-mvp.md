@@ -61,6 +61,7 @@ Die eine Liste für alles, was Tobi beschlossen hat und die App noch nicht kann 
 | Was | Beschluss | Heute stattdessen | Tobi [E-259, E-263] |
 |---|---|---|---|
 | **Finden und planen** | | | |
+| Bilanz im Editor zählt Sätze mit Gewicht je Bereich wie der Fortschritt | E-321 | Wdh je Bereich, auch bei Körpergewicht | als Nächstes |
 | Standardbibliothek neu aufstellen, gemeinsam mit Tobi: alle gängigen Übungen, The Girls, Heroes, CrossFit Open, etablierte MetCons, KB-Komplexe; erst danach bleibende eigene Workouts | E-275 | Übungen und Workouts zum Testen | später, vor der Fertigstellung |
 | **Übungen** | | | |
 | Varianten Scaled / Rx / Rx+ je Übung | E-066, FA-121 | echtes Gewicht und echte Wdh nach dem Workout (E-213) | später, vorerst behalten [E-287] |

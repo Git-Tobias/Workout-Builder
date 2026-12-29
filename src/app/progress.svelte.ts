@@ -10,6 +10,7 @@ import {
   weeklyAmounts,
   weeklyPatternLoad,
 } from '../core/calendar/progress';
+import { type PeriodSets, rangeSets } from '../core/calendar/sets';
 import {
   type Average,
   type DayLoad,
@@ -28,11 +29,12 @@ import {
 } from '../core/calendar/volume';
 import type { PatternFamily } from '../core/library/exercise';
 import type { Region } from '../core/library/region';
+import type { Range } from '../core/rules/ranges';
 import type { Workout } from '../core/timer/model';
 import { easySecs, workoutSec } from '../core/workout/balance';
 import { linkExercises } from '../core/workout/edit';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { counter } from './counted.svelte';
+import { counter, setsIn } from './counted.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import { aims } from './pauses.svelte';
@@ -51,6 +53,8 @@ class ProgressView {
   /** Karte „Bewegungsmuster“ als Liste oder Figur, und die gewählte Region (E-291). */
   view = $state<'list' | 'figure'>('list');
   region = $state<Region | undefined>();
+  /** Bereich, dessen Sätze die Figur zeigt; ohne ihn die Arbeitszeit (E-321). */
+  range = $state<Range | undefined>();
   /** Womit das Diagramm aller Workouts misst (E-208). */
   measure = $state<VolumeMeasure>('minutes');
   /** Dasselbe im aufgeklappten Muster: Menge oder Belastung (E-214). */
@@ -73,6 +77,9 @@ export const progressOf = (date: string, weeks: number, list: readonly PlannedWo
     goals: aims,
     today: currentDay.iso,
   });
+
+/** Sätze mit Gewicht über `weeks` Wochen bis zur Woche von `date` (E-321). */
+export const setsOf = (date: string, weeks: number): PeriodSets => rangeSets(date, weeks, historyLog.list, setsIn(), currentDay.iso);
 
 export const lastDayOf = (family: PatternFamily): string | undefined => lastDay(family, historyLog.list, counter());
 

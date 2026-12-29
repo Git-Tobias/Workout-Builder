@@ -118,7 +118,7 @@ test('Belastung, Gesamt-RPE und Schätzung mit Testdaten', async ({ page }) => {
   // Im Fortschritt nur, solange Belastung gewählt ist.
   await page.goto(`./#/kalender/${DAY}/fortschritt`);
   await expect(page.getByRole('heading', { name: 'Je Woche' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Erklärung/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Erklärung: Belastung' })).toHaveCount(0);
   await page.getByRole('radio', { name: 'Belastung' }).first().click();
   await expect(await ask(page, 'Belastung')).toContainText('160');
   await close(page);
