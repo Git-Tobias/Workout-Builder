@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, weekDays } from '../../src/core/calendar/dates';
 import { lastDay, patternProgress, weeklyAmounts, weeklyPatternLoad } from '../../src/core/calendar/progress';
+import { rangeSets, setCounter } from '../../src/core/calendar/sets';
 import { type SuggestSources, suggestDay, suggestWeek } from '../../src/core/calendar/suggest';
 import { easyRpeGuess, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
 import { dayItems, monthOf, patternCounter } from '../../src/core/calendar/week';
@@ -78,6 +79,7 @@ describe(`${WORKOUTS} Workouts und ${TRAININGS} Trainings`, () => {
       'Diagramm eines Musters',
       () => [weeklyAmounts('hinge', TODAY, 12, history, count), weeklyPatternLoad('hinge', TODAY, 12, history, count)],
     ],
+    ['Sätze je Bereich über 12 Wochen', () => rangeSets(TODAY, 12, history, setCounter(EXERCISES), TODAY)],
     [
       'Umfang und Belastung',
       () => [volume(TODAY, 12, sources), weeklyVolume(TODAY, 12, sources), weekAverage(TODAY, 'load', history, TODAY)],

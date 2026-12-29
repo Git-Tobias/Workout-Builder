@@ -48,6 +48,16 @@ Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Berei
 - **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche). Steigt das Gewicht je Runde, zählt der Bereich, dessen Arbeitsgewicht ihm am nächsten liegt [E-262].
 - **Zeit und Strecke** (Plank, Run) haben keine Wdh und deshalb keinen Bereich; sie stehen als Meter und Zeit beim Muster [E-250]. Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
 
+### Sätze mit Gewicht im Fortschritt [E-321]
+
+Der Fortschritt zählt je Bereich **Sätze** statt Wdh und nur, was wirklich wiegt. Die genauen Regeln stehen in der [Spezifikation](../spezifikation/kalender.md#sätze-mit-gewicht-e-321), hier das Warum:
+
+- **Sätze statt Wdh:** Bei Wdh sähe Volume immer nach dem größten Teil aus. In den Testdaten sind 75 Wall Balls 6 % der Squat-Sätze, aber 31 % der Wdh.
+- **Nur mit Gewicht:** So bleibt es vergleichbar. Fünf Toes-to-Bar sind nicht „Heavy“, nur weil es fünf sind.
+- **Gewählter Bereich vor Wdh:** Wer 15 schwere Deadlifts als Heavy markiert, meint das so. Der Editor wählt den Bereich nach den Wdh vor, darum stimmt beides fast immer überein.
+- **Grenzen:** Ein Satz ist ein Satz, egal wie lang: Karen mit 150 Wall Balls ist einer, zehn Runden mit fünf sind zehn. Wie nah er an der eigenen Grenze war, sagt er auch nicht; dafür gibt es die RPE.
+- **Kein Ziel je Bereich:** Welche Verteilung richtig ist, hängt vom Trainingsplan ab, und Kraft aus Liftosaur fehlt hier.
+
 ## Was je Workout protokolliert wird
 
 Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Von Hand kommen nur Ergebnis, RPE und Notiz.
@@ -59,6 +69,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 | Übung | echtes Gewicht (E-213), **Ziel-RPE und echte RPE** (E-017) | ✓ |
 | Muster | Einheiten, Wdh, Meter, Sekunden; jedes Muster einer Übung zählt voll (E-204) | ✓ |
 | Puls | Verlauf, Durchschnitt, Zonen aus der Aktivität der Uhr (E-026) | **[später]** mit Intervals |
+| Bereich | Sätze mit Gewicht je Heavy, Moderate, Light und Volume, auch je Muster und Region [E-321] | ✓ |
 | Region | Arbeitszeit je Körperregion, aus den Mustern [E-291] | ✓ |
 | Gewebe | **Bodenkontakte** (Jump und Gait), CT-Regionen wie ACH, SHO, LBK, ELB | **[später]** |
 
@@ -79,7 +90,7 @@ Was genau zu sehen ist, mit der Tabelle der acht Regionen, steht in der [Spezifi
 - **Arbeitszeit statt Wdh:** Laufen und Tragen haben keine Wdh, Waden und Unterarme blieben sonst grau. Umgekehrt würden 200 Single Unders jede andere Region blass machen.
 - **Feste Grenzen statt „im Vergleich zur stärksten Region“:** Sonst sähe eine Woche mit einem kurzen Workout genauso kräftig aus wie eine mit fünf. 3 Minuten gelten auch bei den Vorschlägen als genug für ein Muster (E-218), 6 sind das Doppelte [Annahme]. In den Testdaten verteilen sich die Stufen damit etwa gleich.
 - **Unterarme auch bei Pull und Hinge:** Dort hält man das Gewicht genauso. Nur mit Carry wären sie in 7 von 11 Trainingswochen der Testdaten grau geblieben, trotz Pull-ups und Swings.
-- **Grenze:** Zeit sieht kein Gewicht. Fünf schwere Deadlifts zählen weniger als fünfzig leichte Swings.
+- **Grenze:** Zeit sieht kein Gewicht. Fünf schwere Deadlifts zählen weniger als fünfzig leichte Swings. Darum lässt sich über der Figur ein Bereich wählen, dann zeigt sie dessen Sätze je Woche [E-321]. „Mittel“ ab 3 und „viel“ ab 6 Sätzen [Annahme].
 - **Zeichnung:** aus dem Paket `react-native-body-highlighter` 3.2.0 von Hicham Elabbassi, MIT, beide Figuren. Umrisse nie vereinfachen oder verschmelzen, das sah schlechter aus; nur die Koordinaten sind auf eine Nachkommastelle gerundet (höchstens ein Viertel Bildpunkt am Handy, spart 11 kB). Urheber und Lizenztext liegen mit der App in `public/figur-lizenz.txt`. Jede Figur ist gepackt etwa 14 kB groß und lädt erst, wenn man sie öffnet (E-222).
 
 ## Vorschläge für heute und die Woche [E-218]

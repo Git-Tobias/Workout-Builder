@@ -131,6 +131,7 @@ Was ein Text **ist**, bestimmt, wie er aussieht. Die Rollen stehen einmal in `th
 | `--acc` | #3D3FF5 | #3D3FF5 | Akzent-Fläche: Hauptaktion, gewählt, geplant; im Kalender auch gemacht |
 | `--acc-ink` / `--acc-soft` | #3D3FF5 / #E5E5FE | #A3A5FF / #2A2C5E | Akzent als Schrift / als zarte Fläche |
 | `--level-1` bis `--level-3` | 42, 70, 100 % `--acc-ink` auf `--surf` | ebenso | Figur: wenig, mittel, viel; nichts = `--line2` [E-291] |
+| `--range-heavy` bis `--range-volume` | #1D1F8F, #3D3FF5, #7779F8, #A3A4FB | #E2E3FF, #A3A5FF, #7072F7, #4A4CC4 | Teile des Balkens „Sätze mit Gewicht“: je schwerer, desto kräftiger; Name und Zahl stehen immer dabei [E-321] |
 | `--done-ink` / `--done-soft` | #0B6B4C / #D9F3E7 | #6FE0B6 / #12382B | erledigt, nur als Haken |
 | `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Hinweis (Bronze) |
 | `--err` / `--err-soft` | #B3261E / #FBE5E2 | #F2B8B5 / #41201D | Fehler, Löschen, Verwerfen |
@@ -167,6 +168,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
+| Geteilter Balken der Bereiche | Sätze mit Gewicht: ein Teil je Bereich, darunter Namen und Zahlen oder je Bereich eine Taste. Gewählt = der Teil steht höher, nie eine andere Farbe [E-321] | `RangeSets`, `RangeBar`, `RangeKey` |
 | Lesezeichen | macht eine Übung zum Favoriten: gefüllt in `--acc-ink` = Favorit, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279, E-308]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
 | Kopf des Übungssteckbriefs | Name (30), Muster mit Figur (16 / 700, `--acc-ink`), darunter eine Zeile Text (14, `--ink2`), „Eigene“ fett; keine Chips, weil nichts antippbar ist [E-307] | `ExerciseDetail` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |

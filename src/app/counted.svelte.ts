@@ -3,6 +3,7 @@
 
 import { cached } from '../core/cached';
 import { type RegionCounter, regionCounter } from '../core/calendar/body';
+import { type SetCounter, setCounter } from '../core/calendar/sets';
 import { type PatternCounter, patternCounter } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
 import { describeWorkout, hasWords, historyWords, type LibraryWorkout, type SourcedWorkout } from '../core/workout/find';
@@ -32,3 +33,7 @@ export const counter = (): PatternCounter => patterns;
 const regions = $derived(regionCounter(patterns, library.exercises, library.byId));
 /** Arbeitszeit je Körperregion und Training (E-291). */
 export const regionsIn = (): RegionCounter => regions;
+
+const sets = $derived(setCounter(library.exercises, library.byId));
+/** Sätze mit Gewicht je Bereich und Training (E-321). */
+export const setsIn = (): SetCounter => sets;

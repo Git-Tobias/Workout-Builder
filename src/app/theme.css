@@ -20,6 +20,11 @@
   --level-1: color-mix(in srgb, var(--acc-ink) 42%, var(--surf));
   --level-2: color-mix(in srgb, var(--acc-ink) 70%, var(--surf));
   --level-3: var(--acc-ink);
+  /* Balken „Sätze mit Gewicht“: je schwerer, desto kräftiger (E-321); auf Karte und Fläche geprüft. */
+  --range-heavy: light-dark(#1d1f8f, #e2e3ff);
+  --range-moderate: light-dark(#3d3ff5, #a3a5ff);
+  --range-light: light-dark(#7779f8, #7072f7);
+  --range-volume: light-dark(#a3a4fb, #4a4cc4);
   /* Timer: Arbeit = Akzent-Fläche (E-093), dunkel als tiefes Akzentblau; hell und dunkel mit gleicher Geometrie (E-094). */
   --t-bg: light-dark(#3d3ff5, #2b2db8);
   --t-fg: #ffffff;

@@ -1,41 +1,56 @@
 <script lang="ts">
 import { bodyLoad, type Level } from '../core/calendar/body';
 import type { PatternProgress } from '../core/calendar/progress';
+import { type PeriodSets, setLevel, sumOf } from '../core/calendar/sets';
 import type { PatternFamily } from '../core/library/exercise';
 import { REGION_FAMILIES, REGIONS, type Region } from '../core/library/region';
-import { BODY, FAMILY_LABEL, failure } from '../i18n/de';
+import type { Range } from '../core/rules/ranges';
+import { BODY, FAMILY_LABEL, failure, PROG } from '../i18n/de';
 import { regionsIn } from './counted.svelte';
 import BodyFigure from './figure/BodyFigure.svelte';
 import { loadDrawing } from './figure/drawing';
 import { historyLog } from './history.svelte';
 import { progressView } from './progress.svelte';
+import RangeBar from './RangeBar.svelte';
+import RangeKey from './RangeKey.svelte';
+import RangeSets from './RangeSets.svelte';
 import { settings } from './settings.svelte';
 import { currentDay } from './today.svelte';
 import Icon from './ui/Icon.svelte';
 import { radios } from './ui/radios';
 
-// Figur im Fortschritt (E-291): Farbe je Region nach Arbeitszeit, Antippen zeigt, aus welchen Mustern sie kommt.
+// Figur im Fortschritt (E-291): Farbe je Region nach Arbeitszeit oder nach den Sätzen eines Bereichs (E-321), Antippen zeigt, aus
+// welchen Mustern sie kommt.
 interface Props {
   rows: readonly PatternProgress[];
   date: string;
   span: number;
+  sets: PeriodSets;
   /** Menge eines Musters wie in der Liste. */
   amount: (r: PatternProgress) => string;
   onopen: (f: PatternFamily) => void;
 }
-let { rows, date, span, amount, onopen }: Props = $props();
+let { rows, date, span, sets, amount, onopen }: Props = $props();
 
 const LEVELS: readonly Level[] = [0, 1, 2, 3];
 const loads = $derived(bodyLoad(date, span, historyLog.list, regionsIn(), currentDay.iso));
-const levels = $derived(Object.fromEntries(loads.map((l) => [l.region, l.level])) as Record<Region, Level>);
+const range = $derived(progressView.range);
+/** Sätze je Woche und Farbe einer Region im gewählten Bereich. */
+const inRange = (region: Region, r: Range) => setLevel(sets.regions[region][r], sets.weeks);
+const levels = $derived(
+  Object.fromEntries(loads.map((l) => [l.region, range ? inRange(l.region, range).level : l.level])) as Record<Region, Level>,
+);
 const chosen = $derived(loads.find((l) => l.region === progressView.region));
+const mine = $derived(chosen && sumOf(sets.regions[chosen.region]) ? sets.regions[chosen.region] : undefined);
 const from = $derived(chosen ? rows.filter((r) => REGION_FAMILIES[chosen.region].includes(r.family)) : []);
 let focused = $state<Region | undefined>();
 
 const pick = (r: Region) => (progressView.region = progressView.region === r ? undefined : r);
+const pickRange = (r: Range) => (progressView.range = progressView.range === r ? undefined : r);
 </script>
 
 <div class="body">
+  <RangeSets sets={sets.total} missing={sets.missing} chosen={range} onpick={pickRange} />
   <div class="space">
     {#await loadDrawing(settings.data.figure) then drawing}
       <BodyFigure {drawing} {levels} marked={focused ?? chosen?.region} onpick={pick} />
@@ -55,19 +70,22 @@ const pick = (r: Region) => (progressView.region = progressView.region === r ? u
     <p class="legend">
       {#each LEVELS as l (l)}<span><i class="l{l}"></i>{BODY.level[l]}</span>{/each}
     </p>
-    <p>{BODY.legend}</p>
+    <p>{range ? BODY.rangeLegend(range) : BODY.legend}</p>
   </div>
   <div aria-live="polite">
     {#if chosen}
       <section class="more">
-        <div class="top"><h3>{BODY.region[chosen.region]}</h3><b>{BODY.level[chosen.level]}</b></div>
-        {#if chosen.sec}<p>{BODY.work(chosen, span)}</p>{/if}
+        <div class="top"><h3>{BODY.region[chosen.region]}</h3><b>{BODY.level[levels[chosen.region]]}</b></div>
+        {#if !range}{#if chosen.sec}<p>{BODY.work(chosen, span)}</p>{/if}
+        {:else if mine}<p>{BODY.sets(mine[range], range, inRange(chosen.region, range).perWeek, span)}</p>{/if}
+        {#if mine}<div class="split"><RangeBar sets={mine} chosen={range} /><RangeKey sets={mine} chosen={range} /></div>
+        {:else}<p>{PROG.noSets}</p>{/if}
         <div class="from">
           {#each from as r (r.family)}
             <button onclick={() => onopen(r.family)}>
               <Icon name={r.family} />
               <b>{FAMILY_LABEL[r.family]}</b>
-              <span>{amount(r)}</span>
+              <span>{range && mine ? PROG.setsIn(sets.families[r.family][range], range) : amount(r)}</span>
               <Icon name="right" size={16} />
             </button>
           {/each}
@@ -147,6 +165,12 @@ const pick = (r: Region) => (progressView.region = progressView.region === r ? u
     margin: 2px 0 0;
     font-size: 13px;
     color: var(--ink2);
+  }
+  .split {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
   }
   .from {
     margin: 8px 0 -8px;

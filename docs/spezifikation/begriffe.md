@@ -60,6 +60,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 |---|---|---|
 | **Last** | was bewegt wird, mit Gerät gerundet („24 kg“, „BW + 10 kg“) | – |
 | **Arbeitsgewicht** | Last je Bereich einer Übung (Heavy · Moderate · Light · Volume) | – |
+| **Satz mit Gewicht** | eine Übung mit Gewicht oder schwererem Zusatz in einer Runde; im Fortschritt je **Bereich** gezählt (E-321) | Arbeitssatz, Block |
 | **BW** | Körpergewicht in einer Last („BW − 25 kg“); ausgeschrieben **Körpergewicht** in Titeln und im Profil | – |
 | **Ziel** | eingegebene Last vor dem Runden („24 kg ↓25“) | – |
 | **Ziel-RPE** | wie anstrengend eine Übung am Ende ungefähr sein soll, 6 moderat bis 10 maximal; bei Max kurz „bis RPE 8“ (E-211) | Ziel-RIR |

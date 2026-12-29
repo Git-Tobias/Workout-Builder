@@ -5,6 +5,7 @@ import type { Exercise, Pattern } from '../../src/core/library/exercise';
 import { REGION_FAMILIES, REGIONS, type Region, regionsOf } from '../../src/core/library/region';
 import type { Measure } from '../../src/core/timer/model';
 import type { HistoryEntry } from '../../src/core/workout/history';
+import { BODY } from '../../src/i18n/de';
 
 // Figur im Fortschritt (E-291), Sätze aus docs/spezifikation/kalender.md „Figur (E-291)“.
 /** 10 Wdh oder Meter je 10 s: Die Menge ist zugleich die Arbeitszeit in s. */
@@ -71,6 +72,19 @@ describe('Regionen folgen nur aus den Mustern', () => {
     expect(new Set(Object.values(REGION_FAMILIES).flat()).size).toBe(9);
   });
 
+  it('Max auf 0 gestellt färbt nichts, auch bei einer Schätzung mit Komma (B-320)', () => {
+    const e = done(TODAY, ['push', 1]);
+    const [m] = e.workout.modules;
+    const entries = m?.entries.map((x) => ({ ...x, dose: { mode: 'max' } })) ?? [];
+    const zero = (each: number) =>
+      ({
+        ...e,
+        workout: { ...e.workout, modules: [{ ...m, format: { kind: 'forTime', rounds: 3 }, entries }] },
+        review: { rpe: {}, extraReps: {}, guesses: { '0|push': each }, adjust: { '0|push': -Math.round(3 * each) } },
+      }) as HistoryEntry;
+    for (const each of [0.3, 1.1, 7.7]) expect(colored([zero(each)])).toEqual([]);
+  });
+
   it('eine Übung ohne Muster und eine unbekannte färben nichts', () => {
     expect(colored([done(TODAY, ['weg', 500])])).toEqual([]);
   });
@@ -84,12 +98,22 @@ describe('Farbe nach Arbeitszeit', () => {
 
   it.each([
     [1, 1],
-    [179, 1],
+    [149, 1],
     [180, 2],
-    [359, 2],
+    [329, 2],
     [360, 3],
   ])('%i s je Woche sind Stufe %i', (sec, level) => {
     expect(loads([done(TODAY, ['push', sec])]).press.level).toBe(level);
+  });
+
+  it('dieselbe gezeigte Zahl hat immer dieselbe Farbe (B-321)', () => {
+    const seen = new Map<string, Set<number>>();
+    for (let sec = 1; sec < 500; sec++) {
+      const { press } = loads([done(TODAY, ['push', sec])]);
+      const text = BODY.work(press, 1);
+      seen.set(text, (seen.get(text) ?? new Set()).add(press.level));
+    }
+    expect([...seen].filter(([, levels]) => levels.size > 1).map(([text]) => text)).toEqual([]);
   });
 
   it('trifft eine Übung dieselbe Region über zwei Muster, zählt sie dort einmal', () => {

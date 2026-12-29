@@ -1,21 +1,25 @@
 <script lang="ts">
 import { isoWeek } from '../core/calendar/dates';
 import { chartUnit, inUnit, type PatternProgress } from '../core/calendar/progress';
+import { type ByRange, sumOf } from '../core/calendar/sets';
 import { loadOf } from '../core/calendar/volume';
 import { type DayItem, dateOf } from '../core/calendar/week';
 import { amountLabel, CAL, doneAmountLabel, ED, FAMILY_LABEL, HL, PATTERN_LABEL, PROG, shortDate } from '../i18n/de';
 import { patternLoadsOf, progressView, weeksOf } from './progress.svelte';
+import RangeSets from './RangeSets.svelte';
 import { router } from './router.svelte';
 import Segmented from './ui/Segmented.svelte';
 import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
-// Aufgeklapptes Muster im Fortschritt (E-203): Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
+// Aufgeklapptes Muster im Fortschritt (E-203): Sätze je Bereich (E-321), Menge je Woche, Push und Pull nach Richtung, die Workouts dahinter.
 interface Props {
   row: PatternProgress;
   date: string;
   span: number;
+  /** Sätze mit Gewicht dieses Musters (E-321). */
+  sets: ByRange;
 }
-let { row, date, span }: Props = $props();
+let { row, date, span, sets }: Props = $props();
 
 const FIRST = 3;
 
@@ -43,6 +47,7 @@ function open(it: DayItem) {
 </script>
 
 <div class="more">
+  {#if sumOf(sets)}<div class="split"><RangeSets {sets} /></div>{/if}
   {#if unit && anyLoad}
     <Segmented
       label={PROG.each}
@@ -135,6 +140,9 @@ function open(it: DayItem) {
     font-weight: 750;
     color: var(--ink);
     white-space: nowrap;
+  }
+  .split {
+    margin-bottom: 14px;
   }
   h3:not(:first-child) {
     margin-top: 14px;
