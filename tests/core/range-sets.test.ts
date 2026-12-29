@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { periodOf } from '../../src/core/calendar/body';
 import { rangeSets, setCounter, setLevel, sumOf } from '../../src/core/calendar/sets';
+import type { PatternFamily } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { RANGES } from '../../src/core/rules/ranges';
 import { splitEntries } from '../../src/core/timer/dose';
 import type { Entry, Load, Module, Workout } from '../../src/core/timer/model';
-import { type Worked, weightSets } from '../../src/core/workout/balance';
+import { balance, doneEntries, plannedSets, type Worked, weightSets } from '../../src/core/workout/balance';
 import { newWorkout, withSteps } from '../../src/core/workout/edit';
 import type { HistoryEntry } from '../../src/core/workout/history';
 import type { Review } from '../../src/core/workout/review';
@@ -242,6 +243,14 @@ describe('Max', () => {
     expect(counts(free(m), { rounds: 3, guess: () => 6.9 })).toEqual([3, 0, 0, 0]);
     expect(counts(free(m), { rounds: 3, guess: () => 6.9, ...adjust(0) })).toEqual([0, 3, 0, 0]);
   });
+  it('wo 0 Wdh stehen, zählt kein Satz (B-324)', () => {
+    // Von 11 Wdh der angefangenen Runde gehen 10,7 an die Übung davor, für den Squat bleiben 0,3.
+    const two = free(moduleOf('3 x 40/20', '- max Deadlift w/ 60kg', '- 10x Front Squat w/ 40kg'));
+    const max = two.entries[0]?.id;
+    const worked: Worked = { rounds: 0, extraReps: 11, guess: (x) => (x === max ? 10.7 : undefined) };
+    expect(doneEntries(two, lib, worked).map((d) => d.done)).toEqual([11, 0]);
+    expect(counts(two, worked)).toEqual([0, 1, 0, 0]);
+  });
   it('auf 0 gestellt bleibt nichts übrig, auch bei einer Schätzung mit Komma (B-320)', () => {
     for (const each of [0.3, 1.1, 7.7]) {
       const all = Math.round(3 * each);
@@ -385,5 +394,48 @@ describe('Zufällige Workouts (P-07)', () => {
       }
     }
     expect(sumOf(rangeSets(TODAY, 1, log, counter, TODAY).total)).toBeGreaterThan(300);
+  });
+});
+
+describe('Bilanz im Editor zählt genauso (E-322)', () => {
+  const plan = (...modules: Module[]): Workout => ({ ...newWorkout('w', 'x', 0), modules });
+  const sets = (family: PatternFamily, ...modules: Module[]) => plannedSets(plan(...modules), lib).get(family);
+  const reps = (family: PatternFamily, ...modules: Module[]) =>
+    balance(plan(...modules), lib).find((t) => t.family === family)?.amount.reps;
+
+  it('Sätze je Bereich neben den Wdh; Körpergewicht hat keine', () => {
+    const squat = moduleOf('5 Runden For Time', '- 5x Front Squat w/ 40kg', '- 12x Toes-to-Bar');
+    expect([reps('squat', squat), sets('squat', squat)]).toEqual([25, { heavy: 5 }]);
+    expect([reps('core', squat), sets('core', squat)]).toEqual([60, undefined]);
+  });
+  it('steigt das Gewicht und ändern sich die Wdh, zählen die Wdh jeder Runde', () => {
+    const m = withLoad(moduleOf('For Time 10-8-6-4-2', '- Deadlift w/ 60kg +10kg je Runde'), { range: 'Heavy' });
+    expect([reps('hinge', m), sets('hinge', m)]).toEqual([30, { heavy: 3, moderate: 2 }]);
+  });
+  it('jedes Muster zählt die Übung voll, Warm-up und Cool-down nicht, mehrere Module zusammen', () => {
+    const thruster = moduleOf('3 Runden For Time', '- 10x Thruster w/ 30kg');
+    const push = moduleOf('2 Runden For Time', '- 5x Push Press w/ 40kg');
+    const all = [thruster, push, { ...thruster, role: 'Warm-up' }];
+    expect([sets('squat', ...all), sets('push', ...all)]).toEqual([{ moderate: 3 }, { heavy: 2, moderate: 3 }]);
+  });
+  it.each([
+    ['6 Runden', 300, 6],
+    ['4,8 Runden sind 5', 240, 5],
+    ['weniger als eine ist eine', 20, 1],
+  ])('AMRAP: die geschätzten Runden, auf ganze gerundet: %s', (_, durationSec, rounds) => {
+    const swings = moduleOf('AMRAP 5', '- 15x KB Swing w/ 16kg');
+    const fast = new Map([...lib].map(([id, e]) => [id, { ...e, tempo: { reps: 5 }, tempoByRange: {} }]));
+    const m: Module = { ...swings, format: { kind: 'amrap', durationSec } };
+    expect(plannedSets(plan(m), fast).get('hinge')).toEqual({ light: rounds });
+  });
+  it('Max im Intervall, beide Seiten im Wechsel: Der Bereich folgt den Wdh einer Seite (B-322)', () => {
+    const m = free(moduleOf('Tabata', '- max KB Snatch w/ 16kg alternating'));
+    const fast = new Map([...lib].map(([id, e]) => [id, { ...e, tempo: { reps: 10 }, tempoByRange: {} }]));
+    // 20 s × 10 Wdh je 10 s sind 20 in der Zeit, also 10 je Seite.
+    const [family] = [...plannedSets(plan(m), fast).keys()];
+    expect(plannedSets(plan(m), fast).get(family as PatternFamily)).toEqual({ moderate: 8 });
+  });
+  it('ohne Übung oder Zeit nichts', () => {
+    expect(plannedSets(plan({ ...moduleOf('AMRAP 5', '- 15x KB Swing w/ 16kg'), entries: [] }), lib).size).toBe(0);
   });
 });

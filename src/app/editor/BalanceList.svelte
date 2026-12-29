@@ -1,16 +1,25 @@
 <script lang="ts">
 import { RANGES } from '../../core/rules/ranges';
-import type { PatternTotal } from '../../core/workout/balance';
-import { amountLabel, ED, FAMILY_LABEL, num, RANGE_LABEL } from '../../i18n/de';
+import type { PatternTotal, plannedSets } from '../../core/workout/balance';
+import { amountLabel, ED, FAMILY_LABEL, PROG } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
+import Parts from '../ui/Parts.svelte';
 
-// Menge je Muster, Wdh auch je Bereich (Doku 15 „Bilanz im Editor“, E-125, E-250). Text statt Farbe, damit es ohne Farbe lesbar bleibt.
+// Menge je Muster und Sätze mit Gewicht je Bereich (Doku 15 „Bilanz im Editor“, E-250, E-322). Text statt Farbe, damit es ohne
+// Farbe lesbar bleibt.
 interface Props {
   totals: readonly PatternTotal[];
+  sets: ReturnType<typeof plannedSets> | undefined;
   /** Hat das Workout ein Warm-up oder Cool-down, das hier fehlt (E-277)? */
   easy: boolean;
 }
-let { totals, easy }: Props = $props();
+let { totals, sets, easy }: Props = $props();
+/** „3 Sätze Heavy · 2 Sätze Moderate“, wie in der Figur; ohne Satz mit Gewicht leer. */
+const ranges = (t: PatternTotal) =>
+  RANGES.flatMap((r) => {
+    const n = sets?.get(t.family)?.[r];
+    return n ? [PROG.setsIn(n, r)] : [];
+  }).join(' · ');
 </script>
 
 {#if totals.length}
@@ -19,9 +28,7 @@ let { totals, easy }: Props = $props();
       <li>
         <span class="fam"><Icon name={t.family} />{FAMILY_LABEL[t.family]}</span>
         <b>{amountLabel(t.amount)}</b>
-        {#if t.amount.reps}
-          <small>{RANGES.flatMap((r) => (t.byRange[r] ? [`${RANGE_LABEL[r]} ${num(t.byRange[r] ?? 0)}`] : [])).join(' · ')}</small>
-        {/if}
+        {#if sets?.has(t.family)}<small><Parts text={ranges(t)} /></small>{/if}
       </li>
     {/each}
   </ul>

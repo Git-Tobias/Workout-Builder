@@ -1,5 +1,5 @@
-// Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125): Dauer, Runden,
-// Wdh je Muster und Arbeitsgewicht-Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
+// Bilanz eines Workouts (Doku 15 „Bilanz im Editor“ und „Skizze“, E-099, E-103, E-125, E-322): Dauer, Runden,
+// Menge je Muster, Sätze je Bereich, was bereitliegen muss. Alles Schätzungen aus Format und Tempo.
 import { cached } from '../cached';
 import {
   countedFamilies,
@@ -263,8 +263,6 @@ export interface PatternTotal {
   readonly family: PatternFamily;
   /** Wdh, Meter und Zeit, mindestens eins davon (E-250). */
   readonly amount: Amount;
-  /** Die Wdh je Arbeitsgewicht-Bereich (E-125, E-126). */
-  readonly byRange: Readonly<Partial<Record<Range, number>>>;
 }
 
 /** Wie weit ein Modul lief: Runden (geschätzt auch mit Bruchteil) und Wdh der angefangenen Runde. */
@@ -285,7 +283,7 @@ type WorkedIn = (i: number) => Worked;
 
 interface WorkedSet {
   readonly entry: Entry;
-  /** Geplante Menge je Satz und Seite, sagt den Bereich. */
+  /** Geplante Menge je Satz und Seite. */
   readonly perSet: number;
   /** Gemacht, beide Seiten zusammen. */
   readonly n: number;
@@ -520,7 +518,8 @@ function countedSets(
   const total = (sets: readonly WorkedSet[]) => sets.reduce((n, s) => n + s.n, 0);
   const [was, done] = [mine(before), mine(after)];
   const [extra] = done;
-  if (!extra) return [];
+  // Steht auf der Karte 0, war es kein Satz: Neben geschätzten Wdh bleibt manchmal nur ein Bruchteil (B-324).
+  if (!extra || !Math.round(total(done) / sidesInRow(entry))) return [];
   const isMax = entry.dose.mode === 'max';
   const size = (s: WorkedSet) => s.perSet * sidesOf(s.entry, m);
   const sets = was.length ? (isMax || total(done) > total(was) ? was : done) : isMax ? [extra] : filled(extra.n);
@@ -553,12 +552,12 @@ export function brokenEntries(m: Module, lib: Lib, worked: Worked, rounds: numbe
 }
 
 /** Jeder gemachte Satz, der für ein Muster zählt: Übung bekannt, nicht aus Warm-up oder Cool-down (E-277). */
-function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, perSet: number, n: number) => void): void {
+function eachSet(w: Workout, lib: Lib, worked: WorkedIn, visit: (ex: Exercise, e: Entry, n: number) => void): void {
   w.modules.forEach((m, i) => {
     if (isEasy(m)) return;
-    for (const { entry, perSet: v, n } of setsIn(m, lib, worked(i))) {
+    for (const { entry, n } of setsIn(m, lib, worked(i))) {
       const ex = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
-      if (ex && n > 0) visit(ex, entry, v, n);
+      if (ex && n > 0) visit(ex, entry, n);
     }
   });
 }
@@ -583,21 +582,25 @@ const asPlanned =
   (w: Workout, lib: Lib): WorkedIn =>
   (i) => ({ rounds: estimatedRounds(w, i, lib) ?? 0, inserts: estimatedInserts(w, i, lib) });
 
-/** Mengen je Muster mit Richtung (E-203), ohne `worked` geschätzt; Cal haben kein Muster, das sie zählt. */
-export function amounts(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, Amount> {
-  const out = new Map<Pattern, Amount>();
-  eachSet(w, lib, worked, (ex, e, _, n) => {
+/** Menge je Schlüssel einer Übung; Cal haben kein Muster, das sie zählt. */
+function amountBy<K>(w: Workout, lib: Lib, worked: WorkedIn, keysOf: (ex: Exercise) => readonly K[]): Map<K, Amount> {
+  const out = new Map<K, Amount>();
+  eachSet(w, lib, worked, (ex, e, n) => {
     if (e.measure === 'calories') return;
-    for (const p of countedPatterns(ex)) out.set(p, addAmount(out.get(p) ?? NO_AMOUNT, { ...NO_AMOUNT, [e.measure]: perSide(e, n) }));
+    for (const k of keysOf(ex)) out.set(k, addAmount(out.get(k) ?? NO_AMOUNT, { ...NO_AMOUNT, [e.measure]: perSide(e, n) }));
   });
-  for (const [p, a] of out) out.set(p, { reps: Math.round(a.reps), meters: Math.round(a.meters), seconds: Math.round(a.seconds) });
+  for (const [k, a] of out) out.set(k, { reps: Math.round(a.reps), meters: Math.round(a.meters), seconds: Math.round(a.seconds) });
   return out;
 }
+
+/** Mengen je Muster mit Richtung (E-203), ohne `worked` geschätzt. */
+export const amounts = (w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): Map<Pattern, Amount> =>
+  amountBy(w, lib, worked, countedPatterns);
 
 /** Arbeitszeit in s je Schlüssel einer Übung, Menge ÷ Tempo: macht Wdh, Meter und Zeit vergleichbar (E-218). */
 function timeBy<K>(w: Workout, lib: Lib, worked: WorkedIn, keysOf: (ex: Exercise) => readonly K[]): Map<K, number> {
   const out = new Map<K, number>();
-  eachSet(w, lib, worked, (ex, e, _, n) => {
+  eachSet(w, lib, worked, (ex, e, n) => {
     if (e.measure === 'calories') return;
     const sec = e.measure === 'seconds' ? n : (n / tempoOf(e, lib)) * 10;
     for (const k of keysOf(ex)) out.set(k, (out.get(k) ?? 0) + sec);
@@ -614,40 +617,29 @@ export const regionTime = (w: Workout, lib: Lib, worked: WorkedIn): Map<Region, 
   timeBy(w, lib, worked, (ex) => regionsOf(countedPatterns(ex)));
 
 /**
- * Menge je Muster, Wdh auch je Bereich; welche Muster zählen, sagt `countedFamilies` (E-202). Der Bereich kommt aus dem
- * Arbeitsgewicht des Eintrags, sonst aus den Wdh je Satz (E-126). Kalorien zählen für kein Muster. Zuerst die Muster mit den
- * meisten Wdh, dann nach Metern, dann nach Zeit (E-250). Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt
- * `worked` je Modul, was wirklich gemacht wurde (`workedIn`, B-131).
+ * Menge je Muster; welche Muster zählen, sagt `countedFamilies` (E-202). Zuerst die mit den meisten Wdh, dann nach Metern, dann
+ * nach Zeit (E-250). Ohne `worked` ist es die Schätzung vor dem Workout; danach nennt `worked` je Modul, was wirklich gemacht
+ * wurde (`workedIn`, B-131).
  */
-export function balance(w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): PatternTotal[] {
-  const sums = new Map<PatternFamily, { readonly byRange: Map<Range, number>; meters: number; seconds: number }>();
-  eachSet(w, lib, worked, (ex, e, perSetReps, n) => {
-    if (e.measure === 'calories') return;
-    const range = rangeOf(e) ?? rangeForReps(perSetReps);
-    for (const f of countedFamilies(ex)) {
-      const sum = sums.get(f) ?? { byRange: new Map<Range, number>(), meters: 0, seconds: 0 };
-      sums.set(f, sum);
-      if (e.measure === 'reps') sum.byRange.set(range, (sum.byRange.get(range) ?? 0) + perSide(e, n));
-      else sum[e.measure] += perSide(e, n);
-    }
+export const balance = (w: Workout, lib: Lib, worked: WorkedIn = asPlanned(w, lib)): PatternTotal[] =>
+  [...amountBy(w, lib, worked, countedFamilies)]
+    .flatMap(([family, amount]) => (hasAmount(amount) ? [{ family, amount }] : []))
+    .sort(({ amount: a }, { amount: b }) => b.reps - a.reps || b.meters - a.meters || b.seconds - a.seconds);
+
+/**
+ * Geplante Sätze mit Gewicht je Muster und Bereich, gezählt wie danach im Fortschritt (E-322). Geschätzte Runden sind Brüche: Hier
+ * zählen ganze, mindestens eine.
+ */
+export function plannedSets(w: Workout, lib: Lib): Map<PatternFamily, Partial<Record<Range, number>>> {
+  const out = new Map<PatternFamily, Partial<Record<Range, number>>>();
+  const planned = asPlanned(w, lib);
+  w.modules.forEach((m, i) => {
+    const worked = planned(i);
+    const rounds = worked.rounds && Math.max(1, Math.round(worked.rounds));
+    for (const { exercise, range, sets } of weightSets(m, lib, { ...worked, rounds }))
+      for (const f of countedFamilies(exercise)) out.set(f, { ...out.get(f), [range]: (out.get(f)?.[range] ?? 0) + sets });
   });
-  const out: PatternTotal[] = [];
-  for (const [family, sum] of sums) {
-    const byRange: Partial<Record<Range, number>> = {};
-    let exact = 0;
-    let reps = 0;
-    for (const [r, n] of sum.byRange) {
-      exact += n;
-      // Gerundet wird die laufende Summe: So ergeben die Bereiche zusammen die Zahl, die auch der Fortschritt zeigt (B-223).
-      const v = Math.round(exact) - reps;
-      if (v === 0) continue;
-      byRange[r] = v;
-      reps += v;
-    }
-    const amount: Amount = { reps, meters: Math.round(sum.meters), seconds: Math.round(sum.seconds) };
-    if (hasAmount(amount)) out.push({ family, amount, byRange });
-  }
-  return out.sort(({ amount: a }, { amount: b }) => b.reps - a.reps || b.meters - a.meters || b.seconds - a.seconds);
+  return out;
 }
 
 /**

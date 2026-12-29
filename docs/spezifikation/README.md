@@ -91,7 +91,7 @@ Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
 | **Bewegungsmuster** | Übung bearbeiten, im Blatt Bewegungsmuster neben dem Hinweis | Push H, Push V, Pull H, Pull V mit Richtung und Beispielen |
 | **Kategorie** eines Workouts (E-319) | Blatt „Filter“ der Workouts, neben „Kategorie“ | Hybrid, Ausdauer, Power, Strength, Bodyweight mit je einem Satz und Beispiel; die Grenzen für Wdh sind dieselben, nach denen der Filter sucht |
 | **Kategorie** einer Übung (E-319) | Blatt „Filter“ der Übungen und Übung bearbeiten, neben „Kategorie“ | Warm-up, Mobility, Skill, Explosiv, Grip mit je einem Satz und Beispielen, im Filter auch „Ohne Sprünge“ |
-| **So schätzt die App** | Bilanz im Editor; Briefing neben den Zeiten, wenn dort „≈“ steht | 6:00 Arbeit + 4:00 Verschnaufen = ≈ 10:00, darunter der eigene Pausenanteil |
+| **So schätzt die App** | Bilanz im Editor; Briefing neben den Zeiten, wenn dort „≈“ steht | 6:00 Arbeit + 4:00 Verschnaufen = ≈ 10:00, darunter der eigene Pausenanteil; in der Bilanz auch, welche Sätze zählen (E-322) |
 | **So wählt die App aus** | Profil, neben „Vorschläge“ | die sechs Regeln, je mit Symbol |
 
 **Kommt etwas Neues in die App** (Wort, Zahl, Feld, Karte), werden die vier Punkte oben dafür durchgegangen. Treffen alle zu, bekommt es eine Erklärung und eine Zeile in dieser Tabelle; sonst nicht. Ändert sich eine Regel, wird ihre Erklärung mit geändert (P-41).

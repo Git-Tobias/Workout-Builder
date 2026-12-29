@@ -176,20 +176,14 @@ describe('Bilanz: Dauer', () => {
 /** Nur Wdh. */
 const repsOnly = (reps: number) => ({ reps, meters: 0, seconds: 0 });
 
-describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
-  it('Wdh je Muster, Bereich aus den Wdh je Satz (E-126)', () => {
-    const m: Module = { ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds: 2 }, entries: [sw(15)] };
-    expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', amount: repsOnly(30), byRange: { light: 30 } }]);
-  });
-  it('Arbeitsgewicht-Bereich des Eintrags geht vor; Schema wandert durch die Bereiche', () => {
+describe('Bilanz: Runden und Menge je Muster', () => {
+  it('Wdh je Muster, über das ganze Schema', () => {
     const m: Module = {
       ...newModule('m', 'Hauptteil', 'forTime'),
       schema: [21, 15, 9],
-      entries: [sw(0, { id: 'a', dose: { mode: 'schema', factor: 1 } }), sw(5, { id: 'b', load: { range: 'Light', kg: 16 } })],
+      entries: [sw(0, { id: 'a', dose: { mode: 'schema', factor: 1 } }), sw(5, { id: 'b' })],
     };
-    const [hinge] = balance(wo(m), lib);
-    // 21 Volume, 15 Light, 9 Moderate; dazu 3 × 5 als Light (Arbeitsgewicht gewählt).
-    expect(hinge).toEqual({ family: 'hinge', amount: repsOnly(60), byRange: { volume: 21, light: 30, moderate: 9 } });
+    expect(balance(wo(m), lib)).toEqual([{ family: 'hinge', amount: repsOnly(60) }]);
   });
   it('AMRAP: Runden aus Tempo geschätzt, angebrochene Runde anteilig', () => {
     // Eine Runde 15 Wdh = 30 s Arbeit = 50 s mit Pausenanteil; 5 min → 6 Runden, 4 min → 4,8 Runden.
@@ -214,15 +208,15 @@ describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
   it('Intervalle: je Runde eine Übung reihum; Max aus Tempo × Arbeitszeit', () => {
     const t: Module = { ...newModule('m', 'Hauptteil', 'intervals'), entries: [sw(0, { dose: { mode: 'max' } })] };
     // 8 Runden × 20 s × 5 Wdh je 10 s = 80 Wdh.
-    expect(balance(wo(t), lib)[0]).toEqual({ family: 'hinge', amount: repsOnly(80), byRange: { moderate: 80 } });
+    expect(balance(wo(t), lib)[0]).toEqual({ family: 'hinge', amount: repsOnly(80) });
     const two: Module = { ...t, entries: [sw(10, { id: 'a' }), sw(20, { id: 'b' })] };
     expect(balance(wo(two), lib)[0]?.amount.reps).toBe(4 * 10 + 4 * 20);
   });
   it('Einseitige Übungen zählen mit der Menge je Seite, auch in Metern und Zeit (E-031, E-037, B-223)', () => {
     const count = (rounds: number, ...entries: Entry[]) =>
       balance(wo({ ...newModule('m', 'Hauptteil', 'forTime'), format: { kind: 'forTime', rounds }, entries }), lib)[0];
-    // 10/10 sind 10 Wdh, „7 alternating“ sind 7; der Bereich folgt der Menge je Seite.
-    expect(count(1, sw(10, { sides: 'sequential' }))).toMatchObject({ amount: repsOnly(10), byRange: { moderate: 10 } });
+    // 10/10 sind 10 Wdh, „7 alternating“ sind 7.
+    expect(count(1, sw(10, { sides: 'sequential' }))?.amount).toEqual(repsOnly(10));
     expect(count(1, sw(7, { sides: 'alternating' }))?.amount).toEqual(repsOnly(7));
     // Zwei Runden „Seite je Runde“ sind einmal beide Seiten.
     expect(count(2, sw(10, { sides: 'perRound' }))?.amount).toEqual(repsOnly(10));
@@ -232,19 +226,6 @@ describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
     // Im Timer sind „nacheinander“ zwei Zeilen: Das Ergebnis zählt wie der Plan (E-128).
     const two = splitSides(wo({ ...newModule('m', 'Hauptteil', 'amrap'), entries: [sw(10, { sides: 'sequential' })] }));
     expect(balance(two, lib, () => ({ rounds: 3 }))[0]?.amount).toEqual(repsOnly(30));
-  });
-  it('Die Bereiche ergeben zusammen die Summe, auch wenn halbe Wdh zu runden sind (B-223)', () => {
-    const m: Module = {
-      ...newModule('m', 'Hauptteil', 'forTime'),
-      format: { kind: 'forTime', rounds: 3 },
-      schema: [21, 15, 9],
-      entries: [sw(0, { dose: { mode: 'schema', factor: 1 }, sides: 'perRound' })],
-    };
-    const [total] = balance(wo(m), lib);
-    // 45 Wdh auf zwei Seiten sind 22,5.
-    expect(total?.amount.reps).toBe(23);
-    expect(Object.values(total?.byRange ?? {}).reduce((a, b) => a + b, 0)).toBe(23);
-    expect(Object.keys(total?.byRange ?? {}).length).toBeGreaterThan(1);
   });
   it('Für Dauer und Arbeitszeit zählen beide Seiten', () => {
     const one = (over: Partial<Entry> = {}): Module => ({
@@ -265,11 +246,7 @@ describe('Bilanz: Runden und Menge je Muster, Wdh je Bereich', () => {
         { id: 'x', name: 'Unbekannt', measure: 'reps', dose: { mode: 'fixed', value: 50 } },
       ],
     };
-    expect(balance(wo(m), lib)[0]).toEqual({
-      family: 'hinge',
-      amount: { reps: 10, meters: 0, seconds: 30 },
-      byRange: { moderate: 10 },
-    });
+    expect(balance(wo(m), lib)[0]).toEqual({ family: 'hinge', amount: { reps: 10, meters: 0, seconds: 30 } });
   });
   it('Meter und Zeit stehen in der Bilanz, nach den Mustern mit Wdh; Kalorien zählt kein Muster (E-250)', () => {
     const start = new Map(START_EXERCISES.map((e) => [e.id, e]));

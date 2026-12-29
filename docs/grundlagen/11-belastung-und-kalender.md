@@ -39,22 +39,17 @@ Von Tobi festgelegt:
 
 **Was ist ein „Satz“ im MetCon?** [E-014] Festgelegt: ein zusammenhängender Arbeitsblock einer Übung innerhalb einer Runde bzw. eines Intervalls. Beispiel E2MOM 10 Runden mit 10 KB Swings → 10 Sätze PH (Hinge) à 10 Wdh. Bei For Time „21-15-9 Thruster“ → 3 Sätze (geplant), auch wenn man zwischendurch absetzt. So sind MC-Sätze mit der Satzlogik des ATP vergleichbar, ohne sie zu vermischen.
 
-## Wdh je Muster und Bereich [E-125]
+## Wdh je Muster, Sätze je Bereich [E-125, E-322]
 
-Neben den Wdh je Muster zählt die App sie zusätzlich **je Arbeitsgewicht-Bereich** (Heavy · Moderate · Light · Volume): im Editor als Bilanz, in der Planung gegen die Wochenziele und nach dem Workout im Protokoll. Beispiel: Hinge 45 Wdh = 0 Heavy · 30 Moderate · 15 Light · 0 Volume.
+Je Muster zählt die App die Wdh, dazu **je Arbeitsgewicht-Bereich** (Heavy · Moderate · Light · Volume) die Sätze mit Gewicht: im Editor als Bilanz, nach dem Workout im Fortschritt, beide gleich. Beispiel: Deadlift 10-8-6-4-2 mit steigendem Gewicht = 30 Wdh, 3 Sätze Heavy, 2 Sätze Moderate.
 
-- **Übungen mit Arbeitsgewichten:** Der Bereich ist der gewählte Arbeitsgewicht-Bereich. Passen Wdh und Bereich nicht zusammen (15 Wdh „Heavy“), gilt trotzdem der gewählte Bereich, und der Editor zeigt den Hinweis aus E-103.
-- **Übungen ohne Arbeitsgewichte:** Der Bereich folgt aus den **Wdh je Satz** (Satz = Block je Runde, E-014) mit **denselben Grenzen** 1–6 / 7–12 / 13–19 / 20+, für alle Übungen gleich [E-259]. 25 Push-ups am Stück zählen als Volume.
-- **Steigerung je Runde:** Jede Runde zählt mit ihren eigenen Wdh in ihren Bereich (eine Leiter 5 → 15 läuft durch mehrere Bereiche). Steigt das Gewicht je Runde, zählt der Bereich, dessen Arbeitsgewicht ihm am nächsten liegt [E-262].
-- **Zeit und Strecke** (Plank, Run) haben keine Wdh und deshalb keinen Bereich; sie stehen als Meter und Zeit beim Muster [E-250]. Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
-
-### Sätze mit Gewicht im Fortschritt [E-321]
-
-Der Fortschritt zählt je Bereich **Sätze** statt Wdh und nur, was wirklich wiegt. Die genauen Regeln stehen in der [Spezifikation](../spezifikation/kalender.md#sätze-mit-gewicht-e-321), hier das Warum:
+Die genauen Regeln stehen in der [Spezifikation](../spezifikation/kalender.md#sätze-mit-gewicht-e-321), hier das Warum:
 
 - **Sätze statt Wdh:** Bei Wdh sähe Volume immer nach dem größten Teil aus. In den Testdaten sind 75 Wall Balls 6 % der Squat-Sätze, aber 31 % der Wdh.
 - **Nur mit Gewicht:** So bleibt es vergleichbar. Fünf Toes-to-Bar sind nicht „Heavy“, nur weil es fünf sind.
-- **Gewählter Bereich vor Wdh:** Wer 15 schwere Deadlifts als Heavy markiert, meint das so. Der Editor wählt den Bereich nach den Wdh vor, darum stimmt beides fast immer überein.
+- **Gewählter Bereich vor Wdh:** Wer 15 schwere Deadlifts als Heavy markiert, meint das so; der Editor zeigt dazu den Hinweis aus E-103. Sonst folgt der Bereich dort den Wdh von selbst [E-323], darum stimmt beides fast immer überein.
+- **Gewicht je Runde:** Eine Leiter 10-8-6-4-2 läuft durch mehrere Bereiche, darum zählen dort die Wdh jeder Runde. Bleiben die Wdh gleich, sagt nur das Gewicht etwas; dann zählt der Bereich, dessen Arbeitsgewicht ihm am nächsten liegt [E-262].
+- **Zeit und Strecke** (Plank, Run) haben keine Wdh. Sie stehen als Meter und Zeit beim Muster [E-250] und zählen als Satz nur mit gewähltem Bereich (Carry, Sled). Max zählt geschätzt, nach dem Workout mit dem eingetragenen Wert.
 - **Grenzen:** Ein Satz ist ein Satz, egal wie lang: Karen mit 150 Wall Balls ist einer, zehn Runden mit fünf sind zehn. Wie nah er an der eigenen Grenze war, sagt er auch nicht; dafür gibt es die RPE.
 - **Kein Ziel je Bereich:** Welche Verteilung richtig ist, hängt vom Trainingsplan ab, und Kraft aus Liftosaur fehlt hier.
 

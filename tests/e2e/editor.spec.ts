@@ -703,3 +703,54 @@ test('Warm-up zählt für kein Muster und steht nicht allein im Workout (E-277)'
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page).toHaveURL(/#\/start\//);
 });
+
+test('Der Bereich folgt den Wdh, die Bilanz zählt seine Sätze (E-322, E-323)', async ({ page }, info) => {
+  await page.goto('./#/bibliothek/uebung/front-squat');
+  await page.getByRole('button', { name: /^1RM/ }).click();
+  const oneRm = page.getByRole('dialog', { name: '1RM' });
+  await oneRm.getByRole('textbox').fill('100');
+  await oneRm.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('button', { name: /^Heavy 1–6 Wdh 85 kg/ })).toBeVisible();
+
+  await fromText(page, ['# Schwer', '5 Runden For Time', '- 10x Front Squat', '- 12x Toes-to-Bar']);
+  const row = page.locator('[data-entry]').first();
+  await expect(row).toContainText(/75 kg.*Moderate/);
+  await row.click();
+  const sheet = page.getByRole('dialog', { name: 'Front Squat' });
+  const range = (name: string) => sheet.getByRole('group', { name: 'Arbeitsgewicht' }).getByRole('button', { name, exact: true });
+  const reps = sheet.getByRole('textbox', { name: 'Je Runde' });
+  const set = async (n: string) => {
+    await reps.fill(n);
+    await reps.press('Enter');
+  };
+  await set('5');
+  await expect(range('Heavy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByRole('textbox', { name: 'Gewicht' })).toHaveValue('85');
+
+  // Bewusst anders gewählt: bleibt, mit Hinweis.
+  await range('Light').click();
+  await set('8');
+  await expect(range('Light')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByText('8 Wdh passen zu Moderate, nicht zu Light.')).toBeVisible();
+  await sheet.getByRole('button', { name: /^Moderate nehmen/ }).click();
+  // Von Hand eingetragen: Das Gewicht bleibt, der Bereich folgt.
+  await sheet.getByRole('textbox', { name: 'Gewicht' }).fill('70');
+  await sheet.getByRole('textbox', { name: 'Gewicht' }).press('Enter');
+  await set('5');
+  await expect(range('Heavy')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByRole('textbox', { name: 'Gewicht' })).toHaveValue('70');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(row).toContainText(/70 kg.*Heavy/);
+
+  if (info.project.name !== 'pc') await page.getByRole('button', { name: /^Bilanz/ }).click();
+  const balance =
+    info.project.name === 'pc' ? page.getByRole('complementary', { name: 'Bilanz' }) : page.getByRole('dialog', { name: 'Bilanz' });
+  const family = (name: RegExp) => balance.getByRole('listitem').filter({ hasText: name });
+  await expect(family(/^\s*Squat/)).toContainText(/25 Wdh\s*5 Sätze Heavy/);
+  await expect(family(/^\s*Core/)).toContainText('60 Wdh');
+  await expect(family(/^\s*Core/)).not.toContainText('Sätze');
+  if (info.project.name === 'pc') return;
+  await balance.getByRole('button', { name: 'Erklärung: So schätzt die App' }).click();
+  await expect(page.getByRole('dialog', { name: 'So schätzt die App' })).toContainText('gezählt wie im Fortschritt');
+});
