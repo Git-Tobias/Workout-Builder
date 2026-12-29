@@ -3,6 +3,7 @@ import { weekStart } from '../core/calendar/dates';
 import { type MonthWeek, monthOf } from '../core/calendar/week';
 import { CAL, MESO } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
+import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
 import MesoSheet from './MesoSheet.svelte';
 import MonthRow from './MonthRow.svelte';
@@ -59,7 +60,7 @@ function openWeek(w: MonthWeek) {
       <MonthRow week={w} {today} onopen={() => openWeek(w)} />
     {/each}
   </section>
-  <button class="pill outline" onclick={() => (naming = true)}><Icon name="plus" size={20} />{MESO.title}</button>
+  <button class="pill outline" disabled={goals.status !== 'ready'} onclick={() => (naming = true)}><Icon name="plus" size={20} />{MESO.title}</button>
 </main>
 
 {#if naming}<MesoSheet onclose={() => (naming = false)} />{/if}

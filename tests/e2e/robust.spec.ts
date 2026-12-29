@@ -178,6 +178,9 @@ test('lassen sich Wochenziele nicht laden, gibt es kein leeres Formular zum Übe
   await expect(page.getByRole('alert')).toContainText('Die Wochenziele ließen sich nicht laden');
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+  // Ohne die vorhandenen Namen schlüge der Monat die falschen Wochen vor (B-310).
+  await page.goto('./#/kalender/2026-12-24/monat');
+  await expect(page.getByRole('button', { name: 'Mesozyklus anlegen' })).toBeDisabled();
 });
 
 test('Editor: Strg+Z wirkt nie hinter einem offenen Blatt (B-201)', async ({ page }) => {

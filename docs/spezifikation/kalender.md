@@ -42,7 +42,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
    - Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag, E-180).
 
    Belastung und Muster stehen bewusst nicht hier, sondern im Fortschritt. Test: `tests/e2e/month.spec.ts`.
-4. **„+ Mesozyklus anlegen“** unter der Karte öffnet das gleichnamige [Blatt](#mesozyklus-anlegen-e-310).
+4. **„+ Mesozyklus anlegen“** unter der Karte öffnet das gleichnamige [Blatt](#mesozyklus-anlegen-e-310), sobald die Wochenziele geladen sind (B-310).
 
 ## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
 
