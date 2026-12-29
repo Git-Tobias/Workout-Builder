@@ -28,7 +28,7 @@ test('im Blatt wählen, steht am Ende, zählt im Timer herunter und in Danach mi
   const sheet = page.getByRole('dialog', { name: 'Burpee' });
   await sheet.getByRole('radio', { name: 'Alle X Minuten' }).click();
   await expect(sheet.getByText('Erster Einschub nach 4:00. Die Uhr läuft weiter.')).toBeVisible();
-  // Genau eintippen, ohne Doppelpunkt; eine Ziffer allein sind Minuten (E-318).
+  // Genau eintippen, ohne Doppelpunkt; eine Ziffer allein sind Minuten (E-320).
   const every = sheet.getByRole('textbox', { name: 'Alle (min)' });
   await every.fill('415');
   await every.press('Enter');

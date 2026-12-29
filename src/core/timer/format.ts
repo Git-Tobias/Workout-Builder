@@ -7,7 +7,7 @@ export function formatClock(ms: number, countsDown: boolean): string {
 }
 
 /**
- * Getippte Uhr in Sekunden (E-318). Die Zahlentastatur am Handy hat keinen Doppelpunkt, deshalb zählen nur die Ziffern:
+ * Getippte Uhr in Sekunden (E-320). Die Zahlentastatur am Handy hat keinen Doppelpunkt, deshalb zählen nur die Ziffern:
  * Die letzten zwei sind Sekunden („205“ = 2:05). Eine oder zwei Ziffern sind Minuten („2“ = 2:00), über `max` Sekunden.
  */
 export function readClock(text: string, max: number): number | undefined {

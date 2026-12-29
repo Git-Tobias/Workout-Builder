@@ -1,12 +1,12 @@
 import { loadTestData, openSheet } from './places';
 import { expect, test } from './test';
 
-// Jede Zahl zwischen − und + lässt sich auch eintippen (E-184, E-318): docs/spezifikation/bibliothek.md „Zahlen eingeben“.
+// Jede Zahl zwischen − und + lässt sich auch eintippen (E-184, E-320): docs/spezifikation/bibliothek.md „Zahlen eingeben“.
 test.beforeEach(async ({ page }) => {
   await loadTestData(page);
 });
 
-test('Steckbrief: Tempo antippen und genau eintippen, als Zahl und als Uhr (E-318)', async ({ page }) => {
+test('Steckbrief: Tempo antippen und genau eintippen, als Zahl und als Uhr (E-320)', async ({ page }) => {
   await openSheet(page, ['#/bibliothek/uebung/kb-swing', /^Heavy/]);
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('textbox', { name: 'Tempo' }).fill('3,7');
@@ -32,7 +32,7 @@ test('Steckbrief: Tempo antippen und genau eintippen, als Zahl und als Uhr (E-31
   await expect(page.getByRole('button', { name: /^Kalorien .*17,5 cal\/min$/ })).toBeVisible();
 });
 
-test('Steckbrief: Schließen ohne „Übernehmen“ verwirft auch eine eben getippte Zahl (E-318)', async ({ page }) => {
+test('Steckbrief: Schließen ohne „Übernehmen“ verwirft auch eine eben getippte Zahl (E-320)', async ({ page }) => {
   for (const [url, row, field, typed] of [
     ['#/bibliothek/uebung/kb-swing', /^Heavy/, 'Tempo', '9,5'],
     ['#/bibliothek/uebung/pull-up', /^Heavy/, 'Tempo', '9,5'],
@@ -51,7 +51,7 @@ test('Steckbrief: Schließen ohne „Übernehmen“ verwirft auch eine eben geti
   }
 });
 
-test('Editor: Ziel-Tempo genau eintippen (E-318)', async ({ page }, info) => {
+test('Editor: Ziel-Tempo genau eintippen (E-320)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Am PC steht der Eintrag neben dem Ablauf');
   await openSheet(page, ['#/bibliothek/workout/test-w-rudern', /Row/]);
   const sheet = page.getByRole('dialog');
@@ -62,7 +62,7 @@ test('Editor: Ziel-Tempo genau eintippen (E-318)', async ({ page }, info) => {
   await expect(target).toHaveValue('1:58');
 });
 
-test('Anzahl der Gewichte eintippen; zwei Zeilen und + gleich danach gehen nicht verloren (E-318, B-316)', async ({ page }) => {
+test('Anzahl der Gewichte eintippen; zwei Zeilen und + gleich danach gehen nicht verloren (E-320, B-316)', async ({ page }) => {
   await page.goto('./#/profil/ort/test-ort-box/equipment/eq-kettlebell');
   const count = (kg: string) => page.getByRole('textbox', { name: `Anzahl ${kg} kg`, exact: true });
   await count('16').fill('7');

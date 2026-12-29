@@ -436,7 +436,7 @@ test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.runFor(75_000);
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
-  // Genau eintippen geht auch hier (E-318).
+  // Genau eintippen geht auch hier (E-320).
   await page.getByRole('textbox', { name: 'Runden' }).fill('2');
   await page.getByRole('button', { name: 'Runden mehr' }).click();
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
@@ -671,7 +671,7 @@ test('Leichter trainiert: echtes Gewicht unter „Anpassen“, Vorschlag, Ergebn
   await expect(added).toHaveValue('BW');
   for (let i = 0; i < 4; i++) await extra.getByRole('button', { name: 'Zusatz Pull-up mehr' }).click();
   await expect(added).toHaveValue('BW + 10 kg');
-  // Genau eintippen (E-318): Ohne Vorzeichen bleibt es bei der Seite, die dasteht; „BW“ und ein Minus gehen auch.
+  // Genau eintippen (E-320): Ohne Vorzeichen bleibt es bei der Seite, die dasteht; „BW“ und ein Minus gehen auch.
   for (const [typed, shown] of [
     ['12,5', 'BW + 12,5 kg'],
     ['-25', 'BW − 25 kg'],

@@ -16,7 +16,7 @@ interface Props {
   whole?: boolean;
   /** `value` ist nur geschätzt: Dieselbe Zahl eingetippt bestätigt sie (B-246). */
   guessed?: boolean;
-  /** Andere Schreibweise, z. B. „2:05“ (E-318). */
+  /** Andere Schreibweise, z. B. „2:05“ (E-320). */
   format?: NumberFormat | undefined;
   size?: 'small' | 'wide' | 'result' | undefined;
   onchange: (v: number) => void;

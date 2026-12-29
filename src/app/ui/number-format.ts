@@ -1,7 +1,7 @@
 import { readClock, typeClock } from '../../core/timer/format';
 import { min } from '../../i18n/de';
 
-/** Eigene Schreibweise einer Zahl im Zähler: wie sie dasteht und was Getipptes heißt (E-318). */
+/** Eigene Schreibweise einer Zahl im Zähler: wie sie dasteht und was Getipptes heißt (E-320). */
 export interface NumberFormat {
   show: (v: number) => string;
   /** undefined: nicht zu lesen, der alte Wert bleibt. */

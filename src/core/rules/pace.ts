@@ -20,7 +20,7 @@ export function paceUnit(k: TempoKind): PaceUnit {
 /** Einheit für eine Messart der Übung; ohne gewähltes Tempo je 10 s (Meter) bzw. cal/min. */
 export const paceUnitOf = (e: Pick<Exercise, 'tempi'>, m: TempoMeasure): PaceUnit => paceUnit(kindOf(e, m) ?? m);
 
-/** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit; `whole` false: Kommazahlen trotz ganzer Schritte (E-318). */
+/** Zähler im Steckbrief: Schritt, Grenzen in der Anzeige-Einheit; `whole` false: Kommazahlen trotz ganzer Schritte (E-320). */
 export function paceStepper(u: PaceUnit, m: TempoMeasure): { step: number; min: number; max: number; whole?: boolean } {
   // Der schnellste Split darf nicht über dem speicherbaren Tempo liegen (B-064): 1.000 m ab 0:50, 500 m ab 0:30.
   if (u.kind === 'split') return { step: 5, min: Math.max(30, Math.ceil((u.per * 10) / MAX_TEMPO / 5) * 5), max: 1200 };

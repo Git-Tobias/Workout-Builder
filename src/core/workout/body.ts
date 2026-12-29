@@ -23,7 +23,7 @@ const signedExtra = (load: Load): number => {
 export const loadOfExtra = (v: number): Load => (v === 0 ? { kind: 'bodyweight' } : { kind: v > 0 ? 'added' : 'assist', kg: Math.abs(v) });
 
 /**
- * Getippter Zusatz mit Vorzeichen: „12,5“, „+ 10“, „BW − 25 kg“, „BW“ (E-318). Nicht jede Zahlentastatur hat ein Minus;
+ * Getippter Zusatz mit Vorzeichen: „12,5“, „+ 10“, „BW − 25 kg“, „BW“ (E-320). Nicht jede Zahlentastatur hat ein Minus;
  * ohne Vorzeichen gilt `side`: 1 = Gewicht dazu, −1 = Hilfe.
  */
 export function readExtra(text: string, side: number): number | undefined {

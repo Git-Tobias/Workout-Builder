@@ -194,7 +194,7 @@ test('Eine Taste wirkt auch direkt nach dem Tippen einer Zahl, wenn darüber etw
   await rounds.fill('7');
   await tapOnce(page, sheet.getByRole('button', { name: 'Runden mehr' }));
   await expect(rounds).toHaveValue('8');
-  // Auch halbe Minuten, obwohl ± ganze zählt (E-318).
+  // Auch halbe Minuten, obwohl ± ganze zählt (E-320).
   await cap.click();
   const minutes = sheet.getByRole('textbox', { name: 'Cap in Minuten' });
   await minutes.fill('7,5');

@@ -3,7 +3,7 @@ import NumberField from './NumberField.svelte';
 import type { NumberFormat } from './number-format';
 import StepButton from './StepButton.svelte';
 
-// − Zahl +: die Zahl lässt sich immer auch antippen und eintippen (E-184, E-318). Steckt in jedem Zähler der App.
+// − Zahl +: die Zahl lässt sich immer auch antippen und eintippen (E-184, E-320). Steckt in jedem Zähler der App.
 interface Props {
   /** Was gezählt wird, für die Ansage. */
   label: string;

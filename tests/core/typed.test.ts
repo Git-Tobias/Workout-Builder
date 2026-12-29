@@ -3,8 +3,8 @@ import { fromPace, paceUnit, toPace } from '../../src/core/rules/pace';
 import { readClock, typeClock } from '../../src/core/timer/format';
 import { readExtra } from '../../src/core/workout/body';
 
-// Genaue Werte eintippen (E-318), Sätze aus docs/spezifikation/bibliothek.md „Zahlen eingeben“.
-describe('Genaue Werte eintippen (E-318)', () => {
+// Genaue Werte eintippen (E-320), Sätze aus docs/spezifikation/bibliothek.md „Zahlen eingeben“.
+describe('Genaue Werte eintippen (E-320)', () => {
   it('Uhr: Die letzten zwei Ziffern sind Sekunden, eine oder zwei allein Minuten, über der Grenze Sekunden', () => {
     const read = (t: string) => readClock(t, 1200);
     expect(['2:07', '207', '2,07', '2.07'].map(read)).toEqual([127, 127, 127, 127]);

@@ -181,7 +181,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Gesten | waagerecht wischen, lange drücken: immer nur Abkürzung zu etwas Sichtbarem [E-226, E-228] | `ui/swipe.ts`, `ui/hold.ts`, für jede eigene Ziehfläche `ui/momentum.ts` [B-247] |
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |
-| Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist immer ein Feld zum Eintippen, auch Uhr und „BW + 10 kg“ (E-184, E-318) | `ui/Counter`, als Zeile `ui/Stepper` |
+| Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist immer ein Feld zum Eintippen, auch Uhr und „BW + 10 kg“ (E-184, E-320) | `ui/Counter`, als Zeile `ui/Stepper` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
 | Nummer im Kreis | Schritte in fester Reihenfolge, verbunden durch eine Linie [E-185] | Editor |
