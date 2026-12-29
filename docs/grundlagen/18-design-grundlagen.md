@@ -163,12 +163,14 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Symbol | jedes Zeichen der Oberfläche: Bedienung, Equipment, Muster [E-191] | `ui/Icon`, `ui/icons.ts` |
 | Runde Taste „+“ | neben dem Seitentitel, legt etwas Neues an: Bibliothek, Start [E-193] | `ui/PlusButton` |
 | Kennzahlen nebeneinander | zwei oder drei große Zahlen mit Wort darunter: Ergebnis-Seite, Umfang der Woche [E-208] | `ui/Facts` |
-| Balken je Woche | Verlauf über acht oder zwölf Wochen: Muster, Minuten, Belastung; Rand = geplant, gestrichelte Linie = eigener Schnitt [E-203, E-208, E-214] | `WeekChart` |
+| Gesamtwerte als Tasten | vier Zahlen nebeneinander, die gewählte auf heller Fläche; sie bestimmt das Diagramm darunter [E-324] | `TotalsCard` |
+| Balken je Woche | Verlauf über acht oder zwölf Wochen, einfarbig in `--acc-ink` oder nach Bereichen geteilt; der Zeitraum liegt auf einer Fläche. Rand = geplant, gestrichelte Linie = eigener Schnitt, Punkt = in der Zahl fehlt etwas, mit Legende. Woche antippen: die anderen Balken blass, ihre Zahlen nicht [E-203, E-208, E-214, E-324] | `WeekChart`, `WeekLine` |
+| Zeile eines Musters | Symbol, Name, Balken, Zahl, darunter klein, was noch dazugehört; klappt an Ort und Stelle auf [E-203, E-324] | `PatternRow`, `PatternDetail` |
 | Balken je Runde | Rundenzeiten eines Moduls: kräftig in `--acc-ink` = schnellste und langsamste, darunter ein Satz [E-289] | `Laps` |
 | Werte im Verlauf | 1RM und Max-Wdh: Stufenlinie in `--acc-ink` mit einem Punkt je Wert, darunter alle Werte als Liste; bei beidem ein Umschalter [E-290] | `PastCard` |
 | Belastungsbalken | Belastung waagerecht: gefüllt = gemacht, Rand = geplant, Strich = eigener Schnitt; Zahl immer daneben [E-214] | `ui/LoadBar` |
 | Figur | Körper von vorn und hinten, Farbe je Region in vier Stufen, gewählt = Umrandung in `--ink`; Stufe steht als Wort daneben, denn Blautöne allein reichen nicht [E-291] | `BodyMap`, `figure/BodyFigure` |
-| Geteilter Balken der Bereiche | Sätze mit Gewicht: ein Teil je Bereich, darunter Namen und Zahlen oder je Bereich eine Taste. Gewählt = der Teil steht höher, nie eine andere Farbe [E-321] | `RangeSets`, `RangeBar`, `RangeKey` |
+| Geteilter Balken der Bereiche | Sätze mit Gewicht: ein Teil je Bereich, darunter Namen und Zahlen oder je Bereich eine Taste. Gewählt = der Teil steht höher, nie eine andere Farbe [E-321] | `RangeBar`, darüber oder darunter `RangeNames`, `RangeKey`, als Tasten `RangeSets` |
 | Lesezeichen | macht eine Übung zum Favoriten: gefüllt in `--acc-ink` = Favorit, nur Rand in `--ink2` = nicht; Tippfläche 48 [E-279, E-308]. Nur im Steckbrief, nicht in Zeilen [E-306] | `MarkButton` |
 | Kopf des Übungssteckbriefs | Name (30), Muster mit Figur (16 / 700, `--acc-ink`), darunter eine Zeile Text (14, `--ink2`), „Eigene“ fett; keine Chips, weil nichts antippbar ist [E-307] | `ExerciseDetail` |
 | Pausen | Dauer wählen (Liste mit Punkt, eigenes Datum im Raster ab dieser Woche), Übersicht mit „Aktivieren“; pausiert erkennt man überall am Pause-Zeichen und an `--ink2`, nie an einer Signalfarbe [E-286] | `PauseSheet`, `PauseOverview` |

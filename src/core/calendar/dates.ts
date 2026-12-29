@@ -40,6 +40,12 @@ export function weekDays(date: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
 }
 
+/** Montage der letzten `weeks` Wochen bis einschließlich der Woche von `date`. */
+export function weekStarts(date: string, weeks: number): string[] {
+  const last = weekStart(date);
+  return Array.from({ length: weeks }, (_, i) => addDays(last, 7 * (i + 1 - weeks)));
+}
+
 /** Kalenderwoche nach ISO 8601: Woche mit dem ersten Donnerstag ist KW 1. */
 export function isoWeek(date: string): { year: number; week: number } {
   const thu = addDays(weekStart(date), 3);

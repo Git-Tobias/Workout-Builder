@@ -1,27 +1,26 @@
 <script lang="ts">
 import { tick } from 'svelte';
 import { addDays, isoWeek, weekStart } from '../core/calendar/dates';
-import { type PatternProgress, reached } from '../core/calendar/progress';
+import { missing, type PatternProgress } from '../core/calendar/progress';
 import { sumOf } from '../core/calendar/sets';
 import type { PatternFamily } from '../core/library/exercise';
-import { BODY, CAL, doneAmountLabel, FAMILY_LABEL, num, PAUSE, PROG } from '../i18n/de';
+import { BODY, CAL, doneAmountLabel, PAUSE, PROG } from '../i18n/de';
 import BodyMap from './BodyMap.svelte';
 import CalendarHead from './CalendarHead.svelte';
-import LoadHelp from './help/LoadHelp.svelte';
-import PatternBar from './PatternBar.svelte';
+import RangesHelp from './help/RangesHelp.svelte';
 import PatternDetail from './PatternDetail.svelte';
-import { averageOf, lastDayOf, progressOf, progressView, SPANS, type Span, setsOf, volumeOf, volumesOf } from './progress.svelte';
-import RangeSets from './RangeSets.svelte';
+import PatternRow from './PatternRow.svelte';
+import { lastDayOf, progressOf, progressView, SPANS, type Span, setsOf } from './progress.svelte';
+import RangeNames from './RangeNames.svelte';
 import { router } from './router.svelte';
+import TotalsCard from './TotalsCard.svelte';
 import { currentDay } from './today.svelte';
 import ChoiceSheet from './ui/ChoiceSheet.svelte';
 import Icon from './ui/Icon.svelte';
 import Segmented from './ui/Segmented.svelte';
 import { swipe } from './ui/swipe';
-import VolumeFacts from './VolumeFacts.svelte';
-import WeekChart, { MIN_WEEKS } from './WeekChart.svelte';
 
-// Kalender „Fortschritt“ (E-203): je Muster, wie viel gemacht, geplant und zum Ziel offen ist. Antippen klappt auf, was die
+// Kalender „Fortschritt“ (E-203, E-324): die Gesamtwerte je Woche und je Muster Einheiten und Sätze. Antippen klappt auf, was die
 // Zeile nicht sagt; eine eigene Seite je Muster würde nur wiederholen.
 let { date }: { date: string } = $props();
 
@@ -32,29 +31,25 @@ const today = $derived(currentDay.iso);
 const span = $derived(progressView.span);
 const to = $derived(weekStart(date));
 const from = $derived(addDays(to, -7 * (span - 1)));
+const period = $derived(span === 1 ? CAL.title(isoWeek(to).week) : PROG.weeks(isoWeek(from).week, isoWeek(to).week));
 /** Vorbei: Dann hilft „zuletzt gestern“ nicht, es war nicht in diesem Zeitraum (B-314). */
 const isPast = $derived(to < weekStart(today));
 const isCurrent = $derived(to === weekStart(today));
 const rows = $derived(progressOf(date, span));
 const sets = $derived(setsOf(date, span));
+const view = $derived(progressView.view);
 const scale = $derived(Math.max(1, ...rows.map((r) => Math.max(r.goal?.units ?? 0, r.done + r.planned))));
 const solid = $derived(span > 4 || scale > MAX_FIELDS);
+const mostSets = $derived(Math.max(1, ...Object.values(sets.families).map(sumOf)));
+/** Workouts, deren Sätze fehlen. Zeigt die Karte darüber die Sätze des Zeitraums, steht es schon dort. */
+const unknown = $derived(progressView.measure === 'sets' && !progressView.week ? 0 : sets.missing);
 let choosing = $state(false);
 let patternCard = $state<HTMLElement | undefined>();
 
-const measure = $derived(progressView.measure);
-const bars = $derived.by(() => {
-  const n = Math.max(MIN_WEEKS, span);
-  return volumesOf(date, n).map((w, i) => ({
-    week: isoWeek(w.start).week,
-    inSpan: i >= n - span,
-    values: [w[measure]],
-    planned: w.planned[measure],
-  }));
-});
-const average = $derived(averageOf(date, measure));
-
-const show = (d: string) => router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
+function show(d: string) {
+  progressView.clearWeeks();
+  router.replace({ tab: 'kalender', view: 'fortschritt', date: d });
+}
 
 function toggle(f: PatternFamily) {
   progressView.show(progressView.open === f ? undefined : f);
@@ -71,12 +66,14 @@ async function openPattern(f: PatternFamily) {
 
 function choose(id: string) {
   progressView.span = SPANS.find((s) => String(s) === id) ?? (4 satisfies Span);
+  progressView.clearWeeks();
   choosing = false;
 }
 
+/** Ohne Training: wann zuletzt, in einem vergangenen Zeitraum nur, dass nichts war. */
+const idle = (r: PatternProgress) => (isPast ? PROG.none : PROG.last(lastDayOf(r.family), today));
 const amount = (r: PatternProgress) =>
-  (r.paused ? `${PAUSE.paused} · ` : '') +
-  (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : isPast ? PROG.none : PROG.last(lastDayOf(r.family), today));
+  (r.paused ? `${PAUSE.paused} · ` : '') + (r.done || r.goal?.reps ? doneAmountLabel(r.amount, r.goal?.reps) : idle(r));
 </script>
 
 <main class="page broad" {@attach swipe((n) => show(addDays(date, 7 * span * n)))}>
@@ -87,7 +84,7 @@ const amount = (r: PatternProgress) =>
     ontoday={isCurrent ? undefined : () => show(today)}
     arrows={{ prevLabel: PROG.earlier, nextLabel: PROG.later, onprev: () => show(addDays(date, -7 * span)), onnext: () => show(addDays(date, 7 * span)) }}
   >
-    <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : PROG.weeks(isoWeek(from).week, isoWeek(to).week)}</span>
+    <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : period}</span>
     {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
   </CalendarHead>
 
@@ -96,67 +93,52 @@ const amount = (r: PatternProgress) =>
   </button>
 
   <div class="cols">
-    <div>
-      <VolumeFacts volume={volumeOf(date, span)} />
-      <section class="card">
-        <div class="head">
-          <div class="titled"><h2>{PROG.each}</h2>{#if measure === 'load'}<LoadHelp />{/if}</div>
-          <Segmented
-            label={PROG.each}
-            options={[{ value: 'minutes', label: CAL.minutes }, { value: 'load', label: PROG.load }]}
-            value={measure}
-            onchange={(m) => (progressView.measure = m)}
-          />
-        </div>
-        {#if bars.some((b) => b.values[0] || b.planned)}
-          <WeekChart {bars} average={average?.value} />
-          {#if average?.value}<p class="none avg"><i aria-hidden="true"></i>{CAL.average(average)}</p>{/if}
-        {:else}<p class="none">{measure === 'load' ? PROG.noLoad : PROG.noWeeks(bars.length)}</p>{/if}
-      </section>
-
-    </div>
+    <div><TotalsCard {date} {span} {period} {sets} /></div>
     <div>
       <section class="card" bind:this={patternCard}>
-        <div class="head">
-          <h2>{CAL.patterns}</h2>
+        <h2>{CAL.patterns}</h2>
+        <div class="views">
           <Segmented
             label={BODY.view}
-            options={[{ value: 'list', label: BODY.list }, { value: 'figure', label: BODY.figure }]}
-            value={progressView.view}
+            options={[{ value: 'units', label: BODY.units }, { value: 'ranges', label: BODY.ranges }, { value: 'figure', label: BODY.figure }]}
+            value={view}
             onchange={(v) => (progressView.view = v)}
           />
         </div>
-        {#if progressView.view === 'figure'}
-          <BodyMap {rows} {date} {span} {sets} {amount} onopen={openPattern} />
+        {#if view === 'figure'}
+          <BodyMap {rows} {date} {span} {sets} missing={unknown} {amount} onopen={openPattern} />
         {:else}
-        {#if sumOf(sets.total) || sets.missing}<div class="split"><RangeSets sets={sets.total} missing={sets.missing} /></div>{/if}
-        {#each rows as r (r.family)}
-          {const open = $derived(progressView.open === r.family)}
-          <div class="pattern">
-            <button class="row" aria-expanded={open} onclick={() => toggle(r.family)}>
-              <Icon name={r.family} />
-              <span class="text">
-                <span class="top">
-                  <b>{FAMILY_LABEL[r.family]}</b>
-                  <PatternBar done={r.done} planned={r.planned} goal={r.goal?.units ?? 0} {scale} {solid} />
-                  <span class="units">
-                    {r.goal?.units ? CAL.soll(r.done, r.goal.units) : num(r.done)}
-                    {#if reached(r)}<Icon name="check" size={16} /><span class="sr">{CAL.reached}</span>{/if}
-                    {#if r.planned}<span class="sr">{CAL.plusPlanned(r.planned)}</span>{/if}
-                  </span>
-                </span>
-                <small>{amount(r)}</small>
-              </span>
-              <Icon name={open ? 'up' : 'down'} size={16} />
-            </button>
-            {#if open}<PatternDetail row={r} {date} {span} sets={sets.families[r.family]} />{/if}
-          </div>
-        {/each}
-        <p class="legend" aria-hidden="true">
-          <span><i class="done"></i>{CAL.done}</span>
-          <span><i class="planned"></i>{CAL.planned}</span>
-          {#if !solid && rows.some((r) => r.goal?.units)}<span><i class="open"></i>{PROG.open}</span>{/if}
-        </p>
+          {#if view === 'ranges'}
+            <div class="titled"><h3>{PROG.sets}</h3><RangesHelp /></div>
+            <RangeNames />
+          {/if}
+          {#each rows as r (r.family)}
+            {const open = $derived(progressView.open === r.family)}
+            <div class="pattern">
+              <PatternRow
+                row={r}
+                {open}
+                {amount}
+                idle={idle(r)}
+                scale={view === 'ranges' ? mostSets : scale}
+                {solid}
+                sets={view === 'ranges' ? sets.families[r.family] : undefined}
+                unknown={sets.unknown.has(r.family)}
+                onclick={() => toggle(r.family)}
+              />
+              {#if open}<PatternDetail row={r} {date} {span} {period} sets={sets.families[r.family]} />{/if}
+            </div>
+          {/each}
+          {#if view === 'units'}
+            <p class="legend" aria-hidden="true">
+              {#if rows.some((r) => r.done)}<span><i class="done"></i>{CAL.done}</span>{/if}
+              {#if rows.some((r) => r.planned)}<span><i class="planned"></i>{CAL.planned}</span>{/if}
+              {#if !solid && rows.some(missing)}<span><i class="open"></i>{PROG.open}</span>{/if}
+              {#if rows.some((r) => r.goal?.units)}<span><i class="goal"></i>{PROG.goal}</span>{/if}
+            </p>
+          {:else if unknown}
+            <p class="hint">{PROG.missingSets(unknown)}</p>
+          {/if}
         {/if}
       </section>
     </div>
@@ -174,80 +156,22 @@ const amount = (r: PatternProgress) =>
 {/if}
 
 <style>
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
   .span {
     align-self: flex-start;
   }
-  .none {
-    margin: 8px 0 0;
+  .views {
+    margin: 10px 0 8px;
   }
-  /* Legende zur gestrichelten Linie im Diagramm. */
-  .avg {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .titled {
+    min-height: 28px;
   }
-  .avg i {
-    width: 20px;
-    border-top: 2px dashed var(--ink);
-  }
-  .split {
-    margin: 12px 0;
-  }
-  .split + .pattern,
-  .pattern + .pattern {
+  .pattern {
     border-top: 1px solid var(--line);
-  }
-  .row {
-    width: 100%;
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    text-align: left;
-    color: var(--ink);
-  }
-  .row > :global(svg) {
-    flex: none;
-  }
-  .row > :global(svg:last-child) {
-    color: var(--ink2);
-  }
-  .text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .top {
-    display: grid;
-    grid-template-columns: 56px 1fr 60px;
-    align-items: center;
-    gap: 8px;
-  }
-  b {
-    font-size: 16px;
-    font-weight: 750;
-  }
-  .units {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-    font-size: 14px;
-    font-weight: 800;
   }
   .legend {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     margin: 8px 0 0;
     font-size: 12px;
     color: var(--ink2);
@@ -263,13 +187,22 @@ const amount = (r: PatternProgress) =>
     border-radius: 4px;
   }
   .done {
-    background: var(--acc);
+    background: var(--acc-ink);
   }
   .planned {
-    box-shadow: inset 0 0 0 2px var(--acc);
+    box-shadow: inset 0 0 0 2px var(--acc-ink);
   }
   .open {
     background: var(--chip);
     box-shadow: inset 0 0 0 1px var(--line2);
+  }
+  .legend .goal {
+    width: 2px;
+    height: 14px;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  .hint {
+    margin-top: 8px;
   }
 </style>

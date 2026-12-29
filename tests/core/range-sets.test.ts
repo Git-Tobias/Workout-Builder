@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { periodOf } from '../../src/core/calendar/body';
-import { rangeSets, setCounter, setLevel, sumOf } from '../../src/core/calendar/sets';
-import type { PatternFamily } from '../../src/core/library/exercise';
+import { addDays } from '../../src/core/calendar/dates';
+import { rangeSets, setCounter, setLevel, sumOf, weeklySets } from '../../src/core/calendar/sets';
+import { PATTERN_FAMILIES, type PatternFamily } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import { RANGES } from '../../src/core/rules/ranges';
 import { splitEntries } from '../../src/core/timer/dose';
@@ -313,6 +314,20 @@ describe('Zeitraum, Muster und Regionen', () => {
   });
 });
 
+describe('Je Woche (E-324)', () => {
+  const amrap = moduleOf('AMRAP 12', '- 5x Deadlift w/ 60kg');
+  const thruster = moduleOf('3 Runden For Time', '- 5x Thruster w/ 40kg');
+  it('eine Woche ohne Satz bleibt stehen, was fehlt, steht an seiner Woche', () => {
+    const log = [done('2026-12-13', thruster), done('2026-12-21', amrap), done('2026-12-27', thruster), done('2026-12-28', thruster)];
+    const weeks = weeklySets(TODAY, 3, log, count);
+    expect(weeks.map((w) => [w.start, list(w.total), w.families.push.heavy, w.missing, [...w.unknown]])).toEqual([
+      ['2026-12-07', [3, 0, 0, 0], 3, 0, []],
+      ['2026-12-14', [0, 0, 0, 0], 0, 0, []],
+      ['2026-12-21', [3, 0, 0, 0], 3, 1, ['hinge']],
+    ]);
+  });
+});
+
 describe('Stufe in der Figur', () => {
   it.each([
     [0, 1, 0],
@@ -394,6 +409,21 @@ describe('Zufällige Workouts (P-07)', () => {
       }
     }
     expect(sumOf(rangeSets(TODAY, 1, log, counter, TODAY).total)).toBeGreaterThan(300);
+  });
+});
+
+describe('Die Wochen ergeben zusammen den Zeitraum', () => {
+  const { EXERCISES, randomWorkout, played } = workoutMaker(324);
+  const log = Array.from({ length: 200 }, (_, i) => ({ ...played(randomWorkout()), date: addDays(TODAY, 4 - ((i * 5) % 90)) }));
+  const counter = setCounter(EXERCISES);
+  it.each([1, 4, 12])('%i Wochen, alle Muster und jedes für sich', (n) => {
+    const [all, weeks] = [rangeSets(TODAY, n, log, counter, TODAY), weeklySets(TODAY, n, log, counter)];
+    const added = (of: (w: (typeof weeks)[number]) => Record<(typeof RANGES)[number], number>) =>
+      RANGES.map((r) => weeks.reduce((sum, w) => sum + of(w)[r], 0));
+    expect(weeks).toHaveLength(n);
+    expect(added((w) => w.total)).toEqual(list(all.total));
+    for (const f of PATTERN_FAMILIES) expect(added((w) => w.families[f])).toEqual(list(all.families[f]));
+    expect(weeks.reduce((sum, w) => sum + w.missing, 0)).toBe(all.missing);
   });
 });
 

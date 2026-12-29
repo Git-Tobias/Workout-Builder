@@ -6,7 +6,7 @@ import Sum from './Sum.svelte';
 
 // Woraus die Belastung entsteht und wie man sie liest (E-269, Regeln E-208 und E-214).
 interface Props {
-  /** Den Balken aus „Belastung der Woche“ erklären. Im Fortschritt steht die Legende schon am Diagramm. */
+  /** Den Balken aus „Belastung der Woche“ erklären. Im Fortschritt steht die Legende schon am Diagramm, neben kleiner Schrift. */
   bar?: boolean;
 }
 let { bar = false }: Props = $props();
@@ -14,7 +14,7 @@ const MINUTES = 20;
 const RPE = 8;
 </script>
 
-<Help title={PROG.load}>
+<Help title={PROG.load} small={!bar}>
   <p>{HELP.load}</p>
   <Sum signs={['×', '=']} parts={[[num(MINUTES), CAL.minutes], [num(RPE), DA.sessionRpe], [num(MINUTES * RPE), PROG.load]]} />
   <p>{HELP.loadEasy}</p>

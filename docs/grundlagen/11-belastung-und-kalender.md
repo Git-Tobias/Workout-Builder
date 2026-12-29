@@ -73,7 +73,7 @@ Alles entsteht **automatisch** aus dem Workout (Soll) und dem Ergebnis (Ist). Vo
 ## Überblick
 
 - **Wochenbilanz** je Muster gegen das Soll: gemacht, geplant, „fehlt 1“ [E-083, E-088, E-144].
-- **Fortschritt** je Muster über 1, 4 oder 12 Wochen [E-203], Einheiten, Minuten und Belastung je Woche gegen den eigenen Schnitt [E-208, E-214].
+- **Fortschritt** über 1, 4 oder 12 Wochen: Einheiten, Minuten, Belastung und Sätze je Woche, Minuten und Belastung gegen den eigenen Schnitt [E-208, E-214, E-324]; je Muster Einheiten und Sätze je Bereich, aufgeklappt je Woche [E-203, E-324].
 - **Leistung:** bestes Ergebnis und alle Male je Workout, Verlauf je Übung [E-181].
 - **Figur** mit der Belastung je Körperregion [E-291], siehe unten.
 

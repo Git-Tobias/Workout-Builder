@@ -96,7 +96,7 @@ describe('Mehrere Wochen', () => {
     expect(run(1, [], { goals }).goal).toEqual({ units: 4, minutes: 90 });
   });
   it('je Woche Minuten und Belastung, auch leere Wochen', () => {
-    const none = { minutes: 0, load: 0 };
+    const none = { units: 0, minutes: 0, load: 0 };
     expect(
       weeklyVolume(TODAY, 3, {
         history: [done('2026-12-06', 99, 9), done('2026-12-07', 20, 7), done('2026-12-21', 30, 8), done('2026-12-22', 15)],
@@ -107,9 +107,9 @@ describe('Mehrere Wochen', () => {
         today: TODAY,
       }),
     ).toEqual([
-      { start: '2026-12-07', minutes: 20, load: 140, planned: none },
-      { start: '2026-12-14', minutes: 0, load: 0, planned: none },
-      { start: '2026-12-21', minutes: 45, load: 240, planned: none },
+      { start: '2026-12-07', units: 1, minutes: 20, load: 140, unrated: 0, planned: none },
+      { start: '2026-12-14', units: 0, minutes: 0, load: 0, unrated: 0, planned: none },
+      { start: '2026-12-21', units: 2, minutes: 45, load: 240, unrated: 1, planned: none },
     ]);
   });
 });

@@ -47,11 +47,11 @@ test('Woche planen, aus dem Plan starten, gemacht in Heute und Kalender (E-142)'
   // Ein Feld der Übersicht führt in den Fortschritt, das Muster ist aufgeklappt; das Workout führt zum Ergebnis.
   await page.getByRole('button', { name: 'Pull', exact: true }).click();
   await expect(page).toHaveURL(/\/fortschritt$/);
-  await expect(page.getByRole('button', { name: /^Pull 1/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: /^Pull .*1 Einheit/ })).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('button', { name: /^Fran/ }).click();
   await expect(page).toHaveURL(/\/ergebnis\//);
   await page.goBack();
-  await expect(page.getByRole('button', { name: /^Pull 1/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: /^Pull .*1 Einheit/ })).toHaveAttribute('aria-expanded', 'true');
   await page.goBack();
 
   // Andere Woche: Tag in der Adresse, Zurück zur aktuellen Woche.

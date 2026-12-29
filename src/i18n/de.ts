@@ -1,9 +1,10 @@
 import type { RegionLoad } from '../core/calendar/body';
-import { daysBetween, utc, weekdayIndex } from '../core/calendar/dates';
+import { addDays, daysBetween, isoWeek, utc, weekdayIndex } from '../core/calendar/dates';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
+import { type ByRange, sumOf } from '../core/calendar/sets';
 import type { Suggestion } from '../core/calendar/suggest';
-import type { Average } from '../core/calendar/volume';
+import { AVERAGE_WEEKS, type Average } from '../core/calendar/volume';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
 import { loadsOf } from '../core/equipment/loads';
@@ -42,7 +43,7 @@ import type { Pause } from '../core/library/pause';
 import type { Region } from '../core/library/region';
 import type { CategoryFilter, EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
-import { RANGE_REPS, type Range } from '../core/rules/ranges';
+import { RANGE_REPS, RANGES, type Range } from '../core/rules/ranges';
 import type { SuggestMode } from '../core/settings';
 import { entrySide, isFixedTime, type ResolvedDose, resolveDose, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
@@ -1094,28 +1095,50 @@ export const PROG = {
   units: (n: number) => `${num(n)} ${CAL.units(n)}`,
   last: (iso: string | undefined, today: string) => (iso ? `zuletzt ${ago(iso, today)}` : 'noch nie'),
   none: 'nichts gemacht',
-  open: 'fehlt zum Ziel',
-  perWeek: { reps: 'Wdh je Woche', meters: 'Meter je Woche', km: 'Kilometer je Woche', minutes: 'Minuten je Woche' } satisfies Record<
-    ChartUnit,
-    string
-  >,
+  open: 'fehlt',
+  goal: 'Ziel',
   value: digits(1),
-  weekValue: (week: number, value: string, planned: string) => `Woche ${num(week)}: ${value}${planned ? `, ≈ ${planned} geplant` : ''}`,
   about: (value: string) => `≈ ${value}`,
   noWeeks: (n: number) => `In diesen ${num(n)} Wochen nichts gemacht.`,
+  /** Karte mit den Gesamtwerten (E-324). */
+  totals: 'Umfang und Belastung',
+  shows: 'Diagramm',
+  setsWord: (n: number) => (n === 1 ? 'Satz' : 'Sätze'),
+  minutes: (n: number) => plural(n, 'Minute', 'Minuten'),
+  loadIs: (n: number) => `Belastung ${num(n)}`,
+  setCount: (n: number) => plural(n, 'Satz', 'Sätze'),
+  /** Woche im Diagramm wählen. */
+  pickWeek: 'Woche wählen',
+  pickWeekOf: (fam: string) => `${fam}: Woche wählen`,
+  weekSays: (week: number, facts: string) => `${CAL.title(week)}: ${facts}`,
+  wholeSpan: 'Wieder den ganzen Zeitraum zeigen',
+  /** Eigener Schnitt mit seinen Wochen, denn „davor“ läse sich wie vor dem Zeitraum (B-326). */
+  average: ({ value, weeks, from }: Average) =>
+    `Schnitt ${weeks < AVERAGE_WEEKS ? `aus ${num(weeks)} ` : ''}der Wochen ${num(isoWeek(from).week)} bis ${num(isoWeek(addDays(from, 7 * (AVERAGE_WEEKS - 1))).week)}: ${num(value)}`,
+  /** Was in der Zahl einer Woche fehlt: Legende zum Punkt über dem Balken (B-325, B-327). */
+  withoutRpe: 'mit Workout ohne RPE',
+  without: (...what: string[]) => `trainiert, ${what.join(' oder ')}`,
+  noWeight: 'ohne Gewicht',
+  unknownSets: 'Sätze unbekannt',
+  noUnit: { reps: 'ohne Wdh', meters: 'ohne Strecke', km: 'ohne Strecke', minutes: 'ohne Zeit' } satisfies Record<ChartUnit, string>,
   workouts: 'Workouts',
   load: 'Belastung',
-  /** Im aufgeklappten Muster (E-214). */
-  loadPerWeek: 'Belastung je Woche',
   patternLoadHint: (fam: string) => `Belastung aller Workouts mit ${fam}, nicht nur von ${fam}`,
-  chartUnit: { reps: 'Wdh', meters: 'Meter', km: 'Kilometer', minutes: 'Minuten' } satisfies Record<ChartUnit, string>,
+  /** Umschalter im aufgeklappten Muster (E-324): kurz, damit fünf nebeneinander passen. */
+  chartUnit: { reps: 'Wdh', meters: 'm', km: 'km', minutes: 'min' } satisfies Record<ChartUnit, string>,
+  only: (label: string) => `${label} je Woche`,
+  each: 'Je Woche',
+  inUnits: (n: number) => `in ${PROG.units(n)}`,
   workoutSub: (day: string, load: number | undefined) => (load === undefined ? day : `${day} · Belastung ${num(load)}`),
   unrated: (n: number) => `${num(n)} ohne RPE`,
   noLoad: 'Noch kein Workout mit Gesamt-RPE in diesen Wochen.',
-  each: 'Je Woche',
   /** Je Bereich gezählt (E-321). */
   sets: 'Sätze mit Gewicht',
   noSets: 'Keine Sätze mit Gewicht.',
+  noSetsIn: (n: number) => `Keine Sätze mit Gewicht in diesen ${num(n)} Wochen.`,
+  /** Der geteilte Balken in Worten, für Vorleser. */
+  rangesSpoken: (sets: ByRange) =>
+    [PROG.setCount(sumOf(sets)), ...RANGES.filter((r) => sets[r]).map((r) => `${RANGE_LABEL[r]} ${num(sets[r])}`)].join(', '),
   setsIn: (n: number, r: Range) => `${n ? plural(n, 'Satz', 'Sätze') : 'kein Satz'} ${RANGE_LABEL[r]}`,
   missingSets: (n: number) =>
     `${plural(n, 'Workout', 'Workouts')} ohne eingetragene Runden oder Wdh ${n === 1 ? 'fehlt' : 'fehlen'} darin.`,
@@ -1126,7 +1149,8 @@ const atLeastOne = (sec: number) => num(Math.max(1, Math.round(sec / 60)));
 /** Figur mit den Körperregionen (E-291). */
 export const BODY = {
   view: 'Ansicht',
-  list: 'Liste',
+  units: 'Einheiten',
+  ranges: 'Bereiche',
   figure: 'Figur',
   regions: 'Körperregion',
   region: {
@@ -1506,6 +1530,10 @@ export const HELP = {
     [
       'Was zählt',
       'Gemachte Sätze mit Gewicht oder mit Zusatz, der schwerer macht. Nur Körpergewicht, Bänder, Warm-up, Cool-down und freies Training zählen nicht.',
+    ],
+    [
+      'Alle zusammen',
+      'Ein Satz Thruster steht bei Squat und bei Push, in der Gesamtzahl nur einmal. Die Muster ergeben zusammen also mehr.',
     ],
   ] as readonly (readonly [string, string])[],
   extra: 'Was du anwählst, bietet der Editor an, wenn es am Ort da ist. Ein Band macht leichter, alles andere schwerer.',

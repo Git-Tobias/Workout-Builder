@@ -319,8 +319,8 @@ test('Nach dem Cap: Runden und Wdh nachtragen, Übung anpassen, im Ergebnis und 
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.goto('./#/kalender/2026-12-23/fortschritt');
-  await expect(page.getByRole('button', { name: /^Pull/ })).toHaveAccessibleName('Pull 1 18 Wdh');
-  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat 1 25 Wdh');
+  await expect(page.getByRole('button', { name: /^Pull/ })).toHaveAccessibleName('Pull ohne Gewicht 1 Einheit · 18 Wdh');
+  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat ohne Gewicht 1 Einheit · 25 Wdh');
 
   // Ansehen und Bearbeiten zeigen dieselben Zahlen.
   await page.getByRole('button', { name: /^Pull/ }).click();

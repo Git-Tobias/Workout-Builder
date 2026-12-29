@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { neighbours } from '../../src/core/calendar/neighbours';
-import { weeklyPatternLoad } from '../../src/core/calendar/progress';
+import { weeklyPattern } from '../../src/core/calendar/progress';
 import { dayLoad, type LoadSources, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
 import { patternCounter } from '../../src/core/calendar/week';
 import type { Exercise, Pattern } from '../../src/core/library/exercise';
@@ -107,7 +107,9 @@ describe('Geplante Belastung', () => {
       load: 240,
       planned: { units: 2, minutes: 40, load: 320 },
     });
-    expect(weeklyVolume(TODAY, 1, src)).toEqual([{ start: '2026-12-21', minutes: 30, load: 240, planned: { minutes: 40, load: 320 } }]);
+    expect(weeklyVolume(TODAY, 1, src)).toEqual([
+      { start: '2026-12-21', units: 1, minutes: 30, load: 240, unrated: 0, planned: { units: 2, minutes: 40, load: 320 } },
+    ]);
   });
   it('je Tag', () => {
     expect(['2026-12-21', '2026-12-22', TODAY].map((d) => dayLoad(d, src))).toEqual([
@@ -119,6 +121,13 @@ describe('Geplante Belastung', () => {
   it('je Tag sagt auch, was darin fehlt: Workouts ohne Gesamt-RPE (B-315)', () => {
     const history = [done('2026-12-21', A, 30, 8), done('2026-12-21', B, 20)];
     expect(dayLoad('2026-12-21', { ...src, history })).toEqual({ done: 240, planned: 0, unrated: 1 });
+  });
+  it('je Woche sagt auch, wie viele Workouts ohne Gesamt-RPE darin fehlen (B-327)', () => {
+    const history = [done('2026-12-14', B, 20), done('2026-12-21', A, 30, 8), done('2026-12-21', B, 20)];
+    expect(weeklyVolume(TODAY, 2, { ...src, history }).map((w) => [w.units, w.load, w.unrated])).toEqual([
+      [1, 0, 1],
+      [2, 240, 1],
+    ]);
   });
   it('fehlt, solange kein Workout eine Gesamt-RPE hat', () => {
     expect(volume(TODAY, 1, { ...sources([], [[TODAY, A]]), goals: () => undefined }).planned.load).toBe(0);
@@ -140,9 +149,13 @@ describe('Eigener Schnitt', () => {
   it('Wochen mit unbekannter Belastung bleiben draußen, bei Minuten nicht', () => {
     const history = [...four, done('2026-12-02', A, 30)];
     expect(load(history)).toBe(400);
-    expect(weekAverage(TODAY, 'minutes', history, TODAY)).toEqual({ value: 45, weeks: 4 });
+    expect(weekAverage(TODAY, 'minutes', history, TODAY)).toEqual({ value: 45, weeks: 4, from: '2026-11-23' });
     // Aus so vielen Wochen ist er wirklich, das steht daneben (B-313).
-    expect(weekAverage(TODAY, 'load', history, TODAY)).toEqual({ value: 400, weeks: 3 });
+    expect(weekAverage(TODAY, 'load', history, TODAY)).toEqual({ value: 400, weeks: 3, from: '2026-11-23' });
+  });
+  it('nennt die erste seiner vier Wochen, auch für kommende und vergangene Wochen (B-326)', () => {
+    const from = (date: string) => weekAverage(date, 'minutes', four, TODAY)?.from;
+    expect([TODAY, '2026-12-30', '2026-12-16'].map(from)).toEqual(['2026-11-23', '2026-11-23', '2026-11-16']);
   });
   it('braucht zwei bekannte Wochen', () => {
     expect(load([done('2026-12-16', A, 20, 6)])).toBeUndefined();
@@ -154,8 +167,14 @@ describe('Eigener Schnitt', () => {
 it('Belastung je Muster: jedes Workout mit dem Muster zählt ganz, für jedes seiner Muster', () => {
   const both = workout('t', ['thruster', 10]);
   const history = [done('2026-12-14', A, 20, 8), done('2026-12-21', both, 10, 9), done('2026-12-22', B, 30, 7), done('2026-12-22', A, 30)];
-  expect(weeklyPatternLoad('squat', TODAY, 3, history, count)).toEqual([0, 160, 90]);
-  expect(weeklyPatternLoad('push', TODAY, 1, history, count)).toEqual([90]);
+  const loads = (family: 'squat' | 'push', weeks: number) =>
+    weeklyPattern(family, TODAY, weeks, history, count).map((w) => [w.load, w.unrated, w.units]);
+  expect(loads('squat', 3)).toEqual([
+    [0, 0, 0],
+    [160, 0, 1],
+    [90, 1, 2],
+  ]);
+  expect(loads('push', 1)).toEqual([[90, 0, 1]]);
 });
 
 describe('Nachbartage', () => {

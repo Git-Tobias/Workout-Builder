@@ -26,11 +26,13 @@ interface Props {
   date: string;
   span: number;
   sets: PeriodSets;
+  /** Workouts, deren Sätze fehlen, falls es noch nirgends steht. */
+  missing: number;
   /** Menge eines Musters wie in der Liste. */
   amount: (r: PatternProgress) => string;
   onopen: (f: PatternFamily) => void;
 }
-let { rows, date, span, sets, amount, onopen }: Props = $props();
+let { rows, date, span, sets, missing, amount, onopen }: Props = $props();
 
 const LEVELS: readonly Level[] = [0, 1, 2, 3];
 const loads = $derived(bodyLoad(date, span, historyLog.list, regionsIn(), currentDay.iso));
@@ -50,7 +52,7 @@ const pickRange = (r: Range) => (progressView.range = progressView.range === r ?
 </script>
 
 <div class="body">
-  <RangeSets sets={sets.total} missing={sets.missing} chosen={range} onpick={pickRange} />
+  <RangeSets sets={sets.total} {missing} chosen={range} onpick={pickRange} />
   <div class="space">
     {#await loadDrawing(settings.data.figure) then drawing}
       <BodyFigure {drawing} {levels} marked={focused ?? chosen?.region} onpick={pick} />

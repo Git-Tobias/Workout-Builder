@@ -106,7 +106,7 @@ test('Vorbei heißt „gemacht“, nicht „geplant“ oder „zuletzt gestern�
   await expect(page.getByText(/geplant/)).toHaveCount(0);
   await expect(page.getByText(/^Nichts gemacht\.$/)).not.toHaveCount(0);
   await page.goto('./#/kalender/2026-09-10/fortschritt');
-  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat 0 nichts gemacht');
+  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat nichts gemacht 0 Einheiten');
   await page.goto('./#/kalender/2027-01-06');
   await expect(page.getByText(/^Schnitt (der|aus \d der) 4 Wochen davor: /)).toBeVisible();
 });

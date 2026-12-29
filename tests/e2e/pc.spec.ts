@@ -43,7 +43,7 @@ test('Karten stehen in zwei Spalten, schon bei 1100 px und nie zu breit; darunte
   await loadTestData(page);
   for (const [url, left, right] of [
     ['#/kalender/2026-12-25', 'Außerdem in dieser Woche', 'Bewegungsmuster'],
-    ['#/kalender/2026-12-25/fortschritt', 'Je Woche', 'Bewegungsmuster'],
+    ['#/kalender/2026-12-25/fortschritt', 'Umfang und Belastung', 'Bewegungsmuster'],
     ['#/profil', 'Training', 'App'],
     ['#/start/test-w-motor', 'Ablauf', 'Bereitlegen'],
     ['#/kalender/ergebnis/test-mal-42', 'Bewertung', 'Verlauf'],

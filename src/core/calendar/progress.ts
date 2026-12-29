@@ -4,10 +4,10 @@ import { PATTERN_FAMILIES, type Pattern, type PatternFamily, patternsOf } from '
 import { type Amount, addAmount, NO_AMOUNT } from '../workout/balance';
 import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
-import { addDays, weekStart } from './dates';
+import { addDays, weekStart, weekStarts } from './dates';
 import type { PatternGoal, WeekAims } from './goals';
 import { loadOf } from './volume';
-import { countedItems, countOf, type DayItem, type PatternCounter } from './week';
+import { countedItems, countOf, type DayItem, inWeeks, type PatternCounter } from './week';
 
 export interface PartProgress {
   readonly pattern: Pattern;
@@ -56,7 +56,7 @@ function goalOf(family: PatternFamily, weeks: readonly (WeekAims | undefined)[])
 export function patternProgress(date: string, weeks: number, src: ProgressSources): PatternProgress[] {
   const { plans, history, count, today } = src;
   const from = addDays(weekStart(date), -7 * (weeks - 1));
-  const goals = Array.from({ length: weeks }, (_, i) => src.goals(addDays(from, 7 * i)));
+  const goals = weekStarts(date, weeks).map((week) => src.goals(week));
   const items = countedItems(from, addDays(from, 7 * weeks - 1), plans, history, today);
 
   const sum = (patterns: readonly Pattern[]) => {
@@ -98,62 +98,50 @@ const repsReached = (r: PatternProgress): boolean => r.amount.reps >= (r.goal?.r
 /** Einheiten und, wenn gesetzt, Wdh geschafft. */
 export const reached = (r: PatternProgress): boolean => !!r.goal && r.done >= r.goal.units && repsReached(r);
 
-export interface WeekAmounts {
+export interface PatternWeek {
   /** Montag der Woche. */
   readonly start: string;
-  /** Menge je Muster der Familie, in der Reihenfolge von `patternsOf`. */
-  readonly amounts: readonly Amount[];
+  /** Gemachte Workouts mit diesem Muster, auch ohne bekannte Menge. */
+  readonly units: number;
+  readonly amount: Amount;
+  /** Belastung dieser Workouts, jedes zählt ganz: Die Gesamt-RPE gilt für das ganze Workout (E-214). */
+  readonly load: number;
+  /** So viele davon ohne Gesamt-RPE: Sie fehlen in der Belastung (B-327). */
+  readonly unrated: number;
 }
 
-/** Gemachtes je Woche, die letzten `weeks` bis zur Woche von `date`. */
-export function weeklyAmounts(
+/** Gemachtes eines Musters je Woche, die letzten `weeks` bis zur Woche von `date`. */
+export function weeklyPattern(
   family: PatternFamily,
   date: string,
   weeks: number,
   history: readonly HistoryEntry[],
   count: PatternCounter,
-): WeekAmounts[] {
+): PatternWeek[] {
   const patterns = patternsOf(family);
-  const from = addDays(weekStart(date), -7 * (weeks - 1));
-  const byWeek = new Map(Array.from({ length: weeks }, (_, i) => [addDays(from, 7 * i), patterns.map(() => NO_AMOUNT)]));
-  for (const h of history) {
-    const start = weekStart(h.date);
-    const sums = byWeek.get(start);
-    if (sums)
-      byWeek.set(
-        start,
-        sums.map((a, i) => addAmount(a, amountIn(h, patterns.slice(i, i + 1), count))),
-      );
-  }
-  return [...byWeek].map(([start, amounts]) => ({ start, amounts }));
-}
-
-/** Belastung je Woche aller Workouts mit diesem Muster (E-214): jedes zählt ganz, denn die Gesamt-RPE gilt für das ganze Workout. */
-export function weeklyPatternLoad(
-  family: PatternFamily,
-  date: string,
-  weeks: number,
-  history: readonly HistoryEntry[],
-  count: PatternCounter,
-): number[] {
-  const from = addDays(weekStart(date), -7 * (weeks - 1));
-  const sums = new Map(Array.from({ length: weeks }, (_, i) => [addDays(from, 7 * i), 0]));
-  for (const h of history) {
-    const start = weekStart(h.date);
-    const sum = sums.get(start);
-    if (sum !== undefined && count.done(h).families.includes(family)) sums.set(start, sum + (loadOf(h) ?? 0));
-  }
-  return [...sums.values()];
+  return inWeeks(date, weeks, history).map(({ start, entries }) => {
+    const mine = entries.filter((e) => count.done(e).patterns.some((p) => patterns.includes(p)));
+    const loads = mine.map(loadOf);
+    return {
+      start,
+      units: mine.length,
+      amount: mine.reduce((sum, e) => addAmount(sum, amountIn(e, patterns, count)), NO_AMOUNT),
+      load: loads.reduce<number>((sum, l) => sum + (l ?? 0), 0),
+      unrated: loads.filter((l) => l === undefined).length,
+    };
+  });
 }
 
 export type ChartUnit = 'reps' | 'meters' | 'km' | 'minutes';
 
-/** Womit das Balkendiagramm misst: Wdh, sonst Strecke, sonst Zeit; `undefined`, wenn es nichts zu zeigen gibt. */
-export function chartUnit(weeks: readonly WeekAmounts[]): ChartUnit | undefined {
-  const sums = weeks.map((w) => w.amounts.reduce(addAmount, NO_AMOUNT));
-  if (sums.some((a) => a.reps)) return 'reps';
-  if (sums.some((a) => a.meters)) return sums.some((a) => a.meters >= 1000) ? 'km' : 'meters';
-  return sums.some((a) => a.seconds) ? 'minutes' : undefined;
+/** Womit das Diagramm messen kann: Wdh, Strecke und Zeit, je nur wenn es sie in diesen Wochen gibt. */
+export function chartUnits(weeks: readonly PatternWeek[]): ChartUnit[] {
+  const longest = Math.max(0, ...weeks.map((w) => w.amount.meters));
+  return [
+    ...(weeks.some((w) => w.amount.reps) ? (['reps'] as const) : []),
+    ...(longest ? [longest >= 1000 ? ('km' as const) : ('meters' as const)] : []),
+    ...(weeks.some((w) => w.amount.seconds) ? (['minutes'] as const) : []),
+  ];
 }
 
 export function inUnit(a: Amount, unit: ChartUnit): number {
