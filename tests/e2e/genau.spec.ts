@@ -73,6 +73,8 @@ test('Anzahl der Gewichte eintippen; zwei Zeilen und + gleich danach gehen nicht
   await count('24').fill('120');
   await count('24').press('Enter');
   await expect(count('24')).toHaveValue('99');
+  // Das Feld zeigt die Zahl schon vor dem Speichern, der Kopf erst danach: 5 + 4 + 99 + 2.
+  await expect(page.getByText('110 Stück')).toBeVisible();
   await page.reload();
   await expect(count('16')).toHaveValue('5');
   await expect(count('24')).toHaveValue('99');
