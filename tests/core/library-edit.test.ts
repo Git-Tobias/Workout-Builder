@@ -110,7 +110,7 @@ describe('Alle Standardübungen zurücksetzen (E-274)', () => {
   });
 });
 
-describe('Meine Übungen (E-279)', () => {
+describe('Favoriten (E-279)', () => {
   it('Lesezeichen an und aus lässt den Rest der Übung unverändert', () => {
     const marked = withMine(swing, true);
     expect(marked).toEqual({ ...swing, mine: true });

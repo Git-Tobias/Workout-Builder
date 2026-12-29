@@ -7,7 +7,7 @@ import { undo } from './undo.svelte';
 
 const set = (id: string, on: boolean) => library.update(id, (e) => withMine(e, on));
 
-/** Nimmt eine Übung in „Meine Übungen“ auf oder heraus (E-279). In der Liste verschwindet sie dabei unter dem Finger, dort mit „Rückgängig“. */
+/** Macht eine Übung zum Favoriten oder nimmt sie heraus (E-279). In der Liste verschwindet sie dabei unter dem Finger, dort mit „Rückgängig“. */
 export async function mark({ id, name }: Exercise, on: boolean, inList = false): Promise<void> {
   try {
     await set(id, on);

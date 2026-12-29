@@ -220,7 +220,7 @@ export const ExerciseSchema = z.object({
   pastOneRm: z.exactOptional(z.array(z.object({ kg, date: z.string() }))),
   pastBwOneRm: z.exactOptional(z.array(z.object({ kg, date: z.string() }))),
   pastMaxReps: z.exactOptional(z.array(z.object({ reps: maxReps, date: z.string() }))),
-  /** Mit Lesezeichen in „Meine Übungen“ (E-279). */
+  /** Favorit (E-279); der Feldname bleibt, damit Gespeichertes ohne Umstellung gilt (E-308). */
   mine: z.exactOptional(z.literal(true)),
   source: z.enum(['standard', 'own']),
   /** Schema-Version des gespeicherten Objekts (Doku 16, Regeln fürs Modell). */
