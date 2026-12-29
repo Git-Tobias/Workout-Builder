@@ -23,7 +23,7 @@ Tobi baut und plant selbst; die App zeigt dabei, was diese Woche schon gemacht u
 
 - Vier Tabs [E-095, E-203]: **Woche** (mit dem gewählten Tag), **Monat**, **Fortschritt** und **Verlauf**; **Planen** öffnet sich aus der Woche. Welche Ansicht zuerst kommt, steht im Profil.
 - Ein Workout ist **geplant**, **gemacht** oder **verpasst** (geplant, Tag vorbei). Verschieben geht über „Umplanen“ (E-237); „Ausgelassen“ als eigener Status fehlt bewusst: Wer nichts ändert, sieht „verpasst“.
-- Je Eintrag: Name, Muster, Timer, gesamte Dauer inkl. Buy-in und Buy-out [E-040], Ergebnis, Notiz. Wochen tragen den ATP-Namen, wenn er in den Wochenzielen steht (E-083), auch im Monat, dort mit Einheiten und Minuten gegen das Ziel (E-309).
+- Je Eintrag: Name, Muster, Timer, gesamte Dauer inkl. Buy-in und Buy-out [E-040], Ergebnis, Notiz. Wochen tragen den ATP-Namen, wenn er in den Wochenzielen steht (E-083), auch im Monat, dort mit Einheiten und Minuten gegen das Ziel (E-309). „Mesozyklus anlegen“ benennt mehrere Wochen auf einmal (E-310).
 - **[später]** Abgleich mit dem Intervals.icu-Kalender (E-009) und Einheiten anderer Sportarten grau daneben (E-108).
 
 ## Kernkennzahlen für die Belastungssteuerung [E-013]

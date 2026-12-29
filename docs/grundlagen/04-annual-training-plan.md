@@ -24,7 +24,7 @@ Wochenname: `2026-KW50 · Base 2 · W3 · Build` (ISO-Jahr, KW, Mesozyklus, Woch
 
 ## Was die App davon nutzt
 
-Tobi trägt die Wochenziele **von Hand** ein; Vorwoche kopieren hält den Aufwand klein [E-083, E-119]. Felder und Grenzen stehen in der [Spezifikation](../spezifikation/kalender.md).
+Tobi trägt die Wochenziele **von Hand** ein; Vorwoche kopieren hält den Aufwand klein [E-083, E-119]. Die Wochennamen eines Mesozyklus erzeugt ein Blatt auf einmal [E-310]. Felder und Grenzen stehen in der [Spezifikation](../spezifikation/kalender.md).
 
 | ATP-Größe | In der App |
 |---|---|

@@ -78,6 +78,8 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Anpassen** | ein Workout im Editor ändern; bei einem geplanten nur für diesen Tag | – |
 | **Workout kopieren** | macht daraus ein zweites, unabhängiges eigenes Workout, um ein ähnliches zu bauen (E-252). Module und Übungen im Editor werden **dupliziert** | – |
 | **Gespeichertes Modul** | ein Modul mit Namen, das man bei „+ Modul“ in jedes Workout einsetzt, immer als Kopie (E-285) | Vorlage, Baustein, Modul-Bibliothek |
+| **ATP-Woche** | der Name einer Woche wie im ATP: „Base 2 · W3 · Build“ | Wochenname |
+| **Mesozyklus**, **Mikrozyklus** | Block aus mehreren Wochen („Base 2“) und die Art einer Woche darin („Build“, „Deload“), Wörter aus dem ATP (E-004, E-310) | Phase, Block, Wochentyp |
 | **Umplanen** | einen Plan auf einen anderen Tag legen oder entfernen | – |
 
 ## Hilfe

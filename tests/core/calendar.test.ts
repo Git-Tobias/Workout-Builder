@@ -148,8 +148,13 @@ describe('Wochenziele (E-144)', () => {
       minutes: 90,
       patterns: { hinge: { units: 2, reps: 60 } },
     };
-    const c = copyGoals(g, '2026-12-14');
+    const c = copyGoals(g, emptyGoals('2026-12-14'));
     expect(c).toMatchObject({ week: '2026-12-14', atp: 'Base 2 · W3 · Build', units: 4, patterns: { hinge: { units: 2, reps: 60 } } });
+    // Ein eigener Name bleibt stehen (E-310).
+    expect(copyGoals(g, { ...emptyGoals('2026-12-14'), atp: 'Base 2 · W4 · Deload' })).toMatchObject({
+      atp: 'Base 2 · W4 · Deload',
+      units: 4,
+    });
     expect(parseWeekGoals(c).ok).toBe(true);
     expect(parseWeekGoals({ ...c, patterns: { hinge: { units: -1 } } }).ok).toBe(false);
     expect(parseWeekGoals({ ...c, patterns: { tanzen: { units: 1 } } }).ok).toBe(false);
