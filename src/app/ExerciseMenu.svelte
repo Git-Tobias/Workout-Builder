@@ -16,7 +16,7 @@ let { exercise: e, onclose }: Props = $props();
 function toggle() {
   const was = e;
   onclose();
-  void mark(was, !was.mine, true);
+  void mark(was, !was.mine);
 }
 </script>
 

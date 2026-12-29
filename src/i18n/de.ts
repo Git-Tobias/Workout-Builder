@@ -641,7 +641,7 @@ export const LIB = {
   putIn: 'Zu Favoriten hinzufügen',
   takeOut: 'Aus Favoriten entfernen',
   favorite: (name: string) => `Favorit: ${name}`,
-  unmarked: (name: string) => `${name} kein Favorit mehr`,
+  marked: (name: string, on: boolean) => `${name} ist ${on ? 'jetzt Favorit' : 'kein Favorit mehr'}`,
   place: 'Ort',
   placeTitle: 'Machbar an welchem Ort?',
   placeAll: 'Alle Orte',
