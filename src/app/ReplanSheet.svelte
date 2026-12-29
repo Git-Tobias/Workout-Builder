@@ -1,8 +1,9 @@
 <script lang="ts">
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, ED, planDay } from '../i18n/de';
+import { CAL, ED } from '../i18n/de';
 import DayPicker from './DayPicker.svelte';
 import { plans } from './plans.svelte';
+import { replan } from './replan';
 import { Saving } from './saving.svelte';
 import Sheet from './ui/Sheet.svelte';
 import { undo } from './undo.svelte';
@@ -21,9 +22,8 @@ const saving = new Saving();
 function move(day: string) {
   const p = plan;
   return saving.once(async () => {
-    await plans.move(p, day);
+    await replan(p, day);
     onclose();
-    undo.offer(CAL.movedTo(planDay(day)), () => plans.move(p, p.date));
   }, CAL.saveError);
 }
 

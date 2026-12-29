@@ -242,7 +242,7 @@ onDestroy(() => ctl?.destroy());
     {:else if route.tab === 'kalender' && route.view === 'ziele'}
       {#key route.date}<GoalsPage date={route.date} />{/key}
     {:else if route.tab === 'kalender' && route.view === 'nachtragen'}
-      {#key route.date}<LogPage date={route.date} {prepare} />{/key}
+      {#key route.date}<LogPage date={route.date} plan={route.plan} {prepare} />{/key}
     {:else if route.tab === 'kalender' && route.view === 'planen'}
       {#key route.date}<PlanPage date={route.date} />{/key}
     {:else if route.tab === 'kalender' && route.view === 'woche'}

@@ -31,10 +31,12 @@ import { workouts as own } from './workouts.svelte';
 // dann kommen Muster und Mengen von dort, oder freies Training mit Name und Mustern.
 interface Props {
   date: string;
+  /** Das verpasste Workout, unter dem man „Nachtragen“ angetippt hat (E-313). */
+  plan: string | undefined;
   /** Macht ein Workout so fertig, wie der Timer es bekommt; sonst sähe ein nachgetragenes Mal anders aus. */
   prepare: (w: Workout) => Workout;
 }
-let { date, prepare }: Props = $props();
+let { date, plan, prepare }: Props = $props();
 
 const day = $derived(date > currentDay.iso ? currentDay.iso : date);
 const open = $derived(dayItems(day, plans.list, historyLog.list).flatMap((it) => (it.kind === 'planned' ? [it.plan] : [])));
@@ -42,9 +44,9 @@ const saved = $derived(own.list.filter((w) => w.status === 'saved'));
 
 let kind = $state<'workout' | 'free'>('workout');
 let choosing = $state(false);
-/** Gewähltes Workout; ohne Wahl das einzige, das an dem Tag noch offen geplant ist. */
+/** Gewähltes Workout; ohne Wahl das aus der Adresse, sonst nur heute das einzige, das noch offen geplant ist. */
 let chosen = $state.raw<{ readonly workout: Workout; readonly planId: string | undefined } | undefined>();
-const only = $derived(open.length === 1 ? open[0] : undefined);
+const only = $derived(plan || day !== currentDay.iso || open.length > 1 ? open.find((p) => p.id === plan) : open[0]);
 const picked = $derived.by(() => {
   const from = chosen ?? (only && { workout: only.workout, planId: only.id });
   if (!from) return undefined;

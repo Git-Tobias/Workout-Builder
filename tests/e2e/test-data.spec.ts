@@ -58,7 +58,7 @@ test('Verpasstes heißt überall verpasst und zählt nie als geplant (B-184); de
   await page.goto('./#/heute');
   await expect(page.getByText('3 gemacht · 3 geplant · 1 verpasst')).toBeVisible();
   await page.goto('./#/kalender/2026-12-25');
-  const missed = page.getByRole('button', { name: /\bAnnie\b/ });
+  const missed = page.getByRole('button', { name: /^(Mi 23 )?Annie/ });
   await expect(missed).toContainText('verpasst · Jump · Core');
   await expect(missed).not.toContainText('geplant');
   await expect(page.getByRole('button', { name: /Kurz und giftig/ })).not.toContainText('verpasst');

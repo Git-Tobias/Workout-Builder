@@ -78,7 +78,7 @@ const hardest = $derived(Math.max(...days.map((d) => d.load.done + d.load.planne
     {:else}
       <span class="free">{CAL.free}</span>
     {/each}
-    {#if d.load.done + d.load.planned}<DayLoad {...d.load} scale={hardest} />{/if}
+    <DayLoad {...d.load} scale={hardest} />
   </span>
 {/snippet}
 

@@ -96,7 +96,7 @@ test('Mehrere am selben Tag stehen in der Reihenfolge da, in der man sie nachtr�
 
 test('Ein geplantes Workout ist vorgewählt und gilt danach als gemacht', async ({ page }) => {
   await planYesterday(page);
-  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await page.getByRole('button', { name: 'Nachtragen: Hyrox' }).click();
   await expect(page.getByRole('button', { name: 'Workout: Hyrox' })).toBeVisible();
   await expect(page.getByText('geschätzt ≈ 20 min')).toBeVisible();
   // Namen und Gewichte wie im Briefing nach dem Steckbrief von heute (E-189, B-168).
@@ -161,7 +161,7 @@ test('Nur heute und davor; ein Tag in der Zukunft in der Adresse gilt als heute'
 test('Alles passt bei 360 px (P-12)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await planYesterday(page);
-  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await page.getByRole('button', { name: 'Nachtragen: Hyrox' }).click();
   for (const kind of ['Workout', 'Freies Training']) {
     await page.getByRole('radio', { name: kind }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -171,7 +171,7 @@ test('Alles passt bei 360 px (P-12)', async ({ page }) => {
 test('Warm-up beim Nachtragen: eigene RPE, die Minuten teilt die App nach der Schätzung auf (E-280)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await planYesterday(page, true);
-  await page.getByRole('button', { name: 'Nachtragen' }).click();
+  await page.getByRole('button', { name: 'Nachtragen: Hyrox' }).click();
   await minutes(page).fill('30');
   const warm = page.getByRole('radiogroup', { name: 'RPE Warm-up · AMRAP 20:00' });
   await warm.getByRole('radio', { name: 'RPE 4' }).click();
