@@ -6,6 +6,7 @@ import { type DayItem, dayItems, familiesOf, isMissed, marksOf } from '../core/c
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { grossOf } from '../core/workout/history';
+import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
@@ -15,7 +16,9 @@ import { historyLog } from './history.svelte';
 import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
 import { averageOf, progressOf, progressView, volumeOf } from './progress.svelte';
+import { replan } from './replan';
 import { router } from './router.svelte';
+import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
 import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
@@ -54,6 +57,15 @@ function meta(it: DayItem): string {
   if (it.kind === 'done') return [CAL.gross(formatClock(grossOf(it.entry), false)), ...fam].join(' · ');
   return [isMissed(it, today) ? CAL.missed : '', ...fam].filter(Boolean).join(' · ');
 }
+
+const saving = new Saving();
+/** Was sich zuletzt nicht umlegen ließ: Der Grund steht unter diesem Workout (P-19). */
+let moved = $state('');
+const catchUp = (p: PlannedWorkout) =>
+  saving.once(() => {
+    moved = p.id;
+    return replan(p, today);
+  }, CAL.saveError);
 
 function openPattern(f: PatternFamily) {
   progressView.show(f);
@@ -103,7 +115,7 @@ function open(it: DayItem) {
           <p class="none">{day < today ? CAL.nothingDone : CAL.nothing}</p>
         {/each}
         {#if day <= today}
-          <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{LOG.title}</button>
+          <button class="log" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: day })}><Icon name="plus" size={16} />{items.some((it) => isMissed(it, today)) ? LOG.other : LOG.title}</button>
         {/if}
       </section>
 
@@ -137,10 +149,12 @@ function open(it: DayItem) {
 {#snippet row(it: DayItem, d?: string)}
   <!-- „verpasst“ steht schon im Text, das Zeichen sagt dann nicht zusätzlich „geplant“ (B-184). -->
   {const mark = $derived(isMissed(it, today) ? undefined : CAL.planned)}
+  {const name = $derived(it.workout.name || ED.untitled)}
+  <div class="entry">
   <button class="item" onclick={() => open(it)}>
     {#if d}<DayCell date={d} />{/if}
     <span class="text">
-      <span class="name">{it.workout.name || ED.untitled}</span>
+      <span class="name">{name}</span>
       <span class="meta">{meta(it)}</span>
     </span>
     {#if it.kind === 'done'}
@@ -152,6 +166,14 @@ function open(it: DayItem) {
       </span>
     {/if}
   </button>
+  {#if it.kind === 'planned' && !mark}
+    <div class={['acts', { inset: d }]}>
+      <button class="chip act" aria-label="{LOG.title}: {name}" onclick={() => router.go({ tab: 'kalender', view: 'nachtragen', date: it.plan.date, plan: it.plan.id })}>{LOG.title}</button>
+      <button class="chip act" aria-label="{CAL.catchUp}: {name}" onclick={() => catchUp(it.plan)}>{CAL.catchUp}</button>
+    </div>
+    {#if saving.error && moved === it.plan.id}<p class="error" role="alert">{saving.error}</p>{/if}
+  {/if}
+  </div>
 {/snippet}
 
 <style>
@@ -226,10 +248,23 @@ function open(it: DayItem) {
     padding: 4px 0;
     text-align: left;
     color: var(--ink);
+  }
+  .entry {
+    display: flex;
+    flex-direction: column;
+  }
+  .entry + .entry {
     border-top: 1px solid var(--line);
   }
-  .item:first-of-type {
-    border-top: 0;
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 0 12px;
+  }
+  /* Unter dem Namen, nicht unter dem Tag. */
+  .inset {
+    padding-left: 44px;
   }
   .text {
     flex: 1;

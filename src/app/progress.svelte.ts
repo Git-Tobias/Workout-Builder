@@ -12,6 +12,7 @@ import {
 } from '../core/calendar/progress';
 import {
   type Average,
+  type DayLoad,
   dayLoad,
   easyRpeGuess,
   expectedLoad,
@@ -104,7 +105,7 @@ export const volumesOf = (date: string, weeks: number): WeekVolume[] => weeklyVo
 /** Eigener Schnitt je Woche, geschätzte und gemachte Belastung eines Tages, eines Workouts und der Nachbartage (E-214). */
 export const averageOf = (date: string, measure: VolumeMeasure): Average | undefined =>
   weekAverage(date, measure, historyLog.list, currentDay.iso);
-export const dayLoadOf = (date: string): { done: number; planned: number } => dayLoad(date, sources);
+export const dayLoadOf = (date: string): DayLoad => dayLoad(date, sources);
 export const expectedLoadOf = (w: Workout): number | undefined => expectedLoad(w, sources);
 export const neighboursOf = (date: string): Neighbour[] => neighbours(date, counter(), sources);
 export const patternLoadsOf = (family: PatternFamily, date: string, weeks: number): number[] =>

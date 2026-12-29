@@ -15,6 +15,8 @@ export type Route =
       readonly tab: 'kalender';
       readonly view: 'planen' | 'monat' | 'ziele' | 'fortschritt' | 'verlauf' | 'nachtragen';
       readonly date: string;
+      /** Nachtragen für dieses verpasste Workout (E-313). */
+      readonly plan?: string | undefined;
     }
   /** Ein gemachtes Workout ansehen und nachträglich bewerten (E-180). */
   | { readonly tab: 'kalender'; readonly view: 'ergebnis' | 'bewerten'; readonly id: string }
@@ -77,7 +79,7 @@ function parseRoute(hash: string): Route {
       // „heute“ kommt nur von außen: Die Kurzbefehle am App-Symbol kennen den Tag nicht (E-227).
       const date = sub === 'heute' ? todayIso() : sub && isDay(sub) ? sub : undefined;
       if (date && (id === 'planen' || id === 'monat' || id === 'ziele' || id === 'fortschritt' || id === 'verlauf' || id === 'nachtragen'))
-        return { tab, view: id, date };
+        return { tab, view: id, date, plan: mode };
       return date ? { tab, view: 'woche', date } : { tab, view: 'woche' };
     }
     case 'heute':
@@ -99,7 +101,7 @@ function routeHash(r: Route): string {
   }
   if (r.tab === 'kalender') {
     if ('id' in r) return `#/kalender/ergebnis/${encodeURIComponent(r.id)}${r.view === 'bewerten' ? '/bearbeiten' : ''}`;
-    if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}`;
+    if (r.view !== 'woche') return `#/kalender/${r.date}/${r.view}${r.plan ? `/${encodeURIComponent(r.plan)}` : ''}`;
     return r.date ? `#/kalender/${r.date}` : '#/kalender';
   }
   if (r.tab === 'start')

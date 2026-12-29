@@ -854,6 +854,7 @@ export const LAP = {
 /** Training ohne Timer nachtragen (E-215). */
 export const LOG = {
   title: 'Nachtragen',
+  other: 'Anderes nachtragen',
   kind: 'Was hast du gemacht?',
   workout: 'Workout',
   free: 'Freies Training',
@@ -1042,6 +1043,7 @@ export const CAL = {
   free: 'frei',
   here: 'bisher',
   toHere: 'Hierhin',
+  catchUp: 'Auf heute legen',
   /** Nur für Vorleser: Heute ist sonst am Kreis um das Datum zu erkennen. */
   isToday: 'heute',
   movedTo: (day: string) => `Auf ${day} verschoben`,

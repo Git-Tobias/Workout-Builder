@@ -100,6 +100,7 @@ export interface VolumeSources extends LoadSources {
 const minutesOf = (ms: readonly number[]): number => Math.round(ms.reduce((a, b) => a + b, 0) / MINUTE);
 const grossMinutes = (es: readonly HistoryEntry[]): number => minutesOf(es.map(grossOf));
 const loadSum = (es: readonly HistoryEntry[]): number => es.reduce((n, e) => n + (loadOf(e) ?? 0), 0);
+const unratedIn = (es: readonly HistoryEntry[]): number => es.filter((e) => loadOf(e) === undefined).length;
 const plannedSum = (ws: readonly Workout[], est: Estimate) => ({
   minutes: minutesOf(ws.map((w) => est.seconds(w) * 1000)),
   load: ws.reduce((n, w) => n + (expectedLoad(w, est) ?? 0), 0),
@@ -109,10 +110,17 @@ const split = (items: readonly DayItem[]) => ({
   planned: items.flatMap((it) => (it.kind === 'planned' ? [it.workout] : [])),
 });
 
+export interface DayLoad {
+  readonly done: number;
+  readonly planned: number;
+  /** Gemachte Workouts ohne Gesamt-RPE: Sie fehlen in `done` (B-315). */
+  readonly unrated: number;
+}
+
 /** Belastung eines Tages, gemacht und ab heute geplant (E-214). */
-export function dayLoad(date: string, src: LoadSources): { readonly done: number; readonly planned: number } {
+export function dayLoad(date: string, src: LoadSources): DayLoad {
   const { done, planned } = split(countedItems(date, date, src.plans, src.history, src.today));
-  return { done: loadSum(done), planned: plannedSum(planned, src).load };
+  return { done: loadSum(done), planned: plannedSum(planned, src).load, unrated: unratedIn(done) };
 }
 
 /** `weeks` Wochen bis einschließlich der Woche von `date`. */
@@ -126,7 +134,7 @@ export function volume(date: string, weeks: number, src: VolumeSources): Volume 
     done: { units: done.length, minutes: grossMinutes(done) },
     planned: { units: planned.length, ...plannedSum(planned, src) },
     load: loadSum(done),
-    unrated: done.filter((e) => loadOf(e) === undefined).length,
+    unrated: unratedIn(done),
     goal: { ...(units ? { units } : {}), ...(minutes ? { minutes } : {}) },
   };
 }

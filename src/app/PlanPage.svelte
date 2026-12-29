@@ -98,7 +98,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
           {const label = $derived(CAL.dayHead(d, i, d === today))}
           {const items = $derived(dayItems(d, plans.list, historyLog.list))}
           {const s = $derived(proposed.get(d))}
-          {const l = $derived(loads[i] ?? { done: 0, planned: 0 })}
+          {const l = $derived(loads[i] ?? { done: 0, planned: 0, unrated: 0 })}
           <li class={['card day', { today: d === today, free: d >= today && !s && !items.length }]}>
             <DayCell date={d} today={d === today} />
             <div class="chips">
@@ -117,7 +117,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
                   >
                 {/if}
               {/each}
-              {#if l.done + l.planned}
+              {#if l.done + l.planned + l.unrated}
                 <div class="load"><DayLoad {...l} scale={hardest} /></div>
               {/if}
             </div>

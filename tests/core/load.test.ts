@@ -111,10 +111,14 @@ describe('Geplante Belastung', () => {
   });
   it('je Tag', () => {
     expect(['2026-12-21', '2026-12-22', TODAY].map((d) => dayLoad(d, src))).toEqual([
-      { done: 240, planned: 0 },
-      { done: 0, planned: 0 },
-      { done: 0, planned: 160 },
+      { done: 240, planned: 0, unrated: 0 },
+      { done: 0, planned: 0, unrated: 0 },
+      { done: 0, planned: 160, unrated: 0 },
     ]);
+  });
+  it('je Tag sagt auch, was darin fehlt: Workouts ohne Gesamt-RPE (B-315)', () => {
+    const history = [done('2026-12-21', A, 30, 8), done('2026-12-21', B, 20)];
+    expect(dayLoad('2026-12-21', { ...src, history })).toEqual({ done: 240, planned: 0, unrated: 1 });
   });
   it('fehlt, solange kein Workout eine Gesamt-RPE hat', () => {
     expect(volume(TODAY, 1, { ...sources([], [[TODAY, A]]), goals: () => undefined }).planned.load).toBe(0);
