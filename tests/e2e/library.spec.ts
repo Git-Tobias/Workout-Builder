@@ -82,7 +82,6 @@ test('Blatt „Filter“: No Equipment, Kategorie, Sackgassen gesperrt, einzeln 
   await open.click();
   await sheet.getByRole('group', { name: 'Kategorie' }).getByRole('button', { name: 'Hybrid' }).click();
   await sheet.getByRole('button', { name: 'bis 20 min' }).click();
-  await expect(sheet.getByText('Hybrid: ', { exact: false })).toBeVisible();
   // Was mit der Wahl nichts mehr findet, ist gesperrt; Gewähltes bleibt abwählbar.
   await expect(sheet.getByRole('button', { name: 'No Equipment' })).toBeDisabled();
   await sheet.getByRole('button', { name: /^\d+ Workouts? zeigen$/ }).click();

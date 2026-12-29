@@ -7,6 +7,7 @@ import { blankExercise } from '../../src/core/library/edit';
 import type { Exercise } from '../../src/core/library/exercise';
 import { filterExercises, isFiltered, NO_FILTER } from '../../src/core/library/filter';
 import { type CategoryFilter, needsNothing, only, toggleEquip, toggleFamily } from '../../src/core/library/tags';
+import { RANGE_REPS } from '../../src/core/rules/ranges';
 import type { Entry, Load, Module } from '../../src/core/timer/model';
 import type { Category } from '../../src/core/workout/category';
 import { newModule, newWorkout } from '../../src/core/workout/edit';
@@ -113,9 +114,9 @@ describe('Kategorie eines Workouts (E-244)', () => {
     ['nur Laufen und Rudern', [mod([RUN, ['Row', 500, { measure: 'meters' }]])], ['endurance']],
     ['nur Laufen ist kein Bodyweight', [mod([RUN])], ['endurance']],
     ['nur Körpergewicht, auch an der Stange', [mod([['Air Squat', 15], ['Pull-up']])], ['bodyweight']],
-    ['schwer mit wenigen Wdh', [mod([['Deadlift', 12]])], ['power']],
+    ['schwer mit höchstens 8 Wdh (E-317)', [mod([['Deadlift', 8]])], ['power']],
     ['Klimmzug mit Zusatzgewicht', [mod([['Deadlift'], ['Pull-up', 5, { load: { kg: 10, kind: 'added' } }]])], ['power']],
-    ['mehr als 12 Wdh', [mod([['Deadlift', 13]])], []],
+    ['mehr als 8 Wdh', [mod([['Deadlift', 9]])], []],
     ['wenige Wdh, aber leichter Bereich', [mod([['Deadlift', 5, { load: { range: 'Light' } }]])], []],
     ['ein Teil ohne Gewicht: Power gilt nur für das ganze Workout', [mod([['Deadlift'], ['Air Squat']])], []],
     ['Max ohne Bereich ist nicht sicher schwer', [mod([['Deadlift', 'max']])], []],
@@ -135,8 +136,78 @@ describe('Kategorie eines Workouts (E-244)', () => {
           entries: [{ ...entry(['Deadlift'], 0), dose: { mode: 'schema', factor: 1 } }],
         }),
       ).categories;
-    expect(at([9, 6, 3])).toEqual(['power']);
-    expect(at([21, 15, 9])).toEqual([]);
+    expect(at([8, 5, 3])).toEqual(['power']);
+    expect(at([9, 6, 3])).toEqual([]);
+  });
+});
+
+describe('Kategorie Strength (E-318)', () => {
+  const EMOM: Module['format'] = { kind: 'everyX', intervalSec: 180, rounds: 5 };
+  const strong = (rows: Row[], format: Module['format'] = EMOM) => mod(rows, { format });
+  const isStrength = (...modules: Module[]) => describeOne(...modules).categories.includes('strength');
+  const lift = (load: Load, value: number | 'max' = 3): Row => ['Deadlift', value, { load }];
+
+  it('höchstens 6 Wdh je Satz, so weit wie der Bereich Heavy', () => {
+    expect(RANGE_REPS.heavy.max).toBe(6);
+    expect(isStrength(strong([['Deadlift', 6]]))).toBe(true);
+    expect(isStrength(strong([['Deadlift', 7]]))).toBe(false);
+  });
+  const timers: [string, Module['format'], boolean][] = [
+    ['EMOM und „Alle 3:00“', EMOM, true],
+    ['Intervalle mit Pause', { kind: 'intervals', workSec: 30, restSec: 90, rounds: 5, skipLastRest: true }, true],
+    ['Intervalle ohne Pause', { kind: 'intervals', workSec: 30, restSec: 0, rounds: 5, skipLastRest: true }, false],
+    [
+      'ein Intervall, dessen einzige Pause gestrichen ist (B-318)',
+      { kind: 'intervals', workSec: 30, restSec: 90, rounds: 1, skipLastRest: true },
+      false,
+    ],
+    ['For Time mit Pause zwischen den Runden', { kind: 'forTime', rounds: 5, roundRestSec: 120 }, true],
+    ['For Time mit nur einer Runde hat keine Pause', { kind: 'forTime', rounds: 1, roundRestSec: 120 }, false],
+    ['For Time ohne Pause', { kind: 'forTime', rounds: 5 }, false],
+    ['AMRAP', { kind: 'amrap', durationSec: 600 }, false],
+  ];
+  it.each(timers)('%s', (_, format, yes) => {
+    expect(isStrength(strong([['Deadlift', 3]], format))).toBe(yes);
+  });
+  it('jedes Modul mit Übungen braucht die Pause, ein Modul „Pause“ gibt sie nicht', () => {
+    const amrap = strong([['Deadlift', 3]], { kind: 'amrap', durationSec: 600 });
+    const rest = strong([], { kind: 'rest', durationSec: 180 });
+    expect(isStrength(strong([['Deadlift', 3]]), rest, strong([['Deadlift', 5]]))).toBe(true);
+    expect(isStrength(strong([['Deadlift', 3]]), rest, amrap)).toBe(false);
+  });
+  it('nur Übungen mit Gewicht, auch mit Zusatzgewicht', () => {
+    expect(isStrength(strong([['Pull-up', 3, { load: { kg: 20, kind: 'added' } }]]))).toBe(true);
+    expect(
+      isStrength(
+        strong([
+          ['Deadlift', 3],
+          ['Pull-up', 3],
+        ]),
+      ),
+    ).toBe(false);
+  });
+  it('ein gewählter Bereich muss Heavy sein, ohne Wdh muss er gewählt sein', () => {
+    expect(isStrength(strong([lift({ range: 'Heavy' })]))).toBe(true);
+    expect(isStrength(strong([lift({ range: 'Moderate' })]))).toBe(false);
+    expect(isStrength(strong([lift({ range: 'Heavy' }, 'max')]))).toBe(true);
+    expect(isStrength(strong([lift({ range: 'Moderate' }, 'max')]))).toBe(false);
+    expect(isStrength(strong([lift({}, 'max')]))).toBe(false);
+  });
+  it('mit Gewicht je Runde zählt jede Runde, auch für Power (B-319)', () => {
+    const known = LIB.map((e) => (e.name === 'Deadlift' ? { ...e, weights: { heavy: 100, moderate: 70, light: 40 } } : e));
+    const ramped = (name: string, load: Load, by: number) => {
+      const m = strong([[name, 3, { load }]], { ...EMOM, rounds: 2 });
+      const [w] = describeWorkouts([wod('W', [{ ...m, entries: m.entries.map((e) => ({ ...e, ramp: { by, steps: [] } })) }])], known);
+      return w?.categories;
+    };
+    expect(ramped('Deadlift', { range: 'Heavy', kg: 100 }, -5)).toEqual(['power', 'strength']);
+    expect(ramped('Deadlift', { range: 'Heavy', kg: 100 }, -30)).toEqual(['power']);
+    expect(ramped('Deadlift', { range: 'Moderate', kg: 70 }, -30)).toEqual([]);
+    // Ab der zweiten Runde ohne Zusatz ist es nur noch Körpergewicht.
+    expect(ramped('Pull-up', { kind: 'added', kg: 10 }, -10)).toEqual(['bodyweight']);
+  });
+  it('was unter Strength steht, steht auch unter Power', () => {
+    expect(describeOne(strong([['Deadlift', 3]])).categories).toEqual(['power', 'strength']);
   });
 });
 

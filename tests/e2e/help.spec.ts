@@ -72,6 +72,36 @@ test('Bewegungsmuster: Fragezeichen im Blatt', async ({ page }) => {
   ]);
 });
 
+test('Kategorien im Filter: jede erklärt, auch gesperrte, und die Wahl bleibt (E-319)', async ({ page }) => {
+  const sheet = page.getByRole('dialog', { name: 'Filter' });
+  const group = sheet.getByRole('group', { name: 'Kategorie' });
+  await page.goto('./#/bibliothek/workouts');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  await expect(group.getByRole('button', { name: 'Strength' })).toBeDisabled();
+  await group.getByRole('button', { name: 'Hybrid' }).click();
+  let help = await ask(page, 'Kategorie');
+  await expect(help.getByRole('term')).toHaveText(['Hybrid', 'Ausdauer', 'Power', 'Strength', 'Bodyweight']);
+  await expect(help).toContainText('höchstens 8 Wdh je Satz');
+  await expect(help).toContainText('höchstens 6 Wdh je Satz und Pause dazwischen');
+  await page.goBack();
+  await expect(help).toHaveCount(0);
+  await expect(group.getByRole('button', { name: 'Hybrid' })).toHaveAttribute('aria-pressed', 'true');
+  await close(page);
+
+  // „Ohne Sprünge“ gibt es nur im Filter, nicht beim Bearbeiten.
+  const own = ['Warm-up', 'Mobility', 'Skill', 'Explosiv', 'Grip'];
+  await page.goto('./#/bibliothek/uebungen');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  help = await ask(page, 'Kategorie');
+  await expect(help.getByRole('term')).toHaveText([...own, 'Ohne Sprünge']);
+  await page.goBack();
+  await expect(help).toHaveCount(0);
+  await close(page);
+  await page.goto('./#/bibliothek/uebung/pull-up/bearbeiten');
+  help = await ask(page, 'Kategorie');
+  await expect(help.getByRole('term')).toHaveText(own);
+});
+
 test('Belastung, Gesamt-RPE und Schätzung mit Testdaten', async ({ page }) => {
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   await page.goto('./#/profil');

@@ -3,7 +3,7 @@ import { BODY_FOCUS, type Exercise, familyOf } from '../core/library/exercise';
 import { type ExerciseFilter, filterExercises, isFiltered, matches, NO_FILTER } from '../core/library/filter';
 import { sameName } from '../core/library/match';
 import { CATEGORY_FILTERS, EQUIP_FILTERS, toggleFocus } from '../core/library/tags';
-import { CATEGORY_LABEL, ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, LIB, PAUSE } from '../i18n/de';
+import { CATEGORY_LABEL, ED, EQUIP_FILTER_LABEL, exerciseEquipLabel, FAMILY_LABEL, FOCUS_LABEL, HELP, LIB, PAUSE } from '../i18n/de';
 import ExerciseMenu from './ExerciseMenu.svelte';
 import { EXERCISE_DRAG } from './editor/drag';
 import { equipment } from './equipment.svelte';
@@ -102,7 +102,7 @@ const groups = $derived([
     title: LIB.category,
     options: CATEGORY_FILTERS,
     label: (x) => CATEGORY_LABEL[x],
-    hint: (x) => LIB.categoryHint[x],
+    help: HELP.exerciseCategories,
     chosen: filter.categories,
     onchange: (categories) => set({ categories }),
     hits: (categories) => hits({ categories }),

@@ -16,7 +16,7 @@ import {
   type WorkoutFilter,
 } from '../core/workout/find';
 import type { StoredWorkout } from '../core/workout/schema';
-import { COLL, EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, LIB, num, WL } from '../i18n/de';
+import { COLL, EQUIP_FILTER_LABEL, FIT, FOCUS_LABEL, gapLines, HELP, LIB, num, WL } from '../i18n/de';
 import CollectionsSheet from './CollectionsSheet.svelte';
 import { collections, withCatalog } from './collections.svelte';
 import { described } from './counted.svelte';
@@ -111,7 +111,7 @@ const groups = $derived([
     title: WL.category,
     options: CATEGORIES,
     label: (x) => WL.categories[x],
-    hint: (x) => WL.categoryHint[x],
+    help: HELP.workoutCategories,
     chosen: CATEGORIES.filter((x) => x === filter.category),
     onchange: ([category]) => set({ category }),
     hits: ([category]) => hits({ category }),
@@ -134,6 +134,7 @@ const groups = $derived([
     title: WL.timer,
     options: TIMERS,
     label: (x) => WL.timers[x],
+    hint: (x) => WL.timerHint[x],
     chosen: TIMERS.filter((x) => x === filter.timer),
     onchange: ([timer]) => set({ timer }),
     hits: ([timer]) => hits({ timer }),
