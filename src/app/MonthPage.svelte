@@ -36,7 +36,7 @@ function shift(n: number) {
 
 /** In der Woche von heute landet man auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag (E-180). */
 function openWeek(w: MonthWeek) {
-  const day = weekStart(today) === w.start ? today : (w.days.find((d) => d.mark)?.date ?? w.start);
+  const day = weekStart(today) === w.start ? today : (w.days.find((d) => d.marks.length)?.date ?? w.start);
   router.go({ tab: 'kalender', view: 'woche', date: day });
 }
 </script>

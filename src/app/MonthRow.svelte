@@ -2,6 +2,7 @@
 import { weekStart } from '../core/calendar/dates';
 import type { MonthWeek } from '../core/calendar/week';
 import { CAL, dayOfMonth, GOALS, num } from '../i18n/de';
+import DayMarks from './DayMarks.svelte';
 import { goals } from './goals.svelte';
 import { volumeOf } from './progress.svelte';
 import Icon from './ui/Icon.svelte';
@@ -52,7 +53,7 @@ const parts = $derived.by((): Part[] => {
     {#each week.days as d (d.date)}
       <span class={['cell', { out: !d.inMonth }]}>
         <span class={['n', { today: d.date === today }]}>{dayOfMonth(d.date)}</span>
-        <span class="bar {d.mark ?? ''}"></span>
+        <DayMarks marks={d.marks} wide />
       </span>
     {/each}
   </span>
@@ -138,16 +139,5 @@ const parts = $derived.by((): Part[] => {
     box-shadow: inset 0 0 0 2px var(--acc);
     color: var(--acc-ink);
     background: var(--surf);
-  }
-  .bar {
-    width: 18px;
-    height: 5px;
-    border-radius: 3px;
-  }
-  .bar.done {
-    background: var(--acc);
-  }
-  .bar.planned {
-    box-shadow: inset 0 0 0 1.5px var(--acc);
   }
 </style>

@@ -63,12 +63,11 @@ async function seed(page: Page): Promise<void> {
 
 test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag, Nachbartage', async ({ page }) => {
   await expect(page.locator('dl')).toContainText('≈ 160 geplant');
-  await expect(page.getByText('Schnitt der 4 Wochen davor: 200')).toBeVisible();
+  await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
 
   await page.getByRole('button', { name: 'Planen', exact: true }).click();
-  await expect(page.getByText('Schnitt der 4 Wochen davor: 200')).toBeVisible();
-  const day = (d: number) =>
-    page.locator('li.day', { has: page.getByRole('button', { name: new RegExp(`^Workout hinzufügen · \\w\\w ${d}\\.`) }) });
+  await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
+  const day = (d: number) => page.locator('li.day').nth(d - 21);
   await expect(day(22)).toContainText('Belastung 720');
   await expect(day(25)).toContainText('Belastung ≈ 160');
   await expect(day(24).locator('.load')).toHaveCount(0);
@@ -87,7 +86,7 @@ test('Woche und Planen: geschätzte Belastung, eigener Schnitt, Belastung je Tag
 test('Fortschritt: Schnitt und Geplantes im Diagramm, Belastung je Muster', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-23/fortschritt');
   await page.getByRole('radio', { name: 'Belastung' }).click();
-  await expect(page.getByText('Schnitt der 4 Wochen davor: 200')).toBeVisible();
+  await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Woche 52: 720, ≈ 160 geplant' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Squat/ }).click();
@@ -106,7 +105,7 @@ test('Alles passt bei 360 px, auch vierstellige Zahlen (P-12)', async ({ page })
   for (const view of ['', '/planen', '/fortschritt']) {
     await page.goto(`./#/kalender/2026-12-23${view}`);
     if (view === '/fortschritt') await page.getByRole('radio', { name: 'Belastung' }).click();
-    await expect(page.getByText('Schnitt der 4 Wochen davor: 200')).toBeVisible();
+    await expect(page.getByText('Schnitt aus 3 der 4 Wochen davor: 200')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });

@@ -119,12 +119,17 @@ describe('Monat (E-143)', () => {
     expect(month.weeks.map((w) => w.week)).toEqual([49, 50, 51, 52, 53]);
     expect(month).toMatchObject({ done: 1, planned: 1 });
     expect(month.weeks[0]?.start).toBe('2026-11-30');
-    expect(month.weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, mark: 'done' });
+    expect(month.weeks[0]?.days[0]).toEqual({ date: '2026-11-30', inMonth: false, marks: ['done'] });
   });
-  it('ein verpasster Plan zählt nicht als geplant, sein Tag bleibt markiert (B-184)', () => {
+  it('ein verpasster Plan zählt nicht als geplant und bekommt kein Zeichen (B-184, B-311)', () => {
     const month = monthOf('2026-12-17', [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], [], '2026-12-19');
     expect(month).toMatchObject({ done: 0, planned: 0 });
-    expect(month.weeks[2]?.days[4]?.mark).toBe('planned');
+    expect(month.weeks[2]?.days[4]?.marks).toEqual([]);
+  });
+  it('je Workout ein Zeichen: So viele gefüllte, wie die Woche Einheiten hat (B-311)', () => {
+    const history = [entry(get('Cindy'), '2026-12-18'), entry(get('Fran'), '2026-12-18')];
+    const month = monthOf('2026-12-17', [planWorkout(get('Helen'), '2026-12-18', 'p1', 1)], history, '2026-12-18');
+    expect(month.weeks[2]?.days[4]?.marks).toEqual(['done', 'done', 'planned']);
   });
 });
 

@@ -75,6 +75,42 @@ test('Verpasstes heißt überall verpasst und zählt nie als geplant (B-184); de
   await expect(back).toHaveCount(0);
 });
 
+test('Verpasstes sieht nirgends wie Geplantes aus, an vergangenen Tagen plant man nichts (B-311, B-312)', async ({ page }) => {
+  await load(page);
+  // Mo, Di, Do gemacht, Mi verpasst, heute eins und am Sonntag zwei geplant: ein Zeichen je Workout.
+  const marks = [1, 1, 0, 1, 1, 0, 2];
+  await page.goto('./#/kalender/2026-12-25');
+  const days = page.getByRole('group', { name: 'Tage der Woche' }).getByRole('button');
+  for (const [i, n] of marks.entries()) await expect(days.nth(i).locator('i')).toHaveCount(n);
+  await expect(days.nth(6)).toHaveAccessibleName('So 27. Dez · geplant · geplant');
+  await page.goto('./#/kalender/2026-12-25/monat');
+  const cells = page.getByRole('button', { name: /^KW 52 / }).locator('.cell');
+  for (const [i, n] of marks.entries()) await expect(cells.nth(i).locator('i')).toHaveCount(n);
+
+  await page.goto('./#/kalender/2026-12-25/planen');
+  await page.getByRole('button', { name: 'Annie · verpasst' }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Annie' })).toContainText('Annie · verpasst');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Workout hinzufügen · Fr 25/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Workout hinzufügen · (Mo|Di|Mi|Do)/ })).toHaveCount(0);
+  // Eine Woche, die vorbei ist, lässt sich nicht mehr planen.
+  await page.goto('./#/kalender/2026-12-16');
+  await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Planen', exact: true })).toHaveCount(0);
+});
+
+test('Vorbei heißt „gemacht“, nicht „geplant“ oder „zuletzt gestern“; der Schnitt nennt seine Wochen (B-313, B-314)', async ({ page }) => {
+  await load(page);
+  await page.goto('./#/kalender/2026-11-10');
+  await expect(page.getByRole('heading', { name: 'Woche 46' })).toBeVisible();
+  await expect(page.getByText(/geplant/)).toHaveCount(0);
+  await expect(page.getByText(/^Nichts gemacht\.$/)).not.toHaveCount(0);
+  await page.goto('./#/kalender/2026-09-10/fortschritt');
+  await expect(page.getByRole('button', { name: /^Squat/ })).toHaveAccessibleName('Squat 0 nichts gemacht');
+  await page.goto('./#/kalender/2027-01-06');
+  await expect(page.getByText(/^Schnitt (der|aus \d der) 4 Wochen davor: /)).toBeVisible();
+});
+
 test('Briefing und Editor: Seite je Runde, feste Zeiten ohne „≈“, Umbruch nur am Punkt (B-187, B-188, B-190)', async ({ page }) => {
   await load(page);
   await page.goto('./#/start/test-w-seiten');

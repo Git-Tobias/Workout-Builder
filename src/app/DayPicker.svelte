@@ -1,6 +1,6 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { dayItems } from '../core/calendar/week';
+import { dayItems, isMissed } from '../core/calendar/week';
 import { CAL, ED } from '../i18n/de';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
@@ -27,7 +27,11 @@ const start = $derived(chosen ?? weekStart(from && from >= today ? from : today)
 const days = $derived(
   weekDays(start).map((date) => ({
     date,
-    names: dayItems(date, plans.list, historyLog.list).map((it) => ({ done: it.kind === 'done', name: it.workout.name || ED.untitled })),
+    names: dayItems(date, plans.list, historyLog.list).map((it) => ({
+      done: it.kind === 'done',
+      name: it.workout.name || ED.untitled,
+      missed: isMissed(it, today),
+    })),
     load: dayLoadOf(date),
   })),
 );
@@ -70,7 +74,7 @@ const hardest = $derived(Math.max(...days.map((d) => d.load.done + d.load.planne
   <DayCell date={d.date} today={d.date === today} />
   <span class="what">
     {#each d.names as n, i (i)}
-      <span class="item"><span class="name">{n.name}</span>{#if n.done}<DoneMark size={16} /><span class="sr">{CAL.done}</span>{/if}</span>
+      <span class="item"><span class="name">{n.name}</span>{n.missed ? ` · ${CAL.missed}` : ''}{#if n.done}<DoneMark size={16} /><span class="sr">{CAL.done}</span>{/if}</span>
     {:else}
       <span class="free">{CAL.free}</span>
     {/each}
@@ -127,11 +131,11 @@ const hardest = $derived(Math.max(...days.map((d) => d.load.done + d.load.planne
     align-items: center;
     gap: 4px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .name {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .free {
     color: var(--ink2);

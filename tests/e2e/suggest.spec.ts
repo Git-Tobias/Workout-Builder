@@ -182,8 +182,7 @@ test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, 
 
 test('Planen: so viele Vorschläge, wie zum Ziel fehlen; einplanen oder tauschen', async ({ page }) => {
   await page.goto('./#/kalender/2026-12-23/planen');
-  const day = (d: number) =>
-    page.locator('li.day', { has: page.getByRole('button', { name: new RegExp(`^Workout hinzufügen · \\w\\w ${d}\\.`) }) });
+  const day = (d: number) => page.locator('li.day').nth(d - 21);
   const proposals = page.getByText('Vorschlag', { exact: true });
   // Ziel 3, gemacht 1: zwei Vorschläge. Nach Di 22. liegt am meisten Pause bei Do 24. und Sa 26.
   await expect(proposals).toHaveCount(2);
