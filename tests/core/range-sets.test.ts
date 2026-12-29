@@ -233,6 +233,15 @@ describe('Max', () => {
     expect(counts(withLoad(m, { range: 'Heavy' }), { rounds: 3, guess, ...adjust(30) })).toEqual([3, 0, 0, 0]);
     expect(counts(m, { rounds: 3, guess, ...adjust(-30) })).toEqual([0, 0, 0, 0]);
   });
+  it('eingetragen gilt der Schnitt auch, wenn die Zahl der Schätzung gleicht', () => {
+    // 5, 10 und 15 geschätzt; 30 bestätigt sind im Schnitt 10 wie bei 29 und 31.
+    const longer = free(moduleOf('Intervalle 20-40-60, Pause 30', '- max Deadlift w/ 60kg'));
+    expect(counts(longer, { rounds: 3, guess: () => 5 })).toEqual([1, 1, 1, 0]);
+    for (const by of [-1, 0, 1]) expect(counts(longer, { rounds: 3, guess: () => 5, ...adjust(by) })).toEqual([0, 3, 0, 0]);
+    // Drei Sätze zu 6,9 stehen als 21 da; wer 21 bestätigt, hat 7 je Satz gemacht.
+    expect(counts(free(m), { rounds: 3, guess: () => 6.9 })).toEqual([3, 0, 0, 0]);
+    expect(counts(free(m), { rounds: 3, guess: () => 6.9, ...adjust(0) })).toEqual([0, 3, 0, 0]);
+  });
   it('auf 0 gestellt bleibt nichts übrig, auch bei einer Schätzung mit Komma (B-320)', () => {
     for (const each of [0.3, 1.1, 7.7]) {
       const all = Math.round(3 * each);

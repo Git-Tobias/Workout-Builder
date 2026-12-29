@@ -475,7 +475,8 @@ export function weightSets(m: Module, lib: Lib, worked: Worked): RangeSets[] {
   for (const entry of m.entries) {
     const exercise = entry.exerciseId ? lib.get(entry.exerciseId) : undefined;
     if (!exercise) continue;
-    for (const { set, reps } of countedSets(entry, m, before, after, (n) => filledSets(entry, m, n, lib, worked.guess))) {
+    const entered = worked.adjust?.(entry.id) !== undefined;
+    for (const { set, reps } of countedSets(entry, m, before, after, entered, (n) => filledSets(entry, m, n, lib, worked.guess))) {
       const load = withUsed(set.entry.load, worked.load?.(entry.id, entry.ramp?.steps.length ? set.step : undefined));
       if (!hasWeights(exercise) && !(load?.kind === 'added' && load.kg)) continue;
       const range = rangeOfSet(set.entry, m, reps);
@@ -504,13 +505,15 @@ function filledSets(entry: Entry, m: Module, total: number, lib: Lib, guess: Wor
 
 /**
  * Welche Sätze eines Eintrags zählen, mit ihren Wdh je Seite. Fehlendes streicht hinten ganze Sätze; Zusätzliches keinen neuen,
- * außer es gab noch keinen. Bei Max sagt die Menge nichts über die Zahl der Sätze, dafür der Schnitt etwas über ihre Wdh.
+ * außer es gab noch keinen. Bei Max sagt die Menge nichts über die Zahl der Sätze, dafür der Schnitt etwas über ihre Wdh, sobald
+ * sie eingetragen ist, auch als bestätigte Schätzung (B-246).
  */
 function countedSets(
   entry: Entry,
   m: Module,
   before: readonly WorkedSet[],
   after: readonly WorkedSet[],
+  entered: boolean,
   filled: (total: number) => readonly WorkedSet[],
 ) {
   const mine = (sets: readonly WorkedSet[]) => sets.filter((s) => s.entry.id === entry.id && s.n > 0);
@@ -521,7 +524,7 @@ function countedSets(
   const isMax = entry.dose.mode === 'max';
   const size = (s: WorkedSet) => s.perSet * sidesOf(s.entry, m);
   const sets = was.length ? (isMax || total(done) > total(was) ? was : done) : isMax ? [extra] : filled(extra.n);
-  const average = isMax && total(done) !== total(was) ? total(done) / sets.length : undefined;
+  const average = isMax && entered ? Math.round(total(done)) / sets.length : undefined;
   return sets.map((set) => ({ set, reps: (average ?? size(set)) / (bothSides(set.entry) ? 2 : 1) }));
 }
 
