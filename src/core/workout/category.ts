@@ -1,9 +1,9 @@
 // Kategorien ganzer Workouts zum Filtern (E-244). Sie folgen aus den Übungen und Mengen, niemand muss sie pflegen.
 import { type Exercise, hasWeights, isEndurance } from '../library/exercise';
 import { equipTagOf, needsNothing } from '../library/tags';
-import { resolveDose, roundRest } from '../timer/dose';
+import { resolveDose, roundCount, roundRest } from '../timer/dose';
 import type { Entry, Module, Workout, WorkRange } from '../timer/model';
-import { type FormatKind, mainModules, targetKg } from './edit';
+import { type FormatKind, loadsOver, mainModules, targetKg } from './edit';
 
 export const CATEGORIES = ['hybrid', 'endurance', 'power', 'strength', 'bodyweight'] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -46,18 +46,26 @@ interface Weighty {
 export const POWER: Weighty = { reps: 8, ranges: ['Heavy', 'Moderate'] };
 export const STRENGTH: Weighty = { reps: 6, ranges: ['Heavy'] };
 
-/** Eine Übung mit Gewicht, höchstens so viele Wdh je Satz; wo es keine gibt (Max, Meter, Zeit), muss der Bereich gewählt sein. */
+/**
+ * Eine Übung mit Gewicht, höchstens so viele Wdh je Satz; wo es keine gibt (Max, Meter, Zeit), muss der Bereich gewählt sein.
+ * Bei Gewicht je Runde zählt jede (B-319).
+ */
 function isWeighty(u: Used, { reps: most, ranges }: Weighty): boolean {
-  if (!u.ex || !(hasWeights(u.ex) || u.entry.load?.kind === 'added')) return false;
-  const range = u.entry.load?.range;
-  if (range && !ranges.includes(range)) return false;
-  const reps = u.entry.measure === 'reps' ? mostReps(u) : undefined;
-  return reps === undefined ? range !== undefined : reps <= most;
+  const { ex, entry, module } = u;
+  if (!ex) return false;
+  const reps = entry.measure === 'reps' ? mostReps(u) : undefined;
+  if (reps !== undefined && reps > most) return false;
+  return loadsOver(entry, module).every(
+    ({ kind, range }) => (hasWeights(ex) || kind === 'added') && (range ? ranges.includes(range) : reps !== undefined),
+  );
 }
 
-/** Gibt der Timer zwischen den Sätzen Pause (E-318)? Beim EMOM ist sie der Rest des Fensters. */
-const hasPauses = (m: Module): boolean =>
-  m.format.kind === 'everyX' || (m.format.kind === 'intervals' && m.format.restSec > 0) || roundRest(m) > 0;
+/** Gibt der Timer Pause (E-318)? Beim EMOM ist sie der Rest des Fensters; Intervalle können ihre letzte streichen (B-318). */
+function hasPauses(m: Module): boolean {
+  const f = m.format;
+  if (f.kind === 'intervals') return f.restSec > 0 && ((roundCount(m) ?? 1) > 1 || !f.skipLastRest);
+  return f.kind === 'everyX' || roundRest(m) > 0;
+}
 
 /** Jede Kategorie beschreibt das ganze Workout ohne Warm-up und Cool-down (E-277). Eine unbekannte Übung passt nie zu „nur …“. */
 export function categoriesOf(w: Workout, lib: Lib): Category[] {

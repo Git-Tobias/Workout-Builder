@@ -156,6 +156,11 @@ describe('Kategorie Strength (E-318)', () => {
     ['EMOM und „Alle 3:00“', EMOM, true],
     ['Intervalle mit Pause', { kind: 'intervals', workSec: 30, restSec: 90, rounds: 5, skipLastRest: true }, true],
     ['Intervalle ohne Pause', { kind: 'intervals', workSec: 30, restSec: 0, rounds: 5, skipLastRest: true }, false],
+    [
+      'ein Intervall, dessen einzige Pause gestrichen ist (B-318)',
+      { kind: 'intervals', workSec: 30, restSec: 90, rounds: 1, skipLastRest: true },
+      false,
+    ],
     ['For Time mit Pause zwischen den Runden', { kind: 'forTime', rounds: 5, roundRestSec: 120 }, true],
     ['For Time mit nur einer Runde hat keine Pause', { kind: 'forTime', rounds: 1, roundRestSec: 120 }, false],
     ['For Time ohne Pause', { kind: 'forTime', rounds: 5 }, false],
@@ -187,6 +192,19 @@ describe('Kategorie Strength (E-318)', () => {
     expect(isStrength(strong([lift({ range: 'Heavy' }, 'max')]))).toBe(true);
     expect(isStrength(strong([lift({ range: 'Moderate' }, 'max')]))).toBe(false);
     expect(isStrength(strong([lift({}, 'max')]))).toBe(false);
+  });
+  it('mit Gewicht je Runde zählt jede Runde, auch für Power (B-319)', () => {
+    const known = LIB.map((e) => (e.name === 'Deadlift' ? { ...e, weights: { heavy: 100, moderate: 70, light: 40 } } : e));
+    const ramped = (name: string, load: Load, by: number) => {
+      const m = strong([[name, 3, { load }]], { ...EMOM, rounds: 2 });
+      const [w] = describeWorkouts([wod('W', [{ ...m, entries: m.entries.map((e) => ({ ...e, ramp: { by, steps: [] } })) }])], known);
+      return w?.categories;
+    };
+    expect(ramped('Deadlift', { range: 'Heavy', kg: 100 }, -5)).toEqual(['power', 'strength']);
+    expect(ramped('Deadlift', { range: 'Heavy', kg: 100 }, -30)).toEqual(['power']);
+    expect(ramped('Deadlift', { range: 'Moderate', kg: 70 }, -30)).toEqual([]);
+    // Ab der zweiten Runde ohne Zusatz ist es nur noch Körpergewicht.
+    expect(ramped('Pull-up', { kind: 'added', kg: 10 }, -10)).toEqual(['bodyweight']);
   });
   it('was unter Strength steht, steht auch unter Power', () => {
     expect(describeOne(strong([['Deadlift', 3]])).categories).toEqual(['power', 'strength']);
