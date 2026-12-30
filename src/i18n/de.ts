@@ -493,6 +493,15 @@ export const FAMILY_LABEL: Record<PatternFamily, string> = {
   jump: 'Jump',
 };
 
+/** Muster eines Workouts in einer Zeile, dahinter die Zahl der übrigen: „Squat · Push · Hinge +2“ (E-327). */
+export const familyNames = (families: readonly PatternFamily[], max = 3): string => {
+  const names = families
+    .slice(0, max)
+    .map((f) => FAMILY_LABEL[f])
+    .join(' · ');
+  return families.length > max ? `${names}\u00a0+${num(families.length - max)}` : names;
+};
+
 /** Richtung bei Push und Pull im Filter (E-283); neben dem Muster reicht sie allein. */
 export const directionLabel = (p: Pattern) => (p === 'pushH' || p === 'pullH' ? 'Horizontal' : 'Vertikal');
 /** „Pull vertikal“. */

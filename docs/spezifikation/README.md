@@ -115,6 +115,10 @@ Test: `tests/e2e/forms.spec.ts`, `tests/e2e/history.spec.ts`.
 
 Test: `tests/app/type-scale.test.ts`.
 
+## Muster eines Workouts (E-327)
+
+Wo ein Workout seine Bewegungsmuster in einer Zeile nennt, stehen die mit den meisten Wdh vorn, höchstens drei, im Briefing vier. Hat es mehr, steht hinter dem letzten, wie viele fehlen: „Squat · Push · Hinge +2“. Die Zahl bricht nie allein in die nächste Zeile um. Das gilt in der Workout-Liste, im Briefing, auf Heute, in der Kalender-Woche und im Verlauf. Der Filter findet ein Workout auch über die Muster, die nicht dastehen. Test: `tests/app/family-names.test.ts`, `tests/e2e/library.spec.ts`.
+
 ## Am PC (E-303)
 
 Ab 1100 px Fensterbreite nutzt die App den Platz. Darunter und am Handy bleibt alles in einer Spalte. Inhalt, Reihenfolge und Tasten sind überall dieselben, nur die Anordnung ändert sich. Test: `tests/e2e/pc.spec.ts`.

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 import type { LibraryWorkout } from '../core/workout/find';
-import { ED, FAMILY_LABEL, formatLabel, WL } from '../i18n/de';
+import { ED, familyNames, formatLabel, WL } from '../i18n/de';
 import { historyLog } from './history.svelte';
 import { currentDay } from './today.svelte';
 import { hold } from './ui/hold';
@@ -29,12 +29,11 @@ const m = $derived(meta(w));
 /** Ein Zeilenumbruch kommt nur nach „·“ oder „+“, nie in „E3MOM × 5“ (P-12, B-190). */
 const tied = (text: string) => text.replaceAll(' ', '\u00a0').replaceAll('·\u00a0', '· ');
 
-/** Muster (höchstens drei), Formate und Dauer. */
+/** Muster, Formate und Dauer. */
 function meta(w: LibraryWorkout): { pat: string; rest: string } {
   const formats = w.workout.modules.map((m) => tied(formatLabel(m.format))).join('\u00a0+ ');
-  const patterns = w.families.slice(0, 3).map((f) => FAMILY_LABEL[f]);
   return {
-    pat: tied(patterns.join(' · ')),
+    pat: tied(familyNames(w.families)),
     rest: [formats, w.sec > 0 ? tied(ED.estimate(w.sec)) : ''].filter(Boolean).join('\u00a0· '),
   };
 }

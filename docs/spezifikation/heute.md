@@ -12,7 +12,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    Die Karte bleibt, bis man antwortet. Wer selbst aktiviert, bekommt keinen Bescheid.
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
-   - Name (ohne Name „Ohne Namen“), darunter bis zu drei Muster („Hinge · Push · Squat“),
+   - Name (ohne Name „Ohne Namen“), darunter [bis zu drei Muster](README.md#muster-eines-workouts-e-327) („Hinge · Push · Squat“, bei mehr „Hinge · Push · Squat +2“, E-327),
    - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); antippbar ist die ganze Karte, nicht nur die Taste (E-239); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
 4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist:
    - je eine Zeile „Gestern: Squat 180 Wdh · Push 60 Wdh · Belastung 720“ und „Morgen: …“, wenn dort etwas gemacht oder geplant ist (Inhalt wie die [Nachbartage](kalender.md) in Planen),

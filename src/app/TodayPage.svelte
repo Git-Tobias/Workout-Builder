@@ -2,7 +2,7 @@
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { CAL, ED, FAMILY_LABEL, NAV, TODAY } from '../i18n/de';
+import { CAL, ED, familyNames, NAV, TODAY } from '../i18n/de';
 import { counter } from './counted.svelte';
 import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
@@ -33,11 +33,7 @@ const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
 const weekMissed = $derived(week.filter((i) => isMissed(i, today)).length);
 const weekPlanned = $derived(week.length - weekDone - weekMissed);
 
-const meta = (it: DayItem) =>
-  familiesOf(it, counter())
-    .slice(0, 3)
-    .map((f) => FAMILY_LABEL[f])
-    .join(' · ');
+const meta = (it: DayItem) => familyNames(familiesOf(it, counter()));
 </script>
 
 <main class="page broad">
