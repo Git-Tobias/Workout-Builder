@@ -240,3 +240,79 @@ for (const [width, height] of [
     expect(new Set(spots).size).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
+
+/** Woche 51: für den 17. geplant und verpasst. Woche 52: am 22. gemacht (30 min), für den 25. geplant. Woche 53: zweimal geplant. Alles ist Pull. */
+const seed = async (page: Page) => {
+  await page.goto('./#/heute');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['history', 'plans', 'goals'], 'readwrite');
+          const entries = [{ id: 'e', exerciseId: 'pull-up', name: 'Pull-up', measure: 'reps', dose: { mode: 'fixed', value: 10 } }];
+          const format = { kind: 'amrap', durationSec: 1200 };
+          const modules = [{ id: 'm', role: 'Hauptteil', title: '', format, entries, transition: { kind: 'direct' } }];
+          const workout = { id: 'w', name: 'Test', modules };
+          const results = [{ moduleIndex: 0, startMs: 0, endMs: 60_000, splitsMs: [60_000], rounds: 1, capped: false, skipped: false }];
+          const done = { id: 'h', workoutId: 'w', date: '2026-12-22', endedAt: 1, grossMs: 30 * 60_000, results, workout, v: 1 };
+          tx.objectStore('history').put(done);
+          for (const date of ['2026-12-17', '2026-12-25', '2026-12-28', '2026-12-30'])
+            tx.objectStore('plans').put({ id: date, date, workout, createdAt: 1, v: 1 });
+          for (const [week, units] of [
+            ['2026-12-14', 2],
+            ['2026-12-21', 3],
+            ['2026-12-28', 1],
+          ] as const)
+            tx.objectStore('goals').put({ week, units: 3, minutes: 60, patterns: { pull: { units } }, v: 1 });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+};
+
+test('Unter jeder Zahl steht, was gemacht und geplant ist; der Balken endet beim Ziel und folgt ihm sofort (E-326)', async ({ page }) => {
+  await seed(page);
+  await open(page, '2026-12-14');
+  /** Felder des Balkens: gemacht, geplant, offen. */
+  const bar = (name: string, week: number) =>
+    Promise.all(['.done', '.planned', '.open'].map((kind) => cell(page, name, week).locator(kind).count()));
+  const label = (name: string, week: number) => cell(page, name, week).getAttribute('aria-label');
+
+  // Verpasstes zählt nicht. Ohne Ziel gibt es keinen Balken.
+  expect(await bar('Pull', 51)).toEqual([0, 0, 2]);
+  expect(await label('Pull', 51)).toBe('Pull, Woche 51: 2');
+  expect(await bar('Pull', 52)).toEqual([1, 1, 1]);
+  expect(await label('Pull', 52)).toBe('Pull, Woche 52: 3, 1 gemacht, 1 geplant');
+  // Mehr geplant als nötig: Der Balken ist voll, der Vorleser hört beides.
+  expect(await bar('Pull', 53)).toEqual([0, 1, 0]);
+  expect(await label('Pull', 53)).toBe('Pull, Woche 53: 1, 2 geplant');
+  expect(await bar('Pull', 1)).toEqual([0, 0, 0]);
+  expect(await bar('Squat', 52)).toEqual([0, 0, 0]);
+  expect(await bar('Einheiten', 52)).toEqual([1, 1, 1]);
+  expect(await label('Minuten', 52)).toMatch(/^Minuten, Woche 52: 60, 30 gemacht, ≈ 2\d geplant$/);
+  expect(await bar('Minuten', 52)).toEqual([1, 1, 0]);
+
+  // Ein neues Ziel ändert ihn sofort; ab fünf ist er in der ganzen Zeile durchgehend.
+  await cell(page, 'Pull', 52).click();
+  await tap(page, '4');
+  expect(await bar('Pull', 52)).toEqual([1, 1, 2]);
+  await tap(page, '1');
+  expect(await bar('Pull', 52)).toEqual([1, 0, 0]);
+  await tap(page, '5');
+  expect(await bar('Pull', 52)).toEqual([1, 1, 1]);
+  expect(await bar('Pull', 51)).toEqual([0, 0, 1]);
+  await tap(page, '0');
+  expect(await bar('Pull', 52)).toEqual([0, 0, 0]);
+
+  // Der Balken der Minuten ist so hoch wie sein Ziel im Vergleich der Wochen.
+  const height = async (week: number) => (await cell(page, 'Minuten', week).locator('.column').boundingBox())?.height ?? 0;
+  expect(await height(51)).toBe(await height(52));
+  await cell(page, 'Minuten', 52).click();
+  await tap(page, '120');
+  expect(await height(52)).toBe(2 * (await height(51)));
+});

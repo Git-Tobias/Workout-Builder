@@ -1,5 +1,5 @@
 <script lang="ts" module>
-import type { GoalKey } from '../core/calendar/goal-table';
+import type { GoalKey, Share } from '../core/calendar/goal-table';
 import type { WeekGoals } from '../core/calendar/goals';
 import type { PatternFamily } from '../core/library/exercise';
 
@@ -7,6 +7,8 @@ export interface Column {
   /** Montag. */
   readonly week: string;
   readonly goals: WeekGoals;
+  /** Gemacht und geplant je Zeile. */
+  readonly shares: ReadonlyMap<GoalKey, Share>;
   readonly paused: readonly PatternFamily[];
   readonly name: { readonly meso?: string; readonly micro?: string };
   /** Muster, die mit den Einheiten der Woche nicht aufgehen. */
@@ -16,9 +18,10 @@ export interface Column {
 
 <script lang="ts">
 import { isoWeek } from '../core/calendar/dates';
-import { goalIn, isPattern } from '../core/calendar/goal-table';
+import { filled, goalIn, isPattern } from '../core/calendar/goal-table';
 import { PATTERN_FAMILIES } from '../core/library/exercise';
 import { CAL, GOALS, num, shortDate } from '../i18n/de';
+import PatternBar from './PatternBar.svelte';
 import Icon from './ui/Icon.svelte';
 
 // Wochen als Spalten, Ziele als Zeilen (E-325). Antippen wählt nur aus, geändert wird in der Eingabe darunter.
@@ -36,6 +39,13 @@ interface Props {
 }
 let { columns, bands, chosen, key, week, block, thisWeek, onpick, onblock }: Props = $props();
 const rowOn = (k: GoalKey | 'all') => key === k && !week;
+
+const NONE: Share = { done: 0, planned: 0 };
+/** Ab fünf Feldern wären sie zu schmal; dann ist der Balken in der ganzen Zeile durchgehend, damit die Wochen vergleichbar bleiben. */
+const MANY = 4;
+/** Höhe des Balkens der höchsten Minuten. */
+const TALL_PX = 40;
+const highest = $derived(Math.max(...columns.map((c) => goalIn(c.goals, 'minutes'))));
 </script>
 
 <section class="card" style:--n={columns.length}>
@@ -61,22 +71,35 @@ const rowOn = (k: GoalKey | 'all') => key === k && !week;
 </section>
 
 {#snippet row(k: GoalKey)}
+  {const solid = $derived(columns.some((c) => goalIn(c.goals, k) > MANY))}
   <div class="line">
     <button class="name" aria-pressed={rowOn(k)} onclick={() => onpick(k, undefined)}>{#if isPattern(k)}<Icon name={k} />{/if}{GOALS.row(k)}</button>
     {#each columns as c (c.week)}
       {const kw = $derived(isoWeek(c.week).week)}
       {const v = $derived(goalIn(c.goals, k))}
       {const reps = $derived(isPattern(k) ? c.goals.patterns[k]?.reps : undefined)}
+      {const share = $derived(c.shares.get(k) ?? NONE)}
       {const on = $derived(chosen(c, k))}
       {#if isPattern(k) && c.paused.includes(k)}
         <button class={['cell blank', { on }]} aria-label={GOALS.pausedCell(k, kw)} aria-pressed={key === k && week === c.week} onclick={() => onpick(k, c.week)}><Icon name="pause" size={16} /></button>
       {:else}
-        <button class={['cell', { on, blank: !v }]} aria-label={GOALS.cell(k, kw, v, reps)} aria-pressed={key === k && week === c.week} onclick={() => onpick(k, c.week)}
-          >{#if isPattern(k) && c.tooMany.includes(k)}<span>{num(v)}</span>{:else}{v ? num(v) : '–'}{/if}{#if reps}{' '}<small>{GOALS.repsOf(reps)}</small>{/if}</button
+        <button class={['cell', { on, blank: !v, tall: v && k === 'minutes' }]} aria-label={GOALS.cell(k, kw, v, reps, share)} aria-pressed={key === k && week === c.week} onclick={() => onpick(k, c.week)}
+          >{#if isPattern(k) && c.tooMany.includes(k)}<span class="over">{num(v)}</span>{:else}{v ? num(v) : '–'}{/if}{#if v}{@render state(k, v, filled(v, share), solid)}{/if}{#if reps}{' '}<small>{GOALS.repsOf(reps)}</small>{/if}</button
         >
       {/if}
     {/each}
   </div>
+{/snippet}
+
+{#snippet state(k: GoalKey, goal: number, { done, planned }: Share, solid: boolean)}
+  {#if k === 'minutes'}
+    <span class="column" style:height="{Math.round((goal / highest) * TALL_PX)}px" aria-hidden="true">
+      {#if done}<i class="done" style:height="{(done / goal) * 100}%"></i>{/if}
+      {#if planned}<i class="planned" style:height="{(planned / goal) * 100}%"></i>{/if}
+    </span>
+  {:else}
+    <span class="bar"><PatternBar thin {solid} {done} {planned} {goal} scale={goal} /></span>
+  {/if}
 {/snippet}
 
 <style>
@@ -176,11 +199,14 @@ const rowOn = (k: GoalKey | 'all') => key === k && !week;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* Die Zahlen einer Zeile stehen auf einer Höhe, auch wenn darunter noch Wdh stehen. */
+    padding: 7px 0 5px;
     font-size: 16px;
+    line-height: 20px;
     font-weight: 750;
   }
   .blank {
+    justify-content: center;
     font-weight: 400;
     color: var(--ink2);
   }
@@ -212,11 +238,36 @@ const rowOn = (k: GoalKey | 'all') => key === k && !week;
     border-end-end-radius: 0;
   }
   /* Geht nicht auf: dieselbe Bronze wie der Hinweis unter der Tabelle, der es erklärt (P-24). */
-  .cell span {
+  .over {
     padding: 0 12px;
     border-radius: 999px;
     background: var(--warn-bg);
     color: var(--warn-fg);
+  }
+  .bar {
+    width: 44px;
+    margin: 2px 0 1px;
+  }
+  .tall {
+    justify-content: flex-end;
+  }
+  .column {
+    display: flex;
+    flex-direction: column-reverse;
+    width: 32px;
+    min-height: 8px;
+    border-radius: 6px;
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--line2);
+    overflow: hidden;
+  }
+  .done {
+    background: var(--acc);
+  }
+  /* Niedriger sähe der Rand gefüllt aus. */
+  .planned {
+    min-height: 6px;
+    box-shadow: inset 0 0 0 2px var(--acc);
   }
   .all {
     margin-top: 8px;

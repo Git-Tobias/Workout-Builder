@@ -13,6 +13,7 @@ import { GoalDraft, restingIn } from './goal-draft.svelte';
 import { goals } from './goals.svelte';
 import MesoSheet from './MesoSheet.svelte';
 import PauseOverview from './PauseOverview.svelte';
+import { sharesOf } from './progress.svelte';
 import { router } from './router.svelte';
 import { Saving } from './saving.svelte';
 import { currentDay } from './today.svelte';
@@ -32,11 +33,18 @@ const draft = new GoalDraft();
 const saving = new Saving();
 const count = $derived(wide.on ? 8 : 4);
 let first = $state(untrack(() => weekStart(date)));
+/** Was in jeder Woche gemacht und geplant ist: hängt nicht am Entwurf, ein Tipp auf eine Zahl zählt also nichts neu. */
+const shown = $derived(
+  Array.from({ length: count }, (_, i) => {
+    const week = addDays(first, 7 * i);
+    return { week, shares: sharesOf(week) };
+  }),
+);
 const columns = $derived(
-  Array.from({ length: count }, (_, i): Column => {
-    const goals = draft.of(addDays(first, 7 * i));
-    const paused = pausedFamilies(restingIn(goals.week));
-    return { week: goals.week, goals, paused, name: nameParts(goals.atp), tooMany: tooMany({ ...goals, paused }) };
+  shown.map(({ week, shares }): Column => {
+    const goals = draft.of(week);
+    const paused = pausedFamilies(restingIn(week));
+    return { week, goals, shares, paused, name: nameParts(goals.atp), tooMany: tooMany({ ...goals, paused }) };
   }),
 );
 
