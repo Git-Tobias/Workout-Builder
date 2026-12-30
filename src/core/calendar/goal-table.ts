@@ -9,6 +9,17 @@ export const isPattern = (k: GoalKey): k is PatternFamily => k !== 'units' && k 
 export const stepOf = (k: GoalKey): number => (k === 'minutes' ? 5 : 1);
 export const maxOf = (k: GoalKey): number => (isPattern(k) ? GOAL_MAX.pattern : GOAL_MAX[k]);
 
+/** Gemacht und noch geplant, in Einheiten oder Minuten. */
+export interface Share {
+  readonly done: number;
+  readonly planned: number;
+}
+/** Was davon in den Balken eines Ziels passt (E-326): Gemachtes zuerst, voll heißt erreicht. */
+export function filled(goal: number, share: Share): Share {
+  const done = Math.min(goal, share.done);
+  return { done, planned: Math.min(goal - done, share.planned) };
+}
+
 export const goalIn = (g: WeekGoals, k: GoalKey): number => (isPattern(k) ? unitsOf(g.patterns[k]) : (g[k] ?? 0));
 
 function withPattern(g: WeekGoals, f: PatternFamily, goal: PatternGoal | undefined): WeekGoals {

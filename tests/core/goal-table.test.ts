@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   copyGoals,
   easier,
+  filled,
   type GoalKey,
   goalIn,
   keepPaused,
@@ -52,6 +53,15 @@ describe('Ein Wert', () => {
     const old = { ...week, patterns: { pull: { units: 0, reps: 80 } } };
     expect(goalIn(old, 'pull')).toBe(1);
     expect(stepped(old, 'pull', 1).patterns.pull).toEqual({ units: 2, reps: 80 });
+  });
+});
+
+describe('Der Balken unter einer Zahl (E-326)', () => {
+  it('endet beim Ziel: Gemachtes zuerst, dann Geplantes, der Rest ist offen', () => {
+    expect(filled(3, { done: 1, planned: 1 })).toEqual({ done: 1, planned: 1 });
+    expect(filled(2, { done: 1, planned: 3 })).toEqual({ done: 1, planned: 1 });
+    expect(filled(2, { done: 4, planned: 1 })).toEqual({ done: 2, planned: 0 });
+    expect(filled(2, { done: 0, planned: 0 })).toEqual({ done: 0, planned: 0 });
   });
 });
 

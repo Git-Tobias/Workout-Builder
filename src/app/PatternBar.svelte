@@ -7,7 +7,7 @@ interface Props {
   goal: number;
   /** Breite in Einheiten ohne Ziel, damit alle Zeilen denselben Maßstab haben. */
   scale: number;
-  /** Ein durchgehender Balken statt einzelner Felder, wenn es viele sind. */
+  /** Ein durchgehender Balken statt einzelner Felder, wenn es viele sind; ohne `even` endet er beim Ziel. */
   solid?: boolean;
   thin?: boolean;
   /** Auch mit Ziel im gemeinsamen Maßstab, das Ziel als Strich: 3 Einheiten sind überall gleich lang (E-324). */
@@ -22,7 +22,7 @@ const kind = (i: number) => (i < done ? 'done' : i < done + planned ? 'planned' 
   {#if solid}
     {#if done}<i class="done" style:flex-grow={done}></i>{/if}
     {#if planned}<i class="planned" style:flex-grow={planned}></i>{/if}
-    {#if scale > done + planned}<i class="gap" style:flex-grow={scale - done - planned}></i>{/if}
+    {#if scale > done + planned}<i class={{ open: goal && !even }} style:flex-grow={scale - done - planned}></i>{/if}
   {:else}
     {#each { length: fields }, i}<i class={kind(i)}></i>{/each}
   {/if}

@@ -1,6 +1,7 @@
 // Fortschritt je Muster aus den geladenen Daten (E-203) und was im Reiter „Fortschritt“ zuletzt gewählt war.
 
 import { cached } from '../core/cached';
+import type { GoalKey, Share } from '../core/calendar/goal-table';
 import { type Neighbour, neighbours } from '../core/calendar/neighbours';
 import { type ChartUnit, lastDay, type PatternProgress, type PatternWeek, patternProgress, weeklyPattern } from '../core/calendar/progress';
 import { type PeriodSets, rangeSets, type WeekSets, weeklySets } from '../core/calendar/sets';
@@ -112,6 +113,16 @@ const sources = $derived.by(
 export const volumeSources = (): VolumeSources => ({ ...sources, goals: aims });
 /** Umfang und Belastung über `weeks` Wochen bis zur Woche von `date` (E-208). */
 export const volumeOf = (date: string, weeks: number): Volume => volume(date, weeks, volumeSources());
+
+/** Gemachtes und Geplantes einer Woche je Zeile der Wochenziele (E-326), gezählt wie in der Woche (P-16). */
+export function sharesOf(week: string): ReadonlyMap<GoalKey, Share> {
+  const { done, planned } = volumeOf(week, 1);
+  return new Map<GoalKey, Share>([
+    ['units', { done: done.units, planned: planned.units }],
+    ['minutes', { done: done.minutes, planned: planned.minutes }],
+    ...progressOf(week, 1).map((p) => [p.family, p] as const),
+  ]);
+}
 
 export const volumesOf = (date: string, weeks: number): WeekVolume[] => weeklyVolume(date, weeks, sources);
 

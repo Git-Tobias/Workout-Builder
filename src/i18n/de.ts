@@ -1,6 +1,6 @@
 import type { RegionLoad } from '../core/calendar/body';
 import { addDays, daysBetween, isoWeek, utc, weekdayIndex } from '../core/calendar/dates';
-import { EASY_CUT, type GoalKey } from '../core/calendar/goal-table';
+import { EASY_CUT, type GoalKey, type Share } from '../core/calendar/goal-table';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import { type ByRange, sumOf } from '../core/calendar/sets';
@@ -1213,9 +1213,12 @@ export const GOALS = {
   weeks: (from: number, to: number) => (from === to ? CAL.title(from) : PROG.weeks(from, to)),
   earlier: (n: number) => `${num(n)} Wochen früher`,
   later: (n: number) => `${num(n)} Wochen später`,
-  /** „Squat, Woche 1: 2 Einheiten, 200 Wdh“ für Vorleser. */
-  cell: (k: GoalKey, week: number, v: number, reps?: number) =>
-    `${GOALS.row(k)}, ${CAL.title(week)}: ${v ? num(v) : 'kein Ziel'}${reps ? `, ${GOALS.repsOf(reps)}` : ''}`,
+  /** „Squat, Woche 1: 2, 200 Wdh, 1 gemacht, 1 geplant“ für Vorleser; geplante Minuten sind geschätzt. */
+  cell: (k: GoalKey, week: number, v: number, reps: number | undefined, { done, planned }: Share) => {
+    const open = k === 'minutes' ? CAL.aboutPlanned : CAL.planCount;
+    const facts = [num(v), reps && GOALS.repsOf(reps), done && `${num(done)} ${CAL.done}`, planned && open(planned)];
+    return `${GOALS.row(k)}, ${CAL.title(week)}: ${v ? facts.filter(Boolean).join(', ') : 'kein Ziel'}`;
+  },
   pausedCell: (f: PatternFamily, week: number) => `${FAMILY_LABEL[f]}, ${CAL.title(week)}: ${PAUSE.paused}`,
   repsOf: (n: number) => `${num(n)} Wdh`,
   mixed: (min: number, max: number) => `${num(min)}–${num(max)}`,
