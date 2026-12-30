@@ -143,7 +143,7 @@ Was ein Text **ist**, bestimmt, wie er aussieht. Die Rollen stehen einmal in `th
 |---|---|---|---|---|
 | **Blau** | Was kann ich tun, was ist gewählt, was steht an? | Taste, Auswahl, Akzent-Fläche, Punkte und Balken im Kalender | überall | – |
 | **Grün** | Was ist erledigt? | runder **Haken** (`ui/DoneMark`), klein neben einem Namen nur das ✓ | gemachtes Workout (Heute, Tag im Kalender, Planen, Umplanen), Bereitgelegtes, „Geschafft“ | Karten, Tasten, Text, Balken, Punkte, Ziele, Auswahl |
-| **Bronze** | Was sollte ich wissen, obwohl ich weitermachen kann? | Kasten mit **Dreieck** (`.callout`), im Steckbrief das ✕ am Ort | „Am Ort fehlt …“, Wdh passen nicht zum Bereich, unbekannte Übung im Text | Entwurf, Erklärungen |
+| **Bronze** | Was sollte ich wissen, obwohl ich weitermachen kann? | Kasten mit **Dreieck** (`.callout`), im Steckbrief das ✕ am Ort, in den Wochenzielen die Zahl, zu der der Kasten gehört | „Am Ort fehlt …“, Wdh passen nicht zum Bereich, unbekannte Übung im Text | Entwurf, Erklärungen |
 | **Rot** | Wo geht es so nicht weiter, oder was geht verloren? | Kasten mit **Kreis und !** (`.error`), Feld mit rotem Rand, Taste mit roter Schrift, rote Fläche nur in der Rückfrage | „Zum Starten fehlt noch …“, ungültige Zahl, Speichern ging nicht, Löschen, Verwerfen | hohe RPE, „zu schwer“, verpasste Tage |
 
 Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheinen nur, wenn es etwas zu wissen gibt.
@@ -153,7 +153,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Baustein | Wofür | Datei |
 |---|---|---|
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
-| Kopf der Kalender-Seiten | Titel, Zeitraum, „Zu heute“, Pfeile und Umschalter, immer gleich hoch [B-303] | `CalendarHead` |
+| Kopf der Kalender-Seiten | Titel, Zeitraum, „Zu heute“, Pfeile und Umschalter, immer gleich hoch [B-303]; die Zeile mit Zeitraum und Pfeilen gibt es auch allein, in Planen [E-325] | `CalendarHead`, darin `ui/Period`, `WeekLines` |
 | Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
 | Kopfzeile „Abbrechen · Titel · Speichern“ | jedes Formular; fragt, bevor Eingetragenes verloren geht [E-249] | `ui/EditBar` |
 | Textfeld | jedes Feld für Text: gleicher Kasten, Radius 16, 16 px Schrift (kleiner zoomt das Handy) [B-222] | `.box` in `theme.css` |
@@ -186,6 +186,7 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Umschalter | zwei bis fünf Ansichten oder Werte | `ui/Segmented` |
 | Einstellung | Wahl: Name, darunter der Umschalter. Sekunden: Zähler mit Erklärung unter dem Namen. An oder aus: Schalter mit Erklärung unter dem Namen [E-199..E-201] | `SettingChoice`, `SettingNumber`, `SettingSwitch` |
 | Zähler − / + | jede Zahl mit festen Schritten; die Zahl dazwischen ist immer ein Feld zum Eintippen, auch Uhr und „BW + 10 kg“ (E-184, E-320) | `ui/Counter`, als Zeile `ui/Stepper` |
+| Tabelle mit fester Eingabe | viele gleiche Werte auf einmal ändern: oben auswählen (Zeile, Spalte, Feld), unten steht fest, was dafür gilt. Gewähltes ist eine zusammenhängende helle Fläche; die Eingabe verdeckt es nie, und der Kopf der Spalten bleibt beim Scrollen stehen [E-325] | `GoalTable`, `GoalEntry` |
 | Auswahlfeld mit Pfeil nach unten | ein Wert aus einer Liste | `ui/PickField` |
 | Zeile mit Pfeil nach rechts | führt auf eine andere Seite oder öffnet im Editor das Blatt dazu [E-185] | `ui/LinkRow`, Editor |
 | Nummer im Kreis | Schritte in fester Reihenfolge, verbunden durch eine Linie [E-185] | Editor |

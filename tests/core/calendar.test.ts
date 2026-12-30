@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, isoWeek, weekDays, weekdayIndex, weekStart } from '../../src/core/calendar/dates';
-import { copyGoals, emptyGoals, openCounts, parseWeekGoals } from '../../src/core/calendar/goals';
+import { emptyGoals, openCounts, parseWeekGoals } from '../../src/core/calendar/goals';
 import { patternProgress } from '../../src/core/calendar/progress';
 import { dayItems, monthOf, patternCounter } from '../../src/core/calendar/week';
 import { BodyweightSchema } from '../../src/core/equipment/location';
@@ -144,25 +144,14 @@ describe('Wochenziele (E-144)', () => {
     ]);
     expect(openCounts(rows, emptyGoals('2026-12-14'))).toEqual(openCounts(rows, undefined));
     expect([...openCounts(rows, undefined).keys()]).toEqual(['lunge', 'core', 'carry', 'jump']);
+    // Ein altes Ziel nur mit Wdh zählt überall als eine Einheit (B-331).
+    expect([...openCounts(rows, { ...emptyGoals('2026-12-14'), patterns: { jump: { units: 0, reps: 80 } } })]).toEqual([['jump', 1]]);
   });
-  it('Vorwoche kopieren übernimmt alles außer der Woche; die Prüfung lässt nur gültige Werte durch', () => {
-    const g = {
-      ...emptyGoals('2026-12-07'),
-      atp: 'Base 2 · W3 · Build',
-      units: 4,
-      minutes: 90,
-      patterns: { hinge: { units: 2, reps: 60 } },
-    };
-    const c = copyGoals(g, emptyGoals('2026-12-14'));
-    expect(c).toMatchObject({ week: '2026-12-14', atp: 'Base 2 · W3 · Build', units: 4, patterns: { hinge: { units: 2, reps: 60 } } });
-    // Ein eigener Name bleibt stehen (E-310).
-    expect(copyGoals(g, { ...emptyGoals('2026-12-14'), atp: 'Base 2 · W4 · Deload' })).toMatchObject({
-      atp: 'Base 2 · W4 · Deload',
-      units: 4,
-    });
-    expect(parseWeekGoals(c).ok).toBe(true);
-    expect(parseWeekGoals({ ...c, patterns: { hinge: { units: -1 } } }).ok).toBe(false);
-    expect(parseWeekGoals({ ...c, patterns: { tanzen: { units: 1 } } }).ok).toBe(false);
+  it('Die Prüfung der Wochenziele lässt nur gültige Werte durch', () => {
+    const g = { ...emptyGoals('2026-12-07'), atp: 'Base 2 · W3 · Build', units: 4, patterns: { hinge: { units: 2, reps: 60 } } };
+    expect(parseWeekGoals(g).ok).toBe(true);
+    expect(parseWeekGoals({ ...g, patterns: { hinge: { units: -1 } } }).ok).toBe(false);
+    expect(parseWeekGoals({ ...g, patterns: { tanzen: { units: 1 } } }).ok).toBe(false);
   });
 });
 

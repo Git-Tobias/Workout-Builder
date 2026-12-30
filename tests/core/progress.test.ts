@@ -150,6 +150,11 @@ describe('Geplant und Ziele', () => {
     expect(reached(run(1, [done('2026-12-21', ['row', 10])], { goals })('pull'))).toBe(true);
     expect(reached(run(1, [])('hinge'))).toBe(false);
   });
+  it('ein Ziel nur mit Wdh zählt als eine Einheit, wie in der Woche (B-331)', () => {
+    const at = run(1, [], { goals: [goal('2026-12-21', { pull: { units: 0, reps: 10 } })] })('pull');
+    expect(at.goal).toEqual({ units: 1, reps: 10 });
+    expect(missing(at)).toBe(1);
+  });
 });
 
 describe('Pausiert (E-286)', () => {

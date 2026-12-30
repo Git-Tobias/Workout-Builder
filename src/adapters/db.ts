@@ -1,6 +1,6 @@
 // Lokale Datenbank (IndexedDB über Dexie, Doku 16, E-121).
 import Dexie, { type EntityTable, type Transaction } from 'dexie';
-import { emptyGoals, parseWeekGoals, renamed, type WeekGoals } from '../core/calendar/goals';
+import { emptyGoals, isBlank, named, parseWeekGoals, type WeekGoals } from '../core/calendar/goals';
 import { renameOwnEverywhere } from '../core/equipment/catalog';
 import { type Bodyweight, BodyweightSchema, type Location, LocationSchema, latestBodyweight } from '../core/equipment/location';
 import { migratePlaces } from '../core/equipment/migrate';
@@ -802,22 +802,26 @@ export async function loadGoals(db: WorkoutDb): Promise<WeekGoals[]> {
   return validRows(db, 'goals', await db.goals.toArray(), parseWeekGoals);
 }
 
-export async function saveGoals(db: WorkoutDb, g: WeekGoals): Promise<void> {
-  await db.goals.put(checked(g, parseWeekGoals, 'Wochenziel'));
+/** Alle Wochen oder keine (E-325); ohne Namen und Ziele bleibt kein Eintrag. */
+export async function saveGoals(db: WorkoutDb, weeks: readonly WeekGoals[]): Promise<void> {
+  const rows = weeks.filter((g) => !isBlank(g)).map((g) => checked(g, parseWeekGoals, 'Wochenziel'));
+  await db.transaction('rw', db.goals, async () => {
+    await db.goals.bulkPut(rows);
+    await db.goals.bulkDelete(weeks.filter(isBlank).map((g) => g.week));
+  });
 }
 
 /** Ändert nur die Namen der Wochen (Montag → Name) und gibt die alten zurück; alle oder keiner (E-310). */
 export async function renameWeeks(db: WorkoutDb, names: ReadonlyMap<string, string | undefined>): Promise<Map<string, string | undefined>> {
   return db.transaction('rw', db.goals, async () => {
-    const before = new Map<string, string | undefined>();
-    for (const [week, atp] of names) {
-      const row = await db.goals.get(week);
-      const old = row ? checked(row, parseWeekGoals, 'Wochenziel') : emptyGoals(week);
-      before.set(week, old.atp);
-      const next = renamed(old, atp);
-      if (next) await db.goals.put(checked(next, parseWeekGoals, 'Wochenziel'));
-      else await db.goals.delete(week);
-    }
-    return before;
+    const old = await Promise.all(
+      [...names.keys()].map(async (week) => {
+        const row = await db.goals.get(week);
+        return row ? checked(row, parseWeekGoals, 'Wochenziel') : emptyGoals(week);
+      }),
+    );
+    const next = old.map((g) => named(g, names.get(g.week)));
+    await saveGoals(db, next);
+    return new Map(old.map((g) => [g.week, g.atp]));
   });
 }

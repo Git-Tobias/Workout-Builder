@@ -32,6 +32,8 @@ test.beforeEach(async ({ page }) => {
           goal('2026-12-07', 'Base 2 · W2 · Deload', 3, 60);
           goal('2026-12-21', long, 5, 120);
           goal('2026-12-28', 'Base 3 · W2 · Build', 4, 110);
+          // Nur Ziele für Muster (B-332).
+          tx.objectStore('goals').put({ week: '2027-01-18', patterns: { pull: { units: 2 }, squat: { units: 0, reps: 80 } }, v: 1 });
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         };
@@ -67,4 +69,17 @@ test('Bei 360 px kürzt ein langer Name, nichts ragt hinaus', async ({ page }) =
   await expect(name).toBeVisible();
   expect(await name.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Eine Woche nur mit Zielen für Muster nennt sie (B-332); „Ziele planen“ beginnt in dieser Woche, sonst im Monat vorn (E-325)', async ({
+  page,
+}) => {
+  const plan = page.getByRole('button', { name: 'Ziele planen' });
+  await plan.click();
+  await expect(page.getByRole('heading', { name: /^Woche 52 bis/, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.getByRole('button', { name: 'Nächster Monat' }).click();
+  await expect(week(page, 'KW 3 Ziel für 2 Muster')).toBeVisible();
+  await plan.click();
+  await expect(page.getByRole('heading', { name: /^Woche 53 bis/, exact: true })).toBeVisible();
 });

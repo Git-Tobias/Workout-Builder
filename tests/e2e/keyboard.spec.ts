@@ -125,6 +125,14 @@ test('Auch beim Speichern und Umbenennen eines Moduls (E-272, E-285)', async ({ 
   expect(await typeEverywhere(page, 'Modul ändern')).toBe(1);
 });
 
+test('Auch der ATP-Name und das Wdh-Ziel in den Wochenzielen (E-272, E-325)', async ({ page }) => {
+  await page.goto('./#/kalender/2026-12-25/ziele');
+  await page.getByRole('button', { name: /^KW 53 / }).click();
+  expect(await typeEverywhere(page, 'Ganze Woche')).toBe(1);
+  await page.getByRole('button', { name: 'Jump', exact: true }).click();
+  expect(await typeEverywhere(page, 'Jump')).toBe(2);
+});
+
 test('Ein Blatt mit einem Feld zeigt über der Tastatur auch seine Tasten und die Fehlermeldung (E-272)', async ({ page }) => {
   await openSheet(page, ['#/profil/orte', 'Ort anlegen']);
   await keyboard(page, true);

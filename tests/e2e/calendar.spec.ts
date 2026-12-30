@@ -93,25 +93,16 @@ test('Vorschlag einplanen, verschieben, entfernen; Monat führt in die Woche (E-
   await expect(page).toHaveURL(/#\/kalender\/2026-12-21\/monat$/);
 });
 
-test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, offene Muster beim Planen (E-144)', async ({ page }) => {
+test('Wochenziele eintragen, was fehlt in der Übersicht, offene Muster beim Planen (E-144, E-325)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/kalender/2026-12-17');
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
-  await expect(page.getByRole('heading', { name: 'Woche 51' })).toBeVisible();
+  await page.getByRole('button', { name: /^KW 51 / }).click();
   await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W3 · Build');
-  await page.getByRole('button', { name: 'Einheiten mehr' }).click();
-  await page.getByRole('button', { name: 'Einheiten mehr' }).click();
-  await page.getByRole('button', { name: 'Pull mehr' }).click();
-  await page.getByRole('button', { name: 'Pull mehr' }).click();
-  // Ungültiges bleibt nicht still liegen (P-01): Hinweis, und Speichern wartet.
-  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).fill('abc');
-  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).blur();
-  await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toBeVisible();
-  await page.getByRole('button', { name: 'Speichern' }).click();
-  await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).fill('50');
-  await page.getByRole('textbox', { name: 'Pull: Wdh-Ziel' }).blur();
-  await expect(page.getByText('Ganze Zahl von 1 bis 5000')).toHaveCount(0);
+  for (const cell of ['Einheiten', 'Pull']) {
+    await page.getByRole('button', { name: `${cell}, Woche 51: kein Ziel` }).click();
+    await page.getByRole('button', { name: '2', exact: true }).click();
+  }
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page.getByText('Base 2 · W3 · Build', { exact: true })).toBeVisible();
@@ -123,13 +114,29 @@ test('Wochenziele eintragen, was fehlt in der Übersicht, Vorwoche kopieren, off
   await expect(page.getByText('fehlt 2')).toBeVisible();
   await page.getByRole('button', { name: /^Workout hinzufügen · Fr 18/ }).click();
   await expect(page.getByRole('dialog').getByText('offen: Pull', { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
+});
 
-  // Nächste Woche: Vorwoche kopieren übernimmt alles.
-  await page.goto('./#/kalender/2026-12-24/ziele');
-  await page.getByRole('button', { name: 'Vorwoche kopieren' }).click();
-  await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Base 2 · W3 · Build');
-  await expect(page.getByRole('textbox', { name: 'Pull', exact: true })).toHaveValue('2');
+test('Planen: Zeitraum, ATP-Name, Weg zu den Zielen, und mit Pfeilen in die nächsten Wochen (E-325)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
+  await page.goto('./#/kalender/2026-12-17');
+  await page.getByRole('button', { name: 'Planen' }).click();
+  await expect(page.getByText('14.–20. Dez · diese Woche')).toBeVisible();
+  // Vergangenes plant man nicht.
+  await expect(page.getByRole('button', { name: 'Vorige Woche' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Nächste Woche' }).click();
+  await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
+  await expect(page.getByText('21.–27. Dez')).toBeVisible();
+  await page.getByRole('button', { name: 'Ziele eintragen' }).click();
+  await page.getByRole('button', { name: /^KW 52 / }).click();
+  await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W4 · Deload');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  // Zurück in derselben Woche, Blättern war kein Schritt.
+  await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
+  await expect(page.getByText('Base 2 · W4 · Deload', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Vorige Woche' }).click();
+  await expect(page.getByRole('heading', { name: 'Woche 51 planen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('heading', { name: /^Woche 5\d$/, level: 1 })).toBeVisible();
 });
 
 test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläge (B-084)', async ({ page }) => {
@@ -149,19 +156,3 @@ test('Planen: „+“ vor dem Laden der Bibliothek zeigt trotzdem die Vorschläg
   await expect(sheet.getByRole('radio', { name: 'Passt in die Woche' })).toBeChecked();
   await expect(sheet.locator('.rowbtn').first()).toBeVisible();
 });
-
-for (const width of [360, 390]) {
-  test(`Wochenziele: Zähler stehen untereinander und frei vom Wdh-Ziel bei ${width} px (B-128, P-12)`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 740 });
-    await page.goto('./#/kalender/2026-12-24/ziele');
-    const left = new Set<number>();
-    for (const name of ['Squat', 'Lunge', 'Hinge', 'Carry']) {
-      const more = await page.getByRole('button', { name: `${name} mehr` }).boundingBox();
-      const reps = await page.getByRole('textbox', { name: `${name}: Wdh-Ziel` }).boundingBox();
-      if (!more || !reps) throw new Error(`${name} fehlt`);
-      expect(more.x + more.width).toBeLessThan(reps.x - 4);
-      left.add(Math.round(more.x));
-    }
-    expect(left.size).toBe(1);
-  });
-}

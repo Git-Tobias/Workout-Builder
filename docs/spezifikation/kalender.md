@@ -1,6 +1,6 @@
 # Tab Kalender
 
-Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen[/<planId>]`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, E-309, E-310, E-311, E-313, E-321, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
+Adressen `#/kalender[/<tag>]` (Woche), `#/kalender/<tag>/monat`, `#/kalender/<tag>/fortschritt`, `#/kalender/<tag>/planen`, `#/kalender/<tag>/ziele`, `#/kalender/<tag>/nachtragen[/<planId>]`; statt eines Tages geht auch `heute` (E-227). Quelle: E-083, E-088, E-095, E-096, E-119, E-142..E-144, E-214, E-215, E-217, E-226, E-231..E-234, E-237, E-240, E-286, E-291, E-309, E-310, E-311, E-313, E-321, E-325, Entwürfe KW-Woche, KW-Monat, KW-Planen, W-Ziele.
 
 Gemeinsam: Woche = ISO-Woche Montag bis Sonntag. „Heute“ kommt aus `currentDay` (P-17). Ein Tag gilt als **gemacht**, wenn dort eine Durchführung im Verlauf steht, als **geplant**, wenn ein noch offener Plan dort liegt. Ein gestarteter und gespeicherter Plan zählt nur noch als gemacht (P-16).
 
@@ -32,7 +32,7 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
 | Nachtragen, Anderes nachtragen | Seite „Nachtragen“ für diesen Tag, siehe unten; unter einem verpassten Workout ist dieses schon gewählt |
 | Auf heute legen | legt das Workout samt Anpassungen auf heute, ohne die Woche zu verlassen; unten steht „Auf Di 29. Dez verschoben“ mit [Rückgängig](README.md#rückgängig-e-225). Lässt es sich nicht speichern, steht der Grund unter dem Workout (P-19) |
 | Feld eines Musters | Fortschritt bis zu dieser Woche, dieses Muster aufgeklappt |
-| Ziele / Ziele eintragen | Wochenziele dieser Woche; „Ziele eintragen“, solange nichts als höchstens der ATP-Name dasteht (E-310) |
+| Ziele / Ziele eintragen | Wochenziele ab dieser Woche; „Ziele eintragen“, solange nichts als höchstens der ATP-Name dasteht (E-310) |
 
 ## Monat (`#/kalender/<tag>/monat`, Tab-Seite)
 
@@ -45,8 +45,9 @@ Der gewählte Tag steht in der Adresse (Zurück und Neuladen behalten ihn); ohne
    - **Name, Zahlen und Balken gelten für die ganze Woche**, auch am Monatsrand. Nur die Summe unter dem Titel zählt den Monat.
    - Antippen öffnet die Woche (in der aktuellen Woche auf heute, sonst auf dem ersten Tag mit einem Balken, ohne einen auf Montag, E-180).
 
-   Belastung und Muster stehen bewusst nicht hier, sondern im Fortschritt. Test: `tests/e2e/month.spec.ts`.
-4. **„+ Mesozyklus anlegen“** unter der Karte öffnet das gleichnamige [Blatt](#mesozyklus-anlegen-e-310), sobald die Wochenziele geladen sind (B-310).
+   Eine Woche, die nur Ziele für Muster hat, nennt sie: „Ziel für 6 Muster“ (B-332). Sonst stehen Belastung und Muster bewusst nicht hier, sondern im Fortschritt. Test: `tests/e2e/month.spec.ts`.
+4. **„Ziele planen“** unter der Karte öffnet die [Wochenziele](#wochenziele-kalendertagziele-vollbild-ohne-leiste) ab dieser Woche, in einem anderen Monat ab seiner ersten (E-325).
+5. **„+ Mesozyklus anlegen“** darunter öffnet das gleichnamige [Blatt](#mesozyklus-anlegen-e-310), sobald die Wochenziele geladen sind (B-310).
 
 ## Fortschritt (`#/kalender/<tag>/fortschritt`, Tab-Seite, E-203)
 
@@ -152,9 +153,9 @@ Siehe [verlauf.md](verlauf.md).
 
 ## Planen (`#/kalender/<tag>/planen`, Vollbild ohne Leiste)
 
-Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist die Woche). Ist Planen die Startansicht und über den Tab geöffnet, führt „Fertig“ in die Woche, Zurück zu Heute (E-199, E-223). Titel „Woche 51 planen“ mit Hinweis „Geplant wird eine Kopie, das Original bleibt.“
+Kopfzeile Zurück · **„Fertig“** (beide zurück auf die Seite davor, meist die Woche). Ist Planen die Startansicht und über den Tab geöffnet, führt „Fertig“ in die Woche, Zurück zu Heute (E-199, E-223). Titel „Woche 51 planen“, darunter wie in der Woche Zeitraum, „· diese Woche“ und ATP-Name, rechts Pfeile vorige/nächste Woche (E-325); vor die aktuelle Woche geht es nicht, dort ist der Pfeil gesperrt. Darunter der Hinweis „Geplant wird eine Kopie, das Original bleibt.“ Blättern ist kein Schritt für Zurück.
 
-Darunter **Umfang und Belastung** und die **kurze Übersicht** der Muster wie in der Woche (ohne Kopf, nicht antippbar), damit man beim Planen sieht, was fehlt. Sie fehlt, wenn es weder Ziele noch Gemachtes oder Geplantes gibt.
+Darunter **Umfang und Belastung** und die **Karte „Bewegungsmuster“** wie in der Woche, damit man beim Planen sieht, was fehlt; ihre Felder sind hier nicht antippbar. „Ziele“ bzw. „Ziele eintragen“ in ihrem Kopf öffnet die Wochenziele dieser Woche (E-325).
 
 Je Tag eine Karte: links der Tag wie in jeder Liste („Do“ über „17“, heute im Kreis); Chips der Workouts (gemacht: „Name ✓“ mit grünem ✓, nicht antippbar; geplant: blau, verpasst: grau mit „· verpasst“, beide antippbar), rechts **+**, nur ab heute (B-312). Ein langer Name kürzt mit „…“, bevor er das + erreicht (B-178). Darunter die Belastung des Tages als schmaler Balken mit Zahl („240“, geplant „≈ 160“, beides „240 +≈ 160“), alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. Hat ein gemachtes Workout des Tages keine Gesamt-RPE, fehlt es darin, und darunter steht wie bei der Woche „1 ohne RPE“ (B-315). Ein Tag ohne Belastung hat keinen Balken; Vergangenes, das nur geplant war, zählt nicht.
 
@@ -222,13 +223,42 @@ Regeln:
 
 ## Wochenziele (`#/kalender/<tag>/ziele`, Vollbild ohne Leiste)
 
-Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](README.md#formulare-e-249)). Darunter „Woche 51“, Zeitraum, rechts **„Vorwoche kopieren“** (gesperrt, wenn die Vorwoche keine Ziele hat; übernimmt sie in den Entwurf). Hat diese Woche schon einen ATP-Namen, bleibt er stehen, sonst kommt auch der Name mit (E-310).
+Ziele für mehrere Wochen in einer Tabelle (E-325): die Wochen als Spalten wie im ATP, die Werte als Zeilen. Ein ATP-Name ist nirgends nötig. Test: `tests/core/goal-table.test.ts`, `tests/adapters/goals.test.ts`, `tests/e2e/goals.spec.ts`, `tests/e2e/pause.spec.ts`.
 
-Felder: ATP-Name (≤ 60, z. B. „Base 2 · W3 · Build“), Einheiten 0–21, Minuten 0–1500 (Schritt 5), je mit „Vorwoche 4“ daneben, wenn die Vorwoche einen Wert hat; Karte **Bewegungsmuster**: je Musterfamilie (mit Symbol) Einheiten 0–14 und optional ein Wdh-Ziel (ganze Zahl 1–5000, leer = keins). 0 Einheiten ohne Wdh-Ziel = kein Ziel für das Muster. Ein ungültiges Wdh-Ziel zeigt darunter „Ganze Zahl von 1 bis 5000 …“, und „Speichern“ wartet, bis es stimmt (B-034, Endtest E-144). Unter dem ATP-Namen öffnet **„Mesozyklus anlegen“** das [Blatt](#mesozyklus-anlegen-e-310), das ab dieser Woche mehrere Wochen benennt.
+Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](README.md#formulare-e-249)). Darunter „Woche 51 bis 1“ mit Zeitraum und Pfeilen (so viele Wochen früher/später, wie dastehen). Am Handy stehen vier Wochen da, am PC (ab 1100 px) acht. Es beginnt mit der Woche des Tages in der Adresse. Sobald etwas geändert ist, steht vor den Pfeilen **„Schritt zurück“** (↶), das jede Änderung einzeln zurücknimmt, bis alles ist wie beim Öffnen.
 
-**Pausierte Muster** (E-286, Regel in [profil.md](profil.md#pausieren-e-286)): Ist die ganze Familie am Sonntag dieser Woche pausiert, steht statt Zähler und Wdh-Ziel **„pausiert bis 24. Jan ›“** bzw. „pausiert seit 28. Dez ›“; enden Push H und Push V verschieden, gilt der frühere Tag. Ist nur eine Richtung pausiert, bleibt das Ziel einstellbar, darunter steht „nur Push H, Push V ist pausiert ›“. Beides öffnet das Blatt [„Pausiert“](profil.md#pausieren-e-286) über den Wochenzielen, damit nichts Eingetragenes verloren geht; wer dort aktiviert, kann das Ziel gleich einstellen. Test: `tests/e2e/pause.spec.ts`.
+**Tabelle:**
 
-Gespeichert wird erst mit „Speichern“. Die Felder gibt es erst, wenn die gespeicherten Ziele geladen sind; bis dahin steht „…“, und „Speichern“ ist gesperrt. Lassen sie sich nicht laden, steht der Grund oben, und es bleibt dabei: Ein leeres würde sonst vorhandene Ziele überschreiben (B-200).
+- **Kopf je Woche:** „KW 51“, darunter der Mikrozyklus („Build“), bei einem frei geschriebenen Namen dieser, ohne Namen das Datum des Montags. Die laufende Woche hat einen blauen Rahmen wie heute im Kalender. Über den Wochen eines Mesozyklus liegt ein Band mit seinem Namen („Base 3“); heißt keine Woche so, fehlt die Zeile.
+- **Zeilen:** Einheiten, Minuten, darunter „Bewegungsmuster“ mit den neun Mustern in fester Reihenfolge. Kein Ziel ist „–“. Ein Wdh-Ziel steht klein unter den Einheiten („200 Wdh“).
+- **Pausiert** (E-286, Regel in [profil.md](profil.md#pausieren-e-286)): In Wochen, an deren Sonntag das ganze Muster pausiert ist, steht statt der Zahl das Pause-Zeichen. Keine Eingabe ändert dort etwas; was eingetragen war, bleibt und gilt nach der Pause wieder.
+
+**Auswählen, dann eingeben:** Was gewählt ist, liegt auf heller Fläche. Unten steht fest das Feld „Eingabe“ mit dem Namen und den Wochen, für die sie gilt. Ein zweiter Tipp nimmt die Wahl zurück. Zuerst ist die Zeile „Einheiten“ gewählt. Steht eine gewählte Woche nicht mehr da, weil man blättert oder das Fenster schmaler macht, fehlt auch ihre Eingabe, bis sie wieder dasteht (B-333).
+
+| Antippen | gewählt ist |
+|---|---|
+| Name einer Zeile | dieser Wert in allen Wochen, die dastehen |
+| „alle wählen“ neben „Bewegungsmuster“ | alle neun Muster in diesen Wochen |
+| eine Zahl | dieser Wert in dieser Woche |
+| Kopf einer Woche | die ganze Woche |
+| Band eines Mesozyklus | Zeilen gelten nur für seine Wochen, bis man es wieder antippt oder blättert |
+
+**Eingabe für Werte:** sechs Zahlen zum Antippen (Einheiten 1–6, Muster 0–5, Minuten 60 · 75 · 90 · 120 · 150 · 180), dazu − Zahl + (E-320): Einheiten 0–21, Minuten 0–1500 in Fünferschritten, Muster 0–14. Haben die gewählten Felder verschiedene Werte, steht dort „3–6“; − und + ändern dann jedes um einen Schritt, eine Zahl setzt alle gleich. 0 heißt kein Ziel und nimmt auch das Wdh-Ziel mit.
+
+- **Ein Muster** hat dazu das **Wdh-Ziel** (1–5000, leer oder 0 = keins, verschiedene: „gemischt“). Ein Wdh-Ziel braucht mindestens eine Einheit; ohne sie wird es eine (B-331). **„Für alle Muster“** gibt allen neun Mustern Einheiten und Wdh-Ziel dieses Musters, je Woche.
+- Ist ein gewähltes Muster in einer der Wochen pausiert, steht darunter **„pausiert bis 24. Jan ›“** bzw. „pausiert seit 28. Dez ›“; enden Push H und Push V verschieden, gilt der frühere Tag. Ist nur eine Richtung pausiert, bleibt das Ziel einstellbar, und es heißt „nur Push H, Push V ist pausiert ›“. Beides öffnet das Blatt [„Pausiert“](profil.md#pausieren-e-286) über der Tabelle, damit nichts Eingetragenes verloren geht.
+
+**Eingabe für eine ganze Woche:**
+
+- **ATP-Woche:** ihr Name, freiwillig (≤ 60, z. B. „Base 2 · W3 · Build“).
+- **„Wie Woche 50“** übernimmt alle Ziele der Woche davor, **„Woche 50 minus 40 %“** dieselben für eine leichte Woche: Minuten auf fünf gerundet, Einheiten und Muster auf ganze, aber nie auf 0. Beide fehlen, wenn die Woche davor keine Ziele hat.
+- **„Auf Woche 52 bis 1 übertragen“** gibt den Wochen rechts davon dieselben Ziele. **„Leeren“** nimmt alle Ziele der Woche weg. Beide nur, wenn sie Ziele hat.
+- **„Mesozyklus anlegen“** öffnet das [Blatt](#mesozyklus-anlegen-e-310) ab dieser Woche.
+- Kein Übertragen ändert einen Namen, sonst hieße W2 wieder W1.
+
+**Hinweis** (Bronze) unter der Tabelle, wenn ein Ziel nicht aufgehen kann: „Woche 2 hat nur 4 Einheiten, aber 6× Lunge.“ Denn ein Workout zählt für ein Muster höchstens einmal. Die Zahl liegt auf derselben Farbe. Gespeichert werden darf es trotzdem.
+
+**Speichern** schreibt alle geänderten Wochen auf einmal, alle oder keine, auch solche, von denen man weggeblättert hat. Unten steht „3 Wochen gespeichert“ mit [Rückgängig](README.md#rückgängig-e-225). Eine Woche ohne Ziele und ohne Namen hat keinen Eintrag mehr. Die Tabelle gibt es erst, wenn die gespeicherten Ziele geladen sind; bis dahin steht „…“, und „Speichern“ ist gesperrt. Lassen sie sich nicht laden, steht der Grund oben, und es bleibt dabei (B-200).
 
 ## Mesozyklus anlegen (E-310)
 
@@ -237,9 +267,9 @@ Ein Blatt, das allen Wochen eines Mesozyklus auf einmal ihren ATP-Namen gibt: �
 1. **Name:** Base · Build · Peak · Transition · **Eigener Name** (Feld bis 30 Zeichen; leer bleibt „Benennen“ gesperrt). Vorausgewählt ist der Name des Mesozyklus davor, ohne einen „Base“.
 2. **Nummer** 0–20, 0 = ohne. Vorgeschlagen wird die nächste dieses Namens vor dem Beginn (nach „Base 2“ kommt 3), sonst 1, bei Transition und eigenen Namen 0. Ein anderer Name oder Beginn rechnet neu, solange man sie nicht selbst einstellt.
 3. **Wochen** 1–12, Standard 4.
-4. **„Ab Woche 52“** mit Datum des Montags und Pfeilen. Im Monat beginnt es hinter der letzten benannten Woche, frühestens in dieser; aus den Wochenzielen in der Woche, die offen ist.
+4. **„Ab Woche 52“** mit Datum des Montags und Pfeilen. Im Monat beginnt es hinter der letzten benannten Woche, frühestens in dieser; aus den Wochenzielen in der gewählten Woche.
 5. **Je Woche eine Zeile:** „KW 52“, „Base 3 · W1“ und rechts der Mikrozyklus. Antippen öffnet die Wahl der elf Mikrozyklen aus dem ATP mit ihrer Gruppe (Aufbau, Hohe Belastung, Entlastung, Sonderwoche). Vorgeschlagen sind Build und zuletzt Deload, bei Peak Peak und zuletzt Taper, bei Transition nur Transition; eine einzelne Woche ist nie die leichte. Selbst Gewähltes bleibt, bis man einen anderen Namen antippt. Hat die Woche schon einen anderen Namen, steht darunter „bisher Base 2 · W4 · Deload“.
-6. **„4 Wochen benennen“** speichert alle oder keine und schließt das Blatt. Unten steht „4 Wochen benannt · Rückgängig“ ([E-225](README.md#rückgängig-e-225)), das die alten Namen zurückholt, auch in Wochenzielen, die gerade offen sind (B-306). In den Wochenzielen steht der neue Name gleich im Feld, anderes Ungespeichertes bleibt.
+6. **„4 Wochen benennen“** speichert alle oder keine und schließt das Blatt. Unten steht „4 Wochen benannt · Rückgängig“ ([E-225](README.md#rückgängig-e-225)), das die alten Namen zurückholt, auch in Wochenzielen, die gerade offen sind (B-306). In den Wochenzielen stehen die neuen Namen gleich da, anderes Ungespeichertes bleibt.
 
 Tests: `tests/core/meso.test.ts`, `tests/adapters/goals.test.ts`, `tests/e2e/meso.spec.ts`.
 

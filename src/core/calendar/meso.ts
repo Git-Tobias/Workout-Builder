@@ -47,6 +47,13 @@ function mesoOf({ atp }: Named): { name: string; number: number } | undefined {
   return m?.[1] ? { name: m[1], number: Number(m[2] ?? 0) } : undefined;
 }
 
+/** „Base 3“ und „Build“ aus „Base 3 · W2 · Build“, für zwei Zeilen; anders Geschriebenes steht ganz in der zweiten (E-325). */
+export function nameParts(atp: string | undefined): { readonly meso?: string; readonly micro?: string } {
+  const m = /^(.+?) · (W\d+)(?: · (.+))?$/.exec(atp ?? '');
+  if (m?.[1] && m[2]) return { meso: m[1], micro: m[3] ?? m[2] };
+  return atp ? { micro: atp } : {};
+}
+
 /** Mesozyklen vor diesem Montag, der jüngste zuerst. */
 const before = (start: string, weeks: readonly Named[]) =>
   weeks

@@ -68,4 +68,4 @@ Dazu die Prüfsteine aus [17](17-mvp.md): Erfassung nach dem Workout unter einer
 
 - **Kein zweites Gerät ohne Sync.** Bis der Sync kommt, hat jedes Gerät seine eigenen Daten, und es gibt keine Sicherung außerhalb des Browsers. Das ist von Tobi so entschieden, bleibt aber das größte Risiko für die gesammelten Workouts.
 - **Schätzungen tragen viel.** Dauer, Belastung und Vorschläge beruhen auf Tempo-Werten je Übung und einem festen Pausenanteil. Die Start-Tempi sind an echten Ergebnissen geeicht (E-251), persönlich werden sie erst durch eigene Werte.
-- **Doppelte Pflege der Wochenziele** in ATP und App. Bewusst so (E-119); „Vorwoche kopieren“ hält den Aufwand klein.
+- **Doppelte Pflege der Wochenziele** in ATP und App. Bewusst so (E-119); die Tabelle für mehrere Wochen (E-325) hält den Aufwand klein.

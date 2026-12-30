@@ -52,7 +52,7 @@ Text aus dem Netz oder vom Whiteboard einfügen („Als Text“, E-140, E-246) o
 Kalender öffnen: Was wurde trainiert, Einheiten, Minuten und Belastung je Woche, Fortschritt je Bewegungsmuster, bestes Ergebnis je Workout, Verlauf je Übung.
 
 ### S6 – Woche planen [E-119]
-Wochenziele aus dem ATP von Hand eintragen oder aus der Vorwoche kopieren, dann Workouts auf die Tage legen und sehen, welche Muster noch fehlen.
+Wochenziele aus dem ATP von Hand eintragen, gleich für mehrere Wochen, dann Workouts auf die Tage legen und sehen, welche Muster noch fehlen.
 
 ## Kontext der Nutzung (wichtig für das Design)
 

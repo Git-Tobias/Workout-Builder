@@ -1,9 +1,11 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
+import { unitsOf } from '../core/calendar/goals';
 import type { MonthWeek } from '../core/calendar/week';
+import { PATTERN_FAMILIES } from '../core/library/exercise';
 import { CAL, dayOfMonth, GOALS, num } from '../i18n/de';
 import DayMarks from './DayMarks.svelte';
-import { goals } from './goals.svelte';
+import { aims } from './pauses.svelte';
 import { volumeOf } from './progress.svelte';
 import Icon from './ui/Icon.svelte';
 
@@ -18,7 +20,7 @@ let { week, today, onopen }: Props = $props();
 
 const current = $derived(weekStart(today) === week.start);
 const volume = $derived(volumeOf(week.start, 1));
-const atp = $derived(goals.get(week.start)?.atp);
+const aim = $derived(aims(week.start));
 
 interface Part {
   /** Gemachtes, kräftig. */
@@ -32,18 +34,24 @@ const part = (done: number, goal: number | undefined, unit: string): Part => ({
   reached: !!goal && done >= goal,
 });
 
+/** Ohne Einheiten und Minuten bleiben die Muster, sonst sähe die Woche aus wie ohne Ziel (B-332). */
+const patterns = $derived([...PATTERN_FAMILIES].filter((f) => unitsOf(aim?.patterns[f]) && !aim?.paused?.includes(f)).length);
+const target = $derived(
+  volume.goal.units || volume.goal.minutes ? GOALS.short(volume.goal) : patterns ? GOALS.shortPatterns(patterns) : undefined,
+);
+
 const parts = $derived.by((): Part[] => {
   const { done, planned, goal } = volume;
   const open = planned.units ? [{ text: CAL.planCount(planned.units) }] : [];
   // Vor der Woche steht nur, was sie werden soll; „0/5“ sähe nach verpasst aus.
-  if (week.start > today && !done.units) return [...(goal.units || goal.minutes ? [{ text: GOALS.short(goal) }] : []), ...open];
-  if (!done.units && !goal.units && !goal.minutes) return open;
+  if (week.start > today && !done.units) return [...(target ? [{ text: target }] : []), ...open];
+  if (!done.units && !goal.units && !goal.minutes) return target ? [{ text: target }, ...open] : open;
   return [part(done.units, goal.units, CAL.units(goal.units ?? done.units)), part(done.minutes, goal.minutes, CAL.min), ...open];
 });
 </script>
 
 <button class={['week', { current }]} onclick={onopen} aria-current={current ? 'date' : undefined}>
-  <span class="head"><small>{CAL.kw(week.week)}</small>{#if atp}{' '}<b>{atp}</b>{/if}</span>
+  <span class="head"><small>{CAL.kw(week.week)}</small>{#if aim?.atp}{' '}<b>{aim.atp}</b>{/if}</span>
   {#if parts.length}
     <span class="facts">
       {#each parts as p, i (i)}{' '}<span class="part"><span>{#if p.value}<b>{p.value}</b>{/if}{p.text}</span>{#if p.reached}<Icon name="check" size={16} /><span class="sr">{` ${CAL.reached}`}</span>{/if}{i < parts.length - 1 ? ' ·' : ''}</span>{/each}

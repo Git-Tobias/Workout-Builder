@@ -1,6 +1,5 @@
 <script lang="ts">
-import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { relevant } from '../core/calendar/progress';
+import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
 import type { Suggestion } from '../core/calendar/suggest';
 import { dayItems, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
@@ -8,9 +7,8 @@ import type { PlannedWorkout } from '../core/workout/plan';
 import { CAL, ED, EX, FAMILY_LABEL, FIT } from '../i18n/de';
 import DayLoad from './DayLoad.svelte';
 import { historyLog } from './history.svelte';
-import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, progressOf, volumeOf } from './progress.svelte';
+import { averageOf, dayLoadOf, expectedLoadOf, neighboursOf, volumeOf } from './progress.svelte';
 import ReplanSheet from './ReplanSheet.svelte';
 import { type Route, router } from './router.svelte';
 import SuggestRow from './SuggestRow.svelte';
@@ -22,10 +20,13 @@ import BackBar from './ui/BackBar.svelte';
 import DayCell from './ui/DayCell.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
+import Period from './ui/Period.svelte';
 import Segmented from './ui/Segmented.svelte';
 import Sheet from './ui/Sheet.svelte';
 import VolumeFacts from './VolumeFacts.svelte';
+import WeekLines from './WeekLines.svelte';
 import WeekLoad from './WeekLoad.svelte';
+import WeekPatterns from './WeekPatterns.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -48,8 +49,6 @@ const saved = $derived(own.list.filter((w) => w.status === 'saved'));
 /** Belastung je Tag, alle Tage im selben Maßstab (E-214): So sieht man harte und leichte Tage. */
 const loads = $derived(days.map(dayLoadOf));
 const hardest = $derived(Math.max(...loads.map((l) => l.done + l.planned)));
-const rows = $derived(progressOf(date, 1));
-const overview = $derived(relevant(rows));
 const open = $derived(openIn(date).map((f) => FAMILY_LABEL[f]));
 /** Je freiem Tag höchstens einer; zählt nirgends mit, bis er eingeplant ist. */
 const proposed = $derived(weekSuggestions(date));
@@ -63,6 +62,7 @@ function choose(day: string, label: string, proposal: Suggestion | undefined) {
   picking = { day, label, proposal };
 }
 
+const show = (d: string) => router.replace({ tab: 'kalender', view: 'planen', date: d });
 const week: Route = $derived({ tab: 'kalender', view: 'woche', date });
 const back = () => router.back(week);
 /** Als Startansicht des Kalenders gibt es davor keine Woche: Fertig führt dorthin (E-199). */
@@ -81,6 +81,15 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
   <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: finish }} />
   <div>
     <h1>{CAL.planTitle(kw.week)}</h1>
+    <Period
+      arrows={{
+        prevLabel: CAL.prev,
+        nextLabel: CAL.next,
+        first: weekStart(date) <= weekStart(today),
+        onprev: () => show(addDays(date, -7)),
+        onnext: () => show(addDays(date, 7)),
+      }}><WeekLines {date} /></Period
+    >
     <p class="page-sub">{CAL.planHint}</p>
   </div>
   {#if saving.error}<p class="error" role="alert">{saving.error}</p>{/if}
@@ -89,8 +98,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
     <div>
       <VolumeFacts volume={volumeOf(date, 1)} />
       <WeekLoad volume={volumeOf(date, 1)} average={averageOf(date, 'load')} />
-      {#if overview.length}<section class="card"><PatternOverview rows={overview} /></section>{/if}
-
+      <WeekPatterns {date} />
     </div>
     <div>
       <ul class="days">
