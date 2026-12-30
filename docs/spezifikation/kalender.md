@@ -233,7 +233,7 @@ Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](READM
 - **Zeilen:** Einheiten, Minuten, darunter „Bewegungsmuster“ mit den neun Mustern in fester Reihenfolge. Kein Ziel ist „–“. Ein Wdh-Ziel steht klein unter den Einheiten („200 Wdh“).
 - **Pausiert** (E-286, Regel in [profil.md](profil.md#pausieren-e-286)): In Wochen, an deren Sonntag das ganze Muster pausiert ist, steht statt der Zahl das Pause-Zeichen. Keine Eingabe ändert dort etwas; was eingetragen war, bleibt und gilt nach der Pause wieder.
 
-**Auswählen, dann eingeben:** Was gewählt ist, liegt auf heller Fläche. Unten steht fest das Feld „Eingabe“ mit dem Namen und den Wochen, für die sie gilt. Ein zweiter Tipp nimmt die Wahl zurück. Zuerst ist die Zeile „Einheiten“ gewählt.
+**Auswählen, dann eingeben:** Was gewählt ist, liegt auf heller Fläche. Unten steht fest das Feld „Eingabe“ mit dem Namen und den Wochen, für die sie gilt. Ein zweiter Tipp nimmt die Wahl zurück. Zuerst ist die Zeile „Einheiten“ gewählt. Steht eine gewählte Woche nicht mehr da, weil man blättert oder das Fenster schmaler macht, fehlt auch ihre Eingabe, bis sie wieder dasteht (B-333).
 
 | Antippen | gewählt ist |
 |---|---|

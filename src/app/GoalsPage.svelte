@@ -55,6 +55,8 @@ const bands = $derived(
 );
 const weeks = $derived(week ? [week] : (bands.find((b) => b.weeks[0] === block)?.weeks ?? columns.map((c) => c.week)));
 const keys = $derived<readonly GoalKey[]>(key === 'all' ? PATTERN_FAMILIES : key ? [key] : []);
+/** Gewählte Spalten, die dastehen: Für eine Woche, die man nicht sieht, gibt es keine Eingabe (B-333). */
+const at = $derived(key || week ? columns.filter((c) => weeks.includes(c.week)) : []);
 const chosen = (c: Column, k: GoalKey) => weeks.includes(c.week) && (key ? keys.includes(k) : !!week);
 
 function pick(k: typeof key, w: string | undefined) {
@@ -70,7 +72,6 @@ function pickBlock(start: string | undefined) {
 function turn(by: 1 | -1) {
   first = addDays(first, 7 * count * by);
   block = undefined;
-  if (week) key = week = undefined;
 }
 
 const hints = $derived(
@@ -100,7 +101,7 @@ const save = () =>
   }, GOALS.saveError);
 </script>
 
-<main class={['page broad', { entering: key || week }]}>
+<main class={['page broad', { entering: at.length }]}>
   <EditBar title={GOALS.title} changed={draft.changed.length > 0} busy={goals.status !== 'ready'} oncancel={back} onsave={save} />
   <div class="head">
     <div>
@@ -117,8 +118,7 @@ const save = () =>
   {:else}
     <GoalTable {columns} {bands} {chosen} {key} {week} {block} thisWeek={weekStart(currentDay.iso)} onpick={pick} onblock={pickBlock} />
     {#if hints.length}<p class="callout">{#each hints as h (h)}<span>{h}</span>{/each}</p>{/if}
-    {#if key || week}
-      {const at = $derived(columns.filter((c) => weeks.includes(c.week)))}
+    {#if at.length}
       {const before = $derived(week ? draft.of(addDays(week, -7)) : undefined)}
       <GoalEntry
         columns={at}

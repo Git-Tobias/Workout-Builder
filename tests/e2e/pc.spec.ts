@@ -96,6 +96,15 @@ test('Wochenziele: acht Wochen nebeneinander über die ganze Breite, die Eingabe
   await expect(page.getByRole('button', { name: /^Einheiten, Woche / })).toHaveCount(8);
   expect((await box(page.getByRole('main'))).width).toBeGreaterThan(1000);
   expect((await box(page.getByRole('region', { name: 'Eingabe' }))).bottom).toBe(page.viewportSize()?.height);
+  // Wird das Fenster schmal, gibt es für eine Woche, die nicht mehr dasteht, auch keine Eingabe (B-333).
+  const size = page.viewportSize() ?? { width: 1440, height: 900 };
+  await page.getByRole('button', { name: /^KW 5 / }).click();
+  await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(page.getByRole('button', { name: /^Einheiten, Woche / })).toHaveCount(4);
+  await expect(page.getByRole('region', { name: 'Eingabe' })).toHaveCount(0);
+  await page.setViewportSize(size);
+  await expect(page.getByRole('region', { name: 'Eingabe' })).toContainText('Woche 5');
   await page.getByRole('button', { name: '8 Wochen später' }).click();
   await expect(page.getByRole('heading', { name: 'Woche 7 bis 14', exact: true })).toBeVisible();
 });
