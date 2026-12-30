@@ -135,7 +135,7 @@ Ab 1100 px Fensterbreite nutzt die App den Platz. Darunter und am Handy bleibt a
 | Steckbrief | Ausführung, Last und Tempo, Verlauf der Last, Equipment am Ort | Details, Workouts, Verlauf |
 
 - Bleibt eine Seite der Tabelle leer (freies Training hat keinen Verlauf), nimmt die andere den ganzen Platz. Der **Monat** hat nur eine Karte und nutzt die ganze Breite.
-- **Was man ausfüllt, bleibt eine schmale Spalte** in der Mitte, damit man es von oben nach unten durchgeht: Übung bearbeiten, Wochenziele, Nachtragen, Danach, Ergebnis bearbeiten, Orte und Equipment. Blätter kommen weiter von unten.
+- **Was man ausfüllt, bleibt eine schmale Spalte** in der Mitte, damit man es von oben nach unten durchgeht: Übung bearbeiten, Nachtragen, Danach, Ergebnis bearbeiten, Orte und Equipment. Blätter kommen weiter von unten. Die **Wochenziele** sind eine Tabelle und nutzen die Breite für acht Wochen (E-325).
 - Eigene Aufteilungen haben der [Editor](bibliothek.md) und der [Timer](timer.md#querformat-am-pc-e-261).
 
 ## Tastatur und Vorleser (E-248)
@@ -163,7 +163,7 @@ Das gilt für jedes Feld, auch für künftige, ohne dass eine Seite etwas dafür
 
 ## Rückgängig (E-225)
 
-- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), wenn man eine Übung als Favorit festlegt oder herausnimmt ([bibliothek.md](bibliothek.md#favoriten-e-279-e-308)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)) oder auf Heute etwas aktiviert. Auch neue ATP-Namen für mehrere Wochen lassen sich so zurücknehmen ([E-310](kalender.md#mesozyklus-anlegen-e-310)). Dieselbe Leiste steht nach dem Speichern und Einsetzen eines Moduls ([bibliothek.md](bibliothek.md#module-speichern-e-285)), nach dem Speichern in Danach mit gewählten Vorschlägen und nach „Auf diesen Stand zurück“ oder „So übernehmen“ ([E-297](verlauf.md)).
+- Was sich mit einem Tipp entfernen lässt und leicht wieder herzustellen ist, fragt nicht nach. Stattdessen steht unten 8 Sekunden lang eine dunkle Leiste: links, was passiert ist („Fran entfernt“), rechts **„Rückgängig“**. Heute gilt das für geplante Workouts, die man aus dem Plan nimmt oder verschiebt ([kalender.md](kalender.md#umplanen-e-237)), wenn man eine Übung als Favorit festlegt oder herausnimmt ([bibliothek.md](bibliothek.md#favoriten-e-279-e-308)), und wenn man im Steckbrief eine Übung pausiert oder aktiviert ([E-286](bibliothek.md#pausieren-im-steckbrief-e-286)) oder auf Heute etwas aktiviert. Auch neue ATP-Namen für mehrere Wochen und gespeicherte Wochenziele lassen sich so zurücknehmen ([E-310](kalender.md#mesozyklus-anlegen-e-310), [E-325](kalender.md#wochenziele-kalendertagziele-vollbild-ohne-leiste)). Dieselbe Leiste steht nach dem Speichern und Einsetzen eines Moduls ([bibliothek.md](bibliothek.md#module-speichern-e-285)), nach dem Speichern in Danach mit gewählten Vorschlägen und nach „Auf diesen Stand zurück“ oder „So übernehmen“ ([E-297](verlauf.md)).
 - „Rückgängig“ stellt genau das Entfernte wieder her, mit Tag und Anpassungen, und schließt die Leiste. Verschobenes liegt wieder auf dem Tag davor (E-237).
 - Die Leiste bleibt beim Wechsel der Seite stehen und verdeckt weder die Leiste unten (am PC links, E-303) noch die Aktionstasten. Sie ist kein Schritt für Zurück, liegt unter Blättern und fehlt im Timer. Etwas Neues ersetzt sie.
 - Was viel mehr mitreißt oder sich nicht herstellen lässt (Workout, Übung, Ort, Ergebnis löschen), fragt weiter vorher nach.
@@ -254,7 +254,7 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | [danach.md](danach.md) | Modus Danach | 24.12.2026 |
 | [timer.md](timer.md) | Modus Timer | 26.12.2026 |
 | [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 28.12.2026 |
-| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 29.12.2026 |
+| [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 30.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |
 | [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung, Standardinhalte | 28.12.2026 |
 | [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 28.12.2026 |

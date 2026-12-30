@@ -1,7 +1,5 @@
 <script lang="ts">
 import { addDays, isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { hasGoals } from '../core/calendar/goals';
-import { relevant } from '../core/calendar/progress';
 import { type DayItem, dayItems, familiesOf, isMissed, marksOf } from '../core/calendar/week';
 import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
@@ -11,11 +9,9 @@ import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
 import DayMarks from './DayMarks.svelte';
-import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
-import PatternOverview from './PatternOverview.svelte';
 import { plans } from './plans.svelte';
-import { averageOf, progressOf, progressView, volumeOf } from './progress.svelte';
+import { averageOf, progressView, volumeOf } from './progress.svelte';
 import { replan } from './replan';
 import { router } from './router.svelte';
 import { Saving } from './saving.svelte';
@@ -25,7 +21,9 @@ import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
 import { swipe } from './ui/swipe';
 import VolumeFacts from './VolumeFacts.svelte';
+import WeekLines from './WeekLines.svelte';
 import WeekLoad from './WeekLoad.svelte';
+import WeekPatterns from './WeekPatterns.svelte';
 
 // Kalender-Woche (Entwurf KW-Woche, E-095, E-142): Tage mit Gemachtem und Geplantem, der gewählte Tag darunter,
 // dann die kurze Übersicht der Muster (E-203). Der Tag steht in der Adresse, damit Zurück und Neuladen ihn behalten.
@@ -39,8 +37,6 @@ const day = $derived(date ?? today);
 const days = $derived(weekDays(day));
 const kw = $derived(isoWeek(day));
 const items = $derived(dayItems(day, plans.list, historyLog.list));
-const rows = $derived(relevant(progressOf(day, 1)));
-const goal = $derived(goals.get(weekStart(day)));
 const week = $derived(days.map((d) => dayItems(d, plans.list, historyLog.list)));
 /** Workouts der übrigen Tage: in jeder Woche ist alles auf einen Blick da, nicht nur der gewählte Tag (E-180). */
 const others = $derived(days.flatMap((d, i) => (d === day ? [] : (week[i] ?? []).map((it) => ({ d, it })))));
@@ -87,8 +83,7 @@ function open(it: DayItem) {
     ontoday={isThisWeek ? undefined : () => show(today)}
     arrows={{ prevLabel: CAL.prev, nextLabel: CAL.next, onprev: () => show(addDays(day, -7)), onnext: () => show(addDays(day, 7)) }}
   >
-    <span class="line">{CAL.range(days[0] ?? day, days[6] ?? day)}{isThisWeek ? ` ${CAL.thisWeek}` : ''}</span>
-    {#if goal?.atp}<span class="line atp">{goal.atp}</span>{/if}
+    <WeekLines date={day} />
   </CalendarHead>
 
   <div class="cols">
@@ -133,15 +128,7 @@ function open(it: DayItem) {
       <VolumeFacts volume={volumeOf(day, 1)} />
       <WeekLoad volume={volumeOf(day, 1)} average={averageOf(day, 'load')} />
 
-      <section class="card">
-        <div class="rhead">
-          <h2 class="dhead">{CAL.patterns}</h2>
-          <button class="link" aria-label={hasGoals(goal) ? CAL.goalsOpen : CAL.setGoals} onclick={() => router.go({ tab: 'kalender', view: 'ziele', date: day })}
-            >{hasGoals(goal) ? CAL.goals : CAL.setGoals}</button
-          >
-        </div>
-        {#if rows.length}<PatternOverview {rows} onopen={openPattern} />{:else}<p class="none">{isOver ? CAL.nothingDone : CAL.noPatterns}</p>{/if}
-      </section>
+      <WeekPatterns date={day} onopen={openPattern} />
     </div>
   </div>
 </main>
@@ -177,16 +164,6 @@ function open(it: DayItem) {
 {/snippet}
 
 <style>
-  .line {
-    display: block;
-  }
-  .atp {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-weight: 700;
-    color: var(--ink);
-  }
   .link {
     position: relative;
     font: inherit;

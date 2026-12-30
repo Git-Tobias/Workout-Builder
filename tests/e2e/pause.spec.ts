@@ -126,25 +126,30 @@ test('Wochenziele: Push fällt erst weg, wenn beide Richtungen pausiert sind, un
   await pausePattern(page, 'Push V', /^2 Wochen/);
   await closeSheet(page);
   await page.goto('./#/kalender/2026-12-28/ziele');
-  const units = page.getByRole('textbox', { name: 'Push', exact: true });
-  await expect(units).toBeVisible();
-  await units.fill('2');
-  await units.press('Tab');
+  const push = (week: number) => page.getByRole('button', { name: new RegExp(`^Push, Woche ${week}: `) });
+  await page.getByRole('button', { name: 'Push', exact: true }).click();
+  await page.getByRole('button', { name: '2', exact: true }).click();
   await page.getByRole('button', { name: 'nur Push H, Push V ist pausiert' }).click();
   await pausePattern(page, 'Push H', /^1 Woche/);
   await closeSheet(page);
-  await expect(units).toHaveCount(0);
+  await expect(push(53)).toHaveAccessibleName('Push, Woche 53: pausiert');
   // Es gilt der frühere Tag, denn ab dann ist Push H wieder dran.
-  await expect(page.getByRole('button', { name: /^Push pausiert bis 3\. Jan/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^pausiert bis 3\. Jan/ })).toBeVisible();
+  // Die Eingabe ändert nur, was nicht pausiert ist.
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  await expect(push(1)).toHaveText('3');
+  await push(53).click();
+  await expect(page.getByRole('button', { name: 'Push mehr' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('button', { name: /^Push pausiert/ })).toBeVisible();
 
   // Eine Woche später gilt nur noch die Pause von Push V. Aktiviert, ist das eingetragene Ziel wieder da.
   await page.goto('./#/kalender/2026-12-28/ziele');
-  await page.getByRole('button', { name: /^Push pausiert/ }).click();
+  await push(53).click();
+  await page.getByRole('button', { name: /^pausiert/ }).click();
   await row(page, 'Push H').getByRole('button', { name: 'Push H aktivieren' }).click();
   await closeSheet(page);
-  await expect(units).toHaveValue('2');
+  await expect(push(53)).toHaveText('2');
   await page.goto('./#/kalender/2026-12-28');
   await expect(page.getByRole('button', { name: /^Push/ })).toContainText('fehlt 2');
 });

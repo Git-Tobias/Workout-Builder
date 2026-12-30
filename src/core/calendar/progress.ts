@@ -5,7 +5,7 @@ import { type Amount, addAmount, NO_AMOUNT } from '../workout/balance';
 import type { HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart, weekStarts } from './dates';
-import type { PatternGoal, WeekAims } from './goals';
+import { type PatternGoal, unitsOf, type WeekAims } from './goals';
 import { loadOf } from './volume';
 import { countedItems, countOf, type DayItem, inWeeks, type PatternCounter } from './week';
 
@@ -47,7 +47,7 @@ const amountIn = (e: HistoryEntry, patterns: readonly Pattern[], count: PatternC
 function goalOf(family: PatternFamily, weeks: readonly (WeekAims | undefined)[]): PatternGoal | undefined {
   if (!weeks.every((w) => w && Object.keys(w.patterns).length > 0)) return undefined;
   const all = weeks.filter((w) => !w?.paused?.includes(family)).map((w) => w?.patterns[family]);
-  const units = all.reduce((n, g) => n + (g?.units ?? 0), 0);
+  const units = all.reduce((n, g) => n + unitsOf(g), 0);
   const reps = all.every((g) => g?.reps) ? all.reduce((n, g) => n + (g?.reps ?? 0), 0) : 0;
   return units || reps ? { units, ...(reps ? { reps } : {}) } : undefined;
 }

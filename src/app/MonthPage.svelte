@@ -1,7 +1,7 @@
 <script lang="ts">
 import { weekStart } from '../core/calendar/dates';
 import { type MonthWeek, monthOf } from '../core/calendar/week';
-import { CAL, MESO } from '../i18n/de';
+import { CAL, GOALS, MESO } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { goals } from './goals.svelte';
 import { historyLog } from './history.svelte';
@@ -34,6 +34,10 @@ function shift(n: number) {
   show(d);
 }
 
+/** Ab dieser Woche, in einem anderen Monat ab seiner ersten. */
+const planGoals = () =>
+  router.go({ tab: 'kalender', view: 'ziele', date: date.slice(0, 7) === today.slice(0, 7) ? today : `${date.slice(0, 7)}-01` });
+
 /** In der Woche von heute landet man auf heute, sonst auf dem ersten Tag mit einem Workout, ohne eines auf Montag (E-180). */
 function openWeek(w: MonthWeek) {
   const day = weekStart(today) === w.start ? today : (w.days.find((d) => d.marks.length)?.date ?? w.start);
@@ -60,6 +64,7 @@ function openWeek(w: MonthWeek) {
       <MonthRow week={w} {today} onopen={() => openWeek(w)} />
     {/each}
   </section>
+  <button class="pill solid" onclick={planGoals}>{GOALS.plan}</button>
   <button class="pill outline" disabled={goals.status !== 'ready'} onclick={() => (naming = true)}><Icon name="plus" size={20} />{MESO.title}</button>
 </main>
 

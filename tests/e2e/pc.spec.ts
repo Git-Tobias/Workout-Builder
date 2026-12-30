@@ -80,11 +80,22 @@ test('Listen zeigen zwei Zeilen nebeneinander, von links nach rechts', async ({ 
 
 test('Formulare bleiben schmal; die Aktionsleiste deckt die ganze Breite', async ({ page }) => {
   await loadTestData(page);
-  for (const url of ['#/bibliothek/uebung/kb-swing/bearbeiten', '#/kalender/2026-12-25/ziele', '#/profil/orte']) {
+  for (const url of ['#/bibliothek/uebung/kb-swing/bearbeiten', '#/kalender/2026-12-25/nachtragen', '#/profil/orte']) {
     await open(page, url);
     expect((await box(page.getByRole('main'))).width, url).toBeLessThanOrEqual(560);
   }
   await open(page, '#/start/test-w-motor');
   expect((await box(page.locator('.actionbar'))).width).toBeGreaterThan(1400);
   expect((await box(page.getByRole('button', { name: 'Starten', exact: true }))).width).toBeLessThan(400);
+});
+
+test('Wochenziele: acht Wochen nebeneinander über die ganze Breite, die Eingabe darunter fest (E-325)', async ({ page }) => {
+  await loadTestData(page);
+  await open(page, '#/kalender/2026-12-25/ziele');
+  await expect(page.getByRole('heading', { name: 'Woche 52 bis 6', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Einheiten, Woche / })).toHaveCount(8);
+  expect((await box(page.getByRole('main'))).width).toBeGreaterThan(1000);
+  expect((await box(page.getByRole('region', { name: 'Eingabe' }))).bottom).toBe(page.viewportSize()?.height);
+  await page.getByRole('button', { name: '8 Wochen später' }).click();
+  await expect(page.getByRole('heading', { name: 'Woche 7 bis 14', exact: true })).toBeVisible();
 });

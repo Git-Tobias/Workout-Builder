@@ -6,16 +6,22 @@ import { DaySchema, type Parsed, parseWith } from '../parse';
 import * as z from '../schema';
 import { addDays } from './dates';
 
+/** Größte Ziele: je Woche, je Muster und als Wdh-Ziel. */
+export const GOAL_MAX = { units: 21, minutes: 1500, pattern: 14, reps: 5000, atp: 60 } as const;
+
 const count = (max: number) => z.number().check(z.int(), z.gte(0), z.lte(max));
 
 const WeekGoalsSchema = z.object({
   /** Montag der Woche. */
   week: DaySchema,
   /** ATP-Wochenname wie im Excel, z. B. „Base 2 · W3 · Build“ (E-096). */
-  atp: z.exactOptional(z.string().check(z.maxLength(60))),
-  units: z.exactOptional(count(21)),
-  minutes: z.exactOptional(count(1500)),
-  patterns: z.partialRecord(z.enum(PATTERN_FAMILIES), z.object({ units: count(14), reps: z.exactOptional(count(5000)) })),
+  atp: z.exactOptional(z.string().check(z.maxLength(GOAL_MAX.atp))),
+  units: z.exactOptional(count(GOAL_MAX.units)),
+  minutes: z.exactOptional(count(GOAL_MAX.minutes)),
+  patterns: z.partialRecord(
+    z.enum(PATTERN_FAMILIES),
+    z.object({ units: count(GOAL_MAX.pattern), reps: z.exactOptional(count(GOAL_MAX.reps)) }),
+  ),
   v: z.literal(1),
 });
 
@@ -52,23 +58,23 @@ export const emptyGoals = (week: string): WeekGoals => ({ week, patterns: {}, v:
 export const hasGoals = (g: WeekGoals | undefined): g is WeekGoals =>
   !!g && (!!g.units || !!g.minutes || Object.keys(g.patterns).length > 0);
 
-/** „Vorwoche kopieren“ (E-083): alle Ziele; ein eigener Name der Woche bleibt, sonst hieße W2 wieder W1 (E-310). */
-export function copyGoals(from: WeekGoals, into: WeekGoals): WeekGoals {
-  return { ...from, week: into.week, ...(into.atp ? { atp: into.atp } : {}) };
+/** Weder Name noch Ziele: Dafür gibt es keinen Eintrag. */
+export const isBlank = (g: WeekGoals): boolean => !g.atp && !hasGoals(g);
+
+/** Neuer Name, Ziele bleiben; leer = keiner. */
+export function named({ atp: _old, ...rest }: WeekGoals, atp: string | undefined): WeekGoals {
+  return atp ? { ...rest, atp } : rest;
 }
 
-/** Neuer Name, Ziele bleiben. Ohne Namen und ohne Ziele bleibt nichts übrig. */
-export function renamed(g: WeekGoals, atp: string | undefined): WeekGoals | undefined {
-  const { atp: _old, ...rest } = g;
-  if (atp) return { ...rest, atp };
-  return hasGoals(rest) ? rest : undefined;
-}
+/** Einheiten eines Musterziels; ein Wdh-Ziel allein steht für eine (E-143, B-331). */
+export const unitsOf = (g: PatternGoal | undefined): number => g?.units || (g?.reps ? 1 : 0);
 
-/** Soll je Muster: die Wochenziele, ein Wdh-Ziel allein steht für eine Einheit; ohne Musterziele jedes Muster einmal (E-143). Pausiertes fällt weg. */
+/** Soll je Muster: die Wochenziele, ohne Musterziele jedes Muster einmal (E-143). Pausiertes fällt weg. */
 export function patternGoals(goals: WeekAims | undefined): Map<PatternFamily, PatternGoal> {
   const set = PATTERN_FAMILIES.flatMap((f) => {
     const g = goals?.patterns[f];
-    return g?.units || g?.reps ? [[f, { ...g, units: g.units || 1 }] as const] : [];
+    const units = unitsOf(g);
+    return units ? [[f, { ...g, units }] as const] : [];
   });
   const all = set.length ? set : PATTERN_FAMILIES.map((f) => [f, { units: 1 }] as const);
   return new Map(all.filter(([f]) => !goals?.paused?.includes(f)));

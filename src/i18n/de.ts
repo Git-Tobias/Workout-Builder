@@ -1,5 +1,6 @@
 import type { RegionLoad } from '../core/calendar/body';
 import { addDays, daysBetween, isoWeek, utc, weekdayIndex } from '../core/calendar/dates';
+import { EASY_CUT, type GoalKey } from '../core/calendar/goal-table';
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import { type ByRange, sumOf } from '../core/calendar/sets';
@@ -1200,20 +1201,40 @@ export const doneAmountLabel = (a: Amount, goalReps?: number): string =>
 /** Wochenziele von Hand (Entwurf W-Ziele, E-083, E-088, E-144). */
 export const GOALS = {
   title: 'Wochenziele',
-  copy: 'Vorwoche kopieren',
+  plan: 'Ziele planen',
   atp: 'ATP-Woche',
   atpPlaceholder: 'z. B. Base 2 · W3 · Build',
-  units: 'Einheiten',
-  minutes: 'Minuten',
+  /** Zeile oder Feld der Tabelle (E-325). */
+  row: (k: GoalKey | 'all') => (k === 'units' ? 'Einheiten' : k === 'minutes' ? 'Minuten' : k === 'all' ? 'Alle Muster' : FAMILY_LABEL[k]),
+  patterns: 'Bewegungsmuster',
+  pickAll: 'alle wählen',
+  entry: 'Eingabe',
+  undo: 'Schritt zurück',
+  weeks: (from: number, to: number) => (from === to ? CAL.title(from) : PROG.weeks(from, to)),
+  earlier: (n: number) => `${num(n)} Wochen früher`,
+  later: (n: number) => `${num(n)} Wochen später`,
+  /** „Squat, Woche 1: 2 Einheiten, 200 Wdh“ für Vorleser. */
+  cell: (k: GoalKey, week: number, v: number, reps?: number) =>
+    `${GOALS.row(k)}, ${CAL.title(week)}: ${v ? num(v) : 'kein Ziel'}${reps ? `, ${GOALS.repsOf(reps)}` : ''}`,
+  pausedCell: (f: PatternFamily, week: number) => `${FAMILY_LABEL[f]}, ${CAL.title(week)}: ${PAUSE.paused}`,
+  repsOf: (n: number) => `${num(n)} Wdh`,
+  mixed: (min: number, max: number) => `${num(min)}–${num(max)}`,
+  reps: 'Wdh-Ziel',
+  mixedReps: 'gemischt',
+  toAll: 'Für alle Muster',
+  like: (week: number) => `Wie ${CAL.title(week)}`,
+  easier: (week: number) => `${CAL.title(week)} minus ${num(EASY_CUT * 100)}\u00a0%`,
+  toWeeks: (from: number, to: number) => `Auf ${GOALS.weeks(from, to)} übertragen`,
+  clear: 'Leeren',
+  tooMany: (week: number, units: number, fams: readonly string[]) =>
+    `${CAL.title(week)} hat nur ${num(units)} ${CAL.units(units)}, aber ${allOf(fams)}.`,
+  times: (n: number, f: PatternFamily) => `${num(n)}× ${FAMILY_LABEL[f]}`,
+  saved: (n: number) => `${plural(n, 'Woche', 'Wochen')} gespeichert`,
   /** Ziel einer kommenden Woche im Monat: „Ziel 5 Einheiten · 120 min“ (E-309). */
   short: (g: { readonly units?: number; readonly minutes?: number }) =>
     `Ziel ${[g.units ? `${num(g.units)} ${CAL.units(g.units)}` : '', g.minutes ? `${num(g.minutes)} ${CAL.min}` : ''].filter(Boolean).join(' · ')}`,
-  prev: (v: number | undefined) => (v === undefined ? '' : `Vorwoche ${num(v)}`),
-  patterns: 'Bewegungsmuster',
-  patternsHint: 'Einheiten je Woche, Wdh-Ziel optional',
-  reps: 'Wdh',
-  repsLabel: (fam: string) => `${fam}: Wdh-Ziel`,
-  repsInvalid: 'Ganze Zahl von 1 bis 5000, leer = kein Ziel.',
+  /** Nur Ziele für Muster (B-332). */
+  shortPatterns: (n: number) => `Ziel für ${num(n)} Muster`,
   saveError: 'Die Wochenziele ließen sich nicht speichern:',
   weekFit: 'Diese Woche',
   weekFitOpen: (fams: string) => `offen: ${fams}`,

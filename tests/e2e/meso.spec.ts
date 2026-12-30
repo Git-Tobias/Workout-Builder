@@ -7,17 +7,26 @@ test.beforeEach(async ({ page }) => {
 
 const title = 'Mesozyklus anlegen';
 const sheet = (page: Page) => page.getByRole('dialog', { name: title });
-const goalsOf = async (page: Page, day: string) => {
+const kw = (page: Page, week: number) => page.getByRole('button', { name: new RegExp(`^KW ${week} `) });
+const units = (page: Page, week: number) => page.getByRole('button', { name: new RegExp(`^Einheiten, Woche ${week}: `) });
+/** Wochenziele ab diesem Tag, seine Woche ist gewählt. */
+const goalsOf = async (page: Page, day: string, week: number) => {
   await page.goto(`./#/kalender/${day}/ziele`);
+  await kw(page, week).click();
   await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toBeVisible();
+};
+const oneUnit = async (page: Page, week: number) => {
+  await units(page, week).click();
+  await page.getByRole('button', { name: 'Einheiten mehr' }).click();
+  await kw(page, week).click();
 };
 
 test('Im Monat: vier Wochen auf einmal benennen, Ziele bleiben, Rückgängig nimmt nur die Namen zurück', async ({ page }) => {
-  await goalsOf(page, '2026-12-14');
+  await goalsOf(page, '2026-12-14', 51);
   await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W4 · Deload');
   await page.getByRole('button', { name: 'Speichern' }).click();
-  await goalsOf(page, '2026-12-28');
-  await page.getByRole('button', { name: 'Einheiten mehr' }).first().click();
+  await goalsOf(page, '2026-12-28', 53);
+  await oneUnit(page, 53);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Wochenziele' })).toHaveCount(0);
 
@@ -44,8 +53,8 @@ test('Im Monat: vier Wochen auf einmal benennen, Ziele bleiben, Rückgängig nim
 });
 
 test('In den Wochenzielen: ab dieser Woche; Ungespeichertes bleibt, der neue Name steht im Feld', async ({ page }) => {
-  await goalsOf(page, '2026-12-30');
-  await page.getByRole('button', { name: 'Einheiten mehr' }).first().click();
+  await goalsOf(page, '2026-12-30', 53);
+  await oneUnit(page, 53);
   await page.getByRole('button', { name: title }).click();
   await expect(sheet(page).getByText('Ab Woche 53')).toBeVisible();
   await sheet(page).getByRole('button', { name: 'Eigener Name' }).click();
@@ -56,11 +65,11 @@ test('In den Wochenzielen: ab dieser Woche; Ungespeichertes bleibt, der neue Nam
   await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Hyrox · W1 · Build');
   await page.getByRole('button', { name: 'Speichern' }).click();
 
-  // Vorwoche kopieren übernimmt die Ziele, der eigene Name bleibt.
-  await goalsOf(page, '2027-01-06');
-  await page.getByRole('button', { name: 'Vorwoche kopieren' }).click();
+  // „Wie Woche 53“ übernimmt die Ziele, der eigene Name bleibt.
+  await goalsOf(page, '2027-01-06', 1);
+  await page.getByRole('button', { name: 'Wie Woche 53' }).click();
   await expect(page.getByRole('textbox', { name: 'ATP-Woche' })).toHaveValue('Hyrox · W2 · Build');
-  await expect(page.getByRole('textbox', { name: 'Einheiten', exact: true })).toHaveValue('1');
+  await expect(units(page, 1)).toHaveText('1');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Wochenziele' })).toHaveCount(0);
 
@@ -72,7 +81,7 @@ test('In den Wochenzielen: ab dieser Woche; Ungespeichertes bleibt, der neue Nam
 });
 
 test('Ein vorhandener Name steht als „bisher“ da; nächstes Mal beginnt es dahinter', async ({ page }) => {
-  await goalsOf(page, '2026-12-23');
+  await goalsOf(page, '2026-12-23', 52);
   await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 1 · W1 · Intro');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Wochenziele' })).toHaveCount(0);
@@ -95,12 +104,13 @@ test('Rückgängig wirkt auch in Wochenzielen, die man erst danach geöffnet hat
   await page.getByRole('button', { name: /^KW 52 Base 1 · W1/ }).click();
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
   const field = page.getByRole('textbox', { name: 'ATP-Woche' });
+  await kw(page, 52).click();
   await expect(field).toHaveValue('Base 1 · W1 · Build');
-  await page.getByRole('button', { name: 'Einheiten mehr' }).first().click();
+  await oneUnit(page, 52);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(field).toHaveValue('');
   // Anderes Ungespeichertes bleibt.
-  await expect(page.getByRole('textbox', { name: 'Einheiten', exact: true })).toHaveValue('1');
+  await expect(units(page, 52)).toHaveText('1');
 });
 
 test('Eine selbst eingestellte Nummer bleibt bei einem anderen Namen (B-307)', async ({ page }) => {
@@ -112,12 +122,12 @@ test('Eine selbst eingestellte Nummer bleibt bei einem anderen Namen (B-307)', a
 });
 
 test('Der vergebene Name steht im Feld, auch wenn die Woche schon so heißt und das Feld geändert war (B-309)', async ({ page }) => {
-  await goalsOf(page, '2026-12-23');
+  await goalsOf(page, '2026-12-23', 52);
   const field = page.getByRole('textbox', { name: 'ATP-Woche' });
   await field.fill('Base 1 · W1 · Build');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Wochenziele' })).toHaveCount(0);
-  await goalsOf(page, '2026-12-23');
+  await goalsOf(page, '2026-12-23', 52);
   await expect(field).toHaveValue('Base 1 · W1 · Build');
   await field.fill('Urlaub');
   await page.getByRole('button', { name: title }).click();

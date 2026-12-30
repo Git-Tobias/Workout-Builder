@@ -30,6 +30,7 @@ for (const { title, at, field, leaves } of FORMS)
       await page.goto(at);
       await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
       if (title === 'Nachtragen') await page.getByRole('radio', { name: 'Freies Training' }).click();
+      if (title === 'Wochenziele') await page.getByRole('button', { name: /^KW 51 / }).click();
     };
     const ask = page.getByRole('dialog', { name: 'Änderungen verwerfen?' });
     const cancel = page.getByRole('button', { name: 'Abbrechen' });

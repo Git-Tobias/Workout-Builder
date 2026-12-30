@@ -19,9 +19,13 @@ interface Props {
   /** Andere Schreibweise, z. B. „2:05“ (E-320). */
   format?: NumberFormat | undefined;
   size?: 'small' | 'wide' | 'result' | undefined;
+  /** Was ohne Wert dasteht, z. B. „3–6“ für mehrere verschiedene. */
+  empty?: string;
   onchange: (v: number) => void;
+  /** Geleert heißt „keins“; ohne dies kommt der alte Wert zurück. */
+  onclear?: () => void;
 }
-let { label, value, min, max, whole = false, guessed = false, format, size, onchange }: Props = $props();
+let { label, value, min, max, whole = false, guessed = false, format, size, empty = '–', onchange, onclear }: Props = $props();
 
 let el: HTMLInputElement | undefined;
 let typing = false;
@@ -55,7 +59,7 @@ function commit() {
   if (typed !== undefined) {
     const next = Math.min(max, Math.max(min, typed));
     if (next !== value || confirms) onchange(next);
-  }
+  } else if (!el.value.trim()) onclear?.();
   // Der Wert kann gleich geblieben sein (Grenze, keine Zahl): dann zeigt das Feld wieder ihn.
   el.value = shown;
 }
@@ -69,7 +73,7 @@ onDestroy(commit);
   aria-label={label}
   inputmode={whole ? 'numeric' : 'decimal'}
   autocomplete="off"
-  placeholder="–"
+  placeholder={empty}
   value={shown}
   onfocus={(e) => e.currentTarget.select()}
   {oninput}

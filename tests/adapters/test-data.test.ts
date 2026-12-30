@@ -84,7 +84,7 @@ describe('Testdaten in der Datenbank', () => {
     await savePlan(db, planWorkout(mine, TODAY, 'mein-plan', 1));
     await savePlace(db, newPlace('mein-ort', 'Keller'));
     await saveBodyweight(db, { date: '2026-12-01', kg: 70 });
-    await saveGoals(db, { week: '2026-12-21', atp: 'Meine Woche', patterns: {}, v: 1 });
+    await saveGoals(db, [{ week: '2026-12-21', atp: 'Meine Woche', patterns: {}, v: 1 }]);
     const swing = (await loadExercises(db)).find((e) => e.id === 'kb-swing');
     if (!swing) throw new Error('KB Swing fehlt');
     await saveExercise(db, { ...swing, weights: { heavy: 40, moderate: 36, light: 32, volume: 28 } });
