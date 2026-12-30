@@ -16,7 +16,7 @@ Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.tes
 
 ## Zeile
 
-Links Wochentag und Tag, daneben Name und Muster (Kalender-Liste) bzw. Datum (Verlauf eines Workouts), rechts das Ergebnis, darunter die Sterne (für Vorleser „4 von 5“). Ohne Bewertung keine Sterne. Antippen öffnet die Ergebnis-Seite.
+Links Wochentag und Tag, daneben Name und [Muster](README.md#muster-eines-workouts-e-327) (Kalender-Liste) bzw. Datum (Verlauf eines Workouts), rechts das Ergebnis, darunter die Sterne (für Vorleser „4 von 5“). Ohne Bewertung keine Sterne. Antippen öffnet die Ergebnis-Seite.
 
 ## Ergebnis-Seite (`#/kalender/ergebnis/<id>`, Unterseite mit Leiste)
 

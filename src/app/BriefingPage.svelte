@@ -16,8 +16,8 @@ import {
   ED,
   EX,
   equipLabelAt,
-  FAMILY_LABEL,
   failure,
+  familyNames,
   gapLines,
   gearParts,
   goalLabel,
@@ -125,7 +125,7 @@ const wayChoices = $derived.by(() => {
   const rows = ways.map(({ id, name, to, list }) => ({ id, name, sub: WAY.sub({ from, to: workoutSec(to, lib) }, list) }));
   return [{ id: '', name: WAY.same }, ...rows];
 });
-const families = $derived(w ? workoutFamilies(w, lib).slice(0, 4) : []);
+const families = $derived(w ? familyNames(workoutFamilies(w, lib), 4) : '');
 const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
 /** Was am Tag des Plans pausiert ist (E-286), je Pause eine Zeile mit den Übungen, die sie betrifft. */
@@ -216,7 +216,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         {#if ways.length}
           <button class={['placechip', { chosen: way }]} aria-haspopup="dialog" onclick={() => (varying = true)}>{way?.to.today ? WAY.chosen[way.to.today] : WAY.chip}</button>
         {/if}
-        <span>{[ED.estimate(total), ...families.map((f) => FAMILY_LABEL[f])].join(' · ')}</span>
+        <span>{[ED.estimate(total), families].filter(Boolean).join(' · ')}</span>
       </p>
       {#if way}<p class="page-sub adapted"><Parts text={WAY.only(way.list)} /></p>
       {:else if rested}<p class="callout gap" role="note">{WAY.rested(idle)}</p>{/if}

@@ -1,3 +1,4 @@
+import { DAY, loadTestData } from './places';
 import { expect, type Page, putRows, test } from './test';
 
 test('navigiert über die Leiste und filtert die Übungen (M2.1)', async ({ page }) => {
@@ -311,4 +312,22 @@ test('Übungsauswahl im Editor beginnt ohne Filter und ändert die der Bibliothe
   await page.getByRole('button', { name: 'Zurück' }).click();
   await expect(pattern(page, 'Squat')).toHaveAttribute('aria-pressed', 'true');
   await expect(pattern(page, 'Hinge')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('Hat ein Workout mehr Muster, als in der Zeile stehen, sagt „+2“ wie viele, überall gleich (E-327)', async ({ page }) => {
+  await loadTestData(page);
+  const main = page.getByRole('main');
+  await page.goto('./#/bibliothek/workouts');
+  const row = main.getByRole('button', { name: /^Tabata-Quartett/ });
+  await expect(row).toContainText('Squat · Push · Core +2');
+  await expect(main.getByRole('button', { name: /^Montagsmotor/ })).toContainText('Hinge · Push · Jump · AMRAP');
+  await row.click();
+  await expect(main).toContainText('Squat · Push · Core · Lunge +1');
+
+  await page.goto('./#/heute');
+  await expect(main).toContainText('Hinge · Pull · Squat +1');
+  await page.goto(`./#/kalender/${DAY}`);
+  await expect(main.getByRole('button', { name: /^Kettlebell-Karussell/ })).toContainText('Hinge · Pull · Squat +1');
+  await page.goto(`./#/kalender/${DAY}/verlauf`);
+  await expect(main.getByRole('button', { name: /Tabata-Quartett/ }).first()).toContainText('Squat · Push · Core +2');
 });

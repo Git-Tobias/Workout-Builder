@@ -5,7 +5,7 @@ import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { grossOf } from '../core/workout/history';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, FAMILY_LABEL, LOG } from '../i18n/de';
+import { CAL, dayOfMonth, ED, familyNames, LOG } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
 import DayMarks from './DayMarks.svelte';
@@ -47,11 +47,8 @@ const isThisWeek = $derived(weekStart(day) === weekStart(today));
 const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', date: d });
 
 function meta(it: DayItem): string {
-  const fam = familiesOf(it, counter())
-    .slice(0, 3)
-    .map((f) => FAMILY_LABEL[f]);
-  if (it.kind === 'done') return [CAL.gross(formatClock(grossOf(it.entry), false)), ...fam].join(' · ');
-  return [isMissed(it, today) ? CAL.missed : '', ...fam].filter(Boolean).join(' · ');
+  const state = it.kind === 'done' ? CAL.gross(formatClock(grossOf(it.entry), false)) : isMissed(it, today) ? CAL.missed : '';
+  return [state, familyNames(familiesOf(it, counter()))].filter(Boolean).join(' · ');
 }
 
 const saving = new Saving();
