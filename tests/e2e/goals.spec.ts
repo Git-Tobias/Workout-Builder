@@ -295,7 +295,7 @@ test('Unter jeder Zahl steht, was gemacht und geplant ist; der Balken endet beim
   expect(await bar('Squat', 52)).toEqual([0, 0, 0]);
   expect(await bar('Einheiten', 52)).toEqual([1, 1, 1]);
   expect(await label('Minuten', 52)).toMatch(/^Minuten, Woche 52: 60, 30 gemacht, ≈ 2\d geplant$/);
-  expect(await bar('Minuten', 52)).toEqual([1, 1, 0]);
+  expect(await bar('Minuten', 52)).toEqual([1, 1, 1]);
 
   // Ein neues Ziel ändert ihn sofort; ab fünf ist er in der ganzen Zeile durchgehend.
   await cell(page, 'Pull', 52).click();
@@ -315,4 +315,15 @@ test('Unter jeder Zahl steht, was gemacht und geplant ist; der Balken endet beim
   await cell(page, 'Minuten', 52).click();
   await tap(page, '120');
   expect(await height(52)).toBe(2 * (await height(51)));
+  // Auch neben einem viel höheren Ziel bleibt zu sehen, was offen ist: Voll sieht nur aus, was erreicht ist (B-334).
+  await tap(page, '60');
+  await cell(page, 'Minuten', 53).click();
+  await entry(page).getByRole('textbox', { name: 'Minuten' }).fill('1500');
+  await entry(page).getByRole('textbox', { name: 'Minuten' }).press('Enter');
+  const parts = await cell(page, 'Minuten', 52)
+    .locator('.column > :is(.done, .planned)')
+    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
+  expect(parts).toHaveLength(2);
+  expect(Math.min(...parts)).toBeGreaterThanOrEqual(3);
+  expect((await height(52)) - parts.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(3);
 });

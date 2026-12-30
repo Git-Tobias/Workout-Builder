@@ -94,8 +94,9 @@ const highest = $derived(Math.max(...columns.map((c) => goalIn(c.goals, 'minutes
 {#snippet state(k: GoalKey, goal: number, { done, planned }: Share, solid: boolean)}
   {#if k === 'minutes'}
     <span class="column" style:height="{Math.round((goal / highest) * TALL_PX)}px" aria-hidden="true">
-      {#if done}<i class="done" style:height="{(done / goal) * 100}%"></i>{/if}
-      {#if planned}<i class="planned" style:height="{(planned / goal) * 100}%"></i>{/if}
+      {#if done}<i class="done" style:flex-grow={done}></i>{/if}
+      {#if planned}<i class="planned" style:flex-grow={planned}></i>{/if}
+      {#if goal > done + planned}<i class="open" style:flex-grow={goal - done - planned}></i>{/if}
     </span>
   {:else}
     <span class="bar"><PatternBar thin {solid} {done} {planned} {goal} scale={goal} /></span>
@@ -255,17 +256,23 @@ const highest = $derived(Math.max(...columns.map((c) => goalIn(c.goals, 'minutes
     display: flex;
     flex-direction: column-reverse;
     width: 32px;
-    min-height: 8px;
+    /* Platz für alle drei Teile mit ihrer Mindesthöhe. */
+    min-height: 12px;
     border-radius: 6px;
     background: var(--chip);
     box-shadow: inset 0 0 0 1px var(--line2);
     overflow: hidden;
   }
+  /* Auch ein kleiner Teil bleibt zu sehen: Voll sieht nur aus, was erreicht ist (B-334). */
+  .column i {
+    flex: 1 1 0;
+    min-height: 3px;
+  }
   .done {
     background: var(--acc);
   }
   /* Niedriger sähe der Rand gefüllt aus. */
-  .planned {
+  .column .planned {
     min-height: 6px;
     box-shadow: inset 0 0 0 2px var(--acc);
   }

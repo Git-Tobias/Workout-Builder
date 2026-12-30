@@ -234,7 +234,7 @@ Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](READM
 - **Stand unter jeder Zahl** (E-326): Ein kleiner Balken zeigt, was vom Ziel gemacht ist (gefüllt), was noch geplant ist (Rand) und was offen ist (grau), gezählt wie in der Woche. Er ändert sich mit dem Ziel sofort. Ohne Ziel und in pausierten Feldern gibt es keinen.
   - **Er endet beim Ziel:** Voll heißt erreicht. Was darüber liegt, und ob das Wdh-Ziel geschafft ist, zeigt die Woche.
   - **Einheiten und Muster:** ein Feld je Einheit. Hat ein Ziel der Zeile mehr als vier, ist der Balken in der ganzen Zeile durchgehend, sonst wären die Felder zu schmal.
-  - **Minuten:** Der Balken steht aufrecht und ist so hoch wie das Ziel im Vergleich der Wochen, die dastehen. So sieht man, ob der Umfang steigt oder fällt.
+  - **Minuten:** Der Balken steht aufrecht und ist so hoch wie das Ziel im Vergleich der Wochen, die dastehen. So sieht man, ob der Umfang steigt oder fällt. Auch ein kleiner Teil bleibt zu sehen, damit nur voll aussieht, was erreicht ist (B-334).
   - Vorleser hören den Stand mit der Zahl: „Squat, Woche 52: 2, 1 gemacht, 1 geplant“, dort auch über das Ziel hinaus.
 - **Pausiert** (E-286, Regel in [profil.md](profil.md#pausieren-e-286)): In Wochen, an deren Sonntag das ganze Muster pausiert ist, steht statt der Zahl das Pause-Zeichen. Keine Eingabe ändert dort etwas; was eingetragen war, bleibt und gilt nach der Pause wieder.
 
