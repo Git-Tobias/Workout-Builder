@@ -301,7 +301,7 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 | Stufe | Was | Wer/Wie | Pflicht |
 |---|---|---|---|
 | 1. Automatisch | Typprüfung, Biome (Lint + Format), Schichtenregel, Links und Nummern der Doku, Unit-Tests, Build, Ende-zu-Ende | GitHub Actions bei jedem PR, kostenlos. Lokal führt Claude nur die betroffenen Tests aus, bei Meilensteinen oder wenn nötig alle [E-153] | Ja: rot = kein Merge |
-| 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien, unnötiger Code) | Codex als Prüfer nach `AGENTS.md` [E-150]; Claude liest die Befunde vor dem Merge und behebt bestätigte gesammelt in einer Runde [E-153]. Kein zusätzliches Review durch Claude, außer bei Meilensteinen oder wenn nötig | Ja, vor jedem Merge |
+| 2. KI-Review | **Fehler-Review** über den Diff (Bugs, Randfälle, Verstöße gegen dieses Dokument und Tobis Leitlinien, unnötiger Code) | Codex als Prüfer nach `AGENTS.md` [E-150], alle Befunde in einer Runde; für große PRs gibt es einen [Prompt](../codex-prompt.md) [E-337]; Claude liest die Befunde vor dem Merge und behebt bestätigte gesammelt in einer Runde [E-153]. Kein zusätzliches Review durch Claude, außer bei Meilensteinen oder wenn nötig | Ja, vor jedem Merge |
 | 3. Fachlich | Passt der Code zu den Grundlagen? Prüfliste aus den Entscheidungen, z. B. Bereiche 1–6/7–12/13–19/20+ (E-071, E-126), Nuzzo-Tabelle (E-076), neues 1RM ändert keine Arbeitsgewichte (E-077), Pausen zählen nicht als Arbeitszeit (E-043), Durchführung = Kopie (E-061) | Claude mit der Spezifikation, dem Entscheidungslog und den Prüfregeln im [Fehlerlog](../fehlerlog.md); dazu **Tests mit festen Beispielwerten** je Regel | Ja, wenn der PR Fachlogik berührt |
 
 **Regeln dazu:**

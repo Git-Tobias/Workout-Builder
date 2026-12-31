@@ -1,6 +1,6 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-336). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-337). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 
@@ -22,5 +22,6 @@ Arbeitsweise:
 - Claude merged eigene PRs selbst und schickt den Link (E-008). Repo öffentlich, ohne Lizenz.
 - Persönliche Körper- und Leistungsdaten nie ins öffentliche Repo; Nutzerdaten liegen in einem separaten privaten Daten-Repo.
 - Sparsam arbeiten (E-153): ein Thread je Änderungsrunde, Wünsche gesammelt und genau (Tab › Element), lokal nur betroffene Tests (bei Meilensteinen alle), Codex-Befunde gesammelt beheben, kurze Berichte (Ergebnis, Link, offene Frage).
+- Codex prüft nur (E-150, E-337): jeden PR nach AGENTS.md, alle Befunde in einer Runde; für große PRs gibt es docs/codex-prompt.md. Claude prüft die Befunde, bevor es sie behebt.
 - Diese Projektanweisungen werden mit jeder festgelegten Entscheidung aktualisiert.
 - Proaktiv sein: Erweiterungen und Verbesserungen vorschlagen, eindeutige Verbesserungen direkt umsetzen, konstruktive und ehrliche Kritik geben.
