@@ -11,6 +11,7 @@
 - [ ] CI grün (Lint, Typen, Tests, Build, Endtests)
 - [ ] Codex-Review gelesen, bestätigte Befunde behoben (E-150, E-153)
 - [ ] Fachliche Prüfung gegen die Entscheidungen
+- [ ] Bearbeitete Stelle geprüft (E-330): <!-- Code sicher, fehlerfrei, robust? Inhalt sinnvoll, benutzerfreundlich, logisch? Was gefunden, was damit gemacht -->
 - [ ] Neue Inhalte auf ein Fragezeichen geprüft (P-41): <!-- welche Wörter oder Zahlen sind neu, welche bekommt eine Erklärung, welche nicht und warum -->
 
 ## Randfälle, Risiken, Annahmen
