@@ -68,6 +68,7 @@ test('Klänge: Probeton je Stufe, Aus ist still, im Timer unter „Mehr“ (E-19
 });
 
 test('Endspurt: Hörprobe beim Einschalten, abschaltbar, klopft im Timer 10 Sekunden vor Ende (E-201)', async ({ page }) => {
+  test.slow(); // Zweimal 20 Minuten Uhr dauern auf einem langsamen Rechner über 30 s.
   await recordTones(page);
   await page.clock.install();
   await page.goto('./#/profil');
