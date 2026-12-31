@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
@@ -13,8 +14,11 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173/Workout-Builder/',
     trace: 'off',
-    // Lokal vorinstallierter Browser (z. B. in Claude-Sitzungen); in der CI installiert Playwright selbst.
-    ...(process.env.PW_CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } } : {}),
+    launchOptions: {
+      env: { ...process.env, FONTCONFIG_FILE: resolve('tests/e2e/fonts.conf') },
+      // Lokal vorinstallierter Browser (z. B. in Claude-Sitzungen); in der CI installiert Playwright selbst.
+      ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+    },
   },
   projects: [
     { name: 'handy', use: { ...devices['Pixel 7'] } },

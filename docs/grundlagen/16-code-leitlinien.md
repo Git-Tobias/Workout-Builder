@@ -266,6 +266,7 @@ Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunde
 - **Absichtlich geändert:** `npm run build`, dann `npx playwright test looks --update-snapshots`. Claude sieht jedes geänderte Bild an, und der PR nennt, welche Seiten jetzt anders aussehen. Bilder ändern sich nur zusammen mit der Änderung, die sie erklärt.
 - **Neue Seite:** in `places.ts` eintragen und in `looks.spec.ts` aufnehmen, wenn sie zu den wichtigen gehört.
 - Wird es in der CI rot, liegen Soll, Ist und Unterschied als Datei „test-results“ am Lauf.
+- **Überall dasselbe Bild:** `tests/e2e/fonts.conf` gibt allen Endtests dieselbe Ersatzschrift und Kantenglättung, sonst sähe jeder Rechner etwas anderes. Lokal den Browser ohne Fenster nehmen (`chromium_headless_shell`), wie in der CI.
 - Uhr und Bewegungen stehen still, die Zeile mit der Version ist abgedeckt.
 
 ## Prüfen, wo gearbeitet wird [E-330]
