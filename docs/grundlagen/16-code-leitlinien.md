@@ -87,7 +87,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 - **Trennung von Fachlogik, Datenzugriff und Oberfläche** und **reine Funktionen**: entspricht der [Architektur](#architektur) unten.
 - **Kommentare nur fürs Warum**, auf Deutsch; Fachregeln verweisen auf ihre Entscheidung (E-xxx) und Quelle (E-006).
-- **Vor jedem Code (in jedem PR):** kurze Analyse von Randfällen, Sicherheitsrisiken und Engpässen; vollständiger Code ohne Platzhalter; am Ende Annahmen und nötige Einstellungen. So ist die **PR-Vorlage** des Repos aufgebaut.
+- **Vor jedem Code (in jedem PR):** kurze Analyse von Randfällen, Sicherheitsrisiken und Engpässen, dazu die Prüfung der Stelle nach [E-330](#prüfen-wo-gearbeitet-wird-e-330); vollständiger Code ohne Platzhalter; am Ende Annahmen und nötige Einstellungen. So ist die **PR-Vorlage** des Repos aufgebaut.
 
 ### Ergänzungen
 
@@ -253,6 +253,31 @@ Später dazu kommt der Bezug zu Intervals.icu (E-011).
 | Jedes Eingabefeld | liegt samt Blatt über der offenen Tastatur am Handy [E-272] | Playwright tippt in jedes Feld der Seiten und Blätter (`keyboard.spec.ts`) |
 
 Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunden wird, bekommt zuerst einen Test, der ihn zeigt.
+
+## Prüfen, wo gearbeitet wird [E-330]
+
+Bei jeder Arbeit am Code (Fehler, Erweiterung, Umbau) prüft Claude die Stelle, an der es arbeitet: das Neue und das, was dort schon steht und damit zusammenhängt. Beide Fragen gehören immer dazu.
+
+**1. Ist der Code sicher, fehlerfrei und robust?**
+- **Sicher:** Alles von außen ist geprüft, nichts Persönliches und kein Geheimnis im Code ([Sicherheit](#sicherheit-security-by-design)).
+- **Fehlerfrei:** Er tut in jedem Zustand, was die Spezifikation sagt, und ein Test zeigt es.
+- **Robust:** Leere, fehlende, sehr große und alte Daten, doppeltes Tippen, Abbruch und Neuladen gehen gut aus; kein Fehler bleibt still ([Robustheit](#robustheit-und-fehlertoleranz)).
+
+**2. Ist der Inhalt gut?** Kritisch, auch bei eigenen Entwürfen und bei Wünschen von Tobi:
+- **Sinn:** Hilft es beim Bauen, Trainieren oder Auswerten? Was fehlt, was ist überflüssig?
+- **Benutzerfreundlichkeit:** Versteht man es ohne Erklärung, mit wenigen Tipps, am Handy mitten im Training?
+- **Logik:** Stimmen Zahlen, Wörter und Reihenfolge, auch fachlich und im Vergleich mit den anderen Seiten?
+
+**Was mit einem Fund geschieht:**
+
+| Fund | Folge |
+|---|---|
+| Fehler, klein | im selben PR beheben: erst roter Test, dann Behebung, Zeile im [Fehlerlog](../fehlerlog.md) |
+| Fehler, größer oder an anderer Stelle | gleich danach in einem eigenen PR |
+| Inhalt eindeutig besser zu machen | direkt umsetzen, Spezifikation zuerst (E-003, E-147) |
+| Inhalt fraglich oder Geschmackssache | Tobi mit einem Vorschlag nennen, nicht still ändern |
+
+Geprüft wird nur der Bereich, an dem gearbeitet wird, nicht jedes Mal die ganze App (E-153). Der PR nennt in einer Zeile, was geprüft und gefunden wurde, auch „nichts gefunden“.
 
 ## Prüfungen vor jedem Merge [E-082]
 
