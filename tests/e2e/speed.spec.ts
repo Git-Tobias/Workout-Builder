@@ -44,19 +44,25 @@ async function threeYears(page: Page) {
 
 const brake = async (page: Page) => (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
 
-/** Vom Tipp bis zum nächsten gezeichneten Bild, in ms. */
-const answer = (target: Locator) =>
+/** Vom Tipp bis zum nächsten gezeichneten Bild, in ms; mit `newPage` bis zu dem Bild, in dem eine andere Seite steht. */
+const answer = (target: Locator, newPage = false) =>
   target.evaluate(
-    (el) =>
+    (el, away) =>
       new Promise<number>((done) => {
+        const title = () => document.querySelector('main h1')?.textContent;
+        const before = title();
         const from = performance.now();
-        (el as HTMLElement).click();
-        requestAnimationFrame(() => {
+        const look = () => {
+          // Zurück zu „Heute“ läuft über die Geschichte des Browsers: Das erste Bild zeigt noch die alte Seite.
+          if (away && (!title() || title() === before)) return void requestAnimationFrame(look);
           const { port1, port2 } = new MessageChannel();
           port1.onmessage = () => done(performance.now() - from);
           port2.postMessage(0);
-        });
+        };
+        (el as HTMLElement).click();
+        requestAnimationFrame(look);
       }),
+    newPage,
   );
 
 /** Der beste Versuch zählt; alle stehen dabei, falls er zu langsam war. */
@@ -98,7 +104,8 @@ test('Start und Reaktion bleiben auch nach drei Jahren Training schnell', async 
     for (let i = 0; i < TRIES; i++) {
       await nav.getByRole('button', { name: 'Profil' }).click();
       await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
-      times.push(await answer(nav.getByRole('button', { name })));
+      times.push(await answer(nav.getByRole('button', { name }), true));
+      await expect(nav.getByRole('button', { name })).toHaveAttribute('aria-current', 'page');
     }
     check(`Tab ${name}`, times, TAB_MS);
   }
