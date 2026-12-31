@@ -3,9 +3,10 @@ import { newId } from '../../adapters/ids';
 import type { Module } from '../../core/timer/model';
 import type { StoredWorkout } from '../../core/workout/schema';
 import { parseWorkoutText, workoutToText } from '../../core/workout/text';
-import { ED, equipLabelAt, failure } from '../../i18n/de';
+import { ED, equipLabelAt } from '../../i18n/de';
 import { equipment } from '../equipment.svelte';
 import { library } from '../library.svelte';
+import { problem } from '../problems';
 import Sheet from '../ui/Sheet.svelte';
 
 // Workout als Text (E-067): eintippen oder einfügen, Vorschau prüfen, übernehmen (rückgängig machbar);
@@ -50,7 +51,7 @@ async function copy() {
     await navigator.clipboard.writeText(text);
     copied = true;
   } catch (e) {
-    error = failure(ED.copyError, e);
+    error = problem(ED.copyError, e);
   }
 }
 </script>

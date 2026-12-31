@@ -38,11 +38,12 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, failure, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
+import { BWT, CAL, DA, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { type Finished, historyLog } from './history.svelte';
 import { library } from './library.svelte';
 import NextCard, { type NextRow } from './NextCard.svelte';
+import { problem } from './problems';
 import ReviewForm from './ReviewForm.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import RpeCells from './ui/RpeCells.svelte';
@@ -215,7 +216,7 @@ async function save() {
     await onsave({ results: view.results, review, exercises, steps, told });
   } catch (e) {
     console.error('Durchführung ließ sich nicht speichern:', e);
-    error = failure(WL.saveError, e);
+    error = problem(WL.saveError, e);
     saving = false;
   }
 }

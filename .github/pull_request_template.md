@@ -4,7 +4,7 @@
 
 ## So testen
 
-<!-- Was Tobi am Handy oder PC ausprobieren soll. -->
+<!-- Was Tobi am Handy oder PC ausprobieren soll; nach größeren Runden die betroffenen Punkte aus docs/handy-test.md (E-332). -->
 
 ## Prüfstufen (E-082)
 

@@ -233,7 +233,7 @@ Test: `tests/app/logo.test.ts`. Quelle: `scripts/logo.mjs`, erzeugt alle Dateien
 - **Lassen sich gespeicherte Daten nicht lesen** (Übungen, Workouts, gespeicherte Module, Sammlungen, Pläne, Ziele, Verlauf, Orte), steht das oben auf jeder Seite. Eine leere Liste heißt immer: Es gibt nichts (B-154).
 - **Lässt sich nur ein einzelner Eintrag nicht lesen**, zeigt die Liste alle anderen, und oben steht einmal, wo wie viele fehlen: „Ein Teil deiner Daten ist nicht lesbar und fehlt hier: Verlauf (2) · Workouts (1). Gelöscht ist nichts.“ Der Eintrag bleibt gespeichert (B-158). Dazu gehört auch ein Tag, den es nicht gibt („2026-13-45“, B-228).
 - **Was sich nicht laden ließ, lässt sich auch nicht überschreiben:** Ohne geladene Wochenziele gibt es kein leeres Formular dafür (B-200).
-- **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“ und „Zu Heute“; die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
+- **Ein Programmfehler in einer Ansicht** lässt nie eine leere oder eingefrorene App zurück (B-208): An ihrer Stelle steht „Diese Seite hat einen Fehler“ mit der Meldung im Wortlaut, „Neu laden“, „Zu Heute“ und „Fehlerbericht kopieren“ ([Fehlerbericht](profil.md#fehlerbericht-e-331)); die Leiste unten geht weiter, jede andere Seite auch. Im Timer läuft das Workout weiter: „Dein Workout läuft weiter. Lade neu und tippe auf „Fortsetzen“.“
 - **Unerwartete Fehler ohne eigene Stelle** stehen oben auf der Seite: „Unerwarteter Fehler: …“. Was der Browser nur abgebrochen hat, zählt nicht. Während des Workouts erscheint die Meldung erst danach (P-11).
 - **Unlesbare Adressen** (vertippt, abgeschnitten, unmöglicher Tag) führen auf die nächste passende Seite, nie auf eine leere App; Kalendertage gelten von 2000 bis 2099 (B-155).
 
@@ -241,7 +241,7 @@ Test: `tests/e2e/robust.spec.ts`, `tests/app/failure.test.ts`, `tests/adapters/d
 
 ## Updates und Speicher (E-124, E-207)
 
-- **Neue Versionen** sucht die App beim Öffnen und jedes Mal, wenn sie aus dem Hintergrund zurückkommt. Sie lädt sie im Hintergrund und startet sich dafür selbst neu.
+- **Neue Versionen** sucht die App beim Öffnen und jedes Mal, wenn sie aus dem Hintergrund zurückkommt. Sie lädt sie im Hintergrund und startet sich dafür selbst neu. Welche gerade läuft, steht im [Profil](profil.md#fehlerbericht-e-331).
 - **Nie beim Tun:** Der Neustart wartet, solange ein Workout läuft, bewertet wird oder fortgesetzt werden kann, solange ein Vollbild ohne Leiste offen ist (Editor, Übung bearbeiten, Briefing, Planen, Wochenziele, Ergebnis bearbeiten) und solange ein Blatt offen ist (B-159). Danach holt ihn die App nach. Liefert der Browser die neue Version erst später, gilt dieselbe Regel noch einmal (B-161).
 - **Dauerhafter Speicher:** Bei jedem Start bittet die App den Browser, ihre Daten auch bei vollem Gerät nicht zu löschen, bis er es zusagt. Eine Meldung dazu gibt es nicht. Löscht man die Browserdaten selbst, sind sie trotzdem weg.
 - **Nur Eigenes:** Die App lädt nichts von fremden Adressen und spricht mit keiner; der Browser sperrt es (Content Security Policy). Einzige Ausnahme ist der Player eines YouTube-Videos, und erst, wenn man es antippt (E-305).
@@ -260,5 +260,5 @@ Test: `tests/e2e/build.spec.ts`, `tests/adapters/pwa.test.ts`, `tests/adapters/s
 | [bibliothek.md](bibliothek.md) | Tab Bibliothek: Workouts, Übungen, Steckbrief, Bearbeiten, Editor | 28.12.2026 |
 | [kalender.md](kalender.md) | Tab Kalender: Woche, Monat, Planen, Wochenziele | 30.12.2026 |
 | [verlauf.md](verlauf.md) | Gemachte Workouts: Ergebnis-Seite, Verlauf im Workout, im Steckbrief und im Kalender | 26.12.2026 |
-| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung, Standardinhalte | 28.12.2026 |
+| [profil.md](profil.md) | Tab Profil: Körpergewicht, Orte, Equipment, Timer, Darstellung, Standardinhalte, Fehlerbericht | 31.12.2026 |
 | [begriffe.md](begriffe.md) | Wörterbuch der Oberfläche: ein Ding, ein Wort (E-166) | 28.12.2026 |

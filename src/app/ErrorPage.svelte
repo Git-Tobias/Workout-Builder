@@ -1,5 +1,7 @@
 <script lang="ts">
 import { failure, NOTICE } from '../i18n/de';
+import CopyReport from './CopyReport.svelte';
+import { report } from './report';
 import { router } from './router.svelte';
 
 // Steht anstelle einer Ansicht, in der ein Programmfehler passiert ist (B-208). Auf einer anderen Seite geht es normal weiter.
@@ -23,4 +25,5 @@ $effect(() => {
   <p class="error" role="alert">{failure(NOTICE.brokenWhat, error)}</p>
   <button class="pill solid" onclick={() => location.reload()}>{NOTICE.reload}</button>
   {#if !inWorkout}<button class="pill outline" onclick={() => router.tab({ tab: 'heute' })}>{NOTICE.toToday}</button>{/if}
+  <CopyReport text={report} />
 </main>

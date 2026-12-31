@@ -1,3 +1,5 @@
+import type { Problem } from '../app/problems';
+import type { Version } from '../app/version';
 import type { RegionLoad } from '../core/calendar/body';
 import { addDays, daysBetween, isoWeek, utc, weekdayIndex } from '../core/calendar/dates';
 import { EASY_CUT, type GoalKey, type Share } from '../core/calendar/goal-table';
@@ -98,6 +100,15 @@ const dayAndMonth = dayText({ day: 'numeric', month: 'short' });
 export const shortMonth = (iso: string): string => shortDate(iso).replace(/^\d+\. /, '');
 /** „16. Dez“ für Datumsangaben „JJJJ-MM-TT“. */
 export const shortDate = (iso: string): string => dayAndMonth(iso).replace(/\.$/, '');
+
+/** Zeitpunkte dagegen stehen in Ortszeit. */
+const momentText = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('de-DE', options);
+  return (at: number | string) => format.format(new Date(at));
+};
+const momentDay = momentText({ day: 'numeric', month: 'short' });
+/** „31.12.2026, 18:40“. */
+const moment = momentText({ dateStyle: 'medium', timeStyle: 'short' });
 
 /** „Donnerstag, 17. Dezember“ (Kopf von Heute). */
 export const longDate = dayText({ weekday: 'long', day: 'numeric', month: 'long' });
@@ -944,6 +955,40 @@ export const NOTICE = {
   /** Einzelne Zeilen sind unlesbar; der Rest ist da (B-158). */
   unreadable: (parts: readonly (readonly [keyof typeof DATA_LABEL, number])[]) =>
     `Ein Teil deiner Daten ist nicht lesbar und fehlt hier: ${parts.map(([t, n]) => `${DATA_LABEL[t]} (${num(n)})`).join(' · ')}. Gelöscht ist nichts.`,
+} as const;
+
+/** „267“, bei einem Stand, der noch nicht gemerged ist, seine Kurzkennung. */
+const versionName = (v: Version) => `Version ${v.pr ?? v.commit}`;
+
+/** Fehlerbericht im Profil (E-331). */
+export const REPORT = {
+  title: 'Fehlerbericht',
+  /** „Version 267 · 31. Dez“ */
+  version: (v: Version) => `${versionName(v)} · ${momentDay(v.at).replace(/\.$/, '')}`,
+  hint: 'Zum Einfügen in eine Nachricht. Trainings- und Körperdaten stehen nicht darin.',
+  copy: 'Fehlerbericht kopieren',
+  text: (r: {
+    readonly at: number;
+    readonly version: Version;
+    readonly browser: string;
+    readonly width: number;
+    readonly height: number;
+    readonly dark: boolean;
+    readonly installed: boolean;
+    readonly problems: readonly Problem[];
+  }) =>
+    [
+      `MetCon Buddy, Fehlerbericht vom ${moment(r.at)}`,
+      `${versionName(r.version)} vom ${moment(r.version.at)} (${r.version.commit})`,
+      `Ansicht: ${r.width} × ${r.height}, ${r.dark ? 'dunkel' : 'hell'}, ${r.installed ? 'installiert' : 'im Browser'}`,
+      `Browser: ${r.browser}`,
+      r.problems.length ? 'Fehler seit dem Öffnen:' : 'Fehler seit dem Öffnen: keine',
+      ...r.problems.flatMap((p) => [
+        `${moment(p.at)} · ${p.page || '#/'}${p.times > 1 ? ` · ${num(p.times)}-mal` : ''}`,
+        p.text,
+        ...p.stack,
+      ]),
+    ].join('\n'),
 } as const;
 
 export const TODAY = {

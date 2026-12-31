@@ -15,6 +15,7 @@ Hier steht, was für die App festgelegt ist. Die Dokumente zeigen den **aktuelle
 | [Entscheidungslog](entscheidungen/README.md) | Alle getroffenen Entscheidungen, auch ersetzte | laufend |
 | [Spezifikation](spezifikation/README.md) | **Bauanleitung je Tab:** was jede Seite zeigt, was jede Taste tut, Zustände, Grenzfälle; erst sie ändern, dann den Code (E-147) | alle Tabs |
 | [Fehlerlog](fehlerlog.md) | Inhaltliche Fehler mit Ursache und Lehre, daraus Prüfregeln P-xx für jeden PR (E-132) | laufend |
+| [Handy-Test](handy-test.md) | Zehn Punkte, die nur ein echtes Handy zeigt; Tobi geht sie nach größeren Runden durch (E-332) | gültig |
 | [01 Vision und Ziele](grundlagen/01-vision-und-ziele.md) | Warum, für wen, was heißt „klug“, Erfolgskriterien | gültig |
 | [02 Nutzer und Szenarien](grundlagen/02-nutzer-und-szenarien.md) | Personas, typische Abläufe | gültig |
 | [03 Domäne CrossFit](grundlagen/03-domaene-crossfit.md) | Methodik, Formate und wie die App sie abbildet, Variablen, Glossar | gültig |

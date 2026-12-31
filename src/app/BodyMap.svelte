@@ -5,11 +5,12 @@ import { type PeriodSets, setLevel, sumOf } from '../core/calendar/sets';
 import type { PatternFamily } from '../core/library/exercise';
 import { REGION_FAMILIES, REGIONS, type Region } from '../core/library/region';
 import type { Range } from '../core/rules/ranges';
-import { BODY, FAMILY_LABEL, failure, PROG } from '../i18n/de';
+import { BODY, FAMILY_LABEL, PROG } from '../i18n/de';
 import { regionsIn } from './counted.svelte';
 import BodyFigure from './figure/BodyFigure.svelte';
 import { loadDrawing } from './figure/drawing';
 import { historyLog } from './history.svelte';
+import { problem } from './problems';
 import { progressView } from './progress.svelte';
 import RangeBar from './RangeBar.svelte';
 import RangeKey from './RangeKey.svelte';
@@ -57,7 +58,7 @@ const pickRange = (r: Range) => (progressView.range = progressView.range === r ?
     {#await loadDrawing(settings.data.figure) then drawing}
       <BodyFigure {drawing} {levels} marked={focused ?? chosen?.region} onpick={pick} />
     {:catch e}
-      <p class="error">{failure(BODY.loadError, e)}</p>
+      <p class="error">{problem(BODY.loadError, e)}</p>
     {/await}
   </div>
   <!-- Dieselbe Wahl für Tastatur und Vorleser; zu sehen ist sie als Umrandung in der Figur. -->

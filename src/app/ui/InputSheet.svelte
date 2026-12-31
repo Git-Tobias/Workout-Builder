@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import { EX, failure, W } from '../../i18n/de';
+import { EX, W } from '../../i18n/de';
+import { problem } from '../problems';
 import Sheet from './Sheet.svelte';
 
 // Ein Eingabefeld im Blatt von unten: Name oder kg. `read` prüft und liefert eine Fehlermeldung, wenn etwas nicht stimmt.
@@ -53,7 +54,7 @@ async function save() {
   try {
     await onsave(text);
   } catch (e) {
-    error = failure(EX.saveError, e);
+    error = problem(EX.saveError, e);
   }
   busy = false;
 }

@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, E-291, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, E-291, E-331, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -31,6 +31,7 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
    - **Kalender öffnet mit:** Woche (Standard) · Monat · Planen (E-095). Gilt für den Tab Kalender in der Leiste ([kalender.md](kalender.md)). Links wie der Wochenblock auf Heute führen weiter genau dorthin, was sie nennen.
    - **Figur:** Männlich (Standard) · Weiblich, darunter „Für die Körperregionen im Fortschritt.“ ([kalender.md](kalender.md#figur-e-291), E-291).
    - **Standardinhalte** „alle sichtbar“ bzw. „1 ausgeblendet“ → Blatt, siehe [unten](#standardinhalte-e-274).
+   - **Fehlerbericht** „Version 267 · 31. Dez“ → Blatt, siehe [unten](#fehlerbericht-e-331). So sieht man, ob eine neue Fassung schon da ist.
 6. Karte **Testdaten** (E-241), siehe [unten](#testdaten-e-241).
 
 Was hier gewählt wird, gilt nur auf diesem Gerät. Unlesbare gespeicherte Werte fallen einzeln auf den Standard zurück. Lässt sich etwas nicht speichern, steht der Fehler direkt darunter (P-19).
@@ -94,6 +95,21 @@ Was die App mitbringt, ist fest eingebaut: Man kann es ausblenden und ändern, a
   - Es gilt dieselbe Regel wie beim Zurücksetzen [einer einzelnen Übung](bibliothek.md#übung-bearbeiten--neu-bearbeiten-vollbild-ohne-leiste): Gewichte, 1RM, Max-Wdh, Tempo und Favoriten bleiben. Es bleiben auch eigene Übungen, Workouts, gespeicherte Module und Sammlungen, Pläne und Verlauf.
   - Kein Name steht danach zweimal da (B-253): Heißt inzwischen eine eigene Übung wie die Standardübung, behält diese ihren geänderten Namen.
   - Standard-Workouts brauchen kein Zurücksetzen: „Anpassen“ ändert nie das Original, sondern legt eine Kopie an.
+
+## Fehlerbericht (E-331)
+
+Was Claude braucht, um einen Fehler nachzustellen, in einem Text zum Kopieren. Die App verschickt und speichert ihn nicht. Test: `tests/app/report.test.ts`, `tests/e2e/report.spec.ts`.
+
+**Version:** die Nummer der letzten Änderung an der App auf GitHub („267“ für PR 267) und ihr Tag. Änderungen nur an Doku oder Tests ergeben keine neue Version, und kein Handy lädt dafür neu. Ein Stand, der noch nicht gemerged ist, zeigt statt der Nummer seine Kurzkennung.
+
+**Blatt „Fehlerbericht“:** der Satz „Zum Einfügen in eine Nachricht. Trainings- und Körperdaten stehen nicht darin.“, darunter der ganze Text, dann **„Fehlerbericht kopieren“**, danach „Kopiert“. Geht das Kopieren nicht, steht der Grund darüber, und der Text lässt sich von Hand markieren.
+
+**Was darin steht:**
+- Zeitpunkt, Version mit Uhrzeit und Kurzkennung,
+- Größe der Ansicht, hell oder dunkel, installiert oder im Browser, der Browser,
+- die letzten **fünf** verschiedenen Fehler seit dem Öffnen, der neueste zuletzt: Uhrzeit, Adresse der Seite, die Meldung wie in der App, die Stellen im Code. Derselbe Fehler auf derselben Seite steht einmal da, mit „3-mal“. Ohne Fehler: „Fehler seit dem Öffnen: keine“.
+
+Nach dem Neuladen beginnt die Liste leer. Deshalb steht „Fehlerbericht kopieren“ auch auf der Seite, die bei einem [Programmfehler](README.md#wenn-etwas-nicht-speichert-oder-lädt) erscheint.
 
 ## Testdaten (E-241)
 

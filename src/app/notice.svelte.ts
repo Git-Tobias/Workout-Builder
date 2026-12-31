@@ -1,7 +1,8 @@
 // Meldungen, die eine Seite überleben müssen (P-19): Fehler beim Speichern nach dem Workout oder beim
 // Verlassen des Editors. App zeigt sie oben auf jeder Seite, bis sie geschlossen oder überholt werden.
 import type { DataTable } from '../adapters/db';
-import { failure, NOTICE } from '../i18n/de';
+import { NOTICE } from '../i18n/de';
+import { problem, remember } from './problems';
 
 class Notice {
   text = $state('');
@@ -10,7 +11,7 @@ class Notice {
   /** Meldet einen Fehler sichtbar und mit Ursache in der Konsole (ohne sensible Daten). */
   report(message: string, e: unknown): void {
     console.error(message, e);
-    this.text = failure(message, e);
+    this.text = problem(message, e);
   }
 
   /** Unlesbare Zeilen (B-158). Die Listen lesen nach jeder Änderung neu: Geschlossen bleibt die Meldung zu, solange nichts dazukommt. */
@@ -18,6 +19,7 @@ class Notice {
     if (this.#unreadable.get(table) === count) return;
     this.#unreadable.set(table, count);
     this.text = NOTICE.unreadable([...this.#unreadable]);
+    remember(this.text);
   }
 
   clear(): void {
