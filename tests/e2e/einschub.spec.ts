@@ -21,6 +21,7 @@ async function start(page: Page) {
 }
 
 test('im Blatt wählen, steht am Ende, zählt im Timer herunter und in Danach mit', async ({ page }, info) => {
+  test.slow(); // Neun Minuten Uhr dauern auf einem langsamen Rechner über 30 s.
   test.skip(info.project.name === 'pc', 'Handy-Ablauf mit Blatt Eintrag');
   await page.clock.install();
   await newWorkout(page, ['# Takt', 'AMRAP 9', '- 10x Burpee', '- 5x Pull-up']);
