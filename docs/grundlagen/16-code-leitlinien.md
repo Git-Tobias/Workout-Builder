@@ -110,7 +110,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Lokale Daten | **IndexedDB über Dexie** (der laufende Timer sichert in `localStorage` [E-121]) | 4.4 | Bewährt, Abfragen und Indizes (Filter, Bibliothek), Migrationen | reines IndexedDB |
 | Datenprüfung | **Eigener Baustein** `core/schema.ts`, geschrieben wie `zod/mini` [E-299] | – | Prüft alles, was von außen kommt; dreimal so schnell bei langem Verlauf und 7 kB kleiner. Die Tests vergleichen ihn mit **Zod** (nur Entwicklung) | Zod 4.6 (bis E-299), Valibot 1.6 |
 | Unit-Tests | **Vitest** | 5.1 | Gleiche Konfiguration wie Vite, schnell | – |
-| Ende-zu-Ende | **Playwright** | 1.63 | Editor und Timer im echten Browser, Handy- und PC-Größe. Die Version folgt der in Claudes Umgebung, damit Bilder hier und in der CI aus demselben Browser kommen [E-334] | – |
+| Ende-zu-Ende | **Playwright** | 1.66 | Editor und Timer im echten Browser, Handy- und PC-Größe | – |
 | Barrierefreiheit | **axe-core** (nur in den Endtests) [E-248] | 4.14 | Prüft Kontrast, Namen und Überschriften auf jeder Seite, statt sie von Hand zu suchen | – |
 | Lint + Format | **Biome** | 2.6 | Ein Werkzeug statt ESLint + Prettier, schnell | ESLint 10 + Prettier |
 | Schichtenregel | **Biome-Regel** `noRestrictedGlobals` für `src/core` [E-121] und ein eigener Test | 2.6 | Biome verbietet im Kern Browser-Zugriffe (z. B. window, fetch, setTimeout), der Test falsche Importe, Uhr und Zufall | dependency-cruiser |
@@ -266,7 +266,7 @@ Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunde
 - **Absichtlich geändert:** `npm run build`, dann `npx playwright test looks --update-snapshots`. Claude sieht jedes geänderte Bild an, und der PR nennt, welche Seiten jetzt anders aussehen. Bilder ändern sich nur zusammen mit der Änderung, die sie erklärt.
 - **Neue Seite:** in `places.ts` eintragen und in `looks.spec.ts` aufnehmen, wenn sie zu den wichtigen gehört.
 - Wird es in der CI rot, liegen Soll, Ist und Unterschied als Datei „test-results“ am Lauf.
-- **Überall dasselbe Bild:** `tests/e2e/fonts.conf` gibt allen Endtests dieselbe Ersatzschrift und Kantenglättung, und Playwright hat dieselbe Version wie in Claudes Umgebung, also denselben Browser. Findet Playwright dort keinen Browser mehr, ist die Umgebung neuer: Version in `package.json` angleichen und die Bilder in einem eigenen PR neu erzeugen.
+- **Überall dasselbe Bild:** `tests/e2e/fonts.conf` gibt allen Endtests dieselbe Ersatzschrift und Kantenglättung. Dazu gehört der unveränderte Browser von Playwright. In Claudes Umgebung ist der übliche leicht verändert und malt Kanten anders; dort `PW_CHROMIUM_PATH=/opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell` setzen, das ergibt genau die Bilder der CI.
 - Uhr und Bewegungen stehen still, die Zeile mit der Version ist abgedeckt.
 
 ## Prüfen, wo gearbeitet wird [E-330]

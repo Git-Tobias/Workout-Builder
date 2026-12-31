@@ -16,7 +16,7 @@ export default defineConfig({
     trace: 'off',
     launchOptions: {
       env: { ...process.env, FONTCONFIG_FILE: resolve('tests/e2e/fonts.conf') },
-      // Ein anderer Browser als der zu Playwright gehörende; die Bilder (E-334) stimmen dann nicht genau.
+      // Lokal vorinstallierter Browser (z. B. in Claude-Sitzungen); in der CI installiert Playwright selbst.
       ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
     },
   },
