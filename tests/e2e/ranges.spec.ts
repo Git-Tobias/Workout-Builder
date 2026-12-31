@@ -39,6 +39,14 @@ const workout = ({ id, reps, rounds = 1, amrap = false, date = DAY, rpe, minutes
   ...(rpe ? { review: { stars: 4, scale: 'rx', rpe: {}, extraReps: {}, sessionRpe: rpe } } : {}),
   v: 1,
 });
+/** Der Fortschritt beginnt mit Minuten und Einheiten (E-328), hier geht es um die Sätze. */
+async function showSets(page: Page) {
+  await page
+    .getByRole('radiogroup', { name: 'Diagramm' })
+    .getByRole('radio', { name: /(Satz|Sätze)$/ })
+    .click();
+  await page.getByRole('radiogroup', { name: 'Ansicht' }).getByRole('radio', { name: 'Bereiche' }).click();
+}
 async function open(page: Page, ...items: Item[]) {
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   await page.goto('./#/heute');
@@ -46,7 +54,7 @@ async function open(page: Page, ...items: Item[]) {
   await putRows(page, 'history', items.map(workout));
   await page.goto(PROGRESS);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Bewegungsmuster' })).toBeVisible();
+  await showSets(page);
 }
 /** Squat 5 × Heavy und 2 × Volume (auch Push), Hinge 3 × Moderate. */
 const MIX: Item[] = [
@@ -245,7 +253,7 @@ for (const colorScheme of ['light', 'dark'] as const)
         { week: '2026-12-21', units: 12, minutes: 1440, patterns: { squat: { units: 12, reps: 5000 } }, v: 1 },
       ]);
       await page.reload();
-      await expect(page.getByRole('heading', { name: 'Bewegungsmuster' })).toBeVisible();
+      await showSets(page);
       const check = async (what: string) => {
         await page.evaluate(axe.source);
         const found = await page.evaluate(async () => {
@@ -258,7 +266,7 @@ for (const colorScheme of ['light', 'dark'] as const)
         // Nichts ragt aus seiner Karte, keine Taste läuft in die nächste.
         const cut = await page.locator('main .card li, main .card button *, main .card p').evaluateAll((els) =>
           els
-            .filter((e) => !e.children.length && e.textContent?.trim() && !e.closest('.sr, svg'))
+            .filter((e) => !e.children.length && e.textContent?.trim() && !e.closest('.sr, svg, [role="dialog"]'))
             .filter((e) => {
               const text = document.createRange();
               text.selectNodeContents(e);
@@ -286,6 +294,10 @@ for (const colorScheme of ['light', 'dark'] as const)
         expect([totals, chart], what).toEqual([false, false]);
       };
       await check('Zeitraum');
+      await page.getByRole('button', { name: 'Erklärung: Sätze mit Gewicht' }).first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await check('Erklärung');
+      await page.keyboard.press('Escape');
       await row(page, 'Hinge').click();
       await weeks(page).last().click();
       await weeks(page, 'Hinge: Woche wählen').nth(6).click();

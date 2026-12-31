@@ -79,14 +79,15 @@ async function choose(page: Page, span: string): Promise<void> {
 
 test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', async ({ page }) => {
   await expect(period(page)).toHaveText('Woche 49 bis 52 · aktuell');
-  // Zuerst „Bereiche“: Ring Rows und Klimmzüge ohne Zusatz haben keinen, die Einheiten stehen darunter.
-  await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 4 Einheiten · 130 Wdh');
-  await expect(row(page, 'Squat')).toHaveAccessibleName('Squat noch nie 0 Einheiten');
-  await show(page, 'Einheiten');
-  // Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
+  // Zuerst „Einheiten“ (E-328). Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
   await expect(pull(page)).toHaveAccessibleName('Pull 4 +1 geplant 130 Wdh');
   await expect(row(page, 'Gait')).toHaveAccessibleName('Gait 1 5.000 m');
   await expect(row(page, 'Squat')).toHaveAccessibleName('Squat 0 noch nie');
+  // Ring Rows und Klimmzüge ohne Zusatz haben keinen Bereich, die Einheiten stehen darunter.
+  await show(page, 'Bereiche');
+  await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 4 Einheiten · 130 Wdh');
+  await expect(row(page, 'Squat')).toHaveAccessibleName('Squat noch nie 0 Einheiten');
+  await show(page, 'Einheiten');
 
   await choose(page, '1 Woche');
   await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez · diese Woche');
@@ -153,15 +154,15 @@ test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stell
 
 test('Einheiten, Minuten und Belastung: Ziel, Geplantes, fehlende Gesamt-RPE, je Woche (E-208, E-324)', async ({ page }) => {
   const names = (want: string[]) => Promise.all(want.map((name, i) => expect(totals(page).nth(i)).toHaveAccessibleName(name)));
-  // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes. Sätze stehen zuerst da, hier hat keiner Gewicht.
+  // Über vier Wochen fehlt in einer das Ziel: nur Gemachtes. Die Minuten stehen zuerst da (E-328).
   await names(['5 Einheiten', '78 Minuten', '240 Belastung', '0 Sätze']);
-  await expect(totals(page).nth(3)).toBeChecked();
-  await expect(page.getByText('Keine Sätze mit Gewicht in diesen 8 Wochen.')).toBeVisible();
-  await totals(page).nth(1).click();
+  await expect(totals(page).nth(1)).toBeChecked();
   await expect(weeks(page)).toHaveCount(8);
   await expect(weeks(page).last()).toHaveAccessibleName(/^Woche 52: 75 Minuten · 2 Einheiten · ≈ \d+ geplant$/);
   await expect(week(page, 'Woche 50: 1 Minute · 1 Einheit')).toBeVisible();
   await expect(week(page, 'Woche 48: nichts gemacht')).toBeVisible();
+  await totals(page).nth(3).click();
+  await expect(page.getByText('Keine Sätze mit Gewicht in diesen 8 Wochen.')).toBeVisible();
   await totals(page).nth(2).click();
   await expect(weeks(page).last()).toHaveAccessibleName(/^Woche 52: Belastung 240 · 2 Einheiten · ≈ \d+ geplant · 1 ohne RPE$/);
   // Ohne jede RPE ist die Belastung unbekannt, nicht 0: ein Punkt statt nichts (B-327).
@@ -242,6 +243,35 @@ test('Woche antippen: ihre Werte, noch einmal oder × zeigt wieder den Zeitraum,
   }
 });
 
+test('Der Zeitraum bleibt beim Scrollen oben stehen, auch beim Wechseln (E-329)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 500 });
+  const chip = page.getByRole('button', { name: /^Zeitraum: / });
+  await expect(pull(page)).toBeVisible();
+  const before = await chip.boundingBox();
+  expect(before?.y).toBeGreaterThan(100);
+  const bottom = () => page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await bottom();
+  await expect.poll(async () => (await chip.boundingBox())?.y).toBe(8);
+  // Was darunter durchläuft, ist über die ganze Breite der Karten verdeckt.
+  const top = await page.evaluate(() => [24, 180, 336].map((x) => !!document.elementFromPoint(x, 24)?.closest('.card')));
+  expect(top).toEqual([false, false, false]);
+
+  const y = await page.evaluate(() => scrollY);
+  await choose(page, '12 Wochen');
+  await expect(chip).toHaveText('12 Wochen');
+  await expect(chip).toBeFocused();
+  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(24);
+
+  // Rückwärts mit der Tastatur: Der Fokus verschwindet nie unter dem Streifen.
+  await bottom();
+  await page.locator('.pattern button').last().focus();
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Shift+Tab');
+    const focus = await page.evaluate(() => document.activeElement?.getBoundingClientRect().top ?? 0);
+    expect(focus).toBeGreaterThanOrEqual(48);
+  }
+});
+
 test('Diagramm mit der Tastatur: ein Halt, Pfeile gehen durch die Wochen, Leertaste wählt (P-38)', async ({ page }) => {
   await total(page, /Einheiten$/).focus();
   await page.keyboard.press('Space');
@@ -306,6 +336,7 @@ for (const width of [360, 390]) {
     const cut = await page.locator('main button, main span, main b, main small, main strong').evaluateAll((els) =>
       els
         .filter((e) => {
+          if (!e.textContent?.trim()) return false;
           const text = document.createRange();
           text.selectNodeContents(e);
           return text.getBoundingClientRect().width > e.getBoundingClientRect().width + 1;

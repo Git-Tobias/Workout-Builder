@@ -88,9 +88,11 @@ const amount = (r: PatternProgress) =>
     {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
   </CalendarHead>
 
-  <button class="chip span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
-    {PROG.span(span)}<Icon name="down" size={16} />
-  </button>
+  <div class="span">
+    <button class="chip" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
+      {PROG.span(span)}<Icon name="down" size={16} />
+    </button>
+  </div>
 
   <div class="cols">
     <div><TotalsCard {date} {span} {period} {sets} /></div>
@@ -156,8 +158,18 @@ const amount = (r: PatternProgress) =>
 {/if}
 
 <style>
+  /* Bleibt beim Scrollen oben stehen, wie die Wochen der Ziele (E-329). Der Rand liegt im Abstand der Seite. */
   .span {
-    align-self: flex-start;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: -8px 0;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+  /* Frei vom Streifen, auch mit der Tastatur. */
+  .cols :global(button) {
+    scroll-margin-top: 56px;
   }
   .views {
     margin: 10px 0 8px;

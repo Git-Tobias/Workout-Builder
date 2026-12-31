@@ -47,13 +47,13 @@ class ProgressView {
   /** Aufgeklapptes Muster und ob seine Workouts alle dastehen (B-135). */
   open = $state<PatternFamily | undefined>();
   allWorkouts = $state(false);
-  /** Karte „Bewegungsmuster“ nach Einheiten, Bereichen oder als Figur (E-324), und die gewählte Region (E-291). */
-  view = $state<'units' | 'ranges' | 'figure'>('ranges');
+  /** Karte „Bewegungsmuster“ nach Einheiten, Bereichen oder als Figur (E-324, E-328), und die gewählte Region (E-291). */
+  view = $state<'units' | 'ranges' | 'figure'>('units');
   region = $state<Region | undefined>();
   /** Bereich, dessen Sätze die Figur zeigt; ohne ihn die Arbeitszeit (E-321). */
   range = $state<Range | undefined>();
-  /** Was das Diagramm aller Workouts zeigt (E-208, E-324), und seine gewählte Woche (ihr Montag). */
-  measure = $state<Measure>('sets');
+  /** Was das Diagramm aller Workouts zeigt (E-208, E-328), und seine gewählte Woche (ihr Montag). */
+  measure = $state<Measure>('minutes');
   week = $state<string | undefined>();
   /** Dasselbe im aufgeklappten Muster. */
   patternMeasure = $state<PatternMeasure>('sets');
