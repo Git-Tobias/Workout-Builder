@@ -55,9 +55,10 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 
 | Ziel | Grenze |
 |---|---|
-| Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar |
+| Start der App am Handy (aus dem Cache) | unter 1 s bis bedienbar [E-335] |
+| Tabwechsel | unter 300 ms, bis die Seite steht [E-335] |
 | Timer-Abweichung über 60 min | unter 0,1 s (Zeit aus `performance.now()`, nie aus gezählten Ticks) |
-| Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu |
+| Reaktion auf Eingaben | sofort, unter 100 ms; Live-Bilanz rechnet nur Geändertes neu [E-335] |
 | Bundle | unter 310 kB komprimierter Code, geprüft in jeder CI (E-207, E-315); ab 305 kB Tobi Bescheid geben und zuerst kürzen, was ohne Verlust geht. Aufteilen je Ansicht lohnt erst, wenn der Start am Handy über 1 s dauert |
 
 **Offen für Erweiterungen [E-105, E-116]:** klare Erweiterungspunkte statt Sonderfälle: Timer-Formate, Einheiten, Arten von Gewichten, Schemas, Equipment, Filter und Symbole sind je ein Eintrag in einer Tabelle mit festem Typ; fehlt irgendwo ein Fall, meldet es der Compiler. Das Datenformat trägt eine **Version mit automatischer Umstellung** (Migration), damit spätere Änderungen keine Daten verlieren. Nichts ist fest an Tobi gebunden (keine Namen, Orte oder Gewichte im Code, alles Einstellung), damit später andere die App nutzen könnten. Vorrat-Funktionen „für alle Fälle“ gibt es nicht (YAGNI).
@@ -96,7 +97,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 3. **Daten sind heilig:** Migrationen nur vorwärts und getestet. Sie laufen in einer Transaktion: Scheitert eine, bleibt der alte Stand vollständig stehen. Der Sync (FA-65) fehlt noch; bis dahin gibt es keine zweite Kopie der Daten.
 4. **Lieferkette absichern:** Lockfile, feste Node-Version, Dependabot, keine Pakete mit Installationsskripten ohne Prüfung.
 5. **Prüfungen vor dem Merge:** drei Stufen, siehe [Prüfungen vor jedem Merge](#prüfungen-vor-jedem-merge-e-082) [E-082].
-6. **Leistungsbudgets:** Startgröße als Test in der CI (E-207); Zeit bis bedienbar und Listen mit vielen Einträgen bei Gesamtprüfungen messen, mit über Jahre verteilten Daten. Stand 28.12.2026, Browser vierfach gebremst, 200 eigene Workouts und 1.000 Trainings: Beim Öffnen steht „Heute“ nach 0,45 s da, „Start“ nach 0,64 s (ohne viele Daten 0,27 und 0,34 s); ein Tabwechsel arbeitet 0,2 bis 0,3 s. Der laufende Timer braucht 3 % der gebremsten Rechenzeit [E-256, E-299].
+6. **Leistungsbudgets:** In jeder CI geprüft: Startgröße (E-207) und Zeiten (E-335). `tests/e2e/speed.spec.ts` misst mit 200 eigenen Workouts und 1.000 Trainings über drei Jahre, der Rechner vierfach gebremst wie ein einfaches Handy, der beste von vier Versuchen; die Zahlen stehen im Protokoll der CI. Der laufende Timer braucht 3 % der gebremsten Rechenzeit [E-256, E-299].
 
 ## Technik-Stack
 
@@ -250,9 +251,23 @@ Später dazu kommt der Bezug zu Intervals.icu (E-011).
 | Migrationen | jede Schema-Version | alte Beispieldaten einlesen, Ergebnis prüfen |
 | Ende-zu-Ende | Workout bauen (Handy und PC), starten, pausieren, beenden, bewerten, kopieren | Playwright, zwei Bildschirmgrößen |
 | Jede Seite | lesbar, benannt, gegliedert, nie zu breit; hell und dunkel, Handy und PC [E-248] | Playwright mit axe und den Testdaten; eine neue Seite kommt in die Liste in `places.ts` |
+| Aussehen | 17 Seiten, drei Blätter, Timer und Danach sehen aus wie zuletzt freigegeben [E-334] | Playwright vergleicht Bilder (`looks.spec.ts`), siehe [Bildvergleich](#bildvergleich-e-334) |
+| Tempo | Öffnen, Tabwechsel und Eingaben nach drei Jahren Training [E-335] | Playwright mit gebremstem Rechner (`speed.spec.ts`) |
+| Jede Timer-Taste | Beschriftung und Wirkung in jedem Zustand (P-01) | Playwright spielt ein Workout mit jedem Timer durch (`timer-keys.spec.ts`) |
 | Jedes Eingabefeld | liegt samt Blatt über der offenen Tastatur am Handy [E-272] | Playwright tippt in jedes Feld der Seiten und Blätter (`keyboard.spec.ts`) |
 
 Regel: **Fachliche Änderung → erst Test, dann Code.** Ein Fehler, der gefunden wird, bekommt zuerst einen Test, der ihn zeigt.
+
+### Bildvergleich [E-334]
+
+`tests/e2e/looks.spec.ts` macht mit den Testdaten Bilder (Handy hell und dunkel, PC hell) und vergleicht sie mit den freigegebenen unter `tests/e2e/looks/`. So fällt auf, wenn eine Änderung nebenbei etwas anderes verschiebt oder umfärbt.
+
+- **Unerwartet rot:** Das ist ein Fehler, die Änderung wird korrigiert, nicht das Bild.
+- **Absichtlich geändert:** `npm run build`, dann `npx playwright test looks --update-snapshots`. Claude sieht jedes geänderte Bild an, und der PR nennt, welche Seiten jetzt anders aussehen. Bilder ändern sich nur zusammen mit der Änderung, die sie erklärt.
+- **Neue Seite:** in `places.ts` eintragen und in `looks.spec.ts` aufnehmen, wenn sie zu den wichtigen gehört.
+- Wird es in der CI rot, liegen Soll, Ist und Unterschied als Datei „test-results“ am Lauf.
+- **Überall dasselbe Bild:** `tests/e2e/fonts.conf` gibt allen Endtests dieselbe Ersatzschrift und Kantenglättung. Dazu gehört der unveränderte Browser von Playwright. In Claudes Umgebung ist der übliche leicht verändert und malt Kanten anders; dort `PW_CHROMIUM_PATH=/opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell` setzen, das ergibt genau die Bilder der CI.
+- Uhr und Bewegungen stehen still, die Zeile mit der Version ist abgedeckt.
 
 ## Prüfen, wo gearbeitet wird [E-330]
 

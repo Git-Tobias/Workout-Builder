@@ -89,6 +89,16 @@ describe('Doku', () => {
     expect(table.filter((l) => l.replace(/\\\|/g, '').split('|').length !== 9).map((l) => l.slice(0, 40))).toEqual([]);
   });
 
+  it('jede Prüfregel nennt einen Test, den es gibt, oder sagt „Von Hand“ (E-336)', () => {
+    const rules = read(BUGS)
+      .split('\n')
+      .filter((l) => /^\| P-\d+/.test(l));
+    const how = (l: string) => l.split(' | ').at(-1) ?? '';
+    expect(rules.filter((l) => !/`tests\/[\w/.-]+`|\*\*Von Hand/.test(how(l))).map((l) => l.slice(2, 6))).toEqual([]);
+    const missing = rules.flatMap((l) => [...how(l).matchAll(/`(tests\/[\w/.-]+)`/g)].map((m) => m[1] ?? '').filter((f) => !existsSync(f)));
+    expect(missing).toEqual([]);
+  });
+
   // Entscheidungslog und Fehlerlog erzählen die Geschichte, dort dürfen alte Dateien stehen.
   it('jede genannte Datei gibt es', () => {
     const missing = DOCS.filter((p) => p !== LOG && p !== BUGS).flatMap((p) =>
