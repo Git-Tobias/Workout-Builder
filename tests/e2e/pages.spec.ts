@@ -22,7 +22,12 @@ const check = (page: Page, where: string) =>
         ...(wide > 0 ? [`${wide} px zu breit`] : []),
       ];
     });
-    expect.soft(found, where).toEqual([]);
+    // Zahlen immer deutsch (P-14): 22,5 statt 22.5 und 12.500 statt 12500; „NaN“ und „undefined“ sind Rechenfehler.
+    // Version und Fehlerbericht (<pre>) sind keine Zahlen.
+    const shown = await page.locator('body').innerText();
+    const text = (await page.locator('pre').allInnerTexts()).reduce((all, pre) => all.replace(pre, ''), shown).replace(/Version \w+/g, '');
+    const numbers = text.match(/(?<![\d.])\d+\.\d{1,2}(?![\d.])|(?<![\d.,])\d{5,}|\bNaN\b|\bundefined\b/g) ?? [];
+    expect.soft([...found, ...numbers.map((n) => `falsch geschrieben: ${n}`)], where).toEqual([]);
   });
 
 for (const [colorScheme, how] of [

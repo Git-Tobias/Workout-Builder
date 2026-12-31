@@ -13,6 +13,7 @@
 - [ ] Fachliche Prüfung gegen die Entscheidungen
 - [ ] Bearbeitete Stelle geprüft (E-330): <!-- Code sicher, fehlerfrei, robust? Inhalt sinnvoll, benutzerfreundlich, logisch? Was gefunden, was damit gemacht -->
 - [ ] Neue Inhalte auf ein Fragezeichen geprüft (P-41): <!-- welche Wörter oder Zahlen sind neu, welche bekommt eine Erklärung, welche nicht und warum -->
+- [ ] Geänderte Bilder angesehen (E-334): <!-- welche Seiten sehen anders aus und warum; sonst „keine“ -->
 
 ## Randfälle, Risiken, Annahmen
 

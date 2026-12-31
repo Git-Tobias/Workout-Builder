@@ -6,6 +6,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
+  // Bildvergleich (E-334): ein Bild je Ansicht, für jeden Rechner dasselbe.
+  // Der Standard 0,2 übersieht leicht verschobene Grautöne.
+  expect: { toHaveScreenshot: { threshold: 0.05 } },
+  snapshotPathTemplate: 'tests/e2e/looks/{projectName}/{arg}{ext}',
   use: {
     baseURL: 'http://localhost:4173/Workout-Builder/',
     trace: 'off',

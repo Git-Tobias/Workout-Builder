@@ -1,6 +1,6 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-333). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-336). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 
@@ -14,6 +14,7 @@ Arbeitsweise:
 - Claude baut, Tobi testet; bei größeren Änderungen gibt es eine kurze Erklärung. Code so performant wie möglich und offen für Anpassungen und Erweiterungen (ohne spekulative Vorab-Funktionen).
 - Prüfen, wo gearbeitet wird (E-330): Bei jeder Arbeit am Code prüft Claude die bearbeitete Stelle immer auf sicheren, fehlerfreien und robusten Code und den Inhalt kritisch auf Sinnhaftigkeit, Benutzerfreundlichkeit und Logik. Eindeutiges wird behoben, Fragliches Tobi vorgeschlagen.
 - Aufwand (E-333): Claude wählt je Aufgabe selbst, wie gründlich es arbeitet, und fragt dafür nicht nach.
+- Bildvergleich (E-334): Ändert ein PR das Aussehen, sieht Claude jedes geänderte Bild an und nennt die Seiten im PR; unerwartete Unterschiede sind Fehler.
 - Handy-Test (E-332): Nach größeren Runden und vor Meilensteinen schickt Claude Tobi die betroffenen Punkte aus docs/handy-test.md.
 - Grundlagen und Entscheidungen (E-Nummern) stehen im Repo Git-Tobias/Workout-Builder unter docs/ und werden laufend aktualisiert. Dokumente zeigen den aktuellen Stand, die Geschichte steht im Entscheidungslog.
 - Code-Leitlinien: docs/grundlagen/16-code-leitlinien.md (KISS, DRY, YAGNI, SRP, Boy-Scout, Tests, Linter, Leistungsziele, drei Prüfstufen: CI-Checks, KI-Review durch Codex, fachliche Prüfung gegen die Grundlagen).
