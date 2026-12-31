@@ -26,7 +26,8 @@ const stackOf = (e: unknown): string[] =>
     ? (e.stack ?? '')
         .split('\n')
         .map((l) => l.trim().replace(location.origin, ''))
-        .filter((l) => l.startsWith('at '))
+        // Chrome schreibt „at f (Datei:1:42)“, Firefox „f@Datei:1:42“; davor steht in Chrome noch die Meldung.
+        .filter((l) => /:\d+:\d+\)?$/.test(l))
         .slice(0, MAX_STACK)
     : [];
 

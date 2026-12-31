@@ -39,6 +39,14 @@ describe('Die letzten Fehler', () => {
     expect(problems().map((p) => p.page)).toEqual(['#/start', '#/start', '#/profil']);
   });
 
+  it('liest die Stellen auch, wie Firefox sie schreibt', async () => {
+    const { problem, problems } = await load();
+    const e = new Error('kaputt');
+    e.stack = 'save@https://beispiel.de/assets/index.js:1:42\nasync*once@https://beispiel.de/assets/index.js:1:99\n';
+    problem('Meldung:', e);
+    expect(problems()[0]?.stack).toEqual(['save@/assets/index.js:1:42', 'async*once@/assets/index.js:1:99']);
+  });
+
   it('nennt höchstens vier Stellen im Code, ohne die Adresse der App', async () => {
     const { problem, problems } = await load();
     const e = new Error('kaputt');
