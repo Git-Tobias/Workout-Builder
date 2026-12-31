@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 import type { LibraryWorkout } from '../core/workout/find';
-import { ED, familyNames, formatLabel, WL } from '../i18n/de';
+import { countedNames, ED, formatLabel, WL } from '../i18n/de';
 import { historyLog } from './history.svelte';
 import { currentDay } from './today.svelte';
 import { hold } from './ui/hold';
@@ -33,7 +33,7 @@ const tied = (text: string) => text.replaceAll(' ', '\u00a0').replaceAll('·\u00
 function meta(w: LibraryWorkout): { pat: string; rest: string } {
   const formats = w.workout.modules.map((m) => tied(formatLabel(m.format))).join('\u00a0+ ');
   return {
-    pat: tied(familyNames(w.families)),
+    pat: tied(countedNames(w.workout, w.families)),
     rest: [formats, w.sec > 0 ? tied(ED.estimate(w.sec)) : ''].filter(Boolean).join('\u00a0· '),
   };
 }
@@ -51,7 +51,7 @@ function meta(w: LibraryWorkout): { pat: string; rest: string } {
       {#each reasons as line (line)}<span class="meta">{line}</span>{/each}
     {:else if children}{@render children()}
     {:else}
-      <span class="meta">{#if m.pat}<span class="pat">{m.pat}</span>{m.rest && '\u00a0· '}{/if}{m.rest}</span>
+      <span class="meta">{#if m.pat}<span class={{ pat: w.families.length }}>{m.pat}</span>{m.rest && '\u00a0· '}{/if}{m.rest}</span>
     {/if}
   </span>
   <Icon name="right" />

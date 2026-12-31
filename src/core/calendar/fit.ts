@@ -7,7 +7,7 @@ import { grossOf, type HistoryEntry } from '../workout/history';
 import { addDays, daysBetween, weekStart } from './dates';
 import { type PatternGoal, patternGoals } from './goals';
 import { expectedLoad, loadOf, loadOfItem, type VolumeSources, weekAverage } from './volume';
-import { type CountedPatterns, countedItems, countOf, type DayItem, dateOf, type PatternCounter } from './week';
+import { type CountedPatterns, counted, countedItems, countOf, type DayItem, dateOf, type PatternCounter } from './week';
 
 /** 1 Punkt = eine fehlende Einheit eines Musters mit genug Arbeit; die anderen Teile sind dagegen abgewogen. */
 export const POINTS = {
@@ -148,8 +148,8 @@ const DURATIONS = [0, 1, 2] as const;
 const durationOf = (minutes: number): (typeof DURATIONS)[number] => (minutes < 10 ? 0 : minutes <= 20 ? 1 : 2);
 
 function usualLoad(history: readonly HistoryEntry[]): number | undefined {
-  const loads = history
-    .toSorted((a, b) => b.endedAt - a.endedAt)
+  const loads = counted(history)
+    .sort((a, b) => b.endedAt - a.endedAt)
     .flatMap((e) => loadOf(e) ?? [])
     .slice(0, USUAL.most);
   return loads.length < USUAL.least ? undefined : loads.reduce((a, b) => a + b, 0) / loads.length;

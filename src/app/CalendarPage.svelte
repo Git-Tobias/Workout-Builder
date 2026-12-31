@@ -5,7 +5,7 @@ import type { PatternFamily } from '../core/library/exercise';
 import { formatClock } from '../core/timer/format';
 import { grossOf } from '../core/workout/history';
 import type { PlannedWorkout } from '../core/workout/plan';
-import { CAL, dayOfMonth, ED, familyNames, LOG } from '../i18n/de';
+import { CAL, countedNames, dayOfMonth, ED, LOG } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter } from './counted.svelte';
 import DayMarks from './DayMarks.svelte';
@@ -48,7 +48,7 @@ const show = (d: string) => router.replace({ tab: 'kalender', view: 'woche', dat
 
 function meta(it: DayItem): string {
   const state = it.kind === 'done' ? CAL.gross(formatClock(grossOf(it.entry), false)) : isMissed(it, today) ? CAL.missed : '';
-  return [state, familyNames(familiesOf(it, counter()))].filter(Boolean).join(' · ');
+  return [state, countedNames(it.workout, familiesOf(it, counter()))].filter(Boolean).join(' · ');
 }
 
 const saving = new Saving();

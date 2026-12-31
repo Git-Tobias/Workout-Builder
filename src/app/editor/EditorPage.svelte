@@ -24,6 +24,7 @@ import {
   move,
   moveEntry,
   newModule,
+  onlyEasy,
   type Problem,
   problems,
   type Slot,
@@ -524,7 +525,7 @@ async function save() {
 /** Springt zu dem, was fehlt (Doku 15 „Vollständigkeits-Check“, B-116). */
 function fix(p: Problem) {
   if (p.kind === 'noName') document.querySelector<HTMLElement>('textarea.name')?.focus();
-  else if (p.kind === 'noModules' || p.kind === 'onlyEasy') addModule();
+  else if (p.kind === 'noModules') addModule();
   else if (p.kind === 'noEntries') open = { kind: 'pick', module: p.moduleId, added: [] };
   else open = { kind: 'module', id: p.moduleId };
 }
@@ -785,8 +786,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
           <b>{ED.estimate(total)}</b>
           <span>{ED.modules(doc.modules.length)} · {ED.entries(doc.modules.reduce((n, m) => n + m.entries.length, 0))}</span>
         </p>
-        <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} />
-        <WeekFit workout={doc} {plan} />
+        <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} alone={onlyEasy(doc)} />
+        {#if !onlyEasy(doc)}<WeekFit workout={doc} {plan} />{/if}
       </section>
       {#if ready.length}
         <section class="card col">
@@ -808,6 +809,7 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
   {#key openModule.id}
     <ModuleSheet
       module={openModule}
+      alone={onlyEasy(doc)}
       canShareCap={canShareCap(doc, moduleIndex)}
       isFirst={moduleIndex === 0}
       isLast={moduleIndex === doc.modules.length - 1}
@@ -857,8 +859,8 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
 {:else if doc && open?.kind === 'balance'}
   <Sheet title={ED.balance} onclose={() => (open = undefined)}>
     <div class="titled"><p class="sheethint">{ED.balanceHint}</p><EstimateHelp sets /></div>
-    <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} />
-    <WeekFit workout={doc} {plan} />
+    <BalanceList {totals} {sets} easy={doc.modules.some(isEasy)} alone={onlyEasy(doc)} />
+    {#if !onlyEasy(doc)}<WeekFit workout={doc} {plan} />{/if}
     {#if ready.length}
       <h3 class="sheetsub">{BR.ready}</h3>
       <ReadyList needs={ready} workout={doc} />

@@ -1,8 +1,8 @@
 <script lang="ts">
 import { isoWeek, weekDays, weekStart } from '../core/calendar/dates';
-import { type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
+import { counted, type DayItem, dayItems, familiesOf, isMissed } from '../core/calendar/week';
 import type { Workout } from '../core/timer/model';
-import { CAL, ED, familyNames, NAV, TODAY } from '../i18n/de';
+import { CAL, countedNames, ED, NAV, TODAY } from '../i18n/de';
 import { counter } from './counted.svelte';
 import FitCard from './FitCard.svelte';
 import { goals } from './goals.svelte';
@@ -28,12 +28,13 @@ let { resumable, onresume, ondiscard }: Props = $props();
 
 const today = $derived(currentDay.iso);
 const items = $derived(dayItems(today, plans.list, historyLog.list));
-const week = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
+const all = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
+const week = $derived(counted(all));
 const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
 const weekMissed = $derived(week.filter((i) => isMissed(i, today)).length);
 const weekPlanned = $derived(week.length - weekDone - weekMissed);
 
-const meta = (it: DayItem) => familyNames(familiesOf(it, counter()));
+const meta = (it: DayItem) => countedNames(it.workout, familiesOf(it, counter()));
 </script>
 
 <main class="page broad">
@@ -74,7 +75,7 @@ const meta = (it: DayItem) => familyNames(familiesOf(it, counter()));
       <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
         <span class="text">
           <span class="wname">{TODAY.week(isoWeek(today).week, goals.get(weekStart(today))?.atp)}</span>
-          <span class="meta">{TODAY.weekDone(weekDone, weekPlanned, weekMissed)}</span>
+          <span class="meta">{all.length && !week.length ? TODAY.weekNotCounted : TODAY.weekDone(weekDone, weekPlanned, weekMissed)}</span>
         </span>
         <Icon name="right" />
       </button>

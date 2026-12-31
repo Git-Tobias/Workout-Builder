@@ -6,7 +6,7 @@ import { type Lib, REST_SHARE, regionTime } from '../workout/balance';
 import { linkExercises } from '../workout/edit';
 import { grossOf, type HistoryEntry, workedIn } from '../workout/history';
 import { addDays, daysBetween, weekStart } from './dates';
-import type { PatternCounter } from './week';
+import { counted, type PatternCounter } from './week';
 
 /** Nichts, wenig, mittel, viel. */
 export type Level = 0 | 1 | 2 | 3;
@@ -53,7 +53,8 @@ export function regionCounter(count: PatternCounter, exercises: readonly Exercis
  * Trainings der `weeks` Wochen bis zur Woche von `date`, und durch wie viele Wochen ein Schnitt teilt: Künftige Tage und die vor
  * dem ersten Training verdünnen ihn nicht.
  */
-export function periodOf(date: string, weeks: number, history: readonly HistoryEntry[], today: string) {
+export function periodOf(date: string, weeks: number, all: readonly HistoryEntry[], today: string) {
+  const history = counted(all);
   const from = addDays(weekStart(date), -7 * (weeks - 1));
   const to = addDays(from, 7 * weeks - 1);
   let first = today;

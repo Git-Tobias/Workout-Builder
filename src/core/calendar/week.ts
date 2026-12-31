@@ -4,7 +4,7 @@ import { cached } from '../cached';
 import { byId, type Exercise, familyOf, type Pattern, type PatternFamily } from '../library/exercise';
 import type { Workout } from '../timer/model';
 import { type Amount, amounts, balance, doneEntries, type Lib, patternsIn, workoutFamilies, workTime } from '../workout/balance';
-import { linkExercises, mainModules } from '../workout/edit';
+import { linkExercises, mainModules, onlyEasy } from '../workout/edit';
 import { type HistoryEntry, workedIn } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, isoWeek, weekDays, weekStart, weekStarts } from './dates';
@@ -31,6 +31,9 @@ export function itemsBetween(from: string, to: string, plans: readonly PlannedWo
 /** Geplant für einen Tag vor heute und nicht gemacht (B-184). */
 export const isMissed = (it: DayItem, today: string): boolean => it.kind === 'planned' && it.plan.date < today;
 
+/** Ohne Workouts nur aus Warm-up und Cool-down: Sie zählen in keiner Statistik (E-338). */
+export const counted = <T extends { readonly workout: Workout }>(list: readonly T[]): T[] => list.filter((x) => !onlyEasy(x.workout));
+
 /** Was für Ziele und Fortschritt zählt: Gemachtes und Pläne ab heute. Ein verpasster Plan deckt kein Ziel mehr (E-203). */
 export const countedItems = (
   from: string,
@@ -38,7 +41,7 @@ export const countedItems = (
   plans: readonly PlannedWorkout[],
   history: readonly HistoryEntry[],
   today: string,
-): DayItem[] => itemsBetween(from, to, plans, history).filter((it) => !isMissed(it, today));
+): DayItem[] => counted(itemsBetween(from, to, plans, history)).filter((it) => !isMissed(it, today));
 
 export const dayItems = (date: string, plans: readonly PlannedWorkout[], history: readonly HistoryEntry[]): DayItem[] =>
   itemsBetween(date, date, plans, history);
@@ -51,8 +54,9 @@ export const inWeeks = (date: string, weeks: number, history: readonly HistoryEn
   });
 
 export type Mark = DayItem['kind'];
-/** Je Workout eines Tages ein Zeichen, damit man dieselbe Zahl sieht, die daneben steht; Verpasstes hat keins (B-311). */
-export const marksOf = (items: readonly DayItem[], today: string): Mark[] => items.flatMap((it) => (isMissed(it, today) ? [] : it.kind));
+/** Je Workout eines Tages ein Zeichen, damit man dieselbe Zahl sieht, die daneben steht; Verpasstes und was nicht zählt, hat keins (B-311, E-338). */
+export const marksOf = (items: readonly DayItem[], today: string): Mark[] =>
+  counted(items).flatMap((it) => (isMissed(it, today) ? [] : it.kind));
 
 /** Was ein Workout zählt: seine Muster, als Familien (größtes zuerst) und mit Richtung, dazu Menge und Arbeitszeit je Muster. */
 export interface CountedPatterns {
@@ -144,7 +148,7 @@ export function monthOf(date: string, plans: readonly PlannedWorkout[], history:
   const m = date.slice(0, 7);
   const inMonth = (d: string) => d.slice(0, 7) === m;
   const first = weekStart(`${m}-01`);
-  const all = itemsBetween(first, addDays(first, 41), plans, history);
+  const all = counted(itemsBetween(first, addDays(first, 41), plans, history));
   const onDay = (d: string) => all.filter((it) => dateOf(it) === d);
   const weeks: MonthWeek[] = [];
   for (let start = first; start.slice(0, 7) <= m; start = addDays(start, 7))
@@ -153,10 +157,10 @@ export function monthOf(date: string, plans: readonly PlannedWorkout[], history:
       week: isoWeek(start).week,
       days: weekDays(start).map((d) => ({ date: d, inMonth: inMonth(d), marks: marksOf(onDay(d), today) })),
     });
-  const counted = all.filter((it) => inMonth(dateOf(it)));
+  const mine = all.filter((it) => inMonth(dateOf(it)));
   return {
     weeks,
-    done: counted.filter((it) => it.kind === 'done').length,
-    planned: counted.filter((it) => it.kind === 'planned' && !isMissed(it, today)).length,
+    done: mine.filter((it) => it.kind === 'done').length,
+    planned: mine.filter((it) => it.kind === 'planned' && !isMissed(it, today)).length,
   };
 }

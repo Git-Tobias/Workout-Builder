@@ -671,7 +671,7 @@ test('Gewicht je Runde: im Blatt wählen, im Editor alle sehen, im Timer das der
   await expect(page.getByRole('textbox', { name: /^Gewicht Deadlift, Runde.2/ })).toHaveValue('70');
 });
 
-test('Warm-up zählt für kein Muster und steht nicht allein im Workout (E-277)', async ({ page }, info) => {
+test('Warm-up zählt für kein Muster; allein lässt es sich starten und zählt gar nicht (E-277, E-338)', async ({ page }, info) => {
   test.skip(info.project.name === 'pc', 'Blatt „Bilanz“ gibt es nur am Handy');
   await page.goto('./#/bibliothek/workouts');
   await page.getByRole('button', { name: 'Neues Workout' }).click();
@@ -686,22 +686,32 @@ test('Warm-up zählt für kein Muster und steht nicht allein im Workout (E-277)'
   const rule = mod.getByText('Zählt zur Dauer, aber nicht zu den Mustern.');
   await expect(rule).toHaveCount(0);
   await mod.getByRole('button', { name: 'Warm-up' }).click();
-  await expect(rule).toBeVisible();
+  const alone = 'Nur Warm-up und Cool-down: zählt nicht für Woche und Fortschritt.';
+  await expect(mod.getByText(alone)).toBeVisible();
+  await expect(rule).toHaveCount(0);
   await mod.getByRole('button', { name: 'Fertig' }).click();
 
   await page.getByRole('button', { name: /^Bilanz/ }).click();
   const balance = page.getByRole('dialog', { name: 'Bilanz' });
-  await expect(balance.getByText('Noch keine Übung mit Bewegungsmuster.')).toBeVisible();
-  await expect(balance.getByText('Ohne Warm-up und Cool-down.')).toBeVisible();
+  await expect(balance.getByText(alone)).toBeVisible();
+  await expect(balance.getByRole('heading', { name: 'Diese Woche' })).toHaveCount(0);
   await page.goBack();
 
-  // Starten meldet es; ein Tipp auf die Zeile legt das fehlende Modul an.
-  await page.getByRole('button', { name: 'Starten' }).click();
-  await page.getByRole('button', { name: 'ein Modul neben Warm-up und Cool-down' }).click();
+  // Mit einem weiteren Modul gilt wieder die Regel je Modul.
+  await page.getByRole('button', { name: 'Modul', exact: true }).click();
   await mod.getByRole('button', { name: 'Fertig' }).click();
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Warm-up/ }).click();
+  await expect(rule).toBeVisible();
+  await mod.getByRole('button', { name: 'Fertig' }).click();
+  await page.getByRole('button', { name: /^Bilanz/ }).click();
+  await expect(balance.getByText('Ohne Warm-up und Cool-down.')).toBeVisible();
+  await page.goBack();
+  await page.getByRole('button', { name: /^Hauptteil/ }).click();
+  await mod.getByRole('button', { name: 'Entfernen' }).click();
+
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page).toHaveURL(/#\/start\//);
+  await expect(page.getByText('zählt nicht mit')).toBeVisible();
 });
 
 test('Der Bereich folgt den Wdh, die Bilanz zählt seine Sätze (E-322, E-323)', async ({ page }, info) => {

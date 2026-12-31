@@ -6,6 +6,7 @@ import { formatClock } from '../core/timer/format';
 import type { Workout } from '../core/timer/model';
 import { doneEntries } from '../core/workout/balance';
 import { backTo, changesBetween } from '../core/workout/changes';
+import { onlyEasy } from '../core/workout/edit';
 import { bestIds, easyResults, grossOf, type HistoryEntry, mainResult, scoreOf, workedIn } from '../core/workout/history';
 import { lapsIn } from '../core/workout/laps';
 import { hasMore, ratedRows } from '../core/workout/review';
@@ -86,7 +87,7 @@ function done(r: ModuleResult) {
 /** Mit Gesamt-RPE steht daneben, was daraus und aus der Zeit wird (E-208). */
 function facts(e: HistoryEntry): Fact[] {
   const rpe = e.review?.sessionRpe;
-  const load = loadOf(e);
+  const load = onlyEasy(e.workout) ? undefined : loadOf(e);
   return [
     { label: HL.gross, value: clock(grossOf(e)) },
     ...(rpe === undefined || load === undefined
@@ -115,7 +116,7 @@ const laps = (r: ModuleResult) => {
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>
-      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>
+      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', onlyEasy(entry.workout) ? CAL.notCounted : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>
     </div>
 
     <div class="cols">

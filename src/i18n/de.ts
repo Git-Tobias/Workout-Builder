@@ -68,7 +68,7 @@ import type {
 import { type Amount, type GearPart, hasAmount, type Need, type PatternTotal } from '../core/workout/balance';
 import { type Category, POWER, STRENGTH, type TimerFilter } from '../core/workout/category';
 import type { Change, Changes } from '../core/workout/changes';
-import { extraOf, type FormatKind, loadsOver, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
+import { extraOf, type FormatKind, loadsOver, onlyEasy, rampSize, roundingAt, stopsAtRpe } from '../core/workout/edit';
 import type { Order, WorkoutSource } from '../core/workout/find';
 import { grossOf, type HistoryEntry, mainResult, type Score, scoreOf, type Usage } from '../core/workout/history';
 import type { Pacing } from '../core/workout/laps';
@@ -365,6 +365,8 @@ export const DA = {
   /** Neben „Gesamt-RPE“, wenn Warm-up oder Cool-down eine eigene haben (E-280). */
   without: (roles: readonly string[]) => `ohne ${[...new Set(roles)].join(' und ')}`,
   easyOpen: 'Ohne Angabe zählt die Gesamt-RPE.',
+  /** Danach, Nachtragen und Editor bei einem Workout nur aus diesen Modulen (E-338). */
+  onlyEasy: 'Nur Warm-up und Cool-down: zählt nicht für Woche und Fortschritt.',
   rpeOf: (name: string) => `RPE ${name}`,
   rpeCell: (rpe: number, target: boolean) => `RPE ${num(rpe)}${target ? ', Ziel' : ''}`,
   targetMark: 'Ziel',
@@ -512,6 +514,10 @@ export const familyNames = (families: readonly PatternFamily[], max = 3): string
     .join(' · ');
   return families.length > max ? `${names}\u00a0+${num(families.length - max)}` : names;
 };
+
+/** Dasselbe an einem ganzen Workout: Zählt es nicht, steht das statt der Muster da (E-338). */
+export const countedNames = (w: Workout, families: readonly PatternFamily[], max?: number): string =>
+  onlyEasy(w) ? CAL.notCounted : familyNames(families, max);
 
 /** Richtung bei Push und Pull im Filter (E-283); neben dem Muster reicht sie allein. */
 export const directionLabel = (p: Pattern) => (p === 'pushH' || p === 'pullH' ? 'Horizontal' : 'Vertikal');
@@ -997,6 +1003,8 @@ export const TODAY = {
   planWeek: 'Woche planen',
   week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
   /** „2 gemacht · 1 geplant · 1 verpasst“ im Wochenblock; geplant = noch offen ab heute (B-184). */
+  /** In der Woche liegen nur Workouts, die nicht zählen (E-338). */
+  weekNotCounted: 'noch nichts, was zählt',
   weekDone: (done: number, open: number, missed: number) =>
     [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : '', missed ? `${num(missed)} ${CAL.missed}` : '']
       .filter(Boolean)
@@ -1056,6 +1064,8 @@ export const CAL = {
   planned: 'geplant',
   /** War für einen Tag vor heute geplant und ist nicht gemacht (B-184). */
   missed: 'verpasst',
+  /** Statt der Muster an einem Workout nur aus Warm-up und Cool-down (E-338). */
+  notCounted: 'zählt nicht mit',
   gross: (clock: string) => `Brutto ${clock}`,
   patterns: 'Bewegungsmuster',
   noPatterns: 'Noch nichts gemacht oder geplant.',
@@ -2364,7 +2374,6 @@ export const ED = {
   problem: {
     noName: 'ein Name für das Workout',
     noModules: 'mindestens ein Modul',
-    onlyEasy: 'ein Modul neben Warm-up und Cool-down',
     noEntries: 'Übungen im For-Time-Modul (es endet erst, wenn die letzte Runde geschafft ist)',
     noCap: '„AMRAP in der Restzeit“ braucht direkt davor ein For Time mit Cap',
     schemaWithoutSchema: 'ein Schema im Modul, weil eine Übung dem Schema folgt',

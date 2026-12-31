@@ -1,6 +1,6 @@
 # Projektanweisungen (Spiegel)
 
-Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-337). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
+Dieser Text entspricht inhaltlich den Projektanweisungen des Claude-Projekts „MetCon Buddy“ (Stand 31.12.2026, E-338). Er wird mit jeder festgelegten Entscheidung aktualisiert. Die einzelnen Entscheidungen stehen nur im [Entscheidungslog](entscheidungen/README.md), nicht hier.
 
 ---
 

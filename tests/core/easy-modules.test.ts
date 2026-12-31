@@ -1,19 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { patternCounter } from '../../src/core/calendar/week';
+import { periodOf } from '../../src/core/calendar/body';
+import { emptyGoals } from '../../src/core/calendar/goals';
+import { wishFor } from '../../src/core/calendar/suggest';
+import { dayLoad, rpeGuess, volume, weekAverage, weeklyVolume } from '../../src/core/calendar/volume';
+import { dayItems, marksOf, monthOf, patternCounter } from '../../src/core/calendar/week';
 import type { Exercise } from '../../src/core/library/exercise';
 import { START_EXERCISES } from '../../src/core/library/start-exercises';
 import type { ModuleResult } from '../../src/core/timer/engine';
 import type { Workout } from '../../src/core/timer/model';
 import { balance, needs, workoutSec } from '../../src/core/workout/balance';
-import { problems } from '../../src/core/workout/edit';
+import { onlyEasy, problems } from '../../src/core/workout/edit';
 import { exerciseHistory } from '../../src/core/workout/exercise-history';
 import { describeWorkout } from '../../src/core/workout/find';
 import { type HistoryEntry, mainResult } from '../../src/core/workout/history';
+import { loggedGaps } from '../../src/core/workout/logged';
+import { type PlannedWorkout, planWorkout } from '../../src/core/workout/plan';
 import { maxHints, type Review, ratedRows, rateItems } from '../../src/core/workout/review';
 import { parseWorkoutText } from '../../src/core/workout/text';
 import { adjustKey } from '../../src/core/workout/used-load';
 
-// Warm-up und Cool-down (E-277): zählen zur Dauer, aber zu keinem Muster, beschreiben das Workout nicht und stehen nie allein.
+// Warm-up und Cool-down (E-277): zählen zur Dauer, aber zu keinem Muster, beschreiben das Workout nicht und zählen allein gar nicht (E-338).
 const lib = new Map(START_EXERCISES.map((e) => [e.id, e]));
 let ids = 0;
 const wod = (...lines: string[]): Workout => {
@@ -126,16 +132,81 @@ describe('Danach', () => {
   });
 });
 
-describe('Nie allein', () => {
-  const kinds = (...lines: string[]) => problems(wod(...lines)).map((p) => p.kind);
-  it('ohne weiteres Modul fehlt etwas zum Starten, eine Pause reicht nicht', () => {
-    expect(kinds(...WARM)).toEqual(['onlyEasy']);
-    expect(kinds(...WARM, ...COOL)).toEqual(['onlyEasy']);
-    expect(kinds(...WARM, 'Pause 2', '', ...COOL)).toEqual(['onlyEasy']);
+describe('Nur Warm-up und Cool-down (E-338)', () => {
+  const warm = wod(...WARM);
+  const both = wod(...WARM, 'Pause 2', '', ...COOL);
+  // Mo 28. bis So 3.; heute ist Mi 30. Dezember 2026.
+  const [TODAY, WEEK] = ['2026-12-30', '2026-12-28'];
+  const at = (id: string, workout: Workout, date: string, sessionRpe?: number): HistoryEntry =>
+    ({
+      ...done({ ...workout, id }),
+      id: `${id}-${date}`,
+      workoutId: id,
+      date,
+      endedAt: Date.parse(date),
+      grossMs: 600_000,
+      ...(sessionRpe === undefined ? {} : { review: { stars: 3, rpe: {}, extraReps: {}, sessionRpe } }),
+    }) as HistoryEntry;
+  const plan = (id: string, workout: Workout, date: string) => planWorkout({ ...workout, id }, date, `p-${id}-${date}`, 1);
+  const src = (history: readonly HistoryEntry[], plans: readonly PlannedWorkout[] = []) => ({
+    history,
+    plans,
+    today: TODAY,
+    seconds: () => 600,
+    rpe: () => 8,
+    easy: () => [],
+    goals: () => undefined,
   });
-  it('mit weiterem Modul nicht; eine Pause allein bleibt wie bisher', () => {
-    expect(problems(full)).toEqual([]);
-    expect(kinds('Pause 2')).toEqual([]);
+
+  it('lässt sich starten, auch beide zusammen und mit Pause dazwischen', () => {
+    for (const w of [warm, wod(...COOL), wod(...WARM, ...COOL), both, full, wod('Pause 2')]) expect(problems(w)).toEqual([]);
+    expect([warm, wod(...COOL), both].map(onlyEasy)).toEqual([true, true, true]);
+    // Eine Pause allein, freies Training ohne Module und alles mit weiterem Modul zählen wie bisher.
+    expect([full, wod('Pause 2'), { id: 'x', name: 'Lauf', modules: [] }].map(onlyEasy)).toEqual([false, false, false]);
+  });
+  it('zählt in der Woche nicht, gemacht, geplant oder ohne RPE; ein im Warm-up beendetes Workout schon', () => {
+    const history = [at('w', warm, WEEK), at('b', both, '2026-12-29', 5), at('f', full, '2026-12-29', 8)];
+    const plans = [plan('w', warm, '2026-12-31'), plan('f', full, '2027-01-01')];
+    const only = src(history.slice(2), plans.slice(1));
+    expect(volume(TODAY, 1, src(history, plans))).toEqual(volume(TODAY, 1, only));
+    expect(volume(TODAY, 1, src(history, plans))).toMatchObject({ done: { units: 1, minutes: 10 }, planned: { units: 1 }, unrated: 0 });
+    expect(weeklyVolume(TODAY, 2, src(history, plans))).toEqual(weeklyVolume(TODAY, 2, only));
+    expect(dayLoad(WEEK, src(history))).toEqual({ done: 0, planned: 0, unrated: 0 });
+    const stopped = { ...at('f', full, WEEK), results: [result(0)] };
+    expect(volume(TODAY, 1, src([stopped])).done.units).toBe(1);
+  });
+  it('ändert weder den eigenen Schnitt noch die Schätzungen noch den Beginn eines Zeitraums', () => {
+    const trained = ['2026-12-08', '2026-12-15', '2026-12-22'].map((d) => at('f', full, d, 8));
+    const history = [at('w', warm, '2026-11-24'), ...trained, at('w', warm, '2026-12-23', 5)];
+    for (const measure of ['minutes', 'load'] as const)
+      expect(weekAverage(TODAY, measure, history, TODAY)).toEqual(weekAverage(TODAY, measure, trained, TODAY));
+    expect(rpeGuess(history)({ ...full, id: 'neu' })).toBe(8);
+    expect(periodOf(TODAY, 12, history, TODAY).weeks).toBe(periodOf(TODAY, 12, trained, TODAY).weeks);
+  });
+  it('hat kein Zeichen in Leiste und Monat, steht aber am Tag', () => {
+    const [history, plans] = [[at('w', warm, WEEK), at('f', full, WEEK)], [plan('w', warm, TODAY)]];
+    expect(dayItems(WEEK, plans, history)).toHaveLength(2);
+    expect(marksOf(dayItems(WEEK, plans, history), TODAY)).toEqual(['done']);
+    const month = monthOf(TODAY, plans, history, TODAY);
+    expect(month).toMatchObject({ done: 1, planned: 0 });
+    expect(month.weeks.at(-1)?.days.map((d) => d.marks.length)).toEqual([1, 0, 0, 0, 0, 0, 0]);
+  });
+  it('belegt seinen Tag für Vorschläge, ein verpasstes nicht', () => {
+    const plans = [plan('w', warm, '2026-12-29'), plan('w', warm, '2026-12-31')];
+    const wish = (mode: 'free' | 'goal') =>
+      wishFor(
+        TODAY,
+        { suggestMode: mode, suggestDays: [0, 1, 2, 3, 4, 5, 6] },
+        { ...src([], plans), goals: () => ({ ...emptyGoals(WEEK), units: 3 }) },
+      );
+    expect(wish('free').free).toEqual(['2026-12-30', '2027-01-01', '2027-01-02', '2027-01-03']);
+    // Zum Ziel fehlen weiter alle drei.
+    expect(wish('goal').count).toBe(3);
+  });
+  it('braucht beim Nachtragen keine RPE', () => {
+    const form = { free: false, name: '', minutes: undefined, rpe: undefined };
+    expect(loggedGaps({ ...form, workout: both })).toEqual(['minutes']);
+    expect(loggedGaps({ ...form, workout: full })).toEqual(['minutes', 'rpe']);
   });
 });
 

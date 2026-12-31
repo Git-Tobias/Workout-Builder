@@ -17,7 +17,7 @@ import {
 } from '../../core/workout/edit';
 import { canSave } from '../../core/workout/saved-module';
 import { MAX_ROUNDS, MAX_SCHEMA, MAX_TITLE } from '../../core/workout/schema';
-import { ED, FORMAT_KIND_LABEL, MOD } from '../../i18n/de';
+import { DA, ED, FORMAT_KIND_LABEL, MOD } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import Preview from '../ui/Preview.svelte';
 import { afterPress } from '../ui/press';
@@ -29,6 +29,8 @@ import SaveModuleSheet from './SaveModuleSheet.svelte';
 // Einstellungen eines Moduls (Doku 15 „Die Felder richten sich nach dem Timer“): Rolle, Timer, Schema, Titel.
 interface Props {
   module: Module;
+  /** Das Workout hat nur Warm-up und Cool-down (E-338). */
+  alone: boolean;
   /** „AMRAP in der Restzeit“ nur direkt nach For Time mit Cap (E-102). */
   canShareCap: boolean;
   isFirst: boolean;
@@ -41,7 +43,7 @@ interface Props {
   onremove: () => void;
   onclose: () => void;
 }
-let { module: m, canShareCap, isFirst, isLast, canCopy, onchange, onmove, onduplicate, onremove, onclose }: Props = $props();
+let { module: m, alone, canShareCap, isFirst, isLast, canCopy, onchange, onmove, onduplicate, onremove, onclose }: Props = $props();
 
 const kinds = $derived(FORMAT_KINDS.filter((k) => k !== 'amrapUntilCap' || canShareCap || m.format.kind === k));
 const f = $derived(m.format);
@@ -136,7 +138,7 @@ function applyDeathBy() {
         <button class="chip" aria-pressed={m.role === r} onclick={() => onchange({ ...m, role: r })}>{r}</button>
       {/each}
     </div>
-    {#if isEasy(m)}<p class="sheetinfo">{ED.easyRole}</p>{/if}
+    {#if isEasy(m)}<p class="sheetinfo">{alone ? DA.onlyEasy : ED.easyRole}</p>{/if}
   </div>
   {/if}
 

@@ -5,7 +5,7 @@ import { easyParts, grossOf, type HistoryEntry } from '../workout/history';
 import type { PlannedWorkout } from '../workout/plan';
 import { addDays, weekStart, weekStarts } from './dates';
 import type { WeekAims } from './goals';
-import { countedItems, type DayItem } from './week';
+import { counted, countedItems, type DayItem } from './week';
 
 const MINUTE = 60_000;
 
@@ -33,7 +33,7 @@ const RECENT = 10;
 
 /** Erwartete Gesamt-RPE (E-214): wie beim letzten Mal, sonst der Schnitt der letzten Workouts; ohne jede RPE unbekannt. */
 export function rpeGuess(history: readonly HistoryEntry[]): (w: Workout) => number | undefined {
-  const rated = history
+  const rated = counted(history)
     .flatMap((e) => (e.review?.sessionRpe === undefined ? [] : [{ id: e.workoutId, endedAt: e.endedAt, rpe: e.review.sessionRpe }]))
     .sort((a, b) => b.endedAt - a.endedAt);
   const recent = rated.slice(0, RECENT);
@@ -187,7 +187,8 @@ const earliest = (days: readonly string[]): string => days.toSorted()[0] ?? '';
  * Eigener Schnitt je Woche (E-214): die letzten vier abgeschlossenen Wochen vor der Woche von `date`. Wochen ohne Training zählen als
  * 0, aber erst ab dem ersten Workout; Wochen mit unbekannter Belastung bleiben draußen.
  */
-export function weekAverage(date: string, measure: VolumeMeasure, history: readonly HistoryEntry[], today: string): Average | undefined {
+export function weekAverage(date: string, measure: VolumeMeasure, all: readonly HistoryEntry[], today: string): Average | undefined {
+  const history = counted(all);
   const end = earliest([weekStart(date), weekStart(today)]);
   const first = weekStart(earliest([end, ...history.map((e) => e.date)]));
   const from = addDays(end, -7 * AVERAGE_WEEKS);

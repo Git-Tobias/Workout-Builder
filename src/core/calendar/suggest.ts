@@ -20,7 +20,7 @@ import {
   weekOf,
 } from './fit';
 import { type VolumeSources, volume } from './volume';
-import { countedItems, dateOf } from './week';
+import { dateOf, isMissed, itemsBetween } from './week';
 
 /** Ein Muster, das am Tag davor oder danach auch dran ist, beide Male mit nennenswerter Arbeit. */
 export interface Near {
@@ -159,7 +159,9 @@ export function wishFor(
   src: VolumeSources,
 ): Wish {
   const days = weekDays(date);
-  const taken = new Set(countedItems(days[0] ?? date, days[6] ?? date, src.plans, src.history, src.today).map(dateOf));
+  // Auch ein Warm-up für etwas anderes belegt seinen Tag, obwohl es nicht zählt (E-338).
+  const items = itemsBetween(days[0] ?? date, days[6] ?? date, src.plans, src.history);
+  const taken = new Set(items.filter((it) => !isMissed(it, src.today)).map(dateOf));
   const free = days.filter((d) => d >= src.today && !taken.has(d) && suggestDays.includes(weekdayIndex(d)));
   if (suggestMode === 'free') return { free, count: free.length };
   const { done, planned, goal } = volume(date, 1, src);

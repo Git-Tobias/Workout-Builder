@@ -12,7 +12,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    Die Karte bleibt, bis man antwortet. Wer selbst aktiviert, bekommt keinen Bescheid.
 3. **Karten für heute** – je Workout des Tages eine Karte, Reihenfolge wie `dayItems` (gemacht und geplant gemischt nach Plan/Verlauf):
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
-   - Name (ohne Name „Ohne Namen“), darunter [bis zu drei Muster](README.md#muster-eines-workouts-e-327) („Hinge · Push · Squat“, bei mehr „Hinge · Push · Squat +2“, E-327),
+   - Name (ohne Name „Ohne Namen“), darunter [bis zu drei Muster](README.md#muster-eines-workouts-e-327) („Hinge · Push · Squat“, bei mehr „Hinge · Push · Squat +2“, E-327), bei einem Workout [nur aus Warm-up und Cool-down](kalender.md#nur-warm-up-und-cool-down-e-338) „zählt nicht mit“ (E-338),
    - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); antippbar ist die ganze Karte, nicht nur die Taste (E-239); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
 4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist:
    - je eine Zeile „Gestern: Squat 180 Wdh · Push 60 Wdh · Belastung 720“ und „Morgen: …“, wenn dort etwas gemacht oder geplant ist (Inhalt wie die [Nachbartage](kalender.md) in Planen),
@@ -21,7 +21,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    - **„Weitere anzeigen“**, solange es mehr gibt: je Tipp bis zu drei dazu, die alten bleiben stehen,
    - **„Woche planen“** und **„Alle Workouts“**.
    Passt keines: „Kein Workout passt zu Ort und Dauer.“; ist etwas pausiert, „Kein Workout passt zu Ort, Dauer und dem, was pausiert ist.“
-5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“. Verpasstes steht getrennt dahinter: „3 gemacht · 3 geplant · 1 verpasst“ (B-184).
+5. **Wochenblock** (ganze Karte ist eine Taste): „Woche 51 · Base 2 · W3 · Build“ (ATP-Name nur, wenn in den Wochenzielen eingetragen), darunter „1 gemacht · 2 geplant“ bzw. „noch nichts geplant“. Verpasstes steht getrennt dahinter: „3 gemacht · 3 geplant · 1 verpasst“ (B-184). Workouts nur aus Warm-up und Cool-down fehlen darin; gibt es in der Woche sonst keines, steht dort „noch nichts, was zählt“ (E-338).
 
 ## Bedienung
 
