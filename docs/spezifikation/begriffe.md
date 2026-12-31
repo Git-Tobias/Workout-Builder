@@ -112,6 +112,8 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | **Vorbereitung** | Sekunden vor jeder Übung auf Zeit, um die Position einzunehmen | Vorlauf |
 | **Pausieren**, **Pausiert**, **Aktivieren** | eine Übung oder ein Muster eine Zeit lang nicht vorschlagen, und das beenden (E-286). Im Timer heißt „pausiert“ dagegen: Die Uhr steht | ausschließen, sperren, deaktivieren, Pause (allein) |
 | **Verpasst** | geplant, der Tag ist vorbei, nicht gemacht; zählt nicht mehr als geplant (E-203, B-184) | überfällig, offen |
+| **Fehlerbericht** | Text zum Kopieren mit Version, Browser und den letzten Fehlern, für die Suche nach der Ursache (E-331) | Protokoll, Log, Diagnose |
+| **Version** | der Stand der App: Nummer und Tag ihrer letzten Änderung (E-331) | Build, Release |
 | **Testdaten** | Workouts, Pläne, Verlauf, Ziele und Orte zum Ausprobieren, im Profil auf einen Schlag geladen und wieder entfernt (E-241) | Demo, Beispieldaten (**Beispiele** sind die mitgelieferten Workouts) |
 
 Wörter, die in der Oberfläche nicht vorkommen dürfen, prüft `tests/app/terms.test.ts`.

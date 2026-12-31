@@ -78,7 +78,7 @@ Tobi hat seine Leitlinien vorgegeben: **KISS, DRY, YAGNI, Single Responsibility,
 | Leitlinie | Übertragung |
 |---|---|
 | Strikte Typisierung | Gilt: `strict`, kein `any`, kein `as unknown as`; unklare Daten sind `unknown` und werden geprüft. |
-| Explizite Fehlerbehandlung | Gilt: Kein leeres `catch`. Jeder Fehler steht sichtbar dort, wo er entstand (P-19), ein unerwarteter oben auf der Seite; ein gespeichertes Fehlerprotokoll gibt es nicht (YAGNI). **Im Training gilt: Ein Fehler in einer Anzeige darf den Timer nie stoppen.** Um die Ansichten liegt deshalb eine Fehlergrenze (`svelte:boundary` in `App.svelte`, B-208), die Timer-Engine rechnet getrennt davon aus Zeitstempeln. |
+| Explizite Fehlerbehandlung | Gilt: Kein leeres `catch`. Jeder Fehler steht sichtbar dort, wo er entstand (P-19), ein unerwarteter oben auf der Seite; ein gespeichertes Fehlerprotokoll gibt es nicht (YAGNI). Die letzten fünf seit dem Öffnen stehen im [Fehlerbericht](../spezifikation/profil.md#fehlerbericht-e-331) zum Kopieren; Meldungen entstehen deshalb über `problem` (`src/app/problems.ts`), nicht über `failure`. **Im Training gilt: Ein Fehler in einer Anzeige darf den Timer nie stoppen.** Um die Ansichten liegt deshalb eine Fehlergrenze (`svelte:boundary` in `App.svelte`, B-208), die Timer-Engine rechnet getrennt davon aus Zeitstempeln. |
 | Edge Cases | Gilt: leere Module, 0 Runden, Division durch null (Session-Load bei 0 min, %1RM ohne 1RM), fehlende Ausstattung. **Zeit:** Zeitpunkte intern in **UTC**, aber der **Trainingstag** wird als lokales Datum mit Zeitzone gespeichert, sonst landet ein Workout um 23:30 auf Reisen am falschen Tag. **Zahlen:** Gewichte über eine zentrale Rundungsfunktion, damit 0,1 + 0,2 nie als Last erscheint. |
 | Resilienz bei externen Systemen | **[später]**, heute spricht die App mit keinem: Timeouts, Wiederholung mit exponentiellem Backoff und Zufallsanteil. **Idempotenz:** GitHub schützt Schreibvorgänge über die Dateiversion (SHA); bei Intervals.icu sendet die App eine eigene eindeutige ID mit und prüft vor dem Anlegen, ob es den Eintrag schon gibt (passt zu E-034, keine Doppel-Aktivitäten). |
 | Nebenläufigkeit | Im Browser real: **zwei offene Tabs** oder Handy und PC gleichzeitig. Zwei Tabs: unveränderliche Daten, IndexedDB-Transaktionen, jede Liste folgt der Datenbank (`LiveStore`). Zwei Geräte **[später]**: **Web Locks** (nur ein Tab synchronisiert), Konflikte über die Dateiversion. |
@@ -294,6 +294,8 @@ Weil Claude seine PRs selbst merged (E-008), sind diese Prüfungen die eigentlic
 - Die PR-Beschreibung nennt, welche Stufen gelaufen sind und was gefunden wurde.
 - **Die feste Grundlage bleiben Tests** für den Kern (Timer, 1RM/e1RM, Arbeitsgewichte, Rundung, Sync). Mehr Agenten ersetzen keine Tests.
 - **Fehlerlog [E-132]:** Jeder inhaltliche Fehler kommt mit Ursache und Lehre ins [Fehlerlog](../fehlerlog.md). Dessen Prüfregeln P-xx gehören zu Stufe 3 bei jedem PR, der die App berührt.
+
+**Danach am echten Handy [E-332]:** Ton, Vibration, Bildschirm, Tastatur und Finger kann kein Test ganz nachstellen. Nach größeren Runden und vor jedem Meilenstein geht Tobi den [Handy-Test](../handy-test.md) durch, erst nach der Veröffentlichung, damit nichts darauf wartet.
 
 ## Qualität und Ablauf
 

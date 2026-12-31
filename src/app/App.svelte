@@ -35,6 +35,7 @@ import ProfilePage from './ProfilePage.svelte';
 import ProgressPage from './ProgressPage.svelte';
 import { plans } from './plans.svelte';
 import { prepared } from './prepared';
+import { problem } from './problems';
 import ResultEdit from './ResultEdit.svelte';
 import ResultPage from './ResultPage.svelte';
 import type { Resumable } from './resumable';
@@ -162,6 +163,12 @@ function discardAndStart() {
 }
 
 let exiting = false;
+/** Programmfehler in einer Ansicht: `ErrorPage` zeigt ihn, der Fehlerbericht nennt ihn (E-331). */
+function crashed(e: unknown) {
+  console.error(e);
+  problem(NOTICE.brokenWhat, e);
+}
+
 /** Erst wenn der Eintrag im Verlauf steht, schließt der Timer; scheitert es, bleibt „Danach“ mit allen Eingaben offen (B-142). */
 async function save(finished: Finished) {
   if (!ctl || exiting) return;
@@ -192,7 +199,7 @@ onDestroy(() => ctl?.destroy());
 </script>
 
 <!-- Ein Programmfehler in einer Ansicht darf weder die App noch den Timer mitreißen (B-208). -->
-<svelte:boundary onerror={(e) => console.error(e)}>
+<svelte:boundary onerror={crashed}>
   {#if ctl}
     <Timer {ctl} onsave={save} onexit={exit} />
   {:else if ready}

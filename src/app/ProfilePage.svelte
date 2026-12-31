@@ -4,11 +4,12 @@ import { todayIso } from '../adapters/clock';
 import { canVibrate, vibrate } from '../adapters/haptics';
 import { parseDecimal } from '../core/rules/nuzzo';
 import { learnedRest } from '../core/workout/rest-share';
-import { BODY, COLL, kg, NAV, num, PAUSE, PROFILE, REST, SET, shortDate, W } from '../i18n/de';
+import { BODY, COLL, kg, NAV, num, PAUSE, PROFILE, REPORT, REST, SET, shortDate, W } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { library } from './library.svelte';
 import PauseOverview from './PauseOverview.svelte';
 import { pauses } from './pauses.svelte';
+import ReportSheet from './ReportSheet.svelte';
 import RestSheet from './RestSheet.svelte';
 import { router } from './router.svelte';
 import SettingChoice from './SettingChoice.svelte';
@@ -21,12 +22,14 @@ import { settings } from './settings.svelte';
 import TestDataCard from './TestDataCard.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
+import { VERSION } from './version';
 
 // Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
 let editing = $state(false);
 let resting = $state(false);
 let standard = $state(false);
 let pausing = $state(false);
+let reporting = $state(false);
 const pausedPatterns = $derived(pauses.active.filter((p) => p.kind === 'pattern').length);
 
 const bw = $derived(equipment.bodyweight);
@@ -100,6 +103,7 @@ async function save(t: string) {
             value={settings.data.hiddenCollections.length ? COLL.hidden(settings.data.hiddenCollections.length) : COLL.allShown}
             onclick={() => (standard = true)}
           />
+          <LinkRow title={REPORT.title} value={REPORT.version(VERSION)} onclick={() => (reporting = true)} />
         </div>
       </section>
       <TestDataCard />
@@ -127,6 +131,7 @@ async function save(t: string) {
 {/if}
 
 {#if standard}<StandardSheet onclose={() => (standard = false)} />{/if}
+{#if reporting}<ReportSheet onclose={() => (reporting = false)} />{/if}
 {#if pausing}<PauseOverview onclose={() => (pausing = false)} />{/if}
 {#if resting}<RestSheet onclose={() => (resting = false)} />{/if}
 
@@ -138,7 +143,7 @@ async function save(t: string) {
   .settings {
     gap: 20px;
   }
-  /* Die Zeile bringt ihre Höhe selbst mit. */
+  /* Die Zeilen bringen ihre Höhe selbst mit. */
   .link {
     margin: -16px 0 -12px;
   }

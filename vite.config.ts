@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import type { Version } from './src/app/version';
 
 /** Content Security Policy (Doku 16): Die App lädt und spricht nur mit sich selbst. Nur im Build, weil der Entwicklungsserver mehr braucht. */
 const policy = (inlineScripts: readonly string[]) =>
@@ -30,6 +32,15 @@ const csp: Plugin = {
   },
 };
 
+/** Was im Build landet. Nur Änderungen daran ergeben eine neue Version: Nach reiner Doku lädt kein Handy neu (E-331). */
+const APP_FILES = ['src', 'public', 'index.html', 'vite.config.ts', 'svelte.config.js', 'package-lock.json'];
+function version(): Version {
+  const [commit = '', at = '', title = ''] = execFileSync('git', ['log', '-1', '--format=%h%n%cI%n%s', '--', ...APP_FILES], {
+    encoding: 'utf8',
+  }).split('\n');
+  return { pr: /\(#(\d+)\)$/.exec(title)?.[1], commit, at };
+}
+
 const scopes = new Map<string, string>();
 /** Kurze Kennung der Stile je Komponente: spart rund 1 kB Code (E-270). Wären zwei gleich, mischten sich ihre Stile, darum bricht der Build dann ab. */
 function cssHash({ hash, css }: { hash: (text: string) => string; css: string }): string {
@@ -42,6 +53,7 @@ function cssHash({ hash, css }: { hash: (text: string) => string; css: string })
 // GitHub Pages liefert die App unter /Workout-Builder/ aus (E-029).
 export default defineConfig({
   base: '/Workout-Builder/',
+  define: { __VERSION__: JSON.stringify(version()) },
   plugins: [
     svelte({ compilerOptions: { cssHash, discloseVersion: false } }),
     csp,

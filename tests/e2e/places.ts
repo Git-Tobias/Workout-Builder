@@ -50,6 +50,7 @@ export const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   ['#/profil', /^Körpergewicht/],
   ['#/profil', /^Pausiert/],
   ['#/profil', /^Standardinhalte/],
+  ['#/profil', /^Fehlerbericht/],
   ['#/start/std-fran', /^Sammlungen/],
   ['#/start/std-fran', /Thruster/],
   ['#/start/test-w-karussell', 'Leichter oder schwerer'],

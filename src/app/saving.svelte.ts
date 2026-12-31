@@ -1,5 +1,6 @@
 // Speichern überall gleich: Scheitert es, steht der Grund dort, wo man getippt hat (P-19).
-import { EX, failure } from '../i18n/de';
+import { EX } from '../i18n/de';
+import { problem } from './problems';
 import { router } from './router.svelte';
 
 type Job = () => unknown;
@@ -16,7 +17,7 @@ export class Saving {
       await job();
       return true;
     } catch (e) {
-      this.error = failure(message, e);
+      this.error = problem(message, e);
       return false;
     }
   }
