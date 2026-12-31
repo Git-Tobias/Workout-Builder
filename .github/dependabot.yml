@@ -13,6 +13,8 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+      # Der Bildvergleich braucht hier und in Claudes Umgebung denselben Browser (E-334); angehoben wird von Hand, samt Bildern.
+      - dependency-name: "@playwright/test"
   - package-ecosystem: github-actions
     directory: /
     schedule:
