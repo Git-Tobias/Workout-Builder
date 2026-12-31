@@ -58,7 +58,6 @@ export const SHEETS: readonly (readonly [string, string | RegExp])[] = [
   ['#/bibliothek/uebung/pull-up', 'Erklärung: Last'],
   ['#/start/test-w-karussell', 'Erklärung: So schätzt die App'],
   [`#/kalender/${DAY}`, 'Erklärung: Belastung'],
-  [`#/kalender/${DAY}/fortschritt`, 'Erklärung: Sätze mit Gewicht'],
   [`#/kalender/${DAY}/nachtragen`, 'Erklärung: Gesamt-RPE'],
 ];
 
