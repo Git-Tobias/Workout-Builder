@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { ModuleResult } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { onlyEasy } from '../core/workout/edit';
 import { easyResults } from '../core/workout/history';
 import type { ReviewDraft } from '../core/workout/review';
 import { DA, moduleHead } from '../i18n/de';
@@ -9,6 +10,7 @@ import Parts from './ui/Parts.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 
 // Gesamt-RPE und darunter je Warm-up und Cool-down eine eigene (E-280): So verzerrt ein langes, leichtes Warm-up die Belastung nicht.
+// Gibt es nichts anderes, zählt keine Belastung und damit auch keine RPE (E-338).
 interface Props {
   workout: Workout;
   results: readonly ModuleResult[];
@@ -21,6 +23,9 @@ const tag = $derived(field ? 'span' : 'h3');
 const easy = $derived(easyResults(workout, results));
 </script>
 
+{#if onlyEasy(workout)}
+<p class="hint">{DA.onlyEasy}</p>
+{:else}
 <div class="titled">
   <svelte:element this={tag} class={['label', { field }]}>{DA.sessionRpe}</svelte:element>
   <RpeHelp of="session" easy={!!easy.length} />
@@ -33,6 +38,7 @@ const easy = $derived(easyResults(workout, results));
   <RpeCells label={DA.rpeOf(head)} easy value={draft.easyRpe[result.moduleIndex]} onchange={(v) => (draft.easyRpe[result.moduleIndex] = v)} />
 {/each}
 {#if easy.length}<p class="hint">{DA.easyOpen}</p>{/if}
+{/if}
 
 <style>
   .field {

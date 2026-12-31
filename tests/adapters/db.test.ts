@@ -69,9 +69,10 @@ describe('Eigene Workouts in der Datenbank', () => {
     const db = fresh();
     const saved = { ...newWorkout('main', 'm', 1), name: 'Mit Hauptteil', status: 'saved' } as const;
     const warm = { ...saved, id: 'warm', name: 'Nur warm', modules: [newModule('m', 'Warm-up')] };
-    for (const w of [saved, warm, { ...saved, id: 'unnamed', name: '' }]) await saveWorkout(db, w);
+    const empty = { ...saved, id: 'empty', name: 'Ohne Übung', modules: [newModule('m', 'Hauptteil', 'forTime')] };
+    for (const w of [saved, warm, empty, { ...saved, id: 'unnamed', name: '' }]) await saveWorkout(db, w);
     const status = Object.fromEntries((await loadWorkouts(db)).map((w) => [w.id, w.status]));
-    expect(status).toEqual({ main: 'saved', warm: 'draft', unnamed: 'draft' });
+    expect(status).toEqual({ main: 'saved', warm: 'saved', empty: 'draft', unnamed: 'draft' });
   });
 });
 

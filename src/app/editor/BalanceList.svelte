@@ -1,7 +1,7 @@
 <script lang="ts">
 import { RANGES } from '../../core/rules/ranges';
 import type { PatternTotal, plannedSets } from '../../core/workout/balance';
-import { amountLabel, ED, FAMILY_LABEL, PROG } from '../../i18n/de';
+import { amountLabel, DA, ED, FAMILY_LABEL, PROG } from '../../i18n/de';
 import Icon from '../ui/Icon.svelte';
 import Parts from '../ui/Parts.svelte';
 
@@ -12,8 +12,10 @@ interface Props {
   sets: ReturnType<typeof plannedSets> | undefined;
   /** Hat das Workout ein Warm-up oder Cool-down, das hier fehlt (E-277)? */
   easy: boolean;
+  /** Hat es sonst nichts und zählt deshalb gar nicht (E-338)? */
+  alone: boolean;
 }
-let { totals, sets, easy }: Props = $props();
+let { totals, sets, easy, alone }: Props = $props();
 /** „3 Sätze Heavy · 2 Sätze Moderate“, wie in der Figur; ohne Satz mit Gewicht leer. */
 const ranges = (t: PatternTotal) =>
   RANGES.flatMap((r) => {
@@ -22,7 +24,9 @@ const ranges = (t: PatternTotal) =>
   }).join(' · ');
 </script>
 
-{#if totals.length}
+{#if alone}
+  <p class="note">{DA.onlyEasy}</p>
+{:else if totals.length}
   <ul class="balance">
     {#each totals as t (t.family)}
       <li>
@@ -35,7 +39,7 @@ const ranges = (t: PatternTotal) =>
 {:else}
   <p class="note">{ED.balanceEmpty}</p>
 {/if}
-{#if easy}<p class="note">{ED.balanceEasy}</p>{/if}
+{#if easy && !alone}<p class="note">{ED.balanceEasy}</p>{/if}
 
 <style>
   .balance {

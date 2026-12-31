@@ -135,12 +135,16 @@ describe('Freies Training', () => {
 
 describe('Eingaben', () => {
   it('nennt, was fehlt, in der Reihenfolge der Felder', () => {
-    expect(loggedGaps({ free: false, name: '', minutes: undefined, rpe: undefined }, false)).toEqual(['workout', 'minutes', 'rpe']);
-    expect(loggedGaps({ free: true, name: ' ', minutes: 30, rpe: 7 }, false)).toEqual(['name']);
+    const workout: Workout = { id: '', name: '', modules: [] };
+    expect(loggedGaps({ free: false, name: '', minutes: undefined, rpe: undefined, workout }, false)).toEqual([
+      'workout',
+      'minutes',
+      'rpe',
+    ]);
+    expect(loggedGaps({ free: true, name: ' ', minutes: 30, rpe: 7, workout }, false)).toEqual(['name']);
   });
   it('braucht die Gesamt-RPE statt der Sterne; nach dem Timer bleiben die Sterne Pflicht', () => {
     expect(reviewOf({ ...draftOf(), sessionRpe: 8 }, undefined, {}, true)).toEqual({ sessionRpe: 8, rpe: {}, extraReps: {} });
-    expect(reviewOf({ ...draftOf(), stars: 4 }, undefined, {}, true)).toBeUndefined();
     expect(reviewOf({ ...draftOf(), sessionRpe: 8 }, undefined, {})).toBeUndefined();
   });
   it('beide Arten überstehen Speichern und Lesen', () => {

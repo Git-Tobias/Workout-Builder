@@ -37,7 +37,7 @@ Ein **Modul** hat einen eigenen Timer aus dem [Timer-Katalog](06-workout-begleit
 | Übungen | aus der Bibliothek, **dieselbe auch mehrfach** [E-102]; je Eintrag Menge, Last, Ziel-RPE oder Ziel-Tempo, Seite, Notiz nur für dieses Workout (E-049) |
 | Übergang | direkt weiter, Pause oder Countdown |
 
-**Warm-up und Cool-down** [E-277] zählen zur Dauer und mit ihrer eigenen RPE zur Belastung [E-280], aber zu keinem Muster, und stehen nie allein im Workout ([Regeln](../spezifikation/kalender.md#regeln)).
+**Warm-up und Cool-down** [E-277] zählen zur Dauer und mit ihrer eigenen RPE zur Belastung [E-280], aber zu keinem Muster ([Regeln](../spezifikation/kalender.md#regeln)). Ein Workout nur aus ihnen geht auch, etwa vor dem Laufen, und zählt in keiner Statistik [E-338].
 
 **Was als Ergebnis zählt**, folgt dem Timer: AMRAP Runden und Wdh, For Time die Zeit (beim Cap die geschafften Runden), EMOM die geschafften Runden, Intervalle die Wdh bei Max.
 

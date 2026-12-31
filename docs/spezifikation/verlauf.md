@@ -9,21 +9,21 @@ Steht rechts in jeder Zeile und groß auf der Ergebnis-Seite. Test: `history.tes
 - Es zählt der **Hauptteil**, bei mehreren der erste, damit sich die Male vergleichen lassen; ohne Hauptteil das längste Modul (ohne Pausen, Warm-up und Cool-down, E-277), bei Nachgetragenem nach der geschätzten Dauer (B-169).
 - AMRAP (auch in der Restzeit): „6 Runden + 5“ (Runden + Wdh der angefangenen Runde; ohne Wdh „6 Runden“, „1 Runde“).
 - For Time: Zeit des Moduls „6:42“; „Cap erreicht“ bzw. „beendet nach 4:10“, wenn es nicht fertig wurde.
-- Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht.
+- Alles andere (EMOM, Intervalle): „Brutto 12:25“, weil die Zeit dort feststeht. Ebenso ein Workout nur aus Warm-up und Cool-down (E-338).
 - **Nachgetragen** (E-215): „Brutto 45:00“, denn Zeiten je Modul kennt die App nicht. Nur ein AMRAP, dessen Runden, und ein For Time, dessen Zeit man selbst eingetragen hat (E-257), zeigen sie und können „Bestes“ werden; ein geschätztes nie.
 
 **Bestes Ergebnis:** Unter mindestens zwei vergleichbaren Malen das mit den meisten Runden + Wdh bzw. der kürzesten Zeit; bei Gleichstand alle. **Vergleichbar** sind Male desselben Workouts mit gleichem Timer, gleichem Schema, gleichen Übungen, Wdh und Seiten, gleichem Abstand eines Einschubs (E-264) und gleicher Last im Vergleich zum Plan (wie geplant, leichter oder schwerer, E-213; war etwas leichter und etwas schwerer, zählt es als leichter; als [„Heute leichter“ oder „Heute schwerer“](start.md#heute-leichter-oder-schwerer-e-298) gestartet zählt ebenso, zusammen mit dem echten Gewicht, E-298); bei einem AMRAP in der Restzeit gilt das auch für das Modul davor, dessen Cap er teilt. Andere geplante Lasten und eine andere Vorbereitung vor Übungen auf Zeit (E-200) verhindern den Vergleich nicht [Annahme], sonst gäbe es beim Steigern nie einen. Ein nicht fertiges For Time ist nie das beste, ebenso kein Mal, bei dem Runden oder Wdh fehlen (E-205). Das beste Mal trägt im Verlauf des Workouts „Bestes“ (nicht in der Kalender-Liste, dort steht nichts zum Vergleichen daneben), auf der Ergebnis-Seite steht „Bestes Ergebnis bisher“.
 
 ## Zeile
 
-Links Wochentag und Tag, daneben Name und [Muster](README.md#muster-eines-workouts-e-327) (Kalender-Liste) bzw. Datum (Verlauf eines Workouts), rechts das Ergebnis, darunter die Sterne (für Vorleser „4 von 5“). Ohne Bewertung keine Sterne. Antippen öffnet die Ergebnis-Seite.
+Links Wochentag und Tag, daneben Name und [Muster](README.md#muster-eines-workouts-e-327), bei einem Workout [nur aus Warm-up und Cool-down](kalender.md#nur-warm-up-und-cool-down-e-338) „zählt nicht mit“ (Kalender-Liste) bzw. Datum (Verlauf eines Workouts), rechts das Ergebnis, darunter die Sterne (für Vorleser „4 von 5“). Ohne Bewertung keine Sterne. Antippen öffnet die Ergebnis-Seite.
 
 ## Ergebnis-Seite (`#/kalender/ergebnis/<id>`, Unterseite mit Leiste)
 
 Öffnet sich mit einem Tipp auf ein gemachtes Workout (Heute, Kalender-Tag, Kalender-Woche, jede Verlauf-Zeile).
 
 1. Zurück · **„Bearbeiten“**.
-2. Name, darunter „Di 22. Dez 2026 · Home Gym“ (Ort nur, wenn es ihn noch gibt); Nachgetragenes zeigt dahinter „nachgetragen“ (E-215). Ältere Einträge, bei denen „Scaled“ oder „Rx+“ gewählt war, zeigen dahinter „leichter als geplant“ bzw. „schwerer als geplant“ (E-213).
+2. Name, darunter „Di 22. Dez 2026 · Home Gym“ (Ort nur, wenn es ihn noch gibt); Nachgetragenes zeigt dahinter „nachgetragen“ (E-215), ein Workout nur aus Warm-up und Cool-down „zählt nicht mit“; Gesamt-RPE und Belastung fehlen dort (E-338). Ältere Einträge, bei denen „Scaled“ oder „Rx+“ gewählt war, zeigen dahinter „leichter als geplant“ bzw. „schwerer als geplant“ (E-213).
 3. **Ergebnis:** groß das Ergebnis des Hauptteils mit Kopfzeile „Hauptteil · AMRAP 12:00“; darunter je weiterem Modul (ohne Pausen) eine Zeile mit Ergebnis bzw. Zeit. Bei mehreren Runden/Stufen die [Rundenzeiten](danach.md#rundenzeiten-e-289) mit Balken und Auswertung. Je Modul, was geschafft ist, wie in [Danach](danach.md): „45 Front Squat“, „74 Push-up statt 80“ (E-205), „45 Front Squat · 50 kg statt 60 kg“ (E-213). „Bestes Ergebnis bisher“, wenn es so ist. Bei Nachgetragenem stehen die Module ohne Zeiten, geschätzte Runden als „≈ 9 Runden“; bei freiem Training stehen hier nur die Bewegungsmuster.
 4. Kennzahlen: **Brutto** und, wenn eingetragen, **Gesamt-RPE** und **Belastung** (E-208, [Rechnung](kalender.md#umfang-und-belastung-e-013-e-208)).
 5. **Bewertung:** Sterne; die eigene RPE von Warm-up und Cool-down, wenn eingetragen, mit dem Kopf des Moduls („Warm-up · AMRAP 10:00“, „RPE 4“, E-280); je bewerteter Übung Name, „Heavy · 60 kg“, „RPE 8“ und das Urteil von damals (passt, zu leicht, zu schwer; fehlt bei Einträgen von vor E-180, weil das Ziel damals nicht gespeichert wurde); Spaß, Stimulus, Ablauf, „Wieder machen?“, soweit eingetragen; Notiz. Ohne Bewertung „Noch nicht bewertet.“

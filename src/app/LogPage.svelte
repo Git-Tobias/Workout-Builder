@@ -74,7 +74,7 @@ const free = $derived(kind === 'free');
 const NOTHING: Workout = { id: '', name: '', modules: [] };
 const workout = $derived(free || !picked ? NOTHING : picked.workout);
 const results = $derived(loggedResults(workout, library.byId));
-const gaps = $derived(loggedGaps({ free, name, minutes, rpe: draft.sessionRpe }, !!picked));
+const gaps = $derived(loggedGaps({ free, name, minutes, rpe: draft.sessionRpe, workout }, !!picked));
 const message = $derived(saving.error || (tried && gaps.length ? LOG.missing(gaps) : ''));
 
 function choose(workout: Workout, plan: PlannedWorkout | undefined) {

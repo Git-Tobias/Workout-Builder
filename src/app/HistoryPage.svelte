@@ -6,7 +6,7 @@ let last = keep('');
 <script lang="ts">
 import { searchWords } from '../core/library/filter';
 import { byMonth } from '../core/workout/history';
-import { familyNames, HL, WL } from '../i18n/de';
+import { countedNames, HL, WL } from '../i18n/de';
 import CalendarHead from './CalendarHead.svelte';
 import { counter, searchHistory } from './counted.svelte';
 import HistoryRow from './HistoryRow.svelte';
@@ -51,7 +51,7 @@ const year = $derived(currentDay.iso.slice(0, 4));
     <h2 class="section">{HL.month(m.month, m.entries.length, year)}</h2>
     <div class="card list">
       {#each m.entries as e (e.id)}
-        <HistoryRow entry={e} families={familyNames(counter().done(e).families)} />
+        <HistoryRow entry={e} families={countedNames(e.workout, counter().done(e).families)} />
       {/each}
     </div>
   {/each}

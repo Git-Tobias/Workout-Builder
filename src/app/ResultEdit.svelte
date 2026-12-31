@@ -37,7 +37,7 @@ const page = $derived({ tab: 'kalender', view: 'ergebnis', id: entry.id } as con
 
 function save() {
   const review = reviewOf(draft, targets, guessesOf(entry.workout, lib), entry.logged);
-  const gaps = entry.logged ? loggedGaps({ ...logged, free: !!entry.patterns, rpe: draft.sessionRpe }) : [];
+  const gaps = entry.logged ? loggedGaps({ ...logged, free: !!entry.patterns, rpe: draft.sessionRpe, workout: entry.workout }) : [];
   if (!review || gaps.length) {
     saving.error = entry.logged ? LOG.missing(gaps) : DA.needStars;
     return;

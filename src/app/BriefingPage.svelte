@@ -1,11 +1,12 @@
 <script lang="ts">
 import { daysBetween } from '../core/calendar/dates';
+import { counted } from '../core/calendar/week';
 import { type Exercise, hasHowTo } from '../core/library/exercise';
 import { roundRest } from '../core/timer/dose';
 import type { Load, Module, Workout } from '../core/timer/model';
 import { estimatedRounds, moduleSecAt, needs, workoutFamilies, workoutSec } from '../core/workout/balance';
 import { changesBetween } from '../core/workout/changes';
-import { gapsOf, problems, withLibrary } from '../core/workout/edit';
+import { gapsOf, onlyEasy, problems, withLibrary } from '../core/workout/edit';
 import { sameWorkout } from '../core/workout/plan';
 import { offerLoads } from '../core/workout/review';
 import { LEVERS, REST_DAYS, varied } from '../core/workout/variant';
@@ -13,11 +14,11 @@ import {
   BR,
   boardDose,
   COLL,
+  countedNames,
   ED,
   EX,
   equipLabelAt,
   failure,
-  familyNames,
   gapLines,
   gearParts,
   goalLabel,
@@ -81,7 +82,7 @@ const here = (x: Workout) => withLibrary(x, library.exercises, loc, equipLabelAt
 const usual = $derived(base && here(base));
 /** Tage seit dem letzten Workout, egal welchem; ein Plan für später sagt noch nichts (E-298). */
 const idle = $derived.by(() => {
-  const last = historyLog.list
+  const last = counted(historyLog.list)
     .map((e) => e.date)
     .sort()
     .at(-1);
@@ -125,7 +126,7 @@ const wayChoices = $derived.by(() => {
   const rows = ways.map(({ id, name, to, list }) => ({ id, name, sub: WAY.sub({ from, to: workoutSec(to, lib) }, list) }));
   return [{ id: '', name: WAY.same }, ...rows];
 });
-const families = $derived(w ? familyNames(workoutFamilies(w, lib), 4) : '');
+const families = $derived(w ? countedNames(w, workoutFamilies(w, lib), 4) : '');
 const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
 /** Was am Tag des Plans pausiert ist (E-286), je Pause eine Zeile mit den Übungen, die sie betrifft. */
@@ -219,7 +220,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         <span>{[ED.estimate(total), families].filter(Boolean).join(' · ')}</span>
       </p>
       {#if way}<p class="page-sub adapted"><Parts text={WAY.only(way.list)} /></p>
-      {:else if rested}<p class="callout gap" role="note">{WAY.rested(idle)}</p>{/if}
+      {:else if rested && !onlyEasy(w)}<p class="callout gap" role="note">{WAY.rested(idle)}</p>{/if}
       {#each gaps as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
       {#each paused as line (line)}<p class="callout gap" role="note">{line}</p>{/each}
     </div>

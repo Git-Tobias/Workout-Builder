@@ -530,9 +530,9 @@ export function inputOf(d: ReviewDraft, fresh: Record<string, number>): ReviewIn
 export const hasMore = (r: ReviewInput['review'] | undefined): boolean =>
   [r?.fun, r?.stimulus, r?.flow, r?.again, r?.note].some((x) => x !== undefined);
 
-/** Bewertung aus den Eingaben. Ohne das eine Pflichtfeld gibt es keine: nach dem Timer die Sterne (E-085), nachgetragen die Gesamt-RPE (E-215). */
+/** Bewertung aus den Eingaben. Nach dem Timer gibt es ohne Sterne keine (E-085); was beim Nachtragen Pflicht ist, prüft `loggedGaps` (E-215). */
 export function reviewOf(d: ReviewDraft, targets: Review['targets'], fresh: Record<string, number>, logged = false): Review | undefined {
-  if ((logged ? d.sessionRpe : d.stars) === undefined) return undefined;
+  if (!logged && d.stars === undefined) return undefined;
   return {
     ...inputOf(d, fresh),
     ...(targets && Object.keys(targets).length ? { targets: { ...targets } } : {}),

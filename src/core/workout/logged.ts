@@ -4,7 +4,7 @@ import { insertOf, roundCount } from '../timer/dose';
 import type { ModuleResult } from '../timer/engine';
 import type { Workout } from '../timer/model';
 import { estimatedInserts, estimatedRounds, moduleSecAt, workoutSec } from './balance';
-import { isEasy } from './edit';
+import { isEasy, onlyEasy } from './edit';
 import type { HistoryEntry } from './history';
 import type { Review } from './review';
 
@@ -49,18 +49,19 @@ export const withShares = (w: Workout, results: readonly ModuleResult[], lib: Re
 /** Was zum Nachtragen noch fehlt, in der Reihenfolge der Felder. */
 export type Gap = 'workout' | 'name' | 'minutes' | 'rpe';
 
-/** Eingaben im Formular; Minuten und Gesamt-RPE sind Pflicht, bei freiem Training auch der Name. */
+/** Eingaben im Formular; Minuten und Gesamt-RPE sind Pflicht, bei freiem Training auch der Name. Nur aus Warm-up und Cool-down ohne RPE (E-338). */
 interface LoggedForm {
   readonly free: boolean;
   readonly name: string;
   readonly minutes: number | undefined;
   readonly rpe: number | undefined;
+  readonly workout: Workout;
 }
 export const loggedGaps = (f: LoggedForm, picked = true): Gap[] => [
   ...(!f.free && !picked ? (['workout'] as const) : []),
   ...(f.free && !f.name.trim() ? (['name'] as const) : []),
   ...(f.minutes === undefined ? (['minutes'] as const) : []),
-  ...(f.rpe === undefined ? (['rpe'] as const) : []),
+  ...(f.rpe === undefined && !onlyEasy(f.workout) ? (['rpe'] as const) : []),
 ];
 
 export interface LoggedInput {

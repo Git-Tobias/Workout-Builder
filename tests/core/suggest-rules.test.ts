@@ -17,14 +17,23 @@ const RUNS = Number(process.env.RANDOM_WEEKS ?? 150);
 const maker = weekMaker(Number(process.env.RANDOM_SEED ?? 20_261_225));
 const lives = Array.from({ length: RUNS }, maker.randomLife);
 
-/** Was in der Woche von `date` zählt, unabhängig von der App nachgerechnet. */
+/** Nur Warm-up und Cool-down, auch mit Pausen, zählt nicht (E-338). */
+function counts({ workout }: { readonly workout: Workout }): boolean {
+  const roles = new Set(workout.modules.map((m) => m.role));
+  const easy = [roles.delete('Warm-up'), roles.delete('Cool-down')].includes(true);
+  roles.delete('Pause');
+  return !easy || roles.size > 0;
+}
+/** Was in der Woche von `date` zählt, unabhängig von der App nachgerechnet; `busy` sind die Tage, an denen irgendetwas liegt. */
 function counted(life: Life, date: string) {
   const [from, to] = [weekStart(date), addDays(weekStart(date), 6)];
   const inWeek = (x: { readonly date: string }) => x.date >= from && x.date <= to;
-  const done = life.history.filter(inWeek);
+  const made = life.history.filter(inWeek);
   const kept = new Set(life.history.map((h) => h.planId));
-  const planned = life.plans.filter((p) => inWeek(p) && p.date >= life.today && !kept.has(p.id));
-  return { done, planned, all: [...done, ...planned], goal: life.goals.find((g) => g.week === from) };
+  const open = life.plans.filter((p) => inWeek(p) && p.date >= life.today && !kept.has(p.id));
+  const [done, planned] = [made.filter(counts), open.filter(counts)];
+  const busy = new Set([...made, ...open].map((x) => x.date));
+  return { done, planned, busy, all: [...done, ...planned], goal: life.goals.find((g) => g.week === from) };
 }
 /** Minuten von Gemachtem: Eine eingetragene Zeit bei For Time ersetzt die gemessene (E-257). */
 const minutesOf = (h: HistoryEntry) => {
@@ -126,7 +135,7 @@ describe('Vorschläge der Woche', () => {
     'R-03 nur an freien, gewählten Tagen ab heute',
     each((life) => {
       const { map } = planOf(life);
-      const busy = new Set(counted(life, life.date).all.map((x) => x.date));
+      const { busy } = counted(life, life.date);
       for (const day of map.keys()) {
         expect(weekStart(day)).toBe(weekStart(life.date));
         expect(day >= life.today && !busy.has(day)).toBe(true);
@@ -165,7 +174,7 @@ describe('Vorschläge der Woche', () => {
       const all = [...life.history, ...counted(life, life.date).planned, ...nextWeeks(life)];
       const { all: here } = counted(life, life.date);
       const before: CountedPatterns[] = here.map(countOf);
-      const recent = life.history.filter((h) => h.date <= life.today && h.date >= addDays(life.today, -30));
+      const recent = life.history.filter((h) => counts(h) && h.date <= life.today && h.date >= addDays(life.today, -30));
       const peak = (f: PatternFamily) => Math.max(240, ...recent.map((h) => secIn(countOf(h), f)));
       const longest = Math.max(20, ...recent.map(minutesOf));
       for (const [day, s] of map) {
