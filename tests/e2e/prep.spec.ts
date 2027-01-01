@@ -30,14 +30,31 @@ async function prepare(page: Page, days: readonly string[] = []): Promise<void> 
   await page.reload();
 }
 
+/** Das Fragezeichen sagt, was zählt (E-339). */
+async function explained(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Erklärung: Warm-up und Cool-down' }).click();
+  const help = page.getByRole('dialog', { name: 'Warm-up und Cool-down' });
+  await expect(help.getByRole('row')).toHaveText([
+    /^\s*Im Workout\s*Allein\s*$/,
+    /^Einheit und Minuten\s*zählt\s*–\s*zählt nicht$/,
+    /^Belastung\s*zählt\s*–\s*zählt nicht$/,
+    /^Muster und Sätze\s*–\s*zählt nicht\s*–\s*zählt nicht$/,
+    /^Verlauf\s*zählt\s*zählt$/,
+  ]);
+  await page.keyboard.press('Escape');
+  await expect(help).toHaveCount(0);
+}
+
 test('Starten, ohne RPE bewerten, im Verlauf sehen: Die Woche zählt es nicht', async ({ page }) => {
   await prepare(page);
   await page.goto('./#/start/e2e-prep');
+  await explained(page);
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await page.clock.fastForward(300_000);
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
   await expect(page.getByText(NOTE)).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: /RPE/ })).toHaveCount(0);
+  await explained(page);
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Geschafft' })).toHaveCount(0);
@@ -45,6 +62,9 @@ test('Starten, ohne RPE bewerten, im Verlauf sehen: Die Woche zählt es nicht', 
   await page.goto('./#/heute');
   await expect(page.getByRole('button', { name: /^gemacht Vor dem Laufen/i })).toContainText('zählt nicht mit');
   await expect(page.getByRole('button', { name: /^Woche 52/ })).toContainText('noch nichts, was zählt');
+  // Die Vorschläge bleiben stehen (E-339).
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Noch ein Workout?' })).toHaveCount(0);
 
   await page.goto('./#/kalender/2026-12-23');
   await expect(page.getByRole('button', { name: /^Vor dem Laufen/ })).toContainText('Brutto 4:00 · zählt nicht mit');
@@ -56,6 +76,10 @@ test('Starten, ohne RPE bewerten, im Verlauf sehen: Die Woche zählt es nicht', 
   await expect(row).toContainText('zählt nicht mit');
   await row.click();
   await expect(page.getByText('Mi 23. Dez 2026 · zählt nicht mit')).toBeVisible();
+  await explained(page);
+  // Über dem ersten Modul steht nichts, also auch keine Linie (B-336).
+  await expect(page.locator('.module').first()).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('dl')).toHaveCount(1);
   await expect(page.locator('dl')).toHaveText(/^\s*4:00\s*Brutto\s*$/);
   await page.getByRole('button', { name: 'Bearbeiten' }).click();
   await expect(page.getByText(NOTE)).toBeVisible();
@@ -76,4 +100,47 @@ test('Einplanen und Verpasstes nachtragen: nur die Minuten sind Pflicht', async 
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Vor dem Laufen/ })).toContainText('Brutto 10:00 · zählt nicht mit');
   await expect(page.locator('dl')).toHaveCount(0);
+});
+
+test('Planen schlägt am Tag eines Warm-ups etwas vor, darunter (E-339)', async ({ page }) => {
+  await prepare(page, ['2026-12-23', '2026-12-24']);
+  await page.goto('./#/heute');
+  await expect(page.getByRole('button', { name: 'Briefing und Start' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Was passt heute?' })).toBeVisible();
+  await page.goto('./#/kalender/2026-12-23/planen');
+  const day = page.locator('li.day').nth(2);
+  await expect(day.getByText('Vorschlag', { exact: true })).toBeVisible();
+  const [warm, proposal] = [
+    await day.getByRole('button', { name: 'Vor dem Laufen' }).boundingBox(),
+    await day.locator('.proposal').boundingBox(),
+  ];
+  if (!warm || !proposal) throw new Error('Tag unvollständig');
+  expect(proposal.y).toBeGreaterThan(warm.y + warm.height);
+});
+
+test('Nachtragen: Eine RPE von vor dem Wechsel zu einem Warm-up wird nicht mitgespeichert (B-335)', async ({ page }) => {
+  await prepare(page);
+  await page.goto('./#/kalender/2026-12-23/nachtragen');
+  const pick = page.getByRole('button', { name: /wählen|Vor dem Laufen|Workout/ });
+  await page.getByRole('radio', { name: 'RPE 8' }).click();
+  await pick.first().click();
+  await page.getByRole('dialog').getByText('Vor dem Laufen', { exact: true }).click();
+  await expect(page.getByText(NOTE)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Minuten' }).fill('10');
+  await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Vor dem Laufen/ })).toContainText('Brutto 10:00');
+  const reviews = await page.evaluate(
+    () =>
+      new Promise<unknown[]>((res, rej) => {
+        const r = indexedDB.open('workout-builder');
+        r.onerror = () => rej(r.error);
+        r.onsuccess = () => {
+          const all = r.result.transaction('history').objectStore('history').getAll();
+          all.onsuccess = () => res(all.result.map((e: { review: unknown }) => e.review));
+          all.onerror = () => rej(all.error);
+        };
+      }),
+  );
+  expect(reviews).toHaveLength(1);
+  expect(reviews[0]).not.toHaveProperty('sessionRpe');
 });

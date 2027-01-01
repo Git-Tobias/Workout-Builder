@@ -110,12 +110,6 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
           <li class={['card day', { today: d === today, free: d >= today && !s && !items.length }]}>
             <DayCell date={d} today={d === today} />
             <div class="chips">
-              {#if s}
-                <div class="proposal">
-                  <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
-                  <button class="chip act accept" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
-                </div>
-              {/if}
               {#each items as it (it.kind === 'done' ? it.entry.id : it.plan.id)}
                 {#if it.kind === 'done'}
                   <span class="chip done"><span class="name">{it.workout.name || ED.untitled}</span><DoneMark size={16} /></span>
@@ -125,6 +119,12 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
                   >
                 {/if}
               {/each}
+              {#if s}
+                <div class="proposal">
+                  <button class="what" onclick={() => choose(d, label, s)}><span class="kicker">{FIT.suggestion}</span><SuggestText {s} day={d} /></button>
+                  <button class="chip act accept" aria-label={FIT.acceptFor(s.item.workout.name, label)} onclick={() => plan(s.item.workout, d)}>{FIT.accept}</button>
+                </div>
+              {/if}
               {#if l.done + l.planned + l.unrated}
                 <div class="load"><DayLoad {...l} scale={hardest} /></div>
               {/if}
@@ -203,7 +203,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
   }
   .proposal {
     position: relative;
-    flex: 1;
+    flex: 1 0 100%;
     min-width: 0;
     padding: 8px 14px 12px;
     border: 1.5px dashed var(--acc);

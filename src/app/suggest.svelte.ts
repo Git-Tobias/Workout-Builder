@@ -36,6 +36,7 @@ class TodayFit {
   private day = $state('');
   private own = $state<number | undefined>();
   private more = $state(0);
+  private asked = $state('');
   private readonly fresh = $derived(this.day === currentDay.iso);
 
   readonly minutes = $derived(this.fresh && this.own !== undefined ? this.own : settings.data.suggestMinutes);
@@ -46,6 +47,13 @@ class TodayFit {
   readonly shown = $derived(this.all.slice(0, FIRST + (this.fresh ? this.more : 0)));
   readonly hasMore = $derived(this.all.length > this.shown.length);
 
+  /** „Noch ein Workout?“ gilt bis zum nächsten gemachten Workout oder Tag (E-339). `done` = heute gemacht. */
+  wants(done: number): boolean {
+    return !done || this.asked === `${currentDay.iso} ${done}`;
+  }
+  ask(done: number): void {
+    this.asked = `${currentDay.iso} ${done}`;
+  }
   limit(minutes: number): void {
     this.day = currentDay.iso;
     this.own = minutes;

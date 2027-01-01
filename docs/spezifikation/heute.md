@@ -1,6 +1,6 @@
 # Tab Heute
 
-Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, E-282, E-286, Entwurf M-Heute.
+Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-142, E-144, E-217, E-218, E-282, E-286, E-339, Entwurf M-Heute.
 
 ## Aufbau (von oben)
 
@@ -14,7 +14,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
    - Kopfzeile „GEMACHT“ oder „GEPLANT“ (Großbuchstaben),
    - Name (ohne Name „Ohne Namen“), darunter [bis zu drei Muster](README.md#muster-eines-workouts-e-327) („Hinge · Push · Squat“, bei mehr „Hinge · Push · Squat +2“, E-327), bei einem Workout [nur aus Warm-up und Cool-down](kalender.md#nur-warm-up-und-cool-down-e-338) „zählt nicht mit“ (E-338),
    - nur bei geplant: Taste **„Briefing und Start“**. Die geplante Karte ist eine **Akzent-Fläche** mit weißer Schrift und weißer Taste, damit das Nächste sofort auffällt (E-093, E-178); antippbar ist die ganze Karte, nicht nur die Taste (E-239); gemachte Karten sind weiß mit dem grünen Haken rechts (E-179).
-4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist:
+4. **Karte „Was passt heute?“** (E-063, E-217, E-218), wenn heute nichts geplant und nichts gemacht ist. Ein Workout [nur aus Warm-up und Cool-down](kalender.md#nur-warm-up-und-cool-down-e-338) ändert daran nichts, die Karte steht dann darunter (E-339). Ist etwas anderes gemacht und nichts mehr geplant, steht hier stattdessen die Taste **„Noch ein Workout?“**; erst sie öffnet die Karte (E-339). Steht noch etwas geplant aus, kommt zuerst das: weder Karte noch Taste. Inhalt:
    - je eine Zeile „Gestern: Squat 180 Wdh · Push 60 Wdh · Belastung 720“ und „Morgen: …“, wenn dort etwas gemacht oder geplant ist (Inhalt wie die [Nachbartage](kalender.md) in Planen),
    - Chips **Ort** (nur wenn es Orte gibt; dieselbe Wahl wie auf [Start](start.md)) und **Dauer** („Dauer ▾“, gewählt „bis 30 min ▾“),
    - **drei Vorschläge**, der passendste zuerst: Name, „≈ 16 min · Belastung ≈ 112“, darunter der [Grund](#gründe),
@@ -31,6 +31,7 @@ Adresse `#/heute` (Startseite der App). Tab-Seite mit Leiste. Quelle: E-096, E-1
 | „Noch nicht gespeichert“ › **„Bewerten“** | öffnet [Danach](danach.md) mit dem Ergebnis und allem, was dort schon eingegeben war (E-206) |
 | Weiter-Karte „Verwerfen“ | Rückfrage als Blatt: „Workout verwerfen?“ bzw. nach dem Ende „Ergebnis verwerfen?“ (E-209). Erst das löscht den gespeicherten Stand; nichts kommt in den Verlauf. Rote Schrift, weil etwas verloren geht (E-179) |
 | „Briefing und Start“ und die ganze Karte „geplant“ | öffnet das Briefing des Plans (`#/start/<planId>`); nach dem Workout geht es zurück auf Heute (E-148) |
+| „Noch ein Workout?“ | öffnet an ihrer Stelle die Karte „Was passt heute?“. Sie bleibt offen, auch nach einem Blick ins Briefing, bis ein weiteres Workout gemacht ist oder der Tag wechselt (E-339) |
 | „Woche planen“ | öffnet Planen für die aktuelle Woche, heute ausgewählt |
 | Vorschlag | öffnet das Briefing dieses Workouts; Zurück führt auf Heute, die Liste ist so lang wie vorher |
 | Chip „Dauer“ | Blatt „Wie lang höchstens?“: Ohne Grenze · 10 · 15 · 20 · 30 · 45 · 60 min. Gilt nur heute; am nächsten Tag und nach dem Neuladen gilt wieder die Dauer aus dem [Profil](profil.md) |
@@ -77,7 +78,7 @@ Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` 
 |---|---|
 | R-01 | Nur vorhandene Workouts, höchstens so lang wie gewählt und mit dem Equipment machbar. |
 | R-02 | Nichts, was diese Woche schon gemacht oder geplant ist, nichts mit „Wieder machen?“ Nein, nichts ohne Übungen (die in Warm-up und Cool-down reichen nicht, E-277), keines zweimal. |
-| R-03 | Vorschläge gibt es nur an freien Tagen ab heute, die im Profil gewählt sind. |
+| R-03 | In Planen gibt es Vorschläge nur an freien Tagen ab heute, die im Profil gewählt sind. |
 | R-04 | Das Ziel der Einheiten wird ganz verplant, außer Tage oder Workouts reichen nicht. |
 | R-05 | Ohne dieses Ziel gibt es so viele Vorschläge, bis Muster, Wdh und Minuten der Woche erreicht sind oder mehr Tage nichts davon voranbringen ([Planen](kalender.md)). |
 | R-06 | Jeder Grund unter einem Vorschlag stimmt, und keiner fehlt. |
@@ -88,6 +89,7 @@ Sie gelten immer, auch nach jeder Änderung. `tests/core/suggest-rules.test.ts` 
 | R-11 | Für einen Tag steht jedes erlaubte Workout genau einmal in der Liste. |
 | R-12 | Bei gleicher Auswahl steht auf Heute vorn, was Planen für den ersten Tag vorschlägt. |
 | R-13 | Nichts mit einer Übung, die heute bzw. am Montag einer späteren Woche pausiert ist, und kein pausiertes Muster als offen (E-286). |
+| R-14 | Ein Workout nur aus Warm-up und Cool-down ändert an keinem Vorschlag etwas, egal ob gemacht oder geplant und an welchem Tag (E-339). Baut man es später aus, kennt die App nur noch seine eigenen Sterne und sein letztes Mal. |
 
 **Kommt etwas dazu** (Timer, Einheit, Muster, Ziel, Einstellung, neue Quelle wie Intervals.icu) oder ändern sich Punkte:
 
@@ -102,7 +104,7 @@ Unter jedem Vorschlag steht, was davon zutrifft, in dieser Reihenfolge:
 
 - „✓ Push, Hinge offen“: Diese Muster fehlen diese Woche noch.
 - „✓ Push: 70 Wdh fehlen“: Die Einheiten reichen, das Wdh-Ziel noch nicht.
-- „Squat auch gestern“ bzw. „auch morgen“ (in Planen „auch am Tag davor“): in beiden Workouts mit nennenswerter Arbeit.
+- „Squat auch heute“, „auch gestern“ bzw. „auch morgen“ (in Planen „auch an diesem Tag“, „am Tag davor“, „am Tag danach“): in beiden Workouts mit nennenswerter Arbeit. „Heute“ gibt es nur, wenn an dem Tag schon etwas gemacht oder geplant ist (E-339).
 - „ungewohnt viel Squat“ bzw. „ungewohnt lang“: ab dem 1,5-Fachen der letzten 30 Tage.
 - „zuletzt vor 10 Tagen“; trifft gar nichts zu, „noch nie gemacht“.
 

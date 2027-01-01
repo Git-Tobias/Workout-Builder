@@ -6,7 +6,7 @@ import { EASY_CUT, type GoalKey, type Share } from '../core/calendar/goal-table'
 import type { Neighbour } from '../core/calendar/neighbours';
 import type { ChartUnit } from '../core/calendar/progress';
 import { type ByRange, sumOf } from '../core/calendar/sets';
-import type { Suggestion } from '../core/calendar/suggest';
+import type { Near, Suggestion } from '../core/calendar/suggest';
 import { AVERAGE_WEEKS, type Average } from '../core/calendar/volume';
 import { fitsOf } from '../core/equipment/catalog';
 import { bandsFor, type ExtraType, extraGear, extraKind } from '../core/equipment/extra';
@@ -1002,9 +1002,11 @@ export const TODAY = {
   day: (iso: string, empty: boolean) => `${longDate(iso)}${empty ? ' · nichts geplant' : ''}`,
   planWeek: 'Woche planen',
   week: (week: number, atp?: string) => [`Woche ${num(week)}`, atp ?? ''].filter(Boolean).join(' · '),
-  /** „2 gemacht · 1 geplant · 1 verpasst“ im Wochenblock; geplant = noch offen ab heute (B-184). */
+  /** Nach einem Workout: Erst der Tipp zeigt Vorschläge (E-339). */
+  another: 'Noch ein Workout?',
   /** In der Woche liegen nur Workouts, die nicht zählen (E-338). */
   weekNotCounted: 'noch nichts, was zählt',
+  /** „2 gemacht · 1 geplant · 1 verpasst“ im Wochenblock; geplant = noch offen ab heute (B-184). */
   weekDone: (done: number, open: number, missed: number) =>
     [done ? `${num(done)} gemacht` : '', open ? `${num(open)} geplant` : '', missed ? `${num(missed)} ${CAL.missed}` : '']
       .filter(Boolean)
@@ -1027,9 +1029,9 @@ export const FIT = {
   reps: (fam: string, missing: number) => `${fam}: ${num(missing)} Wdh fehlen`,
   jump: (fam: string) => `ungewohnt viel ${fam}`,
   longer: 'ungewohnt lang',
-  near: (fam: string, side: Neighbour['side'], today: boolean) =>
-    today ? `${fam} auch ${side === 'before' ? 'gestern' : 'morgen'}` : `${fam} auch am Tag ${side === 'before' ? 'davor' : 'danach'}`,
-  /** Was an einem Vorschlag auffällt: Muster der Nachbartage, ungewohnt viel. */
+  near: (fam: string, side: Near['side'], today: boolean) =>
+    `${fam} auch ${(today ? { same: 'heute', before: 'gestern', after: 'morgen' } : { same: 'an diesem Tag', before: 'am Tag davor', after: 'am Tag danach' })[side]}`,
+  /** Was an einem Vorschlag auffällt: Muster desselben Tages und der Nachbartage, ungewohnt viel. */
   hints(s: Suggestion, today: boolean): string[] {
     const near = s.near.map((n) => this.near(FAMILY_LABEL[n.family], n.side, today));
     return s.jump ? [...near, s.jump === 'minutes' ? this.longer : this.jump(FAMILY_LABEL[s.jump])] : near;
@@ -1605,6 +1607,26 @@ export const HELP = {
   load: 'Wie viel ein Workout dir abverlangt: Dauer mal Anstrengung.',
   loadEasy: 'Warm-up und Cool-down zählen mit ihrer eigenen RPE, wenn du sie einträgst.',
   average: 'dein Schnitt',
+  /** Was Warm-up und Cool-down zählen (E-339). */
+  easy: 'Warm-up und Cool-down',
+  easyWhy: 'Hier machst du alles bewusst leicht, deshalb zählt es nicht wie ein normales Workout.',
+  easyIn: 'Im Workout',
+  easyAlone: 'Allein',
+  counts: 'zählt',
+  countsNot: 'zählt nicht',
+  easyRows: [
+    { name: 'Einheit und Minuten', within: true, alone: false },
+    { name: 'Belastung', within: true, alone: false },
+    { name: 'Muster und Sätze', within: false, alone: false },
+    { name: 'Verlauf', within: true, alone: true },
+  ],
+  easyPoints: [
+    ['Im Workout', 'Es steht neben anderen Modulen. Für die Belastung kannst du ihm eine eigene RPE geben.'],
+    [
+      'Allein',
+      'Zum Beispiel vor dem Laufen. Wochenziele und Vorschläge bleiben, als hättest du es nicht gemacht, und nach der RPE fragt die App nicht.',
+    ],
+  ] as readonly (readonly [string, string])[],
   loadAverage:
     'Dein Schnitt kommt aus den 4 Wochen davor, ohne Wochen mit fehlender Gesamt-RPE. Ob mehr oder weniger richtig ist, sagt dein Trainingsplan.',
   ranges: 'Je mehr Wdh am Stück, desto leichter das Gewicht. Trag je Bereich eines ein, der Editor nimmt dann das passende.',

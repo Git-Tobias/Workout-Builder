@@ -24,7 +24,7 @@ function counts({ workout }: { readonly workout: Workout }): boolean {
   roles.delete('Pause');
   return !easy || roles.size > 0;
 }
-/** Was in der Woche von `date` zählt, unabhängig von der App nachgerechnet; `busy` sind die Tage, an denen irgendetwas liegt. */
+/** Was in der Woche von `date` zählt, unabhängig von der App nachgerechnet; `busy` sind die Tage, an denen etwas davon liegt. */
 function counted(life: Life, date: string) {
   const [from, to] = [weekStart(date), addDays(weekStart(date), 6)];
   const inWeek = (x: { readonly date: string }) => x.date >= from && x.date <= to;
@@ -32,7 +32,7 @@ function counted(life: Life, date: string) {
   const kept = new Set(life.history.map((h) => h.planId));
   const open = life.plans.filter((p) => inWeek(p) && p.date >= life.today && !kept.has(p.id));
   const [done, planned] = [made.filter(counts), open.filter(counts)];
-  const busy = new Set([...made, ...open].map((x) => x.date));
+  const busy = new Set([...done, ...planned].map((x) => x.date));
   return { done, planned, busy, all: [...done, ...planned], goal: life.goals.find((g) => g.week === from) };
 }
 /** Minuten von Gemachtem: Eine eingetragene Zeit bei For Time ersetzt die gemessene (E-257). */
@@ -284,6 +284,36 @@ describe('Pausiertes (E-286)', () => {
       const used = [...map.values()].map((s) => s.item).concat(src.pool);
       for (const { exercises } of used) for (const e of exercises) expect([e.id, ...e.patterns].filter((x) => resting.has(x))).toEqual([]);
       for (const s of map.values()) for (const f of s.open) expect(want(life).has(f)).toBe(true);
+    }),
+  );
+});
+
+describe('Nur Warm-up und Cool-down (E-339)', () => {
+  it(
+    'R-14 ändert an keinem Vorschlag etwas, gemacht oder geplant',
+    each((all) => {
+      const without: Life = { ...all, history: all.history.filter(counts), plans: all.plans.filter(counts) };
+      const from = all.items.find((x) => x.workout.modules.some((m) => m.entries.length))?.workout;
+      const [made] = all.history;
+      if (!from || !made) return;
+      const warm: Workout = {
+        ...from,
+        id: 'warm',
+        modules: from.modules.filter((m) => m.entries.length).map((m) => ({ ...m, role: 'Warm-up' })),
+      };
+      const { planId: _, ...entry } = made;
+      const life: Life = {
+        ...all,
+        history: [
+          ...all.history,
+          ...[0, -1, -9].map((n) => ({ ...entry, id: `w${n}`, workoutId: 'warm', workout: warm, date: addDays(all.today, n) })),
+        ],
+        plans: [...all.plans, ...[0, 1, 2, 8].map((n) => planWorkout(warm, addDays(all.today, n), `w${n}`, n))],
+      };
+      const [a, b] = [planOf(life), planOf(without)];
+      expect(plain(a.map)).toEqual(plain(b.map));
+      const day = (x: typeof a) => suggestDay(all.today, x.src.pool, x.wish, x.src).map(({ item, ...s }) => [item.workout.id, s]);
+      expect(day(a)).toEqual(day(b));
     }),
   );
 });

@@ -157,6 +157,39 @@ test('Heute: die Dauer gilt nur heute, die Karte verschwindet mit dem ersten Pla
   await expect(page.getByText('nichts geplant')).toHaveCount(0);
 });
 
+test('Heute: nach einem Workout erst auf Tipp, bis zum nächsten gemachten; vorher kommt noch Geplantes (E-339)', async ({ page }) => {
+  const card = page.getByRole('heading', { name: 'Was passt heute?' });
+  const another = page.getByRole('button', { name: 'Noch ein Workout?' });
+  await stored(page, [done('h3', SQUAT, '2026-12-23'), ['plans', { id: 'p2', date: '2026-12-23', workout: PULL, createdAt: 1, v: 1 }]]);
+  await expect(page.getByRole('button', { name: 'Briefing und Start' })).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await expect(another).toHaveCount(0);
+
+  await stored(page, [['history', { ...done('h4', PULL, '2026-12-23')[1], planId: 'p2' }]]);
+  await expect(another).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await another.click();
+  await expect(card).toBeFocused();
+  await expect(another).toHaveCount(0);
+  await showAll(page);
+  await expect(fits(page).filter({ hasText: 'Push lang' })).toContainText('ungewohnt viel Push');
+  await expect(fits(page).filter({ hasText: 'Squat und Push' })).toHaveCount(0);
+  await fits(page).first().getByRole('button').click();
+  await expect(page.getByRole('button', { name: 'Starten', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(card).toBeVisible();
+});
+
+test('Ein Muster vom selben Tag steht am Vorschlag, auf Heute und in Planen (E-339)', async ({ page }) => {
+  await stored(page, [done('h3', { ...PUSH, id: 'w-frueh' }, '2026-12-23')]);
+  await page.getByRole('button', { name: 'Noch ein Workout?' }).click();
+  await showAll(page);
+  await expect(fits(page).filter({ hasText: 'Push kurz' })).toContainText('Push auch heute');
+  await page.getByRole('button', { name: 'Woche planen' }).click();
+  await page.getByRole('button', { name: /^Workout hinzufügen · Mi 23/ }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem').first()).toBeVisible();
+});
+
 test('Planen: „Passt in die Woche“ zeigt alle Muster, offene hervorgehoben, dazu wie oft und was auffällt (E-236)', async ({ page }) => {
   // Nur das eigene deckt alles Offene ab, also steht es vorn, egal was der Katalog bietet (P-09).
   await stored(page, [

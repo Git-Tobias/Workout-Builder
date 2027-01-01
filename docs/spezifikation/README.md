@@ -84,6 +84,7 @@ Höchstens eins je Karte. Nie im Timer, nie an Zeilen einer Liste.
 |---|---|---|
 | **Ziel-RPE** | Blatt Eintrag, neben „Ziel-RPE“ | 6 bis 10 mit ihrem Wort; bei Wdh daneben, wie viele ungefähr noch gingen (10 − RPE), sonst wie gut man noch sprechen könnte |
 | **Gesamt-RPE** | Danach, Ergebnis bearbeiten, Nachtragen, neben „Gesamt-RPE“ | ≤5 bis 10 mit ihrem Wort und wie gut man noch sprechen konnte; mit Warm-up oder Cool-down eine Leiter von ≤2 bis 10 für beide Reihen (E-280) |
+| **Warm-up und Cool-down** (E-339) | Blatt Modul, neben dem Satz unter der Rolle; bei einem Workout nur daraus auch Briefing und Ergebnis-Seite neben „zählt nicht mit“ und statt der Gesamt-RPE neben dem Hinweis (Danach, Ergebnis bearbeiten, Nachtragen) | Tabelle, was „Im Workout“ und was „Allein“ zählt: Einheit und Minuten, Belastung, Muster und Sätze, Verlauf |
 | **Nächstes Mal** | Danach, neben dem Titel der Karte (E-288) | 12 Wdh mit 24 kg → 8 Wdh mit 28 kg |
 | **Belastung** | Karte „Belastung der Woche“ (Woche, Planen); Fortschritt, Karte mit den Gesamtwerten, solange „Belastung“ und keine Woche gewählt ist | 20 Minuten × RPE 8 = 160, dazu der Satz zu Warm-up und Cool-down (E-280); bei „Belastung der Woche“ dazu der Balken mit gemacht, geplant und Schnitt |
 | **Sätze mit Gewicht** (E-321) | Fortschritt: Karte mit den Gesamtwerten, solange „Sätze“ und keine Woche gewählt ist, und Karte „Bewegungsmuster“ neben „Sätze mit Gewicht“ (Bereiche, Figur) | die vier Bereiche mit ihren Wdh, darunter „Welcher Bereich“, „Was zählt“ und „Alle zusammen“ (E-324) |

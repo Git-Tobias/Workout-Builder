@@ -36,6 +36,7 @@ import { collections, fixedName } from './collections.svelte';
 import ReadyList from './editor/ReadyList.svelte';
 import { equipment } from './equipment.svelte';
 import HowToSheet from './HowToSheet.svelte';
+import EasyHelp from './help/EasyHelp.svelte';
 import EstimateHelp from './help/EstimateHelp.svelte';
 import { historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -218,6 +219,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
           <button class={['placechip', { chosen: way }]} aria-haspopup="dialog" onclick={() => (varying = true)}>{way?.to.today ? WAY.chosen[way.to.today] : WAY.chip}</button>
         {/if}
         <span>{[ED.estimate(total), families].filter(Boolean).join(' · ')}</span>
+        {#if onlyEasy(w)}<EasyHelp />{/if}
       </p>
       {#if way}<p class="page-sub adapted"><Parts text={WAY.only(way.list)} /></p>
       {:else if rested && !onlyEasy(w)}<p class="callout gap" role="note">{WAY.rested(idle)}</p>{/if}
