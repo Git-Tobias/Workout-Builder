@@ -191,17 +191,16 @@ describe('Nur Warm-up und Cool-down (E-338)', () => {
     expect(month).toMatchObject({ done: 1, planned: 0 });
     expect(month.weeks.at(-1)?.days.map((d) => d.marks.length)).toEqual([1, 0, 0, 0, 0, 0, 0]);
   });
-  it('belegt seinen Tag für Vorschläge, ein verpasstes nicht', () => {
-    const plans = [plan('w', warm, '2026-12-29'), plan('w', warm, '2026-12-31')];
+  it('belegt seinen Tag für Vorschläge nicht (E-339), ein anderes Workout schon', () => {
+    const plans = [plan('f', full, '2026-12-29'), plan('w', warm, '2026-12-31'), plan('f', full, '2027-01-02')];
     const wish = (mode: 'free' | 'goal') =>
       wishFor(
         TODAY,
         { suggestMode: mode, suggestDays: [0, 1, 2, 3, 4, 5, 6] },
         { ...src([], plans), goals: () => ({ ...emptyGoals(WEEK), units: 3 }) },
       );
-    expect(wish('free').free).toEqual(['2026-12-30', '2027-01-01', '2027-01-02', '2027-01-03']);
-    // Zum Ziel fehlen weiter alle drei.
-    expect(wish('goal').count).toBe(3);
+    expect(wish('free').free).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-03']);
+    expect(wish('goal').count).toBe(2);
   });
   it('braucht beim Nachtragen keine RPE', () => {
     const form = { free: false, name: '', minutes: undefined, rpe: undefined };

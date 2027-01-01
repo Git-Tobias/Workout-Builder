@@ -10,13 +10,18 @@ import { todayFit } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import Icon from './ui/Icon.svelte';
 
-// „Was passt heute?“ (E-063, E-217): steht auf Heute, solange dort nichts geplant und nichts gemacht ist.
+// „Was passt heute?“ (E-063, E-217): steht auf Heute, solange dort nichts geplant und nichts gemacht ist, danach auf Tipp (E-339).
+interface Props {
+  /** Gerade angetippt: Der Fokus geht von der Taste, die verschwindet, hierher. */
+  focus: boolean;
+}
+let { focus }: Props = $props();
 const today = $derived(currentDay.iso);
 let timing = $state(false);
 </script>
 
 <section class="card fits">
-  <h2>{FIT.title}</h2>
+  <h2 tabindex="-1" {@attach (el) => { if (focus) el.focus({ preventScroll: true }); }}>{FIT.title}</h2>
   {#each neighboursOf(today) as n (n.side)}<p class="sub">{CAL.neighbour(n, FIT.day)}</p>{/each}
   <div class="chips">
     <PlaceChip />

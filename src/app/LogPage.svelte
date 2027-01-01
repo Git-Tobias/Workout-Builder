@@ -6,7 +6,7 @@ import type { Pattern } from '../core/library/exercise';
 import { sameContent } from '../core/same';
 import type { Workout } from '../core/timer/model';
 import { workoutSec } from '../core/workout/balance';
-import { withLibrary } from '../core/workout/edit';
+import { onlyEasy, withLibrary } from '../core/workout/edit';
 import { loggedFree, loggedGaps, loggedResults, loggedWorkout } from '../core/workout/logged';
 import type { PlannedWorkout } from '../core/workout/plan';
 import { draftOf, guessesOf, reviewOf } from '../core/workout/review';
@@ -91,7 +91,13 @@ const endedAt = () =>
 
 async function save() {
   tried = true;
-  const review = reviewOf(draft, undefined, guessesOf(workout, library.byId), true);
+  // Eine RPE, die man vor dem Wechsel zu einem Warm-up eingetippt hat, steht dort nicht mehr (E-338).
+  const review = reviewOf(
+    onlyEasy(workout) ? { ...draft, sessionRpe: undefined } : draft,
+    undefined,
+    guessesOf(workout, library.byId),
+    true,
+  );
   if (gaps.length || !review || minutes === undefined) return;
   const input = { id: newId(), date: day, endedAt: endedAt(), minutes, review };
   const entry = free ? loggedFree(input, name, patterns) : loggedWorkout(input, workout, results, picked?.planId);

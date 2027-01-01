@@ -5,6 +5,7 @@ import { onlyEasy } from '../core/workout/edit';
 import { easyResults } from '../core/workout/history';
 import type { ReviewDraft } from '../core/workout/review';
 import { DA, moduleHead } from '../i18n/de';
+import EasyHelp from './help/EasyHelp.svelte';
 import RpeHelp from './help/RpeHelp.svelte';
 import Parts from './ui/Parts.svelte';
 import RpeCells from './ui/RpeCells.svelte';
@@ -24,7 +25,7 @@ const easy = $derived(easyResults(workout, results));
 </script>
 
 {#if onlyEasy(workout)}
-<p class="hint">{DA.onlyEasy}</p>
+<div class="titled"><p class="hint">{DA.onlyEasy}</p><EasyHelp /></div>
 {:else}
 <div class="titled">
   <svelte:element this={tag} class={['label', { field }]}>{DA.sessionRpe}</svelte:element>

@@ -18,6 +18,7 @@ import {
 import { canSave } from '../../core/workout/saved-module';
 import { MAX_ROUNDS, MAX_SCHEMA, MAX_TITLE } from '../../core/workout/schema';
 import { DA, ED, FORMAT_KIND_LABEL, MOD } from '../../i18n/de';
+import EasyHelp from '../help/EasyHelp.svelte';
 import Icon from '../ui/Icon.svelte';
 import Preview from '../ui/Preview.svelte';
 import { afterPress } from '../ui/press';
@@ -138,7 +139,7 @@ function applyDeathBy() {
         <button class="chip" aria-pressed={m.role === r} onclick={() => onchange({ ...m, role: r })}>{r}</button>
       {/each}
     </div>
-    {#if isEasy(m)}<p class="sheetinfo">{alone ? DA.onlyEasy : ED.easyRole}</p>{/if}
+    {#if isEasy(m)}<div class="titled"><p class="sheetinfo">{alone ? DA.onlyEasy : ED.easyRole}</p><EasyHelp /></div>{/if}
   </div>
   {/if}
 

@@ -339,6 +339,11 @@ describe('Gründe', () => {
     expect(why('beides', { history: [done('wenig', DI)] })?.near).toEqual([{ side: 'before', family: 'squat' }]);
     expect(why('wenig', { history: [done('wenig', DI)] })).toBeUndefined();
     expect(why('beides', { history: [done('viel', MO)] })?.near).toEqual([]);
+    // Am selben Tag, wenn man noch eins machen möchte (E-339).
+    expect(why('beides', { history: [done('viel', MI)], plans: [planned('push', DO)] })?.near).toEqual([
+      { side: 'same', family: 'squat' },
+      { side: 'after', family: 'push' },
+    ]);
     // Vorschläge sind füreinander Nachbartage.
     const two = sources({ a: { work: { push: 180 } }, b: { work: { push: 180 } } });
     expect([...suggestWeek(MO, { free: [MO, DI], count: 2 }, two).values()].map((s) => s.near)).toEqual([

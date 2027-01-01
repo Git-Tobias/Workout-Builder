@@ -20,11 +20,11 @@ import {
   weekOf,
 } from './fit';
 import { type VolumeSources, volume } from './volume';
-import { dateOf, isMissed, itemsBetween } from './week';
+import { countedItems, dateOf } from './week';
 
-/** Ein Muster, das am Tag davor oder danach auch dran ist, beide Male mit nennenswerter Arbeit. */
+/** Ein Muster, das am selben Tag, am Tag davor oder danach auch dran ist, beide Male mit nennenswerter Arbeit. */
 export interface Near {
-  readonly side: 'before' | 'after';
+  readonly side: 'same' | 'before' | 'after';
   readonly family: PatternFamily;
 }
 
@@ -159,9 +159,8 @@ export function wishFor(
   src: VolumeSources,
 ): Wish {
   const days = weekDays(date);
-  // Auch ein Warm-up für etwas anderes belegt seinen Tag, obwohl es nicht zählt (E-338).
-  const items = itemsBetween(days[0] ?? date, days[6] ?? date, src.plans, src.history);
-  const taken = new Set(items.filter((it) => !isMissed(it, src.today)).map(dateOf));
+  // Nur was zählt, belegt seinen Tag: Ein Warm-up für etwas anderes ändert keinen Vorschlag (E-339).
+  const taken = new Set(countedItems(days[0] ?? date, days[6] ?? date, src.plans, src.history, src.today).map(dateOf));
   const free = days.filter((d) => d >= src.today && !taken.has(d) && suggestDays.includes(weekdayIndex(d)));
   if (suggestMode === 'free') return { free, count: free.length };
   const { done, planned, goal } = volume(date, 1, src);
@@ -189,21 +188,22 @@ const NEAR_FROM = 0.25;
 /** Ab hier heißt es „ungewohnt viel“. */
 const JUMP_FROM = 1.5;
 
-/** Was am Tag davor und am Tag danach liegt; einmal je Tag gesucht, nicht je Workout. */
+const STEP = { same: 0, before: -1, after: 1 } as const satisfies Record<Near['side'], number>;
+/** Was am selben Tag, am Tag davor und am Tag danach liegt; einmal je Tag gesucht, nicht je Workout. */
 const besides = (day: string, around: readonly Placed[]) =>
-  (['before', 'after'] as const).map((side) => {
-    const date = addDays(day, side === 'before' ? -1 : 1);
+  (['same', 'before', 'after'] as const).map((side) => {
+    const date = addDays(day, STEP[side]);
     return { side, units: around.filter((p) => p.date === date).map((p) => p.unit) };
   });
 
-/** Warum dieses Workout an diesem Tag: `before` = Vorschläge an früheren Tagen, `beside` = was an den Tagen daneben liegt. */
+/** Warum dieses Workout an diesem Tag: `before` = Vorschläge an früheren Tagen, `beside` = was am selben Tag und daneben liegt. */
 function explain(item: LibraryWorkout, unit: Unit, before: readonly Unit[], beside: ReturnType<typeof besides>, week: Week): Suggestion {
   const left = missing(week, before);
   const has = [...unit.work.keys()];
   const repsLeft = (f: PatternFamily) =>
     (week.goals.get(f)?.reps ?? 0) - [...week.units, ...before].reduce((n, u) => n + (u.work.get(f)?.reps ?? 0), 0);
   const near = beside.flatMap(({ side, units }) => {
-    const heavy = (f: PatternFamily) => units.some((u) => doseOf(unit, f) * doseOf(u, f) >= NEAR_FROM);
+    const heavy = (f: PatternFamily) => units.some((u) => u !== unit && doseOf(unit, f) * doseOf(u, f) >= NEAR_FROM);
     return has.filter(heavy).map((family) => ({ side, family }));
   });
   const jump = jumpOf(unit, week);

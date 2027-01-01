@@ -12,6 +12,7 @@ import { plans } from './plans.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import type { Resumable } from './resumable';
 import { router } from './router.svelte';
+import { todayFit } from './suggest.svelte';
 import { currentDay } from './today.svelte';
 import DoneMark from './ui/DoneMark.svelte';
 import Icon from './ui/Icon.svelte';
@@ -28,6 +29,9 @@ let { resumable, onresume, ondiscard }: Props = $props();
 
 const today = $derived(currentDay.iso);
 const items = $derived(dayItems(today, plans.list, historyLog.list));
+/** Was heute zählt: Ein Warm-up für etwas anderes lässt die Vorschläge stehen (E-339). */
+const main = $derived(counted(items));
+let tapped = $state(false);
 const all = $derived(weekDays(today).flatMap((d) => dayItems(d, plans.list, historyLog.list)));
 const week = $derived(counted(all));
 const weekDone = $derived(week.filter((i) => i.kind === 'done').length);
@@ -66,10 +70,14 @@ const meta = (it: DayItem) => countedNames(it.workout, familiesOf(it, counter())
             </button>
           </section>
         {/if}
-      {:else}
-        <FitCard />
       {/each}
-
+      {#if main.every((it) => it.kind === 'done')}
+        {#if todayFit.wants(main.length)}
+          <FitCard focus={tapped} />
+        {:else}
+          <button class="pill outline another" onclick={() => ((tapped = true), todayFit.ask(main.length))}>{TODAY.another}</button>
+        {/if}
+      {/if}
     </div>
     <div>
       <button class="card weekblock" onclick={() => router.go({ tab: 'kalender', view: 'woche' })}>
@@ -143,6 +151,9 @@ const meta = (it: DayItem) => countedNames(it.workout, familiesOf(it, counter())
   }
   .done .kicker {
     color: var(--ink2);
+  }
+  .another {
+    width: 100%;
   }
   .dname {
     font-size: 22px;

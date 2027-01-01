@@ -46,7 +46,9 @@ export function rpeGuess(history: readonly HistoryEntry[]): (w: Workout) => numb
 export function easyRpeGuess(history: readonly HistoryEntry[]): (w: Workout, m: Module) => number | undefined {
   const last = new Map<string, number>();
   const byRole = new Map<string, number[]>();
-  for (const e of history.filter((x) => x.review?.easyRpe).sort((a, b) => b.endedAt - a.endedAt))
+  for (const e of counted(history)
+    .filter((x) => x.review?.easyRpe)
+    .sort((a, b) => b.endedAt - a.endedAt))
     for (const { index, module } of easyParts(e)) {
       const rpe = e.review?.easyRpe?.[index];
       if (rpe === undefined) continue;

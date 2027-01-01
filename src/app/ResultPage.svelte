@@ -14,6 +14,7 @@ import { measuredMs } from '../core/workout/worked';
 import { CAL, DA, ED, EX, HL, kgLabels, LOG, moduleHead, num, PATTERN_LABEL, PROG, scaleLabel, scoreLabel, WL } from '../i18n/de';
 import DoneList from './DoneList.svelte';
 import { equipment } from './equipment.svelte';
+import EasyHelp from './help/EasyHelp.svelte';
 import { historyLog } from './history.svelte';
 import Laps from './Laps.svelte';
 import { library } from './library.svelte';
@@ -116,7 +117,7 @@ const laps = (r: ModuleResult) => {
   {:else}
     <div>
       <h1>{entry.workout.name || ED.untitled}</h1>
-      <p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', onlyEasy(entry.workout) ? CAL.notCounted : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>
+      <div class="titled"><p class="page-sub">{[HL.day(entry.date), place ?? '', entry.logged ? HL.logged : '', onlyEasy(entry.workout) ? CAL.notCounted : '', scaleLabel(review?.scale, entry.workout.today)].filter(Boolean).join(' · ')}</p>{#if onlyEasy(entry.workout)}<EasyHelp />{/if}</div>
     </div>
 
     <div class="cols">
@@ -237,6 +238,10 @@ const laps = (r: ModuleResult) => {
   .ex {
     padding-top: 12px;
     border-top: 1px solid var(--line);
+  }
+  .module:first-child {
+    padding-top: 0;
+    border-top: 0;
   }
   .module {
     display: flex;
