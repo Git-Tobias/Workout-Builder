@@ -69,6 +69,7 @@ import { plans } from '../plans.svelte';
 import { router, shows } from '../router.svelte';
 import { savedModules } from '../saved-modules.svelte';
 import { Saving } from '../saving.svelte';
+import BarTitle from '../ui/BarTitle.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
 import { holding } from '../ui/hold';
@@ -76,6 +77,7 @@ import Icon from '../ui/Icon.svelte';
 import LoadText from '../ui/LoadText.svelte';
 import Parts from '../ui/Parts.svelte';
 import Sheet from '../ui/Sheet.svelte';
+import { gone, stuck } from '../ui/stuck';
 import { undo as undoBar } from '../undo.svelte';
 import { wide } from '../wide.svelte';
 import { workouts } from '../workouts.svelte';
@@ -598,6 +600,8 @@ function moduleMeta(m: Module, i: number): string {
 }
 /** „Cap 45:00“ bricht nicht mitten um. */
 const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
+/** Der Name des Workouts ist aus dem Bild: Dann steht er in der Kopfzeile. */
+let passed = $state(false);
 </script>
 
 <svelte:window onkeydown={pageKey} ondragend={() => (drop = undefined)} />
@@ -611,11 +615,14 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     </aside>
   {/if}
 <main class={['page center', { 'with-actionbar': !wide.on }]} ondragover={() => (drop = undefined)}>
-  <header class="bar">
+  <header class="bar topbar" {@attach stuck((page) => (passed = gone(page.querySelector('textarea.name'))))}>
     <button class="icon" aria-label={EX.back} onclick={() => router.back(home)}>
       <Icon name="left" size={24} />
     </button>
-    <h1 class="bartitle">{plan ? ED.planTitle(plan.date) : ED.title}</h1>
+    <div class="bartitles">
+      <h1 class={['bartitle', { passed }]}>{plan ? ED.planTitle(plan.date) : ED.title}</h1>
+      <BarTitle title={doc?.name || ED.untitled} sub={doc ? ED.estimate(total) : undefined} on={passed} />
+    </div>
     <span class="tools">
       <button class="icon" aria-label={ED.undo} disabled={!past.length} onclick={undo}>
         <Icon name="undo" size={24} />
@@ -995,8 +1002,15 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     display: grid;
     grid-template-columns: 48px 1fr auto;
     align-items: center;
-    min-height: 48px;
-    margin: -12px -8px 0;
+  }
+  /* „Workout bauen“ und der Name des Workouts am selben Platz. */
+  .bartitles {
+    display: grid;
+    min-width: 0;
+    align-items: center;
+  }
+  .bartitles > :global(*) {
+    grid-area: 1 / 1;
   }
   .bartitle {
     margin: 0;
@@ -1006,6 +1020,14 @@ const unbroken = (s: string) => s.replaceAll(' ', '\u00a0');
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .bartitle.passed {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bartitle {
+      transition: opacity 0.15s ease-out;
+    }
   }
   /* Bei schmalen Handys trägt die Zeile nicht alles; der Titel ist dort nur für Vorleser da (P-12). */
   @media (max-width: 379px) {

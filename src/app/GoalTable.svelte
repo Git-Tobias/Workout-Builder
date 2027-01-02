@@ -119,7 +119,7 @@ const highest = $derived(Math.max(...columns.map((c) => goalIn(c.goals, 'minutes
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   }
   button {
-    /* Frei vom festen Kopf und von der Eingabe, auch mit der Tastatur (GoalEntry setzt --below). */
+    /* Frei vom Kopf der Tabelle und von der Eingabe, auch mit der Tastatur (GoalEntry setzt --below). */
     scroll-margin: 56px 0 var(--below);
     min-width: 0;
     min-height: 48px;
@@ -139,7 +139,7 @@ const highest = $derived(Math.max(...columns.map((c) => goalIn(c.goals, 'minutes
   /* Beim Scrollen bleibt zu sehen, welche Woche eine Spalte ist. */
   .heads {
     position: sticky;
-    top: 0;
+    top: var(--head);
     z-index: 1;
     background: var(--surf);
   }

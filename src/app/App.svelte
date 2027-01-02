@@ -283,6 +283,7 @@ onDestroy(() => ctl?.destroy());
     max-width: 560px;
     margin: 0 auto;
     padding: 16px 20px 0;
+    background: var(--bg);
     display: flex;
     align-items: center;
     gap: 8px;

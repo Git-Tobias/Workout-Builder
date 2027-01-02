@@ -125,7 +125,7 @@ test('Planen: Zeitraum, ATP-Name, Weg zu den Zielen, und mit Pfeilen in die näc
   await expect(page.getByRole('button', { name: 'Vorige Woche' })).toBeDisabled();
   await page.getByRole('button', { name: 'Nächste Woche' }).click();
   await expect(page.getByRole('heading', { name: 'Woche 52 planen' })).toBeVisible();
-  await expect(page.getByText('21.–27. Dez')).toBeVisible();
+  await expect(page.locator('.page-sub').getByText('21.–27. Dez')).toBeVisible();
   await page.getByRole('button', { name: 'Ziele eintragen' }).click();
   await page.getByRole('button', { name: /^KW 52 / }).click();
   await page.getByRole('textbox', { name: 'ATP-Woche' }).fill('Base 2 · W4 · Deload');

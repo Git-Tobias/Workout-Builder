@@ -130,7 +130,7 @@ const extraValue = (g: Gear) => (g.asExtra ?? []).map((t) => EXTRA_LABEL[t]).joi
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={loc && gear ? { label: GEAR.done, onclick: back } : undefined} />
+  <BackBar backLabel={EX.back} title={gear ? gearName(gear) : ''} sub={loc?.name} onback={back} action={loc && gear ? { label: GEAR.done, onclick: back } : undefined} />
   {#if !loc || !gear}
     <div class="card note">
       <p>{equipment.status === 'ready' ? GEAR.notFound : '…'}</p>

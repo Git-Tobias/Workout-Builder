@@ -29,16 +29,17 @@ const all = $derived(historyLog.list);
 const search = $derived(searchWords(query.value));
 const found = $derived(searchHistory(all, search));
 const months = $derived(byMonth(found));
+const field = $derived({ value: query.value, label: HL.search, oninput: (v: string) => (query.value = v) });
 const year = $derived(currentDay.iso.slice(0, 4));
 </script>
 
 <main class="page broad">
-  <CalendarHead view="verlauf" {date} title={HL.title}>
-    {all.length ? HL.count(all.length) : ''}
+  <CalendarHead view="verlauf" {date} title={HL.title} search={all.length ? field : undefined}>
+    {#snippet children(where)}{where || (all.length ? HL.count(all.length) : '')}{/snippet}
   </CalendarHead>
 
   {#if all.length}
-    <SearchField value={query.value} label={HL.search} oninput={(v) => (query.value = v)} />
+    <SearchField {...field} />
     <ListStatus
       count={search.length ? WL.count(found.length, all.length, '') : undefined}
       none={found.length ? undefined : HL.none}

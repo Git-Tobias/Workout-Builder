@@ -111,7 +111,7 @@ function saveSet() {
 {/snippet}
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={place ? { label: PLACES.rename, onclick: () => (sheet = 'rename') } : undefined} />
+  <BackBar backLabel={EX.back} title={place?.name ?? ''} sub={place && placeSummary(place)} onback={back} action={place ? { label: PLACES.rename, onclick: () => (sheet = 'rename') } : undefined} />
   {#if !place}
     <div class="card note">
       <p>{equipment.status === 'ready' ? PLACES.notFound : '…'}</p>

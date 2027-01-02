@@ -251,7 +251,7 @@ Später dazu kommt der Bezug zu Intervals.icu (E-011).
 | Migrationen | jede Schema-Version | alte Beispieldaten einlesen, Ergebnis prüfen |
 | Ende-zu-Ende | Workout bauen (Handy und PC), starten, pausieren, beenden, bewerten, kopieren | Playwright, zwei Bildschirmgrößen |
 | Jede Seite | lesbar, benannt, gegliedert, nie zu breit; hell und dunkel, Handy und PC [E-248] | Playwright mit axe und den Testdaten; eine neue Seite kommt in die Liste in `places.ts` |
-| Aussehen | 17 Seiten, drei Blätter, Timer und Danach sehen aus wie zuletzt freigegeben [E-334] | Playwright vergleicht Bilder (`looks.spec.ts`), siehe [Bildvergleich](#bildvergleich-e-334) |
+| Aussehen | 17 Seiten, drei Blätter, Timer, Danach und der feste Kopf beim Scrollen sehen aus wie zuletzt freigegeben [E-334, E-346] | Playwright vergleicht Bilder (`looks.spec.ts`), siehe [Bildvergleich](#bildvergleich-e-334) |
 | Tempo | Öffnen, Tabwechsel und Eingaben nach drei Jahren Training [E-335] | Playwright mit gebremstem Rechner (`speed.spec.ts`) |
 | Jede Timer-Taste | Beschriftung und Wirkung in jedem Zustand (P-01) | Playwright spielt ein Workout mit jedem Timer durch (`timer-keys.spec.ts`) |
 | Jedes Eingabefeld | liegt samt Blatt über der offenen Tastatur am Handy [E-272] | Playwright tippt in jedes Feld der Seiten und Blätter (`keyboard.spec.ts`) |

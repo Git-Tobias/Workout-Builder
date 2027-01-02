@@ -48,6 +48,8 @@ const facts = $derived.by(() => {
 <main class="page broad">
   <BackBar
     backLabel={EX.back}
+    title={e?.name ?? ''}
+    sub={e?.patterns.map((p) => PATTERN_LABEL[p]).join(' · ')}
     onback={() => router.back({ tab: 'bibliothek', view: 'uebungen' })}
     action={e ? { label: EX.edit, onclick: () => router.go({ tab: 'bibliothek', view: 'bearbeiten', id }) } : undefined}
   />

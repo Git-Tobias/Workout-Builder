@@ -65,7 +65,9 @@ Dieselbe Karte **„Verlauf“** wie im Workout: „3× gemacht, zuletzt vor 7 T
 
 Vierter Reiter neben Woche, Monat und Fortschritt. Titel „Verlauf“, darunter „23 Workouts gemacht“. Alle gemachten Workouts, neueste zuerst, je Monat eine Karte mit Überschrift „Dezember · 6“ (Vorjahre mit Jahr: „Dezember 2025 · 6“). Zuerst sechs Monate mit Einträgen, mehr über **„Ältere zeigen“**. Leer: „Noch nichts gemacht.“
 
-**Suche** (E-302): Unter dem Umschalter steht das Suchfeld „Workout, Übung oder Notiz“, sobald es etwas Gemachtes gibt. Test: `history-search.test.ts`, `history.spec.ts`.
+**Beim Scrollen** steht unter dem kleinen Titel statt der Anzahl der Monat, der gerade oben ist (E-346, [README](README.md#beim-scrollen-e-346)).
+
+**Suche** (E-302): Unter dem Umschalter steht das Suchfeld „Workout, Übung oder Notiz“, sobald es etwas Gemachtes gibt. Ist es aus dem Bild, klappt eine [Lupe im Kopf](bibliothek.md#suche-im-kopf-e-347) es auf (E-347). Test: `history-search.test.ts`, `history.spec.ts`.
 
 - **Gefunden wird** ein Mal, wenn jedes Suchwort im Namen des Workouts, in einem Modultitel, in einer Übung oder in der Notiz steht. Schreibweise und Reihenfolge zählen nicht, wie in der [Bibliothek](bibliothek.md#suche-und-filter-e-244) („pullup“ findet Pull-up, „hspu“ den Handstand Push-up).
 - **Übungen** findet man unter ihrem Namen von damals und dem von heute. Es zählt jede Übung des Workouts, auch wenn man vorher beendet hat.

@@ -86,4 +86,29 @@ for (const [colorScheme, how] of [
     await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
     await looksWhole(page, `danach-${how}`);
   });
+
+  test(`Bildvergleich: Kopf beim Scrollen (${how})`, async ({ page }, { project }) => {
+    test.skip(onlyOnPhone(how, project.name));
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await loadTestData(page);
+    const window = page.viewportSize();
+    if (!window) throw new Error('kein Fenster');
+    // So niedrig, dass jede Seite weit genug scrollt, auch am PC.
+    await page.setViewportSize({ ...window, height: 420 });
+    const head = (name: string) =>
+      expect.soft(page).toHaveScreenshot(`kopf-${name}-${how}.png`, { clip: { x: 0, y: 0, width: window.width, height: 120 } });
+    for (const name of ['woche', 'fortschritt', 'verlauf', 'workouts', 'briefing', 'editor', 'ziele'] as const) {
+      await page.goto(`./${PAGES[name]}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await page.evaluate(() => scrollTo(0, 340));
+      await expect(page.locator('[data-stuck]')).toHaveCount(1);
+      await head(name);
+    }
+    await page.goto(`./${PAGES.workouts}`);
+    await page.evaluate(() => scrollTo(0, 340));
+    await page.locator('.phead').getByRole('button', { name: 'Workout suchen' }).click();
+    await page.keyboard.type('fran');
+    await expect(page.locator('main .status')).toBeVisible();
+    await head('suche');
+  });
 }
