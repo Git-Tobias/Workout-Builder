@@ -73,28 +73,32 @@ export const hold =
 
 /** So schnell zählt eine gehaltene Taste weiter: zügig, aber man kann noch beim richtigen Wert loslassen. */
 const REPEAT_MS = 100;
-/** So weit darf der Finger von der Stelle weg, an der er aufsetzte, dann hat er die Taste verlassen. */
-const LEFT_PX = 24;
+/** Die Tippfläche reicht ringsum so weit über die sichtbare Taste hinaus (ui/StepButton). */
+const AROUND_PX = 8;
 
-/**
- * Gedrückt halten wiederholt `step`, bis man loslässt (E-340). Ein kurzer Tipp bleibt ein normaler Klick. `step` bekommt `true`
- * ab dem zweiten Mal im selben Halten und sagt mit `false`, dass es nicht weitergeht.
- */
+let holds = 0;
+let current: number | undefined;
+/** Nummer des laufenden Gedrückthaltens: Was sich darin ändert, ist zusammen ein Schritt für Rückgängig. */
+export const holding = (): number | undefined => current;
+
+/** Gedrückt halten wiederholt `step`, bis man loslässt oder `step` mit `false` endet (E-340). Kurz tippen bleibt ein Klick. */
 export const repeat =
-  (step: (again: boolean) => boolean): Attachment<HTMLElement> =>
+  (step: () => boolean): Attachment<HTMLElement> =>
   (el) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     /** Gilt von Aufsetzen bis Loslassen. */
     let pressing: AbortController | undefined;
 
     const stop = () => {
+      if (!pressing) return;
       clearTimeout(timer);
-      pressing?.abort();
+      pressing.abort();
       pressing = undefined;
+      current = undefined;
     };
     // Der nächste Schritt wird erst nach diesem bestellt: Ein langsames Handy zählt langsamer, statt nachzulaufen.
-    const go = (again: boolean) => {
-      if (step(again)) timer = setTimeout(go, REPEAT_MS, true);
+    const go = () => {
+      if (step()) timer = setTimeout(go, REPEAT_MS);
       else stop();
     };
     const down = (e: PointerEvent) => {
@@ -103,11 +107,16 @@ export const repeat =
       pressing = new AbortController();
       const options = { signal: pressing.signal };
       // Am Fenster: Die Maus lässt auch neben der Taste los, und eine an der Grenze gesperrte Taste hört nichts mehr.
-      for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, stop, options);
+      // Scrollt der Finger, kommt `pointercancel`, beim Mausrad nicht.
+      for (const end of ['pointerup', 'pointercancel', 'blur', 'wheel']) addEventListener(end, stop, options);
+      // Wo die Taste beim Aufsetzen stand: Kommt durch die neue Zahl darüber eine Zeile dazu, zählt sie weiter.
+      const box = el.getBoundingClientRect();
       addEventListener(
         'pointermove',
         (to) => {
-          if (Math.hypot(to.clientX - e.clientX, to.clientY - e.clientY) > LEFT_PX) stop();
+          const x = Math.max(box.left - to.clientX, to.clientX - box.right);
+          const y = Math.max(box.top - to.clientY, to.clientY - box.bottom);
+          if (Math.max(x, y) > AROUND_PX) stop();
         },
         options,
       );
@@ -116,7 +125,8 @@ export const repeat =
       timer = setTimeout(() => {
         ignoreRelease();
         settle();
-        go(false);
+        current = ++holds;
+        go();
       }, HOLD_MS);
     };
 

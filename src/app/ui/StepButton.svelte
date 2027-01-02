@@ -10,18 +10,17 @@ interface Props {
   label: string;
   dir: 'less' | 'more';
   disabled?: boolean;
-  /** `again`: noch ein Schritt im selben Gedrückthalten. */
-  onclick: (again: boolean) => void;
+  onclick: () => void;
 }
 let { label, dir, disabled = false, onclick }: Props = $props();
 
-const step = (again: boolean) => {
-  if (!disabled) onclick(again);
+const step = () => {
+  if (!disabled) onclick();
   return !disabled;
 };
 </script>
 
-<button aria-label={W[dir](label)} {disabled} onclick={() => onclick(false)} {@attach repeat(step)}><Icon name={dir === 'less' ? 'minus' : 'plus'} /></button>
+<button aria-label={W[dir](label)} {disabled} {onclick} {@attach repeat(step)}><Icon name={dir === 'less' ? 'minus' : 'plus'} /></button>
 
 <style>
   button {

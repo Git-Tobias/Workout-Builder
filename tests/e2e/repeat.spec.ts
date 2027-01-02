@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { atRest, press } from './finger';
+import { loadTestData } from './places';
 import { expect, test } from './test';
 
 // − und + gedrückt halten (E-340): docs/spezifikation/bibliothek.md „Zahlen eingeben“.
@@ -61,6 +62,52 @@ test('Editor: Halten rechnet mit der eben getippten Zahl und ist ein Schritt fü
   await press(page, more, 700);
   expect(await numberIn(minutes)).toBeGreaterThanOrEqual(31);
   expect(await numberIn(minutes)).toBeLessThan(40);
+});
+
+test('Editor: Auch ein Gewicht aus dem Steckbrief ist mit einmal Halten ein Schritt (E-340)', async ({ page }) => {
+  await loadTestData(page);
+  await page.goto('./#/bibliothek/workout/test-w-treppe');
+  const entry = page
+    .getByRole('main')
+    .getByRole('button', { name: /Thruster/ })
+    .first();
+  await entry.click();
+  const sheet = page.getByRole('dialog');
+  const kg = sheet.getByRole('textbox', { name: 'Gewicht', exact: true });
+  await atRest(sheet);
+  const before = await kg.inputValue();
+  await press(page, sheet.getByRole('button', { name: 'Gewicht mehr', exact: true }), 1000);
+  expect(await numberIn(kg)).toBeGreaterThan(Number(before.replace(',', '.')) + 3);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await entry.click();
+  await expect(kg).toHaveValue(before);
+});
+
+test('Knapp neben der Taste und beim Scrollen mit dem Mausrad hört es auf (E-340)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'Nur mit der Maus');
+  await page.goto('./#/profil');
+  const row = page.getByRole('group', { name: 'Vorlauf' });
+  const field = row.getByRole('textbox');
+  const more = row.getByRole('button', { name: 'Vorlauf mehr' });
+  await more.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  for (const leave of [(x: number, y: number) => page.mouse.move(x + 10, y), () => page.mouse.wheel(0, 40)]) {
+    const box = await more.boundingBox();
+    if (!box) throw new Error('Taste fehlt');
+    const at = { x: box.x + box.width + 6, y: box.y + box.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await expect(field).not.toHaveValue('10');
+    await leave(at.x, at.y);
+    await page.waitForTimeout(100);
+    const left = await field.inputValue();
+    await page.waitForTimeout(400);
+    await expect(field).toHaveValue(left);
+    expect(Number(left)).toBeLessThan(60);
+    await page.mouse.up();
+    await field.fill('10');
+    await field.press('Enter');
+  }
 });
 
 test('Wochenziele: Halten ist ein Schritt zurück (E-340)', async ({ page }) => {
