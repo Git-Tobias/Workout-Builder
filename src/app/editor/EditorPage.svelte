@@ -71,6 +71,7 @@ import { savedModules } from '../saved-modules.svelte';
 import { Saving } from '../saving.svelte';
 import ChoiceSheet from '../ui/ChoiceSheet.svelte';
 import ConfirmSheet from '../ui/ConfirmSheet.svelte';
+import { holding } from '../ui/hold';
 import Icon from '../ui/Icon.svelte';
 import LoadText from '../ui/LoadText.svelte';
 import Parts from '../ui/Parts.svelte';
@@ -223,7 +224,7 @@ async function takeOriginal() {
 
 /** Zusammengehörige Eingaben (ein Wort tippen, + + +) sind ein Schritt für Rückgängig (B-114). */
 const SAME_STEP_MS = 1000;
-let lastStep: { key: string; at: number } | undefined;
+let lastStep: { key: string | undefined; at: number; held: number | undefined } | undefined;
 
 /**
  * Bereiche (E-323), Lasten „Nach RPE“ (E-211) und Gewichte je Runde (E-262) folgen Wdh, Schema, Timer und Ziel, egal wo man sie
@@ -243,8 +244,12 @@ function change(changed: StoredWorkout, key?: string) {
   const next = settled(doc, changed);
   if (sameWorkout(doc, next)) return;
   const at = Date.now();
-  const same = key !== undefined && lastStep?.key === key && at - lastStep.at < SAME_STEP_MS && past.length > 0;
-  lastStep = key === undefined ? undefined : { key, at };
+  // Einmal Gedrückthalten ist ein Schritt, auch wenn das erste Mal mehr als die Zahl ändert (E-340).
+  const held = holding();
+  const going = held !== undefined && lastStep?.held === held;
+  const typing = key !== undefined && lastStep?.key === key && at - lastStep.at < SAME_STEP_MS;
+  const same = (going || typing) && past.length > 0;
+  lastStep = { key, at, held };
   if (!same) past = [...past.slice(-49), doc];
   future = [];
   doc = { ...next, updatedAt: Date.now() };

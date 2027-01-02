@@ -8,6 +8,7 @@ import { sameContent } from '../core/same';
 import { GOALS } from '../i18n/de';
 import { goals } from './goals.svelte';
 import { settings } from './settings.svelte';
+import { holding } from './ui/hold';
 import { undo } from './undo.svelte';
 
 interface Edits {
@@ -27,6 +28,8 @@ export class GoalDraft {
   #past = $state.raw<readonly Edits[]>([]);
   /** Woche, deren Name gerade getippt wird: Das ist ein Schritt, nicht einer je Buchstabe. */
   #typing: string | undefined;
+  /** Das Gedrückthalten, aus dem der letzte Schritt stammt: Auch das ist nur einer (E-340). */
+  #held: number | undefined;
 
   readonly canUndo = $derived(this.#past.length > 0);
   /** Wochen, die anders sind als gespeichert. */
@@ -82,7 +85,9 @@ export class GoalDraft {
   }
 
   #step(next: Edits): void {
-    this.#past = [...this.#past, this.#now];
+    const held = holding();
+    if (held === undefined || held !== this.#held) this.#past = [...this.#past, this.#now];
+    this.#held = held;
     this.#now = next;
   }
 }

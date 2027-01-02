@@ -17,6 +17,7 @@ _Quelle: E-332. Was nur ein echtes Handy zeigt: Ton, Vibration, Bildschirm, Tast
 | 7 | **Tastatur:** im Editor eine Zahl und einen Namen eintippen, auch weit unten im Blatt | Das Feld und die Tasten bleiben sichtbar |
 | 8 | **Blatt:** nach unten wegwischen, dann gleich etwas antippen; ein anderes mit der Zurück-Geste schließen | Schon der erste Tipp wirkt, die Seite darunter steht noch an ihrer Stelle |
 | 9 | **Listen:** Übungen schnell durchscrollen, eine öffnen, zurück | Nichts ruckelt, die Liste steht, wo sie war |
-| 10 | **Ohne Netz:** Flugmodus an, App neu öffnen | Alles ist da |
+| 10 | **Gedrückt halten:** im Editor + bei den Runden gedrückt halten, dann loslassen | Die Zahl läuft gleichmäßig hoch und bleibt beim Loslassen stehen, kein Menü und keine Markierung erscheint |
+| 11 | **Ohne Netz:** Flugmodus an, App neu öffnen | Alles ist da |
 
 **Wenn etwas nicht stimmt:** Bildschirmfoto und Profil › Fehlerbericht › „Fehlerbericht kopieren“ in den Thread. Claude trägt es ins [Fehlerlog](fehlerlog.md) ein und prüft, ob ein Test es künftig von selbst finden kann. Kann er das, fällt der Punkt hier weg.

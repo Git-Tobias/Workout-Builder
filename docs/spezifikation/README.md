@@ -63,7 +63,7 @@ Test: `tests/e2e/sheet.spec.ts`.
 
 - **Doppelt getippt zählt einmal:** Der zweite schnelle Tipp auf dieselbe Stelle gilt nur derselben Taste. Hat der erste die Seite gewechselt, ein Blatt geöffnet oder geschlossen oder eine Zeile entfernt, trifft er nichts, was jetzt zufällig dort liegt.
 - **Was anlegt, speichert oder zurückführt, läuft nur einmal,** bis es fertig ist: ein neues Workout, eine Kopie, ein Plan, ein Satz Gewichte, eine Seite zurück. Auch Enter zweimal schnell in einem Feld speichert nur einmal.
-- Wo eine Taste nur weiterzählt oder blättert (− und +, Pfeile, „Runde +1“), zählt weiter jeder Tipp.
+- Wo eine Taste nur weiterzählt oder blättert (− und +, Pfeile, „Runde +1“), zählt weiter jeder Tipp. − und + zählen auch [gedrückt gehalten](bibliothek.md) weiter (E-340).
 - **Scheitert das Speichern,** steht der Grund dort, wo man getippt hat: im offenen Blatt, sonst auf der Seite (P-19). Er verschwindet mit dem nächsten Versuch.
 
 Test: `tests/e2e/once.spec.ts`, `tests/e2e/collections.spec.ts` (B-257).

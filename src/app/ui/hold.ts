@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { settle } from './press';
 
 const HOLD_MS = 500;
 /** So weit darf der Finger dabei zittern. */
@@ -67,5 +68,71 @@ export const hold =
     return () => {
       stop();
       listening.abort();
+    };
+  };
+
+/** So schnell zählt eine gehaltene Taste weiter: zügig, aber man kann noch beim richtigen Wert loslassen. */
+const REPEAT_MS = 100;
+/** Die Tippfläche reicht ringsum so weit über die sichtbare Taste hinaus (ui/StepButton). */
+const AROUND_PX = 8;
+
+let holds = 0;
+let current: number | undefined;
+/** Nummer des laufenden Gedrückthaltens: Was sich darin ändert, ist zusammen ein Schritt für Rückgängig. */
+export const holding = (): number | undefined => current;
+
+/** Gedrückt halten wiederholt `step`, bis man loslässt oder `step` mit `false` endet (E-340). Kurz tippen bleibt ein Klick. */
+export const repeat =
+  (step: () => boolean): Attachment<HTMLElement> =>
+  (el) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    /** Gilt von Aufsetzen bis Loslassen. */
+    let pressing: AbortController | undefined;
+
+    const stop = () => {
+      if (!pressing) return;
+      clearTimeout(timer);
+      pressing.abort();
+      pressing = undefined;
+      current = undefined;
+    };
+    // Der nächste Schritt wird erst nach diesem bestellt: Ein langsames Handy zählt langsamer, statt nachzulaufen.
+    const go = () => {
+      if (step()) timer = setTimeout(go, REPEAT_MS);
+      else stop();
+    };
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button) return;
+      stop();
+      pressing = new AbortController();
+      const options = { signal: pressing.signal };
+      // Am Fenster: Die Maus lässt auch neben der Taste los, und eine an der Grenze gesperrte Taste hört nichts mehr.
+      // Scrollt der Finger, kommt `pointercancel`, beim Mausrad nicht.
+      for (const end of ['pointerup', 'pointercancel', 'blur', 'wheel']) addEventListener(end, stop, options);
+      // Wo die Taste beim Aufsetzen stand: Kommt durch die neue Zahl darüber eine Zeile dazu, zählt sie weiter.
+      const box = el.getBoundingClientRect();
+      addEventListener(
+        'pointermove',
+        (to) => {
+          const x = Math.max(box.left - to.clientX, to.clientX - box.right);
+          const y = Math.max(box.top - to.clientY, to.clientY - box.bottom);
+          if (Math.max(x, y) > AROUND_PX) stop();
+        },
+        options,
+      );
+      // Android meldet langes Drücken als Menü und bräche es damit ab.
+      el.addEventListener('contextmenu', (menu) => menu.preventDefault(), options);
+      timer = setTimeout(() => {
+        ignoreRelease();
+        settle();
+        current = ++holds;
+        go();
+      }, HOLD_MS);
+    };
+
+    el.addEventListener('pointerdown', down);
+    return () => {
+      stop();
+      el.removeEventListener('pointerdown', down);
     };
   };
