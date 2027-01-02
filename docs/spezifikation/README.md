@@ -68,7 +68,7 @@ Auf jeder Seite bleibt oben eine Zeile von 56 px stehen: wo man ist und was man 
 - **Editor und [Formulare](#formulare-e-249):** Speichern, Abbrechen und im Editor Rückgängig sind immer da. Im Editor steht statt „Workout bauen“ der Name des Workouts mit seiner Dauer, sobald das Namensfeld aus dem Bild ist.
 - **Suche und Treffer:** Mit Suche oder Filter nennt die Zeile statt des Abschnitts die Treffer („3 von 42 Workouts“), sobald sie aus dem Bild sind. Die Lupe klappt das Suchfeld auf, siehe [Suche im Kopf](bibliothek.md#suche-im-kopf-e-347).
 - **Nichts springt:** Was unter dem Kopf steht, bewegt sich nur mit dem Finger. Was im Kopf steht, gibt es nur einmal, auch für Vorleser.
-- **Nichts verschwindet darunter:** Was die Tastatur ansteuert, worin man tippt und wohin die App springt, landet unter dem Kopf. Ebenso Fehlermeldungen und die Wochen in der Tabelle der Wochenziele.
+- **Nichts verschwindet darunter:** Was die Tastatur ansteuert, worin man tippt und wohin die App springt, landet unter dem Kopf. Ebenso Fehlermeldungen, auch die für die ganze App, und die Wochen in der Tabelle der Wochenziele. Umgekehrt verdeckt keine Meldung den Kopf (B-346).
 - Mit „Bewegung reduzieren“ und in Browsern, die das Gleiten nicht können, steht der kleine Titel da, sobald der große aus dem Bild ist.
 - Filter, Umschalter und Tage bleiben nicht stehen: Sie nähmen der Liste zu viel Platz.
 

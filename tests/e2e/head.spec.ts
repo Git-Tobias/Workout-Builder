@@ -218,3 +218,22 @@ test('Mit der Tastatur verschwindet nichts unter dem Kopf', async ({ page }) => 
     expect(await top(page), url).toBe(y);
   }
 });
+
+test('Eine Meldung der App steht gescrollt unter dem Kopf und verdeckt keine Taste (B-346)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 500 });
+  for (const [url, key] of [
+    ['#/bibliothek/workouts', 'Neues Workout'],
+    ['#/bibliothek/uebung/kb-swing/bearbeiten', 'Speichern'],
+  ] as const) {
+    await page.goto(`./${url}`);
+    await expect(head(page), url).toBeVisible();
+    await page.evaluate(() => void setTimeout(() => Promise.reject(new Error('Testfehler'))));
+    const alert = page.getByRole('alert').filter({ hasText: 'Testfehler' });
+    await expect(alert, url).toBeInViewport({ ratio: 1 });
+    await scrollDown(page, 300);
+    await expect.poll(async () => Math.round((await alert.boundingBox())?.y ?? 0), { message: url }).toBe(BAR);
+    await head(page).getByRole('button', { name: key, exact: true }).click({ trial: true, timeout: 2000 });
+    await alert.getByRole('button').click();
+    await expect(alert, url).toHaveCount(0);
+  }
+});
