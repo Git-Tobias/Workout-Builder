@@ -456,6 +456,36 @@ test('Scheitert das Speichern im Verlauf, bleibt Danach mit allen Eingaben offen
   await expect(page.getByRole('button', { name: /Squat Test.*3 Runden/ })).toBeVisible();
 });
 
+test('Versehentlich beendet: eine Minute lang führt „Workout fortsetzen“ zurück, ohne dass etwas fehlt (E-345)', async ({ page }) => {
+  await page.clock.install();
+  await openSquats(page, 'e2e-zurueck', { kind: 'amrap', durationSec: 600 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(30_000);
+  await page.getByRole('button', { name: 'Runde +1' }).click();
+  const end = async () => {
+    await page.getByRole('button', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Workout beenden' }).click();
+    await expect(page.getByRole('heading', { name: 'Geschafft' })).toBeVisible();
+  };
+  await end();
+  const back = page.getByRole('button', { name: 'Workout fortsetzen' });
+  await expect(back).toBeInViewport();
+  await page.clock.runFor(20_000);
+  await back.click();
+  await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
+  // Die Uhr ist weitergelaufen: 10 s Vorlauf, 20 s bis zum Ende, 20 s in Danach.
+  await expect(page.getByLabel('Uhr', { exact: true })).toContainText(/9:(1|20)/);
+
+  await end();
+  // Auch am schmalen Handy passt es neben den Titel, und nichts springt, wenn es geht.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const top = () => page.getByText(/Brutto/).evaluate((el) => el.getBoundingClientRect().top);
+  const before = await top();
+  await page.clock.runFor(61_000);
+  await expect(back).toHaveCount(0);
+  expect(await top()).toBe(before);
+});
+
 test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt, nach einem Fehler wieder frei (B-142)', async ({ page }) => {
   await page.clock.install();
   await openSquats(page, 'e2e-sperre', { kind: 'forTime', rounds: 1 });
@@ -466,7 +496,7 @@ test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt
   await page.getByRole('radiogroup', { name: 'Sterne' }).getByRole('radio', { name: '4 von 5' }).click();
   const save = page.getByRole('button', { name: 'Speichern' });
   const discard = page.getByRole('button', { name: 'Verwerfen' });
-  const undo = page.getByRole('button', { name: 'Letzte Runde zurücknehmen' });
+  const undo = page.getByRole('button', { name: 'Runde zurück' });
   await expect(undo).toBeEnabled();
 
   const fail = await holdHistory(page);

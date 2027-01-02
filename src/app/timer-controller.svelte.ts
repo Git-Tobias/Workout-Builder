@@ -125,8 +125,8 @@ export class TimerController {
     this.#push({ type: 'jump', at: now(), index });
   }
 
-  /** Versehentlich getippte Runde zurücknehmen (E-123); geht auch noch auf der Ergebnis-Seite. */
-  undoRound(): void {
+  /** Versehentlich getippte Runde oder versehentliches Ende zurücknehmen (E-123, E-345); geht auch noch auf der Ergebnis-Seite. */
+  undo(): void {
     // Frisch rechnen: Auf der Ergebnis-Seite steht die Anzeige still, das Zeitfenster läuft aber weiter.
     const at = now();
     const view = this.#compute();

@@ -85,7 +85,7 @@ Wenige große Tasten, alles auch mit der Tastatur. Grundsätze:
 
 - **„Weiter“ überspringt nur den laufenden Abschnitt**, nie das Modul oder das Workout.
 - **Runden zählen ist freiwillig**; Runden und Wdh lassen sich danach immer nachtragen.
-- **Fehltipps sind harmlos:** Die letzte Runde lässt sich eine Minute lang zurücknehmen, ein Tipp kurz nach einem automatischen Wechsel zählt nicht, und Beenden steckt unter „Mehr“.
+- **Fehltipps sind harmlos:** Die letzte Runde und ein versehentliches Ende lassen sich eine Minute lang zurücknehmen [E-345], ein Tipp kurz nach einem automatischen Wechsel zählt nicht, und Beenden steckt unter „Mehr“.
 - **„Ablauf“** zeigt ab zwei Modulen das ganze Workout, ohne die Uhr anzuhalten.
 - **Bildschirm bleibt an** (Wake Lock). Die App ist im Training immer sichtbar; Ton bei gesperrtem Bildschirm ist kein Ziel [E-033].
 

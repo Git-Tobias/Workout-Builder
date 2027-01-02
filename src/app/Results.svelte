@@ -60,7 +60,7 @@ interface Props {
   onkeep: (input: ReviewInput) => void;
   onsave: (finished: Finished) => Promise<void>;
   ondiscard: () => void;
-  /** Versehentlich beendet? Die letzte Runde lässt sich kurz noch zurücknehmen (E-123). */
+  /** Versehentlich beendet? Kurz führt es noch zurück in den Timer (E-123, E-345). */
   onundo?: () => void;
   /** Es wird gerade gespeichert: Bis das Ergebnis feststeht, führt kein anderer Weg hinaus (B-142). */
   saving: boolean;
@@ -256,7 +256,13 @@ function noOffer(it: RateItem, up: boolean): string {
 {/snippet}
 
 <main class="results with-actionbar">
-  <h1><DoneMark />{T.done}</h1>
+  <div class="top">
+    <h1><DoneMark />{T.done}</h1>
+    <!-- Oben, denn wer versehentlich beendet hat, sucht es sofort; neben dem Titel verschiebt sich nichts, wenn es geht. -->
+    {#if onundo && undoOpen && view.undoKind}
+      <button class="undo" disabled={saving} onclick={onundo}>{T.undo[view.undoKind]}</button>
+    {/if}
+  </div>
   <p class="sub">{workout.name} · {CAL.gross(time(grossOf({ workout, grossMs: view.workoutMs, results: view.results, review: draft })))}</p>
 
   <ReviewForm {workout} results={view.results} bind:draft open={hasMore(kept?.review)}>
@@ -306,9 +312,6 @@ function noOffer(it: RateItem, up: boolean): string {
     {/snippet}
   </ReviewForm>
 
-  {#if onundo && undoOpen}
-    <button class="undo" disabled={saving} onclick={onundo}>{T.undoLast}</button>
-  {/if}
   {#if draft.stars === undefined}<p class="hint center">{DA.needStars}</p>{/if}
   <!-- „Speichern“ steht immer unten im Bild, die Meldung am Ende der Seite: also hinscrollen. -->
   {#if error}<p class="error" role="alert" {@attach (el) => el.scrollIntoView({ block: 'center' })}>{error}</p>{/if}
@@ -334,7 +337,15 @@ function noOffer(it: RateItem, up: boolean): string {
     flex-direction: column;
     gap: 12px;
   }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
   h1 {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -434,6 +445,8 @@ function noOffer(it: RateItem, up: boolean): string {
   }
   .undo {
     min-height: 48px;
+    padding: 0;
+    text-align: right;
     font-size: 14px;
     color: var(--ink2);
     text-decoration: underline;

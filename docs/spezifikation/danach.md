@@ -4,7 +4,7 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 
 ## Aufbau (von oben)
 
-1. „Geschafft“ mit grünem Haken davor (E-179), darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
+1. „Geschafft“ mit grünem Haken davor (E-179), rechts daneben bis eine Minute nach dem Tipp, der das Workout beendet hat, der Weg zurück in den Timer (E-123, E-345): **„Workout fortsetzen“** nach „Workout beenden“, **„Runde zurück“** nach der letzten Runde. Nach einem Ende von selbst steht dort nichts, darunter „Name · Brutto 24:10“ (Brutto = Start bis Ende ohne Pause-Taste).
 2. **Je Modul mit Ergebnis eine Karte** (Pausen-Module nie), Kopf wie im Briefing („Hauptteil · AMRAP 12:00“), rechts „aus dem Timer“:
    - AMRAP und AMRAP in der Restzeit: **Runden** (aus dem Timer) und **+ Wdh** der angefangenen Runde (0–9999), beide mit −/+ oder eingetippt (E-320), jede Wdh einzeln gezählt, bei einseitigen Übungen auf beiden Seiten; bei vorzeitigem Ende unter „Runden“ „· vorzeitig beendet“. Darunter die [Rundenzeiten](#rundenzeiten-e-289).
    - alle anderen: Zeit des Moduls, dahinter „· Cap erreicht“ oder „· vorzeitig beendet“ (selbst eingetragen: rechts oben „Timer 14:20“ statt „aus dem Timer“, E-257); bei mehreren Runden/Stufen darunter die [Rundenzeiten](#rundenzeiten-e-289). Nach Cap oder vorzeitigem Ende stehen darunter **Runden** („von 5“, −/+ bis zu den geplanten) und, solange eine Runde offen ist und Wdh hat, **„+ Wdh in Runde 3“** (−/+ bis zu den Wdh dieser Runde), E-205.
@@ -17,9 +17,8 @@ Erscheint, sobald der Timer fertig ist oder „Workout beenden“ gewählt wurde
 5. **1RM-Hinweis** je Übung mit höherem e1RM: „Front Squat: neues 1RM?“, rechts „aus 5 Wdh @ 7“, groß „72,5 kg“, „bisher 70 kg“ (bei Körpergewicht die Gesamtlast, daneben „BW + 25 kg · bisher 100 kg“), **Annehmen / Ablehnen** (danach „Wird beim Speichern übernommen“ bzw. „Bleibt, wie es ist“ mit „Ändern“), Fußzeile „Arbeitsgewichte bleiben, wie sie sind.“ Das bisherige bleibt im [Verlauf](bibliothek.md) der Übung, ebenso bei den Max-Wdh (E-290).
    **Neue Max-Wdh** (E-267), gleiche Karte: „Pull-up: neue Max-Wdh?“, groß „14 Wdh“, „bisher 12“, **Annehmen / Ablehnen**, Fußzeile „Zählt nur am Stück, ohne Pause dazwischen.“ Bei mehreren Sätzen steht darüber, woher die Zahl kommt: „40 Wdh in 3 Sätzen, also mindestens einer mit 14.“
 6. **Mehr bewerten** (zugeklappt): Spaß, Stimulus, Ablauf (je fünf Sterne auf derselben Schiene, kleiner und ohne Wort), „Wieder machen?“ Ja/Nein, Notiz (bis 1000 Zeichen).
-7. „Letzte Runde zurücknehmen“ – nur kurz nach dem Ende, solange das Rückgängig-Fenster offen ist (E-123).
-8. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
-9. Aktionsleiste: **Verwerfen** (rote Schrift, E-179) · **Speichern** (gesperrt ohne Sterne).
+7. Solange keine Sterne vergeben sind: „Zum Speichern erst Sterne vergeben.“
+8. Aktionsleiste: **Verwerfen** (rote Schrift, E-179) · **Speichern** (gesperrt ohne Sterne).
 
 ## Rundenzeiten (E-289)
 
@@ -57,7 +56,7 @@ Für alles, was nicht wie geplant lief. Wer alles geschafft hat, tippt nichts an
 | Verwerfen | Rückfrage als Blatt: „Ergebnis verwerfen?“ („Es kommt nicht in den Verlauf.“) mit Abbrechen und **Verwerfen** (E-209). Erst das verwirft: Nichts wird gespeichert oder übernommen, die Seite schließt. Abbrechen lässt alle Eingaben stehen |
 | Zurück-Taste des Geräts | dieselbe Rückfrage (E-190); während des Speicherns ohne Wirkung |
 | Nach dem Schließen | zurück auf die Seite vor Briefing und Editor (Heute, Kalender, Start oder Bibliothek); ohne solche Seite (Link direkt geöffnet) Tab Start (E-148) |
-| Letzte Runde zurücknehmen | zurück in den Timer, letzte Runde offen; Eingaben in Danach fallen weg |
+| Runde zurück, Workout fortsetzen | zurück in den Timer, als hätte man nicht getippt; Eingaben in Danach fallen weg |
 | App geschlossen oder neu geladen | nichts geht verloren: Heute und Start bieten „Noch nicht gespeichert“ mit **Bewerten**; Ergebnis, Korrekturen, Bewertung, Notiz und die Wahl zu Nächstes Mal und 1RM sind wieder da (E-206) |
 
 ## Regeln (E-145, Tests in `tests/core/workout-review.test.ts`, Endtest `danach.spec.ts`)

@@ -431,7 +431,7 @@ describe('Runde zurücknehmen (E-123)', () => {
     expect(back.status).toBe('running');
   });
 
-  it('bietet es nach dem Ende nur an, wenn der Tipp das Workout beendet hat', () => {
+  it('bietet nach „Workout beenden“ das Ende an, nicht die Runde davor (E-345)', () => {
     const k = sample('sample-kb-hinge-push');
     const amrapEnd = 8 * 30 * S - 10 * S + 60 * S + 20 * MIN;
     const v = run(
@@ -439,8 +439,47 @@ describe('Runde zurücknehmen (E-123)', () => {
       [start, { type: 'round', at: at(amrapEnd - 20 * S) }, { type: 'finish', at: at(amrapEnd - 10 * S) }],
       at(amrapEnd - 5 * S),
     );
-    expect(v.status).toBe('done');
-    expect(v.undoRef).toBeUndefined();
+    expect(v).toMatchObject({ status: 'done', undoRef: at(amrapEnd - 10 * S), undoKind: 'finish' });
+  });
+
+  describe('Modul und Workout beenden (E-345)', () => {
+    const entry = { id: 'e', name: 'E', measure: 'reps', dose: { mode: 'fixed', value: 5 } } as const;
+    const one = (id: string): Module => ({
+      id,
+      role: 'r',
+      title: id,
+      format: { kind: 'amrap', durationSec: 300 },
+      entries: [{ ...entry, id }],
+      transition: { kind: 'direct' },
+    });
+    const two: Workout = { id: 'w', name: 'W', modules: [one('a'), one('b')] };
+    const ev = (type: 'round' | 'skip' | 'finish' | 'pause', sec: number): TimerEvent => ({ type, at: at(sec * S) });
+    const undo = (sec: number, ref: number): TimerEvent => ({ type: 'undo', at: at(sec * S), ref: at(ref * S) });
+
+    it('führt ins Modul zurück, die Runden sind noch da und die Uhr ist weitergelaufen', () => {
+      const taps = [start, ev('round', 20), ev('skip', 40)];
+      expect(run(two, taps, at(50 * S))).toMatchObject({ segment: { moduleIndex: 1 }, undoRef: at(40 * S), undoKind: 'skip' });
+      const back = run(two, [...taps, undo(50, 40)], at(55 * S));
+      expect(back).toMatchObject({ segment: { moduleIndex: 0 }, amrapRounds: 1, clockMs: 245 * S, results: [] });
+      // Danach ist die Runde davor wieder das Letzte.
+      expect(back).toMatchObject({ undoRef: at(20 * S), undoKind: 'round' });
+    });
+
+    it('führt ins Workout zurück; angehalten bleibt es angehalten', () => {
+      expect(run(two, [start, ev('finish', 40), undo(50, 40)], at(55 * S))).toMatchObject({ status: 'running', clockMs: 245 * S });
+      const paused = run(two, [start, ev('pause', 30), ev('finish', 40), undo(50, 40)], at(55 * S));
+      expect(paused).toMatchObject({ status: 'paused', clockMs: 270 * S });
+    });
+
+    it('nur eine Minute lang, und nicht nach einem Ende von selbst', () => {
+      expect(run(two, [start, ev('finish', 40)], at(101 * S)).undoRef).toBeUndefined();
+      expect(run(two, [start, ev('round', 595)], at(601 * S))).toMatchObject({ status: 'done', undoRef: undefined });
+    });
+
+    it('endete die Zeit inzwischen von selbst, gilt dieses Ende', () => {
+      const v = run(two, [start, ev('finish', 590), undo(610, 590)], at(615 * S));
+      expect(v).toMatchObject({ status: 'done', endedAt: at(600 * S), results: [{ skipped: false }, { skipped: false }] });
+    });
   });
 
   it('macht im EMOM die Pause des Fensters wieder zur Arbeit', () => {

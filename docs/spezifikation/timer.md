@@ -67,9 +67,9 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 | Übung antippen | wählt sie als Fokus (E-127); im zeitgesteuerten Modul springt der Ablauf dorthin. Laufende Zeile gesperrt (B-008). In Intervallen und im EMOM im Wechsel gibt der Timer die Übung vor, dort ist nichts antippbar |
 | Schritt antippen (Timer ohne Übungen) | springt zu diesem Schritt im selben Modul; nicht bei For Time |
 | Modulname mit Pfeil (ab zwei Modulen) | öffnet das Blatt **„Ablauf“**: alle Module mit Timer, Übungen, Mengen und Lasten; erledigte mit Haken, das laufende mit „Jetzt“. Nur zum Ansehen, die Uhr läuft weiter. Schließen, Tipp daneben oder Zurück schließt |
-| Runde zurück | nimmt den letzten Rundentipp zurück (60 s lang); kurzer Impuls, kein Ton (B-339) |
-| Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“ |
-| Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124) |
+| Runde zurück | nimmt den letzten Rundentipp zurück (60 s lang); kurzer Impuls, kein Ton (B-339). Nach „Modul beenden“ führt dieselbe Taste eine Minute lang dorthin zurück und heißt für Vorleser **Modul fortsetzen** (E-345) |
+| Mehr › **Modul beenden** | nur mitten in einem Modul, nach dem noch eines kommt (B-012); Modul gilt als „vorzeitig beendet“. Eine Minute lang rückgängig (E-345) |
+| Mehr › **Workout beenden** | beendet alles → Danach; im Vorlauf ohne Ergebnis direkt verworfen (E-124). Eine Minute lang rückgängig, dort (E-345) |
 | Mehr › **Klänge** | Aus · Leise · Normal · Laut, dieselbe Einstellung wie im Profil (E-199); gilt ab dem nächsten Ton. Ohne Probeton, damit im Workout nichts Falsches klingt. Das Menü bleibt offen |
 | Mehr › Schließen | schließt das Menü |
 | Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11). Das hält zehnmal Zurück hintereinander, jeder Tipp zählt neu; mehr lässt der Browser nicht zu. Selbst danach geht nichts verloren: Der Stand ist gesichert, Heute und Start bieten „Fortsetzen“ |
@@ -83,6 +83,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
   - **Zweimal dieselbe Taste** innerhalb einer Sekunde ist ein Tipp: Runde, Pause/Fortsetzen, „Weiter“, „Runde zurück“.
   - **Die Haupttaste wirkt erst eine Sekunde, nachdem sie eine neue Bedeutung hat:** nach dem Start, nach „Weiter“, „Pause“ und „Fortsetzen“ und wenn ein Abschnitt beginnt, auch von selbst. Sonst zählte ein Tipp, der noch der Pause oder dem Fenster davor galt, schon als Runde (E-186).
   - Verschiedene Tasten nacheinander gehen sofort, zum Beispiel Runde und gleich Pause. Nach „Runde zurück“ zählt der nächste Rundentipp sofort.
+- **Zurücknehmen** (E-123, E-345) geht immer nur für das Letzte: Runde, „Modul beenden“ oder „Workout beenden“. Es ist, als hätte man nie getippt: Die Uhr ist weitergelaufen, war sie angehalten, steht sie noch. Endete die Zeit inzwischen von selbst, gilt dieses Ende.
 - **Pause zwischen den Runden** (E-186): Uhr zählt sie herunter, die Liste zeigt schon die nächste Runde, 3-2-1 davor. Die For-Time-Uhr und das Cap laufen weiter; endet das Cap in der Pause, endet das Modul.
 - **Einschub** (E-042, E-264): Alle X Minuten ab Beginn des Moduls ist er dran, der erste nach X Minuten, nie genau am Ende. Die große Uhr und das Cap laufen weiter, bei „Pausiert“ steht auch er; in der Pause zwischen den Runden kommt er trotzdem. Ein For Time nur über Zeit kennt sein Ende: Danach kommt keiner, auch keine Ansage. ↓ beendet ihn auch in der Pause.
   - **Man muss nichts antippen:** „jetzt“ steht so lange da, wie die Menge beim Tempo der Übung dauert, mindestens 5 Sekunden und höchstens bis 5 Sekunden vor dem nächsten. Dann geht es an derselben Stelle weiter.
