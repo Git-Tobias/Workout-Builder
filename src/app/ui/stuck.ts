@@ -10,7 +10,8 @@ export const gone = (el: Element | null | undefined): el is Element => !!el && e
 
 /**
  * Fester Kopf einer Seite (E-346): setzt `data-stuck`, sobald er oben steht, und ruft `read` nach jedem Scrollen und wenn sich
- * der Inhalt der Seite ändert, höchstens einmal je Bild.
+ * der Inhalt der Seite ändert, höchstens einmal je Bild. `data-flat` = die Seite passt ganz auf den Bildschirm. Dann gibt es
+ * nichts zu scrollen, und der Browser hielte eine ans Scrollen gebundene Bewegung fest, wo sie zuletzt war (B-349).
  */
 export const stuck =
   (read?: (page: HTMLElement, on: boolean) => void): Attachment<HTMLElement> =>
@@ -22,6 +23,7 @@ export const stuck =
       next = 0;
       const on = scrollY > 0 && bar.getBoundingClientRect().bottom <= BAR + NEAR;
       bar.toggleAttribute('data-stuck', on);
+      bar.toggleAttribute('data-flat', document.documentElement.scrollHeight <= innerHeight);
       read?.(page, on);
     };
     const ask = () => {

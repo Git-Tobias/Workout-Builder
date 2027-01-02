@@ -78,7 +78,7 @@ async function choose(page: Page, span: string): Promise<void> {
 }
 
 test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', async ({ page }) => {
-  await expect(period(page)).toHaveText('Woche 49 bis 52 · 4 Wochen');
+  await expect(period(page)).toHaveText(/^Woche 49 bis 52 · 4 Wochen\s*30\. Nov – 27\. Dez$/);
   // Zuerst „Einheiten“ (E-328). Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
   await expect(pull(page)).toHaveAccessibleName('Pull 4 +1 geplant 130 Wdh');
   await expect(row(page, 'Gait')).toHaveAccessibleName('Gait 1 5.000 m');
@@ -90,16 +90,16 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', 
   await show(page, 'Einheiten');
 
   await choose(page, '1 Woche');
-  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez');
+  await expect(period(page)).toHaveText(/^Woche 52\s*21\.–27\. Dez$/);
   await expect(pull(page)).toHaveAccessibleName('Pull 1/2 +1 geplant 35 Wdh');
   await show(page, 'Bereiche');
   await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 35 Wdh');
   await page.getByRole('button', { name: 'Früher' }).click();
-  await expect(period(page)).toHaveText('Woche 51 · 14.–20. Dez');
+  await expect(period(page)).toHaveText(/^Woche 51\s*14\.–20\. Dez$/);
   await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 25 Wdh');
   await expect(row(page, 'Gait')).toHaveAccessibleName('Gait nichts gemacht 0 Einheiten');
   await page.getByRole('button', { name: 'Zu heute' }).click();
-  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez');
+  await expect(period(page)).toHaveText(/^Woche 52\s*21\.–27\. Dez$/);
 });
 
 test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stelle', async ({ page }) => {
@@ -131,7 +131,7 @@ test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stell
   await page.getByRole('button', { name: /^Klimmzug B/ }).click();
   await expect(page).toHaveURL(/\/ergebnis\/h-2026-12-21$/);
   await page.goBack();
-  await expect(period(page)).toHaveText('Woche 41 bis 52 · 12 Wochen');
+  await expect(period(page)).toContainText('Woche 41 bis 52 · 12 Wochen');
   await expect(pull(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(week(page, 'Woche 51: 1 Einheit')).toBeChecked();
   await expect(week(page, 'Woche 50: 40 Wdh · 1 Einheit', chart)).toBeChecked();
@@ -252,6 +252,20 @@ test('Der Zeitraum steht unter dem Titel, ist die Taste zum Wechseln und bleibt 
   await bottom();
   await expect.poll(async () => (await span.boundingBox())?.y).toBeLessThan(40);
   await expect(span).toBeInViewport({ ratio: 1 });
+  // Auch die Tage darunter stehen im Kopf, und er ist so hoch wie überall (E-349).
+  const days = page.getByText('30. Nov – 27. Dez', { exact: true });
+  await expect
+    .poll(() =>
+      page.locator('.phead').evaluate((bar) => {
+        const lines = [...bar.querySelectorAll('h1, .span, .days')].map((e) => e.getBoundingClientRect());
+        return [
+          Math.round(bar.getBoundingClientRect().bottom),
+          lines.every((r, i) => r.top >= (lines[i - 1]?.bottom ?? 0) - 1 && r.bottom <= 56),
+        ];
+      }),
+    )
+    .toEqual([56, true]);
+  await expect(days).toBeInViewport({ ratio: 1 });
 
   const y = await page.evaluate(() => scrollY);
   await choose(page, '12 Wochen');
