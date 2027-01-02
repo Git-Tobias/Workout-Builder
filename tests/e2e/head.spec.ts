@@ -69,6 +69,18 @@ test('Jede Seite: Der Kopf bleibt mit 56 px stehen, samt allen Tasten und dem Ti
       return [0.02, 0.5, 0.98].some((x) => !document.elementFromPoint(main.left + main.width * x, 50)?.closest('.phead, .topbar'));
     });
     expect(through, url).toBe(false);
+    // Passt plötzlich alles auf den Bildschirm, ist oben nichts mehr klein oder verschoben (B-349).
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: size?.width ?? 360, height: 9000 });
+    const moved = () =>
+      head(page).evaluate(
+        (bar) =>
+          [...bar.querySelectorAll('h1, p, p span')].filter(
+            (e) => !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e).transform),
+          ).length,
+      );
+    await expect.poll(moved, { message: url }).toBe(0);
+    if (size) await page.setViewportSize(size);
   }
   expect(scrolled).toBeGreaterThan(15);
 });
@@ -93,6 +105,29 @@ test('Der Titel wird beim Scrollen kleiner, ohne dass darunter etwas springt', a
   }
   expect(heights).toEqual([...heights].sort((a, b) => b - a));
   expect(heights.at(-1)).toBeLessThan((heights[0] ?? 0) / 2);
+});
+
+test('Wechselt man gescrollt zu einer Woche, die auf den Bildschirm passt, ist der Titel wieder groß (B-349)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('./#/kalender/2027-01-04');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Woche 1');
+  const look = () =>
+    title.evaluate((e) => [e, document.querySelector('.phead .page-sub') as Element].map((x) => getComputedStyle(x).transform));
+  const big = [(await title.boundingBox())?.height, (await title.boundingBox())?.y];
+  await scrollDown(page, 200);
+  const small = (await title.boundingBox())?.height;
+  expect(small).toBeLessThan((big[0] ?? 0) / 2);
+  await head(page).getByRole('button', { name: 'Nächste Woche' }).click();
+  await expect(title).toHaveText('Woche 2');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await expect.poll(async () => [(await title.boundingBox())?.height, (await title.boundingBox())?.y]).toEqual(big);
+  expect(await look()).toEqual(['none', 'none']);
+  // Zurück in die lange Woche: Dort schrumpft er wieder beim Scrollen.
+  await head(page).getByRole('button', { name: 'Vorige Woche' }).click();
+  await expect(title).toHaveText('Woche 1');
+  await scrollDown(page, 200);
+  await expect.poll(async () => (await title.boundingBox())?.height).toBe(small);
 });
 
 test('„Bewegung reduzieren“: Der Titel steht oben ebenso klein da', async ({ page }) => {

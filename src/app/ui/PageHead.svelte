@@ -112,6 +112,10 @@ async function close(byKey: boolean) {
     --up: 58;
     --y: 42px;
   }
+  /* Zwei Zeilen unter dem Titel, die auch fest beide bleiben (Fortschritt, E-349): Alles rückt enger zusammen. */
+  .period:has(:global(.days)) {
+    --y: 37px;
+  }
   .done {
     --up: 53;
     --y: 31px;
@@ -143,6 +147,7 @@ async function close(byKey: boolean) {
     line-height: 17px;
   }
   .period :global(.page-sub) {
+    transform-origin: 0 0;
     line-height: 17px;
   }
   .where {
@@ -185,8 +190,11 @@ async function close(byKey: boolean) {
   .period:global([data-stuck]) :global(.page-sub:has(.atp)) {
     transform: translateY(19px);
   }
+  .period:global([data-stuck]) :global(.page-sub:has(.days)) {
+    transform: translateY(11px) scale(0.93);
+  }
   /* Die zweite Angabe passt nicht in die schmale Zeile. */
-  .period:global([data-stuck]) :global(.page-sub > span + span) {
+  .period:global([data-stuck]) :global(.page-sub > .atp) {
     opacity: 0;
   }
   @supports (animation-timeline: scroll()) {
@@ -194,7 +202,7 @@ async function close(byKey: boolean) {
       h1,
       .done .row > :global(button),
       .period :global(.page-sub),
-      .period :global(.page-sub > span + span) {
+      .period :global(.page-sub > .atp) {
         animation: glide linear both;
         animation-timeline: scroll(root);
         animation-range: 0px calc(1px * var(--up));
@@ -208,9 +216,16 @@ async function close(byKey: boolean) {
       .period :global(.page-sub:has(.atp)) {
         animation-name: sink-two;
       }
-      .period :global(.page-sub > span + span) {
+      .period :global(.page-sub:has(.days)) {
+        animation-name: sink-both;
+      }
+      .period :global(.page-sub > .atp) {
         animation-name: vanish;
         animation-range-end: calc(0.5px * var(--up));
+      }
+      /* Nichts zu scrollen: Der Kopf steht groß da (B-349). */
+      .phead:global([data-flat]) :is(h1, :global(p), :global(p > span), :global(button)) {
+        animation: none !important;
       }
     }
   }
@@ -236,6 +251,11 @@ async function close(byKey: boolean) {
   @keyframes sink-two {
     to {
       transform: translateY(19px);
+    }
+  }
+  @keyframes sink-both {
+    to {
+      transform: translateY(11px) scale(0.93);
     }
   }
   @keyframes vanish {

@@ -32,8 +32,8 @@ const span = $derived(progressView.span);
 const to = $derived(weekStart(date));
 const from = $derived(addDays(to, -7 * (span - 1)));
 const period = $derived(span === 1 ? CAL.title(isoWeek(to).week) : PROG.weeks(isoWeek(from).week, isoWeek(to).week));
-/** Dahinter: wie lang er ist, bei einer Woche ihre Tage. */
-const detail = $derived(span === 1 ? CAL.range(to, addDays(to, 6)) : PROG.span(span));
+/** Dahinter: wie lang er ist. Eine Woche sagt es selbst. */
+const detail = $derived(span === 1 ? '' : ` · ${PROG.span(span)}`);
 /** Vorbei: Dann hilft „zuletzt gestern“ nicht, es war nicht in diesem Zeitraum (B-314). */
 const isPast = $derived(to < weekStart(today));
 const isCurrent = $derived(to === weekStart(today));
@@ -88,10 +88,11 @@ const amount = (r: PatternProgress) =>
   >
     {#snippet children()}
       <span class="fit">
-        <button class="span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {period} · {detail}" onclick={() => (choosing = true)}>
-          <span>{period}<span class="detail">{` · ${detail}`}</span></span><Icon name="down" size={16} />
+        <button class="span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {period}{detail}" onclick={() => (choosing = true)}>
+          <span>{period}<span class="detail">{detail}</span></span><Icon name="down" size={16} />
         </button>
       </span>
+      <span class="days">{CAL.range(from, addDays(to, 6))}</span>
     {/snippet}
   </CalendarHead>
 
@@ -188,6 +189,13 @@ const amount = (r: PatternProgress) =>
     .span {
       gap: 0;
     }
+  }
+  /* Die Tage dazu (E-349), klein auch im festen Kopf (ui/PageHead). */
+  .days {
+    display: block;
+    font-size: 13px;
+    line-height: 17px;
+    white-space: nowrap;
   }
   .views {
     margin: 10px 0 8px;

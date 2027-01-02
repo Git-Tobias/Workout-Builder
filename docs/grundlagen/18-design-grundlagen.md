@@ -103,7 +103,7 @@ Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Lis
 | Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten und gehen dorthin zurück, der Hintergrund mit [E-235]; Wischen folgt dem Finger [E-229]; der Titel gleitet beim Scrollen klein in den festen Kopf [E-346]; einzige Ausnahme ist das Logo beim Öffnen der App [E-230]; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
 
-**Fester Kopf [E-346]:** Beim Scrollen bleiben auf jeder Seite 56 px stehen, in der Farbe der Seite mit feiner Linie darunter, sobald etwas darunter durchläuft. Darin eine Zeile Titel (18 px in der Schrift der Seite, auf Unterseiten 16 / 750), eine Zeile Angabe (13 bis 14, `--ink2`) und rechts höchstens „Zu heute“ und zwei Tasten. Mehr kommt nicht hinein: Der Kopf sagt, wo man ist, der Platz gehört dem Inhalt. Bewegt wird nur über `transform` und `opacity`, damit darunter nichts springt. Regeln: [Beim Scrollen](../spezifikation/README.md#beim-scrollen-e-346).
+**Fester Kopf [E-346]:** Beim Scrollen bleiben auf jeder Seite 56 px stehen, in der Farbe der Seite mit feiner Linie darunter, sobald etwas darunter durchläuft. Darin eine Zeile Titel (18 px in der Schrift der Seite, auf Unterseiten 16 / 750), eine Zeile Angabe (13 bis 14, `--ink2`; nur im Fortschritt zwei, 12 bis 13 [E-349]) und rechts höchstens „Zu heute“ und zwei Tasten. Mehr kommt nicht hinein: Der Kopf sagt, wo man ist, der Platz gehört dem Inhalt. Bewegt wird nur über `transform` und `opacity`, damit darunter nichts springt. Regeln: [Beim Scrollen](../spezifikation/README.md#beim-scrollen-e-346).
 
 ### Schriftrollen [E-300]
 
