@@ -9,7 +9,7 @@ _Quelle: E-332. Was nur ein echtes Handy zeigt: Ton, Vibration, Bildschirm, Tast
 | | Tun | Richtig ist |
 |---|---|---|
 | 1 | **Update:** App öffnen, Profil › Fehlerbericht | Die Version ist die aus dem PR. Sonst App in den Hintergrund legen und wieder öffnen |
-| 2 | **Ton:** Musik an, dann ein kurzes Workout starten | 3-2-1, Start und Ende sind neben der Musik zu hören |
+| 2 | **Ton:** Musik an, dann ein kurzes Workout starten | 3-2-1, Start und Ende sind neben der Musik zu hören, im AMRAP auch jedes „Runde +1“ |
 | 3 | **Vibration:** im selben Workout tippen und eine Pause abwarten | Ein Tipp vibriert kurz, Start, Wechsel und Ende deutlicher |
 | 4 | **Bildschirm:** Handy im laufenden Workout hinlegen, länger als bis zum üblichen Abschalten | Der Bildschirm bleibt an |
 | 5 | **Andere App:** eine halbe Minute wegwechseln und zurück | Die Uhr stimmt, und der Bildschirm bleibt danach weiter an |

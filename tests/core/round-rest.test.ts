@@ -73,10 +73,12 @@ describe('Pause zwischen den Runden: Ablauf', () => {
     expect(run(w, events, 121)).toMatchObject({ status: 'done', results: [{ capped: true, endMs: 120 * S, splitsMs: [100 * S] }] });
   });
 
-  it('ein Doppeltipp auf „Runde fertig“ überspringt die Pause nicht', () => {
-    const w = forTime();
-    expect(run(w, [start, round(100), next(100.4)], 101).segment).toMatchObject({ kind: 'rest', round: 1 });
-    expect(run(w, [start, round(100), next(102)], 103).segment).toMatchObject({ kind: 'work', round: 2 });
+  it('ein Doppeltipp in einem älteren Protokoll überspringt die Pause auch nach dem Update nicht (P-11)', () => {
+    expect(run(forTime(), [start, round(100), next(100.4)], 101).segment).toMatchObject({ kind: 'rest', round: 1 });
+  });
+
+  it('„Weiter“ beendet die Pause früher', () => {
+    expect(run(forTime(), [start, round(100), next(102)], 103).segment).toMatchObject({ kind: 'work', round: 2 });
   });
 
   it('Pausen sind im Timer ohne Übungen keine Sprungziele', () => {

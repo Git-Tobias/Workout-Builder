@@ -85,7 +85,7 @@ Wenige große Tasten, alles auch mit der Tastatur. Grundsätze:
 
 - **„Weiter“ überspringt nur den laufenden Abschnitt**, nie das Modul oder das Workout.
 - **Runden zählen ist freiwillig**; Runden und Wdh lassen sich danach immer nachtragen.
-- **Fehltipps sind harmlos:** Die letzte Runde lässt sich eine Minute lang zurücknehmen, ein Tipp kurz nach einem automatischen Wechsel zählt nicht, und Beenden steckt unter „Mehr“.
+- **Fehltipps sind harmlos:** Die letzte Runde und ein versehentliches Ende lassen sich eine Minute lang zurücknehmen [E-345], ein Tipp kurz nach einem automatischen Wechsel zählt nicht, und Beenden steckt unter „Mehr“.
 - **„Ablauf“** zeigt ab zwei Modulen das ganze Workout, ohne die Uhr anzuhalten.
 - **Bildschirm bleibt an** (Wake Lock). Die App ist im Training immer sichtbar; Ton bei gesperrtem Bildschirm ist kein Ziel [E-033].
 
@@ -110,7 +110,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatt
 | Takt-Signal, Handy als Fernbedienung (FA-85) | gestrichen [E-281] |
 | Notiz mitten im Workout (FA-85) | später oder nie |
 
-## Klänge und Vibration [E-050, E-051, E-201, E-224]
+## Klänge und Vibration [E-050, E-051, E-201, E-224, E-342]
 
 - **3-2-1 vor jedem zeitgesteuerten Start** [E-050], dann der Startton. Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es 3-2-1 nur vor Start und Ende der Uhr.
 - **Vibration** als zweites Signal: kurz beim Tippen, deutlicher bei Start, Wechsel und Ende.
@@ -121,14 +121,14 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatt
 | Ereignis | Klang | Stand |
 |---|---|---|
 | Vorwarnung 3-2-1 | drei kurze, hohe Pieps | ✓ |
-| Arbeit beginnt | **ein** klarer Ton, einmal je Runde | ✓ |
-| Pause oder Übergang beginnt | zwei gleiche, tiefere Töne | ✓ |
+| Arbeit beginnt | **ein** klarer Ton, einmal je Runde; im AMRAP mit jedem „Runde +1“ [E-342] | ✓ |
+| Pause oder Übergang beginnt | zwei gleiche, tiefere Töne; im EMOM auch nach „Runde fertig“ [E-342] | ✓ |
 | Endspurt: 10 s vor Ende der Arbeit [E-201] | drei kurze, tiefe Klopfer | ✓ |
 | Vorbereitung, Beginn und Ende einer Haltezeit [E-122] | leiser Pieper, heller Ton, fallender Ton | ✓ |
 | Workout-Ende | Schlusston | ✓ |
 | Letzte Runde beginnt [E-260] | statt des Starttons **zwei** Töne nach oben, der zweite lang | ✓ |
 | Einschub: 5 s vorher [E-264] | zwei lange, tiefe Töne nach oben; Halbzeit und Seitenwechsel bekommen keinen [E-259] | ✓ |
-| Tippen, Pause, Fortsetzen | nur Vibration [E-224] | ✓ |
+| Pause-Taste, Fortsetzen, Runde zurück | nur Vibration [E-224] | ✓ |
 
 **Regeln:** Unterscheidbar über Tonhöhe und Muster, nicht über Klangfarbe, denn die geben Handy-Lautsprecher schlecht wieder. Steigend = Start, fallend = Ende, lang = wichtig. Nie zwei Klänge gleichzeitig; der wichtigere gewinnt. Alle Klänge entstehen im Browser (Web Audio) und werden im Voraus eingeplant, damit sie pünktlich kommen; so gibt es auch keine Lizenzfragen.
 

@@ -94,7 +94,7 @@ const holdLeft = $derived.by(() => {
 const insertNow = $derived(v.insert?.now ?? false);
 const insertNo = $derived(v.insert?.no ?? 1);
 const insertDue = $derived(insertNow ? INSERT.now : v.insert?.dueInMs === undefined ? '' : formatClock(v.insert.dueInMs, true));
-const canUndo = $derived(v.undoRef !== undefined);
+const undoKind = $derived(v.undoKind);
 const isLastSegment = $derived(v.segmentIndex === ctl.plan.length - 1);
 // Nur mitten in einem Modul, nach dem noch eines kommt; sonst wäre es dasselbe wie „Weiter“ oder „Workout beenden“ (E-131).
 // Ein Pausen-Modul überspringt schon „Weiter“.
@@ -277,9 +277,9 @@ function onkey(e: KeyboardEvent) {
   // Gehaltene Tasten wiederholen nicht.
   if (v.status === 'done' || menuOpen || flowOpen || e.repeat) return;
   // Vor der Knopf-Prüfung: nach einem Mausklick hat der Knopf den Fokus, Rücktaste soll trotzdem gehen.
-  if (e.key === 'Backspace' && canUndo && !(e.target instanceof HTMLInputElement)) {
+  if (e.key === 'Backspace' && undoKind && !(e.target instanceof HTMLInputElement)) {
     e.preventDefault();
-    ctl.undoRound();
+    ctl.undo();
     return;
   }
   if (e.target instanceof HTMLInputElement || (byTab && e.target instanceof HTMLButtonElement)) return;
@@ -298,7 +298,10 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} onpointerdown={() => (byTab = false)} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={() => (discarding = true)} onundo={() => ctl.undoRound()} />
+  <!-- Ein anderes Ende ist ein neues Ergebnis: Eingaben zum alten fallen weg (B-343). -->
+  {#key v.endedAt}
+    <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={() => (discarding = true)} onundo={() => ctl.undo()} />
+  {/key}
   {#if discarding}
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
@@ -317,9 +320,9 @@ function onkey(e: KeyboardEvent) {
         {#if meta}<span>{meta}</span>{/if}
         {#if totalTime}<span class="total">{totalTime}</span>{/if}
       </span>
-      {#if canUndo}
-        <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123). -->
-        <button class="more undo" aria-label={T.undo} title={T.undo} onclick={() => ctl.undoRound()}>
+      {#if undoKind}
+        <!-- Bewusst unauffällig: nur für versehentliches Tippen, eine Minute lang (E-123, E-345). -->
+        <button class="more undo" aria-label={T.undo[undoKind]} title={T.undo[undoKind]} onclick={() => ctl.undo()}>
           <Icon name="undo" size={24} />
         </button>
       {/if}

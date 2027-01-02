@@ -3,9 +3,9 @@ import type { TimerView } from './engine';
 /**
  * Klangereignisse (Klangschema in Doku 06, E-050, E-051):
  * - tick: 3-2-1 in den letzten drei Sekunden eines zeitgesteuerten Abschnitts
- * - go: Arbeit beginnt (einmal je Runde bzw. Fenster)
+ * - go: Arbeit beginnt (einmal je Runde bzw. Fenster, im AMRAP mit jeder gezählten Runde, E-342)
  * - lastRound: statt go, wenn die letzte von mehreren Runden beginnt (E-260)
- * - rest: Pause oder Übergang beginnt
+ * - rest: Pause oder Übergang beginnt, auch nach „Runde fertig“ im EMOM
  * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
  * - holdStart / holdEnd: Haltezeit einer Zeit-Übung beginnt bzw. ist um (E-122)
  * - finalPush: Endspurt, 10 Sekunden Arbeit übrig (E-201)
@@ -28,6 +28,11 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   if (startsSoon(prev, next)) return ['insertSoon'];
   const out: Cue[] = [];
   const changed = prev.segmentIndex !== next.segmentIndex || prev.status === 'idle';
+  // Der ganze AMRAP ist ein Abschnitt: Seine Runden beginnen mit dem Zähler. Allein, damit man hört, dass der Tipp zählt (E-342).
+  if (!changed && next.amrapRounds > prev.amrapRounds) return ['go'];
+  const holds = holdCues(prev, next, changed);
+  // „Runde fertig“ im EMOM: Der Rest des Fensters ist Pause. Endet es mit einer Haltezeit, klingt deren Ende.
+  if (!changed && !holds.length && prev.phase === 'work' && next.phase === 'rest') return ['rest'];
   if (changed && next.segment) {
     if (next.segment.kind === 'work') out.push(startsLastRound(next) ? 'lastRound' : 'go');
     else if (next.segment.kind === 'rest' || next.segment.kind === 'between') out.push('rest');
@@ -35,7 +40,7 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   const before = changed ? undefined : secondsLeft(prev.segmentRemainingMs);
   const now = secondsLeft(next.segmentRemainingMs);
   if (now !== undefined && now >= 1 && now <= 3 && now !== before) out.push('tick');
-  out.push(...holdCues(prev, next, changed));
+  out.push(...holds);
   if (!out.length && startsFinalPush(prev, next)) out.push('finalPush');
   return out;
 }

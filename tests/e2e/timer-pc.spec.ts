@@ -66,6 +66,7 @@ test('„Leertaste“ steht an der Hauptaktion, solange sie sie auslöst', async
   // Mit der Maus geklickt: Die Leertaste gehört weiter der Hauptaktion (B-210).
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(key).toBeVisible();
+  await page.clock.runFor(1_000);
   await page.getByRole('button', { name: 'Fortsetzen' }).first().click();
   // Mit Tab bei „Pause“: Dort löst die Leertaste „Pause“ aus.
   await page.getByRole('button', { name: 'Runde +1' }).focus();

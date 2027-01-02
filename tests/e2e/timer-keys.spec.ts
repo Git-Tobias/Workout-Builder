@@ -46,15 +46,25 @@ test('Haupttaste: Beschriftung und Wirkung in jedem Zustand (P-01)', async ({ pa
   const status = page.locator('.timer');
   // Am PC steht „Leertaste“ mit in der Taste, am Handy ist es nur versteckt.
   const sees = (label: string) => expect(main).toHaveText(new RegExp(`^${label.replace('+', '\\+')}(Leertaste)?$`));
+  const wait = (sec: number) => page.clock.runFor(sec * 1000);
+  /** Gleich getippt, also in der Sekunde, in der die Taste noch nichts tut (E-344). */
+  const tooSoon = async (label: string) => {
+    await sees(label);
+    await main.click();
+    await sees(label);
+  };
   const press = async (label: string) => {
+    await wait(1);
     await sees(label);
     await main.click();
   };
-  const wait = (sec: number) => page.clock.runFor(sec * 1000);
 
   // Vorlauf
   await expect(status).toContainText('Gleich geht’s los');
+  await tooSoon('Weiter');
   await press('Weiter');
+  await expect(status).toContainText('Runde 1 von 2');
+  await tooSoon('Runde fertig');
   await expect(status).toContainText('Runde 1 von 2');
 
   // Pausiert, aus der Arbeit heraus und wieder zurück
@@ -62,13 +72,12 @@ test('Haupttaste: Beschriftung und Wirkung in jedem Zustand (P-01)', async ({ pa
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await wait(20);
   await press('Fortsetzen');
+  await tooSoon('Runde fertig');
   await expect(status).toContainText('Runde 1 von 2');
 
   // For Time: Runde fertig → Pause; in der ersten Sekunde überspringt „Weiter“ nichts (E-186)
   await press('Runde fertig');
-  await press('Weiter');
-  await sees('Weiter');
-  await wait(2);
+  await tooSoon('Weiter');
   await press('Weiter');
   await expect(status).toContainText('Runde 2 von 2');
   await press('Runde fertig');
@@ -80,6 +89,8 @@ test('Haupttaste: Beschriftung und Wirkung in jedem Zustand (P-01)', async ({ pa
 
   // AMRAP zählt Runden, das Modul endet nur über die Zeit
   await press('Runde +1');
+  await tooSoon('Runde +1');
+  await expect(status).toContainText('Runde 2');
   await press('Runde +1');
   await expect(status).toContainText('Runde 3');
   await sees('Runde +1');

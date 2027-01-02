@@ -6,6 +6,7 @@ import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
 import { buildPlan, replay, type Segment, type TimerEvent, type TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { isStrayTap } from '../core/timer/taps';
 import type { ReviewInput } from '../core/workout/review';
 import { settings } from './settings.svelte';
 
@@ -60,10 +61,10 @@ export class TimerController {
     this.#timer = undefined;
   }
 
-  #tick(): void {
+  #tick(silent = false): void {
     const next = this.#compute();
     const { sound, finalPush, vibration } = settings.data;
-    for (const cue of cuesBetween(this.view, next)) {
+    for (const cue of silent ? [] : cuesBetween(this.view, next)) {
       if (cue === 'finalPush' && !finalPush) continue;
       play(cue, sound);
       if (vibration) vibrate(cue);
@@ -73,11 +74,11 @@ export class TimerController {
     if (changed) this.#sync();
   }
 
-  #push(event: TimerEvent): void {
+  #push(event: TimerEvent, silent = false): void {
     this.#events.push(event);
     this.#input = undefined; // Zurück in den Timer: Die Eingaben gehörten zum alten Ergebnis.
     this.#save();
-    this.#tick();
+    this.#tick(silent);
   }
 
   #save(): void {
@@ -105,8 +106,11 @@ export class TimerController {
   act(type: Action): void {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
-    if (settings.data.vibration) vibrate('tap');
-    this.#push({ type, at: now() });
+    const at = now();
+    if (isStrayTap(type, at, this.#events, this.#compute())) return;
+    // Ein Rundentipp vibriert mit seinem Klang, und nur, wenn er zählt (E-342).
+    if (settings.data.vibration && type !== 'round') vibrate('tap');
+    this.#push({ type, at });
   }
 
   /** Übung antippen (E-127): Fokus auf sie, im zeitgesteuerten Modul springt die Abfolge dorthin. */
@@ -121,11 +125,17 @@ export class TimerController {
     this.#push({ type: 'jump', at: now(), index });
   }
 
-  /** Versehentlich getippte Runde zurücknehmen (E-123); geht auch noch auf der Ergebnis-Seite. */
-  undoRound(): void {
+  /** Versehentlich getippte Runde oder versehentliches Ende zurücknehmen (E-123, E-345); geht auch noch auf der Ergebnis-Seite. */
+  undo(): void {
     // Frisch rechnen: Auf der Ergebnis-Seite steht die Anzeige still, das Zeitfenster läuft aber weiter.
-    const ref = this.#compute().undoRef;
-    if (ref !== undefined) this.#push({ type: 'undo', at: now(), ref });
+    const at = now();
+    const view = this.#compute();
+    const ref = view.undoRef;
+    if (ref === undefined || isStrayTap('undo', at, this.#events, view)) return;
+    unlockAudio();
+    if (settings.data.vibration) vibrate('tap');
+    // Ohne Klang: Der Startton hieße, es käme noch eine Runde dazu (B-339).
+    this.#push({ type: 'undo', at, ref }, true);
   }
 
   destroy(): void {

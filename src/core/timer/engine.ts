@@ -24,14 +24,17 @@ import type { Module, Side, Workout } from './model';
 /** Arten der Ereignisse; auch die Prüfung des gespeicherten Protokolls nutzt diese Liste. */
 export const EVENT_TYPES = ['start', 'pause', 'resume', 'round', 'focus', 'jump', 'next', 'skip', 'finish', 'undo'] as const;
 
-/** So lange lässt sich eine versehentlich getippte Runde zurücknehmen (E-123). */
+/** So lange lässt sich eine versehentlich getippte Runde oder ein versehentliches Ende zurücknehmen (E-123, E-345). */
 export const UNDO_WINDOW_MS = 60_000;
+
+/** Was sich zurücknehmen lässt: Runde, „Modul beenden“, „Workout beenden“. */
+export type Undoable = 'round' | 'skip' | 'finish';
 
 /** So lange zählt ein Runden-Tipp nach einer von selbst abgeschlossenen Runde nicht (Tipp aus Gewohnheit, E-127). */
 const AUTO_ROUND_GRACE_MS = 3_000;
 
-/** So kurz nach „Runde fertig“ überspringt „Weiter“ nichts: Beide Tasten liegen an derselben Stelle (Doppeltipp, E-186). */
-const DOUBLE_TAP_MS = 1_000;
+/** So kurz nach „Runde fertig“ übersprang „Weiter“ früher nichts (E-186); gespeicherte Protokolle müssen dasselbe ergeben (P-11). */
+const OLD_DOUBLE_TAP_MS = 1_000;
 
 /** Dauer eines Einschubs, wenn sie beim Start niemand geschätzt hat. */
 const FALLBACK_INSERT_SEC = 30;
@@ -61,7 +64,7 @@ export type TimerEvent =
   | { readonly type: 'skip'; readonly at: number }
   /** Ganzes Workout beenden, auch vorzeitig (E-043). */
   | { readonly type: 'finish'; readonly at: number }
-  /** Nimmt die Runde mit dem Zeitpunkt `ref` zurück, als wäre sie nie getippt worden (E-123). */
+  /** Nimmt die Runde oder das Ende mit dem Zeitpunkt `ref` zurück, als hätte man nie getippt (E-123, E-345). */
   | { readonly type: 'undo'; readonly at: number; readonly ref: number };
 
 /** prep = Vorlauf, between = Übergang zwischen Modulen (Pause oder Countdown). */
@@ -146,6 +149,8 @@ export interface TimerView {
   readonly activeMs: number;
   /** Aktive Zeit seit Beginn des ersten Moduls: der Vorlauf ist kein Training (Brutto-Zeit, Gesamtzeit). */
   readonly workoutMs: number;
+  /** Aktive Zeit seit Beginn des laufenden Abschnitts. */
+  readonly segmentMs: number;
   /** Anzuzeigende Uhr in ms. */
   readonly clockMs: number;
   readonly countsDown: boolean;
@@ -161,8 +166,9 @@ export interface TimerView {
   readonly phase: Phase;
   readonly hold?: Hold | undefined;
   readonly insert?: InsertView | undefined;
-  /** Zuletzt getippte Runde, solange sie sich noch zurücknehmen lässt (Zeitpunkt für das undo-Ereignis). */
+  /** Zuletzt getippte Runde oder letztes Ende, solange es sich noch zurücknehmen lässt (Zeitpunkt für das undo-Ereignis). */
   readonly undoRef?: number | undefined;
+  readonly undoKind?: Undoable | undefined;
   /** Zählt, wie oft eine selbst gewählte Zeit-Übung um war und der Timer von allein weiterging (für den Klang). */
   readonly autoSteps: number;
   readonly results: readonly ModuleResult[];
@@ -358,10 +364,10 @@ interface Cursor {
   focusHeld: number;
   /** EMOM/EXMOM: Runde im Fenster fertig getippt, der Rest ist Pause (E-039). */
   windowDone: boolean;
-  /** Letzte wirksam getippte Runde: Zeitpunkt, Abschnitt und ob sie nur ein EMOM-Fenster beendet hat. */
-  lastRound?: { at: number; index: number; windowOnly: boolean };
-  /** Runde, deren Tipp das Workout beendet hat (nur dann bietet die Ergebnis-Seite das Zurücknehmen an). */
-  doneByRound?: number;
+  /** Letzte wirksam getippte Runde oder letztes Ende: Zeitpunkt, Abschnitt und ob sie nur ein EMOM-Fenster beendet hat. */
+  lastStep?: { at: number; kind: Undoable; index: number; windowOnly: boolean };
+  /** Tipp, der das Workout beendet hat (nur dann bietet die Ergebnis-Seite das Zurücknehmen an). */
+  doneBy?: number;
   /** Begann der Abschnitt von selbst nach einem hörbaren 3-2-1? Dann braucht die erste Übung keine Vorbereitung. */
   afterCountdown: boolean;
   /** Verschiebung der Abfolge in zeitgesteuerten Modulen, wenn man eine Übung antippt (E-127). */
@@ -632,7 +638,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
   const undone = new Set(events.flatMap((e) => (e.type === 'undo' ? [e.ref] : [])));
   for (const ev of events) {
     if (status === 'done') break;
-    if (ev.type === 'round' && undone.has(ev.at)) continue;
+    if ((ev.type === 'round' || ev.type === 'skip' || ev.type === 'finish') && undone.has(ev.at)) continue;
     if (ev.type === 'start') {
       if (status !== 'idle') continue;
       status = 'running';
@@ -667,11 +673,11 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
         if (c.autoRoundAt !== undefined && a - c.autoRoundAt < AUTO_ROUND_GRACE_MS) break;
         const kind = m.format.kind;
         if (kind === 'forTime' || kind === 'amrap' || kind === 'amrapUntilCap' || kind === 'everyX') {
-          c.lastRound = { at: ev.at, index: c.index, windowOnly: kind === 'everyX' };
+          c.lastStep = { at: ev.at, kind: 'round', index: c.index, windowOnly: kind === 'everyX' };
         }
         endInsert(a);
         completeRound(seg, m, a);
-        if (kind === 'forTime' && advanceTo(a)) c.doneByRound = ev.at;
+        if (kind === 'forTime' && advanceTo(a)) c.doneBy = ev.at;
         break;
       }
       case 'focus': {
@@ -714,22 +720,26 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
       case 'next':
         // Wie das natürliche Ende des Abschnitts, nur früher; die Pause beendet nie das Modul (E-131).
         if (!seg || seg.kind === 'work') break;
-        if (c.lastRound && ev.at - c.lastRound.at < DOUBLE_TAP_MS) break;
+        // Protokolle von vor E-344 enthalten noch Doppeltipps auf „Runde fertig“; heute hält sie `isStrayTap` auf.
+        if (c.lastStep?.kind === 'round' && ev.at - c.lastStep.at < OLD_DOUBLE_TAP_MS) break;
         enter(c.index + 1, a);
         advanceTo(a);
         break;
       case 'skip':
+        c.lastStep = { at: ev.at, kind: 'skip', index: c.index, windowOnly: false };
         if (inModule(seg)) {
           endModule(seg.moduleIndex, a, false, true);
           enter(firstIndexAfterModule(seg.moduleIndex), a);
         } else {
           enter(c.index + 1, a);
         }
-        advanceTo(a);
+        if (advanceTo(a)) c.doneBy = ev.at;
         break;
       case 'undo':
         break;
       case 'finish':
+        c.lastStep = { at: ev.at, kind: 'finish', index: c.index, windowOnly: false };
+        c.doneBy = ev.at;
         if (inModule(seg)) endModule(seg.moduleIndex, a, false, true);
         c.index = plan.length;
         doneAt = a;
@@ -742,13 +752,14 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
   if (status === 'running') advanceTo(active(now));
   const activeMs = status === 'done' ? doneAt : active(now);
   // Zurücknehmen nur kurz danach; im EMOM nur im selben Fenster, sonst hätte es keine Wirkung mehr.
-  const r = c.lastRound;
-  const stillFits = status === 'done' ? c.doneByRound === r?.at : status !== 'idle' && (!r?.windowOnly || r.index === c.index);
-  const undoRef = r && stillFits && now - r.at <= UNDO_WINDOW_MS ? r.at : undefined;
+  const r = c.lastStep;
+  const stillFits = status === 'done' ? c.doneBy === r?.at : status !== 'idle' && (!r?.windowOnly || r.index === c.index);
+  const undo = stillFits && r && now - r.at <= UNDO_WINDOW_MS ? r : undefined;
   return {
     ...view(workout, plan, c, status, activeMs),
     insert: insertView(full, plan, c, status, activeMs),
-    undoRef,
+    undoRef: undo?.at,
+    undoKind: undo?.kind,
     endedAt,
     autoSteps: c.autoSteps,
   };
@@ -850,7 +861,7 @@ function view(workout: Workout, plan: readonly Segment[], c: Cursor, status: Sta
   const seg = status === 'done' ? undefined : plan[c.index];
   const first = c.moduleStart.get(0);
   const workoutMs = first === undefined ? 0 : Math.max(0, activeMs - first);
-  const base = { status, segmentIndex: c.index, activeMs, workoutMs, results };
+  const base = { status, segmentIndex: c.index, segmentMs: activeMs - c.segStart, activeMs, workoutMs, results };
   if (!seg) return { ...base, clockMs: activeMs, countsDown: false, amrapRounds: 0, focusIndex: 0, phase: 'rest' };
 
   const module = workout.modules[seg.moduleIndex];

@@ -110,6 +110,46 @@ test('Endspurt: Hörprobe beim Einschalten, abschaltbar, klopft im Timer 10 Seku
   await expect(page.getByText('Die Klänge sind aus.')).toBeVisible();
 });
 
+test('Rundentipp ist zu hören, „Runde zurück“ nur zu spüren (E-342, B-339)', async ({ page }, info) => {
+  await recordTones(page);
+  await recordVibration(page);
+  await page.clock.install();
+  /** Töne und Impulse, die ein Tipp auslöst. */
+  const tap = async (name: string) => {
+    const before = [(await tones(page)).length, (await buzzes(page)).length] as const;
+    await page.getByRole('button', { name, exact: true }).click();
+    return { tones: (await tones(page)).length - before[0], buzzes: (await buzzes(page)).slice(before[1]) };
+  };
+  const undone = { tones: 0, buzzes: info.project.name === 'pc' ? [] : [30] };
+  const start = async (name: string) => {
+    await page.goto('./#/start');
+    await page.getByText(name, { exact: true }).click();
+    await page.getByRole('button', { name: 'Starten', exact: true }).click();
+    await page.clock.runFor(20_000);
+  };
+  // AMRAP: jede Runde der eine Startton, auch die nächste nach dem Zurücknehmen.
+  await start('Cindy');
+  expect((await tap('Runde +1')).tones).toBe(1);
+  // Doppelt getippt: Der zweite zählt nicht und gibt kein Zeichen.
+  expect(await tap('Runde +1')).toEqual({ tones: 0, buzzes: [] });
+  await page.clock.runFor(1_000);
+  expect((await tap('Runde +1')).tones).toBe(1);
+  expect(await tap('Runde zurück')).toEqual(undone);
+  await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
+  expect((await tap('Runde +1')).tones).toBe(1);
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(page.getByRole('navigation')).toBeVisible();
+
+  // For Time: Zurück ist auch hier still.
+  await start('Fran');
+  expect((await tap('Runde fertig → 15')).tones).toBe(1);
+  expect(await tap('Runde zurück')).toEqual(undone);
+  await expect(page.getByRole('button', { name: 'Runde fertig → 15' })).toBeVisible();
+});
+
 test('Kalender öffnet mit Monat oder Planen (E-095, E-199)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 17, 12));
   await page.goto('./#/profil');
@@ -258,25 +298,34 @@ test('Vibration: Probe beim Einschalten, im Timer bei Start, Tipp und Ende, absc
     const before = (await buzzes(page)).length;
     await page.clock.runFor(11_000);
     const go = (await buzzes(page)).slice(before);
-    await page.getByRole('button', { name: 'Runde +1' }).click();
+    await page.getByRole('button', { name: 'Pause', exact: true }).click();
     const tap = (await buzzes(page)).slice(before + go.length);
+    await page.clock.runFor(1_000);
+    await page.getByRole('button', { name: 'Fortsetzen' }).first().click();
+    await page.clock.runFor(1_000);
+    const beforeRound = (await buzzes(page)).length;
+    await page.getByRole('button', { name: 'Runde +1' }).click();
+    const round = (await buzzes(page)).slice(beforeRound);
+    const beforeEnd = (await buzzes(page)).length;
     await page.getByRole('button', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Workout beenden' }).click();
-    const end = (await buzzes(page)).slice(before + go.length + tap.length);
+    const end = (await buzzes(page)).slice(beforeEnd);
     await page.getByRole('button', { name: 'Verwerfen' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Verwerfen' }).click();
     await expect(page.getByRole('navigation')).toBeVisible();
-    return { go, tap, end };
+    return { go, tap, round, end };
   };
-  const { go, tap, end } = await start();
+  const { go, tap, round, end } = await start();
   expect(go).toHaveLength(1);
   expect(tap).toHaveLength(1);
   expect(tap[0]).toBeLessThan(go[0] ?? 0);
+  // Ein Rundentipp ist so deutlich wie ein Start (E-342).
+  expect(round.at(-1)).toBe(go[0]);
   expect(end.at(-1)).toBeGreaterThan(go[0] ?? 0);
 
   await page.goto('./#/profil');
   await vibration.click();
-  expect(await start()).toEqual({ go: [], tap: [], end: [] });
+  expect(await start()).toEqual({ go: [], tap: [], round: [], end: [] });
 });
 
 test('Vibration: Am PC gibt es die Einstellung nicht (E-224)', async ({ page }, info) => {
