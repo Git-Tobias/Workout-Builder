@@ -298,7 +298,10 @@ function onkey(e: KeyboardEvent) {
 <svelte:window onkeydown={onkey} onpointerdown={() => (byTab = false)} />
 
 {#if v.status === 'done'}
-  <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={() => (discarding = true)} onundo={() => ctl.undo()} />
+  <!-- Ein anderes Ende ist ein neues Ergebnis: Eingaben zum alten fallen weg (B-343). -->
+  {#key v.endedAt}
+    <Results workout={ctl.workout} view={v} input={ctl.input} onkeep={(i) => ctl.keepInput(i)} bind:saving {onsave} ondiscard={() => (discarding = true)} onundo={() => ctl.undo()} />
+  {/key}
   {#if discarding}
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}

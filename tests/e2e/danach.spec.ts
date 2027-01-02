@@ -486,6 +486,23 @@ test('Versehentlich beendet: eine Minute lang führt „Workout fortsetzen“ zu
   expect(await top()).toBe(before);
 });
 
+test('War die Zeit inzwischen um, führt „Workout fortsetzen“ zu einem frischen Ergebnis (B-343)', async ({ page }) => {
+  await page.clock.install();
+  await openSquats(page, 'e2e-abgelaufen', { kind: 'amrap', durationSec: 60 });
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(60_000);
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await page.getByRole('button', { name: 'Workout beenden' }).click();
+  await expect(page.getByText(/vorzeitig/)).toBeVisible();
+  const star = page.getByRole('radio', { name: /^4/ });
+  await star.click();
+  await expect(star).toBeChecked();
+  await page.clock.runFor(20_000);
+  await page.getByRole('button', { name: 'Workout fortsetzen' }).click();
+  await expect(page.getByText(/vorzeitig/)).toHaveCount(0);
+  await expect(star).not.toBeChecked();
+});
+
 test('Während des Speicherns sind Zurücknehmen, Verwerfen und Zurück gesperrt, nach einem Fehler wieder frei (B-142)', async ({ page }) => {
   await page.clock.install();
   await openSquats(page, 'e2e-sperre', { kind: 'forTime', rounds: 1 });
