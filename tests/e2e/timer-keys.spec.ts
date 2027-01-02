@@ -79,7 +79,11 @@ test('Haupttaste: Beschriftung und Wirkung in jedem Zustand (P-01)', async ({ pa
   await press('Weiter');
 
   // AMRAP zählt Runden, das Modul endet nur über die Zeit
+  // Doppelt getippt ist eine Runde (E-342).
   await press('Runde +1');
+  await press('Runde +1');
+  await expect(status).toContainText('Runde 2');
+  await wait(1);
   await press('Runde +1');
   await expect(status).toContainText('Runde 3');
   await sees('Runde +1');

@@ -130,6 +130,9 @@ test('Rundentipp ist zu hören, „Runde zurück“ nur zu spüren (E-342, B-339
   // AMRAP: jede Runde der eine Startton, auch die nächste nach dem Zurücknehmen.
   await start('Cindy');
   expect((await tap('Runde +1')).tones).toBe(1);
+  // Doppelt getippt: Der zweite zählt nicht und gibt kein Zeichen.
+  expect(await tap('Runde +1')).toEqual({ tones: 0, buzzes: [] });
+  await page.clock.runFor(1_000);
   expect((await tap('Runde +1')).tones).toBe(1);
   expect(await tap('Runde zurück')).toEqual(undone);
   await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();

@@ -28,9 +28,38 @@ function cues(format: Format, entries: Entry[], toSec: number, rounds: number[] 
   return out;
 }
 
+/** Stand nach `sec` Sekunden mit den Ereignissen dazwischen, ohne Vorlauf. */
+function stateAt(format: Format, sec: number, ...events: TimerEvent[]) {
+  const w: Workout = {
+    id: 'w',
+    name: 'w',
+    modules: [{ id: 'm', role: '', title: 'T', format, transition: { kind: 'direct' }, entries: [reps] }],
+  };
+  return replay(w, buildPlan(w, 0), [{ type: 'start', at: 0 }, ...events], sec * 1000);
+}
+const tap = (sec: number): TimerEvent => ({ type: 'round', at: sec * 1000 });
+
+describe('Doppelt getippt ist eine Runde (E-342)', () => {
+  const amrap: Format = { kind: 'amrap', durationSec: 300 };
+  const undo: TimerEvent = { type: 'undo', at: 21_000, ref: 20_000 };
+
+  it('in AMRAP und For Time; ab einer Sekunde zählt der nächste', () => {
+    expect(stateAt(amrap, 30, tap(20), tap(20.3)).amrapRounds).toBe(1);
+    expect(stateAt(amrap, 30, tap(20), tap(21)).amrapRounds).toBe(2);
+    expect(stateAt({ kind: 'forTime', rounds: 3 }, 30, tap(20), tap(20.3)).segment?.round).toBe(2);
+    expect(stateAt({ kind: 'forTime', rounds: 2 }, 30, tap(20), tap(20.3)).status).toBe('running');
+  });
+
+  it('„Runde zurück“ nimmt beide Tipps zurück, der nächste zählt sofort', () => {
+    expect(stateAt(amrap, 20.5, tap(20), tap(20.3)).undoRef).toBe(20_000);
+    expect(stateAt(amrap, 30, tap(20), tap(20.3), undo).amrapRounds).toBe(0);
+    expect(stateAt(amrap, 30, tap(20), { ...undo, at: 20_400 }, tap(20.8)).amrapRounds).toBe(1);
+  });
+});
+
 describe('Jede neue Runde ist zu hören (E-342)', () => {
-  it('im AMRAP mit jedem Rundentipp, auch zweimal kurz nacheinander', () => {
-    expect(cues({ kind: 'amrap', durationSec: 300 }, [reps], 60, [20, 40, 41])).toEqual([
+  it('im AMRAP mit jedem Rundentipp, doppelt getippt nur einmal', () => {
+    expect(cues({ kind: 'amrap', durationSec: 300 }, [reps], 60, [20, 20.2, 20.9, 40, 41])).toEqual([
       [0, 'go'],
       [20, 'go'],
       [40, 'go'],

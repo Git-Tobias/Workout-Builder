@@ -30,7 +30,10 @@ export const UNDO_WINDOW_MS = 60_000;
 /** So lange zählt ein Runden-Tipp nach einer von selbst abgeschlossenen Runde nicht (Tipp aus Gewohnheit, E-127). */
 const AUTO_ROUND_GRACE_MS = 3_000;
 
-/** So kurz nach „Runde fertig“ überspringt „Weiter“ nichts: Beide Tasten liegen an derselben Stelle (Doppeltipp, E-186). */
+/**
+ * Doppeltipp: So kurz nach einer getippten Runde zählt kein zweiter Rundentipp (E-342), und „Weiter“ überspringt nichts,
+ * denn beide Tasten liegen an derselben Stelle (E-186).
+ */
 const DOUBLE_TAP_MS = 1_000;
 
 /** Dauer eines Einschubs, wenn sie beim Start niemand geschätzt hat. */
@@ -629,10 +632,15 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
     }
   };
 
+  /** Letzter gezählter Rundentipp, auch ein später zurückgenommener: Sonst zählte nach „Runde zurück“ der zweite eines Doppeltipps. */
+  let tappedAt = Number.NEGATIVE_INFINITY;
   const undone = new Set(events.flatMap((e) => (e.type === 'undo' ? [e.ref] : [])));
   for (const ev of events) {
     if (status === 'done') break;
-    if (ev.type === 'round' && undone.has(ev.at)) continue;
+    if (ev.type === 'round' && undone.has(ev.at)) {
+      tappedAt = ev.at;
+      continue;
+    }
     if (ev.type === 'start') {
       if (status !== 'idle') continue;
       status = 'running';
@@ -663,11 +671,13 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
         const m = seg ? workout.modules[seg.moduleIndex] : undefined;
         // Zeitgesteuerte Module laufen von selbst.
         if (seg?.kind !== 'work' || !m || isTimeDriven(m)) break;
+        if (ev.at - tappedAt < DOUBLE_TAP_MS) break;
         // Gerade von selbst abgeschlossen: ein Tipp aus Gewohnheit überspringt sonst eine ganze Runde.
         if (c.autoRoundAt !== undefined && a - c.autoRoundAt < AUTO_ROUND_GRACE_MS) break;
         const kind = m.format.kind;
         if (kind === 'forTime' || kind === 'amrap' || kind === 'amrapUntilCap' || kind === 'everyX') {
           c.lastRound = { at: ev.at, index: c.index, windowOnly: kind === 'everyX' };
+          tappedAt = ev.at;
         }
         endInsert(a);
         completeRound(seg, m, a);
@@ -728,6 +738,7 @@ export function replay(full: Workout, plan: readonly Segment[], events: readonly
         advanceTo(a);
         break;
       case 'undo':
+        tappedAt = Number.NEGATIVE_INFINITY;
         break;
       case 'finish':
         if (inModule(seg)) endModule(seg.moduleIndex, a, false, true);

@@ -20,13 +20,16 @@ test('führt 21-15-9 mit Schema-Leiste und Restzeit-AMRAP', async ({ page }) => 
   await page.clock.fastForward(60_000);
   await page.getByRole('button', { name: 'Runde fertig → 15' }).click();
   await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('30 Double Under');
-  // Versehentlich getippt und zurückgenommen (E-123)
+  // Versehentlich getippt und zurückgenommen (E-123); dazwischen vergeht Zeit, ein Doppeltipp zählte nicht (E-342).
+  await page.clock.fastForward(30_000);
   await page.getByRole('button', { name: 'Runde fertig → 9' }).click();
   await page.getByRole('button', { name: 'Runde zurück' }).click();
   await expect(page.getByRole('list', { name: 'Übungen dieser Runde' })).toContainText('30 Double Under');
   await page.getByRole('button', { name: 'Runde fertig → 9' }).click();
+  await page.clock.fastForward(30_000);
   await page.getByRole('button', { name: 'Runde fertig', exact: true }).click();
   await expect(page.getByText('Finisher · AMRAP in der Restzeit')).toBeVisible();
+  await page.clock.fastForward(5_000);
   await page.getByRole('button', { name: 'Runde +1' }).click();
   await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
 });
@@ -324,6 +327,7 @@ test('PC: Nach einem Mausklick auf Pause oder „Mehr“ zählt die Leertaste we
   await expect(page.getByText('Runde 2', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mehr' }).click();
   await page.keyboard.press('Escape');
+  await page.clock.runFor(1_000);
   await page.keyboard.press('Space');
   await expect(page.getByText('Runde 3', { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);

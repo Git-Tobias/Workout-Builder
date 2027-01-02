@@ -105,7 +105,8 @@ export class TimerController {
   act(type: Action): void {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
-    if (settings.data.vibration) vibrate('tap');
+    // Ein Rundentipp vibriert mit seinem Klang, und nur, wenn er zählt (E-342).
+    if (settings.data.vibration && type !== 'round') vibrate('tap');
     this.#push({ type, at: now() });
   }
 
