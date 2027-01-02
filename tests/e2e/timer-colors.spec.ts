@@ -107,7 +107,7 @@ for (const [colorScheme, how] of [
   });
 }
 
-test('Farben: Stellt das Handy mitten in der Arbeit auf Dunkel um, zieht die Statusleiste mit (B-339)', async ({ page }) => {
+test('Farben: Stellt das Handy mitten in der Arbeit auf Dunkel um, zieht die Statusleiste mit (B-340)', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.clock.install();
   await page.goto('./#/start');

@@ -256,7 +256,7 @@ function colorStatusBar(el: HTMLElement) {
   void settings.data.timerColors;
   const update = () => setStatusBar(getComputedStyle(el).getPropertyValue('--t-bg'));
   update();
-  // Das Handy kann mitten im Workout auf Dunkel umstellen (B-339).
+  // Das Handy kann mitten im Workout auf Dunkel umstellen (B-340).
   const dark = matchMedia('(prefers-color-scheme: dark)');
   dark.addEventListener('change', update);
   return () => {
