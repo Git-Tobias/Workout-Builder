@@ -1,6 +1,6 @@
 # Modus Timer
 
-Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131, E-210, E-224, E-261, E-264, E-281, E-342. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
+Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine Leiste, kein Zurück-Pfeil. Endet in [danach.md](danach.md). Hintergrund und Formate: Doku 06, E-033, E-039, E-054, E-055, E-122..E-131, E-210, E-224, E-261, E-264, E-281, E-341, E-342, E-344. Rechenkern: `src/core/timer/engine.ts` (reine Funktion `replay(workout, plan, events, now)`); die Oberfläche zeigt nur, was `replay` liefert.
 
 ## Ablauf
 
@@ -23,6 +23,22 @@ Startet nur über das Briefing ([start.md](start.md)). Ganzer Bildschirm, keine 
 5. **Liste der Runde:** je Übung Dosis (Stufe der aktuellen Runde), Name mit Gerät (samt Zusatz, z. B. „Pull-up Bar + Rot“, E-156), das Ziel-Tempo, nur wenn es im Editor gewählt ist („Rower · Ziel 2:00 min/500 m“, „Ziel 18 cal/min“, E-160) oder die Ziel-RPE („Barbell · Ziel-RPE 7“; bei Max außerhalb von Intervallen „bis RPE 8“, denn dort sagt sie, wann Schluss ist, E-211) und Seite (feste Seite fett, E-128), darunter die Notiz für dieses Workout (E-049, bei jeder Übung, die eine hat), Last und Bereich dieser Runde (bei Körpergewicht „BW + 10 kg“, „BW − 25 kg“, „BW“, E-157; steigt das Gewicht je Runde, zeigt die Pause schon das nächste, E-262); die Übung im Fokus hervorgehoben, mit dem dauerhaften Hinweis aus dem Steckbrief. **Mehr Übungen als Platz:** Die Liste scrollt in ihrer Karte, Uhr und Tasten bleiben stehen, keine Zeile wird kleiner als ihr Text; die Übung im Fokus rückt von selbst nach oben ins Bild (E-127, B-209). Haltezeiten: Ladebalken und „in 3“ / „12 s“. **Intervalle und EMOM im Wechsel** (E-255): alle Übungen des Moduls, die laufende hervorgehoben, in der Pause schon die nächste (E-210), im EMOM also auch im Rest des Fensters; Menge, Stufe des Schemas und Seite gelten für den nächsten Einsatz der Übung. **Timer ohne Übungen** (E-124): Liste der Schritte des Moduls mit Zeiten, laufender Schritt mit Balken.
    **Einschub** (E-264): immer die letzte Zeile, unter dem Gerät „Einschub, alle 4:00“, rechts die Zeit bis zum nächsten (hat er ein Gewicht, steht es darunter). Ist er dran, ist seine Zeile markiert und rechts steht „jetzt“; die Übungen der Runde bleiben sichtbar, keine ist markiert. Kommt vor dem Ende des Moduls keiner mehr, steht rechts nichts. Regeln unten.
 6. **Steuerung unten:** runde Taste **Pause/Fortsetzen** (64 px) und die **Hauptaktion** (breit).
+
+## Farben (E-341)
+
+Die ganze Fläche zeigt, ob Arbeit oder Pause ist. Zwei Paare stehen im [Profil](profil.md) zur Wahl, jedes hell und dunkel:
+
+| | Arbeit | Pause, Vorlauf, Übergang, Rest des Fensters |
+|---|---|---|
+| **Blau** (Standard) | Blau | fast Schwarz |
+| **Grün und Rot** | Smaragdgrün | Weinrot |
+
+- Die Pause ist in beiden Paaren deutlich dunkler als die Arbeit. So sind sie auch bei Farbsehschwäche zu unterscheiden; das Wort „Pause“ steht immer dabei.
+- Hauptaktion, markierte Zeile, ihre Menge und ihr Zeitbalken nehmen die Farbe der Fläche an. Die Blätter „Mehr“ und „Ablauf“ und [Danach](danach.md) sehen in beiden Paaren gleich aus.
+- **Statusleiste** der installierten App: hat während des Workouts die Farbe der Fläche, sonst das Blau der App.
+- Angehalten behält der Timer seine Farbe, nur die Uhr wird blasser.
+
+Test: `tests/e2e/timer-colors.spec.ts`.
 
 ## Querformat am PC (E-261)
 
@@ -58,7 +74,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 | Mehr › Schließen | schließt das Menü |
 | Zurück-Taste des Geräts | öffnet „Mehr“, noch einmal schließt es; beendet nie das Workout, der Timer läuft weiter (E-190, P-11). Das hält zehnmal Zurück hintereinander, jeder Tipp zählt neu; mehr lässt der Browser nicht zu. Selbst danach geht nichts verloren: Der Stand ist gesichert, Heute und Start bieten „Fortsetzen“ |
 
-**Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht. Das gilt auch nach einem Mausklick auf eine Taste (B-210); wer mit Tab zu einer Taste geht, löst mit der Leertaste diese aus.
+**Tastatur am PC:** Leertaste = Hauptaktion, P = Pause, ↓ = nächster Fokus, Rücktaste = Runde zurück. Gehaltene Tasten wiederholen nicht. Das gilt auch nach einem Mausklick auf eine Taste (B-210); wer mit Tab zu einer Taste geht, löst mit der Leertaste diese aus. Ihr Rahmen ist dann weiß, in der Liste in der Farbe der markierten Zeile, damit man ihn auf jeder Fläche sieht (B-338).
 
 ## Regeln
 

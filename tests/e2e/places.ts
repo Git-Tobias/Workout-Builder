@@ -68,6 +68,8 @@ export async function loadTestData(page: Page) {
   await page.goto('./#/profil');
   await page.getByRole('button', { name: 'Testdaten laden' }).click();
   await expect(page.getByText('Geladen am 25. Dez.')).toBeVisible();
+  // Die Karte liegt weit unten; ohne das hinge die Stelle der nächsten Seite davon ab, wie lang Profil ist.
+  await page.evaluate(() => scrollTo(0, 0));
 }
 
 /** Öffnet das Blatt hinter der Taste `name` auf der Seite `url`. */
