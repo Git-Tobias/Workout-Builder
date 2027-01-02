@@ -62,7 +62,9 @@ Auf jeder Seite bleibt oben eine Zeile von 56 px stehen: wo man ist und was man 
 | Verlauf | Monat, der gerade oben steht („Dezember · 15“) | Lupe |
 | Bibliothek, Start | Abschnitt der Liste, der gerade oben steht („The Girls“) | Lupe, **+** |
 | Profil | – | – |
-| Danach | Name und Brutto-Zeit; ein langer Name endet mit „…“ | – |
+| Danach | Name und Brutto-Zeit | „Workout fortsetzen“ oder „Runde zurück“, solange es angeboten wird |
+
+Was neben den Tasten keinen Platz hat, endet mit „…“.
 
 - **Unterseiten:** Die Kopfzeile mit Zurück und der Textaktion bleibt stehen. Ist die Überschrift aus dem Bild, steht ihr Text klein darin, darunter das Wichtigste dazu: Dauer und Muster im Briefing, Muster im Steckbrief, Datum im Ergebnis, Zeitraum in Planen, der Ort bei Equipment, Scheiben-Satz und Auswahl.
 - **Editor und [Formulare](#formulare-e-249):** Speichern, Abbrechen und im Editor Rückgängig sind immer da. Im Editor steht statt „Workout bauen“ der Name des Workouts mit seiner Dauer, sobald das Namensfeld aus dem Bild ist.

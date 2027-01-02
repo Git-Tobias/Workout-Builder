@@ -479,6 +479,16 @@ test('Versehentlich beendet: eine Minute lang führt „Workout fortsetzen“ zu
   await end();
   // Auch am schmalen Handy passt es neben den Titel, und nichts springt, wenn es geht.
   await page.setViewportSize({ width: 360, height: 740 });
+  // Gescrollt steht es ganz in der festen Zeile, frei vom Namen darunter (E-346, B-347).
+  await page.locator('.phead .about span:first-child').evaluate((e) => {
+    e.textContent = 'Ein Workout mit einem richtig langen Namen';
+  });
+  await page.evaluate(() => scrollTo(0, 300));
+  await expect.poll(async () => Math.round((await back.boundingBox())?.y ?? -99)).toBe(4);
+  const words = (sel: string) => page.locator(sel).evaluate((e) => e.getBoundingClientRect().right);
+  expect(await words('.phead .about span:last-child')).toBeLessThan((await back.boundingBox())?.x ?? 0);
+  await back.click({ trial: true });
+  await page.evaluate(() => scrollTo(0, 0));
   const top = () => page.getByText(/Brutto/).evaluate((el) => el.getBoundingClientRect().top);
   const before = await top();
   await page.clock.runFor(61_000);

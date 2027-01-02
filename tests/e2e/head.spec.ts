@@ -125,6 +125,24 @@ test('Unter dem Titel steht, was gerade oben ist: Sammlung, Treffer, Monat', asy
   await expect(sub).toHaveText(/^Dezember · \d+$/);
 });
 
+test('Eine lange Angabe unter dem Titel endet vor den Tasten (B-348)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 400 });
+  for (const url of ['#/bibliothek/workouts', '#/start']) {
+    await page.goto(`./${url}`);
+    const patterns = page.getByRole('group', { name: 'Bewegungsmuster' });
+    for (const name of ['Squat', 'Push', 'Hinge']) {
+      const chip = patterns.getByRole('button', { name, exact: true });
+      if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click();
+    }
+    await scrollDown(page, 500);
+    const where = head(page).locator('.where');
+    await expect(where, url).toHaveText(/^\d+ von \d+ Workouts mit .+ \+ .+ \+ /);
+    const end = await where.evaluate((e) => e.getBoundingClientRect().right);
+    expect(end, url).toBeLessThan((await lens(page, 'Workout suchen').boundingBox())?.x ?? 0);
+    await expect(where).toHaveCSS('text-overflow', 'ellipsis');
+  }
+});
+
 for (const [url, name, text] of [
   ['#/bibliothek/workouts', 'Workout suchen', 'fran'],
   ['#/bibliothek/uebungen', 'Übung suchen', 'swing'],

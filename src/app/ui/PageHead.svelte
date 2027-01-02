@@ -79,7 +79,7 @@ async function close(byKey: boolean) {
       <h1 class={{ 'page-title': kind !== 'done' }}>{@render mark?.()}{title}</h1>
       {@render actions?.()}
     </div>
-    {#if children}{@render children(where)}{:else}<p class="where" aria-hidden="true">{where}</p>{/if}
+    {#if children}{@render children(where)}{:else}<p class={['where', { beside: actions }]} aria-hidden="true">{where}</p>{/if}
     {#if search}
       <button bind:this={lens} class={['lens', { away, beside: actions }]} aria-label={search.label} onclick={unfold}>
         <Icon name="search" />
@@ -147,14 +147,19 @@ async function close(byKey: boolean) {
   }
   .where {
     position: absolute;
-    left: var(--edge);
-    bottom: 12px;
+    /* Bis vor die Lupe (B-348). */
+    inset: auto calc(var(--edge) + 48px) 12px var(--edge);
     margin: 0;
     font-size: 13px;
     line-height: 16px;
     color: var(--ink2);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     opacity: 0;
+  }
+  .where.beside {
+    right: calc(var(--edge) + 96px);
   }
   .named .where {
     opacity: 1;
@@ -166,6 +171,13 @@ async function close(byKey: boolean) {
   /* Oben angekommen. Wo der Browser es nicht ans Scrollen binden kann oder sich nichts bewegen soll, springt es hierher. */
   .phead:global([data-stuck]) h1 {
     transform: translateY(var(--y)) scale(var(--s));
+  }
+  /* Die Taste neben „Geschafft“ rückt in die Mitte der Zeile, der Name endet vor ihr (B-347). */
+  .done:global([data-stuck]) .row > :global(button) {
+    transform: translateY(33px);
+  }
+  .done:global([data-stuck]) .row:has(> :global(button)) + :global(p) {
+    margin-right: 132px;
   }
   .period:global([data-stuck]) :global(.page-sub) {
     transform: translateY(10px);
@@ -180,11 +192,15 @@ async function close(byKey: boolean) {
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       h1,
+      .done .row > :global(button),
       .period :global(.page-sub),
       .period :global(.page-sub > span + span) {
         animation: glide linear both;
         animation-timeline: scroll(root);
         animation-range: 0px calc(1px * var(--up));
+      }
+      .done .row > :global(button) {
+        animation-name: sink-key;
       }
       .period :global(.page-sub) {
         animation-name: sink;
@@ -205,6 +221,11 @@ async function close(byKey: boolean) {
     }
     to {
       transform: translateY(var(--y)) scale(var(--s));
+    }
+  }
+  @keyframes sink-key {
+    to {
+      transform: translateY(33px);
     }
   }
   @keyframes sink {
@@ -245,7 +266,7 @@ async function close(byKey: boolean) {
     position: absolute;
     inset: -4px;
   }
-  .beside {
+  .lens.beside {
     right: calc(var(--edge) + 48px);
   }
   .away {
