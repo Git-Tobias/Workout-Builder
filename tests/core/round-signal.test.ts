@@ -28,7 +28,7 @@ function cues(format: Format, entries: Entry[], toSec: number, rounds: number[] 
   return out;
 }
 
-describe('Jede neue Runde ist zu hören (E-341)', () => {
+describe('Jede neue Runde ist zu hören (E-342)', () => {
   it('im AMRAP mit jedem Rundentipp, auch zweimal kurz nacheinander', () => {
     expect(cues({ kind: 'amrap', durationSec: 300 }, [reps], 60, [20, 40, 41])).toEqual([
       [0, 'go'],

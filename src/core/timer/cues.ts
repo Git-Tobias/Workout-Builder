@@ -3,7 +3,7 @@ import type { TimerView } from './engine';
 /**
  * Klangereignisse (Klangschema in Doku 06, E-050, E-051):
  * - tick: 3-2-1 in den letzten drei Sekunden eines zeitgesteuerten Abschnitts
- * - go: Arbeit beginnt (einmal je Runde bzw. Fenster, im AMRAP mit jeder gezählten Runde, E-341)
+ * - go: Arbeit beginnt (einmal je Runde bzw. Fenster, im AMRAP mit jeder gezählten Runde, E-342)
  * - lastRound: statt go, wenn die letzte von mehreren Runden beginnt (E-260)
  * - rest: Pause oder Übergang beginnt, auch nach „Runde fertig“ im EMOM
  * - holdTick: Sekunden der kurzen Vorbereitung vor einer Zeit-Übung (E-123), leiser als tick
@@ -28,7 +28,7 @@ export function cuesBetween(prev: TimerView, next: TimerView): Cue[] {
   if (startsSoon(prev, next)) return ['insertSoon'];
   const out: Cue[] = [];
   const changed = prev.segmentIndex !== next.segmentIndex || prev.status === 'idle';
-  // Der ganze AMRAP ist ein Abschnitt: Seine Runden beginnen mit dem Zähler. Allein, damit man hört, dass der Tipp zählt (E-341).
+  // Der ganze AMRAP ist ein Abschnitt: Seine Runden beginnen mit dem Zähler. Allein, damit man hört, dass der Tipp zählt (E-342).
   if (!changed && next.amrapRounds > prev.amrapRounds) return ['go'];
   const holds = holdCues(prev, next, changed);
   // „Runde fertig“ im EMOM: Der Rest des Fensters ist Pause. Endet es mit einer Haltezeit, klingt deren Ende.

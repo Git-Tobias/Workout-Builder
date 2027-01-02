@@ -73,7 +73,7 @@ describe('Klang der letzten Runde (E-260)', () => {
     expect(starts([emom, { ...emom, id: 'b' }], 239).map(([, c]) => c)).toEqual(['go', 'lastRound', 'go', 'lastRound']);
   });
 
-  // Den Startton beim Zurücknehmen selbst lässt der Timer weg (B-337, settings.spec.ts).
+  // Den Startton beim Zurücknehmen selbst lässt der Timer weg (B-339, settings.spec.ts).
   it('klingt noch einmal, wenn man die Runde davor zurücknimmt und wieder abschließt', () => {
     const again: TimerEvent[] = [
       { type: 'undo', at: 35_000, ref: 30_000 },

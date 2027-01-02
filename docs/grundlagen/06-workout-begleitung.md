@@ -110,7 +110,7 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatt
 | Takt-Signal, Handy als Fernbedienung (FA-85) | gestrichen [E-281] |
 | Notiz mitten im Workout (FA-85) | später oder nie |
 
-## Klänge und Vibration [E-050, E-051, E-201, E-224, E-341]
+## Klänge und Vibration [E-050, E-051, E-201, E-224, E-342]
 
 - **3-2-1 vor jedem zeitgesteuerten Start** [E-050], dann der Startton. Bei AMRAP und For Time beginnt die nächste Runde, wenn man fertig ist; dort gibt es 3-2-1 nur vor Start und Ende der Uhr.
 - **Vibration** als zweites Signal: kurz beim Tippen, deutlicher bei Start, Wechsel und Ende.
@@ -121,8 +121,8 @@ Vorbilder: [Referenz CrossFit-Timer](../referenzen/crossfit-timer.md). Tobi hatt
 | Ereignis | Klang | Stand |
 |---|---|---|
 | Vorwarnung 3-2-1 | drei kurze, hohe Pieps | ✓ |
-| Arbeit beginnt | **ein** klarer Ton, einmal je Runde; im AMRAP mit jedem „Runde +1“ [E-341] | ✓ |
-| Pause oder Übergang beginnt | zwei gleiche, tiefere Töne; im EMOM auch nach „Runde fertig“ [E-341] | ✓ |
+| Arbeit beginnt | **ein** klarer Ton, einmal je Runde; im AMRAP mit jedem „Runde +1“ [E-342] | ✓ |
+| Pause oder Übergang beginnt | zwei gleiche, tiefere Töne; im EMOM auch nach „Runde fertig“ [E-342] | ✓ |
 | Endspurt: 10 s vor Ende der Arbeit [E-201] | drei kurze, tiefe Klopfer | ✓ |
 | Vorbereitung, Beginn und Ende einer Haltezeit [E-122] | leiser Pieper, heller Ton, fallender Ton | ✓ |
 | Workout-Ende | Schlusston | ✓ |

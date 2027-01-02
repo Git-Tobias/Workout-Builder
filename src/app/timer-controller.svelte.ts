@@ -128,7 +128,7 @@ export class TimerController {
     if (ref === undefined) return;
     unlockAudio();
     if (settings.data.vibration) vibrate('tap');
-    // Ohne Klang: Der Startton hieße, es käme noch eine Runde dazu (B-337).
+    // Ohne Klang: Der Startton hieße, es käme noch eine Runde dazu (B-339).
     this.#push({ type: 'undo', at: now(), ref }, true);
   }
 

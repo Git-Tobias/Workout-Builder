@@ -110,7 +110,7 @@ test('Endspurt: Hörprobe beim Einschalten, abschaltbar, klopft im Timer 10 Seku
   await expect(page.getByText('Die Klänge sind aus.')).toBeVisible();
 });
 
-test('Rundentipp ist zu hören, „Runde zurück“ nur zu spüren (E-341, B-337)', async ({ page }, info) => {
+test('Rundentipp ist zu hören, „Runde zurück“ nur zu spüren (E-342, B-339)', async ({ page }, info) => {
   await recordTones(page);
   await recordVibration(page);
   await page.clock.install();
@@ -314,7 +314,7 @@ test('Vibration: Probe beim Einschalten, im Timer bei Start, Tipp und Ende, absc
   expect(go).toHaveLength(1);
   expect(tap).toHaveLength(1);
   expect(tap[0]).toBeLessThan(go[0] ?? 0);
-  // Ein Rundentipp ist so deutlich wie ein Start (E-341).
+  // Ein Rundentipp ist so deutlich wie ein Start (E-342).
   expect(round.at(-1)).toBe(go[0]);
   expect(end.at(-1)).toBeGreaterThan(go[0] ?? 0);
 
