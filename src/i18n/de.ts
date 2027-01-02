@@ -47,7 +47,7 @@ import type { Region } from '../core/library/region';
 import type { CategoryFilter, EquipFilter, EquipTag } from '../core/library/tags';
 import { type PaceUnit, targetUnit, toPace } from '../core/rules/pace';
 import { RANGE_REPS, RANGES, type Range } from '../core/rules/ranges';
-import type { SuggestMode } from '../core/settings';
+import type { SuggestMode, TimerColors } from '../core/settings';
 import { entrySide, isFixedTime, type ResolvedDose, resolveDose, workSteps } from '../core/timer/dose';
 import type { Segment } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
@@ -2059,6 +2059,15 @@ export const SET = {
     { value: 'dark', label: 'Dunkel' },
   ],
   themeAuto: 'Wie am Handy oder PC eingestellt.',
+  timerColors: 'Farben',
+  timerColorPairs: [
+    { value: 'blue', label: 'Blau' },
+    { value: 'greenRed', label: 'Grün und Rot' },
+  ],
+  timerColorsHint: {
+    blue: 'Arbeit blau, Pause dunkel.',
+    greenRed: 'Arbeit grün, Pause rot.',
+  } satisfies Record<TimerColors, string>,
   sound: 'Klänge',
   sounds: [
     { value: 'off', label: 'Aus' },

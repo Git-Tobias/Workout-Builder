@@ -5,6 +5,7 @@ import { FIXED_SOURCES, type FixedSource } from './workout/find';
 
 const THEMES = ['auto', 'light', 'dark'] as const;
 const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
+const TIMER_COLORS = ['blue', 'greenRed'] as const;
 const FIGURES = ['male', 'female'] as const;
 const CALENDAR_STARTS = ['woche', 'monat', 'planen'] as const;
 
@@ -17,6 +18,8 @@ export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type SuggestMode = (typeof SUGGEST_MODES)[number];
 export type Theme = (typeof THEMES)[number];
 export type SoundLevel = (typeof SOUND_LEVELS)[number];
+/** Farbpaar des Timers für Arbeit und Pause (E-341). */
+export type TimerColors = (typeof TIMER_COLORS)[number];
 /** Welche Figur die Körperregionen zeigt (E-291). */
 export type Figure = (typeof FIGURES)[number];
 export type CalendarStart = (typeof CALENDAR_STARTS)[number];
@@ -24,6 +27,7 @@ export type CalendarStart = (typeof CALENDAR_STARTS)[number];
 export interface Settings {
   /** Helle oder dunkle Farben; „auto“ folgt dem Gerät (E-089). */
   readonly theme: Theme;
+  readonly timerColors: TimerColors;
   readonly sound: SoundLevel;
   /** Endspurt: Klopfen 10 Sekunden vor Ende der Arbeit (E-201). */
   readonly finalPush: boolean;
@@ -50,6 +54,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto',
+  timerColors: 'blue',
   sound: 'normal',
   finalPush: true,
   vibration: true,
@@ -92,6 +97,7 @@ export function parseSettings(raw: string | null): Settings {
   return {
     restPercent: s.restPercent === 'auto' ? 'auto' : wholeUpTo(s.restPercent, MAX_REST_PERCENT, d.restPercent),
     theme: oneOf(THEMES, s.theme, d.theme),
+    timerColors: oneOf(TIMER_COLORS, s.timerColors, d.timerColors),
     sound: oneOf(SOUND_LEVELS, s.sound, d.sound),
     finalPush: onOff(s.finalPush, d.finalPush),
     vibration: onOff(s.vibration, d.vibration),

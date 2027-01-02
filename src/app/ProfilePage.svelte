@@ -20,6 +20,7 @@ import StandardSheet from './StandardSheet.svelte';
 import SuggestSettings from './SuggestSettings.svelte';
 import { settings } from './settings.svelte';
 import TestDataCard from './TestDataCard.svelte';
+import TimerColorChoice from './TimerColorChoice.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
 import { VERSION } from './version';
@@ -77,6 +78,7 @@ async function save(t: string) {
     <div>
       <section class="card settings">
         <h2>{SET.timer}</h2>
+        <TimerColorChoice />
         <SoundChoice onpick={(level) => void preview('go', level)} />
         <div class="rows">
           <SettingSwitch

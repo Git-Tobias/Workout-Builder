@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onDestroy } from 'svelte';
+import { setStatusBar } from '../adapters/status-bar';
 import { entryIn, entrySide, isTimeDriven, nextTurn, resolveDose, roundModule, takesTurns, turnIndex, turnOf } from '../core/timer/dose';
 import { plannedTotalMs } from '../core/timer/engine';
 import { formatClock } from '../core/timer/format';
@@ -25,6 +26,7 @@ import type { Finished } from './history.svelte';
 import Results from './Results.svelte';
 import { router } from './router.svelte';
 import SoundChoice from './SoundChoice.svelte';
+import { settings } from './settings.svelte';
 import type { TimerController } from './timer-controller.svelte';
 import ConfirmSheet from './ui/ConfirmSheet.svelte';
 import Icon from './ui/Icon.svelte';
@@ -248,6 +250,14 @@ const main = $derived.by((): { label: string; run: () => void; disabled?: boolea
   return { label: T.roundDone, run: () => ctl.act('round'), disabled: phase === 'rest' };
 });
 
+/** Die Statusleiste hat die Farbe der Fläche, nach dem Timer wieder ihre eigene (E-341). */
+function colorStatusBar(el: HTMLElement) {
+  void phase;
+  void settings.data.timerColors;
+  setStatusBar(getComputedStyle(el).getPropertyValue('--t-bg'));
+  return () => setStatusBar();
+}
+
 function togglePause() {
   ctl.act(paused ? 'resume' : 'pause');
 }
@@ -286,7 +296,7 @@ function onkey(e: KeyboardEvent) {
     <ConfirmSheet title={T.discardTitle} text={T.discardAsk} confirmLabel={T.discard} onconfirm={onexit} onclose={() => (discarding = false)} />
   {/if}
 {:else}
-  <main class={['timer', { paused, rest: phase === 'rest', 'by-tab': byTab }]}>
+  <main class={['timer', { paused, rest: phase === 'rest', 'by-tab': byTab }]} data-timer-colors={settings.data.timerColors} {@attach colorStatusBar}>
     <h1 class="sr">{ctl.workout.name || ED.untitled}</h1>
     <header class="top">
       {#if moduleCount > 1}
@@ -482,6 +492,15 @@ function onkey(e: KeyboardEvent) {
     display: grid;
     place-items: center;
   }
+  /* Rahmen für die Tastatur: Blau ginge auf der Fläche unter (B-338). */
+  .top button:focus-visible,
+  .controls button:focus-visible {
+    outline-color: var(--t-fg);
+  }
+  .rowbtn:focus-visible {
+    outline-color: var(--t-hl-ink);
+    outline-offset: -3px;
+  }
   .parts {
     display: flex;
     gap: 6px;
@@ -569,6 +588,9 @@ function onkey(e: KeyboardEvent) {
     --t-b2: rgba(255, 255, 255, 0.14);
     --t-main: var(--t-rest-main);
     --t-main-fg: var(--t-rest-main-fg);
+    --t-hl: var(--t-rest-hl);
+    --t-bar: var(--t-rest-bar);
+    --t-hl-ink: var(--t-rest-hl-ink);
   }
   .paused .big {
     opacity: 0.55;
@@ -614,6 +636,7 @@ function onkey(e: KeyboardEvent) {
     display: none;
   }
   .round li.focus {
+    --t-card-fg2: var(--t-hl-fg2);
     background: var(--t-hl);
   }
   .bar {
@@ -648,7 +671,7 @@ function onkey(e: KeyboardEvent) {
   }
   .focus .dose,
   .focus .due b {
-    color: var(--acc-ink);
+    color: var(--t-hl-ink);
   }
   .name {
     flex: 1;
@@ -674,7 +697,7 @@ function onkey(e: KeyboardEvent) {
     color: var(--t-card-fg);
   }
   .side.live {
-    color: var(--acc-ink);
+    color: var(--t-hl-ink);
   }
   .load {
     display: flex;

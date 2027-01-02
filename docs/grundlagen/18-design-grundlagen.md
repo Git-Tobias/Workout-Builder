@@ -32,7 +32,7 @@ Es legt fest, **wonach** wir gestalten: Ziele, Nutzungssituationen, Aufbau der A
 |---|---|---|
 | Ziel | Überblick, Details, Ändern | Nur das Jetzt |
 | Dichte | informationsreich, aber gegliedert | sehr reduziert |
-| Farben | helles und dunkles Design, wählbar oder nach Systemeinstellung [E-089] | folgt dem gewählten Design [E-093]: **hell** = volle Blau-Violett-Fläche mit weißer Zeit und weißer Fokus-Karte, **dunkel** = Fast-Schwarz mit schmaler riesiger Zeit und dunkler Fokus-Karte |
+| Farben | helles und dunkles Design, wählbar oder nach Systemeinstellung [E-089] | folgt dem gewählten Design [E-093]: **hell** = volle Blau-Violett-Fläche mit weißer Zeit und weißer Fokus-Karte, **dunkel** = Fast-Schwarz mit schmaler riesiger Zeit und dunkler Fokus-Karte. Im Profil wählbar: Grün und Rot statt Blau und Schwarz [E-341] |
 | Schrift | normale Größen | Zeit riesig, Übung groß |
 | Bedienung | alles erreichbar | nur Pause, Runde, nächste Übung, Finish |
 
@@ -136,6 +136,8 @@ Was ein Text **ist**, bestimmt, wie er aussieht. Die Rollen stehen einmal in `th
 | `--warn-bg` / `--warn-fg` | #FFF1CC / #6B4800 | #3A2F12 / #FFD580 | Hinweis (Bronze) |
 | `--err` / `--err-soft` | #B3261E / #FBE5E2 | #F2B8B5 / #41201D | Fehler, Löschen, Verwerfen |
 | `--err-fill` | #B3261E | #B3261E | rote Taste in der Rückfrage |
+| `--t-bg` / `--t-rest-bg` | #3D3FF5 / #22242A | #2B2DB8 / #0F1012 | Timer „Blau“: Arbeit / Pause |
+| dieselben bei „Grün und Rot“ | #007B56 / #7D031F | #005A40 / #560313 | Arbeit / Pause [E-341] |
 
 **Feste Aufgabe je Farbe [E-179].** Vor jeder neuen Fläche diese Frage stellen; passt keine Zeile, bleibt es Blau oder Grau:
 
@@ -145,6 +147,8 @@ Was ein Text **ist**, bestimmt, wie er aussieht. Die Rollen stehen einmal in `th
 | **Grün** | Was ist erledigt? | runder **Haken** (`ui/DoneMark`), klein neben einem Namen nur das ✓ | gemachtes Workout (Heute, Tag im Kalender, Planen, Umplanen), Bereitgelegtes, „Geschafft“ | Karten, Tasten, Text, Balken, Punkte, Ziele, Auswahl |
 | **Bronze** | Was sollte ich wissen, obwohl ich weitermachen kann? | Kasten mit **Dreieck** (`.callout`), im Steckbrief das ✕ am Ort, in den Wochenzielen die Zahl, zu der der Kasten gehört | „Am Ort fehlt …“, Wdh passen nicht zum Bereich, unbekannte Übung im Text | Entwurf, Erklärungen |
 | **Rot** | Wo geht es so nicht weiter, oder was geht verloren? | Kasten mit **Kreis und !** (`.error`), Feld mit rotem Rand, Taste mit roter Schrift, rote Fläche nur in der Rückfrage | „Zum Starten fehlt noch …“, ungültige Zahl, Speichern ging nicht, Löschen, Verwerfen | hohe RPE, „zu schwer“, verpasste Tage |
+
+**Ausnahme Timer [E-341]:** Dort zeigen Grün und Rot auf Wunsch Arbeit und Pause, als ganze Fläche und mit eigenen Tönen (`--t-…`), nie mit denen für Haken und Fehler. Die beiden sind gleich hell und wären aus der Ferne und bei Farbsehschwäche kaum zu trennen; im Timer ist die Pause deshalb immer deutlich dunkler als die Arbeit.
 
 Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheinen nur, wenn es etwas zu wissen gibt.
 

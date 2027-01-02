@@ -105,6 +105,7 @@ Gleiches gilt für den **Aufbau**: Gleiches steht überall an derselben Stelle u
 | Wort | Meint | Statt |
 |---|---|---|
 | **Darstellung** | helle oder dunkle Farben: System (wie am Handy oder PC eingestellt) · Hell · Dunkel | Design, Theme, Modus |
+| **Farben** | das Farbpaar des Timers für Arbeit und Pause: Blau · Grün und Rot (E-341) | Design, Theme, Farbschema |
 | **Klänge** | alle Töne des Timers und ihre Lautstärke: Aus · Leise · Normal · Laut | Timer-Klänge, Audio, Sound, Signale |
 | **Endspurt** | Klopfen, wenn 10 Sekunden Arbeit übrig sind | Signal, Warnung, Vorwarnung |
 | **Vibration** | das Handy vibriert im Timer: beim Tippen kurz, bei Start, Wechsel und Ende deutlicher (E-224) | Haptik, Vibrieren |
