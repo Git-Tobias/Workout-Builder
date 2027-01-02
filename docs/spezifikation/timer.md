@@ -39,7 +39,7 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 | Zustand | Hauptaktion | Wirkung |
 |---|---|---|
 | pausiert | **Fortsetzen** | Uhr läuft weiter |
-| Vorlauf, Pause, Übergang | **Weiter** (letzter Abschnitt: **Fertig**) | überspringt nur diesen Abschnitt, nie das Modul (E-131); in der ersten Sekunde nach „Runde fertig“ ohne Wirkung, weil beide Tasten an derselben Stelle liegen (E-186) |
+| Vorlauf, Pause, Übergang | **Weiter** (letzter Abschnitt: **Fertig**) | überspringt nur diesen Abschnitt, nie das Modul (E-131) |
 | For Time | **Runde fertig** bzw. „Runde fertig → 15“ (nächste Stufe) | nächste Runde; nach der letzten Ende des Moduls. Hat das Modul nur eine Runde (Murph, Buy-in), heißt die Taste **Fertig** (E-301) |
 | AMRAP, AMRAP in der Restzeit | **Runde +1** | zählt eine Runde; nächste Stufe/Seite folgt der getippten Runde (P-04) |
 | EMOM/Alle … | **Runde fertig** | Rest des Fensters wird Pause; im Rest gesperrt (E-039) |
@@ -63,7 +63,10 @@ Ab 1000 px Breite und 560 px Höhe im Querformat steht derselbe Inhalt nebeneina
 ## Regeln
 
 - Ein Tipp kurz (3 s) nach einem automatischen Rundenschritt zählt nicht doppelt (P-10).
-- **Doppelt getippt ist eine Runde** (E-342): Ein zweiter Tipp auf „Runde +1“ oder „Runde fertig“ weniger als eine Sekunde nach dem letzten gezählten zählt nicht und bleibt ohne Ton und Vibration. Nach „Runde zurück“ zählt der nächste Tipp sofort.
+- **Schutz vor versehentlichen Tipps** (E-344, B-341): Ein Tipp, der nicht zählt, bleibt ohne Ton und Vibration. Gilt auch für die Tastatur. Test: `tests/core/taps.test.ts`.
+  - **Zweimal dieselbe Taste** innerhalb einer Sekunde ist ein Tipp: Runde, Pause/Fortsetzen, „Weiter“, „Runde zurück“.
+  - **Die Haupttaste wirkt erst eine Sekunde, nachdem sie eine neue Bedeutung hat:** nach dem Start, nach „Weiter“, „Pause“ und „Fortsetzen“ und wenn ein Abschnitt beginnt, auch von selbst. Sonst zählte ein Tipp, der noch der Pause oder dem Fenster davor galt, schon als Runde (E-186).
+  - Verschiedene Tasten nacheinander gehen sofort, zum Beispiel Runde und gleich Pause. Nach „Runde zurück“ zählt der nächste Rundentipp sofort.
 - **Pause zwischen den Runden** (E-186): Uhr zählt sie herunter, die Liste zeigt schon die nächste Runde, 3-2-1 davor. Die For-Time-Uhr und das Cap laufen weiter; endet das Cap in der Pause, endet das Modul.
 - **Einschub** (E-042, E-264): Alle X Minuten ab Beginn des Moduls ist er dran, der erste nach X Minuten, nie genau am Ende. Die große Uhr und das Cap laufen weiter, bei „Pausiert“ steht auch er; in der Pause zwischen den Runden kommt er trotzdem. Ein For Time nur über Zeit kennt sein Ende: Danach kommt keiner, auch keine Ansage. ↓ beendet ihn auch in der Pause.
   - **Man muss nichts antippen:** „jetzt“ steht so lange da, wie die Menge beim Tempo der Übung dauert, mindestens 5 Sekunden und höchstens bis 5 Sekunden vor dem nächsten. Dann geht es an derselben Stelle weiter.

@@ -300,7 +300,9 @@ test('Vibration: Probe beim Einschalten, im Timer bei Start, Tipp und Ende, absc
     const go = (await buzzes(page)).slice(before);
     await page.getByRole('button', { name: 'Pause', exact: true }).click();
     const tap = (await buzzes(page)).slice(before + go.length);
+    await page.clock.runFor(1_000);
     await page.getByRole('button', { name: 'Fortsetzen' }).first().click();
+    await page.clock.runFor(1_000);
     const beforeRound = (await buzzes(page)).length;
     await page.getByRole('button', { name: 'Runde +1' }).click();
     const round = (await buzzes(page)).slice(beforeRound);

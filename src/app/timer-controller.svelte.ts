@@ -6,6 +6,7 @@ import { keepAwake } from '../adapters/wakelock';
 import { cuesBetween } from '../core/timer/cues';
 import { buildPlan, replay, type Segment, type TimerEvent, type TimerView } from '../core/timer/engine';
 import type { Workout } from '../core/timer/model';
+import { isStrayTap } from '../core/timer/taps';
 import type { ReviewInput } from '../core/workout/review';
 import { settings } from './settings.svelte';
 
@@ -105,9 +106,11 @@ export class TimerController {
   act(type: Action): void {
     // Fortsetzen nach Neuladen: Audio braucht eine neue Nutzer-Geste.
     unlockAudio();
+    const at = now();
+    if (isStrayTap(type, at, this.#events, this.#compute())) return;
     // Ein Rundentipp vibriert mit seinem Klang, und nur, wenn er zählt (E-342).
     if (settings.data.vibration && type !== 'round') vibrate('tap');
-    this.#push({ type, at: now() });
+    this.#push({ type, at });
   }
 
   /** Übung antippen (E-127): Fokus auf sie, im zeitgesteuerten Modul springt die Abfolge dorthin. */
@@ -125,12 +128,14 @@ export class TimerController {
   /** Versehentlich getippte Runde zurücknehmen (E-123); geht auch noch auf der Ergebnis-Seite. */
   undoRound(): void {
     // Frisch rechnen: Auf der Ergebnis-Seite steht die Anzeige still, das Zeitfenster läuft aber weiter.
-    const ref = this.#compute().undoRef;
-    if (ref === undefined) return;
+    const at = now();
+    const view = this.#compute();
+    const ref = view.undoRef;
+    if (ref === undefined || isStrayTap('undo', at, this.#events, view)) return;
     unlockAudio();
     if (settings.data.vibration) vibrate('tap');
     // Ohne Klang: Der Startton hieße, es käme noch eine Runde dazu (B-339).
-    this.#push({ type: 'undo', at: now(), ref }, true);
+    this.#push({ type: 'undo', at, ref }, true);
   }
 
   destroy(): void {
