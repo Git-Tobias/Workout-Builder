@@ -74,3 +74,30 @@ export async function hold(page: Page, row: Locator) {
   await page.waitForTimeout(700);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
+
+/** Drückt die Mitte von `target` so lange und lässt los: am Handy mit dem Finger, am PC mit der Maus. `slide` rutscht vorher nach unten. */
+export async function press(page: Page, target: Locator, ms: number, { slide = 0 } = {}) {
+  await target.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = await target.boundingBox();
+  if (!box) throw new Error('Taste fehlt');
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const to = { x: at.x, y: at.y + slide };
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    await page.waitForTimeout(ms);
+    if (slide) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [to] });
+      await page.waitForTimeout(ms);
+    }
+    return cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  if (slide) {
+    await page.mouse.move(to.x, to.y);
+    await page.waitForTimeout(ms);
+  }
+  await page.mouse.up();
+}

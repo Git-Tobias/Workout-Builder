@@ -42,15 +42,17 @@ export class GoalDraft {
     return named(this.#now.goals.get(week) ?? saved, typed ?? saved.atp);
   }
 
-  /** Ändert die Ziele dieser Wochen in einem Schritt; Pausiertes bleibt, wie es ist. */
-  change(weeks: readonly string[], f: (g: WeekGoals) => WeekGoals): void {
+  /** Ändert die Ziele dieser Wochen in einem Schritt, mit `again` noch im Schritt davor; Pausiertes bleibt, wie es ist. */
+  change(weeks: readonly string[], f: (g: WeekGoals) => WeekGoals, again = false): void {
     const next = weeks.map((w) => {
       const was = this.of(w);
       return { was, now: keepPaused(was, f(was), pausedFamilies(restingIn(w))) };
     });
     if (next.every(({ was, now }) => sameContent(was, now))) return;
     this.#typing = undefined;
-    this.#step({ ...this.#now, goals: new Map([...this.#now.goals, ...next.map(({ now }) => [now.week, now] as const)]) });
+    const edits = { ...this.#now, goals: new Map([...this.#now.goals, ...next.map(({ now }) => [now.week, now] as const)]) };
+    if (again) this.#now = edits;
+    else this.#step(edits);
   }
 
   rename(week: string, text: string): void {

@@ -134,7 +134,7 @@ const save = () =>
         {keys}
         before={hasGoals(before) ? before : undefined}
         after={week ? columns.map((c) => c.week).filter((w) => w > (week ?? '')) : []}
-        onchange={(f, into = weeks) => draft.change(into, f)}
+        onchange={(f, into = weeks, again) => draft.change(into, f, again)}
         onrename={(text) => week && draft.rename(week, text)}
         onmeso={() => (naming = week)}
         onpauses={() => (overview = true)}

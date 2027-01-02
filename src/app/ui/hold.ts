@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { settle } from './press';
 
 const HOLD_MS = 500;
 /** So weit darf der Finger dabei zittern. */
@@ -67,5 +68,61 @@ export const hold =
     return () => {
       stop();
       listening.abort();
+    };
+  };
+
+/** So schnell zählt eine gehaltene Taste weiter: zügig, aber man kann noch beim richtigen Wert loslassen. */
+const REPEAT_MS = 100;
+/** So weit darf der Finger von der Stelle weg, an der er aufsetzte, dann hat er die Taste verlassen. */
+const LEFT_PX = 24;
+
+/**
+ * Gedrückt halten wiederholt `step`, bis man loslässt (E-340). Ein kurzer Tipp bleibt ein normaler Klick. `step` bekommt `true`
+ * ab dem zweiten Mal im selben Halten und sagt mit `false`, dass es nicht weitergeht.
+ */
+export const repeat =
+  (step: (again: boolean) => boolean): Attachment<HTMLElement> =>
+  (el) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    /** Gilt von Aufsetzen bis Loslassen. */
+    let pressing: AbortController | undefined;
+
+    const stop = () => {
+      clearTimeout(timer);
+      pressing?.abort();
+      pressing = undefined;
+    };
+    // Der nächste Schritt wird erst nach diesem bestellt: Ein langsames Handy zählt langsamer, statt nachzulaufen.
+    const go = (again: boolean) => {
+      if (step(again)) timer = setTimeout(go, REPEAT_MS, true);
+      else stop();
+    };
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button) return;
+      stop();
+      pressing = new AbortController();
+      const options = { signal: pressing.signal };
+      // Am Fenster: Die Maus lässt auch neben der Taste los, und eine an der Grenze gesperrte Taste hört nichts mehr.
+      for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, stop, options);
+      addEventListener(
+        'pointermove',
+        (to) => {
+          if (Math.hypot(to.clientX - e.clientX, to.clientY - e.clientY) > LEFT_PX) stop();
+        },
+        options,
+      );
+      // Android meldet langes Drücken als Menü und bräche es damit ab.
+      el.addEventListener('contextmenu', (menu) => menu.preventDefault(), options);
+      timer = setTimeout(() => {
+        ignoreRelease();
+        settle();
+        go(false);
+      }, HOLD_MS);
+    };
+
+    el.addEventListener('pointerdown', down);
+    return () => {
+      stop();
+      el.removeEventListener('pointerdown', down);
     };
   };

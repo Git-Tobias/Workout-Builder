@@ -38,7 +38,8 @@ interface Props {
   before: WeekGoals | undefined;
   /** Wochen rechts von der gewählten. */
   after: readonly string[];
-  onchange: (f: (g: WeekGoals) => WeekGoals, into?: readonly string[]) => void;
+  /** `again`: gehört noch zum Schritt davor. */
+  onchange: (f: (g: WeekGoals) => WeekGoals, into?: readonly string[], again?: boolean) => void;
   onrename: (text: string) => void;
   onmeso: () => void;
   onpauses: () => void;
@@ -58,7 +59,7 @@ const values = $derived(columns.flatMap((c) => keys.flatMap((k) => (isPattern(k)
 const lowest = $derived(Math.min(...values));
 const highest = $derived(Math.max(...values));
 const same = $derived(lowest === highest ? lowest : undefined);
-const change = (f: (g: WeekGoals, k: GoalKey) => WeekGoals) => onchange((g) => keys.reduce(f, g));
+const change = (f: (g: WeekGoals, k: GoalKey) => WeekGoals, again = false) => onchange((g) => keys.reduce(f, g), undefined, again);
 const set = (v: number) => change((g, k) => withGoal(g, k, v));
 
 /** Nur ein einzelnes Muster hat ein Wdh-Ziel und einen Grund, warum es pausiert ist. */
@@ -97,9 +98,9 @@ $effect(() => {
     <h2 aria-live="polite">{#if key}{GOALS.row(key)}<small>{GOALS.weeks(kwOf(first.week), kwOf(to))}</small>{:else}{CAL.title(kwOf(first.week))}<small>{CAL.range(first.week, addDays(first.week, 6))}</small>{/if}</h2>
     {#if key && values.length}
       <span class="step">
-        <StepButton label={GOALS.row(key)} dir="less" disabled={!highest} onclick={() => change((g, k) => stepped(g, k, -1))} />
+        <StepButton label={GOALS.row(key)} dir="less" disabled={!highest} onclick={(again) => change((g, k) => stepped(g, k, -1), again)} />
         <NumberField label={GOALS.row(key)} value={same} empty={GOALS.mixed(lowest, highest)} min={0} max={maxOf(one)} whole size={highest > 999 ? 'wide' : undefined} onchange={set} />
-        <StepButton label={GOALS.row(key)} dir="more" disabled={lowest >= maxOf(one)} onclick={() => change((g, k) => stepped(g, k, 1))} />
+        <StepButton label={GOALS.row(key)} dir="more" disabled={lowest >= maxOf(one)} onclick={(again) => change((g, k) => stepped(g, k, 1), again)} />
       </span>
     {/if}
   </div>

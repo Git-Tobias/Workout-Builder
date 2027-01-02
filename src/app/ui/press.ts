@@ -33,3 +33,9 @@ export function afterPress(f: () => void): void {
   if (pressed) waiting.push(f);
   else f();
 }
+
+/** Wer eine Taste gedrückt hält, wartet nicht auf einen Klick: Was noch im Feld steht, gilt jetzt. */
+export function settle(): void {
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  release();
+}

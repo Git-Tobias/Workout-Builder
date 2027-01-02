@@ -236,7 +236,7 @@ Regeln:
 
 Ziele für mehrere Wochen in einer Tabelle (E-325): die Wochen als Spalten wie im ATP, die Werte als Zeilen. Ein ATP-Name ist nirgends nötig. Test: `tests/core/goal-table.test.ts`, `tests/adapters/goals.test.ts`, `tests/e2e/goals.spec.ts`, `tests/e2e/pause.spec.ts`.
 
-Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](README.md#formulare-e-249)). Darunter „Woche 51 bis 1“ mit Zeitraum und Pfeilen (so viele Wochen früher/später, wie dastehen). Am Handy stehen vier Wochen da, am PC (ab 1100 px) acht. Es beginnt mit der Woche des Tages in der Adresse. Sobald etwas geändert ist, steht vor den Pfeilen **„Schritt zurück“** (↶), das jede Änderung einzeln zurücknimmt, bis alles ist wie beim Öffnen.
+Kopfzeile **Abbrechen** · „Wochenziele“ · **Speichern** ([Formulare](README.md#formulare-e-249)). Darunter „Woche 51 bis 1“ mit Zeitraum und Pfeilen (so viele Wochen früher/später, wie dastehen). Am Handy stehen vier Wochen da, am PC (ab 1100 px) acht. Es beginnt mit der Woche des Tages in der Adresse. Sobald etwas geändert ist, steht vor den Pfeilen **„Schritt zurück“** (↶), das jede Änderung einzeln zurücknimmt, bis alles ist wie beim Öffnen; einmal − oder + [gedrückt halten](bibliothek.md) ist eine Änderung (E-340).
 
 **Tabelle:**
 
