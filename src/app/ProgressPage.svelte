@@ -32,6 +32,8 @@ const span = $derived(progressView.span);
 const to = $derived(weekStart(date));
 const from = $derived(addDays(to, -7 * (span - 1)));
 const period = $derived(span === 1 ? CAL.title(isoWeek(to).week) : PROG.weeks(isoWeek(from).week, isoWeek(to).week));
+/** Dahinter: wie lang er ist, bei einer Woche ihre Tage. */
+const detail = $derived(span === 1 ? CAL.range(to, addDays(to, 6)) : PROG.span(span));
 /** Vorbei: Dann hilft „zuletzt gestern“ nicht, es war nicht in diesem Zeitraum (B-314). */
 const isPast = $derived(to < weekStart(today));
 const isCurrent = $derived(to === weekStart(today));
@@ -84,15 +86,14 @@ const amount = (r: PatternProgress) =>
     ontoday={isCurrent ? undefined : () => show(today)}
     arrows={{ prevLabel: PROG.earlier, nextLabel: PROG.later, onprev: () => show(addDays(date, -7 * span)), onnext: () => show(addDays(date, 7 * span)) }}
   >
-    <span>{span === 1 ? PROG.week(isoWeek(to).week, CAL.range(to, addDays(to, 6))) : period}</span>
-    {#if isCurrent}<span>{span === 1 ? CAL.thisWeek : PROG.current}</span>{/if}
+    {#snippet children()}
+      <span class="fit">
+        <button class="span" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {period} · {detail}" onclick={() => (choosing = true)}>
+          <span>{period}<span class="detail">{` · ${detail}`}</span></span><Icon name="down" size={16} />
+        </button>
+      </span>
+    {/snippet}
   </CalendarHead>
-
-  <div class="span">
-    <button class="chip" aria-haspopup="dialog" aria-label="{PROG.spanTitle}: {PROG.span(span)}" onclick={() => (choosing = true)}>
-      {PROG.span(span)}<Icon name="down" size={16} />
-    </button>
-  </div>
 
   <div class="cols">
     <div><TotalsCard {date} {span} {period} {sets} /></div>
@@ -158,18 +159,35 @@ const amount = (r: PatternProgress) =>
 {/if}
 
 <style>
-  /* Bleibt beim Scrollen oben stehen, wie die Wochen der Ziele (E-329). Der Rand liegt im Abstand der Seite. */
-  .span {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    margin: -8px 0;
-    padding: 8px 0;
-    background: var(--bg);
+  /* Der Zeitraum unter dem Titel ist die Taste, die ihn ändert (E-348). */
+  .fit {
+    display: block;
+    container-type: inline-size;
   }
-  /* Frei vom Streifen, auch mit der Tastatur. */
-  .cols :global(button) {
-    scroll-margin-top: 56px;
+  .span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    font-weight: 750;
+    line-height: 17px;
+    white-space: nowrap;
+    color: var(--acc-ink);
+  }
+  .span::after {
+    content: "";
+    position: absolute;
+    inset: -16px -8px;
+  }
+  /* Kein Platz neben „Zu heute“: Wie viele Wochen es sind, sagt schon „41 bis 52“. */
+  @container (max-width: 199px) {
+    .detail {
+      display: none;
+    }
+    .span {
+      gap: 0;
+    }
   }
   .views {
     margin: 10px 0 8px;

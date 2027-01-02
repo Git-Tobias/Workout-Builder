@@ -100,8 +100,10 @@ Was beschlossen, aber noch nicht gebaut ist (**[später]**), steht in einer [Lis
 | Sterne [E-192] | **Auswahl:** fünf Sterne auf einer Schiene in `--chip`, wie der Umschalter, damit sie als ein Bedienelement wirken; bei der Gesamtwertung steht das Wort dazu oben rechts. **Zum Lesen:** dieselbe Form ohne Schiene. Vergeben = gefüllt im Akzent, leer = Umriss in `--ink2`, damit die Bewertung auch ohne Farbe lesbar ist |
 | Symbole [E-191] | Eigene Zeichnungen aus **einer** Quelle (`ui/icons.ts`, Bauteil `ui/Icon.svelte`), Regeln unter [Symbole](#symbole-e-191). Je Bedeutung genau eine Form; bei Hauptaktionen immer mit Beschriftung |
 | Bilder | keine Übungsbilder [E-259]: Name, Dosierung, Last und Muster tragen die Gestaltung allein |
-| Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten und gehen dorthin zurück, der Hintergrund mit [E-235]; Wischen folgt dem Finger [E-229]; einzige Ausnahme ist das Logo beim Öffnen der App [E-230]; „Bewegung reduzieren“ des Systems wird beachtet |
+| Bewegung | sparsam und kurz (0,15–0,2 s): Seite blendet ein, Blatt und Leiste kommen von unten und gehen dorthin zurück, der Hintergrund mit [E-235]; Wischen folgt dem Finger [E-229]; der Titel gleitet beim Scrollen klein in den festen Kopf [E-346]; einzige Ausnahme ist das Logo beim Öffnen der App [E-230]; „Bewegung reduzieren“ des Systems wird beachtet |
 | Sprache | deutsche Oberfläche, Übungsnamen englisch (E-086); kurze Verben auf Tasten („Starten“, „Runde +1“) |
+
+**Fester Kopf [E-346]:** Beim Scrollen bleiben auf jeder Seite 56 px stehen, in der Farbe der Seite mit feiner Linie darunter, sobald etwas darunter durchläuft. Darin eine Zeile Titel (18 px in der Schrift der Seite, auf Unterseiten 16 / 750), eine Zeile Angabe (13 bis 14, `--ink2`) und rechts höchstens „Zu heute“ und zwei Tasten. Mehr kommt nicht hinein: Der Kopf sagt, wo man ist, der Platz gehört dem Inhalt. Bewegt wird nur über `transform` und `opacity`, damit darunter nichts springt. Regeln: [Beim Scrollen](../spezifikation/README.md#beim-scrollen-e-346).
 
 ### Schriftrollen [E-300]
 
@@ -157,9 +159,10 @@ Grün ist damit selten und immer eine kleine Belohnung; Bronze und Rot erscheine
 | Baustein | Wofür | Datei |
 |---|---|---|
 | Karte, Taste (gefüllt, Rand, Löschen), Chip, Aktionsleiste | Grundformen jeder Seite | `theme.css` |
+| Fester Kopf der Tab-Seiten und von Danach | großer Titel, der beim Scrollen klein wird, mit Angabe, Tasten und der Lupe, die zum Suchfeld aufklappt [E-346, E-347] | `ui/PageHead`, `ui/stuck.ts` |
 | Kopf der Kalender-Seiten | Titel, Zeitraum, „Zu heute“, Pfeile und Umschalter, immer gleich hoch [B-303]; die Zeile mit Zeitraum und Pfeilen gibt es auch allein, in Planen [E-325] | `CalendarHead`, darin `ui/Period`, `WeekLines` |
-| Kopfzeile mit Zurück und Text-Taste | alle Unterseiten | `ui/BackBar` |
-| Kopfzeile „Abbrechen · Titel · Speichern“ | jedes Formular; fragt, bevor Eingetragenes verloren geht [E-249] | `ui/EditBar` |
+| Kopfzeile mit Zurück und Text-Taste | alle Unterseiten; bleibt stehen und zeigt den Titel klein, sobald der große aus dem Bild ist [E-346] | `ui/BackBar`, darin `ui/BarTitle` |
+| Kopfzeile „Abbrechen · Titel · Speichern“ | jedes Formular; fragt, bevor Eingetragenes verloren geht [E-249]; bleibt beim Scrollen stehen [E-346] | `ui/EditBar` |
 | Textfeld | jedes Feld für Text: gleicher Kasten, Radius 16, 16 px Schrift (kleiner zoomt das Handy) [B-222] | `.box` in `theme.css` |
 | Blatt von unten | jede Auswahl und Eingabe, auch das Menü im Timer; am Kopf nach unten wischen schließt [E-221] | `ui/Sheet`, `ChoiceSheet`, `InputSheet` |
 | Suche und Filter | über jeder Liste von Übungen oder Workouts: Suchfeld, „Filter“ mit den Mustern, darunter jede Wahl mit ×; alles Übrige in einem Blatt mit Gruppen und mitzählender Taste [E-244] | `FilterBar`, `FilterSheet`, `filter-groups.ts` |

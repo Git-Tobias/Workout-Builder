@@ -37,7 +37,7 @@ const readSetName = (t: string) =>
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={set ? { label: GEAR.done, onclick: back } : undefined} />
+  <BackBar backLabel={EX.back} title={set?.name ?? ''} sub={loc?.name} onback={back} action={set ? { label: GEAR.done, onclick: back } : undefined} />
   {#if !loc || !set}
     <div class="card note"><p>{equipment.status === 'ready' ? GEAR.setNotFound : '…'}</p></div>
   {:else}

@@ -630,6 +630,8 @@ export const LIB = {
   workouts: 'Workouts',
   exercises: 'Übungen',
   search: 'Übung suchen',
+  /** × im Suchfeld des festen Kopfs (E-347). */
+  closeSearch: 'Suche schließen',
   bodyweight: 'Körpergewicht',
   noPattern: 'ohne Muster',
   count: (n: number, all: number, patterns: string) => `${num(n)} von ${num(all)} Übungen${withPatterns(patterns)}`,
@@ -1148,12 +1150,8 @@ export const CAL = {
 /** Reiter „Fortschritt“ (E-203). */
 export const PROG = {
   weeks: (from: number, to: number) => `Woche ${num(from)} bis ${num(to)}`,
-  /** Umbruch nur am Punkt (P-12). */
-  week: (week: number, range: string) => [`Woche ${num(week)}`, range].map((t) => t.replaceAll(' ', '\u00a0')).join(' · '),
   /** Freies Training nennt nur das Muster (E-215). */
   noAmount: 'ohne Menge',
-  /** Hinweis hinter einem Zeitraum, der mit der aktuellen Woche endet (E-240). */
-  current: '· aktuell',
   earlier: 'Früher',
   later: 'Später',
   spanTitle: 'Zeitraum',

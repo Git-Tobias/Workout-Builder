@@ -38,7 +38,7 @@ import {
   verdictOf,
   withAccepted,
 } from '../core/workout/review';
-import { BWT, CAL, DA, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
+import { BWT, CAL, DA, ED, kg, kgLabel, kgLabels, NEXT, RANGE_LABEL, T, W, WL } from '../i18n/de';
 import { equipment } from './equipment.svelte';
 import { type Finished, historyLog } from './history.svelte';
 import { library } from './library.svelte';
@@ -46,6 +46,7 @@ import NextCard, { type NextRow } from './NextCard.svelte';
 import { problem } from './problems';
 import ReviewForm from './ReviewForm.svelte';
 import DoneMark from './ui/DoneMark.svelte';
+import PageHead from './ui/PageHead.svelte';
 import RpeCells from './ui/RpeCells.svelte';
 import { workouts } from './workouts.svelte';
 
@@ -256,14 +257,20 @@ function noOffer(it: RateItem, up: boolean): string {
 {/snippet}
 
 <main class="results with-actionbar">
-  <div class="top">
-    <h1><DoneMark />{T.done}</h1>
-    <!-- Oben, denn wer versehentlich beendet hat, sucht es sofort; neben dem Titel verschiebt sich nichts, wenn es geht. -->
-    {#if onundo && undoOpen && view.undoKind}
-      <button class="undo" disabled={saving} onclick={onundo}>{T.undo[view.undoKind]}</button>
-    {/if}
-  </div>
-  <p class="sub">{workout.name} · {CAL.gross(time(grossOf({ workout, grossMs: view.workoutMs, results: view.results, review: draft })))}</p>
+  <PageHead title={T.done} kind="done">
+    {#snippet mark()}<DoneMark />{/snippet}
+    {#snippet actions()}
+      <!-- Oben, denn wer versehentlich beendet hat, sucht es sofort; neben dem Titel verschiebt sich nichts, wenn es geht. -->
+      {#if onundo && undoOpen && view.undoKind}
+        <button class="undo" disabled={saving} onclick={onundo}>{T.undo[view.undoKind]}</button>
+      {/if}
+    {/snippet}
+    {#snippet children()}
+      <p class="sub about">
+        <span>{workout.name || ED.untitled}</span><span>{'\u00a0· '}{CAL.gross(time(grossOf({ workout, grossMs: view.workoutMs, results: view.results, review: draft })))}</span>
+      </p>
+    {/snippet}
+  </PageHead>
 
   <ReviewForm {workout} results={view.results} bind:draft open={hasMore(kept?.review)}>
     {#snippet weights()}
@@ -337,18 +344,14 @@ function noOffer(it: RateItem, up: boolean): string {
     flex-direction: column;
     gap: 12px;
   }
-  .top {
+  /* Eine Zeile, damit sie auch im festen Kopf Platz hat: Der Name kürzt, die Zeit bleibt. */
+  .about {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    min-height: 48px;
+    white-space: nowrap;
   }
-  h1 {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  .about span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .center {
     text-align: center;

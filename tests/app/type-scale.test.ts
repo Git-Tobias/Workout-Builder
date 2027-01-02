@@ -52,3 +52,15 @@ describe('Schriftgrößen', () => {
     expect(own.sort()).toEqual(EXCEPTIONS);
   });
 });
+
+describe('Namen im Stil', () => {
+  it('gibt es nicht zugleich für die ganze App und mit Ersatzwert in einem Baustein (B-345)', () => {
+    const global = new Set([...readFileSync('src/app/theme.css', 'utf8').matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
+    const twice = files('src')
+      .filter((f) => f.endsWith('.svelte'))
+      .flatMap((f) =>
+        [...readFileSync(f, 'utf8').matchAll(/var\((--[\w-]+),/g)].filter((m) => global.has(m[1])).map((m) => `${basename(f)} ${m[1]}`),
+      );
+    expect(twice).toEqual([]);
+  });
+});

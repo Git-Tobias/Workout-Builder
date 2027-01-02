@@ -6,12 +6,13 @@ let last = keep(NO_WORKOUT_FILTER);
 <script lang="ts">
 import type { Workout } from '../core/timer/model';
 import { NO_WORKOUT_FILTER } from '../core/workout/find';
-import { NAV } from '../i18n/de';
-import { keep } from './library-filter.svelte';
+import { NAV, WL } from '../i18n/de';
+import { keep, searchOf } from './library-filter.svelte';
 import NewWorkoutButton from './NewWorkoutButton.svelte';
 import ResumeCard from './ResumeCard.svelte';
 import type { Resumable } from './resumable';
 import { router } from './router.svelte';
+import PageHead from './ui/PageHead.svelte';
 import WorkoutList from './WorkoutList.svelte';
 import { workouts as own } from './workouts.svelte';
 
@@ -28,10 +29,9 @@ const kept = last;
 </script>
 
 <main class="page broad">
-  <div class="title-row">
-    <h1 class="page-title">{NAV.start}</h1>
-    <NewWorkoutButton />
-  </div>
+  <PageHead title={NAV.start} search={searchOf(WL.search, kept)}>
+    {#snippet actions()}<NewWorkoutButton />{/snippet}
+  </PageHead>
   {#if resumable}<ResumeCard {...resumable} {onresume} {ondiscard} />{/if}
   <WorkoutList {kept} own={own.list} {onstart} />
 </main>

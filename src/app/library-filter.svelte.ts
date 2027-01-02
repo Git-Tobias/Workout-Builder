@@ -43,3 +43,12 @@ export const libraryFilter = {
     workouts.value = NO_WORKOUT_FILTER;
   },
 };
+
+/** Die Suche einer Liste für den festen Kopf darüber (E-347): dasselbe Wort wie im Feld der Liste. */
+export const searchOf = <F extends { readonly query: string }>(label: string, kept: Kept<F>) => ({
+  label,
+  value: kept.value.query,
+  oninput: (query: string) => {
+    kept.value = { ...kept.value, query };
+  },
+});

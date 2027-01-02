@@ -2,6 +2,7 @@
 import { LIB } from '../i18n/de';
 
 // Unter Suche und Filter: wie viele Treffer, daneben „Zurücksetzen“; ohne Treffer eine Karte mit dem Grund.
+// `data-hits` findet der feste Kopf (ui/PageHead).
 interface Props {
   /** „18 von 45 Workouts“; fehlt ohne Suche und Filter. */
   count?: string | undefined;
@@ -17,12 +18,12 @@ let { count, none, reset, onreset }: Props = $props();
 
 {#if none}
   <div class="card empty">
-    <p>{none}</p>
+    <p data-hits>{none}</p>
     {#if onreset}<button class="pill outline" onclick={onreset}>{reset}</button>{/if}
   </div>
 {:else if count}
   <div class="status">
-    <p>{count}</p>
+    <p data-hits>{count}</p>
     <button class="chip act" aria-label={reset} onclick={onreset}>{LIB.reset}</button>
   </div>
 {/if}

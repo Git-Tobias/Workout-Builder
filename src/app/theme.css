@@ -61,6 +61,10 @@
   /* Radien (E-178): Karte, Fläche oder Feld darin. Tasten und Chips sind rund (999px). */
   --r-card: 24px;
   --r-inner: 16px;
+  /* Höhe des festen Kopfs beim Scrollen (ui/stuck.ts, E-346). */
+  --head: 56px;
+  /* Rand einer Seite links und rechts. */
+  --edge: 20px;
   --font: "Archivo Variable", system-ui, sans-serif;
   color-scheme: light dark;
 }
@@ -117,6 +121,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Was ins Bild rückt (Fokus, Schreibmarke), landet unter dem festen Kopf (E-346). Was im Kopf selbst steht, ist immer im Bild:
+   Sonst scrollte die Seite dort beim Weitergehen mit der Tastatur und beim Tippen in das Suchfeld. */
+html {
+  scroll-padding-top: var(--head);
+}
+html:has(.slim) {
+  scroll-padding-top: 0;
+}
 /* Offenes Blatt: Die Seite darunter steht fest (E-221). Der Platz für den Scrollbalken bleibt am PC immer frei, damit nichts springt;
    nur der Timer füllt den ganzen Bildschirm, und in einem schmalen Fenster zählt jeder Pixel (P-12). */
 html:has([aria-modal="true"]) {
@@ -274,8 +286,9 @@ html:has(.nav, .actionbar) {
     padding-bottom: 40px;
   }
   .page.broad {
+    --edge: 40px;
     max-width: 1160px;
-    padding-inline: 40px;
+    padding-inline: var(--edge);
   }
   /* Bleibt eine Spalte leer, bekommt die andere den ganzen Platz. */
   .cols {
@@ -318,7 +331,7 @@ html:has(.nav, .actionbar) {
 .page {
   max-width: 560px;
   margin: 0 auto;
-  padding: 24px 20px calc(112px + env(safe-area-inset-bottom));
+  padding: 24px var(--edge) calc(112px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -331,11 +344,19 @@ html:has(.nav, .actionbar) {
   font-stretch: 125%;
   letter-spacing: -0.3px;
 }
-/* Seitentitel mit Taste „+“ daneben. */
-.title-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+/* Kopfzeile der Unterseiten, Formulare und des Editors: bleibt beim Scrollen stehen (E-346). Ungescrollt steht sie 8 px tiefer. */
+.topbar {
+  position: sticky;
+  top: -8px;
+  z-index: 4;
+  min-height: 64px;
+  margin: -24px calc(-1 * var(--edge)) -4px;
+  padding: 12px calc(var(--edge) - 8px) 4px;
+  background: var(--bg);
+}
+/* Feine Linie, sobald etwas darunter durchläuft. */
+[data-stuck] {
+  box-shadow: 0 1px 0 var(--line);
 }
 /* Wort mit Fragezeichen daneben (ui/Help, E-269). */
 .titled {
@@ -381,7 +402,7 @@ html:has(.nav, .actionbar) {
 .page > .error:not(.missing) {
   position: sticky;
   z-index: 5;
-  top: 8px;
+  top: calc(var(--head) + 8px);
   bottom: calc(var(--below) + env(safe-area-inset-bottom));
 }
 [data-keyboard] .page > .error:not(.missing) {
@@ -470,6 +491,10 @@ textarea.box {
 input,
 textarea {
   scroll-margin: 40px 0 56px;
+}
+/* Tasten im festen Kopf, siehe oben bei `scroll-padding-top`. */
+:is(.phead, .topbar) button {
+  scroll-margin-top: calc(-1 * var(--head));
 }
 [data-keyboard] :is(.nav, .actionbar, .undobar) {
   display: none;

@@ -109,6 +109,8 @@ const laps = (r: ModuleResult) => {
 <main class="page broad">
   <BackBar
     backLabel={EX.back}
+    title={entry?.workout.name || ED.untitled}
+    sub={entry && HL.day(entry.date)}
     onback={() => router.back(entry ? { tab: 'kalender', view: 'verlauf', date: entry.date } : { tab: 'kalender', view: 'woche' })}
     action={entry ? { label: EX.edit, onclick: () => router.go({ tab: 'kalender', view: 'bewerten', id }) } : undefined}
   />

@@ -276,16 +276,21 @@ onDestroy(() => ctl?.destroy());
 {/if}
 
 <style>
+  /* Steht der Kopf der Seite fest, bleibt die Meldung darunter stehen, damit seine Tasten frei sind (B-346). */
   .notice {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 5;
     max-width: 560px;
     margin: 0 auto;
     padding: 16px 20px 0;
+    background: var(--bg);
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  :global(body:has([data-stuck])) .notice {
+    position: sticky;
+    top: var(--head);
   }
   .notice p {
     flex: 1;

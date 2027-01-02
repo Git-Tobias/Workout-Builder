@@ -48,6 +48,34 @@ Test: `tests/e2e/back.spec.ts`.
 
 Test: `tests/e2e/scroll.spec.ts`.
 
+## Beim Scrollen (E-346)
+
+Auf jeder Seite bleibt oben eine Zeile von 56 px stehen: wo man ist und was man dort am häufigsten braucht. Ungescrollt sieht alles aus wie vorher.
+
+- **Tab-Seiten und Danach:** Der große Titel gleitet beim Scrollen klein in diese Zeile, so weit, wie man scrollt. Darunter steht klein die wichtigste Angabe:
+
+| Seite | unter dem Titel | rechts |
+|---|---|---|
+| Heute | der Tag | – |
+| Woche, Monat | Zeitraum; der ATP-Name fehlt dann | „Zu heute“, Pfeile |
+| Fortschritt | Zeitraum als Taste ([E-348](kalender.md#fortschritt-kalendertagfortschritt-tab-seite-e-203)) | „Zu heute“, Pfeile |
+| Verlauf | Monat, der gerade oben steht („Dezember · 15“) | Lupe |
+| Bibliothek, Start | Abschnitt der Liste, der gerade oben steht („The Girls“) | Lupe, **+** |
+| Profil | – | – |
+| Danach | Name und Brutto-Zeit | „Workout fortsetzen“ oder „Runde zurück“, solange es angeboten wird |
+
+Was neben den Tasten keinen Platz hat, endet mit „…“.
+
+- **Unterseiten:** Die Kopfzeile mit Zurück und der Textaktion bleibt stehen. Ist die Überschrift aus dem Bild, steht ihr Text klein darin, darunter das Wichtigste dazu: Dauer und Muster im Briefing, Muster im Steckbrief, Datum im Ergebnis, Zeitraum in Planen, der Ort bei Equipment, Scheiben-Satz und Auswahl.
+- **Editor und [Formulare](#formulare-e-249):** Speichern, Abbrechen und im Editor Rückgängig sind immer da. Im Editor steht statt „Workout bauen“ der Name des Workouts mit seiner Dauer, sobald das Namensfeld aus dem Bild ist.
+- **Suche und Treffer:** Mit Suche oder Filter nennt die Zeile statt des Abschnitts die Treffer („3 von 42 Workouts“), sobald sie aus dem Bild sind. Die Lupe klappt das Suchfeld auf, siehe [Suche im Kopf](bibliothek.md#suche-im-kopf-e-347).
+- **Nichts springt:** Was unter dem Kopf steht, bewegt sich nur mit dem Finger. Was im Kopf steht, gibt es nur einmal, auch für Vorleser.
+- **Nichts verschwindet darunter:** Was die Tastatur ansteuert, worin man tippt und wohin die App springt, landet unter dem Kopf. Ebenso Fehlermeldungen, auch die für die ganze App, und die Wochen in der Tabelle der Wochenziele. Umgekehrt verdeckt keine Meldung den Kopf (B-346).
+- Mit „Bewegung reduzieren“ und in Browsern, die das Gleiten nicht können, steht der kleine Titel da, sobald der große aus dem Bild ist.
+- Filter, Umschalter und Tage bleiben nicht stehen: Sie nähmen der Liste zu viel Platz.
+
+Test: `tests/e2e/head.spec.ts`.
+
 ## Blatt (E-221)
 
 - **Offenes Blatt, feste Seite:** Solange ein Blatt offen ist, scrollt die Seite darunter nicht, egal wo man wischt. Liegt ein Blatt über einem Blatt, steht auch das untere fest. Ist das Blatt länger als sein Platz, scrollt nur das Blatt; an seinem Ende bleibt es stehen. Am PC springt die Seite beim Öffnen nicht zur Seite (Fenster ab 600 px).
@@ -103,7 +131,7 @@ Test: `tests/e2e/help.spec.ts`; `tests/app/help.test.ts` findet offene Hinweiss�
 
 Übung bearbeiten, Nachtragen, Ergebnis bearbeiten und Wochenziele gelten erst mit „Speichern“. Überall sonst (Editor, Orte, Equipment, Einstellungen) ist jede Änderung sofort gespeichert.
 
-- **Kopf:** Abbrechen · Titel · **Speichern**, auf allen vieren gleich. Ein langer Titel endet mit „…“.
+- **Kopf:** Abbrechen · Titel · **Speichern**, auf allen vieren gleich und [beim Scrollen immer da](#beim-scrollen-e-346). Ein langer Titel endet mit „…“.
 - **Nichts geht mit einem Tipp verloren:** Ist etwas geändert, fragen „Abbrechen“ und Zurück erst nach: „Änderungen verwerfen?“ („Was du eingetragen hast, wird nicht gespeichert.“) mit Abbrechen und **Verwerfen**. Noch einmal Zurück schließt nur die Rückfrage. Abbrechen im Blatt lässt alles stehen. Ist auf der Seite noch ein Blatt offen, schließt Zurück erst dieses.
 - **Ohne Änderung keine Frage,** auch nicht, wenn man sie selbst zurückgenommen hat. Beim Nachtragen zählt die Wahl des Workouts nicht als Änderung, die ist mit einem Tipp wieder da.
 

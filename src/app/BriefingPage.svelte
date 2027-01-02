@@ -128,6 +128,7 @@ const wayChoices = $derived.by(() => {
   return [{ id: '', name: WAY.same }, ...rows];
 });
 const families = $derived(w ? countedNames(w, workoutFamilies(w, lib), 4) : '');
+const about = $derived([ED.estimate(total), families].filter(Boolean).join(' · '));
 const ready = $derived(w ? needs(w, lib, (e) => gearParts(e, lib.get(e.exerciseId ?? ''), loc)) : []);
 const gaps = $derived(w && loc ? gapLines(gapsOf(w, lib, loc), loc) : []);
 /** Was am Tag des Plans pausiert ist (E-286), je Pause eine Zeile mit den Übungen, die sie betrifft. */
@@ -203,6 +204,8 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
 <main class="page broad with-actionbar">
   <BackBar
     backLabel={EX.back}
+    title={w?.name || ED.untitled}
+    sub={about}
     onback={() => router.back({ tab: 'start', view: 'main' })}
     action={planned ? { label: BR.replan, onclick: () => (replanning = true) } : undefined}
   />
@@ -218,7 +221,7 @@ const times = $derived(w ? w.modules.flatMap((_, i) => timing(i) ?? []) : []);
         {#if ways.length}
           <button class={['placechip', { chosen: way }]} aria-haspopup="dialog" onclick={() => (varying = true)}>{way?.to.today ? WAY.chosen[way.to.today] : WAY.chip}</button>
         {/if}
-        <span>{[ED.estimate(total), families].filter(Boolean).join(' · ')}</span>
+        <span>{about}</span>
         {#if onlyEasy(w)}<EasyHelp />{/if}
       </p>
       {#if way}<p class="page-sub adapted"><Parts text={WAY.only(way.list)} /></p>

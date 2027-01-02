@@ -78,7 +78,7 @@ async function choose(page: Page, span: string): Promise<void> {
 }
 
 test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', async ({ page }) => {
-  await expect(period(page)).toHaveText('Woche 49 bis 52 · aktuell');
+  await expect(period(page)).toHaveText('Woche 49 bis 52 · 4 Wochen');
   // Zuerst „Einheiten“ (E-328). Woche 49 hat keine Ziele: über vier Wochen steht nur Gemachtes.
   await expect(pull(page)).toHaveAccessibleName('Pull 4 +1 geplant 130 Wdh');
   await expect(row(page, 'Gait')).toHaveAccessibleName('Gait 1 5.000 m');
@@ -90,7 +90,7 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', 
   await show(page, 'Einheiten');
 
   await choose(page, '1 Woche');
-  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez · diese Woche');
+  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez');
   await expect(pull(page)).toHaveAccessibleName('Pull 1/2 +1 geplant 35 Wdh');
   await show(page, 'Bereiche');
   await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 35 Wdh');
@@ -99,7 +99,7 @@ test('Zeitraum, Ziel nur mit Zielen in jeder Woche, Pfeile und „Zu heute“', 
   await expect(pull(page)).toHaveAccessibleName('Pull ohne Gewicht 1/2 Einheiten · 25 Wdh');
   await expect(row(page, 'Gait')).toHaveAccessibleName('Gait nichts gemacht 0 Einheiten');
   await page.getByRole('button', { name: 'Zu heute' }).click();
-  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez · diese Woche');
+  await expect(period(page)).toHaveText('Woche 52 · 21.–27. Dez');
 });
 
 test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stelle', async ({ page }) => {
@@ -131,7 +131,7 @@ test('Muster aufklappen: je Woche, Richtung, Workouts; Zurück behält die Stell
   await page.getByRole('button', { name: /^Klimmzug B/ }).click();
   await expect(page).toHaveURL(/\/ergebnis\/h-2026-12-21$/);
   await page.goBack();
-  await expect(period(page)).toHaveText('Woche 41 bis 52 · aktuell');
+  await expect(period(page)).toHaveText('Woche 41 bis 52 · 12 Wochen');
   await expect(pull(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(week(page, 'Woche 51: 1 Einheit')).toBeChecked();
   await expect(week(page, 'Woche 50: 40 Wdh · 1 Einheit', chart)).toBeChecked();
@@ -243,24 +243,31 @@ test('Woche antippen: ihre Werte, noch einmal oder × zeigt wieder den Zeitraum,
   }
 });
 
-test('Der Zeitraum bleibt beim Scrollen oben stehen, auch beim Wechseln (E-329)', async ({ page }) => {
+test('Der Zeitraum steht unter dem Titel, ist die Taste zum Wechseln und bleibt beim Scrollen oben (E-329, E-348)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 500 });
-  const chip = page.getByRole('button', { name: /^Zeitraum: / });
+  const span = page.getByRole('button', { name: /^Zeitraum: / });
+  await expect(span).toHaveAccessibleName('Zeitraum: Woche 49 bis 52 · 4 Wochen');
   await expect(pull(page)).toBeVisible();
-  const before = await chip.boundingBox();
-  expect(before?.y).toBeGreaterThan(100);
   const bottom = () => page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await bottom();
-  await expect.poll(async () => (await chip.boundingBox())?.y).toBe(8);
-  // Was darunter durchläuft, ist über die ganze Breite der Karten verdeckt.
-  const top = await page.evaluate(() => [24, 180, 336].map((x) => !!document.elementFromPoint(x, 24)?.closest('.card')));
-  expect(top).toEqual([false, false, false]);
+  await expect.poll(async () => (await span.boundingBox())?.y).toBeLessThan(40);
+  await expect(span).toBeInViewport({ ratio: 1 });
 
   const y = await page.evaluate(() => scrollY);
   await choose(page, '12 Wochen');
-  await expect(chip).toHaveText('12 Wochen');
-  await expect(chip).toBeFocused();
+  await expect(span).toHaveText('Woche 41 bis 52 · 12 Wochen');
+  await expect(span).toBeFocused();
   expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(24);
+
+  // Neben „Zu heute“ reicht der Platz am kleinen Handy nur für die Wochen; der Pfeil zum Wechseln bleibt.
+  await page.getByRole('button', { name: 'Früher' }).click();
+  const detail = span.getByText('· 12 Wochen');
+  await expect(detail).toBeHidden();
+  const today = await page.getByRole('button', { name: 'Zu heute' }).boundingBox();
+  const arrow = await span.locator('svg').boundingBox();
+  expect((arrow?.x ?? 0) + (arrow?.width ?? 0)).toBeLessThanOrEqual(today?.x ?? 0);
+  await page.getByRole('button', { name: 'Zu heute' }).click();
+  await expect(detail).toBeVisible();
 
   // Rückwärts mit der Tastatur: Der Fokus verschwindet nie unter dem Streifen.
   await bottom();

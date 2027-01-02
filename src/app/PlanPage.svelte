@@ -78,7 +78,7 @@ const plan = (w: Workout, day: string) => saving.once(() => plans.add(w, day), C
 </script>
 
 <main class="page broad">
-  <BackBar backLabel={EX.back} onback={back} action={{ label: CAL.finish, onclick: finish }} />
+  <BackBar backLabel={EX.back} title={CAL.planTitle(kw.week)} sub={CAL.range(weekStart(date), addDays(weekStart(date), 6))} onback={back} action={{ label: CAL.finish, onclick: finish }} />
   <div>
     <h1>{CAL.planTitle(kw.week)}</h1>
     <Period

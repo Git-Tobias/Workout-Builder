@@ -6,8 +6,8 @@ const swipe = (page: Page, by: number, how?: Parameters<typeof drag>[3]) =>
   drag(page, { x: by < 0 ? 320 : 90, y: 420 }, { x: (by < 0 ? 320 : 90) + by, y: 424 }, how);
 /** Seite wieder an ihrem Platz. */
 const settled = (page: Page) => expect.poll(async () => (await page.getByRole('main').boundingBox())?.x).toBe(0);
-/** Zeitraum unter dem Titel; im Fortschritt nennt ihn auch die Zeile unter dem Diagramm. */
-const period = (page: Page, name: string) => page.getByText(name, { exact: true }).first();
+/** Zeitraum im Kopf; im Fortschritt nennt ihn auch die Zeile unter dem Diagramm. */
+const period = (page: Page, name: string) => page.locator('h1, .page-sub').getByText(name).first();
 const title = (page: Page, name: string) => page.getByRole('heading', { name, level: 1 });
 
 test.describe('Wischen im Kalender (E-226)', () => {
@@ -60,31 +60,32 @@ test.describe('Wischen im Kalender (E-226)', () => {
     await swipe(page, 150);
     await expect(title(page, 'November')).toBeVisible();
     await page.goto('./#/kalender/2026-12-17/fortschritt');
-    await expect(period(page, 'Woche 48 bis 51')).toBeVisible();
+    const span = page.getByRole('button', { name: /^Zeitraum/ });
+    await expect(span).toHaveAccessibleName('Zeitraum: Woche 48 bis 51 · 4 Wochen');
     await swipe(page, -150);
-    await expect(period(page, 'Woche 52 bis 2')).toBeVisible();
+    await expect(span).toHaveAccessibleName('Zeitraum: Woche 52 bis 2 · 4 Wochen');
   });
 
   test('Nur die aktuelle Woche heißt „diese Woche“, als Text; sonst führt „Zu heute“ zurück (B-183, E-240)', async ({ page }, info) => {
     test.skip(info.project.name === 'pc', 'Nur mit dem Finger');
     await page.setViewportSize({ width: 360, height: 740 });
     const back = page.getByRole('button', { name: 'Zu heute' });
-    for (const [path, now, before, hint] of [
-      ['', 'Woche 51', 'Woche 50', '14.–20. Dez · diese Woche'],
-      ['/fortschritt', 'Woche 48 bis 51', 'Woche 44 bis 47', 'Woche 48 bis 51 · aktuell'],
+    for (const [path, now, before] of [
+      ['', 'Woche 51', 'Woche 50'],
+      ['/fortschritt', 'Woche 48 bis 51', 'Woche 44 bis 47'],
     ] as const) {
       await page.goto(`./#/kalender/2026-12-17${path}`);
       await expect(period(page, now)).toBeVisible();
       await expect(back).toHaveCount(0);
-      // Ein Hinweis, keine Taste.
-      await expect(page.getByText(hint, { exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: /diese Woche|aktuell/i })).toHaveCount(0);
+      // Ein Hinweis, keine Taste; im Fortschritt sagt es nur die fehlende Taste „Zu heute“ (E-348).
+      await expect(page.getByText('14.–20. Dez · diese Woche', { exact: true })).toHaveCount(path ? 0 : 1);
+      await expect(page.getByRole('button', { name: /diese Woche/i })).toHaveCount(0);
       const tabs = page.getByRole('radio', { name: 'Monat' });
       const y = (await tabs.boundingBox())?.y;
       await swipe(page, 150);
       await expect(period(page, before)).toBeVisible();
       await settled(page);
-      await expect(page.getByText(/diese Woche|aktuell/i)).toHaveCount(0);
+      await expect(page.getByText(/diese Woche/i)).toHaveCount(0);
       // Die Taste kommt dazu, ohne dass darunter etwas springt oder rechts übersteht.
       expect((await tabs.boundingBox())?.y).toBe(y);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

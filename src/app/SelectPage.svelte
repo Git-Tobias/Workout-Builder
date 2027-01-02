@@ -92,7 +92,7 @@ function create() {
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={back} action={place ? { label: GEAR.done, onclick: back } : undefined} />
+  <BackBar backLabel={EX.back} title={EQ.title} sub={place?.name} onback={back} action={place ? { label: GEAR.done, onclick: back } : undefined} />
   {#if !place}
     <div class="card note">
       <p>{equipment.status === 'ready' ? PLACES.notFound : '…'}</p>

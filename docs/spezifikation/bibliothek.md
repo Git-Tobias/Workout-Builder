@@ -56,6 +56,19 @@ Test: `tests/e2e/library.spec.ts`, `tests/app/library-filter.test.ts`.
 
 **Auf Start** bleiben Suche und Filter beim Zurückgehen stehen (B-176); neu geöffnet beginnt die Liste ohne. In Blättern und im Editor beginnt sie immer ohne. Nichts davon ändert die Filter der Bibliothek, außer dem Ort.
 
+### Suche im Kopf (E-347)
+
+Gilt in Bibliothek, Start und im [Verlauf](verlauf.md#verlauf-im-kalender-kalendertagverlauf-tab-seite).
+
+- Sobald das Suchfeld aus dem Bild gescrollt ist, steht im [festen Kopf](README.md#beim-scrollen-e-346) eine **Lupe** (sichtbar 40 px, Tippfläche 48 px).
+- Antippen klappt an Ort und Stelle ein schmales Suchfeld über Titel und Tasten auf; man kann gleich tippen. Die Liste bleibt stehen, bis man tippt.
+- **Die Treffer beginnen gleich darunter,** egal wie weit man war und wie wenige es sind: erst die Zahl mit „Zurücksetzen“, dann die Liste. Filter gelten weiter.
+- **×** oder Escape leert die Suche und schließt das Feld. „Suchen“ auf der Tastatur schließt nur die Tastatur.
+- Es ist dieselbe Suche wie im Feld der Seite. Scrollt man nach oben, bis dieses zu sehen ist, geht das schmale zu, und der Text steht dort.
+- Es ist kein Schritt für Zurück, wie jede Suche.
+
+Test: `tests/e2e/head.spec.ts`.
+
 ### Richtung bei Push und Pull (E-283)
 
 - **Übungen:** höchstens eine Richtung je Muster, denn jede Übung hat höchstens eine (E-268); die andere anzutippen wechselt. Pull vertikal findet Pull-up, aber keine Rows.
@@ -220,7 +233,7 @@ Felder: Name (≤ 80), weitere Namen (Komma getrennt), Karte **Bewegungsmuster**
 
 ## Editor (`#/bibliothek/workout/<id>`, Vollbild ohne Leiste)
 
-Kopfzeile: Zurück · „Workout bauen“ · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave); klappt es nicht, steht unter dem Namen die Meldung statt „Entwurf gesichert“, bis das nächste Sichern gelingt (B-198). Rückgängig bis 50 Schritte; schnelles Tippen in einem Feld und mehrmals ± hintereinander sind ein Schritt, jede Auswahl ist ein eigener (E-184, B-114). „Fertig“ und Tippen ohne Änderung zählen nicht.
+Kopfzeile, [beim Scrollen immer da](README.md#beim-scrollen-e-346): Zurück · „Workout bauen“, gescrollt der Name des Workouts mit seiner Dauer (E-346) · Rückgängig · Wiederholen · **Speichern**. Jede Änderung wird nach 0,3 s als Entwurf gesichert (Autosave); klappt es nicht, steht unter dem Namen die Meldung statt „Entwurf gesichert“, bis das nächste Sichern gelingt (B-198). Rückgängig bis 50 Schritte; schnelles Tippen in einem Feld und mehrmals ± hintereinander sind ein Schritt, jede Auswahl ist ein eigener (E-184, B-114). „Fertig“ und Tippen ohne Änderung zählen nicht.
 
 Aufbau: Name (wächst mit), **Ort-Chip** des Workouts (E-154: „kein Ort“ bzw. „Home Gym“; ein neues Workout beginnt immer mit „kein Ort“, E-271; Antippen → Blatt „Ort für dieses Workout“: „Kein Ort“ und je Ort eine Zeile, gespeichert im Workout; ohne Orte nur „Kein Ort“ und ein Verweis auf Profil › Orte und Equipment) · „2 Module · Entwurf gesichert“ bzw. „in der Bibliothek“, **Bilanz-Zeile** (≈ Dauer, bis 3 Muster mit ihrer Menge: Wdh, sonst Meter, sonst Zeit, „Carry 200 m“, E-250; nach der Regel aus [kalender.md](kalender.md#regeln), E-202, Pfeil; Antippen → Blatt Bilanz mit Wochen-Abgleich und Bereitlegen), dann je Modul eine Karte, dazwischen immer der Übergang als Taste („Pause 1:00“, „Countdown 0:10“, „direkt weiter“; E-185), Notiz „So läuft es gut“, darunter ruhig als Text in einer Zeile **„Als Text“**, **„Kopieren“** und **„Löschen“** (Vorleser hören „Workout kopieren“ und „Workout löschen“; diese beiden nicht beim Ändern für einen geplanten Tag), Aktionsleiste **Modul** · **Starten**.
 

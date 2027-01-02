@@ -19,7 +19,7 @@ async function create(name: string) {
 </script>
 
 <main class="page">
-  <BackBar backLabel={EX.back} onback={() => router.back({ tab: 'profil', view: 'main' })} />
+  <BackBar backLabel={EX.back} title={PLACES.title} onback={() => router.back({ tab: 'profil', view: 'main' })} />
   <h1>{PLACES.title}</h1>
   <p class="page-sub">{PLACES.sub}</p>
   {#if equipment.status === 'loading'}

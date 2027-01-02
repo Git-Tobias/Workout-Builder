@@ -300,8 +300,11 @@ class Router {
   replace(r: Route): void {
     this.closeLayers(() => {
       history.replaceState(here(), '', routeHash(r));
-      if (!onlyDateChanges(this.route, r)) toTop();
+      const opens = !onlyDateChanges(this.route, r);
+      if (opens) toTop();
       this.#show(r);
+      // „Speichern“ geht von überall auf der Seite: Auch nach dem Schritt zurück aus dem Formular stellt der Browser die Stelle her (B-344).
+      if (opens) landOnTop();
     });
   }
 

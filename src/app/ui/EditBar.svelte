@@ -2,8 +2,9 @@
 import { EX } from '../../i18n/de';
 import { router } from '../router.svelte';
 import ConfirmSheet from './ConfirmSheet.svelte';
+import { stuck } from './stuck';
 
-// Kopfzeile der Formulare: Abbrechen · Titel · Speichern. Gilt eine Änderung erst mit „Speichern“, geht sie nie mit einem
+// Kopfzeile der Formulare: Abbrechen · Titel · Speichern, beim Scrollen immer da (E-346). Gilt eine Änderung erst mit „Speichern“, geht sie nie mit einem
 // Tipp verloren: Abbrechen und Zurück fragen dann erst nach (E-249).
 interface Props {
   title: string;
@@ -23,7 +24,7 @@ const ask = () => {
 $effect(() => (changed ? router.open({ close: ask, stays: true }) : undefined));
 </script>
 
-<header>
+<header class="topbar" {@attach stuck()}>
   <button class="head-link cancel" onclick={() => (changed ? ask() : oncancel())}>{EX.cancel}</button>
   <h1>{title}</h1>
   <button class="head-link" disabled={busy} onclick={onsave}>{EX.save}</button>
@@ -38,8 +39,6 @@ $effect(() => (changed ? router.open({ close: ask, stays: true }) : undefined));
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    min-height: 48px;
-    margin: -12px -8px 0;
   }
   .cancel {
     font-weight: 600;

@@ -711,7 +711,7 @@ test('Warm-up zählt für kein Muster; allein lässt es sich starten und zählt 
 
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page).toHaveURL(/#\/start\//);
-  await expect(page.getByText('zählt nicht mit')).toBeVisible();
+  await expect(page.locator('.meta').getByText('zählt nicht mit')).toBeVisible();
 });
 
 test('Der Bereich folgt den Wdh, die Bilanz zählt seine Sätze (E-322, E-323)', async ({ page }, info) => {

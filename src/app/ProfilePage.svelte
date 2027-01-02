@@ -23,6 +23,7 @@ import TestDataCard from './TestDataCard.svelte';
 import TimerColorChoice from './TimerColorChoice.svelte';
 import InputSheet from './ui/InputSheet.svelte';
 import LinkRow from './ui/LinkRow.svelte';
+import PageHead from './ui/PageHead.svelte';
 import { VERSION } from './version';
 
 // Profil (E-098, Entwurf O-Koerpergewicht): fünf Karten nach Wirkung: Training, Vorschläge, Timer, App, Testdaten (E-200, E-217, E-241).
@@ -51,7 +52,7 @@ async function save(t: string) {
 </script>
 
 <main class="page broad">
-  <h1 class="page-title">{NAV.profile}</h1>
+  <PageHead title={NAV.profile} />
   <div class="cols">
     <div>
       <section class="card">
