@@ -254,8 +254,15 @@ const main = $derived.by((): { label: string; run: () => void; disabled?: boolea
 function colorStatusBar(el: HTMLElement) {
   void phase;
   void settings.data.timerColors;
-  setStatusBar(getComputedStyle(el).getPropertyValue('--t-bg'));
-  return () => setStatusBar();
+  const update = () => setStatusBar(getComputedStyle(el).getPropertyValue('--t-bg'));
+  update();
+  // Das Handy kann mitten im Workout auf Dunkel umstellen (B-339).
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  dark.addEventListener('change', update);
+  return () => {
+    dark.removeEventListener('change', update);
+    setStatusBar();
+  };
 }
 
 function togglePause() {

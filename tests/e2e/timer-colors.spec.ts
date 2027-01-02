@@ -107,6 +107,18 @@ for (const [colorScheme, how] of [
   });
 }
 
+test('Farben: Stellt das Handy mitten in der Arbeit auf Dunkel um, zieht die Statusleiste mit (B-339)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('./#/start');
+  await page.getByText('Fran', { exact: true }).click();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await page.clock.runFor(12_000);
+  await expect.poll(() => bar(page)).toBe(COLORS.light.Blau[0]);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => bar(page)).toBe(COLORS.dark.Blau[0]);
+});
+
 test('Farben: Die Wahl bleibt nach dem Neuladen und sagt, was Arbeit und was Pause ist (E-341)', async ({ page }) => {
   await page.goto('./#/profil');
   await pick(page, 'Grün und Rot');
