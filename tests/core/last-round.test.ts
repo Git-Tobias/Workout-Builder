@@ -65,7 +65,7 @@ describe('Klang der letzten Runde (E-260)', () => {
 
   it('klingt nicht bei nur einer Runde und nicht im AMRAP', () => {
     expect(starts([mod({ kind: 'forTime', rounds: 1 })], 60)).toEqual([[0, 'go']]);
-    expect(starts([mod({ kind: 'amrap', durationSec: 60 })], 59, [20, 40])).toEqual([[0, 'go']]);
+    expect(starts([mod({ kind: 'amrap', durationSec: 60 })], 59, [20, 40]).map(([, c]) => c)).toEqual(['go', 'go', 'go']);
   });
 
   it('gilt je Modul', () => {
@@ -73,6 +73,7 @@ describe('Klang der letzten Runde (E-260)', () => {
     expect(starts([emom, { ...emom, id: 'b' }], 239).map(([, c]) => c)).toEqual(['go', 'lastRound', 'go', 'lastRound']);
   });
 
+  // Den Startton beim Zurücknehmen selbst lässt der Timer weg (B-337, settings.spec.ts).
   it('klingt noch einmal, wenn man die Runde davor zurücknimmt und wieder abschließt', () => {
     const again: TimerEvent[] = [
       { type: 'undo', at: 35_000, ref: 30_000 },

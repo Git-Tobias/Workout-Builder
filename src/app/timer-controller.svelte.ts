@@ -60,10 +60,10 @@ export class TimerController {
     this.#timer = undefined;
   }
 
-  #tick(): void {
+  #tick(silent = false): void {
     const next = this.#compute();
     const { sound, finalPush, vibration } = settings.data;
-    for (const cue of cuesBetween(this.view, next)) {
+    for (const cue of silent ? [] : cuesBetween(this.view, next)) {
       if (cue === 'finalPush' && !finalPush) continue;
       play(cue, sound);
       if (vibration) vibrate(cue);
@@ -73,11 +73,11 @@ export class TimerController {
     if (changed) this.#sync();
   }
 
-  #push(event: TimerEvent): void {
+  #push(event: TimerEvent, silent = false): void {
     this.#events.push(event);
     this.#input = undefined; // Zurück in den Timer: Die Eingaben gehörten zum alten Ergebnis.
     this.#save();
-    this.#tick();
+    this.#tick(silent);
   }
 
   #save(): void {
@@ -125,7 +125,11 @@ export class TimerController {
   undoRound(): void {
     // Frisch rechnen: Auf der Ergebnis-Seite steht die Anzeige still, das Zeitfenster läuft aber weiter.
     const ref = this.#compute().undoRef;
-    if (ref !== undefined) this.#push({ type: 'undo', at: now(), ref });
+    if (ref === undefined) return;
+    unlockAudio();
+    if (settings.data.vibration) vibrate('tap');
+    // Ohne Klang: Der Startton hieße, es käme noch eine Runde dazu (B-337).
+    this.#push({ type: 'undo', at: now(), ref }, true);
   }
 
   destroy(): void {
