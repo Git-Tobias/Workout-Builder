@@ -37,11 +37,17 @@
   --t-main: #ffffff;
   --t-main-fg: light-dark(#3d3ff5, #2b2db8);
   --t-bar: light-dark(rgba(61, 63, 245, 0.16), rgba(163, 165, 255, 0.22));
+  /* Markierte Zeile: Menge und Nebenschrift, auch über dem Zeitbalken lesbar (B-337). */
+  --t-hl-ink: var(--acc-ink);
+  --t-hl-fg2: light-dark(#55576b, #cccdd6);
   /* Pause, Vorlauf, Übergang: dunkle Fläche statt Akzent, von Weitem klar anders als Arbeit. */
   --t-rest-bg: light-dark(#22242a, #0f1012);
   --t-rest-fg2: light-dark(#b4b5bc, #9a9ca6);
   --t-rest-main: light-dark(#ffffff, #3d3ff5);
   --t-rest-main-fg: light-dark(#22242a, #ffffff);
+  --t-rest-hl: var(--t-hl);
+  --t-rest-bar: var(--t-bar);
+  --t-rest-hl-ink: var(--t-hl-ink);
   /* Grün nur für den Haken „erledigt“ (ui/DoneMark, E-179). */
   --done-ink: light-dark(#0b6b4c, #6fe0b6);
   --done-soft: light-dark(#d9f3e7, #12382b);
@@ -57,6 +63,30 @@
   --r-inner: 16px;
   --font: "Archivo Variable", system-ui, sans-serif;
   color-scheme: light dark;
+}
+
+/* Der Browser rechnet die Fläche des Timers aus; die Statusleiste braucht den fertigen Wert (E-341). */
+@property --t-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3d3ff5;
+}
+
+/* Timer in Grün und Rot (E-341): eigene Töne, nicht die für Haken und Fehler. Die Pause ist immer deutlich dunkler als die Arbeit. */
+[data-timer-colors="greenRed"] {
+  --t-bg: light-dark(#007b56, #005a40);
+  --t-fg2: #dcf5ea;
+  --t-hl: light-dark(#e2f5ec, #12382b);
+  --t-main-fg: light-dark(#007b56, #005a40);
+  --t-bar: light-dark(rgba(0, 123, 86, 0.17), rgba(111, 224, 182, 0.2));
+  --t-hl-ink: light-dark(#00704e, #6fe0b6);
+  --t-rest-bg: light-dark(#7d031f, #560313);
+  --t-rest-fg2: #f5d2d6;
+  --t-rest-main: #ffffff;
+  --t-rest-main-fg: light-dark(#7d031f, #560313);
+  --t-rest-hl: light-dark(#fdebec, #41181d);
+  --t-rest-bar: light-dark(rgba(125, 3, 31, 0.12), rgba(255, 180, 186, 0.2));
+  --t-rest-hl-ink: light-dark(#7d031f, #ffb3ba);
 }
 
 /* Wahl aus dem Profil (E-199); ohne sie entscheidet das System. */

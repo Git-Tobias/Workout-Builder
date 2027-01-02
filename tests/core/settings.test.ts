@@ -5,6 +5,7 @@ describe('Einstellungen lesen (E-199)', () => {
   it('ohne Gespeichertes gelten die Standards', () => {
     expect(parseSettings(null)).toEqual({
       theme: 'auto',
+      timerColors: 'blue',
       sound: 'normal',
       finalPush: true,
       vibration: true,
@@ -24,6 +25,7 @@ describe('Einstellungen lesen (E-199)', () => {
   it('liest, was gespeichert wurde', () => {
     const s = {
       theme: 'dark',
+      timerColors: 'greenRed',
       sound: 'off',
       finalPush: false,
       vibration: false,
@@ -42,7 +44,7 @@ describe('Einstellungen lesen (E-199)', () => {
   });
 
   it('ein unbekannter Wert fällt allein auf den Standard zurück', () => {
-    expect(parseSettings('{"theme":"rosa","sound":"loud","finalPush":"nein","vibration":1}')).toEqual({
+    expect(parseSettings('{"theme":"rosa","timerColors":"pink","sound":"loud","finalPush":"nein","vibration":1}')).toEqual({
       ...DEFAULT_SETTINGS,
       sound: 'loud',
     });

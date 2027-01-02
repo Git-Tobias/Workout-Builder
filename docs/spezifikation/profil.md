@@ -1,6 +1,6 @@
 # Tab Profil
 
-Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, E-291, E-331, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
+Adressen `#/profil`, `#/profil/orte`, `#/profil/ort/<id>`, `#/profil/ort/<id>/auswahl`, `#/profil/ort/<id>/equipment/<gid>`, `#/profil/ort/<id>/scheiben/<sid>`. Quelle: E-098..E-101, E-136, E-151..E-154, E-199..E-201, E-224, E-241, E-274, E-286, E-291, E-331, E-341, Doku 14, Vorbild Liftosaur (Gyms), Entwürfe O-Koerpergewicht, OE-* (E-154).
 
 Alles hier wird **sofort** gespeichert (keine Speichern-Taste), außer in Eingabe-Blättern, die mit ihrer eigenen Taste übernehmen. Körpergewicht und Ausstattung bleiben nur auf dem Gerät (E-007).
 
@@ -20,6 +20,7 @@ Fünf Karten, sortiert nach dem, worauf sie wirken (E-200, E-217): erst das Trai
    - **Dauer** „ohne Grenze“ (Standard) → Blatt „Wie lang höchstens?“ wie auf Heute. Gilt in Planen und als Anfang auf Heute.
    - **Fragezeichen neben „Vorschläge“** (E-218, E-269) → Blatt „So wählt die App aus“ mit der Regel in sechs kurzen Punkten: fehlende Muster, Erholung, Umfang, keine großen Sprünge, Abwechslung, Vorlieben. Es zeigt nur, was unter [Welches Workout passt](heute.md#welches-workout-passt-e-063-e-217-e-218) steht.
 4. Karte **Timer**:
+   - **Farben:** Blau (Standard) · Grün und Rot (E-341). Vor jedem Namen stehen zwei Punkte in den Farben, die der Timer dann hat: links Arbeit, rechts Pause. Darunter „Arbeit blau, Pause dunkel.“ bzw. „Arbeit grün, Pause rot.“ Gilt sofort, auch für ein unterbrochenes Workout; wo welche Farbe steht, sagt [timer.md](timer.md#farben-e-341).
    - **Klänge:** Aus · Leise · Normal (Standard) · Laut. Jede Wahl außer „Aus“ spielt einmal den Startton in dieser Lautstärke. Derselbe Umschalter steht im Timer unter „Mehr“ ([timer.md](timer.md)).
    - **Endspurt** „Klopfen 10 Sekunden vor Ende der Arbeit“: Schalter, Standard an (E-201; wann genau, steht in [timer.md](timer.md)). Einschalten spielt das Klopfen einmal vor. Stehen die Klänge auf „Aus“, steht darunter „Die Klänge sind aus.“
    - **Vibration** „Bei jedem Tipp, bei Start, Wechsel und Ende“: Schalter, Standard an (E-224; was wann vibriert, steht in [timer.md](timer.md)). Einschalten vibriert einmal zur Probe. Die Zeile fehlt auf Geräten, die nicht vibrieren können: PC und iPhone (Safari kann es nicht).

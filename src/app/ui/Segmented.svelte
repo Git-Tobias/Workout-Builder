@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+import type { Snippet } from 'svelte';
 import { radios } from './radios';
 
 // Umschalter mit 2–5 Optionen (Entwurf O-Geraet „Gewichtsart“, „Rundung“). Gewählt = helle Fläche + fett, nicht nur Farbe.
@@ -9,13 +10,15 @@ interface Props {
   /** Ohne Wert ist nichts gewählt (z. B. „Wieder machen?“ noch offen). */
   value: T | undefined;
   onchange: (v: T) => void;
+  /** Zeichen vor dem Namen, z. B. Farbpunkte. */
+  mark?: Snippet<[T]> | undefined;
 }
-let { label, options, value, onchange }: Props = $props();
+let { label, options, value, onchange, mark }: Props = $props();
 </script>
 
 <div class="seg" role="radiogroup" aria-label={label} {@attach radios}>
   {#each options as o (o.value)}
-    <button role="radio" style:flex-grow={o.grow} aria-checked={o.value === value} onclick={() => o.value !== value && onchange(o.value)}>{o.label}</button>
+    <button role="radio" style:flex-grow={o.grow} aria-checked={o.value === value} onclick={() => o.value !== value && onchange(o.value)}>{@render mark?.(o.value)}{o.label}</button>
   {/each}
 </div>
 

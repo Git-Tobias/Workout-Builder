@@ -1,4 +1,5 @@
-<script lang="ts" generics="K extends 'theme' | 'sound' | 'calendarStart' | 'figure' | 'suggestMode'">
+<script lang="ts" generics="K extends 'theme' | 'timerColors' | 'sound' | 'calendarStart' | 'figure' | 'suggestMode'">
+import type { Snippet } from 'svelte';
 import type { Settings } from '../core/settings';
 import SettingError from './SettingError.svelte';
 import { settings } from './settings.svelte';
@@ -11,8 +12,9 @@ interface Props {
   options: readonly { value: Settings[K]; label: string }[];
   hint?: string | undefined;
   onpick?: ((v: Settings[K]) => void) | undefined;
+  mark?: Snippet<[Settings[K]]> | undefined;
 }
-let { name, label, options, hint, onpick }: Props = $props();
+let { name, label, options, hint, onpick, mark }: Props = $props();
 
 function pick(v: Settings[K]) {
   settings.set(name, v);
@@ -22,7 +24,7 @@ function pick(v: Settings[K]) {
 
 <div class="setting">
   <b>{label}</b>
-  <Segmented {label} {options} value={settings.data[name]} onchange={pick} />
+  <Segmented {label} {options} value={settings.data[name]} onchange={pick} {mark} />
   {#if hint}<p class="hint">{hint}</p>{/if}
   <SettingError {name} />
 </div>
